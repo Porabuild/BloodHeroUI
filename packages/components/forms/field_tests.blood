@@ -204,12 +204,15 @@ test "form focus ownership, secondary fields, clear button, OTP slots, switch ge
     } else { assert false }
     if node_style(h, "root/group/edit") is .Some(ge) {
         assert ge.focus_for == ui.Id.none()
+        assert ge.pad == ui.Insets.all(0.0)
     } else { assert false }
     if node_style(h, "root/num") is .Some(ns) {
         assert ns.focus_for == hero.scene.id("root/num/edit")
     } else { assert false }
     if node_style(h, "root/num/edit") is .Some(ne) {
         assert ne.focus_for == ui.Id.none()
+        assert ne.text_align == .Some(.Center)
+        assert ne.pad == ui.Insets.all(0.0)
     } else { assert false }
     assert ((h.flags("root/num/decrement/action") ?? 0) & ui.DISABLED) != 0
     assert ((h.flags("root/num/increment/action") ?? 0) & ui.DISABLED) == 0
@@ -324,6 +327,10 @@ test "time field default seconds=false, 12-hour auto-advance, number bounds/RTL/
     } else { assert false }
     if h.scene.slab.shown.find(hero.scene.id("root/num/increment/action")) is .Some(i) {
         assert h.scene.slab.shown.style[i].radii == .Some(ui.CornerRadii { tl: r, bl: r })
+    } else { assert false }
+    if h.scene.slab.shown.find(hero.scene.id("root/num/edit")) is .Some(i) {
+        assert h.scene.slab.shown.style[i].text_align == .Some(.Center)
+        assert h.scene.slab.shown.style[i].pad == ui.Insets.all(0.0)
     } else { assert false }
 
     // input_style disables focus ring when disabled and preserves focus border on hover.

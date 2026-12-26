@@ -168,6 +168,9 @@ try {
   f=settle(show("focused:textarea"));
   const unfocused=f.controls.find(c=>c.multiline);
   assert.ok(unfocused);
+  assert.equal(unfocused.textAlign,0);
+  assert.deepEqual(unfocused.pad,[8,12,8,12]);
+  assert.equal(unfocused.hiddenInk,false);
   assert.equal(win.edit(now,unfocused.id,EDIT_OP.type,0,0,"hidden",0n),false);
   f=focus(f,"Share a quick project update…");
   const field=f.controls.find(c=>c.id===f.focus);
@@ -180,6 +183,24 @@ try {
   assert.equal(win.edit(now,f.focus,EDIT_OP.type,0,0,"stale",oldRev),false);
   f=show("focused:input");
   assert.equal(win.edit(now,field.id,EDIT_OP.type,0,0,"stale",oldRev),false);
+  for (const [scene, label, wantAlign, wantPad, wantHidden] of [
+    ["tile:numberfield", "Width", 1, [0, 0, 0, 0], false],
+    ["focused:numberfield", "Width", 1, [0, 0, 0, 0], false],
+    ["tile:inputgroup", "Website", 0, [0, 0, 0, 0], false],
+    ["tile:input", "Enter your name", 0, [0, 12, 0, 12], false],
+    ["tile:searchfield", "Type to search", 0, [0, 32, 0, 36], false],
+    ["focused:heroicon", "Find a Lucide icon", 0, [0, 32, 0, 36], false],
+    ["tile:colorfield", "Color", 0, [0, 12, 0, 36], false],
+    ["tile:inputotp", "One-time code", 0, [0, 0, 0, 0], true],
+    ["focused:combobox", "Filter options", 0, [0, 36, 0, 12], false],
+  ]) {
+    const sf = settle(show(scene));
+    const ctrl = sf.controls.find(c => c.name === label);
+    assert.ok(ctrl, `missing field ${label} in ${scene}`);
+    assert.equal(ctrl.textAlign, wantAlign, `${scene} textAlign`);
+    assert.deepEqual(ctrl.pad, wantPad, `${scene} pad`);
+    assert.equal(ctrl.hiddenInk, wantHidden, `${scene} hiddenInk`);
+  }
   assert.ok(win.configure({scene:"focused:button",accent:"rose"}));
   f=settle(step(EV.tick));
   assert.equal(f.dark,false);
@@ -230,7 +251,7 @@ try {
   const catalog=JSON.parse(await readFile(new URL("../docs/catalog.json",import.meta.url),"utf8"));
   let stateTests=0;
   function projection(frame) {
-    return JSON.stringify([frame.controls.map(c=>[c.name,c.value,c.flags,c.rect,c.multiline]),
+    return JSON.stringify([frame.controls.map(c=>[c.name,c.value,c.flags,c.rect,c.multiline,c.textAlign,c.pad,c.hiddenInk]),
       frame.runs.map(r=>r.text),Buffer.from(frame.quads).toString("base64"),
       Buffer.from(frame.strokes).toString("base64")]);
   }
