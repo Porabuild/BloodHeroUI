@@ -107,6 +107,8 @@ def host_samples(log, rendered):
             raise ValueError(
                 "Missing native wait telemetry. Build with the native release scripts."
             )
+        if any(backend != hits[0][0] for backend, _, _ in hits):
+            raise ValueError("Mixed renderers in native wait telemetry")
         source = {
             "warp": "D3D12 WARP fence",
             "d3d12": "D3D12 hardware fence",

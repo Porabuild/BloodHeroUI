@@ -126,6 +126,37 @@ def measure_windows(counter, record, runs):
     return stats, results
 
 
+def windows_hardware(gpu_name):
+    hardware = run(
+        [
+            "powershell.exe",
+            "-NoProfile",
+            "-Command",
+            r"""
+        $ErrorActionPreference = 'Stop'
+        [Console]::OutputEncoding = [Text.UTF8Encoding]::new($false)
+        $cpu = Get-CimInstance Win32_Processor
+        if ($cpu.Architecture -ne 9) { throw 'Physical measurements require an x64 CPU' }
+        $os = Get-ItemProperty 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion'
+        [ordered]@{
+            cpu = $cpu.Name.Trim()
+            adapters = @(Get-CimInstance Win32_VideoController | Select-Object Name, DriverVersion)
+            ram_bytes = (Get-CimInstance Win32_PhysicalMemory | Measure-Object Capacity -Sum).Sum
+            windows = "$($os.DisplayVersion) build $($os.CurrentBuild).$($os.UBR)"
+        } | ConvertTo-Json -Depth 3
+        """,
+        ]
+    )
+    adapters = hardware.pop("adapters")
+    if gpu_name is not None:
+        adapters = [gpu for gpu in adapters if gpu["Name"] == gpu_name]
+    if len(adapters) != 1:
+        raise ValueError(
+            "Use --windows-gpu with the unique name of the verified D3D12 adapter"
+        )
+    return dict(hardware, gpu=adapters[0]["Name"], driver=adapters[0]["DriverVersion"])
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--bin", type=Path, required=True)
@@ -138,6 +169,10 @@ def main():
     )
     parser.add_argument("--from-samples", type=Path)
     parser.add_argument(
+        "--windows-gpu",
+        help="Exact name of the verified replay GPU on multi-adapter PCs",
+    )
+    parser.add_argument(
         "--windows-counter",
         type=Path,
         help="Diagnostic executable from scripts/windows/native.py",
@@ -145,6 +180,13 @@ def main():
     args = parser.parse_args()
     if args.runs < 11:
         parser.error("Use at least 11 independent runs")
+    host = {
+        "os": platform.system(),
+        "architecture": platform.machine(),
+        "python": sys.version.split()[0],
+    }
+    if host["os"] == "Windows" and not args.compare_only:
+        host.update(windows_hardware(args.windows_gpu))
     out = args.out.resolve()
     out.mkdir(parents=True, exist_ok=True)
     samples = (
@@ -244,14 +286,7 @@ def main():
             flush=True,
         )
     write(out / "pickers.json", results)
-    write(
-        out / "platform.json",
-        {
-            "os": platform.system(),
-            "architecture": platform.machine(),
-            "python": sys.version.split()[0],
-        },
-    )
+    write(out / "platform.json", host)
 
 
 if __name__ == "__main__":

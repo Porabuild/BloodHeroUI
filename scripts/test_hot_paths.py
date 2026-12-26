@@ -4,8 +4,12 @@
 import re
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 import yaml
+from frame_bench import host_samples
+from measure import windows_hardware
+from performance_report import windows_backend
 
 ROOT = Path(__file__).resolve().parents[1]
 COMPONENTS = ROOT / "packages/components"
@@ -111,6 +115,37 @@ def cache_problems(config):
 
 
 class Regressions(unittest.TestCase):
+    def test_windows_adapter_selection(self):
+        adapters = [
+            {"Name": "Integrated", "DriverVersion": "1"},
+            {"Name": "Discrete", "DriverVersion": "2"},
+        ]
+        with patch("measure.run", side_effect=lambda cmd: {"adapters": adapters}):
+            for name in (None, "Unknown"):
+                with self.assertRaises(ValueError):
+                    windows_hardware(name)
+            self.assertEqual(
+                windows_hardware("Discrete"), {"gpu": "Discrete", "driver": "2"}
+            )
+
+    def test_windows_hardware_traces(self):
+        hardware = {
+            "os": "Windows",
+            "architecture": "AMD64",
+            "cpu": "CPU",
+            "gpu": "GPU",
+        }
+        sample = "hero gpu: backend=d3d12 submit_us=1 fence_us=2\n"
+        warp = sample.replace("d3d12", "warp")
+        with self.assertRaises(ValueError):
+            host_samples(sample * 2 + warp, 1)
+        source, _ = host_samples(sample * 3, 1)
+        frames = [{"native_source": source}]
+        self.assertEqual(windows_backend(hardware, frames), "D3D12 · GPU · CPU")
+        for invalid in ({}, {"native_source": host_samples(warp * 3, 1)[0]}):
+            with self.assertRaises(ValueError):
+                windows_backend(hardware, [*frames, invalid])
+
     def test_virtual_rows(self):
         combined = "\n".join((COMPONENTS / file).read_text() for file in SOURCES)
         self.assertEqual(problems(combined), [])

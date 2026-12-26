@@ -9,7 +9,15 @@ from statistics import median
 
 from frame_bench import CASES, describe, distribution, host_samples
 from measure import summarize
-from performance_report import CONTROLS, LABELS, ROOT, markdown, pooled
+from performance_report import (
+    CONTROLS,
+    LABELS,
+    ROOT,
+    markdown,
+    pooled,
+    windows_backend,
+    windows_hardware,
+)
 
 DATA = ROOT / "docs/evidence/measurements.json.gz"
 COLUMNS = [
@@ -41,10 +49,17 @@ def read(path):
     return json.loads(path.read_text(encoding="utf-8"))
 
 
-def pack(root):
+def unpack(path):
+    with gzip.open(path, "rb") as source:
+        return json.loads(source.read(16 * 1024 * 1024))
+
+
+def pack(root, update_windows=False):
     # Include only explicit fields. Full GUI traces can carry paths, text and identifiers.
     contents = {"frame_columns": COLUMNS, "redraw_columns": REPEATS, "hosts": {}}
-    for name in LABELS:
+    if update_windows:
+        contents = unpack(DATA)
+    for name in ("windows",) if update_windows else LABELS:
         folder = root / name
         redraws = folder / "measure"
         frames = {}
@@ -98,6 +113,8 @@ def pack(root):
                 [r[col] for col in REPEATS] for r in read(redraws / "samples.json")
             ],
         }
+        if name == "windows":
+            contents["hosts"][name]["hardware"] = windows_hardware(folder)
     return contents
 
 
@@ -108,13 +125,23 @@ def expand(rows):
     ]
 
 
-def verify(contents, reports):
+def verify(contents, reports, *, archived_vm=False):
     if set(contents["hosts"]) != {report["id"] for report in reports}:
         raise ValueError("Host inventory differs")
     if contents["frame_columns"] != COLUMNS or contents["redraw_columns"] != REPEATS:
         raise ValueError("Unexpected counter schema")
     for report in reports:
         data = contents["hosts"][report["id"]]
+        if report["id"] == "windows":
+            if archived_vm:
+                assert all(
+                    f["native_source"] == "D3D12 WARP fence" for f in report["frames"]
+                )
+            else:
+                assert report["hardware"] == data["hardware"]
+                assert report["backend"] == windows_backend(
+                    data["hardware"], report["frames"]
+                )
         samples = [dict(zip(REPEATS, row, strict=True)) for row in data["redraws"]]
         assert len(samples) % 36 == 0 and len(samples) // 36 >= 11
         redraws = summarize(samples, len(samples) // 36)
@@ -199,22 +226,30 @@ def verify(contents, reports):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
+        "--update-windows",
+        action="store_true",
+        help="Replace only Windows counters in the archive",
+    )
+    parser.add_argument(
         "--archive",
         type=Path,
         help="Pack fresh per-host counters after generating the report",
     )
     args = parser.parse_args()
+    if args.update_windows and not args.archive:
+        parser.error("--update-windows requires --archive")
     reports = read(ROOT / "docs/performance.json")
     if __debug__ is False or [r["id"] for r in reports] != list(LABELS):
         raise SystemExit("Require ordinary Python assertions and all three platforms")
     if markdown(reports) != (ROOT / "docs/performance.md").read_text(encoding="utf-8"):
         raise SystemExit("Regenerate the published tables from the release counters")
+    vm = unpack(DATA.with_name("windows-vm.json.gz"))
+    print("Archived Windows VM")
+    verify(vm, [vm["report"]], archived_vm=True)
     if args.archive:
-        data = pack(args.archive)
+        data = pack(args.archive, args.update_windows)
         verify(data, reports)
         payload = json.dumps(data, separators=(",", ":")).encode()
         DATA.write_bytes(gzip.compress(payload, mtime=0))
     else:
-        with gzip.open(DATA, "rb") as source:
-            data = json.loads(source.read(16 * 1024 * 1024))
-        verify(data, reports)
+        verify(unpack(DATA), reports)

@@ -10,7 +10,7 @@ from frame_bench import describe, distribution
 ROOT = Path(__file__).resolve().parents[1]
 LABELS = {
     "macos": ("macOS", "Metal · Apple Silicon"),
-    "windows": ("Windows x64", "D3D12 · WARP · x64 on ARM64 · SwiftVM"),
+    "windows": ("Windows x64", "D3D12"),
     "linux": ("Ubuntu ARM64", "Vulkan · llvmpipe · SwiftVM"),
 }
 CONTROLS = {
@@ -62,13 +62,52 @@ def replay_totals(folder, timings, fps):
     return pooled(active, fps)
 
 
-def render(root):
+def windows_hardware(folder):
+    platform = json.loads(
+        (folder / "measure/platform.json").read_text(encoding="utf-8")
+    )
+    return {
+        key: platform[key]
+        for key in (
+            "os",
+            "architecture",
+            "cpu",
+            "gpu",
+            "driver",
+            "ram_bytes",
+            "windows",
+        )
+    }
+
+
+def windows_backend(hardware, timings):
+    if hardware["os"] != "Windows" or hardware["architecture"] != "AMD64":
+        raise ValueError("Expected a Windows x86-64 capture")
+    if any(r.get("native_source") != "D3D12 hardware fence" for r in timings):
+        raise ValueError("Physical Windows requires hardware D3D12 for every replay")
+    return f"D3D12 · {hardware['gpu']} · {hardware['cpu'].removesuffix(' Processor')}"
+
+
+def render(root, update_windows=False):
     reports = []
+    if update_windows:
+        previous = json.loads(
+            (ROOT / "docs/performance.json").read_text(encoding="utf-8")
+        )
+        preserved = {r["id"]: r for r in previous}
     for id, (name, backend) in LABELS.items():
+        if update_windows and id != "windows":
+            reports.append(preserved[id])
+            continue
         folder = root / id
         if not (folder / "motion/pacing.json").is_file():
             continue
         timings = json.loads((folder / "motion/pacing.json").read_text())
+        metadata = {}
+        if id == "windows":
+            hardware = windows_hardware(folder)
+            backend = windows_backend(hardware, timings)
+            metadata["hardware"] = hardware
         data = json.loads((folder / "measure/pickers.json").read_text())
         expected = {(kind, size) for kind in CONTROLS for size in (50, 200, 1000)}
         if {(r["name"], r["rows"]) for r in data} != expected or len(data) != 18:
@@ -122,6 +161,8 @@ def render(root):
                 raise ValueError("Native telemetry mismatch")
         comparison = None
         stock = folder / "stock/pacing.json"
+        if id == "windows" and not stock.is_file():
+            raise ValueError("Missing stock Windows replay")
         if stock.is_file():
             original = json.loads(stock.read_text())
             comparison = []
@@ -150,6 +191,7 @@ def render(root):
                 "id": id,
                 "name": name,
                 "backend": backend,
+                **metadata,
                 "pickers": pickers,
                 "frames": timings,
                 "totals": [replay_totals(folder, timings, fps) for fps in (60, 120)],
@@ -197,9 +239,14 @@ def markdown(reports):
         "",
     ]
     for report in reports:
+        lines += ["## " + report["name"] + " · " + report["backend"], ""]
+        if "hardware" in report:
+            hw = report["hardware"]
+            lines += [
+                f"Physical Windows {hw['windows']} · {hw['ram_bytes'] / 2**30:g} GiB RAM · driver {hw['driver']}.",
+                "",
+            ]
         lines += [
-            "## " + report["name"] + " · " + report["backend"],
-            "",
             "### Picker redraws",
             "",
             "| Control | Rows | Median µs | Min–max µs | Allocs/iter | Peak heap MiB | Peak RSS MiB | Exit live B |",
@@ -266,13 +313,18 @@ if __name__ == "__main__":
     parser.add_argument("source", type=Path)
     parser.add_argument("--site", type=Path)
     parser.add_argument(
+        "--update-windows",
+        action="store_true",
+        help="Keep the published Mac and Linux results",
+    )
+    parser.add_argument(
         "--complete",
         action="store_true",
         help="Require all platforms and internal waits",
     )
     args = parser.parse_args()
-    reports = render(args.source)
-    if args.complete and (
+    reports = render(args.source, args.update_windows)
+    if (args.complete or args.update_windows) and (
         len(reports) != 3
         or any(not r.get("native_wait_ms") for host in reports for r in host["frames"])
     ):
@@ -280,8 +332,12 @@ if __name__ == "__main__":
     if not reports:
         raise SystemExit("No measured hosts")
     body = json.dumps(reports, indent=2, ensure_ascii=False) + "\n"
-    (ROOT / "docs/performance.md").write_text(markdown(reports))
-    (ROOT / "docs/performance.json").write_text(body)
+    (ROOT / "docs/performance.md").write_text(
+        markdown(reports), encoding="utf-8", newline="\n"
+    )
+    (ROOT / "docs/performance.json").write_text(body, encoding="utf-8", newline="\n")
     if args.site:
-        (args.site / "app/bloodheroui/performance.json").write_text(body)
+        (args.site / "app/bloodheroui/performance.json").write_text(
+            body, encoding="utf-8", newline="\n"
+        )
     print("Measured hosts", ", ".join(r["name"] for r in reports))
