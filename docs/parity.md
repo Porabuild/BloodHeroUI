@@ -8,7 +8,7 @@ Mean absolute error (MAE) is the mean absolute difference per RGB channel on a 0
 
 | Group | Scenes | Paired images | Median MAE | Foreground MAE | Mask IoU | Identical |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| Shell | 25 | 50 | 11.819 | 26.638 | 0.489 | 0 |
+| Shell | 25 | 50 | 11.819 | 26.628 | 0.489 | 0 |
 | Tile | 69 | 138 | 0.918 | 21.818 | 0.782 | 0 |
 | State | 18 | 36 | 3.834 | 25.143 | 0.791 | 0 |
 | Focused | 70 | 140 | 2.103 | 40.227 | 0.377 | 0 |
@@ -147,4 +147,4 @@ Mean absolute error (MAE) is the mean absolute difference per RGB channel on a 0
 
 The [standalone applications](https://porabuild.com/bloodheroui/docs/examples) are hello, form, theme_switch and workspace. Their 18 named views produce 36 native light and dark captures.
 
-The browser gate exercises 85 explicit live flags and their reversals, verifies the presence of all 245 Lucide symbols across 14 pages, and checks each of six theme presets in both appearances. See [the Wasm checks](../scripts/check_wasm.mjs) and [cross-platform icon masks](evidence/icon-masks.json).
+The browser gate exercises 85 explicit live flags and their reversals, verifies the presence of all 245 Lucide symbols across 14 pages, and checks all seven theme presets in both appearances. It checks Blood Red at startup and on every website scene. See [the Wasm checks](../scripts/check_wasm.mjs) and [cross-platform icon masks](evidence/icon-masks.json).

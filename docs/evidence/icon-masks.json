@@ -1,18 +1,5 @@
 [
   {
-    "other": "linux",
-    "theme": "light",
-    "scale": 1,
-    "count": 245,
-    "mean_iou": 1.0,
-    "min_iou": [
-      1.0,
-      "Activity"
-    ],
-    "mean_channel_error": 0.00213,
-    "max_channel_error": 2
-  },
-  {
     "other": "windows",
     "theme": "light",
     "scale": 1,
@@ -28,14 +15,14 @@
   {
     "other": "linux",
     "theme": "light",
-    "scale": 2,
+    "scale": 1,
     "count": 245,
-    "mean_iou": 0.99999,
+    "mean_iou": 1.0,
     "min_iou": [
-      0.9982847341337907,
-      "Star"
+      1.0,
+      "Activity"
     ],
-    "mean_channel_error": 0.00162,
+    "mean_channel_error": 0.00213,
     "max_channel_error": 2
   },
   {
@@ -53,15 +40,15 @@
   },
   {
     "other": "linux",
-    "theme": "dark",
-    "scale": 1,
+    "theme": "light",
+    "scale": 2,
     "count": 245,
-    "mean_iou": 0.99995,
+    "mean_iou": 0.99999,
     "min_iou": [
-      0.9872611464968153,
-      "Scissors"
+      0.9982847341337907,
+      "Star"
     ],
-    "mean_channel_error": 0.00746,
+    "mean_channel_error": 0.00162,
     "max_channel_error": 2
   },
   {
@@ -80,14 +67,14 @@
   {
     "other": "linux",
     "theme": "dark",
-    "scale": 2,
+    "scale": 1,
     "count": 245,
-    "mean_iou": 1.0,
+    "mean_iou": 0.99995,
     "min_iou": [
-      1.0,
-      "Activity"
+      0.9872611464968153,
+      "Scissors"
     ],
-    "mean_channel_error": 0.00155,
+    "mean_channel_error": 0.00746,
     "max_channel_error": 2
   },
   {
@@ -102,5 +89,18 @@
     ],
     "mean_channel_error": 0.00033,
     "max_channel_error": 1
+  },
+  {
+    "other": "linux",
+    "theme": "dark",
+    "scale": 2,
+    "count": 245,
+    "mean_iou": 1.0,
+    "min_iou": [
+      1.0,
+      "Activity"
+    ],
+    "mean_channel_error": 0.00155,
+    "max_channel_error": 2
   }
 ]

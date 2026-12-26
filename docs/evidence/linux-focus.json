@@ -5,6 +5,7 @@
       "Tab"
     ],
     "mode": "light",
+    "accent": "default-blue",
     "scale": 1,
     "ring": {
       "x": 22.289062,
@@ -25,6 +26,7 @@
       "Tab"
     ],
     "mode": "light",
+    "accent": "default-blue",
     "scale": 1,
     "ring": {
       "x": 198.0,
@@ -45,6 +47,7 @@
       "Tab"
     ],
     "mode": "light",
+    "accent": "default-blue",
     "scale": 1,
     "ring": {
       "x": 237.0,
@@ -65,6 +68,7 @@
       "Tab"
     ],
     "mode": "light",
+    "accent": "default-blue",
     "scale": 1,
     "ring": {
       "x": 247.07031,
@@ -85,6 +89,7 @@
       "Tab"
     ],
     "mode": "light",
+    "accent": "default-blue",
     "scale": 1,
     "ring": {
       "x": 203.0,
@@ -105,6 +110,7 @@
       "Tab"
     ],
     "mode": "light",
+    "accent": "default-blue",
     "scale": 1,
     "ring": {
       "x": 126.0,
@@ -125,6 +131,7 @@
       "Tab"
     ],
     "mode": "light",
+    "accent": "default-blue",
     "scale": 1,
     "ring": {
       "x": 183.0,
@@ -146,6 +153,7 @@
       "ArrowDown"
     ],
     "mode": "light",
+    "accent": "default-blue",
     "scale": 1,
     "ring": {
       "x": 183.0,
@@ -167,6 +175,7 @@
       "End"
     ],
     "mode": "light",
+    "accent": "default-blue",
     "scale": 1,
     "ring": {
       "x": 183.0,
@@ -187,6 +196,7 @@
       "Tab"
     ],
     "mode": "dark",
+    "accent": "default-blue",
     "scale": 1,
     "ring": {
       "x": 22.289062,
@@ -207,6 +217,7 @@
       "Tab"
     ],
     "mode": "dark",
+    "accent": "default-blue",
     "scale": 1,
     "ring": {
       "x": 198.0,
@@ -227,6 +238,7 @@
       "Tab"
     ],
     "mode": "dark",
+    "accent": "default-blue",
     "scale": 1,
     "ring": {
       "x": 237.0,
@@ -247,6 +259,7 @@
       "Tab"
     ],
     "mode": "dark",
+    "accent": "default-blue",
     "scale": 1,
     "ring": {
       "x": 247.07031,
@@ -267,6 +280,7 @@
       "Tab"
     ],
     "mode": "dark",
+    "accent": "default-blue",
     "scale": 1,
     "ring": {
       "x": 203.0,
@@ -287,6 +301,7 @@
       "Tab"
     ],
     "mode": "dark",
+    "accent": "default-blue",
     "scale": 1,
     "ring": {
       "x": 126.0,
@@ -307,6 +322,7 @@
       "Tab"
     ],
     "mode": "dark",
+    "accent": "default-blue",
     "scale": 1,
     "ring": {
       "x": 183.0,
@@ -328,6 +344,7 @@
       "ArrowDown"
     ],
     "mode": "dark",
+    "accent": "default-blue",
     "scale": 1,
     "ring": {
       "x": 183.0,
@@ -349,6 +366,7 @@
       "End"
     ],
     "mode": "dark",
+    "accent": "default-blue",
     "scale": 1,
     "ring": {
       "x": 183.0,
@@ -369,6 +387,7 @@
       "Tab"
     ],
     "mode": "light",
+    "accent": "default-blue",
     "scale": 2,
     "ring": {
       "x": 22.234375,
@@ -389,6 +408,7 @@
       "Tab"
     ],
     "mode": "light",
+    "accent": "default-blue",
     "scale": 2,
     "ring": {
       "x": 198.0,
@@ -409,6 +429,7 @@
       "Tab"
     ],
     "mode": "light",
+    "accent": "default-blue",
     "scale": 2,
     "ring": {
       "x": 237.0,
@@ -429,6 +450,7 @@
       "Tab"
     ],
     "mode": "light",
+    "accent": "default-blue",
     "scale": 2,
     "ring": {
       "x": 247.03516,
@@ -449,6 +471,7 @@
       "Tab"
     ],
     "mode": "light",
+    "accent": "default-blue",
     "scale": 2,
     "ring": {
       "x": 203.0,
@@ -469,6 +492,7 @@
       "Tab"
     ],
     "mode": "light",
+    "accent": "default-blue",
     "scale": 2,
     "ring": {
       "x": 126.0,
@@ -489,6 +513,7 @@
       "Tab"
     ],
     "mode": "light",
+    "accent": "default-blue",
     "scale": 2,
     "ring": {
       "x": 183.0,
@@ -510,6 +535,7 @@
       "ArrowDown"
     ],
     "mode": "light",
+    "accent": "default-blue",
     "scale": 2,
     "ring": {
       "x": 183.0,
@@ -531,6 +557,7 @@
       "End"
     ],
     "mode": "light",
+    "accent": "default-blue",
     "scale": 2,
     "ring": {
       "x": 183.0,
@@ -551,6 +578,7 @@
       "Tab"
     ],
     "mode": "dark",
+    "accent": "default-blue",
     "scale": 2,
     "ring": {
       "x": 22.234375,
@@ -571,6 +599,7 @@
       "Tab"
     ],
     "mode": "dark",
+    "accent": "default-blue",
     "scale": 2,
     "ring": {
       "x": 198.0,
@@ -591,6 +620,7 @@
       "Tab"
     ],
     "mode": "dark",
+    "accent": "default-blue",
     "scale": 2,
     "ring": {
       "x": 237.0,
@@ -611,6 +641,7 @@
       "Tab"
     ],
     "mode": "dark",
+    "accent": "default-blue",
     "scale": 2,
     "ring": {
       "x": 247.03516,
@@ -631,6 +662,7 @@
       "Tab"
     ],
     "mode": "dark",
+    "accent": "default-blue",
     "scale": 2,
     "ring": {
       "x": 203.0,
@@ -651,6 +683,7 @@
       "Tab"
     ],
     "mode": "dark",
+    "accent": "default-blue",
     "scale": 2,
     "ring": {
       "x": 126.0,
@@ -671,6 +704,7 @@
       "Tab"
     ],
     "mode": "dark",
+    "accent": "default-blue",
     "scale": 2,
     "ring": {
       "x": 183.0,
@@ -692,6 +726,7 @@
       "ArrowDown"
     ],
     "mode": "dark",
+    "accent": "default-blue",
     "scale": 2,
     "ring": {
       "x": 183.0,
@@ -713,6 +748,7 @@
       "End"
     ],
     "mode": "dark",
+    "accent": "default-blue",
     "scale": 2,
     "ring": {
       "x": 183.0,

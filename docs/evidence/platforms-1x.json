@@ -88,7 +88,7 @@
       "median_mae": 6.8008,
       "median_mask_iou": 0.7518,
       "identical": 0,
-      "maximum_mae": 9.7158,
+      "maximum_mae": 9.6983,
       "maximum_file": "overview-dark.png"
     },
     {
@@ -127,8 +127,8 @@
       "pair": "macos-windows",
       "scene": "overview",
       "appearance": "light",
-      "mae": 8.4001,
-      "foreground_mae": 17.3605,
+      "mae": 8.3826,
+      "foreground_mae": 17.3242,
       "mask_iou": 0.8023,
       "identical": false
     },
@@ -136,8 +136,8 @@
       "pair": "macos-windows",
       "scene": "overview",
       "appearance": "dark",
-      "mae": 9.0226,
-      "foreground_mae": 18.7049,
+      "mae": 9.005,
+      "foreground_mae": 18.6685,
       "mask_iou": 0.7978,
       "identical": false
     },
@@ -3403,8 +3403,8 @@
       "pair": "macos-linux",
       "scene": "overview",
       "appearance": "light",
-      "mae": 6.5973,
-      "foreground_mae": 14.0479,
+      "mae": 6.5998,
+      "foreground_mae": 14.0533,
       "mask_iou": 0.8998,
       "identical": false
     },
@@ -3412,8 +3412,8 @@
       "pair": "macos-linux",
       "scene": "overview",
       "appearance": "dark",
-      "mae": 6.5609,
-      "foreground_mae": 14.0221,
+      "mae": 6.5634,
+      "foreground_mae": 14.0275,
       "mask_iou": 0.9013,
       "identical": false
     },
@@ -6679,8 +6679,8 @@
       "pair": "windows-linux",
       "scene": "overview",
       "appearance": "light",
-      "mae": 9.2145,
-      "foreground_mae": 19.1099,
+      "mae": 9.1971,
+      "foreground_mae": 19.0738,
       "mask_iou": 0.8042,
       "identical": false
     },
@@ -6688,8 +6688,8 @@
       "pair": "windows-linux",
       "scene": "overview",
       "appearance": "dark",
-      "mae": 9.7158,
-      "foreground_mae": 20.1592,
+      "mae": 9.6983,
+      "foreground_mae": 20.1229,
       "mask_iou": 0.8002,
       "identical": false
     },

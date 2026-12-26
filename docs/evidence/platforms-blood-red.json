@@ -1,0 +1,482 @@
+[
+  {
+    "pair": "macos-windows",
+    "scale": 1,
+    "file": "focused-button-dark.png",
+    "mae": 2.9272,
+    "foreground": 26.3202,
+    "mask": 0.8231
+  },
+  {
+    "pair": "macos-windows",
+    "scale": 1,
+    "file": "focused-button-light.png",
+    "mae": 3.0182,
+    "foreground": 27.3999,
+    "mask": 0.8089
+  },
+  {
+    "pair": "macos-windows",
+    "scale": 1,
+    "file": "focused-theme-preview-dark.png",
+    "mae": 5.2672,
+    "foreground": 8.2738,
+    "mask": 0.9668
+  },
+  {
+    "pair": "macos-windows",
+    "scale": 1,
+    "file": "focused-theme-preview-light.png",
+    "mae": 6.238,
+    "foreground": 9.7956,
+    "mask": 0.9447
+  },
+  {
+    "pair": "macos-windows",
+    "scale": 1,
+    "file": "overview-dark.png",
+    "mae": 8.7103,
+    "foreground": 18.0523,
+    "mask": 0.797
+  },
+  {
+    "pair": "macos-windows",
+    "scale": 1,
+    "file": "overview-light.png",
+    "mae": 8.876,
+    "foreground": 18.3423,
+    "mask": 0.8015
+  },
+  {
+    "pair": "macos-windows",
+    "scale": 1,
+    "file": "state-colorpicker-open-dark.png",
+    "mae": 0.8622,
+    "foreground": 2.3805,
+    "mask": 0.9901
+  },
+  {
+    "pair": "macos-windows",
+    "scale": 1,
+    "file": "state-colorpicker-open-light.png",
+    "mae": 0.8243,
+    "foreground": 2.2074,
+    "mask": 0.9903
+  },
+  {
+    "pair": "macos-windows",
+    "scale": 1,
+    "file": "tile-heroicon-dark.png",
+    "mae": 1.0184,
+    "foreground": 2.34,
+    "mask": 1.0
+  },
+  {
+    "pair": "macos-windows",
+    "scale": 1,
+    "file": "tile-heroicon-light.png",
+    "mae": 1.3207,
+    "foreground": 3.1326,
+    "mask": 1.0
+  },
+  {
+    "pair": "macos-linux",
+    "scale": 1,
+    "file": "focused-button-dark.png",
+    "mae": 3.4512,
+    "foreground": 28.7474,
+    "mask": 0.7946
+  },
+  {
+    "pair": "macos-linux",
+    "scale": 1,
+    "file": "focused-button-light.png",
+    "mae": 3.5887,
+    "foreground": 30.3028,
+    "mask": 0.7866
+  },
+  {
+    "pair": "macos-linux",
+    "scale": 1,
+    "file": "focused-theme-preview-dark.png",
+    "mae": 4.5992,
+    "foreground": 7.4214,
+    "mask": 0.9931
+  },
+  {
+    "pair": "macos-linux",
+    "scale": 1,
+    "file": "focused-theme-preview-light.png",
+    "mae": 5.2534,
+    "foreground": 8.4823,
+    "mask": 0.9731
+  },
+  {
+    "pair": "macos-linux",
+    "scale": 1,
+    "file": "overview-dark.png",
+    "mae": 6.5141,
+    "foreground": 13.9168,
+    "mask": 0.9001
+  },
+  {
+    "pair": "macos-linux",
+    "scale": 1,
+    "file": "overview-light.png",
+    "mae": 6.8971,
+    "foreground": 14.6807,
+    "mask": 0.8983
+  },
+  {
+    "pair": "macos-linux",
+    "scale": 1,
+    "file": "state-colorpicker-open-dark.png",
+    "mae": 0.9976,
+    "foreground": 2.7435,
+    "mask": 0.9873
+  },
+  {
+    "pair": "macos-linux",
+    "scale": 1,
+    "file": "state-colorpicker-open-light.png",
+    "mae": 1.0048,
+    "foreground": 2.6673,
+    "mask": 0.9888
+  },
+  {
+    "pair": "macos-linux",
+    "scale": 1,
+    "file": "tile-heroicon-dark.png",
+    "mae": 0.7968,
+    "foreground": 1.8308,
+    "mask": 1.0
+  },
+  {
+    "pair": "macos-linux",
+    "scale": 1,
+    "file": "tile-heroicon-light.png",
+    "mae": 0.9381,
+    "foreground": 2.2249,
+    "mask": 1.0
+  },
+  {
+    "pair": "windows-linux",
+    "scale": 1,
+    "file": "focused-button-dark.png",
+    "mae": 4.1849,
+    "foreground": 34.154,
+    "mask": 0.719
+  },
+  {
+    "pair": "windows-linux",
+    "scale": 1,
+    "file": "focused-button-light.png",
+    "mae": 4.3486,
+    "foreground": 36.0109,
+    "mask": 0.7096
+  },
+  {
+    "pair": "windows-linux",
+    "scale": 1,
+    "file": "focused-theme-preview-dark.png",
+    "mae": 6.0654,
+    "foreground": 9.5276,
+    "mask": 0.9735
+  },
+  {
+    "pair": "windows-linux",
+    "scale": 1,
+    "file": "focused-theme-preview-light.png",
+    "mae": 7.1753,
+    "foreground": 11.2422,
+    "mask": 0.9543
+  },
+  {
+    "pair": "windows-linux",
+    "scale": 1,
+    "file": "overview-dark.png",
+    "mae": 9.4236,
+    "foreground": 19.5438,
+    "mask": 0.799
+  },
+  {
+    "pair": "windows-linux",
+    "scale": 1,
+    "file": "overview-light.png",
+    "mae": 9.7541,
+    "foreground": 20.2203,
+    "mask": 0.8028
+  },
+  {
+    "pair": "windows-linux",
+    "scale": 1,
+    "file": "state-colorpicker-open-dark.png",
+    "mae": 1.1058,
+    "foreground": 3.0412,
+    "mask": 0.9859
+  },
+  {
+    "pair": "windows-linux",
+    "scale": 1,
+    "file": "state-colorpicker-open-light.png",
+    "mae": 1.0533,
+    "foreground": 2.7973,
+    "mask": 0.9875
+  },
+  {
+    "pair": "windows-linux",
+    "scale": 1,
+    "file": "tile-heroicon-dark.png",
+    "mae": 1.039,
+    "foreground": 2.3872,
+    "mask": 1.0
+  },
+  {
+    "pair": "windows-linux",
+    "scale": 1,
+    "file": "tile-heroicon-light.png",
+    "mae": 1.2032,
+    "foreground": 2.8538,
+    "mask": 1.0
+  },
+  {
+    "pair": "macos-windows",
+    "scale": 2,
+    "file": "focused-button-dark.png",
+    "mae": 3.0675,
+    "foreground": 28.2059,
+    "mask": 0.8139
+  },
+  {
+    "pair": "macos-windows",
+    "scale": 2,
+    "file": "focused-button-light.png",
+    "mae": 3.1691,
+    "foreground": 29.2824,
+    "mask": 0.8038
+  },
+  {
+    "pair": "macos-windows",
+    "scale": 2,
+    "file": "focused-theme-preview-dark.png",
+    "mae": 5.3068,
+    "foreground": 8.3372,
+    "mask": 0.9637
+  },
+  {
+    "pair": "macos-windows",
+    "scale": 2,
+    "file": "focused-theme-preview-light.png",
+    "mae": 6.3419,
+    "foreground": 9.9543,
+    "mask": 0.9513
+  },
+  {
+    "pair": "macos-windows",
+    "scale": 2,
+    "file": "overview-dark.png",
+    "mae": 8.7658,
+    "foreground": 18.4269,
+    "mask": 0.8078
+  },
+  {
+    "pair": "macos-windows",
+    "scale": 2,
+    "file": "overview-light.png",
+    "mae": 8.9473,
+    "foreground": 18.7639,
+    "mask": 0.8057
+  },
+  {
+    "pair": "macos-windows",
+    "scale": 2,
+    "file": "state-colorpicker-open-dark.png",
+    "mae": 0.8348,
+    "foreground": 2.3106,
+    "mask": 0.9913
+  },
+  {
+    "pair": "macos-windows",
+    "scale": 2,
+    "file": "state-colorpicker-open-light.png",
+    "mae": 0.8115,
+    "foreground": 2.1753,
+    "mask": 0.9915
+  },
+  {
+    "pair": "macos-windows",
+    "scale": 2,
+    "file": "tile-heroicon-dark.png",
+    "mae": 1.13,
+    "foreground": 2.6328,
+    "mask": 1.0
+  },
+  {
+    "pair": "macos-windows",
+    "scale": 2,
+    "file": "tile-heroicon-light.png",
+    "mae": 1.428,
+    "foreground": 3.3424,
+    "mask": 1.0
+  },
+  {
+    "pair": "macos-linux",
+    "scale": 2,
+    "file": "focused-button-dark.png",
+    "mae": 3.5243,
+    "foreground": 30.3324,
+    "mask": 0.7982
+  },
+  {
+    "pair": "macos-linux",
+    "scale": 2,
+    "file": "focused-button-light.png",
+    "mae": 3.6718,
+    "foreground": 31.8283,
+    "mask": 0.7919
+  },
+  {
+    "pair": "macos-linux",
+    "scale": 2,
+    "file": "focused-theme-preview-dark.png",
+    "mae": 4.4727,
+    "foreground": 7.2909,
+    "mask": 1.0
+  },
+  {
+    "pair": "macos-linux",
+    "scale": 2,
+    "file": "focused-theme-preview-light.png",
+    "mae": 5.1963,
+    "foreground": 8.4773,
+    "mask": 0.9912
+  },
+  {
+    "pair": "macos-linux",
+    "scale": 2,
+    "file": "overview-dark.png",
+    "mae": 6.0658,
+    "foreground": 13.2223,
+    "mask": 0.9245
+  },
+  {
+    "pair": "macos-linux",
+    "scale": 2,
+    "file": "overview-light.png",
+    "mae": 6.3664,
+    "foreground": 13.8623,
+    "mask": 0.9229
+  },
+  {
+    "pair": "macos-linux",
+    "scale": 2,
+    "file": "state-colorpicker-open-dark.png",
+    "mae": 1.0967,
+    "foreground": 3.0221,
+    "mask": 0.9868
+  },
+  {
+    "pair": "macos-linux",
+    "scale": 2,
+    "file": "state-colorpicker-open-light.png",
+    "mae": 1.079,
+    "foreground": 2.8674,
+    "mask": 0.9889
+  },
+  {
+    "pair": "macos-linux",
+    "scale": 2,
+    "file": "tile-heroicon-dark.png",
+    "mae": 0.898,
+    "foreground": 2.0922,
+    "mask": 1.0
+  },
+  {
+    "pair": "macos-linux",
+    "scale": 2,
+    "file": "tile-heroicon-light.png",
+    "mae": 0.9447,
+    "foreground": 2.2111,
+    "mask": 1.0
+  },
+  {
+    "pair": "windows-linux",
+    "scale": 2,
+    "file": "focused-button-dark.png",
+    "mae": 4.3571,
+    "foreground": 36.3491,
+    "mask": 0.7059
+  },
+  {
+    "pair": "windows-linux",
+    "scale": 2,
+    "file": "focused-button-light.png",
+    "mae": 4.5505,
+    "foreground": 38.2426,
+    "mask": 0.7015
+  },
+  {
+    "pair": "windows-linux",
+    "scale": 2,
+    "file": "focused-theme-preview-dark.png",
+    "mae": 6.3975,
+    "foreground": 10.0507,
+    "mask": 0.9638
+  },
+  {
+    "pair": "windows-linux",
+    "scale": 2,
+    "file": "focused-theme-preview-light.png",
+    "mae": 7.5581,
+    "foreground": 11.8712,
+    "mask": 0.9565
+  },
+  {
+    "pair": "windows-linux",
+    "scale": 2,
+    "file": "overview-dark.png",
+    "mae": 9.7939,
+    "foreground": 20.3971,
+    "mask": 0.7975
+  },
+  {
+    "pair": "windows-linux",
+    "scale": 2,
+    "file": "overview-light.png",
+    "mae": 10.0985,
+    "foreground": 21.0196,
+    "mask": 0.7967
+  },
+  {
+    "pair": "windows-linux",
+    "scale": 2,
+    "file": "state-colorpicker-open-dark.png",
+    "mae": 1.1404,
+    "foreground": 3.145,
+    "mask": 0.9869
+  },
+  {
+    "pair": "windows-linux",
+    "scale": 2,
+    "file": "state-colorpicker-open-light.png",
+    "mae": 1.0736,
+    "foreground": 2.8546,
+    "mask": 0.989
+  },
+  {
+    "pair": "windows-linux",
+    "scale": 2,
+    "file": "tile-heroicon-dark.png",
+    "mae": 1.2988,
+    "foreground": 3.026,
+    "mask": 1.0
+  },
+  {
+    "pair": "windows-linux",
+    "scale": 2,
+    "file": "tile-heroicon-light.png",
+    "mae": 1.5391,
+    "foreground": 3.6026,
+    "mask": 1.0
+  }
+]

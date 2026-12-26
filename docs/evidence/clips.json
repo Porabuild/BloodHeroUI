@@ -3,6 +3,7 @@
     "name": "01-buttons",
     "scene": "buttons",
     "theme": "dark",
+    "accent": "blood-red",
     "codec_name": "h264",
     "width": 1200,
     "height": 800,
@@ -15,12 +16,12 @@
       179
     ],
     "decoded_mae": [
-      0.691,
-      0.6852,
-      0.7007,
-      0.6987
+      0.674,
+      0.6688,
+      0.6825,
+      0.6812
     ],
-    "sha256": "f661b99cee2f9dff2049c72a78d90a62529c4fa93e7839c11e4badc9629f95b4",
+    "sha256": "bb8dcd04bec343e0f3b88e094c36d010ebf3dcab3e68d10b2d21a66ea22a12bb",
     "changed_bounds": [
       [
         387,
@@ -46,6 +47,7 @@
     "name": "02-surfaces",
     "scene": "surfaces",
     "theme": "dark",
+    "accent": "blood-red",
     "codec_name": "h264",
     "width": 1200,
     "height": 800,
@@ -58,12 +60,12 @@
       179
     ],
     "decoded_mae": [
-      0.5483,
-      0.5589,
-      0.5826,
-      0.2407
+      0.5423,
+      0.5515,
+      0.5632,
+      0.2249
     ],
-    "sha256": "1e1e47a0603f14ad4e0e158702d65d1fd082c20ec823d69147a0c91eb0bed513",
+    "sha256": "99a30c3f35bc971890901267bf4cea8b26a8ea08061fbdb5c9d1092f082ebba7",
     "changed_bounds": [
       [
         249,
@@ -89,6 +91,7 @@
     "name": "03-forms-controls",
     "scene": "forms",
     "theme": "dark",
+    "accent": "blood-red",
     "codec_name": "h264",
     "width": 1200,
     "height": 800,
@@ -101,12 +104,12 @@
       179
     ],
     "decoded_mae": [
-      0.6079,
-      0.6159,
-      0.6121,
-      0.6388
+      0.599,
+      0.6044,
+      0.6007,
+      0.6222
     ],
-    "sha256": "4b2988bd273ee2c2c0c705d1fcf657eb4f63b91c5b134ebdc4d824d0450e59dd",
+    "sha256": "2293bee817e6570aecea2bef7d82673b9a57c5ef256b5e34dfa5c0b31b91f10b",
     "changed_bounds": [
       [
         23,
@@ -121,7 +124,7 @@
         738
       ],
       [
-        585,
+        705,
         284,
         872,
         738
@@ -132,6 +135,7 @@
     "name": "04-forms-inputs",
     "scene": "forms-inputs",
     "theme": "dark",
+    "accent": "blood-red",
     "codec_name": "h264",
     "width": 1200,
     "height": 800,
@@ -144,12 +148,12 @@
       179
     ],
     "decoded_mae": [
-      0.5311,
-      0.5315,
-      0.5334,
-      0.6912
+      0.517,
+      0.5169,
+      0.519,
+      0.671
     ],
-    "sha256": "1940aeda31d0b68cb00d2bfabfb3dd7dd2b31db4c1668c41fb8dc88717ae8c35",
+    "sha256": "e4c939c30d4a29599a4a4cfc8aa02de8341e55e30082d07775b4ac751497bd0d",
     "changed_bounds": [
       [
         478,
@@ -175,6 +179,7 @@
     "name": "05-navigation",
     "scene": "navigation",
     "theme": "dark",
+    "accent": "blood-red",
     "codec_name": "h264",
     "width": 1200,
     "height": 800,
@@ -187,12 +192,12 @@
       179
     ],
     "decoded_mae": [
-      0.5033,
-      0.5024,
-      0.5273,
-      0.5283
+      0.5027,
+      0.5012,
+      0.522,
+      0.5241
     ],
-    "sha256": "966697eb2dca1459adaa80a8aed1376908babfcd6d47fbb3560ff46c85736477",
+    "sha256": "32e78a18886a979dae0650b93df77e84c626be44d814e878761ceec79968b930",
     "changed_bounds": [
       [
         547,
@@ -218,6 +223,7 @@
     "name": "06-navigation-extras",
     "scene": "navigation-extras",
     "theme": "dark",
+    "accent": "blood-red",
     "codec_name": "h264",
     "width": 1200,
     "height": 800,
@@ -230,12 +236,12 @@
       179
     ],
     "decoded_mae": [
-      0.466,
-      0.4633,
-      0.4658,
-      0.4725
+      0.465,
+      0.4619,
+      0.4636,
+      0.4691
     ],
-    "sha256": "b1e2a51d97926f986faf5ce58dfe9c5f0730d76cef81136f12287971f13954e5",
+    "sha256": "7d77f564771c225adc2e89c49bc6aa45d2a83c0be7484110e11c9c4b5c5f42f3",
     "changed_bounds": [
       [
         587,
@@ -261,6 +267,7 @@
     "name": "07-overlays",
     "scene": "overlays",
     "theme": "dark",
+    "accent": "blood-red",
     "codec_name": "h264",
     "width": 1200,
     "height": 800,
@@ -273,12 +280,12 @@
       179
     ],
     "decoded_mae": [
-      0.7466,
-      0.5551,
-      0.5584,
-      0.7698
+      0.7258,
+      0.5452,
+      0.5513,
+      0.7609
     ],
-    "sha256": "96a3cda899c3b3c62eb9ab2e77b245e875c64379889ab651b0a633e759fafacd",
+    "sha256": "df6fb3225ac7e6e5834d77569f5c2ae35e8da21c1bb9af18a753c67e2c522638",
     "changed_bounds": [
       [
         0,
@@ -304,6 +311,7 @@
     "name": "08-states-theme",
     "scene": "states",
     "theme": "dark",
+    "accent": "blood-red",
     "codec_name": "h264",
     "width": 1200,
     "height": 800,
@@ -316,12 +324,12 @@
       179
     ],
     "decoded_mae": [
-      0.7874,
-      0.7157,
-      0.3572,
-      0.7654
+      0.7503,
+      0.707,
+      0.3472,
+      0.7468
     ],
-    "sha256": "8de4a826765253f09a1b4f5a3ea0a0a9d50ed4bc7505b66d17aefc1ff44908e9",
+    "sha256": "8351525371e700c712b8081ff08db83b6cc2737541614eb0fc1879ed657b6254",
     "changed_bounds": [
       [
         12,

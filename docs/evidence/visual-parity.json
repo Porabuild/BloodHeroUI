@@ -1,5 +1,6 @@
 {
   "scale": 1,
+  "accent": "default-blue",
   "rows": [
     {
       "scene": "overview",
@@ -18,8 +19,8 @@
         1200,
         800
       ],
-      "mae": 11.1628,
-      "foreground_mae": 21.7953,
+      "mae": 11.152,
+      "foreground_mae": 21.7741,
       "mask_iou": 0.6665,
       "identical": false,
       "nodes": 161,
@@ -43,8 +44,8 @@
         1200,
         800
       ],
-      "mae": 13.4956,
-      "foreground_mae": 26.2418,
+      "mae": 13.4849,
+      "foreground_mae": 26.2211,
       "mask_iou": 0.6633,
       "identical": false,
       "nodes": 161,
@@ -9107,7 +9108,7 @@
     "shell": {
       "captures": 50,
       "median_mae": 11.8193,
-      "median_foreground_mae": 26.6379,
+      "median_foreground_mae": 26.6275,
       "median_mask_iou": 0.489,
       "identical": 0
     },
