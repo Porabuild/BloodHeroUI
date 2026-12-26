@@ -1,5 +1,5 @@
 {
-  "description": "Local release builds. Published downloads are built on the tagged Actions runners and have their own SHA256SUMS.txt.",
+  "description": "Local 0.1.1 release builds with verified packages and a warm compiler store. The downloads use the tagged Actions runners and have separate SHA256SUMS.txt.",
   "toolchain": "0.0.23",
   "reference": "f2dd6fbb04daffd95c651795b37bae60c92f09c0",
   "hosts": {
@@ -9,8 +9,8 @@
           "entry": "benchmarks.main",
           "binary": "bench",
           "bytes": 2551602,
-          "seconds": 5.6492,
-          "peak_rss_bytes": 1214693376,
+          "seconds": 5.6591,
+          "peak_rss_bytes": 1220853760,
           "arch": "arm64",
           "os": "Darwin"
         },
@@ -18,8 +18,8 @@
           "entry": "checks.main",
           "binary": "checks",
           "bytes": 2303203,
-          "seconds": 4.9904,
-          "peak_rss_bytes": 1183825920,
+          "seconds": 4.6843,
+          "peak_rss_bytes": 1184563200,
           "arch": "arm64",
           "os": "Darwin"
         },
@@ -27,16 +27,16 @@
           "entry": "gallery.main",
           "binary": "blood-heroui-gallery",
           "bytes": 2932465,
-          "seconds": 7.4904,
-          "peak_rss_bytes": 1311834112,
+          "seconds": 2.3241,
+          "peak_rss_bytes": 1063256064,
           "arch": "arm64",
           "os": "Darwin"
         }
       ],
       "release": {
-        "seconds": 7.4904,
+        "seconds": 2.3241,
         "bytes": 2932465,
-        "sha256": "947fe51b772bda5e28580479f69893c29b894972023e67a30acba3e04982a1b7"
+        "sha256": "e58c20c32d1006f7b499af21b0196ca8cce544ce76ca19483e60287cc7429f0d"
       }
     },
     "windows": {
@@ -45,8 +45,8 @@
           "entry": "benchmarks.main",
           "binary": "stock-bench.exe",
           "bytes": 2384384,
-          "seconds": 15.587,
-          "peak_rss_bytes": 955723776,
+          "seconds": 14.1701,
+          "peak_rss_bytes": 966184960,
           "arch": "AMD64",
           "os": "Windows"
         },
@@ -54,8 +54,8 @@
           "entry": "gallery.main",
           "binary": "stock-gallery.exe",
           "bytes": 2841600,
-          "seconds": 19.9433,
-          "peak_rss_bytes": 1011204096,
+          "seconds": 16.1162,
+          "peak_rss_bytes": 1021112320,
           "arch": "AMD64",
           "os": "Windows"
         },
@@ -63,16 +63,16 @@
           "entry": "checks.main",
           "binary": "stock-icons.exe",
           "bytes": 2066432,
-          "seconds": 14.317,
-          "peak_rss_bytes": 944787456,
+          "seconds": 12.7128,
+          "peak_rss_bytes": 944586752,
           "arch": "AMD64",
           "os": "Windows"
         }
       ],
       "release": {
-        "seconds": 18.274,
+        "seconds": 17.678,
         "bytes": 2662400,
-        "sha256": "f295b54414ab7eada4769aba2f07539782f6572f3863588ab3c807cd0849c18e"
+        "sha256": "a1dede4f953a1de5eb27385b99949126825f4773dd7aef3211da1be60f56072b"
       }
     },
     "linux": {
@@ -81,8 +81,8 @@
           "entry": "benchmarks.main",
           "binary": "stock-bench",
           "bytes": 2561600,
-          "seconds": 6.2446,
-          "peak_rss_bytes": 994508800,
+          "seconds": 5.5081,
+          "peak_rss_bytes": 973336576,
           "arch": "aarch64",
           "os": "Linux"
         },
@@ -90,8 +90,8 @@
           "entry": "gallery.main",
           "binary": "stock-gallery",
           "bytes": 2954816,
-          "seconds": 10.3519,
-          "peak_rss_bytes": 1034952704,
+          "seconds": 7.3442,
+          "peak_rss_bytes": 1028673536,
           "arch": "aarch64",
           "os": "Linux"
         },
@@ -99,23 +99,23 @@
           "entry": "checks.main",
           "binary": "stock-icons",
           "bytes": 2299456,
-          "seconds": 5.2948,
-          "peak_rss_bytes": 950886400,
+          "seconds": 4.3356,
+          "peak_rss_bytes": 935956480,
           "arch": "aarch64",
           "os": "Linux"
         }
       ],
       "release": {
-        "seconds": 30.184,
-        "bytes": 11285680,
-        "sha256": "23f758c83ea837231673546377e6fed04aaab26a9f22bf3f57a0ec3783156b6e"
+        "seconds": 13.955,
+        "bytes": 11285424,
+        "sha256": "7ec73f333ab1179497548e1641e9bc2bba20d1e18ddfa03145b874cacae883af"
       }
     },
     "wasm": {
-      "bytes": 1922673,
-      "seconds": 5.57,
-      "peak_rss_bytes": 1327579136,
-      "sha256": "e0e3af7a0fd27f9be944ed430f9dd0d60c837eea6dbcc5b52c18512bb87584d5"
+      "seconds": 1.95,
+      "bytes": 1922269,
+      "sha256": "11abf29510afa99fbea6f17c8372ded582f38e2737cefd5149554558b2a387af",
+      "peak_rss_bytes": 909344768
     }
   }
 }

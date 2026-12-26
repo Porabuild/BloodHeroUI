@@ -7,31 +7,31 @@
       {
         "name": "ListBox",
         "rows": 50,
-        "min": 13.945,
-        "median": 14.094,
-        "max": 14.307,
+        "min": 15.181,
+        "median": 15.59,
+        "max": 16.773,
         "allocations": 0.0,
-        "heap": 3970224,
-        "rss": 11124736,
+        "heap": 3971120,
+        "rss": 11108352,
         "process_allocations": 394,
         "live": 0,
         "argument_cache": 0,
         "heap_source": "Blood live heap",
         "direct": {
           "runs": 11,
-          "min_us": 25.223,
-          "median_us": 26.995,
-          "max_us": 27.485,
+          "min_us": 26.512,
+          "median_us": 27.539,
+          "max_us": 32.542,
           "peak_rss_bytes": 11124736,
           "allocations": 0,
           "allocated_bytes": 0
         },
         "memo": {
           "runs": 11,
-          "min_us": 12.77,
-          "median_us": 13.373,
-          "max_us": 13.769,
-          "peak_rss_bytes": 11141120,
+          "min_us": 13.499,
+          "median_us": 13.667,
+          "max_us": 17.241,
+          "peak_rss_bytes": 11206656,
           "allocations": 0,
           "allocated_bytes": 0
         }
@@ -39,31 +39,31 @@
       {
         "name": "ListBox",
         "rows": 200,
-        "min": 13.88,
-        "median": 14.071,
-        "max": 14.325,
+        "min": 13.649,
+        "median": 14.051,
+        "max": 15.611,
         "allocations": 0.0,
-        "heap": 4025088,
-        "rss": 11223040,
+        "heap": 4026878,
+        "rss": 11239424,
         "process_allocations": 549,
         "live": 0,
         "argument_cache": 0,
         "heap_source": "Blood live heap",
         "direct": {
           "runs": 11,
-          "min_us": 25.477,
-          "median_us": 25.717,
-          "max_us": 26.758,
-          "peak_rss_bytes": 11239424,
+          "min_us": 26.228,
+          "median_us": 26.462,
+          "max_us": 27.72,
+          "peak_rss_bytes": 11272192,
           "allocations": 0,
           "allocated_bytes": 0
         },
         "memo": {
           "runs": 11,
-          "min_us": 12.992,
-          "median_us": 13.085,
-          "max_us": 14.19,
-          "peak_rss_bytes": 11288576,
+          "min_us": 13.423,
+          "median_us": 13.574,
+          "max_us": 16.838,
+          "peak_rss_bytes": 11321344,
           "allocations": 0,
           "allocated_bytes": 0
         }
@@ -71,11 +71,11 @@
       {
         "name": "ListBox",
         "rows": 1000,
-        "min": 13.819,
-        "median": 14.045,
-        "max": 14.132,
+        "min": 13.945,
+        "median": 14.29,
+        "max": 14.494,
         "allocations": 0.0,
-        "heap": 4293068,
+        "heap": 4293340,
         "rss": 11550720,
         "process_allocations": 1354,
         "live": 0,
@@ -83,18 +83,18 @@
         "heap_source": "Blood live heap",
         "direct": {
           "runs": 11,
-          "min_us": 25.624,
-          "median_us": 26.655,
-          "max_us": 27.359,
-          "peak_rss_bytes": 11534336,
+          "min_us": 26.303,
+          "median_us": 27.162,
+          "max_us": 27.655,
+          "peak_rss_bytes": 11567104,
           "allocations": 0,
           "allocated_bytes": 0
         },
         "memo": {
           "runs": 11,
-          "min_us": 12.88,
-          "median_us": 13.557,
-          "max_us": 14.458,
+          "min_us": 13.41,
+          "median_us": 13.816,
+          "max_us": 14.546,
           "peak_rss_bytes": 11632640,
           "allocations": 0,
           "allocated_bytes": 0
@@ -103,30 +103,30 @@
       {
         "name": "Table",
         "rows": 50,
-        "min": 18.292,
-        "median": 18.84,
-        "max": 19.042,
+        "min": 20.798,
+        "median": 21.557,
+        "max": 24.837,
         "allocations": 0.0,
-        "heap": 3950168,
-        "rss": 10960896,
+        "heap": 3951028,
+        "rss": 10977280,
         "process_allocations": 365,
         "live": 0,
         "argument_cache": 0,
         "heap_source": "Blood live heap",
         "direct": {
           "runs": 11,
-          "min_us": 24.106,
-          "median_us": 25.111,
-          "max_us": 26.206,
-          "peak_rss_bytes": 10928128,
+          "min_us": 25.254,
+          "median_us": 25.7,
+          "max_us": 29.735,
+          "peak_rss_bytes": 10960896,
           "allocations": 0,
           "allocated_bytes": 0
         },
         "memo": {
           "runs": 11,
-          "min_us": 17.14,
-          "median_us": 18.06,
-          "max_us": 18.971,
+          "min_us": 17.926,
+          "median_us": 18.54,
+          "max_us": 23.529,
           "peak_rss_bytes": 11026432,
           "allocations": 0,
           "allocated_bytes": 0
@@ -135,31 +135,31 @@
       {
         "name": "Table",
         "rows": 200,
-        "min": 18.37,
-        "median": 19.085,
-        "max": 19.416,
+        "min": 19.369,
+        "median": 21.621,
+        "max": 24.855,
         "allocations": 0.0,
-        "heap": 4005286,
-        "rss": 11042816,
+        "heap": 4005086,
+        "rss": 11059200,
         "process_allocations": 520,
         "live": 0,
         "argument_cache": 0,
         "heap_source": "Blood live heap",
         "direct": {
           "runs": 11,
-          "min_us": 24.501,
-          "median_us": 24.771,
-          "max_us": 25.642,
-          "peak_rss_bytes": 11059200,
+          "min_us": 25.202,
+          "median_us": 25.359,
+          "max_us": 26.882,
+          "peak_rss_bytes": 11108352,
           "allocations": 0,
           "allocated_bytes": 0
         },
         "memo": {
           "runs": 11,
-          "min_us": 17.028,
-          "median_us": 17.368,
-          "max_us": 17.545,
-          "peak_rss_bytes": 11157504,
+          "min_us": 17.662,
+          "median_us": 17.956,
+          "max_us": 18.699,
+          "peak_rss_bytes": 11141120,
           "allocations": 0,
           "allocated_bytes": 0
         }
@@ -167,31 +167,31 @@
       {
         "name": "Table",
         "rows": 1000,
-        "min": 18.536,
-        "median": 18.778,
-        "max": 19.094,
+        "min": 20.267,
+        "median": 21.002,
+        "max": 23.243,
         "allocations": 0.0,
-        "heap": 4272180,
-        "rss": 11370496,
+        "heap": 4270508,
+        "rss": 11354112,
         "process_allocations": 1325,
         "live": 0,
         "argument_cache": 0,
         "heap_source": "Blood live heap",
         "direct": {
           "runs": 11,
-          "min_us": 24.684,
-          "median_us": 25.897,
-          "max_us": 26.549,
-          "peak_rss_bytes": 11386880,
+          "min_us": 25.12,
+          "median_us": 25.795,
+          "max_us": 26.608,
+          "peak_rss_bytes": 11419648,
           "allocations": 0,
           "allocated_bytes": 0
         },
         "memo": {
           "runs": 11,
-          "min_us": 17.256,
-          "median_us": 18.058,
-          "max_us": 18.984,
-          "peak_rss_bytes": 11501568,
+          "min_us": 17.725,
+          "median_us": 18.261,
+          "max_us": 19.194,
+          "peak_rss_bytes": 11468800,
           "allocations": 0,
           "allocated_bytes": 0
         }
@@ -199,31 +199,31 @@
       {
         "name": "Select",
         "rows": 50,
-        "min": 19.554,
-        "median": 19.927,
-        "max": 20.274,
+        "min": 20.748,
+        "median": 22.95,
+        "max": 25.554,
         "allocations": 0.0,
-        "heap": 3983924,
-        "rss": 11206656,
+        "heap": 3982056,
+        "rss": 11223040,
         "process_allocations": 400,
         "live": 0,
         "argument_cache": 0,
         "heap_source": "Blood live heap",
         "direct": {
           "runs": 11,
-          "min_us": 31.498,
-          "median_us": 33.771,
-          "max_us": 37.992,
+          "min_us": 33.237,
+          "median_us": 33.843,
+          "max_us": 48.492,
           "peak_rss_bytes": 11223040,
           "allocations": 0,
           "allocated_bytes": 0
         },
         "memo": {
           "runs": 11,
-          "min_us": 18.475,
-          "median_us": 19.055,
-          "max_us": 20.99,
-          "peak_rss_bytes": 11255808,
+          "min_us": 19.562,
+          "median_us": 19.763,
+          "max_us": 35.503,
+          "peak_rss_bytes": 11321344,
           "allocations": 0,
           "allocated_bytes": 0
         }
@@ -231,11 +231,11 @@
       {
         "name": "Select",
         "rows": 200,
-        "min": 19.567,
-        "median": 19.748,
-        "max": 20.19,
+        "min": 21.443,
+        "median": 22.721,
+        "max": 25.314,
         "allocations": 0.0,
-        "heap": 4038448,
+        "heap": 4037488,
         "rss": 11321344,
         "process_allocations": 555,
         "live": 0,
@@ -243,18 +243,18 @@
         "heap_source": "Blood live heap",
         "direct": {
           "runs": 11,
-          "min_us": 31.977,
-          "median_us": 32.355,
-          "max_us": 32.675,
-          "peak_rss_bytes": 11337728,
+          "min_us": 33.16,
+          "median_us": 34.104,
+          "max_us": 35.104,
+          "peak_rss_bytes": 11354112,
           "allocations": 0,
           "allocated_bytes": 0
         },
         "memo": {
           "runs": 11,
-          "min_us": 18.907,
-          "median_us": 19.064,
-          "max_us": 19.534,
+          "min_us": 19.56,
+          "median_us": 19.81,
+          "max_us": 20.503,
           "peak_rss_bytes": 11419648,
           "allocations": 0,
           "allocated_bytes": 0
@@ -263,11 +263,11 @@
       {
         "name": "Select",
         "rows": 1000,
-        "min": 19.708,
-        "median": 19.763,
-        "max": 20.388,
+        "min": 21.199,
+        "median": 21.893,
+        "max": 24.346,
         "allocations": 0.0,
-        "heap": 4302948,
+        "heap": 4305892,
         "rss": 11649024,
         "process_allocations": 1360,
         "live": 0,
@@ -275,18 +275,18 @@
         "heap_source": "Blood live heap",
         "direct": {
           "runs": 11,
-          "min_us": 32.055,
-          "median_us": 33.864,
-          "max_us": 34.986,
-          "peak_rss_bytes": 11632640,
+          "min_us": 32.792,
+          "median_us": 33.683,
+          "max_us": 36.426,
+          "peak_rss_bytes": 11665408,
           "allocations": 0,
           "allocated_bytes": 0
         },
         "memo": {
           "runs": 11,
-          "min_us": 18.955,
-          "median_us": 19.659,
-          "max_us": 19.865,
+          "min_us": 19.475,
+          "median_us": 20.154,
+          "max_us": 20.816,
           "peak_rss_bytes": 11730944,
           "allocations": 0,
           "allocated_bytes": 0
@@ -295,11 +295,11 @@
       {
         "name": "Autocomplete",
         "rows": 50,
-        "min": 19.169,
-        "median": 19.794,
-        "max": 20.285,
+        "min": 19.561,
+        "median": 20.292,
+        "max": 32.501,
         "allocations": 0.0,
-        "heap": 3987040,
+        "heap": 3985700,
         "rss": 11304960,
         "process_allocations": 403,
         "live": 0,
@@ -307,51 +307,51 @@
         "heap_source": "Blood live heap",
         "direct": {
           "runs": 11,
-          "min_us": 32.487,
-          "median_us": 33.913,
-          "max_us": 34.78,
-          "peak_rss_bytes": 11321344,
+          "min_us": 33.172,
+          "median_us": 34.365,
+          "max_us": 47.201,
+          "peak_rss_bytes": 11337728,
           "allocations": 0,
           "allocated_bytes": 0
         },
         "memo": {
           "runs": 11,
-          "min_us": 19.293,
-          "median_us": 19.8,
-          "max_us": 20.3,
-          "peak_rss_bytes": 11354112,
-          "allocations": 0,
-          "allocated_bytes": 0
-        }
-      },
-      {
-        "name": "Autocomplete",
-        "rows": 200,
-        "min": 20.503,
-        "median": 22.287,
-        "max": 23.068,
-        "allocations": 0.0,
-        "heap": 4041710,
-        "rss": 11419648,
-        "process_allocations": 558,
-        "live": 0,
-        "argument_cache": 0,
-        "heap_source": "Blood live heap",
-        "direct": {
-          "runs": 11,
-          "min_us": 32.31,
-          "median_us": 32.764,
-          "max_us": 34.814,
+          "min_us": 19.892,
+          "median_us": 20.239,
+          "max_us": 39.013,
           "peak_rss_bytes": 11436032,
           "allocations": 0,
           "allocated_bytes": 0
+        }
+      },
+      {
+        "name": "Autocomplete",
+        "rows": 200,
+        "min": 19.594,
+        "median": 19.94,
+        "max": 27.294,
+        "allocations": 0.0,
+        "heap": 4039558,
+        "rss": 11436032,
+        "process_allocations": 558,
+        "live": 0,
+        "argument_cache": 0,
+        "heap_source": "Blood live heap",
+        "direct": {
+          "runs": 11,
+          "min_us": 33.388,
+          "median_us": 34.082,
+          "max_us": 36.187,
+          "peak_rss_bytes": 11452416,
+          "allocations": 0,
+          "allocated_bytes": 0
         },
         "memo": {
           "runs": 11,
-          "min_us": 19.086,
-          "median_us": 19.644,
-          "max_us": 20.31,
-          "peak_rss_bytes": 11501568,
+          "min_us": 19.819,
+          "median_us": 20.264,
+          "max_us": 22.153,
+          "peak_rss_bytes": 11517952,
           "allocations": 0,
           "allocated_bytes": 0
         }
@@ -359,107 +359,11 @@
       {
         "name": "Autocomplete",
         "rows": 1000,
-        "min": 19.625,
-        "median": 19.787,
-        "max": 20.285,
+        "min": 19.581,
+        "median": 19.985,
+        "max": 25.126,
         "allocations": 0.0,
-        "heap": 4306332,
-        "rss": 11698176,
-        "process_allocations": 1363,
-        "live": 0,
-        "argument_cache": 0,
-        "heap_source": "Blood live heap",
-        "direct": {
-          "runs": 11,
-          "min_us": 32.624,
-          "median_us": 33.749,
-          "max_us": 34.651,
-          "peak_rss_bytes": 11747328,
-          "allocations": 0,
-          "allocated_bytes": 0
-        },
-        "memo": {
-          "runs": 11,
-          "min_us": 19.39,
-          "median_us": 20.276,
-          "max_us": 29.505,
-          "peak_rss_bytes": 11829248,
-          "allocations": 0,
-          "allocated_bytes": 0
-        }
-      },
-      {
-        "name": "ComboBox",
-        "rows": 50,
-        "min": 19.768,
-        "median": 20.104,
-        "max": 20.341,
-        "allocations": 0.0,
-        "heap": 3985672,
-        "rss": 11288576,
-        "process_allocations": 403,
-        "live": 0,
-        "argument_cache": 0,
-        "heap_source": "Blood live heap",
-        "direct": {
-          "runs": 11,
-          "min_us": 31.629,
-          "median_us": 33.6,
-          "max_us": 35.284,
-          "peak_rss_bytes": 11321344,
-          "allocations": 0,
-          "allocated_bytes": 0
-        },
-        "memo": {
-          "runs": 11,
-          "min_us": 19.036,
-          "median_us": 20.069,
-          "max_us": 20.439,
-          "peak_rss_bytes": 11354112,
-          "allocations": 0,
-          "allocated_bytes": 0
-        }
-      },
-      {
-        "name": "ComboBox",
-        "rows": 200,
-        "min": 19.163,
-        "median": 20.061,
-        "max": 20.389,
-        "allocations": 0.0,
-        "heap": 4040864,
-        "rss": 11419648,
-        "process_allocations": 558,
-        "live": 0,
-        "argument_cache": 0,
-        "heap_source": "Blood live heap",
-        "direct": {
-          "runs": 11,
-          "min_us": 32.291,
-          "median_us": 32.815,
-          "max_us": 34.017,
-          "peak_rss_bytes": 11419648,
-          "allocations": 0,
-          "allocated_bytes": 0
-        },
-        "memo": {
-          "runs": 11,
-          "min_us": 19.157,
-          "median_us": 19.398,
-          "max_us": 20.325,
-          "peak_rss_bytes": 11501568,
-          "allocations": 0,
-          "allocated_bytes": 0
-        }
-      },
-      {
-        "name": "ComboBox",
-        "rows": 1000,
-        "min": 19.097,
-        "median": 19.98,
-        "max": 20.375,
-        "allocations": 0.0,
-        "heap": 4304388,
+        "heap": 4306444,
         "rss": 11714560,
         "process_allocations": 1363,
         "live": 0,
@@ -467,18 +371,114 @@
         "heap_source": "Blood live heap",
         "direct": {
           "runs": 11,
-          "min_us": 31.384,
-          "median_us": 33.589,
-          "max_us": 39.498,
+          "min_us": 33.034,
+          "median_us": 34.107,
+          "max_us": 35.247,
           "peak_rss_bytes": 11747328,
           "allocations": 0,
           "allocated_bytes": 0
         },
         "memo": {
           "runs": 11,
-          "min_us": 19.283,
-          "median_us": 20.106,
-          "max_us": 23.062,
+          "min_us": 19.767,
+          "median_us": 20.641,
+          "max_us": 20.867,
+          "peak_rss_bytes": 11812864,
+          "allocations": 0,
+          "allocated_bytes": 0
+        }
+      },
+      {
+        "name": "ComboBox",
+        "rows": 50,
+        "min": 19.439,
+        "median": 20.045,
+        "max": 20.668,
+        "allocations": 0.0,
+        "heap": 3984408,
+        "rss": 11304960,
+        "process_allocations": 403,
+        "live": 0,
+        "argument_cache": 0,
+        "heap_source": "Blood live heap",
+        "direct": {
+          "runs": 11,
+          "min_us": 33.251,
+          "median_us": 33.703,
+          "max_us": 43.729,
+          "peak_rss_bytes": 11321344,
+          "allocations": 0,
+          "allocated_bytes": 0
+        },
+        "memo": {
+          "runs": 11,
+          "min_us": 19.789,
+          "median_us": 20.346,
+          "max_us": 27.034,
+          "peak_rss_bytes": 11386880,
+          "allocations": 0,
+          "allocated_bytes": 0
+        }
+      },
+      {
+        "name": "ComboBox",
+        "rows": 200,
+        "min": 19.441,
+        "median": 19.737,
+        "max": 26.479,
+        "allocations": 0.0,
+        "heap": 4038864,
+        "rss": 11419648,
+        "process_allocations": 558,
+        "live": 0,
+        "argument_cache": 0,
+        "heap_source": "Blood live heap",
+        "direct": {
+          "runs": 11,
+          "min_us": 33.424,
+          "median_us": 33.938,
+          "max_us": 36.805,
+          "peak_rss_bytes": 11452416,
+          "allocations": 0,
+          "allocated_bytes": 0
+        },
+        "memo": {
+          "runs": 11,
+          "min_us": 19.795,
+          "median_us": 19.942,
+          "max_us": 20.713,
+          "peak_rss_bytes": 11501568,
+          "allocations": 0,
+          "allocated_bytes": 0
+        }
+      },
+      {
+        "name": "ComboBox",
+        "rows": 1000,
+        "min": 19.402,
+        "median": 20.788,
+        "max": 23.822,
+        "allocations": 0.0,
+        "heap": 4304212,
+        "rss": 11698176,
+        "process_allocations": 1363,
+        "live": 0,
+        "argument_cache": 0,
+        "heap_source": "Blood live heap",
+        "direct": {
+          "runs": 11,
+          "min_us": 33.491,
+          "median_us": 34.696,
+          "max_us": 35.072,
+          "peak_rss_bytes": 11747328,
+          "allocations": 0,
+          "allocated_bytes": 0
+        },
+        "memo": {
+          "runs": 11,
+          "min_us": 19.723,
+          "median_us": 20.598,
+          "max_us": 20.995,
           "peak_rss_bytes": 11812864,
           "allocations": 0,
           "allocated_bytes": 0
@@ -487,31 +487,31 @@
       {
         "name": "CommandPalette",
         "rows": 50,
-        "min": 17.59,
-        "median": 17.936,
-        "max": 18.112,
+        "min": 17.721,
+        "median": 17.857,
+        "max": 19.126,
         "allocations": 0.0,
-        "heap": 3980004,
-        "rss": 11223040,
+        "heap": 3979000,
+        "rss": 11239424,
         "process_allocations": 389,
         "live": 0,
         "argument_cache": 0,
         "heap_source": "Blood live heap",
         "direct": {
           "runs": 11,
-          "min_us": 20.475,
-          "median_us": 21.163,
-          "max_us": 22.553,
-          "peak_rss_bytes": 11255808,
+          "min_us": 21.707,
+          "median_us": 22.854,
+          "max_us": 27.721,
+          "peak_rss_bytes": 11288576,
           "allocations": 0,
           "allocated_bytes": 0
         },
         "memo": {
           "runs": 11,
-          "min_us": 16.668,
-          "median_us": 17.192,
-          "max_us": 18.158,
-          "peak_rss_bytes": 11304960,
+          "min_us": 17.45,
+          "median_us": 17.843,
+          "max_us": 29.757,
+          "peak_rss_bytes": 11354112,
           "allocations": 0,
           "allocated_bytes": 0
         }
@@ -519,30 +519,30 @@
       {
         "name": "CommandPalette",
         "rows": 200,
-        "min": 17.631,
-        "median": 17.972,
-        "max": 18.261,
+        "min": 17.79,
+        "median": 17.95,
+        "max": 19.325,
         "allocations": 0.0,
-        "heap": 4031856,
-        "rss": 11321344,
+        "heap": 4032814,
+        "rss": 11354112,
         "process_allocations": 544,
         "live": 0,
         "argument_cache": 0,
         "heap_source": "Blood live heap",
         "direct": {
           "runs": 11,
-          "min_us": 20.913,
-          "median_us": 21.243,
-          "max_us": 22.129,
-          "peak_rss_bytes": 11370496,
+          "min_us": 21.559,
+          "median_us": 21.709,
+          "max_us": 22.539,
+          "peak_rss_bytes": 11403264,
           "allocations": 0,
           "allocated_bytes": 0
         },
         "memo": {
           "runs": 11,
-          "min_us": 16.766,
-          "median_us": 17.052,
-          "max_us": 17.714,
+          "min_us": 17.523,
+          "median_us": 17.665,
+          "max_us": 18.874,
           "peak_rss_bytes": 11452416,
           "allocations": 0,
           "allocated_bytes": 0
@@ -551,11 +551,11 @@
       {
         "name": "CommandPalette",
         "rows": 1000,
-        "min": 17.506,
-        "median": 17.832,
-        "max": 18.052,
+        "min": 17.813,
+        "median": 18.378,
+        "max": 19.93,
         "allocations": 0.0,
-        "heap": 4299012,
+        "heap": 4299772,
         "rss": 11649024,
         "process_allocations": 1349,
         "live": 0,
@@ -563,19 +563,19 @@
         "heap_source": "Blood live heap",
         "direct": {
           "runs": 11,
-          "min_us": 21.269,
-          "median_us": 21.777,
-          "max_us": 25.796,
-          "peak_rss_bytes": 11681792,
+          "min_us": 21.733,
+          "median_us": 22.395,
+          "max_us": 22.85,
+          "peak_rss_bytes": 11698176,
           "allocations": 0,
           "allocated_bytes": 0
         },
         "memo": {
           "runs": 11,
-          "min_us": 16.82,
-          "median_us": 17.635,
-          "max_us": 18.187,
-          "peak_rss_bytes": 11763712,
+          "min_us": 17.446,
+          "median_us": 18.234,
+          "max_us": 18.547,
+          "peak_rss_bytes": 11747328,
           "allocations": 0,
           "allocated_bytes": 0
         }
@@ -591,56 +591,56 @@
         "rendered": 174,
         "idle": 6,
         "cpu_ms": {
-          "p50": 0.12746,
-          "p95": 0.20413,
-          "p99": 0.24804,
-          "p100": 0.25312
+          "p50": 0.148,
+          "p95": 0.247,
+          "p99": 0.29154,
+          "p100": 0.29237
         },
         "submit_ms": {
-          "p50": 0.39117,
-          "p95": 0.89233,
-          "p99": 1.08475,
-          "p100": 1.72896
+          "p50": 0.48192,
+          "p95": 1.14783,
+          "p99": 3.27246,
+          "p100": 6.75392
         },
         "cpu_submit_ms": {
-          "p50": 0.54392,
-          "p95": 1.0345,
-          "p99": 1.33279,
-          "p100": 1.85558
+          "p50": 0.65758,
+          "p95": 1.32079,
+          "p99": 3.4165,
+          "p100": 6.89767
         },
         "host_reported_ms": {
-          "p50": 0.011,
-          "p95": 0.026,
-          "p99": 0.035,
-          "p100": 0.042
+          "p50": 0.017,
+          "p95": 0.04,
+          "p99": 0.053,
+          "p100": 0.055
         },
         "fence_ms": null,
         "fence_samples": 0,
         "readback_ms": {
-          "p50": 0.56575,
-          "p95": 0.59337,
-          "p99": 0.61246,
-          "p100": 0.63613
+          "p50": 0.60325,
+          "p95": 0.64208,
+          "p99": 0.74092,
+          "p100": 0.79579
         },
         "over_budget_cpu": 0,
         "over_budget_cpu_submit": 0,
         "overruns": [],
         "frames_with_allocations": 0,
         "heap_allocations": 0,
-        "peak_nodes": 270,
+        "peak_nodes": 269,
         "native_source": "Metal command-buffer completion",
         "native_samples": 174,
         "native_encode_ms": {
-          "p50": 0.014,
-          "p95": 0.031,
-          "p99": 0.041,
-          "p100": 0.056
+          "p50": 0.015,
+          "p95": 0.036,
+          "p99": 0.047,
+          "p100": 0.048
         },
         "native_wait_ms": {
-          "p50": 0.357,
-          "p95": 1.034,
-          "p99": 1.888,
-          "p100": 4.689
+          "p50": 0.37,
+          "p95": 0.482,
+          "p99": 0.517,
+          "p100": 2.662
         },
         "name": "Buttons"
       },
@@ -653,36 +653,36 @@
         "rendered": 172,
         "idle": 8,
         "cpu_ms": {
-          "p50": 0.00883,
-          "p95": 0.01833,
-          "p99": 0.02642,
-          "p100": 0.02962
+          "p50": 0.00971,
+          "p95": 0.01904,
+          "p99": 0.03979,
+          "p100": 0.04263
         },
         "submit_ms": {
-          "p50": 0.18038,
-          "p95": 0.30408,
-          "p99": 0.59613,
-          "p100": 0.71625
+          "p50": 0.18096,
+          "p95": 0.25029,
+          "p99": 0.26696,
+          "p100": 0.27275
         },
         "cpu_submit_ms": {
-          "p50": 0.19212,
-          "p95": 0.31533,
-          "p99": 0.60467,
-          "p100": 0.72613
+          "p50": 0.19137,
+          "p95": 0.26821,
+          "p99": 0.29738,
+          "p100": 0.31254
         },
         "host_reported_ms": {
-          "p50": 0.008,
-          "p95": 0.013,
-          "p99": 0.016,
-          "p100": 0.022
+          "p50": 0.01,
+          "p95": 0.015,
+          "p99": 0.019,
+          "p100": 0.02
         },
         "fence_ms": null,
         "fence_samples": 0,
         "readback_ms": {
-          "p50": 0.1635,
-          "p95": 0.18317,
-          "p99": 0.18808,
-          "p100": 0.18929
+          "p50": 0.16375,
+          "p95": 0.19821,
+          "p99": 0.20204,
+          "p100": 0.20388
         },
         "over_budget_cpu": 0,
         "over_budget_cpu_submit": 0,
@@ -693,16 +693,16 @@
         "native_source": "Metal command-buffer completion",
         "native_samples": 172,
         "native_encode_ms": {
-          "p50": 0.007,
-          "p95": 0.013,
-          "p99": 0.016,
-          "p100": 0.023
+          "p50": 0.01,
+          "p95": 0.017,
+          "p99": 0.03,
+          "p100": 0.033
         },
         "native_wait_ms": {
-          "p50": 0.167,
-          "p95": 0.302,
-          "p99": 0.309,
-          "p100": 0.313
+          "p50": 0.159,
+          "p95": 0.238,
+          "p99": 0.324,
+          "p100": 0.333
         },
         "name": "Switch"
       },
@@ -715,36 +715,36 @@
         "rendered": 172,
         "idle": 8,
         "cpu_ms": {
-          "p50": 0.00871,
-          "p95": 0.02229,
-          "p99": 0.02962,
-          "p100": 0.07437
+          "p50": 0.00942,
+          "p95": 0.02246,
+          "p99": 0.04963,
+          "p100": 0.09921
         },
         "submit_ms": {
-          "p50": 0.18592,
-          "p95": 0.3255,
-          "p99": 0.69096,
-          "p100": 0.72413
+          "p50": 0.17892,
+          "p95": 0.33792,
+          "p99": 0.57896,
+          "p100": 0.61929
         },
         "cpu_submit_ms": {
-          "p50": 0.19679,
-          "p95": 0.34346,
-          "p99": 0.73487,
-          "p100": 0.76533
+          "p50": 0.18912,
+          "p95": 0.35204,
+          "p99": 0.62858,
+          "p100": 0.7185
         },
         "host_reported_ms": {
-          "p50": 0.008,
-          "p95": 0.012,
-          "p99": 0.024,
-          "p100": 0.045
+          "p50": 0.01,
+          "p95": 0.014,
+          "p99": 0.031,
+          "p100": 0.057
         },
         "fence_ms": null,
         "fence_samples": 0,
         "readback_ms": {
-          "p50": 0.16425,
-          "p95": 0.18921,
-          "p99": 0.19329,
-          "p100": 0.19383
+          "p50": 0.1675,
+          "p95": 0.18021,
+          "p99": 0.18154,
+          "p100": 0.18171
         },
         "over_budget_cpu": 0,
         "over_budget_cpu_submit": 0,
@@ -755,16 +755,16 @@
         "native_source": "Metal command-buffer completion",
         "native_samples": 172,
         "native_encode_ms": {
-          "p50": 0.007,
-          "p95": 0.012,
-          "p99": 0.028,
-          "p100": 0.056
+          "p50": 0.009,
+          "p95": 0.015,
+          "p99": 0.038,
+          "p100": 0.053
         },
         "native_wait_ms": {
-          "p50": 0.172,
-          "p95": 0.318,
-          "p99": 0.391,
-          "p100": 0.532
+          "p50": 0.165,
+          "p95": 0.232,
+          "p99": 1.179,
+          "p100": 2.338
         },
         "name": "Tabs"
       },
@@ -777,56 +777,56 @@
         "rendered": 175,
         "idle": 5,
         "cpu_ms": {
-          "p50": 0.09175,
-          "p95": 0.15896,
-          "p99": 0.22392,
-          "p100": 0.52887
+          "p50": 0.09858,
+          "p95": 0.15004,
+          "p99": 0.27042,
+          "p100": 0.61871
         },
         "submit_ms": {
-          "p50": 0.61687,
-          "p95": 0.78696,
-          "p99": 2.26854,
-          "p100": 2.96646
+          "p50": 0.62058,
+          "p95": 0.97,
+          "p99": 2.0695,
+          "p100": 2.83442
         },
         "cpu_submit_ms": {
-          "p50": 0.70388,
-          "p95": 0.88667,
-          "p99": 2.36379,
-          "p100": 3.13425
+          "p50": 0.71058,
+          "p95": 1.09404,
+          "p99": 2.17846,
+          "p100": 2.98317
         },
         "host_reported_ms": {
-          "p50": 0.034,
-          "p95": 0.047,
-          "p99": 0.074,
-          "p100": 0.453
+          "p50": 0.036,
+          "p95": 0.051,
+          "p99": 0.102,
+          "p100": 0.415
         },
         "fence_ms": null,
         "fence_samples": 0,
         "readback_ms": {
-          "p50": 0.78133,
-          "p95": 1.03412,
-          "p99": 1.14679,
-          "p100": 1.19071
+          "p50": 0.82117,
+          "p95": 1.06342,
+          "p99": 1.16858,
+          "p100": 1.68067
         },
         "over_budget_cpu": 0,
         "over_budget_cpu_submit": 0,
         "overruns": [],
         "frames_with_allocations": 4,
         "heap_allocations": 23,
-        "peak_nodes": 159,
+        "peak_nodes": 158,
         "native_source": "Metal command-buffer completion",
         "native_samples": 175,
         "native_encode_ms": {
-          "p50": 0.034,
-          "p95": 0.044,
-          "p99": 0.052,
-          "p100": 0.325
+          "p50": 0.035,
+          "p95": 0.047,
+          "p99": 0.061,
+          "p100": 0.392
         },
         "native_wait_ms": {
-          "p50": 0.548,
-          "p95": 0.583,
-          "p99": 2.127,
-          "p100": 2.956
+          "p50": 0.554,
+          "p95": 0.587,
+          "p99": 2.374,
+          "p100": 3.002
         },
         "name": "Overlays"
       },
@@ -839,36 +839,36 @@
         "rendered": 180,
         "idle": 0,
         "cpu_ms": {
-          "p50": 0.00942,
-          "p95": 0.02425,
-          "p99": 0.10842,
-          "p100": 0.12537
+          "p50": 0.0105,
+          "p95": 0.0225,
+          "p99": 0.12679,
+          "p100": 0.164
         },
         "submit_ms": {
-          "p50": 0.20746,
-          "p95": 0.39008,
-          "p99": 0.76817,
-          "p100": 0.96125
+          "p50": 0.27067,
+          "p95": 0.44862,
+          "p99": 0.84188,
+          "p100": 0.84671
         },
         "cpu_submit_ms": {
-          "p50": 0.21733,
-          "p95": 0.40717,
-          "p99": 0.78121,
-          "p100": 0.97383
+          "p50": 0.28417,
+          "p95": 0.46242,
+          "p99": 0.85408,
+          "p100": 0.8645
         },
         "host_reported_ms": {
-          "p50": 0.008,
-          "p95": 0.013,
-          "p99": 0.028,
-          "p100": 0.041
+          "p50": 0.01,
+          "p95": 0.015,
+          "p99": 0.043,
+          "p100": 0.051
         },
         "fence_ms": null,
         "fence_samples": 0,
         "readback_ms": {
-          "p50": 0.19396,
-          "p95": 0.21763,
-          "p99": 0.22987,
-          "p100": 0.28258
+          "p50": 0.20258,
+          "p95": 0.21642,
+          "p99": 0.22371,
+          "p100": 0.31188
         },
         "over_budget_cpu": 0,
         "over_budget_cpu_submit": 0,
@@ -879,16 +879,16 @@
         "native_source": "Metal command-buffer completion",
         "native_samples": 180,
         "native_encode_ms": {
-          "p50": 0.007,
-          "p95": 0.012,
-          "p99": 0.026,
-          "p100": 0.045
+          "p50": 0.01,
+          "p95": 0.02,
+          "p99": 0.044,
+          "p100": 0.049
         },
         "native_wait_ms": {
-          "p50": 0.192,
-          "p95": 0.402,
-          "p99": 0.458,
-          "p100": 0.603
+          "p50": 0.386,
+          "p95": 0.428,
+          "p99": 0.45,
+          "p100": 0.457
         },
         "name": "Accordion"
       },
@@ -901,36 +901,36 @@
         "rendered": 117,
         "idle": 63,
         "cpu_ms": {
-          "p50": 0.04858,
-          "p95": 0.07383,
-          "p99": 0.08787,
-          "p100": 0.09733
+          "p50": 0.05125,
+          "p95": 0.08354,
+          "p99": 0.104,
+          "p100": 0.12071
         },
         "submit_ms": {
-          "p50": 0.44888,
-          "p95": 0.90379,
-          "p99": 3.10346,
-          "p100": 3.92687
+          "p50": 0.44479,
+          "p95": 1.0005,
+          "p99": 3.07142,
+          "p100": 4.26138
         },
         "cpu_submit_ms": {
-          "p50": 0.49983,
-          "p95": 0.96408,
-          "p99": 3.174,
-          "p100": 3.971
+          "p50": 0.49792,
+          "p95": 1.07387,
+          "p99": 3.14662,
+          "p100": 4.35288
         },
         "host_reported_ms": {
           "p50": 0.01,
-          "p95": 0.022,
-          "p99": 0.032,
-          "p100": 0.032
+          "p95": 0.028,
+          "p99": 0.035,
+          "p100": 0.042
         },
         "fence_ms": null,
         "fence_samples": 0,
         "readback_ms": {
-          "p50": 0.27404,
-          "p95": 0.31771,
-          "p99": 0.32963,
-          "p100": 0.49583
+          "p50": 0.2835,
+          "p95": 0.31912,
+          "p99": 0.33587,
+          "p100": 0.5275
         },
         "over_budget_cpu": 0,
         "over_budget_cpu_submit": 0,
@@ -941,16 +941,16 @@
         "native_source": "Metal command-buffer completion",
         "native_samples": 117,
         "native_encode_ms": {
-          "p50": 0.008,
-          "p95": 0.018,
-          "p99": 0.028,
-          "p100": 0.029
+          "p50": 0.01,
+          "p95": 0.02,
+          "p99": 0.026,
+          "p100": 0.027
         },
         "native_wait_ms": {
-          "p50": 0.315,
-          "p95": 0.421,
-          "p99": 0.43,
-          "p100": 0.43
+          "p50": 0.326,
+          "p95": 0.346,
+          "p99": 0.352,
+          "p100": 0.354
         },
         "name": "ListBox · 1k"
       },
@@ -963,36 +963,36 @@
         "rendered": 117,
         "idle": 63,
         "cpu_ms": {
-          "p50": 0.044,
-          "p95": 0.067,
-          "p99": 0.07304,
-          "p100": 0.08354
+          "p50": 0.046,
+          "p95": 0.07362,
+          "p99": 0.09075,
+          "p100": 0.10529
         },
         "submit_ms": {
-          "p50": 0.32083,
-          "p95": 0.47417,
-          "p99": 0.50979,
-          "p100": 0.55458
+          "p50": 0.3245,
+          "p95": 0.42779,
+          "p99": 0.44254,
+          "p100": 0.4965
         },
         "cpu_submit_ms": {
-          "p50": 0.37075,
-          "p95": 0.53596,
-          "p99": 0.57679,
-          "p100": 0.61387
+          "p50": 0.37021,
+          "p95": 0.51213,
+          "p99": 0.53021,
+          "p100": 0.55337
         },
         "host_reported_ms": {
           "p50": 0.008,
-          "p95": 0.016,
-          "p99": 0.03,
-          "p100": 0.031
+          "p95": 0.019,
+          "p99": 0.026,
+          "p100": 0.029
         },
         "fence_ms": null,
         "fence_samples": 0,
         "readback_ms": {
-          "p50": 0.276,
-          "p95": 0.32217,
-          "p99": 0.33046,
-          "p100": 0.45658
+          "p50": 0.28292,
+          "p95": 0.32621,
+          "p99": 0.32817,
+          "p100": 0.47583
         },
         "over_budget_cpu": 0,
         "over_budget_cpu_submit": 0,
@@ -1003,16 +1003,16 @@
         "native_source": "Metal command-buffer completion",
         "native_samples": 117,
         "native_encode_ms": {
-          "p50": 0.008,
-          "p95": 0.017,
-          "p99": 0.023,
-          "p100": 0.029
+          "p50": 0.009,
+          "p95": 0.021,
+          "p99": 0.025,
+          "p100": 0.033
         },
         "native_wait_ms": {
-          "p50": 0.278,
-          "p95": 0.431,
-          "p99": 0.488,
-          "p100": 0.51
+          "p50": 0.283,
+          "p95": 0.397,
+          "p99": 0.406,
+          "p100": 0.864
         },
         "name": "Table · 1k"
       },
@@ -1025,56 +1025,56 @@
         "rendered": 174,
         "idle": 6,
         "cpu_ms": {
-          "p50": 0.04942,
-          "p95": 0.14525,
-          "p99": 0.164,
-          "p100": 0.18092
+          "p50": 0.0505,
+          "p95": 0.15308,
+          "p99": 0.198,
+          "p100": 0.24454
         },
         "submit_ms": {
-          "p50": 0.35079,
-          "p95": 0.57737,
-          "p99": 0.85113,
-          "p100": 0.86717
+          "p50": 0.34879,
+          "p95": 0.50438,
+          "p99": 0.82825,
+          "p100": 1.62363
         },
         "cpu_submit_ms": {
-          "p50": 0.39987,
-          "p95": 0.67575,
-          "p99": 0.90333,
-          "p100": 1.04808
+          "p50": 0.40087,
+          "p95": 0.64492,
+          "p99": 1.07279,
+          "p100": 1.67696
         },
         "host_reported_ms": {
-          "p50": 0.012,
-          "p95": 0.019,
-          "p99": 0.031,
-          "p100": 0.04
+          "p50": 0.013,
+          "p95": 0.023,
+          "p99": 0.04,
+          "p100": 0.047
         },
         "fence_ms": null,
         "fence_samples": 0,
         "readback_ms": {
-          "p50": 0.60929,
-          "p95": 0.64771,
-          "p99": 0.72833,
-          "p100": 0.81525
+          "p50": 0.60967,
+          "p95": 0.68683,
+          "p99": 0.70479,
+          "p100": 0.70575
         },
         "over_budget_cpu": 0,
         "over_budget_cpu_submit": 0,
         "overruns": [],
         "frames_with_allocations": 0,
         "heap_allocations": 0,
-        "peak_nodes": 161,
+        "peak_nodes": 160,
         "native_source": "Metal command-buffer completion",
         "native_samples": 174,
         "native_encode_ms": {
-          "p50": 0.012,
-          "p95": 0.02,
-          "p99": 0.035,
-          "p100": 0.038
+          "p50": 0.013,
+          "p95": 0.024,
+          "p99": 0.036,
+          "p100": 0.048
         },
         "native_wait_ms": {
-          "p50": 0.316,
-          "p95": 0.662,
-          "p99": 0.937,
-          "p100": 1.669
+          "p50": 0.32,
+          "p95": 0.536,
+          "p99": 0.652,
+          "p100": 1.622
         },
         "name": "Theme swap"
       },
@@ -1087,56 +1087,56 @@
         "rendered": 348,
         "idle": 12,
         "cpu_ms": {
-          "p50": 0.13037,
-          "p95": 0.19971,
-          "p99": 0.21946,
-          "p100": 0.25867
+          "p50": 0.13221,
+          "p95": 0.21008,
+          "p99": 0.25704,
+          "p100": 0.45804
         },
         "submit_ms": {
-          "p50": 0.36254,
-          "p95": 0.44371,
-          "p99": 0.84588,
-          "p100": 1.9115
+          "p50": 0.36875,
+          "p95": 0.77721,
+          "p99": 1.12325,
+          "p100": 1.91121
         },
         "cpu_submit_ms": {
-          "p50": 0.49338,
-          "p95": 0.65492,
-          "p99": 0.99733,
-          "p100": 2.04342
+          "p50": 0.50175,
+          "p95": 0.90917,
+          "p99": 1.30587,
+          "p100": 2.06696
         },
         "host_reported_ms": {
           "p50": 0.011,
-          "p95": 0.022,
-          "p99": 0.028,
-          "p100": 0.039
+          "p95": 0.024,
+          "p99": 0.064,
+          "p100": 0.07
         },
         "fence_ms": null,
         "fence_samples": 0,
         "readback_ms": {
-          "p50": 0.57604,
-          "p95": 0.60775,
-          "p99": 0.66021,
-          "p100": 0.69533
+          "p50": 0.58192,
+          "p95": 0.67467,
+          "p99": 0.85933,
+          "p100": 0.97875
         },
         "over_budget_cpu": 0,
         "over_budget_cpu_submit": 0,
         "overruns": [],
         "frames_with_allocations": 0,
         "heap_allocations": 0,
-        "peak_nodes": 270,
+        "peak_nodes": 269,
         "native_source": "Metal command-buffer completion",
         "native_samples": 348,
         "native_encode_ms": {
-          "p50": 0.012,
-          "p95": 0.022,
-          "p99": 0.031,
-          "p100": 0.039
+          "p50": 0.01,
+          "p95": 0.024,
+          "p99": 0.029,
+          "p100": 0.047
         },
         "native_wait_ms": {
-          "p50": 0.299,
-          "p95": 0.331,
-          "p99": 1.048,
-          "p100": 1.923
+          "p50": 0.329,
+          "p95": 0.424,
+          "p99": 1.019,
+          "p100": 1.942
         },
         "name": "Buttons"
       },
@@ -1149,36 +1149,36 @@
         "rendered": 344,
         "idle": 16,
         "cpu_ms": {
-          "p50": 0.00908,
-          "p95": 0.0165,
-          "p99": 0.02212,
-          "p100": 0.02788
+          "p50": 0.00883,
+          "p95": 0.02246,
+          "p99": 0.05175,
+          "p100": 0.12229
         },
         "submit_ms": {
-          "p50": 0.15138,
-          "p95": 0.27708,
-          "p99": 0.35992,
-          "p100": 0.83188
+          "p50": 0.17629,
+          "p95": 0.30783,
+          "p99": 0.43412,
+          "p100": 3.94946
         },
         "cpu_submit_ms": {
-          "p50": 0.16083,
-          "p95": 0.28792,
-          "p99": 0.36821,
-          "p100": 0.84079
+          "p50": 0.18579,
+          "p95": 0.33071,
+          "p99": 0.46942,
+          "p100": 3.96204
         },
         "host_reported_ms": {
-          "p50": 0.009,
-          "p95": 0.012,
-          "p99": 0.017,
-          "p100": 0.022
+          "p50": 0.007,
+          "p95": 0.018,
+          "p99": 0.048,
+          "p100": 0.066
         },
         "fence_ms": null,
         "fence_samples": 0,
         "readback_ms": {
-          "p50": 0.16675,
-          "p95": 0.18837,
-          "p99": 0.19308,
-          "p100": 0.20463
+          "p50": 0.16337,
+          "p95": 0.20421,
+          "p99": 0.28729,
+          "p100": 0.94542
         },
         "over_budget_cpu": 0,
         "over_budget_cpu_submit": 0,
@@ -1189,16 +1189,16 @@
         "native_source": "Metal command-buffer completion",
         "native_samples": 344,
         "native_encode_ms": {
-          "p50": 0.009,
+          "p50": 0.007,
           "p95": 0.011,
-          "p99": 0.014,
-          "p100": 0.019
+          "p99": 0.015,
+          "p100": 0.018
         },
         "native_wait_ms": {
-          "p50": 0.135,
-          "p95": 0.262,
-          "p99": 0.268,
-          "p100": 0.272
+          "p50": 0.164,
+          "p95": 0.2,
+          "p99": 0.215,
+          "p100": 0.76
         },
         "name": "Switch"
       },
@@ -1212,35 +1212,35 @@
         "idle": 16,
         "cpu_ms": {
           "p50": 0.00871,
-          "p95": 0.02125,
-          "p99": 0.03183,
-          "p100": 0.09229
+          "p95": 0.01867,
+          "p99": 0.02662,
+          "p100": 0.08937
         },
         "submit_ms": {
-          "p50": 0.17558,
-          "p95": 0.28054,
-          "p99": 0.32012,
-          "p100": 0.82325
+          "p50": 0.17754,
+          "p95": 0.23738,
+          "p99": 0.46579,
+          "p100": 0.78712
         },
         "cpu_submit_ms": {
-          "p50": 0.185,
-          "p95": 0.29413,
-          "p99": 0.34433,
-          "p100": 0.91554
+          "p50": 0.18633,
+          "p95": 0.25196,
+          "p99": 0.51754,
+          "p100": 0.79546
         },
         "host_reported_ms": {
-          "p50": 0.009,
+          "p50": 0.007,
           "p95": 0.011,
-          "p99": 0.017,
-          "p100": 0.058
+          "p99": 0.015,
+          "p100": 0.059
         },
         "fence_ms": null,
         "fence_samples": 0,
         "readback_ms": {
-          "p50": 0.16575,
-          "p95": 0.18233,
-          "p99": 0.18979,
-          "p100": 0.19842
+          "p50": 0.17004,
+          "p95": 0.18425,
+          "p99": 0.19008,
+          "p100": 0.20112
         },
         "over_budget_cpu": 0,
         "over_budget_cpu_submit": 0,
@@ -1253,14 +1253,14 @@
         "native_encode_ms": {
           "p50": 0.007,
           "p95": 0.011,
-          "p99": 0.015,
-          "p100": 0.047
+          "p99": 0.017,
+          "p100": 0.055
         },
         "native_wait_ms": {
-          "p50": 0.167,
-          "p95": 0.307,
-          "p99": 0.387,
-          "p100": 1.019
+          "p50": 0.165,
+          "p95": 0.248,
+          "p99": 0.531,
+          "p100": 0.827
         },
         "name": "Tabs"
       },
@@ -1273,56 +1273,56 @@
         "rendered": 350,
         "idle": 10,
         "cpu_ms": {
-          "p50": 0.08921,
-          "p95": 0.12454,
-          "p99": 0.16692,
-          "p100": 0.58325
+          "p50": 0.09062,
+          "p95": 0.12675,
+          "p99": 0.18613,
+          "p100": 0.64804
         },
         "submit_ms": {
-          "p50": 0.60921,
-          "p95": 0.66308,
-          "p99": 2.01187,
-          "p100": 3.07317
+          "p50": 0.61396,
+          "p95": 0.66529,
+          "p99": 1.24087,
+          "p100": 2.72892
         },
         "cpu_submit_ms": {
-          "p50": 0.65846,
-          "p95": 0.79963,
-          "p99": 2.05063,
-          "p100": 3.20296
+          "p50": 0.67767,
+          "p95": 0.81412,
+          "p99": 1.28454,
+          "p100": 2.90221
         },
         "host_reported_ms": {
-          "p50": 0.035,
-          "p95": 0.043,
-          "p99": 0.055,
-          "p100": 0.385
+          "p50": 0.036,
+          "p95": 0.045,
+          "p99": 0.056,
+          "p100": 0.379
         },
         "fence_ms": null,
         "fence_samples": 0,
         "readback_ms": {
-          "p50": 0.78867,
-          "p95": 0.99375,
-          "p99": 1.05033,
-          "p100": 1.06608
+          "p50": 0.81525,
+          "p95": 1.04987,
+          "p99": 1.12217,
+          "p100": 1.14554
         },
         "over_budget_cpu": 0,
         "over_budget_cpu_submit": 0,
         "overruns": [],
         "frames_with_allocations": 4,
         "heap_allocations": 23,
-        "peak_nodes": 159,
+        "peak_nodes": 158,
         "native_source": "Metal command-buffer completion",
         "native_samples": 350,
         "native_encode_ms": {
-          "p50": 0.034,
-          "p95": 0.042,
-          "p99": 0.051,
-          "p100": 0.319
+          "p50": 0.035,
+          "p95": 0.044,
+          "p99": 0.057,
+          "p100": 0.415
         },
         "native_wait_ms": {
-          "p50": 0.547,
-          "p95": 0.574,
-          "p99": 1.129,
-          "p100": 2.436
+          "p50": 0.551,
+          "p95": 0.63,
+          "p99": 1.22,
+          "p100": 6.148
         },
         "name": "Overlays"
       },
@@ -1335,36 +1335,36 @@
         "rendered": 360,
         "idle": 0,
         "cpu_ms": {
-          "p50": 0.00783,
-          "p95": 0.01192,
-          "p99": 0.03283,
-          "p100": 0.15613
+          "p50": 0.00821,
+          "p95": 0.014,
+          "p99": 0.04433,
+          "p100": 0.17446
         },
         "submit_ms": {
-          "p50": 0.20421,
-          "p95": 0.41183,
-          "p99": 0.44388,
-          "p100": 1.05475
+          "p50": 0.20242,
+          "p95": 0.28579,
+          "p99": 0.41287,
+          "p100": 0.82796
         },
         "cpu_submit_ms": {
-          "p50": 0.21267,
-          "p95": 0.41896,
-          "p99": 0.45246,
-          "p100": 1.06921
+          "p50": 0.2115,
+          "p95": 0.29796,
+          "p99": 0.50221,
+          "p100": 0.8385
         },
         "host_reported_ms": {
-          "p50": 0.007,
-          "p95": 0.011,
-          "p99": 0.016,
-          "p100": 0.047
+          "p50": 0.008,
+          "p95": 0.012,
+          "p99": 0.017,
+          "p100": 0.054
         },
         "fence_ms": null,
         "fence_samples": 0,
         "readback_ms": {
-          "p50": 0.18525,
-          "p95": 0.19758,
-          "p99": 0.20817,
-          "p100": 0.30088
+          "p50": 0.19012,
+          "p95": 0.21213,
+          "p99": 0.21804,
+          "p100": 0.32229
         },
         "over_budget_cpu": 0,
         "over_budget_cpu_submit": 0,
@@ -1375,16 +1375,16 @@
         "native_source": "Metal command-buffer completion",
         "native_samples": 360,
         "native_encode_ms": {
-          "p50": 0.007,
+          "p50": 0.008,
           "p95": 0.011,
-          "p99": 0.019,
-          "p100": 0.052
+          "p99": 0.017,
+          "p100": 0.053
         },
         "native_wait_ms": {
-          "p50": 0.188,
-          "p95": 0.204,
-          "p99": 0.423,
-          "p100": 3.752
+          "p50": 0.187,
+          "p95": 0.26,
+          "p99": 0.288,
+          "p100": 1.004
         },
         "name": "Accordion"
       },
@@ -1397,36 +1397,36 @@
         "rendered": 175,
         "idle": 185,
         "cpu_ms": {
-          "p50": 0.03321,
-          "p95": 0.05237,
-          "p99": 0.07362,
-          "p100": 0.08183
+          "p50": 0.03554,
+          "p95": 0.05575,
+          "p99": 0.07875,
+          "p100": 0.07996
         },
         "submit_ms": {
-          "p50": 0.30462,
-          "p95": 0.46975,
-          "p99": 1.33792,
-          "p100": 1.75629
+          "p50": 0.30154,
+          "p95": 0.53063,
+          "p99": 0.65017,
+          "p100": 0.95246
         },
         "cpu_submit_ms": {
-          "p50": 0.33817,
-          "p95": 0.51904,
-          "p99": 1.38,
-          "p100": 1.79225
+          "p50": 0.33829,
+          "p95": 0.58588,
+          "p99": 0.71304,
+          "p100": 0.99467
         },
         "host_reported_ms": {
-          "p50": 0.008,
+          "p50": 0.009,
           "p95": 0.017,
-          "p99": 0.025,
-          "p100": 0.029
+          "p99": 0.029,
+          "p100": 0.035
         },
         "fence_ms": null,
         "fence_samples": 0,
         "readback_ms": {
-          "p50": 0.26471,
-          "p95": 0.27375,
-          "p99": 0.27908,
-          "p100": 0.419
+          "p50": 0.27692,
+          "p95": 0.31196,
+          "p99": 0.317,
+          "p100": 0.47425
         },
         "over_budget_cpu": 0,
         "over_budget_cpu_submit": 0,
@@ -1438,15 +1438,15 @@
         "native_samples": 175,
         "native_encode_ms": {
           "p50": 0.008,
-          "p95": 0.014,
+          "p95": 0.017,
           "p99": 0.021,
-          "p100": 0.03
+          "p100": 0.037
         },
         "native_wait_ms": {
-          "p50": 0.279,
-          "p95": 0.425,
-          "p99": 1.152,
-          "p100": 1.26
+          "p50": 0.273,
+          "p95": 0.572,
+          "p99": 0.593,
+          "p100": 0.614
         },
         "name": "ListBox · 1k"
       },
@@ -1459,36 +1459,36 @@
         "rendered": 175,
         "idle": 185,
         "cpu_ms": {
-          "p50": 0.03358,
-          "p95": 0.05262,
-          "p99": 0.06296,
-          "p100": 0.06417
+          "p50": 0.03483,
+          "p95": 0.05967,
+          "p99": 0.07083,
+          "p100": 0.0765
         },
         "submit_ms": {
-          "p50": 0.30529,
-          "p95": 0.51558,
-          "p99": 0.549,
-          "p100": 0.57108
+          "p50": 0.30858,
+          "p95": 0.64583,
+          "p99": 0.73154,
+          "p100": 0.75646
         },
         "cpu_submit_ms": {
-          "p50": 0.3425,
-          "p95": 0.55146,
-          "p99": 0.59888,
-          "p100": 0.63404
+          "p50": 0.34583,
+          "p95": 0.69167,
+          "p99": 0.78946,
+          "p100": 0.81737
         },
         "host_reported_ms": {
           "p50": 0.008,
-          "p95": 0.014,
-          "p99": 0.021,
-          "p100": 0.029
+          "p95": 0.016,
+          "p99": 0.031,
+          "p100": 0.032
         },
         "fence_ms": null,
         "fence_samples": 0,
         "readback_ms": {
-          "p50": 0.27613,
-          "p95": 0.302,
-          "p99": 0.32887,
-          "p100": 0.41967
+          "p50": 0.28187,
+          "p95": 0.3225,
+          "p99": 0.33025,
+          "p100": 0.48146
         },
         "over_budget_cpu": 0,
         "over_budget_cpu_submit": 0,
@@ -1499,16 +1499,16 @@
         "native_source": "Metal command-buffer completion",
         "native_samples": 175,
         "native_encode_ms": {
-          "p50": 0.007,
-          "p95": 0.015,
-          "p99": 0.024,
-          "p100": 0.032
+          "p50": 0.008,
+          "p95": 0.017,
+          "p99": 0.021,
+          "p100": 0.028
         },
         "native_wait_ms": {
-          "p50": 0.281,
-          "p95": 0.42,
-          "p99": 0.506,
-          "p100": 0.793
+          "p50": 0.274,
+          "p95": 0.604,
+          "p99": 0.854,
+          "p100": 1.136
         },
         "name": "Table · 1k"
       },
@@ -1521,56 +1521,56 @@
         "rendered": 348,
         "idle": 12,
         "cpu_ms": {
-          "p50": 0.04925,
-          "p95": 0.13696,
-          "p99": 0.165,
-          "p100": 0.17213
+          "p50": 0.05154,
+          "p95": 0.14196,
+          "p99": 0.18433,
+          "p100": 0.25479
         },
         "submit_ms": {
-          "p50": 0.34808,
-          "p95": 0.38746,
-          "p99": 0.77479,
-          "p100": 2.06887
+          "p50": 0.3485,
+          "p95": 0.39371,
+          "p99": 1.31875,
+          "p100": 5.57137
         },
         "cpu_submit_ms": {
-          "p50": 0.39846,
-          "p95": 0.52987,
-          "p99": 0.87842,
-          "p100": 2.187
+          "p50": 0.40392,
+          "p95": 0.52996,
+          "p99": 1.57354,
+          "p100": 5.71333
         },
         "host_reported_ms": {
-          "p50": 0.012,
-          "p95": 0.018,
-          "p99": 0.026,
-          "p100": 0.037
+          "p50": 0.013,
+          "p95": 0.02,
+          "p99": 0.029,
+          "p100": 0.05
         },
         "fence_ms": null,
         "fence_samples": 0,
         "readback_ms": {
-          "p50": 0.62054,
-          "p95": 0.64346,
-          "p99": 0.66133,
-          "p100": 0.71404
+          "p50": 0.62062,
+          "p95": 0.70275,
+          "p99": 0.72867,
+          "p100": 0.85725
         },
         "over_budget_cpu": 0,
         "over_budget_cpu_submit": 0,
         "overruns": [],
         "frames_with_allocations": 0,
         "heap_allocations": 0,
-        "peak_nodes": 161,
+        "peak_nodes": 160,
         "native_source": "Metal command-buffer completion",
         "native_samples": 348,
         "native_encode_ms": {
           "p50": 0.012,
-          "p95": 0.018,
-          "p99": 0.031,
+          "p95": 0.017,
+          "p99": 0.038,
           "p100": 0.049
         },
         "native_wait_ms": {
-          "p50": 0.313,
-          "p95": 0.351,
-          "p99": 0.758,
-          "p100": 1.727
+          "p50": 0.312,
+          "p95": 0.398,
+          "p99": 1.038,
+          "p100": 1.96
         },
         "name": "Theme swap"
       }
@@ -1581,22 +1581,22 @@
         "rendered": 1281,
         "idle": 159,
         "cpu_ms": {
-          "p50": 0.04329,
-          "p95": 0.13479,
-          "p99": 0.19862,
-          "p100": 0.52887
+          "p50": 0.04542,
+          "p95": 0.16075,
+          "p99": 0.24454,
+          "p100": 0.61871
         },
         "submit_ms": {
-          "p50": 0.33737,
-          "p95": 0.72413,
-          "p99": 0.98662,
-          "p100": 3.92687
+          "p50": 0.34763,
+          "p95": 0.66067,
+          "p99": 1.18975,
+          "p100": 6.75392
         },
         "cpu_submit_ms": {
-          "p50": 0.38738,
-          "p95": 0.85354,
-          "p99": 1.18762,
-          "p100": 3.971
+          "p50": 0.40029,
+          "p95": 0.81604,
+          "p99": 1.42092,
+          "p100": 6.89767
         },
         "over_budget_cpu": 0,
         "over_budget_cpu_submit": 0
@@ -1606,22 +1606,22 @@
         "rendered": 2444,
         "idle": 436,
         "cpu_ms": {
-          "p50": 0.0335,
-          "p95": 0.13421,
-          "p99": 0.18975,
-          "p100": 0.58325
+          "p50": 0.03496,
+          "p95": 0.13954,
+          "p99": 0.20388,
+          "p100": 0.64804
         },
         "submit_ms": {
-          "p50": 0.31042,
-          "p95": 0.61925,
-          "p99": 0.74042,
-          "p100": 3.07317
+          "p50": 0.30829,
+          "p95": 0.63092,
+          "p99": 0.95513,
+          "p100": 5.57137
         },
         "cpu_submit_ms": {
-          "p50": 0.3475,
-          "p95": 0.71042,
-          "p99": 0.87617,
-          "p100": 3.20296
+          "p50": 0.34367,
+          "p95": 0.72754,
+          "p99": 1.10396,
+          "p100": 5.71333
         },
         "over_budget_cpu": 0,
         "over_budget_cpu_submit": 0
@@ -1637,31 +1637,31 @@
       {
         "name": "ListBox",
         "rows": 50,
-        "min": 30.006,
-        "median": 30.581,
-        "max": 32.657,
+        "min": 30.044,
+        "median": 30.394,
+        "max": 31.226,
         "allocations": 0.0,
-        "heap": 3970672,
-        "rss": 20590592,
+        "heap": 3970668,
+        "rss": 20680704,
         "process_allocations": 367,
-        "live": 152,
-        "argument_cache": 152,
+        "live": 148,
+        "argument_cache": 148,
         "heap_source": "Blood IR host allocations",
         "direct": {
           "runs": 11,
-          "min_us": 50.519,
-          "median_us": 51.579,
-          "max_us": 54.948,
-          "peak_rss_bytes": 20316160,
+          "min_us": 51.257,
+          "median_us": 51.998,
+          "max_us": 57.27,
+          "peak_rss_bytes": 20357120,
           "allocations": 0,
           "allocated_bytes": 0
         },
         "memo": {
           "runs": 11,
-          "min_us": 29.803,
-          "median_us": 30.377,
-          "max_us": 32.053,
-          "peak_rss_bytes": 20590592,
+          "min_us": 30.587,
+          "median_us": 32.089,
+          "max_us": 34.167,
+          "peak_rss_bytes": 20680704,
           "allocations": 0,
           "allocated_bytes": 0
         }
@@ -1669,31 +1669,31 @@
       {
         "name": "ListBox",
         "rows": 200,
-        "min": 30.432,
-        "median": 30.594,
-        "max": 30.873,
+        "min": 30.119,
+        "median": 30.401,
+        "max": 30.905,
         "allocations": 0.0,
-        "heap": 4024121,
-        "rss": 20008960,
+        "heap": 4024117,
+        "rss": 19976192,
         "process_allocations": 517,
-        "live": 153,
-        "argument_cache": 153,
+        "live": 149,
+        "argument_cache": 149,
         "heap_source": "Blood IR host allocations",
         "direct": {
           "runs": 11,
-          "min_us": 50.667,
-          "median_us": 51.634,
-          "max_us": 54.505,
-          "peak_rss_bytes": 19906560,
+          "min_us": 50.98,
+          "median_us": 52.706,
+          "max_us": 54.395,
+          "peak_rss_bytes": 19886080,
           "allocations": 0,
           "allocated_bytes": 0
         },
         "memo": {
           "runs": 11,
-          "min_us": 29.756,
-          "median_us": 31.199,
-          "max_us": 32.605,
-          "peak_rss_bytes": 20008960,
+          "min_us": 30.245,
+          "median_us": 31.739,
+          "max_us": 32.617,
+          "peak_rss_bytes": 19976192,
           "allocations": 0,
           "allocated_bytes": 0
         }
@@ -1701,63 +1701,63 @@
       {
         "name": "ListBox",
         "rows": 1000,
-        "min": 29.986,
-        "median": 30.108,
-        "max": 31.016,
+        "min": 30.527,
+        "median": 30.99,
+        "max": 32.356,
         "allocations": 0.0,
-        "heap": 4291014,
-        "rss": 20582400,
+        "heap": 4291010,
+        "rss": 20545536,
         "process_allocations": 1318,
-        "live": 154,
-        "argument_cache": 154,
-        "heap_source": "Blood IR host allocations",
-        "direct": {
-          "runs": 11,
-          "min_us": 50.929,
-          "median_us": 51.963,
-          "max_us": 55.371,
-          "peak_rss_bytes": 20447232,
-          "allocations": 0,
-          "allocated_bytes": 0
-        },
-        "memo": {
-          "runs": 11,
-          "min_us": 30.049,
-          "median_us": 31.198,
-          "max_us": 32.973,
-          "peak_rss_bytes": 20582400,
-          "allocations": 0,
-          "allocated_bytes": 0
-        }
-      },
-      {
-        "name": "Table",
-        "rows": 50,
-        "min": 41.05,
-        "median": 41.182,
-        "max": 42.267,
-        "allocations": 0.0,
-        "heap": 3950878,
-        "rss": 20168704,
-        "process_allocations": 349,
         "live": 150,
         "argument_cache": 150,
         "heap_source": "Blood IR host allocations",
         "direct": {
           "runs": 11,
-          "min_us": 60.617,
-          "median_us": 61.615,
-          "max_us": 65.077,
-          "peak_rss_bytes": 19996672,
+          "min_us": 52.196,
+          "median_us": 54.376,
+          "max_us": 55.789,
+          "peak_rss_bytes": 20459520,
           "allocations": 0,
           "allocated_bytes": 0
         },
         "memo": {
           "runs": 11,
-          "min_us": 41.177,
-          "median_us": 42.037,
-          "max_us": 45.404,
-          "peak_rss_bytes": 20168704,
+          "min_us": 30.961,
+          "median_us": 32.255,
+          "max_us": 32.707,
+          "peak_rss_bytes": 20545536,
+          "allocations": 0,
+          "allocated_bytes": 0
+        }
+      },
+      {
+        "name": "Table",
+        "rows": 50,
+        "min": 42.828,
+        "median": 43.852,
+        "max": 44.573,
+        "allocations": 0.0,
+        "heap": 3950874,
+        "rss": 20271104,
+        "process_allocations": 349,
+        "live": 146,
+        "argument_cache": 146,
+        "heap_source": "Blood IR host allocations",
+        "direct": {
+          "runs": 11,
+          "min_us": 61.579,
+          "median_us": 64.075,
+          "max_us": 67.345,
+          "peak_rss_bytes": 19980288,
+          "allocations": 0,
+          "allocated_bytes": 0
+        },
+        "memo": {
+          "runs": 11,
+          "min_us": 41.808,
+          "median_us": 42.767,
+          "max_us": 44.199,
+          "peak_rss_bytes": 20271104,
           "allocations": 0,
           "allocated_bytes": 0
         }
@@ -1765,31 +1765,31 @@
       {
         "name": "Table",
         "rows": 200,
-        "min": 40.273,
-        "median": 40.602,
-        "max": 42.506,
+        "min": 41.101,
+        "median": 42.11,
+        "max": 42.816,
         "allocations": 0.0,
-        "heap": 4004327,
-        "rss": 19943424,
+        "heap": 4004323,
+        "rss": 19939328,
         "process_allocations": 499,
-        "live": 151,
-        "argument_cache": 151,
+        "live": 147,
+        "argument_cache": 147,
         "heap_source": "Blood IR host allocations",
         "direct": {
           "runs": 11,
-          "min_us": 62.411,
-          "median_us": 63.416,
-          "max_us": 66.441,
-          "peak_rss_bytes": 19832832,
+          "min_us": 61.177,
+          "median_us": 62.636,
+          "max_us": 65.607,
+          "peak_rss_bytes": 19779584,
           "allocations": 0,
           "allocated_bytes": 0
         },
         "memo": {
           "runs": 11,
-          "min_us": 41.297,
-          "median_us": 43.588,
-          "max_us": 45.446,
-          "peak_rss_bytes": 19943424,
+          "min_us": 41.433,
+          "median_us": 43.004,
+          "max_us": 44.597,
+          "peak_rss_bytes": 19939328,
           "allocations": 0,
           "allocated_bytes": 0
         }
@@ -1797,31 +1797,31 @@
       {
         "name": "Table",
         "rows": 1000,
-        "min": 40.037,
-        "median": 40.203,
-        "max": 40.678,
+        "min": 41.49,
+        "median": 41.897,
+        "max": 42.43,
         "allocations": 0.0,
-        "heap": 4271220,
-        "rss": 20484096,
+        "heap": 4271216,
+        "rss": 20492288,
         "process_allocations": 1300,
-        "live": 152,
-        "argument_cache": 152,
+        "live": 148,
+        "argument_cache": 148,
         "heap_source": "Blood IR host allocations",
         "direct": {
           "runs": 11,
-          "min_us": 60.924,
-          "median_us": 62.749,
-          "max_us": 66.558,
-          "peak_rss_bytes": 20361216,
+          "min_us": 62.023,
+          "median_us": 64.961,
+          "max_us": 66.412,
+          "peak_rss_bytes": 20385792,
           "allocations": 0,
           "allocated_bytes": 0
         },
         "memo": {
           "runs": 11,
-          "min_us": 41.293,
-          "median_us": 42.025,
-          "max_us": 44.92,
-          "peak_rss_bytes": 20484096,
+          "min_us": 42.209,
+          "median_us": 44.303,
+          "max_us": 45.489,
+          "peak_rss_bytes": 20492288,
           "allocations": 0,
           "allocated_bytes": 0
         }
@@ -1829,31 +1829,31 @@
       {
         "name": "Select",
         "rows": 50,
-        "min": 41.664,
-        "median": 42.999,
-        "max": 45.071,
+        "min": 42.052,
+        "median": 42.364,
+        "max": 43.049,
         "allocations": 0.0,
-        "heap": 3983007,
-        "rss": 20893696,
+        "heap": 3983003,
+        "rss": 20975616,
         "process_allocations": 373,
-        "live": 151,
-        "argument_cache": 151,
+        "live": 147,
+        "argument_cache": 147,
         "heap_source": "Blood IR host allocations",
         "direct": {
           "runs": 11,
-          "min_us": 63.295,
-          "median_us": 64.775,
-          "max_us": 68.155,
+          "min_us": 63.662,
+          "median_us": 65.867,
+          "max_us": 68.857,
           "peak_rss_bytes": 20828160,
           "allocations": 0,
           "allocated_bytes": 0
         },
         "memo": {
           "runs": 11,
-          "min_us": 43.239,
-          "median_us": 44.123,
-          "max_us": 46.979,
-          "peak_rss_bytes": 20893696,
+          "min_us": 43.762,
+          "median_us": 45.314,
+          "max_us": 49.493,
+          "peak_rss_bytes": 20975616,
           "allocations": 0,
           "allocated_bytes": 0
         }
@@ -1861,31 +1861,31 @@
       {
         "name": "Select",
         "rows": 200,
-        "min": 41.643,
-        "median": 42.175,
-        "max": 45.408,
+        "min": 42.386,
+        "median": 42.874,
+        "max": 45.178,
         "allocations": 0.0,
-        "heap": 4036456,
-        "rss": 20176896,
+        "heap": 4036452,
+        "rss": 20078592,
         "process_allocations": 523,
-        "live": 152,
-        "argument_cache": 152,
+        "live": 148,
+        "argument_cache": 148,
         "heap_source": "Blood IR host allocations",
         "direct": {
           "runs": 11,
-          "min_us": 63.649,
-          "median_us": 65.771,
-          "max_us": 68.764,
-          "peak_rss_bytes": 20017152,
+          "min_us": 63.043,
+          "median_us": 65.647,
+          "max_us": 68.152,
+          "peak_rss_bytes": 20062208,
           "allocations": 0,
           "allocated_bytes": 0
         },
         "memo": {
           "runs": 11,
-          "min_us": 43.557,
-          "median_us": 45.24,
-          "max_us": 46.967,
-          "peak_rss_bytes": 20176896,
+          "min_us": 43.904,
+          "median_us": 44.662,
+          "max_us": 46.446,
+          "peak_rss_bytes": 20078592,
           "allocations": 0,
           "allocated_bytes": 0
         }
@@ -1893,31 +1893,31 @@
       {
         "name": "Select",
         "rows": 1000,
-        "min": 41.31,
-        "median": 42.056,
-        "max": 43.976,
+        "min": 42.302,
+        "median": 42.815,
+        "max": 43.492,
         "allocations": 0.0,
-        "heap": 4303349,
-        "rss": 20803584,
+        "heap": 4303345,
+        "rss": 20815872,
         "process_allocations": 1324,
-        "live": 153,
-        "argument_cache": 153,
+        "live": 149,
+        "argument_cache": 149,
         "heap_source": "Blood IR host allocations",
         "direct": {
           "runs": 11,
-          "min_us": 63.723,
-          "median_us": 64.988,
-          "max_us": 68.743,
-          "peak_rss_bytes": 20586496,
+          "min_us": 66.366,
+          "median_us": 67.971,
+          "max_us": 69.397,
+          "peak_rss_bytes": 20611072,
           "allocations": 0,
           "allocated_bytes": 0
         },
         "memo": {
           "runs": 11,
-          "min_us": 43.728,
+          "min_us": 44.945,
           "median_us": 46.288,
-          "max_us": 92.544,
-          "peak_rss_bytes": 20803584,
+          "max_us": 47.451,
+          "peak_rss_bytes": 20815872,
           "allocations": 0,
           "allocated_bytes": 0
         }
@@ -1925,191 +1925,191 @@
       {
         "name": "Autocomplete",
         "rows": 50,
-        "min": 43.152,
-        "median": 43.722,
-        "max": 45.984,
-        "allocations": 0.0,
-        "heap": 3985069,
-        "rss": 20742144,
-        "process_allocations": 374,
-        "live": 157,
-        "argument_cache": 157,
-        "heap_source": "Blood IR host allocations",
-        "direct": {
-          "runs": 11,
-          "min_us": 63.602,
-          "median_us": 67.595,
-          "max_us": 69.71,
-          "peak_rss_bytes": 20627456,
-          "allocations": 0,
-          "allocated_bytes": 0
-        },
-        "memo": {
-          "runs": 11,
-          "min_us": 43.494,
-          "median_us": 44.742,
-          "max_us": 47.087,
-          "peak_rss_bytes": 20742144,
-          "allocations": 0,
-          "allocated_bytes": 0
-        }
-      },
-      {
-        "name": "Autocomplete",
-        "rows": 200,
-        "min": 44.14,
-        "median": 44.79,
-        "max": 47.737,
-        "allocations": 0.0,
-        "heap": 4038518,
-        "rss": 20254720,
-        "process_allocations": 524,
-        "live": 158,
-        "argument_cache": 158,
-        "heap_source": "Blood IR host allocations",
-        "direct": {
-          "runs": 11,
-          "min_us": 62.818,
-          "median_us": 66.232,
-          "max_us": 68.735,
-          "peak_rss_bytes": 20168704,
-          "allocations": 0,
-          "allocated_bytes": 0
-        },
-        "memo": {
-          "runs": 11,
-          "min_us": 43.68,
-          "median_us": 45.582,
-          "max_us": 47.787,
-          "peak_rss_bytes": 20254720,
-          "allocations": 0,
-          "allocated_bytes": 0
-        }
-      },
-      {
-        "name": "Autocomplete",
-        "rows": 1000,
-        "min": 42.696,
-        "median": 43.342,
-        "max": 46.618,
-        "allocations": 0.0,
-        "heap": 4305411,
-        "rss": 20893696,
-        "process_allocations": 1325,
-        "live": 159,
-        "argument_cache": 159,
-        "heap_source": "Blood IR host allocations",
-        "direct": {
-          "runs": 11,
-          "min_us": 63.853,
-          "median_us": 66.256,
-          "max_us": 69.966,
-          "peak_rss_bytes": 20660224,
-          "allocations": 0,
-          "allocated_bytes": 0
-        },
-        "memo": {
-          "runs": 11,
-          "min_us": 43.941,
-          "median_us": 45.768,
-          "max_us": 48.058,
-          "peak_rss_bytes": 20893696,
-          "allocations": 0,
-          "allocated_bytes": 0
-        }
-      },
-      {
-        "name": "ComboBox",
-        "rows": 50,
-        "min": 42.481,
-        "median": 43.268,
-        "max": 45.917,
+        "min": 45.042,
+        "median": 45.659,
+        "max": 46.723,
         "allocations": 0.0,
         "heap": 3985065,
-        "rss": 21078016,
+        "rss": 20983808,
         "process_allocations": 374,
         "live": 153,
         "argument_cache": 153,
         "heap_source": "Blood IR host allocations",
         "direct": {
           "runs": 11,
-          "min_us": 63.589,
-          "median_us": 65.298,
-          "max_us": 67.717,
-          "peak_rss_bytes": 20828160,
+          "min_us": 64.811,
+          "median_us": 67.629,
+          "max_us": 71.36,
+          "peak_rss_bytes": 20889600,
           "allocations": 0,
           "allocated_bytes": 0
         },
         "memo": {
           "runs": 11,
-          "min_us": 43.54,
-          "median_us": 45.091,
-          "max_us": 47.354,
-          "peak_rss_bytes": 21078016,
+          "min_us": 44.531,
+          "median_us": 46.123,
+          "max_us": 47.759,
+          "peak_rss_bytes": 20983808,
           "allocations": 0,
           "allocated_bytes": 0
         }
       },
       {
-        "name": "ComboBox",
+        "name": "Autocomplete",
         "rows": 200,
-        "min": 42.065,
-        "median": 42.556,
-        "max": 45.686,
+        "min": 45.021,
+        "median": 45.829,
+        "max": 46.725,
         "allocations": 0.0,
         "heap": 4038514,
-        "rss": 20209664,
+        "rss": 20226048,
         "process_allocations": 524,
         "live": 154,
         "argument_cache": 154,
         "heap_source": "Blood IR host allocations",
         "direct": {
           "runs": 11,
-          "min_us": 64.241,
-          "median_us": 66.449,
-          "max_us": 69.225,
-          "peak_rss_bytes": 20131840,
+          "min_us": 64.21,
+          "median_us": 66.845,
+          "max_us": 70.335,
+          "peak_rss_bytes": 20107264,
           "allocations": 0,
           "allocated_bytes": 0
         },
         "memo": {
           "runs": 11,
-          "min_us": 43.976,
-          "median_us": 44.853,
-          "max_us": 48.051,
-          "peak_rss_bytes": 20209664,
+          "min_us": 43.806,
+          "median_us": 45.321,
+          "max_us": 48.439,
+          "peak_rss_bytes": 20226048,
           "allocations": 0,
           "allocated_bytes": 0
         }
       },
       {
-        "name": "ComboBox",
+        "name": "Autocomplete",
         "rows": 1000,
-        "min": 43.656,
-        "median": 44.575,
-        "max": 45.718,
+        "min": 43.339,
+        "median": 44.445,
+        "max": 45.667,
         "allocations": 0.0,
         "heap": 4305407,
-        "rss": 20905984,
+        "rss": 20926464,
         "process_allocations": 1325,
         "live": 155,
         "argument_cache": 155,
         "heap_source": "Blood IR host allocations",
         "direct": {
           "runs": 11,
-          "min_us": 63.863,
-          "median_us": 67.856,
-          "max_us": 69.895,
-          "peak_rss_bytes": 20680704,
+          "min_us": 65.419,
+          "median_us": 67.648,
+          "max_us": 69.517,
+          "peak_rss_bytes": 20672512,
           "allocations": 0,
           "allocated_bytes": 0
         },
         "memo": {
           "runs": 11,
-          "min_us": 44.274,
-          "median_us": 46.004,
-          "max_us": 47.992,
-          "peak_rss_bytes": 20905984,
+          "min_us": 43.842,
+          "median_us": 46.545,
+          "max_us": 48.018,
+          "peak_rss_bytes": 20926464,
+          "allocations": 0,
+          "allocated_bytes": 0
+        }
+      },
+      {
+        "name": "ComboBox",
+        "rows": 50,
+        "min": 44.769,
+        "median": 46.467,
+        "max": 49.521,
+        "allocations": 0.0,
+        "heap": 3985061,
+        "rss": 20344832,
+        "process_allocations": 374,
+        "live": 149,
+        "argument_cache": 149,
+        "heap_source": "Blood IR host allocations",
+        "direct": {
+          "runs": 11,
+          "min_us": 63.882,
+          "median_us": 67.623,
+          "max_us": 70.513,
+          "peak_rss_bytes": 20320256,
+          "allocations": 0,
+          "allocated_bytes": 0
+        },
+        "memo": {
+          "runs": 11,
+          "min_us": 44.288,
+          "median_us": 45.302,
+          "max_us": 46.65,
+          "peak_rss_bytes": 20344832,
+          "allocations": 0,
+          "allocated_bytes": 0
+        }
+      },
+      {
+        "name": "ComboBox",
+        "rows": 200,
+        "min": 43.874,
+        "median": 44.785,
+        "max": 45.981,
+        "allocations": 0.0,
+        "heap": 4038510,
+        "rss": 20156416,
+        "process_allocations": 524,
+        "live": 150,
+        "argument_cache": 150,
+        "heap_source": "Blood IR host allocations",
+        "direct": {
+          "runs": 11,
+          "min_us": 64.652,
+          "median_us": 66.133,
+          "max_us": 69.714,
+          "peak_rss_bytes": 20107264,
+          "allocations": 0,
+          "allocated_bytes": 0
+        },
+        "memo": {
+          "runs": 11,
+          "min_us": 44.651,
+          "median_us": 46.213,
+          "max_us": 47.422,
+          "peak_rss_bytes": 20156416,
+          "allocations": 0,
+          "allocated_bytes": 0
+        }
+      },
+      {
+        "name": "ComboBox",
+        "rows": 1000,
+        "min": 44.889,
+        "median": 45.365,
+        "max": 47.028,
+        "allocations": 0.0,
+        "heap": 4305403,
+        "rss": 20897792,
+        "process_allocations": 1325,
+        "live": 151,
+        "argument_cache": 151,
+        "heap_source": "Blood IR host allocations",
+        "direct": {
+          "runs": 11,
+          "min_us": 65.667,
+          "median_us": 68.853,
+          "max_us": 70.093,
+          "peak_rss_bytes": 20684800,
+          "allocations": 0,
+          "allocated_bytes": 0
+        },
+        "memo": {
+          "runs": 11,
+          "min_us": 44.822,
+          "median_us": 47.004,
+          "max_us": 47.395,
+          "peak_rss_bytes": 20897792,
           "allocations": 0,
           "allocated_bytes": 0
         }
@@ -2117,31 +2117,31 @@
       {
         "name": "CommandPalette",
         "rows": 50,
-        "min": 37.775,
-        "median": 38.981,
-        "max": 40.822,
+        "min": 38.162,
+        "median": 38.952,
+        "max": 40.163,
         "allocations": 0.0,
-        "heap": 3978775,
-        "rss": 20774912,
+        "heap": 3978771,
+        "rss": 20758528,
         "process_allocations": 367,
-        "live": 159,
-        "argument_cache": 159,
+        "live": 155,
+        "argument_cache": 155,
         "heap_source": "Blood IR host allocations",
         "direct": {
           "runs": 11,
-          "min_us": 50.373,
-          "median_us": 50.757,
-          "max_us": 53.69,
-          "peak_rss_bytes": 20631552,
+          "min_us": 50.201,
+          "median_us": 51.569,
+          "max_us": 53.932,
+          "peak_rss_bytes": 20623360,
           "allocations": 0,
           "allocated_bytes": 0
         },
         "memo": {
           "runs": 11,
-          "min_us": 39.255,
-          "median_us": 41.152,
-          "max_us": 42.497,
-          "peak_rss_bytes": 20774912,
+          "min_us": 39.886,
+          "median_us": 40.747,
+          "max_us": 42.806,
+          "peak_rss_bytes": 20758528,
           "allocations": 0,
           "allocated_bytes": 0
         }
@@ -2149,31 +2149,31 @@
       {
         "name": "CommandPalette",
         "rows": 200,
-        "min": 38.357,
-        "median": 39.127,
-        "max": 40.166,
+        "min": 40.153,
+        "median": 41.274,
+        "max": 42.839,
         "allocations": 0.0,
-        "heap": 4032224,
-        "rss": 20238336,
+        "heap": 4032220,
+        "rss": 20205568,
         "process_allocations": 517,
-        "live": 160,
-        "argument_cache": 160,
+        "live": 156,
+        "argument_cache": 156,
         "heap_source": "Blood IR host allocations",
         "direct": {
           "runs": 11,
-          "min_us": 50.385,
-          "median_us": 51.269,
-          "max_us": 54.846,
-          "peak_rss_bytes": 20135936,
+          "min_us": 50.292,
+          "median_us": 51.167,
+          "max_us": 53.272,
+          "peak_rss_bytes": 20176896,
           "allocations": 0,
           "allocated_bytes": 0
         },
         "memo": {
           "runs": 11,
-          "min_us": 39.263,
-          "median_us": 40.639,
-          "max_us": 42.286,
-          "peak_rss_bytes": 20238336,
+          "min_us": 39.546,
+          "median_us": 40.778,
+          "max_us": 44.487,
+          "peak_rss_bytes": 20205568,
           "allocations": 0,
           "allocated_bytes": 0
         }
@@ -2181,31 +2181,31 @@
       {
         "name": "CommandPalette",
         "rows": 1000,
-        "min": 38.902,
-        "median": 40.757,
-        "max": 41.795,
+        "min": 41.569,
+        "median": 43.292,
+        "max": 45.356,
         "allocations": 0.0,
-        "heap": 4299117,
-        "rss": 20901888,
+        "heap": 4299113,
+        "rss": 20885504,
         "process_allocations": 1318,
-        "live": 161,
-        "argument_cache": 161,
+        "live": 157,
+        "argument_cache": 157,
         "heap_source": "Blood IR host allocations",
         "direct": {
           "runs": 11,
-          "min_us": 50.309,
-          "median_us": 51.682,
-          "max_us": 54.868,
-          "peak_rss_bytes": 20668416,
+          "min_us": 50.933,
+          "median_us": 52.745,
+          "max_us": 53.734,
+          "peak_rss_bytes": 20664320,
           "allocations": 0,
           "allocated_bytes": 0
         },
         "memo": {
           "runs": 11,
-          "min_us": 39.226,
-          "median_us": 41.649,
-          "max_us": 43.667,
-          "peak_rss_bytes": 20901888,
+          "min_us": 40.218,
+          "median_us": 42.118,
+          "max_us": 43.181,
+          "peak_rss_bytes": 20885504,
           "allocations": 0,
           "allocated_bytes": 0
         }
@@ -2221,56 +2221,56 @@
         "rendered": 174,
         "idle": 6,
         "cpu_ms": {
-          "p50": 0.33483,
-          "p95": 0.56904,
-          "p99": 0.80637,
-          "p100": 2.43917
+          "p50": 0.28667,
+          "p95": 0.45158,
+          "p99": 0.73858,
+          "p100": 2.15954
         },
         "submit_ms": {
-          "p50": 1.69417,
-          "p95": 3.28871,
-          "p99": 3.49629,
-          "p100": 3.51479
+          "p50": 1.57321,
+          "p95": 3.12292,
+          "p99": 3.31688,
+          "p100": 3.50442
         },
         "cpu_submit_ms": {
-          "p50": 2.03138,
-          "p95": 3.93312,
-          "p99": 4.06746,
-          "p100": 4.13883
+          "p50": 1.8595,
+          "p95": 3.57271,
+          "p99": 3.8615,
+          "p100": 3.93233
         },
         "host_reported_ms": {
-          "p50": 0.146,
-          "p95": 0.174,
-          "p99": 0.266,
-          "p100": 0.319
+          "p50": 0.13,
+          "p95": 0.151,
+          "p99": 0.182,
+          "p100": 0.239
         },
         "fence_ms": null,
         "fence_samples": 0,
         "readback_ms": {
-          "p50": 1.17504,
-          "p95": 1.20017,
-          "p99": 1.20908,
-          "p100": 1.23121
+          "p50": 1.04921,
+          "p95": 1.09371,
+          "p99": 1.11079,
+          "p100": 1.12508
         },
         "over_budget_cpu": 0,
         "over_budget_cpu_submit": 0,
         "overruns": [],
         "frames_with_allocations": 0,
         "heap_allocations": 0,
-        "peak_nodes": 270,
+        "peak_nodes": 269,
         "native_source": "D3D12 WARP fence",
         "native_samples": 174,
         "native_encode_ms": {
-          "p50": 0.146,
-          "p95": 0.172,
-          "p99": 0.237,
-          "p100": 0.241
+          "p50": 0.128,
+          "p95": 0.153,
+          "p99": 0.179,
+          "p100": 0.227
         },
         "native_wait_ms": {
-          "p50": 1.499,
-          "p95": 3.016,
-          "p99": 3.291,
-          "p100": 3.317
+          "p50": 1.415,
+          "p95": 2.946,
+          "p99": 3.138,
+          "p100": 3.192
         },
         "name": "Buttons"
       },
@@ -2283,36 +2283,36 @@
         "rendered": 172,
         "idle": 8,
         "cpu_ms": {
-          "p50": 0.05904,
-          "p95": 0.12625,
-          "p99": 0.18967,
-          "p100": 0.23546
+          "p50": 0.02204,
+          "p95": 0.0365,
+          "p99": 0.07,
+          "p100": 0.11875
         },
         "submit_ms": {
-          "p50": 0.489,
-          "p95": 0.68167,
-          "p99": 0.74458,
-          "p100": 0.75062
+          "p50": 0.335,
+          "p95": 0.37183,
+          "p99": 0.40429,
+          "p100": 0.41067
         },
         "cpu_submit_ms": {
-          "p50": 0.55229,
-          "p95": 0.76867,
-          "p99": 0.83292,
-          "p100": 0.92758
+          "p50": 0.35754,
+          "p95": 0.40371,
+          "p99": 0.43871,
+          "p100": 0.44775
         },
         "host_reported_ms": {
-          "p50": 0.065,
-          "p95": 0.143,
-          "p99": 0.201,
-          "p100": 0.238
+          "p50": 0.034,
+          "p95": 0.041,
+          "p99": 0.053,
+          "p100": 0.062
         },
         "fence_ms": null,
         "fence_samples": 0,
         "readback_ms": {
-          "p50": 0.47783,
-          "p95": 0.92575,
-          "p99": 1.23942,
-          "p100": 1.46458
+          "p50": 0.38888,
+          "p95": 0.40037,
+          "p99": 0.40813,
+          "p100": 0.42617
         },
         "over_budget_cpu": 0,
         "over_budget_cpu_submit": 0,
@@ -2323,16 +2323,16 @@
         "native_source": "D3D12 WARP fence",
         "native_samples": 172,
         "native_encode_ms": {
-          "p50": 0.04,
-          "p95": 0.049,
-          "p99": 0.08,
-          "p100": 0.086
+          "p50": 0.035,
+          "p95": 0.043,
+          "p99": 0.049,
+          "p100": 0.06
         },
         "native_wait_ms": {
-          "p50": 0.307,
-          "p95": 0.346,
-          "p99": 0.361,
-          "p100": 0.369
+          "p50": 0.294,
+          "p95": 0.333,
+          "p99": 0.353,
+          "p100": 0.363
         },
         "name": "Switch"
       },
@@ -2345,36 +2345,36 @@
         "rendered": 172,
         "idle": 8,
         "cpu_ms": {
-          "p50": 0.03938,
-          "p95": 0.08083,
-          "p99": 0.38496,
-          "p100": 1.21133
+          "p50": 0.02208,
+          "p95": 0.04842,
+          "p99": 0.35958,
+          "p100": 1.11771
         },
         "submit_ms": {
-          "p50": 0.58658,
-          "p95": 0.7125,
-          "p99": 0.75046,
-          "p100": 0.80879
+          "p50": 0.56329,
+          "p95": 0.70246,
+          "p99": 0.7855,
+          "p100": 0.81154
         },
         "cpu_submit_ms": {
-          "p50": 0.6265,
-          "p95": 0.79496,
-          "p99": 1.19375,
-          "p100": 1.61046
+          "p50": 0.58658,
+          "p95": 0.74071,
+          "p99": 1.12821,
+          "p100": 1.50171
         },
         "host_reported_ms": {
-          "p50": 0.044,
-          "p95": 0.052,
-          "p99": 0.057,
-          "p100": 0.092
+          "p50": 0.035,
+          "p95": 0.041,
+          "p99": 0.053,
+          "p100": 0.082
         },
         "fence_ms": null,
         "fence_samples": 0,
         "readback_ms": {
-          "p50": 0.41604,
-          "p95": 0.44175,
-          "p99": 0.55754,
-          "p100": 0.64821
+          "p50": 0.39271,
+          "p95": 0.40571,
+          "p99": 0.42842,
+          "p100": 0.61396
         },
         "over_budget_cpu": 0,
         "over_budget_cpu_submit": 0,
@@ -2385,16 +2385,16 @@
         "native_source": "D3D12 WARP fence",
         "native_samples": 172,
         "native_encode_ms": {
-          "p50": 0.04,
-          "p95": 0.05,
-          "p99": 0.063,
-          "p100": 0.098
+          "p50": 0.035,
+          "p95": 0.04,
+          "p99": 0.054,
+          "p100": 0.085
         },
         "native_wait_ms": {
-          "p50": 0.535,
-          "p95": 0.645,
-          "p99": 0.691,
-          "p100": 0.852
+          "p50": 0.514,
+          "p95": 0.615,
+          "p99": 0.661,
+          "p100": 0.68
         },
         "name": "Tabs"
       },
@@ -2407,56 +2407,56 @@
         "rendered": 175,
         "idle": 5,
         "cpu_ms": {
-          "p50": 0.24358,
-          "p95": 0.39946,
-          "p99": 0.91804,
-          "p100": 0.97267
+          "p50": 0.20375,
+          "p95": 0.34313,
+          "p99": 0.84171,
+          "p100": 0.90187
         },
         "submit_ms": {
-          "p50": 4.23721,
-          "p95": 5.56483,
-          "p99": 5.96167,
-          "p100": 7.03817
+          "p50": 4.09754,
+          "p95": 5.47342,
+          "p99": 5.83183,
+          "p100": 6.89262
         },
         "cpu_submit_ms": {
-          "p50": 4.34112,
-          "p95": 5.82071,
-          "p99": 6.22579,
-          "p100": 7.63979
+          "p50": 4.19504,
+          "p95": 5.68804,
+          "p99": 6.06354,
+          "p100": 7.3485
         },
         "host_reported_ms": {
-          "p50": 0.131,
-          "p95": 0.177,
-          "p99": 0.211,
-          "p100": 1.058
+          "p50": 0.115,
+          "p95": 0.138,
+          "p99": 0.205,
+          "p100": 0.901
         },
         "fence_ms": null,
         "fence_samples": 0,
         "readback_ms": {
-          "p50": 1.17492,
-          "p95": 1.21425,
-          "p99": 1.25408,
-          "p100": 1.26513
+          "p50": 1.08829,
+          "p95": 1.11658,
+          "p99": 1.16679,
+          "p100": 1.17925
         },
         "over_budget_cpu": 0,
         "over_budget_cpu_submit": 0,
         "overruns": [],
         "frames_with_allocations": 4,
         "heap_allocations": 23,
-        "peak_nodes": 159,
+        "peak_nodes": 158,
         "native_source": "D3D12 WARP fence",
         "native_samples": 175,
         "native_encode_ms": {
-          "p50": 0.128,
-          "p95": 0.164,
-          "p99": 0.211,
-          "p100": 0.86
+          "p50": 0.115,
+          "p95": 0.145,
+          "p99": 0.185,
+          "p100": 0.868
         },
         "native_wait_ms": {
-          "p50": 4.069,
-          "p95": 5.286,
-          "p99": 5.625,
-          "p100": 5.879
+          "p50": 4.005,
+          "p95": 5.166,
+          "p99": 5.485,
+          "p100": 5.489
         },
         "name": "Overlays"
       },
@@ -2469,36 +2469,36 @@
         "rendered": 180,
         "idle": 0,
         "cpu_ms": {
-          "p50": 0.02438,
-          "p95": 0.06517,
-          "p99": 0.26208,
-          "p100": 0.52242
+          "p50": 0.02154,
+          "p95": 0.05929,
+          "p99": 0.22125,
+          "p100": 0.46908
         },
         "submit_ms": {
-          "p50": 1.06271,
-          "p95": 1.43654,
-          "p99": 1.52354,
-          "p100": 1.52363
+          "p50": 1.04179,
+          "p95": 1.41267,
+          "p99": 1.48167,
+          "p100": 1.50292
         },
         "cpu_submit_ms": {
-          "p50": 1.09725,
-          "p95": 1.45992,
-          "p99": 1.55221,
-          "p100": 1.55888
+          "p50": 1.07283,
+          "p95": 1.43738,
+          "p99": 1.50271,
+          "p100": 1.53158
         },
         "host_reported_ms": {
-          "p50": 0.05,
-          "p95": 0.064,
-          "p99": 0.127,
-          "p100": 0.135
+          "p50": 0.047,
+          "p95": 0.056,
+          "p99": 0.108,
+          "p100": 0.122
         },
         "fence_ms": null,
         "fence_samples": 0,
         "readback_ms": {
-          "p50": 0.41092,
-          "p95": 0.4215,
-          "p99": 0.43862,
-          "p100": 0.94454
+          "p50": 0.39713,
+          "p95": 0.40696,
+          "p99": 0.43771,
+          "p100": 0.90583
         },
         "over_budget_cpu": 0,
         "over_budget_cpu_submit": 0,
@@ -2509,16 +2509,16 @@
         "native_source": "D3D12 WARP fence",
         "native_samples": 180,
         "native_encode_ms": {
-          "p50": 0.051,
-          "p95": 0.06,
-          "p99": 0.106,
-          "p100": 0.187
+          "p50": 0.048,
+          "p95": 0.059,
+          "p99": 0.1,
+          "p100": 0.158
         },
         "native_wait_ms": {
-          "p50": 0.995,
-          "p95": 1.391,
-          "p99": 1.455,
-          "p100": 1.459
+          "p50": 0.975,
+          "p95": 1.346,
+          "p99": 1.386,
+          "p100": 1.407
         },
         "name": "Accordion"
       },
@@ -2531,36 +2531,36 @@
         "rendered": 117,
         "idle": 63,
         "cpu_ms": {
-          "p50": 0.11908,
-          "p95": 0.23421,
-          "p99": 0.59746,
-          "p100": 2.02283
+          "p50": 0.10063,
+          "p95": 0.18579,
+          "p99": 0.53412,
+          "p100": 1.85675
         },
         "submit_ms": {
-          "p50": 3.66492,
-          "p95": 3.96146,
-          "p99": 4.53571,
-          "p100": 4.70446
+          "p50": 3.57825,
+          "p95": 3.85537,
+          "p99": 4.26579,
+          "p100": 4.49054
         },
         "cpu_submit_ms": {
-          "p50": 3.78183,
-          "p95": 4.16488,
-          "p99": 4.796,
-          "p100": 6.43163
+          "p50": 3.66887,
+          "p95": 4.07692,
+          "p99": 4.61554,
+          "p100": 6.12254
         },
         "host_reported_ms": {
-          "p50": 0.061,
-          "p95": 0.09,
-          "p99": 0.246,
-          "p100": 0.642
+          "p50": 0.055,
+          "p95": 0.073,
+          "p99": 0.215,
+          "p100": 0.583
         },
         "fence_ms": null,
         "fence_samples": 0,
         "readback_ms": {
-          "p50": 0.57637,
-          "p95": 0.60579,
-          "p99": 0.66763,
-          "p100": 1.63367
+          "p50": 0.53721,
+          "p95": 0.55833,
+          "p99": 0.57808,
+          "p100": 1.51346
         },
         "over_budget_cpu": 0,
         "over_budget_cpu_submit": 0,
@@ -2571,16 +2571,16 @@
         "native_source": "D3D12 WARP fence",
         "native_samples": 117,
         "native_encode_ms": {
-          "p50": 0.063,
-          "p95": 0.094,
-          "p99": 0.246,
-          "p100": 0.669
+          "p50": 0.053,
+          "p95": 0.073,
+          "p99": 0.221,
+          "p100": 0.576
         },
         "native_wait_ms": {
-          "p50": 3.598,
-          "p95": 4.145,
-          "p99": 4.437,
-          "p100": 4.67
+          "p50": 3.489,
+          "p95": 3.695,
+          "p99": 4.064,
+          "p100": 4.114
         },
         "name": "ListBox · 1k"
       },
@@ -2593,36 +2593,36 @@
         "rendered": 117,
         "idle": 63,
         "cpu_ms": {
-          "p50": 0.12242,
-          "p95": 0.18029,
-          "p99": 0.204,
-          "p100": 0.25192
+          "p50": 0.11179,
+          "p95": 0.15188,
+          "p99": 0.17258,
+          "p100": 0.2215
         },
         "submit_ms": {
-          "p50": 3.55346,
-          "p95": 3.92133,
-          "p99": 4.36479,
-          "p100": 4.57963
+          "p50": 3.44508,
+          "p95": 3.91262,
+          "p99": 3.97317,
+          "p100": 4.45087
         },
         "cpu_submit_ms": {
-          "p50": 3.675,
-          "p95": 4.02858,
-          "p99": 4.61671,
-          "p100": 4.7515
+          "p50": 3.55021,
+          "p95": 4.00387,
+          "p99": 4.19392,
+          "p100": 4.61862
         },
         "host_reported_ms": {
-          "p50": 0.053,
-          "p95": 0.063,
-          "p99": 0.077,
-          "p100": 0.196
+          "p50": 0.048,
+          "p95": 0.056,
+          "p99": 0.067,
+          "p100": 0.183
         },
         "fence_ms": null,
         "fence_samples": 0,
         "readback_ms": {
-          "p50": 0.57333,
-          "p95": 0.59671,
-          "p99": 0.64508,
-          "p100": 1.39025
+          "p50": 0.5345,
+          "p95": 0.54725,
+          "p99": 0.59113,
+          "p100": 1.26571
         },
         "over_budget_cpu": 0,
         "over_budget_cpu_submit": 0,
@@ -2633,16 +2633,16 @@
         "native_source": "D3D12 WARP fence",
         "native_samples": 117,
         "native_encode_ms": {
-          "p50": 0.055,
-          "p95": 0.069,
-          "p99": 0.099,
-          "p100": 0.208
+          "p50": 0.049,
+          "p95": 0.072,
+          "p99": 0.091,
+          "p100": 0.183
         },
         "native_wait_ms": {
-          "p50": 3.493,
-          "p95": 3.796,
-          "p99": 4.11,
-          "p100": 4.539
+          "p50": 3.357,
+          "p95": 3.689,
+          "p99": 3.794,
+          "p100": 3.907
         },
         "name": "Table · 1k"
       },
@@ -2655,56 +2655,56 @@
         "rendered": 174,
         "idle": 6,
         "cpu_ms": {
-          "p50": 0.11038,
-          "p95": 0.38662,
-          "p99": 0.45392,
-          "p100": 0.501
+          "p50": 0.09771,
+          "p95": 0.36117,
+          "p99": 0.41604,
+          "p100": 0.43888
         },
         "submit_ms": {
-          "p50": 4.88125,
-          "p95": 6.18371,
-          "p99": 7.50775,
-          "p100": 7.70583
+          "p50": 4.60163,
+          "p95": 5.74308,
+          "p99": 7.33579,
+          "p100": 7.3685
         },
         "cpu_submit_ms": {
-          "p50": 5.13258,
-          "p95": 6.57033,
-          "p99": 7.91996,
-          "p100": 8.053
+          "p50": 4.80633,
+          "p95": 6.05454,
+          "p99": 7.68471,
+          "p100": 7.78454
         },
         "host_reported_ms": {
-          "p50": 0.193,
-          "p95": 0.23,
-          "p99": 0.275,
-          "p100": 0.32
+          "p50": 0.172,
+          "p95": 0.211,
+          "p99": 0.283,
+          "p100": 0.302
         },
         "fence_ms": null,
         "fence_samples": 0,
         "readback_ms": {
-          "p50": 1.15587,
-          "p95": 1.201,
-          "p99": 1.25025,
-          "p100": 1.26842
+          "p50": 1.09288,
+          "p95": 1.12187,
+          "p99": 1.15646,
+          "p100": 1.16854
         },
         "over_budget_cpu": 0,
         "over_budget_cpu_submit": 0,
         "overruns": [],
         "frames_with_allocations": 0,
         "heap_allocations": 0,
-        "peak_nodes": 161,
+        "peak_nodes": 160,
         "native_source": "D3D12 WARP fence",
         "native_samples": 174,
         "native_encode_ms": {
-          "p50": 0.196,
-          "p95": 0.232,
-          "p99": 0.298,
-          "p100": 0.338
+          "p50": 0.174,
+          "p95": 0.218,
+          "p99": 0.307,
+          "p100": 0.308
         },
         "native_wait_ms": {
-          "p50": 4.599,
-          "p95": 5.84,
-          "p99": 7.323,
-          "p100": 7.325
+          "p50": 4.267,
+          "p95": 5.481,
+          "p99": 7.055,
+          "p100": 7.06
         },
         "name": "Theme swap"
       },
@@ -2717,56 +2717,56 @@
         "rendered": 348,
         "idle": 12,
         "cpu_ms": {
-          "p50": 0.32746,
-          "p95": 0.47204,
-          "p99": 0.53846,
-          "p100": 0.71554
+          "p50": 0.27713,
+          "p95": 0.40104,
+          "p99": 0.46146,
+          "p100": 0.63562
         },
         "submit_ms": {
-          "p50": 1.68571,
-          "p95": 1.92146,
-          "p99": 3.49912,
-          "p100": 3.52042
+          "p50": 1.57196,
+          "p95": 1.79167,
+          "p99": 3.31513,
+          "p100": 3.39408
         },
         "cpu_submit_ms": {
-          "p50": 2.0155,
-          "p95": 2.26583,
-          "p99": 4.02279,
-          "p100": 4.03338
+          "p50": 1.84667,
+          "p95": 2.10712,
+          "p99": 3.75696,
+          "p100": 3.83208
         },
         "host_reported_ms": {
-          "p50": 0.146,
-          "p95": 0.17,
-          "p99": 0.195,
-          "p100": 0.26
+          "p50": 0.127,
+          "p95": 0.151,
+          "p99": 0.175,
+          "p100": 0.237
         },
         "fence_ms": null,
         "fence_samples": 0,
         "readback_ms": {
-          "p50": 1.17092,
-          "p95": 1.19625,
-          "p99": 1.22,
-          "p100": 1.24204
+          "p50": 1.04529,
+          "p95": 1.083,
+          "p99": 1.13292,
+          "p100": 1.33196
         },
         "over_budget_cpu": 0,
         "over_budget_cpu_submit": 0,
         "overruns": [],
         "frames_with_allocations": 0,
         "heap_allocations": 0,
-        "peak_nodes": 270,
+        "peak_nodes": 269,
         "native_source": "D3D12 WARP fence",
         "native_samples": 348,
         "native_encode_ms": {
-          "p50": 0.145,
-          "p95": 0.173,
-          "p99": 0.235,
-          "p100": 0.251
+          "p50": 0.123,
+          "p95": 0.146,
+          "p99": 0.164,
+          "p100": 0.269
         },
         "native_wait_ms": {
-          "p50": 1.489,
-          "p95": 1.727,
-          "p99": 3.285,
-          "p100": 3.317
+          "p50": 1.397,
+          "p95": 1.627,
+          "p99": 3.121,
+          "p100": 3.152
         },
         "name": "Buttons"
       },
@@ -2779,36 +2779,36 @@
         "rendered": 344,
         "idle": 16,
         "cpu_ms": {
-          "p50": 0.02538,
-          "p95": 0.03992,
-          "p99": 0.05613,
-          "p100": 0.14613
+          "p50": 0.02033,
+          "p95": 0.03004,
+          "p99": 0.04446,
+          "p100": 0.12725
         },
         "submit_ms": {
-          "p50": 0.36412,
-          "p95": 0.41154,
-          "p99": 0.42529,
-          "p100": 0.47683
+          "p50": 0.33729,
+          "p95": 0.37846,
+          "p99": 0.39279,
+          "p100": 0.41563
         },
         "cpu_submit_ms": {
-          "p50": 0.39042,
-          "p95": 0.43783,
-          "p99": 0.46117,
-          "p100": 0.50142
+          "p50": 0.35858,
+          "p95": 0.40404,
+          "p99": 0.41913,
+          "p100": 0.43588
         },
         "host_reported_ms": {
-          "p50": 0.041,
-          "p95": 0.047,
-          "p99": 0.054,
-          "p100": 0.06
+          "p50": 0.034,
+          "p95": 0.041,
+          "p99": 0.049,
+          "p100": 0.087
         },
         "fence_ms": null,
         "fence_samples": 0,
         "readback_ms": {
-          "p50": 0.42796,
-          "p95": 0.44933,
-          "p99": 0.45683,
-          "p100": 0.46433
+          "p50": 0.38858,
+          "p95": 0.40163,
+          "p99": 0.41208,
+          "p100": 0.44058
         },
         "over_budget_cpu": 0,
         "over_budget_cpu_submit": 0,
@@ -2819,16 +2819,16 @@
         "native_source": "D3D12 WARP fence",
         "native_samples": 344,
         "native_encode_ms": {
-          "p50": 0.039,
-          "p95": 0.045,
-          "p99": 0.052,
-          "p100": 0.063
+          "p50": 0.034,
+          "p95": 0.04,
+          "p99": 0.048,
+          "p100": 0.077
         },
         "native_wait_ms": {
-          "p50": 0.313,
-          "p95": 0.353,
-          "p99": 0.377,
-          "p100": 0.393
+          "p50": 0.295,
+          "p95": 0.328,
+          "p99": 0.345,
+          "p100": 0.366
         },
         "name": "Switch"
       },
@@ -2841,36 +2841,36 @@
         "rendered": 344,
         "idle": 16,
         "cpu_ms": {
-          "p50": 0.02429,
-          "p95": 0.05496,
-          "p99": 0.08833,
-          "p100": 0.96013
+          "p50": 0.02046,
+          "p95": 0.04275,
+          "p99": 0.08479,
+          "p100": 0.8625
         },
         "submit_ms": {
-          "p50": 0.56512,
-          "p95": 0.64958,
-          "p99": 0.72804,
-          "p100": 0.86033
+          "p50": 0.55671,
+          "p95": 0.60867,
+          "p99": 0.69842,
+          "p100": 0.71092
         },
         "cpu_submit_ms": {
-          "p50": 0.58992,
-          "p95": 0.69679,
-          "p99": 0.82408,
-          "p100": 1.37963
+          "p50": 0.578,
+          "p95": 0.66658,
+          "p99": 0.771,
+          "p100": 1.24246
         },
         "host_reported_ms": {
-          "p50": 0.037,
-          "p95": 0.044,
-          "p99": 0.05,
+          "p50": 0.035,
+          "p95": 0.04,
+          "p99": 0.051,
           "p100": 0.088
         },
         "fence_ms": null,
         "fence_samples": 0,
         "readback_ms": {
-          "p50": 0.41221,
-          "p95": 0.43279,
-          "p99": 0.44954,
-          "p100": 0.45825
+          "p50": 0.39246,
+          "p95": 0.40546,
+          "p99": 0.42808,
+          "p100": 0.54708
         },
         "over_budget_cpu": 0,
         "over_budget_cpu_submit": 0,
@@ -2881,16 +2881,16 @@
         "native_source": "D3D12 WARP fence",
         "native_samples": 344,
         "native_encode_ms": {
-          "p50": 0.037,
-          "p95": 0.043,
-          "p99": 0.049,
-          "p100": 0.08
+          "p50": 0.035,
+          "p95": 0.04,
+          "p99": 0.045,
+          "p100": 0.083
         },
         "native_wait_ms": {
-          "p50": 0.517,
-          "p95": 0.575,
-          "p99": 0.676,
-          "p100": 1.139
+          "p50": 0.515,
+          "p95": 0.595,
+          "p99": 0.655,
+          "p100": 0.753
         },
         "name": "Tabs"
       },
@@ -2903,56 +2903,56 @@
         "rendered": 350,
         "idle": 10,
         "cpu_ms": {
-          "p50": 0.223,
-          "p95": 0.29908,
-          "p99": 0.4525,
-          "p100": 0.63775
+          "p50": 0.18688,
+          "p95": 0.26637,
+          "p99": 0.38467,
+          "p100": 0.572
         },
         "submit_ms": {
-          "p50": 4.15487,
-          "p95": 5.21471,
-          "p99": 5.33292,
-          "p100": 6.64333
+          "p50": 4.0615,
+          "p95": 5.06313,
+          "p99": 5.28104,
+          "p100": 6.31912
         },
         "cpu_submit_ms": {
-          "p50": 4.29304,
-          "p95": 5.47496,
-          "p99": 5.59571,
-          "p100": 6.95071
+          "p50": 4.15321,
+          "p95": 5.28029,
+          "p99": 5.49792,
+          "p100": 6.56254
         },
         "host_reported_ms": {
-          "p50": 0.121,
-          "p95": 0.148,
-          "p99": 0.178,
-          "p100": 0.983
+          "p50": 0.105,
+          "p95": 0.138,
+          "p99": 0.181,
+          "p100": 0.797
         },
         "fence_ms": null,
         "fence_samples": 0,
         "readback_ms": {
-          "p50": 1.17117,
-          "p95": 1.1985,
-          "p99": 1.23279,
-          "p100": 1.35296
+          "p50": 1.08808,
+          "p95": 1.11092,
+          "p99": 1.15088,
+          "p100": 1.17213
         },
         "over_budget_cpu": 0,
         "over_budget_cpu_submit": 0,
         "overruns": [],
         "frames_with_allocations": 4,
         "heap_allocations": 23,
-        "peak_nodes": 159,
+        "peak_nodes": 158,
         "native_source": "D3D12 WARP fence",
         "native_samples": 350,
         "native_encode_ms": {
-          "p50": 0.117,
-          "p95": 0.164,
-          "p99": 0.195,
-          "p100": 1.089
+          "p50": 0.104,
+          "p95": 0.135,
+          "p99": 0.177,
+          "p100": 0.879
         },
         "native_wait_ms": {
-          "p50": 4.071,
-          "p95": 5.142,
-          "p99": 5.366,
-          "p100": 6.076
+          "p50": 3.974,
+          "p95": 5.022,
+          "p99": 5.133,
+          "p100": 5.58
         },
         "name": "Overlays"
       },
@@ -2965,36 +2965,36 @@
         "rendered": 360,
         "idle": 0,
         "cpu_ms": {
-          "p50": 0.02438,
-          "p95": 0.0375,
-          "p99": 0.13187,
-          "p100": 0.30638
+          "p50": 0.02075,
+          "p95": 0.03004,
+          "p99": 0.09863,
+          "p100": 0.26233
         },
         "submit_ms": {
-          "p50": 1.05683,
-          "p95": 1.43875,
-          "p99": 1.50754,
-          "p100": 1.52896
+          "p50": 0.99554,
+          "p95": 1.39892,
+          "p99": 1.46913,
+          "p100": 1.58542
         },
         "cpu_submit_ms": {
-          "p50": 1.08888,
-          "p95": 1.46467,
-          "p99": 1.53421,
-          "p100": 1.55713
+          "p50": 1.038,
+          "p95": 1.41833,
+          "p99": 1.49292,
+          "p100": 1.60675
         },
         "host_reported_ms": {
-          "p50": 0.051,
-          "p95": 0.059,
-          "p99": 0.073,
-          "p100": 0.086
+          "p50": 0.046,
+          "p95": 0.055,
+          "p99": 0.07,
+          "p100": 0.158
         },
         "fence_ms": null,
         "fence_samples": 0,
         "readback_ms": {
-          "p50": 0.42475,
-          "p95": 0.43946,
-          "p99": 0.45337,
-          "p100": 0.99233
+          "p50": 0.39558,
+          "p95": 0.40717,
+          "p99": 0.42808,
+          "p100": 0.92571
         },
         "over_budget_cpu": 0,
         "over_budget_cpu_submit": 0,
@@ -3005,16 +3005,16 @@
         "native_source": "D3D12 WARP fence",
         "native_samples": 360,
         "native_encode_ms": {
-          "p50": 0.048,
-          "p95": 0.056,
-          "p99": 0.072,
-          "p100": 0.089
+          "p50": 0.046,
+          "p95": 0.054,
+          "p99": 0.067,
+          "p100": 0.097
         },
         "native_wait_ms": {
-          "p50": 0.988,
-          "p95": 1.354,
-          "p99": 1.413,
-          "p100": 1.436
+          "p50": 0.942,
+          "p95": 1.327,
+          "p99": 1.378,
+          "p100": 1.398
         },
         "name": "Accordion"
       },
@@ -3027,36 +3027,36 @@
         "rendered": 175,
         "idle": 185,
         "cpu_ms": {
-          "p50": 0.07904,
-          "p95": 0.12246,
-          "p99": 0.17779,
-          "p100": 0.20658
+          "p50": 0.07425,
+          "p95": 0.12025,
+          "p99": 0.15204,
+          "p100": 0.17821
         },
         "submit_ms": {
-          "p50": 3.60358,
-          "p95": 3.78083,
-          "p99": 3.88533,
-          "p100": 4.11937
+          "p50": 3.53054,
+          "p95": 3.73454,
+          "p99": 4.02146,
+          "p100": 4.05683
         },
         "cpu_submit_ms": {
-          "p50": 3.68242,
-          "p95": 3.877,
-          "p99": 3.96163,
-          "p100": 4.22646
+          "p50": 3.60517,
+          "p95": 3.80008,
+          "p99": 4.08696,
+          "p100": 4.16308
         },
         "host_reported_ms": {
-          "p50": 0.054,
+          "p50": 0.052,
           "p95": 0.066,
-          "p99": 0.075,
-          "p100": 0.107
+          "p99": 0.082,
+          "p100": 0.111
         },
         "fence_ms": null,
         "fence_samples": 0,
         "readback_ms": {
-          "p50": 0.55137,
-          "p95": 0.56529,
-          "p99": 0.58862,
-          "p100": 1.33921
+          "p50": 0.53563,
+          "p95": 0.55808,
+          "p99": 0.61267,
+          "p100": 1.29879
         },
         "over_budget_cpu": 0,
         "over_budget_cpu_submit": 0,
@@ -3067,16 +3067,16 @@
         "native_source": "D3D12 WARP fence",
         "native_samples": 175,
         "native_encode_ms": {
-          "p50": 0.06,
-          "p95": 0.072,
-          "p99": 0.131,
-          "p100": 0.14
+          "p50": 0.052,
+          "p95": 0.061,
+          "p99": 0.086,
+          "p100": 0.113
         },
         "native_wait_ms": {
-          "p50": 3.547,
-          "p95": 3.765,
-          "p99": 4.083,
-          "p100": 4.461
+          "p50": 3.48,
+          "p95": 3.614,
+          "p99": 3.802,
+          "p100": 3.854
         },
         "name": "ListBox · 1k"
       },
@@ -3089,36 +3089,36 @@
         "rendered": 175,
         "idle": 185,
         "cpu_ms": {
-          "p50": 0.09946,
-          "p95": 0.14908,
-          "p99": 0.18179,
-          "p100": 0.19271
+          "p50": 0.08408,
+          "p95": 0.12462,
+          "p99": 0.16846,
+          "p100": 0.18683
         },
         "submit_ms": {
-          "p50": 3.55558,
-          "p95": 3.99054,
-          "p99": 4.50508,
-          "p100": 4.55617
+          "p50": 3.4215,
+          "p95": 3.76654,
+          "p99": 4.27567,
+          "p100": 4.37462
         },
         "cpu_submit_ms": {
-          "p50": 3.66304,
-          "p95": 4.11696,
-          "p99": 4.60308,
-          "p100": 4.72958
+          "p50": 3.51221,
+          "p95": 3.86046,
+          "p99": 4.37567,
+          "p100": 4.51696
         },
         "host_reported_ms": {
-          "p50": 0.052,
-          "p95": 0.064,
-          "p99": 0.082,
-          "p100": 0.123
+          "p50": 0.047,
+          "p95": 0.059,
+          "p99": 0.066,
+          "p100": 0.099
         },
         "fence_ms": null,
         "fence_samples": 0,
         "readback_ms": {
-          "p50": 0.57237,
-          "p95": 0.59029,
-          "p99": 0.65442,
-          "p100": 1.34267
+          "p50": 0.53529,
+          "p95": 0.55292,
+          "p99": 0.58313,
+          "p100": 1.26446
         },
         "over_budget_cpu": 0,
         "over_budget_cpu_submit": 0,
@@ -3129,16 +3129,16 @@
         "native_source": "D3D12 WARP fence",
         "native_samples": 175,
         "native_encode_ms": {
-          "p50": 0.056,
-          "p95": 0.074,
-          "p99": 0.089,
-          "p100": 0.11
+          "p50": 0.047,
+          "p95": 0.058,
+          "p99": 0.063,
+          "p100": 0.091
         },
         "native_wait_ms": {
-          "p50": 3.465,
-          "p95": 3.819,
-          "p99": 4.0,
-          "p100": 4.145
+          "p50": 3.376,
+          "p95": 3.786,
+          "p99": 4.218,
+          "p100": 4.46
         },
         "name": "Table · 1k"
       },
@@ -3151,56 +3151,56 @@
         "rendered": 348,
         "idle": 12,
         "cpu_ms": {
-          "p50": 0.10796,
-          "p95": 0.35529,
-          "p99": 0.42338,
-          "p100": 0.52596
+          "p50": 0.09479,
+          "p95": 0.28317,
+          "p99": 0.3885,
+          "p100": 0.43508
         },
         "submit_ms": {
-          "p50": 4.78904,
-          "p95": 5.88621,
-          "p99": 7.61846,
-          "p100": 7.68775
+          "p50": 4.53083,
+          "p95": 5.47908,
+          "p99": 7.14196,
+          "p100": 7.24529
         },
         "cpu_submit_ms": {
-          "p50": 5.08117,
-          "p95": 6.084,
-          "p99": 8.01233,
-          "p100": 8.06558
+          "p50": 4.70808,
+          "p95": 5.63392,
+          "p99": 7.52013,
+          "p100": 7.63633
         },
         "host_reported_ms": {
-          "p50": 0.191,
-          "p95": 0.227,
-          "p99": 0.262,
-          "p100": 0.384
+          "p50": 0.171,
+          "p95": 0.213,
+          "p99": 0.242,
+          "p100": 0.28
         },
         "fence_ms": null,
         "fence_samples": 0,
         "readback_ms": {
-          "p50": 1.16196,
-          "p95": 1.19846,
-          "p99": 1.22388,
-          "p100": 1.25446
+          "p50": 1.09246,
+          "p95": 1.12117,
+          "p99": 1.14396,
+          "p100": 1.18354
         },
         "over_budget_cpu": 0,
         "over_budget_cpu_submit": 0,
         "overruns": [],
         "frames_with_allocations": 0,
         "heap_allocations": 0,
-        "peak_nodes": 161,
+        "peak_nodes": 160,
         "native_source": "D3D12 WARP fence",
         "native_samples": 348,
         "native_encode_ms": {
-          "p50": 0.195,
-          "p95": 0.232,
-          "p99": 0.258,
-          "p100": 0.34
+          "p50": 0.17,
+          "p95": 0.203,
+          "p99": 0.231,
+          "p100": 0.334
         },
         "native_wait_ms": {
-          "p50": 4.507,
-          "p95": 5.601,
-          "p99": 7.428,
-          "p100": 8.116
+          "p50": 4.237,
+          "p95": 5.337,
+          "p99": 7.028,
+          "p100": 7.147
         },
         "name": "Theme swap"
       }
@@ -3211,22 +3211,22 @@
         "rendered": 1281,
         "idle": 159,
         "cpu_ms": {
-          "p50": 0.10525,
-          "p95": 0.36196,
-          "p99": 0.60754,
-          "p100": 2.43917
+          "p50": 0.09096,
+          "p95": 0.31446,
+          "p99": 0.47633,
+          "p100": 2.15954
         },
         "submit_ms": {
-          "p50": 1.70487,
-          "p95": 5.58004,
-          "p99": 5.97246,
-          "p100": 7.70583
+          "p50": 1.57763,
+          "p95": 5.36813,
+          "p99": 5.7435,
+          "p100": 7.3685
         },
         "cpu_submit_ms": {
-          "p50": 2.04196,
-          "p95": 5.78129,
-          "p99": 6.40683,
-          "p100": 8.053
+          "p50": 1.86367,
+          "p95": 5.49642,
+          "p99": 6.04683,
+          "p100": 7.78454
         },
         "over_budget_cpu": 0,
         "over_budget_cpu_submit": 0
@@ -3236,22 +3236,22 @@
         "rendered": 2444,
         "idle": 436,
         "cpu_ms": {
-          "p50": 0.08538,
-          "p95": 0.33817,
-          "p99": 0.46829,
-          "p100": 0.96013
+          "p50": 0.07421,
+          "p95": 0.29025,
+          "p99": 0.39713,
+          "p100": 0.8625
         },
         "submit_ms": {
-          "p50": 1.47379,
-          "p95": 5.63446,
-          "p99": 5.78183,
-          "p100": 7.68775
+          "p50": 1.40296,
+          "p95": 5.23262,
+          "p99": 5.43421,
+          "p100": 7.24529
         },
         "cpu_submit_ms": {
-          "p50": 1.76775,
-          "p95": 5.74517,
-          "p99": 6.06096,
-          "p100": 8.06558
+          "p50": 1.6185,
+          "p95": 5.34696,
+          "p99": 5.57479,
+          "p100": 7.63633
         },
         "over_budget_cpu": 0,
         "over_budget_cpu_submit": 0
@@ -3262,16 +3262,16 @@
         "workload": "Buttons",
         "fps": 60,
         "stock": {
-          "p50": 28.98133,
-          "p95": 29.89875,
-          "p99": 34.56875,
-          "p100": 35.44396
+          "p50": 28.6405,
+          "p95": 29.3705,
+          "p99": 32.26867,
+          "p100": 32.92417
         },
         "release": {
-          "p50": 2.03138,
-          "p95": 3.93312,
-          "p99": 4.06746,
-          "p100": 4.13883
+          "p50": 1.8595,
+          "p95": 3.57271,
+          "p99": 3.8615,
+          "p100": 3.93233
         },
         "before_misses": 174,
         "after_misses": 0
@@ -3280,16 +3280,16 @@
         "workload": "Switch",
         "fps": 60,
         "stock": {
-          "p50": 4.22779,
-          "p95": 4.86808,
-          "p99": 6.96767,
-          "p100": 8.4845
+          "p50": 4.21746,
+          "p95": 4.65538,
+          "p99": 5.61521,
+          "p100": 6.60208
         },
         "release": {
-          "p50": 0.55229,
-          "p95": 0.76867,
-          "p99": 0.83292,
-          "p100": 0.92758
+          "p50": 0.35754,
+          "p95": 0.40371,
+          "p99": 0.43871,
+          "p100": 0.44775
         },
         "before_misses": 0,
         "after_misses": 0
@@ -3298,16 +3298,16 @@
         "workload": "Tabs",
         "fps": 60,
         "stock": {
-          "p50": 4.44217,
-          "p95": 4.90575,
-          "p99": 6.95812,
-          "p100": 8.24679
+          "p50": 4.39958,
+          "p95": 4.81617,
+          "p99": 5.50571,
+          "p100": 6.23279
         },
         "release": {
-          "p50": 0.6265,
-          "p95": 0.79496,
-          "p99": 1.19375,
-          "p100": 1.61046
+          "p50": 0.58658,
+          "p95": 0.74071,
+          "p99": 1.12821,
+          "p100": 1.50171
         },
         "before_misses": 0,
         "after_misses": 0
@@ -3316,16 +3316,16 @@
         "workload": "Overlays",
         "fps": 60,
         "stock": {
-          "p50": 45.17388,
-          "p95": 48.1025,
-          "p99": 48.75071,
-          "p100": 48.79171
+          "p50": 44.48358,
+          "p95": 46.98146,
+          "p99": 48.16083,
+          "p100": 48.58958
         },
         "release": {
-          "p50": 4.34112,
-          "p95": 5.82071,
-          "p99": 6.22579,
-          "p100": 7.63979
+          "p50": 4.19504,
+          "p95": 5.68804,
+          "p99": 6.06354,
+          "p100": 7.3485
         },
         "before_misses": 175,
         "after_misses": 0
@@ -3334,16 +3334,16 @@
         "workload": "Accordion",
         "fps": 60,
         "stock": {
-          "p50": 6.76567,
-          "p95": 6.98346,
-          "p99": 7.30746,
-          "p100": 8.77675
+          "p50": 6.65721,
+          "p95": 7.26875,
+          "p99": 8.4455,
+          "p100": 8.77437
         },
         "release": {
-          "p50": 1.09725,
-          "p95": 1.45992,
-          "p99": 1.55221,
-          "p100": 1.55888
+          "p50": 1.07283,
+          "p95": 1.43738,
+          "p99": 1.50271,
+          "p100": 1.53158
         },
         "before_misses": 0,
         "after_misses": 0
@@ -3352,16 +3352,16 @@
         "workload": "ListBox · 1k",
         "fps": 60,
         "stock": {
-          "p50": 20.51379,
-          "p95": 21.30383,
-          "p99": 22.49796,
-          "p100": 23.16804
+          "p50": 20.39271,
+          "p95": 21.35562,
+          "p99": 22.22629,
+          "p100": 22.69692
         },
         "release": {
-          "p50": 3.78183,
-          "p95": 4.16488,
-          "p99": 4.796,
-          "p100": 6.43163
+          "p50": 3.66887,
+          "p95": 4.07692,
+          "p99": 4.61554,
+          "p100": 6.12254
         },
         "before_misses": 117,
         "after_misses": 0
@@ -3370,16 +3370,16 @@
         "workload": "Table · 1k",
         "fps": 60,
         "stock": {
-          "p50": 21.97812,
-          "p95": 22.79554,
-          "p99": 23.68154,
-          "p100": 23.79846
+          "p50": 21.15962,
+          "p95": 22.09688,
+          "p99": 23.13029,
+          "p100": 24.597
         },
         "release": {
-          "p50": 3.675,
-          "p95": 4.02858,
-          "p99": 4.61671,
-          "p100": 4.7515
+          "p50": 3.55021,
+          "p95": 4.00387,
+          "p99": 4.19392,
+          "p100": 4.61862
         },
         "before_misses": 117,
         "after_misses": 0
@@ -3388,16 +3388,16 @@
         "workload": "Theme swap",
         "fps": 60,
         "stock": {
-          "p50": 26.23379,
-          "p95": 28.801,
-          "p99": 30.51912,
-          "p100": 32.63737
+          "p50": 25.66408,
+          "p95": 28.06742,
+          "p99": 28.53354,
+          "p100": 28.565
         },
         "release": {
-          "p50": 5.13258,
-          "p95": 6.57033,
-          "p99": 7.91996,
-          "p100": 8.053
+          "p50": 4.80633,
+          "p95": 6.05454,
+          "p99": 7.68471,
+          "p100": 7.78454
         },
         "before_misses": 174,
         "after_misses": 0
@@ -3406,16 +3406,16 @@
         "workload": "Buttons",
         "fps": 120,
         "stock": {
-          "p50": 29.31638,
-          "p95": 30.41442,
-          "p99": 34.09475,
-          "p100": 40.09729
+          "p50": 28.75667,
+          "p95": 30.80988,
+          "p99": 34.42079,
+          "p100": 34.9895
         },
         "release": {
-          "p50": 2.0155,
-          "p95": 2.26583,
-          "p99": 4.02279,
-          "p100": 4.03338
+          "p50": 1.84667,
+          "p95": 2.10712,
+          "p99": 3.75696,
+          "p100": 3.83208
         },
         "before_misses": 348,
         "after_misses": 0
@@ -3424,16 +3424,16 @@
         "workload": "Switch",
         "fps": 120,
         "stock": {
-          "p50": 4.20783,
-          "p95": 4.32042,
-          "p99": 4.406,
-          "p100": 4.65913
+          "p50": 4.15846,
+          "p95": 4.23617,
+          "p99": 4.40546,
+          "p100": 4.65512
         },
         "release": {
-          "p50": 0.39042,
-          "p95": 0.43783,
-          "p99": 0.46117,
-          "p100": 0.50142
+          "p50": 0.35858,
+          "p95": 0.40404,
+          "p99": 0.41913,
+          "p100": 0.43588
         },
         "before_misses": 0,
         "after_misses": 0
@@ -3442,16 +3442,16 @@
         "workload": "Tabs",
         "fps": 120,
         "stock": {
-          "p50": 4.47275,
-          "p95": 4.5885,
-          "p99": 4.76921,
-          "p100": 5.19654
+          "p50": 4.33792,
+          "p95": 4.45883,
+          "p99": 4.68658,
+          "p100": 4.88612
         },
         "release": {
-          "p50": 0.58992,
-          "p95": 0.69679,
-          "p99": 0.82408,
-          "p100": 1.37963
+          "p50": 0.578,
+          "p95": 0.66658,
+          "p99": 0.771,
+          "p100": 1.24246
         },
         "before_misses": 0,
         "after_misses": 0
@@ -3460,16 +3460,16 @@
         "workload": "Overlays",
         "fps": 120,
         "stock": {
-          "p50": 44.86429,
-          "p95": 47.727,
-          "p99": 50.34087,
-          "p100": 52.76254
+          "p50": 44.31783,
+          "p95": 46.93458,
+          "p99": 47.23463,
+          "p100": 47.70404
         },
         "release": {
-          "p50": 4.29304,
-          "p95": 5.47496,
-          "p99": 5.59571,
-          "p100": 6.95071
+          "p50": 4.15321,
+          "p95": 5.28029,
+          "p99": 5.49792,
+          "p100": 6.56254
         },
         "before_misses": 350,
         "after_misses": 0
@@ -3478,34 +3478,34 @@
         "workload": "Accordion",
         "fps": 120,
         "stock": {
-          "p50": 6.80858,
-          "p95": 7.33392,
-          "p99": 7.83525,
-          "p100": 8.60254
+          "p50": 6.57808,
+          "p95": 6.76387,
+          "p99": 6.95375,
+          "p100": 7.37475
         },
         "release": {
-          "p50": 1.08888,
-          "p95": 1.46467,
-          "p99": 1.53421,
-          "p100": 1.55713
+          "p50": 1.038,
+          "p95": 1.41833,
+          "p99": 1.49292,
+          "p100": 1.60675
         },
-        "before_misses": 2,
+        "before_misses": 0,
         "after_misses": 0
       },
       {
         "workload": "ListBox · 1k",
         "fps": 120,
         "stock": {
-          "p50": 20.68413,
-          "p95": 21.68233,
-          "p99": 22.06413,
-          "p100": 22.36338
+          "p50": 20.28146,
+          "p95": 20.72508,
+          "p99": 20.89325,
+          "p100": 20.92788
         },
         "release": {
-          "p50": 3.68242,
-          "p95": 3.877,
-          "p99": 3.96163,
-          "p100": 4.22646
+          "p50": 3.60517,
+          "p95": 3.80008,
+          "p99": 4.08696,
+          "p100": 4.16308
         },
         "before_misses": 175,
         "after_misses": 0
@@ -3514,16 +3514,16 @@
         "workload": "Table · 1k",
         "fps": 120,
         "stock": {
-          "p50": 21.65258,
-          "p95": 22.97146,
-          "p99": 23.86433,
-          "p100": 24.38904
+          "p50": 21.098,
+          "p95": 21.51067,
+          "p99": 21.71775,
+          "p100": 23.22404
         },
         "release": {
-          "p50": 3.66304,
-          "p95": 4.11696,
-          "p99": 4.60308,
-          "p100": 4.72958
+          "p50": 3.51221,
+          "p95": 3.86046,
+          "p99": 4.37567,
+          "p100": 4.51696
         },
         "before_misses": 175,
         "after_misses": 0
@@ -3532,16 +3532,16 @@
         "workload": "Theme swap",
         "fps": 120,
         "stock": {
-          "p50": 26.06829,
-          "p95": 28.67908,
-          "p99": 29.86962,
-          "p100": 30.73442
+          "p50": 25.52342,
+          "p95": 28.19933,
+          "p99": 28.87967,
+          "p100": 29.81254
         },
         "release": {
-          "p50": 5.08117,
-          "p95": 6.084,
-          "p99": 8.01233,
-          "p100": 8.06558
+          "p50": 4.70808,
+          "p95": 5.63392,
+          "p99": 7.52013,
+          "p100": 7.63633
         },
         "before_misses": 348,
         "after_misses": 0
@@ -3556,11 +3556,11 @@
       {
         "name": "ListBox",
         "rows": 50,
-        "min": 13.623,
-        "median": 14.346,
-        "max": 14.481,
+        "min": 14.156,
+        "median": 14.377,
+        "max": 14.676,
         "allocations": 0.0,
-        "heap": 3966712,
+        "heap": 3967632,
         "rss": 7995392,
         "process_allocations": 394,
         "live": 0,
@@ -3568,18 +3568,18 @@
         "heap_source": "Blood live heap",
         "direct": {
           "runs": 11,
-          "min_us": 27.769,
-          "median_us": 28.151,
-          "max_us": 28.613,
+          "min_us": 26.24,
+          "median_us": 27.836,
+          "max_us": 29.463,
           "peak_rss_bytes": 7270400,
           "allocations": 0,
           "allocated_bytes": 0
         },
         "memo": {
           "runs": 11,
-          "min_us": 13.929,
-          "median_us": 14.399,
-          "max_us": 14.559,
+          "min_us": 13.317,
+          "median_us": 14.226,
+          "max_us": 14.865,
           "peak_rss_bytes": 7270400,
           "allocations": 0,
           "allocated_bytes": 0
@@ -3588,11 +3588,11 @@
       {
         "name": "ListBox",
         "rows": 200,
-        "min": 13.737,
-        "median": 14.294,
-        "max": 14.532,
+        "min": 13.834,
+        "median": 14.344,
+        "max": 14.498,
         "allocations": 0.0,
-        "heap": 4019584,
+        "heap": 4020616,
         "rss": 8126464,
         "process_allocations": 549,
         "live": 0,
@@ -3600,18 +3600,18 @@
         "heap_source": "Blood live heap",
         "direct": {
           "runs": 11,
-          "min_us": 27.944,
-          "median_us": 28.178,
-          "max_us": 28.689,
+          "min_us": 26.464,
+          "median_us": 27.02,
+          "max_us": 27.652,
           "peak_rss_bytes": 7360512,
           "allocations": 0,
           "allocated_bytes": 0
         },
         "memo": {
           "runs": 11,
-          "min_us": 14.155,
-          "median_us": 14.411,
-          "max_us": 14.495,
+          "min_us": 13.376,
+          "median_us": 13.738,
+          "max_us": 14.282,
           "peak_rss_bytes": 7360512,
           "allocations": 0,
           "allocated_bytes": 0
@@ -3620,11 +3620,11 @@
       {
         "name": "ListBox",
         "rows": 1000,
-        "min": 13.791,
-        "median": 14.332,
-        "max": 14.423,
+        "min": 13.895,
+        "median": 14.357,
+        "max": 14.466,
         "allocations": 0.0,
-        "heap": 4286748,
+        "heap": 4287972,
         "rss": 8388608,
         "process_allocations": 1354,
         "live": 0,
@@ -3632,18 +3632,18 @@
         "heap_source": "Blood live heap",
         "direct": {
           "runs": 11,
-          "min_us": 27.191,
-          "median_us": 28.224,
-          "max_us": 28.734,
+          "min_us": 26.311,
+          "median_us": 27.755,
+          "max_us": 28.545,
           "peak_rss_bytes": 7626752,
           "allocations": 0,
           "allocated_bytes": 0
         },
         "memo": {
           "runs": 11,
-          "min_us": 13.648,
-          "median_us": 14.323,
-          "max_us": 14.697,
+          "min_us": 13.608,
+          "median_us": 14.141,
+          "max_us": 15.116,
           "peak_rss_bytes": 7622656,
           "allocations": 0,
           "allocated_bytes": 0
@@ -3652,9 +3652,9 @@
       {
         "name": "Table",
         "rows": 50,
-        "min": 18.583,
-        "median": 19.108,
-        "max": 19.648,
+        "min": 18.92,
+        "median": 19.349,
+        "max": 19.544,
         "allocations": 0.0,
         "heap": 3946296,
         "rss": 7995392,
@@ -3664,18 +3664,18 @@
         "heap_source": "Blood live heap",
         "direct": {
           "runs": 11,
-          "min_us": 25.472,
-          "median_us": 26.402,
-          "max_us": 26.65,
+          "min_us": 24.795,
+          "median_us": 26.143,
+          "max_us": 28.05,
           "peak_rss_bytes": 7270400,
           "allocations": 0,
           "allocated_bytes": 0
         },
         "memo": {
           "runs": 11,
-          "min_us": 18.414,
-          "median_us": 18.968,
-          "max_us": 19.213,
+          "min_us": 18.145,
+          "median_us": 18.902,
+          "max_us": 19.821,
           "peak_rss_bytes": 7274496,
           "allocations": 0,
           "allocated_bytes": 0
@@ -3684,9 +3684,9 @@
       {
         "name": "Table",
         "rows": 200,
-        "min": 18.713,
-        "median": 19.222,
-        "max": 19.401,
+        "min": 19.166,
+        "median": 19.273,
+        "max": 19.745,
         "allocations": 0.0,
         "heap": 3999744,
         "rss": 7995392,
@@ -3696,18 +3696,18 @@
         "heap_source": "Blood live heap",
         "direct": {
           "runs": 11,
-          "min_us": 26.177,
-          "median_us": 26.542,
-          "max_us": 26.853,
-          "peak_rss_bytes": 7385088,
+          "min_us": 25.256,
+          "median_us": 25.509,
+          "max_us": 26.314,
+          "peak_rss_bytes": 7389184,
           "allocations": 0,
           "allocated_bytes": 0
         },
         "memo": {
           "runs": 11,
-          "min_us": 18.913,
-          "median_us": 19.001,
-          "max_us": 20.085,
+          "min_us": 17.998,
+          "median_us": 18.434,
+          "max_us": 19.135,
           "peak_rss_bytes": 7385088,
           "allocations": 0,
           "allocated_bytes": 0
@@ -3716,9 +3716,9 @@
       {
         "name": "Table",
         "rows": 1000,
-        "min": 17.763,
-        "median": 19.007,
-        "max": 19.468,
+        "min": 18.604,
+        "median": 19.096,
+        "max": 19.463,
         "allocations": 0.0,
         "heap": 4266636,
         "rss": 8257536,
@@ -3728,19 +3728,19 @@
         "heap_source": "Blood live heap",
         "direct": {
           "runs": 11,
-          "min_us": 24.998,
-          "median_us": 26.325,
-          "max_us": 26.828,
+          "min_us": 25.36,
+          "median_us": 26.337,
+          "max_us": 26.8,
           "peak_rss_bytes": 7643136,
           "allocations": 0,
           "allocated_bytes": 0
         },
         "memo": {
           "runs": 11,
-          "min_us": 17.846,
-          "median_us": 19.022,
-          "max_us": 19.712,
-          "peak_rss_bytes": 7634944,
+          "min_us": 18.131,
+          "median_us": 19.034,
+          "max_us": 19.873,
+          "peak_rss_bytes": 7639040,
           "allocations": 0,
           "allocated_bytes": 0
         }
@@ -3748,11 +3748,11 @@
       {
         "name": "Select",
         "rows": 50,
-        "min": 19.119,
-        "median": 19.761,
-        "max": 20.291,
+        "min": 20.715,
+        "median": 20.86,
+        "max": 21.084,
         "allocations": 0.0,
-        "heap": 3979448,
+        "heap": 3980800,
         "rss": 7995392,
         "process_allocations": 400,
         "live": 0,
@@ -3760,18 +3760,18 @@
         "heap_source": "Blood live heap",
         "direct": {
           "runs": 11,
-          "min_us": 35.493,
-          "median_us": 36.147,
-          "max_us": 37.363,
+          "min_us": 33.771,
+          "median_us": 35.508,
+          "max_us": 36.498,
           "peak_rss_bytes": 7282688,
           "allocations": 0,
           "allocated_bytes": 0
         },
         "memo": {
           "runs": 11,
-          "min_us": 20.702,
-          "median_us": 21.3,
-          "max_us": 21.777,
+          "min_us": 19.772,
+          "median_us": 21.204,
+          "max_us": 21.717,
           "peak_rss_bytes": 7278592,
           "allocations": 0,
           "allocated_bytes": 0
@@ -3780,9 +3780,9 @@
       {
         "name": "Select",
         "rows": 200,
-        "min": 19.168,
-        "median": 19.202,
-        "max": 19.588,
+        "min": 19.914,
+        "median": 20.903,
+        "max": 21.18,
         "allocations": 0.0,
         "heap": 4033216,
         "rss": 8126464,
@@ -3792,18 +3792,18 @@
         "heap_source": "Blood live heap",
         "direct": {
           "runs": 11,
-          "min_us": 35.552,
-          "median_us": 36.486,
-          "max_us": 36.772,
+          "min_us": 34.175,
+          "median_us": 34.92,
+          "max_us": 35.378,
           "peak_rss_bytes": 7397376,
           "allocations": 0,
           "allocated_bytes": 0
         },
         "memo": {
           "runs": 11,
-          "min_us": 20.608,
-          "median_us": 21.191,
-          "max_us": 21.531,
+          "min_us": 20.231,
+          "median_us": 20.677,
+          "max_us": 21.288,
           "peak_rss_bytes": 7397376,
           "allocations": 0,
           "allocated_bytes": 0
@@ -3812,11 +3812,11 @@
       {
         "name": "Select",
         "rows": 1000,
-        "min": 18.966,
-        "median": 19.146,
-        "max": 19.485,
+        "min": 20.44,
+        "median": 20.888,
+        "max": 21.228,
         "allocations": 0.0,
-        "heap": 4300308,
+        "heap": 4299844,
         "rss": 8388608,
         "process_allocations": 1360,
         "live": 0,
@@ -3824,18 +3824,18 @@
         "heap_source": "Blood live heap",
         "direct": {
           "runs": 11,
-          "min_us": 35.12,
-          "median_us": 36.125,
-          "max_us": 36.923,
+          "min_us": 34.33,
+          "median_us": 35.725,
+          "max_us": 36.704,
           "peak_rss_bytes": 7651328,
           "allocations": 0,
           "allocated_bytes": 0
         },
         "memo": {
           "runs": 11,
-          "min_us": 19.81,
-          "median_us": 20.915,
-          "max_us": 21.448,
+          "min_us": 20.048,
+          "median_us": 21.13,
+          "max_us": 21.95,
           "peak_rss_bytes": 7651328,
           "allocations": 0,
           "allocated_bytes": 0
@@ -3844,105 +3844,9 @@
       {
         "name": "Autocomplete",
         "rows": 50,
-        "min": 20.644,
-        "median": 20.788,
-        "max": 21.142,
-        "allocations": 0.0,
-        "heap": 3980176,
-        "rss": 7995392,
-        "process_allocations": 403,
-        "live": 0,
-        "argument_cache": 0,
-        "heap_source": "Blood live heap",
-        "direct": {
-          "runs": 11,
-          "min_us": 34.741,
-          "median_us": 36.629,
-          "max_us": 37.217,
-          "peak_rss_bytes": 7348224,
-          "allocations": 0,
-          "allocated_bytes": 0
-        },
-        "memo": {
-          "runs": 11,
-          "min_us": 20.673,
-          "median_us": 21.662,
-          "max_us": 22.026,
-          "peak_rss_bytes": 7348224,
-          "allocations": 0,
-          "allocated_bytes": 0
-        }
-      },
-      {
-        "name": "Autocomplete",
-        "rows": 200,
-        "min": 20.69,
-        "median": 21.046,
-        "max": 21.533,
-        "allocations": 0.0,
-        "heap": 4034024,
-        "rss": 8126464,
-        "process_allocations": 558,
-        "live": 0,
-        "argument_cache": 0,
-        "heap_source": "Blood live heap",
-        "direct": {
-          "runs": 11,
-          "min_us": 35.253,
-          "median_us": 36.807,
-          "max_us": 37.423,
-          "peak_rss_bytes": 7462912,
-          "allocations": 0,
-          "allocated_bytes": 0
-        },
-        "memo": {
-          "runs": 11,
-          "min_us": 21.031,
-          "median_us": 21.732,
-          "max_us": 22.472,
-          "peak_rss_bytes": 7462912,
-          "allocations": 0,
-          "allocated_bytes": 0
-        }
-      },
-      {
-        "name": "Autocomplete",
-        "rows": 1000,
-        "min": 19.966,
-        "median": 20.165,
-        "max": 20.633,
-        "allocations": 0.0,
-        "heap": 4300916,
-        "rss": 8388608,
-        "process_allocations": 1363,
-        "live": 0,
-        "argument_cache": 0,
-        "heap_source": "Blood live heap",
-        "direct": {
-          "runs": 11,
-          "min_us": 34.974,
-          "median_us": 36.784,
-          "max_us": 37.238,
-          "peak_rss_bytes": 7716864,
-          "allocations": 0,
-          "allocated_bytes": 0
-        },
-        "memo": {
-          "runs": 11,
-          "min_us": 20.793,
-          "median_us": 21.326,
-          "max_us": 21.912,
-          "peak_rss_bytes": 7716864,
-          "allocations": 0,
-          "allocated_bytes": 0
-        }
-      },
-      {
-        "name": "ComboBox",
-        "rows": 50,
-        "min": 20.429,
-        "median": 20.595,
-        "max": 20.857,
+        "min": 20.202,
+        "median": 20.427,
+        "max": 20.599,
         "allocations": 0.0,
         "heap": 3981720,
         "rss": 7995392,
@@ -3952,18 +3856,114 @@
         "heap_source": "Blood live heap",
         "direct": {
           "runs": 11,
-          "min_us": 35.313,
-          "median_us": 36.791,
-          "max_us": 38.044,
+          "min_us": 34.586,
+          "median_us": 35.798,
+          "max_us": 36.999,
+          "peak_rss_bytes": 7348224,
+          "allocations": 0,
+          "allocated_bytes": 0
+        },
+        "memo": {
+          "runs": 11,
+          "min_us": 20.867,
+          "median_us": 21.607,
+          "max_us": 22.51,
+          "peak_rss_bytes": 7348224,
+          "allocations": 0,
+          "allocated_bytes": 0
+        }
+      },
+      {
+        "name": "Autocomplete",
+        "rows": 200,
+        "min": 20.329,
+        "median": 20.647,
+        "max": 21.015,
+        "allocations": 0.0,
+        "heap": 4035168,
+        "rss": 8126464,
+        "process_allocations": 558,
+        "live": 0,
+        "argument_cache": 0,
+        "heap_source": "Blood live heap",
+        "direct": {
+          "runs": 11,
+          "min_us": 34.326,
+          "median_us": 34.957,
+          "max_us": 35.466,
+          "peak_rss_bytes": 7462912,
+          "allocations": 0,
+          "allocated_bytes": 0
+        },
+        "memo": {
+          "runs": 11,
+          "min_us": 20.493,
+          "median_us": 20.782,
+          "max_us": 21.331,
+          "peak_rss_bytes": 7462912,
+          "allocations": 0,
+          "allocated_bytes": 0
+        }
+      },
+      {
+        "name": "Autocomplete",
+        "rows": 1000,
+        "min": 19.827,
+        "median": 20.187,
+        "max": 20.473,
+        "allocations": 0.0,
+        "heap": 4301364,
+        "rss": 8388608,
+        "process_allocations": 1363,
+        "live": 0,
+        "argument_cache": 0,
+        "heap_source": "Blood live heap",
+        "direct": {
+          "runs": 11,
+          "min_us": 34.974,
+          "median_us": 36.176,
+          "max_us": 36.671,
+          "peak_rss_bytes": 7716864,
+          "allocations": 0,
+          "allocated_bytes": 0
+        },
+        "memo": {
+          "runs": 11,
+          "min_us": 20.492,
+          "median_us": 21.679,
+          "max_us": 22.673,
+          "peak_rss_bytes": 7716864,
+          "allocations": 0,
+          "allocated_bytes": 0
+        }
+      },
+      {
+        "name": "ComboBox",
+        "rows": 50,
+        "min": 20.415,
+        "median": 21.265,
+        "max": 21.601,
+        "allocations": 0.0,
+        "heap": 3981720,
+        "rss": 7995392,
+        "process_allocations": 403,
+        "live": 0,
+        "argument_cache": 0,
+        "heap_source": "Blood live heap",
+        "direct": {
+          "runs": 11,
+          "min_us": 35.221,
+          "median_us": 36.568,
+          "max_us": 37.119,
           "peak_rss_bytes": 7282688,
           "allocations": 0,
           "allocated_bytes": 0
         },
         "memo": {
           "runs": 11,
-          "min_us": 21.335,
-          "median_us": 21.664,
-          "max_us": 22.122,
+          "min_us": 20.702,
+          "median_us": 21.644,
+          "max_us": 22.487,
           "peak_rss_bytes": 7282688,
           "allocations": 0,
           "allocated_bytes": 0
@@ -3972,11 +3972,11 @@
       {
         "name": "ComboBox",
         "rows": 200,
-        "min": 20.231,
-        "median": 20.39,
-        "max": 20.609,
+        "min": 19.972,
+        "median": 20.186,
+        "max": 20.802,
         "allocations": 0.0,
-        "heap": 4035304,
+        "heap": 4035368,
         "rss": 8126464,
         "process_allocations": 558,
         "live": 0,
@@ -3984,18 +3984,18 @@
         "heap_source": "Blood live heap",
         "direct": {
           "runs": 11,
-          "min_us": 36.224,
-          "median_us": 36.591,
-          "max_us": 37.157,
-          "peak_rss_bytes": 7393280,
+          "min_us": 34.211,
+          "median_us": 34.915,
+          "max_us": 35.339,
+          "peak_rss_bytes": 7397376,
           "allocations": 0,
           "allocated_bytes": 0
         },
         "memo": {
           "runs": 11,
-          "min_us": 21.467,
-          "median_us": 21.873,
-          "max_us": 22.16,
+          "min_us": 20.626,
+          "median_us": 20.84,
+          "max_us": 21.239,
           "peak_rss_bytes": 7397376,
           "allocations": 0,
           "allocated_bytes": 0
@@ -4004,11 +4004,11 @@
       {
         "name": "ComboBox",
         "rows": 1000,
-        "min": 20.204,
-        "median": 20.355,
-        "max": 20.62,
+        "min": 20.328,
+        "median": 20.422,
+        "max": 20.791,
         "allocations": 0.0,
-        "heap": 4301236,
+        "heap": 4302260,
         "rss": 8388608,
         "process_allocations": 1363,
         "live": 0,
@@ -4016,18 +4016,18 @@
         "heap_source": "Blood live heap",
         "direct": {
           "runs": 11,
-          "min_us": 35.036,
-          "median_us": 36.505,
-          "max_us": 37.269,
+          "min_us": 34.186,
+          "median_us": 36.577,
+          "max_us": 37.529,
           "peak_rss_bytes": 7651328,
           "allocations": 0,
           "allocated_bytes": 0
         },
         "memo": {
           "runs": 11,
-          "min_us": 20.669,
-          "median_us": 21.613,
-          "max_us": 22.389,
+          "min_us": 20.602,
+          "median_us": 21.635,
+          "max_us": 21.952,
           "peak_rss_bytes": 7651328,
           "allocations": 0,
           "allocated_bytes": 0
@@ -4036,11 +4036,11 @@
       {
         "name": "CommandPalette",
         "rows": 50,
-        "min": 18.622,
-        "median": 18.709,
-        "max": 18.806,
+        "min": 18.535,
+        "median": 18.846,
+        "max": 19.05,
         "allocations": 0.0,
-        "heap": 3976464,
+        "heap": 3976160,
         "rss": 7995392,
         "process_allocations": 389,
         "live": 0,
@@ -4048,18 +4048,18 @@
         "heap_source": "Blood live heap",
         "direct": {
           "runs": 11,
-          "min_us": 22.969,
-          "median_us": 23.618,
-          "max_us": 24.054,
+          "min_us": 22.516,
+          "median_us": 23.224,
+          "max_us": 23.972,
           "peak_rss_bytes": 7335936,
           "allocations": 0,
           "allocated_bytes": 0
         },
         "memo": {
           "runs": 11,
-          "min_us": 18.908,
-          "median_us": 19.368,
-          "max_us": 19.808,
+          "min_us": 18.373,
+          "median_us": 19.119,
+          "max_us": 19.305,
           "peak_rss_bytes": 7335936,
           "allocations": 0,
           "allocated_bytes": 0
@@ -4068,11 +4068,11 @@
       {
         "name": "CommandPalette",
         "rows": 200,
-        "min": 18.501,
-        "median": 18.777,
-        "max": 19.067,
+        "min": 18.462,
+        "median": 18.836,
+        "max": 19.002,
         "allocations": 0.0,
-        "heap": 4029912,
+        "heap": 4029808,
         "rss": 8126464,
         "process_allocations": 544,
         "live": 0,
@@ -4080,18 +4080,18 @@
         "heap_source": "Blood live heap",
         "direct": {
           "runs": 11,
-          "min_us": 22.733,
-          "median_us": 23.519,
-          "max_us": 24.261,
+          "min_us": 22.361,
+          "median_us": 22.579,
+          "max_us": 23.111,
           "peak_rss_bytes": 7446528,
           "allocations": 0,
           "allocated_bytes": 0
         },
         "memo": {
           "runs": 11,
-          "min_us": 18.412,
-          "median_us": 19.39,
-          "max_us": 20.031,
+          "min_us": 18.221,
+          "median_us": 18.492,
+          "max_us": 19.019,
           "peak_rss_bytes": 7446528,
           "allocations": 0,
           "allocated_bytes": 0
@@ -4100,11 +4100,11 @@
       {
         "name": "CommandPalette",
         "rows": 1000,
-        "min": 17.7,
-        "median": 18.311,
-        "max": 18.763,
+        "min": 18.765,
+        "median": 19.23,
+        "max": 19.331,
         "allocations": 0.0,
-        "heap": 4296804,
+        "heap": 4296700,
         "rss": 8388608,
         "process_allocations": 1349,
         "live": 0,
@@ -4112,18 +4112,18 @@
         "heap_source": "Blood live heap",
         "direct": {
           "runs": 11,
-          "min_us": 22.414,
-          "median_us": 23.337,
-          "max_us": 24.053,
+          "min_us": 22.492,
+          "median_us": 23.509,
+          "max_us": 23.754,
           "peak_rss_bytes": 7692288,
           "allocations": 0,
           "allocated_bytes": 0
         },
         "memo": {
           "runs": 11,
-          "min_us": 18.169,
-          "median_us": 18.902,
-          "max_us": 19.457,
+          "min_us": 18.324,
+          "median_us": 19.235,
+          "max_us": 19.522,
           "peak_rss_bytes": 7692288,
           "allocations": 0,
           "allocated_bytes": 0
@@ -4140,56 +4140,56 @@
         "rendered": 174,
         "idle": 6,
         "cpu_ms": {
-          "p50": 0.15554,
-          "p95": 0.23709,
-          "p99": 0.26213,
-          "p100": 0.26975
+          "p50": 0.16592,
+          "p95": 0.26351,
+          "p99": 0.28705,
+          "p100": 0.32038
         },
         "submit_ms": {
-          "p50": 2.00307,
-          "p95": 2.17357,
-          "p99": 2.22982,
-          "p100": 2.43749
+          "p50": 2.0976,
+          "p95": 2.22676,
+          "p99": 2.27323,
+          "p100": 2.29018
         },
         "cpu_submit_ms": {
-          "p50": 2.16478,
-          "p95": 2.37461,
-          "p99": 2.42966,
-          "p100": 2.64954
+          "p50": 2.27227,
+          "p95": 2.42298,
+          "p99": 2.5349,
+          "p100": 2.53532
         },
         "host_reported_ms": {
-          "p50": 0.026,
-          "p95": 0.04,
+          "p50": 0.028,
+          "p95": 0.038,
           "p99": 0.05,
-          "p100": 0.051
+          "p100": 0.052
         },
         "fence_ms": null,
         "fence_samples": 0,
         "readback_ms": {
-          "p50": 0.47397,
-          "p95": 0.50776,
-          "p99": 0.54063,
-          "p100": 0.55397
+          "p50": 0.51185,
+          "p95": 0.53206,
+          "p99": 0.55676,
+          "p100": 0.59701
         },
         "over_budget_cpu": 0,
         "over_budget_cpu_submit": 0,
         "overruns": [],
         "frames_with_allocations": 0,
         "heap_allocations": 0,
-        "peak_nodes": 270,
+        "peak_nodes": 269,
         "native_source": "wgpu-native blocking device poll",
         "native_samples": 174,
         "native_encode_ms": {
-          "p50": 0.025,
-          "p95": 0.034,
-          "p99": 0.038,
-          "p100": 0.045
+          "p50": 0.03,
+          "p95": 0.042,
+          "p99": 0.047,
+          "p100": 0.047
         },
         "native_wait_ms": {
-          "p50": 1.935,
-          "p95": 1.984,
-          "p99": 2.027,
-          "p100": 2.048
+          "p50": 2.059,
+          "p95": 2.152,
+          "p99": 2.243,
+          "p100": 2.267
         },
         "name": "Buttons"
       },
@@ -4202,36 +4202,36 @@
         "rendered": 172,
         "idle": 8,
         "cpu_ms": {
-          "p50": 0.01092,
-          "p95": 0.01825,
-          "p99": 0.02996,
-          "p100": 0.03629
+          "p50": 0.01221,
+          "p95": 0.02142,
+          "p99": 0.02963,
+          "p100": 0.03508
         },
         "submit_ms": {
-          "p50": 0.25134,
-          "p95": 0.2823,
-          "p99": 0.30421,
-          "p100": 0.31105
+          "p50": 0.27134,
+          "p95": 0.31076,
+          "p99": 0.33555,
+          "p100": 0.33768
         },
         "cpu_submit_ms": {
-          "p50": 0.2623,
-          "p95": 0.29505,
-          "p99": 0.3245,
-          "p100": 0.33125
+          "p50": 0.28409,
+          "p95": 0.32151,
+          "p99": 0.34963,
+          "p100": 0.35197
         },
         "host_reported_ms": {
-          "p50": 0.012,
-          "p95": 0.017,
+          "p50": 0.014,
+          "p95": 0.021,
           "p99": 0.024,
-          "p100": 0.026
+          "p100": 0.034
         },
         "fence_ms": null,
         "fence_samples": 0,
         "readback_ms": {
-          "p50": 0.18642,
-          "p95": 0.20079,
-          "p99": 0.2035,
-          "p100": 0.20796
+          "p50": 0.19717,
+          "p95": 0.21438,
+          "p99": 0.2223,
+          "p100": 0.22242
         },
         "over_budget_cpu": 0,
         "over_budget_cpu_submit": 0,
@@ -4242,16 +4242,16 @@
         "native_source": "wgpu-native blocking device poll",
         "native_samples": 172,
         "native_encode_ms": {
-          "p50": 0.012,
-          "p95": 0.018,
-          "p99": 0.021,
-          "p100": 0.026
+          "p50": 0.014,
+          "p95": 0.022,
+          "p99": 0.027,
+          "p100": 0.034
         },
         "native_wait_ms": {
-          "p50": 0.238,
-          "p95": 0.264,
-          "p99": 0.283,
-          "p100": 0.301
+          "p50": 0.254,
+          "p95": 0.282,
+          "p99": 0.309,
+          "p100": 0.326
         },
         "name": "Switch"
       },
@@ -4264,36 +4264,36 @@
         "rendered": 172,
         "idle": 8,
         "cpu_ms": {
-          "p50": 0.01083,
-          "p95": 0.023,
-          "p99": 0.02833,
-          "p100": 0.04929
+          "p50": 0.01137,
+          "p95": 0.024,
+          "p99": 0.03521,
+          "p100": 0.058
         },
         "submit_ms": {
-          "p50": 0.29071,
-          "p95": 0.33484,
-          "p99": 0.37367,
-          "p100": 0.38955
+          "p50": 0.30742,
+          "p95": 0.34451,
+          "p99": 0.40493,
+          "p100": 0.48685
         },
         "cpu_submit_ms": {
-          "p50": 0.3035,
-          "p95": 0.34492,
-          "p99": 0.3998,
-          "p100": 0.42296
+          "p50": 0.31813,
+          "p95": 0.36113,
+          "p99": 0.43951,
+          "p100": 0.54485
         },
         "host_reported_ms": {
-          "p50": 0.012,
-          "p95": 0.018,
-          "p99": 0.022,
-          "p100": 0.026
+          "p50": 0.014,
+          "p95": 0.02,
+          "p99": 0.032,
+          "p100": 0.041
         },
         "fence_ms": null,
         "fence_samples": 0,
         "readback_ms": {
-          "p50": 0.183,
-          "p95": 0.2055,
-          "p99": 0.21267,
-          "p100": 0.21609
+          "p50": 0.19459,
+          "p95": 0.21013,
+          "p99": 0.21946,
+          "p100": 0.22171
         },
         "over_budget_cpu": 0,
         "over_budget_cpu_submit": 0,
@@ -4304,16 +4304,16 @@
         "native_source": "wgpu-native blocking device poll",
         "native_samples": 172,
         "native_encode_ms": {
-          "p50": 0.012,
-          "p95": 0.018,
-          "p99": 0.024,
-          "p100": 0.028
+          "p50": 0.015,
+          "p95": 0.022,
+          "p99": 0.031,
+          "p100": 0.031
         },
         "native_wait_ms": {
-          "p50": 0.275,
-          "p95": 0.304,
-          "p99": 0.318,
-          "p100": 0.322
+          "p50": 0.291,
+          "p95": 0.348,
+          "p99": 0.388,
+          "p100": 0.391
         },
         "name": "Tabs"
       },
@@ -4326,56 +4326,56 @@
         "rendered": 175,
         "idle": 5,
         "cpu_ms": {
-          "p50": 0.11404,
-          "p95": 0.17779,
-          "p99": 0.23529,
-          "p100": 0.45847
+          "p50": 0.12054,
+          "p95": 0.17821,
+          "p99": 0.26726,
+          "p100": 0.55322
         },
         "submit_ms": {
-          "p50": 3.26133,
-          "p95": 3.74592,
-          "p99": 4.82411,
-          "p100": 5.10444
+          "p50": 3.41088,
+          "p95": 4.13248,
+          "p99": 5.35264,
+          "p100": 5.59739
         },
         "cpu_submit_ms": {
-          "p50": 3.38013,
-          "p95": 3.88588,
-          "p99": 5.18565,
-          "p100": 5.33911
+          "p50": 3.55217,
+          "p95": 4.26948,
+          "p99": 5.57569,
+          "p100": 5.86465
         },
         "host_reported_ms": {
-          "p50": 0.025,
-          "p95": 0.036,
-          "p99": 0.041,
-          "p100": 0.049
+          "p50": 0.026,
+          "p95": 0.035,
+          "p99": 0.042,
+          "p100": 0.045
         },
         "fence_ms": null,
         "fence_samples": 0,
         "readback_ms": {
-          "p50": 0.47734,
-          "p95": 0.49972,
-          "p99": 0.52959,
-          "p100": 0.54972
+          "p50": 0.49189,
+          "p95": 0.52622,
+          "p99": 0.54826,
+          "p100": 0.55043
         },
         "over_budget_cpu": 0,
         "over_budget_cpu_submit": 0,
         "overruns": [],
         "frames_with_allocations": 3,
         "heap_allocations": 16,
-        "peak_nodes": 159,
+        "peak_nodes": 158,
         "native_source": "wgpu-native blocking device poll",
         "native_samples": 175,
         "native_encode_ms": {
-          "p50": 0.025,
-          "p95": 0.034,
-          "p99": 0.045,
-          "p100": 0.046
+          "p50": 0.026,
+          "p95": 0.036,
+          "p99": 0.05,
+          "p100": 0.057
         },
         "native_wait_ms": {
-          "p50": 3.195,
-          "p95": 3.74,
-          "p99": 4.694,
-          "p100": 5.017
+          "p50": 3.334,
+          "p95": 4.151,
+          "p99": 5.392,
+          "p100": 6.172
         },
         "name": "Overlays"
       },
@@ -4388,36 +4388,36 @@
         "rendered": 180,
         "idle": 0,
         "cpu_ms": {
-          "p50": 0.01054,
-          "p95": 0.021,
-          "p99": 0.05704,
-          "p100": 0.09104
+          "p50": 0.01096,
+          "p95": 0.02992,
+          "p99": 0.09634,
+          "p100": 0.11679
         },
         "submit_ms": {
-          "p50": 0.50026,
-          "p95": 0.53472,
-          "p99": 0.56522,
-          "p100": 0.59167
+          "p50": 0.53172,
+          "p95": 0.57502,
+          "p99": 0.65468,
+          "p100": 0.65773
         },
         "cpu_submit_ms": {
-          "p50": 0.51255,
-          "p95": 0.54859,
-          "p99": 0.60493,
-          "p100": 0.61047
+          "p50": 0.54597,
+          "p95": 0.59222,
+          "p99": 0.67327,
+          "p100": 0.67618
         },
         "host_reported_ms": {
-          "p50": 0.013,
-          "p95": 0.02,
-          "p99": 0.026,
-          "p100": 0.027
+          "p50": 0.016,
+          "p95": 0.025,
+          "p99": 0.032,
+          "p100": 0.038
         },
         "fence_ms": null,
         "fence_samples": 0,
         "readback_ms": {
-          "p50": 0.19042,
-          "p95": 0.20959,
-          "p99": 0.21938,
-          "p100": 0.49396
+          "p50": 0.1958,
+          "p95": 0.21238,
+          "p99": 0.2203,
+          "p100": 0.45122
         },
         "over_budget_cpu": 0,
         "over_budget_cpu_submit": 0,
@@ -4428,16 +4428,16 @@
         "native_source": "wgpu-native blocking device poll",
         "native_samples": 180,
         "native_encode_ms": {
-          "p50": 0.014,
-          "p95": 0.022,
-          "p99": 0.026,
-          "p100": 0.03
+          "p50": 0.016,
+          "p95": 0.025,
+          "p99": 0.028,
+          "p100": 0.032
         },
         "native_wait_ms": {
-          "p50": 0.485,
-          "p95": 0.519,
-          "p99": 0.53,
-          "p100": 0.546
+          "p50": 0.507,
+          "p95": 0.542,
+          "p99": 0.561,
+          "p100": 0.564
         },
         "name": "Accordion"
       },
@@ -4450,36 +4450,36 @@
         "rendered": 117,
         "idle": 63,
         "cpu_ms": {
-          "p50": 0.04983,
-          "p95": 0.06929,
-          "p99": 0.08213,
-          "p100": 0.09038
+          "p50": 0.05454,
+          "p95": 0.07442,
+          "p99": 0.09288,
+          "p100": 0.093
         },
         "submit_ms": {
-          "p50": 1.13368,
-          "p95": 1.19064,
-          "p99": 1.2466,
-          "p100": 1.26772
+          "p50": 1.21532,
+          "p95": 1.27428,
+          "p99": 1.31349,
+          "p100": 1.33924
         },
         "cpu_submit_ms": {
-          "p50": 1.18251,
-          "p95": 1.23372,
-          "p99": 1.29798,
-          "p100": 1.32118
+          "p50": 1.26603,
+          "p95": 1.3407,
+          "p99": 1.3882,
+          "p100": 1.40604
         },
         "host_reported_ms": {
-          "p50": 0.016,
-          "p95": 0.025,
-          "p99": 0.033,
-          "p100": 0.034
+          "p50": 0.019,
+          "p95": 0.03,
+          "p99": 0.035,
+          "p100": 0.045
         },
         "fence_ms": null,
         "fence_samples": 0,
         "readback_ms": {
-          "p50": 0.25696,
-          "p95": 0.26904,
-          "p99": 0.27838,
-          "p100": 0.66347
+          "p50": 0.25305,
+          "p95": 0.26805,
+          "p99": 0.27651,
+          "p100": 0.74243
         },
         "over_budget_cpu": 0,
         "over_budget_cpu_submit": 0,
@@ -4490,16 +4490,16 @@
         "native_source": "wgpu-native blocking device poll",
         "native_samples": 117,
         "native_encode_ms": {
-          "p50": 0.017,
-          "p95": 0.025,
-          "p99": 0.033,
-          "p100": 0.034
+          "p50": 0.019,
+          "p95": 0.029,
+          "p99": 0.035,
+          "p100": 0.043
         },
         "native_wait_ms": {
-          "p50": 1.115,
-          "p95": 1.168,
-          "p99": 1.229,
-          "p100": 1.242
+          "p50": 1.176,
+          "p95": 1.228,
+          "p99": 1.265,
+          "p100": 1.268
         },
         "name": "ListBox · 1k"
       },
@@ -4512,36 +4512,36 @@
         "rendered": 117,
         "idle": 63,
         "cpu_ms": {
-          "p50": 0.04721,
-          "p95": 0.0625,
-          "p99": 0.07783,
-          "p100": 0.09817
+          "p50": 0.052,
+          "p95": 0.07067,
+          "p99": 0.09917,
+          "p100": 0.09938
         },
         "submit_ms": {
-          "p50": 1.16672,
-          "p95": 1.24185,
-          "p99": 1.27318,
-          "p100": 1.28143
+          "p50": 1.21899,
+          "p95": 1.30891,
+          "p99": 1.33066,
+          "p100": 1.33708
         },
         "cpu_submit_ms": {
-          "p50": 1.21293,
-          "p95": 1.28418,
-          "p99": 1.32564,
-          "p100": 1.34364
+          "p50": 1.26957,
+          "p95": 1.36166,
+          "p99": 1.39562,
+          "p100": 1.40187
         },
         "host_reported_ms": {
           "p50": 0.017,
-          "p95": 0.026,
-          "p99": 0.03,
-          "p100": 0.031
+          "p95": 0.029,
+          "p99": 0.033,
+          "p100": 0.035
         },
         "fence_ms": null,
         "fence_samples": 0,
         "readback_ms": {
-          "p50": 0.26046,
-          "p95": 0.28042,
-          "p99": 0.28434,
-          "p100": 0.70847
+          "p50": 0.25351,
+          "p95": 0.27151,
+          "p99": 0.28138,
+          "p100": 0.61326
         },
         "over_budget_cpu": 0,
         "over_budget_cpu_submit": 0,
@@ -4552,16 +4552,16 @@
         "native_source": "wgpu-native blocking device poll",
         "native_samples": 117,
         "native_encode_ms": {
-          "p50": 0.016,
-          "p95": 0.028,
+          "p50": 0.018,
+          "p95": 0.029,
           "p99": 0.037,
-          "p100": 0.041
+          "p100": 0.039
         },
         "native_wait_ms": {
-          "p50": 1.138,
-          "p95": 1.194,
-          "p99": 1.212,
-          "p100": 1.229
+          "p50": 1.205,
+          "p95": 1.284,
+          "p99": 1.331,
+          "p100": 1.338
         },
         "name": "Table · 1k"
       },
@@ -4574,56 +4574,56 @@
         "rendered": 174,
         "idle": 6,
         "cpu_ms": {
-          "p50": 0.05817,
-          "p95": 0.16667,
-          "p99": 0.22334,
-          "p100": 0.24029
+          "p50": 0.06429,
+          "p95": 0.19396,
+          "p99": 0.22592,
+          "p100": 0.24196
         },
         "submit_ms": {
-          "p50": 1.86577,
-          "p95": 2.11336,
-          "p99": 2.22461,
-          "p100": 2.25065
+          "p50": 1.96201,
+          "p95": 2.22631,
+          "p99": 2.29935,
+          "p100": 2.3526
         },
         "cpu_submit_ms": {
-          "p50": 2.01374,
-          "p95": 2.24145,
-          "p99": 2.38632,
-          "p100": 2.45991
+          "p50": 2.13314,
+          "p95": 2.34052,
+          "p99": 2.51202,
+          "p100": 2.51573
         },
         "host_reported_ms": {
-          "p50": 0.026,
-          "p95": 0.037,
-          "p99": 0.046,
-          "p100": 0.051
+          "p50": 0.027,
+          "p95": 0.039,
+          "p99": 0.053,
+          "p100": 0.061
         },
         "fence_ms": null,
         "fence_samples": 0,
         "readback_ms": {
-          "p50": 0.48126,
-          "p95": 0.50038,
-          "p99": 0.5088,
-          "p100": 0.51876
+          "p50": 0.5116,
+          "p95": 0.53018,
+          "p99": 0.55035,
+          "p100": 0.5576
         },
         "over_budget_cpu": 0,
         "over_budget_cpu_submit": 0,
         "overruns": [],
         "frames_with_allocations": 0,
         "heap_allocations": 0,
-        "peak_nodes": 161,
+        "peak_nodes": 160,
         "native_source": "wgpu-native blocking device poll",
         "native_samples": 174,
         "native_encode_ms": {
-          "p50": 0.026,
-          "p95": 0.037,
-          "p99": 0.041,
-          "p100": 0.042
+          "p50": 0.027,
+          "p95": 0.036,
+          "p99": 0.043,
+          "p100": 0.046
         },
         "native_wait_ms": {
-          "p50": 1.82,
-          "p95": 2.072,
-          "p99": 2.168,
-          "p100": 2.196
+          "p50": 1.889,
+          "p95": 2.145,
+          "p99": 2.22,
+          "p100": 2.234
         },
         "name": "Theme swap"
       },
@@ -4636,56 +4636,56 @@
         "rendered": 348,
         "idle": 12,
         "cpu_ms": {
-          "p50": 0.14946,
-          "p95": 0.21967,
-          "p99": 0.28863,
-          "p100": 0.60584
+          "p50": 0.16488,
+          "p95": 0.24221,
+          "p99": 0.27126,
+          "p100": 0.31272
         },
         "submit_ms": {
-          "p50": 1.98073,
-          "p95": 2.04953,
-          "p99": 2.23182,
-          "p100": 3.00008
+          "p50": 2.10305,
+          "p95": 2.20551,
+          "p99": 2.30664,
+          "p100": 2.35577
         },
         "cpu_submit_ms": {
-          "p50": 2.13061,
-          "p95": 2.24786,
-          "p99": 2.46353,
-          "p100": 3.42763
+          "p50": 2.27164,
+          "p95": 2.40819,
+          "p99": 2.51206,
+          "p100": 2.54344
         },
         "host_reported_ms": {
-          "p50": 0.025,
-          "p95": 0.034,
-          "p99": 0.062,
-          "p100": 0.088
+          "p50": 0.027,
+          "p95": 0.037,
+          "p99": 0.047,
+          "p100": 0.057
         },
         "fence_ms": null,
         "fence_samples": 0,
         "readback_ms": {
-          "p50": 0.47492,
-          "p95": 0.49413,
-          "p99": 0.55955,
-          "p100": 1.08702
+          "p50": 0.51243,
+          "p95": 0.53068,
+          "p99": 0.54368,
+          "p100": 0.54872
         },
         "over_budget_cpu": 0,
         "over_budget_cpu_submit": 0,
         "overruns": [],
         "frames_with_allocations": 0,
         "heap_allocations": 0,
-        "peak_nodes": 270,
+        "peak_nodes": 269,
         "native_source": "wgpu-native blocking device poll",
         "native_samples": 348,
         "native_encode_ms": {
-          "p50": 0.025,
-          "p95": 0.032,
-          "p99": 0.039,
-          "p100": 0.05
+          "p50": 0.026,
+          "p95": 0.037,
+          "p99": 0.052,
+          "p100": 0.056
         },
         "native_wait_ms": {
-          "p50": 1.94,
-          "p95": 1.979,
-          "p99": 2.056,
-          "p100": 2.132
+          "p50": 2.04,
+          "p95": 2.158,
+          "p99": 2.199,
+          "p100": 2.279
         },
         "name": "Buttons"
       },
@@ -4698,36 +4698,36 @@
         "rendered": 344,
         "idle": 16,
         "cpu_ms": {
-          "p50": 0.01092,
-          "p95": 0.01767,
-          "p99": 0.02321,
-          "p100": 0.028
+          "p50": 0.01154,
+          "p95": 0.01904,
+          "p99": 0.02383,
+          "p100": 0.03913
         },
         "submit_ms": {
-          "p50": 0.25905,
-          "p95": 0.28696,
-          "p99": 0.29734,
-          "p100": 0.31013
+          "p50": 0.26051,
+          "p95": 0.29497,
+          "p99": 0.32484,
+          "p100": 0.33051
         },
         "cpu_submit_ms": {
-          "p50": 0.27042,
-          "p95": 0.29888,
-          "p99": 0.31226,
-          "p100": 0.32617
+          "p50": 0.2733,
+          "p95": 0.30934,
+          "p99": 0.34088,
+          "p100": 0.34868
         },
         "host_reported_ms": {
-          "p50": 0.012,
-          "p95": 0.018,
-          "p99": 0.021,
+          "p50": 0.013,
+          "p95": 0.019,
+          "p99": 0.023,
           "p100": 0.031
         },
         "fence_ms": null,
         "fence_samples": 0,
         "readback_ms": {
-          "p50": 0.18246,
-          "p95": 0.19884,
-          "p99": 0.20617,
-          "p100": 0.22221
+          "p50": 0.18959,
+          "p95": 0.2043,
+          "p99": 0.2108,
+          "p100": 0.21521
         },
         "over_budget_cpu": 0,
         "over_budget_cpu_submit": 0,
@@ -4738,16 +4738,16 @@
         "native_source": "wgpu-native blocking device poll",
         "native_samples": 344,
         "native_encode_ms": {
-          "p50": 0.012,
-          "p95": 0.018,
-          "p99": 0.024,
-          "p100": 0.027
+          "p50": 0.013,
+          "p95": 0.017,
+          "p99": 0.023,
+          "p100": 0.033
         },
         "native_wait_ms": {
-          "p50": 0.241,
-          "p95": 0.27,
-          "p99": 0.286,
-          "p100": 0.311
+          "p50": 0.246,
+          "p95": 0.281,
+          "p99": 0.297,
+          "p100": 0.393
         },
         "name": "Switch"
       },
@@ -4760,36 +4760,36 @@
         "rendered": 344,
         "idle": 16,
         "cpu_ms": {
-          "p50": 0.01108,
-          "p95": 0.02133,
-          "p99": 0.03013,
-          "p100": 0.07563
+          "p50": 0.01112,
+          "p95": 0.02263,
+          "p99": 0.03062,
+          "p100": 0.06184
         },
         "submit_ms": {
-          "p50": 0.29355,
-          "p95": 0.32038,
-          "p99": 0.35338,
-          "p100": 0.44534
+          "p50": 0.30876,
+          "p95": 0.34355,
+          "p99": 0.37605,
+          "p100": 0.48447
         },
         "cpu_submit_ms": {
-          "p50": 0.30538,
-          "p95": 0.33438,
-          "p99": 0.36675,
-          "p100": 0.52097
+          "p50": 0.32038,
+          "p95": 0.35501,
+          "p99": 0.39993,
+          "p100": 0.54631
         },
         "host_reported_ms": {
-          "p50": 0.013,
+          "p50": 0.014,
           "p95": 0.018,
-          "p99": 0.026,
-          "p100": 0.045
+          "p99": 0.022,
+          "p100": 0.032
         },
         "fence_ms": null,
         "fence_samples": 0,
         "readback_ms": {
-          "p50": 0.18488,
-          "p95": 0.20734,
-          "p99": 0.21575,
-          "p100": 0.22171
+          "p50": 0.19646,
+          "p95": 0.21301,
+          "p99": 0.22188,
+          "p100": 0.2243
         },
         "over_budget_cpu": 0,
         "over_budget_cpu_submit": 0,
@@ -4800,16 +4800,16 @@
         "native_source": "wgpu-native blocking device poll",
         "native_samples": 344,
         "native_encode_ms": {
-          "p50": 0.012,
-          "p95": 0.017,
-          "p99": 0.027,
-          "p100": 0.033
+          "p50": 0.014,
+          "p95": 0.019,
+          "p99": 0.026,
+          "p100": 0.034
         },
         "native_wait_ms": {
-          "p50": 0.279,
-          "p95": 0.312,
-          "p99": 0.36,
-          "p100": 0.372
+          "p50": 0.29,
+          "p95": 0.326,
+          "p99": 0.347,
+          "p100": 0.37
         },
         "name": "Tabs"
       },
@@ -4822,56 +4822,56 @@
         "rendered": 350,
         "idle": 10,
         "cpu_ms": {
-          "p50": 0.10675,
-          "p95": 0.14788,
-          "p99": 0.21159,
-          "p100": 0.50309
+          "p50": 0.12234,
+          "p95": 0.17055,
+          "p99": 0.24371,
+          "p100": 0.54497
         },
         "submit_ms": {
-          "p50": 3.23542,
-          "p95": 3.63697,
-          "p99": 4.71023,
-          "p100": 5.03419
+          "p50": 3.446,
+          "p95": 4.13793,
+          "p99": 5.21717,
+          "p100": 5.78156
         },
         "cpu_submit_ms": {
-          "p50": 3.35179,
-          "p95": 3.7758,
-          "p99": 4.83473,
-          "p100": 5.28874
+          "p50": 3.57363,
+          "p95": 4.26727,
+          "p99": 5.42363,
+          "p100": 6.08406
         },
         "host_reported_ms": {
-          "p50": 0.024,
-          "p95": 0.033,
-          "p99": 0.039,
-          "p100": 0.045
+          "p50": 0.026,
+          "p95": 0.038,
+          "p99": 0.045,
+          "p100": 0.055
         },
         "fence_ms": null,
         "fence_samples": 0,
         "readback_ms": {
-          "p50": 0.4763,
-          "p95": 0.4973,
-          "p99": 0.51892,
-          "p100": 0.56972
+          "p50": 0.51639,
+          "p95": 0.5621,
+          "p99": 0.59635,
+          "p100": 0.7046
         },
         "over_budget_cpu": 0,
         "over_budget_cpu_submit": 0,
         "overruns": [],
         "frames_with_allocations": 3,
         "heap_allocations": 16,
-        "peak_nodes": 159,
+        "peak_nodes": 158,
         "native_source": "wgpu-native blocking device poll",
         "native_samples": 350,
         "native_encode_ms": {
-          "p50": 0.024,
-          "p95": 0.034,
-          "p99": 0.042,
-          "p100": 0.046
+          "p50": 0.028,
+          "p95": 0.042,
+          "p99": 0.05,
+          "p100": 0.057
         },
         "native_wait_ms": {
-          "p50": 3.19,
-          "p95": 3.619,
-          "p99": 4.662,
-          "p100": 5.005
+          "p50": 3.505,
+          "p95": 4.096,
+          "p99": 5.341,
+          "p100": 6.262
         },
         "name": "Overlays"
       },
@@ -4884,36 +4884,36 @@
         "rendered": 360,
         "idle": 0,
         "cpu_ms": {
-          "p50": 0.01125,
-          "p95": 0.01446,
-          "p99": 0.0485,
-          "p100": 0.09604
+          "p50": 0.01017,
+          "p95": 0.01671,
+          "p99": 0.05334,
+          "p100": 0.12059
         },
         "submit_ms": {
-          "p50": 0.49696,
-          "p95": 0.54109,
-          "p99": 0.58642,
-          "p100": 0.6118
+          "p50": 0.52322,
+          "p95": 0.56256,
+          "p99": 0.58776,
+          "p100": 0.64689
         },
         "cpu_submit_ms": {
-          "p50": 0.50984,
-          "p95": 0.55776,
-          "p99": 0.59726,
-          "p100": 0.63405
+          "p50": 0.53539,
+          "p95": 0.5791,
+          "p99": 0.64564,
+          "p100": 0.66377
         },
         "host_reported_ms": {
-          "p50": 0.014,
-          "p95": 0.019,
-          "p99": 0.023,
-          "p100": 0.027
+          "p50": 0.015,
+          "p95": 0.023,
+          "p99": 0.029,
+          "p100": 0.032
         },
         "fence_ms": null,
         "fence_samples": 0,
         "readback_ms": {
-          "p50": 0.19171,
-          "p95": 0.21059,
-          "p99": 0.21792,
-          "p100": 0.42355
+          "p50": 0.19326,
+          "p95": 0.20705,
+          "p99": 0.21313,
+          "p100": 0.45297
         },
         "over_budget_cpu": 0,
         "over_budget_cpu_submit": 0,
@@ -4924,16 +4924,16 @@
         "native_source": "wgpu-native blocking device poll",
         "native_samples": 360,
         "native_encode_ms": {
-          "p50": 0.013,
-          "p95": 0.017,
-          "p99": 0.022,
-          "p100": 0.027
+          "p50": 0.016,
+          "p95": 0.024,
+          "p99": 0.027,
+          "p100": 0.034
         },
         "native_wait_ms": {
-          "p50": 0.476,
-          "p95": 0.508,
-          "p99": 0.516,
-          "p100": 0.545
+          "p50": 0.503,
+          "p95": 0.54,
+          "p99": 0.55,
+          "p100": 0.565
         },
         "name": "Accordion"
       },
@@ -4946,36 +4946,36 @@
         "rendered": 175,
         "idle": 185,
         "cpu_ms": {
-          "p50": 0.03675,
-          "p95": 0.05167,
-          "p99": 0.06646,
-          "p100": 0.07288
+          "p50": 0.03896,
+          "p95": 0.05579,
+          "p99": 0.06846,
+          "p100": 0.07175
         },
         "submit_ms": {
-          "p50": 1.13081,
-          "p95": 1.17968,
-          "p99": 1.25568,
-          "p100": 1.26606
+          "p50": 1.18149,
+          "p95": 1.24411,
+          "p99": 1.28853,
+          "p100": 1.29045
         },
         "cpu_submit_ms": {
-          "p50": 1.16835,
-          "p95": 1.22639,
-          "p99": 1.29331,
-          "p100": 1.30077
+          "p50": 1.22249,
+          "p95": 1.29549,
+          "p99": 1.33245,
+          "p100": 1.35824
         },
         "host_reported_ms": {
-          "p50": 0.016,
-          "p95": 0.024,
-          "p99": 0.032,
-          "p100": 0.033
+          "p50": 0.017,
+          "p95": 0.026,
+          "p99": 0.03,
+          "p100": 0.038
         },
         "fence_ms": null,
         "fence_samples": 0,
         "readback_ms": {
-          "p50": 0.26113,
-          "p95": 0.27642,
-          "p99": 0.28338,
-          "p100": 0.55138
+          "p50": 0.24796,
+          "p95": 0.26659,
+          "p99": 0.28151,
+          "p100": 0.62489
         },
         "over_budget_cpu": 0,
         "over_budget_cpu_submit": 0,
@@ -4988,14 +4988,14 @@
         "native_encode_ms": {
           "p50": 0.017,
           "p95": 0.024,
-          "p99": 0.028,
-          "p100": 0.033
+          "p99": 0.033,
+          "p100": 0.034
         },
         "native_wait_ms": {
-          "p50": 1.109,
-          "p95": 1.158,
-          "p99": 1.216,
-          "p100": 1.227
+          "p50": 1.165,
+          "p95": 1.211,
+          "p99": 1.25,
+          "p100": 1.401
         },
         "name": "ListBox · 1k"
       },
@@ -5008,36 +5008,36 @@
         "rendered": 175,
         "idle": 185,
         "cpu_ms": {
-          "p50": 0.03708,
-          "p95": 0.05571,
-          "p99": 0.06675,
-          "p100": 0.06759
+          "p50": 0.03942,
+          "p95": 0.05617,
+          "p99": 0.07504,
+          "p100": 0.07542
         },
         "submit_ms": {
-          "p50": 1.15968,
-          "p95": 1.22897,
-          "p99": 1.26523,
-          "p100": 1.35893
+          "p50": 1.20395,
+          "p95": 1.27441,
+          "p99": 1.29824,
+          "p100": 1.31995
         },
         "cpu_submit_ms": {
-          "p50": 1.1966,
-          "p95": 1.27039,
-          "p99": 1.32652,
-          "p100": 1.39527
+          "p50": 1.24649,
+          "p95": 1.32082,
+          "p99": 1.35537,
+          "p100": 1.35541
         },
         "host_reported_ms": {
           "p50": 0.016,
           "p95": 0.023,
-          "p99": 0.034,
-          "p100": 0.034
+          "p99": 0.033,
+          "p100": 0.037
         },
         "fence_ms": null,
         "fence_samples": 0,
         "readback_ms": {
-          "p50": 0.25442,
-          "p95": 0.2723,
-          "p99": 0.28021,
-          "p100": 0.57738
+          "p50": 0.24542,
+          "p95": 0.25813,
+          "p99": 0.26584,
+          "p100": 0.58089
         },
         "over_budget_cpu": 0,
         "over_budget_cpu_submit": 0,
@@ -5049,15 +5049,15 @@
         "native_samples": 175,
         "native_encode_ms": {
           "p50": 0.016,
-          "p95": 0.023,
-          "p99": 0.026,
-          "p100": 0.03
+          "p95": 0.022,
+          "p99": 0.032,
+          "p100": 0.035
         },
         "native_wait_ms": {
-          "p50": 1.133,
-          "p95": 1.197,
-          "p99": 1.226,
-          "p100": 1.24
+          "p50": 1.183,
+          "p95": 1.24,
+          "p99": 1.281,
+          "p100": 1.291
         },
         "name": "Table · 1k"
       },
@@ -5070,56 +5070,56 @@
         "rendered": 348,
         "idle": 12,
         "cpu_ms": {
-          "p50": 0.05688,
-          "p95": 0.16071,
-          "p99": 0.19959,
-          "p100": 0.25459
+          "p50": 0.06454,
+          "p95": 0.16796,
+          "p99": 0.21371,
+          "p100": 0.23413
         },
         "submit_ms": {
-          "p50": 1.8409,
-          "p95": 2.09324,
-          "p99": 2.22799,
-          "p100": 2.32961
+          "p50": 1.98151,
+          "p95": 2.2146,
+          "p99": 2.25614,
+          "p100": 2.30026
         },
         "cpu_submit_ms": {
-          "p50": 1.98732,
-          "p95": 2.21311,
-          "p99": 2.36745,
-          "p100": 2.49491
+          "p50": 2.09976,
+          "p95": 2.34002,
+          "p99": 2.41131,
+          "p100": 2.47106
         },
         "host_reported_ms": {
-          "p50": 0.025,
-          "p95": 0.033,
-          "p99": 0.044,
-          "p100": 0.048
+          "p50": 0.028,
+          "p95": 0.035,
+          "p99": 0.042,
+          "p100": 0.049
         },
         "fence_ms": null,
         "fence_samples": 0,
         "readback_ms": {
-          "p50": 0.48134,
-          "p95": 0.50055,
-          "p99": 0.51088,
-          "p100": 0.58409
+          "p50": 0.51064,
+          "p95": 0.53135,
+          "p99": 0.55305,
+          "p100": 0.57043
         },
         "over_budget_cpu": 0,
         "over_budget_cpu_submit": 0,
         "overruns": [],
         "frames_with_allocations": 0,
         "heap_allocations": 0,
-        "peak_nodes": 161,
+        "peak_nodes": 160,
         "native_source": "wgpu-native blocking device poll",
         "native_samples": 348,
         "native_encode_ms": {
-          "p50": 0.025,
-          "p95": 0.033,
-          "p99": 0.042,
-          "p100": 0.047
+          "p50": 0.027,
+          "p95": 0.038,
+          "p99": 0.045,
+          "p100": 0.05
         },
         "native_wait_ms": {
-          "p50": 1.798,
-          "p95": 2.03,
-          "p99": 2.13,
-          "p100": 2.28
+          "p50": 1.918,
+          "p95": 2.171,
+          "p99": 2.243,
+          "p100": 2.562
         },
         "name": "Theme swap"
       }
@@ -5130,22 +5130,22 @@
         "rendered": 1281,
         "idle": 159,
         "cpu_ms": {
-          "p50": 0.0475,
-          "p95": 0.16804,
-          "p99": 0.23613,
-          "p100": 0.45847
+          "p50": 0.052,
+          "p95": 0.18659,
+          "p99": 0.25372,
+          "p100": 0.55322
         },
         "submit_ms": {
-          "p50": 1.14439,
-          "p95": 3.59634,
-          "p99": 3.68655,
-          "p100": 5.10444
+          "p50": 1.21811,
+          "p95": 3.7671,
+          "p99": 4.04289,
+          "p100": 5.59739
         },
         "cpu_submit_ms": {
-          "p50": 1.19193,
-          "p95": 3.7063,
-          "p99": 3.82876,
-          "p100": 5.33911
+          "p50": 1.2677,
+          "p95": 3.89993,
+          "p99": 4.11569,
+          "p100": 5.86465
         },
         "over_budget_cpu": 0,
         "over_budget_cpu_submit": 0
@@ -5155,22 +5155,22 @@
         "rendered": 2444,
         "idle": 436,
         "cpu_ms": {
-          "p50": 0.03725,
-          "p95": 0.15709,
-          "p99": 0.21688,
-          "p100": 0.60584
+          "p50": 0.03954,
+          "p95": 0.17334,
+          "p99": 0.24072,
+          "p100": 0.54497
         },
         "submit_ms": {
-          "p50": 1.13947,
-          "p95": 3.5678,
-          "p99": 3.63192,
-          "p100": 5.03419
+          "p50": 1.19057,
+          "p95": 3.79943,
+          "p99": 4.06343,
+          "p100": 5.78156
         },
         "cpu_submit_ms": {
-          "p50": 1.17843,
-          "p95": 3.65438,
-          "p99": 3.75072,
-          "p100": 5.28874
+          "p50": 1.2312,
+          "p95": 3.91297,
+          "p99": 4.19306,
+          "p100": 6.08406
         },
         "over_budget_cpu": 0,
         "over_budget_cpu_submit": 0
@@ -5181,16 +5181,16 @@
         "workload": "Buttons",
         "fps": 60,
         "stock": {
-          "p50": 6.25909,
-          "p95": 6.52555,
-          "p99": 6.6878,
-          "p100": 6.82347
+          "p50": 6.53478,
+          "p95": 6.81737,
+          "p99": 6.98346,
+          "p100": 7.1135
         },
         "release": {
-          "p50": 2.16478,
-          "p95": 2.37461,
-          "p99": 2.42966,
-          "p100": 2.64954
+          "p50": 2.27227,
+          "p95": 2.42298,
+          "p99": 2.5349,
+          "p100": 2.53532
         },
         "before_misses": 0,
         "after_misses": 0
@@ -5199,16 +5199,16 @@
         "workload": "Switch",
         "fps": 60,
         "stock": {
-          "p50": 0.97102,
-          "p95": 1.01952,
-          "p99": 1.04227,
-          "p100": 1.05915
+          "p50": 1.05003,
+          "p95": 1.39292,
+          "p99": 1.48967,
+          "p100": 1.55559
         },
         "release": {
-          "p50": 0.2623,
-          "p95": 0.29505,
-          "p99": 0.3245,
-          "p100": 0.33125
+          "p50": 0.28409,
+          "p95": 0.32151,
+          "p99": 0.34963,
+          "p100": 0.35197
         },
         "before_misses": 0,
         "after_misses": 0
@@ -5217,16 +5217,16 @@
         "workload": "Tabs",
         "fps": 60,
         "stock": {
-          "p50": 1.03686,
-          "p95": 1.09186,
-          "p99": 1.14923,
-          "p100": 1.18098
+          "p50": 1.09703,
+          "p95": 1.15533,
+          "p99": 1.31433,
+          "p100": 1.35712
         },
         "release": {
-          "p50": 0.3035,
-          "p95": 0.34492,
-          "p99": 0.3998,
-          "p100": 0.42296
+          "p50": 0.31813,
+          "p95": 0.36113,
+          "p99": 0.43951,
+          "p100": 0.54485
         },
         "before_misses": 0,
         "after_misses": 0
@@ -5235,16 +5235,16 @@
         "workload": "Overlays",
         "fps": 60,
         "stock": {
-          "p50": 9.34269,
-          "p95": 10.05379,
-          "p99": 10.14704,
-          "p100": 10.16566
+          "p50": 9.77837,
+          "p95": 10.39143,
+          "p99": 10.68511,
+          "p100": 10.72377
         },
         "release": {
-          "p50": 3.38013,
-          "p95": 3.88588,
-          "p99": 5.18565,
-          "p100": 5.33911
+          "p50": 3.55217,
+          "p95": 4.26948,
+          "p99": 5.57569,
+          "p100": 5.86465
         },
         "before_misses": 0,
         "after_misses": 0
@@ -5253,16 +5253,16 @@
         "workload": "Accordion",
         "fps": 60,
         "stock": {
-          "p50": 1.52099,
-          "p95": 1.56032,
-          "p99": 1.63078,
-          "p100": 1.64478
+          "p50": 1.56463,
+          "p95": 1.90772,
+          "p99": 2.00893,
+          "p100": 2.06152
         },
         "release": {
-          "p50": 0.51255,
-          "p95": 0.54859,
-          "p99": 0.60493,
-          "p100": 0.61047
+          "p50": 0.54597,
+          "p95": 0.59222,
+          "p99": 0.67327,
+          "p100": 0.67618
         },
         "before_misses": 0,
         "after_misses": 0
@@ -5271,16 +5271,16 @@
         "workload": "ListBox · 1k",
         "fps": 60,
         "stock": {
-          "p50": 4.39505,
-          "p95": 4.57072,
-          "p99": 4.66964,
-          "p100": 4.78076
+          "p50": 4.27446,
+          "p95": 4.43263,
+          "p99": 4.51888,
+          "p100": 4.60576
         },
         "release": {
-          "p50": 1.18251,
-          "p95": 1.23372,
-          "p99": 1.29798,
-          "p100": 1.32118
+          "p50": 1.26603,
+          "p95": 1.3407,
+          "p99": 1.3882,
+          "p100": 1.40604
         },
         "before_misses": 0,
         "after_misses": 0
@@ -5289,16 +5289,16 @@
         "workload": "Table · 1k",
         "fps": 60,
         "stock": {
-          "p50": 4.51734,
-          "p95": 4.66834,
-          "p99": 4.71326,
-          "p100": 4.82239
+          "p50": 4.44879,
+          "p95": 4.81518,
+          "p99": 4.84605,
+          "p100": 4.89539
         },
         "release": {
-          "p50": 1.21293,
-          "p95": 1.28418,
-          "p99": 1.32564,
-          "p100": 1.34364
+          "p50": 1.26957,
+          "p95": 1.36166,
+          "p99": 1.39562,
+          "p100": 1.40187
         },
         "before_misses": 0,
         "after_misses": 0
@@ -5307,16 +5307,16 @@
         "workload": "Theme swap",
         "fps": 60,
         "stock": {
-          "p50": 5.63845,
-          "p95": 6.19821,
-          "p99": 6.36767,
-          "p100": 6.37821
+          "p50": 5.59316,
+          "p95": 6.08338,
+          "p99": 6.3821,
+          "p100": 6.50639
         },
         "release": {
-          "p50": 2.01374,
-          "p95": 2.24145,
-          "p99": 2.38632,
-          "p100": 2.45991
+          "p50": 2.13314,
+          "p95": 2.34052,
+          "p99": 2.51202,
+          "p100": 2.51573
         },
         "before_misses": 0,
         "after_misses": 0
@@ -5325,16 +5325,16 @@
         "workload": "Buttons",
         "fps": 120,
         "stock": {
-          "p50": 6.42488,
-          "p95": 6.58646,
-          "p99": 6.70788,
-          "p100": 6.75697
+          "p50": 6.29797,
+          "p95": 6.49218,
+          "p99": 6.64089,
+          "p100": 6.91248
         },
         "release": {
-          "p50": 2.13061,
-          "p95": 2.24786,
-          "p99": 2.46353,
-          "p100": 3.42763
+          "p50": 2.27164,
+          "p95": 2.40819,
+          "p99": 2.51206,
+          "p100": 2.54344
         },
         "before_misses": 0,
         "after_misses": 0
@@ -5343,16 +5343,16 @@
         "workload": "Switch",
         "fps": 120,
         "stock": {
-          "p50": 0.97994,
-          "p95": 1.01848,
-          "p99": 1.0601,
-          "p100": 1.09235
+          "p50": 0.97419,
+          "p95": 1.00686,
+          "p99": 1.04007,
+          "p100": 1.0662
         },
         "release": {
-          "p50": 0.27042,
-          "p95": 0.29888,
-          "p99": 0.31226,
-          "p100": 0.32617
+          "p50": 0.2733,
+          "p95": 0.30934,
+          "p99": 0.34088,
+          "p100": 0.34868
         },
         "before_misses": 0,
         "after_misses": 0
@@ -5361,16 +5361,16 @@
         "workload": "Tabs",
         "fps": 120,
         "stock": {
-          "p50": 1.02973,
-          "p95": 1.0651,
-          "p99": 1.11177,
-          "p100": 1.20482
+          "p50": 1.02049,
+          "p95": 1.06778,
+          "p99": 1.10695,
+          "p100": 1.1792
         },
         "release": {
-          "p50": 0.30538,
-          "p95": 0.33438,
-          "p99": 0.36675,
-          "p100": 0.52097
+          "p50": 0.32038,
+          "p95": 0.35501,
+          "p99": 0.39993,
+          "p100": 0.54631
         },
         "before_misses": 0,
         "after_misses": 0
@@ -5379,34 +5379,34 @@
         "workload": "Overlays",
         "fps": 120,
         "stock": {
-          "p50": 9.38323,
-          "p95": 10.07612,
-          "p99": 10.51913,
-          "p100": 10.56775
+          "p50": 9.33925,
+          "p95": 9.98335,
+          "p99": 10.19836,
+          "p100": 10.30599
         },
         "release": {
-          "p50": 3.35179,
-          "p95": 3.7758,
-          "p99": 4.83473,
-          "p100": 5.28874
+          "p50": 3.57363,
+          "p95": 4.26727,
+          "p99": 5.42363,
+          "p100": 6.08406
         },
-        "before_misses": 232,
+        "before_misses": 235,
         "after_misses": 0
       },
       {
         "workload": "Accordion",
         "fps": 120,
         "stock": {
-          "p50": 1.53486,
-          "p95": 1.61061,
-          "p99": 1.64712,
-          "p100": 1.65612
+          "p50": 1.51804,
+          "p95": 1.5855,
+          "p99": 1.63179,
+          "p100": 1.69488
         },
         "release": {
-          "p50": 0.50984,
-          "p95": 0.55776,
-          "p99": 0.59726,
-          "p100": 0.63405
+          "p50": 0.53539,
+          "p95": 0.5791,
+          "p99": 0.64564,
+          "p100": 0.66377
         },
         "before_misses": 0,
         "after_misses": 0
@@ -5415,16 +5415,16 @@
         "workload": "ListBox · 1k",
         "fps": 120,
         "stock": {
-          "p50": 4.46684,
-          "p95": 4.74572,
-          "p99": 4.86834,
-          "p100": 5.02922
+          "p50": 4.43674,
+          "p95": 4.67971,
+          "p99": 4.76008,
+          "p100": 4.79709
         },
         "release": {
-          "p50": 1.16835,
-          "p95": 1.22639,
-          "p99": 1.29331,
-          "p100": 1.30077
+          "p50": 1.22249,
+          "p95": 1.29549,
+          "p99": 1.33245,
+          "p100": 1.35824
         },
         "before_misses": 0,
         "after_misses": 0
@@ -5433,16 +5433,16 @@
         "workload": "Table · 1k",
         "fps": 120,
         "stock": {
-          "p50": 4.65213,
-          "p95": 4.88122,
-          "p99": 5.09764,
-          "p100": 5.32481
+          "p50": 4.50303,
+          "p95": 4.69421,
+          "p99": 4.86871,
+          "p100": 5.00738
         },
         "release": {
-          "p50": 1.1966,
-          "p95": 1.27039,
-          "p99": 1.32652,
-          "p100": 1.39527
+          "p50": 1.24649,
+          "p95": 1.32082,
+          "p99": 1.35537,
+          "p100": 1.35541
         },
         "before_misses": 0,
         "after_misses": 0
@@ -5451,16 +5451,16 @@
         "workload": "Theme swap",
         "fps": 120,
         "stock": {
-          "p50": 5.83574,
-          "p95": 6.36925,
-          "p99": 6.62059,
-          "p100": 6.6558
+          "p50": 5.68494,
+          "p95": 6.25321,
+          "p99": 6.32404,
+          "p100": 6.40675
         },
         "release": {
-          "p50": 1.98732,
-          "p95": 2.21311,
-          "p99": 2.36745,
-          "p100": 2.49491
+          "p50": 2.09976,
+          "p95": 2.34002,
+          "p99": 2.41131,
+          "p100": 2.47106
         },
         "before_misses": 0,
         "after_misses": 0

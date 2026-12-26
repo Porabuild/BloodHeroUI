@@ -5,6 +5,14 @@ $ErrorActionPreference = 'Stop'
 Set-StrictMode -Version Latest
 Add-Type -AssemblyName UIAutomationClient
 Add-Type -AssemblyName UIAutomationTypes
+if (-not ('BloodHeroTests.GalleryWindow' -as [type])) {
+    Add-Type -Namespace BloodHeroTests -Name GalleryWindow -MemberDefinition @'
+        [System.Runtime.InteropServices.DllImport("user32.dll")]
+        public static extern System.IntPtr GetForegroundWindow();
+        [System.Runtime.InteropServices.DllImport("user32.dll")]
+        public static extern bool SetForegroundWindow(System.IntPtr hwnd);
+'@
+}
 $gallery = (Resolve-Path -LiteralPath $Binary).Path
 $flags = [System.Windows.Automation.TreeScope]::Descendants
 
@@ -45,6 +53,14 @@ function Test-GalleryScene([string]$scene, [scriptblock]$body) {
         Start-Sleep -Milliseconds 700
         $window = [System.Windows.Automation.AutomationElement]::FromHandle($hwnd)
         if ($window.Current.ProcessId -ne $app.Id) { throw 'Wrong window' }
+        # A newly launched editor can have logical focus before its window is
+        # foreground. The native edit host checks both before accepting a value.
+        if ([BloodHeroTests.GalleryWindow]::GetForegroundWindow() -ne $hwnd) {
+            $null = [BloodHeroTests.GalleryWindow]::SetForegroundWindow($hwnd)
+        }
+        $null = Wait-GalleryState 'Foreground gallery' {
+            [BloodHeroTests.GalleryWindow]::GetForegroundWindow() -eq $hwnd
+        }
         & $body
     } catch {
         # A failed launch may have no window to close. Report the first
@@ -90,11 +106,16 @@ Test-GalleryScene 'focused:input' {
     $field = Find-GalleryElement 'Enter your name'
     $email = Find-GalleryElement 'Your email'
     $field.SetFocus()
-    $null = Wait-GalleryState 'Input focus' { $field.Current.HasKeyboardFocus }
+    $null = Wait-GalleryState 'Foreground input focus' {
+        $field.Current.HasKeyboardFocus -and [BloodHeroTests.GalleryWindow]::GetForegroundWindow() -eq $hwnd
+    }
     $provider = $field.GetCurrentPattern([System.Windows.Automation.ValuePattern]::Pattern)
     if ($provider.Current.Value -ne 'Ada Lovelace') { throw 'Initial value readback failed' }
     if ($provider.Current.IsReadOnly) { throw 'Editable input is read-only' }
     Start-Sleep -Milliseconds 180
+    if (-not $field.Current.HasKeyboardFocus -or [BloodHeroTests.GalleryWindow]::GetForegroundWindow() -ne $hwnd) {
+        throw 'Gallery input lost foreground focus before the oversized edit'
+    }
     try {
         $provider.SetValue(('w' * 1024))
         throw 'Oversized edit was accepted'
@@ -112,7 +133,9 @@ Test-GalleryScene 'focused:input' {
     }
     # ValuePattern clients may move focus to their target before setting it.
     $email.SetFocus()
-    $null = Wait-GalleryState 'New owner' { $email.Current.HasKeyboardFocus }
+    $null = Wait-GalleryState 'New owner' {
+        $email.Current.HasKeyboardFocus -and [BloodHeroTests.GalleryWindow]::GetForegroundWindow() -eq $hwnd
+    }
     $email.GetCurrentPattern([System.Windows.Automation.ValuePattern]::Pattern).SetValue('visitor@example.com')
     $null = Wait-GalleryState 'Other value' { (Get-GalleryValue $email) -eq 'visitor@example.com' }
     if ((Get-GalleryValue $field) -ne 'Mira') { throw 'Original field changed' }

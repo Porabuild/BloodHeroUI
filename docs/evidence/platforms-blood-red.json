@@ -3,49 +3,49 @@
     "pair": "macos-windows",
     "scale": 1,
     "file": "focused-button-dark.png",
-    "mae": 2.9272,
-    "foreground": 26.3202,
-    "mask": 0.8231
+    "mae": 2.8297,
+    "foreground": 25.6551,
+    "mask": 0.8316
   },
   {
     "pair": "macos-windows",
     "scale": 1,
     "file": "focused-button-light.png",
-    "mae": 3.0182,
-    "foreground": 27.3999,
-    "mask": 0.8089
+    "mae": 2.9058,
+    "foreground": 26.6,
+    "mask": 0.818
   },
   {
     "pair": "macos-windows",
     "scale": 1,
     "file": "focused-theme-preview-dark.png",
-    "mae": 5.2672,
-    "foreground": 8.2738,
+    "mae": 5.163,
+    "foreground": 8.1101,
     "mask": 0.9668
   },
   {
     "pair": "macos-windows",
     "scale": 1,
     "file": "focused-theme-preview-light.png",
-    "mae": 6.238,
-    "foreground": 9.7956,
-    "mask": 0.9447
+    "mae": 6.1182,
+    "foreground": 9.6066,
+    "mask": 0.9449
   },
   {
     "pair": "macos-windows",
     "scale": 1,
     "file": "overview-dark.png",
-    "mae": 8.7103,
-    "foreground": 18.0523,
-    "mask": 0.797
+    "mae": 8.0148,
+    "foreground": 16.7811,
+    "mask": 0.8034
   },
   {
     "pair": "macos-windows",
     "scale": 1,
     "file": "overview-light.png",
-    "mae": 8.876,
-    "foreground": 18.3423,
-    "mask": 0.8015
+    "mae": 8.1979,
+    "foreground": 17.1149,
+    "mask": 0.8077
   },
   {
     "pair": "macos-windows",
@@ -83,49 +83,49 @@
     "pair": "macos-linux",
     "scale": 1,
     "file": "focused-button-dark.png",
-    "mae": 3.4512,
-    "foreground": 28.7474,
-    "mask": 0.7946
+    "mae": 2.8468,
+    "foreground": 24.7818,
+    "mask": 0.8301
   },
   {
     "pair": "macos-linux",
     "scale": 1,
     "file": "focused-button-light.png",
-    "mae": 3.5887,
-    "foreground": 30.3028,
-    "mask": 0.7866
+    "mae": 2.9142,
+    "foreground": 25.7201,
+    "mask": 0.8228
   },
   {
     "pair": "macos-linux",
     "scale": 1,
     "file": "focused-theme-preview-dark.png",
-    "mae": 4.5992,
-    "foreground": 7.4214,
+    "mae": 4.2618,
+    "foreground": 6.8769,
     "mask": 0.9931
   },
   {
     "pair": "macos-linux",
     "scale": 1,
     "file": "focused-theme-preview-light.png",
-    "mae": 5.2534,
-    "foreground": 8.4823,
+    "mae": 4.8157,
+    "foreground": 7.7743,
     "mask": 0.9731
   },
   {
     "pair": "macos-linux",
     "scale": 1,
     "file": "overview-dark.png",
-    "mae": 6.5141,
-    "foreground": 13.9168,
-    "mask": 0.9001
+    "mae": 5.7436,
+    "foreground": 12.4081,
+    "mask": 0.9087
   },
   {
     "pair": "macos-linux",
     "scale": 1,
     "file": "overview-light.png",
-    "mae": 6.8971,
-    "foreground": 14.6807,
-    "mask": 0.8983
+    "mae": 6.1062,
+    "foreground": 13.1438,
+    "mask": 0.9073
   },
   {
     "pair": "macos-linux",
@@ -163,49 +163,49 @@
     "pair": "windows-linux",
     "scale": 1,
     "file": "focused-button-dark.png",
-    "mae": 4.1849,
-    "foreground": 34.154,
-    "mask": 0.719
+    "mae": 3.5314,
+    "foreground": 30.0681,
+    "mask": 0.7551
   },
   {
     "pair": "windows-linux",
     "scale": 1,
     "file": "focused-button-light.png",
-    "mae": 4.3486,
-    "foreground": 36.0109,
-    "mask": 0.7096
+    "mae": 3.7088,
+    "foreground": 32.0442,
+    "mask": 0.7456
   },
   {
     "pair": "windows-linux",
     "scale": 1,
     "file": "focused-theme-preview-dark.png",
-    "mae": 6.0654,
-    "foreground": 9.5276,
+    "mae": 5.7171,
+    "foreground": 8.9805,
     "mask": 0.9735
   },
   {
     "pair": "windows-linux",
     "scale": 1,
     "file": "focused-theme-preview-light.png",
-    "mae": 7.1753,
-    "foreground": 11.2422,
+    "mae": 6.7662,
+    "foreground": 10.5992,
     "mask": 0.9543
   },
   {
     "pair": "windows-linux",
     "scale": 1,
     "file": "overview-dark.png",
-    "mae": 9.4236,
-    "foreground": 19.5438,
-    "mask": 0.799
+    "mae": 8.7689,
+    "foreground": 18.3863,
+    "mask": 0.8059
   },
   {
     "pair": "windows-linux",
     "scale": 1,
     "file": "overview-light.png",
-    "mae": 9.7541,
-    "foreground": 20.2203,
-    "mask": 0.8028
+    "mae": 9.0721,
+    "foreground": 19.0123,
+    "mask": 0.8101
   },
   {
     "pair": "windows-linux",
@@ -243,49 +243,49 @@
     "pair": "macos-windows",
     "scale": 2,
     "file": "focused-button-dark.png",
-    "mae": 3.0675,
-    "foreground": 28.2059,
-    "mask": 0.8139
+    "mae": 2.9737,
+    "foreground": 27.5664,
+    "mask": 0.8235
   },
   {
     "pair": "macos-windows",
     "scale": 2,
     "file": "focused-button-light.png",
-    "mae": 3.1691,
-    "foreground": 29.2824,
-    "mask": 0.8038
+    "mae": 3.0593,
+    "foreground": 28.5007,
+    "mask": 0.8138
   },
   {
     "pair": "macos-windows",
     "scale": 2,
     "file": "focused-theme-preview-dark.png",
-    "mae": 5.3068,
-    "foreground": 8.3372,
+    "mae": 5.2078,
+    "foreground": 8.1817,
     "mask": 0.9637
   },
   {
     "pair": "macos-windows",
     "scale": 2,
     "file": "focused-theme-preview-light.png",
-    "mae": 6.3419,
-    "foreground": 9.9543,
-    "mask": 0.9513
+    "mae": 6.2301,
+    "foreground": 9.778,
+    "mask": 0.9514
   },
   {
     "pair": "macos-windows",
     "scale": 2,
     "file": "overview-dark.png",
-    "mae": 8.7658,
-    "foreground": 18.4269,
-    "mask": 0.8078
+    "mae": 8.037,
+    "foreground": 17.0459,
+    "mask": 0.8137
   },
   {
     "pair": "macos-windows",
     "scale": 2,
     "file": "overview-light.png",
-    "mae": 8.9473,
-    "foreground": 18.7639,
-    "mask": 0.8057
+    "mae": 8.2407,
+    "foreground": 17.4374,
+    "mask": 0.8115
   },
   {
     "pair": "macos-windows",
@@ -323,49 +323,49 @@
     "pair": "macos-linux",
     "scale": 2,
     "file": "focused-button-dark.png",
-    "mae": 3.5243,
-    "foreground": 30.3324,
-    "mask": 0.7982
+    "mae": 2.9335,
+    "foreground": 26.3929,
+    "mask": 0.8348
   },
   {
     "pair": "macos-linux",
     "scale": 2,
     "file": "focused-button-light.png",
-    "mae": 3.6718,
-    "foreground": 31.8283,
-    "mask": 0.7919
+    "mae": 3.0033,
+    "foreground": 27.2171,
+    "mask": 0.8287
   },
   {
     "pair": "macos-linux",
     "scale": 2,
     "file": "focused-theme-preview-dark.png",
-    "mae": 4.4727,
-    "foreground": 7.2909,
+    "mae": 4.1153,
+    "foreground": 6.7083,
     "mask": 1.0
   },
   {
     "pair": "macos-linux",
     "scale": 2,
     "file": "focused-theme-preview-light.png",
-    "mae": 5.1963,
-    "foreground": 8.4773,
-    "mask": 0.9912
+    "mae": 4.7335,
+    "foreground": 7.7219,
+    "mask": 0.9913
   },
   {
     "pair": "macos-linux",
     "scale": 2,
     "file": "overview-dark.png",
-    "mae": 6.0658,
-    "foreground": 13.2223,
-    "mask": 0.9245
+    "mae": 5.2732,
+    "foreground": 11.6154,
+    "mask": 0.9338
   },
   {
     "pair": "macos-linux",
     "scale": 2,
     "file": "overview-light.png",
-    "mae": 6.3664,
-    "foreground": 13.8623,
-    "mask": 0.9229
+    "mae": 5.5488,
+    "foreground": 12.2074,
+    "mask": 0.9326
   },
   {
     "pair": "macos-linux",
@@ -403,49 +403,49 @@
     "pair": "windows-linux",
     "scale": 2,
     "file": "focused-button-dark.png",
-    "mae": 4.3571,
-    "foreground": 36.3491,
-    "mask": 0.7059
+    "mae": 3.6964,
+    "foreground": 32.1862,
+    "mask": 0.7419
   },
   {
     "pair": "windows-linux",
     "scale": 2,
     "file": "focused-button-light.png",
-    "mae": 4.5505,
-    "foreground": 38.2426,
-    "mask": 0.7015
+    "mae": 3.8953,
+    "foreground": 34.1717,
+    "mask": 0.7374
   },
   {
     "pair": "windows-linux",
     "scale": 2,
     "file": "focused-theme-preview-dark.png",
-    "mae": 6.3975,
-    "foreground": 10.0507,
+    "mae": 6.0419,
+    "foreground": 9.4921,
     "mask": 0.9638
   },
   {
     "pair": "windows-linux",
     "scale": 2,
     "file": "focused-theme-preview-light.png",
-    "mae": 7.5581,
-    "foreground": 11.8712,
-    "mask": 0.9565
+    "mae": 7.1449,
+    "foreground": 11.2199,
+    "mask": 0.9566
   },
   {
     "pair": "windows-linux",
     "scale": 2,
     "file": "overview-dark.png",
-    "mae": 9.7939,
-    "foreground": 20.3971,
-    "mask": 0.7975
+    "mae": 9.1489,
+    "foreground": 19.2339,
+    "mask": 0.8035
   },
   {
     "pair": "windows-linux",
     "scale": 2,
     "file": "overview-light.png",
-    "mae": 10.0985,
-    "foreground": 21.0196,
-    "mask": 0.7967
+    "mae": 9.4246,
+    "foreground": 19.7999,
+    "mask": 0.803
   },
   {
     "pair": "windows-linux",
