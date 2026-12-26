@@ -1,0 +1,181 @@
+#!/usr/bin/env python3
+"""Run the same strict gates and stage exactly the binary exercised by the rendering checks."""
+
+import argparse
+import json
+import os
+import platform
+import subprocess as sp
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / "scripts"))
+from stage_site import archive
+
+from docs import VERSION
+
+
+def run(*cmd):
+    print("+", " ".join(map(str, cmd)), flush=True)
+    sp.run(cmd, cwd=ROOT, check=True)
+
+
+def script(name, *args):
+    run(sys.executable, ROOT / "scripts" / name, *args)
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument(
+        "target", choices=("macos", "windows", "linux", "linux-arm", "wasm")
+    )
+    parser.add_argument("--out", type=Path, required=True)
+    args = parser.parse_args()
+    base = args.out.resolve()
+    release = base / "release"
+    proof = base / "evidence"
+    for folder in (release, proof):
+        folder.mkdir(parents=True, exist_ok=True)
+    run("blood", "--version")
+    run("blood", "pkg", "fetch")
+    run("blood", "load", ".")
+    run("blood", "check")
+    run("blood", "lint")
+    lint = json.loads(sp.check_output(["blood", "--json", "lint"], cwd=ROOT))
+    if lint["count"] != 0:
+        raise RuntimeError(f"Lint reported {lint['count']} findings")
+    for tool in ("sync_lucide", "theme_tokens", "scenes"):
+        script(tool + ".py", "--check")
+    script("test_hot_paths.py")
+    script("coverage.py", "--check")
+    script("verify_measurements.py")
+    script("docs.py", "--check", *(["--link"] if args.target == "linux" else []))
+    run("blood", "test", "--guard")
+    if args.target == "wasm":
+        web = base / "web"
+        script("build_wasm.py", "--out", web)
+        run("node", "scripts/check_wasm.mjs", web)
+        print("Web archive", archive(web, release / "wasm32-web.tar.gz"))
+        return
+    triples = {
+        "macos": "aarch64-apple-darwin",
+        "windows": "x86_64-pc-windows-msvc.exe",
+        "linux": "x86_64-unknown-linux-gnu",
+        "linux-arm": "aarch64-unknown-linux-gnu",
+    }
+    triple = triples[args.target]
+    if platform.machine().lower() not in (
+        ("arm64", "aarch64") if triple.startswith("aarch64") else ("x86_64", "amd64")
+    ):
+        raise RuntimeError("Refusing to publish an artifact for a different CPU")
+    binary = release / f"blood-heroui-gallery-{VERSION}-{triple}"
+    ext = ".exe" if os.name == "nt" else ""
+    icons = base / ("icons" + ext)
+    if args.target == "macos":
+        script(
+            "time_build.py",
+            "gallery.main",
+            "-o",
+            binary,
+            "--report",
+            proof / "build.json",
+        )
+        run("blood", "build", "checks.main", "-o", icons)
+        script("verify_icons.py", "--bin", icons, "--out", proof / "icons")
+    else:
+        stock = base / ("stock" + ext)
+        baseline = base / ("stock-bench" + ext)
+        original_icons = base / ("stock-icons" + ext)
+        bench = base / ("bench" + ext)
+        for app, original, output in [
+            ("gallery", stock, binary),
+            ("benchmarks", baseline, bench),
+            ("checks", original_icons, icons),
+        ]:
+            script("build_release.py", app + ".main", "-o", output, "--stock", original)
+        script(
+            "verify_icons.py",
+            "--bin",
+            icons,
+            "--out",
+            proof / "icons",
+            "--stock",
+            original_icons,
+        )
+        script(
+            "compare_replays.py",
+            "--reference",
+            stock,
+            "--candidate",
+            binary,
+            "--reference-bench",
+            baseline,
+            "--candidate-bench",
+            bench,
+            "--fps",
+            "60",
+            "--out",
+            proof / "replays",
+        )
+    script(
+        "pixel_parity.py",
+        "--bin",
+        binary,
+        "--out-dir",
+        proof / "gallery",
+        "--jobs",
+        "1" if os.name == "nt" else "2",
+    )
+    script(
+        "pixel_parity.py",
+        "--bin",
+        binary,
+        "--out-dir",
+        proof / "retina",
+        "--scene",
+        "tile:heroicon",
+        "--scale",
+        "2",
+    )
+    script("check_focus.py", "--bin", binary, "--out", proof / "keyboard")
+    script("check_capture.py", "--bin", binary)
+    if args.target.startswith("linux"):
+        for close in ["wm-delete", "destroy", "resize-destroy"]:
+            run(
+                "xvfb-run",
+                "-a",
+                "-s",
+                "-screen 0 1600x1000x24",
+                sys.executable,
+                "scripts/linux/window_smoke.py",
+                binary,
+                proof / "window" / close,
+                "--close",
+                close,
+            )
+        run("/usr/bin/python3", "scripts/linux/accessibility_smoke.py", binary)
+        cargo = (
+            "--release",
+            "--locked",
+            "--jobs",
+            "3",
+            "--manifest-path",
+            ROOT / "scripts/linux/accessibility/Cargo.toml",
+            "--target-dir",
+            os.environ["BLOODHERO_ACCESSKIT_TARGET"],
+        )
+        run("cargo", "test", *cargo, "--", "--test-threads=3")
+        run("cargo", "clippy", *cargo, "--all-targets", "--", "-D", "warnings")
+        script("linux/notices.py", "--check")
+    if args.target == "linux":
+        script("check_consumer.py")
+        script("fuzz.py", "--cases", "512")
+        for example in ("hello", "form", "theme_switch", "workspace"):
+            exe = base / example
+            run("blood", "build", example + ".main", "-o", exe)
+            run(exe, "--theme", "dark", "--snap", proof / (example + ".png"))
+
+
+if __name__ == "__main__":
+    main()

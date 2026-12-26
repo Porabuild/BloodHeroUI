@@ -1,0 +1,222 @@
+// Exercise the shipped adapter, not an independent JS implementation of the components.
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+import { resolve } from "node:path";
+import { pathToFileURL } from "node:url";
+
+const dir = resolve(process.argv[2] ?? "dist/wasm32-web");
+const { openWindow } = await import(pathToFileURL(resolve(dir, "window.js")));
+const { EV, EDIT_OP, A11Y_ACT } = await import(pathToFileURL(resolve(dir, "abi.js")));
+const bytes = await readFile(resolve(dir,"surface.wasm"));
+const module = new WebAssembly.Module(bytes);
+assert.deepEqual(WebAssembly.Module.imports(module), []);
+const scenes = [...(await readFile(new URL("../gallery/scenes.blood",import.meta.url),"utf8"))
+  .split("= [")[1].split("]")[0].matchAll(/"([^"]+)"/g)].map(x => x[1]);
+assert.equal(new Set(scenes).size,182);
+let now = 0;
+const win = await openWindow(bytes, 726,420,false);
+function step(...args) { now += 16.66667; return win.step(now,...args); }
+function show(scene, dark=false) {
+  assert.equal(win.configure({scene,dark,reset:true}),true,scene);
+  const [w,h] = scene.startsWith("focused:") ? [726,420] : scene.includes(":") ? [624,361] : [1200,800];
+  return step(EV.resize,0,w*16,h*16);
+}
+function dispatch(id,action) {
+  return step(EV.a11yAction,action,Number(id&0xffffffffn),Number(id>>32n));
+}
+function focus(frame, label) {
+  const c = frame.controls.find(control => (control.name||control.value)===label);
+  assert.ok(c,"missing control "+label);
+  const next=dispatch(c.id,A11Y_ACT.focus);
+  assert.equal(next.focus,c.id,label);
+  return next;
+}
+function settle(f) {
+  for (let i=0;i<240 && f.wakeup.kind==='now';i++) f=step(EV.tick);
+  assert.notEqual(f.wakeup.kind,'now','unsettled frame');
+  return f;
+}
+try {
+  assert.equal(win.configure({scene:"unknown"}),false);
+  assert.equal(win.configure({accent:"wrong"}),false);
+  let largest=0, controls=0, labels=0;
+  for (const scene of scenes) {
+    for (const dark of [false,true]) {
+      const f=show(scene,dark);
+      assert.equal(f.dark,dark,scene);
+      assert.ok(f.count + f.strokeCount + f.runs.length > 0,scene);
+      assert.equal(f.quit,false,scene);
+      for(const c of f.labels) {
+        assert.ok(c.passive && (c.name || c.value),scene);
+        if(f.modal) assert.ok(c.overlay,"Hidden content exposed under modal "+scene);
+      }
+      for (const c of f.controls) {
+        assert.ok(c.rect.every(Number.isFinite),scene);
+        assert.ok(c.name || c.value,`unnamed control ${scene} ${c.role}`);
+      }
+      largest=Math.max(largest,f.memoryBytes);
+      controls+=f.controls.length;
+      labels+=f.runs.length;
+    }
+  }
+  console.log(`Wasm: ${bytes.length} bytes, zero imports, 364 frames, ${controls} controls, ${labels} text runs, ${largest} bytes of linear memory`);
+  assert.ok(settle(show("focused:typography")).labels.some(c=>c.role===5 && c.name.includes("Heading H2")));
+  const checks=settle(show("state:checkbox-states")).controls;
+  assert.deepEqual(checks.map(c=>[c.role,c.flags,c.value]),[[9,0,""],[9,1,""],[9,0,"mixed"],[9,9,""]]);
+  const spinning=show("focused:spinner");
+  assert.equal(spinning.wakeup.kind,"now","A mounted indeterminate spinner must stay live");
+  assert.equal(spinning.labels.filter(c=>c.value==="Loading"||c.name==="Loading").length,5);
+  assert.ok(win.configure({reduced:true}));
+  const still=settle(step(EV.tick));
+  assert.equal(still.wakeup.kind,"idle");
+  assert.equal(still.labels.filter(c=>c.value==="Loading"||c.name==="Loading").length,5);
+  assert.ok(win.configure({reduced:false}));
+  assert.equal(step(EV.tick).wakeup.kind,"now");
+  const radio=settle(show("focused:radiogroup")).controls;
+  assert.deepEqual(radio.map(c=>c.flags),[16,21,16]);
+  assert.ok(radio.every(c=>c.value==="Radio option"));
+  let f=settle(show("focused:button"));
+  let primary=f.controls.find(c=>c.name==="Primary");
+  assert.ok(primary);
+  const [x,y,w,h]=primary.rect;
+  step(EV.down,0,Math.round((x+w/2)*16),Math.round((y+h/2)*16));
+  f=step(EV.up,0,Math.round((x+w/2)*16),Math.round((y+h/2)*16));
+  assert.ok(f.runs.some(r=>r.text.includes("Presses 1")));
+  for (const patch of [{dark:true},{accent:"emerald"},{l:0.65,c:0.12,h:152,radius:14,borderWidth:2,vibrant:true},{pending:true,disabled:true}]) {
+    assert.ok(win.configure(patch));
+    f=step(EV.tick);
+    assert.ok(f.dark);
+  }
+  assert.ok(f.controls.find(c=>c.name==="Primary").flags&8);
+  assert.ok(win.configure({disabled:false,pending:false,reduced:true}));
+  f=settle(show("focused:tabs"));
+  focus(f,"Overview");
+  f=step(EV.key,0,63235,0);
+  assert.equal(f.controls.find(c=>c.id===f.focus)?.value,"Metrics");
+  assert.ok(f.controls.some(c=>c.value==="Metrics" && c.flags&4));
+  f=settle(show("focused:textarea"));
+  const unfocused=f.controls.find(c=>c.multiline);
+  assert.ok(unfocused);
+  assert.equal(win.edit(now,unfocused.id,EDIT_OP.type,0,0,"hidden",0n),false);
+  f=focus(f,"Share a quick project update…");
+  const field=f.controls.find(c=>c.id===f.focus);
+  assert.ok(field.multiline && !field.invalid);
+  const note="A café\n👩‍💻";
+  const oldRev=f.focusRev;
+  assert.ok(win.edit(now,f.focus,EDIT_OP.paste,0,Buffer.byteLength(field.value),note,oldRev));
+  f=step(EV.tick);
+  assert.equal(f.controls.find(c=>c.id===field.id).value,note);
+  assert.equal(win.edit(now,f.focus,EDIT_OP.type,0,0,"stale",oldRev),false);
+  f=show("focused:input");
+  assert.equal(win.edit(now,field.id,EDIT_OP.type,0,0,"stale",oldRev),false);
+  assert.ok(win.configure({scene:"focused:button",accent:"rose"}));
+  f=settle(step(EV.tick));
+  assert.equal(f.dark,false);
+  f=settle(show("focused:input"));
+  const text=f.controls.find(c=>c.name==="Enter your name");
+  assert.equal(text.value,"Ada Lovelace");
+  assert.ok(win.configure({invalid:true}));
+  f=step(EV.tick);
+  assert.equal(f.controls.find(c=>c.id===text.id).value,text.value);
+  assert.equal(f.controls.find(c=>c.id===text.id).invalid,true);
+  f=focus(f,text.name);
+  assert.ok(win.edit(now,text.id,EDIT_OP.type,0,Buffer.byteLength(text.value),"Zoë",f.focusRev));
+  f=step(EV.tick);
+  assert.equal(f.controls.find(c=>c.id===text.id).value,"Zoë");
+  assert.ok(win.configure({invalid:false}));
+  f=step(EV.tick);
+  assert.equal(f.controls.find(c=>c.id===text.id).value,"Zoë");
+  assert.equal(f.controls.find(c=>c.id===text.id).invalid,false);
+  for (const slug of ["autocomplete","combobox"]) {
+    f=settle(show("focused:"+slug));
+    const input=f.controls.find(c=>c.role===text.role);
+    assert.ok(input);
+    assert.equal(input.value,"");
+    f=focus(f,input.name);
+    assert.ok(win.edit(now,input.id,EDIT_OP.type,0,0,"e",f.focusRev));
+    f=step(EV.tick);
+    const open=f.controls.find(c=>c.id===input.id);
+    assert.ok(open.flags&2);
+    assert.equal(open.value,"e");
+  }
+  console.log("Field values survive invalid state, focus, IME edits and editable picker expansion");
+  const files=await import("node:fs/promises");
+  const glyphs=new Set((await files.readdir(new URL("../assets/lucide/",import.meta.url)))
+      .filter(n=>n.endsWith(".svg")).map(n=>n.slice(0,-4)));
+  assert.equal(glyphs.size,245);
+  f=settle(show("focused:heroicon"));
+  for (let page=0;page<14;page++) {
+    for(const c of f.controls) {
+      if(c.flags & 16) glyphs.delete(c.value);
+    }
+    const next=f.controls.find(c=>c.name==="Next icons");
+    assert.ok(next, "missing icon pagination");
+    if (page<13) f=settle(dispatch(next.id,A11Y_ACT.press));
+    else assert.ok(next.flags&8);
+  }
+  assert.equal(glyphs.size,0,"Missing Lucide symbols: "+Array.from(glyphs).slice(0,4).join());
+  console.log("245 Lucide symbols verified through the live icon browser");
+  const catalog=JSON.parse(await readFile(new URL("../docs/catalog.json",import.meta.url),"utf8"));
+  let stateTests=0;
+  function projection(frame) {
+    return JSON.stringify([frame.controls.map(c=>[c.name,c.value,c.flags,c.rect,c.multiline]),
+      frame.runs.map(r=>r.text),Buffer.from(frame.quads).toString("base64"),
+      Buffer.from(frame.strokes).toString("base64")]);
+  }
+  for(const entry of catalog) {
+    for(const state of entry.states) {
+      const fixture=entry.slug+" · "+state;
+      const before=settle(show("focused:"+entry.slug));
+      const controlCount=before.controls.length;
+      const reference=projection(before);
+      assert.ok(win.configure({[state]:true}));
+      const active=settle(step(EV.tick));
+      assert.notEqual(projection(active)===reference,true,"Missing preview: "+fixture);
+      if (state==="disabled") assert.ok(active.controls.length<controlCount||active.controls.some(c=>c.flags&8)||active.labels.some(c=>c.flags&8),fixture);
+      if (state==="invalid") assert.ok(active.controls.some(c=>c.invalid),fixture);
+      if (state==="pending") assert.ok(active.controls.some(c=>(c.flags&8) && c.value==="Busy"),fixture);
+      assert.ok(win.configure({[state]:false}));
+      const reset=settle(step(EV.tick));
+      assert.equal(projection(reset)===reference,true,"State did not recover: "+fixture);
+      stateTests++;
+    }
+  }
+  console.log(stateTests+" live state changes and resets passed");
+  const api=JSON.parse(await readFile(new URL("../docs/api.json",import.meta.url),"utf8"));
+  for (const preset of api.presets) {
+    for(const mode of ["dark","light"]) {
+      const request={dark:mode==="dark",accent:preset.id,radius:14,borderWidth:1.5,vibrant:true};
+      assert.ok(win.configure(request));
+      const snapshot=win.studio();
+      const sparse=JSON.parse(snapshot.document);
+      assert.equal(sparse.appearance,mode==="dark"?"Dark":"Light");
+      assert.equal(sparse.preset,preset.symbol);
+      assert.equal(sparse.radius,14);
+      assert.equal(sparse.border_width,1.5);
+      assert.equal(sparse.vibrant,true);
+      assert.equal(sparse.accent,undefined);
+      assert.ok(snapshot.contrast>=1 && snapshot.contrast<=21);
+      assert.notEqual(snapshot.accent,snapshot.pressed);
+      assert.ok(win.configure({...request,...preset[mode]}));
+      const custom=win.studio();
+      assert.equal(custom.accent,snapshot.accent);
+      assert.ok(custom.contrast>=4.5);
+      if (preset.id==="default-blue") {
+        assert.equal(snapshot.contrast.toFixed(2),"3.59");
+        assert.equal(custom.contrast.toFixed(2),"5.70");
+        assert.equal(custom.foreground,0x000000ff);
+      }
+      assert.ok(Number.isFinite(JSON.parse(custom.document).accent.r));
+      assert.ok(win.configure({document:snapshot.document}));
+      assert.deepEqual(win.studio(),snapshot);
+      assert.equal(win.configure({dark:!request.dark,document:'{"radius":"wide"}'}),false);
+      assert.deepEqual(win.studio(),snapshot);
+      assert.ok(win.configure({document:custom.document}));
+      assert.deepEqual(win.studio(),custom);
+    }
+  }
+  console.log("Six presets × two appearances, linear channels and sparse native ThemeDocument exports passed");
+  console.log("Pointer, focus, arrows, theme, state, multiline edit and stale revision guards passed");
+} finally {
+  win.close();
+}

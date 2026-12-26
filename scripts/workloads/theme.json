@@ -1,0 +1,15 @@
+{
+  "events": [
+    {"t": 0.1, "type": "tap", "key": "root/shell/header/mode/action", "hold": 0.045},
+    {"t": 0.36, "type": "tap", "key": "root/shell/header/mode/action", "hold": 0.045},
+    {"t": 0.62, "type": "tap", "key": "root/shell/header/mode/action", "hold": 0.045},
+    {"t": 0.88, "type": "tap", "key": "root/shell/header/mode/action", "hold": 0.045},
+    {"t": 1.14, "type": "tap", "key": "root/shell/header/mode/action", "hold": 0.045},
+    {"t": 1.4, "type": "tap", "key": "root/shell/header/mode/action", "hold": 0.045},
+    {"t": 1.66, "type": "tap", "key": "root/shell/header/mode/action", "hold": 0.045},
+    {"t": 1.92, "type": "tap", "key": "root/shell/header/mode/action", "hold": 0.045},
+    {"t": 2.18, "type": "tap", "key": "root/shell/header/mode/action", "hold": 0.045},
+    {"t": 2.44, "type": "tap", "key": "root/shell/header/mode/action", "hold": 0.045},
+    {"t": 2.7, "type": "tap", "key": "root/shell/header/mode/action", "hold": 0.045}
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "events": [
+    {"t": 0.2, "type": "tap", "key": "root/shell/main/surfaces/cards/example/card/footer/action/action", "hold": 0.1},
+    {"t": 0.52, "type": "tap", "key": "root/shell/main/surfaces/cards/example/card/footer/action/action", "hold": 0.1},
+    {"t": 0.73, "type": "scroll", "x": 530, "y": 300, "dy": 26},
+    {"t": 0.765, "type": "scroll", "x": 530, "y": 300, "dy": 26},
+    {"t": 0.8, "type": "scroll", "x": 530, "y": 300, "dy": 26},
+    {"t": 0.835, "type": "scroll", "x": 530, "y": 300, "dy": 26},
+    {"t": 0.87, "type": "scroll", "x": 530, "y": 300, "dy": 26},
+    {"t": 0.905, "type": "scroll", "x": 530, "y": 300, "dy": 26},
+    {"t": 0.94, "type": "scroll", "x": 530, "y": 300, "dy": 26},
+    {"t": 0.975, "type": "scroll", "x": 530, "y": 300, "dy": 26},
+    {"t": 1.01, "type": "scroll", "x": 530, "y": 300, "dy": 26},
+    {"t": 1.045, "type": "scroll", "x": 530, "y": 300, "dy": 26},
+    {"t": 1.08, "type": "scroll", "x": 530, "y": 300, "dy": 26},
+    {"t": 1.115, "type": "scroll", "x": 530, "y": 300, "dy": 26},
+    {"t": 1.15, "type": "scroll", "x": 530, "y": 300, "dy": 26},
+    {"t": 1.185, "type": "scroll", "x": 530, "y": 300, "dy": 26},
+    {"t": 1.22, "type": "scroll", "x": 530, "y": 300, "dy": 26},
+    {"t": 1.255, "type": "scroll", "x": 530, "y": 300, "dy": 26},
+    {"t": 1.29, "type": "scroll", "x": 530, "y": 300, "dy": 26},
+    {"t": 1.3250000000000002, "type": "scroll", "x": 530, "y": 300, "dy": 26},
+    {"t": 1.65, "type": "tap", "key": "root/shell/header/skins/#1", "hold": 0.1},
+    {"t": 2.1, "type": "tap", "key": "root/shell/header/skins/#2", "hold": 0.1},
+    {"t": 2.54, "type": "tap", "key": "root/shell/header/mode/action", "hold": 0.1}
+  ]
+}

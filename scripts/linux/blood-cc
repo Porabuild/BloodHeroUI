@@ -1,0 +1,13 @@
+#!/bin/sh
+# Use Clang's ELF dependent-library pragma for the locked ui Linux C sources.
+set -eu
+for arg in "$@"; do
+    case "$arg" in
+        */linux/*.c)
+            header=/usr/local/include/blood_ui_dependencies.h
+            set -- -include "$header" "$@"
+            break
+            ;;
+    esac
+done
+exec "${HERO_CLANG:-clang-19}" "$@"

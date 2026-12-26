@@ -1,0 +1,140 @@
+#!/usr/bin/env python3
+"""Install the README as an unrelated downstream project and verify the actual dependency graph."""
+
+import json
+import os
+import re
+import shutil
+import subprocess
+from argparse import ArgumentParser
+from pathlib import Path
+from tempfile import TemporaryDirectory
+
+ROOT = Path(__file__).resolve().parents[1]
+UPSTREAM = "https://github.com/Porabuild/BloodHeroUI.git"
+
+
+def consumer(*, published=False, build=True):
+    package, program = re.findall(
+        r"(?ms)^```blood\n(.*?)^```", (ROOT / "README.md").read_text(encoding="utf-8")
+    )
+    tags = set(re.findall(r'tag: "([^"]+)"', package))
+    if len(tags) != 1 or UPSTREAM not in package:
+        raise ValueError("Example must pin one BloodHeroUI release")
+    with TemporaryDirectory(prefix="blood-consumer-") as tmp:
+        base = Path(tmp).resolve()
+        source = base / "upstream"
+        # A local fixture has a unique file:// URL. Do not retain it in a
+        # contributor's package store or publish it in the main branch cache.
+        env = dict(
+            os.environ,
+            BLOOD_DB=str(base / "database"),
+            BLOOD_PKG_CACHE=str(base / "dependencies"),
+            GIT_TERMINAL_PROMPT="0",
+        )
+        if not published:
+            # Exercise the Git source type and omit workspace privileges.
+            source.mkdir()
+            shutil.copytree(ROOT / "packages", source / "packages")
+            shutil.copy2(ROOT / "workspace.blood", source)
+
+            def git(*args):
+                subprocess.run(
+                    [
+                        "git",
+                        "-c",
+                        "user.name=BloodHeroUI test",
+                        "-c",
+                        "user.email=test@invalid.example",
+                        "-c",
+                        "commit.gpgsign=false",
+                        "-c",
+                        "tag.gpgSign=false",
+                        *args,
+                    ],
+                    cwd=source,
+                    check=True,
+                )
+
+            git("init", "--quiet", "--initial-branch=main")
+            git("add", "--", "packages", "workspace.blood")
+            git("commit", "--quiet", "-m", "Local package installation fixture")
+            git("tag", next(iter(tags)))
+            package = package.replace(UPSTREAM, source.as_uri())
+            env["BLOOD_PKG_ALLOW_LOCAL"] = "1"
+        app = base / "app"
+        app.mkdir()
+        (app / "package.blood").write_text(package, encoding="utf-8")
+        (app / "main.blood").write_text(program, encoding="utf-8")
+
+        def blood(*args):
+            subprocess.run(["blood", *args], cwd=app, env=env, check=True)
+
+        blood("pkg", "lock")
+        blood("pkg", "fetch", "--offline")
+        blood("load", ".")
+        blood("check")
+        blood("lint")
+
+        # A Git dependency has its own visibility boundary. Verify the actual
+        # consumer's offline symbol lookup in addition to the authoring workspace.
+        def inspection(*args):
+            return json.loads(
+                subprocess.check_output(
+                    ["blood", "--json", *args],
+                    cwd=app,
+                    env=env,
+                )
+            )
+
+        installed = {
+            entry["name"]: entry
+            for entry in inspection("map", "--sig", "--docs", "hero.*")["sigs"]
+            if entry["visibility"] == "pub"
+        }
+        reference = json.loads((ROOT / "docs/api.json").read_text(encoding="utf-8"))
+        for component in reference["components"]:
+            name = "hero." + component["function"]
+            entry = installed.get(name)
+            if (
+                not entry
+                or not entry.get("doc")
+                or entry["sig"] != component["signature"]
+            ):
+                raise ValueError(
+                    f"{name} is missing, undocumented or changed in the consumer"
+                )
+        button = inspection("show", "--docs", "hero.Button")
+        members = {m["name"]: m["doc"] for m in button["member_docs"]}
+        if (
+            not button["doc"]
+            or not members.get("icon_only")
+            or not all(members.values())
+        ):
+            raise ValueError("The installed Button is missing field documentation")
+        print(
+            f"Consumer found {len(reference['components'])} public components and {len(members)} documented Button fields"
+        )
+        if build:
+            exe = base / ("consumer.exe" if os.name == "nt" else "consumer")
+            blood("build", "sample_button.main", "-o", str(exe))
+            if not exe.is_file() or not exe.stat().st_size:
+                raise RuntimeError("No consumer binary")
+            print(f"Consumer app built, {exe.stat().st_size} bytes")
+        print(
+            "Published package verified"
+            if published
+            else "Local Git installation verified"
+        )
+
+
+if __name__ == "__main__":
+    parser = ArgumentParser(description=__doc__)
+    parser.add_argument(
+        "--published",
+        action="store_true",
+        help="Use the real GitHub URL and version from README",
+    )
+    parser.add_argument("--check-only", action="store_true")
+    args = parser.parse_args()
+    consumer(published=args.published, build=not args.check_only)

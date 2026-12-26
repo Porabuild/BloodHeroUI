@@ -1,0 +1,13 @@
+{
+  "events": [
+    {"t": 0.2, "type": "tap", "key": "root/shell/main/forms/choices/example/groups/checks/switches/notifications/action", "hold": 0.1},
+    {"t": 0.55, "type": "tap", "key": "root/shell/main/forms/choices/example/groups/checks/switches/usage/action", "hold": 0.1},
+    {"t": 0.85, "type": "tap", "key": "root/shell/main/forms/choices/example/groups/checks/checks/terms/action", "hold": 0.1},
+    {"t": 1.12, "type": "tap", "key": "root/shell/main/forms/choices/example/groups/plans/options/#2/control/action", "hold": 0.1},
+    {"t": 1.39, "type": "tap", "key": "root/shell/main/forms/choices/example/groups/plans/options/#0/control/action", "hold": 0.1},
+    {"t": 1.7, "type": "tap", "key": "root/shell/main/forms/values/example/volume/slider/action", "hold": 0.1},
+    {"t": 1.95, "type": "key", "name": "End"},
+    {"t": 2.2, "type": "key", "name": "Home"},
+    {"t": 2.5, "type": "tap", "key": "root/shell/main/forms/values/example/presets/2/action", "hold": 0.1}
+  ]
+}

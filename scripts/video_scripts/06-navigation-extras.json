@@ -1,0 +1,12 @@
+{
+  "events": [
+    {"t": 0.14, "type": "tap", "key": "root/shell/main/navigation-extras/paths/example/crumbs/#1/link", "hold": 0.1},
+    {"t": 0.42, "type": "tap", "key": "root/shell/main/navigation-extras/paths/example/pagination/next/action", "hold": 0.1},
+    {"t": 0.69, "type": "tap", "key": "root/shell/main/navigation-extras/paths/example/pagination/next/action", "hold": 0.1},
+    {"t": 0.97, "type": "tap", "key": "root/shell/main/navigation-extras/paths/example/pagination/prev/action", "hold": 0.1},
+    {"t": 1.3, "type": "tap", "key": "root/shell/main/navigation-extras/paths/example/skills/tags/#1/tag", "hold": 0.1},
+    {"t": 1.65, "type": "tap", "key": "root/shell/main/navigation-extras/paths/example/skills/tags/#2/tag", "hold": 0.1},
+    {"t": 2.05, "type": "tap", "key": "root/shell/main/navigation-extras/paths/example/skills/tags/#3/tag", "hold": 0.1},
+    {"t": 2.5, "type": "tap", "key": "root/shell/main/navigation-extras/paths/example/skills/tags/#0/tag", "hold": 0.1}
+  ]
+}

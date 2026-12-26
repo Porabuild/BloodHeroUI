@@ -1,0 +1,15 @@
+{
+  "events": [
+    {"t": 0.1, "type": "tap", "key": "root/shell/main/buttons/buttons/example/variants/#0/Primary/action", "hold": 0.09},
+    {"t": 0.34, "type": "tap", "key": "root/shell/main/buttons/buttons/example/variants/#0/Secondary/action", "hold": 0.09},
+    {"t": 0.58, "type": "tap", "key": "root/shell/main/buttons/buttons/example/variants/#0/Danger/action", "hold": 0.09},
+    {"t": 0.82, "type": "tap", "key": "root/shell/main/buttons/buttons/example/variants/#0/Ghost/action", "hold": 0.09},
+    {"t": 1.06, "type": "tap", "key": "root/shell/main/buttons/buttons/example/variants/#0/Primary/action", "hold": 0.09},
+    {"t": 1.3, "type": "tap", "key": "root/shell/main/buttons/buttons/example/variants/#0/Secondary/action", "hold": 0.09},
+    {"t": 1.54, "type": "tap", "key": "root/shell/main/buttons/buttons/example/variants/#0/Danger/action", "hold": 0.09},
+    {"t": 1.78, "type": "tap", "key": "root/shell/main/buttons/buttons/example/variants/#0/Ghost/action", "hold": 0.09},
+    {"t": 2.02, "type": "tap", "key": "root/shell/main/buttons/buttons/example/variants/#0/Primary/action", "hold": 0.09},
+    {"t": 2.26, "type": "tap", "key": "root/shell/main/buttons/buttons/example/variants/#0/Secondary/action", "hold": 0.09},
+    {"t": 2.5, "type": "tap", "key": "root/shell/main/buttons/buttons/example/variants/#0/Danger/action", "hold": 0.09}
+  ]
+}

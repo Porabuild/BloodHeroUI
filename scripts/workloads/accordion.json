@@ -1,0 +1,13 @@
+{
+  "events": [
+    {"t": 0.1, "type": "tap", "key": "root/stage/questions/accordion/#1/section/header/trigger", "hold": 0.05},
+    {"t": 0.42, "type": "tap", "key": "root/stage/questions/accordion/#2/section/header/trigger", "hold": 0.05},
+    {"t": 0.74, "type": "tap", "key": "root/stage/questions/accordion/#0/section/header/trigger", "hold": 0.05},
+    {"t": 1.06, "type": "tap", "key": "root/stage/questions/accordion/#1/section/header/trigger", "hold": 0.05},
+    {"t": 1.38, "type": "tap", "key": "root/stage/questions/accordion/#2/section/header/trigger", "hold": 0.05},
+    {"t": 1.7, "type": "tap", "key": "root/stage/questions/accordion/#0/section/header/trigger", "hold": 0.05},
+    {"t": 2.02, "type": "tap", "key": "root/stage/questions/accordion/#1/section/header/trigger", "hold": 0.05},
+    {"t": 2.34, "type": "tap", "key": "root/stage/questions/accordion/#2/section/header/trigger", "hold": 0.05},
+    {"t": 2.66, "type": "tap", "key": "root/stage/questions/accordion/#0/section/header/trigger", "hold": 0.05}
+  ]
+}

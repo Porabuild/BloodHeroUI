@@ -4,6 +4,7 @@
 *.py text eol=lf
 *.png binary
 *.mp4 binary
+*.gz binary
 *.wasm binary
 *.json text eol=lf
 *.md text eol=lf
@@ -14,6 +15,11 @@
 *.wgsl text eol=lf
 *.c text eol=lf
 *.inc text eol=lf
+*.rs text eol=lf
+*.toml text eol=lf
+Cargo.lock text eol=lf
+NOTICE text eol=lf
+LICENSE text eol=lf
 *.h text eol=lf
 *.yml text eol=lf
 scripts/linux/blood-cc text eol=lf

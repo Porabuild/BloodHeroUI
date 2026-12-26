@@ -1,0 +1,30 @@
+{
+  "events": [
+    {"t": 0.1, "type": "tap", "key": "root/shell/header/skins/#1", "hold": 0.1},
+    {"t": 0.45, "type": "tap", "key": "root/shell/header/skins/#2", "hold": 0.1},
+    {"t": 0.77, "type": "tap", "key": "root/shell/header/skins/#3", "hold": 0.1},
+    {"t": 1.12, "type": "tap", "key": "root/shell/header/mode/action", "hold": 0.1},
+    {"t": 1.52, "type": "tap", "key": "root/shell/header/skins/#0", "hold": 0.1},
+    {"t": 1.95, "type": "tap", "key": "root/shell/header/mode/action", "hold": 0.1},
+    {"t": 2.25, "type": "scroll", "x": 530, "y": 300, "dy": 19},
+    {"t": 2.275, "type": "scroll", "x": 530, "y": 300, "dy": 19},
+    {"t": 2.3, "type": "scroll", "x": 530, "y": 300, "dy": 19},
+    {"t": 2.325, "type": "scroll", "x": 530, "y": 300, "dy": 19},
+    {"t": 2.35, "type": "scroll", "x": 530, "y": 300, "dy": 19},
+    {"t": 2.375, "type": "scroll", "x": 530, "y": 300, "dy": 19},
+    {"t": 2.4, "type": "scroll", "x": 530, "y": 300, "dy": 19},
+    {"t": 2.425, "type": "scroll", "x": 530, "y": 300, "dy": 19},
+    {"t": 2.45, "type": "scroll", "x": 530, "y": 300, "dy": 19},
+    {"t": 2.475, "type": "scroll", "x": 530, "y": 300, "dy": 19},
+    {"t": 2.5, "type": "scroll", "x": 530, "y": 300, "dy": 19},
+    {"t": 2.525, "type": "scroll", "x": 530, "y": 300, "dy": 19},
+    {"t": 2.55, "type": "scroll", "x": 530, "y": 300, "dy": 19},
+    {"t": 2.575, "type": "scroll", "x": 530, "y": 300, "dy": 19},
+    {"t": 2.6, "type": "scroll", "x": 530, "y": 300, "dy": 19},
+    {"t": 2.625, "type": "scroll", "x": 530, "y": 300, "dy": 19},
+    {"t": 2.65, "type": "scroll", "x": 530, "y": 300, "dy": 19},
+    {"t": 2.675, "type": "scroll", "x": 530, "y": 300, "dy": 19},
+    {"t": 2.7, "type": "scroll", "x": 530, "y": 300, "dy": 19},
+    {"t": 2.725, "type": "scroll", "x": 530, "y": 300, "dy": 19}
+  ]
+}

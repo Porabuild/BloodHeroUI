@@ -1,0 +1,224 @@
+#!/usr/bin/env python3
+"""Reject per-row work that scales with the source, selection or query on a redraw."""
+
+import re
+import unittest
+from pathlib import Path
+
+import yaml
+
+ROOT = Path(__file__).resolve().parents[1]
+COMPONENTS = ROOT / "packages/components"
+SOURCES = (
+    "collection.blood",
+    "forms/list_box.blood",
+    "display/table.blood",
+    "overlays/picker.blood",
+)
+LOOP = re.compile(r"\b(?:for\s+[^{}\n]+?\s+in\s+[^{}]+|while\s+[^{}]+|loop\s*)\{")
+FUNCTION = re.compile(
+    r"(?m)^(?:(?:pub|priv)\s+)?fn\s+([\w.]+)(?:<[^{}]*?>)?\([^{}]*?\)[^{]*\{"
+)
+STYLE = re.compile(
+    r"\.\s*(?:style|style_ix)\s*\(|\b(?:row_styles|status_styles|all_badges)\s*\("
+)
+FOLD = re.compile(
+    r"\b(?:Filter\s*\.\s*query|folded|casefold|fold_char|lowercase|search|to_lower|fold_query)\s*\("
+)
+SCAN = re.compile(
+    r"\b(?:selected|keys|selection)\s*\.\s*(?:items(?:_view)?|iter|find|any|position|collect|to_vec)\s*\("
+)
+GATE = "github.event_name == 'push' && github.ref == 'refs/heads/main'"
+
+
+def code(text):
+    return re.sub(
+        r'//[^\n]*|"(?:\\.|[^"\\])*"|/\*.*?\*/',
+        lambda m: "\n" * m[0].count("\n") + " ",
+        text,
+        flags=re.DOTALL,
+    )
+
+
+def body(text, start):
+    depth = 1
+    for pos in range(start, len(text)):
+        if text[pos] == "{":
+            depth += 1
+        if text[pos] == "}":
+            depth -= 1
+        if depth == 0:
+            return text[start:pos]
+    raise ValueError("Unbalanced block")
+
+
+def functions(text):
+    return {match[1]: body(text, match.end()) for match in FUNCTION.finditer(text)}
+
+
+def problems(text):
+    clean = code(text)
+    errors = []
+    funcs = functions(clean)
+    for loop in LOOP.finditer(clean):
+        inner = body(clean, loop.end())
+        # Follow local row helpers too. A nested closure can otherwise hide
+        # expensive style construction behind a single call expression.
+        seen = set()
+        todo = [inner]
+        while todo:
+            piece = todo.pop()
+            for rule, name in [
+                (STYLE, "row style"),
+                (SCAN, "selection scan"),
+                (FOLD, "query fold"),
+            ]:
+                if rule.search(piece):
+                    errors.append((clean.count("\n", 0, loop.start()) + 1, name))
+            for fn in re.findall(r"(?<![.\w])(\w+)\s*\(", piece):
+                if fn in funcs and fn not in seen:
+                    todo.append(funcs[fn])
+                    seen.add(fn)
+    return errors
+
+
+def cache_problems(config):
+    issues = []
+    for job in config.get("jobs", {}).values():
+        for step in job.get("steps", []):
+            action = step.get("uses", "").split("@")[0].lower()
+            settings = step.get("with", {})
+            if action == "actions/cache/restore":
+                continue
+            if (
+                action in {"actions/cache", "actions/cache/save"}
+                or settings.get("cache")
+                or settings.get("save-if")
+                or settings.get("cache-provider")
+            ):
+                condition = step.get("if", "")
+                if not isinstance(condition, str):
+                    issues.append(action)
+                    continue
+                condition = " ".join(
+                    condition.removeprefix("${{").removesuffix("}}").split()
+                )
+                if "||" in condition or not (
+                    condition == GATE or condition.startswith(GATE + " && ")
+                ):
+                    issues.append(action)
+    return issues
+
+
+class Regressions(unittest.TestCase):
+    def test_virtual_rows(self):
+        combined = "\n".join((COMPONENTS / file).read_text() for file in SOURCES)
+        self.assertEqual(problems(combined), [])
+        funcs = functions(code(combined))
+        self.assertIn("p.at.first..p.at.end", funcs["row_window"])
+        self.assertIn("c.selected.contains(row.key)", funcs["row_window"])
+        self.assertIn("v.col_rev(", funcs["collection_view"])
+        for key in ("row_content", "table_cells", "picker_keys", "open_edge"):
+            self.assertIsNone(STYLE.search(funcs[key]), key)
+            self.assertIsNone(SCAN.search(funcs[key]), key)
+            self.assertIsNone(FOLD.search(funcs[key]), key)
+        self.assertIn("collection_view(", funcs["table"])
+        for key in ("select", "dropdown", "autocomplete", "combo_box"):
+            self.assertIn("picker_control(", funcs[key])
+        self.assertIn("list_box(", funcs["picker_control"])
+        self.assertIn("list_box(", funcs["command_palette"])
+        self.assertNotRegex(funcs["picker_keys"], r"\b(?:for|while|loop)\b")
+
+    def test_projection_only_on_change(self):
+        source = code((COMPONENTS / "collection.blood").read_text())
+        f = functions(source)
+        search = f["Collection.search"]
+        self.assertEqual(search.count("Filter.query("), 1)
+        self.assertLess(search.index("query == c.query"), search.index("Filter.query("))
+        self.assertIn("visible.clear()", f["project_rows"])
+        self.assertNotIn("Filter.query(", f["project_rows"])
+        self.assertNotRegex(f["project_rows"], r"\b(?:new|clone)\s*\(")
+        selected = code((ROOT / "packages/core/selection.blood").read_text())
+        self.assertIn("keys: Set<str>", selected)
+        self.assertRegex(
+            functions(selected)["SelectedKeys.contains"],
+            r"^\s*s\.keys\.contains_str\(key\)\s*$",
+        )
+        accepts = functions(code((ROOT / "packages/core/filter.blood").read_text()))[
+            "accepts"
+        ]
+        self.assertNotRegex(accepts, r"\b(?:Vec|clone|query|to_lower)\b")
+        self.assertIn("fallback[", accepts)
+
+    def test_static_icons_and_frame_budgets(self):
+        icon = functions(code((COMPONENTS / "display/icon.blood").read_text()))[
+            "hero_icon"
+        ]
+        self.assertIn("v.canvas_static(", icon)
+        for file in (
+            "gallery/motion_tests.blood",
+            "gallery/inspection_tests.blood",
+            "benchmarks/tests.blood",
+        ):
+            text = code((ROOT / file).read_text())
+            self.assertRegex(text, r"@budget\(\s*max_heap_allocs:\s*0\s*\)")
+            self.assertIn("assert std.perf.heap_allocs() == before", text)
+
+    def test_capability_boundary(self):
+        for package in ("core", "theme"):
+            text = (ROOT / "packages" / package / "package.blood").read_text()
+            self.assertNotRegex(text, r"allow_ffi|allow_callbacks|\bui\.")
+            self.assertRegex(text, r"caps:\s*\[\s*\]")
+        for manifest in (ROOT / "packages").rglob("package.blood"):
+            self.assertNotRegex(manifest.read_text(), r"ui\.(desktop|inbox\.darwin)")
+
+    def test_release_gates(self):
+        steps = (ROOT / "scripts/ci/verify.py").read_text()
+        for gate in (
+            "check_focus.py",
+            "check_capture.py",
+            "pixel_parity.py",
+            "compare_replays.py",
+            "check_wasm.mjs",
+            "verify_icons.py",
+            "verify_measurements.py",
+            "docs.py",
+            "coverage.py",
+            "linux/accessibility_smoke.py",
+            "linux/notices.py",
+            "linux/window_smoke.py",
+        ):
+            self.assertIn(gate, steps)
+        workflows = sorted((ROOT / ".github/workflows").glob("*.y*ml"))
+        self.assertIn("ci.yml", [file.name for file in workflows])
+        for file in workflows:
+            self.assertEqual(
+                cache_problems(yaml.safe_load(file.read_text())), [], str(file)
+            )
+
+    def test_detector_negative_cases(self):
+        for operation, kind in [
+            ("v.style(base)", "row style"),
+            ("query.to_lower()", "query fold"),
+            ("Filter.query(q, sensitivity)", "query fold"),
+            ("for key in selected.items() { if key == k { break } }", "selection scan"),
+        ]:
+            loop = "for i in 0..n { if enabled { " + operation + " } }"
+            self.assertIn(kind, [error for _, error in problems(loop)])
+        self.assertTrue(
+            problems(
+                "priv fn style_cell() { v.style(t) }\nfor x in xs { style_cell() }"
+            )
+        )
+        self.assertFalse(
+            problems(
+                'v.style(bg)\nfor i in range { v.text("v.style(bg) }") // selected.items()\n }'
+            )
+        )
+        for gate in ("", "github.event_name == 'pull_request'", GATE + " || always()"):
+            step = {"uses": "actions/cache/save@v6", "if": gate}
+            self.assertTrue(cache_problems({"jobs": {"build": {"steps": [step]}}}))
+
+
+if __name__ == "__main__":
+    unittest.main(verbosity=2)

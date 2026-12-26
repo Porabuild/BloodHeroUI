@@ -1,0 +1,139 @@
+#!/usr/bin/env python3
+"""Build a scene-by-scene matrix from the reviewed catalog and paired render evidence."""
+
+import json
+from argparse import ArgumentParser
+from statistics import median
+
+from scenes import CATALOG, FOCUSED, ROOT, SCENES, SHELL, STATES, TILES
+
+DOCS = ROOT / "docs"
+RESULT = DOCS / "parity.md"
+SITE = "https://porabuild.com/bloodheroui"
+GROUPS = {
+    "display": "Display and surfaces",
+    "buttons": "Buttons and navigation",
+    "forms": "Forms and inputs",
+    "overlays": "Overlays and menus",
+    "colors": "Color controls",
+    "dates": "Date and time",
+}
+
+
+def link(scene):
+    key, value = scene.split(":", 1) if ":" in scene else ("category", scene)
+    if key == "focused":
+        key = "component"
+    return f"{SITE}/gallery/index.html?{key}={value}&embed=1&theme=light"
+
+
+def build():
+    render = json.loads((DOCS / "evidence/visual-parity.json").read_text())
+    rows = {(row["scene"], row["theme"]): row for row in render["rows"]}
+    expected = {(name, theme) for name in SCENES for theme in ["light", "dark"]}
+    if render["failures"] or set(rows) != expected or len(render["rows"]) != 364:
+        raise ValueError("A comparison requires two independent renders of every scene")
+    if not all(
+        row["semantics"] and row["nodes"] > 2 and row["foreground"] > 0
+        for row in rows.values()
+    ):
+        raise ValueError("A stage was empty or had no semantics")
+    controls = {entry["slug"] for entry in CATALOG}
+    if {entry["slug"] for entry in CATALOG if entry["extra"]} != {
+        "heroicon",
+        "hovercard",
+        "commandpalette",
+    }:
+        raise ValueError("Missing additional components")
+    if controls != set(TILES) or controls | {"theme-preview"} != set(FOCUSED):
+        raise ValueError("Catalog and gallery disagree")
+    lines = [
+        "# Component and scene coverage",
+        "",
+        "Every row below links to a live stage. Each tile, focused view and named state was rendered in light and dark mode. The same 182 scene names and ordering are checked against the RuneHeroUI reference. A plus sign marks HeroIcon, HoverCard and CommandPalette.",
+        "",
+        "## Native comparison",
+        "",
+        "Mean absolute error (MAE) is the mean absolute difference per RGB channel on a 0–255 scale. The table shows medians across the paired images. The foreground mask marks pixels differing from the top-left color by more than five in any channel. The foreground MAE uses the union of both masks. IoU is their intersection divided by the union. Font rasterization, position, content and native material effects can all change these measurements. Coverage describes the inventory. It makes no claim of pixel identity.",
+        "",
+        "| Group | Scenes | Paired images | Median MAE | Foreground MAE | Mask IoU | Identical |",
+        "| --- | ---: | ---: | ---: | ---: | ---: | ---: |",
+    ]
+    for group, names in [
+        ("shell", SHELL),
+        ("tile", TILES),
+        ("state", STATES),
+        ("focused", FOCUSED),
+    ]:
+        group_rows = [
+            row
+            for (scene, _), row in rows.items()
+            if (":" not in scene if group == "shell" else scene.startswith(group + ":"))
+        ]
+        if len(group_rows) != len(names) * 2:
+            raise ValueError(group)
+        metrics = [
+            median(row[field] for row in group_rows)
+            for field in ("mae", "foreground_mae", "mask_iou")
+        ]
+        lines.append(
+            f"| {group.title()} | {len(names)} | {len(group_rows)} | {metrics[0]:.3f} | {metrics[1]:.3f} | {metrics[2]:.3f} | {sum(r['identical'] for r in group_rows)} |"
+        )
+    lines += [
+        "",
+        "[All 364 comparison records](evidence/visual-parity.json) · [Verification notes](verification.md) · [Frame timings](performance.md)",
+        "",
+    ]
+    for group, heading in GROUPS.items():
+        subset = [item for item in CATALOG if item["group"] == group]
+        lines.extend(
+            [
+                f"## {heading} ({len(subset)})",
+                "",
+                "| Component docs | Implementation | Tile MAE L / D | Focus MAE L / D | State | Live flags |",
+                "| --- | --- | ---: | ---: | --- | --- |",
+            ]
+        )
+        for item in subset:
+            slug = item["slug"]
+            name = item["name"] + (" +" if item["extra"] else "")
+            source = f"[`hero.{item['function']}`](../{item['source']})"
+            samples = []
+            for kind in ("tile", "focused"):
+                scene = kind + ":" + slug
+                errors = " / ".join(
+                    f"{rows[scene, m]['mae']:.2f}" for m in ["light", "dark"]
+                )
+                samples.append(f"[{errors}]({link(scene)})")
+            state = item.get("state")
+            panel = f"[{state}]({link('state:' + state)})" if state else "—"
+            lines.append(
+                f"| [{name}]({SITE}/docs/components/{slug}) | {source} | {samples[0]} | {samples[1]} | {panel} | {', '.join(item['states']) or '—'} |"
+            )
+        lines += [""]
+    lines += ["## Shells and additional stage", ""]
+    for scene in [*SHELL, "focused:theme-preview"]:
+        lines.append(f"- [{scene}]({link(scene)})")
+    lines += [
+        "",
+        "## Examples and browser verification",
+        "",
+        "The [standalone applications](https://porabuild.com/bloodheroui/docs/examples) are hello, form, theme_switch and workspace. Their 18 named views produce 36 native light and dark captures.",
+        "",
+        f"The browser gate exercises {sum(len(entry['states']) for entry in CATALOG)} explicit live flags and their reversals, verifies the presence of all 245 Lucide symbols across 14 pages, and checks each of six theme presets in both appearances. See [the Wasm checks](../scripts/check_wasm.mjs) and [cross-platform icon masks](evidence/icon-masks.json).",
+        "",
+    ]
+    return "\n".join(lines)
+
+
+if __name__ == "__main__":
+    parser = ArgumentParser(description=__doc__)
+    parser.add_argument("--check", action="store_true")
+    if parser.parse_args().check:
+        if RESULT.read_text() != build():
+            raise SystemExit(
+                "Coverage matrix drift. Check the evidence and regenerate scripts/coverage.py."
+            )
+    else:
+        RESULT.write_text(build(), encoding="utf-8")
+    print("69 controls, 182 stages, 364 paired renders, no missing semantic trees")

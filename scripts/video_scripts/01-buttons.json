@@ -1,0 +1,14 @@
+{
+  "events": [
+    {"t": 0.1, "type": "move", "key": "root/shell/main/buttons/buttons/example/variants/#0/Primary/action"},
+    {"t": 0.28, "type": "tap", "key": "root/shell/main/buttons/buttons/example/variants/#0/Primary/action", "hold": 0.1},
+    {"t": 0.61, "type": "tap", "key": "root/shell/main/buttons/buttons/example/variants/#0/Secondary/action", "hold": 0.1},
+    {"t": 0.89, "type": "tap", "key": "root/shell/main/buttons/buttons/example/variants/#0/Danger/action", "hold": 0.1},
+    {"t": 1.13, "type": "tap", "key": "root/shell/main/buttons/buttons/example/icons/pending/action", "hold": 0.1},
+    {"t": 1.55, "type": "tap", "key": "root/shell/main/buttons/buttons/example/icons/pending/action", "hold": 0.1},
+    {"t": 1.84, "type": "tap", "key": "root/shell/main/buttons/groups/example/group/center/action", "hold": 0.1},
+    {"t": 2.14, "type": "tap", "key": "root/shell/main/buttons/groups/example/tools/bold", "hold": 0.1},
+    {"t": 2.42, "type": "tap", "key": "root/shell/main/buttons/groups/example/tools/italic", "hold": 0.1},
+    {"t": 2.7, "type": "tap", "key": "root/shell/main/buttons/groups/example/zoom/in/action", "hold": 0.1}
+  ]
+}

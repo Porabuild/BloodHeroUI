@@ -1,0 +1,14 @@
+{
+  "events": [
+    {"t": 0.15, "type": "tap", "key": "root/shell/main/forms-inputs/entry/example/columns/basic/inputs/name/control/edit", "hold": 0.1},
+    {"t": 0.36, "type": "type", "text": " Lee"},
+    {"t": 0.65, "type": "tap", "key": "root/shell/main/forms-inputs/entry/example/columns/basic/number/input/increment/action", "hold": 0.1},
+    {"t": 0.89, "type": "tap", "key": "root/shell/main/forms-inputs/entry/example/columns/basic/number/input/increment/action", "hold": 0.1},
+    {"t": 1.15, "type": "tap", "key": "root/shell/main/forms-inputs/entry/example/columns/basic/code/otp/edit", "hold": 0.1},
+    {"t": 1.38, "type": "type", "text": "9816"},
+    {"t": 1.7, "type": "tap", "key": "root/shell/main/forms-inputs/entry/example/columns/contact/form/terms/action", "hold": 0.1},
+    {"t": 1.95, "type": "tap", "key": "root/shell/main/forms-inputs/entry/example/columns/contact/form/submit/action", "hold": 0.1},
+    {"t": 2.29, "type": "tap", "key": "root/shell/main/forms-inputs/entry/example/columns/contact/status/reset", "hold": 0.1},
+    {"t": 2.54, "type": "tap", "key": "root/shell/main/forms-inputs/entry/example/columns/contact/form/submit/action", "hold": 0.1}
+  ]
+}

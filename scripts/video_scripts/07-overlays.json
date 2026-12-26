@@ -1,0 +1,11 @@
+{
+  "events": [
+    {"t": 0.08, "type": "tap", "key": "root/shell/main/overlays/panels/example/actions/modal/action", "hold": 0.04},
+    {"t": 0.83, "type": "key", "name": "Escape"},
+    {"t": 1.11, "type": "tap", "key": "root/shell/main/overlays/panels/example/actions/drawer/action", "hold": 0.04},
+    {"t": 1.58, "type": "key", "name": "Escape"},
+    {"t": 1.85, "type": "tap", "key": "root/shell/main/overlays/triggers/example/actions/popover/action", "hold": 0.04},
+    {"t": 2.29, "type": "key", "name": "Escape"},
+    {"t": 2.58, "type": "tap", "key": "root/shell/main/overlays/notices/example/buttons/success/action", "hold": 0.1}
+  ]
+}
