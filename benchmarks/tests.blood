@@ -1,7 +1,7 @@
 namespace benchmarks
 
 @budget(max_heap_allocs: 0)
-priv fn redraw(mut h: hero.capture.Harness<Case, hero.PickerEvent>) { h.redraw() }
+priv fn redraw(mut h: hero.scene.Harness<Case, hero.PickerEvent>) { h.redraw() }
 
 test "all picker sizes retain semantics, visible bounds and zero warm allocations" {
     for name in NAMES {
@@ -57,7 +57,7 @@ test "memoized selected rows preserve real keyboard actions after sorting, filte
     h.key(.Tab)
     h.key(.Down)
     let _ = h.frame(8333333)
-    assert h.scene.focused() == hero.capture.id("root/page/list/rows/#990")
+    assert h.scene.focused() == hero.scene.id("root/page/list/rows/#990")
     assert h.model.picker.data.active() == .Some(990)
     let _ = h.model.picker.data.apply(.Sort(0), mut ui.Cmds.new<hero.PickerEvent>())
     h.redraw()

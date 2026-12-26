@@ -55,4 +55,4 @@ Mount overlays after regular content inside a viewport stack. Record the trigger
 
 ## Verify the result
 
-Run a focused guard test. Exercise pointer, Tab, arrow navigation, Escape and disabled behavior as appropriate. For a visual change, inspect a native screenshot in both appearances. A headless test using `hero.capture.Harness` exercises layout and routing. A GPU capture additionally exercises native shaping and compositing. Run `blood check`, `blood lint` and the app build before shipping.
+Run a focused guard test. Exercise pointer, Tab, arrow navigation, Escape and disabled behavior as appropriate. For a visual change, inspect a native screenshot in both appearances. Use `hero.scene.Harness` for layout and routing without OS capabilities. Add `hero.capture` for GPU captures, scripts and video. Copy the [tested manifest](https://porabuild.com/bloodheroui/agent-files/installation.md) for your tier. Run `blood check`, `blood lint` and the app build before shipping.

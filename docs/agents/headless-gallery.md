@@ -1,6 +1,8 @@
 # Headless gallery
 
-The same model and draw functions drive the native window, Wasm host and GPU captures. `hero.capture.Harness` exercises a headless window, real scene routing and deterministic outline text. Warm twice, invalidate and test allocations around the following redraw. Use actual host captures to check text layout and color.
+The same model and draw functions drive the native window, Wasm host and GPU captures. `hero.scene.Harness` exercises a headless window, real scene routing and deterministic outline text. Warm twice, invalidate and test allocations around the following redraw. Use actual host captures to check text layout and color.
+
+For an external dependency, use the [hostless test](installation.md#hostless-interaction-test) for semantic checks. To run a GPU capture use the [Hello manifest](installation.md#capture-the-hello-example). Only the latter grants the recorder access to files and processes.
 
 ## Scene registry
 
@@ -25,7 +27,7 @@ For icons, build `checks.main` and use `python3 scripts/verify_icons.py --bin ./
 
 Use `python3 scripts/check_focus.py --bin ./gallery-app --out artifacts/keyboard` to verify all four sides of a rendered ring after actual Tab, ArrowDown and End inputs at 1× and 2×. The JSON trace includes `keyboard_focus` and `ring` in logical coordinates and excludes the text users enter. Screenshots still contain visible text, so keep private content out of fixtures.
 
-For applications that switch themes at runtime, use `hero.capture.command_themed` with a callback returning `.Some(model.theme.is_dark())`. Use `hero.capture.reserve_motion(mut scene)` once when building a custom host to reserve the same spring capacity used by the gallery.
+For applications that switch themes at runtime, use `hero.capture.command_themed` with a callback returning `.Some(model.theme.is_dark())`. Use `hero.scene.reserve_motion(mut scene)` once when building a custom host to reserve the same spring capacity used by the gallery.
 
 The CLI rejects aliases of input and output files, including hard links, and reserves `frame-000000.png` through the requested sequence length under `--out`. Keep other files in separate paths. FFmpeg encodes into a private sibling directory and the CLI replaces the MP4 only after a successful encode. Verify failure and replacement behavior with `python3 scripts/check_capture.py --bin ./gallery-app --video`.
 

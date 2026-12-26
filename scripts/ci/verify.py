@@ -169,7 +169,10 @@ def main():
         run("cargo", "clippy", *cargo, "--all-targets", "--", "-D", "warnings")
         script("linux/notices.py", "--check")
     if args.target == "linux":
-        script("check_consumer.py")
+        # A release tag already exists when this reusable workflow runs.
+        # Exercise its actual public URL before attaching any binaries.
+        install = ["--published"] if os.environ.get("GITHUB_REF_TYPE") == "tag" else []
+        script("check_consumer.py", *install)
         script("fuzz.py", "--cases", "512")
         for example in ("hello", "form", "theme_switch", "workspace"):
             exe = base / example

@@ -22,13 +22,13 @@ impl ui.App<PickerEvent> for PickerTest {
     }
 }
 
-priv fn picker_test(kind: PickerKind) -> hero.capture.Harness<PickerTest, PickerEvent> {
+priv fn picker_test(kind: PickerKind) -> hero.scene.Harness<PickerTest, PickerEvent> {
     let model = PickerTest {
         state: PickerState.new([Item { key: "a", label: "Ada" }, Item { key: "b", label: "Grace", disabled: true }, Item { key: "c", label: "Zoë" }])
         theme: hero.theme.Theme.light()
         kind
     }
-    let h = hero.capture.Harness.open<PickerTest, PickerEvent>(move model, 360.0, 300.0, false)
+    let h = hero.scene.Harness.open<PickerTest, PickerEvent>(move model, 360.0, 300.0, false)
     h.redraw()
     move h
 }
@@ -38,26 +38,26 @@ test "select and dropdown navigate past disabled items and restore focus on Ente
         let h = picker_test(kind)
         let trigger = "test/field/control/action"
         h.key(.Tab)
-        assert h.scene.focused() == hero.capture.id(trigger)
+        assert h.scene.focused() == hero.scene.id(trigger)
         h.key(.Enter)
         assert h.model.state.overlay.open
         assert h.settle(240)
-        assert h.scene.focused() == hero.capture.id("test/place/panel/menu/rows/#0")
+        assert h.scene.focused() == hero.scene.id("test/place/panel/menu/rows/#0")
         h.key(.Down)
         let _ = h.frame(16666667)
-        assert h.scene.focused() == hero.capture.id("test/place/panel/menu/rows/#2")
+        assert h.scene.focused() == hero.scene.id("test/place/panel/menu/rows/#2")
         h.key(.Enter)
         assert h.settle(240)
         assert h.model.picked == .Some(2)
         assert !h.model.state.overlay.open
-        assert h.scene.focused() == hero.capture.id(trigger)
+        assert h.scene.focused() == hero.scene.id(trigger)
         h.key(.Space)
         assert h.settle(240)
         assert h.model.state.overlay.open
         h.key(.Escape)
         assert h.settle(240)
         assert !h.model.state.overlay.open
-        assert h.scene.focused() == hero.capture.id(trigger)
+        assert h.scene.focused() == hero.scene.id(trigger)
     }
 }
 
@@ -72,12 +72,12 @@ test "combo and autocomplete keep search in the field and clear it after picking
         assert h.model.state.data.source(0) == .Some(2)
         h.key(.Down)
         let _ = h.frame(16666667)
-        assert h.scene.focused() == hero.capture.id("test/place/panel/menu/rows/#2")
+        assert h.scene.focused() == hero.scene.id("test/place/panel/menu/rows/#2")
         h.key(.Enter)
         assert h.settle(240)
         assert h.model.picked == .Some(2)
         assert h.model.state.data.query().is_empty()
-        assert h.scene.focused() == hero.capture.id("test/field/control/action")
+        assert h.scene.focused() == hero.scene.id("test/field/control/action")
         assert !h.model.state.overlay.open
     }
 }
@@ -107,16 +107,16 @@ test "opening from either edge scrolls disabled runs out of the virtual window b
         h.key(.Up)
         assert h.settle(240)
         assert h.model.state.data.scroll_offset() > 35000.0
-        assert h.scene.focused() == hero.capture.id("test/place/panel/menu/rows/#949")
+        assert h.scene.focused() == hero.scene.id("test/place/panel/menu/rows/#949")
         h.key(.Escape)
         assert h.settle(240)
-        assert h.scene.focused() == hero.capture.id("test/field/control/action")
+        assert h.scene.focused() == hero.scene.id("test/field/control/action")
         h.key(.Down)
         assert h.settle(240)
-        assert h.scene.focused() == hero.capture.id("test/place/panel/menu/rows/#50")
+        assert h.scene.focused() == hero.scene.id("test/place/panel/menu/rows/#50")
         h.key(.Enter)
         assert h.settle(240)
         assert h.model.picked == .Some(50)
-        assert h.scene.focused() == hero.capture.id("test/field/control/action")
+        assert h.scene.focused() == hero.scene.id("test/field/control/action")
     }
 }

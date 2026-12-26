@@ -12,6 +12,7 @@ import subprocess
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
+from installations import EXAMPLES, installation_guide, installations
 from scenes import CATALOG, ROOT, SCENES
 from snippets import example
 
@@ -30,6 +31,11 @@ wrapper and wgpu-native prerequisites.
 
 Keep a stable key for each element. Read state in draw, emit messages to on,
 and update the model there. A local style ID expires at the next frame.
+
+For tests without OS capabilities, use hero.scene.Harness. Opt in to
+hero.capture for the native recorder and hero.terminal for terminal panes.
+Copy the manifest for that tier from docs/agents/installation.md or
+https://porabuild.com/bloodheroui/agent-files/installation.md
 
 """
 CONVENTIONS = """
@@ -274,8 +280,36 @@ def outputs(api, site):
     return {
         ROOT / "llms.txt": short,
         ROOT / "llms-full.txt": full,
+        ROOT / "docs/agents/installation.md": installation_guide(
+            installations("v" + VERSION)
+        ),
         ROOT / "docs/api.json": json.dumps(site, ensure_ascii=False, indent=2) + "\n",
     }
+
+
+def audit_symbols(path, api, text=None):
+    if text is None:
+        text = path.read_text(encoding="utf-8")
+    for token in re.findall(r"\bhero\.[a-zA-Z_]\w*(?:\.\w+)*", text):
+        key = token.rsplit(".", 1)[0]
+        if token in api or token in (
+            "hero.capture",
+            "hero.scene",
+            "hero.terminal",
+            "hero.core",
+            "hero.theme",
+        ):
+            continue
+        if (
+            key in api
+            and api[key]["kind"] == "enum"
+            and re.search(
+                r"\b" + re.escape(token.split(".")[-1]) + r"\b",
+                api[key]["declaration"],
+            )
+        ):
+            continue
+        raise ValueError(f"Unknown API {token} in {path.name}")
 
 
 def audit(sources, api):
@@ -305,25 +339,7 @@ def audit(sources, api):
             ns = found[1]
             if programs.setdefault(ns, src) != src:
                 raise ValueError(f"Two different snippets share namespace {ns}")
-        for token in re.findall(r"\bhero\.[a-zA-Z_]\w*(?:\.\w+)*", text):
-            key = token.rsplit(".", 1)[0]
-            if token in api or token in (
-                "hero.capture",
-                "hero.terminal",
-                "hero.core",
-                "hero.theme",
-            ):
-                continue
-            if (
-                key in api
-                and api[key]["kind"] == "enum"
-                and re.search(
-                    r"\b" + re.escape(token.split(".")[-1]) + r"\b",
-                    api[key]["declaration"],
-                )
-            ):
-                continue
-            raise ValueError(f"Unknown API {token} in {path.name}")
+        audit_symbols(path, api, text)
     expected = {"sample_" + item["function"] for item in CATALOG}
     if set(programs) != expected:
         raise ValueError(f"Unexpected runnable examples {expected ^ set(programs)}")
@@ -339,11 +355,21 @@ def compile_programs(programs, link):
         (base / "workspace.blood").write_text(
             'Workspace { toolchain: "0.0.23", members: ["packages/*", "programs"] }\n'
         )
-        pkg = (
-            (ROOT / "examples/hello/package.blood")
+        # Exercise only the packages granted by the minimal README. Giving
+        # these apps the recorder could conceal missing host permissions.
+        manifest = (
+            (ROOT / "README.md")
             .read_text()
-            .replace("hello", "sample_button")
+            .split("```blood\n", 1)[1]
+            .split("\n```", 1)[0]
         )
+        pkg = re.sub(
+            r'(Dep \{ name: "hero(?:\.theme|\.core)?"), source: \.Git \{[^}]+\}',
+            r"\1",
+            manifest,
+        )
+        if ".Git" in pkg or "hero.capture" in pkg:
+            raise RuntimeError("Review the documentation install manifest")
         (docs / "package.blood").write_text(pkg)
         # Each program is a real entry point. Calling main through another
         # entry point changes Blood's capability checks for the host layer.
@@ -409,6 +435,14 @@ def main():
             ROOT / "README.md",
             ROOT / "skills/blood-heroui/SKILL.md",
         ]
+        for guide in [
+            ROOT / "AGENTS.md",
+            ROOT / "CLAUDE.md",
+            ROOT / "docs/architecture.md",
+            ROOT / ".claude/skills/performance/SKILL.md",
+            *sorted((ROOT / "docs/agents").glob("*.md")),
+        ]:
+            audit_symbols(guide, api)
         compile_programs(audit(sources, api), args.link)
     if args.site:
         product = args.site.resolve() / "app/bloodheroui"
@@ -421,6 +455,7 @@ def main():
             "skills/blood-heroui/SKILL.md",
             "docs/agents/workflow.md",
             "docs/agents/components.md",
+            "docs/agents/installation.md",
             "docs/agents/headless-gallery.md",
         ]:
             name = Path(path).name
@@ -428,6 +463,13 @@ def main():
                 ROOT / path, target / (name + ".txt" if name.endswith(".md") else name)
             )
         shutil.copyfile(ROOT / "docs/api.json", product / "catalog.json")
+        packages = installations("v" + VERSION)
+        for name in EXAMPLES:
+            # The website also publishes these applications as raw Blood.
+            del packages[name]["program"]
+        (product / "installations.json").write_text(
+            json.dumps(packages, indent=2, ensure_ascii=False) + "\n", encoding="utf-8"
+        )
         (product / "studio-presets.json").write_text(
             json.dumps(site["presets"], indent=2) + "\n"
         )

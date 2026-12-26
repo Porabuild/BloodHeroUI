@@ -1,7 +1,7 @@
 namespace gallery
 
 @budget(max_heap_allocs: 0)
-priv fn paint_motion(mut h: hero.capture.Harness<Model, Msg>, delta: u64) {
+priv fn paint_motion(mut h: hero.scene.Harness<Model, Msg>, delta: u64) {
     h.scene.invalidate()
     let _ = h.frame(delta)
 }
@@ -76,7 +76,7 @@ test "switch tabs and range animation frames have zero warmed allocations at 60 
     }
 }
 
-priv fn marker_x(h: hero.capture.Harness<Model, Msg>, path: str) -> f32 {
+priv fn marker_x(h: hero.scene.Harness<Model, Msg>, path: str) -> f32 {
     if h.find(path) is .Some(rect) { return rect.x }
     -10000.0
 }

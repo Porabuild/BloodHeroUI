@@ -11,10 +11,13 @@ Blood validates the namespace of every declaration when loading a Git dependency
 | `hero.core` | Roles, linear color, picker math, selections, validation, search, civil date and time | Empty capability set, no FFI |
 | `hero.theme` | Presets, resolved tokens, sparse documents and Lucide paths | Empty capability set, no FFI |
 | `hero` | Direct controls, layout and native semantics | Empty host capabilities. Grants the official `ui` host and its relayout callback |
-| `hero.capture` | Test harness, window entry, replay and pixel transport | Empty host capabilities. Accepts caller-provided window, filesystem, process and I/O effects |
+| `hero.scene` | Hostless interaction harness, stable node paths, spring reservation | Empty host capabilities. Uses the official UI library and relayout callback |
+| `hero.capture` | Window entry, replay and pixel transport | Declares Env, Fs, Process and Stdio. An application must also grant FFI for the delegated window host |
 | `hero.terminal` | Optional terminal palette and pane update | Isolated terminal dependency graph and workspace grants |
 
 `gallery`, `checks`, `benchmarks` and the four applications in `examples` provide the host layers at their entry points. The component packages contain no desktop shell, platform FFI declarations or background services.
+
+The scene harness and GPU recorder are separate because Blood rechecks effect requirements on Git dependencies. A capture package with `caps: []` can pass workspace checks and still be refused by a fresh consumer. The harness stays usable in an application with no OS capabilities. Only the recorder needs the ability to read scripts, save files, parse command-line arguments and run FFmpeg. See [the standalone packages](agents/installation.md) and [the installation test](../scripts/check_consumer.py).
 
 ## Colors and theme ownership
 

@@ -13,6 +13,11 @@ wrapper and wgpu-native prerequisites.
 Keep a stable key for each element. Read state in draw, emit messages to on,
 and update the model there. A local style ID expires at the next frame.
 
+For tests without OS capabilities, use hero.scene.Harness. Opt in to
+hero.capture for the native recorder and hero.terminal for terminal panes.
+Copy the manifest for that tier from docs/agents/installation.md or
+https://porabuild.com/bloodheroui/agent-files/installation.md
+
 ```blood
 Package {
     name: "sample_button"
@@ -4019,103 +4024,6 @@ pub struct Error {
 }
 ```
 
-### hero.capture.Harness
-
-Own a model, its full scene and the headless renderer for repeatable input tests.
-
-```text
-pub struct Harness<A, Msg> {
-    /// Caller-owned state updated through ui.App.on.
-    pub model: A
-    /// Retained UI tree, routing, semantic projection and motion state.
-    pub scene: ui.Scene<Msg>
-    /// A zero-handle headless host for drawing.
-    pub window: ui.Window
-    /// Monotonic simulation time, starting at one second.
-    pub now_ns: u64 = 1000000000
-}
-```
-
-### hero.capture.Harness.click
-
-Deliver a real pointer sequence through layout hit testing.
-
-```text
-pub fn Harness.click<A: ui.App<Msg>, Msg: std.Clone>(mut h: Harness<A, Msg>, path: str) -> bool
-```
-
-### hero.capture.Harness.find
-
-Find a presented rectangle by slash-separated key path.
-
-```text
-pub fn Harness.find<A, Msg>(h: Harness<A, Msg>, path: str) -> Option<ui.Rect>
-```
-
-### hero.capture.Harness.flags
-
-Resolve semantic state flags without a label allocation.
-
-```text
-pub fn Harness.flags<A, Msg>(h: Harness<A, Msg>, path: str) -> Option<u8>
-```
-
-### hero.capture.Harness.frame
-
-Step by a relative duration, including ordered input, without sleeping or allocating a display.
-
-```text
-pub fn Harness.frame<A: ui.App<Msg>, Msg: std.Clone + std.Storable>(mut h: Harness<A, Msg>, delta_ns: u64) -> ui.engine.FrameKind
-```
-
-### hero.capture.Harness.input
-
-Deliver an event through Blood's ordinary input path.
-
-```text
-pub fn Harness.input<A: ui.App<Msg>, Msg: std.Clone>(mut h: Harness<A, Msg>, move event: ui.Input)
-```
-
-### hero.capture.Harness.key
-
-Send a named key using the focused node and normal shortcut priority.
-
-```text
-pub fn Harness.key<A: ui.App<Msg>, Msg: std.Clone>(mut h: Harness<A, Msg>, key: ui.KeyIn)
-```
-
-### hero.capture.Harness.open
-
-Create a harness.
-
-```text
-pub fn Harness.open<A, Msg>(move model: A, width: f32, height: f32, dark: bool) -> Harness<A, Msg>
-```
-
-### hero.capture.Harness.redraw
-
-Force a rebuild at the current simulation time.
-
-```text
-pub fn Harness.redraw<A: ui.App<Msg>, Msg: std.Clone + std.Storable>(mut h: Harness<A, Msg>)
-```
-
-### hero.capture.Harness.settle
-
-Settle finite animation.
-
-```text
-pub fn Harness.settle<A: ui.App<Msg>, Msg: std.Clone + std.Storable>(mut h: Harness<A, Msg>, limit: u64) -> bool
-```
-
-### hero.capture.Harness.speak
-
-Resolve the spoken accessibility description from the committed semantic tree.
-
-```text
-pub fn Harness.speak<A, Msg>(h: Harness<A, Msg>, path: str) -> str
-```
-
 ### hero.capture.Options
 
 Common gallery and example arguments.
@@ -4218,22 +4126,6 @@ Run a gallery whose native chrome and keyboard focus ink track its model.
 
 ```text
 pub fn command_themed<A: ui.App<Msg>, Msg: std.Clone + std.Storable>( title: str, scenes: [str], dimensions: (str) -> Size, appearance: (A) -> Option<bool>, create: (Options) -> A ) -> u8 needs { ui.WindowHost, std.sys.Fs, std.sys.Env, std.sys.Process, std.sys.Stdio }
-```
-
-### hero.capture.id
-
-Derive a stable control identifier from slash-separated keys and #index segments.
-
-```text
-pub fn id(path: str) -> ui.Id
-```
-
-### hero.capture.reserve_motion
-
-Reserve native spring slots once for interactive controls, including interrupted overlay exits.
-
-```text
-pub fn reserve_motion<Msg>(mut scene: ui.Scene<Msg>)
 ```
 
 ### hero.capture.run
@@ -5828,6 +5720,119 @@ Rasterize the original SVG with pkg/svg for export or a cached window texture.
 
 ```text
 pub fn raster_icon(name: hero.theme.IconName, side_px: u64, tint: hero.core.RgbaColor) -> svg.Surface fails { svg.Error }
+```
+
+### hero.scene.Harness
+
+Own a model, its full scene and the headless renderer for repeatable input tests.
+
+```text
+pub struct Harness<A, Msg> {
+    /// Caller-owned state updated through ui.App.on.
+    pub model: A
+    /// Retained UI tree, routing, semantic projection and motion state.
+    pub scene: ui.Scene<Msg>
+    /// A zero-handle headless host for drawing.
+    pub window: ui.Window
+    /// Monotonic simulation time, starting at one second.
+    pub now_ns: u64 = 1000000000
+}
+```
+
+### hero.scene.Harness.click
+
+Deliver a real pointer sequence through layout hit testing.
+
+```text
+pub fn Harness.click<A: ui.App<Msg>, Msg: std.Clone>(mut h: Harness<A, Msg>, path: str) -> bool
+```
+
+### hero.scene.Harness.find
+
+Find a presented rectangle by slash-separated key path.
+
+```text
+pub fn Harness.find<A, Msg>(h: Harness<A, Msg>, path: str) -> Option<ui.Rect>
+```
+
+### hero.scene.Harness.flags
+
+Resolve semantic state flags without a label allocation.
+
+```text
+pub fn Harness.flags<A, Msg>(h: Harness<A, Msg>, path: str) -> Option<u8>
+```
+
+### hero.scene.Harness.frame
+
+Step by a relative duration, including ordered input, without sleeping or allocating a display.
+
+```text
+pub fn Harness.frame<A: ui.App<Msg>, Msg: std.Clone + std.Storable>(mut h: Harness<A, Msg>, delta_ns: u64) -> ui.engine.FrameKind
+```
+
+### hero.scene.Harness.input
+
+Deliver an event through Blood's ordinary input path.
+
+```text
+pub fn Harness.input<A: ui.App<Msg>, Msg: std.Clone>(mut h: Harness<A, Msg>, move event: ui.Input)
+```
+
+### hero.scene.Harness.key
+
+Send a named key using the focused node and normal shortcut priority.
+
+```text
+pub fn Harness.key<A: ui.App<Msg>, Msg: std.Clone>(mut h: Harness<A, Msg>, key: ui.KeyIn)
+```
+
+### hero.scene.Harness.open
+
+Create a harness.
+
+```text
+pub fn Harness.open<A, Msg>(move model: A, width: f32, height: f32, dark: bool) -> Harness<A, Msg>
+```
+
+### hero.scene.Harness.redraw
+
+Force a rebuild at the current simulation time.
+
+```text
+pub fn Harness.redraw<A: ui.App<Msg>, Msg: std.Clone + std.Storable>(mut h: Harness<A, Msg>)
+```
+
+### hero.scene.Harness.settle
+
+Settle finite animation.
+
+```text
+pub fn Harness.settle<A: ui.App<Msg>, Msg: std.Clone + std.Storable>(mut h: Harness<A, Msg>, limit: u64) -> bool
+```
+
+### hero.scene.Harness.speak
+
+Resolve the spoken accessibility description from the committed semantic tree.
+
+```text
+pub fn Harness.speak<A, Msg>(h: Harness<A, Msg>, path: str) -> str
+```
+
+### hero.scene.id
+
+Derive a stable control identifier from slash-separated keys and #index segments.
+
+```text
+pub fn id(path: str) -> ui.Id
+```
+
+### hero.scene.reserve_motion
+
+Reserve native spring slots once for interactive controls, including interrupted overlay exits.
+
+```text
+pub fn reserve_motion<Msg>(mut scene: ui.Scene<Msg>)
 ```
 
 ### hero.scroll_shadow

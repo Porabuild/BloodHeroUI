@@ -155,7 +155,7 @@ priv fn launch<A: ui.App<Msg>, Msg: std.Clone + std.Storable>(
     let scene = ui.Scene.open<Msg>(512, w, h)
     defer scene.close()
     scene.prefer(o.motion)
-    if !(o.motion is .Instant) { reserve_motion(mut scene) }
+    if !(o.motion is .Instant) { hero.scene.reserve_motion(mut scene) }
     if !o.offscreen() {
         if appearance(model).is_some() { interactive(mut sh, mut scene, mut model, appearance) }
         else { sh.run_app(mut scene, mut model, 1000) }

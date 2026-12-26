@@ -2,7 +2,7 @@ namespace theme_switch
 
 test "theme and palette changes survive unrelated updates and restore preserves appearance" {
     let model = create(hero.capture.Options { scene: "emerald" })
-    let h = hero.capture.Harness.open<Model, Msg>(move model, 640.0, 600.0, false)
+    let h = hero.scene.Harness.open<Model, Msg>(move model, 640.0, 600.0, false)
     h.redraw()
     let accent = h.model.theme.accent
     assert h.model.theme.preset == .Emerald

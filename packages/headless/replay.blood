@@ -29,25 +29,6 @@ priv struct Replay {
     y: f32 = 0.0
 }
 
-/// Derive a stable control identifier from slash-separated keys and #index segments.
-pub fn id(path: str) -> ui.Id {
-    let current = ui.Id.root()
-    let start: u64 = 0
-    while start < path.len() {
-        let end = path.find_from("/", start) ?? path.len()
-        let part = path[start..end]
-        if part.starts_with("#") {
-            let i = std.num.parse_u64(part[1..part.len()]) catch {
-                std.Malformed { .. } => return ui.Id.none()
-                std.Overflow { .. } => return ui.Id.none()
-            }
-            current = current.index(i)
-        } else { current = current.child(part) }
-        start = end + 1
-    }
-    current
-}
-
 priv fn named_key(name: str) -> ui.KeyIn fails { Error } {
     match name {
         "Tab" => .Tab, "Enter" => .Enter, "Space" => .Space, "Escape" => .Escape
@@ -86,7 +67,7 @@ priv fn read_script(o: Options) -> Replay needs { std.sys.Fs } fails { Error } {
 
 priv fn position<Msg>(scene: ui.Scene<Msg>, e: Event) -> (f32, f32) fails { Error } {
     if e.key.is_empty() { return (e.x, e.y) }
-    let .Some(box) = scene.rect_of(id(e.key)) else { fail Error { message: "No presented control at ${e.key}" } }
+    let .Some(box) = scene.rect_of(hero.scene.id(e.key)) else { fail Error { message: "No presented control at ${e.key}" } }
     (box.x + box.w * 0.5 + e.x, box.y + box.h * 0.5 + e.y)
 }
 
@@ -104,11 +85,11 @@ priv fn advance<A: ui.App<Msg>, Msg: std.Clone>(mut r: Replay, mut scene: ui.Sce
             "type" => scene.input(mut model, .Commit { text: e.text.clone() })
             "focus" => {
                 let _ = position(scene, e)?
-                scene.input(mut model, .Focus(id(e.key)))
+                scene.input(mut model, .Focus(hero.scene.id(e.key)))
             }
             "activate" => {
                 let _ = position(scene, e)?
-                scene.input(mut model, .Activate(id(e.key)))
+                scene.input(mut model, .Activate(hero.scene.id(e.key)))
             }
             "cancel" => {
                 scene.input(mut model, .Cancel)

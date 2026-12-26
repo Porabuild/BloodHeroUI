@@ -35,6 +35,7 @@ function Get-GalleryValue($field) { return $field.GetCurrentPattern([System.Wind
 
 function Test-GalleryScene([string]$scene, [scriptblock]$body) {
     $app = Start-Process -FilePath $gallery -ArgumentList @('--scene',$scene) -PassThru
+    $failure = $null
     try {
         $hwnd = Wait-GalleryState 'visible window' {
             $app.Refresh()
@@ -45,11 +46,23 @@ function Test-GalleryScene([string]$scene, [scriptblock]$body) {
         $window = [System.Windows.Automation.AutomationElement]::FromHandle($hwnd)
         if ($window.Current.ProcessId -ne $app.Id) { throw 'Wrong window' }
         & $body
+    } catch {
+        # A failed launch may have no window to close. Report the first
+        # failed assertion even when the process also needs cleanup.
+        $failure = $_
     } finally {
         if (-not $app.HasExited) { $null = $app.CloseMainWindow() }
-        if (-not $app.WaitForExit(5500)) { $app.Kill(); throw 'Unresponsive gallery' }
-        if ($app.ExitCode -ne 0) { throw "Nonzero window exit $($app.ExitCode)" }
+        $closed = $app.WaitForExit(5500)
+        if (-not $closed) {
+            $app.Kill()
+            $app.WaitForExit()
+        }
+        $code = $app.ExitCode
+        $app.Dispose()
     }
+    if ($failure) { throw $failure }
+    if (-not $closed) { throw "Unresponsive gallery in $scene" }
+    if ($code -ne 0) { throw "Nonzero window exit $code in $scene" }
 }
 
 Test-GalleryScene 'state:checkbox-states' {

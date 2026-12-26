@@ -78,6 +78,8 @@ pub fn main() -> u8 {
 
 Blood resolves qualified names without import statements. `hero.core.Color` describes intent. `hero.core.RgbaColor` holds linear color values. `hero.ink` converts them for the GPU without a second transfer function.
 
+For a pure library, a scene test, a capture-enabled app or a terminal pane, copy the corresponding [standalone manifest and example](docs/agents/installation.md). Blood checks both the permissions a downloaded package declares and the ones your application grants it.
+
 ## Packages
 
 | Path | Package | Use |
@@ -85,7 +87,8 @@ Blood resolves qualified names without import statements. `hero.core.Color` desc
 | `packages/core` | `hero.core` | Color math, Unicode filtering, validation, selection and civil dates. No system permissions. |
 | `packages/theme` | `hero.theme` | Typed tokens, six presets, sparse JSON and SVG data. No system permissions. |
 | `packages/components` | `hero` | Direct `ui.View` emission, native input, graphics, motion and accessibility |
-| `packages/headless` | `hero.capture` | Deterministic test harness, offscreen PNGs, motion traces and video |
+| `packages/scene` | `hero.scene` | Headless scene tests, stable paths and spring reservation. No filesystem, process or environment access |
+| `packages/headless` | `hero.capture` | Window entry points, offscreen PNGs, motion traces and video. Requires explicit host permissions |
 | `adapters/terminal` | `hero.terminal` | Optional terminal palette, isolated from the core and theme capability sets |
 | `gallery` | `gallery` | Desktop gallery and zero-import `ui.web` application |
 | `benchmarks` | `benchmarks` | Release measurements for six virtualized collection controls |

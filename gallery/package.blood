@@ -14,6 +14,7 @@ Package {
         Dep { name: "hero.core" }
         Dep { name: "hero.theme" }
         Dep { name: "hero" }
-        Dep { name: "hero.capture" }
+        Dep { name: "hero.scene" }
+        Dep { name: "hero.capture", caps: [.Env, .Fs, .Process, .Stdio] }
     ]
 }

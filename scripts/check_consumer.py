@@ -10,8 +10,20 @@ from argparse import ArgumentParser
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
+from installations import EXAMPLES, UPSTREAM, installation_guide, installations
+from PIL import Image, ImageChops
+
 ROOT = Path(__file__).resolve().parents[1]
-UPSTREAM = "https://github.com/Porabuild/BloodHeroUI.git"
+
+
+def verify_preview(path, size):
+    with Image.open(path) as image:
+        if image.format != "PNG" or image.size != size:
+            raise RuntimeError(f"Unexpected example output {path}")
+        frame = image.convert("RGB")
+        background = Image.new("RGB", size, frame.getpixel((0, 0)))
+        if not ImageChops.difference(frame, background).getbbox():
+            raise RuntimeError(f"Empty example output {path}")
 
 
 def consumer(*, published=False, build=True):
@@ -21,6 +33,12 @@ def consumer(*, published=False, build=True):
     tags = set(re.findall(r'tag: "([^"]+)"', package))
     if len(tags) != 1 or UPSTREAM not in package:
         raise ValueError("Example must pin one BloodHeroUI release")
+    tag = next(iter(tags))
+    cases = installations(tag)
+    if (ROOT / "docs/agents/installation.md").read_text(
+        encoding="utf-8"
+    ) != installation_guide(cases):
+        raise ValueError("Regenerate the installation guide with scripts/docs.py")
     with TemporaryDirectory(prefix="blood-consumer-") as tmp:
         base = Path(tmp).resolve()
         source = base / "upstream"
@@ -36,6 +54,7 @@ def consumer(*, published=False, build=True):
             # Exercise the Git source type and omit workspace privileges.
             source.mkdir()
             shutil.copytree(ROOT / "packages", source / "packages")
+            shutil.copytree(ROOT / "adapters", source / "adapters")
             shutil.copy2(ROOT / "workspace.blood", source)
 
             def git(*args):
@@ -57,9 +76,9 @@ def consumer(*, published=False, build=True):
                 )
 
             git("init", "--quiet", "--initial-branch=main")
-            git("add", "--", "packages", "workspace.blood")
+            git("add", "--", "packages", "adapters", "workspace.blood")
             git("commit", "--quiet", "-m", "Local package installation fixture")
-            git("tag", next(iter(tags)))
+            git("tag", tag)
             package = package.replace(UPSTREAM, source.as_uri())
             env["BLOOD_PKG_ALLOW_LOCAL"] = "1"
         app = base / "app"
@@ -92,6 +111,8 @@ def consumer(*, published=False, build=True):
             for entry in inspection("map", "--sig", "--docs", "hero.*")["sigs"]
             if entry["visibility"] == "pub"
         }
+        if inspection("lint")["count"]:
+            raise ValueError("Lint findings in the base application")
         reference = json.loads((ROOT / "docs/api.json").read_text(encoding="utf-8"))
         for component in reference["components"]:
             name = "hero." + component["function"]
@@ -121,6 +142,42 @@ def consumer(*, published=False, build=True):
             if not exe.is_file() or not exe.stat().st_size:
                 raise RuntimeError("No consumer binary")
             print(f"Consumer app built, {exe.stat().st_size} bytes")
+        # A workspace member can accept caller-provided effects which Blood
+        # checks again on a Git dependency. Install every tier independently.
+        for name, spec in cases.items():
+            app = base / name
+            app.mkdir()
+            manifest = spec["manifest"]
+            if not published:
+                manifest = manifest.replace(UPSTREAM, source.as_uri())
+            (app / "package.blood").write_text(manifest, encoding="utf-8")
+            (app / "main.blood").write_text(spec["program"], encoding="utf-8")
+            blood("pkg", "lock")
+            blood("pkg", "fetch", "--offline")
+            blood("load", ".")
+            blood("check")
+            blood("lint")
+            if inspection("lint")["count"]:
+                raise ValueError(f"Lint findings in standalone {name}")
+            if build:
+                exe = base / (name + "-app" + (".exe" if os.name == "nt" else ""))
+                blood("build", name + ".main", "-o", str(exe))
+                if name in EXAMPLES:
+                    scene, width, height = EXAMPLES[name]
+                    png = base / (name + ".png")
+                    subprocess.run(
+                        [exe, "--scene", scene, "--theme", "light", "--snap", png],
+                        cwd=app,
+                        env=env,
+                        check=True,
+                    )
+                    verify_preview(png, (width, height))
+                else:
+                    subprocess.run([exe], cwd=app, env=env, check=True)
+                print(
+                    f"Ran {name} as a standalone consumer, {exe.stat().st_size} bytes",
+                    flush=True,
+                )
         print(
             "Published package verified"
             if published

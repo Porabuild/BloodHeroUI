@@ -119,7 +119,7 @@ def main():
             for p in sorted(files.iterdir())
             if p.is_file() and p.suffix in (".blood", ".txt")
         }
-        if len(hashes) != 12:
+        if len(hashes) != 13:
             raise RuntimeError(
                 "Stage the four examples before generating the public text manifest"
             )

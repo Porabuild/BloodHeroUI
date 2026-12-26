@@ -59,10 +59,10 @@ impl ui.App<hero.PickerEvent> for Case {
     }
 }
 
-priv fn warm(name: str, count: u64, memo: bool) -> hero.capture.Harness<Case, hero.PickerEvent> {
+priv fn warm(name: str, count: u64, memo: bool) -> hero.scene.Harness<Case, hero.PickerEvent> {
     let model = fixture(name, count, false)
     if memo { model.revision = .Some(1) }
-    let h = hero.capture.Harness.open<Case, hero.PickerEvent>(move model, 726.0, 600.0, false)
+    let h = hero.scene.Harness.open<Case, hero.PickerEvent>(move model, 726.0, 600.0, false)
     h.redraw()
     h.redraw()
     move h

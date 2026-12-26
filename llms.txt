@@ -13,6 +13,11 @@ wrapper and wgpu-native prerequisites.
 Keep a stable key for each element. Read state in draw, emit messages to on,
 and update the model there. A local style ID expires at the next frame.
 
+For tests without OS capabilities, use hero.scene.Harness. Opt in to
+hero.capture for the native recorder and hero.terminal for terminal panes.
+Copy the manifest for that tier from docs/agents/installation.md or
+https://porabuild.com/bloodheroui/agent-files/installation.md
+
 ```blood
 Package {
     name: "sample_button"

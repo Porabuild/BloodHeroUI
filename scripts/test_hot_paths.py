@@ -171,6 +171,13 @@ class Regressions(unittest.TestCase):
             self.assertRegex(text, r"caps:\s*\[\s*\]")
         for manifest in (ROOT / "packages").rglob("package.blood"):
             self.assertNotRegex(manifest.read_text(), r"ui\.(desktop|inbox\.darwin)")
+        for package in ("components", "scene"):
+            manifest = (ROOT / "packages" / package / "package.blood").read_text()
+            self.assertRegex(manifest, r"caps:\s*\[\s*\]")
+            self.assertNotIn("hero.capture", manifest)
+        recorder = (ROOT / "packages/headless/package.blood").read_text()
+        self.assertIn("caps: [.Env, .Fs, .Process, .Stdio]", recorder)
+        self.assertIn('Dep { name: "hero.scene" }', recorder)
 
     def test_release_gates(self):
         steps = (ROOT / "scripts/ci/verify.py").read_text()
@@ -184,11 +191,13 @@ class Regressions(unittest.TestCase):
             "verify_measurements.py",
             "docs.py",
             "coverage.py",
+            "check_consumer.py",
             "linux/accessibility_smoke.py",
             "linux/notices.py",
             "linux/window_smoke.py",
         ):
             self.assertIn(gate, steps)
+        self.assertIn('"--published"', steps)
         workflows = sorted((ROOT / ".github/workflows").glob("*.y*ml"))
         self.assertIn("ci.yml", [file.name for file in workflows])
         for file in workflows:

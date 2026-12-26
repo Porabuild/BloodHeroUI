@@ -1,5 +1,5 @@
 /// Deterministic hostless testing without bringing up a native shell.
-namespace hero.capture
+namespace hero.scene
 
 /// Own a model, its full scene and the headless renderer for repeatable input tests.
 pub struct Harness<A, Msg> {
@@ -79,4 +79,23 @@ pub fn Harness.flags<A, Msg>(h: Harness<A, Msg>, path: str) -> Option<u8> {
 /// Send a named key using the focused node and normal shortcut priority.
 pub fn Harness.key<A: ui.App<Msg>, Msg: std.Clone>(mut h: Harness<A, Msg>, key: ui.KeyIn) {
     h.input(.Key { key })
+}
+
+/// Derive a stable control identifier from slash-separated keys and #index segments.
+pub fn id(path: str) -> ui.Id {
+    let current = ui.Id.root()
+    let start: u64 = 0
+    while start < path.len() {
+        let end = path.find_from("/", start) ?? path.len()
+        let part = path[start..end]
+        if part.starts_with("#") {
+            let i = std.num.parse_u64(part[1..part.len()]) catch {
+                std.Malformed { .. } => return ui.Id.none()
+                std.Overflow { .. } => return ui.Id.none()
+            }
+            current = current.index(i)
+        } else { current = current.child(part) }
+        start = end + 1
+    }
+    current
 }

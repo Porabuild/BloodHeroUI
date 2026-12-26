@@ -50,32 +50,32 @@ impl ui.App<FormMsg> for Editor {
     }
 }
 
-priv fn editor_harness() -> hero.capture.Harness<Editor, FormMsg> {
+priv fn editor_harness() -> hero.scene.Harness<Editor, FormMsg> {
     let model = Editor { theme: hero.theme.Theme.light(), notes: TextAreaState.new("") }
-    let h = hero.capture.Harness.open<Editor, FormMsg>(move model, 320.0, 620.0, false)
+    let h = hero.scene.Harness.open<Editor, FormMsg>(move model, 320.0, 620.0, false)
     h.redraw()
     move h
 }
 
 test "text input, paste, Escape, number keys and slider all route to their owners" {
     let h = editor_harness()
-    h.input(.Focus(hero.capture.id("form/name/edit")))
+    h.input(.Focus(hero.scene.id("form/name/edit")))
     h.input(.Commit { text: "Zoë" })
     assert h.model.name == "Zoë"
     h.redraw()
-    h.input(.Focus(hero.capture.id("form/code/edit")))
+    h.input(.Focus(hero.scene.id("form/code/edit")))
     h.input(.Commit { text: "42-98😎168" })
     assert h.model.code == "429816"
     h.redraw()
-    h.input(.Focus(hero.capture.id("form/find/edit")))
+    h.input(.Focus(hero.scene.id("form/find/edit")))
     h.key(.Escape)
     assert h.model.search.is_empty()
     h.redraw()
-    h.input(.Focus(hero.capture.id("form/number/edit")))
+    h.input(.Focus(hero.scene.id("form/number/edit")))
     h.key(.Up)
     assert h.model.number.value == 3.0
     h.redraw()
-    h.input(.Focus(hero.capture.id("form/volume/slider/action")))
+    h.input(.Focus(hero.scene.id("form/volume/slider/action")))
     h.key(.End)
     assert h.model.volume == 100.0
     h.redraw()
@@ -85,7 +85,7 @@ test "text input, paste, Escape, number keys and slider all route to their owner
 
 test "multiline selection, undo, redo and stale browser revisions are isolated" {
     let h = editor_harness()
-    h.input(.Focus(hero.capture.id("form/notes")))
+    h.input(.Focus(hero.scene.id("form/notes")))
     h.input(.Commit { text: "Hello" })
     h.redraw()
     h.key(.Enter)
@@ -114,7 +114,7 @@ test "pending buttons and disabled fields never dispatch" {
     assert h.speak("form/send/action").contains("Busy")
     assert h.speak("form/send/action").contains("dimmed")
     assert ((h.flags("form/send/action") ?? 0) & ui.DISABLED) != 0
-    h.input(.Focus(hero.capture.id("form/name/edit")))
+    h.input(.Focus(hero.scene.id("form/name/edit")))
     h.input(.Commit { text: "blocked" })
     assert h.model.name.is_empty()
 }

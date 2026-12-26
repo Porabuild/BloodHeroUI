@@ -32,25 +32,25 @@ priv fn list_model(n: u64) -> ListTest {
 }
 
 @budget(max_heap_allocs: 0)
-priv fn redraw_list(mut h: hero.capture.Harness<ListTest, ListEvent>) { h.redraw() }
+priv fn redraw_list(mut h: hero.scene.Harness<ListTest, ListEvent>) { h.redraw() }
 
 test "virtualized list roves past disabled rows, reveals endpoints and activates by keyboard" {
-    let h = hero.capture.Harness.open<ListTest, ListEvent>(list_model(1000), 360.0, 280.0, true)
+    let h = hero.scene.Harness.open<ListTest, ListEvent>(list_model(1000), 360.0, 280.0, true)
     h.redraw()
     assert h.scene.node_count() < 60
     assert h.find("list/rows/#0").is_some()
     assert h.find("list/rows/#999").is_none()
     h.key(.Tab)
-    assert h.scene.focused() == hero.capture.id("list/rows/#0")
+    assert h.scene.focused() == hero.scene.id("list/rows/#0")
     h.key(.Down)
     let _ = h.frame(16666667)
     assert h.model.data.active() == .Some(2)
-    assert h.scene.focused() == hero.capture.id("list/rows/#2")
+    assert h.scene.focused() == hero.scene.id("list/rows/#2")
     assert h.model.data.selected.contains("key-2")
     h.key(.End)
     let _ = h.frame(16666667)
     assert h.find("list/rows/#999").is_some()
-    assert h.scene.focused() == hero.capture.id("list/rows/#999")
+    assert h.scene.focused() == hero.scene.id("list/rows/#999")
     assert h.model.data.selected.contains("key-999")
     h.key(.Enter)
     let _ = h.frame(16666667)
@@ -59,7 +59,7 @@ test "virtualized list roves past disabled rows, reveals endpoints and activates
 }
 
 test "virtualized list wheel and filtered selection survive projection changes" {
-    let h = hero.capture.Harness.open<ListTest, ListEvent>(list_model(1000), 360.0, 280.0, true)
+    let h = hero.scene.Harness.open<ListTest, ListEvent>(list_model(1000), 360.0, 280.0, true)
     h.redraw()
     h.input(.Wheel { x: 40.0, y: 30.0, dy: 400.0 })
     let _ = h.frame(16666667)
@@ -81,7 +81,7 @@ test "virtualized list wheel and filtered selection survive projection changes" 
 }
 
 test "table and list steady frames stay allocation free with and without revision caching" {
-    let h = hero.capture.Harness.open<ListTest, ListEvent>(list_model(1000), 360.0, 280.0, true)
+    let h = hero.scene.Harness.open<ListTest, ListEvent>(list_model(1000), 360.0, 280.0, true)
     for i in 0..4 {
         h.model.table = i >= 2
         h.model.cache = if i % 2 == 0 { .None } else { .Some(i) }

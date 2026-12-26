@@ -2,13 +2,13 @@
 
 Pin the compiler with `workspace.blood`. A typical shell uses `export BLOOD_DB="$(mktemp -d)/store" BLOOD_JOBS=3 BLOOD_THREADS=3`. Keep that directory for the session. Fetch packages once with `blood pkg fetch` and bind the workspace with `blood load .`.
 
-Components live in `hero`. Use `hero.core` for data and math, `hero.theme` for tokens, `hero.capture` for rendering tools and `hero.terminal` for the optional pane adapter. Git dependencies must own the namespaces they declare. Core and theme have empty capability sets. The component package depends on Blood's UI runtime. The headless library requests effects from its caller. Only executable entry points provide the OS and window layers. Keep PTY, HTTP and transport grants on the optional terminal path.
+Components live in `hero`. Use `hero.core` for data and math, `hero.theme` for tokens, `hero.scene` for headless tests, `hero.capture` for recording and `hero.terminal` for the optional pane adapter. Git dependencies must own the namespaces they declare. Core and theme need neither FFI nor OS capabilities. Only executable entry points provide the OS and window layers. Keep PTY, HTTP and transport grants on the optional terminal path. See [installation](installation.md) for the corresponding Git manifests.
 
 ## Change and verify
 
 - For a source change, run `blood test --guard path/to/file_tests.blood` and the corresponding `blood check` and `blood lint` targets.
 - For dates, filtering or color math, add seeded property cases and run `python3 scripts/fuzz.py --cases 512`. The native guard and VM tape provider are separate compiler modes.
-- For a dependency change, run `python3 scripts/check_consumer.py` to install the README as an external Git dependency.
+- For a dependency change, run `python3 scripts/check_consumer.py` to install each tier from Git into an unrelated directory. Add `--published` to verify the remote tag after release.
 - For public APIs, document the declaration, fields and defaults. Update `scripts/snippets.py` and `docs/catalog.json` if the call shape changes. Regenerate with `python3 scripts/docs.py` and run `python3 scripts/docs.py --check --link`.
 - For tokens, edit `scripts/theme_tokens.py` and regenerate. For icons, regenerate from `assets/lucide` with `scripts/sync_lucide.py`. Preserve notices and verify both generators with `--check`.
 - For the gallery, edit its demos and update `scripts/scenes.py` before regenerating. Check the entire binary registry against the declared scenes.
