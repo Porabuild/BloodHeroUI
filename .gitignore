@@ -1,0 +1,8 @@
+.blood/
+tmp/
+.tmp/
+*.exe
+*.dylib
+*.so
+*.a
+.DS_Store
