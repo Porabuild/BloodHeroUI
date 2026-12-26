@@ -79,7 +79,7 @@ priv fn demo_command_palette(s: Model, mut v: ui.View<Msg>) {
 
 priv fn picker_box(s: Model, mut v: ui.View<Msg>, name: str) -> hero.Picker {
     let wide = s.part == "select" && (s.mode == .State || s.mode == .Shell)
-    let w: f32 = if s.part == "dropdown" && !s.menu.overlay.open { 122.0 } else { 256.0 }
+    let w: f32 = if s.part == "dropdown" { 116.0 } else { 256.0 }
     let x = std.f32.max(0.0, (v.width() - w) * 0.5)
     let y = if s.mode == .Shell { v.height() * 0.46 } else if s.menu.overlay.open || focused(s) { if name.is_empty() { 24.0 } else { 44.0 } } else { v.height() * 0.5 - 8.0 }
     if !name.is_empty() {
@@ -87,7 +87,7 @@ priv fn picker_box(s: Model, mut v: ui.View<Msg>, name: str) -> hero.Picker {
             hero.label(mut v, "name", name, false, s.theme)
         }
     }
-    hero.Picker { width: w, anchor: .Some(ui.Rect.new(x, y, w, 36.0)), rows: 5, row_height: if wide { 54.0 } else { 40.0 }, disabled: s.disabled, invalid: s.invalid }
+    hero.Picker { width: w, menu_width: if s.part == "dropdown" { 240.0 } else { 0.0 }, anchor: .Some(ui.Rect.new(x, y, w, 36.0)), rows: 5, row_height: if wide { 54.0 } else { 40.0 }, disabled: s.disabled, invalid: s.invalid }
 }
 
 priv fn demo_select(s: Model, mut v: ui.View<Msg>) {

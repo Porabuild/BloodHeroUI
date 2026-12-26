@@ -239,7 +239,7 @@ test "horizontal and vertical tab sets keep independent focus, markers and keybo
     let .Some(item) = h.find("$rail/items/#2") else { assert false
         return }
     assert marker.w == 2.0 && marker.h == item.h && marker.y == item.y
-    assert marker.x + marker.w == item.x + item.w
+    assert marker.x == item.x
     h.key(.Down)
     let _ = h.frame(8333333)
     h.key(.Down)
@@ -550,4 +550,158 @@ test "macOS titlebar space survives navigation and never changes offscreen captu
     assert h.model.leading == 70.0
     let snapshot = hero.capture.Options { snap: "overview.png" }
     assert snapshot.control_area().w == 0.0
+}
+
+test "link hover color stays readable and button never zooms on hover" {
+    for dark in [false, true] {
+        let t = if dark { hero.theme.Theme.dark() } else { hero.theme.Theme.light() }
+        let b = stage("focused:breadcrumbs", dark)
+        let .Some(link_id) = b.find("root/stage/crumbs/#1/link/action") else {
+            assert false
+            return
+        }
+        assert link_id.w > 0.0
+        if b.scene.slab.shown.find(hero.scene.id("root/stage/crumbs/#1/link/action")) is .Some(idx) {
+            assert b.scene.slab.shown.style[idx].hover_color == .Some(hero.ink(t.foreground))
+        } else { assert false }
+        let h = stage("focused:button", dark)
+        let btn = hero.scene.id("root/stage/variants/#0/Primary/action")
+        h.input(.Move { x: 1.0, y: 1.0 })
+        let .Some(rest) = h.find("root/stage/variants/#0/Primary/action") else {
+            assert false
+            return
+        }
+        h.input(.Move { x: rest.x + rest.w * 0.5, y: rest.y + rest.h * 0.5 })
+        assert h.settle(60)
+        let .Some(hovered) = h.find("root/stage/variants/#0/Primary/action") else {
+            assert false
+            return
+        }
+        assert (hovered.w - rest.w).abs() < 0.01
+        assert (hovered.h - rest.h).abs() < 0.01
+        assert btn.bits != 0
+        assert hero.core.contrast(t.muted, t.background) >= 3.0
+        assert hero.core.contrast(t.foreground, t.background) >= 10.0
+    }
+}
+
+test "default progress controls remain distinct from their track fill" {
+    for dark in [false, true] {
+        let t = if dark { hero.theme.Theme.dark() } else { hero.theme.Theme.light() }
+        assert t.default_foreground != t.default
+        assert hero.core.contrast(t.default_foreground, t.default) >= 4.5
+    }
+}
+
+test "hover card and tooltip do not trap Tab focus or steal focus on pointer leave" {
+    let tip = stage("tile:tooltip", false)
+    tip.key(.Tab)
+    assert tip.scene.focused() == hero.scene.id("root/stage/hints/top/action")
+    tip.key(.Tab)
+    let _ = tip.frame(8333333)
+    assert tip.scene.focused() == hero.scene.id("root/stage/hints/bottom/action")
+
+    let ov = stage("focused:hovercard", false)
+    ov.redraw()
+    let .Some(hover_rect) = ov.find("root/stage/hover/action") else { assert false
+        return }
+    ov.input(.Move { x: hover_rect.x + hover_rect.w * 0.5, y: hover_rect.y + hover_rect.h * 0.5 })
+    let _ = ov.frame(8333333)
+    assert ov.model.popup == .Hover && !ov.model.layer.open
+    ov.input(.Move { x: 1.0, y: 1.0 })
+    let _ = ov.frame(8333333)
+    assert ov.model.popup == .None
+    assert ov.scene.focused().is_none()
+}
+
+test "state picker scenes keep trigger scope and restore focus on Escape" {
+    for scene in ["state:combobox-open", "state:dropdown-open"] {
+        let h = stage(scene, false)
+        let part = if scene == "state:combobox-open" { "combo" } else { "dropdown" }
+        let trigger = hero.scene.id("root/stage/$part/picker/field/control/action")
+        h.input(.Focus(trigger))
+        let _ = h.frame(8333333)
+        h.key(.Escape)
+        assert h.settle(240)
+        assert !h.model.menu.overlay.open
+        assert h.scene.focused() == trigger
+    }
+}
+
+priv struct ParityShowcase {
+    theme: hero.theme.Theme
+    expanded: hero.core.SelectedKeys
+    ghost_preview: hero.core.Interaction = .Rest
+}
+
+impl ui.App<u64> for ParityShowcase {
+    fn draw(s: ParityShowcase, mut v: ui.View<u64>) {
+        let rtl_box = ui.Style { direction: .RightToLeft }
+        v.col("root", ui.Box { gap: 8.0 }) { mut v =>
+            v.row("rtl", ui.Box { style: v.style(rtl_box) }) { mut v =>
+                let crumbs: [hero.Item; 2] = [hero.Item { key: "h", label: "Home", icon: .Some(.House) }, hero.Item { key: "c", label: "Page" }]
+                hero.breadcrumbs(mut v, "crumbs", crumbs, s.theme) { i => i }
+            }
+            v.col("narrow", ui.Box { w: .Fixed(310.0) }) { mut v =>
+                let qs: [hero.Item; 2] = [
+                    hero.Item { key: "a", label: "Q1", detail: "A native component library for Blood and pkg/ui." }
+                    hero.Item { key: "b", label: "Q2", detail: "Line 1\nLine 2\nLine 3" }
+                ]
+                hero.accordion(mut v, "acc", qs, s.expanded, s.theme, hero.Disclosure { width: 310.0 }) { i => i }
+            }
+            hero.toggle_button(mut v, "ghost", "Ghost", false, s.theme, hero.Button { variant: .Ghost, preview: s.ghost_preview }, 0)
+            hero.text(mut v, "t12", "12", s.theme, hero.Text { size: 12.0 })
+            hero.text(mut v, "t16", "16", s.theme, hero.Text { size: 16.0 })
+            hero.text(mut v, "t17", "17", s.theme, hero.Text { size: 17.0 })
+            hero.avatar(mut v, "av", "ada lovelace", s.theme, hero.Avatar { color: .Accent, soft: true })
+            hero.scroll_shadow_on(mut v, "ss", ui.Size { w: 120.0, h: 80.0 }, 20.0, s.theme.surface, .Both) { mut v =>
+                hero.text(mut v, "row", "Content", s.theme, hero.Text {})
+            }
+            hero.button(mut v, "exp", "Menu", s.theme, hero.Button { expanded: true, preview: .Pressed }, 0)
+        }
+    }
+    fn on(mut _s: ParityShowcase, _m: u64, mut _cmds: ui.Cmds<u64>) {}
+}
+
+test "RTL breadcrumb icon, narrow multiline accordion, ghost toggle, text leading, soft avatar, scroll fade and expanded button" {
+    let t = hero.theme.Theme.light()
+    let expanded = hero.core.SelectedKeys.from_keys(["a", "b"], .Multiple)
+    let h = hero.scene.Harness.open<ParityShowcase, u64>(ParityShowcase { theme: t.clone(), expanded: move expanded }, 624.0, 560.0, false)
+    h.redraw()
+    let .Some(crumb) = h.find("root/rtl/crumbs/#0/link/action") else { assert false
+        return }
+    let .Some(icon) = h.find("root/rtl/crumbs/#0/link/lead/icon") else { assert false
+        return }
+    assert icon.x >= crumb.x + crumb.w - 16.5
+
+    for idx in [0u64, 1] {
+        let .Some(vp) = h.find("root/narrow/acc/#$idx/section/viewport") else { assert false
+            return }
+        let .Some(det) = h.find("root/narrow/acc/#$idx/section/viewport/body/detail") else { assert false
+            return }
+        assert vp.h >= det.h + 15.0
+    }
+
+    h.model.ghost_preview = .Hover
+    h.redraw()
+    let _ = h.settle(240)
+    let expected = hero.ink(hero.for_blend(t.default, t.surface))
+    if h.scene.slab.shown.find(hero.scene.id("root/ghost")) is .Some(i) {
+        assert h.scene.slab.shown.style[i].bg == .Some(expected)
+        assert h.scene.slab.shown.style[i].pressed_bg == .Some(expected)
+    } else { assert false }
+
+    let .Some(r16) = h.find("root/t16") else { assert false
+        return }
+    let .Some(r17) = h.find("root/t17") else { assert false
+        return }
+    assert r17.h >= r16.h
+    if h.scene.slab.shown.find(hero.scene.id("root/av")) is .Some(i) {
+        assert h.scene.slab.shown.style[i].bg == .Some(hero.ink(hero.for_blend(t.soft(.Accent, false), t.surface)))
+    } else { assert false }
+    assert h.find("root/ss/fade/start").is_some()
+    assert h.find("root/ss/fade/end").is_some()
+    if h.scene.slab.shown.find(hero.scene.id("root/exp")) is .Some(i) {
+        assert h.scene.slab.shown.style[i].scale == 1.0
+    } else { assert false }
 }

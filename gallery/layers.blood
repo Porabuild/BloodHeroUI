@@ -18,7 +18,7 @@ priv fn draw_layer(s: Model, mut v: ui.View<Msg>) {
         .None => ()
         .Modal => {
             let tile = is_tile(s)
-            let panel = hero.Panel { padding: 24.0, gap: 16.0, backdrop, header_icon: if tile { .Some(.Mail) } else { .None } }
+            let panel = hero.Panel { width: 448.0, padding: 24.0, gap: 16.0, backdrop, header_icon: if tile { .Some(.Mail) } else { .None } }
             hero.modal(mut v, "dialog", if tile { "" } else { "Edit workspace settings" }, t, panel, .Close) { mut v =>
                 if tile {
                     hero.card_title(mut v, "Create account", t)
@@ -35,7 +35,7 @@ priv fn draw_layer(s: Model, mut v: ui.View<Msg>) {
             hero.alert_dialog(mut v, "dialog", t, alert, .Close, .Confirm)
         }
         .Drawer => {
-            hero.drawer(mut v, "dialog", "Settings", s.side, t, hero.Panel { backdrop, width: if is_tile(s) { 380.0 } else { 390.0 } }, .Close) { mut v =>
+            hero.drawer(mut v, "dialog", "Settings", s.side, t, hero.Panel { width: 384.0, backdrop }, .Close) { mut v =>
                 hero.text(mut v, "intro", if is_tile(s) { "Panel content goes here." } else { "Workspace preferences" }, t, hero.Text { muted: true })
                 if !is_tile(s) { hero.switch(mut v, "switch", "Notifications", s.flags[0], t, hero.Choice {}, .Flag(0)) }
                 v.spacer("space", .Hug, .Fill)
@@ -43,7 +43,7 @@ priv fn draw_layer(s: Model, mut v: ui.View<Msg>) {
             }
         }
         .Popover => {
-            let spec = hero.Popover { anchor, placement: .Bottom, width: 270.0, height: 110.0, padding: 14.0 }
+            let spec = hero.Popover { anchor, placement: .Bottom, width: 270.0, height: 120.0 }
             hero.popover(mut v, "popover", t, spec, .Close) { mut v =>
                 hero.card_title(mut v, "Quick note", t)
                 hero.card_description(mut v, "Popovers are anchored to their trigger.", t)

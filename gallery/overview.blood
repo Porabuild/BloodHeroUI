@@ -2,14 +2,15 @@
 namespace gallery
 
 priv fn stat(mut v: ui.View<Msg>, key: str, heading: str, icon: hero.theme.IconName, count: str, detail: str, t: hero.theme.Theme) {
-    let layout = ui.Box { h: .Fixed(128.0), pad: ui.Insets.all(16.0), gap: 6.0 }
-    hero.surface(mut v, key, t, .Secondary, layout) { mut v =>
-        v.row("caption", ui.Box { align: .Center, justify: .SpaceBetween }) { mut v =>
-            note(mut v, "name", heading, t)
-            hero.hero_icon(mut v, "glyph", icon, 16.0, t.accent, "")
+    hero.card(mut v, key, t, hero.Card { gap: 6.0, padding: 16.0 }) { mut v =>
+        v.col("body", ui.Box { h: .Fixed(96.0), gap: 6.0 }) { mut v =>
+            v.row("caption", ui.Box { align: .Center, justify: .SpaceBetween }) { mut v =>
+                note(mut v, "name", heading, t)
+                hero.hero_icon(mut v, "glyph", icon, 16.0, t.accent, "")
+            }
+            hero.heading(mut v, "value", count, t, .H3)
+            hero.text(mut v, "detail", detail, t, hero.Text { muted: true, width: .Fill, size: 13.0 })
         }
-        hero.heading(mut v, "value", count, t, .H3)
-        hero.text(mut v, "detail", detail, t, hero.Text { muted: true, width: .Fill, size: 13.0 })
     }
 }
 
@@ -38,7 +39,7 @@ priv fn overview(s: Model, mut v: ui.View<Msg>) {
         stat(mut v, "icons", "Lucide icons", .Sparkles, "245", "Embedded vector paths.", t)
         if !narrow {
             stat(mut v, "scenes", "Gallery scenes", .Layers, "182", "One shared gallery.", t)
-            stat(mut v, "presets", "OKLCH presets", .Palette, "7", "Light and dark modes.", t)
+            stat(mut v, "presets", "OKLCH presets", .Palette, "7", if s.branded { "5 in bar · 7 total." } else { "4 in bar · 7 total." }, t)
         }
     }
     hero.card(mut v, "preview", t, hero.Card { gap: 14.0 }) { mut v =>

@@ -150,3 +150,36 @@ test "interrupted overlays and accordion discard exit ghosts and finish with wor
         assert !h.scene.wants_frame()
     }
 }
+
+priv struct IndeterminateTest {
+    mounted: bool = true
+    theme: hero.theme.Theme
+}
+
+impl ui.App<u8> for IndeterminateTest {
+    fn draw(s: IndeterminateTest, mut v: ui.View<u8>) {
+        if s.mounted {
+            hero.progress_circle(mut v, "pc", "Busy", 0.0, s.theme, hero.ProgressCircle { indeterminate: true })
+        }
+    }
+    fn on(mut _s: IndeterminateTest, _m: u8, mut _cmds: ui.Cmds<u8>) {}
+}
+
+test "indeterminate progress circle wakes in full motion only and stops on unmount" {
+    let h = hero.scene.Harness.open<IndeterminateTest, u8>(IndeterminateTest { theme: hero.theme.Theme.dark() }, 120.0, 120.0, true)
+    h.redraw()
+    assert h.scene.wants_frame_now()
+    for pref in [ui.MotionPref.Reduced, .Instant] {
+        h.scene.prefer(pref)
+        h.redraw()
+        assert h.settle(240)
+        assert !h.scene.wants_frame()
+    }
+    h.scene.prefer(.Full)
+    h.redraw()
+    assert h.scene.wants_frame_now()
+    h.model.mounted = false
+    h.redraw()
+    assert !h.scene.wants_frame_now()
+    assert h.frame(16666667) is .Idle
+}

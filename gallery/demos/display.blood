@@ -88,7 +88,8 @@ priv fn demo_progress_circle(s: Model, mut v: ui.View<Msg>) {
 priv fn demo_scroll_shadow(s: Model, mut v: ui.View<Msg>) {
     let tile = is_tile(s)
     let size = ui.Size { w: if tile { 140.0 } else { 360.0 }, h: if tile { 180.0 } else { 240.0 } }
-    hero.scroll_shadow(mut v, "shadow", s.theme, size, 36.0) { mut v =>
+    let ground = if s.mode == .Shell { s.theme.surface } else { s.theme.background }
+    hero.scroll_shadow_on(mut v, "shadow", size, 40.0, ground, .Bottom) { mut v =>
         let st = v.style(ui.Style { text_trim: .Cap, color: .Some(hero.ink(s.theme.foreground)), font: ui.Font { size_pt: 14.0 } })
         for i in 1..=14 {
             let item = if tile { "Row $i of fourteen" } else { "Scrollable entry #$i" }
