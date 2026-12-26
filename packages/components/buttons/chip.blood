@@ -28,11 +28,15 @@ pub fn chip<Msg>(mut v: ui.View<Msg>, key: str, label: str, t: hero.theme.Theme,
         .Primary => (role.color, role.foreground), .Secondary => (t.default, soft)
         .Tertiary => (clear(), soft), .Soft => (t.soft(spec.color, false), soft)
     }
-    let height = control_height(spec.size) - (if spec.size == .Sm { 10.0 } else { 12.0 })
+    let height: f32 = match spec.size { .Sm => 20.0, .Md => 24.0, .Lg => 28.0 }
+    let pad_x: f32 = match spec.size { .Sm => 4.0, .Md => 8.0, .Lg => 12.0 }
+    let font_size: f32 = if spec.size == .Lg { t.font_sm } else { t.font_xs }
+    let icon_side: f32 = if spec.size == .Sm { 12.0 } else { 14.0 }
     let st = ui.Style { opacity: opacity(t, spec.disabled), ..rounded(for_blend(bg, t.surface)) }
-    v.row(key, ui.Box { w: .Hug, h: .Fixed(height), align: .Center, gap: 4.0, pad: ui.Insets.xy(8.0, 0.0), style: v.style(st) }) { mut v =>
-        if spec.icon is .Some(icon) { hero_icon(mut v, "icon", icon, height - 10.0, fg, "") }
-        caption(mut v, "label", label, fg, control_font(t, spec.size), ui.FACE_MEDIUM)
+    let text_style = v.style(cap_label_style(fg, font_size, ui.FACE_MEDIUM))
+    v.row(key, ui.Box { w: .Hug, h: .Fixed(height), align: .Center, gap: 2.0, pad: ui.Insets.xy(pad_x, 0.0), style: v.style(st) }) { mut v =>
+        if spec.icon is .Some(icon) { hero_icon(mut v, "icon", icon, icon_side, fg, "") }
+        v.text("label", label, text_style)
     }
     v.describe(disabled_flag(spec.disabled), label)
 }
@@ -41,13 +45,15 @@ pub fn chip<Msg>(mut v: ui.View<Msg>, key: str, label: str, t: hero.theme.Theme,
 pub fn badge<Msg>(mut v: ui.View<Msg>, key: str, value: str, t: hero.theme.Theme, color: hero.core.Color, body: (mut ui.View<Msg>) -> ()) {
     let role = t.role(color)
     let dot = value.is_empty()
-    let height: f32 = if dot { 12.0 } else { 20.0 }
-    let style = rounded(role.color).with_border(2.0, ink(t.background))
+    let height: f32 = if dot { 10.0 } else { 20.0 }
+    let anchor = height * 0.25
+    let style = rounded(role.color).with_border(1.5, ink(t.background))
+    let text_style = cap_label_style(role.foreground, 11.0, ui.FACE_MEDIUM)
     v.stack(key, ui.Box { w: .Hug }) { mut v =>
-        v.row("base", ui.Box { w: .Hug, pad: ui.Insets { top: 6.0, right: 6.0 } }) { mut v => body(mut v) }
+        v.row("base", ui.Box { w: .Hug, pad: ui.Insets { top: anchor, right: anchor } }) { mut v => body(mut v) }
         v.row("top", ui.Box { justify: .End }) { mut v =>
             v.row("count", ui.Box { w: .Hug, min_w: height, h: .Fixed(height), align: .Center, justify: .Center, pad: ui.Insets.xy(if dot { 0.0 } else { 6.0 }, 0.0), style: v.style(style) }) { mut v =>
-                if !dot { caption(mut v, "label", value, role.foreground, 11.0, ui.FACE_SEMIBOLD) }
+                if !dot { v.text("label", value, v.style(text_style)) }
             }
             v.describe(ui.READ_ONLY, if dot { "New activity" } else { value })
         }

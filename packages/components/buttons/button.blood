@@ -32,20 +32,20 @@ pub struct Button {
     pub icon_only: bool = false
     /// Stretch to the available width. Default false.
     pub full_width: bool = false
+    /// Keep scale steady while an owned overlay is expanded. Default false.
+    pub expanded: bool = false
 }
 
 priv fn action_colors(t: hero.theme.Theme, spec: Button) -> (hero.core.RgbaColor, hero.core.RgbaColor, hero.core.RgbaColor, hero.core.RgbaColor) {
     let c = if spec.variant == .Danger || spec.variant == .DangerSoft { hero.core.Color.Danger } else { spec.color }
     let r = t.role(c)
-    let neutral_pressed = hero.core.mix_oklab(t.default, t.default_foreground, 0.10)
     match spec.variant {
-        .Primary => (r.color, r.foreground, t.hover(c), hero.core.mix_oklab(r.color, hero.core.RgbaColor {}, 0.14))
-        .Secondary => (t.default, t.soft_foreground(c), t.hover(.Default), neutral_pressed)
-        .Tertiary => (t.default, t.foreground, t.hover(.Default), neutral_pressed)
+        .Primary | .Danger => (r.color, r.foreground, t.hover(c), t.pressed(c))
+        .Secondary => (t.default, t.soft_foreground(c), t.hover(.Default), t.pressed(.Default))
+        .Tertiary => (t.default, t.foreground, t.hover(.Default), t.pressed(.Default))
         .Outline => (clear(), t.default_foreground, t.soft(.Default, true), t.default)
-        .Ghost => (clear(), t.default_foreground, t.default, neutral_pressed)
-        .Danger => (r.color, r.foreground, t.hover(c), hero.core.mix_oklab(r.color, hero.core.RgbaColor {}, 0.14))
-        .DangerSoft => (t.soft(c, false), t.soft_foreground(c), t.soft(c, true), hero.core.soft_mix(r.color, 0.30))
+        .Ghost => (clear(), t.default_foreground, t.default, t.pressed(.Default))
+        .DangerSoft => (t.soft(c, false), t.soft_foreground(c), t.soft(c, true), t.soft(c, true))
     }
 }
 
@@ -59,15 +59,18 @@ pub fn button_with_target<Msg>(mut v: ui.View<Msg>, key: str, label: str, t: her
     let (fill, fg, hover, down) = action_colors(t, spec)
     let h = control_height(spec.size)
     let size = control_font(t, spec.size)
-    let side = size + 2.0
+    let side: f32 = if spec.size == .Lg { 18.0 } else { 16.0 }
     let has_icon = spec.pending || spec.icon.is_some()
     let only = spec.icon_only && has_icon
     let padding: f32 = match spec.size { .Sm => 12.0, .Md => 16.0, .Lg => 20.0 }
     let blocked = spec.disabled || spec.pending
-    let space = if has_icon && !only { side + 6.0 } else { 0.0 }
+    let space = if has_icon && !only { side + 8.0 } else { 0.0 }
     let tint = opacity(t, spec.disabled)
     let width: ui.Sizing = if only { .Fixed(h) } else if spec.full_width { .Fill } else { .Hug }
-    let bg = match spec.preview { .Hover => hover, .Pressed => down, _ => fill }
+    let rest_bg = for_blend(fill, t.surface)
+    let hover_fill = for_blend(hover, t.surface)
+    let down_fill = for_blend(down, t.surface)
+    let bg = match spec.preview { .Hover => hover_fill, .Pressed => down_fill, _ => rest_bg }
     let focus = spec.preview == .Focus && !blocked
     let owner = v.scope_id().child(key).child("action")
     let radius = if spec.radius == .Full { h * 0.5 } else { t.corner(spec.radius) }
@@ -83,17 +86,16 @@ pub fn button_with_target<Msg>(mut v: ui.View<Msg>, key: str, label: str, t: her
         font: font(size, ui.FACE_MEDIUM)
         pad: ui.Insets { left: if only { 0.0 } else if spec.trailing { padding } else { padding + space },
             right: if only { 0.0 } else if spec.trailing { padding + space } else { padding }, top: 0.0, bottom: 0.0 }
-        color: .Some(if only { ui.Color.clear() } else { ink(fg) }), bg: .Some(ink(for_blend(bg, t.surface)))
+        color: .Some(if only { ui.Color.clear() } else { ink(fg) }), bg: .Some(ink(bg))
         border: .Some(ink(t.border)), border_w: if spec.variant == .Outline { t.border_width } else { 0.0 }
         focus_for: owner
         radius, radii
-        hover_bg: .Some(ink(if blocked { fill } else { hover })), pressed_bg: .Some(ink(if blocked { fill } else { down }))
+        hover_bg: .Some(ink(if blocked { rest_bg } else { hover_fill })), pressed_bg: .Some(ink(if blocked { rest_bg } else { down_fill }))
         opacity: tint, text_trim: .Cap, text_align: .Some(.Center), transition: .Curve(ui.motion.SNAP.enter)
     }
-    let over = !blocked && v.is_hovered(owner)
-    let target: f32 = if blocked || spec.edge != .Alone || !continuous(v) { 1.0 }
-        else if spec.preview == .Pressed { 0.965 }
-        else if spec.preview == .Hover || over { 1.018 } else { 1.0 }
+    let target: f32 = if !blocked && !spec.expanded && spec.edge == .Alone && continuous(v) && spec.preview == .Pressed {
+        press_scale(spec.size)
+    } else { 1.0 }
     let zoom = v.spring(key, target, ui.motion.SNAP)
     let outset = if focus { t.ring_offset + 2.0 } else { 0.0 }
     let wrapper = if focus { ui.Style { radius: radius + outset, border_w: 2.0, border: .Some(ink(t.focus)), scale: zoom } }
@@ -115,16 +117,43 @@ pub fn button_with_target<Msg>(mut v: ui.View<Msg>, key: str, label: str, t: her
     }
 }
 
-/// Named close action with a Lucide X and a compact target.
+priv fn icon_action<Msg>(
+    mut v: ui.View<Msg>, key: str, label: str, w: f32, h: f32, style: ui.Style,
+    icon: hero.theme.IconName, icon_size: f32, icon_tint: hero.core.RgbaColor,
+    move press: Msg, bind: (mut ui.View<Msg>) -> ()
+) {
+    v.stack(key, ui.Box { w: .Fixed(w), h: .Fixed(h) }) { mut v =>
+        v.button_box("action", label, .Fill, .Fill, v.style(style), move press)
+        bind(mut v)
+        v.row("mark", ui.Box { h: .Fill, align: .Center, justify: .Center }) { mut v =>
+            v.decorative()
+            hero_icon(mut v, "icon", icon, icon_size, icon_tint, "")
+        }
+    }
+}
+
+/// Named close action with a Lucide X and a compact 24x24 circular target.
 pub fn close_button<Msg>(mut v: ui.View<Msg>, key: str, label: str, t: hero.theme.Theme, move press: Msg) {
-    button(mut v, key, if label.is_empty() { "Close" } else { label }, t,
-        Button { variant: .Tertiary, size: .Sm, icon: .Some(.X), icon_only: true }, move press)
+    let owner = v.scope_id().child(key).child("action")
+    let rest_bg = for_blend(t.default, t.surface)
+    let hover_fill = for_blend(t.hover(.Default), t.surface)
+    let style = ui.Style {
+        color: .Some(ui.Color.clear())
+        bg: .Some(ink(rest_bg))
+        hover_bg: .Some(ink(hover_fill))
+        pressed_bg: .Some(ink(hover_fill))
+        focus_for: owner
+        corners: .Circle
+        transition: .Curve(ui.motion.SNAP.enter)
+    }
+    let name = if label.is_empty() { "Close" } else { label }
+    icon_action(mut v, key, name, 24.0, 24.0, style, .X, 16.0, t.muted, move press) { mut _v => () }
 }
 
 /// A horizontal or vertical group of related actions.
 @inline
 pub fn button_group<Msg>(mut v: ui.View<Msg>, key: str, direction: hero.core.Orientation, body: (mut ui.View<Msg>) -> ()) {
-    let layout = ui.Box { w: .Hug, align: .Center, gap: 1.0 }
+    let layout = ui.Box { w: .Hug, align: .Center, gap: 0.0 }
     axis(mut v, key, direction == .Vertical, layout) { mut v => body(mut v) }
 }
 

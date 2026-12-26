@@ -14,8 +14,8 @@ pub struct Popover {
     pub height: f32 = 160.0
     /// Trigger gap, default 6 points.
     pub offset: f32 = 6.0
-    /// Content inset, default 12 points.
-    pub padding: f32 = 12.0
+    /// Content inset, default 16 points.
+    pub padding: f32 = 16.0
     /// Capture outside presses to dismiss, enabled by default.
     pub dismiss_outside: bool = true
 }
@@ -61,35 +61,51 @@ pub fn Popover.resolve(p: Popover, viewport: ui.Size, rtl: bool) -> ui.Rect {
     ui.Rect.new(x.to_f32() / 64.0, y.to_f32() / 64.0, w.to_f32() / 64.0, h.to_f32() / 64.0)
 }
 
-/// Place a floating panel as the last child of the viewport stack. Omit it when closed.
-pub fn popover<Msg: std.Clone + std.Storable>(mut v: ui.View<Msg>, key: str, t: hero.theme.Theme, spec: Popover, move dismiss: Msg, body: (mut ui.View<Msg>) -> ()) {
+priv fn popover_layer<Msg: std.Clone + std.Storable>(
+    mut v: ui.View<Msg>, key: str, t: hero.theme.Theme, spec: Popover, radius: f32,
+    is_dialog: bool, move dismiss: Msg, body: (mut ui.View<Msg>) -> ()
+) {
     let pos = spec.resolve(ui.Size { w: v.width(), h: v.height() }, v.rtl())
-    let layer = ui.Style { blocks_input: spec.dismiss_outside, ..layer_motion(ui.motion.POP, 0.0) }
+    let layer = ui.Style { blocks_input: spec.dismiss_outside, ..layer_motion(ui.motion.SWIFT, anchor_enter_dy(pos, spec.anchor)) }
     v.stack(key, ui.Box { h: .Fill, style: v.style(layer) }) { mut v =>
         v.key(.Escape, ui.Mods {}, dismiss.clone())
         let outside = if spec.dismiss_outside { dismiss_target(mut v, "outside", "Dismiss popover", dismiss.clone()) }
             else { ui.Id.none() }
         v.col("place", ui.Box { h: .Fill, pad: ui.Insets { left: pos.x, top: pos.y } }) { mut v =>
-            let base = floating(t, t.radius * 2.0, ui.motion.POP, spec.dismiss_outside)
+            let base = floating(t, radius, ui.motion.SWIFT, spec.dismiss_outside)
             let panel = ui.Style { clip_children: true, focus_for: outside, ..base }
             v.col("panel", ui.Box { w: .Fixed(pos.w), max_h: pos.h, gap: 8.0, pad: ui.Insets.all(spec.padding), style: v.style(panel) }) { mut v =>
+                if is_dialog { v.describe_dialog() }
                 body(mut v)
             }
         }
     }
 }
 
-/// Nonblocking rich preview. Hover or focus can keep it mounted while the user moves into the card.
+/// Place a floating panel as the last child of the viewport stack. Omit it when closed.
+pub fn popover<Msg: std.Clone + std.Storable>(mut v: ui.View<Msg>, key: str, t: hero.theme.Theme, spec: Popover, move dismiss: Msg, body: (mut ui.View<Msg>) -> ()) {
+    popover_layer(mut v, key, t, spec, t.capped(t.radius * 3.0), true, move dismiss, body)
+}
+
+/// Nonblocking rich preview. Keep mounted while either the trigger or card holds hover or focus.
 pub fn hover_card<Msg: std.Clone + std.Storable>(mut v: ui.View<Msg>, key: str, t: hero.theme.Theme, spec: Popover, move dismiss: Msg, body: (mut ui.View<Msg>) -> ()) {
-    popover(mut v, key, t, Popover { dismiss_outside: false, ..spec }, move dismiss, body)
+    popover_layer(mut v, key, t, Popover { dismiss_outside: false, ..spec }, t.capped(t.radius * 3.0), false, move dismiss, body)
 }
 
 /// Tooltip panel. Use hover_target or a focused trigger to control presence.
 pub fn tooltip<Msg: std.Clone + std.Storable>(mut v: ui.View<Msg>, key: str, message: str, t: hero.theme.Theme, spec: Popover, move dismiss: Msg) {
-    let size = v.measure_text(message, font(t.font_xs, ui.FACE_MEDIUM)) + 24.0
-    let tip = Popover { width: size, height: 40.0, padding: 10.0, dismiss_outside: false, ..spec }
-    popover(mut v, key, t, tip, move dismiss) { mut v =>
-        text(mut v, "text", message, t, Text { size: t.font_xs, face: ui.FACE_MEDIUM, width: .Fill })
+    let pad: f32 = 8.0
+    let face = font(t.font_xs, ui.FACE_REGULAR)
+    let text_w = v.measure_text(message, face)
+    let max_w = std.f32.min(320.0, std.f32.max(1.0, v.width() - 16.0))
+    let width = std.f32.min(text_w + pad * 2.0 + 2.0, max_w)
+    let inner_w = std.f32.max(1.0, width - pad * 2.0)
+    let lines = std.f32.max(1.0, wrapped_lines(mut v, message, face, inner_w))
+    let line_h = 20.0 * (t.line_height / 1.5)
+    let est_h = std.f32.ceil(lines * line_h + pad * 2.0)
+    let tip = Popover { width, height: est_h, offset: 4.0, padding: pad, dismiss_outside: false, ..spec }
+    popover_layer(mut v, key, t, tip, t.radius * 1.5, false, move dismiss) { mut v =>
+        text(mut v, "text", message, t, Text { size: t.font_xs, line_height: line_h, face: ui.FACE_REGULAR, width: .Fill })
     }
 }
 

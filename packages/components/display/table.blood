@@ -21,7 +21,7 @@ priv fn status_styles<Msg>(mut v: ui.View<Msg>, role: hero.core.Color, t: hero.t
     let fill = for_blend(t.soft(role, false), t.surface)
     StatusStyles {
         fill: v.style(rounded(fill))
-        label: v.style(label_style(t.soft_foreground(role), t.font_xs, ui.FACE_SEMIBOLD))
+        label: v.style(cap_label_style(t.soft_foreground(role), t.font_xs, ui.FACE_SEMIBOLD))
     }
 }
 
@@ -37,7 +37,7 @@ priv fn status_index(role: hero.core.Color) -> u64 {
 
 priv fn table_cells<Msg>(mut v: ui.View<Msg>, row: Item, styles: RowStyles, columns: [TableColumn], badges: [StatusStyles; 5]) {
     for j in 0..columns.len() {
-        v.col_ix(j, ui.Box { w: columns[j].width }) { mut v =>
+        v.col_ix(j, ui.Box { w: columns[j].width, pad: ui.Insets.xy(12.0, 0.0) }) { mut v =>
             if row.status is .Some(role) && j + 1 == columns.len() {
                 let badge = badges[status_index(role)]
                 v.row("status", ui.Box { w: .Hug, pad: ui.Insets.xy(6.0, 0.0), h: .Fixed(22.0), align: .Center, style: badge.fill }) { mut v =>
@@ -50,26 +50,45 @@ priv fn table_cells<Msg>(mut v: ui.View<Msg>, row: Item, styles: RowStyles, colu
     }
 }
 
+priv fn header_content<Msg>(mut v: ui.View<Msg>, col: TableColumn, sort: Option<TableSort>, index: u64, label: ui.StyleId, t: hero.theme.Theme) {
+    v.text("heading", col.title, label)
+    v.describe_heading()
+    if sort is .Some(order) && order.column == index {
+        hero_icon(mut v, "sort", if order.descending { .ChevronDown } else { .ChevronUp }, 12.0, t.muted, "")
+    }
+}
+
 /// Render column headers and virtualized rows. The leading cell is Item.label.
 pub fn table<Msg: std.Clone>(mut v: ui.View<Msg>, key: str, c: Collection, columns: [TableColumn], t: hero.theme.Theme, spec: ListBox, send: (ListEvent) -> Msg) {
-    let base = elevated(t, t.surface, t.radius * 2.0, false)
-    v.col(key, ui.Box { w: spec.width, pad: ui.Insets.all(8.0), gap: 4.0, style: v.style(base) }) { mut v =>
-        v.row("head", ui.Box { h: .Fixed(34.0), style: v.style(solid(t.default, t.radius)), gap: 8.0, pad: ui.Insets.xy(10.0, 0.0), align: .Center }) { mut v =>
-            let label = v.style(label_style(t.muted, t.font_xs, ui.FACE_SEMIBOLD))
+    let tray_radius = t.capped(t.radius * 2.5)
+    let tray = solid(t.surface_secondary, tray_radius)
+    let body_card = elevated(t, t.surface, t.capped(t.radius * 2.0), false)
+    let tray_pad = ui.Insets { left: 4.0, right: 4.0, top: 0.0, bottom: 4.0 }
+    v.col(key, ui.Box { w: spec.width, pad: tray_pad, style: v.style(tray) }) { mut v =>
+        v.row("head", ui.Box { h: .Fixed(40.0), pad: ui.Insets.xy(4.0, 0.0), align: .Center }) { mut v =>
+            let label_plain = v.style(cap_label_style(t.muted, t.font_xs, ui.FACE_MEDIUM))
+            let label_sort = v.style(ui.Style { hover_color: .Some(ink(t.foreground)), inherit_hover: true, ..cap_label_style(t.muted, t.font_xs, ui.FACE_MEDIUM) })
+            let sep_style = v.style(solid(t.separator, 0.0))
+            let ring_radius = std.f32.max(0.0, tray_radius - 6.0)
             let ring = if c.focus_header is .Some(col) && col < columns.len() {
-                v.style(ui.Style { radius: t.radius, focus_for: v.scope_id().index(col) })
+                v.style(ui.Style { radius: ring_radius, focus_for: v.scope_id().index(col) })
             } else { ui.StyleId.none() }
             for i in 0..columns.len() {
                 let col = columns[i]
-                let style = if c.focus_header == .Some(i) { ring } else { ui.StyleId.none() }
-                v.row_ix(i, ui.Box { w: col.width, h: .Fill, align: .Center, gap: 4.0, style }) { mut v =>
-                    v.text("heading", col.title, label)
-                    v.describe_heading()
-                    if c.order is .Some(sort) {
-                        if sort.column == i { hero_icon(mut v, "sort", if sort.descending { .ArrowDown } else { .ArrowUp }, 14.0, t.accent, "") }
+                let sortable = col.sortable && !spec.disabled
+                let label = if sortable { label_sort } else { label_plain }
+                let cell_box = ui.Box { w: col.width, h: .Fill, pad: ui.Insets.xy(12.0, 0.0), align: .Center, justify: .SpaceBetween, gap: 4.0 }
+                if sortable && c.focus_header == .Some(i) {
+                    v.stack_ix(i, ui.Box { w: col.width, h: .Fill }) { mut v =>
+                        v.row("cell", ui.Box { w: .Fill, ..cell_box }) { mut v =>
+                            header_content(mut v, col, c.order, i, label, t)
+                        }
+                        inset_focus_ring(mut v, ring)
                     }
+                } else {
+                    v.row_ix(i, cell_box) { mut v => header_content(mut v, col, c.order, i, label, t) }
                 }
-                if col.sortable && !spec.disabled {
+                if sortable {
                     v.on_click(send(.Sort(i)))
                     v.on_input { move e =>
                         if e.kind is .Focus && c.focus_header != .Some(i) { return .Send(send(.Focus { index: i, header: true })) }
@@ -77,8 +96,15 @@ pub fn table<Msg: std.Clone>(mut v: ui.View<Msg>, key: str, c: Collection, colum
                     }
                     v.describe(0, col.title)
                 }
+                if i + 1 < columns.len() {
+                    v.row_ix(columns.len() + i, ui.Box { w: .Fixed(t.border_width), h: .Fixed(16.0), style: sep_style }) { mut v =>
+                        v.decorative()
+                    }
+                }
             }
         }
-        collection_view(mut v, "body", c, t, ListBox { width: .Fill, surface: false, ..spec }, columns, send)
+        v.col("surface", ui.Box { w: .Fill, pad: ui.Insets.all(4.0), style: v.style(body_card) }) { mut v =>
+            collection_view(mut v, "body", c, t, ListBox { width: .Fill, surface: false, ..spec }, columns, send)
+        }
     }
 }

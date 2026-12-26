@@ -70,7 +70,7 @@ pub struct Tabs {
 
 priv fn tab_width<Msg>(mut v: ui.View<Msg>, label: str, face: ui.Font, spec: Tabs) -> f32 {
     if spec.item_width > 0.0 { return spec.item_width }
-    (if spec.secondary { 32.0 } else { 28.0 }) + std.f32.ceil(v.measure_text(label, face))
+    32.0 + std.f32.ceil(v.measure_text(label, face))
 }
 
 /// Roving tab strip. The indicator keeps its own scope and spring velocity across retargets.
@@ -86,8 +86,10 @@ pub fn tabs<Msg>(mut v: ui.View<Msg>, key: str, items: [Item], active: u64, t: h
     let total: f32 = inset * 2.0
     let target: f32 = 0.0
     let cross: f32 = if vertical { 0.0 } else { h }
+    let widths: [f32; 16] = [0.0; 16]
     for i in 0..items.len() {
         let w = tab_width(mut v, items[i].label, face, spec)
+        if i < 16 { widths[i] = w }
         let extent = if vertical { h } else { w }
         if vertical { cross = std.f32.max(cross, w) }
         if i < selected { lead += extent + gap }
@@ -95,23 +97,26 @@ pub fn tabs<Msg>(mut v: ui.View<Msg>, key: str, items: [Item], active: u64, t: h
         total += extent
         if i > 0 { total += gap }
     }
-    let track = solid(if spec.secondary { clear() } else { t.default }, h * 0.5 + inset)
+    let track_radius = t.capped(t.radius * 2.5)
+    let seg_radius = std.f32.max(0.0, track_radius - inset)
+    let track = solid(if spec.secondary { clear() } else { for_blend(t.fill, t.background) }, track_radius)
     let bar = ui.Style { opacity: opacity(t, spec.disabled), ..track }
+    let line_align: ui.Align = if vertical && spec.secondary { .Start } else { .End }
     let extent = cross + inset * 2.0
     let w = if vertical { extent } else { total }
     let height = if vertical { total } else { extent }
     v.stack(key, ui.Box { w: .Fixed(w), h: .Fixed(height), pad: ui.Insets.all(inset), style: v.style(bar) }) { mut v =>
         let offset = v.spring("offset", lead, ui.motion.SWIFT)
         let length = v.spring("length", target, ui.motion.SWIFT)
-        let segment = if spec.secondary { rounded(t.accent) } else { elevated(t, t.segment, h * 0.5, false) }
+        let segment = if spec.secondary { rounded(t.accent) } else { elevated(t, t.segment, seg_radius, false) }
         if spec.secondary {
-            axis(mut v, "baseline", vertical, ui.Box { h: .Fill, align: .End }) { mut v =>
+            axis(mut v, "baseline", vertical, ui.Box { h: .Fill, align: line_align }) { mut v =>
                 v.decorative()
                 let edge: ui.Sizing = .Fixed(t.border_width)
                 v.rect("line", ui.Box { w: if vertical { edge } else { .Fill }, h: if vertical { .Fill } else { edge }, style: v.style(solid(t.border, 0.0)) })
             }
         }
-        axis(mut v, "indicator", vertical, ui.Box { h: .Fill, align: .End }) { mut v =>
+        axis(mut v, "indicator", vertical, ui.Box { h: .Fill, align: line_align }) { mut v =>
             v.decorative()
             let thick: ui.Sizing = if spec.secondary { .Fixed(2.0) } else { .Fill }
             v.spacer("lead", if vertical { .Hug } else { .Fixed(offset) }, if vertical { .Fixed(offset) } else { .Hug })
@@ -121,14 +126,20 @@ pub fn tabs<Msg>(mut v: ui.View<Msg>, key: str, items: [Item], active: u64, t: h
             let parent = v.scope_id()
             let normal = v.style(label_style(t.muted, face.size_pt, face.face))
             let chosen = v.style(label_style(if spec.secondary { t.foreground } else { t.segment_foreground }, face.size_pt, ui.FACE_SEMIBOLD))
-            let rest = ui.Style { hover_opacity: .Some(t.tabs_hover_opacity), radius: h * 0.5 }
+            let tab_radius: f32 = if spec.secondary { 0.0 } else { seg_radius }
+            let rest = ui.Style { hover_opacity: .Some(t.tabs_hover_opacity), radius: tab_radius, transition: .Curve(ui.motion.SWIFT.enter) }
+            let active_style = ui.Style { radius: tab_radius, transition: .Curve(ui.motion.SWIFT.enter) }
             let dim = v.style(ui.Style { opacity: t.disabled_opacity })
+            let tab_justify: ui.Justify = if vertical && spec.secondary { .Start } else { .Center }
+            let tab_pad = if vertical && spec.secondary { ui.Insets { left: 12.0, right: 12.0 } } else { ui.Insets.all(0.0) }
             for i in 0..items.len() {
                 let item = items[i]
                 let disabled = spec.disabled || item.disabled
-                let item_width = if vertical { cross } else { tab_width(mut v, item.label, face, spec) }
-                let target = if item.disabled { dim } else { v.style(rest.with_focus_for(parent.index(i))) }
-                v.row_ix(i, ui.Box { w: .Fixed(item_width), h: .Fixed(h), align: .Center, justify: .Center, style: target }) { mut v =>
+                let item_width = if vertical { cross } else if i < 16 { widths[i] } else { tab_width(mut v, item.label, face, spec) }
+                let item_style = if item.disabled { dim }
+                    else if spec.disabled || i == selected { v.style(active_style.with_focus_for(parent.index(i))) }
+                    else { v.style(rest.with_focus_for(parent.index(i))) }
+                v.row_ix(i, ui.Box { w: .Fixed(item_width), h: .Fixed(h), align: .Center, justify: tab_justify, pad: tab_pad, style: item_style }) { mut v =>
                     v.text("label", item.label, if i == selected { chosen } else { normal })
                 }
                 if !disabled {
