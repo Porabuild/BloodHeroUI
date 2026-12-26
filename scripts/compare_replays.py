@@ -12,16 +12,16 @@ from tempfile import TemporaryDirectory
 from frame_bench import CASES, ROOT
 from scenes import SCENES
 
+STRUCTURE = ("active", "nodes", "semantics", "keyboard_focus", "ring", "wants_frame")
 
-def directwrite_startup(pair, name, scale, theme, folder):
-    """Prime the system font service in separate processes, then test the initial image."""
+
+def directwrite_startup(pair, name, fps, scale, theme, folder):
+    """Prime the system font service using the same timed content as the comparison."""
     scene, _, size = CASES[name]
     directory = folder / "directwrite"
     directory.mkdir(exist_ok=True)
     samples = {}
-    # In-process atlas warmups do not prime the next process's DirectWrite
-    # glyph cache on Windows Server. Record both first starts, then require
-    # byte equality on the two starting images AND on every replay frame.
+    cold = None
     for phase in ("startup", "ready"):
         hashes = {}
         for binary, mode in zip(pair, ("stock", "release"), strict=True):
@@ -46,9 +46,40 @@ def directwrite_startup(pair, name, scale, theme, folder):
         samples[phase] = hashes
         outcome = "same" if hashes["stock"] == hashes["release"] else "different"
         print(f"DirectWrite {name} {phase} images are {outcome}", flush=True)
+        if phase == "startup":
+            # A static load can complete before Windows Server has populated
+            # its cross-process glyph cache. Save a full stock replay in its
+            # own process, including pixel digests and semantic history.
+            cold = trace(
+                pair[0],
+                name,
+                fps,
+                directory / f"{name}-initial-trace.json",
+                scale,
+                theme,
+            )
     (directory / f"{name}.json").write_text(json.dumps(samples, indent=2) + "\n")
     if samples["ready"]["stock"] != samples["ready"]["release"]:
         raise ValueError(f"{name} initial pixels differ after DirectWrite warmup")
+    assert cold is not None
+    return cold
+
+
+def check_first_run(name, cold, warm, folder):
+    changes = []
+    for i, (first, current) in enumerate(zip(cold, warm, strict=True)):
+        if any(first[key] != current[key] for key in STRUCTURE):
+            raise ValueError(
+                f"{name} lifecycle changed between stock launches at frame {i}"
+            )
+        if first["rgba_digest"] != current["rgba_digest"]:
+            changes.append(i)
+    target = folder / "directwrite" / f"{name}-startup-differences.json"
+    target.write_text(json.dumps(changes) + "\n")
+    print(
+        f"DirectWrite {name} stock cold vs warm changed {len(changes)} frames",
+        flush=True,
+    )
 
 
 def trace(binary, name, fps, path, scale, theme):
@@ -108,17 +139,25 @@ def main():
     args = parser.parse_args()
     args.out.mkdir(exist_ok=True, parents=True)
     report = []
-    initialized = set()
-    for fps in args.fps or [60, 120]:
-        for name in args.case or CASES:
-            pair = (
-                (args.reference_bench, args.candidate_bench)
-                if name in ("table", "listbox")
-                else (args.reference, args.candidate)
+    initial = {}
+    cases = args.case or list(CASES)
+    rates = args.fps or [60, 120]
+    pairs = {
+        name: (
+            (args.reference_bench, args.candidate_bench)
+            if name in ("table", "listbox")
+            else (args.reference, args.candidate)
+        )
+        for name in cases
+    }
+    if os.name == "nt":
+        for name, pair in pairs.items():
+            initial[name] = directwrite_startup(
+                pair, name, rates[0], args.scale, args.theme, args.out
             )
-            if os.name == "nt" and name not in initialized:
-                directwrite_startup(pair, name, args.scale, args.theme, args.out)
-                initialized.add(name)
+    for fps in rates:
+        for name in cases:
+            pair = pairs[name]
             left, right = [
                 trace(
                     binary,
@@ -130,15 +169,9 @@ def main():
                 )
                 for binary, mode in zip(pair, ["stock", "release"], strict=True)
             ]
-            fields = (
-                "active",
-                "nodes",
-                "semantics",
-                "keyboard_focus",
-                "ring",
-                "wants_frame",
-                "rgba_digest",
-            )
+            if name in initial:
+                check_first_run(name, initial.pop(name), left, args.out)
+            fields = (*STRUCTURE, "rgba_digest")
             bad = [
                 i
                 for i, (before, after) in enumerate(zip(left, right, strict=True))

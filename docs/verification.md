@@ -61,7 +61,7 @@ The [first Windows Server run](https://github.com/Porabuild/BloodHeroUI/actions/
 
 We recorded the alpha bytes returned by `CreateAlphaTexture` before upload. For each raster the diagnostic accumulated `h = 31 * h + byte` modulo 2³² starting from 1. Only glyph 36, the capital A in the test font, changed. The other 478 and 61 glyph records matched respectively. The [overview enlargement](images/directwrite-overview.png) differs at two pixels and the [table enlargement](images/directwrite-table.png) at one pixel per affected row. In the alternate-order test, all 11 subsequent launches per scene agreed. [Factory isolation](https://learn.microsoft.com/en-us/windows/win32/api/dwrite/ne-dwrite-dwrite_factory_type) still allowed the glyph to change after another process used the shared cache.
 
-The Windows comparison now records fresh startup images for both programs, then checks two additional initial renders after the system font service has been primed. Every replay still compares all frames, including frame zero, at zero tolerance. No glyphs, channels or animation frames are masked. The raw startup images and their SHA-256 values travel with the CI evidence. A cold capture on another host can still show small differences at letter edges.
+Static launches alone did not prime the scrolling table reliably. The [next Windows run](https://github.com/Porabuild/BloodHeroUI/actions/runs/51933964967) showed matching initial images while glyph 36 changed during the first stock replay. The comparison now records both startup images and a full initial stock trace, then checks two more initial renders. The cold trace must have the same focus, node counts, frame activity and semantic history as the subsequent stock trace. Its pixel changes are recorded separately. Every stock versus release replay still compares all frames, including frame zero, at zero tolerance. No glyphs, channels or animation frames are masked. The startup images, SHA-256 values and trace digests travel with the CI evidence. A cold capture on another host can still show small differences at letter edges.
 
 ### Allocation and idle measurements
 
@@ -88,6 +88,8 @@ Idle scenes returned `.Idle` with no frame requested. Spinners and skeletons req
 [Home before and after](images/site-home.png) · [Product card](images/site-product.png) · [Website](images/site-landing.png) · [Documentation](images/site-docs.png) · [Component preview](images/site-component.png) · [Theme Studio](images/site-studio.png) · [Contrast control](images/site-contrast.png) · [Benchmarks](images/site-performance.png) · [Raw reference](images/site-reference.png)
 
 The six preset palettes preserve the reference colors. The default blue with the preset near-white foreground measures 3.59∶1, below the 4.5∶1 body-text target. For small text use **Use readable text** in Theme Studio, or choose `hero.core.readable_color` for the foreground. The studio kept the accent at `#0485F7` and raised the ratio to 5.70∶1 in the browser.
+
+The [recovery test](images/site-retry.png) withheld the local Wasm module, changed the ColorPicker to its light open state using the native PNG and restored the file. Retry restored interactivity in place and kept the selected appearance and panel. The page hid the redundant image description after the live frame appeared. The production-build checker verified 83 distinct [social preview cards](images/site-share.png) at 1200×630 and 477 section links.
 
 ### Motion inspection
 
@@ -144,6 +146,8 @@ python3 scripts/measure.py --bin ../stock-bench --out ../measure --runs 11
 python3 scripts/build_wasm.py --out ../wasm32-web
 node scripts/check_wasm.mjs ../wasm32-web
 ```
+
+To compare two independently compiled web archives, unpack them into separate directories and run `node scripts/compare_wasm.mjs ../wasm32-web ../other-host-web`. This reads the frame planes before browser rasterization.
 
 Append `.exe` to Windows binaries. Use the Windows counter described in the [performance skill](../.claude/skills/performance/SKILL.md). The measured guest smoke commands were `python scripts/windows/window_smoke.py ..\uia-gallery.exe ..\publish\uia-window --idle-seconds 20` and `xvfb-run -a -s '-screen 0 1600x1000x24' python3 scripts/linux/window_smoke.py ../new-gallery ../publish/window-release --idle-seconds 20 --close wm-delete`. Repeat with `--close destroy` and `--close resize-destroy`, then run `/usr/bin/python3 scripts/linux/accessibility_smoke.py ../new-gallery`.
 
