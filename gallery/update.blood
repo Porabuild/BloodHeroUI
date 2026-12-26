@@ -48,7 +48,12 @@ priv fn open_panel(mut s: Model, panel: Popup, trigger: ui.Id, mut cmds: ui.Cmds
 
 priv fn close_panel(mut s: Model, mut cmds: ui.Cmds<Msg>) {
     if s.popup == .Modal { s.modal_name = s.workspace_name.clone() }
-    s.layer.dismiss(mut cmds)
+    if s.popup == .Tooltip {
+        s.layer.open = false
+        s.layer.trigger = ui.Id.none()
+    } else {
+        s.layer.dismiss(mut cmds)
+    }
     if s.hover_card.pinned && s.hover_card.overlay.open { s.hover_card.overlay.dismiss(mut cmds) }
     s.hover_card = hero.HoverCardState.new()
     if s.command.overlay.open { let _ = s.command.apply(.Close, mut cmds) }

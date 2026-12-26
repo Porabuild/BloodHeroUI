@@ -729,3 +729,106 @@ test "RTL breadcrumb icon, narrow multiline accordion, ghost toggle, text leadin
         assert h.scene.slab.shown.style[i].scale == 1.0
     } else { assert false }
 }
+
+test "tile listbox is unboxed while calendar and range calendar match HeroUI spacing without clipping" {
+    let lb_tile = stage("tile:listbox", false)
+    if lb_tile.scene.slab.shown.find(hero.scene.id("root/stage/list")) is .Some(i) {
+        assert lb_tile.scene.slab.shown.style[i].bg.is_none()
+    } else { assert false }
+    let lb_focus = stage("focused:listbox", false)
+    if lb_focus.scene.slab.shown.find(hero.scene.id("root/stage/list")) is .Some(i) {
+        assert lb_focus.scene.slab.shown.style[i].bg.is_some()
+    } else { assert false }
+
+    let rc = stage("tile:rangecalendar", false)
+    let .Some(hdr) = rc.find("root/stage/calendar/header") else { assert false
+        return }
+    let .Some(w1) = rc.find("root/stage/calendar/#1") else { assert false
+        return }
+    let .Some(w2) = rc.find("root/stage/calendar/#2") else { assert false
+        return }
+    assert (hdr.h - 40.0).abs() < 0.01
+    assert (w2.y - w1.y - 40.0).abs() < 0.01
+    assert rc.find("root/stage/range").is_none()
+
+    let rc_focus = stage("focused:rangecalendar", false)
+    assert rc_focus.find("root/stage/range").is_some()
+
+    let drp = stage("state:daterangepicker-open", false)
+    let .Some(panel) = drp.find("root/stage/field/picker/place/panel") else { assert false
+        return }
+    let .Some(last_week) = drp.find("root/stage/field/picker/place/panel/calendar/#4") else { assert false
+        return }
+    assert panel.y + panel.h >= last_week.y + last_week.h
+}
+
+test "gallery hovered-only and clicked tooltips dismiss on Escape and tile table status pill fits" {
+    for (scene, trigger_path) in [
+        ("focused:tooltip", "root/stage/hints/top/action")
+        ("overlays", "root/shell/main/overlays/triggers/example/actions/hints/top/action")
+    ] {
+        let h = stage(scene, true)
+        let .Some(trig) = h.find(trigger_path) else { assert false
+            return }
+        assert h.model.popup == .None && h.scene.focused().is_none()
+        h.input(.Move { x: trig.x + trig.w * 0.5, y: trig.y + trig.h * 0.5 })
+        let _ = h.frame(16666667)
+        assert h.model.popup == .Tooltip && !h.model.layer.open && h.scene.focused().is_none()
+        assert h.find("root/tooltip/place/panel").is_some()
+        h.key(.Escape)
+        assert h.settle(240)
+        assert h.model.popup == .None && h.find("root/tooltip/place/panel").is_none()
+        assert h.scene.focused().is_none()
+    }
+
+    // Click-opened gallery tooltip (both plain trigger and hover_target trigger via Enter)
+    // closes on Escape without bounce-reopening via focus restoration.
+    let clicked = stage("tile:tooltip", true)
+    assert clicked.click("root/stage/hints/bottom/action")
+    let _ = clicked.frame(16666667)
+    assert clicked.model.popup == .Tooltip && clicked.model.layer.open
+    clicked.key(.Escape)
+    assert clicked.settle(240)
+    assert clicked.model.popup == .None && !clicked.model.layer.open
+    assert clicked.find("root/tooltip/place/panel").is_none()
+
+    let focused_tip = stage("focused:tooltip", true)
+    let tip_btn = hero.scene.id("root/stage/hints/top/action")
+    focused_tip.input(.Focus(tip_btn))
+    let _ = focused_tip.frame(16666667)
+    assert focused_tip.model.popup == .Tooltip && !focused_tip.model.layer.open
+    focused_tip.key(.Escape)
+    assert focused_tip.settle(240)
+    assert focused_tip.model.popup == .None && focused_tip.scene.focused() == tip_btn
+    focused_tip.key(.Enter)
+    let _ = focused_tip.frame(16666667)
+    assert focused_tip.model.popup == .Tooltip && focused_tip.model.layer.open
+    focused_tip.key(.Escape)
+    assert focused_tip.settle(240)
+    assert focused_tip.model.popup == .None && !focused_tip.model.layer.open
+    assert focused_tip.find("root/tooltip/place/panel").is_none()
+
+    // Real gallery tile:table keeps 0pt alignment and leaves wide-font room for the Vacation status pill.
+    let tbl = stage("tile:table", true)
+    let .Some(box) = tbl.find("root/stage/table") else { assert false
+        return }
+    assert (box.w - 340.0).abs() < 0.5
+    for col in 0..3 {
+        let .Some(head) = tbl.find("root/stage/table/head/#$col/heading") else { assert false
+            return }
+        let cell_path = if col == 2 { "root/stage/table/surface/body/rows/#2/#$col/status" }
+            else { "root/stage/table/surface/body/rows/#2/#$col/value" }
+        let .Some(cell) = tbl.find(cell_path) else { assert false
+            return }
+        assert (head.x - cell.x).abs() < 0.5
+    }
+    let .Some(status_col) = tbl.find("root/stage/table/surface/body/rows/#2/#2") else { assert false
+        return }
+    let .Some(pill) = tbl.find("root/stage/table/surface/body/rows/#2/#2/status") else { assert false
+        return }
+    assert status_col.w - 24.0 >= 79.5
+    assert pill.w <= status_col.w - 28.0
+    if tbl.scene.slab.shown.find(hero.scene.id("root/stage/table/surface/body/rows/#2/#2/status/value")) is .Some(i) {
+        assert tbl.scene.slab.shown.style[i].font.face == ui.FACE_MEDIUM
+    } else { assert false }
+}

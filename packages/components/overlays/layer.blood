@@ -142,8 +142,10 @@ priv fn dialog_layer<Msg: std.Clone + std.Storable>(
         .Transparent => clear()
         .Opaque => t.backdrop
     }
+    let barrier = ui.Style { overlay: true, blocks_input: true }
+    v.stack_at(key, 1, ui.Box { h: .Fill, style: v.style(barrier) }) { _ => () }
     let scrim = ui.Style {
-        overlay: true, blocks_input: true, bg: .Some(ink(for_blend(paint, t.background)))
+        overlay: true, blocks_input: false, bg: .Some(ink(for_blend(paint, t.background)))
         frost: if spec.backdrop == .Blur { 1.0 } else { 0.0 }
         fade_enter: true, fade_exit: true, transition: .Curve(ui.motion.GLIDE.enter)
     }

@@ -225,7 +225,7 @@ test "dropdown menu_width decouples trigger from panel and rejects non-finite wi
 }
 
 @derive(Copy)
-priv enum OverlayMsg { Dismiss, Confirm, TipHover { event: HoverEvent } }
+priv enum OverlayMsg { OpenAlert, Dismiss, Confirm, TipHover { event: HoverEvent } }
 priv struct OverlayTest {
     open: bool = true
     tip_open: bool = true
@@ -240,10 +240,11 @@ impl ui.App<OverlayMsg> for OverlayTest {
     fn draw(s: OverlayTest, mut v: ui.View<OverlayMsg>) {
         v.stack("root", ui.Box { h: .Fill }) { mut v =>
             let tip_anchor = ui.Rect.new(100.0, 200.0, 80.0, 32.0)
-            v.col("page", ui.Box { pad: ui.Insets { left: 100.0, top: 200.0 } }) { mut v =>
+            v.row("page", ui.Box { gap: 8.0, pad: ui.Insets { left: 100.0, top: 200.0 } }) { mut v =>
                 button_with_target(mut v, "tip_trigger", "Tip", s.theme, Button { variant: .Secondary }, .Dismiss) { mut v =>
                     hover_target(mut v, s.tip_open) { e => .TipHover { event: e } }
                 }
+                button(mut v, "open_alert", "Alert", s.theme, Button { variant: .Secondary }, .OpenAlert)
             }
             if s.tip_first && s.tip_open {
                 tooltip(mut v, "tip", "Line one\nLine two\nLine three wraps cleanly across lines inside the tooltip box.", s.theme, Popover { anchor: tip_anchor, placement: .Top }, .Dismiss)
@@ -259,6 +260,7 @@ impl ui.App<OverlayMsg> for OverlayTest {
     }
     fn on(mut s: OverlayTest, msg: OverlayMsg, mut _cmds: ui.Cmds<OverlayMsg>) {
         match msg {
+            .OpenAlert => s.open = true
             .Dismiss => {
                 if s.open {
                     s.open = false
@@ -300,9 +302,20 @@ test "alert dialog honors keyboard_dismiss_disabled and multiline tooltip fits t
         cleared.key(.Escape)
         let _ = cleared.frame(16666667)
         assert cleared.model.open && cleared.model.tip_open && !cleared.model.cancelled
+
+        // Dynamic mount of locked AlertDialog while Tooltip is already open refuses Escape even on frame 0 (dt=0, before fade_enter ticks).
+        let dyn = hero.scene.Harness.open<OverlayTest, OverlayMsg>(OverlayTest { open: false, tip_open: true, tip_first, theme: hero.theme.Theme.light() }, 400.0, 360.0, false)
+        dyn.redraw()
+        assert dyn.click("root/page/open_alert/action")
+        let _ = dyn.frame(0)
+        assert dyn.model.open && dyn.model.tip_open
+        dyn.input(.Focus(ui.Id.none()))
+        dyn.key(.Escape)
+        let _ = dyn.frame(16666667)
+        assert dyn.model.open && dyn.model.tip_open && !dyn.model.cancelled
     }
 
-    // Focused tooltip trigger dismisses on Escape via hover_target when no locked dialog is open.
+    // Focused tooltip trigger dismisses on Escape when no locked dialog is open.
     let solo = hero.scene.Harness.open<OverlayTest, OverlayMsg>(OverlayTest { open: false, tip_open: true, theme: hero.theme.Theme.light() }, 400.0, 360.0, false)
     solo.redraw()
     solo.input(.Focus(hero.scene.id("root/page/tip_trigger/action")))
@@ -311,6 +324,25 @@ test "alert dialog honors keyboard_dismiss_disabled and multiline tooltip fits t
     solo.key(.Escape)
     let _ = solo.frame(16666667)
     assert !solo.model.tip_open
+    assert solo.scene.focused() == hero.scene.id("root/page/tip_trigger/action")
+}
+
+test "hovered-only unfocused tooltip dismisses on Escape without stealing focus" {
+    let h = hero.scene.Harness.open<OverlayTest, OverlayMsg>(OverlayTest { open: false, tip_open: false, theme: hero.theme.Theme.light() }, 400.0, 360.0, false)
+    h.redraw()
+    assert !h.model.tip_open && h.scene.focused().is_none()
+    let .Some(trig) = h.find("root/page/tip_trigger/action") else { assert false
+        return }
+    h.input(.Move { x: trig.x + trig.w * 0.5, y: trig.y + trig.h * 0.5 })
+    let _ = h.frame(16666667)
+    assert h.model.tip_open
+    assert h.scene.focused().is_none()
+    assert h.find("root/tip/place/panel").is_some()
+    h.key(.Escape)
+    assert h.settle(240)
+    assert !h.model.tip_open
+    assert h.find("root/tip/place/panel").is_none()
+    assert h.scene.focused().is_none()
 }
 
 @derive(Copy)
@@ -382,6 +414,17 @@ test "hover card persists across trigger bridge and panel, pins on click, and le
     let _ = h.frame(16666667)
     assert !h.model.card.open
     assert h.scene.focused().is_none()
+
+    // (a2) Hovered-only (unpinned, unfocused) hover card dismisses on Escape without stealing focus.
+    h.input(.Move { x: trig.x + trig.w * 0.5, y: trig.y + trig.h * 0.5 })
+    let _ = h.frame(8333333)
+    assert h.model.card.open && !h.model.card.pinned && h.scene.focused().is_none()
+    h.key(.Escape)
+    assert h.settle(240)
+    assert !h.model.card.open && !h.model.card.pinned
+    assert h.scene.focused().is_none()
+    h.input(.Move { x: 4.0, y: 4.0 })
+    let _ = h.frame(16666667)
 
     // (b) Click while hovered pins open; pointer leave keeps open; Escape closes & restores focus without bounce-back.
     h.input(.Move { x: trig.x + trig.w * 0.5, y: trig.y + trig.h * 0.5 })
