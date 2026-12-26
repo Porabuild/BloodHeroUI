@@ -166,7 +166,7 @@ priv fn demo_surface(s: Model, mut v: ui.View<Msg>) {
 }
 
 priv fn demo_table(s: Model, mut v: ui.View<Msg>) {
-    let width: f32 = if is_tile(s) { 326.0 } else { 510.0 }
+    let width: f32 = if is_tile(s) { 340.0 } else { 510.0 }
     hero.table(mut v, "table", s.people, s.columns.view_of(), s.theme, hero.ListBox { width: .Fixed(width), disabled: s.disabled }) { e => .Table(e) }
     if focused(s) { note(mut v, "hint", "Choose a heading to sort. Select a row with Enter.", s.theme) }
 }
