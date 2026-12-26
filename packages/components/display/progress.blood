@@ -85,7 +85,7 @@ pub fn skeleton<Msg>(mut v: ui.View<Msg>, key: str, t: hero.theme.Theme, width: 
     let drift: ui.canvas.Drift = if continuous(v) { .Breathe { period_ns: 2000000000, low: 0.52 } } else { .Still }
     let h = std.f32.max(1.0, height)
     let w = std.f32.max(1.0, width)
-    let fill = for_blend(hero.core.soft_mix(t.surface_tertiary, 0.70), t.surface)
+    let fill = t.surface_tertiary
     let style = ui.Style { radius: std.f32.min(t.radius * 0.5, h * 0.5), clip_children: true }
     v.col(key, ui.Box { w: .Fixed(w), h: .Fixed(h), style: v.style(style) }) { mut v =>
         v.canvas("fill", ui.Size { w, h }) { mut ctx, _ =>
