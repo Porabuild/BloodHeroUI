@@ -160,13 +160,15 @@ impl Entry {
         } else if flags & SELECTABLE != 0 {
             node.set_selected(flags & SELECTED != 0);
         }
-        if flags & EXPANDED != 0 || self.value == "Collapsed" {
+        // Only button nodes carry status strings. Editor and label values
+        // are application text, even when they happen to match a sentinel.
+        if flags & EXPANDED != 0 || (role == Role::Button && self.value == "Collapsed") {
             node.set_expanded(flags & EXPANDED != 0);
         }
         if flags & INVALID != 0 {
             node.set_invalid(Invalid::True);
         }
-        if self.value == "Busy" {
+        if role == Role::Button && !self.available() && self.value == "Busy" {
             node.set_busy();
         }
         if role == Role::Dialog {

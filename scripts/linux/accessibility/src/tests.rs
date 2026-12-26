@@ -147,6 +147,36 @@ fn invalid_wire_values_do_not_remove_or_mutate_a_valid_node() {
 }
 
 #[test]
+fn text_is_never_interpreted_as_button_status() {
+    let node = |role, flags, value: &str| {
+        Entry {
+            provider_id: NodeId(24),
+            wire: Wire {
+                id: 8,
+                role,
+                flags,
+                ..Default::default()
+            },
+            label: "Name".into(),
+            value: value.into(),
+        }
+        .exposed(Rect::new(0.0, 0.0, 80.0, 28.0))
+    };
+    for role in [4, 6, 8] {
+        for flags in [0, DISABLED, READ_ONLY] {
+            assert!(!node(role, flags, "Busy").is_busy());
+            assert_eq!(node(role, flags, "Collapsed").is_expanded(), None);
+            assert_eq!(node(role, flags, "Invalid").invalid(), None);
+        }
+    }
+    assert!(node(7, DISABLED, "Busy").is_busy());
+    assert!(!node(7, 0, "Busy").is_busy());
+    assert_eq!(node(7, 0, "Collapsed").is_expanded(), Some(false));
+    assert_eq!(node(8, EXPANDED, "Busy").is_expanded(), Some(true));
+    assert_eq!(node(8, INVALID, "Ada").invalid(), Some(Invalid::True));
+}
+
+#[test]
 fn text_ranges_count_utf8_and_only_the_focused_editor_can_change() {
     let mut m = app();
     let value = "Zoë 👋\r\n";

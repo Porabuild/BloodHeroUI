@@ -7,6 +7,6 @@ BloodHeroUI brings the HeroUI 3.2.7 component set to Blood 0.0.23. This release 
 
 Verify downloaded assets against `SHA256SUMS.txt`. The binaries are unsigned developer tools. Linux requires wgpu-native 29 and a Vulkan ICD. On macOS and Linux, make the verified file executable before launching it. Run the gallery with `--list-scenes` for the full registry or `--scene focused:button --theme dark --snap button.png` for a headless capture.
 
-The Linux release includes an AT-SPI bridge for desktop sessions, Wayland text-input bindings and handling for X11 windows destroyed during resize. Use the release builder in the platform guide to reproduce these host features.
+The Windows release supports editing through UI Automation. Linux includes an AT-SPI bridge for desktop sessions, Wayland text-input bindings and handling for X11 windows destroyed during resize. Use the release builder in the platform guide to reproduce these host features.
 
 The published timing study uses offscreen replays on the named devices. Windows and Linux VM measurements include software graphics. Use hardware-backed display tests for physical refresh guarantees.

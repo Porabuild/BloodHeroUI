@@ -10,6 +10,7 @@ from hashlib import sha256
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+import automation
 from build_wasm import package, replace
 from native_ir import compile_executable
 
@@ -38,6 +39,8 @@ def shader_source(src):
 
 
 def adapt(source, work):
+    if source.name in automation.DIGESTS:
+        return automation.stage(source, work)
     if source.name != "d3d12_win.c":
         return source
     win = package("ui") / "win"

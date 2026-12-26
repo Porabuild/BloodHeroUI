@@ -53,6 +53,8 @@ python scripts/windows/window_smoke.py ..\gallery-app.exe ..\window-proof
 
 Run the window smoke on an interactive desktop large enough for a 1200×800 client area plus window borders. It verifies the PID and foreground window, reads only the visible client rectangle and closes its own process. Test native refresh rates on a GPU-backed machine. The SwiftVM timings include x86-64 emulation on Windows ARM64 and the software D3D12 driver.
 
+The Windows release builder adds a focused UI Automation `ValuePattern` edit path. Stock Blood 0.0.23 reports text fields as read-only to UI Automation. Use `scripts\windows\accessibility_smoke.ps1 -Binary ..\gallery-app.exe` in a Windows PowerShell desktop session that permits local scripts. The test queries only its own windows. It checks bounds, focus, checked and mixed state, disabled and pending actions, whole-field editing, overflow rejection, invalid state, modal isolation and retirement of stale providers.
+
 ## Linux x86-64 and ARM64
 
 Use Ubuntu 24.04 or a compatible environment with Clang 19+, lld, XCB, xkbcommon, Wayland headers, FreeType, HarfBuzz, Fontconfig and a working Vulkan ICD. Install [wgpu-native 29.0.1.1](https://github.com/gfx-rs/wgpu-native/releases/tag/v29.0.1.1) for the target architecture. The build looks for `/usr/local/include/webgpu/webgpu.h`, `/usr/local/include/webgpu/wgpu.h` and `/usr/local/lib/libwgpu_native.so`. A downloaded Linux binary also needs the shared library, Vulkan, desktop and font runtime libraries. The [CI setup](../scripts/ci/setup.py) lists the exact archive hashes. Use `vulkaninfo --summary` to confirm which adapter is active.

@@ -32,6 +32,8 @@ On Linux, Blood 0.0.23 supplies semantics but lacks a desktop screen reader brid
 
 The staged Linux shell handles X11 destruction before attempting another swapchain configuration. An XCB geometry check on configuration also covers the interval between a resize and delivery of the destruction event. Regular redraws incur no geometry round trip. The build generates the Wayland text-input-v3 protocol in its private directory.
 
+Blood 0.0.23 supplies Windows UI Automation roles but reports every value provider as read-only. The Windows release host adds an editor callback. A provider belongs to one mount of the view. Presenting another dialog with the same Blood key cannot revive an earlier provider. Readback, toggle, activation and focus all check that identity. The operating system can move focus to the requested editor first. The callback then checks the exact focused ID, enabled state, composition, queue and foreground window. Windows and Linux use the window’s own input queue, with a 1,023-byte UTF-8 limit per whole-value edit. Neither host puts input on the clipboard.
+
 - Use stable keys inside their actual owner. A control emitted with an index keeps its original source ID when a collection is filtered or sorted.
 - A picker projects indices once on change. It retains the positions of the first and last enabled rows. Opening with an arrow scrolls the target into the virtual window before focusing it.
 - Disclosures keep their model state outside the animated region. Overlays remember the initiating control per instance. Cancel a range selection to restore the prior value. Update application drafts on explicit confirmation.
