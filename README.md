@@ -4,7 +4,7 @@
 
 HeroUI v3.2.7 for [Blood](https://github.com/anomalyco/blood) 0.0.23. Use the same typed views on Metal, D3D12, Vulkan and the web. The workspace includes 66 HeroUI tiles, HeroIcon, HoverCard and CommandPalette, 245 Lucide icons, four examples and 182 gallery scenes.
 
-![BloodHeroUI on Metal in light and dark modes](docs/images/gallery-appearances.png)
+![Blood Red on Metal in light and dark modes](docs/images/gallery-appearances.png)
 
 ## Run the gallery
 
@@ -16,8 +16,8 @@ blood pkg fetch
 blood load .
 blood build gallery.main -o blood-heroui-gallery
 ./blood-heroui-gallery --list-scenes
-./blood-heroui-gallery --scene focused:button --theme dark --snap button.png
-./blood-heroui-gallery
+./blood-heroui-gallery --scene focused:button --theme dark --accent blood-red --snap button.png
+./blood-heroui-gallery --accent blood-red
 ```
 
 Use `blood build hello.main`, `blood build form.main`, `blood build theme_switch.main` or `blood build workspace.main` for a standalone app. All accept the [same capture arguments](docs/agents/headless-gallery.md).
@@ -70,13 +70,15 @@ priv fn on(mut s: Model, move msg: Msg, mut _cmds: ui.Cmds<Msg>) {
 /// Open this example.
 pub fn main() -> u8 {
     provide { ui.WindowHost } {
-        let model = Model { theme: hero.theme.Theme.dark() }
+        let model = Model { theme: hero.theme.Theme.skin(.Dark, .BloodRed) }
         ui.app.run("BloodHeroUI", 560.0, 480.0, move model, draw, on)
     }
 }
 ```
 
 Blood resolves qualified names without import statements. `hero.core.Color` describes intent. `hero.core.RgbaColor` holds linear color values. `hero.ink` converts them for the GPU without a second transfer function.
+
+The website opens in Blood Red. Pass `--accent blood-red` for the same palette in the gallery and all four examples. Native `hero.theme.Theme.light()` and `hero.theme.Theme.dark()` keep HeroUI’s original blue. An explicit `?accent=default-blue` selects it in a web embed.
 
 For a pure library, a scene test, a capture-enabled app or a terminal pane, copy the corresponding [standalone manifest and example](docs/agents/installation.md). Blood checks both the permissions a downloaded package declares and the ones your application grants it.
 
@@ -85,7 +87,7 @@ For a pure library, a scene test, a capture-enabled app or a terminal pane, copy
 | Path | Package | Use |
 | --- | --- | --- |
 | `packages/core` | `hero.core` | Color math, Unicode filtering, validation, selection and civil dates. No system permissions. |
-| `packages/theme` | `hero.theme` | Typed tokens, six presets, sparse JSON and SVG data. No system permissions. |
+| `packages/theme` | `hero.theme` | Typed tokens, seven presets, sparse JSON and SVG data. No system permissions. |
 | `packages/components` | `hero` | Direct `ui.View` emission, native input, graphics, motion and accessibility |
 | `packages/scene` | `hero.scene` | Headless scene tests, stable paths and spring reservation. No filesystem, process or environment access |
 | `packages/headless` | `hero.capture` | Window entry points, offscreen PNGs, motion traces and video. Requires explicit host permissions |

@@ -65,6 +65,9 @@ priv struct Model {
     part: str
     theme: hero.theme.Theme
     document: hero.theme.ThemeDocument
+    // Keep the website's palette controls stable while choosing other accents.
+    branded: bool = false
+    color_edited: bool = false
     disabled: bool = false
     invalid: bool = false
     pending: bool = false
@@ -140,7 +143,7 @@ priv fn detail(key: str, label: str, hint: str) -> hero.Item {
     hero.Item { key: key.clone(), label: label.clone(), detail: hint.clone() }
 }
 
-priv fn starter_picker(part: str, state: bool) -> hero.PickerState {
+priv fn starter_picker(part: str, state: bool, branded: bool) -> hero.PickerState {
     let choices: Vec<hero.Item> = if part == "dropdown" {
         [hero.Item { key: "new", label: "New File", icon: .Some(.FilePlus), hint: "⌘N" },
          hero.Item { key: "copy", label: "Duplicate", icon: .Some(.Copy), hint: "⌘D" },
@@ -149,7 +152,7 @@ priv fn starter_picker(part: str, state: bool) -> hero.PickerState {
     } else if part == "select" && state {
         [detail("native", "Blood Native", "GPU and headless"), detail("web", "WebAssembly", "Browser canvas"), detail("mobile", "Mobile", "iOS / Android")]
     } else if part == "combobox" && state {
-        [row("blue", "Default Blue"), row("emerald", "Emerald"), row("rose", "Rose"), row("amber", "Amber")]
+        [if branded { row("blood-red", "Blood Red") } else { row("blue", "Default Blue") }, row("emerald", "Emerald"), row("rose", "Rose"), row("amber", "Amber")]
     } else {
         [row("blood", "Blood"), row("rust", "Rust"), row("typescript", "TypeScript"), row("python", "Python"), row("go", "Go")]
     }
@@ -237,6 +240,10 @@ priv fn initial_popup(name: str) -> Popup {
 }
 
 priv fn initialize(name: str, dark: bool) -> Model {
+    initialize_skin(name, dark, .Default)
+}
+
+priv fn initialize_skin(name: str, dark: bool, preset: hero.theme.Preset) -> Model {
     let mode: Mode = if name.starts_with("tile:") { .Tile } else if name.starts_with("focused:") { .Focused }
         else if name.starts_with("state:") { .State } else { .Shell }
     let slug: str = match mode {
@@ -252,11 +259,12 @@ priv fn initialize(name: str, dark: bool) -> Model {
     let selected = if state { start } else { date(2025, 12, 25) }
     let span = if state { hero.core.DateRange.between(start, date(2026, 9, 12)) }
         else { hero.core.DateRange.between(date(2025, 12, 8), date(2025, 12, 14)) }
-    let document = hero.theme.ThemeDocument { appearance: if dark { .Dark } else { .Light } }
+    let branded = preset == .BloodRed
+    let document = hero.theme.ThemeDocument { appearance: if dark { .Dark } else { .Light }, preset }
     let theme = document.resolve()
     let popup = initial_popup(name)
     let result = Model {
-        scene: name.clone(), mode, category: move category, part: slug.clone(), theme: move theme, document: move document
+        scene: name.clone(), mode, category: move category, part: slug.clone(), theme: move theme, document: move document, branded
         volume: if name == "tile:slider" { 30.0 } else if slug == "progresscircle" || name == "tile:meter" { 60.0 } else if name == "tile:progressbar" { 65.0 } else { 64.0 }
         page: if tile { 1 } else { 3 }
         tabs: tabs_for(tile, state)
@@ -277,12 +285,13 @@ priv fn initialize(name: str, dark: bool) -> Model {
         number: hero.NumberFieldState { value: if tile { 1024.0 } else { 3.0 } }
         errors: hero.core.ValidationErrors.new(), inbox: inbox(tile), people: table_data()
         columns: [hero.TableColumn { title: "Name" }, hero.TableColumn { title: "Role" }, hero.TableColumn { title: "Status" }]
-        menu: starter_picker(slug, !tile), command: actions(tile), popup, layer: hero.OverlayState { open: popup != .None && popup != .Palette && popup != .Menu }
+        menu: starter_picker(slug, !tile, branded), command: actions(tile), popup, layer: hero.OverlayState { open: popup != .None && popup != .Palette && popup != .Menu }
         palette: [hero.core.PickerColor.from_linear(hero.core.rgba32(bits)) for bits in [0x0085f5ffu32, 0x17c964ff, 0xf5a524ff, 0xf31260ff, 0x7828c8ff, 0x0e8aaaff, 0x71717aff, 0x18181bff]]
         color: hero.ColorPickerState { value: start_color() }, nav: hero.core.CalendarNavState { focused: start, first: .Sun }, today: start
         date: hero.DatePickerState.single(selected), dates: hero.DatePickerState.between(span)
         time: hero.core.TimeFieldState { value: hero.core.TimeValue { hour: 9, minute: 30 }, segment: .Hour }
     }
+    seed_color(mut result)
     result.saved_street = result.street.clone()
     result.saved_city = result.city.clone()
     if name == "focused:heroicon" { query_icons(mut result.icons, "") }

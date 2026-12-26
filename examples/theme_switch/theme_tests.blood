@@ -1,5 +1,18 @@
 namespace theme_switch
 
+test "the website theme preview restores its launch preset and still offers blue" {
+    let model = create(hero.capture.Options { scene: "default", accent: .BloodRed })
+    let h = hero.scene.Harness.open<Model, Msg>(move model, 640.0, 600.0, false)
+    h.redraw()
+    assert h.model.theme.preset == .BloodRed
+    assert h.click("page/card/palette/#0/#1/skin")
+    assert h.settle(240)
+    assert h.model.theme.preset == .Default
+    assert h.click("page/card/footer/restore/action")
+    assert h.settle(240)
+    assert h.model.theme.preset == .BloodRed
+}
+
 test "theme and palette changes survive unrelated updates and restore preserves appearance" {
     let model = create(hero.capture.Options { scene: "emerald" })
     let h = hero.scene.Harness.open<Model, Msg>(move model, 640.0, 600.0, false)

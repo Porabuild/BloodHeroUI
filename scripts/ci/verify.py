@@ -139,6 +139,30 @@ def main():
         "2",
     )
     script("check_focus.py", "--bin", binary, "--out", proof / "keyboard")
+    script(
+        "check_focus.py",
+        "--bin",
+        binary,
+        "--out",
+        proof / "red-keyboard",
+        "--accent",
+        "blood-red",
+    )
+    script(
+        "pixel_parity.py",
+        "--bin",
+        binary,
+        "--out-dir",
+        proof / "site",
+        "--accent",
+        "blood-red",
+        "--scene",
+        "overview",
+        "--scene",
+        "focused:theme-preview",
+        "--scene",
+        "state:colorpicker-open",
+    )
     script("check_capture.py", "--bin", binary)
     if args.target.startswith("linux"):
         for close in ["wm-delete", "destroy", "resize-destroy"]:

@@ -23,7 +23,7 @@ CASES = {
 }
 
 
-def capture(binary, directory, label, keys, mode, scale):
+def capture(binary, directory, label, keys, mode, scale, accent):
     name = label.split("-")[0]
     root = directory / (label + "-" + mode + "-" + str(scale) + "x")
     events = [
@@ -41,6 +41,8 @@ def capture(binary, directory, label, keys, mode, scale):
         str(scale),
         "--theme",
         mode,
+        "--accent",
+        accent,
         "--script",
         script,
         "--frames",
@@ -100,6 +102,7 @@ def main():
     parser.add_argument("--bin", required=True, type=Path)
     parser.add_argument("--out", required=True, type=Path)
     parser.add_argument("--scale", action="append", type=int, choices=[1, 2])
+    parser.add_argument("--accent", default="default-blue")
     args = parser.parse_args()
     args.out.mkdir(exist_ok=True, parents=True)
     binary = args.bin.resolve()
@@ -112,11 +115,19 @@ def main():
                 subject = case.split("-")[0]
                 if subject not in idle:
                     idle[subject], original = capture(
-                        binary, args.out, subject + "-idle", [], mode, scale
+                        binary,
+                        args.out,
+                        subject + "-idle",
+                        [],
+                        mode,
+                        scale,
+                        args.accent,
                     )
                     if original is not None:
                         raise ValueError(f"{subject} exposed a focus ring before input")
-                after, ring = capture(binary, args.out, case, keys, mode, scale)
+                after, ring = capture(
+                    binary, args.out, case, keys, mode, scale, args.accent
+                )
                 if not ring:
                     raise ValueError(
                         f"{case} has keyboard focus without a drawable focus anchor"
@@ -128,6 +139,7 @@ def main():
                         "case": case,
                         "keys": keys,
                         "mode": mode,
+                        "accent": args.accent,
                         "scale": scale,
                         "ring": ring,
                         "peaks": peaks,

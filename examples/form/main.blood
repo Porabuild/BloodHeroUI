@@ -42,9 +42,9 @@ priv fn validate(mut s: Model) {
     s.submitted = s.errors.is_empty()
 }
 
-priv fn create(dark: bool, scene: str) -> Model {
+priv fn create(dark: bool, scene: str, accent: hero.theme.Preset) -> Model {
     let s = Model {
-        theme: if dark { hero.theme.Theme.dark() } else { hero.theme.Theme.light() }
+        theme: hero.theme.Theme.skin(if dark { .Dark } else { .Light }, accent)
         plans: [hero.Item { key: "starter", label: "Starter", detail: "For personal projects and prototypes" },
             hero.Item { key: "team", label: "Team", detail: "Shared design tokens and review workflows" }]
         errors: hero.core.ValidationErrors.new()
@@ -139,7 +139,7 @@ impl ui.App<Msg> for Model {
             .Updates => s.updates = !s.updates
             .Plan(nav) => s.plan = nav.focus(mut cmds)
             .Submit => validate(mut s)
-            .Reset => s = create(s.theme.is_dark(), "empty")
+            .Reset => s = create(s.theme.is_dark(), "empty", s.theme.preset)
         }
     }
 }
@@ -148,7 +148,7 @@ impl ui.App<Msg> for Model {
 pub fn main() -> u8 {
     provide { std.sys.Host, ui.WindowHost } {
         hero.capture.command<Model, Msg>("BloodHeroUI · Form", hero.capture.Size { width: 580, height: 760 }, ["empty", "error", "filled", "submitted"]) { o =>
-            create(o.dark, o.scene)
+            create(o.dark, o.scene, o.accent)
         }
     }
 }

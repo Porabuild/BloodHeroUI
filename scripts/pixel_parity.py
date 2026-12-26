@@ -28,7 +28,7 @@ def filename(scene, theme):
     return f"{scene.replace(':', '-')}-{theme}.png"
 
 
-def render(binary, directory, scene, theme, scale=1, rune=False):
+def render(binary, directory, scene, theme, scale=1, rune=False, accent="default-blue"):
     png = directory / filename(scene, theme)
     width, height = SIZES[group(scene)]
     cmd = [
@@ -45,7 +45,7 @@ def render(binary, directory, scene, theme, scale=1, rune=False):
     if rune:
         cmd += ["--settle"]
     else:
-        cmd += ["--trace", str(png.with_suffix(".json"))]
+        cmd += ["--accent", accent, "--trace", str(png.with_suffix(".json"))]
     run = subprocess.run(
         cmd + ["--snap", str(png)], capture_output=True, check=False, timeout=60
     )
@@ -116,6 +116,13 @@ def metrics(frame, reference=None):
 def run(args):
     out = args.out_dir.resolve()
     out.mkdir(parents=True, exist_ok=True)
+    if args.reuse:
+        prior = out / "report.json"
+        if (
+            not prior.is_file()
+            or json.loads(prior.read_text()).get("accent") != args.accent
+        ):
+            raise ValueError("Reuse requires captures verified with the same accent")
     reference = args.reference_dir.resolve() if args.reference_dir else None
     if args.reference_bin:
         reference = reference or out / "reference"
@@ -139,7 +146,7 @@ def run(args):
         name, theme = pair
         p = out / filename(name, theme)
         if not args.reuse or not p.exists():
-            render(args.bin.resolve(), out, name, theme, args.scale)
+            render(args.bin.resolve(), out, name, theme, args.scale, accent=args.accent)
         with Image.open(p) as im:
             expected = tuple(args.scale * d for d in SIZES[group(name)])
             if im.size != expected:
@@ -167,7 +174,13 @@ def run(args):
             except (OSError, ValueError, RuntimeError, subprocess.SubprocessError) as e:
                 failures.append([pair, str(e)])
                 print(pair, e, flush=True)
-    report = {"scale": args.scale, "rows": rows, "failures": failures, "groups": {}}
+    report = {
+        "scale": args.scale,
+        "accent": args.accent,
+        "rows": rows,
+        "failures": failures,
+        "groups": {},
+    }
     for kind in SIZES:
         group_rows = [r for r in rows if group(r["scene"]) == kind]
         if not group_rows:
@@ -193,6 +206,11 @@ if __name__ == "__main__":
     parser.add_argument("--reference-dir", type=Path)
     parser.add_argument("--reference-bin", type=Path)
     parser.add_argument("--compare", action="store_true")
+    parser.add_argument(
+        "--accent",
+        default="default-blue",
+        help="Native preset ID. Use blood-red for the website.",
+    )
     parser.add_argument("--scale", type=int, choices=(1, 2), default=1)
     parser.add_argument(
         "--mode", choices=("all", "shell", "tiles", "states", "focused"), default="all"

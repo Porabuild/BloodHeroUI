@@ -17,6 +17,50 @@ priv fn guarded_draw(mut h: hero.scene.Harness<Model, Msg>) {
     h.redraw()
 }
 
+test "website accent survives navigation, appearance and picker edits without changing native defaults" {
+    let app = initialize_skin("overview", false, .BloodRed)
+    let h = hero.scene.Harness.open<Model, Msg>(move app, 1200.0, 800.0, false)
+    h.redraw()
+    assert h.speak("root/shell/header/skins/#0").contains("Blood Red")
+    assert h.model.theme.accent.packed() == 0xbe1835ff
+    assert h.click("root/shell/header/skins/#1")
+    assert h.settle(240)
+    assert h.model.theme.preset == .Default
+    assert h.click("root/shell/header/skins/#0")
+    assert h.settle(240)
+    assert h.model.theme.preset == .BloodRed
+    flip_theme(mut h.model)
+    activate_scene(mut h.model, "focused:colorpicker")
+    assert h.model.branded && h.model.theme.preset == .BloodRed
+    assert h.model.color.value.to_hex() == "#D91E3E"
+    assert h.model.palette[0] == h.model.color.value
+    let picked = h.model.palette[1]
+    let cmds = ui.Cmds.new<Msg>()
+    update(mut h.model, Msg.Color(.Set(picked)), mut cmds)
+    flip_theme(mut h.model)
+    assert h.model.color.value == picked
+    assert h.model.palette[0].to_hex() == "#BE1835"
+    assert h.model.theme.accent.packed() == 0xbe1835ff
+    let native = initialize("overview", false)
+    assert !native.branded && native.theme.preset == .Default
+}
+
+test "all Blood Red website stages are allocation-free after warmup" {
+    for name in SCENES {
+        let size = dimensions(name)
+        for dark in [false, true] {
+            let app = initialize_skin(name, dark, .BloodRed)
+            let h = hero.scene.Harness.open<Model, Msg>(move app, size.width.to_f32(), size.height.to_f32(), dark)
+            h.redraw()
+            h.redraw()
+            let before = std.perf.heap_allocs()
+            guarded_draw(mut h)
+            assert std.perf.heap_allocs() == before
+            assert h.scene.a11y_count() > 0
+        }
+    }
+}
+
 test "all gallery scenes and appearances have semantics and allocate zero on forced warm redraw" {
     for name in SCENES {
         for dark in [false, true] {
@@ -112,11 +156,14 @@ test "keyboard focus binds a drawable ring to the active native action" {
     }
 }
 
-test "every gallery tab stop has an accessible name and a native keyboard focus ring" {
+priv fn audit_tab_stops(dark: bool, preset: hero.theme.Preset) -> u64 {
     let findings = ""
     let count = 0u64
     for name in SCENES {
-        let h = stage(name, false)
+        let size = dimensions(name)
+        let model = initialize_skin(name, dark, preset)
+        let h = hero.scene.Harness.open<Model, Msg>(move model, size.width.to_f32(), size.height.to_f32(), dark)
+        h.redraw()
         h.scene.prefer(.Instant)
         h.redraw()
         let seen = Set.new<u64>()
@@ -140,7 +187,16 @@ test "every gallery tab stop has an accessible name and a native keyboard focus 
         }
     }
     assert findings == ""
-    assert count > 300
+    count
+}
+
+test "every gallery tab stop has an accessible name and a native keyboard focus ring" {
+    let standard = audit_tab_stops(false, .Default)
+    let red = audit_tab_stops(false, .BloodRed)
+    assert standard >= 1220
+    assert red > standard
+    assert audit_tab_stops(true, .Default) == standard
+    assert audit_tab_stops(true, .BloodRed) == red
 }
 
 test "keyboard navigation in tabs and radio groups wraps and updates the accessible target" {

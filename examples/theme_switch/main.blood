@@ -7,18 +7,19 @@ priv enum Msg { Toggle, Preset { value: hero.theme.Preset }, Vibrant, Radius { p
 priv struct Model {
     source: hero.theme.ThemeDocument
     theme: hero.theme.Theme
+    initial: hero.theme.Preset
     notify: bool = true
 }
 
-priv const SKINS: [hero.theme.Preset; 6] = [.Default, .Emerald, .Rose, .Amber, .Violet, .Cyan]
-priv const LABELS: [str; 6] = ["Blue", "Emerald", "Rose", "Amber", "Violet", "Cyan"]
+priv const SKINS: [hero.theme.Preset; 7] = [.BloodRed, .Default, .Emerald, .Rose, .Amber, .Violet, .Cyan]
+priv const LABELS: [str; 7] = ["Blood Red", "Blue", "Emerald", "Rose", "Amber", "Violet", "Cyan"]
 
 priv fn create(o: hero.capture.Options) -> Model {
     let appearance: hero.theme.Appearance = if o.dark || o.scene == "dark" || o.scene == "amber-dark" { .Dark } else { .Light }
-    let preset: hero.theme.Preset = match o.scene { "emerald" => .Emerald, "rose" => .Rose, "amber-dark" => .Amber, _ => .Default }
+    let preset: hero.theme.Preset = match o.scene { "emerald" => .Emerald, "rose" => .Rose, "amber-dark" => .Amber, _ => o.accent }
     let source = hero.theme.ThemeDocument { appearance, preset }
     let theme = source.resolve()
-    Model { source: move source, theme: move theme }
+    Model { source: move source, theme: move theme, initial: o.accent }
 }
 
 impl ui.App<Msg> for Model {
@@ -35,10 +36,12 @@ impl ui.App<Msg> for Model {
                 }
                 hero.description(mut v, "intro", "Adjust the accent and corners. All controls read the same theme.", t)
                 v.col("palette", ui.Box { gap: 8.0 }) { mut v =>
-                    for r in 0..2 {
+                    let columns = if width >= 480.0 { 4u64 } else if width >= 375.0 { 3u64 } else { 2u64 }
+                    for r in 0..((SKINS.len() + columns - 1) / columns) {
                         v.row_ix(r, ui.Box { gap: 8.0 }) { mut v =>
-                            for col in 0..3 {
-                                let i = r * 3 + col
+                            for col in 0..columns {
+                                let i = r * columns + col
+                                if i >= SKINS.len() { break }
                                 let preset = SKINS[i]
                                 v.row_ix(col, ui.Box { gap: 6.0, align: .Center }) { mut v =>
                                     hero.color_swatch(mut v, "sample", hero.core.PickerColor.from_linear(preset.accent(t.is_dark())), 20.0, t)
@@ -68,7 +71,7 @@ impl ui.App<Msg> for Model {
             .Preset(preset) => s.source.preset = preset
             .Vibrant => s.source.vibrant = !s.source.vibrant
             .Radius(x) => s.source.radius = .Some(x)
-            .Restore => s.source = hero.theme.ThemeDocument { appearance: s.source.appearance }
+            .Restore => s.source = hero.theme.ThemeDocument { appearance: s.source.appearance, preset: s.initial }
             .Notify => s.notify = !s.notify
         }
         s.theme = s.source.resolve()

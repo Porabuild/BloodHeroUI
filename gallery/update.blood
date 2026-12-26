@@ -1,14 +1,24 @@
 /// Centralized state updates with the same effects on desktop, replay and wasm32.
 namespace gallery
 
+// Start color examples with the active swatch. Never overwrite the visitor's
+// own color, a partial hex draft or the selected color in an open editor.
+priv fn seed_color(mut s: Model) {
+    let swatch = if s.theme.preset == .Default && s.document.accent.is_none() { start_color() }
+        else { hero.core.PickerColor.from_linear(s.theme.accent) }
+    s.palette[0] = swatch
+    if !s.color_edited && s.color.draft.is_none() { s.color.value = swatch }
+}
+
 priv fn activate_scene(mut s: Model, name: str) {
     // Keep the theme document but discard stale focus owners, overlays and field drafts.
-    let next = initialize(name, s.theme.is_dark())
+    let next = initialize_skin(name, s.theme.is_dark(), if s.branded { .BloodRed } else { .Default })
     next.leading = s.leading
     next.workspace_name = s.workspace_name.clone()
     next.modal_name = s.workspace_name.clone()
     next.document = s.document.clone()
     next.theme = next.document.resolve()
+    seed_color(mut next)
     next.flags[7] = next.document.vibrant
     s = move next
 }
@@ -48,11 +58,13 @@ priv fn record(mut s: Model, label: str) {
 priv fn flip_theme(mut s: Model) {
     s.document.appearance = if s.theme.is_dark() { .Light } else { .Dark }
     s.theme = s.document.resolve()
+    seed_color(mut s)
 }
 
 priv fn set_accent(mut s: Model, preset: hero.theme.Preset) {
     s.document = hero.theme.ThemeDocument { appearance: s.theme.appearance, preset, vibrant: s.document.vibrant }
     s.theme = s.document.resolve()
+    seed_color(mut s)
 }
 
 priv fn edit(mut s: Model, field: Editor, value: str) {
@@ -100,7 +112,7 @@ priv fn update(mut s: Model, msg: Msg, mut cmds: ui.Cmds<Msg>) {
         }
         .ShowPicker { name, trigger } => {
             s.part = name.clone()
-            s.menu = starter_picker(name, true)
+            s.menu = starter_picker(name, true, s.branded)
             s.menu.overlay.show(trigger, ui.Id.none(), mut cmds)
             s.popup = .Menu
         }
@@ -157,7 +169,11 @@ priv fn update(mut s: Model, msg: Msg, mut cmds: ui.Cmds<Msg>) {
                 }
             }
         }
-        .Color(event) => s.color.apply(event, mut cmds)
+        .Color(event) => {
+            let previous = s.color.value
+            s.color.apply(event, mut cmds)
+            if previous != s.color.value { s.color_edited = true }
+        }
         .SelectDate(event) => {
             if hero.calendar_change(mut s.nav, event, mut cmds) is .Some(day) { s.selected_day = .Some(day) }
         }

@@ -61,7 +61,7 @@ priv fn create(o: hero.capture.Options) -> Model {
     commands.overlay.open = panel == .Commands
     Model {
         control_height: o.control_area().h
-        theme: if o.dark || o.scene == "dark" { hero.theme.Theme.dark() } else { hero.theme.Theme.light() }
+        theme: hero.theme.Theme.skin(if o.dark || o.scene == "dark" { .Dark } else { .Light }, o.accent)
         page, panel, layer: hero.OverlayState { open: panel != .None }
         projects: hero.Collection.new(source.clone(), .Single), source: move source
         columns: [hero.TableColumn { title: "Project" }, hero.TableColumn { title: "Branch" }, hero.TableColumn { title: "Status" }]
@@ -216,7 +216,7 @@ priv fn add_project(mut s: Model, mut cmds: ui.Cmds<Msg>) {
 }
 
 priv fn toggle_theme(mut s: Model) {
-    s.theme = if s.theme.is_dark() { hero.theme.Theme.light() } else { hero.theme.Theme.dark() }
+    s.theme = hero.theme.Theme.skin(if s.theme.is_dark() { .Light } else { .Dark }, s.theme.preset)
 }
 
 impl ui.App<Msg> for Model {

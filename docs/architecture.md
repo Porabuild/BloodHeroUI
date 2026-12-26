@@ -23,6 +23,8 @@ The scene harness and GPU recorder are separate because Blood rechecks effect re
 
 A `hero.core.Color` selects a role. A `hero.core.RgbaColor` holds linear channels with straight alpha. Convert it with `hero.ink` when emitting UI. OKLab mixes premultiply opacity, preserve endpoints and retain out-of-gamut coordinates until display conversion. The translucent paint helper `hero.for_blend` solves for a linear source over the intended surface.
 
+The website initializes the actual Blood model with `.BloodRed` before the first frame. The desktop entry keeps `.Default` until an explicit `--accent` is supplied. Both use the same seven presets. The red preset deepens on hover and press to keep its white label readable. A single packed Wasm value carries the focus RGB, appearance and preset back to the browser. Native text overlays follow the active focus color without serializing JSON on each frame. A visitor's edited picker value stays separate from the accent.
+
 Store a `hero.theme.ThemeDocument` as the editing model. It contains only overrides. Resolve a new theme when an override changes. This keeps derived hover, pressed and soft colors live across round trips. The token generator owns the definitions in both records. The seven-slot native adapter assigns subtle text an actual foreground color. Surface backgrounds come from independent tokens.
 
 ## Input and focus

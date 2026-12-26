@@ -90,7 +90,7 @@ node scripts/check_wasm.mjs dist/wasm32-web
 python3 -m http.server 8000 --bind 127.0.0.1 --directory dist/wasm32-web
 ```
 
-Open the HTTP origin with `?component=button&embed=1&theme=dark` or `?category=forms`. The module has no imports. The host supplies rendering and native HTML editing through the `ui.web` ABI. The website also stages all native fallback PNGs alongside the gallery. The direct message bridge validates both parent identity and origin. The website isolates each embedded document in a script-only sandbox and binds a private message port to its exact source window, a per-mount fragment and the parent origin.
+Open the HTTP origin with `?component=button&embed=1&theme=dark` or `?category=forms`. The module has no imports. It starts with Blood Red. Select `?accent=default-blue` for the reference blue, or pass `--accent blood-red` when capturing the desktop gallery to match the site. The host supplies rendering and native HTML editing through the `ui.web` ABI. The website also stages all native fallback PNGs alongside the gallery. The direct message bridge validates both parent identity and origin. The website isolates each embedded document in a script-only sandbox and binds a private message port to its exact source window, a per-mount fragment and the parent origin.
 
 ## Release verification
 

@@ -11,7 +11,8 @@ const search = new URLSearchParams(location.search)
 const embedded = search.get("embed") === "1"
 const motion = matchMedia("(prefers-reduced-motion: reduce)")
 const standalone = window.parent === window
-const skin = new Set(["default-blue","emerald","rose","amber","cyan","violet"])
+const presetIds = ["blood-red","default-blue","emerald","rose","amber","violet","cyan"]
+const skin = new Set(presetIds)
 const valid = value => typeof value === "string" && /^[a-z][a-z0-9-]{0,48}$/.test(value)
 // A sandboxed first-party embed has an opaque origin. Bind a one-use port to
 // its exact parent origin and a private URL fragment. Static same-origin apps
@@ -37,6 +38,8 @@ const selected = data => {
 }
 let scene = selected(Object.fromEntries(search))
 let dark = search.get("theme") === "dark"
+let accent = skin.has(search.get("accent")) ? search.get("accent") : "blood-red"
+let focusRGB = -1
 let host
 let applying = false
 let broken = false
@@ -69,7 +72,7 @@ function appearance(value) {
   dark = value
   root.dataset.theme = value ? "dark" : "light"
   themeButton.textContent = value ? "Light" : "Dark"
-  nav.querySelector("a").href = "./index.html?theme=" + root.dataset.theme
+  nav.querySelector("a").href = "./index.html?theme=" + root.dataset.theme + "&accent=" + accent
 }
 function size() {
   const view = scene.includes(":") ? scene.split(":")[0] : "shell"
@@ -170,8 +173,7 @@ window.addEventListener("pagehide",e => {
   host?.()
 })
 try {
-  const initial = {scene,dark,reduced:motion.matches}
-  if (skin.has(search.get("accent"))) initial.accent = search.get("accent")
+  const initial = {scene,dark,reduced:motion.matches,accent}
   for (const k of ["disabled","pending","invalid","vibrant"]) {
     if (search.get(k) === "1") initial[k] = true
   }
@@ -182,6 +184,16 @@ try {
     initial, captureScroll: !embedded || !scene.includes(":"),
     onFrame(frame, renderer) {
       describe(frame)
+      if (frame.focusRGB !== focusRGB) {
+        focusRGB = frame.focusRGB
+        root.style.setProperty("--accent", "#" + focusRGB.toString(16).padStart(6,"0"))
+      }
+      const selectedAccent = presetIds[frame.preset]
+      if (selectedAccent && selectedAccent !== accent) {
+        accent = selectedAccent
+        appearance(dark)
+        if (!applying && ready) send("accent-changed", {accent})
+      }
       if (frame.dark !== dark) { appearance(frame.dark); if (!applying) send("theme-changed",{dark}) }
       if (!ready) {
         ready = true

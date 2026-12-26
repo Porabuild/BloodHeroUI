@@ -58,7 +58,12 @@ def adapt_window(src):
         "          controls, labels,\n          surfaces,",
     )
     src = replace(
-        src, "          abi,", "          abi, dark: !!e.bloodhero_dark(handle),"
+        src,
+        "        lastFocusRev = focusRev\n        return {\n          abi,",
+        """        lastFocusRev = focusRev
+        const theme = e.bloodhero_theme(handle) >>> 0
+        return {
+          abi, dark: !!(theme & 1), preset: (theme >>> 1) & 127, focusRGB: theme >>> 8,""",
     )
     return replace(
         src,

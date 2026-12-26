@@ -1,5 +1,12 @@
 namespace hero.capture
 
+test "the branded web preset is an explicit capture option" {
+    assert Options.parse([], "overview")?.accent == .Default
+    assert Options.parse(["--accent", "blood-red"], "overview")?.accent == .BloodRed
+    let bad = try Options.parse(["--accent", "blood"], "overview")
+    assert bad.is_err()
+}
+
 test "capture options reject malformed input instead of opening a live window" {
     let a = try Options.parse(["--theme", "purple"], "hello")
     let b = try Options.parse(["--size", "20x-1"], "hello")

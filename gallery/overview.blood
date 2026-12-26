@@ -38,7 +38,7 @@ priv fn overview(s: Model, mut v: ui.View<Msg>) {
         stat(mut v, "icons", "Lucide icons", .Sparkles, "245", "Embedded vector paths.", t)
         if !narrow {
             stat(mut v, "scenes", "Gallery scenes", .Layers, "182", "One shared gallery.", t)
-            stat(mut v, "presets", "OKLCH presets", .Palette, "6", "Light and dark modes.", t)
+            stat(mut v, "presets", "OKLCH presets", .Palette, "7", "Light and dark modes.", t)
         }
     }
     hero.card(mut v, "preview", t, hero.Card { gap: 14.0 }) { mut v =>

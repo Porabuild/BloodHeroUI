@@ -39,7 +39,7 @@ priv fn on(mut s: Model, move msg: Msg, mut _cmds: ui.Cmds<Msg>) {
 /// Open this example.
 pub fn main() -> u8 {
     provide { ui.WindowHost } {
-        let model = Model { theme: hero.theme.Theme.dark() }
+        let model = Model { theme: hero.theme.Theme.skin(.Dark, .BloodRed) }
         ui.app.run("BloodHeroUI", 560.0, 480.0, move model, draw, on)
     }
 }

@@ -172,6 +172,26 @@ def consumer(*, published=False, build=True):
                         check=True,
                     )
                     verify_preview(png, (width, height))
+                    branded = base / (name + "-red.png")
+                    subprocess.run(
+                        [
+                            exe,
+                            "--scene",
+                            scene,
+                            "--theme",
+                            "light",
+                            "--accent",
+                            "blood-red",
+                            "--snap",
+                            branded,
+                        ],
+                        cwd=app,
+                        env=env,
+                        check=True,
+                    )
+                    verify_preview(branded, (width, height))
+                    if branded.read_bytes() == png.read_bytes():
+                        raise RuntimeError(f"Accent was ignored by {name}")
                 else:
                     subprocess.run([exe], cwd=app, env=env, check=True)
                 print(

@@ -5,7 +5,7 @@ from textwrap import indent
 ITEMS = '[hero.Item { key: "photos", label: "Photos", detail: "Your library" }, hero.Item { key: "music", label: "Music", detail: "Your playlists" }]'
 DATE = "hero.core.DateValue.new(2026, 9, 5) ?? hero.core.DateValue.epoch()"
 END = "hero.core.DateValue.new(2026, 9, 12) ?? hero.core.DateValue.epoch()"
-COLOR = "hero.core.PickerColor.hsb(210.0, 0.94, 0.96)"
+COLOR = "hero.core.PickerColor.from_linear(hero.theme.Preset.accent(.BloodRed, true))"
 TEXT = 'hero.text(mut v, "copy", "Changes are saved locally.", t, hero.Text { muted: true })'
 BUTTON = 'hero.button(mut v, "save", "Save", t, hero.Button { icon: .Some(.Check) }, Msg.Act)'
 ACTION = 'hero.button(mut v, "action", "Continue", t, hero.Button {}, Msg.Act)'
@@ -138,7 +138,9 @@ def app(
             + "\n    }\n}"
         )
     argv = (
-        "Model { theme: hero.theme.Theme.dark()" + (", " + init if init else "") + " }"
+        "Model { theme: hero.theme.Theme.skin(.Dark, .BloodRed)"
+        + (", " + init if init else "")
+        + " }"
     )
     handler = "mut s" if "s." in update else "mut _s"
     commands = "mut cmds" if "cmds" in update else "mut _cmds"

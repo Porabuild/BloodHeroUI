@@ -41,7 +41,7 @@ https://porabuild.com/bloodheroui/agent-files/installation.md
 CONVENTIONS = """
 ## Tokens and input
 
-- Resolve hero.theme.Theme.light() or hero.theme.Theme.dark() outside draw. For runtime overrides edit hero.theme.ThemeDocument and call resolve again.
+- Resolve hero.theme.Theme.skin(.Dark, .BloodRed) outside draw for the website palette. Native hero.theme.Theme.light() and hero.theme.Theme.dark() default to blue. For runtime overrides edit hero.theme.ThemeDocument and call resolve again.
 - hero.core.Color means Default, Accent, Success, Warning or Danger. hero.core.RgbaColor is straight linear sRGB. Use hero.ink to cross the UI boundary.
 - Use hero.hero_icon with a hero.theme.IconName variant and a descriptive label. Use an empty label only for a decoration in a named control.
 - The collection keeps original row indices when filtering and sorting. Store hero.Collection in the model, call search on edits and apply its hero.ListEvent in on.
@@ -143,14 +143,18 @@ def studio_presets():
             raise ValueError(f"Unknown preset expression {symbol}")
         presets.append(
             {
-                "id": "default-blue" if symbol == "Default" else symbol.lower(),
+                "id": {"BloodRed": "blood-red", "Default": "default-blue"}.get(
+                    symbol, symbol.lower()
+                ),
                 "symbol": symbol,
-                "label": "Blue" if symbol == "Default" else symbol,
+                "label": {"BloodRed": "Blood Red", "Default": "Blue"}.get(
+                    symbol, symbol
+                ),
                 "dark": values[0],
                 "light": values[-1],
             }
         )
-    if len(presets) != 6:
+    if len(presets) != 7 or presets[0]["id"] != "blood-red":
         raise ValueError("Update the Theme Studio preset list")
     return presets
 

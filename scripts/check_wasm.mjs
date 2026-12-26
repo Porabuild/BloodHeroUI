@@ -39,11 +39,16 @@ function settle(f) {
 try {
   assert.equal(win.configure({scene:"unknown"}),false);
   assert.equal(win.configure({accent:"wrong"}),false);
+  assert.equal(win.studio().accent,0xbe1835ff,"The first website frame must be Blood Red");
+  assert.equal(JSON.parse(win.studio().document).preset,"BloodRed");
   let largest=0, controls=0, labels=0;
   for (const scene of scenes) {
     for (const dark of [false,true]) {
       const f=show(scene,dark);
       assert.equal(f.dark,dark,scene);
+      assert.equal(f.preset,0,scene+" must retain the website preset");
+      assert.equal(f.focusRGB,dark ? 0xd91e3e : 0xbe1835,scene);
+      assert.equal(win.studio().accent,dark ? 0xd91e3eff : 0xbe1835ff,scene);
       assert.ok(f.count + f.strokeCount + f.runs.length > 0,scene);
       assert.equal(f.quit,false,scene);
       for(const c of f.labels) {
@@ -183,11 +188,16 @@ try {
   }
   console.log(stateTests+" live state changes and resets passed");
   const api=JSON.parse(await readFile(new URL("../docs/api.json",import.meta.url),"utf8"));
-  for (const preset of api.presets) {
+  assert.equal(api.presets.length,7);
+  assert.equal(api.presets[0].id,"blood-red");
+  for (const [index,preset] of api.presets.entries()) {
     for(const mode of ["dark","light"]) {
       const request={dark:mode==="dark",accent:preset.id,radius:14,borderWidth:1.5,vibrant:true};
       assert.ok(win.configure(request));
+      const displayed=step(EV.tick);
+      assert.equal(displayed.preset,index);
       const snapshot=win.studio();
+      assert.equal(displayed.focusRGB,snapshot.accent>>>8);
       const sparse=JSON.parse(snapshot.document);
       assert.equal(sparse.appearance,mode==="dark"?"Dark":"Light");
       assert.equal(sparse.preset,preset.symbol);
@@ -206,6 +216,11 @@ try {
         assert.equal(custom.contrast.toFixed(2),"5.70");
         assert.equal(custom.foreground,0x000000ff);
       }
+      if (preset.id==="blood-red") {
+        assert.ok(snapshot.contrast>=4.5);
+        assert.equal(snapshot.foreground,0xffffffff);
+        assert.equal(snapshot.accent, mode === "dark" ? 0xd91e3eff : 0xbe1835ff);
+      }
       assert.ok(Number.isFinite(JSON.parse(custom.document).accent.r));
       assert.ok(win.configure({document:snapshot.document}));
       assert.deepEqual(win.studio(),snapshot);
@@ -215,7 +230,7 @@ try {
       assert.deepEqual(win.studio(),custom);
     }
   }
-  console.log("Six presets × two appearances, linear channels and sparse native ThemeDocument exports passed");
+  console.log("Seven presets × two appearances, Blood Red startup, linear channels and sparse native ThemeDocument exports passed");
   console.log("Pointer, focus, arrows, theme, state, multiline edit and stale revision guards passed");
 } finally {
   win.close();

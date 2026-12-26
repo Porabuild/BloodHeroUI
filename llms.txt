@@ -60,7 +60,7 @@ priv fn on(mut s: Model, move msg: Msg, mut _cmds: ui.Cmds<Msg>) {
 /// Open this example.
 pub fn main() -> u8 {
     provide { ui.WindowHost } {
-        let model = Model { theme: hero.theme.Theme.dark() }
+        let model = Model { theme: hero.theme.Theme.skin(.Dark, .BloodRed) }
         ui.app.run("BloodHeroUI", 560.0, 480.0, move model, draw, on)
     }
 }
@@ -68,7 +68,7 @@ pub fn main() -> u8 {
 
 ## Tokens and input
 
-- Resolve hero.theme.Theme.light() or hero.theme.Theme.dark() outside draw. For runtime overrides edit hero.theme.ThemeDocument and call resolve again.
+- Resolve hero.theme.Theme.skin(.Dark, .BloodRed) outside draw for the website palette. Native hero.theme.Theme.light() and hero.theme.Theme.dark() default to blue. For runtime overrides edit hero.theme.ThemeDocument and call resolve again.
 - hero.core.Color means Default, Accent, Success, Warning or Danger. hero.core.RgbaColor is straight linear sRGB. Use hero.ink to cross the UI boundary.
 - Use hero.hero_icon with a hero.theme.IconName variant and a descriptive label. Use an empty label only for a decoration in a named control.
 - The collection keeps original row indices when filtering and sorting. Store hero.Collection in the model, call search on edits and apply its hero.ListEvent in on.

@@ -115,6 +115,11 @@ def main():
     parser.add_argument("--bin", type=Path, required=True)
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--theme", choices=["dark", "light"], default="dark")
+    parser.add_argument(
+        "--accent",
+        default="default-blue",
+        help="Native preset ID. Use blood-red for the website.",
+    )
     parser.add_argument("--only", type=int, choices=range(1, 9), action="append")
     parser.add_argument(
         "--verify-only",
@@ -141,6 +146,8 @@ def main():
                     scene,
                     "--theme",
                     args.theme,
+                    "--accent",
+                    args.accent,
                     "--size",
                     "1200x800",
                     "--scale",
@@ -163,6 +170,7 @@ def main():
                 name=script.stem,
                 scene=scene,
                 theme=args.theme,
+                accent=args.accent,
                 **inspect(clip, strip, 1200, 800),
             )
         )

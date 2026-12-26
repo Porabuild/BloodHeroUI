@@ -20,6 +20,8 @@ pub struct Options {
     pub help: bool = false
     /// Dark appearance. Default false.
     pub dark: bool = false
+    /// Requested theme preset. Native apps start on the reference blue unless explicitly overridden.
+    pub accent: hero.theme.Preset = .Default
     /// Override the default logical size. Absent by default.
     pub size: Option<Size> = .None
     /// Backing scale, default 1.
@@ -57,7 +59,7 @@ pub struct Error {
 
 /// Print the portable CLI syntax to standard output.
 pub fn usage() needs { std.sys.Stdio } fails { std.sys.IoError } {
-    std.sys.Stdio.write_out("--list-scenes | --scene NAME [--theme light|dark] [--size WxH] [--scale 1|2] [--motion full|reduced|instant]\n[--snap FILE.png] [--fps 60|120] [--frames N] [--script FILE.json] [--out DIR] [--strip FILE.png] [--video FILE.mp4] [--trace FILE.json [--trace-pixels]] [--redraw]\n")?
+    std.sys.Stdio.write_out("--list-scenes | --scene NAME [--theme light|dark] [--accent blood-red|default-blue|emerald|rose|amber|violet|cyan] [--size WxH] [--scale 1|2] [--motion full|reduced|instant]\n[--snap FILE.png] [--fps 60|120] [--frames N] [--script FILE.json] [--out DIR] [--strip FILE.png] [--video FILE.mp4] [--trace FILE.json [--trace-pixels]] [--redraw]\n")?
 }
 
 priv fn number(value: str, max: u64) -> u64 fails { Error } {
@@ -150,6 +152,10 @@ pub fn Options.parse(args: [str], default_scene: str) -> Options fails { Error }
         i += 1
         match flag {
             "--scene" => o.scene = value.clone()
+            "--accent" => {
+                let .Some(skin) = hero.theme.Preset.parse(value) else { fail Error { message: "Unknown accent preset: $value" } }
+                o.accent = skin
+            }
             "--theme" => {
                 if value != "dark" && value != "light" { fail Error { message: "Expected --theme dark or light" } }
                 o.dark = value == "dark"

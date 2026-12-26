@@ -1,5 +1,26 @@
 namespace hero.theme
 
+test "Blood Red keeps white labels readable and the native HeroUI default remains blue" {
+    for mode in [Appearance.Light, .Dark] {
+        let t = Theme.skin(mode, .BloodRed)
+        let doc = ThemeDocument { appearance: mode, preset: .BloodRed }
+        let restored = ThemeDocument.from_json(doc.to_json())?
+        assert restored.resolve() == t
+        assert restored.accent.is_none()
+        assert t.focus == t.accent
+        assert t.accent.packed() == (if mode == .Dark { 0xd91e3effu32 } else { 0xbe1835ffu32 })
+        assert t.accent_foreground.packed() == 0xffffffff
+        for fill in [t.accent, t.hover(.Accent), t.pressed(.Accent)] {
+            assert hero.core.contrast(fill, t.accent_foreground) >= 4.5
+        }
+        assert hero.core.contrast(t.soft_foreground(.Accent), t.surface) >= 4.5
+        assert Theme.skin(mode, .Default).accent.packed() == 0x0485f7ff
+    }
+    assert Preset.parse("blood-red") == .Some(.BloodRed)
+    assert Preset.parse("default-blue") == .Some(.Default)
+    assert Preset.parse("unknown").is_none()
+}
+
 test "official light and dark tokens stay distinct from secondary text" {
     let light = Theme.light()
     let dark = Theme.dark()

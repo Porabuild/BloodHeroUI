@@ -7,7 +7,7 @@ UPSTREAM = "https://github.com/Porabuild/BloodHeroUI.git"
 EXAMPLES = {
     "hello": ("on", 460, 340),
     "form": ("filled", 580, 760),
-    "theme_switch": ("emerald", 640, 600),
+    "theme_switch": ("default", 640, 600),
     "workspace": ("projects", 1040, 720),
 }
 
@@ -157,7 +157,7 @@ The terminal demonstration only resolves colors. Its optional runtime has PTY an
             scene = EXAMPLES[name][0]
             parts.append(
                 f"Save [the program](https://porabuild.com/bloodheroui/agent-files/{name}.blood) as `main.blood`. "
-                f"Run `blood run {name}.main -- --scene {scene} --theme light --snap {name}.png`."
+                f"Run `blood run {name}.main -- --scene {scene} --theme light --accent blood-red --snap {name}.png`."
             )
         else:
             parts.append("```blood\n" + spec["program"].rstrip() + "\n```")

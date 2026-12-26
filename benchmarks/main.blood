@@ -129,7 +129,9 @@ pub fn main() -> u8 {
             return measure(args[1], rows, args.len() == 3 || args[3] != "direct", args[0] == "--profile")
         }
         hero.capture.command<Case, hero.PickerEvent>("BloodHeroUI · Benchmarks", hero.capture.Size { width: 726, height: 600 }, NAMES) { o =>
-            fixture(o.scene, 1000, o.dark)
+            let model = fixture(o.scene, 1000, o.dark)
+            model.theme = hero.theme.Theme.skin(model.theme.appearance, o.accent)
+            move model
         }
     }
 }

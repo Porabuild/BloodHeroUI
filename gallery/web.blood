@@ -13,7 +13,7 @@ pub fn open_surface(width: f32, height: f32, reduced: bool) -> u64 {
     let surface = ui.web.Surface.open<Msg>(width, height, reduced)
     hero.scene.reserve_motion(mut surface.win)
     std.hot.box_new<State>(State {
-        model: initialize("overview", false)
+        model: initialize_skin("overview", false, .BloodRed)
         surface: move surface
     })
 }
@@ -267,9 +267,9 @@ priv fn configure(mut s: Model, p: Configure) -> bool {
         let known = for name in SCENES { if name == p.scene { break true } } else { false }
         if !known { return false }
     }
-    let skin: hero.theme.Preset = match p.accent {
-        "" => s.theme.preset, "default-blue" => .Default, "emerald" => .Emerald, "rose" => .Rose
-        "amber" => .Amber, "cyan" => .Cyan, "violet" => .Violet, _ => return false
+    let skin = if p.accent.is_empty() { s.theme.preset } else {
+        let .Some(choice) = hero.theme.Preset.parse(p.accent) else { return false }
+        choice
     }
     // Resolve a complete document before replacing the scene or its draft.
     // Malformed imports must not partially apply other values in the same request.
@@ -300,6 +300,7 @@ priv fn configure(mut s: Model, p: Configure) -> bool {
     s.invalid = p.invalid ?? s.invalid
     s.pending = p.pending ?? s.pending
     s.theme = s.document.resolve()
+    seed_color(mut s)
     true
 }
 
@@ -316,12 +317,17 @@ pub fn bloodhero_configure(handle: u64, bytes: [u8]) -> bool {
     true
 }
 
-/// Report appearance changes initiated by native controls inside this browser surface.
-@export("bloodhero_dark")
-pub fn bloodhero_dark(handle: u64) -> bool {
-    let .Some(s) = std.hot.try_box_take<State>(handle) else { return false }
+/// Read focus RGB, preset index and appearance in one non-allocating browser call.
+/// The high three bytes are sRGB. Bits 1–7 select a preset and bit 0 is dark mode.
+@export("bloodhero_theme")
+pub fn bloodhero_theme(handle: u64) -> u32 {
+    let .Some(s) = std.hot.try_box_take<State>(handle) else { return 0u32 }
     defer { std.hot.box_put<State>(handle, move s) }
-    s.model.theme.is_dark()
+    let t = s.model.theme
+    let index: u32 = match t.preset {
+        .BloodRed => 0, .Default => 1, .Emerald => 2, .Rose => 3, .Amber => 4, .Violet => 5, .Cyan => 6
+    }
+    (t.focus.packed() & 0xffffff00u32) | (index << 1) | (if t.is_dark() { 1u32 } else { 0u32 })
 }
 
 @derive(std.Json)
