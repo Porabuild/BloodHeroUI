@@ -3311,6 +3311,66 @@ Semantic heading levels from the page title to a small section.
 pub enum Heading { H1, H2, H3, H4, H5, H6 }
 ```
 
+### hero.HoverCardEvent
+
+Coordinated hover, focus, click and dismissal events for a hover card.
+
+```text
+pub enum HoverCardEvent {
+    /// Pointer or keyboard focus entered a zone. Trigger entries carry the trigger id and bounds.
+    Enter { zone: HoverZone, trigger: ui.Id = ui.Id.none(), rect: ui.Rect = ui.Rect.new(0.0, 0.0, 0.0, 0.0), focus: bool = false }
+    /// Pointer or focus left a zone.
+    Leave { zone: HoverZone, blur: bool = false }
+    /// Trigger activation toggles a pinned hover card that ignores pointer leave.
+    Toggle { trigger: ui.Id, rect: Option<ui.Rect> = .None }
+    /// Dismiss the hover card and restore focus to its trigger when pinned.
+    Close
+    /// Internal deferred close check fired after all zones become cold.
+    Settle { gen: u64 }
+}
+```
+
+### hero.HoverCardState
+
+Coordinated state for a non-modal hover card that persists across the trigger-to-panel gap.
+
+```text
+pub struct HoverCardState {
+    /// Whether the hover-card panel is currently visible.
+    pub open: bool = false
+    /// Whether the card was pinned open by activation and ignores pointer leave.
+    pub pinned: bool = false
+    /// Last known trigger bounds in viewport points.
+    pub anchor: Option<ui.Rect> = .None
+    /// Focus-restoration state for click-pinned cards.
+    pub overlay: OverlayState = OverlayState {}
+}
+```
+
+### hero.HoverCardState.apply
+
+Advance hover-card state.
+
+```text
+pub fn HoverCardState.apply<Msg>(mut s: HoverCardState, event: HoverCardEvent, mut cmds: ui.Cmds<Msg>) -> Option<HoverCardEvent>
+```
+
+### hero.HoverCardState.new
+
+Create a closed, unpinned hover-card state.
+
+```text
+pub fn HoverCardState.new() -> HoverCardState
+```
+
+### hero.HoverCardState.pinned
+
+Create an initially open and click-pinned hover-card state.
+
+```text
+pub fn HoverCardState.pinned() -> HoverCardState
+```
+
 ### hero.HoverEvent
 
 Mouse and keyboard intents for hover-triggered content.
@@ -3321,6 +3381,19 @@ pub enum HoverEvent {
     Enter { rect: ui.Rect }
     /// Pointer or focus left the interactive area.
     Leave
+}
+```
+
+### hero.HoverZone
+
+Interactive zone participating in hover-card persistence.
+
+```text
+pub enum HoverZone {
+    /// The trigger control that opens the hover card.
+    Trigger
+    /// The stationary hover zone covering the trigger-to-panel gap and panel body.
+    Panel
 }
 ```
 
@@ -5563,6 +5636,22 @@ Nonblocking rich preview.
 
 ```text
 pub fn hover_card<Msg: std.Clone + std.Storable>(mut v: ui.View<Msg>, key: str, t: hero.theme.Theme, spec: Popover, move dismiss: Msg, body: (mut ui.View<Msg>) -> ())
+```
+
+### hero.hover_card_controlled
+
+Nonblocking hover card with a stationary trigger-to-panel hover zone and coordinated hover/focus persistence.
+
+```text
+pub fn hover_card_controlled<Msg: std.Clone + std.Storable>( mut v: ui.View<Msg>, key: str, state: HoverCardState, t: hero.theme.Theme, spec: Popover, send: (HoverCardEvent) -> Msg, body: (mut ui.View<Msg>) -> () )
+```
+
+### hero.hover_card_trigger
+
+Attach after a named trigger to coordinate hover, focus and Escape with a controlled hover card.
+
+```text
+pub fn hover_card_trigger<Msg>(mut v: ui.View<Msg>, trigger: ui.Id, state: HoverCardState, send: (HoverCardEvent) -> Msg)
 ```
 
 ### hero.hover_target
