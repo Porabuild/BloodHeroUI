@@ -2,7 +2,6 @@
 """Build a D3D12 application with an exact flat-interior fast path in the quad pipeline."""
 
 import argparse
-import re
 import shutil
 import subprocess
 import sys
@@ -92,20 +91,7 @@ def adapt(source, work):
         if data[:4] != b"DXBC":
             raise ValueError("Bad DXIL output")
         values = ",".join(f"0x{x:02x}" for x in data)
-        pattern = r"(static const uint8_t ui_dxil_" + entry + r"\[\] = \{)[^}]+(\};)"
-        header, n = re.subn(
-            pattern, lambda m, values=values: m[1] + "\n" + values + "\n" + m[2], header
-        )
-        if entry.startswith(("flat_", "panel_")):
-            header += (
-                "\nstatic const uint8_t ui_dxil_"
-                + entry
-                + "[] = {\n"
-                + values
-                + "\n};\n"
-            )
-        elif n != 1:
-            raise ValueError(f"No array for {entry}")
+        header += f"\nstatic const uint8_t hero_dxil_{entry}[] = {{\n{values}\n}};\n"
     header = (
         "// BloodHeroUI fast interiors, built with the Windows SDK.\n"
         + header[header.index("#pragma once") :]
@@ -201,12 +187,20 @@ def adapt(source, work):
         code,
         "    s->quad_pso     = make_pso",
         """
-    if (s->is_warp) s->hero_panel = make_pso(s->device,s->root_sig,ui_dxil_panel_vs,
-        sizeof(ui_dxil_panel_vs),ui_dxil_panel_fs,sizeof(ui_dxil_panel_fs),false);
-    if (s->is_warp) s->hero_flat = make_pso(s->device,s->root_sig,ui_dxil_flat_vs,
-        sizeof(ui_dxil_flat_vs),ui_dxil_flat_fs,sizeof(ui_dxil_flat_fs),false);
+    // The extra quad interpolants change rasterized edge pixels on hardware D3D12.
+    if (s->is_warp) {
+        s->hero_panel = make_pso(s->device,s->root_sig,hero_dxil_panel_vs,
+            sizeof(hero_dxil_panel_vs),hero_dxil_panel_fs,sizeof(hero_dxil_panel_fs),false);
+        s->hero_flat = make_pso(s->device,s->root_sig,hero_dxil_flat_vs,
+            sizeof(hero_dxil_flat_vs),hero_dxil_flat_fs,sizeof(hero_dxil_flat_fs),false);
+        s->quad_pso = make_pso(s->device,s->root_sig,hero_dxil_quad_vs,
+            sizeof(hero_dxil_quad_vs),hero_dxil_quad_fs,sizeof(hero_dxil_quad_fs),false);
+        s->vibrancy_pso = make_pso(s->device,s->root_sig,hero_dxil_quad_vs,
+            sizeof(hero_dxil_quad_vs),hero_dxil_vibrancy_fs,sizeof(hero_dxil_vibrancy_fs),true);
+    } else {
     s->quad_pso     = make_pso""",
     )
+    code = replace(code, "    s->tri_pso ", "    }\n    s->tri_pso ")
     code = replace(
         code,
         "static void draw_quads(",

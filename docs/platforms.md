@@ -51,7 +51,17 @@ python scripts/build_release.py gallery.main -o ..\gallery-app.exe --stock ..\st
 python scripts/windows/window_smoke.py ..\gallery-app.exe ..\window-proof
 ```
 
-Run the window smoke on an interactive desktop large enough for a 1200×800 client area plus window borders. It verifies the PID and foreground window, reads only the visible client rectangle and closes its own process. Test native refresh rates on a GPU-backed machine. The SwiftVM timings include x86-64 emulation on Windows ARM64 and the software D3D12 driver.
+Run the window smoke on an interactive desktop large enough for a 1200×800 client area plus window borders. It verifies the PID and foreground window, reads only the visible client rectangle and closes its own process. Test native refresh rates on a GPU-backed machine. For physical results, verify the DXGI adapter and its driver before capture. The trace must report `backend=d3d12` on every submission. The [archived Windows guest](evidence/windows-vm.json.gz) used x86-64 emulation on ARM64 and WARP.
+
+`measure.py` records the processor, installed RAM, Windows build, GPU and driver in `measure/platform.json`. On a host with multiple controllers, match the replay process’s 3D engine LUID to the DXGI adapter and pass its exact `Win32_VideoController` name to `measure.py --windows-gpu`. This labels the capture without changing device selection. Ambiguous names fail before sampling. To update Windows alone, place the [performance captures](../.claude/skills/performance/SKILL.md) under `ROOT/windows/{measure,stock,motion}` and run
+
+```powershell
+python scripts/performance_report.py ROOT --complete --update-windows --site ../website
+python scripts/verify_measurements.py --archive ROOT --update-windows
+python scripts/verify_measurements.py
+```
+
+This retains the published Mac and Linux data and verifies all three hosts against the counters. The Windows VM report and its original counters are checked separately.
 
 The Windows release builder adds a focused UI Automation `ValuePattern` edit path. Stock Blood 0.0.23 reports text fields as read-only to UI Automation. Use `scripts\windows\accessibility_smoke.ps1 -Binary ..\gallery-app.exe` in a Windows PowerShell desktop session that permits local scripts. The test queries only its own windows. It checks bounds, focus, checked and mixed state, disabled and pending actions, whole-field editing, overflow rejection, invalid state, modal isolation and retirement of stale providers.
 

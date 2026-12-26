@@ -16,7 +16,7 @@ from installations import EXAMPLES, installation_guide, installations
 from scenes import CATALOG, ROOT, SCENES
 from snippets import example
 
-VERSION = "0.1.1"
+VERSION = "0.1.2"
 INTRO = """# BloodHeroUI
 
 Use Blood 0.0.23 and qualified names in the hero namespace.
@@ -245,7 +245,9 @@ def outputs(api, site):
         (ROOT / "README.md").read_text().split("```blood\n", 1)[1].split("\n```", 1)[0]
     )
     if manifest.count(f'tag: "v{VERSION}"') != 3:
-        raise ValueError("The README must pin the three direct BloodHeroUI dependencies")
+        raise ValueError(
+            "The README must pin the three direct BloodHeroUI dependencies"
+        )
     setup = INTRO + "```blood\n" + manifest + "\n```\n\n"
     short = (
         setup
