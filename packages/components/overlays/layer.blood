@@ -114,6 +114,10 @@ priv fn dismiss_target<Msg>(mut v: ui.View<Msg>, key: str, label: str, move dism
     target
 }
 
+priv fn swallow_escape<Msg>(mut v: ui.View<Msg>) {
+    v.on_input { move e => if e.kind is .Key { key: .Escape, .. } { .Take } else { .Pass } }
+}
+
 priv fn dialog_layer<Msg: std.Clone + std.Storable>(
     mut v: ui.View<Msg>, key: str, title: str, t: hero.theme.Theme, spec: Panel, side: Option<DrawerSide>,
     header_role: Option<hero.core.Color>, allow_escape: bool, top_inset: f32,
@@ -236,8 +240,13 @@ pub fn alert_dialog<Msg: std.Clone + std.Storable>(mut v: ui.View<Msg>, key: str
     dialog_layer(mut v, key, spec.title, t, panel, .None, .Some(role), !spec.keyboard_dismiss_disabled, 0.0, dismiss.clone()) { mut v =>
         text(mut v, "detail", spec.detail, t, Text { muted: true, width: .Fill })
         v.row("actions", ui.Box { justify: .End, gap: 8.0 }) { mut v =>
-            button(mut v, "cancel", spec.cancel, t, Button { variant: .Tertiary }, dismiss.clone())
-            button(mut v, "confirm", spec.confirm, t, Button { variant: if spec.destructive { .Danger } else { .Primary } }, confirm.clone())
+            if spec.keyboard_dismiss_disabled {
+                button_with_target(mut v, "cancel", spec.cancel, t, Button { variant: .Tertiary }, dismiss.clone()) { mut v => swallow_escape(mut v) }
+                button_with_target(mut v, "confirm", spec.confirm, t, Button { variant: if spec.destructive { .Danger } else { .Primary } }, confirm.clone()) { mut v => swallow_escape(mut v) }
+            } else {
+                button(mut v, "cancel", spec.cancel, t, Button { variant: .Tertiary }, dismiss.clone())
+                button(mut v, "confirm", spec.confirm, t, Button { variant: if spec.destructive { .Danger } else { .Primary } }, confirm.clone())
+            }
         }
     }
 }

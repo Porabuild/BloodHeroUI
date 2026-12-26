@@ -25,6 +25,7 @@ priv fn activate_scene(mut s: Model, name: str) {
 
 priv fn open_panel(mut s: Model, panel: Popup, trigger: ui.Id, mut cmds: ui.Cmds<Msg>) {
     s.popup = panel
+    if panel != .Hover { s.hover_card = hero.HoverCardState.new() }
     if panel == .Modal { s.modal_name = s.workspace_name.clone() }
     let root = ui.key("root")
     if panel == .Palette {
@@ -48,6 +49,8 @@ priv fn open_panel(mut s: Model, panel: Popup, trigger: ui.Id, mut cmds: ui.Cmds
 priv fn close_panel(mut s: Model, mut cmds: ui.Cmds<Msg>) {
     if s.popup == .Modal { s.modal_name = s.workspace_name.clone() }
     s.layer.dismiss(mut cmds)
+    if s.hover_card.pinned && s.hover_card.overlay.open { s.hover_card.overlay.dismiss(mut cmds) }
+    s.hover_card = hero.HoverCardState.new()
     if s.command.overlay.open { let _ = s.command.apply(.Close, mut cmds) }
     if s.menu.overlay.open { let _ = s.menu.apply(.Close, mut cmds) }
     s.popup = .None
@@ -125,7 +128,8 @@ priv fn update(mut s: Model, msg: Msg, mut cmds: ui.Cmds<Msg>) {
         }
         .Hover { panel, intent } => match intent {
             .Enter(rect) => {
-                if s.popup == .None || s.popup == .Hover || s.popup == .Tooltip {
+                if s.popup == .None || (s.popup == .Hover && !s.hover_card.pinned) || s.popup == .Tooltip {
+                    if panel != .Hover { s.hover_card = hero.HoverCardState.new() }
                     s.hover_rect = .Some(rect)
                     s.popup = panel
                 }
@@ -135,6 +139,20 @@ priv fn update(mut s: Model, msg: Msg, mut cmds: ui.Cmds<Msg>) {
                     s.popup = .None
                     s.hover_rect = .None
                 }
+            }
+        }
+        .HoverCard { event } => {
+            let opening = match event { .Enter { .. } | .Toggle { .. } => true, _ => false }
+            if opening && s.popup != .None && s.popup != .Hover && s.popup != .Tooltip { return }
+            if s.hover_card.apply(event, mut cmds) is .Some(settle) {
+                cmds.after(std.time.nanos(1), .HoverCard { event: settle })
+            }
+            if s.hover_card.open {
+                s.popup = .Hover
+                s.hover_rect = s.hover_card.anchor
+            } else if s.popup == .Hover {
+                s.popup = .None
+                s.hover_rect = .None
             }
         }
         .Side(side) => s.side = side

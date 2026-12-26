@@ -607,11 +607,35 @@ test "hover card and tooltip do not trap Tab focus or steal focus on pointer lea
         return }
     ov.input(.Move { x: hover_rect.x + hover_rect.w * 0.5, y: hover_rect.y + hover_rect.h * 0.5 })
     let _ = ov.frame(8333333)
-    assert ov.model.popup == .Hover && !ov.model.layer.open
+    assert ov.model.popup == .Hover && ov.model.hover_card.open && !ov.model.hover_card.pinned && !ov.model.layer.open
+    let gap_x = hover_rect.x + hover_rect.w * 0.5
+    let gap_y = hover_rect.y + hover_rect.h + 3.0
+    let panel_x = hover_rect.x + hover_rect.w * 0.5
+    let panel_y = hover_rect.y + hover_rect.h + 40.0
+    ov.input(.Move { x: gap_x, y: gap_y })
+    let _ = ov.frame(16666667)
+    assert ov.model.popup == .Hover && ov.model.hover_card.open
+    ov.input(.Move { x: panel_x, y: panel_y })
+    let _ = ov.frame(16666667)
+    assert ov.model.popup == .Hover && ov.model.hover_card.open
     ov.input(.Move { x: 1.0, y: 1.0 })
-    let _ = ov.frame(8333333)
-    assert ov.model.popup == .None
+    let _ = ov.frame(16666667)
+    assert ov.model.popup == .None && !ov.model.hover_card.open
     assert ov.scene.focused().is_none()
+
+    // Click-pin stays open on pointer leave; Escape closes and restores focus without bounce-back reopen.
+    ov.input(.Move { x: hover_rect.x + hover_rect.w * 0.5, y: hover_rect.y + hover_rect.h * 0.5 })
+    let _ = ov.frame(8333333)
+    assert ov.click("root/stage/hover/action")
+    let _ = ov.frame(8333333)
+    assert ov.model.popup == .Hover && ov.model.hover_card.pinned
+    ov.input(.Move { x: 1.0, y: 1.0 })
+    let _ = ov.frame(16666667)
+    assert ov.model.popup == .Hover && ov.model.hover_card.pinned
+    ov.key(.Escape)
+    assert ov.settle(240)
+    assert ov.model.popup == .None && !ov.model.hover_card.open && !ov.model.hover_card.pinned
+    assert ov.scene.focused() == hero.scene.id("root/stage/hover/action")
 }
 
 test "state picker scenes keep trigger scope and restore focus on Escape" {

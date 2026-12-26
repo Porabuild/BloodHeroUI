@@ -24,6 +24,7 @@ priv enum Msg {
     ShowPicker { name: str, trigger: ui.Id }
     Popup { panel: Popup, trigger: ui.Id }
     Hover { panel: Popup, intent: hero.HoverEvent }
+    HoverCard { event: hero.HoverCardEvent }
     Close
     Confirm
     Toast { color: hero.core.Color }
@@ -114,6 +115,7 @@ priv struct Model {
     workspace_name: str = "Personal workspace"
     modal_name: str = "Personal workspace"
     layer: hero.OverlayState = hero.OverlayState {}
+    hover_card: hero.HoverCardState = hero.HoverCardState.new()
     hover_rect: Option<ui.Rect> = .None
     side: hero.DrawerSide = .Right
     notices: Vec<hero.Toast> = []
@@ -288,7 +290,9 @@ priv fn initialize_skin(name: str, dark: bool, preset: hero.theme.Preset) -> Mod
         } else {
             [hero.TableColumn { title: "Name" }, hero.TableColumn { title: "Role" }, hero.TableColumn { title: "Status" }]
         }
-        menu: starter_picker(slug, !tile, branded), command: actions(tile), popup, layer: hero.OverlayState { open: popup != .None && popup != .Palette && popup != .Menu }
+        menu: starter_picker(slug, !tile, branded), command: actions(tile), popup,
+        layer: hero.OverlayState { open: popup != .None && popup != .Palette && popup != .Menu && popup != .Hover }
+        hover_card: if popup == .Hover { hero.HoverCardState.pinned() } else { hero.HoverCardState.new() }
         palette: [hero.core.PickerColor.from_linear(hero.core.rgba32(bits)) for bits in [0x0085f5ffu32, 0x17c964ff, 0xf5a524ff, 0xf31260ff, 0x7828c8ff, 0x0e8aaaff, 0x71717aff, 0x18181bff]]
         color: hero.ColorPickerState { value: start_color() }, nav: hero.core.CalendarNavState { focused: start, first: .Sun }, today: start
         date: hero.DatePickerState.single(selected), dates: hero.DatePickerState.between(span)

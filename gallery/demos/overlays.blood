@@ -41,8 +41,8 @@ priv fn demo_popover(s: Model, mut v: ui.View<Msg>) {
 priv fn demo_hover_card(s: Model, mut v: ui.View<Msg>) {
     let owner = v.scope_id().child("hover").child("action")
     let config = hero.Button { variant: .Secondary, ..button_spec(s) }
-    hero.button_with_target(mut v, "hover", if is_tile(s) { "@ada" } else { "Hover Profile Card" }, s.theme, config, .Popup { panel: .Hover, trigger: owner }) { mut v =>
-        hero.hover_target(mut v, s.popup == .Hover) { e => .Hover { panel: .Hover, intent: e } }
+    hero.button_with_target(mut v, "hover", if is_tile(s) { "@ada" } else { "Hover Profile Card" }, s.theme, config, .HoverCard { event: .Toggle { trigger: owner } }) { mut v =>
+        hero.hover_card_trigger(mut v, owner, s.hover_card) { e => .HoverCard { event: e } }
     }
 }
 
