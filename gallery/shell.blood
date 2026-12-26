@@ -1,0 +1,140 @@
+/// Desktop and resizable browser gallery chrome.
+namespace gallery
+
+priv const CATEGORIES: [str; 10] = ["overview", "buttons", "surfaces", "forms", "navigation", "colors", "dates", "overlays", "states", "rune-kit-interop"]
+priv const NAMES: [str; 10] = ["Overview", "Buttons", "Surfaces", "Forms", "Navigation", "Colors", "Dates", "Overlays", "States", "Interop"]
+priv const SYMBOLS: [hero.theme.IconName; 10] = [.LayoutDashboard, .MousePointer, .Layers, .SlidersHorizontal, .Compass, .Palette, .Calendar, .Expand, .Eye, .Puzzle]
+priv const SKINS: [hero.theme.Preset; 4] = [.Default, .Emerald, .Rose, .Amber]
+priv const SKIN_NAMES: [str; 4] = ["Default Blue", "Emerald", "Rose", "Amber"]
+
+priv fn section(s: Model) -> u64 {
+    for i in 0..10 {
+        if s.category.starts_with(CATEGORIES[i]) { return i }
+    }
+    0
+}
+
+priv fn subtitle(i: u64) -> str {
+    match i {
+        1 => "Choose a button treatment, group actions or switch a toggle."
+        2 => "Cards, type, tables, feedback and identity."
+        3 => "Try keyboard entry, paste a code or validate a form."
+        4 => "Move through tabs, disclosures, links and pages."
+        5 => "Edit a color in the plane, with sliders or by typing its hex value."
+        6 => "Pick dates, select ranges and step individual date and time segments."
+        7 => "Open a panel, then press Escape to return to its trigger."
+        8 => "Inspect interaction, validation and pending states."
+        9 => "BloodHeroUI and ui.kit share one application model and appearance."
+        _ => "Explore the native BloodHeroUI components and their interaction states."
+    }
+}
+
+priv fn skin_picker(s: Model, mut v: ui.View<Msg>) {
+    let t = s.theme
+    let selected = ui.Style { corners: .Capsule, bg: .Some(hero.ink(t.default)) }
+    let neutral = ui.Style { corners: .Capsule, hover_bg: .Some(hero.ink(t.default)) }
+    let wide = v.width() - s.leading > 1020.0
+    v.row("skins", line(4.0)) { mut v =>
+        for i in 0..4 {
+            let skin = SKINS[i]
+            let active = skin == t.preset
+            let shape = if active { selected } else { neutral }
+            let style = v.style(shape.with_focus_for(v.scope_id().index(i)))
+            v.row_ix(i, ui.Box { w: .Hug, h: .Fixed(32.0), align: .Center, gap: 6.0, pad: ui.Insets.xy(11.0, 0.0), style }) { mut v =>
+                hero.color_swatch(mut v, "dot", hero.core.PickerColor.from_linear(skin.accent(t.is_dark())), 10.0, t)
+                if wide { hero.text(mut v, "name", SKIN_NAMES[i], t, hero.Text { size: 12.0, face: ui.FACE_SEMIBOLD, color: .Some(if active { t.soft_foreground(.Accent) } else { t.foreground }) }) }
+            }
+            v.on_click(.Accent(skin))
+            v.describe(if active { ui.SELECTED } else { ui.SELECTABLE }, SKIN_NAMES[i])
+        }
+    }
+}
+
+priv fn header(s: Model, mut v: ui.View<Msg>) {
+    let t = s.theme
+    let usable = v.width() - s.leading
+    let wide = usable > 800.0
+    let compact = usable < 580.0
+    let style = ui.Style { bg: .Some(hero.ink(t.surface)) }
+    v.row("header", ui.Box { h: .Fixed(58.0), gap: 10.0, align: .Center, pad: ui.Insets { left: 16.0 + s.leading, right: 16.0 }, style: v.style(style) }) { mut v =>
+        let logo = ui.Style { radius: 8.0, bg: .Some(hero.ink(t.accent)), focus_for: v.scope_id().child("identity") }
+        v.row("identity", ui.Box { w: .Fixed(32.0), h: .Fixed(32.0), align: .Center, justify: .Center, style: v.style(logo) }) { mut v =>
+            hero.hero_icon(mut v, "star", .Sparkles, 18.0, t.accent_foreground, "BloodHeroUI")
+        }
+        v.on_click(.Navigate("overview"))
+        v.describe(0, "Home")
+        if usable >= 260.0 {
+            v.col("brand", ui.Box { w: .Hug, gap: 3.0 }) { mut v =>
+                v.row("name", line(8.0)) { mut v =>
+                    hero.text(mut v, "product", "BloodHeroUI", t, hero.Text { face: ui.FACE_BOLD, size: 15.0 })
+                    if wide { hero.chip(mut v, "section", NAMES[section(s)], t, hero.Chip { color: .Accent, size: .Sm }) }
+                }
+                if wide { note(mut v, "tagline", "Native GPU components for Blood", t) }
+            }
+        }
+        v.spacer("flex", .Fill, .Hug)
+        if !compact { skin_picker(s, mut v) }
+        let button = hero.Button { variant: .Outline, size: .Sm, icon_only: compact }
+        let theme_icon: hero.theme.IconName = if t.is_dark() { .Sun } else { .Moon }
+        hero.button(mut v, "mode", if t.is_dark() { "Light" } else { "Dark" }, t, hero.Button { icon: .Some(theme_icon), ..button }, .Theme)
+        trigger(mut v, "search", if wide { "Search    ⌘ K" } else { "Search" }, .Palette, t, hero.Button { variant: .Tertiary, icon: .Some(.Search), ..button })
+    }
+}
+
+priv fn sidebar(s: Model, mut v: ui.View<Msg>) {
+    let t = s.theme
+    let small = v.width() < 950.0
+    let side = ui.Style { bg: .Some(hero.ink(t.surface)) }
+    let width: f32 = if small { 62.0 } else { 224.0 }
+    v.col("sidebar", ui.Box { w: .Fixed(width), h: .Fill, pad: ui.Insets.all(12.0), gap: 4.0, style: v.style(side) }) { mut v =>
+        if !small {
+            hero.text(mut v, "label", "CATEGORIES", t, hero.Text { muted: true, size: 11.0, face: ui.FACE_SEMIBOLD })
+            v.spacer("top", .Hug, .Fixed(4.0))
+        }
+        let active = section(s)
+        let normal = ui.Style { hover_bg: .Some(hero.ink(t.default)), radius: t.radius }
+        let selected = ui.Style { bg: .Some(hero.ink(t.soft(.Accent, false))), radius: t.radius }
+        let highlight = t.soft_foreground(.Accent)
+        let inactive = v.style(ui.Style { color: .Some(hero.ink(t.muted)), font: ui.Font { size_pt: t.font_sm, face: ui.FACE_MEDIUM } })
+        let chosen = v.style(ui.Style { color: .Some(hero.ink(highlight)), font: ui.Font { size_pt: t.font_sm, face: ui.FACE_SEMIBOLD } })
+        v.scroll("navigation", ui.Box { h: .Fill, gap: 4.0 }) { mut v =>
+            for i in 0..10 {
+                let current = active == i
+                let shape = if current { selected } else { normal }
+                let style = v.style(shape.with_focus_for(v.scope_id().child(CATEGORIES[i])))
+                v.row(CATEGORIES[i], ui.Box { h: .Fixed(36.0), gap: 10.0, align: .Center, pad: ui.Insets.xy(10.0, 0.0), style }) { mut v =>
+                    hero.hero_icon(mut v, "icon", SYMBOLS[i], 16.0, if current { highlight } else { t.muted }, "")
+                    if !small { v.text("label", NAMES[i], if current { chosen } else { inactive }) }
+                }
+                v.on_click(.Navigate(CATEGORIES[i].clone()))
+                v.describe(if current { ui.SELECTED } else { ui.SELECTABLE }, NAMES[i])
+            }
+        }
+        if !small {
+            hero.separator(mut v, "edge", .Horizontal, t)
+            hero.text(mut v, "theme", "${t.preset.name()} · ${t.appearance.name()}", t, hero.Text { face: ui.FACE_SEMIBOLD, size: 12.0 })
+            note(mut v, "version", "Blood 0.0.23  ·  HeroUI 3.2.7", t)
+        }
+    }
+}
+
+priv fn shell(s: Model, mut v: ui.View<Msg>) {
+    let t = s.theme
+    let n = section(s)
+    let compact = v.width() < 740.0
+    v.col("shell", ui.Box { h: .Fill }) { mut v =>
+        header(s, mut v)
+        hero.separator(mut v, "header-line", .Horizontal, t)
+        v.row("main", ui.Box { h: .Fill }) { mut v =>
+            sidebar(s, mut v)
+            hero.separator(mut v, "edge", .Vertical, t)
+            v.scroll(s.category, ui.Box { h: .Fill, gap: 18.0, pad: ui.Insets.all(if compact { 14.0 } else { 24.0 }) }) { mut v =>
+                v.col("intro", ui.Box { gap: 8.0 }) { mut v =>
+                    hero.heading(mut v, "name", NAMES[n], t, .H2)
+                    hero.text(mut v, "subtitle", subtitle(n), t, hero.Text { muted: true, width: .Fill, size: 15.0 })
+                }
+                category(s, mut v, n)
+            }
+        }
+    }
+}

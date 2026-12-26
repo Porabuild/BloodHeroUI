@@ -1,0 +1,84 @@
+/// Theme editing without global state. One sparse document drives every token.
+namespace theme_switch
+
+@derive(Copy)
+priv enum Msg { Toggle, Preset { value: hero.theme.Preset }, Vibrant, Radius { points: f32 }, Restore, Notify }
+
+priv struct Model {
+    source: hero.theme.ThemeDocument
+    theme: hero.theme.Theme
+    notify: bool = true
+}
+
+priv const SKINS: [hero.theme.Preset; 6] = [.Default, .Emerald, .Rose, .Amber, .Violet, .Cyan]
+priv const LABELS: [str; 6] = ["Blue", "Emerald", "Rose", "Amber", "Violet", "Cyan"]
+
+priv fn create(o: hero.capture.Options) -> Model {
+    let appearance: hero.theme.Appearance = if o.dark || o.scene == "dark" || o.scene == "amber-dark" { .Dark } else { .Light }
+    let preset: hero.theme.Preset = match o.scene { "emerald" => .Emerald, "rose" => .Rose, "amber-dark" => .Amber, _ => .Default }
+    let source = hero.theme.ThemeDocument { appearance, preset }
+    let theme = source.resolve()
+    Model { source: move source, theme: move theme }
+}
+
+impl ui.App<Msg> for Model {
+    fn draw(s: Model, mut v: ui.View<Msg>) {
+        let t = s.theme
+        let width = std.f32.clamp(v.width() - 48.0, 264.0, 528.0)
+        hero.page(mut v, "page", t) { mut v =>
+            hero.card(mut v, "card", t, hero.Card { width: .Fixed(width), padding: 22.0, gap: 18.0 }) { mut v =>
+                v.row("title", ui.Box { align: .Center, gap: 8.0 }) { mut v =>
+                    hero.hero_icon(mut v, "icon", .Palette, 24.0, t.accent, "")
+                    hero.heading(mut v, "heading", "Theme Studio", t, .H2)
+                    v.spacer("gap", .Fill, .Hug)
+                    hero.button(mut v, "theme", if t.is_dark() { "Light" } else { "Dark" }, t, hero.Button { variant: .Outline, icon: .Some(.SunMoon), size: .Sm }, .Toggle)
+                }
+                hero.description(mut v, "intro", "Adjust the accent and corners. All controls read the same theme.", t)
+                v.col("palette", ui.Box { gap: 8.0 }) { mut v =>
+                    for r in 0..2 {
+                        v.row_ix(r, ui.Box { gap: 8.0 }) { mut v =>
+                            for col in 0..3 {
+                                let i = r * 3 + col
+                                let preset = SKINS[i]
+                                v.row_ix(col, ui.Box { gap: 6.0, align: .Center }) { mut v =>
+                                    hero.color_swatch(mut v, "sample", hero.core.PickerColor.from_linear(preset.accent(t.is_dark())), 20.0, t)
+                                    hero.toggle_button(mut v, "skin", LABELS[i], preset == t.preset, t, hero.Button { size: .Sm }, .Preset(preset))
+                                }
+                            }
+                        }
+                    }
+                }
+                hero.separator(mut v, "divider", .Horizontal, t)
+                hero.slider(mut v, "radius", "Corner radius", t.radius, t, hero.Slider { min: 0.0, max: 20.0, width: width - 48.0 }) { x => .Radius(x) }
+                hero.switch(mut v, "vibrant", "Vibrant palette", t.vibrant, t, hero.Choice {}, .Vibrant)
+                hero.switch(mut v, "notify", "Notifications", s.notify, t, hero.Choice {}, .Notify)
+                hero.alert(mut v, "preview", t, hero.Alert { title: "Changes appear immediately", color: .Accent, radius: t.radius, description: "Save only overrides. Hover and pressed colors stay live." }, .None)
+                hero.card_footer(mut v) { mut v =>
+                    hero.chip(mut v, "accent", "Accent", t, hero.Chip { color: .Accent })
+                    v.spacer("space", .Fill, .Hug)
+                    hero.button(mut v, "restore", "Restore defaults", t, hero.Button { icon: .Some(.RotateCcw) }, .Restore)
+                }
+            }
+        }
+    }
+
+    fn on(mut s: Model, msg: Msg, mut _cmds: ui.Cmds<Msg>) {
+        match msg {
+            .Toggle => s.source.appearance = if s.theme.is_dark() { .Light } else { .Dark }
+            .Preset(preset) => s.source.preset = preset
+            .Vibrant => s.source.vibrant = !s.source.vibrant
+            .Radius(x) => s.source.radius = .Some(x)
+            .Restore => s.source = hero.theme.ThemeDocument { appearance: s.source.appearance }
+            .Notify => s.notify = !s.notify
+        }
+        s.theme = s.source.resolve()
+    }
+}
+
+/// Run the preset editor or capture the default, dark, emerald, rose and amber-dark scenes.
+pub fn main() -> u8 {
+    provide { std.sys.Host, ui.WindowHost } {
+        hero.capture.command_themed<Model, Msg>("BloodHeroUI · Theme Studio", ["default", "dark", "emerald", "rose", "amber-dark"],
+            { _ => hero.capture.Size { width: 640, height: 600 } }, { s => .Some(s.theme.is_dark()) }, create)
+    }
+}

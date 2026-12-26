@@ -1,0 +1,87 @@
+namespace hero.core
+
+test "leap days, month ends and extreme shifts" {
+    assert DateValue.parse("1900-02-29").is_none()
+    assert DateValue.parse("2100-02-29").is_none()
+    assert DateValue.parse("2000-02-29").is_some()
+    assert DateValue.parse("0000-01-01").is_none()
+    assert DateValue.new(2024, 4, 31).is_none()
+    let .Some(end) = DateValue.parse("2024-01-31") else { assert false
+        return }
+    assert add_months(end, 1) == DateValue.parse("2024-02-29")
+    assert add_months(end, -1) == DateValue.parse("2023-12-31")
+    assert add_days(end, std.i64.MAX).is_none()
+    assert add_months(end, std.i64.MIN).is_none()
+    assert add_years(end, std.i64.MIN).is_none()
+    let .Some(leap) = DateValue.parse("2000-02-29") else { assert false
+        return }
+    assert add_years(leap, 100) == DateValue.parse("2100-02-28")
+    assert add_years(leap, 400) == DateValue.parse("2400-02-29")
+}
+
+test "civil add, format and month grid are inverse on valid days" (seed: u64) {
+    let t = std.tape.fresh(seed)
+    let year = t.pick(9999).to_i32() + 1
+    let month = t.pick(12).to_u8() + 1
+    let day = t.pick(31).to_u8() + 1
+    let .Some(d) = DateValue.new(year, month, day) else {
+        assert day > std.time.days_in_month(year, std.time.Month(month))
+        return
+    }
+    assert DateValue.parse(d.format()) == .Some(d)
+    let grid = MonthGrid.new(d, if t.bool() { .Mon } else { .Sun })
+    let .Some(i) = grid.index(d) else { assert false
+        return }
+    assert grid.cell(i) == .Some(d)
+    assert grid.cell(42).is_none()
+    let delta = t.int_span(-146097, 146097)
+    if add_days(d, delta) is .Some(next) {
+        assert next.ordinal() - d.ordinal() == delta
+        assert add_days(next, -delta) == .Some(d)
+        let r = DateRange.between(d, next)
+        assert r.contains(d) && r.contains(next)
+        assert r.len() == (if delta >= 0 { delta } else { -delta }).to_u64() + 1
+    }
+}
+
+test "date range cancel restores committed bounds and focus honors limits" {
+    let .Some(a) = DateValue.parse("2026-03-01") else { assert false
+        return }
+    let .Some(b) = DateValue.parse("2026-03-10") else { assert false
+        return }
+    let s = DateRangePickerState {}
+    assert !s.pick(b)
+    assert s.pick(a)
+    assert !s.pick(a)
+    s.cancel()
+    assert s.anchor.is_none()
+    assert s.value == .Some(DateRange.between(a, b))
+    let nav = CalendarNavState { focused: a, bounds: s.value }
+    assert !nav.navigate(.Left)
+    assert nav.navigate(.Down)
+    assert !nav.navigate(.NextMonth)
+    assert nav.navigate(.Home)
+    assert nav.focused.format() == "2026-03-02"
+}
+
+test "civil time parser rejects malformed and non-ASCII input and wraps at midnight" {
+    assert TimeValue.parse("24:00").is_none()
+    assert TimeValue.parse("01:59:60").is_none()
+    assert TimeValue.parse("0é25").is_none()
+    assert TimeValue.parse("12:00") == TimeValue.new(12, 0, 0)
+    assert TimeValue {}.advance(-1).format(true) == "23:59:59"
+    let .Some(dt) = DateTimeValue.parse("2026-01-01T04:05:06") else { assert false
+        return }
+    assert dt.format() == "2026-01-01T04:05:06"
+    assert dt.time.format(false) == "04:05"
+}
+
+test "civil time never splits a malformed field and always round trips" (seed: u64) {
+    let t = std.tape.fresh(seed)
+    let text = t.utf8(28)
+    if DateTimeValue.parse(text) is .Some(value) {
+        assert DateTimeValue.parse(value.format()) == .Some(value)
+    }
+    let time = TimeValue {}.advance(t.draw<i64>())
+    assert TimeValue.parse(time.format(true)) == .Some(time)
+}

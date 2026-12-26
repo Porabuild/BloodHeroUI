@@ -1,0 +1,55 @@
+namespace benchmarks
+
+/// Force a warm listbox frame over 50 selected source rows.
+pub fn bench_listbox_50(mut b: std.perf.Bencher) -> u64 { bench_case(mut b, "listbox", 50) }
+
+/// Force a warm listbox frame over 200 selected source rows.
+pub fn bench_listbox_200(mut b: std.perf.Bencher) -> u64 { bench_case(mut b, "listbox", 200) }
+
+/// Force a warm listbox frame over 1,000 selected source rows.
+pub fn bench_listbox_1000(mut b: std.perf.Bencher) -> u64 { bench_case(mut b, "listbox", 1000) }
+
+/// Force a warm table frame over 50 selected source rows.
+pub fn bench_table_50(mut b: std.perf.Bencher) -> u64 { bench_case(mut b, "table", 50) }
+
+/// Force a warm table frame over 200 selected source rows.
+pub fn bench_table_200(mut b: std.perf.Bencher) -> u64 { bench_case(mut b, "table", 200) }
+
+/// Force a warm table frame over 1,000 selected source rows.
+pub fn bench_table_1000(mut b: std.perf.Bencher) -> u64 { bench_case(mut b, "table", 1000) }
+
+/// Force a warm select frame over 50 selected source rows.
+pub fn bench_select_50(mut b: std.perf.Bencher) -> u64 { bench_case(mut b, "select", 50) }
+
+/// Force a warm select frame over 200 selected source rows.
+pub fn bench_select_200(mut b: std.perf.Bencher) -> u64 { bench_case(mut b, "select", 200) }
+
+/// Force a warm select frame over 1,000 selected source rows.
+pub fn bench_select_1000(mut b: std.perf.Bencher) -> u64 { bench_case(mut b, "select", 1000) }
+
+/// Force a warm autocomplete frame over 50 selected source rows.
+pub fn bench_autocomplete_50(mut b: std.perf.Bencher) -> u64 { bench_case(mut b, "autocomplete", 50) }
+
+/// Force a warm autocomplete frame over 200 selected source rows.
+pub fn bench_autocomplete_200(mut b: std.perf.Bencher) -> u64 { bench_case(mut b, "autocomplete", 200) }
+
+/// Force a warm autocomplete frame over 1,000 selected source rows.
+pub fn bench_autocomplete_1000(mut b: std.perf.Bencher) -> u64 { bench_case(mut b, "autocomplete", 1000) }
+
+/// Force a warm combobox frame over 50 selected source rows.
+pub fn bench_combobox_50(mut b: std.perf.Bencher) -> u64 { bench_case(mut b, "combobox", 50) }
+
+/// Force a warm combobox frame over 200 selected source rows.
+pub fn bench_combobox_200(mut b: std.perf.Bencher) -> u64 { bench_case(mut b, "combobox", 200) }
+
+/// Force a warm combobox frame over 1,000 selected source rows.
+pub fn bench_combobox_1000(mut b: std.perf.Bencher) -> u64 { bench_case(mut b, "combobox", 1000) }
+
+/// Force a warm commandpalette frame over 50 selected source rows.
+pub fn bench_commandpalette_50(mut b: std.perf.Bencher) -> u64 { bench_case(mut b, "commandpalette", 50) }
+
+/// Force a warm commandpalette frame over 200 selected source rows.
+pub fn bench_commandpalette_200(mut b: std.perf.Bencher) -> u64 { bench_case(mut b, "commandpalette", 200) }
+
+/// Force a warm commandpalette frame over 1,000 selected source rows.
+pub fn bench_commandpalette_1000(mut b: std.perf.Bencher) -> u64 { bench_case(mut b, "commandpalette", 1000) }

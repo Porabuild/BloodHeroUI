@@ -1,0 +1,66 @@
+namespace hero.theme
+
+test "official light and dark tokens stay distinct from secondary text" {
+    let light = Theme.light()
+    let dark = Theme.dark()
+    assert light.surface.packed() == 0xffffffff
+    assert light.background.packed() == 0xf5f5f5ff
+    assert dark.background.packed() != dark.surface.packed()
+    assert hero.core.contrast(light.foreground, light.surface) > 10.0
+    assert hero.core.contrast(dark.foreground, dark.surface) > 10.0
+    assert hero.core.contrast(light.foreground, light.surface_secondary) > 10.0
+    assert light.field_radius == 12.0
+    assert light.soft(.Accent, false).a == 0.15
+    assert dark.soft(.Accent, false).a == 0.12
+    assert dark.soft(.Danger, false).a == 0.15
+    assert dark.soft(.Default, true).a == 0.6
+    assert light.accent != light.hover(.Accent)
+    assert light.hover(.Accent) != light.pressed(.Accent)
+}
+
+test "sparse defaults stay live after JSON reload" {
+    let empty = ThemeDocument.from_json("{}")?
+    assert empty.resolve() == Theme.light()
+    let b = ThemeBuilder.new(.Dark, .Rose)
+    b.accent(hero.core.oklch(0.55, 0.12, 72.0))
+    b.radius(16.0)
+    let doc = ThemeDocument.from_theme(b.build())
+    let json = doc.to_json()
+    assert !json.contains("hover")
+    assert !json.contains("field_radius")
+    assert !json.contains("focus")
+    let reloaded = ThemeDocument.from_json(json)?
+    assert doc == reloaded
+    assert reloaded.resolve() == b.build()
+    let old = reloaded.resolve()
+    reloaded.accent = .Some(hero.core.oklch(0.75, 0.12, 158.0))
+    let next = reloaded.resolve()
+    assert old.hover(.Accent) != next.hover(.Accent)
+    assert next.accent == next.focus
+    assert old.field_radius == 24.0
+    assert old.soft_foreground(.Accent) != next.soft_foreground(.Accent)
+    reloaded.accent_hover = .Some(old.foreground)
+    assert reloaded.resolve().hover(.Accent) == old.foreground
+}
+
+test "theme property sparse document round trips both appearances and arbitrary colors" (seed: u64) {
+    let t = std.tape.fresh(seed)
+    let b = ThemeBuilder.new(if t.bool() { .Light } else { .Dark }, if t.bool() { .Emerald } else { .Default })
+    if t.bool() { b.accent(hero.core.rgba32(t.draw<u32>())) }
+    if t.bool() { b.document.foreground = .Some(hero.core.rgba32(t.draw<u32>())) }
+    if t.bool() { b.document.warning = .Some(hero.core.rgba32(t.draw<u32>())) }
+    b.document.vibrant = t.bool()
+    b.radius(t.pick(64).to_f32() * 0.5)
+    let d = ThemeDocument.from_json(b.document.to_json())?
+    assert d == b.document
+    assert ThemeDocument.from_theme(d.resolve()).resolve() == b.build()
+}
+
+test "malformed overrides fail and geometry has finite bounds" {
+    let result = try ThemeDocument.from_json(r#"{"radius":"wide"}"#)
+    assert result.is_err()
+    let input = ThemeDocument { radius: .Some(-1.0), disabled_opacity: .Some(5.0), border_width: .Some(128.0) }
+    assert input.resolve().radius == 0.0
+    assert input.resolve().border_width == 16.0
+    assert input.resolve().disabled_opacity == 1.0
+}

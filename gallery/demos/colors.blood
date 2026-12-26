@@ -1,0 +1,66 @@
+/// Color examples share one editable HSB model.
+namespace gallery
+
+priv fn picked(value: hero.core.PickerColor) -> Msg { Msg.Color(.Set(value)) }
+
+priv fn demo_color_area(s: Model, mut v: ui.View<Msg>) {
+    let area = hero.ColorArea { disabled: s.disabled }
+    hero.color_area(mut v, "area", s.color.value, s.theme, area, picked)
+    if !is_tile(s) { hero.code(mut v, "hex", s.color.value.to_hex(), s.theme) }
+}
+
+priv fn demo_color_slider(s: Model, mut v: ui.View<Msg>) {
+    let spec = hero.ColorSlider { width: if is_tile(s) { 240.0 } else { 320.0 }, disabled: s.disabled }
+    hero.color_slider(mut v, "hue", "Hue", s.color.value, s.theme, spec, picked)
+    if !is_tile(s) {
+        hero.color_slider(mut v, "saturation", "Saturation", s.color.value, s.theme, hero.ColorSlider { channel: .Saturation, ..spec }, picked)
+        hero.color_slider(mut v, "alpha", "Alpha", s.color.value, s.theme, hero.ColorSlider { channel: .Alpha, ..spec }, picked)
+        hero.code(mut v, "hex", s.color.value.to_hex(), s.theme)
+    }
+}
+
+priv fn demo_color_swatch(s: Model, mut v: ui.View<Msg>) {
+    if is_tile(s) { hero.color_swatch(mut v, "blue", s.color.value, 32.0, s.theme) }
+    else {
+        v.row("samples", line(12.0)) { mut v =>
+            for i in 0..s.palette.len() {
+                hero.color_swatch(mut v, "$i", s.palette[i], 36.0, s.theme)
+                v.on_click(picked(s.palette[i]))
+            }
+        }
+        hero.code(mut v, "hex", "Active · ${s.color.value.to_hex()}", s.theme)
+    }
+}
+
+priv fn demo_color_swatch_picker(s: Model, mut v: ui.View<Msg>) {
+    v.col("swatches", stack(256.0, 16.0)) { mut v =>
+        hero.color_swatch_picker(mut v, "palette", s.palette.view_of(), s.color.value, s.theme) { move event => .Color(move event) }
+        hero.text(mut v, "result", "Selected: ${s.color.value.to_hex()}", s.theme, hero.Text {})
+    }
+}
+
+priv fn demo_color_field(s: Model, mut v: ui.View<Msg>) {
+    v.col("field", stack(256.0, 6.0)) { mut v =>
+        hero.label(mut v, "label", if is_tile(s) { "Color" } else { "Hex color" }, false, s.theme)
+        hero.color_field(mut v, "color", "Color", s.color, s.theme, input_spec(s)) { move e => .Color(move e) }
+        if s.color.invalid || s.invalid { hero.field_error(mut v, "error", "Enter a valid color.", s.theme) }
+    }
+    if focused(s) { hero.code(mut v, "hex", s.color.value.to_hex(), s.theme) }
+}
+
+priv fn demo_color_picker(s: Model, mut v: ui.View<Msg>) {
+    let fixed = s.mode == .State
+    let stage = focused(s)
+    let w: f32 = if stage { 136.0 } else { 96.0 }
+    let x = if fixed { 36.0 } else { (v.width() - w) * 0.5 }
+    let y = if stage { 32.0 } else { (v.height() - 48.0) * 0.5 }
+    let config = hero.ColorPicker {
+        anchor: if s.mode == .Shell { .None } else { .Some(ui.Rect.new(x, y, w, 48.0)) }
+        placement: if stage { .Bottom } else { .Right }
+        show_alpha: !fixed
+        side: if stage { 176.0 } else { 224.0 }
+        field: hero.Input { width: .Fixed(128.0), ..input_spec(s) }
+    }
+    hero.color_picker(mut v, "color", if stage { "Accent ColorPicker" } else { "Accent" }, s.color, s.theme, config) { move e => .Color(move e) }
+    if s.mode == .Shell && s.color.overlay.open { v.spacer("open-space", .Hug, .Fixed(360.0)) }
+}

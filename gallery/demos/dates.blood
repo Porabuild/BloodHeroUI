@@ -1,0 +1,63 @@
+/// Fixed civil dates keep native and browser captures reproducible.
+namespace gallery
+
+priv fn demo_calendar(s: Model, mut v: ui.View<Msg>) {
+    let spec = hero.Calendar { today: .Some(s.today), disabled: s.disabled }
+    hero.calendar(mut v, "calendar", s.nav, s.selected_day, s.theme, spec) { e => .SelectDate(e) }
+    if s.selected_day is .Some(day) { note(mut v, "choice", day.label(), s.theme) }
+    else { note(mut v, "choice", "No date selected", s.theme) }
+}
+
+priv fn demo_range_calendar(s: Model, mut v: ui.View<Msg>) {
+    hero.range_calendar(mut v, "calendar", s.nav, s.range, s.theme, hero.Calendar { today: .Some(s.today), disabled: s.disabled }) { e => .SelectRange(e) }
+    if s.range.anchor.is_some() { note(mut v, "hint", "Choose the last day", s.theme) }
+    else if s.range.value is .Some(range) {
+        v.row("range", line(6.0)) { mut v =>
+            note(mut v, "start", range.start().format(), s.theme)
+            note(mut v, "divider", "–", s.theme)
+            note(mut v, "end", range.end().format(), s.theme)
+        }
+    }
+}
+
+priv fn demo_date_field(s: Model, mut v: ui.View<Msg>) {
+    v.col("field", stack(256.0, 6.0)) { mut v =>
+        hero.label(mut v, "label", "Start date", false, s.theme)
+        hero.date_field(mut v, "input", s.date.start, s.theme, input_spec(s)) { move e => .Segment(move e) }
+        hero.description(mut v, "hint", "MM/DD/YYYY", s.theme)
+        v.spacer("gap", .Hug, .Fixed(6.0))
+        hero.text(mut v, "help", "Type digits, or step a segment with the arrow keys.", s.theme, hero.Text { width: .Fill })
+    }
+}
+
+priv fn demo_time_field(s: Model, mut v: ui.View<Msg>) {
+    v.col("field", stack(256.0, 6.0)) { mut v =>
+        hero.label(mut v, "label", if is_tile(s) { "Time" } else { "Meeting time" }, false, s.theme)
+        hero.time_field(mut v, "input", s.time, hero.TimeField { twelve_hour: true }, s.theme, input_spec(s)) { move e => .Clock(move e) }
+        if !is_tile(s) { hero.description(mut v, "detail", "Use the arrow keys to step each segment.", s.theme) }
+    }
+}
+
+priv fn date_demo(s: Model, mut v: ui.View<Msg>, range: bool) {
+    let t = s.theme
+    let width: f32 = if range { 320.0 } else { 256.0 }
+    let title = if range { "Trip dates" } else { "Due date" }
+    let shell = s.mode == .Shell
+    let group = if shell { stack(width, 0.0) } else { ui.Box { h: .Fill } }
+    v.col(if shell && range { "dates" } else { "field" }, group) { mut v =>
+        let anchor: Option<ui.Rect> = if shell { .None } else {
+            let open = if range { s.dates.overlay.open } else { s.date.overlay.open }
+            let w = std.f32.min(width, std.f32.max(1.0, v.width() - 24.0))
+            let y = if open { std.f32.max(32.0, (v.height() - 292.0) * 0.5) } else { v.height() * 0.5 - 6.0 }
+            let top = v.spring("offset", y, ui.motion.SWIFT)
+            .Some(ui.Rect.new((v.width() - w) * 0.5, top, w, 36.0))
+        }
+        let spec = hero.DatePicker { label: title, anchor, field: input_spec(s) }
+        if range { hero.date_range_picker(mut v, "picker", s.dates, t, spec) { move e => .DateRange(move e) } }
+        else { hero.date_picker(mut v, "picker", s.date, t, spec) { move e => .Date(move e) } }
+    }
+}
+
+priv fn demo_date_picker(s: Model, mut v: ui.View<Msg>) { date_demo(s, mut v, false) }
+
+priv fn demo_date_range_picker(s: Model, mut v: ui.View<Msg>) { date_demo(s, mut v, true) }

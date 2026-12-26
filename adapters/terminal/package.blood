@@ -1,0 +1,9 @@
+Package {
+    name: "hero.terminal"
+    caps: [.Clock, .Fs, .Net, .Process, .Random, .Scheduler]
+    deps: [
+        Dep { name: "hero.theme" }
+        Dep { name: "hero.core" }
+        Dep { name: "ui.terminal", source: .Blood, allow_ffi: true, caps: [.Clock, .Fs, .Net, .Process, .Random, .Scheduler] }
+    ]
+}

@@ -1,0 +1,33 @@
+namespace hero.capture
+
+test "capture options reject malformed input instead of opening a live window" {
+    let a = try Options.parse(["--theme", "purple"], "hello")
+    let b = try Options.parse(["--size", "20x-1"], "hello")
+    let c = try Options.parse(["--snap", "--theme", "dark"], "hello")
+    let d = try Options.parse(["--fps", "90"], "hello")
+    let e = try Options.parse(["--scale", "0"], "hello")
+    assert a.is_err() && b.is_err() && c.is_err() && d.is_err() && e.is_err()
+    let o = Options.parse(["--scene", "focused:button", "--theme", "dark", "--size", "726x420", "--scale", "2", "--snap", "out.png", "--motion", "reduced"], "overview")?
+    assert o.scene == "focused:button"
+    assert o.dark && o.offscreen()
+    assert o.size == .Some(Size { width: 726, height: 420 })
+    assert o.motion == .Reduced
+}
+
+test "pixel traces require a destination and cannot overwrite a replay script" {
+    let a = try Options.parse(["--trace-pixels"], "hello")
+    let b = try Options.parse(["--script", "gesture.json", "--trace", "gesture.json"], "hello")
+    let c = Options.parse(["--trace", "replay.json", "--trace-pixels"], "hello")?
+    assert a.is_err() && b.is_err()
+    assert c.trace_pixels && c.offscreen()
+}
+
+test "capture preflight rejects path aliases, frame collisions and video protocols" {
+    let alias = try Options.parse(["--script", "input.json", "--trace", "./input.json"], "hello")
+    let reserved = try Options.parse(["--frames", "2", "--out", "shots", "--snap", "shots/frame-000001.png"], "hello")
+    let other = try Options.parse(["--frames", "2", "--out", "shots", "--snap", "shots/poster.png"], "hello")
+    let network = try Options.parse(["--video", "https://example.test/a.mp4"], "hello")
+    let pipe = try Options.parse(["--video", "pipe:7.mp4"], "hello")
+    assert alias.is_err() && reserved.is_err() && network.is_err() && pipe.is_err()
+    assert other.is_ok()
+}

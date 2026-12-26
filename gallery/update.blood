@@ -1,0 +1,193 @@
+/// Centralized state updates with the same effects on desktop, replay and wasm32.
+namespace gallery
+
+priv fn activate_scene(mut s: Model, name: str) {
+    // Keep the theme document but discard stale focus owners, overlays and field drafts.
+    let next = initialize(name, s.theme.is_dark())
+    next.leading = s.leading
+    next.workspace_name = s.workspace_name.clone()
+    next.modal_name = s.workspace_name.clone()
+    next.document = s.document.clone()
+    next.theme = next.document.resolve()
+    next.flags[7] = next.document.vibrant
+    s = move next
+}
+
+priv fn open_panel(mut s: Model, panel: Popup, trigger: ui.Id, mut cmds: ui.Cmds<Msg>) {
+    s.popup = panel
+    if panel == .Modal { s.modal_name = s.workspace_name.clone() }
+    let root = ui.key("root")
+    if panel == .Palette {
+        let first = hero.command_query_id(root.child("commands"))
+        s.command.overlay.show(trigger, first, mut cmds)
+        return
+    }
+    let body = root.child("dialog").child("place").child("panel")
+    let first = match panel {
+        .Modal | .Drawer => body.child("title").child("close").child("action")
+        .Alert => body.child("actions").child("cancel").child("action")
+        _ => ui.Id.none()
+    }
+    s.layer.show(trigger, first, mut cmds)
+}
+
+priv fn close_panel(mut s: Model, mut cmds: ui.Cmds<Msg>) {
+    if s.popup == .Modal { s.modal_name = s.workspace_name.clone() }
+    s.layer.dismiss(mut cmds)
+    if s.command.overlay.open { let _ = s.command.apply(.Close, mut cmds) }
+    if s.menu.overlay.open { let _ = s.menu.apply(.Close, mut cmds) }
+    s.popup = .None
+    s.hover_rect = .None
+}
+
+priv fn record(mut s: Model, label: str) {
+    s.presses += 1
+    s.last = label.clone()
+}
+
+priv fn flip_theme(mut s: Model) {
+    s.document.appearance = if s.theme.is_dark() { .Light } else { .Dark }
+    s.theme = s.document.resolve()
+}
+
+priv fn set_accent(mut s: Model, preset: hero.theme.Preset) {
+    s.document = hero.theme.ThemeDocument { appearance: s.theme.appearance, preset, vibrant: s.document.vibrant }
+    s.theme = s.document.resolve()
+}
+
+priv fn edit(mut s: Model, field: Editor, value: str) {
+    s.submitted = false
+    match field {
+        .Name => { s.name = value.clone()
+            s.errors.clear("name") }
+        .Email => { s.email = value.clone()
+            s.errors.clear("email") }
+        .Street => s.street = value.clone()
+        .City => s.city = value.clone()
+        .Web => s.web = value.clone()
+        .Code => s.code = value.clone()
+        .Search => s.search = value.clone()
+        .Title => s.title = value.clone()
+    }
+}
+
+priv fn update(mut s: Model, msg: Msg, mut cmds: ui.Cmds<Msg>) {
+    match msg {
+        .Click(label) => record(mut s, label)
+        .FindIcon(query) => query_icons(mut s.icons, query)
+        .IconPage(index) => {
+            if index < icon_pages(s.icons) { s.icons.page = index }
+        }
+        .InspectIcon(icon) => {
+            s.icons.active = .Some(icon)
+            s.icons.source = "hero.theme.IconName.${icon.symbol()}"
+        }
+        .ModalName(value) => { if s.popup == .Modal { s.modal_name = value.clone() } }
+        .Press { index, event } => {
+            s.held = if event == .Down { .Some(index) } else { .None }
+            if event == .Activate && index < VARIANT_NAMES.len() { record(mut s, VARIANT_NAMES[index]) }
+        }
+        .Theme => flip_theme(mut s)
+        .Accent(preset) => set_accent(mut s, preset)
+        .Navigate(name) => activate_scene(mut s, name)
+        .Flag(i) => {
+            if i < 32 { s.flags[i] = !s.flags[i] }
+            if i == 6 { s.pending = !s.pending }
+            if i == 7 {
+                s.document.vibrant = s.flags[7]
+                s.theme = s.document.resolve()
+            }
+        }
+        .ShowPicker { name, trigger } => {
+            s.part = name.clone()
+            s.menu = starter_picker(name, true)
+            s.menu.overlay.show(trigger, ui.Id.none(), mut cmds)
+            s.popup = .Menu
+        }
+        .Popup { panel, trigger } => {
+            if s.popup == panel { close_panel(mut s, mut cmds) }
+            else { open_panel(mut s, panel, trigger, mut cmds) }
+        }
+        .Hover { panel, intent } => match intent {
+            .Enter(rect) => {
+                s.hover_rect = .Some(rect)
+                s.popup = panel
+            }
+            .Leave => if s.popup == panel { close_panel(mut s, mut cmds) }
+        }
+        .Side(side) => s.side = side
+        .Close => close_panel(mut s, mut cmds)
+        .Confirm => {
+            if s.popup == .Modal && !s.modal_name.trim().is_empty() {
+                s.workspace_name = s.modal_name.trim().clone()
+            }
+            close_panel(mut s, mut cmds)
+            record(mut s, "Confirmed")
+            notice(mut s, .Success)
+        }
+        .Toast(role) => notice(mut s, role)
+        .Dismiss(key) => s.notices.retain { toast => toast.key != key }
+        .Tab(nav) => s.tab = nav.focus(mut cmds)
+        .VerticalTab(nav) => s.vertical = nav.focus(mut cmds)
+        .Radio(nav) => s.radio = nav.focus(mut cmds)
+        .Page(page) => s.page = page
+        .Tag(i) => { if i < s.tags.len() { let _ = s.tagged.activate(s.tags[i].key, .Multiple, .Toggle, false) } }
+        .Check(i) => { if i < s.modules.len() { let _ = s.checked.activate(s.modules[i].key, .Multiple, .Toggle, false) } }
+        .Expand(i) => { if i < s.questions.len() { let _ = s.expanded.activate(s.questions[i].key, .Single, .Toggle, false) } }
+        .Value(value) => s.volume = std.f32.clamp(value, 0.0, 100.0)
+        .Edit { field, value } => edit(mut s, field, value)
+        .Area(change) => { let _ = s.notes.apply(change) }
+        .Number(change) => s.number.apply(change)
+        .List(event) => { let _ = s.inbox.apply(event, mut cmds) }
+        .Table(event) => { let _ = s.people.apply(event, mut cmds) }
+        .Pick(event) => {
+            if s.menu.apply(event, mut cmds) is .Some(i) {
+                if s.menu.data.item(i) is .Some(item) { s.last = item.label.clone() }
+            }
+            if !s.menu.overlay.open && s.popup == .Menu { s.popup = .None }
+        }
+        .Command(event) => {
+            let action = s.command.apply(event, mut cmds)
+            if !s.command.overlay.open { s.popup = .None }
+            if action is .Some(i) {
+                if s.command.data.item(i) is .Some(item) {
+                    let chosen = item.key.clone()
+                    if chosen == "theme" { flip_theme(mut s) }
+                    else { activate_scene(mut s, chosen) }
+                }
+            }
+        }
+        .Color(event) => s.color.apply(event, mut cmds)
+        .SelectDate(event) => {
+            if hero.calendar_change(mut s.nav, event, mut cmds) is .Some(day) { s.selected_day = .Some(day) }
+        }
+        .SelectRange(event) => {
+            if hero.calendar_change(mut s.nav, event, mut cmds) is .Some(day) { let _ = s.range.pick(day) }
+        }
+        .Date(event) => s.date.apply(event, mut cmds)
+        .DateRange(event) => s.dates.apply(event, mut cmds)
+        .Segment(event) => hero.edit_date(mut s.date.start, event, mut cmds)
+        .Clock(event) => hero.edit_time(mut s.time, event, mut cmds)
+        .SaveAddress => {
+            s.saved_street = s.street.clone()
+            s.saved_city = s.city.clone()
+            notice(mut s, .Success)
+        }
+        .ResetAddress => {
+            s.street = s.saved_street.clone()
+            s.city = s.saved_city.clone()
+        }
+        .Submit => {
+            s.errors = hero.core.ValidationErrors.new()
+            if s.name.trim().is_empty() { s.errors.set("name", "Enter your name.") }
+            if !s.email.contains("@") || s.email.starts_with("@") || s.email.ends_with("@") { s.errors.set("email", "Enter a valid email address.") }
+            s.submitted = s.errors.is_empty()
+        }
+        .Reset => {
+            s.name.clear()
+            s.email.clear()
+            s.submitted = false
+            s.errors = hero.core.ValidationErrors.new()
+        }
+    }
+}

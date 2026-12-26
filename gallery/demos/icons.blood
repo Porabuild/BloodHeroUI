@@ -1,0 +1,82 @@
+/// The focused icon stage can search all 245 symbols without loading files or a font.
+namespace gallery
+
+priv const FEATURED: [hero.theme.IconName; 18] = [
+    .Sparkles, .Rocket, .ShieldCheck, .Palette, .Layers, .Compass,
+    .Search, .Settings, .Bell, .Mail, .Calendar, .Clock,
+    .FolderOpen, .FileCode, .GitBranch, .Terminal, .Zap, .Globe
+]
+
+priv struct IconBrowser {
+    query: str = ""
+    page: u64 = 0
+    results: Vec<hero.theme.IconName> = []
+    active: Option<hero.theme.IconName> = .None
+    source: str = "Select an icon to inspect its Blood name."
+}
+
+priv fn icon_pages(s: IconBrowser) -> u64 { (s.results.len() + 17) / 18 }
+
+priv fn query_icons(mut s: IconBrowser, query: str) {
+    s.query = query.clone()
+    s.page = 0
+    s.results.clear()
+    s.active = .None
+    s.source = "Select an icon to inspect its Blood name."
+    let filter = hero.core.Filter.query(query, .Base)
+    let featured: [bool; 245] = [false; 245]
+    if filter.is_empty() {
+        for icon in FEATURED {
+            featured[icon.index()] = true
+            s.results.push(icon)
+        }
+    }
+    for i in 0..hero.theme.ICON_COUNT {
+        if hero.theme.IconName.at(i) is .Some(icon) {
+            if filter.is_empty() {
+                if !featured[i] { s.results.push(icon) }
+            } else if filter.matches(icon.symbol()) || filter.matches(icon.name()) {
+                s.results.push(icon)
+            }
+        }
+    }
+}
+
+priv fn icon_browser(s: IconBrowser, t: hero.theme.Theme, mut v: ui.View<Msg>) {
+    let count = s.results.len()
+    let last = std.num.max(icon_pages(s), 1u64) - 1
+    let page = std.num.min(s.page, last)
+    let lo = if page > 0 { page - 1 } else { 0 }
+    let hi = std.num.min(page + 1, last)
+    v.col("icons", stack(676.0, 14.0)) { mut v =>
+        v.row("tools", ui.Box { align: .Center, gap: 8.0 }) { mut v =>
+            hero.search_field(mut v, "query", "Find a Lucide icon", s.query, t, hero.Input { width: .Fixed(310.0) }) { move query => .FindIcon(move query) }
+            v.spacer("gap", .Fill, .Hug)
+            note(mut v, "total", "$count icons", t)
+            let control = hero.Button { variant: .Tertiary, icon_only: true, size: .Sm }
+            hero.button(mut v, "previous", "Previous icons", t, hero.Button { disabled: page == 0, icon: .Some(.ChevronLeft), ..control }, .IconPage(lo))
+            note(mut v, "position", "${page + 1} / ${last + 1}", t)
+            hero.button(mut v, "next", "Next icons", t, hero.Button { disabled: page == last, icon: .Some(.ChevronRight), ..control }, .IconPage(hi))
+        }
+        let base = ui.Style { radius: t.radius * 1.5, bg: .Some(hero.ink(t.surface_secondary)), hover_bg: .Some(hero.ink(t.default)), transition: .Curve(ui.motion.SNAP.enter) }
+        let active = ui.Style { border: .Some(hero.ink(t.accent)), border_w: 2.0, ..base }
+        let label = v.style(ui.Style { color: .Some(hero.ink(t.muted)), font: ui.Font { size_pt: 11.0 }, text_align: .Some(.Center) })
+        let tracks: [ui.GridTrack; 6] = [ui.GridTrack.fr(1.0); 6]
+        v.grid("grid", ui.Box { h: .Fixed(224.0), gap: 10.0 }, tracks) { mut v =>
+            for i in (page * 18)..std.num.min((page + 1) * 18, count) {
+                let icon = s.results[i]
+                let chosen = s.active == .Some(icon)
+                let shape = if chosen { active } else { base }
+                let style = v.style(shape.with_focus_for(v.scope_id().index(i)))
+                v.col_ix(i, ui.Box { h: .Fixed(68.0), gap: 5.0, pad: ui.Insets.xy(3.0, 0.0), align: .Center, justify: .Center, style }) { mut v =>
+                    hero.hero_icon(mut v, "glyph", icon, 20.0, t.accent, "")
+                    v.text_box("name", icon.symbol(), .Fill, .Fixed(16.0), label)
+                }
+                v.on_click(.InspectIcon(icon))
+                v.describe(ui.SELECTABLE | (if chosen { ui.SELECTED } else { 0u8 }), icon.name())
+            }
+        }
+        if count == 0 { note(mut v, "selection", "No matches. Try another icon name.", t) }
+        else { hero.code(mut v, "selection", s.source, t) }
+    }
+}

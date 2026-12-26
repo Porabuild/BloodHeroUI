@@ -1,0 +1,135 @@
+namespace hero
+
+priv enum FormMsg {
+    Name { value: str }
+    Code { value: str }
+    Search { value: str }
+    Notes { change: ui.FieldChange }
+    Number { change: NumberEvent }
+    Volume { value: f32 }
+    Send
+}
+
+priv struct Editor {
+    theme: hero.theme.Theme
+    name: str = ""
+    code: str = ""
+    search: str = "Blood"
+    notes: TextAreaState
+    number: NumberFieldState = NumberFieldState { value: 2.0, max: 5.0 }
+    volume: f32 = 50.0
+    sent: bool = false
+    disabled: bool = false
+}
+
+impl ui.App<FormMsg> for Editor {
+    fn draw(s: Editor, mut v: ui.View<FormMsg>) {
+        let t = s.theme
+        let config = Input { disabled: s.disabled }
+        v.col("form", ui.Box { gap: 8.0 }) { mut v =>
+            input(mut v, "name", "Name", s.name, t, config) { move value => .Name(move value) }
+            input_otp(mut v, "code", s.code, 6, t, config) { move value => .Code(move value) }
+            search_field(mut v, "find", "Find", s.search, t, config) { move value => .Search(move value) }
+            number_field(mut v, "number", "Quantity", s.number, t, config) { move change => .Number(move change) }
+            slider(mut v, "volume", "Volume", s.volume, t, Slider { disabled: s.disabled }) { x => .Volume(x) }
+            text_area(mut v, "notes", "Notes", s.notes, 88.0, t, config) { move change => .Notes(move change) }
+            button(mut v, "send", "Send", t, Button { pending: s.disabled }, FormMsg.Send)
+        }
+    }
+
+    fn on(mut s: Editor, msg: FormMsg, mut _cmds: ui.Cmds<FormMsg>) {
+        match msg {
+            .Name(value) => s.name = value.clone()
+            .Code(value) => s.code = value.clone()
+            .Search(value) => s.search = value.clone()
+            .Notes(change) => { let _ = s.notes.apply(change) }
+            .Number(change) => s.number.apply(change)
+            .Volume(value) => s.volume = value
+            .Send => s.sent = true
+        }
+    }
+}
+
+priv fn editor_harness() -> hero.capture.Harness<Editor, FormMsg> {
+    let model = Editor { theme: hero.theme.Theme.light(), notes: TextAreaState.new("") }
+    let h = hero.capture.Harness.open<Editor, FormMsg>(move model, 320.0, 620.0, false)
+    h.redraw()
+    move h
+}
+
+test "text input, paste, Escape, number keys and slider all route to their owners" {
+    let h = editor_harness()
+    h.input(.Focus(hero.capture.id("form/name/edit")))
+    h.input(.Commit { text: "Zoë" })
+    assert h.model.name == "Zoë"
+    h.redraw()
+    h.input(.Focus(hero.capture.id("form/code/edit")))
+    h.input(.Commit { text: "42-98😎168" })
+    assert h.model.code == "429816"
+    h.redraw()
+    h.input(.Focus(hero.capture.id("form/find/edit")))
+    h.key(.Escape)
+    assert h.model.search.is_empty()
+    h.redraw()
+    h.input(.Focus(hero.capture.id("form/number/edit")))
+    h.key(.Up)
+    assert h.model.number.value == 3.0
+    h.redraw()
+    h.input(.Focus(hero.capture.id("form/volume/slider/action")))
+    h.key(.End)
+    assert h.model.volume == 100.0
+    h.redraw()
+    assert h.click("form/volume/slider/action")
+    assert h.model.volume == 50.0
+}
+
+test "multiline selection, undo, redo and stale browser revisions are isolated" {
+    let h = editor_harness()
+    h.input(.Focus(hero.capture.id("form/notes")))
+    h.input(.Commit { text: "Hello" })
+    h.redraw()
+    h.key(.Enter)
+    h.redraw()
+    h.input(.Commit { text: "👩‍💻" })
+    assert h.model.notes.value() == "Hello\n👩‍💻"
+    h.redraw()
+    h.key(.Backspace)
+    assert h.model.notes.value() == "Hello\n"
+    h.redraw()
+    h.input(.Key { key: .Char(122), mods: ui.Mods { ctrl: true } })
+    assert h.model.notes.value() == "Hello\n👩‍💻"
+    h.redraw()
+    h.input(.Key { key: .Char(122), mods: ui.Mods { ctrl: true, shift: true } })
+    assert h.model.notes.value() == "Hello\n"
+    assert !h.model.notes.apply(ui.FieldChange { operation: .Type, text: "stale", selection: ui.FieldSelection {}, basis: .Some(0) })
+    assert h.model.notes.value() == "Hello\n"
+}
+
+test "pending buttons and disabled fields never dispatch" {
+    let h = editor_harness()
+    h.model.disabled = true
+    h.redraw()
+    assert h.click("form/send/action")
+    assert !h.model.sent
+    assert h.speak("form/send/action").contains("Busy")
+    assert h.speak("form/send/action").contains("dimmed")
+    assert ((h.flags("form/send/action") ?? 0) & ui.DISABLED) != 0
+    h.input(.Focus(hero.capture.id("form/name/edit")))
+    h.input(.Commit { text: "blocked" })
+    assert h.model.name.is_empty()
+}
+
+test "number drafts support cancel and reject invalid input" {
+    let n = NumberFieldState { value: 10.0, min: 2.0, max: 50.0, step: 2.0 }
+    n.apply(.Edit("21"))
+    n.apply(.Commit)
+    assert n.value == 22.0
+    n.apply(.Edit("NaN"))
+    n.apply(.Commit)
+    assert n.value == 22.0
+    n.apply(.Edit("50"))
+    n.apply(.Cancel)
+    assert n.value == 22.0
+    n.apply(.Step(300))
+    assert n.value == 50.0
+}

@@ -1,0 +1,59 @@
+/// Overview and the live shared-theme preview.
+namespace gallery
+
+priv fn stat(mut v: ui.View<Msg>, key: str, heading: str, icon: hero.theme.IconName, count: str, detail: str, t: hero.theme.Theme) {
+    let layout = ui.Box { h: .Fixed(128.0), pad: ui.Insets.all(16.0), gap: 6.0 }
+    hero.surface(mut v, key, t, .Secondary, layout) { mut v =>
+        v.row("caption", ui.Box { align: .Center, justify: .SpaceBetween }) { mut v =>
+            note(mut v, "name", heading, t)
+            hero.hero_icon(mut v, "glyph", icon, 16.0, t.accent, "")
+        }
+        hero.heading(mut v, "value", count, t, .H3)
+        hero.text(mut v, "detail", detail, t, hero.Text { muted: true, width: .Fill, size: 13.0 })
+    }
+}
+
+priv fn overview(s: Model, mut v: ui.View<Msg>) {
+    let t = s.theme
+    let narrow = v.width() < 765.0
+    hero.card(mut v, "hero", t, hero.Card { gap: 14.0, padding: 18.0 }) { mut v =>
+        v.row("badges", line(8.0)) { mut v =>
+            hero.chip(mut v, "version", "v0.1.0", t, hero.Chip { icon: .Some(.Sparkles), color: .Accent, size: .Sm })
+            hero.chip(mut v, "kit", "Native ui.kit", t, hero.Chip { color: .Success, size: .Sm })
+            if !narrow { hero.chip(mut v, "mode", if t.is_dark() { "Dark mode" } else { "Light mode" }, t, hero.Chip { size: .Sm }) }
+        }
+        hero.text(mut v, "title", "BloodHeroUI Gallery", t, hero.Text { face: ui.FACE_BOLD, size: if narrow { 25.0 } else { 36.0 }, width: .Fill })
+        v.describe_heading()
+        hero.text(mut v, "copy", "Desktop and WebAssembly controls with live OKLCH themes, keyboard input and spring motion.", t, hero.Text { muted: true, size: 16.0, width: .Fill })
+        hero.card_footer(mut v) { mut v =>
+            hero.button(mut v, "buttons", "Explore Buttons", t, hero.Button { trailing: true, icon: .Some(.ArrowRight) }, .Navigate("buttons"))
+            if !narrow {
+                hero.button(mut v, "overlays", "Try Overlays", t, hero.Button { variant: .Secondary }, .Navigate("overlays"))
+                trigger(mut v, "palette", "Open Palette", .Palette, t, hero.Button { icon: .Some(.Command), trailing: true, variant: .Outline })
+            }
+        }
+    }
+    v.row("stats", ui.Box { gap: 14.0 }) { mut v =>
+        stat(mut v, "components", "Components", .LayoutGrid, "69", "Six component families.", t)
+        stat(mut v, "icons", "Lucide icons", .Sparkles, "245", "Embedded vector paths.", t)
+        if !narrow {
+            stat(mut v, "scenes", "Gallery scenes", .Layers, "182", "One shared gallery.", t)
+            stat(mut v, "presets", "OKLCH presets", .Palette, "6", "Light and dark modes.", t)
+        }
+    }
+    hero.card(mut v, "preview", t, hero.Card { gap: 14.0 }) { mut v =>
+        hero.card_header(mut v) { mut v =>
+            hero.card_title(mut v, "Interactive Preview", t)
+            hero.card_description(mut v, "Change the theme above, then try these controls.", t)
+        }
+        v.row("actions", line(16.0)) { mut v =>
+            hero.button(mut v, "click", "Clicks · ${s.presses}", t, hero.Button { icon: .Some(.Zap) }, .Click("Preview"))
+            hero.switch(mut v, "notify", "Live notifications", s.flags[0], t, hero.Choice { color: .Success }, .Flag(0))
+            if !narrow { hero.avatar_group(mut v, "team", s.names.view_of(), 3, t, 32.0) }
+        }
+        if !s.flags[16] {
+            let text = if s.flags[0] { "The controls, gallery and native ui.kit widgets share the same appearance." } else { "Turn on live notifications to see updates here." }
+            hero.alert(mut v, "notice", t, hero.Alert { title: if s.flags[0] { "Live theme preview" } else { "Notifications paused" }, description: text.clone(), color: .Accent }, .Some(.Flag(16)))
+        }
+    }
+}

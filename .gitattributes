@@ -1,0 +1,19 @@
+* text=auto
+*.blood text eol=lf
+*.svg text eol=lf
+*.py text eol=lf
+*.png binary
+*.mp4 binary
+*.wasm binary
+*.json text eol=lf
+*.md text eol=lf
+*.txt text eol=lf
+*.js text eol=lf
+*.mjs text eol=lf
+*.hlsl text eol=lf
+*.wgsl text eol=lf
+*.c text eol=lf
+*.inc text eol=lf
+*.h text eol=lf
+*.yml text eol=lf
+scripts/linux/blood-cc text eol=lf

@@ -1,0 +1,122 @@
+namespace hero
+
+priv struct PickerTest {
+    state: PickerState
+    theme: hero.theme.Theme
+    kind: PickerKind
+    picked: Option<u64> = .None
+}
+
+impl ui.App<PickerEvent> for PickerTest {
+    fn draw(s: PickerTest, mut v: ui.View<PickerEvent>) {
+        let options = Picker { anchor: .Some(ui.Rect.new(50.0, 40.0, 240.0, 36.0)), width: 240.0 }
+        match s.kind {
+            .Dropdown => dropdown(mut v, "test", "Options", s.state, s.theme, options) { move m => move m }
+            .Select => select(mut v, "test", "Choose", s.state, s.theme, options) { move m => move m }
+            .Autocomplete => autocomplete(mut v, "test", "Search", s.state, s.theme, options) { move m => move m }
+            .Combo => combo_box(mut v, "test", "Search", s.state, s.theme, options) { move m => move m }
+        }
+    }
+    fn on(mut s: PickerTest, msg: PickerEvent, mut cmds: ui.Cmds<PickerEvent>) {
+        if s.state.apply(msg, mut cmds) is .Some(i) { s.picked = .Some(i) }
+    }
+}
+
+priv fn picker_test(kind: PickerKind) -> hero.capture.Harness<PickerTest, PickerEvent> {
+    let model = PickerTest {
+        state: PickerState.new([Item { key: "a", label: "Ada" }, Item { key: "b", label: "Grace", disabled: true }, Item { key: "c", label: "Zoë" }])
+        theme: hero.theme.Theme.light()
+        kind
+    }
+    let h = hero.capture.Harness.open<PickerTest, PickerEvent>(move model, 360.0, 300.0, false)
+    h.redraw()
+    move h
+}
+
+test "select and dropdown navigate past disabled items and restore focus on Enter or Escape" {
+    for kind in [PickerKind.Select, PickerKind.Dropdown] {
+        let h = picker_test(kind)
+        let trigger = "test/field/control/action"
+        h.key(.Tab)
+        assert h.scene.focused() == hero.capture.id(trigger)
+        h.key(.Enter)
+        assert h.model.state.overlay.open
+        assert h.settle(240)
+        assert h.scene.focused() == hero.capture.id("test/place/panel/menu/rows/#0")
+        h.key(.Down)
+        let _ = h.frame(16666667)
+        assert h.scene.focused() == hero.capture.id("test/place/panel/menu/rows/#2")
+        h.key(.Enter)
+        assert h.settle(240)
+        assert h.model.picked == .Some(2)
+        assert !h.model.state.overlay.open
+        assert h.scene.focused() == hero.capture.id(trigger)
+        h.key(.Space)
+        assert h.settle(240)
+        assert h.model.state.overlay.open
+        h.key(.Escape)
+        assert h.settle(240)
+        assert !h.model.state.overlay.open
+        assert h.scene.focused() == hero.capture.id(trigger)
+    }
+}
+
+test "combo and autocomplete keep search in the field and clear it after picking a match" {
+    for kind in [PickerKind.Autocomplete, PickerKind.Combo] {
+        let h = picker_test(kind)
+        assert h.click("test/field/control/action")
+        h.redraw()
+        h.input(.Commit { text: "zoe" })
+        h.redraw()
+        assert h.model.state.data.len() == 1
+        assert h.model.state.data.source(0) == .Some(2)
+        h.key(.Down)
+        let _ = h.frame(16666667)
+        assert h.scene.focused() == hero.capture.id("test/place/panel/menu/rows/#2")
+        h.key(.Enter)
+        assert h.settle(240)
+        assert h.model.picked == .Some(2)
+        assert h.model.state.data.query().is_empty()
+        assert h.scene.focused() == hero.capture.id("test/field/control/action")
+        assert !h.model.state.overlay.open
+    }
+}
+
+test "outside click dismisses a positioned picker without changing selection" {
+    let h = picker_test(.Select)
+    assert h.click("test/field/control/action")
+    assert h.settle(240)
+    h.input(.Down { x: 12.0, y: 12.0 })
+    h.input(.Up { x: 12.0, y: 12.0 })
+    assert h.settle(240)
+    assert !h.model.state.overlay.open
+    assert h.model.picked.is_none()
+}
+
+test "opening from either edge scrolls disabled runs out of the virtual window before focusing" {
+    for kind in [PickerKind.Select, PickerKind.Dropdown, PickerKind.Combo, PickerKind.Autocomplete] {
+        let h = picker_test(kind)
+        let items: Vec<Item> = []
+        for i in 0..1000 {
+            items.push(Item { key: "key-$i", label: "Option $i", disabled: i < 50 || i > 949 })
+        }
+        h.model.state.data.replace(move items)
+        h.redraw()
+        h.key(.Tab)
+        let _ = h.frame(16666667)
+        h.key(.Up)
+        assert h.settle(240)
+        assert h.model.state.data.scroll_offset() > 35000.0
+        assert h.scene.focused() == hero.capture.id("test/place/panel/menu/rows/#949")
+        h.key(.Escape)
+        assert h.settle(240)
+        assert h.scene.focused() == hero.capture.id("test/field/control/action")
+        h.key(.Down)
+        assert h.settle(240)
+        assert h.scene.focused() == hero.capture.id("test/place/panel/menu/rows/#50")
+        h.key(.Enter)
+        assert h.settle(240)
+        assert h.model.picked == .Some(50)
+        assert h.scene.focused() == hero.capture.id("test/field/control/action")
+    }
+}

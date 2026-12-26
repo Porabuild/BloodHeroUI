@@ -1,0 +1,287 @@
+// Generated from docs/catalog.json by scripts/scenes.py.
+namespace gallery
+
+priv const SCENES: [str; 182] = [
+    "overview",
+    "buttons",
+    "buttons-extras",
+    "surfaces",
+    "surfaces-extras",
+    "forms",
+    "forms-inputs",
+    "navigation",
+    "navigation-extras",
+    "colors",
+    "dates",
+    "overlays",
+    "states",
+    "rune-kit-interop",
+    "modal-open",
+    "alert-dialog-open",
+    "drawer-open",
+    "popover-open",
+    "tooltip-open",
+    "hover-card-open",
+    "dropdown-open",
+    "select-open",
+    "combobox-open",
+    "toast-open",
+    "command-palette-open",
+    "tile:accordion",
+    "tile:alert",
+    "tile:alertdialog",
+    "tile:autocomplete",
+    "tile:avatar",
+    "tile:badge",
+    "tile:breadcrumbs",
+    "tile:button",
+    "tile:buttongroup",
+    "tile:calendar",
+    "tile:card",
+    "tile:checkbox",
+    "tile:checkboxgroup",
+    "tile:chip",
+    "tile:closebutton",
+    "tile:colorarea",
+    "tile:colorfield",
+    "tile:colorpicker",
+    "tile:colorslider",
+    "tile:colorswatch",
+    "tile:colorswatchpicker",
+    "tile:combobox",
+    "tile:datefield",
+    "tile:datepicker",
+    "tile:daterangepicker",
+    "tile:disclosure",
+    "tile:drawer",
+    "tile:dropdown",
+    "tile:fieldset",
+    "tile:form",
+    "tile:input",
+    "tile:inputgroup",
+    "tile:inputotp",
+    "tile:kbd",
+    "tile:label-messages",
+    "tile:link",
+    "tile:listbox",
+    "tile:meter",
+    "tile:modal",
+    "tile:numberfield",
+    "tile:pagination",
+    "tile:popover",
+    "tile:progressbar",
+    "tile:progresscircle",
+    "tile:radiogroup",
+    "tile:rangecalendar",
+    "tile:scrollshadow",
+    "tile:searchfield",
+    "tile:select",
+    "tile:separator",
+    "tile:skeleton",
+    "tile:slider",
+    "tile:spinner",
+    "tile:surface",
+    "tile:switch",
+    "tile:table",
+    "tile:tabs",
+    "tile:taggroup",
+    "tile:textarea",
+    "tile:textfield",
+    "tile:timefield",
+    "tile:toast",
+    "tile:togglebutton",
+    "tile:toolbar",
+    "tile:tooltip",
+    "tile:typography",
+    "tile:commandpalette",
+    "tile:heroicon",
+    "tile:hovercard",
+    "state:dropdown-open",
+    "state:select-open",
+    "state:combobox-open",
+    "state:autocomplete-open",
+    "state:tooltip-open",
+    "state:toast-open",
+    "state:colorpicker-open",
+    "state:datepicker-open",
+    "state:daterangepicker-open",
+    "state:button-variants",
+    "state:input-states",
+    "state:checkbox-states",
+    "state:switch-states",
+    "state:tabs-secondary",
+    "state:alert-statuses",
+    "state:badge-variants",
+    "state:chip-variants",
+    "state:slider-states",
+    "focused:accordion",
+    "focused:alert",
+    "focused:alertdialog",
+    "focused:autocomplete",
+    "focused:avatar",
+    "focused:badge",
+    "focused:breadcrumbs",
+    "focused:button",
+    "focused:buttongroup",
+    "focused:calendar",
+    "focused:card",
+    "focused:checkbox",
+    "focused:checkboxgroup",
+    "focused:chip",
+    "focused:closebutton",
+    "focused:colorarea",
+    "focused:colorfield",
+    "focused:colorpicker",
+    "focused:colorslider",
+    "focused:colorswatch",
+    "focused:colorswatchpicker",
+    "focused:combobox",
+    "focused:commandpalette",
+    "focused:datefield",
+    "focused:datepicker",
+    "focused:daterangepicker",
+    "focused:disclosure",
+    "focused:drawer",
+    "focused:dropdown",
+    "focused:fieldset",
+    "focused:form",
+    "focused:heroicon",
+    "focused:hovercard",
+    "focused:input",
+    "focused:inputgroup",
+    "focused:inputotp",
+    "focused:kbd",
+    "focused:label-messages",
+    "focused:link",
+    "focused:listbox",
+    "focused:meter",
+    "focused:modal",
+    "focused:numberfield",
+    "focused:pagination",
+    "focused:popover",
+    "focused:progressbar",
+    "focused:progresscircle",
+    "focused:radiogroup",
+    "focused:rangecalendar",
+    "focused:scrollshadow",
+    "focused:searchfield",
+    "focused:select",
+    "focused:separator",
+    "focused:skeleton",
+    "focused:slider",
+    "focused:spinner",
+    "focused:surface",
+    "focused:switch",
+    "focused:table",
+    "focused:tabs",
+    "focused:taggroup",
+    "focused:textarea",
+    "focused:textfield",
+    "focused:theme-preview",
+    "focused:timefield",
+    "focused:toast",
+    "focused:togglebutton",
+    "focused:toolbar",
+    "focused:tooltip",
+    "focused:typography",
+]
+
+priv fn state_part(name: str) -> str {
+    match name {
+        "alert-statuses" => "alert"
+        "badge-variants" => "badge"
+        "button-variants" => "button"
+        "chip-variants" => "chip"
+        "tabs-secondary" => "tabs"
+        "checkbox-states" => "checkbox"
+        "input-states" => "input"
+        "slider-states" => "slider"
+        "switch-states" => "switch"
+        "autocomplete-open" => "autocomplete"
+        "combobox-open" => "combobox"
+        "dropdown-open" => "dropdown"
+        "select-open" => "select"
+        "toast-open" => "toast"
+        "tooltip-open" => "tooltip"
+        "colorpicker-open" => "colorpicker"
+        "datepicker-open" => "datepicker"
+        "daterangepicker-open" => "daterangepicker"
+        _ => ""
+    }
+}
+
+priv fn demo(s: Model, mut v: ui.View<Msg>) {
+    match s.part {
+        "alert" => demo_alert(s, mut v)
+        "avatar" => demo_avatar(s, mut v)
+        "card" => demo_card(s, mut v)
+        "heroicon" => demo_hero_icon(s, mut v)
+        "progresscircle" => demo_progress_circle(s, mut v)
+        "scrollshadow" => demo_scroll_shadow(s, mut v)
+        "separator" => demo_separator(s, mut v)
+        "skeleton" => demo_skeleton(s, mut v)
+        "spinner" => demo_spinner(s, mut v)
+        "surface" => demo_surface(s, mut v)
+        "table" => demo_table(s, mut v)
+        "typography" => demo_typography(s, mut v)
+        "accordion" => demo_accordion(s, mut v)
+        "badge" => demo_badge(s, mut v)
+        "breadcrumbs" => demo_breadcrumbs(s, mut v)
+        "button" => demo_button(s, mut v)
+        "buttongroup" => demo_button_group(s, mut v)
+        "chip" => demo_chip(s, mut v)
+        "closebutton" => demo_close_button(s, mut v)
+        "disclosure" => demo_disclosure(s, mut v)
+        "kbd" => demo_kbd(s, mut v)
+        "link" => demo_link(s, mut v)
+        "pagination" => demo_pagination(s, mut v)
+        "tabs" => demo_tabs(s, mut v)
+        "taggroup" => demo_tag_group(s, mut v)
+        "togglebutton" => demo_toggle_button(s, mut v)
+        "toolbar" => demo_toolbar(s, mut v)
+        "checkbox" => demo_checkbox(s, mut v)
+        "checkboxgroup" => demo_checkbox_group(s, mut v)
+        "textfield" => demo_field(s, mut v)
+        "fieldset" => demo_fieldset(s, mut v)
+        "form" => demo_form(s, mut v)
+        "input" => demo_input(s, mut v)
+        "inputgroup" => demo_input_group(s, mut v)
+        "inputotp" => demo_input_otp(s, mut v)
+        "label-messages" => demo_label(s, mut v)
+        "listbox" => demo_list_box(s, mut v)
+        "meter" => demo_meter(s, mut v)
+        "numberfield" => demo_number_field(s, mut v)
+        "progressbar" => demo_progress_bar(s, mut v)
+        "radiogroup" => demo_radio_group(s, mut v)
+        "searchfield" => demo_search_field(s, mut v)
+        "slider" => demo_slider(s, mut v)
+        "switch" => demo_switch(s, mut v)
+        "textarea" => demo_text_area(s, mut v)
+        "alertdialog" => demo_alert_dialog(s, mut v)
+        "autocomplete" => demo_autocomplete(s, mut v)
+        "combobox" => demo_combo_box(s, mut v)
+        "commandpalette" => demo_command_palette(s, mut v)
+        "drawer" => demo_drawer(s, mut v)
+        "dropdown" => demo_dropdown(s, mut v)
+        "hovercard" => demo_hover_card(s, mut v)
+        "modal" => demo_modal(s, mut v)
+        "popover" => demo_popover(s, mut v)
+        "select" => demo_select(s, mut v)
+        "toast" => demo_toast(s, mut v)
+        "tooltip" => demo_tooltip(s, mut v)
+        "colorarea" => demo_color_area(s, mut v)
+        "colorfield" => demo_color_field(s, mut v)
+        "colorpicker" => demo_color_picker(s, mut v)
+        "colorslider" => demo_color_slider(s, mut v)
+        "colorswatch" => demo_color_swatch(s, mut v)
+        "colorswatchpicker" => demo_color_swatch_picker(s, mut v)
+        "calendar" => demo_calendar(s, mut v)
+        "datefield" => demo_date_field(s, mut v)
+        "datepicker" => demo_date_picker(s, mut v)
+        "daterangepicker" => demo_date_range_picker(s, mut v)
+        "rangecalendar" => demo_range_calendar(s, mut v)
+        "timefield" => demo_time_field(s, mut v)
+        "theme-preview" => demo_theme_preview(s, mut v)
+        _ => ()
+    }
+}

@@ -1,0 +1,195 @@
+import { start } from "./host.js"
+
+const root = document.documentElement
+const main = document.querySelector("main")
+const stage = document.querySelector("#surface")
+const loading = document.querySelector("#loading")
+const fallback = document.querySelector("#fallback")
+const nav = document.querySelector("nav")
+const themeButton = document.querySelector("#theme")
+const search = new URLSearchParams(location.search)
+const embedded = search.get("embed") === "1"
+const motion = matchMedia("(prefers-reduced-motion: reduce)")
+const standalone = window.parent === window
+const skin = new Set(["default-blue","emerald","rose","amber","cyan","violet"])
+const valid = value => typeof value === "string" && /^[a-z][a-z0-9-]{0,48}$/.test(value)
+// A sandboxed first-party embed has an opaque origin. Bind a one-use port to
+// its exact parent origin and a private URL fragment. Static same-origin apps
+// can also use the window.postMessage interface below without a port.
+const channel = location.hash.slice(1)
+let target = null
+if (!standalone && /^[a-f0-9]{32}$/.test(channel)) {
+  const { port1, port2 } = new MessageChannel()
+  target = port1
+  port1.onmessage = event => receive(event.data)
+  parent.postMessage({ type: "bloodheroui:connect", channel }, location.origin, [port2])
+}
+const send = (type, options = {}) => {
+  const data = { type: "bloodheroui:" + type, ...options }
+  if (target) target.postMessage(data)
+  else if (!standalone) parent.postMessage(data, location.origin)
+}
+const selected = data => {
+  for (const [name, prefix] of [["component","focused:"],["tile","tile:"],["state","state:"],["category",""]]) {
+    if (valid(data[name])) return prefix + (data[name] === "interop" ? "rune-kit-interop" : data[name])
+  }
+  return "overview"
+}
+let scene = selected(Object.fromEntries(search))
+let dark = search.get("theme") === "dark"
+let host
+let applying = false
+let broken = false
+let ready = false
+// Keep descriptive content available to screen readers without creating
+// invisible buttons. Reuse DOM nodes while the semantic text is unchanged.
+const descriptions = document.querySelector("#semantics")
+let previousLabels = []
+function describe(frame) {
+  const labels = frame.labels
+  const dialog = document.querySelector("#access-overlay")
+  if (frame.modal) dialog?.setAttribute("aria-describedby", "semantics")
+  else dialog?.removeAttribute("aria-describedby")
+  for (let i=0; i<labels.length; i++) {
+    const current = labels[i], old = previousLabels[i]
+    if (old && old.id===current.id && old.role===current.role && old.name===current.name &&
+        old.value===current.value && old.flags===current.flags) continue
+    const node = document.createElement(current.role===5 ? "h2" : "div")
+    node.textContent = current.name || current.value
+    if (current.flags & 8) node.setAttribute("aria-disabled", "true")
+    if (current.invalid) node.setAttribute("aria-invalid", "true")
+    const existing = descriptions.children[i]
+    if (existing) existing.replaceWith(node)
+    else descriptions.appendChild(node)
+  }
+  while (descriptions.childElementCount>labels.length) descriptions.lastElementChild.remove()
+  previousLabels = labels
+}
+function appearance(value) {
+  dark = value
+  root.dataset.theme = value ? "dark" : "light"
+  themeButton.textContent = value ? "Light" : "Dark"
+  nav.querySelector("a").href = "./index.html?theme=" + root.dataset.theme
+}
+function size() {
+  const view = scene.includes(":") ? scene.split(":")[0] : "shell"
+  stage.dataset.mode = view
+  nav.hidden = embedded || view === "shell"
+  const w = main.clientWidth || 1, h = main.clientHeight || 1
+  const [baseW,baseH] = view === "focused" ? [726,420] : view === "shell" ? [Math.max(embedded ? 1200 : 1080,w),Math.max(embedded ? 800 : 690,h)] : [624,361]
+  const scale = Math.min(w/baseW,h/baseH)
+  const logicalH = view === "shell" ? Math.max(baseH,h/scale) : baseH
+  Object.assign(stage.style, {
+    width: baseW+"px", height: logicalH+"px",
+    left: Math.max(0,(w-baseW*scale)/2)+"px", top: Math.max(0,(h-logicalH*scale)/2)+"px",
+    transform: "scale("+scale+")",
+  })
+}
+function showFallback(error) {
+  if (broken) return
+  broken = true
+  loading.hidden = true
+  stage.hidden = true
+  fallback.hidden = false
+  const img = fallback.querySelector("img")
+  const name = valid(scene.replace(":","-")) ? scene.replace(":","-") : "overview"
+  img.onload = () => { img.hidden = false }
+  img.src = "../snapshots/" + name + (dark ? "-dark.png" : "-light.png")
+  fallback.querySelector("a").href = location.href
+  send("unavailable")
+  console.warn("BloodHeroUI surface unavailable", error)
+}
+function apply(patch) {
+  if (!host || broken) return false
+  applying = true
+  try {
+    if (!host.configure(patch)) return false
+    if (patch.scene) { scene = patch.scene; size() }
+    if (typeof patch.dark === "boolean") appearance(patch.dark)
+    return true
+  } finally { applying = false }
+}
+function message(event) {
+  if (event.origin !== location.origin || event.source !== parent) return
+  receive(event.data)
+}
+function receive(d) {
+  if (!d || typeof d !== "object") return
+  const patch = {}
+  switch (d.type) {
+    case "bloodheroui:set-theme":
+      if (typeof d.dark !== "boolean") return
+      patch.dark = d.dark
+      break
+    case "bloodheroui:set-theme-doc":
+      if (skin.has(d.accent)) patch.accent = d.accent
+      if (Object.hasOwn(d, "document") || Object.hasOwn(d, "doc")) {
+        const input = d.document ?? d.doc
+        if (!input || !(typeof input === "string" || typeof input === "object")) return
+        try { patch.document = typeof input === "string" ? input : JSON.stringify(input) }
+        catch { return }
+        if (typeof patch.document !== "string" || patch.document.length > 4096) return
+      }
+      for (const k of ["dark","reset","vibrant"]) if (typeof d[k] === "boolean") patch[k] = d[k]
+      for (const [k,min,max] of [["l",0,1],["c",0,0.45],["h",0,360],["radius",0,64],["borderWidth",0,8]]) {
+        if (Number.isFinite(d[k])) patch[k] = Math.min(max,Math.max(min,d[k]))
+      }
+      break
+    case "bloodheroui:set-state":
+      for (const k of ["disabled","pending","invalid"]) if (typeof d[k] === "boolean") patch[k] = d[k]
+      break
+    case "bloodheroui:set-accent":
+      if (!skin.has(d.accent)) return
+      patch.accent = d.accent
+      break
+    case "bloodheroui:set-view":
+      patch.scene = selected(d)
+      if (d.theme === "dark" || d.theme === "light") patch.dark = d.theme === "dark"
+      break
+    default: return
+  }
+  if (!apply(patch)) return
+  if (host && !broken && d.type === "bloodheroui:set-theme-doc" && Number.isSafeInteger(d.request)) {
+    send("studio", {request:d.request, snapshot:host.studio()})
+  }
+}
+appearance(dark)
+size()
+const observer = new ResizeObserver(size)
+observer.observe(main)
+const onMotion = () => apply({ reduced: motion.matches })
+motion.addEventListener("change", onMotion)
+themeButton.onclick = () => apply({ dark: !dark })
+window.addEventListener("message",message)
+window.addEventListener("pagehide",e => {
+  if (e.persisted) return
+  observer.disconnect()
+  motion.removeEventListener("change",onMotion)
+  window.removeEventListener("message",message)
+  target?.close()
+  host?.()
+})
+try {
+  const initial = {scene,dark,reduced:motion.matches}
+  if (skin.has(search.get("accent"))) initial.accent = search.get("accent")
+  for (const k of ["disabled","pending","invalid","vibrant"]) {
+    if (search.get(k) === "1") initial[k] = true
+  }
+  for (const k of ["l","c","h","radius","borderWidth"]) {
+    if (search.has(k) && Number.isFinite(Number(search.get(k)))) initial[k] = Number(search.get(k))
+  }
+  host = await start({
+    initial, captureScroll: !embedded || !scene.includes(":"),
+    onFrame(frame, renderer) {
+      describe(frame)
+      if (frame.dark !== dark) { appearance(frame.dark); if (!applying) send("theme-changed",{dark}) }
+      if (!ready) {
+        ready = true
+        root.dataset.renderer = renderer
+        loading.hidden = true
+        queueMicrotask(() => send("ready",{scene,renderer}))
+      }
+    },
+    onError:showFallback,
+  })
+} catch (error) { showFallback(error) }

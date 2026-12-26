@@ -1,0 +1,41 @@
+namespace hero
+
+@budget(max_heap_allocs: 0)
+priv fn vector_frame(mut ctx: ui.canvas.Ctx, name: hero.theme.IconName, size: f32) {
+    ctx.begin()
+    paint_icon(mut ctx, name, size, hero.core.rgba32(0x2828ffff))
+}
+
+test "all Lucide paths emit bounded nonempty strokes at 1x and 2x with no heap allocations" {
+    let ctx = ui.canvas.Ctx.new(ui.Rect.new(0.0, 0.0, 48.0, 48.0), 0)
+    for i in 0..hero.theme.ICON_COUNT {
+        let .Some(icon) = hero.theme.IconName.at(i) else { assert false
+            return }
+        assert hero.theme.IconName.parse(icon.name()) == .Some(icon)
+        assert !icon.symbol().is_empty() && icon.index() == i
+        for scale in 1..=2 {
+            let before = std.perf.heap_allocs()
+            vector_frame(mut ctx, icon, scale.to_f32() * 24.0)
+            assert std.perf.heap_allocs() == before
+            assert ctx.len() > 0
+            assert ctx.dropped() == 0
+        }
+    }
+    assert hero.theme.IconName.at(hero.theme.ICON_COUNT).is_none()
+    assert hero.theme.IconName.parse("missing").is_none()
+}
+
+test "all original Lucide SVGs rasterize nonempty masks" {
+    for i in 0..hero.theme.ICON_COUNT {
+        let .Some(icon) = hero.theme.IconName.at(i) else { assert false
+            return }
+        let surface = raster_icon(icon, 24, hero.core.rgba32(0x0080ffff))?
+        assert surface.pixels.len() == 24 * 24 * 4
+        let hit = false
+        for j in 0..576 {
+            if surface.pixels[j * 4 + 3] != 0 { hit = true
+                break }
+        }
+        assert hit
+    }
+}

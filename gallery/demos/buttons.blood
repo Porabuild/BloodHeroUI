@@ -1,0 +1,208 @@
+/// Live action, navigation and disclosure examples.
+namespace gallery
+
+priv const VARIANT_NAMES: [str; 7] = ["Primary", "Secondary", "Tertiary", "Outline", "Ghost", "Danger", "Danger Soft"]
+
+priv fn variants(s: Model, mut v: ui.View<Msg>) {
+    let styles = [hero.core.Variant.Primary, .Secondary, .Tertiary, .Outline, .Ghost, .Danger, .DangerSoft]
+    let names = VARIANT_NAMES
+    let narrow = v.width() < 710.0 && s.mode != .State
+    v.col("variants", center(8.0)) { mut v =>
+        let lines: u64 = if narrow { 2 } else { 1 }
+        for r in 0..lines {
+            v.row_ix(r, line(6.0)) { mut v =>
+                let a: u64 = if r == 0 { 0 } else { 4 }
+                let b: u64 = if narrow && r == 0 { 4 } else { 7 }
+                for i in a..b {
+                    let spec = hero.Button { variant: styles[i], size: if s.mode == .State { .Sm } else { .Md }, disabled: s.disabled, pending: s.pending && i == 0 }
+                    hero.pressable(mut v, names[i], names[i], s.held == .Some(i), s.theme, spec) { event => .Press { index: i, event } }
+                }
+            }
+        }
+    }
+}
+
+priv fn demo_button(s: Model, mut v: ui.View<Msg>) {
+    let t = s.theme
+    if is_tile(s) { hero.button(mut v, "press", "Click me", t, button_spec(s), .Click("Click me"))
+        return }
+    variants(s, mut v)
+    v.row("icons", line(10.0)) { mut v =>
+        hero.button(mut v, "rocket", "Leading Icon", t, hero.Button { icon: .Some(.Rocket), ..button_spec(s) }, .Click("Launch"))
+        hero.button(mut v, "export", "Export", t, hero.Button { variant: .Secondary, icon: .Some(.Download), trailing: true, disabled: s.disabled }, .Click("Export"))
+        hero.button(mut v, "add", "Add", t, hero.Button { variant: .Outline, icon: .Some(.Plus), icon_only: true, disabled: s.disabled }, .Click("Add"))
+        hero.button(mut v, "save", "Save", t, button_spec(s), .Click("Save"))
+        hero.button(mut v, "pending", "Simulate pending", t, hero.Button { size: .Sm, variant: .Ghost }, .Flag(6))
+        hero.button(mut v, "disabled", "Disabled", t, hero.Button { disabled: true }, .Click("Unavailable"))
+    }
+    feedback(s, mut v)
+}
+
+priv fn demo_button_group(s: Model, mut v: ui.View<Msg>) {
+    let t = s.theme
+    hero.button_group(mut v, "group", .Horizontal) { mut v =>
+        if is_tile(s) {
+            hero.button(mut v, "merge", "Merge pull request", t, hero.Button { edge: .First }, .Click("Merge"))
+            hero.button(mut v, "options", "Merge options", t, hero.Button { icon_only: true, icon: .Some(.ChevronDown), edge: .Last }, .Flag(9))
+        } else {
+            hero.button(mut v, "left", "Left", t, hero.Button { icon: .Some(.TextAlignStart), edge: .First, variant: .Secondary }, .Click("Left"))
+            hero.button(mut v, "center", "Center", t, hero.Button { icon: .Some(.TextAlignCenter), edge: .Middle, variant: .Secondary }, .Click("Center"))
+            hero.button(mut v, "right", "Right", t, hero.Button { icon: .Some(.TextAlignEnd), edge: .Last, variant: .Secondary }, .Click("Right"))
+        }
+    }
+    if s.flags[9] { note(mut v, "merge-type", "Squash and merge", t) }
+    if !is_tile(s) {
+        hero.button_group(mut v, "zoom", .Vertical) { mut v =>
+            hero.button(mut v, "in", "Zoom In", t, hero.Button { variant: .Outline, icon: .Some(.ZoomIn), edge: .Top }, .Click("Zoom in"))
+            hero.button(mut v, "out", "Zoom Out", t, hero.Button { variant: .Outline, icon: .Some(.ZoomOut), edge: .Bottom }, .Click("Zoom out"))
+        }
+        if focused(s) { feedback(s, mut v) }
+    }
+}
+
+priv fn demo_toggle_button(s: Model, mut v: ui.View<Msg>) {
+    v.row("tools", line(8.0)) { mut v =>
+        hero.toggle_button(mut v, "bold", "Bold", s.flags[10], s.theme, button_spec(s), .Flag(10))
+        if !is_tile(s) { hero.toggle_button(mut v, "italic", "Italic", s.flags[11], s.theme, button_spec(s), .Flag(11)) }
+    }
+}
+
+priv fn demo_toolbar(s: Model, mut v: ui.View<Msg>) {
+    let t = s.theme
+    hero.toolbar(mut v, "toolbar", "Clipboard", t) { mut v =>
+        let spec = hero.Button { variant: .Ghost, size: .Sm, disabled: s.disabled }
+        hero.button(mut v, "cut", "Cut", t, spec, .Click("Cut"))
+        hero.button(mut v, "copy", "Copy", t, spec, .Click("Copy"))
+        hero.button(mut v, "paste", "Paste", t, spec, .Click("Paste"))
+    }
+    if !is_tile(s) { feedback(s, mut v) }
+}
+
+priv fn demo_close_button(s: Model, mut v: ui.View<Msg>) {
+    hero.close_button(mut v, "close", "Dismiss panel", s.theme, .Click("Closed"))
+    if !is_tile(s) { feedback(s, mut v) }
+}
+
+priv fn demo_link(s: Model, mut v: ui.View<Msg>) {
+    let t = s.theme
+    v.row("links", line(18.0)) { mut v =>
+        hero.link(mut v, "default", if is_tile(s) { "Hover to see the underline" } else { "Default Link" }, .Default, s.disabled, t, .Click("Default link"))
+        if !is_tile(s) {
+            hero.link(mut v, "docs", "External Docs", .Accent, s.disabled, t, .Click("Documentation"))
+            hero.link(mut v, "danger", "Danger Action", .Danger, s.disabled, t, .Click("Danger action"))
+            hero.link(mut v, "disabled", "Disabled Link", .Default, true, t, .Click("Unavailable"))
+        }
+    }
+    if focused(s) { feedback(s, mut v) }
+}
+
+priv fn demo_kbd(s: Model, mut v: ui.View<Msg>) {
+    let t = s.theme
+    v.row("keys", line(7.0)) { mut v =>
+        hero.text(mut v, "press", "Press", t, hero.Text {})
+        hero.kbd(mut v, "command", if is_tile(s) { "Ctrl" } else { "⌘" }, t)
+        hero.kbd(mut v, "k", "K", t)
+        hero.text(mut v, "hint", "to open the command palette.", t, hero.Text {})
+    }
+    if !is_tile(s) {
+        v.row("more", line(10.0)) { mut v =>
+            hero.kbd(mut v, "palette", "⌘ ⇧ P", t)
+            hero.kbd(mut v, "submit", "Ctrl Enter", t)
+            hero.kbd(mut v, "escape", "Esc", t)
+            note(mut v, "hint", "Dismiss a panel", t)
+        }
+    }
+}
+
+priv fn demo_chip(s: Model, mut v: ui.View<Msg>) {
+    if is_tile(s) { hero.chip(mut v, "chip", "Chip", s.theme, hero.Chip { variant: .Primary })
+        return }
+    let variants = [hero.ChipVariant.Primary, .Secondary, .Tertiary, .Soft]
+    let roles = [hero.core.Color.Default, .Accent, .Success, .Warning, .Danger]
+    v.col("chips", center(12.0)) { mut v =>
+        for r in 0..4 {
+            v.row_ix(r, line(8.0)) { mut v =>
+                if s.mode != .State { hero.text(mut v, "variant", variants[r].name(), s.theme, hero.Text { width: .Fixed(90.0), muted: true }) }
+                for i in 0..5 {
+                    let role = roles[i]
+                    hero.chip(mut v, role.name(), role.name(), s.theme, hero.Chip { color: role, variant: variants[r], size: if s.mode == .State { .Sm } else { .Md }, disabled: s.disabled })
+                }
+            }
+        }
+        if focused(s) {
+            v.row("extra", line(8.0)) { mut v =>
+                hero.chip(mut v, "version", "Blood 0.0.23", s.theme, hero.Chip { icon: .Some(.Terminal), color: .Accent })
+                hero.chip(mut v, "ui", "HeroUI v3", s.theme, hero.Chip { icon: .Some(.Layers), color: .Success })
+                hero.chip(mut v, "oklch", "OKLCH", s.theme, hero.Chip { icon: .Some(.Palette), color: .Warning })
+            }
+        }
+    }
+}
+
+priv fn demo_badge(s: Model, mut v: ui.View<Msg>) {
+    let t = s.theme
+    v.row("badges", line(12.0)) { mut v =>
+        hero.badge(mut v, "messages", if is_tile(s) { "5" } else { "9+" }, t, .Danger) { mut v =>
+            hero.avatar(mut v, "person", "Jane Doe", t, hero.Avatar { color: if is_tile(s) { .Default } else { .Accent } })
+        }
+        hero.badge(mut v, "fresh", "New", t, .Accent) { mut v =>
+            hero.avatar(mut v, "person", "Amelia Brown", t, hero.Avatar { color: if is_tile(s) { .Default } else { .Success } })
+        }
+        hero.badge(mut v, "online", "", t, .Success) { mut v =>
+            hero.avatar(mut v, "person", "Charles Davis", t, hero.Avatar { color: if is_tile(s) { .Default } else { .Warning } })
+        }
+        if !is_tile(s) {
+            hero.badge(mut v, "preview", "Beta", t, .Warning) { mut v =>
+                hero.button(mut v, "button", "Studio", t, hero.Button { variant: .Secondary }, .Click("Studio"))
+            }
+        }
+    }
+}
+
+priv fn demo_tabs(s: Model, mut v: ui.View<Msg>) {
+    let spec = hero.Tabs { secondary: s.mode == .State || s.flags[15], disabled: s.disabled, item_width: if is_tile(s) { 77.0 } else { 110.0 } }
+    hero.tabs(mut v, "tabs", s.tabs.view_of(), s.tab, s.theme, spec) { nav => .Tab(nav) }
+    let labels = if is_tile(s) { ["Your photo library.", "Your saved music.", "Your video library."] }
+        else { ["A shared track keeps the active tab visible.", "Follow frame time and heap allocations.", "Choose an appearance and accent."] }
+    hero.text(mut v, "content", labels[s.tab % 3], s.theme, hero.Text { muted: true })
+    if !is_tile(s) { hero.switch(mut v, "secondary", "Underline tabs", spec.secondary, s.theme, hero.Choice {}, .Flag(15)) }
+}
+
+priv fn demo_tag_group(s: Model, mut v: ui.View<Msg>) {
+    let t = s.theme
+    v.col("skills", ui.Box { w: .Hug, gap: 6.0 }) { mut v =>
+        hero.label(mut v, "heading", "Skills", false, t)
+        hero.tag_group(mut v, "tags", s.tags.view_of(), s.tagged, t) { i => .Tag(i) }
+    }
+    if focused(s) { note(mut v, "count", "${s.tagged.len()} selected", t) }
+}
+
+priv fn demo_pagination(s: Model, mut v: ui.View<Msg>) {
+    let total: u64 = if is_tile(s) { 10 } else { 12 }
+    if !is_tile(s) { hero.heading(mut v, "page", "Page ${s.page} of $total", s.theme, .H5) }
+    hero.pagination(mut v, "pagination", s.page, total, s.theme) { page => .Page(page) }
+}
+
+priv fn demo_breadcrumbs(s: Model, mut v: ui.View<Msg>) {
+    hero.breadcrumbs(mut v, "crumbs", s.crumbs.view_of(), s.theme) { i => .Click(s.crumbs[i].label.clone()) }
+    if is_tile(s) && s.presses == 0 { note(mut v, "last", "The current page is Breadcrumbs. Tab skips it. Choose a previous page.", s.theme) }
+    else { feedback(s, mut v) }
+}
+
+priv fn demo_disclosure(s: Model, mut v: ui.View<Msg>) {
+    let tile = is_tile(s)
+    v.col("wrap", stack(if tile { 182.0 } else { 420.0 }, 0.0)) { mut v =>
+        let title = if tile { "Shipping details" } else { "Show runtime notes" }
+        hero.disclosure(mut v, "disclosure", title, s.flags[12], s.theme, hero.Disclosure { disabled: s.disabled }, .Flag(12)) { mut v =>
+            hero.text(mut v, "body", if tile { "Ships in 2–4 business days." } else { "The retained scene can change height without emitting a fresh tree on every frame." }, s.theme, hero.Text { width: .Fill, muted: true })
+        }
+    }
+}
+
+priv fn demo_accordion(s: Model, mut v: ui.View<Msg>) {
+    let tile = is_tile(s)
+    v.col("questions", stack(if tile { 310.0 } else { 480.0 }, 0.0)) { mut v =>
+        let spec = hero.Disclosure { plain: tile, trigger_height: if tile { 54.0 } else { 50.0 }, height: 64.0, disabled: s.disabled }
+        hero.accordion(mut v, "accordion", s.questions.view_of(), s.expanded, s.theme, spec) { i => .Expand(i) }
+    }
+}

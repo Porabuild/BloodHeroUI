@@ -1,0 +1,125 @@
+/// Triggers render in regular layout. The viewport stack owns scrims and floating panels.
+namespace gallery
+
+priv fn overlay_note(s: Model, mut v: ui.View<Msg>) {
+    if !is_tile(s) {
+        note(mut v, "detail", if s.presses > 0 { s.last.clone() } else { "Open the panel, then press Escape to return." }, s.theme)
+    }
+}
+
+priv fn demo_modal(s: Model, mut v: ui.View<Msg>) {
+    trigger(mut v, "modal", if is_tile(s) { "Open modal" } else { "Open Modal" }, .Modal, s.theme, button_spec(s))
+    if is_tile(s) && s.popup == .Modal { v.spacer("fill", .Hug, .Fixed(230.0)) }
+    overlay_note(s, mut v)
+}
+
+priv fn demo_alert_dialog(s: Model, mut v: ui.View<Msg>) {
+    trigger(mut v, "alert", if is_tile(s) { "Delete project" } else { "Open AlertDialog" }, .Alert, s.theme, hero.Button { variant: .Danger, ..button_spec(s) })
+    if is_tile(s) && s.popup == .Alert { v.spacer("fill", .Hug, .Fixed(186.0)) }
+    overlay_note(s, mut v)
+}
+
+priv fn demo_drawer(s: Model, mut v: ui.View<Msg>) {
+    if is_tile(s) && s.popup == .Drawer { return }
+    trigger(mut v, "drawer", "Open Drawer", .Drawer, s.theme, button_spec(s))
+    if !is_tile(s) {
+        v.row("sides", line(8.0)) { mut v =>
+            let sides = [hero.DrawerSide.Left, .Right, .Top, .Bottom]
+            for i in 0..4 {
+                let side = sides[i]
+                hero.toggle_button(mut v, "$i", side.name(), side == s.side, s.theme, hero.Button { size: .Sm }, .Side(side))
+            }
+        }
+        overlay_note(s, mut v)
+    }
+}
+
+priv fn demo_popover(s: Model, mut v: ui.View<Msg>) {
+    trigger(mut v, "popover", "Open popover", .Popover, s.theme, hero.Button { variant: if is_tile(s) { .Secondary } else { .Outline }, ..button_spec(s) })
+}
+
+priv fn demo_hover_card(s: Model, mut v: ui.View<Msg>) {
+    let owner = v.scope_id().child("hover").child("action")
+    let config = hero.Button { variant: .Secondary, ..button_spec(s) }
+    hero.button_with_target(mut v, "hover", if is_tile(s) { "@ada" } else { "Hover Profile Card" }, s.theme, config, .Popup { panel: .Hover, trigger: owner }) { mut v =>
+        hero.hover_target(mut v, s.popup == .Hover) { e => .Hover { panel: .Hover, intent: e } }
+    }
+}
+
+priv fn demo_tooltip(s: Model, mut v: ui.View<Msg>) {
+    let label = if s.mode == .State { "Hover target" } else if is_tile(s) { "Top" } else { "Show Tooltip" }
+    v.row("hints", line(12.0)) { mut v =>
+        let owner = v.scope_id().child("top").child("action")
+        hero.button_with_target(mut v, "top", label, s.theme, hero.Button { variant: .Secondary, ..button_spec(s) }, .Popup { panel: .Tooltip, trigger: owner }) { mut v =>
+            hero.hover_target(mut v, s.popup == .Tooltip) { e => .Hover { panel: .Tooltip, intent: e } }
+        }
+        if is_tile(s) { trigger(mut v, "bottom", "Bottom", .Tooltip, s.theme, hero.Button { variant: .Secondary }) }
+    }
+}
+
+priv fn demo_toast(s: Model, mut v: ui.View<Msg>) {
+    let t = s.theme
+    if s.mode == .State { note(mut v, "hint", "ToastRegion · Bottom End", t)
+        return }
+    v.row("buttons", line(8.0)) { mut v =>
+        hero.button(mut v, "success", if is_tile(s) { "Show a toast" } else { "Success Toast" }, t, hero.Button { variant: if is_tile(s) { .Secondary } else { .Primary }, ..button_spec(s) }, .Toast(.Success))
+        if !is_tile(s) {
+            hero.button(mut v, "warn", "Warning Toast", t, hero.Button { color: .Warning, ..button_spec(s) }, .Toast(.Warning))
+            hero.button(mut v, "danger", "Danger Toast", t, hero.Button { variant: .Danger, ..button_spec(s) }, .Toast(.Danger))
+        }
+    }
+}
+
+priv fn demo_command_palette(s: Model, mut v: ui.View<Msg>) {
+    if s.popup == .Palette { return }
+    trigger(mut v, "commands", "Open CommandPalette", .Palette, s.theme, hero.Button { icon: .Some(.Command), ..button_spec(s) })
+    hero.kbd(mut v, "shortcut", "⌘ K", s.theme)
+    overlay_note(s, mut v)
+}
+
+priv fn picker_box(s: Model, mut v: ui.View<Msg>, name: str) -> hero.Picker {
+    let wide = s.part == "select" && (s.mode == .State || s.mode == .Shell)
+    let w: f32 = if s.part == "dropdown" && !s.menu.overlay.open { 122.0 } else { 256.0 }
+    let x = std.f32.max(0.0, (v.width() - w) * 0.5)
+    let y = if s.mode == .Shell { v.height() * 0.46 } else if s.menu.overlay.open || focused(s) { if name.is_empty() { 24.0 } else { 44.0 } } else { v.height() * 0.5 - 8.0 }
+    if !name.is_empty() {
+        v.col("caption", ui.Box { h: .Fill, pad: ui.Insets { left: x, top: std.f32.max(0.0, y - 22.0) } }) { mut v =>
+            hero.label(mut v, "name", name, false, s.theme)
+        }
+    }
+    hero.Picker { width: w, anchor: .Some(ui.Rect.new(x, y, w, 36.0)), rows: 5, row_height: if wide { 54.0 } else { 40.0 }, disabled: s.disabled, invalid: s.invalid }
+}
+
+priv fn demo_select(s: Model, mut v: ui.View<Msg>) {
+    v.stack("select", ui.Box { h: .Fill }) { mut v =>
+        let spec = picker_box(s, mut v, if is_tile(s) { "Language" } else { "Runtime" })
+        hero.select(mut v, "picker", "Choose one", s.menu, s.theme, spec) { move e => .Pick(move e) }
+    }
+}
+
+priv fn demo_dropdown(s: Model, mut v: ui.View<Msg>) {
+    v.stack("dropdown", ui.Box { h: .Fill }) { mut v =>
+        let spec = picker_box(s, mut v, "")
+        hero.dropdown(mut v, "picker", "Actions", s.menu, s.theme, spec) { move e => .Pick(move e) }
+        if !s.menu.overlay.open {
+            let y = v.height() * 0.5 + 44.0
+            v.col("last", ui.Box { h: .Fill, align: .Center, pad: ui.Insets { top: y } }) { mut v =>
+                note(mut v, "selection", if s.last == "No action triggered yet" { "Last action · none" } else { "Last action · ${s.last}" }, s.theme)
+            }
+        }
+    }
+}
+
+priv fn demo_combo_box(s: Model, mut v: ui.View<Msg>) {
+    v.stack("combo", ui.Box { h: .Fill }) { mut v =>
+        let spec = picker_box(s, mut v, if is_tile(s) { "Language" } else { "Preset" })
+        hero.combo_box(mut v, "picker", if is_tile(s) { "Search language" } else { "Filter options" }, s.menu, s.theme, spec) { move e => .Pick(move e) }
+    }
+}
+
+priv fn demo_autocomplete(s: Model, mut v: ui.View<Msg>) {
+    v.stack("autocomplete", ui.Box { h: .Fill }) { mut v =>
+        let spec = picker_box(s, mut v, "Language")
+        hero.autocomplete(mut v, "picker", "Select a language", s.menu, s.theme, spec) { move e => .Pick(move e) }
+    }
+}

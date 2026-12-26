@@ -1,0 +1,354 @@
+// Derived from Blood 0.0.23 tools/ui-preview/frame.blood. MIT, Copyright (c) 2026 Anomaly.
+/// Browser surface exports. Handles are typed, exclusively borrowed and returned on every exit.
+namespace gallery
+
+priv struct State {
+    model: Model
+    surface: ui.web.Surface<Msg>
+}
+
+/// Open an independent gallery surface in logical CSS pixels.
+@export("open_surface")
+pub fn open_surface(width: f32, height: f32, reduced: bool) -> u64 {
+    let surface = ui.web.Surface.open<Msg>(width, height, reduced)
+    hero.capture.reserve_motion(mut surface.win)
+    std.hot.box_new<State>(State {
+        model: initialize("overview", false)
+        surface: move surface
+    })
+}
+
+/// Release all state for a browser handle. Stale handles are rejected.
+@export("close_surface")
+pub fn close_surface(handle: u64) -> bool {
+    std.hot.try_box_drop<State>(handle)
+}
+
+/// Route one host event and write the ui.web ABI frame header.
+@export("step_surface")
+pub fn step_surface(
+    handle: u64, now_ns: u64, kind: u32, mods: u32, a: i32, b: i32, mut header: [u32],
+) -> u32 {
+    let .Some(s) = std.hot.try_box_take<State>(handle) else { return 0u32 }
+    defer { std.hot.box_put<State>(handle, move s) }
+    // ui.web opens with a dark shell even when the model uses light tokens.
+    // Blood uses the window's ink for its native focus ring and text selection.
+    let dark = s.model.theme.is_dark()
+    s.surface.shell.core.theme = hero.kit(s.model.theme)
+    let h = s.surface.step(mut s.model, now_ns, kind, mods, a, b)
+    if dark != s.model.theme.is_dark() {
+        s.surface.win.invalidate()
+        h.wakeup = .Now
+    }
+    project_notes(mut s, mut h)
+    project_labels(mut s, mut h)
+    ui.web.write_header(h, mut header)
+}
+
+// ui.web 0.0.23 deliberately leaves multiline fields out of its HTML projection.
+// Append admitted multiline controls to the same ABI plane and tag reserved bit 0 so the
+// host binds a textarea. Never project a hit hidden under a modal or a stale owner.
+priv fn project_notes(mut s: State, mut frame: ui.web.FrameHeader) {
+    if s.surface.win.slab.v.fields.is_empty() { return }
+    for field in s.surface.win.slab.v.fields {
+        if !(field.kind is .MultiLine) { continue }
+        let .Some(sem) = s.surface.win.a11y.node(field.id) else { continue }
+        for hit in s.surface.mirror.hits {
+            if hit.id != field.id || !(hit.kind is .Button) { continue }
+            let node = sem.to_abi(sem.label_at, sem.value_at)
+            node.x = hit.at.x
+            node.y = hit.at.y
+            node.w = hit.at.w
+            node.h = hit.at.h
+            node.reserved = 1u16
+            node.flags = node.flags | (if hit.overlay { 128u8 } else { 0u8 })
+            s.surface.controls.push(node)
+            if frame.focus == field.id.bits {
+                frame.focus_rev = field.text_rev
+                frame.selection_anchor = field.selection.anchor.to_u32()
+                frame.selection_caret = field.selection.caret.to_u32()
+            }
+            let at = s.surface.win.slab.v.decl.text_at[field.node.to_u64()]
+            let len = s.surface.win.slab.v.decl.text_len[field.node.to_u64()]
+            s.surface.runs.retain { run => run.byte_off < at || run.byte_off >= at + len }
+            break
+        }
+    }
+    frame.controls = s.surface.controls.len().to_u32()
+    frame.runs = s.surface.runs.len().to_u32()
+}
+
+// ui.web projects interactive hit targets. Keep the static semantic text
+// in the same checked byte plane and mark it as non-focusable in our ABI.
+// Read the committed tree by ID because it already excludes decorative text.
+priv fn project_labels(mut s: State, mut frame: ui.web.FrameHeader) {
+    let win = s.surface.win
+    let decl = win.slab.v.decl
+    let shown = win.slab.shown
+    let total = std.num.min(decl.len(), std.num.min(shown.exiting_from.to_u64(), shown.id.len()))
+    let overlay_end = 0u64
+    for i in 0..total {
+        if decl.is_overlay(i) { overlay_end = std.num.max(overlay_end, decl.end[i].to_u64()) }
+        if decl.id[i] != shown.id[i] || i >= shown.alpha.len() || !(shown.alpha[i] > 0.0) { continue }
+        let .Some(sem) = win.a11y.node(decl.id[i]) else { continue }
+        if !(sem.role is .Heading) && !(sem.role is .Label) && !(sem.role is .Group) { continue }
+        if sem.label_len == 0 && sem.value_len == 0 { continue }
+        if sem.bounds.w <= 0.0 || sem.bounds.h <= 0.0 { continue }
+        let node = sem.to_abi(sem.label_at, sem.value_at)
+        node.reserved = 2u16
+        if i < overlay_end { node.flags = node.flags | 128u8 }
+        s.surface.controls.push(node)
+    }
+    frame.controls = s.surface.controls.len().to_u32()
+}
+
+/// Commit a revision-checked text edit for a currently mounted field.
+@export("edit_surface")
+pub fn edit_surface(
+    handle: u64, id: u64, time_ns: u64, basis: u64, command: u32, anchor: u32, caret: u32, data: [u8],
+) -> bool {
+    let .Some(s) = std.hot.try_box_take<State>(handle) else { return false }
+    defer { std.hot.box_put<State>(handle, move s) }
+    if s.surface.win.field_route(ui.Id { bits: id }) is .Some(route) {
+        if route.kind is .MultiLine {
+            if s.model.disabled || s.surface.win.focused().bits != id || route.text_rev != basis ||
+                data.len() > ui.web.MAX_EDIT_BYTES { return false }
+            let admitted = for node in s.surface.controls {
+                if node.id == id && node.reserved == 1u16 && (node.flags & ui.DISABLED) == 0 { break true }
+            } else { false }
+            if !admitted { return false }
+            let op: ui.FieldOperation = match command {
+                0 => .Select, 1 => .Type, 2 => .Paste, 3 => .Backspace, 4 => .ForwardDelete
+                5 => .Cut, 6 => .Undo, 7 => .Redo, 8 => .Commit, _ => return false
+            }
+            let text = std.text.from_utf8_slice(data) catch { std.Malformed { .. } => return false }
+            let changed = s.model.notes.apply(ui.FieldChange {
+                operation: op, text: move text, basis: .Some(basis), time_ns
+                selection: ui.FieldSelection { anchor: anchor.to_u64(), caret: caret.to_u64() }
+            })
+            if changed { s.surface.win.invalidate() }
+            return changed
+        }
+    }
+    s.surface.edit(mut s.model, id, time_ns, basis, command, anchor, caret, data)
+}
+
+// Reborrow `out` as `out[0u64..len]` so its scope ends before `defer` restores `s`
+// (all `Surface.copy_*` planes hold plain `Copy` values, never views into `s`).
+/// Copy the text plane of the last committed browser frame into caller storage.
+@export("read_surface_text")
+pub fn read_surface_text(handle: u64, mut out: [u8]) -> u32 {
+    let .Some(s) = std.hot.try_box_take<State>(handle) else { return 0u32 }
+    defer { std.hot.box_put<State>(handle, move s) }
+    let len = out.len()
+    s.surface.copy_text(mut out[0u64..len])
+}
+
+/// Copy the quads plane of the last committed browser frame into caller storage.
+@export("read_surface_quads")
+pub fn read_surface_quads(handle: u64, mut out: [ui.engine.QuadInst]) -> u32 {
+    let .Some(s) = std.hot.try_box_take<State>(handle) else { return 0u32 }
+    defer { std.hot.box_put<State>(handle, move s) }
+    let len = out.len()
+    s.surface.copy_quads(mut out[0u64..len])
+}
+
+/// Copy the tris plane of the last committed browser frame into caller storage.
+@export("read_surface_tris")
+pub fn read_surface_tris(handle: u64, mut out: [ui.engine.TriInst]) -> u32 {
+    let .Some(s) = std.hot.try_box_take<State>(handle) else { return 0u32 }
+    defer { std.hot.box_put<State>(handle, move s) }
+    let len = out.len()
+    s.surface.copy_tris(mut out[0u64..len])
+}
+
+/// Copy the icons plane of the last committed browser frame into caller storage.
+@export("read_surface_icons")
+pub fn read_surface_icons(handle: u64, mut out: [ui.engine.IconRun]) -> u32 {
+    let .Some(s) = std.hot.try_box_take<State>(handle) else { return 0u32 }
+    defer { std.hot.box_put<State>(handle, move s) }
+    let len = out.len()
+    s.surface.copy_icons(mut out[0u64..len])
+}
+
+/// Copy the runs plane of the last committed browser frame into caller storage.
+@export("read_surface_runs")
+pub fn read_surface_runs(handle: u64, mut out: [ui.engine.TextRun]) -> u32 {
+    let .Some(s) = std.hot.try_box_take<State>(handle) else { return 0u32 }
+    defer { std.hot.box_put<State>(handle, move s) }
+    let len = out.len()
+    s.surface.copy_runs(mut out[0u64..len])
+}
+
+/// Copy the glyphs plane of the last committed browser frame into caller storage.
+@export("read_surface_glyphs")
+pub fn read_surface_glyphs(handle: u64, mut out: [ui.engine.GlyphInst]) -> u32 {
+    let .Some(s) = std.hot.try_box_take<State>(handle) else { return 0u32 }
+    defer { std.hot.box_put<State>(handle, move s) }
+    let len = out.len()
+    s.surface.copy_glyphs(mut out[0u64..len])
+}
+
+/// Copy the strokes plane of the last committed browser frame into caller storage.
+@export("read_surface_strokes")
+pub fn read_surface_strokes(handle: u64, mut out: [ui.engine.StrokeInst]) -> u32 {
+    let .Some(s) = std.hot.try_box_take<State>(handle) else { return 0u32 }
+    defer { std.hot.box_put<State>(handle, move s) }
+    let len = out.len()
+    s.surface.copy_strokes(mut out[0u64..len])
+}
+
+/// Copy the images plane of the last committed browser frame into caller storage.
+@export("read_surface_images")
+pub fn read_surface_images(handle: u64, mut out: [ui.engine.ImageInst]) -> u32 {
+    let .Some(s) = std.hot.try_box_take<State>(handle) else { return 0u32 }
+    defer { std.hot.box_put<State>(handle, move s) }
+    let len = out.len()
+    s.surface.copy_images(mut out[0u64..len])
+}
+
+/// Copy the clips plane of the last committed browser frame into caller storage.
+@export("read_surface_clips")
+pub fn read_surface_clips(handle: u64, mut out: [ui.engine.ClipRect]) -> u32 {
+    let .Some(s) = std.hot.try_box_take<State>(handle) else { return 0u32 }
+    defer { std.hot.box_put<State>(handle, move s) }
+    let len = out.len()
+    s.surface.copy_clips(mut out[0u64..len])
+}
+
+/// Copy the controls plane of the last committed browser frame into caller storage.
+@export("read_surface_controls")
+pub fn read_surface_controls(handle: u64, mut out: [ui.engine.A11yNode]) -> u32 {
+    let .Some(s) = std.hot.try_box_take<State>(handle) else { return 0u32 }
+    defer { std.hot.box_put<State>(handle, move s) }
+    let len = out.len()
+    s.surface.copy_controls(mut out[0u64..len])
+}
+
+/// Copy the names plane of the last committed browser frame into caller storage.
+@export("read_surface_names")
+pub fn read_surface_names(handle: u64, mut out: [u8]) -> u32 {
+    let .Some(s) = std.hot.try_box_take<State>(handle) else { return 0u32 }
+    defer { std.hot.box_put<State>(handle, move s) }
+    let len = out.len()
+    s.surface.copy_names(mut out[0u64..len])
+}
+
+/// Copy the surfaces plane of the last committed browser frame into caller storage.
+@export("read_surface_surfaces")
+pub fn read_surface_surfaces(handle: u64, mut out: [ui.web.SurfaceWire]) -> u32 {
+    let .Some(s) = std.hot.try_box_take<State>(handle) else { return 0u32 }
+    defer { std.hot.box_put<State>(handle, move s) }
+    let len = out.len()
+    s.surface.copy_surfaces(mut out[0u64..len])
+}
+
+@derive(std.Json)
+priv struct Configure {
+    scene: str = ""
+    dark: Option<bool> = .None
+    reset: bool = false
+    document: Option<str> = .None
+    accent: str = ""
+    l: Option<f32> = .None
+    c: Option<f32> = .None
+    h: Option<f32> = .None
+    radius: Option<f32> = .None
+    borderWidth: Option<f32> = .None
+    vibrant: Option<bool> = .None
+    disabled: Option<bool> = .None
+    invalid: Option<bool> = .None
+    pending: Option<bool> = .None
+    reduced: Option<bool> = .None
+}
+
+priv fn configure(mut s: Model, p: Configure) -> bool {
+    if !p.scene.is_empty() {
+        let known = for name in SCENES { if name == p.scene { break true } } else { false }
+        if !known { return false }
+    }
+    let skin: hero.theme.Preset = match p.accent {
+        "" => s.theme.preset, "default-blue" => .Default, "emerald" => .Emerald, "rose" => .Rose
+        "amber" => .Amber, "cyan" => .Cyan, "violet" => .Violet, _ => return false
+    }
+    // Resolve a complete document before replacing the scene or its draft.
+    // Malformed imports must not partially apply other values in the same request.
+    let candidate: Option<hero.theme.ThemeDocument> = if p.document is .Some(json) {
+        let doc = hero.theme.ThemeDocument.from_json(json) catch { std.json.Bad { .. } => return false }
+        .Some(move doc)
+    } else { .None }
+    if !p.scene.is_empty() { activate_scene(mut s, p.scene) }
+    if p.reset || !p.accent.is_empty() { set_accent(mut s, skin) }
+    if move candidate is .Some(doc) {
+        s.document = move doc
+        s.flags[7] = s.document.vibrant
+    }
+    if p.dark is .Some(dark) { s.document.appearance = if dark { .Dark } else { .Light } }
+    if p.l.is_some() || p.c.is_some() || p.h.is_some() {
+        let l = hero.core.unit(p.l ?? 0.6204)
+        let c = std.f32.clamp(p.c ?? 0.195, 0.0, 0.45)
+        let h = std.f32.clamp(p.h ?? 253.83, 0.0, 360.0)
+        s.document.accent = .Some(hero.core.oklch(l, c, h))
+    }
+    if p.radius.is_some() { s.document.radius = p.radius }
+    if p.borderWidth.is_some() { s.document.border_width = p.borderWidth }
+    if p.vibrant is .Some(vibrant) {
+        s.document.vibrant = vibrant
+        s.flags[7] = vibrant
+    }
+    s.disabled = p.disabled ?? s.disabled
+    s.invalid = p.invalid ?? s.invalid
+    s.pending = p.pending ?? s.pending
+    s.theme = s.document.resolve()
+    true
+}
+
+/// Apply a validated bridge payload to one surface and request the next frame.
+@export("bloodhero_configure")
+pub fn bloodhero_configure(handle: u64, bytes: [u8]) -> bool {
+    if bytes.len() > 4096 { return false }
+    let config = std.json.decode_bytes<Configure>(bytes) catch { std.json.Bad { .. } => return false }
+    let .Some(s) = std.hot.try_box_take<State>(handle) else { return false }
+    defer { std.hot.box_put<State>(handle, move s) }
+    if !configure(mut s.model, config) { return false }
+    if config.reduced is .Some(reduced) { s.surface.win.prefer(if reduced { .Reduced } else { .Full }) }
+    s.surface.win.invalidate()
+    true
+}
+
+/// Report appearance changes initiated by native controls inside this browser surface.
+@export("bloodhero_dark")
+pub fn bloodhero_dark(handle: u64) -> bool {
+    let .Some(s) = std.hot.try_box_take<State>(handle) else { return false }
+    defer { std.hot.box_put<State>(handle, move s) }
+    s.model.theme.is_dark()
+}
+
+@derive(std.Json)
+priv struct StudioExport {
+    document: str
+    accent: u32
+    foreground: u32
+    hover: u32
+    pressed: u32
+    soft: u32
+    contrast: f32
+}
+
+/// Export the native sparse document and the resolved palette for the current browser view.
+@export("bloodhero_studio")
+pub fn bloodhero_studio(handle: u64, mut out: [u8]) -> u32 {
+    let .Some(s) = std.hot.try_box_take<State>(handle) else { return 0u32 }
+    defer { std.hot.box_put<State>(handle, move s) }
+    let t = s.model.theme
+    let report = StudioExport {
+        document: s.model.document.to_json()
+        accent: t.accent.packed(), foreground: t.accent_foreground.packed()
+        hover: t.hover(.Accent).packed(), pressed: t.pressed(.Accent).packed()
+        soft: t.soft(.Accent, false).packed(), contrast: hero.core.contrast(t.accent, t.accent_foreground)
+    }
+    let bytes = std.json.encode(report)
+    if bytes.len() > out.len() { return 0u32 }
+    for i in 0..bytes.len() { out[i] = bytes.byte(i) }
+    bytes.len().to_u32()
+}
