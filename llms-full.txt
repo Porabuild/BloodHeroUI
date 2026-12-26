@@ -235,7 +235,7 @@ pub fn main() -> u8 {
 
 ### ScrollShadow
 
-Scrollable body with stationary, noninteractive gradient edges.
+Scrollable body with a stationary, noninteractive bottom gradient edge.
 
 Source in packages/components/display/status.blood
 
@@ -737,7 +737,7 @@ pub fn main() -> u8 {
 
 ### CloseButton
 
-Named close action with a Lucide X and a compact target.
+Named close action with a Lucide X and a compact 24x24 circular target.
 
 Source in packages/components/buttons/button.blood
 
@@ -2474,7 +2474,7 @@ pub fn main() -> u8 {
 
 ### ColorSwatchPicker
 
-A six-column swatch grid with roving focus, a moving ring and an accessible color value.
+A responsive swatch grid with roving focus, a moving ring and an accessible color value.
 
 Source in packages/components/colors/picker.blood
 
@@ -2775,8 +2775,8 @@ pub struct Alert {
     pub color: hero.core.Color = .Default
     /// Optional override of the status glyph.
     pub icon: Option<hero.theme.IconName> = .None
-    /// Corner radius in points, default 12.
-    pub radius: f32 = 12.0
+    /// Corner radius in points, default 24.
+    pub radius: f32 = 24.0
 }
 ```
 
@@ -2798,6 +2798,8 @@ pub struct AlertDialog {
     pub cancel: str = "Cancel"
     /// Use danger colors, enabled by default.
     pub destructive: bool = true
+    /// Prevent Escape from dismissing the confirmation dialog. Default false.
+    pub keyboard_dismiss_disabled: bool = false
 }
 ```
 
@@ -2815,6 +2817,8 @@ pub struct Avatar {
     pub image: Option<ui.ImageId> = .None
     /// Optional surrounding ring for overlapping groups, default 0.
     pub ring: f32 = 0.0
+    /// Use translucent soft fill with tinted foreground instead of solid, disabled by default.
+    pub soft: bool = false
 }
 ```
 
@@ -2856,6 +2860,8 @@ pub struct Button {
     pub icon_only: bool = false
     /// Stretch to the available width. Default false.
     pub full_width: bool = false
+    /// Keep scale steady while an owned overlay is expanded. Default false.
+    pub expanded: bool = false
 }
 ```
 
@@ -3282,6 +3288,10 @@ pub struct Disclosure {
     pub plain: bool = false
     /// Disable activation, off by default.
     pub disabled: bool = false
+    /// Optional container width hint in points for accordion detail wrapping. Zero uses a conservative viewport estimate.
+    pub width: f32 = 0.0
+    /// Force height in accordion instead of auto-fitting wrapped detail text. Off by default.
+    pub fixed_height: bool = false
 }
 ```
 
@@ -3371,6 +3381,8 @@ pub struct Item {
     pub heading: bool = false
     /// Unavailable rows remain visible but have no gesture or keyboard targets.
     pub disabled: bool = false
+    /// Destructive action styling, off by default.
+    pub danger: bool = false
 }
 ```
 
@@ -3524,12 +3536,12 @@ pub struct Panel {
     pub backdrop: Backdrop = .Opaque
     /// Optional icon on the title row. None by default.
     pub header_icon: Option<hero.theme.IconName> = .None
-    /// Panel width, default 448 points.
+    /// Panel width, default 448 points (modals); drawers commonly pass 384 points.
     pub width: f32 = 448.0
     /// Drawer height, default 280 points.
     pub height: f32 = 280.0
-    /// Inset, default 20 points.
-    pub padding: f32 = 20.0
+    /// Inset, default 24 points.
+    pub padding: f32 = 24.0
     /// Body spacing, default 14 points.
     pub gap: f32 = 14.0
     /// Permit outside pointer dismissal, enabled by default.
@@ -3549,8 +3561,10 @@ pub struct Picker {
     pub backdrop: Backdrop = .Opaque
     /// Position relative to a full-size parent stack, absent for an inline trigger.
     pub anchor: Option<ui.Rect> = .None
-    /// Width of the trigger and menu, default 256 points.
+    /// Width of the trigger, default 256 points.
     pub width: f32 = 256.0
+    /// Optional floating menu width. Zero matches the trigger (or at least 220 points for Dropdown).
+    pub menu_width: f32 = 0.0
     /// Maximum visible options, default five.
     pub rows: u64 = 5
     /// Fixed row stride, default 40 points.
@@ -3630,8 +3644,8 @@ pub struct Popover {
     pub height: f32 = 160.0
     /// Trigger gap, default 6 points.
     pub offset: f32 = 6.0
-    /// Content inset, default 12 points.
-    pub padding: f32 = 12.0
+    /// Content inset, default 16 points.
+    pub padding: f32 = 16.0
     /// Capture outside presses to dismiss, enabled by default.
     pub dismiss_outside: bool = true
 }
@@ -3691,7 +3705,17 @@ pub struct ProgressCircle {
     pub thickness: f32 = 4.0
     /// Center the percentage label, disabled by default.
     pub show_value: bool = false
+    /// Render a spinning 25% arc instead of determinate progress, disabled by default.
+    pub indeterminate: bool = false
 }
+```
+
+### hero.ScrollFade
+
+Which stationary fade edges a scroll shadow draws.
+
+```text
+pub enum ScrollFade { None, Top, Bottom, Both }
 ```
 
 ### hero.SegmentEvent
@@ -3705,7 +3729,7 @@ pub enum SegmentEvent {
     /// Step by a signed increment.
     Step { index: u64, amount: i64 }
     /// Type a digit or paste an ISO value.
-    Type { index: u64, value: str, root: ui.Id }
+    Type { index: u64, value: str, root: ui.Id, twelve_hour: bool = false, seconds: bool = false }
 }
 ```
 
@@ -4237,7 +4261,7 @@ pub fn chip<Msg>(mut v: ui.View<Msg>, key: str, label: str, t: hero.theme.Theme,
 
 ### hero.close_button
 
-Named close action with a Lucide X and a compact target.
+Named close action with a Lucide X and a compact 24x24 circular target.
 
 ```text
 pub fn close_button<Msg>(mut v: ui.View<Msg>, key: str, label: str, t: hero.theme.Theme, move press: Msg)
@@ -4293,7 +4317,7 @@ pub fn color_swatch<Msg>(mut v: ui.View<Msg>, key: str, p: hero.core.PickerColor
 
 ### hero.color_swatch_picker
 
-A six-column swatch grid with roving focus, a moving ring and an accessible color value.
+A responsive swatch grid with roving focus, a moving ring and an accessible color value.
 
 ```text
 pub fn color_swatch_picker<Msg: std.Storable>( mut v: ui.View<Msg>, key: str, palette: [hero.core.PickerColor], selected: hero.core.PickerColor, t: hero.theme.Theme, send: (move ColorEvent) -> Msg )
@@ -5109,6 +5133,14 @@ Enter a decimal digit in the active clock part.
 pub fn TimeFieldState.enter(mut s: TimeFieldState, digit: u8) -> bool
 ```
 
+### hero.core.TimeFieldState.enter_12
+
+Enter a decimal digit on a 12-hour clock, preserving the current AM/PM half.
+
+```text
+pub fn TimeFieldState.enter_12(mut s: TimeFieldState, digit: u8, pm: bool) -> bool
+```
+
 ### hero.core.TimeFieldState.step
 
 Apply a signed step, wrapping the 24-hour clock safely.
@@ -5122,7 +5154,7 @@ pub fn TimeFieldState.step(mut s: TimeFieldState, delta: i64)
 Editable clock field segment.
 
 ```text
-pub enum TimeSegment { Hour, Minute, Second }
+pub enum TimeSegment { Hour, Minute, Second, Meridiem }
 ```
 
 ### hero.core.TimeValue
@@ -5840,10 +5872,18 @@ pub fn reserve_motion<Msg>(mut scene: ui.Scene<Msg>)
 
 ### hero.scroll_shadow
 
-Scrollable body with stationary, noninteractive gradient edges.
+Scrollable body with a stationary, noninteractive bottom gradient edge.
 
 ```text
 pub fn scroll_shadow<Msg>(mut v: ui.View<Msg>, key: str, t: hero.theme.Theme, size: ui.Size, fade: f32, body: (mut ui.View<Msg>) -> ())
+```
+
+### hero.scroll_shadow_on
+
+Scrollable body with stationary, noninteractive gradient edges matched to the surrounding ground color.
+
+```text
+pub fn scroll_shadow_on<Msg>(mut v: ui.View<Msg>, key: str, size: ui.Size, fade: f32, ground: hero.core.RgbaColor, edges: ScrollFade, body: (mut ui.View<Msg>) -> ())
 ```
 
 ### hero.search_field
@@ -6649,6 +6689,10 @@ pub struct Theme {
     pub default: hero.core.RgbaColor
     /// Neutral text.
     pub default_foreground: hero.core.RgbaColor
+    /// Translucent inset fill for tab tracks and secondary fields.
+    pub fill: hero.core.RgbaColor
+    /// Hovered translucent inset fill.
+    pub fill_hover: hero.core.RgbaColor
     /// Primary action.
     pub accent: hero.core.RgbaColor
     /// Primary action text.
@@ -6734,6 +6778,14 @@ pub struct Theme {
 }
 ```
 
+### hero.theme.Theme.background_inverse
+
+Inverse page background for high-contrast surfaces and tooltips.
+
+```text
+pub fn Theme.background_inverse(t: Theme) -> hero.core.RgbaColor
+```
+
 ### hero.theme.Theme.background_secondary
 
 Low-emphasis page background.
@@ -6748,6 +6800,14 @@ High-emphasis page background.
 
 ```text
 pub fn Theme.background_tertiary(t: Theme) -> hero.core.RgbaColor
+```
+
+### hero.theme.Theme.capped
+
+Cap large corner radii at HeroUI's 32-point overlay/card limit.
+
+```text
+pub fn Theme.capped(_t: Theme, radius: f32) -> f32
 ```
 
 ### hero.theme.Theme.corner
@@ -6784,7 +6844,7 @@ pub fn Theme.edge(t: Theme, tertiary: bool) -> hero.core.RgbaColor
 
 ### hero.theme.Theme.elevation
 
-Three v3 shadow layers.
+HeroUI 3.2.9 elevation layers.
 
 ```text
 pub fn Theme.elevation(t: Theme, overlay: bool) -> [Elevation; 3]
@@ -6796,6 +6856,14 @@ Field border for hover or keyboard focus.
 
 ```text
 pub fn Theme.field_edge(t: Theme, focused: bool) -> hero.core.RgbaColor
+```
+
+### hero.theme.Theme.field_focus
+
+Focused input fill matching HeroUI 3.2.9.
+
+```text
+pub fn Theme.field_focus(t: Theme) -> hero.core.RgbaColor
 ```
 
 ### hero.theme.Theme.field_hover
@@ -6832,7 +6900,7 @@ pub fn Theme.light() -> Theme
 
 ### hero.theme.Theme.pressed
 
-Pressed fill derived in OKLab, including custom hover colors.
+Pressed fill derived in OKLab, preserving foreground contrast and staying distinct from hover.
 
 ```text
 pub fn Theme.pressed(t: Theme, role: hero.core.Color) -> hero.core.RgbaColor
@@ -6868,6 +6936,22 @@ Ink for translucent controls.
 
 ```text
 pub fn Theme.soft_foreground(t: Theme, role: hero.core.Color) -> hero.core.RgbaColor
+```
+
+### hero.theme.Theme.surface_hover
+
+Hovered card or surface fill mixed 8% toward surface foreground.
+
+```text
+pub fn Theme.surface_hover(t: Theme) -> hero.core.RgbaColor
+```
+
+### hero.theme.Theme.surface_ring
+
+Translucent 1-point ring approximating HeroUI 3.2.9 surface and field shadows.
+
+```text
+pub fn Theme.surface_ring(t: Theme) -> hero.core.RgbaColor
 ```
 
 ### hero.theme.ThemeBuilder
@@ -6955,6 +7039,10 @@ pub struct ThemeDocument {
     @std.Json(omit_empty: true) pub default: Option<hero.core.RgbaColor> = .None
     /// Neutral text. Absent by default.
     @std.Json(omit_empty: true) pub default_foreground: Option<hero.core.RgbaColor> = .None
+    /// Translucent inset fill for tab tracks and secondary fields. Absent by default.
+    @std.Json(omit_empty: true) pub fill: Option<hero.core.RgbaColor> = .None
+    /// Hovered translucent inset fill. Absent by default.
+    @std.Json(omit_empty: true) pub fill_hover: Option<hero.core.RgbaColor> = .None
     /// Primary action. Absent by default.
     @std.Json(omit_empty: true) pub accent: Option<hero.core.RgbaColor> = .None
     /// Primary action text. Absent by default.

@@ -27,7 +27,7 @@
           "file": "packages/components/display/status.blood",
           "sig": "pub struct Alert",
           "doc": "Semantic alert content.",
-          "declaration": "pub struct Alert {\n    /// Short announcement.\n    pub title: str\n    /// Optional supporting information, empty by default.\n    pub description: str = \"\"\n    /// Status, default neutral.\n    pub color: hero.core.Color = .Default\n    /// Optional override of the status glyph.\n    pub icon: Option<hero.theme.IconName> = .None\n    /// Corner radius in points, default 12.\n    pub radius: f32 = 12.0\n}",
+          "declaration": "pub struct Alert {\n    /// Short announcement.\n    pub title: str\n    /// Optional supporting information, empty by default.\n    pub description: str = \"\"\n    /// Status, default neutral.\n    pub color: hero.core.Color = .Default\n    /// Optional override of the status glyph.\n    pub icon: Option<hero.theme.IconName> = .None\n    /// Corner radius in points, default 24.\n    pub radius: f32 = 24.0\n}",
           "methods": []
         },
         {
@@ -66,7 +66,7 @@
           "file": "packages/components/display/status.blood",
           "sig": "pub struct Avatar",
           "doc": "Avatar with an optional caller-managed image and a grapheme-safe initials fallback.",
-          "declaration": "pub struct Avatar {\n    /// Diameter in points, default 40.\n    pub size: f32 = 40.0\n    /// Fallback color, default neutral.\n    pub color: hero.core.Color = .Default\n    /// Window-local texture. Absent by default.\n    pub image: Option<ui.ImageId> = .None\n    /// Optional surrounding ring for overlapping groups, default 0.\n    pub ring: f32 = 0.0\n}",
+          "declaration": "pub struct Avatar {\n    /// Diameter in points, default 40.\n    pub size: f32 = 40.0\n    /// Fallback color, default neutral.\n    pub color: hero.core.Color = .Default\n    /// Window-local texture. Absent by default.\n    pub image: Option<ui.ImageId> = .None\n    /// Optional surrounding ring for overlapping groups, default 0.\n    pub ring: f32 = 0.0\n    /// Use translucent soft fill with tinted foreground instead of solid, disabled by default.\n    pub soft: bool = false\n}",
           "methods": []
         },
         {
@@ -267,7 +267,7 @@
           "file": "packages/components/display/progress.blood",
           "sig": "pub struct ProgressCircle",
           "doc": "Determinate circular progress configuration.",
-          "declaration": "pub struct ProgressCircle {\n    /// Diameter, default 40 points.\n    pub size: f32 = 40.0\n    /// Foreground semantic role, default Accent.\n    pub color: hero.core.Color = .Accent\n    /// Ring width, default 4 points.\n    pub thickness: f32 = 4.0\n    /// Center the percentage label, disabled by default.\n    pub show_value: bool = false\n}",
+          "declaration": "pub struct ProgressCircle {\n    /// Diameter, default 40 points.\n    pub size: f32 = 40.0\n    /// Foreground semantic role, default Accent.\n    pub color: hero.core.Color = .Accent\n    /// Ring width, default 4 points.\n    pub thickness: f32 = 4.0\n    /// Center the percentage label, disabled by default.\n    pub show_value: bool = false\n    /// Render a spinning 25% arc instead of determinate progress, disabled by default.\n    pub indeterminate: bool = false\n}",
           "methods": []
         },
         {
@@ -297,7 +297,7 @@
         "surface"
       ],
       "signature": "pub fn scroll_shadow<Msg>(mut v: ui.View<Msg>, key: str, t: hero.theme.Theme, size: ui.Size, fade: f32, body: (mut ui.View<Msg>) -> ())",
-      "summary": "Scrollable body with stationary, noninteractive gradient edges.",
+      "summary": "Scrollable body with a stationary, noninteractive bottom gradient edge.",
       "usage": "namespace sample_scroll_shadow\n\n@derive(Copy)\npriv enum Msg { Act }\npriv struct Model {\n    theme: hero.theme.Theme\n}\n\npriv fn draw(s: Model, mut v: ui.View<Msg>) {\n    let t = s.theme\n    hero.page(mut v, \"page\", t) { mut v =>\n        v.col(\"sample\", ui.Box { w: .Fixed(360.0), gap: 12.0, align: .Center }) { mut v =>\n            hero.scroll_shadow(mut v, \"feed\", t, ui.Size { w: 240.0, h: 160.0 }, 24.0) { mut v =>\n                let style = v.style(ui.Style { color: .Some(hero.ink(t.foreground)), text_trim: .Cap })\n                for i in 1..=12 { v.text_box(\"$i\", \"Activity $i\", .Fill, .Fixed(32.0), style) }\n            }\n        }\n    }\n}\n\npriv fn on(mut _s: Model, move msg: Msg, mut _cmds: ui.Cmds<Msg>) {\n    let _ = msg\n}\n\n/// Open this example.\npub fn main() -> u8 {\n    provide { ui.WindowHost } {\n        let model = Model { theme: hero.theme.Theme.skin(.Dark, .BloodRed) }\n        ui.app.run(\"BloodHeroUI\", 560.0, 480.0, move model, draw, on)\n    }\n}",
       "types": []
     },
@@ -650,7 +650,7 @@
           "file": "packages/components/collection.blood",
           "sig": "pub struct Item",
           "doc": "One stable row.",
-          "declaration": "pub struct Item {\n    /// Stable, application-defined key.\n    pub key: str\n    /// Human-readable name and primary search target.\n    pub label: str\n    /// Optional context shown on a second line. Empty by default.\n    pub detail: str = \"\"\n    /// Trailing keyboard hint or status. Empty by default.\n    pub hint: str = \"\"\n    /// Leading Lucide glyph, absent by default.\n    pub icon: Option<hero.theme.IconName> = .None\n    /// Additional table cells, empty by default.\n    pub cells: Vec<str> = []\n    /// Optional semantic treatment for the final table cell, absent by default.\n    pub status: Option<hero.core.Color> = .None\n    /// Noninteractive section heading. Hidden when its section has no matches, off by default.\n    pub heading: bool = false\n    /// Unavailable rows remain visible but have no gesture or keyboard targets.\n    pub disabled: bool = false\n}",
+          "declaration": "pub struct Item {\n    /// Stable, application-defined key.\n    pub key: str\n    /// Human-readable name and primary search target.\n    pub label: str\n    /// Optional context shown on a second line. Empty by default.\n    pub detail: str = \"\"\n    /// Trailing keyboard hint or status. Empty by default.\n    pub hint: str = \"\"\n    /// Leading Lucide glyph, absent by default.\n    pub icon: Option<hero.theme.IconName> = .None\n    /// Additional table cells, empty by default.\n    pub cells: Vec<str> = []\n    /// Optional semantic treatment for the final table cell, absent by default.\n    pub status: Option<hero.core.Color> = .None\n    /// Noninteractive section heading. Hidden when its section has no matches, off by default.\n    pub heading: bool = false\n    /// Unavailable rows remain visible but have no gesture or keyboard targets.\n    pub disabled: bool = false\n    /// Destructive action styling, off by default.\n    pub danger: bool = false\n}",
           "methods": []
         },
         {
@@ -730,7 +730,7 @@
           "file": "packages/components/collection.blood",
           "sig": "pub struct Item",
           "doc": "One stable row.",
-          "declaration": "pub struct Item {\n    /// Stable, application-defined key.\n    pub key: str\n    /// Human-readable name and primary search target.\n    pub label: str\n    /// Optional context shown on a second line. Empty by default.\n    pub detail: str = \"\"\n    /// Trailing keyboard hint or status. Empty by default.\n    pub hint: str = \"\"\n    /// Leading Lucide glyph, absent by default.\n    pub icon: Option<hero.theme.IconName> = .None\n    /// Additional table cells, empty by default.\n    pub cells: Vec<str> = []\n    /// Optional semantic treatment for the final table cell, absent by default.\n    pub status: Option<hero.core.Color> = .None\n    /// Noninteractive section heading. Hidden when its section has no matches, off by default.\n    pub heading: bool = false\n    /// Unavailable rows remain visible but have no gesture or keyboard targets.\n    pub disabled: bool = false\n}",
+          "declaration": "pub struct Item {\n    /// Stable, application-defined key.\n    pub key: str\n    /// Human-readable name and primary search target.\n    pub label: str\n    /// Optional context shown on a second line. Empty by default.\n    pub detail: str = \"\"\n    /// Trailing keyboard hint or status. Empty by default.\n    pub hint: str = \"\"\n    /// Leading Lucide glyph, absent by default.\n    pub icon: Option<hero.theme.IconName> = .None\n    /// Additional table cells, empty by default.\n    pub cells: Vec<str> = []\n    /// Optional semantic treatment for the final table cell, absent by default.\n    pub status: Option<hero.core.Color> = .None\n    /// Noninteractive section heading. Hidden when its section has no matches, off by default.\n    pub heading: bool = false\n    /// Unavailable rows remain visible but have no gesture or keyboard targets.\n    pub disabled: bool = false\n    /// Destructive action styling, off by default.\n    pub danger: bool = false\n}",
           "methods": []
         },
         {
@@ -805,7 +805,7 @@
           "file": "packages/components/buttons/disclosure.blood",
           "sig": "pub struct Disclosure",
           "doc": "Configuration for an independently controlled disclosure.",
-          "declaration": "pub struct Disclosure {\n    /// Expanded content viewport, default 64 points.\n    pub height: f32 = 64.0\n    /// Trigger height, default 44 points.\n    pub trigger_height: f32 = 44.0\n    /// Use a transparent accordion container on a page, disabled by default.\n    pub plain: bool = false\n    /// Disable activation, off by default.\n    pub disabled: bool = false\n}",
+          "declaration": "pub struct Disclosure {\n    /// Expanded content viewport, default 64 points.\n    pub height: f32 = 64.0\n    /// Trigger height, default 44 points.\n    pub trigger_height: f32 = 44.0\n    /// Use a transparent accordion container on a page, disabled by default.\n    pub plain: bool = false\n    /// Disable activation, off by default.\n    pub disabled: bool = false\n    /// Optional container width hint in points for accordion detail wrapping. Zero uses a conservative viewport estimate.\n    pub width: f32 = 0.0\n    /// Force height in accordion instead of auto-fitting wrapped detail text. Off by default.\n    pub fixed_height: bool = false\n}",
           "methods": []
         },
         {
@@ -884,7 +884,7 @@
           "file": "packages/components/collection.blood",
           "sig": "pub struct Item",
           "doc": "One stable row.",
-          "declaration": "pub struct Item {\n    /// Stable, application-defined key.\n    pub key: str\n    /// Human-readable name and primary search target.\n    pub label: str\n    /// Optional context shown on a second line. Empty by default.\n    pub detail: str = \"\"\n    /// Trailing keyboard hint or status. Empty by default.\n    pub hint: str = \"\"\n    /// Leading Lucide glyph, absent by default.\n    pub icon: Option<hero.theme.IconName> = .None\n    /// Additional table cells, empty by default.\n    pub cells: Vec<str> = []\n    /// Optional semantic treatment for the final table cell, absent by default.\n    pub status: Option<hero.core.Color> = .None\n    /// Noninteractive section heading. Hidden when its section has no matches, off by default.\n    pub heading: bool = false\n    /// Unavailable rows remain visible but have no gesture or keyboard targets.\n    pub disabled: bool = false\n}",
+          "declaration": "pub struct Item {\n    /// Stable, application-defined key.\n    pub key: str\n    /// Human-readable name and primary search target.\n    pub label: str\n    /// Optional context shown on a second line. Empty by default.\n    pub detail: str = \"\"\n    /// Trailing keyboard hint or status. Empty by default.\n    pub hint: str = \"\"\n    /// Leading Lucide glyph, absent by default.\n    pub icon: Option<hero.theme.IconName> = .None\n    /// Additional table cells, empty by default.\n    pub cells: Vec<str> = []\n    /// Optional semantic treatment for the final table cell, absent by default.\n    pub status: Option<hero.core.Color> = .None\n    /// Noninteractive section heading. Hidden when its section has no matches, off by default.\n    pub heading: bool = false\n    /// Unavailable rows remain visible but have no gesture or keyboard targets.\n    pub disabled: bool = false\n    /// Destructive action styling, off by default.\n    pub danger: bool = false\n}",
           "methods": []
         },
         {
@@ -927,7 +927,7 @@
           "file": "packages/components/buttons/button.blood",
           "sig": "pub struct Button",
           "doc": "Button appearance, content and interaction state.",
-          "declaration": "pub struct Button {\n    /// Optional visual preview, default Rest uses native interaction.\n    pub preview: hero.core.Interaction = .Rest\n    /// Adjacent sides to flatten. Defaults to a standalone button.\n    pub edge: ButtonEdge = .Alone\n    /// Visual hierarchy, default Primary.\n    pub variant: hero.core.Variant = .Primary\n    /// Solid role, default Accent. Danger variants select their own role.\n    pub color: hero.core.Color = .Accent\n    /// Control density, default Md.\n    pub size: hero.core.Size = .Md\n    /// Corner treatment, default Full.\n    pub radius: hero.core.Radius = .Full\n    /// Disable input and dim the action. Default false.\n    pub disabled: bool = false\n    /// Show a progress arc and block duplicate submissions. Default false.\n    pub pending: bool = false\n    /// Leading or trailing Lucide glyph, absent by default.\n    pub icon: Option<hero.theme.IconName> = .None\n    /// Place the icon after the label. Default false.\n    pub trailing: bool = false\n    /// Use the label as the accessible name only. Default false.\n    pub icon_only: bool = false\n    /// Stretch to the available width. Default false.\n    pub full_width: bool = false\n}",
+          "declaration": "pub struct Button {\n    /// Optional visual preview, default Rest uses native interaction.\n    pub preview: hero.core.Interaction = .Rest\n    /// Adjacent sides to flatten. Defaults to a standalone button.\n    pub edge: ButtonEdge = .Alone\n    /// Visual hierarchy, default Primary.\n    pub variant: hero.core.Variant = .Primary\n    /// Solid role, default Accent. Danger variants select their own role.\n    pub color: hero.core.Color = .Accent\n    /// Control density, default Md.\n    pub size: hero.core.Size = .Md\n    /// Corner treatment, default Full.\n    pub radius: hero.core.Radius = .Full\n    /// Disable input and dim the action. Default false.\n    pub disabled: bool = false\n    /// Show a progress arc and block duplicate submissions. Default false.\n    pub pending: bool = false\n    /// Leading or trailing Lucide glyph, absent by default.\n    pub icon: Option<hero.theme.IconName> = .None\n    /// Place the icon after the label. Default false.\n    pub trailing: bool = false\n    /// Use the label as the accessible name only. Default false.\n    pub icon_only: bool = false\n    /// Stretch to the available width. Default false.\n    pub full_width: bool = false\n    /// Keep scale steady while an owned overlay is expanded. Default false.\n    pub expanded: bool = false\n}",
           "methods": []
         },
         {
@@ -1092,7 +1092,7 @@
         "drawer"
       ],
       "signature": "pub fn close_button<Msg>(mut v: ui.View<Msg>, key: str, label: str, t: hero.theme.Theme, move press: Msg)",
-      "summary": "Named close action with a Lucide X and a compact target.",
+      "summary": "Named close action with a Lucide X and a compact 24x24 circular target.",
       "usage": "namespace sample_close_button\n\n@derive(Copy)\npriv enum Msg { Act }\npriv struct Model {\n    theme: hero.theme.Theme\n    on: bool = false\n}\n\npriv fn draw(s: Model, mut v: ui.View<Msg>) {\n    let t = s.theme\n    hero.page(mut v, \"page\", t) { mut v =>\n        v.col(\"sample\", ui.Box { w: .Fixed(360.0), gap: 12.0, align: .Center }) { mut v =>\n            if !s.on { hero.close_button(mut v, \"close\", \"Dismiss message\", t, Msg.Act) }\n            else { hero.button(mut v, \"restore\", \"Restore\", t, hero.Button {}, Msg.Act) }\n        }\n    }\n}\n\npriv fn on(mut s: Model, move msg: Msg, mut _cmds: ui.Cmds<Msg>) {\n    match msg { .Act => s.on = !s.on }\n}\n\n/// Open this example.\npub fn main() -> u8 {\n    provide { ui.WindowHost } {\n        let model = Model { theme: hero.theme.Theme.skin(.Dark, .BloodRed) }\n        ui.app.run(\"BloodHeroUI\", 560.0, 480.0, move model, draw, on)\n    }\n}",
       "types": []
     },
@@ -1123,7 +1123,7 @@
           "file": "packages/components/buttons/disclosure.blood",
           "sig": "pub struct Disclosure",
           "doc": "Configuration for an independently controlled disclosure.",
-          "declaration": "pub struct Disclosure {\n    /// Expanded content viewport, default 64 points.\n    pub height: f32 = 64.0\n    /// Trigger height, default 44 points.\n    pub trigger_height: f32 = 44.0\n    /// Use a transparent accordion container on a page, disabled by default.\n    pub plain: bool = false\n    /// Disable activation, off by default.\n    pub disabled: bool = false\n}",
+          "declaration": "pub struct Disclosure {\n    /// Expanded content viewport, default 64 points.\n    pub height: f32 = 64.0\n    /// Trigger height, default 44 points.\n    pub trigger_height: f32 = 44.0\n    /// Use a transparent accordion container on a page, disabled by default.\n    pub plain: bool = false\n    /// Disable activation, off by default.\n    pub disabled: bool = false\n    /// Optional container width hint in points for accordion detail wrapping. Zero uses a conservative viewport estimate.\n    pub width: f32 = 0.0\n    /// Force height in accordion instead of auto-fitting wrapped detail text. Off by default.\n    pub fixed_height: bool = false\n}",
           "methods": []
         }
       ]
@@ -1228,7 +1228,7 @@
           "file": "packages/components/collection.blood",
           "sig": "pub struct Item",
           "doc": "One stable row.",
-          "declaration": "pub struct Item {\n    /// Stable, application-defined key.\n    pub key: str\n    /// Human-readable name and primary search target.\n    pub label: str\n    /// Optional context shown on a second line. Empty by default.\n    pub detail: str = \"\"\n    /// Trailing keyboard hint or status. Empty by default.\n    pub hint: str = \"\"\n    /// Leading Lucide glyph, absent by default.\n    pub icon: Option<hero.theme.IconName> = .None\n    /// Additional table cells, empty by default.\n    pub cells: Vec<str> = []\n    /// Optional semantic treatment for the final table cell, absent by default.\n    pub status: Option<hero.core.Color> = .None\n    /// Noninteractive section heading. Hidden when its section has no matches, off by default.\n    pub heading: bool = false\n    /// Unavailable rows remain visible but have no gesture or keyboard targets.\n    pub disabled: bool = false\n}",
+          "declaration": "pub struct Item {\n    /// Stable, application-defined key.\n    pub key: str\n    /// Human-readable name and primary search target.\n    pub label: str\n    /// Optional context shown on a second line. Empty by default.\n    pub detail: str = \"\"\n    /// Trailing keyboard hint or status. Empty by default.\n    pub hint: str = \"\"\n    /// Leading Lucide glyph, absent by default.\n    pub icon: Option<hero.theme.IconName> = .None\n    /// Additional table cells, empty by default.\n    pub cells: Vec<str> = []\n    /// Optional semantic treatment for the final table cell, absent by default.\n    pub status: Option<hero.core.Color> = .None\n    /// Noninteractive section heading. Hidden when its section has no matches, off by default.\n    pub heading: bool = false\n    /// Unavailable rows remain visible but have no gesture or keyboard targets.\n    pub disabled: bool = false\n    /// Destructive action styling, off by default.\n    pub danger: bool = false\n}",
           "methods": []
         },
         {
@@ -1311,7 +1311,7 @@
           "file": "packages/components/collection.blood",
           "sig": "pub struct Item",
           "doc": "One stable row.",
-          "declaration": "pub struct Item {\n    /// Stable, application-defined key.\n    pub key: str\n    /// Human-readable name and primary search target.\n    pub label: str\n    /// Optional context shown on a second line. Empty by default.\n    pub detail: str = \"\"\n    /// Trailing keyboard hint or status. Empty by default.\n    pub hint: str = \"\"\n    /// Leading Lucide glyph, absent by default.\n    pub icon: Option<hero.theme.IconName> = .None\n    /// Additional table cells, empty by default.\n    pub cells: Vec<str> = []\n    /// Optional semantic treatment for the final table cell, absent by default.\n    pub status: Option<hero.core.Color> = .None\n    /// Noninteractive section heading. Hidden when its section has no matches, off by default.\n    pub heading: bool = false\n    /// Unavailable rows remain visible but have no gesture or keyboard targets.\n    pub disabled: bool = false\n}",
+          "declaration": "pub struct Item {\n    /// Stable, application-defined key.\n    pub key: str\n    /// Human-readable name and primary search target.\n    pub label: str\n    /// Optional context shown on a second line. Empty by default.\n    pub detail: str = \"\"\n    /// Trailing keyboard hint or status. Empty by default.\n    pub hint: str = \"\"\n    /// Leading Lucide glyph, absent by default.\n    pub icon: Option<hero.theme.IconName> = .None\n    /// Additional table cells, empty by default.\n    pub cells: Vec<str> = []\n    /// Optional semantic treatment for the final table cell, absent by default.\n    pub status: Option<hero.core.Color> = .None\n    /// Noninteractive section heading. Hidden when its section has no matches, off by default.\n    pub heading: bool = false\n    /// Unavailable rows remain visible but have no gesture or keyboard targets.\n    pub disabled: bool = false\n    /// Destructive action styling, off by default.\n    pub danger: bool = false\n}",
           "methods": []
         },
         {
@@ -1428,7 +1428,7 @@
           "file": "packages/components/buttons/button.blood",
           "sig": "pub struct Button",
           "doc": "Button appearance, content and interaction state.",
-          "declaration": "pub struct Button {\n    /// Optional visual preview, default Rest uses native interaction.\n    pub preview: hero.core.Interaction = .Rest\n    /// Adjacent sides to flatten. Defaults to a standalone button.\n    pub edge: ButtonEdge = .Alone\n    /// Visual hierarchy, default Primary.\n    pub variant: hero.core.Variant = .Primary\n    /// Solid role, default Accent. Danger variants select their own role.\n    pub color: hero.core.Color = .Accent\n    /// Control density, default Md.\n    pub size: hero.core.Size = .Md\n    /// Corner treatment, default Full.\n    pub radius: hero.core.Radius = .Full\n    /// Disable input and dim the action. Default false.\n    pub disabled: bool = false\n    /// Show a progress arc and block duplicate submissions. Default false.\n    pub pending: bool = false\n    /// Leading or trailing Lucide glyph, absent by default.\n    pub icon: Option<hero.theme.IconName> = .None\n    /// Place the icon after the label. Default false.\n    pub trailing: bool = false\n    /// Use the label as the accessible name only. Default false.\n    pub icon_only: bool = false\n    /// Stretch to the available width. Default false.\n    pub full_width: bool = false\n}",
+          "declaration": "pub struct Button {\n    /// Optional visual preview, default Rest uses native interaction.\n    pub preview: hero.core.Interaction = .Rest\n    /// Adjacent sides to flatten. Defaults to a standalone button.\n    pub edge: ButtonEdge = .Alone\n    /// Visual hierarchy, default Primary.\n    pub variant: hero.core.Variant = .Primary\n    /// Solid role, default Accent. Danger variants select their own role.\n    pub color: hero.core.Color = .Accent\n    /// Control density, default Md.\n    pub size: hero.core.Size = .Md\n    /// Corner treatment, default Full.\n    pub radius: hero.core.Radius = .Full\n    /// Disable input and dim the action. Default false.\n    pub disabled: bool = false\n    /// Show a progress arc and block duplicate submissions. Default false.\n    pub pending: bool = false\n    /// Leading or trailing Lucide glyph, absent by default.\n    pub icon: Option<hero.theme.IconName> = .None\n    /// Place the icon after the label. Default false.\n    pub trailing: bool = false\n    /// Use the label as the accessible name only. Default false.\n    pub icon_only: bool = false\n    /// Stretch to the available width. Default false.\n    pub full_width: bool = false\n    /// Keep scale steady while an owned overlay is expanded. Default false.\n    pub expanded: bool = false\n}",
           "methods": []
         },
         {
@@ -1598,7 +1598,7 @@
           "file": "packages/components/collection.blood",
           "sig": "pub struct Item",
           "doc": "One stable row.",
-          "declaration": "pub struct Item {\n    /// Stable, application-defined key.\n    pub key: str\n    /// Human-readable name and primary search target.\n    pub label: str\n    /// Optional context shown on a second line. Empty by default.\n    pub detail: str = \"\"\n    /// Trailing keyboard hint or status. Empty by default.\n    pub hint: str = \"\"\n    /// Leading Lucide glyph, absent by default.\n    pub icon: Option<hero.theme.IconName> = .None\n    /// Additional table cells, empty by default.\n    pub cells: Vec<str> = []\n    /// Optional semantic treatment for the final table cell, absent by default.\n    pub status: Option<hero.core.Color> = .None\n    /// Noninteractive section heading. Hidden when its section has no matches, off by default.\n    pub heading: bool = false\n    /// Unavailable rows remain visible but have no gesture or keyboard targets.\n    pub disabled: bool = false\n}",
+          "declaration": "pub struct Item {\n    /// Stable, application-defined key.\n    pub key: str\n    /// Human-readable name and primary search target.\n    pub label: str\n    /// Optional context shown on a second line. Empty by default.\n    pub detail: str = \"\"\n    /// Trailing keyboard hint or status. Empty by default.\n    pub hint: str = \"\"\n    /// Leading Lucide glyph, absent by default.\n    pub icon: Option<hero.theme.IconName> = .None\n    /// Additional table cells, empty by default.\n    pub cells: Vec<str> = []\n    /// Optional semantic treatment for the final table cell, absent by default.\n    pub status: Option<hero.core.Color> = .None\n    /// Noninteractive section heading. Hidden when its section has no matches, off by default.\n    pub heading: bool = false\n    /// Unavailable rows remain visible but have no gesture or keyboard targets.\n    pub disabled: bool = false\n    /// Destructive action styling, off by default.\n    pub danger: bool = false\n}",
           "methods": []
         },
         {
@@ -2200,7 +2200,7 @@
           "file": "packages/components/collection.blood",
           "sig": "pub struct Item",
           "doc": "One stable row.",
-          "declaration": "pub struct Item {\n    /// Stable, application-defined key.\n    pub key: str\n    /// Human-readable name and primary search target.\n    pub label: str\n    /// Optional context shown on a second line. Empty by default.\n    pub detail: str = \"\"\n    /// Trailing keyboard hint or status. Empty by default.\n    pub hint: str = \"\"\n    /// Leading Lucide glyph, absent by default.\n    pub icon: Option<hero.theme.IconName> = .None\n    /// Additional table cells, empty by default.\n    pub cells: Vec<str> = []\n    /// Optional semantic treatment for the final table cell, absent by default.\n    pub status: Option<hero.core.Color> = .None\n    /// Noninteractive section heading. Hidden when its section has no matches, off by default.\n    pub heading: bool = false\n    /// Unavailable rows remain visible but have no gesture or keyboard targets.\n    pub disabled: bool = false\n}",
+          "declaration": "pub struct Item {\n    /// Stable, application-defined key.\n    pub key: str\n    /// Human-readable name and primary search target.\n    pub label: str\n    /// Optional context shown on a second line. Empty by default.\n    pub detail: str = \"\"\n    /// Trailing keyboard hint or status. Empty by default.\n    pub hint: str = \"\"\n    /// Leading Lucide glyph, absent by default.\n    pub icon: Option<hero.theme.IconName> = .None\n    /// Additional table cells, empty by default.\n    pub cells: Vec<str> = []\n    /// Optional semantic treatment for the final table cell, absent by default.\n    pub status: Option<hero.core.Color> = .None\n    /// Noninteractive section heading. Hidden when its section has no matches, off by default.\n    pub heading: bool = false\n    /// Unavailable rows remain visible but have no gesture or keyboard targets.\n    pub disabled: bool = false\n    /// Destructive action styling, off by default.\n    pub danger: bool = false\n}",
           "methods": []
         },
         {
@@ -2399,7 +2399,7 @@
           "file": "packages/components/collection.blood",
           "sig": "pub struct Item",
           "doc": "One stable row.",
-          "declaration": "pub struct Item {\n    /// Stable, application-defined key.\n    pub key: str\n    /// Human-readable name and primary search target.\n    pub label: str\n    /// Optional context shown on a second line. Empty by default.\n    pub detail: str = \"\"\n    /// Trailing keyboard hint or status. Empty by default.\n    pub hint: str = \"\"\n    /// Leading Lucide glyph, absent by default.\n    pub icon: Option<hero.theme.IconName> = .None\n    /// Additional table cells, empty by default.\n    pub cells: Vec<str> = []\n    /// Optional semantic treatment for the final table cell, absent by default.\n    pub status: Option<hero.core.Color> = .None\n    /// Noninteractive section heading. Hidden when its section has no matches, off by default.\n    pub heading: bool = false\n    /// Unavailable rows remain visible but have no gesture or keyboard targets.\n    pub disabled: bool = false\n}",
+          "declaration": "pub struct Item {\n    /// Stable, application-defined key.\n    pub key: str\n    /// Human-readable name and primary search target.\n    pub label: str\n    /// Optional context shown on a second line. Empty by default.\n    pub detail: str = \"\"\n    /// Trailing keyboard hint or status. Empty by default.\n    pub hint: str = \"\"\n    /// Leading Lucide glyph, absent by default.\n    pub icon: Option<hero.theme.IconName> = .None\n    /// Additional table cells, empty by default.\n    pub cells: Vec<str> = []\n    /// Optional semantic treatment for the final table cell, absent by default.\n    pub status: Option<hero.core.Color> = .None\n    /// Noninteractive section heading. Hidden when its section has no matches, off by default.\n    pub heading: bool = false\n    /// Unavailable rows remain visible but have no gesture or keyboard targets.\n    pub disabled: bool = false\n    /// Destructive action styling, off by default.\n    pub danger: bool = false\n}",
           "methods": []
         },
         {
@@ -2744,7 +2744,7 @@
           "file": "packages/components/overlays/layer.blood",
           "sig": "pub struct AlertDialog",
           "doc": "Content of a confirmation prompt.",
-          "declaration": "pub struct AlertDialog {\n    /// Background dimming, default Opaque.\n    pub backdrop: Backdrop = .Opaque\n    /// Decision being confirmed.\n    pub title: str\n    /// Consequences of confirmation.\n    pub detail: str\n    /// Confirm action label, default Delete.\n    pub confirm: str = \"Delete\"\n    /// Cancellation label, default Cancel.\n    pub cancel: str = \"Cancel\"\n    /// Use danger colors, enabled by default.\n    pub destructive: bool = true\n}",
+          "declaration": "pub struct AlertDialog {\n    /// Background dimming, default Opaque.\n    pub backdrop: Backdrop = .Opaque\n    /// Decision being confirmed.\n    pub title: str\n    /// Consequences of confirmation.\n    pub detail: str\n    /// Confirm action label, default Delete.\n    pub confirm: str = \"Delete\"\n    /// Cancellation label, default Cancel.\n    pub cancel: str = \"Cancel\"\n    /// Use danger colors, enabled by default.\n    pub destructive: bool = true\n    /// Prevent Escape from dismissing the confirmation dialog. Default false.\n    pub keyboard_dismiss_disabled: bool = false\n}",
           "methods": []
         },
         {
@@ -2811,7 +2811,7 @@
           "file": "packages/components/overlays/picker.blood",
           "sig": "pub struct Picker",
           "doc": "Menu geometry.",
-          "declaration": "pub struct Picker {\n    /// Command palette backdrop, default Opaque.\n    pub backdrop: Backdrop = .Opaque\n    /// Position relative to a full-size parent stack, absent for an inline trigger.\n    pub anchor: Option<ui.Rect> = .None\n    /// Width of the trigger and menu, default 256 points.\n    pub width: f32 = 256.0\n    /// Maximum visible options, default five.\n    pub rows: u64 = 5\n    /// Fixed row stride, default 40 points.\n    pub row_height: f32 = 40.0\n    /// Disable opening and editing, off by default.\n    pub disabled: bool = false\n    /// Announce invalidity, off by default.\n    pub invalid: bool = false\n    /// Optional caller-supplied revision for retained menu content.\n    pub revision: Option<u64> = .None\n}",
+          "declaration": "pub struct Picker {\n    /// Command palette backdrop, default Opaque.\n    pub backdrop: Backdrop = .Opaque\n    /// Position relative to a full-size parent stack, absent for an inline trigger.\n    pub anchor: Option<ui.Rect> = .None\n    /// Width of the trigger, default 256 points.\n    pub width: f32 = 256.0\n    /// Optional floating menu width. Zero matches the trigger (or at least 220 points for Dropdown).\n    pub menu_width: f32 = 0.0\n    /// Maximum visible options, default five.\n    pub rows: u64 = 5\n    /// Fixed row stride, default 40 points.\n    pub row_height: f32 = 40.0\n    /// Disable opening and editing, off by default.\n    pub disabled: bool = false\n    /// Announce invalidity, off by default.\n    pub invalid: bool = false\n    /// Optional caller-supplied revision for retained menu content.\n    pub revision: Option<u64> = .None\n}",
           "methods": []
         },
         {
@@ -2954,7 +2954,7 @@
           "file": "packages/components/collection.blood",
           "sig": "pub struct Item",
           "doc": "One stable row.",
-          "declaration": "pub struct Item {\n    /// Stable, application-defined key.\n    pub key: str\n    /// Human-readable name and primary search target.\n    pub label: str\n    /// Optional context shown on a second line. Empty by default.\n    pub detail: str = \"\"\n    /// Trailing keyboard hint or status. Empty by default.\n    pub hint: str = \"\"\n    /// Leading Lucide glyph, absent by default.\n    pub icon: Option<hero.theme.IconName> = .None\n    /// Additional table cells, empty by default.\n    pub cells: Vec<str> = []\n    /// Optional semantic treatment for the final table cell, absent by default.\n    pub status: Option<hero.core.Color> = .None\n    /// Noninteractive section heading. Hidden when its section has no matches, off by default.\n    pub heading: bool = false\n    /// Unavailable rows remain visible but have no gesture or keyboard targets.\n    pub disabled: bool = false\n}",
+          "declaration": "pub struct Item {\n    /// Stable, application-defined key.\n    pub key: str\n    /// Human-readable name and primary search target.\n    pub label: str\n    /// Optional context shown on a second line. Empty by default.\n    pub detail: str = \"\"\n    /// Trailing keyboard hint or status. Empty by default.\n    pub hint: str = \"\"\n    /// Leading Lucide glyph, absent by default.\n    pub icon: Option<hero.theme.IconName> = .None\n    /// Additional table cells, empty by default.\n    pub cells: Vec<str> = []\n    /// Optional semantic treatment for the final table cell, absent by default.\n    pub status: Option<hero.core.Color> = .None\n    /// Noninteractive section heading. Hidden when its section has no matches, off by default.\n    pub heading: bool = false\n    /// Unavailable rows remain visible but have no gesture or keyboard targets.\n    pub disabled: bool = false\n    /// Destructive action styling, off by default.\n    pub danger: bool = false\n}",
           "methods": []
         },
         {
@@ -3123,7 +3123,7 @@
           "file": "packages/components/overlays/picker.blood",
           "sig": "pub struct Picker",
           "doc": "Menu geometry.",
-          "declaration": "pub struct Picker {\n    /// Command palette backdrop, default Opaque.\n    pub backdrop: Backdrop = .Opaque\n    /// Position relative to a full-size parent stack, absent for an inline trigger.\n    pub anchor: Option<ui.Rect> = .None\n    /// Width of the trigger and menu, default 256 points.\n    pub width: f32 = 256.0\n    /// Maximum visible options, default five.\n    pub rows: u64 = 5\n    /// Fixed row stride, default 40 points.\n    pub row_height: f32 = 40.0\n    /// Disable opening and editing, off by default.\n    pub disabled: bool = false\n    /// Announce invalidity, off by default.\n    pub invalid: bool = false\n    /// Optional caller-supplied revision for retained menu content.\n    pub revision: Option<u64> = .None\n}",
+          "declaration": "pub struct Picker {\n    /// Command palette backdrop, default Opaque.\n    pub backdrop: Backdrop = .Opaque\n    /// Position relative to a full-size parent stack, absent for an inline trigger.\n    pub anchor: Option<ui.Rect> = .None\n    /// Width of the trigger, default 256 points.\n    pub width: f32 = 256.0\n    /// Optional floating menu width. Zero matches the trigger (or at least 220 points for Dropdown).\n    pub menu_width: f32 = 0.0\n    /// Maximum visible options, default five.\n    pub rows: u64 = 5\n    /// Fixed row stride, default 40 points.\n    pub row_height: f32 = 40.0\n    /// Disable opening and editing, off by default.\n    pub disabled: bool = false\n    /// Announce invalidity, off by default.\n    pub invalid: bool = false\n    /// Optional caller-supplied revision for retained menu content.\n    pub revision: Option<u64> = .None\n}",
           "methods": []
         },
         {
@@ -3266,7 +3266,7 @@
           "file": "packages/components/collection.blood",
           "sig": "pub struct Item",
           "doc": "One stable row.",
-          "declaration": "pub struct Item {\n    /// Stable, application-defined key.\n    pub key: str\n    /// Human-readable name and primary search target.\n    pub label: str\n    /// Optional context shown on a second line. Empty by default.\n    pub detail: str = \"\"\n    /// Trailing keyboard hint or status. Empty by default.\n    pub hint: str = \"\"\n    /// Leading Lucide glyph, absent by default.\n    pub icon: Option<hero.theme.IconName> = .None\n    /// Additional table cells, empty by default.\n    pub cells: Vec<str> = []\n    /// Optional semantic treatment for the final table cell, absent by default.\n    pub status: Option<hero.core.Color> = .None\n    /// Noninteractive section heading. Hidden when its section has no matches, off by default.\n    pub heading: bool = false\n    /// Unavailable rows remain visible but have no gesture or keyboard targets.\n    pub disabled: bool = false\n}",
+          "declaration": "pub struct Item {\n    /// Stable, application-defined key.\n    pub key: str\n    /// Human-readable name and primary search target.\n    pub label: str\n    /// Optional context shown on a second line. Empty by default.\n    pub detail: str = \"\"\n    /// Trailing keyboard hint or status. Empty by default.\n    pub hint: str = \"\"\n    /// Leading Lucide glyph, absent by default.\n    pub icon: Option<hero.theme.IconName> = .None\n    /// Additional table cells, empty by default.\n    pub cells: Vec<str> = []\n    /// Optional semantic treatment for the final table cell, absent by default.\n    pub status: Option<hero.core.Color> = .None\n    /// Noninteractive section heading. Hidden when its section has no matches, off by default.\n    pub heading: bool = false\n    /// Unavailable rows remain visible but have no gesture or keyboard targets.\n    pub disabled: bool = false\n    /// Destructive action styling, off by default.\n    pub danger: bool = false\n}",
           "methods": []
         },
         {
@@ -3434,7 +3434,7 @@
           "file": "packages/components/overlays/picker.blood",
           "sig": "pub struct Picker",
           "doc": "Menu geometry.",
-          "declaration": "pub struct Picker {\n    /// Command palette backdrop, default Opaque.\n    pub backdrop: Backdrop = .Opaque\n    /// Position relative to a full-size parent stack, absent for an inline trigger.\n    pub anchor: Option<ui.Rect> = .None\n    /// Width of the trigger and menu, default 256 points.\n    pub width: f32 = 256.0\n    /// Maximum visible options, default five.\n    pub rows: u64 = 5\n    /// Fixed row stride, default 40 points.\n    pub row_height: f32 = 40.0\n    /// Disable opening and editing, off by default.\n    pub disabled: bool = false\n    /// Announce invalidity, off by default.\n    pub invalid: bool = false\n    /// Optional caller-supplied revision for retained menu content.\n    pub revision: Option<u64> = .None\n}",
+          "declaration": "pub struct Picker {\n    /// Command palette backdrop, default Opaque.\n    pub backdrop: Backdrop = .Opaque\n    /// Position relative to a full-size parent stack, absent for an inline trigger.\n    pub anchor: Option<ui.Rect> = .None\n    /// Width of the trigger, default 256 points.\n    pub width: f32 = 256.0\n    /// Optional floating menu width. Zero matches the trigger (or at least 220 points for Dropdown).\n    pub menu_width: f32 = 0.0\n    /// Maximum visible options, default five.\n    pub rows: u64 = 5\n    /// Fixed row stride, default 40 points.\n    pub row_height: f32 = 40.0\n    /// Disable opening and editing, off by default.\n    pub disabled: bool = false\n    /// Announce invalidity, off by default.\n    pub invalid: bool = false\n    /// Optional caller-supplied revision for retained menu content.\n    pub revision: Option<u64> = .None\n}",
           "methods": []
         },
         {
@@ -3577,7 +3577,7 @@
           "file": "packages/components/collection.blood",
           "sig": "pub struct Item",
           "doc": "One stable row.",
-          "declaration": "pub struct Item {\n    /// Stable, application-defined key.\n    pub key: str\n    /// Human-readable name and primary search target.\n    pub label: str\n    /// Optional context shown on a second line. Empty by default.\n    pub detail: str = \"\"\n    /// Trailing keyboard hint or status. Empty by default.\n    pub hint: str = \"\"\n    /// Leading Lucide glyph, absent by default.\n    pub icon: Option<hero.theme.IconName> = .None\n    /// Additional table cells, empty by default.\n    pub cells: Vec<str> = []\n    /// Optional semantic treatment for the final table cell, absent by default.\n    pub status: Option<hero.core.Color> = .None\n    /// Noninteractive section heading. Hidden when its section has no matches, off by default.\n    pub heading: bool = false\n    /// Unavailable rows remain visible but have no gesture or keyboard targets.\n    pub disabled: bool = false\n}",
+          "declaration": "pub struct Item {\n    /// Stable, application-defined key.\n    pub key: str\n    /// Human-readable name and primary search target.\n    pub label: str\n    /// Optional context shown on a second line. Empty by default.\n    pub detail: str = \"\"\n    /// Trailing keyboard hint or status. Empty by default.\n    pub hint: str = \"\"\n    /// Leading Lucide glyph, absent by default.\n    pub icon: Option<hero.theme.IconName> = .None\n    /// Additional table cells, empty by default.\n    pub cells: Vec<str> = []\n    /// Optional semantic treatment for the final table cell, absent by default.\n    pub status: Option<hero.core.Color> = .None\n    /// Noninteractive section heading. Hidden when its section has no matches, off by default.\n    pub heading: bool = false\n    /// Unavailable rows remain visible but have no gesture or keyboard targets.\n    pub disabled: bool = false\n    /// Destructive action styling, off by default.\n    pub danger: bool = false\n}",
           "methods": []
         },
         {
@@ -3730,7 +3730,7 @@
           "file": "packages/components/overlays/layer.blood",
           "sig": "pub struct Panel",
           "doc": "Modal geometry.",
-          "declaration": "pub struct Panel {\n    /// Background dimming, default Opaque.\n    pub backdrop: Backdrop = .Opaque\n    /// Optional icon on the title row. None by default.\n    pub header_icon: Option<hero.theme.IconName> = .None\n    /// Panel width, default 448 points.\n    pub width: f32 = 448.0\n    /// Drawer height, default 280 points.\n    pub height: f32 = 280.0\n    /// Inset, default 20 points.\n    pub padding: f32 = 20.0\n    /// Body spacing, default 14 points.\n    pub gap: f32 = 14.0\n    /// Permit outside pointer dismissal, enabled by default.\n    pub dismiss_outside: bool = true\n    /// Show a labelled close action, enabled by default.\n    pub close_button: bool = true\n}",
+          "declaration": "pub struct Panel {\n    /// Background dimming, default Opaque.\n    pub backdrop: Backdrop = .Opaque\n    /// Optional icon on the title row. None by default.\n    pub header_icon: Option<hero.theme.IconName> = .None\n    /// Panel width, default 448 points (modals); drawers commonly pass 384 points.\n    pub width: f32 = 448.0\n    /// Drawer height, default 280 points.\n    pub height: f32 = 280.0\n    /// Inset, default 24 points.\n    pub padding: f32 = 24.0\n    /// Body spacing, default 14 points.\n    pub gap: f32 = 14.0\n    /// Permit outside pointer dismissal, enabled by default.\n    pub dismiss_outside: bool = true\n    /// Show a labelled close action, enabled by default.\n    pub close_button: bool = true\n}",
           "methods": []
         },
         {
@@ -3797,7 +3797,7 @@
           "file": "packages/components/overlays/picker.blood",
           "sig": "pub struct Picker",
           "doc": "Menu geometry.",
-          "declaration": "pub struct Picker {\n    /// Command palette backdrop, default Opaque.\n    pub backdrop: Backdrop = .Opaque\n    /// Position relative to a full-size parent stack, absent for an inline trigger.\n    pub anchor: Option<ui.Rect> = .None\n    /// Width of the trigger and menu, default 256 points.\n    pub width: f32 = 256.0\n    /// Maximum visible options, default five.\n    pub rows: u64 = 5\n    /// Fixed row stride, default 40 points.\n    pub row_height: f32 = 40.0\n    /// Disable opening and editing, off by default.\n    pub disabled: bool = false\n    /// Announce invalidity, off by default.\n    pub invalid: bool = false\n    /// Optional caller-supplied revision for retained menu content.\n    pub revision: Option<u64> = .None\n}",
+          "declaration": "pub struct Picker {\n    /// Command palette backdrop, default Opaque.\n    pub backdrop: Backdrop = .Opaque\n    /// Position relative to a full-size parent stack, absent for an inline trigger.\n    pub anchor: Option<ui.Rect> = .None\n    /// Width of the trigger, default 256 points.\n    pub width: f32 = 256.0\n    /// Optional floating menu width. Zero matches the trigger (or at least 220 points for Dropdown).\n    pub menu_width: f32 = 0.0\n    /// Maximum visible options, default five.\n    pub rows: u64 = 5\n    /// Fixed row stride, default 40 points.\n    pub row_height: f32 = 40.0\n    /// Disable opening and editing, off by default.\n    pub disabled: bool = false\n    /// Announce invalidity, off by default.\n    pub invalid: bool = false\n    /// Optional caller-supplied revision for retained menu content.\n    pub revision: Option<u64> = .None\n}",
           "methods": []
         },
         {
@@ -3940,7 +3940,7 @@
           "file": "packages/components/collection.blood",
           "sig": "pub struct Item",
           "doc": "One stable row.",
-          "declaration": "pub struct Item {\n    /// Stable, application-defined key.\n    pub key: str\n    /// Human-readable name and primary search target.\n    pub label: str\n    /// Optional context shown on a second line. Empty by default.\n    pub detail: str = \"\"\n    /// Trailing keyboard hint or status. Empty by default.\n    pub hint: str = \"\"\n    /// Leading Lucide glyph, absent by default.\n    pub icon: Option<hero.theme.IconName> = .None\n    /// Additional table cells, empty by default.\n    pub cells: Vec<str> = []\n    /// Optional semantic treatment for the final table cell, absent by default.\n    pub status: Option<hero.core.Color> = .None\n    /// Noninteractive section heading. Hidden when its section has no matches, off by default.\n    pub heading: bool = false\n    /// Unavailable rows remain visible but have no gesture or keyboard targets.\n    pub disabled: bool = false\n}",
+          "declaration": "pub struct Item {\n    /// Stable, application-defined key.\n    pub key: str\n    /// Human-readable name and primary search target.\n    pub label: str\n    /// Optional context shown on a second line. Empty by default.\n    pub detail: str = \"\"\n    /// Trailing keyboard hint or status. Empty by default.\n    pub hint: str = \"\"\n    /// Leading Lucide glyph, absent by default.\n    pub icon: Option<hero.theme.IconName> = .None\n    /// Additional table cells, empty by default.\n    pub cells: Vec<str> = []\n    /// Optional semantic treatment for the final table cell, absent by default.\n    pub status: Option<hero.core.Color> = .None\n    /// Noninteractive section heading. Hidden when its section has no matches, off by default.\n    pub heading: bool = false\n    /// Unavailable rows remain visible but have no gesture or keyboard targets.\n    pub disabled: bool = false\n    /// Destructive action styling, off by default.\n    pub danger: bool = false\n}",
           "methods": []
         },
         {
@@ -4084,7 +4084,7 @@
           "file": "packages/components/overlays/popover.blood",
           "sig": "pub struct Popover",
           "doc": "Position, dimensions and modality of a popover.",
-          "declaration": "pub struct Popover {\n    /// Trigger rectangle in root coordinates, default the origin.\n    pub anchor: ui.Rect = ui.Rect.new(0.0, 0.0, 0.0, 0.0)\n    /// Preferred side, default BottomStart.\n    pub placement: hero.core.Placement = .BottomStart\n    /// Desired width, default 256 points.\n    pub width: f32 = 256.0\n    /// Height estimate and upper bound, default 160 points.\n    pub height: f32 = 160.0\n    /// Trigger gap, default 6 points.\n    pub offset: f32 = 6.0\n    /// Content inset, default 12 points.\n    pub padding: f32 = 12.0\n    /// Capture outside presses to dismiss, enabled by default.\n    pub dismiss_outside: bool = true\n}",
+          "declaration": "pub struct Popover {\n    /// Trigger rectangle in root coordinates, default the origin.\n    pub anchor: ui.Rect = ui.Rect.new(0.0, 0.0, 0.0, 0.0)\n    /// Preferred side, default BottomStart.\n    pub placement: hero.core.Placement = .BottomStart\n    /// Desired width, default 256 points.\n    pub width: f32 = 256.0\n    /// Height estimate and upper bound, default 160 points.\n    pub height: f32 = 160.0\n    /// Trigger gap, default 6 points.\n    pub offset: f32 = 6.0\n    /// Content inset, default 16 points.\n    pub padding: f32 = 16.0\n    /// Capture outside presses to dismiss, enabled by default.\n    pub dismiss_outside: bool = true\n}",
           "methods": [
             {
               "name": "hero.Popover.resolve",
@@ -4134,7 +4134,7 @@
           "file": "packages/components/overlays/layer.blood",
           "sig": "pub struct Panel",
           "doc": "Modal geometry.",
-          "declaration": "pub struct Panel {\n    /// Background dimming, default Opaque.\n    pub backdrop: Backdrop = .Opaque\n    /// Optional icon on the title row. None by default.\n    pub header_icon: Option<hero.theme.IconName> = .None\n    /// Panel width, default 448 points.\n    pub width: f32 = 448.0\n    /// Drawer height, default 280 points.\n    pub height: f32 = 280.0\n    /// Inset, default 20 points.\n    pub padding: f32 = 20.0\n    /// Body spacing, default 14 points.\n    pub gap: f32 = 14.0\n    /// Permit outside pointer dismissal, enabled by default.\n    pub dismiss_outside: bool = true\n    /// Show a labelled close action, enabled by default.\n    pub close_button: bool = true\n}",
+          "declaration": "pub struct Panel {\n    /// Background dimming, default Opaque.\n    pub backdrop: Backdrop = .Opaque\n    /// Optional icon on the title row. None by default.\n    pub header_icon: Option<hero.theme.IconName> = .None\n    /// Panel width, default 448 points (modals); drawers commonly pass 384 points.\n    pub width: f32 = 448.0\n    /// Drawer height, default 280 points.\n    pub height: f32 = 280.0\n    /// Inset, default 24 points.\n    pub padding: f32 = 24.0\n    /// Body spacing, default 14 points.\n    pub gap: f32 = 14.0\n    /// Permit outside pointer dismissal, enabled by default.\n    pub dismiss_outside: bool = true\n    /// Show a labelled close action, enabled by default.\n    pub close_button: bool = true\n}",
           "methods": []
         },
         {
@@ -4176,7 +4176,7 @@
           "file": "packages/components/overlays/popover.blood",
           "sig": "pub struct Popover",
           "doc": "Position, dimensions and modality of a popover.",
-          "declaration": "pub struct Popover {\n    /// Trigger rectangle in root coordinates, default the origin.\n    pub anchor: ui.Rect = ui.Rect.new(0.0, 0.0, 0.0, 0.0)\n    /// Preferred side, default BottomStart.\n    pub placement: hero.core.Placement = .BottomStart\n    /// Desired width, default 256 points.\n    pub width: f32 = 256.0\n    /// Height estimate and upper bound, default 160 points.\n    pub height: f32 = 160.0\n    /// Trigger gap, default 6 points.\n    pub offset: f32 = 6.0\n    /// Content inset, default 12 points.\n    pub padding: f32 = 12.0\n    /// Capture outside presses to dismiss, enabled by default.\n    pub dismiss_outside: bool = true\n}",
+          "declaration": "pub struct Popover {\n    /// Trigger rectangle in root coordinates, default the origin.\n    pub anchor: ui.Rect = ui.Rect.new(0.0, 0.0, 0.0, 0.0)\n    /// Preferred side, default BottomStart.\n    pub placement: hero.core.Placement = .BottomStart\n    /// Desired width, default 256 points.\n    pub width: f32 = 256.0\n    /// Height estimate and upper bound, default 160 points.\n    pub height: f32 = 160.0\n    /// Trigger gap, default 6 points.\n    pub offset: f32 = 6.0\n    /// Content inset, default 16 points.\n    pub padding: f32 = 16.0\n    /// Capture outside presses to dismiss, enabled by default.\n    pub dismiss_outside: bool = true\n}",
           "methods": [
             {
               "name": "hero.Popover.resolve",
@@ -4251,7 +4251,7 @@
           "file": "packages/components/overlays/picker.blood",
           "sig": "pub struct Picker",
           "doc": "Menu geometry.",
-          "declaration": "pub struct Picker {\n    /// Command palette backdrop, default Opaque.\n    pub backdrop: Backdrop = .Opaque\n    /// Position relative to a full-size parent stack, absent for an inline trigger.\n    pub anchor: Option<ui.Rect> = .None\n    /// Width of the trigger and menu, default 256 points.\n    pub width: f32 = 256.0\n    /// Maximum visible options, default five.\n    pub rows: u64 = 5\n    /// Fixed row stride, default 40 points.\n    pub row_height: f32 = 40.0\n    /// Disable opening and editing, off by default.\n    pub disabled: bool = false\n    /// Announce invalidity, off by default.\n    pub invalid: bool = false\n    /// Optional caller-supplied revision for retained menu content.\n    pub revision: Option<u64> = .None\n}",
+          "declaration": "pub struct Picker {\n    /// Command palette backdrop, default Opaque.\n    pub backdrop: Backdrop = .Opaque\n    /// Position relative to a full-size parent stack, absent for an inline trigger.\n    pub anchor: Option<ui.Rect> = .None\n    /// Width of the trigger, default 256 points.\n    pub width: f32 = 256.0\n    /// Optional floating menu width. Zero matches the trigger (or at least 220 points for Dropdown).\n    pub menu_width: f32 = 0.0\n    /// Maximum visible options, default five.\n    pub rows: u64 = 5\n    /// Fixed row stride, default 40 points.\n    pub row_height: f32 = 40.0\n    /// Disable opening and editing, off by default.\n    pub disabled: bool = false\n    /// Announce invalidity, off by default.\n    pub invalid: bool = false\n    /// Optional caller-supplied revision for retained menu content.\n    pub revision: Option<u64> = .None\n}",
           "methods": []
         },
         {
@@ -4394,7 +4394,7 @@
           "file": "packages/components/collection.blood",
           "sig": "pub struct Item",
           "doc": "One stable row.",
-          "declaration": "pub struct Item {\n    /// Stable, application-defined key.\n    pub key: str\n    /// Human-readable name and primary search target.\n    pub label: str\n    /// Optional context shown on a second line. Empty by default.\n    pub detail: str = \"\"\n    /// Trailing keyboard hint or status. Empty by default.\n    pub hint: str = \"\"\n    /// Leading Lucide glyph, absent by default.\n    pub icon: Option<hero.theme.IconName> = .None\n    /// Additional table cells, empty by default.\n    pub cells: Vec<str> = []\n    /// Optional semantic treatment for the final table cell, absent by default.\n    pub status: Option<hero.core.Color> = .None\n    /// Noninteractive section heading. Hidden when its section has no matches, off by default.\n    pub heading: bool = false\n    /// Unavailable rows remain visible but have no gesture or keyboard targets.\n    pub disabled: bool = false\n}",
+          "declaration": "pub struct Item {\n    /// Stable, application-defined key.\n    pub key: str\n    /// Human-readable name and primary search target.\n    pub label: str\n    /// Optional context shown on a second line. Empty by default.\n    pub detail: str = \"\"\n    /// Trailing keyboard hint or status. Empty by default.\n    pub hint: str = \"\"\n    /// Leading Lucide glyph, absent by default.\n    pub icon: Option<hero.theme.IconName> = .None\n    /// Additional table cells, empty by default.\n    pub cells: Vec<str> = []\n    /// Optional semantic treatment for the final table cell, absent by default.\n    pub status: Option<hero.core.Color> = .None\n    /// Noninteractive section heading. Hidden when its section has no matches, off by default.\n    pub heading: bool = false\n    /// Unavailable rows remain visible but have no gesture or keyboard targets.\n    pub disabled: bool = false\n    /// Destructive action styling, off by default.\n    pub danger: bool = false\n}",
           "methods": []
         },
         {
@@ -4582,7 +4582,7 @@
           "file": "packages/components/overlays/popover.blood",
           "sig": "pub struct Popover",
           "doc": "Position, dimensions and modality of a popover.",
-          "declaration": "pub struct Popover {\n    /// Trigger rectangle in root coordinates, default the origin.\n    pub anchor: ui.Rect = ui.Rect.new(0.0, 0.0, 0.0, 0.0)\n    /// Preferred side, default BottomStart.\n    pub placement: hero.core.Placement = .BottomStart\n    /// Desired width, default 256 points.\n    pub width: f32 = 256.0\n    /// Height estimate and upper bound, default 160 points.\n    pub height: f32 = 160.0\n    /// Trigger gap, default 6 points.\n    pub offset: f32 = 6.0\n    /// Content inset, default 12 points.\n    pub padding: f32 = 12.0\n    /// Capture outside presses to dismiss, enabled by default.\n    pub dismiss_outside: bool = true\n}",
+          "declaration": "pub struct Popover {\n    /// Trigger rectangle in root coordinates, default the origin.\n    pub anchor: ui.Rect = ui.Rect.new(0.0, 0.0, 0.0, 0.0)\n    /// Preferred side, default BottomStart.\n    pub placement: hero.core.Placement = .BottomStart\n    /// Desired width, default 256 points.\n    pub width: f32 = 256.0\n    /// Height estimate and upper bound, default 160 points.\n    pub height: f32 = 160.0\n    /// Trigger gap, default 6 points.\n    pub offset: f32 = 6.0\n    /// Content inset, default 16 points.\n    pub padding: f32 = 16.0\n    /// Capture outside presses to dismiss, enabled by default.\n    pub dismiss_outside: bool = true\n}",
           "methods": [
             {
               "name": "hero.Popover.resolve",
@@ -5421,7 +5421,7 @@
         "radiogroup"
       ],
       "signature": "pub fn color_swatch_picker<Msg: std.Storable>( mut v: ui.View<Msg>, key: str, palette: [hero.core.PickerColor], selected: hero.core.PickerColor, t: hero.theme.Theme, send: (move ColorEvent) -> Msg )",
-      "summary": "A six-column swatch grid with roving focus, a moving ring and an accessible color value.",
+      "summary": "A responsive swatch grid with roving focus, a moving ring and an accessible color value.",
       "usage": "namespace sample_color_swatch_picker\n\npriv enum Msg { Color { event: hero.ColorEvent } }\npriv struct Model {\n    theme: hero.theme.Theme\n    color: hero.ColorPickerState = hero.ColorPickerState { value: hero.core.PickerColor.from_linear(hero.theme.Preset.accent(.BloodRed, true)) }\n    palette: Vec<hero.core.PickerColor> = [hero.core.PickerColor.from_linear(hero.theme.Preset.accent(.BloodRed, true)), hero.core.PickerColor.hsb(145.0, 0.7, 0.8)]\n}\n\npriv fn draw(s: Model, mut v: ui.View<Msg>) {\n    let t = s.theme\n    hero.page(mut v, \"page\", t) { mut v =>\n        v.col(\"sample\", ui.Box { w: .Fixed(360.0), gap: 12.0, align: .Center }) { mut v =>\n            hero.color_swatch_picker(mut v, \"palette\", s.palette.view_of(), s.color.value, t) { move event => .Color(move event) }\n        }\n    }\n}\n\npriv fn on(mut s: Model, move msg: Msg, mut cmds: ui.Cmds<Msg>) {\n    match msg { .Color(e) => s.color.apply(e, mut cmds) }\n}\n\n/// Open this example.\npub fn main() -> u8 {\n    provide { ui.WindowHost } {\n        let model = Model { theme: hero.theme.Theme.skin(.Dark, .BloodRed) }\n        ui.app.run(\"BloodHeroUI\", 560.0, 480.0, move model, draw, on)\n    }\n}",
       "types": [
         {
@@ -5759,7 +5759,7 @@
           "file": "packages/components/dates/field.blood",
           "sig": "pub enum SegmentEvent",
           "doc": "Segment events.",
-          "declaration": "pub enum SegmentEvent {\n    /// Move to another segment and focus it.\n    Focus { index: u64, target: ui.Id }\n    /// Step by a signed increment.\n    Step { index: u64, amount: i64 }\n    /// Type a digit or paste an ISO value.\n    Type { index: u64, value: str, root: ui.Id }\n}",
+          "declaration": "pub enum SegmentEvent {\n    /// Move to another segment and focus it.\n    Focus { index: u64, target: ui.Id }\n    /// Step by a signed increment.\n    Step { index: u64, amount: i64 }\n    /// Type a digit or paste an ISO value.\n    Type { index: u64, value: str, root: ui.Id, twelve_hour: bool = false, seconds: bool = false }\n}",
           "methods": []
         },
         {
@@ -6171,7 +6171,7 @@
           "file": "packages/components/dates/field.blood",
           "sig": "pub enum SegmentEvent",
           "doc": "Segment events.",
-          "declaration": "pub enum SegmentEvent {\n    /// Move to another segment and focus it.\n    Focus { index: u64, target: ui.Id }\n    /// Step by a signed increment.\n    Step { index: u64, amount: i64 }\n    /// Type a digit or paste an ISO value.\n    Type { index: u64, value: str, root: ui.Id }\n}",
+          "declaration": "pub enum SegmentEvent {\n    /// Move to another segment and focus it.\n    Focus { index: u64, target: ui.Id }\n    /// Step by a signed increment.\n    Step { index: u64, amount: i64 }\n    /// Type a digit or paste an ISO value.\n    Type { index: u64, value: str, root: ui.Id, twelve_hour: bool = false, seconds: bool = false }\n}",
           "methods": []
         },
         {
@@ -6517,7 +6517,7 @@
           "file": "packages/components/dates/field.blood",
           "sig": "pub enum SegmentEvent",
           "doc": "Segment events.",
-          "declaration": "pub enum SegmentEvent {\n    /// Move to another segment and focus it.\n    Focus { index: u64, target: ui.Id }\n    /// Step by a signed increment.\n    Step { index: u64, amount: i64 }\n    /// Type a digit or paste an ISO value.\n    Type { index: u64, value: str, root: ui.Id }\n}",
+          "declaration": "pub enum SegmentEvent {\n    /// Move to another segment and focus it.\n    Focus { index: u64, target: ui.Id }\n    /// Step by a signed increment.\n    Step { index: u64, amount: i64 }\n    /// Type a digit or paste an ISO value.\n    Type { index: u64, value: str, root: ui.Id, twelve_hour: bool = false, seconds: bool = false }\n}",
           "methods": []
         },
         {
@@ -6780,6 +6780,13 @@
               "doc": "Enter a decimal digit in the active clock part."
             },
             {
+              "name": "hero.core.TimeFieldState.enter_12",
+              "kind": "fn",
+              "file": "packages/core/date.blood",
+              "sig": "pub fn TimeFieldState.enter_12(mut s: TimeFieldState, digit: u8, pm: bool) -> bool",
+              "doc": "Enter a decimal digit on a 12-hour clock, preserving the current AM/PM half."
+            },
+            {
               "name": "hero.core.TimeFieldState.step",
               "kind": "fn",
               "file": "packages/core/date.blood",
@@ -6812,7 +6819,7 @@
           "file": "packages/components/dates/field.blood",
           "sig": "pub enum SegmentEvent",
           "doc": "Segment events.",
-          "declaration": "pub enum SegmentEvent {\n    /// Move to another segment and focus it.\n    Focus { index: u64, target: ui.Id }\n    /// Step by a signed increment.\n    Step { index: u64, amount: i64 }\n    /// Type a digit or paste an ISO value.\n    Type { index: u64, value: str, root: ui.Id }\n}",
+          "declaration": "pub enum SegmentEvent {\n    /// Move to another segment and focus it.\n    Focus { index: u64, target: ui.Id }\n    /// Step by a signed increment.\n    Step { index: u64, amount: i64 }\n    /// Type a digit or paste an ISO value.\n    Type { index: u64, value: str, root: ui.Id, twelve_hour: bool = false, seconds: bool = false }\n}",
           "methods": []
         },
         {
@@ -6859,7 +6866,7 @@
           "file": "packages/core/date.blood",
           "sig": "pub enum TimeSegment",
           "doc": "Editable clock field segment.",
-          "declaration": "pub enum TimeSegment { Hour, Minute, Second }",
+          "declaration": "pub enum TimeSegment { Hour, Minute, Second, Meridiem }",
           "methods": []
         },
         {
