@@ -281,7 +281,7 @@ priv fn initialize_skin(name: str, dark: bool, preset: hero.theme.Preset) -> Mod
         name: if tile { "" } else { "Ada Lovelace" }, email: if tile { "" } else { "ada@example.com" }
         web: if tile { "porabuild.com" } else { "bloodheroui" }, code: if tile { "" } else { "42" }
         street: if tile { "" } else { "221B Baker Street" }, city: if tile { "" } else { "London" }
-        notes: hero.TextAreaState.new(if tile { "" } else { "Exploring native HeroUI components rendered by Blood." })
+        notes: hero.TextAreaState.new(if tile { "" } else { "Building a native Blood interface." })
         number: hero.NumberFieldState { value: if tile { 1024.0 } else { 3.0 } }
         errors: hero.core.ValidationErrors.new(), inbox: inbox(tile), people: table_data()
         columns: [hero.TableColumn { title: "Name" }, hero.TableColumn { title: "Role" }, hero.TableColumn { title: "Status" }]

@@ -76,6 +76,7 @@ function appearance(value) {
 }
 function size() {
   const view = scene.includes(":") ? scene.split(":")[0] : "shell"
+  root.dataset.scene = scene
   stage.dataset.mode = view
   nav.hidden = embedded || view === "shell"
   const w = main.clientWidth || 1, h = main.clientHeight || 1
@@ -87,6 +88,7 @@ function size() {
     left: Math.max(0,(w-baseW*scale)/2)+"px", top: Math.max(0,(h-logicalH*scale)/2)+"px",
     transform: "scale("+scale+")",
   })
+  host?.resize()
 }
 function showFallback(error) {
   if (broken) return
@@ -173,6 +175,14 @@ window.addEventListener("pagehide",e => {
   host?.()
 })
 try {
+  // Rasterize the first text atlas only after the actual UI face is ready.
+  // The host can still paint with local system fonts if a font request fails.
+  try {
+    const loaded = await document.fonts.load('500 14px BloodInter')
+    root.dataset.font = loaded.length ? 'Inter' : 'system'
+  } catch {
+    root.dataset.font = 'system'
+  }
   const initial = {scene,dark,reduced:motion.matches,accent}
   for (const k of ["disabled","pending","invalid","vibrant"]) {
     if (search.get(k) === "1") initial[k] = true
@@ -183,6 +193,8 @@ try {
   host = await start({
     initial, captureScroll: !embedded || !scene.includes(":"),
     onFrame(frame, renderer) {
+      const state = frame.wakeup.kind === "now" ? "moving" : frame.wakeup.kind === "at" ? "scheduled" : "rest"
+      if (root.dataset.motion !== state) root.dataset.motion = state
       describe(frame)
       if (frame.focusRGB !== focusRGB) {
         focusRGB = frame.focusRGB

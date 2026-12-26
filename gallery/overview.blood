@@ -18,13 +18,13 @@ priv fn overview(s: Model, mut v: ui.View<Msg>) {
     let narrow = v.width() < 765.0
     hero.card(mut v, "hero", t, hero.Card { gap: 14.0, padding: 18.0 }) { mut v =>
         v.row("badges", line(8.0)) { mut v =>
-            hero.chip(mut v, "version", "v0.1.0", t, hero.Chip { icon: .Some(.Sparkles), color: .Accent, size: .Sm })
+            hero.chip(mut v, "version", "v0.1.1", t, hero.Chip { icon: .Some(.Sparkles), color: .Accent, size: .Sm })
             hero.chip(mut v, "kit", "Native ui.kit", t, hero.Chip { color: .Success, size: .Sm })
             if !narrow { hero.chip(mut v, "mode", if t.is_dark() { "Dark mode" } else { "Light mode" }, t, hero.Chip { size: .Sm }) }
         }
-        hero.text(mut v, "title", "BloodHeroUI Gallery", t, hero.Text { face: ui.FACE_BOLD, size: if narrow { 25.0 } else { 36.0 }, width: .Fill })
+        hero.text(mut v, "title", "BloodHeroUI Gallery", t, hero.Text { face: ui.FACE_SEMIBOLD, size: if narrow { 25.0 } else { 36.0 }, width: .Fill })
         v.describe_heading()
-        hero.text(mut v, "copy", "Desktop and WebAssembly controls with live OKLCH themes, keyboard input and spring motion.", t, hero.Text { muted: true, size: 16.0, width: .Fill })
+        hero.text(mut v, "copy", "Try the controls, themes, keyboard input and spring motion.", t, hero.Text { muted: true, size: 16.0, width: .Fill })
         hero.card_footer(mut v) { mut v =>
             hero.button(mut v, "buttons", "Explore Buttons", t, hero.Button { trailing: true, icon: .Some(.ArrowRight) }, .Navigate("buttons"))
             if !narrow {

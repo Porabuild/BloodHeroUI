@@ -159,7 +159,7 @@ def generate():
             ]
             if sparse
             else [
-                "/// Fully resolved HeroUI v3.2.7 tokens, borrowed by every component.",
+                "/// Resolved theme tokens, borrowed by every component.",
                 "@derive(Eq, Hash)",
                 "pub struct Theme {",
             ]

@@ -1,6 +1,7 @@
 {
   "accent": "blood-red",
-  "snapshots": "b88c2bb142fd6e799ac69bbad0f270e590555ba13561f55fa208b615f9babdf5",
-  "examples": "437ceaa87bf69c55dec9888c487aec57c1f1f4445b1e651510da262c498ab076",
-  "motion": "75899f9f0a6b810c0b6bf263f386327cb23ddc2784cb518218283947800519db"
+  "snapshots": "0c0c1ee534bbdc9b5daf0fa5ff7aae73afec5007c18ccf18f609603cb11bc226",
+  "examples": "133ece4588ead1effd3a61a3b92419b2339ac16bc4374134592e325ee06f27fb",
+  "motion": "9b4c75dac3a68663b4ab2f4f16aa570f70cc9dcbb74f7395ef1b25c40540f8bd",
+  "motion/2x": "7f16b561aa768bb796f4cc098f9739ad3bc5c1c6cde69e777834c64fa0bc513c"
 }

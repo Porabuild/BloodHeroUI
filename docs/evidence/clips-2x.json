@@ -1,0 +1,362 @@
+[
+  {
+    "name": "01-buttons",
+    "scene": "buttons",
+    "theme": "dark",
+    "accent": "blood-red",
+    "codec_name": "h264",
+    "width": 2400,
+    "height": 1600,
+    "avg_frame_rate": "60/1",
+    "nb_frames": "180",
+    "inspected_frames": [
+      0,
+      44,
+      89,
+      179
+    ],
+    "decoded_mae": [
+      0.5536,
+      0.5484,
+      0.5579,
+      0.5566
+    ],
+    "sha256": "6f80c54f0cb5f458d2c97794aa122d6ab48820a26c16d980bbdbd4c1305397ec",
+    "strip_sha256": "fc824576123b1225dfe594c9ae3cab497f4ea43a6dd21c981b87e5d2ecacee23",
+    "changed_bounds": [
+      [
+        777,
+        430,
+        1630,
+        1347
+      ],
+      [
+        755,
+        430,
+        2095,
+        1347
+      ],
+      [
+        755,
+        431,
+        2095,
+        1347
+      ]
+    ]
+  },
+  {
+    "name": "02-surfaces",
+    "scene": "surfaces",
+    "theme": "dark",
+    "accent": "blood-red",
+    "codec_name": "h264",
+    "width": 2400,
+    "height": 1600,
+    "avg_frame_rate": "60/1",
+    "nb_frames": "180",
+    "inspected_frames": [
+      0,
+      44,
+      89,
+      179
+    ],
+    "decoded_mae": [
+      0.4645,
+      0.4725,
+      0.4858,
+      0.1664
+    ],
+    "sha256": "3e0c5871182ec9d0c8a553d1d2ce0fcfe0c2549b560718db24679e00c63b009a",
+    "strip_sha256": "175ae81faaee26d329d32b5b729fcc4b9bb32489cf0463919aefcb4af388b5d6",
+    "changed_bounds": [
+      [
+        498,
+        130,
+        2352,
+        1593
+      ],
+      [
+        498,
+        118,
+        2352,
+        1600
+      ],
+      [
+        0,
+        0,
+        2400,
+        1600
+      ]
+    ]
+  },
+  {
+    "name": "03-forms-controls",
+    "scene": "forms",
+    "theme": "dark",
+    "accent": "blood-red",
+    "codec_name": "h264",
+    "width": 2400,
+    "height": 1600,
+    "avg_frame_rate": "60/1",
+    "nb_frames": "180",
+    "inspected_frames": [
+      0,
+      44,
+      89,
+      179
+    ],
+    "decoded_mae": [
+      0.4924,
+      0.4935,
+      0.4913,
+      0.499
+    ],
+    "sha256": "9fc9fcdd78950c815ed588d3ba2bddac4fa4fe97eaf0a7abb0a2c3531469a444",
+    "strip_sha256": "86a9db4f8b2400a692b728f6b467509894eda29e8f596f0dc1cf10f46633ccf8",
+    "changed_bounds": [
+      [
+        46,
+        33,
+        1671,
+        1546
+      ],
+      [
+        858,
+        507,
+        1681,
+        1477
+      ],
+      [
+        1411,
+        569,
+        1744,
+        1477
+      ]
+    ]
+  },
+  {
+    "name": "04-forms-inputs",
+    "scene": "forms-inputs",
+    "theme": "dark",
+    "accent": "blood-red",
+    "codec_name": "h264",
+    "width": 2400,
+    "height": 1600,
+    "avg_frame_rate": "60/1",
+    "nb_frames": "180",
+    "inspected_frames": [
+      0,
+      44,
+      89,
+      179
+    ],
+    "decoded_mae": [
+      0.4592,
+      0.457,
+      0.4587,
+      0.538
+    ],
+    "sha256": "1f6bb0522a9efd2036e64586e69c156e2c25b27e85075249ed43bfdc312fb3e8",
+    "strip_sha256": "fe6bcca92669a9cef33e89dffb46876cf9cc6e01d8fbb6956901dbce06fa0a81",
+    "changed_bounds": [
+      [
+        958,
+        503,
+        1705,
+        741
+      ],
+      [
+        970,
+        675,
+        1326,
+        939
+      ],
+      [
+        498,
+        436,
+        2352,
+        1597
+      ]
+    ]
+  },
+  {
+    "name": "05-navigation",
+    "scene": "navigation",
+    "theme": "dark",
+    "accent": "blood-red",
+    "codec_name": "h264",
+    "width": 2400,
+    "height": 1600,
+    "avg_frame_rate": "60/1",
+    "nb_frames": "180",
+    "inspected_frames": [
+      0,
+      44,
+      89,
+      179
+    ],
+    "decoded_mae": [
+      0.4417,
+      0.4397,
+      0.4569,
+      0.4601
+    ],
+    "sha256": "3fc78d6a1727434a6daccc9677dbb1ddec0d831729e9e7957b124ee99e1a61a5",
+    "strip_sha256": "230d3a7df3ea30a07b9ba4fa5c1678333c8dde5e267916429de17fa980353fe2",
+    "changed_bounds": [
+      [
+        1095,
+        432,
+        1762,
+        579
+      ],
+      [
+        498,
+        431,
+        2352,
+        1600
+      ],
+      [
+        498,
+        592,
+        2352,
+        1600
+      ]
+    ]
+  },
+  {
+    "name": "06-navigation-extras",
+    "scene": "navigation-extras",
+    "theme": "dark",
+    "accent": "blood-red",
+    "codec_name": "h264",
+    "width": 2400,
+    "height": 1600,
+    "avg_frame_rate": "60/1",
+    "nb_frames": "180",
+    "inspected_frames": [
+      0,
+      44,
+      89,
+      179
+    ],
+    "decoded_mae": [
+      0.4152,
+      0.4123,
+      0.4136,
+      0.4165
+    ],
+    "sha256": "9fbcaa344445a98c6c0c2bbb603ef416c87c6a024eae93836bc597f555aa64ac",
+    "strip_sha256": "0b5700a93f05760795cef7b7a120a90d5166f289822a66dcafb02ba39ebc77fb",
+    "changed_bounds": [
+      [
+        1174,
+        512,
+        1704,
+        712
+      ],
+      [
+        1174,
+        646,
+        1704,
+        849
+      ],
+      [
+        1147,
+        671,
+        1703,
+        849
+      ]
+    ]
+  },
+  {
+    "name": "07-overlays",
+    "scene": "overlays",
+    "theme": "dark",
+    "accent": "blood-red",
+    "codec_name": "h264",
+    "width": 2400,
+    "height": 1600,
+    "avg_frame_rate": "60/1",
+    "nb_frames": "180",
+    "inspected_frames": [
+      0,
+      44,
+      89,
+      179
+    ],
+    "decoded_mae": [
+      0.5786,
+      0.4827,
+      0.492,
+      0.5977
+    ],
+    "sha256": "636945d8efd6e70c4f5e9879386db7b977b9b4e934b0176ee3f09d622ad76bca",
+    "strip_sha256": "dd55d990d0c55939dcb1b1654dc5b8d81f314fdee65159410540831b36a5c95d",
+    "changed_bounds": [
+      [
+        0,
+        0,
+        2400,
+        1600
+      ],
+      [
+        0,
+        0,
+        2400,
+        1600
+      ],
+      [
+        0,
+        0,
+        2400,
+        1600
+      ]
+    ]
+  },
+  {
+    "name": "08-states-theme",
+    "scene": "states",
+    "theme": "dark",
+    "accent": "blood-red",
+    "codec_name": "h264",
+    "width": 2400,
+    "height": 1600,
+    "avg_frame_rate": "60/1",
+    "nb_frames": "180",
+    "inspected_frames": [
+      0,
+      44,
+      89,
+      179
+    ],
+    "decoded_mae": [
+      0.5775,
+      0.5547,
+      0.2357,
+      0.5469
+    ],
+    "sha256": "a5398c7e84989b8b554b7c64aa442aa2bd8126420b3484a855e0c5145bf66dd2",
+    "strip_sha256": "f9181143c0359b483bf87b54418cf27eeec20ad2d809777bf8ca32cb33be15b3",
+    "changed_bounds": [
+      [
+        24,
+        18,
+        1881,
+        1600
+      ],
+      [
+        0,
+        0,
+        2400,
+        1600
+      ],
+      [
+        0,
+        0,
+        2400,
+        1600
+      ]
+    ]
+  }
+]

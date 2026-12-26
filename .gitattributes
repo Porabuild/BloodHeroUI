@@ -8,6 +8,7 @@
 *.mp4 binary
 *.gz binary
 *.wasm binary
+*.woff2 binary
 *.json text eol=lf
 *.md text eol=lf
 *.txt text eol=lf

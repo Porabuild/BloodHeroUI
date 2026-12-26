@@ -12,9 +12,12 @@ def compare(panels, output):
     for label, file in panels:
         with Image.open(file) as im:
             sources.append((label, im.convert("RGB")))
-    width = sum(im.width for _, im in sources) + len(sources) - 1
     height = max(im.height for _, im in sources)
-    sheet = Image.new("RGB", (width, height + 40), "#454548")
+    # Keep labels readable on high-density captures without ever resizing a panel.
+    scale = 2 if height >= 1080 else 1
+    header = 40 * scale
+    width = sum(im.width for _, im in sources) + (len(sources) - 1) * scale
+    sheet = Image.new("RGB", (width, height + header), "#454548")
     draw = ImageDraw.Draw(sheet)
     fonts = [
         "/System/Library/Fonts/Supplemental/Arial Bold.ttf",
@@ -23,16 +26,16 @@ def compare(panels, output):
     ]
     for file in fonts:
         try:
-            font = ImageFont.truetype(file, 16)
+            font = ImageFont.truetype(file, 16 * scale)
             break
         except OSError:
-            font = ImageFont.load_default(size=16)
+            font = ImageFont.load_default(size=16 * scale)
     x = 0
     for label, im in sources:
-        draw.rectangle((x, 0, x + im.width - 1, 39), fill="#17171a")
-        draw.text((x + 14, 11), label, font=font, fill="#fafafa")
-        sheet.paste(im, (x, 40))
-        x += im.width + 1
+        draw.rectangle((x, 0, x + im.width - 1, header - 1), fill="#17171a")
+        draw.text((x + 14 * scale, 11 * scale), label, font=font, fill="#fafafa")
+        sheet.paste(im, (x, header))
+        x += im.width + scale
     output = Path(output)
     output.parent.mkdir(parents=True, exist_ok=True)
     sheet.save(output)

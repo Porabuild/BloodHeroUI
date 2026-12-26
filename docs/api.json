@@ -1,5 +1,5 @@
 {
-  "version": "0.1.0",
+  "version": "0.1.1",
   "components": [
     {
       "name": "Alert",
@@ -926,7 +926,7 @@
           "kind": "struct",
           "file": "packages/components/buttons/button.blood",
           "sig": "pub struct Button",
-          "doc": "HeroUI action configuration.",
+          "doc": "Button appearance, content and interaction state.",
           "declaration": "pub struct Button {\n    /// Optional visual preview, default Rest uses native interaction.\n    pub preview: hero.core.Interaction = .Rest\n    /// Adjacent sides to flatten. Defaults to a standalone button.\n    pub edge: ButtonEdge = .Alone\n    /// Visual hierarchy, default Primary.\n    pub variant: hero.core.Variant = .Primary\n    /// Solid role, default Accent. Danger variants select their own role.\n    pub color: hero.core.Color = .Accent\n    /// Control density, default Md.\n    pub size: hero.core.Size = .Md\n    /// Corner treatment, default Full.\n    pub radius: hero.core.Radius = .Full\n    /// Disable input and dim the action. Default false.\n    pub disabled: bool = false\n    /// Show a progress arc and block duplicate submissions. Default false.\n    pub pending: bool = false\n    /// Leading or trailing Lucide glyph, absent by default.\n    pub icon: Option<hero.theme.IconName> = .None\n    /// Place the icon after the label. Default false.\n    pub trailing: bool = false\n    /// Use the label as the accessible name only. Default false.\n    pub icon_only: bool = false\n    /// Stretch to the available width. Default false.\n    pub full_width: bool = false\n}",
           "methods": []
         },
@@ -1427,7 +1427,7 @@
           "kind": "struct",
           "file": "packages/components/buttons/button.blood",
           "sig": "pub struct Button",
-          "doc": "HeroUI action configuration.",
+          "doc": "Button appearance, content and interaction state.",
           "declaration": "pub struct Button {\n    /// Optional visual preview, default Rest uses native interaction.\n    pub preview: hero.core.Interaction = .Rest\n    /// Adjacent sides to flatten. Defaults to a standalone button.\n    pub edge: ButtonEdge = .Alone\n    /// Visual hierarchy, default Primary.\n    pub variant: hero.core.Variant = .Primary\n    /// Solid role, default Accent. Danger variants select their own role.\n    pub color: hero.core.Color = .Accent\n    /// Control density, default Md.\n    pub size: hero.core.Size = .Md\n    /// Corner treatment, default Full.\n    pub radius: hero.core.Radius = .Full\n    /// Disable input and dim the action. Default false.\n    pub disabled: bool = false\n    /// Show a progress arc and block duplicate submissions. Default false.\n    pub pending: bool = false\n    /// Leading or trailing Lucide glyph, absent by default.\n    pub icon: Option<hero.theme.IconName> = .None\n    /// Place the icon after the label. Default false.\n    pub trailing: bool = false\n    /// Use the label as the accessible name only. Default false.\n    pub icon_only: bool = false\n    /// Stretch to the available width. Default false.\n    pub full_width: bool = false\n}",
           "methods": []
         },

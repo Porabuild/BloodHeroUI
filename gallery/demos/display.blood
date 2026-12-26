@@ -198,7 +198,7 @@ priv fn demo_theme_preview(s: Model, mut v: ui.View<Msg>) {
         v.row("summary", ui.Box { align: .Center, gap: 8.0 }) { mut v =>
             v.col("intro", ui.Box { gap: 4.0 }) { mut v =>
                 hero.card_title(mut v, "Theme Studio Preview", t)
-                hero.card_description(mut v, if t.is_dark() { "Live HeroUI tokens · Dark" } else { "Live HeroUI tokens · Light" }, t)
+                hero.card_description(mut v, if t.is_dark() { "Theme preview · Dark" } else { "Theme preview · Light" }, t)
             }
             if !small {
                 hero.chip(mut v, "accent", "Accent", t, hero.Chip { color: .Accent, size: .Sm })

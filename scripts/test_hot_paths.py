@@ -198,6 +198,9 @@ class Regressions(unittest.TestCase):
         ):
             self.assertIn(gate, steps)
         self.assertIn('"--published"', steps)
+        pipeline = (ROOT / ".github/workflows/ci.yml").read_text()
+        self.assertIn("name: release-wasm", pipeline)
+        self.assertIn("node check_webgpu.mjs", pipeline)
         workflows = sorted((ROOT / ".github/workflows").glob("*.y*ml"))
         self.assertIn("ci.yml", [file.name for file in workflows])
         for file in workflows:

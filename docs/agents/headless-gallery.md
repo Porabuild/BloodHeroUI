@@ -6,7 +6,7 @@ For an external dependency, use the [hostless test](installation.md#hostless-int
 
 ## Scene registry
 
-The web gallery starts in Blood Red. Set `--accent blood-red` on a native capture to match it, or `?accent=default-blue` in the browser to match the original HeroUI palette. The other IDs are `emerald`, `rose`, `amber`, `violet` and `cyan`. A color explicitly selected by a visitor survives a theme switch.
+The web gallery starts in Blood Red. Set `--accent blood-red` on a native capture to match it, or `?accent=default-blue` in the browser to match the native blue preset. The other IDs are `emerald`, `rose`, `amber`, `violet` and `cyan`. A color explicitly selected by a visitor survives a theme switch.
 
 `--list-scenes` prints 182 names in reference order. There are 25 shell scenes across ten categories, 69 tiles, 18 interactive states and 70 focused stages. `rune-kit-interop` is the compatibility name for the Blood ui.kit page. Focused stages include `theme-preview`.
 
@@ -47,13 +47,16 @@ The website also uses an opaque sandbox with a dedicated MessagePort. Only a chi
 
 ## Website assets
 
-The site starts on Blood Red, including initial Wasm frames, code samples, example screenshots and recordings. When a visitor selects a different preset in the gallery, `bloodheroui:accent-changed` keeps the launch link in sync. The website staging script checks the declared preset and representative pixels, then records content hashes. Keep the unmodified HeroUI reference comparison separate.
+The site starts on Blood Red, including initial Wasm frames, code samples, example screenshots and recordings. When a visitor selects a different preset in the gallery, `bloodheroui:accent-changed` keeps the launch link in sync. The website staging script checks the declared preset and representative pixels, then records content hashes. Keep the unmodified reference comparison separate.
 
 ```sh
 python3 scripts/pixel_parity.py --bin ./gallery-app --out-dir artifacts/site --accent blood-red --jobs 2
 python3 scripts/capture_examples.py --out artifacts/examples --accent blood-red
 python3 scripts/record_parity_videos.py --bin ./gallery-app --out artifacts/clips --accent blood-red
-python3 scripts/stage_site.py --site ../porabuild-website --gallery artifacts/site --clips artifacts/clips --examples artifacts/examples --docs
+python3 scripts/record_parity_videos.py --bin ./gallery-app --out artifacts/clips-2x --accent blood-red --scale 2
+python3 scripts/stage_site.py --site ../porabuild-website --gallery artifacts/site --clips artifacts/clips --clips-2x artifacts/clips-2x --examples artifacts/examples --docs
 ```
 
 For production, download the verified GitHub release assets into an empty directory and run `npm run sync:bloodheroui-release -- /path/to/release` in the website checkout. Run `npm run check:bloodheroui -- --require-release` and `npm run build`. With the matching Playwright Chromium installed, `npm run smoke:bloodheroui` checks the live and fallback views.
+
+On a WebGPU-capable Mac, follow the WebKit pixel check in `docs/platforms.md`. To capture the website, start the production server on port 44188 or set `BLOODHEROUI_BASE_URL` to the deployed origin for this invocation. Run `npm run capture:bloodheroui` in the site checkout with Playwright WebKit installed. Each PNG in `outputs/bloodheroui-captures` is 2880×1800. Capture the page in each appearance and link the original files individually.

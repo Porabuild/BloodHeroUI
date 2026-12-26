@@ -1,8 +1,10 @@
-BloodHeroUI brings the HeroUI 3.2.7 component set to Blood 0.0.23. This release includes 69 typed components, 245 Lucide icons, four standalone examples, 182 gallery scenes and a zero-import WebAssembly build.
+For Blood 0.0.23. This release includes 69 typed components, 245 Lucide icons, four standalone examples, 182 gallery scenes and a zero-import WebAssembly build.
+
+Version 0.1.1 fixes missing layers on WebKit. The browser now packs system text into a reusable texture and draws it in the same WebGPU pass as its shapes. Large standalone previews also follow the displayed pixel density. The package manifests and the example Git pins use the same release version.
 
 - [Documentation and live gallery](https://porabuild.com/bloodheroui)
-- [Setup and runtime dependencies](https://github.com/Porabuild/BloodHeroUI/blob/v0.1.0/docs/platforms.md)
-- [Performance and frame timing methodology](https://github.com/Porabuild/BloodHeroUI/blob/v0.1.0/docs/performance.md)
+- [Setup and runtime dependencies](https://github.com/Porabuild/BloodHeroUI/blob/v0.1.1/docs/platforms.md)
+- [Performance and frame timing methodology](https://github.com/Porabuild/BloodHeroUI/blob/v0.1.1/docs/performance.md)
 - [Agent reference](https://porabuild.com/bloodheroui/llms.txt)
 
 Verify downloaded assets against `SHA256SUMS.txt`. The binaries are unsigned developer tools. Linux requires wgpu-native 29 and a Vulkan ICD. On macOS and Linux, make the verified file executable before launching it. Run the gallery with `--list-scenes` for the full registry or `--scene focused:button --theme dark --snap button.png` for a headless capture.

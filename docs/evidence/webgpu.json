@@ -1,0 +1,45 @@
+{
+  "webkit": "27.2",
+  "results": [
+    {
+      "mode": "light",
+      "scale": 1,
+      "ink": {
+        "title": 3617,
+        "action": 4803,
+        "metrics": 1557,
+        "sidebar": 976
+      }
+    },
+    {
+      "mode": "dark",
+      "scale": 1,
+      "ink": {
+        "title": 4444,
+        "action": 4974,
+        "metrics": 1151,
+        "sidebar": 1138
+      }
+    },
+    {
+      "mode": "light",
+      "scale": 2,
+      "ink": {
+        "title": 3745,
+        "action": 5031,
+        "metrics": 2665,
+        "sidebar": 1911
+      }
+    },
+    {
+      "mode": "dark",
+      "scale": 2,
+      "ink": {
+        "title": 4043,
+        "action": 5120,
+        "metrics": 1018,
+        "sidebar": 1985
+      }
+    }
+  ]
+}

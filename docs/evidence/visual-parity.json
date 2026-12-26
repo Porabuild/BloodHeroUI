@@ -12,19 +12,19 @@
         1200,
         800
       ],
-      "foreground": 428425,
+      "foreground": 425614,
       "reference_bounds": [
         0,
         10,
         1200,
         800
       ],
-      "mae": 11.152,
-      "foreground_mae": 21.7741,
-      "mask_iou": 0.6665,
+      "mae": 11.0348,
+      "foreground_mae": 21.6352,
+      "mask_iou": 0.6676,
       "identical": false,
-      "nodes": 161,
-      "semantics": 123,
+      "nodes": 160,
+      "semantics": 122,
       "moving": false
     },
     {
@@ -37,19 +37,19 @@
         1200,
         800
       ],
-      "foreground": 425309,
+      "foreground": 422552,
       "reference_bounds": [
         0,
         10,
         1200,
         800
       ],
-      "mae": 13.4849,
-      "foreground_mae": 26.2211,
-      "mask_iou": 0.6633,
+      "mae": 13.3658,
+      "foreground_mae": 26.0939,
+      "mask_iou": 0.6644,
       "identical": false,
-      "nodes": 161,
-      "semantics": 123,
+      "nodes": 160,
+      "semantics": 122,
       "moving": false
     },
     {
@@ -62,19 +62,19 @@
         1200,
         800
       ],
-      "foreground": 259242,
+      "foreground": 258398,
       "reference_bounds": [
         0,
         10,
         1200,
         800
       ],
-      "mae": 12.2461,
-      "foreground_mae": 32.6362,
-      "mask_iou": 0.5361,
+      "mae": 12.1967,
+      "foreground_mae": 32.5467,
+      "mask_iou": 0.5358,
       "identical": false,
-      "nodes": 270,
-      "semantics": 232,
+      "nodes": 269,
+      "semantics": 231,
       "moving": false
     },
     {
@@ -87,19 +87,19 @@
         1200,
         800
       ],
-      "foreground": 256656,
+      "foreground": 255758,
       "reference_bounds": [
         0,
         10,
         1200,
         800
       ],
-      "mae": 12.8548,
-      "foreground_mae": 33.9419,
-      "mask_iou": 0.5299,
+      "mae": 12.792,
+      "foreground_mae": 33.8191,
+      "mask_iou": 0.5293,
       "identical": false,
-      "nodes": 270,
-      "semantics": 232,
+      "nodes": 269,
+      "semantics": 231,
       "moving": false
     },
     {
@@ -112,19 +112,19 @@
         1200,
         800
       ],
-      "foreground": 329700,
+      "foreground": 328994,
       "reference_bounds": [
         0,
         10,
         1200,
         800
       ],
-      "mae": 9.6741,
-      "foreground_mae": 20.5831,
-      "mask_iou": 0.6007,
+      "mae": 9.6906,
+      "foreground_mae": 20.6355,
+      "mask_iou": 0.6004,
       "identical": false,
-      "nodes": 189,
-      "semantics": 167,
+      "nodes": 188,
+      "semantics": 166,
       "moving": false
     },
     {
@@ -137,19 +137,19 @@
         1200,
         800
       ],
-      "foreground": 326017,
+      "foreground": 325312,
       "reference_bounds": [
         0,
         10,
         1200,
         800
       ],
-      "mae": 10.3383,
-      "foreground_mae": 21.8717,
-      "mask_iou": 0.5943,
+      "mae": 10.3702,
+      "foreground_mae": 21.9545,
+      "mask_iou": 0.5938,
       "identical": false,
-      "nodes": 189,
-      "semantics": 167,
+      "nodes": 188,
+      "semantics": 166,
       "moving": false
     },
     {
@@ -162,19 +162,19 @@
         1200,
         800
       ],
-      "foreground": 259289,
+      "foreground": 257989,
       "reference_bounds": [
         0,
         10,
         1200,
         800
       ],
-      "mae": 11.8699,
-      "foreground_mae": 30.1264,
-      "mask_iou": 0.4917,
+      "mae": 11.8525,
+      "foreground_mae": 30.1566,
+      "mask_iou": 0.4919,
       "identical": false,
-      "nodes": 350,
-      "semantics": 292,
+      "nodes": 349,
+      "semantics": 291,
       "moving": true
     },
     {
@@ -187,19 +187,19 @@
         1200,
         800
       ],
-      "foreground": 256078,
+      "foreground": 254747,
       "reference_bounds": [
         0,
         10,
         1200,
         800
       ],
-      "mae": 12.3544,
-      "foreground_mae": 31.3028,
+      "mae": 12.3584,
+      "foreground_mae": 31.3872,
       "mask_iou": 0.4904,
       "identical": false,
-      "nodes": 350,
-      "semantics": 292,
+      "nodes": 349,
+      "semantics": 291,
       "moving": true
     },
     {
@@ -212,19 +212,19 @@
         1200,
         800
       ],
-      "foreground": 295248,
+      "foreground": 294540,
       "reference_bounds": [
         0,
         10,
         1200,
         800
       ],
-      "mae": 9.5013,
-      "foreground_mae": 21.1787,
-      "mask_iou": 0.4633,
+      "mae": 9.5143,
+      "foreground_mae": 21.2264,
+      "mask_iou": 0.4629,
       "identical": false,
-      "nodes": 268,
-      "semantics": 210,
+      "nodes": 267,
+      "semantics": 209,
       "moving": true
     },
     {
@@ -237,19 +237,19 @@
         1200,
         800
       ],
-      "foreground": 292475,
+      "foreground": 291769,
       "reference_bounds": [
         0,
         10,
         1200,
         800
       ],
-      "mae": 10.0817,
-      "foreground_mae": 22.5463,
-      "mask_iou": 0.4645,
+      "mae": 10.1071,
+      "foreground_mae": 22.6202,
+      "mask_iou": 0.4639,
       "identical": false,
-      "nodes": 268,
-      "semantics": 210,
+      "nodes": 267,
+      "semantics": 209,
       "moving": true
     },
     {
@@ -262,19 +262,19 @@
         1200,
         800
       ],
-      "foreground": 217111,
+      "foreground": 216404,
       "reference_bounds": [
         0,
         10,
         1200,
         800
       ],
-      "mae": 10.8082,
-      "foreground_mae": 34.1357,
-      "mask_iou": 0.5518,
+      "mae": 10.8808,
+      "foreground_mae": 34.4079,
+      "mask_iou": 0.5514,
       "identical": false,
-      "nodes": 348,
-      "semantics": 261,
+      "nodes": 347,
+      "semantics": 260,
       "moving": true
     },
     {
@@ -287,19 +287,19 @@
         1200,
         800
       ],
-      "foreground": 214950,
+      "foreground": 214251,
       "reference_bounds": [
         0,
         10,
         1200,
         800
       ],
-      "mae": 11.7686,
-      "foreground_mae": 36.4066,
-      "mask_iou": 0.5419,
+      "mae": 11.8601,
+      "foreground_mae": 36.7281,
+      "mask_iou": 0.5412,
       "identical": false,
-      "nodes": 348,
-      "semantics": 261,
+      "nodes": 347,
+      "semantics": 260,
       "moving": true
     },
     {
@@ -312,19 +312,19 @@
         1200,
         800
       ],
-      "foreground": 215397,
+      "foreground": 214484,
       "reference_bounds": [
         0,
         10,
         1200,
         800
       ],
-      "mae": 9.0598,
-      "foreground_mae": 30.0112,
-      "mask_iou": 0.5536,
+      "mae": 9.0428,
+      "foreground_mae": 30.0105,
+      "mask_iou": 0.5534,
       "identical": false,
-      "nodes": 211,
-      "semantics": 170,
+      "nodes": 210,
+      "semantics": 169,
       "moving": false
     },
     {
@@ -337,19 +337,19 @@
         1200,
         800
       ],
-      "foreground": 214388,
+      "foreground": 213468,
       "reference_bounds": [
         0,
         10,
         1200,
         800
       ],
-      "mae": 9.7958,
-      "foreground_mae": 32.2809,
-      "mask_iou": 0.5494,
+      "mae": 9.7897,
+      "foreground_mae": 32.315,
+      "mask_iou": 0.5488,
       "identical": false,
-      "nodes": 211,
-      "semantics": 170,
+      "nodes": 210,
+      "semantics": 169,
       "moving": false
     },
     {
@@ -362,19 +362,19 @@
         1200,
         800
       ],
-      "foreground": 224726,
+      "foreground": 224022,
       "reference_bounds": [
         0,
         10,
         1200,
         800
       ],
-      "mae": 8.2159,
-      "foreground_mae": 27.07,
-      "mask_iou": 0.5516,
+      "mae": 8.3019,
+      "foreground_mae": 27.3893,
+      "mask_iou": 0.5512,
       "identical": false,
-      "nodes": 192,
-      "semantics": 143,
+      "nodes": 191,
+      "semantics": 142,
       "moving": true
     },
     {
@@ -387,19 +387,19 @@
         1200,
         800
       ],
-      "foreground": 226955,
+      "foreground": 226285,
       "reference_bounds": [
         0,
         10,
         1200,
         800
       ],
-      "mae": 9.1575,
-      "foreground_mae": 29.3474,
-      "mask_iou": 0.5395,
+      "mae": 9.2633,
+      "foreground_mae": 29.7181,
+      "mask_iou": 0.5389,
       "identical": false,
-      "nodes": 192,
-      "semantics": 143,
+      "nodes": 191,
+      "semantics": 142,
       "moving": true
     },
     {
@@ -412,19 +412,19 @@
         1200,
         800
       ],
-      "foreground": 507001,
+      "foreground": 506223,
       "reference_bounds": [
         0,
         10,
         1200,
         800
       ],
-      "mae": 5.2131,
-      "foreground_mae": 8.8525,
-      "mask_iou": 0.8766,
+      "mae": 5.265,
+      "foreground_mae": 8.9479,
+      "mask_iou": 0.8767,
       "identical": false,
-      "nodes": 130,
-      "semantics": 103,
+      "nodes": 129,
+      "semantics": 102,
       "moving": false
     },
     {
@@ -437,19 +437,19 @@
         1200,
         800
       ],
-      "foreground": 506073,
+      "foreground": 505329,
       "reference_bounds": [
         0,
         10,
         1200,
         800
       ],
-      "mae": 6.0562,
-      "foreground_mae": 10.254,
+      "mae": 6.128,
+      "foreground_mae": 10.3828,
       "mask_iou": 0.8734,
       "identical": false,
-      "nodes": 130,
-      "semantics": 103,
+      "nodes": 129,
+      "semantics": 102,
       "moving": false
     },
     {
@@ -462,19 +462,19 @@
         1200,
         800
       ],
-      "foreground": 290081,
+      "foreground": 289376,
       "reference_bounds": [
         0,
         10,
         1200,
         800
       ],
-      "mae": 24.5038,
-      "foreground_mae": 59.3328,
-      "mask_iou": 0.4716,
+      "mae": 24.5499,
+      "foreground_mae": 59.5007,
+      "mask_iou": 0.4712,
       "identical": false,
-      "nodes": 224,
-      "semantics": 127,
+      "nodes": 223,
+      "semantics": 126,
       "moving": false
     },
     {
@@ -487,19 +487,19 @@
         1200,
         800
       ],
-      "foreground": 284713,
+      "foreground": 284017,
       "reference_bounds": [
         0,
         10,
         1200,
         800
       ],
-      "mae": 18.3641,
-      "foreground_mae": 44.415,
-      "mask_iou": 0.4714,
+      "mae": 18.4274,
+      "foreground_mae": 44.6036,
+      "mask_iou": 0.4709,
       "identical": false,
-      "nodes": 224,
-      "semantics": 127,
+      "nodes": 223,
+      "semantics": 126,
       "moving": false
     },
     {
@@ -512,19 +512,19 @@
         1200,
         800
       ],
-      "foreground": 228980,
+      "foreground": 228272,
       "reference_bounds": [
         0,
         10,
         1200,
         800
       ],
-      "mae": 8.7189,
-      "foreground_mae": 27.034,
-      "mask_iou": 0.5162,
+      "mae": 8.7219,
+      "foreground_mae": 27.0765,
+      "mask_iou": 0.5157,
       "identical": false,
-      "nodes": 378,
-      "semantics": 341,
+      "nodes": 377,
+      "semantics": 340,
       "moving": false
     },
     {
@@ -537,19 +537,19 @@
         1200,
         800
       ],
-      "foreground": 226041,
+      "foreground": 225358,
       "reference_bounds": [
         0,
         10,
         1200,
         800
       ],
-      "mae": 9.6918,
-      "foreground_mae": 29.7381,
-      "mask_iou": 0.5107,
+      "mae": 9.7131,
+      "foreground_mae": 29.8338,
+      "mask_iou": 0.51,
       "identical": false,
-      "nodes": 378,
-      "semantics": 341,
+      "nodes": 377,
+      "semantics": 340,
       "moving": false
     },
     {
@@ -562,19 +562,19 @@
         1200,
         800
       ],
-      "foreground": 373879,
+      "foreground": 373018,
       "reference_bounds": [
         0,
         10,
         1200,
         800
       ],
-      "mae": 11.0171,
-      "foreground_mae": 23.8217,
-      "mask_iou": 0.451,
+      "mae": 11.139,
+      "foreground_mae": 24.1104,
+      "mask_iou": 0.4505,
       "identical": false,
-      "nodes": 136,
-      "semantics": 108,
+      "nodes": 135,
+      "semantics": 107,
       "moving": false
     },
     {
@@ -587,19 +587,19 @@
         1200,
         800
       ],
-      "foreground": 367553,
+      "foreground": 366648,
       "reference_bounds": [
         0,
         10,
         1200,
         800
       ],
-      "mae": 13.043,
-      "foreground_mae": 28.1385,
-      "mask_iou": 0.4553,
+      "mae": 13.1722,
+      "foreground_mae": 28.4446,
+      "mask_iou": 0.4546,
       "identical": false,
-      "nodes": 136,
-      "semantics": 108,
+      "nodes": 135,
+      "semantics": 107,
       "moving": false
     },
     {
@@ -612,19 +612,19 @@
         1200,
         800
       ],
-      "foreground": 263555,
+      "foreground": 262750,
       "reference_bounds": [
         0,
         10,
         1200,
         800
       ],
-      "mae": 11.006,
-      "foreground_mae": 32.2545,
-      "mask_iou": 0.4831,
+      "mae": 10.9964,
+      "foreground_mae": 32.273,
+      "mask_iou": 0.4827,
       "identical": false,
-      "nodes": 297,
-      "semantics": 206,
+      "nodes": 296,
+      "semantics": 205,
       "moving": true
     },
     {
@@ -637,19 +637,19 @@
         1200,
         800
       ],
-      "foreground": 259887,
+      "foreground": 259015,
       "reference_bounds": [
         0,
         10,
         1200,
         800
       ],
-      "mae": 12.1722,
-      "foreground_mae": 35.7054,
-      "mask_iou": 0.49,
+      "mae": 12.1531,
+      "foreground_mae": 35.7024,
+      "mask_iou": 0.4895,
       "identical": false,
-      "nodes": 297,
-      "semantics": 206,
+      "nodes": 296,
+      "semantics": 205,
       "moving": true
     },
     {
@@ -662,19 +662,19 @@
         1200,
         800
       ],
-      "foreground": 401175,
+      "foreground": 400428,
       "reference_bounds": [
         0,
         10,
         1200,
         800
       ],
-      "mae": 12.6301,
-      "foreground_mae": 23.2781,
-      "mask_iou": 0.4881,
+      "mae": 12.6628,
+      "foreground_mae": 23.3536,
+      "mask_iou": 0.4876,
       "identical": false,
-      "nodes": 120,
-      "semantics": 87,
+      "nodes": 119,
+      "semantics": 86,
       "moving": false
     },
     {
@@ -687,19 +687,19 @@
         1200,
         800
       ],
-      "foreground": 397779,
+      "foreground": 397022,
       "reference_bounds": [
         0,
         10,
         1200,
         800
       ],
-      "mae": 16.9195,
-      "foreground_mae": 31.0522,
-      "mask_iou": 0.4842,
+      "mae": 16.9583,
+      "foreground_mae": 31.1423,
+      "mask_iou": 0.4836,
       "identical": false,
-      "nodes": 120,
-      "semantics": 87,
+      "nodes": 119,
+      "semantics": 86,
       "moving": false
     },
     {
@@ -712,18 +712,18 @@
         1200,
         800
       ],
-      "foreground": 387995,
+      "foreground": 385395,
       "reference_bounds": [
         0,
         0,
         1200,
         800
       ],
-      "mae": 7.6626,
-      "foreground_mae": 8.9634,
-      "mask_iou": 0.4091,
+      "mae": 7.6623,
+      "foreground_mae": 8.958,
+      "mask_iou": 0.4064,
       "identical": false,
-      "nodes": 156,
+      "nodes": 155,
       "semantics": 18,
       "moving": false
     },
@@ -737,18 +737,18 @@
         1200,
         800
       ],
-      "foreground": 959050,
+      "foreground": 959188,
       "reference_bounds": [
         0,
         0,
         1200,
         800
       ],
-      "mae": 19.4844,
-      "foreground_mae": 19.4802,
-      "mask_iou": 0.5661,
+      "mae": 19.2679,
+      "foreground_mae": 19.2635,
+      "mask_iou": 0.5662,
       "identical": false,
-      "nodes": 156,
+      "nodes": 155,
       "semantics": 18,
       "moving": false
     },
@@ -762,18 +762,18 @@
         1200,
         800
       ],
-      "foreground": 372220,
+      "foreground": 369598,
       "reference_bounds": [
         0,
         0,
         1200,
         800
       ],
-      "mae": 6.3679,
-      "foreground_mae": 7.3801,
-      "mask_iou": 0.3805,
+      "mae": 6.3733,
+      "foreground_mae": 7.3813,
+      "mask_iou": 0.3778,
       "identical": false,
-      "nodes": 153,
+      "nodes": 152,
       "semantics": 15,
       "moving": false
     },
@@ -787,18 +787,18 @@
         1200,
         800
       ],
-      "foreground": 959050,
+      "foreground": 959188,
       "reference_bounds": [
         0,
         0,
         1200,
         800
       ],
-      "mae": 18.7834,
-      "foreground_mae": 18.779,
-      "mask_iou": 0.5481,
+      "mae": 18.5738,
+      "foreground_mae": 18.5694,
+      "mask_iou": 0.5482,
       "identical": false,
-      "nodes": 153,
+      "nodes": 152,
       "semantics": 15,
       "moving": false
     },
@@ -812,18 +812,18 @@
         1200,
         800
       ],
-      "foreground": 539861,
+      "foreground": 537506,
       "reference_bounds": [
         0,
         0,
         1200,
         800
       ],
-      "mae": 6.1227,
-      "foreground_mae": 6.7981,
-      "mask_iou": 0.5729,
+      "mae": 6.138,
+      "foreground_mae": 6.8098,
+      "mask_iou": 0.5705,
       "identical": false,
-      "nodes": 159,
+      "nodes": 158,
       "semantics": 16,
       "moving": false
     },
@@ -837,18 +837,18 @@
         1200,
         800
       ],
-      "foreground": 959050,
+      "foreground": 959188,
       "reference_bounds": [
         0,
         0,
         1200,
         800
       ],
-      "mae": 14.9477,
-      "foreground_mae": 14.9429,
-      "mask_iou": 0.69,
+      "mae": 14.7656,
+      "foreground_mae": 14.7607,
+      "mask_iou": 0.6901,
       "identical": false,
-      "nodes": 159,
+      "nodes": 158,
       "semantics": 16,
       "moving": false
     },
@@ -862,18 +862,18 @@
         1200,
         800
       ],
-      "foreground": 365563,
+      "foreground": 364702,
       "reference_bounds": [
         0,
         10,
         1200,
         800
       ],
-      "mae": 11.9324,
-      "foreground_mae": 25.6464,
-      "mask_iou": 0.443,
+      "mae": 12.0668,
+      "foreground_mae": 25.9617,
+      "mask_iou": 0.4425,
       "identical": false,
-      "nodes": 142,
+      "nodes": 141,
       "semantics": 7,
       "moving": false
     },
@@ -887,18 +887,18 @@
         1200,
         800
       ],
-      "foreground": 359912,
+      "foreground": 359007,
       "reference_bounds": [
         0,
         10,
         1200,
         800
       ],
-      "mae": 13.9394,
-      "foreground_mae": 30.3266,
-      "mask_iou": 0.4467,
+      "mae": 14.0822,
+      "foreground_mae": 30.6664,
+      "mask_iou": 0.446,
       "identical": false,
-      "nodes": 142,
+      "nodes": 141,
       "semantics": 7,
       "moving": false
     },
@@ -912,19 +912,19 @@
         1200,
         800
       ],
-      "foreground": 375727,
+      "foreground": 374866,
       "reference_bounds": [
         0,
         10,
         1200,
         800
       ],
-      "mae": 11.996,
-      "foreground_mae": 25.5851,
-      "mask_iou": 0.453,
+      "mae": 12.118,
+      "foreground_mae": 25.872,
+      "mask_iou": 0.4525,
       "identical": false,
-      "nodes": 140,
-      "semantics": 112,
+      "nodes": 139,
+      "semantics": 111,
       "moving": false
     },
     {
@@ -937,19 +937,19 @@
         1200,
         800
       ],
-      "foreground": 368767,
+      "foreground": 367862,
       "reference_bounds": [
         0,
         10,
         1200,
         800
       ],
-      "mae": 14.0319,
-      "foreground_mae": 30.119,
-      "mask_iou": 0.4586,
+      "mae": 14.161,
+      "foreground_mae": 30.4254,
+      "mask_iou": 0.458,
       "identical": false,
-      "nodes": 140,
-      "semantics": 112,
+      "nodes": 139,
+      "semantics": 111,
       "moving": false
     },
     {
@@ -962,19 +962,19 @@
         1200,
         800
       ],
-      "foreground": 372835,
+      "foreground": 371974,
       "reference_bounds": [
         0,
         10,
         1200,
         800
       ],
-      "mae": 11.493,
-      "foreground_mae": 24.7821,
-      "mask_iou": 0.4463,
+      "mae": 11.6143,
+      "foreground_mae": 25.0718,
+      "mask_iou": 0.4459,
       "identical": false,
-      "nodes": 145,
-      "semantics": 117,
+      "nodes": 144,
+      "semantics": 116,
       "moving": false
     },
     {
@@ -987,19 +987,19 @@
         1200,
         800
       ],
-      "foreground": 365986,
+      "foreground": 365081,
       "reference_bounds": [
         0,
         10,
         1200,
         800
       ],
-      "mae": 13.619,
-      "foreground_mae": 29.6916,
-      "mask_iou": 0.4505,
+      "mae": 13.7484,
+      "foreground_mae": 30.0049,
+      "mask_iou": 0.45,
       "identical": false,
-      "nodes": 145,
-      "semantics": 117,
+      "nodes": 144,
+      "semantics": 116,
       "moving": false
     },
     {
@@ -1012,18 +1012,18 @@
         1200,
         800
       ],
-      "foreground": 364933,
+      "foreground": 364072,
       "reference_bounds": [
         0,
         10,
         1200,
         800
       ],
-      "mae": 10.9121,
-      "foreground_mae": 23.7092,
-      "mask_iou": 0.4343,
+      "mae": 11.0341,
+      "foreground_mae": 24.0003,
+      "mask_iou": 0.4338,
       "identical": false,
-      "nodes": 166,
+      "nodes": 165,
       "semantics": 25,
       "moving": false
     },
@@ -1037,18 +1037,18 @@
         1200,
         800
       ],
-      "foreground": 360204,
+      "foreground": 359299,
       "reference_bounds": [
         0,
         10,
         1200,
         800
       ],
-      "mae": 12.9106,
-      "foreground_mae": 28.4947,
-      "mask_iou": 0.4426,
+      "mae": 13.0398,
+      "foreground_mae": 28.8081,
+      "mask_iou": 0.4419,
       "identical": false,
-      "nodes": 166,
+      "nodes": 165,
       "semantics": 25,
       "moving": false
     },
@@ -1062,18 +1062,18 @@
         1200,
         800
       ],
-      "foreground": 368803,
+      "foreground": 367942,
       "reference_bounds": [
         0,
         10,
         1200,
         800
       ],
-      "mae": 11.2112,
-      "foreground_mae": 24.1642,
-      "mask_iou": 0.4612,
+      "mae": 11.3331,
+      "foreground_mae": 24.4538,
+      "mask_iou": 0.4608,
       "identical": false,
-      "nodes": 164,
+      "nodes": 163,
       "semantics": 23,
       "moving": false
     },
@@ -1087,18 +1087,18 @@
         1200,
         800
       ],
-      "foreground": 364061,
+      "foreground": 363156,
       "reference_bounds": [
         0,
         10,
         1200,
         800
       ],
-      "mae": 13.3003,
-      "foreground_mae": 28.7644,
-      "mask_iou": 0.4529,
+      "mae": 13.4298,
+      "foreground_mae": 29.0737,
+      "mask_iou": 0.4523,
       "identical": false,
-      "nodes": 164,
+      "nodes": 163,
       "semantics": 23,
       "moving": false
     },
@@ -1112,18 +1112,18 @@
         1200,
         800
       ],
-      "foreground": 355782,
+      "foreground": 354921,
       "reference_bounds": [
         0,
         10,
         1200,
         800
       ],
-      "mae": 11.1772,
-      "foreground_mae": 24.1861,
-      "mask_iou": 0.4557,
+      "mae": 11.2987,
+      "foreground_mae": 24.4755,
+      "mask_iou": 0.4553,
       "identical": false,
-      "nodes": 163,
+      "nodes": 162,
       "semantics": 23,
       "moving": false
     },
@@ -1137,18 +1137,18 @@
         1200,
         800
       ],
-      "foreground": 351044,
+      "foreground": 350139,
       "reference_bounds": [
         0,
         10,
         1200,
         800
       ],
-      "mae": 13.2567,
-      "foreground_mae": 28.7701,
-      "mask_iou": 0.4449,
+      "mae": 13.3856,
+      "foreground_mae": 29.0775,
+      "mask_iou": 0.4442,
       "identical": false,
-      "nodes": 163,
+      "nodes": 162,
       "semantics": 23,
       "moving": false
     },
@@ -1162,19 +1162,19 @@
         1200,
         800
       ],
-      "foreground": 356713,
+      "foreground": 355852,
       "reference_bounds": [
         0,
         10,
         1200,
         800
       ],
-      "mae": 11.5939,
-      "foreground_mae": 25.5188,
-      "mask_iou": 0.4793,
+      "mae": 11.7157,
+      "foreground_mae": 25.8158,
+      "mask_iou": 0.4789,
       "identical": false,
-      "nodes": 147,
-      "semantics": 116,
+      "nodes": 146,
+      "semantics": 115,
       "moving": false
     },
     {
@@ -1187,19 +1187,19 @@
         1200,
         800
       ],
-      "foreground": 351487,
+      "foreground": 350582,
       "reference_bounds": [
         0,
         10,
         1200,
         800
       ],
-      "mae": 13.5012,
-      "foreground_mae": 29.9715,
-      "mask_iou": 0.4727,
+      "mae": 13.6311,
+      "foreground_mae": 30.2912,
+      "mask_iou": 0.4721,
       "identical": false,
-      "nodes": 147,
-      "semantics": 116,
+      "nodes": 146,
+      "semantics": 115,
       "moving": false
     },
     {
@@ -1212,18 +1212,18 @@
         1200,
         800
       ],
-      "foreground": 488979,
+      "foreground": 486563,
       "reference_bounds": [
         0,
         0,
         1200,
         800
       ],
-      "mae": 14.099,
-      "foreground_mae": 16.3831,
-      "mask_iou": 0.527,
+      "mae": 14.0612,
+      "foreground_mae": 16.3356,
+      "mask_iou": 0.5246,
       "identical": false,
-      "nodes": 201,
+      "nodes": 200,
       "semantics": 54,
       "moving": false
     },
@@ -1237,18 +1237,18 @@
         1200,
         800
       ],
-      "foreground": 959091,
+      "foreground": 959226,
       "reference_bounds": [
         0,
         0,
         1200,
         800
       ],
-      "mae": 16.8632,
-      "foreground_mae": 16.8603,
-      "mask_iou": 0.6152,
+      "mae": 16.6466,
+      "foreground_mae": 16.6435,
+      "mask_iou": 0.6154,
       "identical": false,
-      "nodes": 201,
+      "nodes": 200,
       "semantics": 54,
       "moving": false
     },
@@ -1362,16 +1362,16 @@
         536,
         272
       ],
-      "foreground": 84759,
+      "foreground": 84739,
       "reference_bounds": [
         83,
         60,
         541,
         285
       ],
-      "mae": 5.0754,
-      "foreground_mae": 10.5224,
-      "mask_iou": 0.9113,
+      "mae": 5.0227,
+      "foreground_mae": 10.3932,
+      "mask_iou": 0.9108,
       "identical": false,
       "nodes": 22,
       "semantics": 15,
@@ -1387,16 +1387,16 @@
         536,
         272
       ],
-      "foreground": 85068,
+      "foreground": 85014,
       "reference_bounds": [
         88,
         60,
         536,
         273
       ],
-      "mae": 4.5173,
-      "foreground_mae": 11.8596,
-      "mask_iou": 0.9911,
+      "mae": 4.4469,
+      "foreground_mae": 11.6782,
+      "mask_iou": 0.991,
       "identical": false,
       "nodes": 22,
       "semantics": 15,
@@ -1612,16 +1612,16 @@
         357,
         199
       ],
-      "foreground": 3058,
+      "foreground": 3018,
       "reference_bounds": [
         267,
         163,
         357,
         198
       ],
-      "mae": 0.106,
-      "foreground_mae": 7.7946,
-      "mask_iou": 0.9556,
+      "mae": 0.1236,
+      "foreground_mae": 9.1149,
+      "mask_iou": 0.9476,
       "identical": false,
       "nodes": 4,
       "semantics": 4,
@@ -1637,16 +1637,16 @@
         357,
         199
       ],
-      "foreground": 3062,
+      "foreground": 3030,
       "reference_bounds": [
         267,
         163,
         357,
         198
       ],
-      "mae": 0.1357,
-      "foreground_mae": 9.9827,
-      "mask_iou": 0.9569,
+      "mae": 0.142,
+      "foreground_mae": 10.4638,
+      "mask_iou": 0.949,
       "identical": false,
       "nodes": 4,
       "semantics": 4,
@@ -1657,21 +1657,21 @@
       "theme": "light",
       "file": "tile-buttongroup-light.png",
       "bounds": [
-        214,
+        215,
         162,
-        410,
+        409,
         199
       ],
-      "foreground": 6968,
+      "foreground": 6894,
       "reference_bounds": [
         215,
         163,
         409,
         199
       ],
-      "mae": 0.4209,
-      "foreground_mae": 13.6026,
-      "mask_iou": 0.9679,
+      "mae": 0.3994,
+      "foreground_mae": 13.0027,
+      "mask_iou": 0.9714,
       "identical": false,
       "nodes": 9,
       "semantics": 7,
@@ -1682,21 +1682,21 @@
       "theme": "dark",
       "file": "tile-buttongroup-dark.png",
       "bounds": [
-        214,
+        215,
         162,
-        410,
+        409,
         199
       ],
-      "foreground": 6972,
+      "foreground": 6894,
       "reference_bounds": [
         215,
         163,
         409,
         199
       ],
-      "mae": 0.4271,
-      "foreground_mae": 13.7947,
-      "mask_iou": 0.9673,
+      "mae": 0.3798,
+      "foreground_mae": 12.3646,
+      "mask_iou": 0.9714,
       "identical": false,
       "nodes": 9,
       "semantics": 7,
@@ -2562,16 +2562,16 @@
         624,
         361
       ],
-      "foreground": 136955,
+      "foreground": 136975,
       "reference_bounds": [
         239,
         0,
         624,
         361
       ],
-      "mae": 2.3184,
-      "foreground_mae": 3.0864,
-      "mask_iou": 0.9866,
+      "mae": 2.2619,
+      "foreground_mae": 2.9947,
+      "mask_iou": 0.9868,
       "identical": false,
       "nodes": 19,
       "semantics": 14,
@@ -2594,8 +2594,8 @@
         624,
         361
       ],
-      "mae": 2.19,
-      "foreground_mae": 3.5985,
+      "mae": 2.1336,
+      "foreground_mae": 3.5059,
       "mask_iou": 0.9993,
       "identical": false,
       "nodes": 19,
@@ -2658,20 +2658,20 @@
       "file": "tile-fieldset-light.png",
       "bounds": [
         184,
-        68,
+        69,
         440,
         299
       ],
-      "foreground": 24030,
+      "foreground": 23920,
       "reference_bounds": [
         183,
         64,
         441,
         303
       ],
-      "mae": 2.3093,
-      "foreground_mae": 19.015,
-      "mask_iou": 0.8309,
+      "mae": 2.1931,
+      "foreground_mae": 18.1062,
+      "mask_iou": 0.8332,
       "identical": false,
       "nodes": 20,
       "semantics": 20,
@@ -2683,20 +2683,20 @@
       "file": "tile-fieldset-dark.png",
       "bounds": [
         184,
-        68,
+        69,
         440,
         299
       ],
-      "foreground": 24793,
+      "foreground": 24668,
       "reference_bounds": [
         184,
         64,
         440,
         303
       ],
-      "mae": 2.8132,
-      "foreground_mae": 24.0927,
-      "mask_iou": 0.8744,
+      "mae": 2.6864,
+      "foreground_mae": 23.0946,
+      "mask_iou": 0.8769,
       "identical": false,
       "nodes": 20,
       "semantics": 20,
@@ -2712,16 +2712,16 @@
         427,
         292
       ],
-      "foreground": 20510,
+      "foreground": 20472,
       "reference_bounds": [
         234,
         64,
         391,
         300
       ],
-      "mae": 4.2936,
-      "foreground_mae": 35.369,
-      "mask_iou": 0.4277,
+      "mae": 4.3061,
+      "foreground_mae": 35.4779,
+      "mask_iou": 0.4265,
       "identical": false,
       "nodes": 22,
       "semantics": 22,
@@ -2737,16 +2737,16 @@
         427,
         292
       ],
-      "foreground": 21189,
+      "foreground": 21152,
       "reference_bounds": [
         234,
         64,
         391,
         300
       ],
-      "mae": 5.7489,
-      "foreground_mae": 46.4304,
-      "mask_iou": 0.408,
+      "mae": 5.7536,
+      "foreground_mae": 46.4748,
+      "mask_iou": 0.4069,
       "identical": false,
       "nodes": 22,
       "semantics": 22,
@@ -2858,20 +2858,20 @@
       "file": "tile-inputotp-light.png",
       "bounds": [
         164,
-        117,
+        118,
         410,
         243
       ],
-      "foreground": 10895,
+      "foreground": 10817,
       "reference_bounds": [
         170,
         122,
         454,
         241
       ],
-      "mae": 1.9602,
-      "foreground_mae": 28.0238,
-      "mask_iou": 0.4525,
+      "mae": 1.8547,
+      "foreground_mae": 26.6813,
+      "mask_iou": 0.4573,
       "identical": false,
       "nodes": 17,
       "semantics": 10,
@@ -2883,20 +2883,20 @@
       "file": "tile-inputotp-dark.png",
       "bounds": [
         164,
-        117,
+        118,
         410,
         243
       ],
-      "foreground": 11322,
+      "foreground": 11237,
       "reference_bounds": [
         171,
         121,
         453,
         241
       ],
-      "mae": 2.3998,
-      "foreground_mae": 34.8324,
-      "mask_iou": 0.4574,
+      "mae": 2.2836,
+      "foreground_mae": 33.3676,
+      "mask_iou": 0.4617,
       "identical": false,
       "nodes": 17,
       "semantics": 10,
@@ -3162,16 +3162,16 @@
         536,
         285
       ],
-      "foreground": 97016,
+      "foreground": 97001,
       "reference_bounds": [
         83,
         40,
         541,
         301
       ],
-      "mae": 5.8217,
-      "foreground_mae": 10.7435,
-      "mask_iou": 0.9023,
+      "mae": 5.8474,
+      "foreground_mae": 10.7968,
+      "mask_iou": 0.9021,
       "identical": false,
       "nodes": 25,
       "semantics": 17,
@@ -3187,16 +3187,16 @@
         536,
         285
       ],
-      "foreground": 97256,
+      "foreground": 97200,
       "reference_bounds": [
         88,
         40,
         536,
         289
       ],
-      "mae": 4.3044,
-      "foreground_mae": 9.6815,
-      "mask_iou": 0.9707,
+      "mae": 4.3028,
+      "foreground_mae": 9.6816,
+      "mask_iou": 0.9709,
       "identical": false,
       "nodes": 25,
       "semantics": 17,
@@ -5157,21 +5157,21 @@
       "theme": "light",
       "file": "state-button-variants-light.png",
       "bounds": [
-        39,
+        40,
         137,
-        585,
+        584,
         224
       ],
-      "foreground": 21436,
+      "foreground": 21257,
       "reference_bounds": [
         36,
         139,
         588,
         227
       ],
-      "mae": 3.2095,
-      "foreground_mae": 30.4933,
-      "mask_iou": 0.7834,
+      "mae": 3.2142,
+      "foreground_mae": 30.6362,
+      "mask_iou": 0.7815,
       "identical": false,
       "nodes": 29,
       "semantics": 27,
@@ -5182,21 +5182,21 @@
       "theme": "dark",
       "file": "state-button-variants-dark.png",
       "bounds": [
-        39,
+        40,
         137,
-        585,
+        584,
         224
       ],
-      "foreground": 21837,
+      "foreground": 21647,
       "reference_bounds": [
         36,
         139,
         588,
         227
       ],
-      "mae": 3.5176,
-      "foreground_mae": 33.0843,
-      "mask_iou": 0.7898,
+      "mae": 3.5095,
+      "foreground_mae": 33.1284,
+      "mask_iou": 0.7883,
       "identical": false,
       "nodes": 29,
       "semantics": 27,
@@ -5712,16 +5712,16 @@
         489,
         242
       ],
-      "foreground": 6277,
+      "foreground": 6203,
       "reference_bounds": [
         229,
         176,
         496,
         241
       ],
-      "mae": 2.0991,
-      "foreground_mae": 79.6459,
-      "mask_iou": 0.6778,
+      "mae": 2.0771,
+      "foreground_mae": 78.8498,
+      "mask_iou": 0.6694,
       "identical": false,
       "nodes": 5,
       "semantics": 5,
@@ -5737,16 +5737,16 @@
         489,
         242
       ],
-      "foreground": 6317,
+      "foreground": 6243,
       "reference_bounds": [
         229,
         176,
         496,
         241
       ],
-      "mae": 2.1072,
-      "foreground_mae": 79.7168,
-      "mask_iou": 0.6789,
+      "mae": 2.0692,
+      "foreground_mae": 78.319,
+      "mask_iou": 0.6706,
       "identical": false,
       "nodes": 5,
       "semantics": 5,
@@ -5957,21 +5957,21 @@
       "theme": "light",
       "file": "focused-button-light.png",
       "bounds": [
-        38,
+        39,
         152,
-        688,
+        687,
         267
       ],
-      "foreground": 31155,
+      "foreground": 30937,
       "reference_bounds": [
         31,
         150,
         695,
         267
       ],
-      "mae": 3.8202,
-      "foreground_mae": 32.2169,
-      "mask_iou": 0.7326,
+      "mae": 3.8297,
+      "foreground_mae": 32.3415,
+      "mask_iou": 0.7289,
       "identical": false,
       "nodes": 41,
       "semantics": 35,
@@ -5982,21 +5982,21 @@
       "theme": "dark",
       "file": "focused-button-dark.png",
       "bounds": [
-        38,
+        39,
         152,
-        688,
+        687,
         267
       ],
-      "foreground": 31641,
+      "foreground": 31420,
       "reference_bounds": [
         31,
         150,
         695,
         267
       ],
-      "mae": 4.4417,
-      "foreground_mae": 37.0907,
-      "mask_iou": 0.7396,
+      "mae": 4.4445,
+      "foreground_mae": 37.1603,
+      "mask_iou": 0.7357,
       "identical": false,
       "nodes": 41,
       "semantics": 35,
@@ -6119,8 +6119,8 @@
         564,
         290
       ],
-      "mae": 2.954,
-      "foreground_mae": 14.2219,
+      "mae": 2.9168,
+      "foreground_mae": 14.0417,
       "mask_iou": 0.9234,
       "identical": false,
       "nodes": 11,
@@ -6144,8 +6144,8 @@
         563,
         288
       ],
-      "mae": 2.9058,
-      "foreground_mae": 14.3015,
+      "mae": 2.8645,
+      "foreground_mae": 14.0982,
       "mask_iou": 0.9485,
       "identical": false,
       "nodes": 11,
@@ -6262,16 +6262,16 @@
         591,
         294
       ],
-      "foreground": 29970,
+      "foreground": 29104,
       "reference_bounds": [
         140,
         134,
         586,
         286
       ],
-      "mae": 6.6451,
-      "foreground_mae": 46.1531,
-      "mask_iou": 0.3784,
+      "mae": 6.6142,
+      "foreground_mae": 46.2426,
+      "mask_iou": 0.3677,
       "identical": false,
       "nodes": 61,
       "semantics": 58,
@@ -6287,16 +6287,16 @@
         591,
         294
       ],
-      "foreground": 31389,
+      "foreground": 30521,
       "reference_bounds": [
         140,
         134,
         586,
         286
       ],
-      "mae": 7.5068,
-      "foreground_mae": 51.125,
-      "mask_iou": 0.3865,
+      "mae": 7.4712,
+      "foreground_mae": 51.2142,
+      "mask_iou": 0.376,
       "identical": false,
       "nodes": 61,
       "semantics": 58,
@@ -6712,16 +6712,16 @@
         489,
         261
       ],
-      "foreground": 9431,
+      "foreground": 9337,
       "reference_bounds": [
         229,
         176,
         497,
         241
       ],
-      "mae": 3.8394,
-      "foreground_mae": 76.0351,
-      "mask_iou": 0.2332,
+      "mae": 3.8202,
+      "foreground_mae": 75.9345,
+      "mask_iou": 0.2317,
       "identical": false,
       "nodes": 9,
       "semantics": 7,
@@ -6737,16 +6737,16 @@
         489,
         261
       ],
-      "foreground": 9509,
+      "foreground": 9421,
       "reference_bounds": [
         229,
         176,
         497,
         241
       ],
-      "mae": 4.7514,
-      "foreground_mae": 93.6429,
-      "mask_iou": 0.2328,
+      "mae": 4.71,
+      "foreground_mae": 93.1339,
+      "mask_iou": 0.2311,
       "identical": false,
       "nodes": 9,
       "semantics": 7,
@@ -6962,16 +6962,16 @@
         489,
         265
       ],
-      "foreground": 11432,
+      "foreground": 11388,
       "reference_bounds": [
         229,
         154,
         496,
         263
       ],
-      "mae": 2.3509,
-      "foreground_mae": 53.586,
-      "mask_iou": 0.4743,
+      "mae": 2.3369,
+      "foreground_mae": 53.2753,
+      "mask_iou": 0.4712,
       "identical": false,
       "nodes": 10,
       "semantics": 10,
@@ -6987,16 +6987,16 @@
         489,
         265
       ],
-      "foreground": 11638,
+      "foreground": 11602,
       "reference_bounds": [
         229,
         154,
         496,
         263
       ],
-      "mae": 3.0586,
-      "foreground_mae": 68.6771,
-      "mask_iou": 0.4748,
+      "mae": 3.0358,
+      "foreground_mae": 68.1739,
+      "mask_iou": 0.4724,
       "identical": false,
       "nodes": 10,
       "semantics": 10,
@@ -7058,20 +7058,20 @@
       "file": "focused-fieldset-light.png",
       "bounds": [
         173,
-        82,
+        83,
         553,
         344
       ],
-      "foreground": 33776,
+      "foreground": 33659,
       "reference_bounds": [
         182,
         50,
         544,
         372
       ],
-      "mae": 6.1277,
-      "foreground_mae": 15.9562,
-      "mask_iou": 0.275,
+      "mae": 6.0389,
+      "foreground_mae": 15.724,
+      "mask_iou": 0.274,
       "identical": false,
       "nodes": 21,
       "semantics": 21,
@@ -7083,20 +7083,20 @@
       "file": "focused-fieldset-dark.png",
       "bounds": [
         173,
-        82,
+        83,
         553,
         344
       ],
-      "foreground": 34795,
+      "foreground": 34662,
       "reference_bounds": [
         183,
         49,
         543,
         371
       ],
-      "mae": 8.9687,
-      "foreground_mae": 23.2574,
-      "mask_iou": 0.281,
+      "mae": 8.8937,
+      "foreground_mae": 23.0636,
+      "mask_iou": 0.2799,
       "identical": false,
       "nodes": 21,
       "semantics": 21,
@@ -7112,16 +7112,16 @@
         523,
         331
       ],
-      "foreground": 28096,
+      "foreground": 28059,
       "reference_bounds": [
         142,
         106,
         584,
         318
       ],
-      "mae": 5.9991,
-      "foreground_mae": 31.5483,
-      "mask_iou": 0.2259,
+      "mae": 5.9947,
+      "foreground_mae": 31.5376,
+      "mask_iou": 0.2258,
       "identical": false,
       "nodes": 26,
       "semantics": 23,
@@ -7137,16 +7137,16 @@
         523,
         331
       ],
-      "foreground": 28912,
+      "foreground": 28875,
       "reference_bounds": [
         143,
         106,
         583,
         318
       ],
-      "mae": 8.131,
-      "foreground_mae": 43.8017,
-      "mask_iou": 0.2372,
+      "mae": 8.1182,
+      "foreground_mae": 43.7504,
+      "mask_iou": 0.237,
       "identical": false,
       "nodes": 26,
       "semantics": 23,
@@ -7358,20 +7358,20 @@
       "file": "focused-inputotp-light.png",
       "bounds": [
         215,
-        164,
+        165,
         461,
         262
       ],
-      "foreground": 10504,
+      "foreground": 10423,
       "reference_bounds": [
         228,
         172,
         498,
         251
       ],
-      "mae": 1.7841,
-      "foreground_mae": 34.3514,
-      "mask_iou": 0.3762,
+      "mae": 1.7138,
+      "foreground_mae": 33.13,
+      "mask_iou": 0.3769,
       "identical": false,
       "nodes": 16,
       "semantics": 7,
@@ -7383,20 +7383,20 @@
       "file": "focused-inputotp-dark.png",
       "bounds": [
         215,
-        164,
+        165,
         461,
         262
       ],
-      "foreground": 10780,
+      "foreground": 10709,
       "reference_bounds": [
         229,
         172,
         497,
         251
       ],
-      "mae": 2.1848,
-      "foreground_mae": 42.1076,
-      "mask_iou": 0.3556,
+      "mae": 2.1089,
+      "foreground_mae": 40.7997,
+      "mask_iou": 0.3563,
       "identical": false,
       "nodes": 16,
       "semantics": 7,
@@ -7562,15 +7562,15 @@
         553,
         358
       ],
-      "foreground": 87119,
+      "foreground": 87061,
       "reference_bounds": [
         183,
         41,
         539,
         389
       ],
-      "mae": 7.5315,
-      "foreground_mae": 25.2262,
+      "mae": 7.4858,
+      "foreground_mae": 25.0849,
       "mask_iou": 0.3142,
       "identical": false,
       "nodes": 23,
@@ -7587,15 +7587,15 @@
         553,
         358
       ],
-      "foreground": 87642,
+      "foreground": 87586,
       "reference_bounds": [
         183,
         41,
         539,
         389
       ],
-      "mae": 9.4189,
-      "foreground_mae": 31.4594,
+      "mae": 9.3716,
+      "foreground_mae": 31.3157,
       "mask_iou": 0.3161,
       "identical": false,
       "nodes": 23,
@@ -7662,16 +7662,16 @@
         489,
         242
       ],
-      "foreground": 5017,
+      "foreground": 4969,
       "reference_bounds": [
         229,
         176,
         496,
         241
       ],
-      "mae": 1.1142,
-      "foreground_mae": 49.7127,
-      "mask_iou": 0.6227,
+      "mae": 1.1207,
+      "foreground_mae": 50.0187,
+      "mask_iou": 0.6162,
       "identical": false,
       "nodes": 5,
       "semantics": 5,
@@ -7687,16 +7687,16 @@
         489,
         242
       ],
-      "foreground": 5057,
+      "foreground": 5007,
       "reference_bounds": [
         229,
         176,
         496,
         241
       ],
-      "mae": 1.217,
-      "foreground_mae": 54.1168,
-      "mask_iou": 0.6243,
+      "mae": 1.2246,
+      "foreground_mae": 54.4721,
+      "mask_iou": 0.6174,
       "identical": false,
       "nodes": 5,
       "semantics": 5,
@@ -7762,15 +7762,15 @@
         481,
         247
       ],
-      "foreground": 1776,
+      "foreground": 1733,
       "reference_bounds": [
         175,
         194,
         538,
         226
       ],
-      "mae": 0.8495,
-      "foreground_mae": 77.1036,
+      "mae": 0.8027,
+      "foreground_mae": 73.8084,
       "mask_iou": 0.0,
       "identical": false,
       "nodes": 23,
@@ -7787,15 +7787,15 @@
         481,
         247
       ],
-      "foreground": 1860,
+      "foreground": 1802,
       "reference_bounds": [
         175,
         194,
         538,
         226
       ],
-      "mae": 1.1229,
-      "foreground_mae": 97.726,
+      "mae": 1.0708,
+      "foreground_mae": 94.7642,
       "mask_iou": 0.0,
       "identical": false,
       "nodes": 23,
@@ -8662,16 +8662,16 @@
         555,
         252
       ],
-      "foreground": 31981,
+      "foreground": 32027,
       "reference_bounds": [
         152,
         168,
         574,
         254
       ],
-      "mae": 1.4929,
-      "foreground_mae": 12.4455,
-      "mask_iou": 0.8824,
+      "mae": 1.3333,
+      "foreground_mae": 11.0965,
+      "mask_iou": 0.8833,
       "identical": false,
       "nodes": 3,
       "semantics": 3,
@@ -8694,8 +8694,8 @@
         573,
         252
       ],
-      "mae": 1.737,
-      "foreground_mae": 15.052,
+      "mae": 1.5979,
+      "foreground_mae": 13.8462,
       "mask_iou": 0.9136,
       "identical": false,
       "nodes": 3,
@@ -8762,16 +8762,16 @@
         683,
         357
       ],
-      "foreground": 184459,
+      "foreground": 184491,
       "reference_bounds": [
         42,
         62,
         684,
         360
       ],
-      "mae": 6.6811,
-      "foreground_mae": 10.6351,
-      "mask_iou": 0.9514,
+      "mae": 6.5739,
+      "foreground_mae": 10.4633,
+      "mask_iou": 0.9515,
       "identical": false,
       "nodes": 43,
       "semantics": 37,
@@ -8794,8 +8794,8 @@
         683,
         358
       ],
-      "mae": 6.446,
-      "foreground_mae": 10.3997,
+      "mae": 6.3434,
+      "foreground_mae": 10.2342,
       "mask_iou": 0.993,
       "identical": false,
       "nodes": 43,
@@ -8857,21 +8857,21 @@
       "theme": "light",
       "file": "focused-toast-light.png",
       "bounds": [
-        165,
+        168,
         192,
-        561,
+        558,
         228
       ],
-      "foreground": 12934,
+      "foreground": 12750,
       "reference_bounds": [
         130,
         176,
         596,
         241
       ],
-      "mae": 5.7718,
-      "foreground_mae": 76.7231,
-      "mask_iou": 0.292,
+      "mae": 5.7428,
+      "foreground_mae": 76.5213,
+      "mask_iou": 0.287,
       "identical": false,
       "nodes": 9,
       "semantics": 9,
@@ -8882,21 +8882,21 @@
       "theme": "dark",
       "file": "focused-toast-dark.png",
       "bounds": [
-        165,
+        168,
         192,
-        561,
+        558,
         228
       ],
-      "foreground": 12956,
+      "foreground": 12766,
       "reference_bounds": [
         130,
         176,
         596,
         241
       ],
-      "mae": 6.7084,
-      "foreground_mae": 88.9864,
-      "mask_iou": 0.292,
+      "mae": 6.6765,
+      "foreground_mae": 88.7986,
+      "mask_iou": 0.2871,
       "identical": false,
       "nodes": 9,
       "semantics": 9,
@@ -9058,20 +9058,20 @@
       "file": "focused-typography-light.png",
       "bounds": [
         103,
-        93,
+        94,
         530,
         333
       ],
-      "foreground": 18937,
+      "foreground": 17960,
       "reference_bounds": [
         103,
         91,
         541,
         334
       ],
-      "mae": 7.5089,
-      "foreground_mae": 84.0156,
-      "mask_iou": 0.4949,
+      "mae": 8.0148,
+      "foreground_mae": 89.7761,
+      "mask_iou": 0.4607,
       "identical": false,
       "nodes": 14,
       "semantics": 14,
@@ -9083,20 +9083,20 @@
       "file": "focused-typography-dark.png",
       "bounds": [
         103,
-        93,
+        94,
         530,
         334
       ],
-      "foreground": 19479,
+      "foreground": 18547,
       "reference_bounds": [
         103,
         91,
         541,
         334
       ],
-      "mae": 9.0136,
-      "foreground_mae": 97.6855,
-      "mask_iou": 0.5155,
+      "mae": 9.6407,
+      "foreground_mae": 104.279,
+      "mask_iou": 0.4796,
       "identical": false,
       "nodes": 14,
       "semantics": 14,
@@ -9107,9 +9107,9 @@
   "groups": {
     "shell": {
       "captures": 50,
-      "median_mae": 11.8193,
-      "median_foreground_mae": 26.6275,
-      "median_mask_iou": 0.489,
+      "median_mae": 11.8563,
+      "median_foreground_mae": 26.5852,
+      "median_mask_iou": 0.4885,
       "identical": 0
     },
     "tile": {
@@ -9123,14 +9123,14 @@
       "captures": 36,
       "median_mae": 3.8338,
       "median_foreground_mae": 25.1429,
-      "median_mask_iou": 0.791,
+      "median_mask_iou": 0.7903,
       "identical": 0
     },
     "focused": {
       "captures": 140,
-      "median_mae": 2.1032,
+      "median_mae": 2.0821,
       "median_foreground_mae": 40.2269,
-      "median_mask_iou": 0.3765,
+      "median_mask_iou": 0.3719,
       "identical": 0
     }
   }

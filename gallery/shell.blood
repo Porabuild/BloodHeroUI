@@ -24,8 +24,8 @@ priv fn subtitle(i: u64) -> str {
         6 => "Pick dates, select ranges and step individual date and time segments."
         7 => "Open a panel, then press Escape to return to its trigger."
         8 => "Inspect interaction, validation and pending states."
-        9 => "BloodHeroUI and ui.kit share one application model and appearance."
-        _ => "Explore the native BloodHeroUI components and their interaction states."
+        9 => "Share one model between BloodHeroUI and ui.kit."
+        _ => "Try the components and interactions."
     }
 }
 
@@ -68,7 +68,7 @@ priv fn header(s: Model, mut v: ui.View<Msg>) {
         if usable >= 260.0 {
             v.col("brand", ui.Box { w: .Hug, gap: 3.0 }) { mut v =>
                 v.row("name", line(8.0)) { mut v =>
-                    hero.text(mut v, "product", "BloodHeroUI", t, hero.Text { face: ui.FACE_BOLD, size: 15.0 })
+                    hero.text(mut v, "product", "BloodHeroUI", t, hero.Text { face: ui.FACE_SEMIBOLD, size: 15.0 })
                     if wide { hero.chip(mut v, "section", NAMES[section(s)], t, hero.Chip { color: .Accent, size: .Sm }) }
                 }
                 if wide { note(mut v, "tagline", "Native GPU components for Blood", t) }
@@ -116,7 +116,6 @@ priv fn sidebar(s: Model, mut v: ui.View<Msg>) {
             hero.separator(mut v, "edge", .Horizontal, t)
             let name = if t.preset == .BloodRed { "blood red" } else { t.preset.name() }
             hero.text(mut v, "theme", "$name · ${t.appearance.name()}", t, hero.Text { face: ui.FACE_SEMIBOLD, size: 12.0 })
-            note(mut v, "version", "Blood 0.0.23  ·  HeroUI 3.2.7", t)
         }
     }
 }

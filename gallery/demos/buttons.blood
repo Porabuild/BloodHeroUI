@@ -131,8 +131,8 @@ priv fn demo_chip(s: Model, mut v: ui.View<Msg>) {
         }
         if focused(s) {
             v.row("extra", line(8.0)) { mut v =>
-                hero.chip(mut v, "version", "Blood 0.0.23", s.theme, hero.Chip { icon: .Some(.Terminal), color: .Accent })
-                hero.chip(mut v, "ui", "HeroUI v3", s.theme, hero.Chip { icon: .Some(.Layers), color: .Success })
+                hero.chip(mut v, "version", "Accessible", s.theme, hero.Chip { icon: .Some(.Terminal), color: .Accent })
+                hero.chip(mut v, "ui", "Native", s.theme, hero.Chip { icon: .Some(.Layers), color: .Success })
                 hero.chip(mut v, "oklch", "OKLCH", s.theme, hero.Chip { icon: .Some(.Palette), color: .Warning })
             }
         }

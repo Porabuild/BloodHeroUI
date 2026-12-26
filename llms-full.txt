@@ -1,13 +1,14 @@
 # BloodHeroUI
 
-HeroUI v3.2.7 for Blood 0.0.23. Use qualified names in the hero namespace.
+Use Blood 0.0.23 and qualified names in the hero namespace.
 Blood has no import statement. Desktop main provides ui.WindowHost.
 
 ## Start
 
 Save the manifest as package.blood and a program below as main.blood.
 Set entry to the example namespace followed by .main. Run blood pkg lock,
-blood check and blood run. On Linux, follow docs/platforms.md for the Clang
+blood load ., blood check, blood lint and blood run. On Linux, see
+docs/platforms.md for the Clang
 wrapper and wgpu-native prerequisites.
 
 Keep a stable key for each element. Read state in draw, emit messages to on,
@@ -25,9 +26,9 @@ Package {
     deps: [
         Dep { name: "ui", source: .Blood, allow_ffi: true, allow_callbacks: ["blood_ui_live_relayout_cb"] }
         Dep { name: "ui.app", source: .Blood, allow_ffi: true }
-        Dep { name: "hero.core", source: .Git { url: "https://github.com/Porabuild/BloodHeroUI.git", tag: "v0.1.0", path: "packages/core" } }
-        Dep { name: "hero.theme", source: .Git { url: "https://github.com/Porabuild/BloodHeroUI.git", tag: "v0.1.0", path: "packages/theme" } }
-        Dep { name: "hero", source: .Git { url: "https://github.com/Porabuild/BloodHeroUI.git", tag: "v0.1.0", path: "packages/components" } }
+        Dep { name: "hero.core", source: .Git { url: "https://github.com/Porabuild/BloodHeroUI.git", tag: "v0.1.1", path: "packages/core" } }
+        Dep { name: "hero.theme", source: .Git { url: "https://github.com/Porabuild/BloodHeroUI.git", tag: "v0.1.1", path: "packages/theme" } }
+        Dep { name: "hero", source: .Git { url: "https://github.com/Porabuild/BloodHeroUI.git", tag: "v0.1.1", path: "packages/components" } }
     ]
 }
 ```
@@ -2827,7 +2828,7 @@ pub enum Backdrop { Opaque, Blur, Transparent }
 
 ### hero.Button
 
-HeroUI action configuration.
+Button appearance, content and interaction state.
 
 ```text
 pub struct Button {
@@ -3315,7 +3316,7 @@ pub enum HoverEvent {
 
 ### hero.INVALID
 
-HeroUI validation mark on the semantic node.
+Field validation mark on the semantic node.
 
 ```text
 pub const INVALID: u8
@@ -5510,7 +5511,7 @@ pub fn heading<Msg>(mut v: ui.View<Msg>, key: str, value: str, t: hero.theme.The
 
 ### hero.heading_font
 
-Resolve the six HeroUI heading sizes and baseline pitches against the current type scale.
+Resolve the six heading sizes and baseline pitches against the current type scale.
 
 ```text
 pub fn heading_font(t: hero.theme.Theme, level: Heading) -> ui.Font
@@ -5646,7 +5647,7 @@ pub fn number_field<Msg>(mut v: ui.View<Msg>, key: str, name: str, s: NumberFiel
 
 ### hero.page
 
-Root background with the current HeroUI page color, including unused viewport space.
+Root background with the current page color, including unused viewport space.
 
 ```text
 pub fn page<Msg>(mut v: ui.View<Msg>, key: str, t: hero.theme.Theme, body: (mut ui.View<Msg>) -> ())
@@ -6608,7 +6609,7 @@ pub struct RoleColor {
 
 ### hero.theme.Theme
 
-Fully resolved HeroUI v3.2.7 tokens, borrowed by every component.
+Resolved theme tokens, borrowed by every component.
 
 ```text
 pub struct Theme {

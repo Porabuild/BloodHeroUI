@@ -1,7 +1,7 @@
 /// Form composition and native single-line editing.
 namespace hero
 
-/// HeroUI validation mark on the semantic node. This unused Blood 0.0.23 bit keeps the editor value intact.
+/// Field validation mark on the semantic node. This unused Blood 0.0.23 bit keeps the editor value intact.
 pub const INVALID: u8 = 64u8
 
 priv fn field_flags(disabled: bool, invalid: bool) -> u8 {

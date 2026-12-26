@@ -6,7 +6,11 @@ import { pathToFileURL } from "node:url";
 
 const dir = resolve(process.argv[2] ?? "dist/wasm32-web");
 const { openWindow } = await import(pathToFileURL(resolve(dir, "window.js")));
-const { EV, EDIT_OP, A11Y_ACT } = await import(pathToFileURL(resolve(dir, "abi.js")));
+const { TextLayout, paintLines } = await import(pathToFileURL(resolve(dir, "atlas.js")));
+const { frostOpacity } = await import(pathToFileURL(resolve(dir, "frost.js")));
+const { decodeHalf } = await import(pathToFileURL(resolve(dir, "render.js")));
+const { EV, EDIT_OP, A11Y_ACT, QUAD, QUAD_FROST, STRIDE } =
+  await import(pathToFileURL(resolve(dir, "abi.js")));
 const bytes = await readFile(resolve(dir,"surface.wasm"));
 const module = new WebAssembly.Module(bytes);
 assert.deepEqual(WebAssembly.Module.imports(module), []);
@@ -15,10 +19,14 @@ const scenes = [...(await readFile(new URL("../gallery/scenes.blood",import.meta
 assert.equal(new Set(scenes).size,182);
 let now = 0;
 const win = await openWindow(bytes, 726,420,false);
+function viewport(scene) {
+  if(scene.startsWith("focused:")) return [726,420];
+  return scene.includes(":") ? [624,361] : [1200,800];
+}
 function step(...args) { now += 16.66667; return win.step(now,...args); }
 function show(scene, dark=false) {
   assert.equal(win.configure({scene,dark,reset:true}),true,scene);
-  const [w,h] = scene.startsWith("focused:") ? [726,420] : scene.includes(":") ? [624,361] : [1200,800];
+  const [w,h] = viewport(scene);
   return step(EV.resize,0,w*16,h*16);
 }
 function dispatch(id,action) {
@@ -42,6 +50,8 @@ try {
   assert.equal(win.studio().accent,0xbe1835ff,"The first website frame must be Blood Red");
   assert.equal(JSON.parse(win.studio().document).preset,"BloodRed");
   let largest=0, controls=0, labels=0;
+  const atlas = new TextLayout();
+  let maxAtlas = 0;
   for (const scene of scenes) {
     for (const dark of [false,true]) {
       const f=show(scene,dark);
@@ -50,6 +60,34 @@ try {
       assert.equal(f.focusRGB,dark ? 0xd91e3e : 0xbe1835,scene);
       assert.equal(win.studio().accent,dark ? 0xd91e3eff : 0xbe1835ff,scene);
       assert.ok(f.count + f.strokeCount + f.runs.length > 0,scene);
+      const [width,height]=viewport(scene);
+      for (const scale of [1, 2, 3]) {
+        const w=width*scale,h=height*scale;
+        atlas.layout(f.runs,w,h,scale);
+        assert.ok(atlas.usedWidth<=8192 && atlas.usedHeight<=8192,scene);
+        maxAtlas=Math.max(maxAtlas,atlas.usedWidth*atlas.usedHeight);
+        assert.equal(atlas.layout(structuredClone(f.runs),w,h,scale),false,"Unchanged labels uploaded again "+scene);
+        let visible=0;
+        const byBand=new Map();
+        for(const [i,r] of f.runs.entries()) {
+          const offset=i*6;
+          if(!r.alpha)assert.equal(atlas.boxes[offset+2],0,"Transparent text in atlas "+scene);
+          if(!atlas.boxes[offset+2]) continue;
+          const [x,y,bw,bh,tx,ty]=atlas.boxes.slice(offset,offset+6);
+          assert.ok(x>=0 && y>=0 && x+bw<=w && y+bh<=h,scene);
+          assert.ok(tx>=0 && ty>=0 && tx+bw<=atlas.usedWidth && ty+bh<=atlas.usedHeight,scene);
+          const key=(r.overlay?256:0)+r.band;
+          assert.ok(atlas.counts[key]>0 && atlas.first[key]+atlas.counts[key]<=atlas.size,scene);
+          const index=(byBand.get(key)??0);
+          const start=(atlas.first[key]+index)*6;
+          assert.equal(atlas.instances[start+4],tx-x,scene);
+          assert.equal(atlas.instances[start+5],ty-y,scene);
+          byBand.set(key,index+1);
+          visible++;
+        }
+        assert.equal(atlas.size,visible,scene);
+        for(const [key,n] of byBand) assert.equal(atlas.counts[key],n,scene);
+      }
       assert.equal(f.quit,false,scene);
       for(const c of f.labels) {
         assert.ok(c.passive && (c.name || c.value),scene);
@@ -63,6 +101,34 @@ try {
       controls+=f.controls.length;
       labels+=f.runs.length;
     }
+  }
+  console.log(`Text packing verified at 1×, 2× and 3×. Largest used region ${maxAtlas} pixels`);
+  const panel=settle(show("alert-dialog-open"));
+  assert.equal(frostOpacity(panel,1200,800,decodeHalf),1);
+  const sample=panel.runs.find(r=>r.text.startsWith("This removes"));
+  assert.ok(sample);
+  const lines=[];
+  const ink={measureText:s=>({width:s.length*7}),fillText:(s,x,y)=>lines.push([s,x,y])};
+  paintLines(ink,sample,sample.x,sample.y+sample.h/2,2);
+  assert.equal(lines.length,2);
+  assert.equal(lines.map(g=>g[0]).join(" "),sample.text);
+  assert.ok(lines[0][2]<lines[1][2]);
+  const clipped=panel.quads.slice();
+  const data=new DataView(clipped.buffer,clipped.byteOffset,clipped.byteLength);
+  for(let i=0;i<panel.count;i++) {
+    const p=i*STRIDE.quad;
+    if(data.getUint32(p+QUAD.flags,true)&QUAD_FROST) data.setFloat32(p+QUAD.clip+8,80,true);
+  }
+  assert.equal(frostOpacity({...panel,quads:clipped},1200,800,decodeHalf),0);
+  assert.equal(frostOpacity(settle(show("tile:modal")),624,361,decodeHalf),0);
+  const cache=new TextLayout();
+  const wrap=[structuredClone(sample)];
+  assert.equal(cache.layout(wrap,1200,800,2),true);
+  assert.equal(cache.layout(structuredClone(wrap),1200,800,2),false);
+  for (const change of [{ink:"rgba(0,0,0,1)"},{text:"Edited"},{overlay:false},
+    {band:211},{radii:[1,2,3,4]},{bounds:[0,0,1,1]},{x:-0.125},{alpha:0}]) {
+    assert.equal(cache.layout([{...wrap[0],...change}],1200,800,2),true);
+    assert.equal(cache.layout(wrap,1200,800,2),true);
   }
   console.log(`Wasm: ${bytes.length} bytes, zero imports, 364 frames, ${controls} controls, ${labels} text runs, ${largest} bytes of linear memory`);
   assert.ok(settle(show("focused:typography")).labels.some(c=>c.role===5 && c.name.includes("Heading H2")));

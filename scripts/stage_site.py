@@ -17,6 +17,7 @@ from scenes import ROOT, SCENES
 FILES = (
     "index.html",
     "gallery.css",
+    "inter-latin.woff2",
     "bridge.js",
     "surface.wasm",
     "ui.wgsl",
@@ -25,6 +26,8 @@ FILES = (
     "editor.js",
     "window.js",
     "abi.js",
+    "atlas.js",
+    "frost.js",
     "trap.js",
     "NOTICE.txt",
     "bundle.json",
@@ -82,12 +85,42 @@ def directory_digest(folder, count):
     return digest.hexdigest()
 
 
+def stage_clips(source, destination, scale):
+    from record_parity_videos import SCENES as REPLAYS
+    from record_parity_videos import inspect
+
+    scripts = sorted((ROOT / "scripts/video_scripts").glob("*.json"))
+    expected = [(p.stem, scene) for p, scene in zip(scripts, REPLAYS, strict=True)]
+    clips = json.loads((source / "clips.json").read_text())
+    if [(c["name"], c["scene"]) for c in clips] != expected:
+        raise ValueError("Expected the eight gallery recordings in script order")
+    files = []
+    for clip in clips:
+        if clip.get("accent") != "blood-red":
+            raise ValueError("Use record_parity_videos.py --accent blood-red")
+        movie = source / (clip["name"] + ".mp4")
+        strip = movie.with_suffix(".png")
+        # Verify the MP4 against its four actual keyframes at the declared
+        # physical size before replacing any of this set's public files.
+        checked = inspect(movie, strip, 1200 * scale, 800 * scale)
+        if (
+            clip.get("sha256") != checked["sha256"]
+            or clip.get("strip_sha256") != checked["strip_sha256"]
+        ):
+            raise ValueError(f"Recording changed after verification: {clip['name']}")
+        files.extend([movie, strip])
+    for file in files:
+        copy(file, destination / file.name)
+    print(f"{len(clips)} recordings and contact strips at {scale}×")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--site", type=Path, required=True)
     parser.add_argument("--gallery", type=Path)
     parser.add_argument("--wasm", type=Path)
     parser.add_argument("--clips", type=Path)
+    parser.add_argument("--clips-2x", type=Path)
     parser.add_argument("--examples", type=Path)
     parser.add_argument("--docs", action="store_true")
     args = parser.parse_args()
@@ -129,23 +162,9 @@ def main():
                 copy(args.gallery / name, public / "snapshots" / name)
         print("364 native snapshots")
     if args.clips:
-        clips = json.loads((args.clips / "clips.json").read_text())
-        if len(clips) != 8:
-            raise ValueError("Expected eight recordings")
-        for c in clips:
-            if c.get("accent") != "blood-red":
-                raise ValueError("Use record_parity_videos.py --accent blood-red")
-            if (
-                hashlib.sha256(
-                    (args.clips / (c["name"] + ".mp4")).read_bytes()
-                ).hexdigest()
-                != c["sha256"]
-            ):
-                raise ValueError(f"Recording changed after verification: {c['name']}")
-            for suffix in ["mp4", "png"]:
-                name = c["name"] + "." + suffix
-                copy(args.clips / name, public / "motion" / name)
-        print("8 recordings and contact strips")
+        stage_clips(args.clips, public / "motion", 1)
+    if args.clips_2x:
+        stage_clips(args.clips_2x, public / "motion/2x", 2)
     if args.examples:
         report = json.loads((args.examples / "report.json").read_text())
         if report.get("accent") != "blood-red" or len(report.get("files", [])) != 36:
@@ -164,7 +183,7 @@ def main():
                 continue
             for path in args.examples.glob(example + "-*.png"):
                 copy(path, public / "examples" / path.name)
-    if args.gallery or args.examples or args.clips:
+    if args.gallery or args.examples or args.clips or args.clips_2x:
         manifest = app / "preview-hashes.json"
         hashes = json.loads(manifest.read_text()) if manifest.is_file() else {}
         hashes["accent"] = "blood-red"
@@ -172,6 +191,7 @@ def main():
             (args.gallery, "snapshots", 364),
             (args.examples, "examples", 36),
             (args.clips, "motion", 16),
+            (args.clips_2x, "motion/2x", 16),
         ]:
             if source:
                 hashes[folder] = directory_digest(public / folder, count)

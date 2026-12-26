@@ -5,7 +5,7 @@ description: Build and verify Blood desktop or WebAssembly views using BloodHero
 
 # BloodHeroUI
 
-Use this skill when the app depends on `hero` or the user requests HeroUI for Blood. The public namespace is `hero`. Blood resolves qualified names without imports. Use the consumer's toolchain and lockfile. The reference targets 0.0.23.
+Use this skill when the app depends on `hero` or the user requests BloodHeroUI. The public namespace is `hero`. Blood resolves qualified names without imports. Use the consumer's toolchain and lockfile. The reference targets 0.0.23.
 
 ## Establish the call shape
 

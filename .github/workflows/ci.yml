@@ -87,3 +87,37 @@ jobs:
           path: ${{ runner.temp }}/verified/release
           if-no-files-found: error
           retention-days: 7
+
+  browser:
+    name: WebKit WebGPU pixels
+    needs: verify
+    runs-on: macos-26
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "26"
+          package-manager-cache: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: release-wasm
+          path: ${{ runner.temp }}/packed
+      - name: Check the release archive in a real WebGPU browser
+        run: |
+          export PLAYWRIGHT_BROWSERS_PATH="$RUNNER_TEMP/web-drivers"
+          cp -R scripts/browser "$RUNNER_TEMP/browser"
+          cd "$RUNNER_TEMP/browser"
+          npm ci --ignore-scripts --no-audit
+          ./node_modules/.bin/playwright install webkit
+          mkdir web
+          tar -xzf "$RUNNER_TEMP/packed/wasm32-web.tar.gz" -C web
+          node check_webgpu.mjs web "$RUNNER_TEMP/frames" "$GITHUB_WORKSPACE/docs/api.json"
+      - name: Save WebKit renders
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: captures-webkit
+          path: ${{ runner.temp }}/frames
+          retention-days: 7

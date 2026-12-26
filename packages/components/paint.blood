@@ -76,7 +76,7 @@ priv fn elevated(t: hero.theme.Theme, c: hero.core.RgbaColor, radius: f32, overl
     }
 }
 
-/// Root background with the current HeroUI page color, including unused viewport space.
+/// Root background with the current page color, including unused viewport space.
 pub fn page<Msg>(mut v: ui.View<Msg>, key: str, t: hero.theme.Theme, body: (mut ui.View<Msg>) -> ()) {
     v.col(key, ui.Box { h: .Fill, align: .Center, justify: .Center, style: v.style(solid(t.background, 0.0)) }) { mut v => body(mut v) }
 }

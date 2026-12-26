@@ -5,7 +5,7 @@ namespace hero
 @derive(Copy, Eq)
 pub enum ButtonEdge { Alone, First, Middle, Last, Top, Bottom }
 
-/// HeroUI action configuration.
+/// Button appearance, content and interaction state.
 @derive(Copy)
 pub struct Button {
     /// Optional visual preview, default Rest uses native interaction.
@@ -80,7 +80,7 @@ pub fn button_with_target<Msg>(mut v: ui.View<Msg>, key: str, label: str, t: her
         .Bottom => .Some(ui.CornerRadii { bl: radius, br: radius })
     }
     let style = ui.Style {
-        font: font(size, if spec.variant == .Primary || spec.variant == .Danger { ui.FACE_SEMIBOLD } else { ui.FACE_MEDIUM })
+        font: font(size, ui.FACE_MEDIUM)
         pad: ui.Insets { left: if only { 0.0 } else if spec.trailing { padding } else { padding + space },
             right: if only { 0.0 } else if spec.trailing { padding + space } else { padding }, top: 0.0, bottom: 0.0 }
         color: .Some(if only { ui.Color.clear() } else { ink(fg) }), bg: .Some(ink(for_blend(bg, t.surface)))

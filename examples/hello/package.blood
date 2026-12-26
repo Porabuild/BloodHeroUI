@@ -1,5 +1,6 @@
 Package {
     name: "hello"
+    version: "0.1.1"
     entry: "hello.main"
     test_deps: [Dep { name: "hero.scene" }]
     deps: [

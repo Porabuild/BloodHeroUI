@@ -16,17 +16,18 @@ from installations import EXAMPLES, installation_guide, installations
 from scenes import CATALOG, ROOT, SCENES
 from snippets import example
 
-VERSION = "0.1.0"
+VERSION = "0.1.1"
 INTRO = """# BloodHeroUI
 
-HeroUI v3.2.7 for Blood 0.0.23. Use qualified names in the hero namespace.
+Use Blood 0.0.23 and qualified names in the hero namespace.
 Blood has no import statement. Desktop main provides ui.WindowHost.
 
 ## Start
 
 Save the manifest as package.blood and a program below as main.blood.
 Set entry to the example namespace followed by .main. Run blood pkg lock,
-blood check and blood run. On Linux, follow docs/platforms.md for the Clang
+blood load ., blood check, blood lint and blood run. On Linux, see
+docs/platforms.md for the Clang
 wrapper and wgpu-native prerequisites.
 
 Keep a stable key for each element. Read state in draw, emit messages to on,
@@ -244,7 +245,7 @@ def outputs(api, site):
         (ROOT / "README.md").read_text().split("```blood\n", 1)[1].split("\n```", 1)[0]
     )
     if manifest.count(f'tag: "v{VERSION}"') != 3:
-        raise ValueError("The README must pin the three direct HeroUI dependencies")
+        raise ValueError("The README must pin the three direct BloodHeroUI dependencies")
     setup = INTRO + "```blood\n" + manifest + "\n```\n\n"
     short = (
         setup
@@ -407,6 +408,21 @@ def compile_programs(programs, link):
 
 
 def main():
+    for package in ROOT.glob("**/package.blood"):
+        if package.relative_to(ROOT).parts[0] not in {
+            "packages",
+            "adapters",
+            "examples",
+            "gallery",
+            "benchmarks",
+            "checks",
+        }:
+            continue
+        if f'version: "{VERSION}"' not in package.read_text(encoding="utf-8"):
+            raise SystemExit(f"Release version drift in {package.relative_to(ROOT)}")
+    overview = (ROOT / "gallery/overview.blood").read_text(encoding="utf-8")
+    if f'"version", "v{VERSION}"' not in overview:
+        raise SystemExit("Gallery version does not match the installation manifests")
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--check", action="store_true")
     parser.add_argument(

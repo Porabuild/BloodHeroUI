@@ -106,6 +106,7 @@ def inspect(video, strip, w, h):
         inspected_frames=frames_at,
         decoded_mae=errors,
         sha256=hashlib.sha256(video.read_bytes()).hexdigest(),
+        strip_sha256=hashlib.sha256(strip.read_bytes()).hexdigest(),
         changed_bounds=changes,
     )
 
@@ -115,6 +116,13 @@ def main():
     parser.add_argument("--bin", type=Path, required=True)
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--theme", choices=["dark", "light"], default="dark")
+    parser.add_argument(
+        "--scale",
+        type=int,
+        choices=(1, 2),
+        default=1,
+        help="Native backing scale of the 1200×800 point gallery. Use 2 for 2400×1600.",
+    )
     parser.add_argument(
         "--accent",
         default="default-blue",
@@ -151,7 +159,7 @@ def main():
                     "--size",
                     "1200x800",
                     "--scale",
-                    "1",
+                    str(args.scale),
                     "--fps",
                     "60",
                     "--frames",
@@ -171,7 +179,7 @@ def main():
                 scene=scene,
                 theme=args.theme,
                 accent=args.accent,
-                **inspect(clip, strip, 1200, 800),
+                **inspect(clip, strip, 1200 * args.scale, 800 * args.scale),
             )
         )
     if not args.only:

@@ -47,6 +47,7 @@ def main():
         raise RuntimeError(f"Lint reported {lint['count']} findings")
     for tool in ("sync_lucide", "theme_tokens", "scenes"):
         script(tool + ".py", "--check")
+    script("sync_inter.py")
     script("test_hot_paths.py")
     script("coverage.py", "--check")
     script("verify_measurements.py")

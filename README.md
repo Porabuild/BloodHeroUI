@@ -2,27 +2,15 @@
 
 [Documentation](https://porabuild.com/bloodheroui) · [Component gallery](https://porabuild.com/bloodheroui/docs/components) · [Downloads](https://github.com/Porabuild/BloodHeroUI/releases) · [Agent reference](llms.txt)
 
-HeroUI v3.2.7 for [Blood](https://github.com/anomalyco/blood) 0.0.23. Use the same typed views on Metal, D3D12, Vulkan and the web. The workspace includes 66 HeroUI tiles, HeroIcon, HoverCard and CommandPalette, 245 Lucide icons, four examples and 182 gallery scenes.
+Build [Blood](https://github.com/anomalyco/blood) apps with 69 typed controls, 245 Lucide icons and shared themes across macOS, Windows, Linux and the web.
+
+## Start with an agent
+
+> Build [describe your app] in Blood with BloodHeroUI. Read https://porabuild.com/bloodheroui/llms.txt and use its package.blood example and hero.* APIs. Run the app and verify its main workflows.
+
+[Try the gallery](https://porabuild.com/bloodheroui/gallery/index.html) · [See the examples](https://porabuild.com/bloodheroui/docs/examples)
 
 ![Blood Red on Metal in light and dark modes](docs/images/gallery-appearances.png)
-
-## Run the gallery
-
-Use the matching Blood release and Clang 16 or newer. Keep the compiler store and package cache outside this directory. On Linux, follow [the platform setup](docs/platforms.md#linux-x86-64-and-arm64) first. Use the release builder there for the AT-SPI accessibility bridge and the X11 window lifetime fixes. It requires Clang 19+, wgpu-native 29, Wayland tooling, Cargo and Rust 1.89+.
-
-```sh
-export BLOOD_DB="$(mktemp -d)/store"
-blood pkg fetch
-blood load .
-blood build gallery.main -o blood-heroui-gallery
-./blood-heroui-gallery --list-scenes
-./blood-heroui-gallery --scene focused:button --theme dark --accent blood-red --snap button.png
-./blood-heroui-gallery --accent blood-red
-```
-
-Use `blood build hello.main`, `blood build form.main`, `blood build theme_switch.main` or `blood build workspace.main` for a standalone app. All accept the [same capture arguments](docs/agents/headless-gallery.md).
-
-For the optimized native release, use `python3 scripts/build_release.py gallery.main -o gallery-app`. The [platform instructions](docs/platforms.md) cover the D3D12 and Vulkan build dependencies. See the [rendering architecture](docs/architecture.md) and [frame timing results](docs/performance.md).
 
 ## Use the library
 
@@ -35,14 +23,14 @@ Package {
     deps: [
         Dep { name: "ui", source: .Blood, allow_ffi: true, allow_callbacks: ["blood_ui_live_relayout_cb"] }
         Dep { name: "ui.app", source: .Blood, allow_ffi: true }
-        Dep { name: "hero.core", source: .Git { url: "https://github.com/Porabuild/BloodHeroUI.git", tag: "v0.1.0", path: "packages/core" } }
-        Dep { name: "hero.theme", source: .Git { url: "https://github.com/Porabuild/BloodHeroUI.git", tag: "v0.1.0", path: "packages/theme" } }
-        Dep { name: "hero", source: .Git { url: "https://github.com/Porabuild/BloodHeroUI.git", tag: "v0.1.0", path: "packages/components" } }
+        Dep { name: "hero.core", source: .Git { url: "https://github.com/Porabuild/BloodHeroUI.git", tag: "v0.1.1", path: "packages/core" } }
+        Dep { name: "hero.theme", source: .Git { url: "https://github.com/Porabuild/BloodHeroUI.git", tag: "v0.1.1", path: "packages/theme" } }
+        Dep { name: "hero", source: .Git { url: "https://github.com/Porabuild/BloodHeroUI.git", tag: "v0.1.1", path: "packages/components" } }
     ]
 }
 ```
 
-Put this in `main.blood` and run `blood pkg lock` followed by `blood run`.
+Save this as `main.blood`. Run `blood pkg lock`, `blood load .`, `blood check`, `blood lint` and `blood run`.
 
 ```blood
 namespace sample_button
@@ -78,9 +66,27 @@ pub fn main() -> u8 {
 
 Blood resolves qualified names without import statements. `hero.core.Color` describes intent. `hero.core.RgbaColor` holds linear color values. `hero.ink` converts them for the GPU without a second transfer function.
 
-The website opens in Blood Red. Pass `--accent blood-red` for the same palette in the gallery and all four examples. Native `hero.theme.Theme.light()` and `hero.theme.Theme.dark()` keep HeroUI’s original blue. An explicit `?accent=default-blue` selects it in a web embed.
+The website opens in Blood Red. Pass `--accent blood-red` for the same palette in the gallery and all four examples. Native `hero.theme.Theme.light()` and `hero.theme.Theme.dark()` use the default blue. An explicit `?accent=default-blue` selects it in a web embed.
 
 For a pure library, a scene test, a capture-enabled app or a terminal pane, copy the corresponding [standalone manifest and example](docs/agents/installation.md). Blood checks both the permissions a downloaded package declares and the ones your application grants it.
+
+## Run the gallery
+
+Use the matching Blood release and Clang 16 or newer. Keep the compiler store and package cache outside this directory. On Linux, follow [the platform setup](docs/platforms.md#linux-x86-64-and-arm64) first. Use the release builder there for the AT-SPI accessibility bridge and the X11 window lifetime fixes. It requires Clang 19+, wgpu-native 29, Wayland tooling, Cargo and Rust 1.89+.
+
+```sh
+export BLOOD_DB="$(mktemp -d)/store"
+blood pkg fetch
+blood load .
+blood build gallery.main -o blood-heroui-gallery
+./blood-heroui-gallery --list-scenes
+./blood-heroui-gallery --scene focused:button --theme dark --accent blood-red --snap button.png
+./blood-heroui-gallery --accent blood-red
+```
+
+Use `blood build hello.main`, `blood build form.main`, `blood build theme_switch.main` or `blood build workspace.main` for a standalone app. All accept the [same capture arguments](docs/agents/headless-gallery.md).
+
+For the optimized native release, use `python3 scripts/build_release.py gallery.main -o gallery-app`. The [platform instructions](docs/platforms.md) cover the D3D12 and Vulkan build dependencies. See the [rendering architecture](docs/architecture.md) and [frame timing results](docs/performance.md).
 
 ## Packages
 

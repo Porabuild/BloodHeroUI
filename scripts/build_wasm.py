@@ -91,7 +91,18 @@ def adapt_window(src):
 
 
 def adapt_host(src):
-    # Use the public ABI. Do not fork the renderer, clock, pointer queue, text or IME algorithms.
+    src = replace(src, "font: 13px system-ui;", "font: 14px BloodInter,system-ui,sans-serif;")
+    # Keep Blood's public ABI, clock, pointer queue, text and IME algorithms.
+    src = replace(
+        src,
+        "    const nextS = Math.min(rawDpr || 1, 3)",
+        """    // A standalone tile may be magnified well beyond its logical
+    // size. Rasterize at the displayed density, including transform-only
+    // resizes. Keep within a 4K frame and the portable 2D texture limit.
+    const zoom = Math.max(1, (surface.getBoundingClientRect().width || 1) / (nextW || 1))
+    const nextS = Math.min((rawDpr || 1) * zoom, 8192 / Math.max(1, nextW, nextH),
+      Math.sqrt(8388608 / Math.max(1, nextW * nextH)))""",
+    )
     src = replace(
         src,
         "if (typeof document !== 'undefined' && document.getElementById('surface')) {\n  start().catch(fail)\n}",
@@ -101,6 +112,7 @@ def adapt_host(src):
         src,
         "    teardown.announce = announcer.announce",
         """    teardown.announce = announcer.announce
+    teardown.resize = resize
     teardown.studio = () => ui.studio()
     teardown.configure = options => {
       if (tornDown || ui.dead || !ui.configure(options)) return false
@@ -235,7 +247,162 @@ const keyCode = key => Object.hasOwn(navCodes, key) ? navCodes[key] : key === 'E
     )
 
 
+def gpu_text(src):
+    # Keep Blood's shape, clipping and layout code intact. The browser
+    # compositor must not read its own WebGPU presentation canvas between
+    # bands. Insert the text pipeline at the native band boundary instead.
+    src = (
+        "import { makeTextAtlas, paintLines } from './atlas.js'\n"
+        "import { frostOpacity, makeFrost } from './frost.js'\n" + src
+    )
+    src = replace(
+        src,
+        "      gpu.configure({ device, format, viewFormats: [target], alphaMode: 'premultiplied' })",
+        """      gpu.configure({ device, format, viewFormats: [target], alphaMode: 'premultiplied',
+        usage: GPUTextureUsage.RENDER_ATTACHMENT | GPUTextureUsage.TEXTURE_BINDING })""",
+    )
+    src = replace(
+        src,
+        "  const encodeLayers = (command, view, layers) => {",
+        "  const encodeLayers = (command, view, layers, loadOp = 'clear') => {",
+    )
+    src = replace(
+        src,
+        "      view, loadOp: 'clear', clearValue:",
+        "      view, loadOp, clearValue:",
+    )
+    src = replace(
+        src, "      bounds, radii, band,", "      bounds, radii, band, alpha,"
+    )
+    src = replace(
+        src,
+        "      const format = navigator.gpu.getPreferredCanvasFormat()",
+        """      device.addEventListener('uncapturederror', event => {
+        if (!destroyed) fail(Error('WebGPU: ' + event.error.message))
+      })
+      const format = navigator.gpu.getPreferredCanvasFormat()""",
+    )
+    src = replace(
+        src,
+        "  const allocate = (size, usage) => device.createBuffer",
+        "  const [text, frost] = await Promise.all([makeTextAtlas(device, format, paintRun), makeFrost(device, format)])\n"
+        "  const allocate = (size, usage) => device.createBuffer",
+    )
+    src = replace(
+        src,
+        "    try { uniforms.destroy?.() } catch {}",
+        "    text.destroy()\n    frost.release()\n    try { uniforms.destroy?.() } catch {}",
+    )
+    src = replace(
+        src,
+        "  return { prepare, encodeLayers, submitLayers, destroy }",
+        "  return { prepare, encodeLayers, submitLayers, text, frost, destroy }",
+    )
+    src = replace(
+        src,
+        """      if (!layer.qTotal && !layer.sTotal) continue
+      const max = Math.max(layer.qMax, layer.sMax)""",
+        """      const max = Math.max(layer.qMax, layer.sMax, text.plan.max[layer.plane])""",
+    )
+    src = replace(
+        src,
+        "        if (sn > 0) queue('stroke', layer.sFirst ? layer.sFirst[b] : layer.sBase, sn)",
+        """        if (sn > 0) queue('stroke', layer.sFirst ? layer.sFirst[b] : layer.sBase, sn)
+        const key = layer.plane * 256 + b
+        if (text.plan.counts[key]) {
+          flush()
+          text.draw(pass, key)
+          activeKind = null
+        }""",
+    )
+    src = replace(
+        src,
+        "        const makeLayer = wantOverlay => ({",
+        """        const makeLayer = wantOverlay => ({
+          plane: wantOverlay ? 1 : 0,""",
+    )
+    a = src.index("        const baseShapes = part.baseCount")
+    b = src.index("        const makeLayer = wantOverlay", a)
+    src = src[:a] + src[b:]
+    a = src.index("        // When a shape in a higher band")
+    b = src.index("      const destroy = () =>", a)
+    return (
+        src[:a]
+        + """        const mixed = showShapes && showLabels && !!baseInk
+        passApi.text.prepare(mixed ? frame.runs : [], back.width, back.height, scale)
+        const baseView = gpu.getCurrentTexture().createView({ format: target })
+        const command = device.createCommandEncoder()
+        // Blend on the linear render target. A second canvas is required
+        // only when HTML editors or embedded surfaces live between layers.
+        const hasOv = ovLayer.qTotal + ovLayer.sTotal > 0 || passApi.text.plan.max[1] >= 0
+        const split = overlayGpu && hasOv && (
+          frame.controls.some(c => c.role === ROLE.textField && !c.overlay) ||
+          frame.surfaces.some(s => s.visible && !s.overlay))
+        const strength = !split && ovLayer.qTotal ? frostOpacity(frame, w, h, decodeHalf) : 0
+        if (strength) {
+          passApi.encodeLayers(command, baseView, [baseLayer])
+          passApi.frost.encode(command, baseView, w, h, strength)
+          passApi.encodeLayers(command, baseView, [ovLayer], 'load')
+        } else if (split) {
+          passApi.encodeLayers(command, baseView, [baseLayer])
+        } else {
+          passApi.encodeLayers(command, baseView, [baseLayer, ovLayer])
+        }
+        if (split || overlayDirty) {
+          const ovView = overlayGpu.getCurrentTexture().createView({ format: target })
+          passApi.encodeLayers(command, ovView, split ? [ovLayer] : [])
+        }
+        overlayDirty = !!split
+        device.queue.submit([command.finish()])
+        if (!strength && frame.wakeup.kind !== 'now') passApi.frost.release()
+        // The labels-only inspector still uses Blood's original Canvas painter.
+        if (!mixed || inkDirty) {
+          const runs = mixed ? [] : frame.runs
+          if (baseInk) labels(baseInk, runs, w, h, scale, overlayGpu ? 'base' : 'all', true)
+          if (overlayInk) labels(overlayInk, runs, w, h, scale, 'overlay', true)
+          inkDirty = !mixed
+        }
+        return true
+      }
+"""
+        + src[b:]
+    )
+
+
 def adapt_render(src):
+    if src.count("{s}px system-ui,sans-serif") != 5:
+        raise ValueError("Check upstream sans-serif face bindings")
+    src = src.replace("{s}px system-ui,sans-serif", "{s}px BloodInter,system-ui,sans-serif")
+    src = gpu_text(src)
+    src = replace(
+        src,
+        "        ctx.fillStyle = color(p + QUAD.fill)",
+        """        // A neutral full-screen dimmer is encoded for linear-light
+        // blending. Canvas 2D composites its CSS layers in display sRGB.
+        const fill = p + QUAD.fill
+        if ((flags & QUAD_OVERLAY) && kind === QUAD_KIND.rect && x === 0 && y === 0 &&
+            Math.round(w * scale) === ctx.canvas.width && Math.round(h * scale) === ctx.canvas.height &&
+            half(fill) === 0 && half(fill + 2) === 0 && half(fill + 4) === 0) {
+          ctx.fillStyle = 'rgba(0,0,0,' + (1 - linToSrgbByte(1 - half(fill + 6))/255) + ')'
+        } else ctx.fillStyle = color(fill)""",
+    )
+    src = replace(
+        src,
+        "  let baseDirty = false\n  const draw = (frame, w, h, scale, targets = null) => {",
+        """  let baseDirty = false, previousFrost = 0
+  const draw = (frame, w, h, scale, targets = null) => {
+    const strength = ovCtx ? frostOpacity(frame, w, h, decodeHalf) : 0
+    if (strength !== previousFrost) {
+      const style = strength ? 'blur(' + (22 * strength) + 'px)' : ''
+      ovCtx.canvas.style.backdropFilter = style
+      previousFrost = strength
+    }""",
+    )
+    src = replace(
+        src,
+        "      let overlayDirty = false\n      const draw =",
+        "      let overlayDirty = false, inkDirty = false\n      const draw =",
+    )
     # The zero-import ui.web host estimates one average advance per scalar. Fit
     # actual system glyphs in the measured run to avoid clipping wide capitals.
     # Retain the host's line break and clip rectangles including rounded corners.
@@ -250,7 +417,9 @@ def adapt_render(src):
         src, "      ink.fillText(text, tx, 0)", "      ink.fillText(text, tx, 0, w)"
     )
     return replace(
-        src, "      ink.fillText(text, tx, cy)", "      ink.fillText(text, tx, cy, w)"
+        src,
+        "      ink.fillText(text, tx, cy)",
+        "      paintLines(ink, r, tx, cy, scale)",
     )
 
 
@@ -296,7 +465,11 @@ def build(out, module=None):
         for path in (ROOT / "gallery/browser").iterdir():
             if path.is_file() and path.suffix in {".html", ".css", ".js"}:
                 shutil.copyfile(path, stage / path.name)
-        shutil.copyfile(ROOT / "NOTICE", stage / "NOTICE.txt")
+        fonts = ROOT / "assets" / "inter"
+        shutil.copyfile(fonts / "inter-latin.woff2", stage / "inter-latin.woff2")
+        (stage / "NOTICE.txt").write_bytes(
+            (ROOT / "NOTICE").read_bytes() + b"\n\n" + (fonts / "OFL.txt").read_bytes()
+        )
         digest = hashlib.sha256()
         for file in sorted(stage.iterdir()):
             digest.update(file.name.encode())

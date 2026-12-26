@@ -1,4 +1,4 @@
-/// Straight linear sRGB and perceptual interpolation for HeroUI.
+/// Straight linear sRGB and perceptual interpolation for BloodHeroUI.
 namespace hero.core
 
 /// A straight, linear sRGB pixel independent of GPU and OS capabilities.

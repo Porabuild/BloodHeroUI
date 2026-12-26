@@ -84,13 +84,38 @@ The accessibility smoke runs in a private D-Bus session and Xvfb display. Instal
 
 ## WebAssembly
 
+For a web application, keep the `hero` component code in Blood and supply rendering and HTML editing through the `ui.web` host. To serve the gallery, deploy the [complete 16-file bundle](../scripts/stage_site.py) together, including `atlas.js`, `frost.js`, `inter-latin.woff2` and `NOTICE.txt`. The [font check](../scripts/sync_inter.py) verifies the pinned Inter v21 Latin variable font (100–900) and license. Desktop applications use native font families.
+
 ```sh
+python3 scripts/sync_inter.py
 python3 scripts/build_wasm.py --out dist/wasm32-web
 node scripts/check_wasm.mjs dist/wasm32-web
 python3 -m http.server 8000 --bind 127.0.0.1 --directory dist/wasm32-web
 ```
 
-Open the HTTP origin with `?component=button&embed=1&theme=dark` or `?category=forms`. The module has no imports. It starts with Blood Red. Select `?accent=default-blue` for the reference blue, or pass `--accent blood-red` when capturing the desktop gallery to match the site. The host supplies rendering and native HTML editing through the `ui.web` ABI. The website also stages all native fallback PNGs alongside the gallery. The direct message bridge validates both parent identity and origin. The website isolates each embedded document in a script-only sandbox and binds a private message port to its exact source window, a per-mount fragment and the parent origin.
+Open the HTTP origin with `?component=button&embed=1&theme=dark` or `?category=forms`. The module has no imports. It starts with Blood Red. Select `?accent=default-blue` for the reference blue, or pass `--accent blood-red` when capturing the desktop gallery to match the site. The website also stages all native fallback PNGs alongside the gallery. The direct message bridge validates both parent identity and origin. The website isolates each embedded document in a script-only sandbox and binds a private message port to its exact source window, a per-mount fragment and the parent origin.
+
+The [Node check](../scripts/check_wasm.mjs) exercises the shipped Wasm and JavaScript adapter. It checks atlas bounds, band order and reuse at 1×, 2× and 3× and tests which backdrops qualify for blur. Use WebKit to verify the displayed pixels.
+
+### WebKit pixel check
+
+On a Mac with WebGPU, run the browser verification against the unpacked release folder. Keep npm and its links in an external directory. The test starts its own loopback server and closes the browser and server on exit.
+
+```sh
+web="$(pwd)/dist/wasm32-web"
+catalog="$(pwd)/docs/api.json"
+test_dir="$(mktemp -d)"
+cp -R scripts/browser "$test_dir/browser"
+(
+  cd "$test_dir/browser"
+  export PLAYWRIGHT_BROWSERS_PATH="$test_dir/drivers"
+  npm ci --ignore-scripts --no-audit
+  ./node_modules/.bin/playwright install webkit
+  node check_webgpu.mjs "$web" "$test_dir/frames" "$catalog"
+)
+```
+
+The [WebKit check](../scripts/browser/check_webgpu.mjs) requires WebGPU and checks that Inter loaded. With the catalog argument above, it captures 728 frames (182 scenes × light and dark × 1× and 2×) and checks each for the expected dimensions and nonblank content. Separate pixel checks cover the overview, switching to Blue, resizing the color picker and the frosted dialog backdrop. CI runs it against the release archive.
 
 ## Release verification
 

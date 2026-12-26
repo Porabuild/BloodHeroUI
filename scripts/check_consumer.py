@@ -90,6 +90,21 @@ def consumer(*, published=False, build=True):
             subprocess.run(["blood", *args], cwd=app, env=env, check=True)
 
         blood("pkg", "lock")
+        # A Git tag and a resolved package version are independent in Blood.
+        # Check both so a new tag cannot silently inherit version 0.1.0.
+        records = (
+            (app / "package.lock").read_text(encoding="utf-8").split("LockedDep {")
+        )
+        installed_versions = [
+            record
+            for record in records
+            if re.search(r'name: "hero(?:\.[a-z]+)?"', record)
+        ]
+        if len(installed_versions) != 3 or any(
+            f'version: "{tag.removeprefix("v")}"' not in record
+            for record in installed_versions
+        ):
+            raise ValueError(f"Expected core, theme and components from {tag}")
         blood("pkg", "fetch", "--offline")
         blood("load", ".")
         blood("check")

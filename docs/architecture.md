@@ -63,4 +63,12 @@ The Vulkan and D3D12 shaders identify the fully covered interior of large quads 
 
 On a Linux CPU adapter, an opaque, pixel-aligned background can become the render pass clear. Only a contiguous prefix of band zero that covers the entire target qualifies. A dedicated pipeline handles other large, snapped, flat rectangles, including scrims. The original drawing order, blend state and first-instance offsets are preserved. Fractional coverage, partial clips, borders, shadows, curves and hardware adapters follow the general path. This adds one pipeline on a software adapter and no extra render target. The [paired Linux trials](evidence/linux-overlays-120.json) measure the effect on overlays.
 
+## WebGPU text and shape order
+
+Applications use the same `hero` components and theme tokens on desktop and web. Desktop hosts use native font families. The gallery’s `ui.web` host loads [Inter v21 Latin](../assets/inter/SOURCE.md) (variable weights 100–900) before the first frame and falls back to system fonts if loading fails.
+
+Blood emits ordered drawing bands for the base and overlay. The [text atlas](../gallery/browser/atlas.js) packs visible runs into a reusable texture, preserving fractional text origins. Transparent dismissal labels remain accessible without occupying texture space. Each band draws quads, strokes and glyphs in order so later shapes can cover earlier text. This avoids copying the presentation canvas between bands, which could leave panels blank in WebKit.
+
+For an unclipped, full-viewport dialog backdrop, the [frost filter](../gallery/browser/frost.js) blurs the base in linear light before drawing the overlay. Local or clipped panels leave the surrounding content alone. When an HTML editor or embedded surface sits between layers, the host uses a separate overlay canvas and skips the GPU blur. Both layers share one queue submission. The renderer releases its atlas and filter textures on teardown. If WebGPU setup fails, the host uses Canvas 2D with CSS blur.
+
 See [platform setup](platforms.md), [measurement results](performance.md) and [the verification record](verification.md).

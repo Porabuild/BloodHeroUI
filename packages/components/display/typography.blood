@@ -35,7 +35,7 @@ pub fn text<Msg>(mut v: ui.View<Msg>, key: str, value: str, t: hero.theme.Theme,
 @derive(Copy, Eq)
 pub enum Heading { H1, H2, H3, H4, H5, H6 }
 
-/// Resolve the six HeroUI heading sizes and baseline pitches against the current type scale.
+/// Resolve the six heading sizes and baseline pitches against the current type scale.
 pub fn heading_font(t: hero.theme.Theme, level: Heading) -> ui.Font {
     let (size, pitch) = match level {
         .H1 => (t.font_xl * 1.2, t.font_xl * (40.0 / 30.0))
@@ -45,7 +45,7 @@ pub fn heading_font(t: hero.theme.Theme, level: Heading) -> ui.Font {
         .H5 => ((t.font_lg + t.font_md) * 0.5, t.font_md * 1.75)
         .H6 => (t.font_md, t.font_md * 1.5)
     }
-    ui.Font { line_height: std.f32.max(pitch, size), trim_line_height: false, ..font(size, ui.FACE_BOLD) }
+    ui.Font { line_height: std.f32.max(pitch, size), trim_line_height: false, ..font(size, ui.FACE_SEMIBOLD) }
 }
 
 /// A heading tagged for native accessibility.
