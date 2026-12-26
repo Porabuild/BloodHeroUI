@@ -37,6 +37,24 @@ test "official light and dark tokens stay distinct from secondary text" {
     assert dark.soft(.Default, true).a == 0.6
     assert light.accent != light.hover(.Accent)
     assert light.hover(.Accent) != light.pressed(.Accent)
+    assert light.fill.a == 0.045
+    assert light.fill_hover.a == 0.07
+    assert dark.fill.a == 0.09
+    assert dark.fill_hover.a == 0.12
+    assert light.surface_ring().a == 0.04
+    assert dark.surface_ring().a == 0.14
+    assert dark.elevation(false)[0].opacity == 0.40
+    assert dark.elevation(false)[1].opacity == 0.0
+    assert light.elevation(false)[0].opacity == 0.04
+    assert light.elevation(false)[1].opacity == 0.0
+    assert light.background_inverse() == light.foreground
+    assert dark.background_inverse() == dark.foreground
+    assert light.surface_hover() != light.surface
+    assert light.field_focus() == light.field
+    assert light.capped(40.0) == 32.0
+    assert hero.core.contrast(light.pressed(.Accent), light.accent_foreground) > hero.core.contrast(light.hover(.Accent), light.accent_foreground)
+    assert hero.core.contrast(light.pressed(.Danger), light.danger_foreground) > hero.core.contrast(light.hover(.Danger), light.danger_foreground)
+    assert hero.core.contrast(dark.pressed(.Danger), dark.danger_foreground) > hero.core.contrast(dark.hover(.Danger), dark.danger_foreground)
 }
 
 test "sparse defaults stay live after JSON reload" {
@@ -48,6 +66,7 @@ test "sparse defaults stay live after JSON reload" {
     let doc = ThemeDocument.from_theme(b.build())
     let json = doc.to_json()
     assert !json.contains("hover")
+    assert !json.contains("fill")
     assert !json.contains("field_radius")
     assert !json.contains("focus")
     let reloaded = ThemeDocument.from_json(json)?

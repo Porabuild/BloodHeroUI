@@ -40,6 +40,10 @@ pub struct Theme {
     pub default: hero.core.RgbaColor
     /// Neutral text.
     pub default_foreground: hero.core.RgbaColor
+    /// Translucent inset fill for tab tracks and secondary fields.
+    pub fill: hero.core.RgbaColor
+    /// Hovered translucent inset fill.
+    pub fill_hover: hero.core.RgbaColor
     /// Primary action.
     pub accent: hero.core.RgbaColor
     /// Primary action text.
@@ -163,6 +167,10 @@ pub struct ThemeDocument {
     @std.Json(omit_empty: true) pub default: Option<hero.core.RgbaColor> = .None
     /// Neutral text. Absent by default.
     @std.Json(omit_empty: true) pub default_foreground: Option<hero.core.RgbaColor> = .None
+    /// Translucent inset fill for tab tracks and secondary fields. Absent by default.
+    @std.Json(omit_empty: true) pub fill: Option<hero.core.RgbaColor> = .None
+    /// Hovered translucent inset fill. Absent by default.
+    @std.Json(omit_empty: true) pub fill_hover: Option<hero.core.RgbaColor> = .None
     /// Primary action. Absent by default.
     @std.Json(omit_empty: true) pub accent: Option<hero.core.RgbaColor> = .None
     /// Primary action text. Absent by default.
@@ -268,6 +276,8 @@ pub fn ThemeDocument.resolve(d: ThemeDocument) -> Theme {
     let segment_foreground: hero.core.RgbaColor = d.segment_foreground ?? foreground
     let default: hero.core.RgbaColor = d.default ?? if dark { hero.core.oklch(0.274, 0.006, 286.033) } else { hero.core.oklch(0.94, 0.001, 286.375) }
     let default_foreground: hero.core.RgbaColor = d.default_foreground ?? foreground
+    let fill: hero.core.RgbaColor = d.fill ?? hero.core.with_alpha(foreground, if dark { 0.09 } else { 0.045 })
+    let fill_hover: hero.core.RgbaColor = d.fill_hover ?? hero.core.with_alpha(foreground, if dark { 0.12 } else { 0.07 })
     let accent: hero.core.RgbaColor = d.accent ?? d.preset.accent(dark)
     let accent_foreground: hero.core.RgbaColor = d.accent_foreground ?? if d.accent.is_none() && d.preset == .Default { snow } else { hero.core.readable_color(accent) }
     let success: hero.core.RgbaColor = d.success ?? hero.core.oklch(0.7329, 0.1935, 150.81)
@@ -314,17 +324,18 @@ pub fn ThemeDocument.resolve(d: ThemeDocument) -> Theme {
         background, foreground, muted, scrollbar
         surface, surface_foreground, surface_secondary, surface_tertiary
         overlay, overlay_foreground, overlay_hairline, segment
-        segment_foreground, default, default_foreground, accent
-        accent_foreground, success, success_foreground, warning
-        warning_foreground, danger, danger_foreground, field
-        field_foreground, field_placeholder, field_border, border
-        separator, focus, link, backdrop
-        default_hover, accent_hover, success_hover, warning_hover
-        danger_hover, spacing, radius, field_radius
-        border_width, field_border_width, disabled_opacity, ring_offset
-        tabs_hover_opacity, font_xs, font_sm, font_md
-        font_lg, font_xl, line_height, tooltip_delay_ms
-        tooltip_close_delay_ms, tooltip_cooldown_ms, long_press_ms, hover_fade_ms
+        segment_foreground, default, default_foreground, fill
+        fill_hover, accent, accent_foreground, success
+        success_foreground, warning, warning_foreground, danger
+        danger_foreground, field, field_foreground, field_placeholder
+        field_border, border, separator, focus
+        link, backdrop, default_hover, accent_hover
+        success_hover, warning_hover, danger_hover, spacing
+        radius, field_radius, border_width, field_border_width
+        disabled_opacity, ring_offset, tabs_hover_opacity, font_xs
+        font_sm, font_md, font_lg, font_xl
+        line_height, tooltip_delay_ms, tooltip_close_delay_ms, tooltip_cooldown_ms
+        long_press_ms, hover_fade_ms
     }
 }
 
@@ -358,6 +369,8 @@ pub fn ThemeDocument.from_theme(t: Theme) -> ThemeDocument {
     if t.segment_foreground != (foreground) { d.segment_foreground = .Some(t.segment_foreground) }
     if t.default != (if dark { hero.core.oklch(0.274, 0.006, 286.033) } else { hero.core.oklch(0.94, 0.001, 286.375) }) { d.default = .Some(t.default) }
     if t.default_foreground != (foreground) { d.default_foreground = .Some(t.default_foreground) }
+    if t.fill != (hero.core.with_alpha(foreground, if dark { 0.09 } else { 0.045 })) { d.fill = .Some(t.fill) }
+    if t.fill_hover != (hero.core.with_alpha(foreground, if dark { 0.12 } else { 0.07 })) { d.fill_hover = .Some(t.fill_hover) }
     if t.accent != (d.preset.accent(dark)) { d.accent = .Some(t.accent) }
     if t.accent_foreground != (if d.accent.is_none() && d.preset == .Default { snow } else { hero.core.readable_color(accent) }) { d.accent_foreground = .Some(t.accent_foreground) }
     if t.success != (hero.core.oklch(0.7329, 0.1935, 150.81)) { d.success = .Some(t.success) }

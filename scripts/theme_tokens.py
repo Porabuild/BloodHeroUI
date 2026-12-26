@@ -43,6 +43,14 @@ COLORS = {
         "if dark { hero.core.oklch(0.274, 0.006, 286.033) } else { hero.core.oklch(0.94, 0.001, 286.375) }",
     ),
     "default_foreground": ("Neutral text", "foreground"),
+    "fill": (
+        "Translucent inset fill for tab tracks and secondary fields",
+        "hero.core.with_alpha(foreground, if dark { 0.09 } else { 0.045 })",
+    ),
+    "fill_hover": (
+        "Hovered translucent inset fill",
+        "hero.core.with_alpha(foreground, if dark { 0.12 } else { 0.07 })",
+    ),
     "accent": ("Primary action", "d.preset.accent(dark)"),
     "accent_foreground": (
         "Primary action text",

@@ -86,9 +86,14 @@ pub fn Theme.hover(t: Theme, role: hero.core.Color) -> hero.core.RgbaColor {
     r.hover ?? hero.core.mix_oklab(r.color, interaction_target(t, role, r), if role == .Default { 0.04 } else { 0.10 })
 }
 
-/// Pressed fill derived in OKLab, including custom hover colors.
+/// Pressed fill derived in OKLab, preserving foreground contrast and staying distinct from hover.
 pub fn Theme.pressed(t: Theme, role: hero.core.Color) -> hero.core.RgbaColor {
-    hero.core.mix_oklab(t.hover(role), interaction_target(t, role, t.role(role)), if role == .Default { 0.06 } else { 0.10 })
+    let r = t.role(role)
+    let h = t.hover(role)
+    if role == .Default { return hero.core.mix_oklab(h, t.default_foreground, 0.06) }
+    let shift = if hero.core.luminance(r.foreground) > 0.5 { hero.core.RgbaColor {} }
+        else { hero.core.RgbaColor { r: 1.0, g: 1.0, b: 1.0 } }
+    hero.core.mix_oklab(h, shift, 0.10)
 }
 
 /// Translucent role with the v3 appearance-specific weights.
@@ -124,6 +129,26 @@ pub fn Theme.divider(t: Theme, tertiary: bool) -> hero.core.RgbaColor { hero.cor
 /// Secondary and tertiary borders, derived from the surface pair.
 pub fn Theme.edge(t: Theme, tertiary: bool) -> hero.core.RgbaColor { hero.core.mix_oklab(t.surface, t.surface_foreground, if tertiary { 0.34 } else { 0.22 }) }
 
+/// Cap large corner radii at HeroUI's 32-point overlay/card limit.
+pub fn Theme.capped(_t: Theme, radius: f32) -> f32 { std.f32.min(32.0, radius) }
+
+/// Translucent 1-point ring approximating HeroUI 3.2.9 surface and field shadows.
+pub fn Theme.surface_ring(t: Theme) -> hero.core.RgbaColor {
+    if t.is_dark() { hero.core.RgbaColor { r: 1.0, g: 1.0, b: 1.0, a: 0.14 } }
+    else { hero.core.RgbaColor { a: 0.04 } }
+}
+
+/// Hovered card or surface fill mixed 8% toward surface foreground.
+pub fn Theme.surface_hover(t: Theme) -> hero.core.RgbaColor {
+    hero.core.mix_oklab(t.surface, t.surface_foreground, 0.08)
+}
+
+/// Inverse page background for high-contrast surfaces and tooltips.
+pub fn Theme.background_inverse(t: Theme) -> hero.core.RgbaColor { t.foreground }
+
+/// Focused input fill matching HeroUI 3.2.9.
+pub fn Theme.field_focus(t: Theme) -> hero.core.RgbaColor { t.field }
+
 /// Hovered input fill with normalized CSS weights.
 pub fn Theme.field_hover(t: Theme) -> hero.core.RgbaColor { hero.core.mix_oklab(t.field, t.field_foreground, 2.0 / 92.0) }
 
@@ -143,14 +168,14 @@ pub struct Elevation {
     pub opacity: f32 = 0.0
 }
 
-/// Three v3 shadow layers. Dark surfaces use a hairline.
+/// HeroUI 3.2.9 elevation layers. Surfaces use a 1-point ring plus drop shadow in both themes; dark overlays use a hairline.
 pub fn Theme.elevation(t: Theme, overlay: bool) -> [Elevation; 3] {
-    if t.is_dark() { return [Elevation {}, Elevation {}, Elevation {}] }
     if overlay {
-        [Elevation { y: 2.0, blur: 8.0, opacity: 0.06 }, Elevation { y: -6.0, blur: 12.0, opacity: 0.03 }, Elevation { y: 14.0, blur: 28.0, opacity: 0.08 }]
-    } else {
-        [Elevation { y: 2.0, blur: 4.0, opacity: 0.04 }, Elevation { y: 1.0, blur: 2.0, opacity: 0.06 }, Elevation { blur: 1.0, opacity: 0.06 }]
+        if t.is_dark() { return [Elevation {}, Elevation {}, Elevation {}] }
+        return [Elevation { y: 2.0, blur: 8.0, opacity: 0.06 }, Elevation { y: -6.0, blur: 12.0, opacity: 0.03 }, Elevation { y: 14.0, blur: 28.0, opacity: 0.08 }]
     }
+    let drop = Elevation { y: 1.0, blur: 2.0, opacity: if t.is_dark() { 0.40 } else { 0.04 } }
+    [drop, Elevation {}, Elevation {}]
 }
 
 /// Sparse authoring state. Mutate the document or use the convenience methods before resolving.
