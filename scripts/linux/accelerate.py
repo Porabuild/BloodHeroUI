@@ -283,7 +283,55 @@ def shader_source(src):
         + "    return out;\n}\n\n@fragment\nfn quad_fs",
     )
     key = "fn quad_fs(in: QuadVOut) -> @location(0) vec4<f32> {\n"
-    return replace(src, key, key + (HERE / "solid_fragment.wgsl").read_text())
+    src = replace(src, key, key + (HERE / "solid_fragment.wgsl").read_text())
+    return src + "\n" + (HERE / "flat.wgsl").read_text()
+
+
+def solid_rectangles(src):
+    src = replace(
+        src,
+        "    WGPURenderPipeline  quad_pso;",
+        "    WGPURenderPipeline  hero_flat;\n    WGPURenderPipeline  quad_pso;",
+    )
+    key = '    g->quad_pso = make_pso(g, g->frame_pl, "quad_vs", "quad_fs");'
+    src = replace(
+        src,
+        key,
+        key
+        + """
+    WGPUAdapterInfo info = WGPU_ADAPTER_INFO_INIT;
+    if (wgpuAdapterGetInfo(g->adapter, &info) == WGPUStatus_Success) {
+        if (info.adapterType == WGPUAdapterType_CPU)
+            g->hero_flat = make_pso(g, g->frame_pl, "flat_vs", "flat_fs");
+        wgpuAdapterInfoFreeMembers(info);
+    }""",
+    )
+    key = "    WGPURenderPipeline psos[5] ="
+    src = replace(
+        src,
+        key,
+        "    if (g->hero_flat) wgpuRenderPipelineRelease(g->hero_flat);\n" + key,
+    )
+    key = "static void draw_quads("
+    src = replace(src, key, (HERE / "flat.inc").read_text() + "\n" + key)
+    for before, after in [
+        (
+            "bool is_vib = g->quads[i].kind == 1u;",
+            "WGPURenderPipeline pipe = hero_quad_pipeline(g, g->quads + i);",
+        ),
+        (
+            "(g->quads[j].kind == 1u) == is_vib",
+            "hero_quad_pipeline(g, g->quads + j) == pipe",
+        ),
+        ("is_vib ? g->vibrancy_pso : g->quad_pso", "pipe"),
+        (
+            "    WGPURenderPassDescriptor rpd = WGPU_RENDER_PASS_DESCRIPTOR_INIT;",
+            "    uint32_t first = hero_background(g, base_q, &ca.clearValue);\n    WGPURenderPassDescriptor rpd = WGPU_RENDER_PASS_DESCRIPTOR_INIT;",
+        ),
+        ("draw_layer(g, rp, 0u, base_q,", "draw_layer(g, rp, first, base_q - first,"),
+    ]:
+        src = replace(src, before, after)
+    return src
 
 
 def adapt(source, work):
@@ -310,15 +358,26 @@ def adapt(source, work):
     ):
         raise ValueError("Review the Linux adapter before changing the pinned runtime")
     file.write_text(shader_source(file.read_text()))
-    src = guard_swapchain(source.read_text())
+    src = solid_rectangles(guard_swapchain(source.read_text()))
     src = replace(
         src,
         "struct UiGpu {",
-        """typedef struct HeroTiming { uint64_t submit_ns, wait_ns; } HeroTiming;
+        """typedef struct HeroTiming { uint64_t submit_ns, wait_ns; uint32_t cleared, flat; } HeroTiming;
 struct UiGpu {
     HeroTiming *hero_timings;
-    unsigned hero_count;""",
+    unsigned hero_count;
+    uint32_t hero_flat_quads;""",
     )
+    key = "        wgpuRenderPassEncoderSetPipeline(rp, pipe);"
+    src = replace(
+        src,
+        key,
+        key
+        + """
+        if (g->hero_timings && pipe == g->hero_flat) g->hero_flat_quads += j - i;""",
+    )
+    key = "    uint32_t first = hero_background(g, base_q, &ca.clearValue);"
+    src = replace(src, key, key + "\n    g->hero_flat_quads = 0u;")
     key = "    g->headless = !surf || surf->kind == UI_SURFACE_HEADLESS;"
     src = replace(
         src,
@@ -334,7 +393,7 @@ struct UiGpu {
         key,
         """    if (g->hero_timings && g->hero_count<1024) {
         uint64_t end=now_ns();
-        g->hero_timings[g->hero_count++]=(HeroTiming){t1-t0,end-t1};
+        g->hero_timings[g->hero_count++]=(HeroTiming){t1-t0,end-t1,first,g->hero_flat_quads};
     }
 """
         + key,
@@ -346,9 +405,9 @@ struct UiGpu {
         r"""    if (g->hero_timings) {
         for (unsigned i=0;i<g->hero_count;i++) {
             HeroTiming frame=g->hero_timings[i];
-            fprintf(stderr,"hero gpu: backend=vulkan submit_us=%llu fence_us=%llu\n",
+            fprintf(stderr,"hero gpu: backend=vulkan submit_us=%llu fence_us=%llu cleared=%u flat=%u\n",
                 (unsigned long long)(frame.submit_ns/1000),
-                (unsigned long long)(frame.wait_ns/1000));
+                (unsigned long long)(frame.wait_ns/1000), frame.cleared, frame.flat);
         }
         free(g->hero_timings);
     }

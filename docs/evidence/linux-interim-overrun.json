@@ -1,0 +1,157 @@
+{
+  "host": "Ubuntu ARM64 Mesa software Vulkan, 6 raster threads",
+  "scope": "Before constant rectangle and opaque clear changes",
+  "frames": 3725,
+  "misses": [
+    {
+      "workload": "overlays",
+      "fps": 120,
+      "frame": 15,
+      "active": true,
+      "wants_frame": true,
+      "nodes": 156,
+      "semantics": 108,
+      "keyboard_focus": false,
+      "ring": null,
+      "cpu_ns": 790348,
+      "submit_ns": 8325532,
+      "host_gpu_us": 92,
+      "fence_ns": null,
+      "read_ns": 679471,
+      "rgba_digest": null,
+      "allocations": 9,
+      "bytes": 17224
+    }
+  ],
+  "overlays": [
+    {
+      "workload": "overlays",
+      "scene": "overlays",
+      "size": "1200x800",
+      "fps": 60,
+      "samples": 180,
+      "rendered": 175,
+      "idle": 5,
+      "cpu_ms": {
+        "p50": 0.12892,
+        "p95": 0.18925,
+        "p99": 0.2748,
+        "p100": 0.57247
+      },
+      "submit_ms": {
+        "p50": 4.67313,
+        "p95": 5.40044,
+        "p99": 6.54125,
+        "p100": 6.576
+      },
+      "cpu_submit_ms": {
+        "p50": 4.80113,
+        "p95": 5.52744,
+        "p99": 6.71267,
+        "p100": 6.7305
+      },
+      "host_reported_ms": {
+        "p50": 0.026,
+        "p95": 0.037,
+        "p99": 0.046,
+        "p100": 0.052
+      },
+      "fence_ms": null,
+      "fence_samples": 0,
+      "readback_ms": {
+        "p50": 0.51214,
+        "p95": 0.54443,
+        "p99": 0.56939,
+        "p100": 0.58801
+      },
+      "over_budget_cpu": 0,
+      "over_budget_cpu_submit": 0,
+      "overruns": [],
+      "frames_with_allocations": 3,
+      "heap_allocations": 16,
+      "peak_nodes": 159,
+      "native_source": "wgpu-native blocking device poll",
+      "native_samples": 175,
+      "native_encode_ms": {
+        "p50": 0.029,
+        "p95": 0.042,
+        "p99": 0.05,
+        "p100": 0.058
+      },
+      "native_wait_ms": {
+        "p50": 4.629,
+        "p95": 5.398,
+        "p99": 6.118,
+        "p100": 6.814
+      }
+    },
+    {
+      "workload": "overlays",
+      "scene": "overlays",
+      "size": "1200x800",
+      "fps": 120,
+      "samples": 360,
+      "rendered": 350,
+      "idle": 10,
+      "cpu_ms": {
+        "p50": 0.12925,
+        "p95": 0.22546,
+        "p99": 0.2673,
+        "p100": 0.79035
+      },
+      "submit_ms": {
+        "p50": 4.7223,
+        "p95": 6.02578,
+        "p99": 6.68583,
+        "p100": 8.32553
+      },
+      "cpu_submit_ms": {
+        "p50": 4.84968,
+        "p95": 6.23837,
+        "p99": 6.94309,
+        "p100": 9.11588
+      },
+      "host_reported_ms": {
+        "p50": 0.026,
+        "p95": 0.067,
+        "p99": 0.08,
+        "p100": 0.1
+      },
+      "fence_ms": null,
+      "fence_samples": 0,
+      "readback_ms": {
+        "p50": 0.52918,
+        "p95": 0.63993,
+        "p99": 0.71172,
+        "p100": 0.84956
+      },
+      "over_budget_cpu": 0,
+      "over_budget_cpu_submit": 1,
+      "overruns": [
+        {
+          "frame": 15,
+          "cpu_ns": 790348,
+          "submit_ns": 8325532,
+          "total_ns": 9115880
+        }
+      ],
+      "frames_with_allocations": 3,
+      "heap_allocations": 16,
+      "peak_nodes": 159,
+      "native_source": "wgpu-native blocking device poll",
+      "native_samples": 350,
+      "native_encode_ms": {
+        "p50": 0.028,
+        "p95": 0.038,
+        "p99": 0.05,
+        "p100": 0.056
+      },
+      "native_wait_ms": {
+        "p50": 4.661,
+        "p95": 5.319,
+        "p99": 6.177,
+        "p100": 7.408
+      }
+    }
+  ]
+}
