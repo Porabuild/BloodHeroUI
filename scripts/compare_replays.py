@@ -3,12 +3,52 @@
 
 import argparse
 import json
+import os
 import subprocess as sp
+from hashlib import sha256
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
 from frame_bench import CASES, ROOT
 from scenes import SCENES
+
+
+def directwrite_startup(pair, name, scale, theme, folder):
+    """Prime the system font service in separate processes, then test the initial image."""
+    scene, _, size = CASES[name]
+    directory = folder / "directwrite"
+    directory.mkdir(exist_ok=True)
+    samples = {}
+    # In-process atlas warmups do not prime the next process's DirectWrite
+    # glyph cache on Windows Server. Record both first starts, then require
+    # byte equality on the two starting images AND on every replay frame.
+    for phase in ("startup", "ready"):
+        hashes = {}
+        for binary, mode in zip(pair, ("stock", "release"), strict=True):
+            image = directory / f"{name}-{phase}-{mode}.png"
+            sp.run(
+                [
+                    binary.resolve(),
+                    "--scene",
+                    scene,
+                    "--size",
+                    size,
+                    "--theme",
+                    theme,
+                    "--scale",
+                    str(scale),
+                    "--snap",
+                    image,
+                ],
+                check=True,
+            )
+            hashes[mode] = sha256(image.read_bytes()).hexdigest()
+        samples[phase] = hashes
+        outcome = "same" if hashes["stock"] == hashes["release"] else "different"
+        print(f"DirectWrite {name} {phase} images are {outcome}", flush=True)
+    (directory / f"{name}.json").write_text(json.dumps(samples, indent=2) + "\n")
+    if samples["ready"]["stock"] != samples["ready"]["release"]:
+        raise ValueError(f"{name} initial pixels differ after DirectWrite warmup")
 
 
 def trace(binary, name, fps, path, scale, theme):
@@ -68,6 +108,7 @@ def main():
     args = parser.parse_args()
     args.out.mkdir(exist_ok=True, parents=True)
     report = []
+    initialized = set()
     for fps in args.fps or [60, 120]:
         for name in args.case or CASES:
             pair = (
@@ -75,6 +116,9 @@ def main():
                 if name in ("table", "listbox")
                 else (args.reference, args.candidate)
             )
+            if os.name == "nt" and name not in initialized:
+                directwrite_startup(pair, name, args.scale, args.theme, args.out)
+                initialized.add(name)
             left, right = [
                 trace(
                     binary,
@@ -84,7 +128,7 @@ def main():
                     args.scale,
                     args.theme,
                 )
-                for binary, mode in zip(pair, ["stock", "release"])
+                for binary, mode in zip(pair, ["stock", "release"], strict=True)
             ]
             fields = (
                 "active",
@@ -97,7 +141,7 @@ def main():
             )
             bad = [
                 i
-                for i, (before, after) in enumerate(zip(left, right))
+                for i, (before, after) in enumerate(zip(left, right, strict=True))
                 if any(before[key] != after[key] for key in fields)
             ]
             print(
