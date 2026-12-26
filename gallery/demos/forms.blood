@@ -39,7 +39,7 @@ priv fn demo_radio_group(s: Model, mut v: ui.View<Msg>) {
 priv fn demo_list_box(s: Model, mut v: ui.View<Msg>) {
     let tile = is_tile(s)
     if !tile { hero.heading(mut v, "heading", "Core Modules", s.theme, .H5) }
-    let spec = hero.ListBox { width: .Fixed(if tile { 224.0 } else { 380.0 }), row_height: if tile { 40.0 } else { 54.0 }, disabled: s.disabled }
+    let spec = hero.ListBox { width: .Fixed(if tile { 224.0 } else { 380.0 }), row_height: if tile { 40.0 } else { 54.0 }, disabled: s.disabled, surface: !tile }
     hero.list_box(mut v, "list", s.inbox, s.theme, spec) { event => .List(event) }
     if focused(s) { note(mut v, "selected", "${s.inbox.selected.len()} selected", s.theme) }
 }

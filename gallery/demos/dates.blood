@@ -10,12 +10,14 @@ priv fn demo_calendar(s: Model, mut v: ui.View<Msg>) {
 
 priv fn demo_range_calendar(s: Model, mut v: ui.View<Msg>) {
     hero.range_calendar(mut v, "calendar", s.nav, s.range, s.theme, hero.Calendar { today: .Some(s.today), disabled: s.disabled }) { e => .SelectRange(e) }
-    if s.range.anchor.is_some() { note(mut v, "hint", "Choose the last day", s.theme) }
-    else if s.range.value is .Some(range) {
-        v.row("range", line(6.0)) { mut v =>
-            note(mut v, "start", range.start().format(), s.theme)
-            note(mut v, "divider", "–", s.theme)
-            note(mut v, "end", range.end().format(), s.theme)
+    if !is_tile(s) {
+        if s.range.anchor.is_some() { note(mut v, "hint", "Choose the last day", s.theme) }
+        else if s.range.value is .Some(range) {
+            v.row("range", line(6.0)) { mut v =>
+                note(mut v, "start", range.start().format(), s.theme)
+                note(mut v, "divider", "–", s.theme)
+                note(mut v, "end", range.end().format(), s.theme)
+            }
         }
     }
 }
