@@ -1,0 +1,42 @@
+# Headless gallery
+
+The same model and draw functions drive the native window, Wasm host and GPU captures. `hero.capture.Harness` exercises a headless window, real scene routing and deterministic outline text. Warm twice, invalidate and test allocations around the following redraw. Use actual host captures to check text layout and color.
+
+## Scene registry
+
+`--list-scenes` prints 182 names in reference order. There are 25 shell scenes across ten categories, 69 tiles, 18 interactive states and 70 focused stages. `rune-kit-interop` is the compatibility name for the Blood ui.kit page. Focused stages include `theme-preview`.
+
+```sh
+blood build gallery.main -o gallery-app
+./gallery-app --scene overview --theme dark --size 1200x800 --snap overview.png
+./gallery-app --scene tile:button --theme light --scale 2 --snap button.png
+./gallery-app --scene state:select-open --snap select.png
+./gallery-app --scene focused:tabs --fps 120 --frames 360 --script scripts/workloads/tabs.json --trace tabs.json
+./gallery-app --scene overlays --fps 60 --frames 180 --script scripts/video_scripts/07-overlays.json --video layers.mp4 --strip layers.png
+```
+
+The default sizes are 1200×800, 624×361 for tiles and states, and 726×420 for focused stages. `--out DIR` saves a PNG sequence. `--motion` accepts `full`, `reduced` or `instant`. FFmpeg is needed for `--video` only. Capture writes are atomic for individual PNGs and traces. Use a fresh output directory for each run.
+
+Scripts contain an ordered `events` array. `t` is absolute time in seconds. `key` identifies slash-separated view IDs, with `#0` for index zero. Tap, move, down, up and scroll can use coordinates in points. A key event uses `name` such as `ArrowRight` or `Escape`. A type event commits `text` to the focused field.
+
+Use `--trace-pixels` with `--trace` to include a digest of every full RGBA readback. Hashing happens outside the measured interval. Use separate files for input and output. `scripts/compare_replays.py` compares the image digest, accessibility and node counts and scheduler state at every timestamp.
+
+For icons, build `checks.main` and use `python3 scripts/verify_icons.py --bin ./icon-check --out artifacts/icons`. Each sheet contains all 245 symbols with no font dependencies. The focused HeroIcon demo also exposes the complete list by name.
+
+Use `python3 scripts/check_focus.py --bin ./gallery-app --out artifacts/keyboard` to verify all four sides of a rendered ring after actual Tab, ArrowDown and End inputs at 1× and 2×. The JSON trace includes `keyboard_focus` and `ring` in logical coordinates and excludes the text users enter. Screenshots still contain visible text, so keep private content out of fixtures.
+
+For applications that switch themes at runtime, use `hero.capture.command_themed` with a callback returning `.Some(model.theme.is_dark())`. Use `hero.capture.reserve_motion(mut scene)` once when building a custom host to reserve the same spring capacity used by the gallery.
+
+The CLI rejects aliases of input and output files, including hard links, and reserves `frame-000000.png` through the requested sequence length under `--out`. Keep other files in separate paths. FFmpeg encodes into a private sibling directory and the CLI replaces the MP4 only after a successful encode. Verify failure and replacement behavior with `python3 scripts/check_capture.py --bin ./gallery-app --video`.
+
+## Browser
+
+Run `python3 scripts/build_wasm.py` and `node scripts/check_wasm.mjs dist/wasm32-web`. Serve the resulting folder over HTTP. Select `?component=button&embed=1&theme=dark`, `?tile=button`, `?state=select-open` or `?category=forms`. The bridge accepts only the same-origin parent. The messages are `bloodheroui:set-theme`, `bloodheroui:set-theme-doc`, `bloodheroui:set-accent`, `bloodheroui:set-state` and `bloodheroui:set-view`. Wait for `bloodheroui:ready` before sending edits. A view change discards stale field and overlay state and retains the theme document.
+
+## Theme and state messages
+
+For a same-origin frame use the exact parent origin for every message and verify the child window before acting on a response. Select one view with `bloodheroui:set-view` and an explicit `category`, `tile`, `state` or `component`. The galleries accept `bloodheroui:set-theme` with a `dark` boolean, `bloodheroui:set-accent` with the preset ID and `bloodheroui:set-state` with the optional booleans `disabled`, `pending` and `invalid`.
+
+`bloodheroui:set-theme-doc` accepts a complete sparse `document` string or object. To update individual controls send `l`, `c`, `h`, `radius`, `borderWidth`, `vibrant` or `accent`. An integer `request` asks the browser to reply with `bloodheroui:studio` carrying the matching request ID and the document serialized by Blood. The reply contains the resolved accent, foreground, hover, pressed and soft colors in RGBA byte order and the computed text contrast. Ignore stale replies. An invalid document is rejected before the existing model changes.
+
+The website also uses an opaque sandbox with a dedicated MessagePort. Only a child from the expected iframe with the per-mount fragment can bind the port. No command accepts arbitrary script, filesystem paths or network URLs.

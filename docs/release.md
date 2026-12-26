@@ -1,0 +1,12 @@
+BloodHeroUI brings the HeroUI 3.2.7 component set to Blood 0.0.23. This release includes 69 typed components, 245 Lucide icons, four standalone examples, 182 gallery scenes and a zero-import WebAssembly build.
+
+- [Documentation and live gallery](https://porabuild.com/bloodheroui)
+- [Setup and runtime dependencies](https://github.com/Porabuild/BloodHeroUI/blob/v0.1.0/docs/platforms.md)
+- [Performance and frame timing methodology](https://github.com/Porabuild/BloodHeroUI/blob/v0.1.0/docs/performance.md)
+- [Agent reference](https://porabuild.com/bloodheroui/llms.txt)
+
+Verify downloaded assets against `SHA256SUMS.txt`. The binaries are unsigned developer tools. Linux requires wgpu-native 29 and a Vulkan ICD. On macOS and Linux, make the verified file executable before launching it. Run the gallery with `--list-scenes` for the full registry or `--scene focused:button --theme dark --snap button.png` for a headless capture.
+
+The Linux release includes an AT-SPI bridge for desktop sessions, Wayland text-input bindings and handling for X11 windows destroyed during resize. Use the release builder in the platform guide to reproduce these host features.
+
+The published timing study uses offscreen replays on the named devices. Windows and Linux VM measurements include software graphics. Use hardware-backed display tests for physical refresh guarantees.

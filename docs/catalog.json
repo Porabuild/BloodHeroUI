@@ -1,0 +1,1259 @@
+[
+  {
+    "name": "Alert",
+    "slug": "alert",
+    "group": "display",
+    "extra": false,
+    "state": "alert-statuses",
+    "layer": "inline",
+    "function": "alert",
+    "source": "packages/components/display/status.blood",
+    "states": [],
+    "related": [
+      "toast",
+      "alertdialog",
+      "card",
+      "closebutton"
+    ]
+  },
+  {
+    "name": "Avatar",
+    "slug": "avatar",
+    "group": "display",
+    "extra": false,
+    "layer": "inline",
+    "function": "avatar",
+    "source": "packages/components/display/status.blood",
+    "states": [],
+    "related": [
+      "badge",
+      "chip",
+      "hovercard",
+      "heroicon"
+    ]
+  },
+  {
+    "name": "Card",
+    "slug": "card",
+    "group": "display",
+    "extra": false,
+    "layer": "inline",
+    "function": "card",
+    "source": "packages/components/display/card.blood",
+    "states": [
+      "disabled",
+      "pending"
+    ],
+    "related": [
+      "surface",
+      "typography",
+      "separator",
+      "button"
+    ]
+  },
+  {
+    "name": "HeroIcon",
+    "slug": "heroicon",
+    "group": "display",
+    "extra": true,
+    "layer": "inline",
+    "function": "hero_icon",
+    "source": "packages/components/display/icon.blood",
+    "states": [],
+    "related": [
+      "button",
+      "closebutton",
+      "avatar",
+      "kbd"
+    ]
+  },
+  {
+    "name": "ProgressCircle",
+    "slug": "progresscircle",
+    "group": "display",
+    "extra": false,
+    "layer": "inline",
+    "function": "progress_circle",
+    "source": "packages/components/display/progress.blood",
+    "states": [
+      "disabled"
+    ],
+    "related": [
+      "progressbar",
+      "spinner",
+      "meter",
+      "skeleton"
+    ]
+  },
+  {
+    "name": "ScrollShadow",
+    "slug": "scrollshadow",
+    "group": "display",
+    "extra": false,
+    "layer": "inline",
+    "function": "scroll_shadow",
+    "source": "packages/components/display/status.blood",
+    "states": [],
+    "related": [
+      "listbox",
+      "table",
+      "drawer",
+      "surface"
+    ]
+  },
+  {
+    "name": "Separator",
+    "slug": "separator",
+    "group": "display",
+    "extra": false,
+    "layer": "inline",
+    "function": "separator",
+    "source": "packages/components/display/status.blood",
+    "states": [],
+    "related": [
+      "surface",
+      "card",
+      "toolbar",
+      "typography"
+    ]
+  },
+  {
+    "name": "Skeleton",
+    "slug": "skeleton",
+    "group": "display",
+    "extra": false,
+    "layer": "inline",
+    "function": "skeleton",
+    "source": "packages/components/display/progress.blood",
+    "states": [],
+    "related": [
+      "spinner",
+      "progressbar",
+      "card",
+      "avatar"
+    ]
+  },
+  {
+    "name": "Spinner",
+    "slug": "spinner",
+    "group": "display",
+    "extra": false,
+    "layer": "inline",
+    "function": "spinner",
+    "source": "packages/components/display/progress.blood",
+    "states": [],
+    "related": [
+      "progresscircle",
+      "progressbar",
+      "skeleton",
+      "button"
+    ]
+  },
+  {
+    "name": "Surface",
+    "slug": "surface",
+    "group": "display",
+    "extra": false,
+    "layer": "inline",
+    "function": "surface",
+    "source": "packages/components/display/card.blood",
+    "states": [],
+    "related": [
+      "card",
+      "separator",
+      "scrollshadow",
+      "typography"
+    ]
+  },
+  {
+    "name": "Table",
+    "slug": "table",
+    "group": "display",
+    "extra": false,
+    "layer": "inline",
+    "function": "table",
+    "source": "packages/components/display/table.blood",
+    "states": [
+      "disabled"
+    ],
+    "related": [
+      "listbox",
+      "pagination",
+      "searchfield",
+      "dropdown"
+    ]
+  },
+  {
+    "name": "Typography",
+    "slug": "typography",
+    "group": "display",
+    "extra": false,
+    "layer": "inline",
+    "function": "typography",
+    "source": "packages/components/display/typography.blood",
+    "states": [],
+    "related": [
+      "label-messages",
+      "kbd",
+      "link",
+      "card"
+    ]
+  },
+  {
+    "name": "Accordion",
+    "slug": "accordion",
+    "group": "buttons",
+    "extra": false,
+    "layer": "inline",
+    "function": "accordion",
+    "source": "packages/components/buttons/disclosure.blood",
+    "states": [
+      "disabled"
+    ],
+    "related": [
+      "disclosure",
+      "tabs",
+      "card",
+      "separator"
+    ]
+  },
+  {
+    "name": "Badge",
+    "slug": "badge",
+    "group": "buttons",
+    "extra": false,
+    "state": "badge-variants",
+    "layer": "inline",
+    "function": "badge",
+    "source": "packages/components/buttons/chip.blood",
+    "states": [],
+    "related": [
+      "avatar",
+      "chip",
+      "heroicon",
+      "alert"
+    ]
+  },
+  {
+    "name": "Breadcrumbs",
+    "slug": "breadcrumbs",
+    "group": "buttons",
+    "extra": false,
+    "layer": "inline",
+    "function": "breadcrumbs",
+    "source": "packages/components/buttons/actions.blood",
+    "states": [],
+    "related": [
+      "link",
+      "tabs",
+      "pagination",
+      "dropdown"
+    ]
+  },
+  {
+    "name": "Button",
+    "slug": "button",
+    "group": "buttons",
+    "extra": false,
+    "state": "button-variants",
+    "layer": "inline",
+    "function": "button",
+    "source": "packages/components/buttons/button.blood",
+    "states": [
+      "disabled",
+      "pending"
+    ],
+    "related": [
+      "buttongroup",
+      "togglebutton",
+      "closebutton",
+      "toolbar"
+    ]
+  },
+  {
+    "name": "ButtonGroup",
+    "slug": "buttongroup",
+    "group": "buttons",
+    "extra": false,
+    "layer": "inline",
+    "function": "button_group",
+    "source": "packages/components/buttons/button.blood",
+    "states": [],
+    "related": [
+      "button",
+      "togglebutton",
+      "toolbar",
+      "separator"
+    ]
+  },
+  {
+    "name": "Chip",
+    "slug": "chip",
+    "group": "buttons",
+    "extra": false,
+    "state": "chip-variants",
+    "layer": "inline",
+    "function": "chip",
+    "source": "packages/components/buttons/chip.blood",
+    "states": [
+      "disabled"
+    ],
+    "related": [
+      "taggroup",
+      "badge",
+      "avatar",
+      "togglebutton"
+    ]
+  },
+  {
+    "name": "CloseButton",
+    "slug": "closebutton",
+    "group": "buttons",
+    "extra": false,
+    "layer": "inline",
+    "function": "close_button",
+    "source": "packages/components/buttons/button.blood",
+    "states": [],
+    "related": [
+      "button",
+      "toast",
+      "modal",
+      "drawer"
+    ]
+  },
+  {
+    "name": "Disclosure",
+    "slug": "disclosure",
+    "group": "buttons",
+    "extra": false,
+    "layer": "inline",
+    "function": "disclosure",
+    "source": "packages/components/buttons/disclosure.blood",
+    "states": [
+      "disabled"
+    ],
+    "related": [
+      "accordion",
+      "popover",
+      "card",
+      "switch"
+    ]
+  },
+  {
+    "name": "Kbd",
+    "slug": "kbd",
+    "group": "buttons",
+    "extra": false,
+    "layer": "inline",
+    "function": "kbd",
+    "source": "packages/components/buttons/actions.blood",
+    "states": [],
+    "related": [
+      "commandpalette",
+      "tooltip",
+      "toolbar",
+      "button"
+    ]
+  },
+  {
+    "name": "Link",
+    "slug": "link",
+    "group": "buttons",
+    "extra": false,
+    "layer": "inline",
+    "function": "link",
+    "source": "packages/components/buttons/actions.blood",
+    "states": [
+      "disabled"
+    ],
+    "related": [
+      "breadcrumbs",
+      "tooltip",
+      "button",
+      "hovercard"
+    ]
+  },
+  {
+    "name": "Pagination",
+    "slug": "pagination",
+    "group": "buttons",
+    "extra": false,
+    "layer": "inline",
+    "function": "pagination",
+    "source": "packages/components/buttons/actions.blood",
+    "states": [],
+    "related": [
+      "table",
+      "listbox",
+      "breadcrumbs",
+      "button"
+    ]
+  },
+  {
+    "name": "Tabs",
+    "slug": "tabs",
+    "group": "buttons",
+    "extra": false,
+    "state": "tabs-secondary",
+    "layer": "inline",
+    "function": "tabs",
+    "source": "packages/components/buttons/navigation.blood",
+    "states": [
+      "disabled"
+    ],
+    "related": [
+      "radiogroup",
+      "togglebutton",
+      "accordion",
+      "toolbar"
+    ]
+  },
+  {
+    "name": "TagGroup",
+    "slug": "taggroup",
+    "group": "buttons",
+    "extra": false,
+    "layer": "inline",
+    "function": "tag_group",
+    "source": "packages/components/buttons/actions.blood",
+    "states": [],
+    "related": [
+      "chip",
+      "checkboxgroup",
+      "listbox",
+      "togglebutton"
+    ]
+  },
+  {
+    "name": "ToggleButton",
+    "slug": "togglebutton",
+    "group": "buttons",
+    "extra": false,
+    "layer": "inline",
+    "function": "toggle_button",
+    "source": "packages/components/buttons/actions.blood",
+    "states": [
+      "disabled",
+      "pending"
+    ],
+    "related": [
+      "button",
+      "buttongroup",
+      "switch",
+      "toolbar"
+    ]
+  },
+  {
+    "name": "Toolbar",
+    "slug": "toolbar",
+    "group": "buttons",
+    "extra": false,
+    "layer": "inline",
+    "function": "toolbar",
+    "source": "packages/components/buttons/actions.blood",
+    "states": [
+      "disabled"
+    ],
+    "related": [
+      "buttongroup",
+      "togglebutton",
+      "kbd",
+      "separator"
+    ]
+  },
+  {
+    "name": "Checkbox",
+    "slug": "checkbox",
+    "group": "forms",
+    "extra": false,
+    "state": "checkbox-states",
+    "layer": "inline",
+    "function": "checkbox",
+    "source": "packages/components/forms/choice.blood",
+    "states": [
+      "disabled",
+      "invalid"
+    ],
+    "related": [
+      "checkboxgroup",
+      "switch",
+      "radiogroup",
+      "form"
+    ]
+  },
+  {
+    "name": "CheckboxGroup",
+    "slug": "checkboxgroup",
+    "group": "forms",
+    "extra": false,
+    "layer": "inline",
+    "function": "checkbox_group",
+    "source": "packages/components/forms/choice.blood",
+    "states": [
+      "disabled",
+      "invalid"
+    ],
+    "related": [
+      "checkbox",
+      "radiogroup",
+      "listbox",
+      "taggroup"
+    ]
+  },
+  {
+    "name": "Field",
+    "slug": "textfield",
+    "group": "forms",
+    "extra": false,
+    "layer": "inline",
+    "function": "field",
+    "source": "packages/components/forms/field.blood",
+    "states": [
+      "disabled",
+      "invalid"
+    ],
+    "related": [
+      "input",
+      "label-messages",
+      "fieldset",
+      "form"
+    ]
+  },
+  {
+    "name": "Fieldset",
+    "slug": "fieldset",
+    "group": "forms",
+    "extra": false,
+    "layer": "inline",
+    "function": "fieldset",
+    "source": "packages/components/forms/field.blood",
+    "states": [
+      "disabled",
+      "invalid",
+      "pending"
+    ],
+    "related": [
+      "form",
+      "textfield",
+      "label-messages",
+      "input"
+    ]
+  },
+  {
+    "name": "Form",
+    "slug": "form",
+    "group": "forms",
+    "extra": false,
+    "layer": "inline",
+    "function": "form",
+    "source": "packages/components/forms/field.blood",
+    "states": [
+      "disabled",
+      "invalid"
+    ],
+    "related": [
+      "fieldset",
+      "textfield",
+      "checkbox",
+      "button"
+    ]
+  },
+  {
+    "name": "Input",
+    "slug": "input",
+    "group": "forms",
+    "extra": false,
+    "state": "input-states",
+    "layer": "inline",
+    "function": "input",
+    "source": "packages/components/forms/field.blood",
+    "states": [
+      "disabled",
+      "invalid"
+    ],
+    "related": [
+      "textfield",
+      "inputgroup",
+      "textarea",
+      "searchfield"
+    ]
+  },
+  {
+    "name": "InputGroup",
+    "slug": "inputgroup",
+    "group": "forms",
+    "extra": false,
+    "layer": "inline",
+    "function": "input_group",
+    "source": "packages/components/forms/field.blood",
+    "states": [
+      "disabled",
+      "invalid"
+    ],
+    "related": [
+      "input",
+      "textfield",
+      "numberfield",
+      "label-messages"
+    ]
+  },
+  {
+    "name": "InputOtp",
+    "slug": "inputotp",
+    "group": "forms",
+    "extra": false,
+    "layer": "inline",
+    "function": "input_otp",
+    "source": "packages/components/forms/field.blood",
+    "states": [
+      "disabled",
+      "invalid"
+    ],
+    "related": [
+      "input",
+      "numberfield",
+      "textfield",
+      "form"
+    ]
+  },
+  {
+    "name": "Label & Messages",
+    "slug": "label-messages",
+    "group": "forms",
+    "extra": false,
+    "layer": "inline",
+    "function": "label",
+    "source": "packages/components/forms/field.blood",
+    "states": [
+      "disabled",
+      "invalid"
+    ],
+    "related": [
+      "textfield",
+      "fieldset",
+      "input",
+      "form"
+    ]
+  },
+  {
+    "name": "ListBox",
+    "slug": "listbox",
+    "group": "forms",
+    "extra": false,
+    "layer": "inline",
+    "function": "list_box",
+    "source": "packages/components/forms/list_box.blood",
+    "states": [
+      "disabled"
+    ],
+    "related": [
+      "select",
+      "table",
+      "autocomplete",
+      "combobox"
+    ]
+  },
+  {
+    "name": "Meter",
+    "slug": "meter",
+    "group": "forms",
+    "extra": false,
+    "layer": "inline",
+    "function": "meter",
+    "source": "packages/components/forms/range.blood",
+    "states": [],
+    "related": [
+      "progressbar",
+      "progresscircle",
+      "slider",
+      "numberfield"
+    ]
+  },
+  {
+    "name": "NumberField",
+    "slug": "numberfield",
+    "group": "forms",
+    "extra": false,
+    "layer": "inline",
+    "function": "number_field",
+    "source": "packages/components/forms/number.blood",
+    "states": [
+      "disabled",
+      "invalid"
+    ],
+    "related": [
+      "slider",
+      "inputgroup",
+      "input",
+      "meter"
+    ]
+  },
+  {
+    "name": "ProgressBar",
+    "slug": "progressbar",
+    "group": "forms",
+    "extra": false,
+    "layer": "inline",
+    "function": "progress_bar",
+    "source": "packages/components/forms/range.blood",
+    "states": [
+      "disabled"
+    ],
+    "related": [
+      "meter",
+      "progresscircle",
+      "spinner",
+      "skeleton"
+    ]
+  },
+  {
+    "name": "RadioGroup",
+    "slug": "radiogroup",
+    "group": "forms",
+    "extra": false,
+    "layer": "inline",
+    "function": "radio_group",
+    "source": "packages/components/forms/choice.blood",
+    "states": [
+      "disabled",
+      "invalid"
+    ],
+    "related": [
+      "checkboxgroup",
+      "select",
+      "tabs",
+      "listbox"
+    ]
+  },
+  {
+    "name": "SearchField",
+    "slug": "searchfield",
+    "group": "forms",
+    "extra": false,
+    "layer": "inline",
+    "function": "search_field",
+    "source": "packages/components/forms/field.blood",
+    "states": [
+      "disabled",
+      "invalid"
+    ],
+    "related": [
+      "input",
+      "autocomplete",
+      "combobox",
+      "commandpalette"
+    ]
+  },
+  {
+    "name": "Slider",
+    "slug": "slider",
+    "group": "forms",
+    "extra": false,
+    "state": "slider-states",
+    "layer": "inline",
+    "function": "slider",
+    "source": "packages/components/forms/range.blood",
+    "states": [
+      "disabled"
+    ],
+    "related": [
+      "numberfield",
+      "meter",
+      "colorslider",
+      "progressbar"
+    ]
+  },
+  {
+    "name": "Switch",
+    "slug": "switch",
+    "group": "forms",
+    "extra": false,
+    "state": "switch-states",
+    "layer": "inline",
+    "function": "switch",
+    "source": "packages/components/forms/choice.blood",
+    "states": [
+      "disabled",
+      "invalid"
+    ],
+    "related": [
+      "checkbox",
+      "togglebutton",
+      "radiogroup",
+      "form"
+    ]
+  },
+  {
+    "name": "TextArea",
+    "slug": "textarea",
+    "group": "forms",
+    "extra": false,
+    "layer": "inline",
+    "function": "text_area",
+    "source": "packages/components/forms/textarea.blood",
+    "states": [
+      "disabled",
+      "invalid"
+    ],
+    "related": [
+      "input",
+      "textfield",
+      "label-messages",
+      "form"
+    ]
+  },
+  {
+    "name": "AlertDialog",
+    "slug": "alertdialog",
+    "group": "overlays",
+    "extra": false,
+    "layer": "overlay",
+    "function": "alert_dialog",
+    "source": "packages/components/overlays/layer.blood",
+    "states": [
+      "disabled",
+      "pending"
+    ],
+    "related": [
+      "modal",
+      "alert",
+      "drawer",
+      "closebutton"
+    ]
+  },
+  {
+    "name": "Autocomplete",
+    "slug": "autocomplete",
+    "group": "overlays",
+    "extra": false,
+    "state": "autocomplete-open",
+    "layer": "overlay",
+    "function": "autocomplete",
+    "source": "packages/components/overlays/picker.blood",
+    "states": [
+      "disabled",
+      "invalid"
+    ],
+    "related": [
+      "combobox",
+      "searchfield",
+      "listbox",
+      "commandpalette"
+    ]
+  },
+  {
+    "name": "ComboBox",
+    "slug": "combobox",
+    "group": "overlays",
+    "extra": false,
+    "state": "combobox-open",
+    "layer": "overlay",
+    "function": "combo_box",
+    "source": "packages/components/overlays/picker.blood",
+    "states": [
+      "disabled",
+      "invalid"
+    ],
+    "related": [
+      "autocomplete",
+      "select",
+      "listbox",
+      "searchfield"
+    ]
+  },
+  {
+    "name": "CommandPalette",
+    "slug": "commandpalette",
+    "group": "overlays",
+    "extra": true,
+    "layer": "overlay",
+    "function": "command_palette",
+    "source": "packages/components/overlays/picker.blood",
+    "states": [
+      "disabled",
+      "pending"
+    ],
+    "related": [
+      "searchfield",
+      "listbox",
+      "kbd",
+      "modal"
+    ]
+  },
+  {
+    "name": "Drawer",
+    "slug": "drawer",
+    "group": "overlays",
+    "extra": false,
+    "layer": "overlay",
+    "function": "drawer",
+    "source": "packages/components/overlays/layer.blood",
+    "states": [
+      "disabled",
+      "pending"
+    ],
+    "related": [
+      "modal",
+      "alertdialog",
+      "popover",
+      "closebutton"
+    ]
+  },
+  {
+    "name": "Dropdown",
+    "slug": "dropdown",
+    "group": "overlays",
+    "extra": false,
+    "state": "dropdown-open",
+    "layer": "overlay",
+    "function": "dropdown",
+    "source": "packages/components/overlays/picker.blood",
+    "states": [
+      "disabled",
+      "invalid"
+    ],
+    "related": [
+      "select",
+      "popover",
+      "listbox",
+      "button"
+    ]
+  },
+  {
+    "name": "HoverCard",
+    "slug": "hovercard",
+    "group": "overlays",
+    "extra": true,
+    "layer": "overlay",
+    "function": "hover_card",
+    "source": "packages/components/overlays/popover.blood",
+    "states": [
+      "disabled",
+      "pending"
+    ],
+    "related": [
+      "tooltip",
+      "popover",
+      "avatar",
+      "link"
+    ]
+  },
+  {
+    "name": "Modal",
+    "slug": "modal",
+    "group": "overlays",
+    "extra": false,
+    "layer": "overlay",
+    "function": "modal",
+    "source": "packages/components/overlays/layer.blood",
+    "states": [
+      "disabled",
+      "pending"
+    ],
+    "related": [
+      "alertdialog",
+      "drawer",
+      "popover",
+      "closebutton"
+    ]
+  },
+  {
+    "name": "Popover",
+    "slug": "popover",
+    "group": "overlays",
+    "extra": false,
+    "layer": "overlay",
+    "function": "popover",
+    "source": "packages/components/overlays/popover.blood",
+    "states": [
+      "disabled",
+      "pending"
+    ],
+    "related": [
+      "tooltip",
+      "hovercard",
+      "dropdown",
+      "colorpicker"
+    ]
+  },
+  {
+    "name": "Select",
+    "slug": "select",
+    "group": "overlays",
+    "extra": false,
+    "state": "select-open",
+    "layer": "overlay",
+    "function": "select",
+    "source": "packages/components/overlays/picker.blood",
+    "states": [
+      "disabled",
+      "invalid"
+    ],
+    "related": [
+      "combobox",
+      "listbox",
+      "dropdown",
+      "radiogroup"
+    ]
+  },
+  {
+    "name": "Toast",
+    "slug": "toast",
+    "group": "overlays",
+    "extra": false,
+    "state": "toast-open",
+    "layer": "overlay",
+    "function": "toast",
+    "source": "packages/components/overlays/toast.blood",
+    "states": [
+      "disabled",
+      "pending"
+    ],
+    "related": [
+      "alert",
+      "closebutton",
+      "button",
+      "progressbar"
+    ]
+  },
+  {
+    "name": "Tooltip",
+    "slug": "tooltip",
+    "group": "overlays",
+    "extra": false,
+    "state": "tooltip-open",
+    "layer": "overlay",
+    "function": "tooltip",
+    "source": "packages/components/overlays/popover.blood",
+    "states": [
+      "disabled",
+      "pending"
+    ],
+    "related": [
+      "hovercard",
+      "popover",
+      "kbd",
+      "heroicon"
+    ]
+  },
+  {
+    "name": "ColorArea",
+    "slug": "colorarea",
+    "group": "colors",
+    "extra": false,
+    "layer": "inline",
+    "function": "color_area",
+    "source": "packages/components/colors/area.blood",
+    "states": [
+      "disabled"
+    ],
+    "related": [
+      "colorpicker",
+      "colorslider",
+      "colorswatch",
+      "colorfield"
+    ]
+  },
+  {
+    "name": "ColorField",
+    "slug": "colorfield",
+    "group": "colors",
+    "extra": false,
+    "layer": "inline",
+    "function": "color_field",
+    "source": "packages/components/colors/picker.blood",
+    "states": [
+      "disabled",
+      "invalid"
+    ],
+    "related": [
+      "colorpicker",
+      "colorarea",
+      "inputgroup",
+      "colorswatch"
+    ]
+  },
+  {
+    "name": "ColorPicker",
+    "slug": "colorpicker",
+    "group": "colors",
+    "extra": false,
+    "state": "colorpicker-open",
+    "layer": "overlay",
+    "function": "color_picker",
+    "source": "packages/components/colors/picker.blood",
+    "states": [
+      "disabled"
+    ],
+    "related": [
+      "colorarea",
+      "colorslider",
+      "colorfield",
+      "colorswatchpicker"
+    ]
+  },
+  {
+    "name": "ColorSlider",
+    "slug": "colorslider",
+    "group": "colors",
+    "extra": false,
+    "layer": "inline",
+    "function": "color_slider",
+    "source": "packages/components/colors/area.blood",
+    "states": [
+      "disabled"
+    ],
+    "related": [
+      "slider",
+      "colorarea",
+      "colorpicker",
+      "colorfield"
+    ]
+  },
+  {
+    "name": "ColorSwatch",
+    "slug": "colorswatch",
+    "group": "colors",
+    "extra": false,
+    "layer": "inline",
+    "function": "color_swatch",
+    "source": "packages/components/colors/picker.blood",
+    "states": [],
+    "related": [
+      "colorswatchpicker",
+      "colorpicker",
+      "colorfield",
+      "colorarea"
+    ]
+  },
+  {
+    "name": "ColorSwatchPicker",
+    "slug": "colorswatchpicker",
+    "group": "colors",
+    "extra": false,
+    "layer": "inline",
+    "function": "color_swatch_picker",
+    "source": "packages/components/colors/picker.blood",
+    "states": [],
+    "related": [
+      "colorswatch",
+      "colorpicker",
+      "colorarea",
+      "radiogroup"
+    ]
+  },
+  {
+    "name": "Calendar",
+    "slug": "calendar",
+    "group": "dates",
+    "extra": false,
+    "layer": "inline",
+    "function": "calendar",
+    "source": "packages/components/dates/calendar.blood",
+    "states": [
+      "disabled"
+    ],
+    "related": [
+      "rangecalendar",
+      "datepicker",
+      "datefield",
+      "daterangepicker"
+    ]
+  },
+  {
+    "name": "DateField",
+    "slug": "datefield",
+    "group": "dates",
+    "extra": false,
+    "layer": "inline",
+    "function": "date_field",
+    "source": "packages/components/dates/field.blood",
+    "states": [
+      "disabled",
+      "invalid"
+    ],
+    "related": [
+      "datepicker",
+      "timefield",
+      "calendar",
+      "textfield"
+    ]
+  },
+  {
+    "name": "DatePicker",
+    "slug": "datepicker",
+    "group": "dates",
+    "extra": false,
+    "state": "datepicker-open",
+    "layer": "overlay",
+    "function": "date_picker",
+    "source": "packages/components/dates/picker.blood",
+    "states": [
+      "disabled",
+      "invalid"
+    ],
+    "related": [
+      "datefield",
+      "calendar",
+      "daterangepicker",
+      "timefield"
+    ]
+  },
+  {
+    "name": "DateRangePicker",
+    "slug": "daterangepicker",
+    "group": "dates",
+    "extra": false,
+    "state": "daterangepicker-open",
+    "layer": "overlay",
+    "function": "date_range_picker",
+    "source": "packages/components/dates/picker.blood",
+    "states": [
+      "disabled",
+      "invalid"
+    ],
+    "related": [
+      "rangecalendar",
+      "datepicker",
+      "datefield",
+      "calendar"
+    ]
+  },
+  {
+    "name": "RangeCalendar",
+    "slug": "rangecalendar",
+    "group": "dates",
+    "extra": false,
+    "layer": "inline",
+    "function": "range_calendar",
+    "source": "packages/components/dates/calendar.blood",
+    "states": [
+      "disabled"
+    ],
+    "related": [
+      "calendar",
+      "daterangepicker",
+      "datepicker",
+      "datefield"
+    ]
+  },
+  {
+    "name": "TimeField",
+    "slug": "timefield",
+    "group": "dates",
+    "extra": false,
+    "layer": "inline",
+    "function": "time_field",
+    "source": "packages/components/dates/field.blood",
+    "states": [
+      "disabled",
+      "invalid"
+    ],
+    "related": [
+      "datefield",
+      "datepicker",
+      "numberfield",
+      "textfield"
+    ]
+  }
+]

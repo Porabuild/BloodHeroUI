@@ -1,21 +1,106 @@
 # BloodHeroUI
 
-[HeroUI v3.2.7](https://www.heroui.com) design system built on the [Blood](https://github.com/anomalyco/blood) programming language (`pkg/ui`), designed for native GPU desktop applications across **macOS (Metal)**, **Windows (D3D12)**, and **Linux (Vulkan / `wgpu-native`)**.
+[Documentation](https://porabuild.com/bloodheroui) · [Component gallery](https://porabuild.com/bloodheroui/docs/components) · [Downloads](https://github.com/Porabuild/BloodHeroUI/releases) · [Agent reference](llms.txt)
 
-BloodHeroUI brings the full HeroUI v3 component catalog, OKLCH/OKLab semantic theme tokens, embedded Lucide SVG icons (`lucide-static` v1.31.0 rasterized via `pkg/svg`), and a headless visual parity gallery to Blood — matching the design language and parity standards of sibling libraries [`RuneHeroUI`](https://github.com/Porabuild/RuneHeroUI) and [`HeroGPUI`](https://github.com/Porabuild/HeroGPUI).
+HeroUI v3.2.7 for [Blood](https://github.com/anomalyco/blood) 0.0.23. Use the same typed views on Metal, D3D12, Vulkan and the web. The workspace includes 66 HeroUI tiles, HeroIcon, HoverCard and CommandPalette, 245 Lucide icons, four examples and 182 gallery scenes.
 
-## Planned Scope
+![BloodHeroUI on Metal in light and dark modes](docs/images/gallery-appearances.png)
 
-- **Core (`core/`):** HeroUI v3 semantic vocabularies (`Color`, `Variant`, `Size`, `Radius`), OKLCH/OKLab color math & live soft/hover mixing, validation, selection, formatting, and civil date/time primitives.
-- **Theming & Icons (`theme/`):** `Theme` / `ThemeBuilder`, Light & Dark OKLCH palettes, skins, JSON `ThemeDocument`, `ui.kit` token interop, and 245 embedded Lucide SVG icons uploaded as 2× Retina textures via `pkg/svg` (consistent across macOS, Windows, and Linux).
-- **Components (`components/`):** All **66 HeroUI v3.2.7 parity tiles** across `display`, `buttons`, `forms`, `overlays`, `colors`, and `dates`, plus `HeroIcon`, `HoverCard`, and `CommandPalette`.
-- **Headless Gallery & Parity Harness (`gallery/`):** 10-category interactive gallery, 66 `tile:<slug>` scenes (132 light/dark renders), 18 `state:<name>` scenes (36 overlay/forced-state renders), and automated headless PNG snapshot capture (`SurfaceMode.Headless` → `present_offscreen` → `read_pixels` → `image.png_encode`).
-- **Cross-Platform Verification:** macOS (Metal), Windows x86-64 (D3D12 + DirectWrite), and Linux (Vulkan / `wgpu-native`) CI and visual parity checks.
+## Run the gallery
 
-## Status
+Use the matching Blood release and Clang 16 or newer. Keep the compiler store and package cache outside this directory. On Linux, follow [the platform setup](docs/platforms.md#linux-x86-64-and-arm64) first. Use the release builder there for the AT-SPI accessibility bridge and the X11 window lifetime fixes. It requires Clang 19+, wgpu-native 29, Wayland tooling, Cargo and Rust 1.89+.
 
-Initial repository setup. Implementation in progress.
+```sh
+export BLOOD_DB="$(mktemp -d)/store"
+blood pkg fetch
+blood load .
+blood build gallery.main -o blood-heroui-gallery
+./blood-heroui-gallery --list-scenes
+./blood-heroui-gallery --scene focused:button --theme dark --snap button.png
+./blood-heroui-gallery
+```
+
+Use `blood build hello.main`, `blood build form.main`, `blood build theme_switch.main` or `blood build workspace.main` for a standalone app. All accept the [same capture arguments](docs/agents/headless-gallery.md).
+
+For the optimized native release, use `python3 scripts/build_release.py gallery.main -o gallery-app`. The [platform instructions](docs/platforms.md) cover the D3D12 and Vulkan build dependencies. See the [rendering architecture](docs/architecture.md) and [frame timing results](docs/performance.md).
+
+## Use the library
+
+A desktop app can use the following `package.blood`. Keep all three source paths on the same tag. The application owns the window host and callback grant.
+
+```blood
+Package {
+    name: "sample_button"
+    entry: "sample_button.main"
+    deps: [
+        Dep { name: "ui", source: .Blood, allow_ffi: true, allow_callbacks: ["blood_ui_live_relayout_cb"] }
+        Dep { name: "ui.app", source: .Blood, allow_ffi: true }
+        Dep { name: "hero.core", source: .Git { url: "https://github.com/Porabuild/BloodHeroUI.git", tag: "v0.1.0", path: "packages/core" } }
+        Dep { name: "hero.theme", source: .Git { url: "https://github.com/Porabuild/BloodHeroUI.git", tag: "v0.1.0", path: "packages/theme" } }
+        Dep { name: "hero", source: .Git { url: "https://github.com/Porabuild/BloodHeroUI.git", tag: "v0.1.0", path: "packages/components" } }
+    ]
+}
+```
+
+Put this in `main.blood` and run `blood pkg lock` followed by `blood run`.
+
+```blood
+namespace sample_button
+
+@derive(Copy)
+priv enum Msg { Act }
+priv struct Model {
+    theme: hero.theme.Theme
+    on: bool = false
+}
+
+priv fn draw(s: Model, mut v: ui.View<Msg>) {
+    let t = s.theme
+    hero.page(mut v, "page", t) { mut v =>
+        v.col("sample", ui.Box { w: .Fixed(360.0), gap: 12.0, align: .Center }) { mut v =>
+            hero.button(mut v, "save", if s.on { "Saved" } else { "Save" }, t, hero.Button { icon: .Some(.Check) }, Msg.Act)
+        }
+    }
+}
+
+priv fn on(mut s: Model, move msg: Msg, mut _cmds: ui.Cmds<Msg>) {
+    match msg { .Act => s.on = !s.on }
+}
+
+/// Open this example.
+pub fn main() -> u8 {
+    provide { ui.WindowHost } {
+        let model = Model { theme: hero.theme.Theme.dark() }
+        ui.app.run("BloodHeroUI", 560.0, 480.0, move model, draw, on)
+    }
+}
+```
+
+Blood resolves qualified names without import statements. `hero.core.Color` describes intent. `hero.core.RgbaColor` holds linear color values. `hero.ink` converts them for the GPU without a second transfer function.
+
+## Packages
+
+| Path | Package | Use |
+| --- | --- | --- |
+| `packages/core` | `hero.core` | Color math, Unicode filtering, validation, selection and civil dates. No system permissions. |
+| `packages/theme` | `hero.theme` | Typed tokens, six presets, sparse JSON and SVG data. No system permissions. |
+| `packages/components` | `hero` | Direct `ui.View` emission, native input, graphics, motion and accessibility |
+| `packages/headless` | `hero.capture` | Deterministic test harness, offscreen PNGs, motion traces and video |
+| `adapters/terminal` | `hero.terminal` | Optional terminal palette, isolated from the core and theme capability sets |
+| `gallery` | `gallery` | Desktop gallery and zero-import `ui.web` application |
+| `benchmarks` | `benchmarks` | Release measurements for six virtualized collection controls |
+| `checks` | `checks` | Text-free GPU verification for every icon at both backing scales |
+
+## Development
+
+[Workflow](docs/agents/workflow.md) · [Components](docs/agents/components.md) · [Headless capture](docs/agents/headless-gallery.md) · [Performance](docs/performance.md) · [Parity matrix](docs/parity.md) · [Verification](docs/verification.md)
+
+Run `blood check`, `blood lint` and `blood test --guard` before release. Generate documentation with `python3 scripts/docs.py`. The [full offline reference](llms-full.txt) includes a runnable program for every component.
+
+## Agents
+
+Install [the downstream skill](skills/blood-heroui/SKILL.md) with `gh skill install Porabuild/BloodHeroUI blood-heroui --agent codex --scope user` or copy its directory into your agent's skill directory. Repository contributors should start with [AGENTS.md](AGENTS.md).
 
 ## License
 
-Licensed under the [Apache License, Version 2.0](LICENSE) (with Lucide icon notices under ISC / MIT).
+[Apache-2.0](LICENSE). See [third-party notices](NOTICE) for Lucide, Feather, Blood, Wayland and the Linux accessibility adapter.

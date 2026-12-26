@@ -1,0 +1,23 @@
+{
+  "host": "Windows x64 on ARM64, D3D12 WARP",
+  "workload": "theme",
+  "fps": 120,
+  "interim": true,
+  "overruns": [
+    {
+      "frame": 236,
+      "active": true,
+      "wants_frame": true,
+      "nodes": 160,
+      "semantics": 122,
+      "cpu_ns": 386208,
+      "submit_ns": 7964833,
+      "host_gpu_us": 208,
+      "fence_ns": null,
+      "read_ns": 1196208,
+      "rgba_digest": null,
+      "allocations": 0,
+      "bytes": 0
+    }
+  ]
+}

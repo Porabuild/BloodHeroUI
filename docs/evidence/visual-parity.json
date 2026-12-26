@@ -1,0 +1,9136 @@
+{
+  "scale": 1,
+  "rows": [
+    {
+      "scene": "overview",
+      "theme": "light",
+      "file": "overview-light.png",
+      "bounds": [
+        0,
+        9,
+        1200,
+        800
+      ],
+      "foreground": 428425,
+      "reference_bounds": [
+        0,
+        10,
+        1200,
+        800
+      ],
+      "mae": 11.1628,
+      "foreground_mae": 21.7953,
+      "mask_iou": 0.6665,
+      "identical": false,
+      "nodes": 161,
+      "semantics": 123,
+      "moving": false
+    },
+    {
+      "scene": "overview",
+      "theme": "dark",
+      "file": "overview-dark.png",
+      "bounds": [
+        0,
+        9,
+        1200,
+        800
+      ],
+      "foreground": 425309,
+      "reference_bounds": [
+        0,
+        10,
+        1200,
+        800
+      ],
+      "mae": 13.4956,
+      "foreground_mae": 26.2418,
+      "mask_iou": 0.6633,
+      "identical": false,
+      "nodes": 161,
+      "semantics": 123,
+      "moving": false
+    },
+    {
+      "scene": "buttons",
+      "theme": "light",
+      "file": "buttons-light.png",
+      "bounds": [
+        0,
+        9,
+        1200,
+        800
+      ],
+      "foreground": 259242,
+      "reference_bounds": [
+        0,
+        10,
+        1200,
+        800
+      ],
+      "mae": 12.2461,
+      "foreground_mae": 32.6362,
+      "mask_iou": 0.5361,
+      "identical": false,
+      "nodes": 270,
+      "semantics": 232,
+      "moving": false
+    },
+    {
+      "scene": "buttons",
+      "theme": "dark",
+      "file": "buttons-dark.png",
+      "bounds": [
+        0,
+        9,
+        1200,
+        800
+      ],
+      "foreground": 256656,
+      "reference_bounds": [
+        0,
+        10,
+        1200,
+        800
+      ],
+      "mae": 12.8548,
+      "foreground_mae": 33.9419,
+      "mask_iou": 0.5299,
+      "identical": false,
+      "nodes": 270,
+      "semantics": 232,
+      "moving": false
+    },
+    {
+      "scene": "buttons-extras",
+      "theme": "light",
+      "file": "buttons-extras-light.png",
+      "bounds": [
+        0,
+        9,
+        1200,
+        800
+      ],
+      "foreground": 329700,
+      "reference_bounds": [
+        0,
+        10,
+        1200,
+        800
+      ],
+      "mae": 9.6741,
+      "foreground_mae": 20.5831,
+      "mask_iou": 0.6007,
+      "identical": false,
+      "nodes": 189,
+      "semantics": 167,
+      "moving": false
+    },
+    {
+      "scene": "buttons-extras",
+      "theme": "dark",
+      "file": "buttons-extras-dark.png",
+      "bounds": [
+        0,
+        9,
+        1200,
+        800
+      ],
+      "foreground": 326017,
+      "reference_bounds": [
+        0,
+        10,
+        1200,
+        800
+      ],
+      "mae": 10.3383,
+      "foreground_mae": 21.8717,
+      "mask_iou": 0.5943,
+      "identical": false,
+      "nodes": 189,
+      "semantics": 167,
+      "moving": false
+    },
+    {
+      "scene": "surfaces",
+      "theme": "light",
+      "file": "surfaces-light.png",
+      "bounds": [
+        0,
+        9,
+        1200,
+        800
+      ],
+      "foreground": 259289,
+      "reference_bounds": [
+        0,
+        10,
+        1200,
+        800
+      ],
+      "mae": 11.8699,
+      "foreground_mae": 30.1264,
+      "mask_iou": 0.4917,
+      "identical": false,
+      "nodes": 350,
+      "semantics": 292,
+      "moving": true
+    },
+    {
+      "scene": "surfaces",
+      "theme": "dark",
+      "file": "surfaces-dark.png",
+      "bounds": [
+        0,
+        9,
+        1200,
+        800
+      ],
+      "foreground": 256078,
+      "reference_bounds": [
+        0,
+        10,
+        1200,
+        800
+      ],
+      "mae": 12.3544,
+      "foreground_mae": 31.3028,
+      "mask_iou": 0.4904,
+      "identical": false,
+      "nodes": 350,
+      "semantics": 292,
+      "moving": true
+    },
+    {
+      "scene": "surfaces-extras",
+      "theme": "light",
+      "file": "surfaces-extras-light.png",
+      "bounds": [
+        0,
+        9,
+        1200,
+        800
+      ],
+      "foreground": 295248,
+      "reference_bounds": [
+        0,
+        10,
+        1200,
+        800
+      ],
+      "mae": 9.5013,
+      "foreground_mae": 21.1787,
+      "mask_iou": 0.4633,
+      "identical": false,
+      "nodes": 268,
+      "semantics": 210,
+      "moving": true
+    },
+    {
+      "scene": "surfaces-extras",
+      "theme": "dark",
+      "file": "surfaces-extras-dark.png",
+      "bounds": [
+        0,
+        9,
+        1200,
+        800
+      ],
+      "foreground": 292475,
+      "reference_bounds": [
+        0,
+        10,
+        1200,
+        800
+      ],
+      "mae": 10.0817,
+      "foreground_mae": 22.5463,
+      "mask_iou": 0.4645,
+      "identical": false,
+      "nodes": 268,
+      "semantics": 210,
+      "moving": true
+    },
+    {
+      "scene": "forms",
+      "theme": "light",
+      "file": "forms-light.png",
+      "bounds": [
+        0,
+        9,
+        1200,
+        800
+      ],
+      "foreground": 217111,
+      "reference_bounds": [
+        0,
+        10,
+        1200,
+        800
+      ],
+      "mae": 10.8082,
+      "foreground_mae": 34.1357,
+      "mask_iou": 0.5518,
+      "identical": false,
+      "nodes": 348,
+      "semantics": 261,
+      "moving": true
+    },
+    {
+      "scene": "forms",
+      "theme": "dark",
+      "file": "forms-dark.png",
+      "bounds": [
+        0,
+        9,
+        1200,
+        800
+      ],
+      "foreground": 214950,
+      "reference_bounds": [
+        0,
+        10,
+        1200,
+        800
+      ],
+      "mae": 11.7686,
+      "foreground_mae": 36.4066,
+      "mask_iou": 0.5419,
+      "identical": false,
+      "nodes": 348,
+      "semantics": 261,
+      "moving": true
+    },
+    {
+      "scene": "forms-inputs",
+      "theme": "light",
+      "file": "forms-inputs-light.png",
+      "bounds": [
+        0,
+        9,
+        1200,
+        800
+      ],
+      "foreground": 215397,
+      "reference_bounds": [
+        0,
+        10,
+        1200,
+        800
+      ],
+      "mae": 9.0598,
+      "foreground_mae": 30.0112,
+      "mask_iou": 0.5536,
+      "identical": false,
+      "nodes": 211,
+      "semantics": 170,
+      "moving": false
+    },
+    {
+      "scene": "forms-inputs",
+      "theme": "dark",
+      "file": "forms-inputs-dark.png",
+      "bounds": [
+        0,
+        9,
+        1200,
+        800
+      ],
+      "foreground": 214388,
+      "reference_bounds": [
+        0,
+        10,
+        1200,
+        800
+      ],
+      "mae": 9.7958,
+      "foreground_mae": 32.2809,
+      "mask_iou": 0.5494,
+      "identical": false,
+      "nodes": 211,
+      "semantics": 170,
+      "moving": false
+    },
+    {
+      "scene": "navigation",
+      "theme": "light",
+      "file": "navigation-light.png",
+      "bounds": [
+        0,
+        9,
+        1200,
+        800
+      ],
+      "foreground": 224726,
+      "reference_bounds": [
+        0,
+        10,
+        1200,
+        800
+      ],
+      "mae": 8.2159,
+      "foreground_mae": 27.07,
+      "mask_iou": 0.5516,
+      "identical": false,
+      "nodes": 192,
+      "semantics": 143,
+      "moving": true
+    },
+    {
+      "scene": "navigation",
+      "theme": "dark",
+      "file": "navigation-dark.png",
+      "bounds": [
+        0,
+        9,
+        1200,
+        800
+      ],
+      "foreground": 226955,
+      "reference_bounds": [
+        0,
+        10,
+        1200,
+        800
+      ],
+      "mae": 9.1575,
+      "foreground_mae": 29.3474,
+      "mask_iou": 0.5395,
+      "identical": false,
+      "nodes": 192,
+      "semantics": 143,
+      "moving": true
+    },
+    {
+      "scene": "navigation-extras",
+      "theme": "light",
+      "file": "navigation-extras-light.png",
+      "bounds": [
+        0,
+        9,
+        1200,
+        800
+      ],
+      "foreground": 507001,
+      "reference_bounds": [
+        0,
+        10,
+        1200,
+        800
+      ],
+      "mae": 5.2131,
+      "foreground_mae": 8.8525,
+      "mask_iou": 0.8766,
+      "identical": false,
+      "nodes": 130,
+      "semantics": 103,
+      "moving": false
+    },
+    {
+      "scene": "navigation-extras",
+      "theme": "dark",
+      "file": "navigation-extras-dark.png",
+      "bounds": [
+        0,
+        9,
+        1200,
+        800
+      ],
+      "foreground": 506073,
+      "reference_bounds": [
+        0,
+        10,
+        1200,
+        800
+      ],
+      "mae": 6.0562,
+      "foreground_mae": 10.254,
+      "mask_iou": 0.8734,
+      "identical": false,
+      "nodes": 130,
+      "semantics": 103,
+      "moving": false
+    },
+    {
+      "scene": "colors",
+      "theme": "light",
+      "file": "colors-light.png",
+      "bounds": [
+        0,
+        9,
+        1200,
+        800
+      ],
+      "foreground": 290081,
+      "reference_bounds": [
+        0,
+        10,
+        1200,
+        800
+      ],
+      "mae": 24.5038,
+      "foreground_mae": 59.3328,
+      "mask_iou": 0.4716,
+      "identical": false,
+      "nodes": 224,
+      "semantics": 127,
+      "moving": false
+    },
+    {
+      "scene": "colors",
+      "theme": "dark",
+      "file": "colors-dark.png",
+      "bounds": [
+        0,
+        9,
+        1200,
+        800
+      ],
+      "foreground": 284713,
+      "reference_bounds": [
+        0,
+        10,
+        1200,
+        800
+      ],
+      "mae": 18.3641,
+      "foreground_mae": 44.415,
+      "mask_iou": 0.4714,
+      "identical": false,
+      "nodes": 224,
+      "semantics": 127,
+      "moving": false
+    },
+    {
+      "scene": "dates",
+      "theme": "light",
+      "file": "dates-light.png",
+      "bounds": [
+        0,
+        9,
+        1200,
+        800
+      ],
+      "foreground": 228980,
+      "reference_bounds": [
+        0,
+        10,
+        1200,
+        800
+      ],
+      "mae": 8.7189,
+      "foreground_mae": 27.034,
+      "mask_iou": 0.5162,
+      "identical": false,
+      "nodes": 378,
+      "semantics": 341,
+      "moving": false
+    },
+    {
+      "scene": "dates",
+      "theme": "dark",
+      "file": "dates-dark.png",
+      "bounds": [
+        0,
+        9,
+        1200,
+        800
+      ],
+      "foreground": 226041,
+      "reference_bounds": [
+        0,
+        10,
+        1200,
+        800
+      ],
+      "mae": 9.6918,
+      "foreground_mae": 29.7381,
+      "mask_iou": 0.5107,
+      "identical": false,
+      "nodes": 378,
+      "semantics": 341,
+      "moving": false
+    },
+    {
+      "scene": "overlays",
+      "theme": "light",
+      "file": "overlays-light.png",
+      "bounds": [
+        0,
+        9,
+        1200,
+        800
+      ],
+      "foreground": 373879,
+      "reference_bounds": [
+        0,
+        10,
+        1200,
+        800
+      ],
+      "mae": 11.0171,
+      "foreground_mae": 23.8217,
+      "mask_iou": 0.451,
+      "identical": false,
+      "nodes": 136,
+      "semantics": 108,
+      "moving": false
+    },
+    {
+      "scene": "overlays",
+      "theme": "dark",
+      "file": "overlays-dark.png",
+      "bounds": [
+        0,
+        9,
+        1200,
+        800
+      ],
+      "foreground": 367553,
+      "reference_bounds": [
+        0,
+        10,
+        1200,
+        800
+      ],
+      "mae": 13.043,
+      "foreground_mae": 28.1385,
+      "mask_iou": 0.4553,
+      "identical": false,
+      "nodes": 136,
+      "semantics": 108,
+      "moving": false
+    },
+    {
+      "scene": "states",
+      "theme": "light",
+      "file": "states-light.png",
+      "bounds": [
+        0,
+        9,
+        1200,
+        800
+      ],
+      "foreground": 263555,
+      "reference_bounds": [
+        0,
+        10,
+        1200,
+        800
+      ],
+      "mae": 11.006,
+      "foreground_mae": 32.2545,
+      "mask_iou": 0.4831,
+      "identical": false,
+      "nodes": 297,
+      "semantics": 206,
+      "moving": true
+    },
+    {
+      "scene": "states",
+      "theme": "dark",
+      "file": "states-dark.png",
+      "bounds": [
+        0,
+        9,
+        1200,
+        800
+      ],
+      "foreground": 259887,
+      "reference_bounds": [
+        0,
+        10,
+        1200,
+        800
+      ],
+      "mae": 12.1722,
+      "foreground_mae": 35.7054,
+      "mask_iou": 0.49,
+      "identical": false,
+      "nodes": 297,
+      "semantics": 206,
+      "moving": true
+    },
+    {
+      "scene": "rune-kit-interop",
+      "theme": "light",
+      "file": "rune-kit-interop-light.png",
+      "bounds": [
+        0,
+        9,
+        1200,
+        800
+      ],
+      "foreground": 401175,
+      "reference_bounds": [
+        0,
+        10,
+        1200,
+        800
+      ],
+      "mae": 12.6301,
+      "foreground_mae": 23.2781,
+      "mask_iou": 0.4881,
+      "identical": false,
+      "nodes": 120,
+      "semantics": 87,
+      "moving": false
+    },
+    {
+      "scene": "rune-kit-interop",
+      "theme": "dark",
+      "file": "rune-kit-interop-dark.png",
+      "bounds": [
+        0,
+        9,
+        1200,
+        800
+      ],
+      "foreground": 397779,
+      "reference_bounds": [
+        0,
+        10,
+        1200,
+        800
+      ],
+      "mae": 16.9195,
+      "foreground_mae": 31.0522,
+      "mask_iou": 0.4842,
+      "identical": false,
+      "nodes": 120,
+      "semantics": 87,
+      "moving": false
+    },
+    {
+      "scene": "modal-open",
+      "theme": "light",
+      "file": "modal-open-light.png",
+      "bounds": [
+        2,
+        0,
+        1200,
+        800
+      ],
+      "foreground": 387995,
+      "reference_bounds": [
+        0,
+        0,
+        1200,
+        800
+      ],
+      "mae": 7.6626,
+      "foreground_mae": 8.9634,
+      "mask_iou": 0.4091,
+      "identical": false,
+      "nodes": 156,
+      "semantics": 18,
+      "moving": false
+    },
+    {
+      "scene": "modal-open",
+      "theme": "dark",
+      "file": "modal-open-dark.png",
+      "bounds": [
+        0,
+        0,
+        1200,
+        800
+      ],
+      "foreground": 959050,
+      "reference_bounds": [
+        0,
+        0,
+        1200,
+        800
+      ],
+      "mae": 19.4844,
+      "foreground_mae": 19.4802,
+      "mask_iou": 0.5661,
+      "identical": false,
+      "nodes": 156,
+      "semantics": 18,
+      "moving": false
+    },
+    {
+      "scene": "alert-dialog-open",
+      "theme": "light",
+      "file": "alert-dialog-open-light.png",
+      "bounds": [
+        2,
+        0,
+        1200,
+        800
+      ],
+      "foreground": 372220,
+      "reference_bounds": [
+        0,
+        0,
+        1200,
+        800
+      ],
+      "mae": 6.3679,
+      "foreground_mae": 7.3801,
+      "mask_iou": 0.3805,
+      "identical": false,
+      "nodes": 153,
+      "semantics": 15,
+      "moving": false
+    },
+    {
+      "scene": "alert-dialog-open",
+      "theme": "dark",
+      "file": "alert-dialog-open-dark.png",
+      "bounds": [
+        0,
+        0,
+        1200,
+        800
+      ],
+      "foreground": 959050,
+      "reference_bounds": [
+        0,
+        0,
+        1200,
+        800
+      ],
+      "mae": 18.7834,
+      "foreground_mae": 18.779,
+      "mask_iou": 0.5481,
+      "identical": false,
+      "nodes": 153,
+      "semantics": 15,
+      "moving": false
+    },
+    {
+      "scene": "drawer-open",
+      "theme": "light",
+      "file": "drawer-open-light.png",
+      "bounds": [
+        2,
+        0,
+        1200,
+        800
+      ],
+      "foreground": 539861,
+      "reference_bounds": [
+        0,
+        0,
+        1200,
+        800
+      ],
+      "mae": 6.1227,
+      "foreground_mae": 6.7981,
+      "mask_iou": 0.5729,
+      "identical": false,
+      "nodes": 159,
+      "semantics": 16,
+      "moving": false
+    },
+    {
+      "scene": "drawer-open",
+      "theme": "dark",
+      "file": "drawer-open-dark.png",
+      "bounds": [
+        0,
+        0,
+        1200,
+        800
+      ],
+      "foreground": 959050,
+      "reference_bounds": [
+        0,
+        0,
+        1200,
+        800
+      ],
+      "mae": 14.9477,
+      "foreground_mae": 14.9429,
+      "mask_iou": 0.69,
+      "identical": false,
+      "nodes": 159,
+      "semantics": 16,
+      "moving": false
+    },
+    {
+      "scene": "popover-open",
+      "theme": "light",
+      "file": "popover-open-light.png",
+      "bounds": [
+        0,
+        9,
+        1200,
+        800
+      ],
+      "foreground": 365563,
+      "reference_bounds": [
+        0,
+        10,
+        1200,
+        800
+      ],
+      "mae": 11.9324,
+      "foreground_mae": 25.6464,
+      "mask_iou": 0.443,
+      "identical": false,
+      "nodes": 142,
+      "semantics": 7,
+      "moving": false
+    },
+    {
+      "scene": "popover-open",
+      "theme": "dark",
+      "file": "popover-open-dark.png",
+      "bounds": [
+        0,
+        9,
+        1200,
+        800
+      ],
+      "foreground": 359912,
+      "reference_bounds": [
+        0,
+        10,
+        1200,
+        800
+      ],
+      "mae": 13.9394,
+      "foreground_mae": 30.3266,
+      "mask_iou": 0.4467,
+      "identical": false,
+      "nodes": 142,
+      "semantics": 7,
+      "moving": false
+    },
+    {
+      "scene": "tooltip-open",
+      "theme": "light",
+      "file": "tooltip-open-light.png",
+      "bounds": [
+        0,
+        9,
+        1200,
+        800
+      ],
+      "foreground": 375727,
+      "reference_bounds": [
+        0,
+        10,
+        1200,
+        800
+      ],
+      "mae": 11.996,
+      "foreground_mae": 25.5851,
+      "mask_iou": 0.453,
+      "identical": false,
+      "nodes": 140,
+      "semantics": 112,
+      "moving": false
+    },
+    {
+      "scene": "tooltip-open",
+      "theme": "dark",
+      "file": "tooltip-open-dark.png",
+      "bounds": [
+        0,
+        9,
+        1200,
+        800
+      ],
+      "foreground": 368767,
+      "reference_bounds": [
+        0,
+        10,
+        1200,
+        800
+      ],
+      "mae": 14.0319,
+      "foreground_mae": 30.119,
+      "mask_iou": 0.4586,
+      "identical": false,
+      "nodes": 140,
+      "semantics": 112,
+      "moving": false
+    },
+    {
+      "scene": "hover-card-open",
+      "theme": "light",
+      "file": "hover-card-open-light.png",
+      "bounds": [
+        0,
+        9,
+        1200,
+        800
+      ],
+      "foreground": 372835,
+      "reference_bounds": [
+        0,
+        10,
+        1200,
+        800
+      ],
+      "mae": 11.493,
+      "foreground_mae": 24.7821,
+      "mask_iou": 0.4463,
+      "identical": false,
+      "nodes": 145,
+      "semantics": 117,
+      "moving": false
+    },
+    {
+      "scene": "hover-card-open",
+      "theme": "dark",
+      "file": "hover-card-open-dark.png",
+      "bounds": [
+        0,
+        9,
+        1200,
+        800
+      ],
+      "foreground": 365986,
+      "reference_bounds": [
+        0,
+        10,
+        1200,
+        800
+      ],
+      "mae": 13.619,
+      "foreground_mae": 29.6916,
+      "mask_iou": 0.4505,
+      "identical": false,
+      "nodes": 145,
+      "semantics": 117,
+      "moving": false
+    },
+    {
+      "scene": "dropdown-open",
+      "theme": "light",
+      "file": "dropdown-open-light.png",
+      "bounds": [
+        0,
+        9,
+        1200,
+        800
+      ],
+      "foreground": 364933,
+      "reference_bounds": [
+        0,
+        10,
+        1200,
+        800
+      ],
+      "mae": 10.9121,
+      "foreground_mae": 23.7092,
+      "mask_iou": 0.4343,
+      "identical": false,
+      "nodes": 166,
+      "semantics": 25,
+      "moving": false
+    },
+    {
+      "scene": "dropdown-open",
+      "theme": "dark",
+      "file": "dropdown-open-dark.png",
+      "bounds": [
+        0,
+        9,
+        1200,
+        800
+      ],
+      "foreground": 360204,
+      "reference_bounds": [
+        0,
+        10,
+        1200,
+        800
+      ],
+      "mae": 12.9106,
+      "foreground_mae": 28.4947,
+      "mask_iou": 0.4426,
+      "identical": false,
+      "nodes": 166,
+      "semantics": 25,
+      "moving": false
+    },
+    {
+      "scene": "select-open",
+      "theme": "light",
+      "file": "select-open-light.png",
+      "bounds": [
+        0,
+        9,
+        1200,
+        800
+      ],
+      "foreground": 368803,
+      "reference_bounds": [
+        0,
+        10,
+        1200,
+        800
+      ],
+      "mae": 11.2112,
+      "foreground_mae": 24.1642,
+      "mask_iou": 0.4612,
+      "identical": false,
+      "nodes": 164,
+      "semantics": 23,
+      "moving": false
+    },
+    {
+      "scene": "select-open",
+      "theme": "dark",
+      "file": "select-open-dark.png",
+      "bounds": [
+        0,
+        9,
+        1200,
+        800
+      ],
+      "foreground": 364061,
+      "reference_bounds": [
+        0,
+        10,
+        1200,
+        800
+      ],
+      "mae": 13.3003,
+      "foreground_mae": 28.7644,
+      "mask_iou": 0.4529,
+      "identical": false,
+      "nodes": 164,
+      "semantics": 23,
+      "moving": false
+    },
+    {
+      "scene": "combobox-open",
+      "theme": "light",
+      "file": "combobox-open-light.png",
+      "bounds": [
+        0,
+        9,
+        1200,
+        800
+      ],
+      "foreground": 355782,
+      "reference_bounds": [
+        0,
+        10,
+        1200,
+        800
+      ],
+      "mae": 11.1772,
+      "foreground_mae": 24.1861,
+      "mask_iou": 0.4557,
+      "identical": false,
+      "nodes": 163,
+      "semantics": 23,
+      "moving": false
+    },
+    {
+      "scene": "combobox-open",
+      "theme": "dark",
+      "file": "combobox-open-dark.png",
+      "bounds": [
+        0,
+        9,
+        1200,
+        800
+      ],
+      "foreground": 351044,
+      "reference_bounds": [
+        0,
+        10,
+        1200,
+        800
+      ],
+      "mae": 13.2567,
+      "foreground_mae": 28.7701,
+      "mask_iou": 0.4449,
+      "identical": false,
+      "nodes": 163,
+      "semantics": 23,
+      "moving": false
+    },
+    {
+      "scene": "toast-open",
+      "theme": "light",
+      "file": "toast-open-light.png",
+      "bounds": [
+        0,
+        9,
+        1200,
+        800
+      ],
+      "foreground": 356713,
+      "reference_bounds": [
+        0,
+        10,
+        1200,
+        800
+      ],
+      "mae": 11.5939,
+      "foreground_mae": 25.5188,
+      "mask_iou": 0.4793,
+      "identical": false,
+      "nodes": 147,
+      "semantics": 116,
+      "moving": false
+    },
+    {
+      "scene": "toast-open",
+      "theme": "dark",
+      "file": "toast-open-dark.png",
+      "bounds": [
+        0,
+        9,
+        1200,
+        800
+      ],
+      "foreground": 351487,
+      "reference_bounds": [
+        0,
+        10,
+        1200,
+        800
+      ],
+      "mae": 13.5012,
+      "foreground_mae": 29.9715,
+      "mask_iou": 0.4727,
+      "identical": false,
+      "nodes": 147,
+      "semantics": 116,
+      "moving": false
+    },
+    {
+      "scene": "command-palette-open",
+      "theme": "light",
+      "file": "command-palette-open-light.png",
+      "bounds": [
+        2,
+        0,
+        1200,
+        800
+      ],
+      "foreground": 488979,
+      "reference_bounds": [
+        0,
+        0,
+        1200,
+        800
+      ],
+      "mae": 14.099,
+      "foreground_mae": 16.3831,
+      "mask_iou": 0.527,
+      "identical": false,
+      "nodes": 201,
+      "semantics": 54,
+      "moving": false
+    },
+    {
+      "scene": "command-palette-open",
+      "theme": "dark",
+      "file": "command-palette-open-dark.png",
+      "bounds": [
+        0,
+        0,
+        1200,
+        800
+      ],
+      "foreground": 959091,
+      "reference_bounds": [
+        0,
+        0,
+        1200,
+        800
+      ],
+      "mae": 16.8632,
+      "foreground_mae": 16.8603,
+      "mask_iou": 0.6152,
+      "identical": false,
+      "nodes": 201,
+      "semantics": 54,
+      "moving": false
+    },
+    {
+      "scene": "tile:accordion",
+      "theme": "light",
+      "file": "tile-accordion-light.png",
+      "bounds": [
+        169,
+        87,
+        455,
+        273
+      ],
+      "foreground": 4827,
+      "reference_bounds": [
+        157,
+        82,
+        467,
+        281
+      ],
+      "mae": 4.3391,
+      "foreground_mae": 97.3891,
+      "mask_iou": 0.0601,
+      "identical": false,
+      "nodes": 32,
+      "semantics": 21,
+      "moving": true
+    },
+    {
+      "scene": "tile:accordion",
+      "theme": "dark",
+      "file": "tile-accordion-dark.png",
+      "bounds": [
+        169,
+        87,
+        455,
+        273
+      ],
+      "foreground": 4902,
+      "reference_bounds": [
+        157,
+        82,
+        467,
+        281
+      ],
+      "mae": 5.3506,
+      "foreground_mae": 115.7792,
+      "mask_iou": 0.0614,
+      "identical": false,
+      "nodes": 32,
+      "semantics": 21,
+      "moving": true
+    },
+    {
+      "scene": "tile:alert",
+      "theme": "light",
+      "file": "tile-alert-light.png",
+      "bounds": [
+        32,
+        137,
+        592,
+        224
+      ],
+      "foreground": 47820,
+      "reference_bounds": [
+        31,
+        137,
+        593,
+        227
+      ],
+      "mae": 2.9887,
+      "foreground_mae": 13.315,
+      "mask_iou": 0.9481,
+      "identical": false,
+      "nodes": 8,
+      "semantics": 7,
+      "moving": false
+    },
+    {
+      "scene": "tile:alert",
+      "theme": "dark",
+      "file": "tile-alert-dark.png",
+      "bounds": [
+        32,
+        137,
+        592,
+        224
+      ],
+      "foreground": 48240,
+      "reference_bounds": [
+        32,
+        137,
+        592,
+        225
+      ],
+      "mae": 2.8555,
+      "foreground_mae": 13.172,
+      "mask_iou": 0.988,
+      "identical": false,
+      "nodes": 8,
+      "semantics": 7,
+      "moving": false
+    },
+    {
+      "scene": "tile:alertdialog",
+      "theme": "light",
+      "file": "tile-alertdialog-light.png",
+      "bounds": [
+        88,
+        62,
+        536,
+        272
+      ],
+      "foreground": 84759,
+      "reference_bounds": [
+        83,
+        60,
+        541,
+        285
+      ],
+      "mae": 5.0754,
+      "foreground_mae": 10.5224,
+      "mask_iou": 0.9113,
+      "identical": false,
+      "nodes": 22,
+      "semantics": 15,
+      "moving": false
+    },
+    {
+      "scene": "tile:alertdialog",
+      "theme": "dark",
+      "file": "tile-alertdialog-dark.png",
+      "bounds": [
+        88,
+        62,
+        536,
+        272
+      ],
+      "foreground": 85068,
+      "reference_bounds": [
+        88,
+        60,
+        536,
+        273
+      ],
+      "mae": 4.5173,
+      "foreground_mae": 11.8596,
+      "mask_iou": 0.9911,
+      "identical": false,
+      "nodes": 22,
+      "semantics": 15,
+      "moving": false
+    },
+    {
+      "scene": "tile:autocomplete",
+      "theme": "light",
+      "file": "tile-autocomplete-light.png",
+      "bounds": [
+        184,
+        154,
+        440,
+        208
+      ],
+      "foreground": 9154,
+      "reference_bounds": [
+        183,
+        155,
+        441,
+        211
+      ],
+      "mae": 0.5992,
+      "foreground_mae": 12.7473,
+      "mask_iou": 0.8726,
+      "identical": false,
+      "nodes": 12,
+      "semantics": 10,
+      "moving": false
+    },
+    {
+      "scene": "tile:autocomplete",
+      "theme": "dark",
+      "file": "tile-autocomplete-dark.png",
+      "bounds": [
+        184,
+        154,
+        440,
+        209
+      ],
+      "foreground": 9743,
+      "reference_bounds": [
+        184,
+        155,
+        440,
+        209
+      ],
+      "mae": 0.7412,
+      "foreground_mae": 16.7403,
+      "mask_iou": 0.9404,
+      "identical": false,
+      "nodes": 12,
+      "semantics": 10,
+      "moving": false
+    },
+    {
+      "scene": "tile:avatar",
+      "theme": "light",
+      "file": "tile-avatar-light.png",
+      "bounds": [
+        292,
+        161,
+        332,
+        200
+      ],
+      "foreground": 1248,
+      "reference_bounds": [
+        292,
+        161,
+        332,
+        200
+      ],
+      "mae": 0.0334,
+      "foreground_mae": 5.9455,
+      "mask_iou": 0.9936,
+      "identical": false,
+      "nodes": 4,
+      "semantics": 4,
+      "moving": false
+    },
+    {
+      "scene": "tile:avatar",
+      "theme": "dark",
+      "file": "tile-avatar-dark.png",
+      "bounds": [
+        292,
+        160,
+        332,
+        201
+      ],
+      "foreground": 1312,
+      "reference_bounds": [
+        292,
+        161,
+        332,
+        200
+      ],
+      "mae": 0.0372,
+      "foreground_mae": 6.3681,
+      "mask_iou": 0.9665,
+      "identical": false,
+      "nodes": 4,
+      "semantics": 4,
+      "moving": false
+    },
+    {
+      "scene": "tile:badge",
+      "theme": "light",
+      "file": "tile-badge-light.png",
+      "bounds": [
+        231,
+        159,
+        391,
+        203
+      ],
+      "foreground": 4123,
+      "reference_bounds": [
+        240,
+        157,
+        387,
+        204
+      ],
+      "mae": 0.8447,
+      "foreground_mae": 38.2156,
+      "mask_iou": 0.6753,
+      "identical": false,
+      "nodes": 23,
+      "semantics": 23,
+      "moving": false
+    },
+    {
+      "scene": "tile:badge",
+      "theme": "dark",
+      "file": "tile-badge-dark.png",
+      "bounds": [
+        231,
+        159,
+        391,
+        204
+      ],
+      "foreground": 4319,
+      "reference_bounds": [
+        240,
+        157,
+        387,
+        204
+      ],
+      "mae": 0.9911,
+      "foreground_mae": 43.7239,
+      "mask_iou": 0.6883,
+      "identical": false,
+      "nodes": 23,
+      "semantics": 23,
+      "moving": false
+    },
+    {
+      "scene": "tile:breadcrumbs",
+      "theme": "light",
+      "file": "tile-breadcrumbs-light.png",
+      "bounds": [
+        109,
+        161,
+        514,
+        207
+      ],
+      "foreground": 3000,
+      "reference_bounds": [
+        41,
+        158,
+        583,
+        204
+      ],
+      "mae": 3.0389,
+      "foreground_mae": 108.9792,
+      "mask_iou": 0.137,
+      "identical": false,
+      "nodes": 12,
+      "semantics": 10,
+      "moving": false
+    },
+    {
+      "scene": "tile:breadcrumbs",
+      "theme": "dark",
+      "file": "tile-breadcrumbs-dark.png",
+      "bounds": [
+        109,
+        160,
+        514,
+        207
+      ],
+      "foreground": 3121,
+      "reference_bounds": [
+        41,
+        158,
+        583,
+        204
+      ],
+      "mae": 3.8558,
+      "foreground_mae": 129.2348,
+      "mask_iou": 0.1459,
+      "identical": false,
+      "nodes": 12,
+      "semantics": 10,
+      "moving": false
+    },
+    {
+      "scene": "tile:button",
+      "theme": "light",
+      "file": "tile-button-light.png",
+      "bounds": [
+        267,
+        162,
+        357,
+        199
+      ],
+      "foreground": 3058,
+      "reference_bounds": [
+        267,
+        163,
+        357,
+        198
+      ],
+      "mae": 0.106,
+      "foreground_mae": 7.7946,
+      "mask_iou": 0.9556,
+      "identical": false,
+      "nodes": 4,
+      "semantics": 4,
+      "moving": false
+    },
+    {
+      "scene": "tile:button",
+      "theme": "dark",
+      "file": "tile-button-dark.png",
+      "bounds": [
+        267,
+        162,
+        357,
+        199
+      ],
+      "foreground": 3062,
+      "reference_bounds": [
+        267,
+        163,
+        357,
+        198
+      ],
+      "mae": 0.1357,
+      "foreground_mae": 9.9827,
+      "mask_iou": 0.9569,
+      "identical": false,
+      "nodes": 4,
+      "semantics": 4,
+      "moving": false
+    },
+    {
+      "scene": "tile:buttongroup",
+      "theme": "light",
+      "file": "tile-buttongroup-light.png",
+      "bounds": [
+        214,
+        162,
+        410,
+        199
+      ],
+      "foreground": 6968,
+      "reference_bounds": [
+        215,
+        163,
+        409,
+        199
+      ],
+      "mae": 0.4209,
+      "foreground_mae": 13.6026,
+      "mask_iou": 0.9679,
+      "identical": false,
+      "nodes": 9,
+      "semantics": 7,
+      "moving": false
+    },
+    {
+      "scene": "tile:buttongroup",
+      "theme": "dark",
+      "file": "tile-buttongroup-dark.png",
+      "bounds": [
+        214,
+        162,
+        410,
+        199
+      ],
+      "foreground": 6972,
+      "reference_bounds": [
+        215,
+        163,
+        409,
+        199
+      ],
+      "mae": 0.4271,
+      "foreground_mae": 13.7947,
+      "mask_iou": 0.9673,
+      "identical": false,
+      "nodes": 9,
+      "semantics": 7,
+      "moving": false
+    },
+    {
+      "scene": "tile:calendar",
+      "theme": "light",
+      "file": "tile-calendar-light.png",
+      "bounds": [
+        193,
+        57,
+        438,
+        316
+      ],
+      "foreground": 5688,
+      "reference_bounds": [
+        187,
+        48,
+        438,
+        316
+      ],
+      "mae": 3.9447,
+      "foreground_mae": 93.2713,
+      "mask_iou": 0.2864,
+      "identical": false,
+      "nodes": 104,
+      "semantics": 100,
+      "moving": false
+    },
+    {
+      "scene": "tile:calendar",
+      "theme": "dark",
+      "file": "tile-calendar-dark.png",
+      "bounds": [
+        193,
+        57,
+        438,
+        316
+      ],
+      "foreground": 5809,
+      "reference_bounds": [
+        187,
+        48,
+        438,
+        316
+      ],
+      "mae": 5.0146,
+      "foreground_mae": 114.1127,
+      "mask_iou": 0.2945,
+      "identical": false,
+      "nodes": 104,
+      "semantics": 100,
+      "moving": false
+    },
+    {
+      "scene": "tile:card",
+      "theme": "light",
+      "file": "tile-card-light.png",
+      "bounds": [
+        112,
+        98,
+        512,
+        263
+      ],
+      "foreground": 64290,
+      "reference_bounds": [
+        111,
+        99,
+        513,
+        264
+      ],
+      "mae": 3.3629,
+      "foreground_mae": 11.4099,
+      "mask_iou": 0.9588,
+      "identical": false,
+      "nodes": 11,
+      "semantics": 9,
+      "moving": false
+    },
+    {
+      "scene": "tile:card",
+      "theme": "dark",
+      "file": "tile-card-dark.png",
+      "bounds": [
+        112,
+        98,
+        512,
+        263
+      ],
+      "foreground": 65536,
+      "reference_bounds": [
+        112,
+        99,
+        512,
+        262
+      ],
+      "mae": 3.3801,
+      "foreground_mae": 11.6182,
+      "mask_iou": 0.988,
+      "identical": false,
+      "nodes": 11,
+      "semantics": 9,
+      "moving": false
+    },
+    {
+      "scene": "tile:checkbox",
+      "theme": "light",
+      "file": "tile-checkbox-light.png",
+      "bounds": [
+        227,
+        155,
+        395,
+        206
+      ],
+      "foreground": 2058,
+      "reference_bounds": [
+        233,
+        158,
+        391,
+        204
+      ],
+      "mae": 1.0724,
+      "foreground_mae": 88.03,
+      "mask_iou": 0.4155,
+      "identical": false,
+      "nodes": 12,
+      "semantics": 7,
+      "moving": false
+    },
+    {
+      "scene": "tile:checkbox",
+      "theme": "dark",
+      "file": "tile-checkbox-dark.png",
+      "bounds": [
+        227,
+        155,
+        395,
+        206
+      ],
+      "foreground": 2098,
+      "reference_bounds": [
+        233,
+        158,
+        391,
+        204
+      ],
+      "mae": 1.2751,
+      "foreground_mae": 101.3444,
+      "mask_iou": 0.4359,
+      "identical": false,
+      "nodes": 12,
+      "semantics": 7,
+      "moving": false
+    },
+    {
+      "scene": "tile:checkboxgroup",
+      "theme": "light",
+      "file": "tile-checkboxgroup-light.png",
+      "bounds": [
+        222,
+        118,
+        388,
+        243
+      ],
+      "foreground": 2619,
+      "reference_bounds": [
+        229,
+        111,
+        395,
+        253
+      ],
+      "mae": 1.4068,
+      "foreground_mae": 74.9799,
+      "mask_iou": 0.1905,
+      "identical": false,
+      "nodes": 23,
+      "semantics": 17,
+      "moving": false
+    },
+    {
+      "scene": "tile:checkboxgroup",
+      "theme": "dark",
+      "file": "tile-checkboxgroup-dark.png",
+      "bounds": [
+        222,
+        118,
+        388,
+        243
+      ],
+      "foreground": 2738,
+      "reference_bounds": [
+        229,
+        110,
+        395,
+        253
+      ],
+      "mae": 1.7909,
+      "foreground_mae": 88.4065,
+      "mask_iou": 0.1932,
+      "identical": false,
+      "nodes": 23,
+      "semantics": 17,
+      "moving": false
+    },
+    {
+      "scene": "tile:chip",
+      "theme": "light",
+      "file": "tile-chip-light.png",
+      "bounds": [
+        289,
+        169,
+        335,
+        192
+      ],
+      "foreground": 962,
+      "reference_bounds": [
+        289,
+        169,
+        335,
+        192
+      ],
+      "mae": 0.0917,
+      "foreground_mae": 21.1258,
+      "mask_iou": 0.9875,
+      "identical": false,
+      "nodes": 4,
+      "semantics": 4,
+      "moving": false
+    },
+    {
+      "scene": "tile:chip",
+      "theme": "dark",
+      "file": "tile-chip-dark.png",
+      "bounds": [
+        288,
+        168,
+        336,
+        193
+      ],
+      "foreground": 1048,
+      "reference_bounds": [
+        289,
+        169,
+        335,
+        192
+      ],
+      "mae": 0.1053,
+      "foreground_mae": 22.6056,
+      "mask_iou": 0.9218,
+      "identical": false,
+      "nodes": 4,
+      "semantics": 4,
+      "moving": false
+    },
+    {
+      "scene": "tile:closebutton",
+      "theme": "light",
+      "file": "tile-closebutton-light.png",
+      "bounds": [
+        296,
+        165,
+        328,
+        196
+      ],
+      "foreground": 796,
+      "reference_bounds": [
+        300,
+        169,
+        324,
+        192
+      ],
+      "mae": 0.0256,
+      "foreground_mae": 7.0226,
+      "mask_iou": 0.5578,
+      "identical": false,
+      "nodes": 6,
+      "semantics": 4,
+      "moving": false
+    },
+    {
+      "scene": "tile:closebutton",
+      "theme": "dark",
+      "file": "tile-closebutton-dark.png",
+      "bounds": [
+        296,
+        164,
+        328,
+        197
+      ],
+      "foreground": 848,
+      "reference_bounds": [
+        300,
+        169,
+        324,
+        192
+      ],
+      "mae": 0.0743,
+      "foreground_mae": 19.741,
+      "mask_iou": 0.5425,
+      "identical": false,
+      "nodes": 6,
+      "semantics": 4,
+      "moving": false
+    },
+    {
+      "scene": "tile:colorarea",
+      "theme": "light",
+      "file": "tile-colorarea-light.png",
+      "bounds": [
+        200,
+        68,
+        433,
+        292
+      ],
+      "foreground": 50171,
+      "reference_bounds": [
+        200,
+        67,
+        434,
+        293
+      ],
+      "mae": 0.652,
+      "foreground_mae": 2.9098,
+      "mask_iou": 0.9901,
+      "identical": false,
+      "nodes": 40,
+      "semantics": 4,
+      "moving": false
+    },
+    {
+      "scene": "tile:colorarea",
+      "theme": "dark",
+      "file": "tile-colorarea-dark.png",
+      "bounds": [
+        200,
+        68,
+        433,
+        292
+      ],
+      "foreground": 48728,
+      "reference_bounds": [
+        200,
+        69,
+        432,
+        293
+      ],
+      "mae": 0.6199,
+      "foreground_mae": 2.8266,
+      "mask_iou": 0.979,
+      "identical": false,
+      "nodes": 40,
+      "semantics": 4,
+      "moving": false
+    },
+    {
+      "scene": "tile:colorfield",
+      "theme": "light",
+      "file": "tile-colorfield-light.png",
+      "bounds": [
+        184,
+        154,
+        440,
+        210
+      ],
+      "foreground": 9255,
+      "reference_bounds": [
+        183,
+        156,
+        441,
+        212
+      ],
+      "mae": 0.5262,
+      "foreground_mae": 11.5199,
+      "mask_iou": 0.9175,
+      "identical": false,
+      "nodes": 9,
+      "semantics": 7,
+      "moving": false
+    },
+    {
+      "scene": "tile:colorfield",
+      "theme": "dark",
+      "file": "tile-colorfield-dark.png",
+      "bounds": [
+        184,
+        154,
+        440,
+        210
+      ],
+      "foreground": 9548,
+      "reference_bounds": [
+        184,
+        156,
+        440,
+        210
+      ],
+      "mae": 0.6534,
+      "foreground_mae": 15.2112,
+      "mask_iou": 0.9561,
+      "identical": false,
+      "nodes": 9,
+      "semantics": 7,
+      "moving": false
+    },
+    {
+      "scene": "tile:colorpicker",
+      "theme": "light",
+      "file": "tile-colorpicker-light.png",
+      "bounds": [
+        264,
+        160,
+        359,
+        203
+      ],
+      "foreground": 1157,
+      "reference_bounds": [
+        264,
+        160,
+        360,
+        206
+      ],
+      "mae": 0.5629,
+      "foreground_mae": 80.7942,
+      "mask_iou": 0.4955,
+      "identical": false,
+      "nodes": 9,
+      "semantics": 9,
+      "moving": false
+    },
+    {
+      "scene": "tile:colorpicker",
+      "theme": "dark",
+      "file": "tile-colorpicker-dark.png",
+      "bounds": [
+        264,
+        160,
+        359,
+        203
+      ],
+      "foreground": 1162,
+      "reference_bounds": [
+        263,
+        160,
+        360,
+        206
+      ],
+      "mae": 0.6726,
+      "foreground_mae": 93.9105,
+      "mask_iou": 0.5028,
+      "identical": false,
+      "nodes": 9,
+      "semantics": 9,
+      "moving": false
+    },
+    {
+      "scene": "tile:colorslider",
+      "theme": "light",
+      "file": "tile-colorslider-light.png",
+      "bounds": [
+        192,
+        160,
+        432,
+        201
+      ],
+      "foreground": 3680,
+      "reference_bounds": [
+        192,
+        164,
+        432,
+        202
+      ],
+      "mae": 1.2646,
+      "foreground_mae": 54.1612,
+      "mask_iou": 0.6636,
+      "identical": false,
+      "nodes": 18,
+      "semantics": 8,
+      "moving": false
+    },
+    {
+      "scene": "tile:colorslider",
+      "theme": "dark",
+      "file": "tile-colorslider-dark.png",
+      "bounds": [
+        192,
+        160,
+        432,
+        200
+      ],
+      "foreground": 3891,
+      "reference_bounds": [
+        192,
+        164,
+        432,
+        202
+      ],
+      "mae": 1.2807,
+      "foreground_mae": 54.6243,
+      "mask_iou": 0.7012,
+      "identical": false,
+      "nodes": 18,
+      "semantics": 8,
+      "moving": false
+    },
+    {
+      "scene": "tile:colorswatch",
+      "theme": "light",
+      "file": "tile-colorswatch-light.png",
+      "bounds": [
+        296,
+        164,
+        328,
+        197
+      ],
+      "foreground": 848,
+      "reference_bounds": [
+        296,
+        165,
+        328,
+        196
+      ],
+      "mae": 0.0108,
+      "foreground_mae": 2.8616,
+      "mask_iou": 0.967,
+      "identical": false,
+      "nodes": 3,
+      "semantics": 3,
+      "moving": false
+    },
+    {
+      "scene": "tile:colorswatch",
+      "theme": "dark",
+      "file": "tile-colorswatch-dark.png",
+      "bounds": [
+        296,
+        164,
+        328,
+        197
+      ],
+      "foreground": 848,
+      "reference_bounds": [
+        296,
+        165,
+        328,
+        196
+      ],
+      "mae": 0.0383,
+      "foreground_mae": 10.1816,
+      "mask_iou": 0.967,
+      "identical": false,
+      "nodes": 3,
+      "semantics": 3,
+      "moving": false
+    },
+    {
+      "scene": "tile:colorswatchpicker",
+      "theme": "light",
+      "file": "tile-colorswatchpicker-light.png",
+      "bounds": [
+        184,
+        124,
+        437,
+        235
+      ],
+      "foreground": 6765,
+      "reference_bounds": [
+        182,
+        123,
+        435,
+        235
+      ],
+      "mae": 1.1698,
+      "foreground_mae": 34.2687,
+      "mask_iou": 0.7572,
+      "identical": false,
+      "nodes": 32,
+      "semantics": 13,
+      "moving": false
+    },
+    {
+      "scene": "tile:colorswatchpicker",
+      "theme": "dark",
+      "file": "tile-colorswatchpicker-dark.png",
+      "bounds": [
+        184,
+        124,
+        437,
+        235
+      ],
+      "foreground": 6800,
+      "reference_bounds": [
+        182,
+        123,
+        435,
+        235
+      ],
+      "mae": 1.2362,
+      "foreground_mae": 35.9168,
+      "mask_iou": 0.759,
+      "identical": false,
+      "nodes": 32,
+      "semantics": 13,
+      "moving": false
+    },
+    {
+      "scene": "tile:combobox",
+      "theme": "light",
+      "file": "tile-combobox-light.png",
+      "bounds": [
+        184,
+        154,
+        440,
+        208
+      ],
+      "foreground": 9170,
+      "reference_bounds": [
+        183,
+        155,
+        441,
+        211
+      ],
+      "mae": 0.5607,
+      "foreground_mae": 11.8953,
+      "mask_iou": 0.8745,
+      "identical": false,
+      "nodes": 12,
+      "semantics": 10,
+      "moving": false
+    },
+    {
+      "scene": "tile:combobox",
+      "theme": "dark",
+      "file": "tile-combobox-dark.png",
+      "bounds": [
+        184,
+        154,
+        440,
+        209
+      ],
+      "foreground": 9743,
+      "reference_bounds": [
+        184,
+        155,
+        440,
+        209
+      ],
+      "mae": 0.676,
+      "foreground_mae": 15.267,
+      "mask_iou": 0.9404,
+      "identical": false,
+      "nodes": 12,
+      "semantics": 10,
+      "moving": false
+    },
+    {
+      "scene": "tile:datefield",
+      "theme": "light",
+      "file": "tile-datefield-light.png",
+      "bounds": [
+        184,
+        116,
+        440,
+        244
+      ],
+      "foreground": 11459,
+      "reference_bounds": [
+        183,
+        117,
+        441,
+        247
+      ],
+      "mae": 2.0516,
+      "foreground_mae": 34.179,
+      "mask_iou": 0.7685,
+      "identical": false,
+      "nodes": 18,
+      "semantics": 17,
+      "moving": false
+    },
+    {
+      "scene": "tile:datefield",
+      "theme": "dark",
+      "file": "tile-datefield-dark.png",
+      "bounds": [
+        184,
+        116,
+        440,
+        244
+      ],
+      "foreground": 11558,
+      "reference_bounds": [
+        183,
+        117,
+        440,
+        247
+      ],
+      "mae": 2.4797,
+      "foreground_mae": 41.8533,
+      "mask_iou": 0.7738,
+      "identical": false,
+      "nodes": 18,
+      "semantics": 17,
+      "moving": false
+    },
+    {
+      "scene": "tile:datepicker",
+      "theme": "light",
+      "file": "tile-datepicker-light.png",
+      "bounds": [
+        184,
+        154,
+        440,
+        210
+      ],
+      "foreground": 9177,
+      "reference_bounds": [
+        183,
+        156,
+        441,
+        212
+      ],
+      "mae": 0.7071,
+      "foreground_mae": 15.3899,
+      "mask_iou": 0.8872,
+      "identical": false,
+      "nodes": 21,
+      "semantics": 18,
+      "moving": false
+    },
+    {
+      "scene": "tile:datepicker",
+      "theme": "dark",
+      "file": "tile-datepicker-dark.png",
+      "bounds": [
+        184,
+        154,
+        440,
+        211
+      ],
+      "foreground": 9707,
+      "reference_bounds": [
+        184,
+        156,
+        440,
+        210
+      ],
+      "mae": 0.8696,
+      "foreground_mae": 19.7976,
+      "mask_iou": 0.9453,
+      "identical": false,
+      "nodes": 21,
+      "semantics": 18,
+      "moving": false
+    },
+    {
+      "scene": "tile:daterangepicker",
+      "theme": "light",
+      "file": "tile-daterangepicker-light.png",
+      "bounds": [
+        152,
+        154,
+        472,
+        210
+      ],
+      "foreground": 11444,
+      "reference_bounds": [
+        151,
+        156,
+        473,
+        212
+      ],
+      "mae": 1.0411,
+      "foreground_mae": 18.2625,
+      "mask_iou": 0.8904,
+      "identical": false,
+      "nodes": 32,
+      "semantics": 28,
+      "moving": false
+    },
+    {
+      "scene": "tile:daterangepicker",
+      "theme": "dark",
+      "file": "tile-daterangepicker-dark.png",
+      "bounds": [
+        152,
+        154,
+        472,
+        211
+      ],
+      "foreground": 12122,
+      "reference_bounds": [
+        152,
+        156,
+        472,
+        210
+      ],
+      "mae": 1.2619,
+      "foreground_mae": 23.0854,
+      "mask_iou": 0.9503,
+      "identical": false,
+      "nodes": 32,
+      "semantics": 28,
+      "moving": false
+    },
+    {
+      "scene": "tile:disclosure",
+      "theme": "light",
+      "file": "tile-disclosure-light.png",
+      "bounds": [
+        225,
+        174,
+        396,
+        188
+      ],
+      "foreground": 731,
+      "reference_bounds": [
+        221,
+        163,
+        382,
+        199
+      ],
+      "mae": 0.751,
+      "foreground_mae": 30.5267,
+      "mask_iou": 0.1287,
+      "identical": false,
+      "nodes": 10,
+      "semantics": 6,
+      "moving": false
+    },
+    {
+      "scene": "tile:disclosure",
+      "theme": "dark",
+      "file": "tile-disclosure-dark.png",
+      "bounds": [
+        225,
+        174,
+        396,
+        188
+      ],
+      "foreground": 737,
+      "reference_bounds": [
+        221,
+        163,
+        382,
+        199
+      ],
+      "mae": 1.3043,
+      "foreground_mae": 52.7447,
+      "mask_iou": 0.1291,
+      "identical": false,
+      "nodes": 10,
+      "semantics": 6,
+      "moving": false
+    },
+    {
+      "scene": "tile:drawer",
+      "theme": "light",
+      "file": "tile-drawer-light.png",
+      "bounds": [
+        244,
+        0,
+        624,
+        361
+      ],
+      "foreground": 136955,
+      "reference_bounds": [
+        239,
+        0,
+        624,
+        361
+      ],
+      "mae": 2.3184,
+      "foreground_mae": 3.0864,
+      "mask_iou": 0.9866,
+      "identical": false,
+      "nodes": 19,
+      "semantics": 14,
+      "moving": false
+    },
+    {
+      "scene": "tile:drawer",
+      "theme": "dark",
+      "file": "tile-drawer-dark.png",
+      "bounds": [
+        244,
+        0,
+        624,
+        361
+      ],
+      "foreground": 137004,
+      "reference_bounds": [
+        244,
+        0,
+        624,
+        361
+      ],
+      "mae": 2.19,
+      "foreground_mae": 3.5985,
+      "mask_iou": 0.9993,
+      "identical": false,
+      "nodes": 19,
+      "semantics": 14,
+      "moving": false
+    },
+    {
+      "scene": "tile:dropdown",
+      "theme": "light",
+      "file": "tile-dropdown-light.png",
+      "bounds": [
+        251,
+        172,
+        373,
+        237
+      ],
+      "foreground": 4738,
+      "reference_bounds": [
+        255,
+        146,
+        368,
+        212
+      ],
+      "mae": 0.9248,
+      "foreground_mae": 29.8078,
+      "mask_iou": 0.1538,
+      "identical": false,
+      "nodes": 11,
+      "semantics": 9,
+      "moving": false
+    },
+    {
+      "scene": "tile:dropdown",
+      "theme": "dark",
+      "file": "tile-dropdown-dark.png",
+      "bounds": [
+        251,
+        172,
+        373,
+        237
+      ],
+      "foreground": 4826,
+      "reference_bounds": [
+        255,
+        146,
+        368,
+        212
+      ],
+      "mae": 1.5968,
+      "foreground_mae": 50.9751,
+      "mask_iou": 0.1677,
+      "identical": false,
+      "nodes": 11,
+      "semantics": 9,
+      "moving": false
+    },
+    {
+      "scene": "tile:fieldset",
+      "theme": "light",
+      "file": "tile-fieldset-light.png",
+      "bounds": [
+        184,
+        68,
+        440,
+        299
+      ],
+      "foreground": 24030,
+      "reference_bounds": [
+        183,
+        64,
+        441,
+        303
+      ],
+      "mae": 2.3093,
+      "foreground_mae": 19.015,
+      "mask_iou": 0.8309,
+      "identical": false,
+      "nodes": 20,
+      "semantics": 20,
+      "moving": false
+    },
+    {
+      "scene": "tile:fieldset",
+      "theme": "dark",
+      "file": "tile-fieldset-dark.png",
+      "bounds": [
+        184,
+        68,
+        440,
+        299
+      ],
+      "foreground": 24793,
+      "reference_bounds": [
+        184,
+        64,
+        440,
+        303
+      ],
+      "mae": 2.8132,
+      "foreground_mae": 24.0927,
+      "mask_iou": 0.8744,
+      "identical": false,
+      "nodes": 20,
+      "semantics": 20,
+      "moving": false
+    },
+    {
+      "scene": "tile:form",
+      "theme": "light",
+      "file": "tile-form-light.png",
+      "bounds": [
+        197,
+        67,
+        427,
+        292
+      ],
+      "foreground": 20510,
+      "reference_bounds": [
+        234,
+        64,
+        391,
+        300
+      ],
+      "mae": 4.2936,
+      "foreground_mae": 35.369,
+      "mask_iou": 0.4277,
+      "identical": false,
+      "nodes": 22,
+      "semantics": 22,
+      "moving": false
+    },
+    {
+      "scene": "tile:form",
+      "theme": "dark",
+      "file": "tile-form-dark.png",
+      "bounds": [
+        197,
+        67,
+        427,
+        292
+      ],
+      "foreground": 21189,
+      "reference_bounds": [
+        234,
+        64,
+        391,
+        300
+      ],
+      "mae": 5.7489,
+      "foreground_mae": 46.4304,
+      "mask_iou": 0.408,
+      "identical": false,
+      "nodes": 22,
+      "semantics": 22,
+      "moving": false
+    },
+    {
+      "scene": "tile:input",
+      "theme": "light",
+      "file": "tile-input-light.png",
+      "bounds": [
+        184,
+        155,
+        440,
+        210
+      ],
+      "foreground": 9244,
+      "reference_bounds": [
+        183,
+        156,
+        441,
+        212
+      ],
+      "mae": 0.3265,
+      "foreground_mae": 6.9931,
+      "mask_iou": 0.9149,
+      "identical": false,
+      "nodes": 8,
+      "semantics": 8,
+      "moving": false
+    },
+    {
+      "scene": "tile:input",
+      "theme": "dark",
+      "file": "tile-input-dark.png",
+      "bounds": [
+        184,
+        155,
+        440,
+        210
+      ],
+      "foreground": 9579,
+      "reference_bounds": [
+        184,
+        156,
+        440,
+        210
+      ],
+      "mae": 0.447,
+      "foreground_mae": 10.3803,
+      "mask_iou": 0.9574,
+      "identical": false,
+      "nodes": 8,
+      "semantics": 8,
+      "moving": false
+    },
+    {
+      "scene": "tile:inputgroup",
+      "theme": "light",
+      "file": "tile-inputgroup-light.png",
+      "bounds": [
+        184,
+        154,
+        440,
+        210
+      ],
+      "foreground": 9344,
+      "reference_bounds": [
+        183,
+        156,
+        441,
+        212
+      ],
+      "mae": 0.6749,
+      "foreground_mae": 14.5876,
+      "mask_iou": 0.8996,
+      "identical": false,
+      "nodes": 8,
+      "semantics": 8,
+      "moving": false
+    },
+    {
+      "scene": "tile:inputgroup",
+      "theme": "dark",
+      "file": "tile-inputgroup-dark.png",
+      "bounds": [
+        184,
+        154,
+        440,
+        210
+      ],
+      "foreground": 9703,
+      "reference_bounds": [
+        184,
+        156,
+        440,
+        210
+      ],
+      "mae": 0.8856,
+      "foreground_mae": 20.1805,
+      "mask_iou": 0.9471,
+      "identical": false,
+      "nodes": 8,
+      "semantics": 8,
+      "moving": false
+    },
+    {
+      "scene": "tile:inputotp",
+      "theme": "light",
+      "file": "tile-inputotp-light.png",
+      "bounds": [
+        164,
+        117,
+        410,
+        243
+      ],
+      "foreground": 10895,
+      "reference_bounds": [
+        170,
+        122,
+        454,
+        241
+      ],
+      "mae": 1.9602,
+      "foreground_mae": 28.0238,
+      "mask_iou": 0.4525,
+      "identical": false,
+      "nodes": 17,
+      "semantics": 10,
+      "moving": false
+    },
+    {
+      "scene": "tile:inputotp",
+      "theme": "dark",
+      "file": "tile-inputotp-dark.png",
+      "bounds": [
+        164,
+        117,
+        410,
+        243
+      ],
+      "foreground": 11322,
+      "reference_bounds": [
+        171,
+        121,
+        453,
+        241
+      ],
+      "mae": 2.3998,
+      "foreground_mae": 34.8324,
+      "mask_iou": 0.4574,
+      "identical": false,
+      "nodes": 17,
+      "semantics": 10,
+      "moving": false
+    },
+    {
+      "scene": "tile:kbd",
+      "theme": "light",
+      "file": "tile-kbd-light.png",
+      "bounds": [
+        155,
+        169,
+        469,
+        192
+      ],
+      "foreground": 2606,
+      "reference_bounds": [
+        153,
+        169,
+        470,
+        193
+      ],
+      "mae": 0.7735,
+      "foreground_mae": 52.3466,
+      "mask_iou": 0.6578,
+      "identical": false,
+      "nodes": 9,
+      "semantics": 9,
+      "moving": false
+    },
+    {
+      "scene": "tile:kbd",
+      "theme": "dark",
+      "file": "tile-kbd-dark.png",
+      "bounds": [
+        155,
+        168,
+        469,
+        193
+      ],
+      "foreground": 2795,
+      "reference_bounds": [
+        153,
+        169,
+        471,
+        193
+      ],
+      "mae": 0.939,
+      "foreground_mae": 60.8271,
+      "mask_iou": 0.6794,
+      "identical": false,
+      "nodes": 9,
+      "semantics": 9,
+      "moving": false
+    },
+    {
+      "scene": "tile:label-messages",
+      "theme": "light",
+      "file": "tile-label-messages-light.png",
+      "bounds": [
+        207,
+        153,
+        395,
+        209
+      ],
+      "foreground": 1724,
+      "reference_bounds": [
+        216,
+        149,
+        407,
+        214
+      ],
+      "mae": 1.0165,
+      "foreground_mae": 73.9343,
+      "mask_iou": 0.2219,
+      "identical": false,
+      "nodes": 8,
+      "semantics": 8,
+      "moving": false
+    },
+    {
+      "scene": "tile:label-messages",
+      "theme": "dark",
+      "file": "tile-label-messages-dark.png",
+      "bounds": [
+        207,
+        153,
+        395,
+        209
+      ],
+      "foreground": 1837,
+      "reference_bounds": [
+        216,
+        149,
+        407,
+        214
+      ],
+      "mae": 1.0964,
+      "foreground_mae": 77.6295,
+      "mask_iou": 0.2334,
+      "identical": false,
+      "nodes": 8,
+      "semantics": 8,
+      "moving": false
+    },
+    {
+      "scene": "tile:link",
+      "theme": "light",
+      "file": "tile-link-light.png",
+      "bounds": [
+        225,
+        174,
+        399,
+        186
+      ],
+      "foreground": 924,
+      "reference_bounds": [
+        225,
+        175,
+        399,
+        187
+      ],
+      "mae": 0.4101,
+      "foreground_mae": 79.1928,
+      "mask_iou": 0.5871,
+      "identical": false,
+      "nodes": 4,
+      "semantics": 4,
+      "moving": false
+    },
+    {
+      "scene": "tile:link",
+      "theme": "dark",
+      "file": "tile-link-dark.png",
+      "bounds": [
+        225,
+        174,
+        399,
+        186
+      ],
+      "foreground": 933,
+      "reference_bounds": [
+        225,
+        175,
+        399,
+        187
+      ],
+      "mae": 0.4719,
+      "foreground_mae": 86.8188,
+      "mask_iou": 0.6288,
+      "identical": false,
+      "nodes": 4,
+      "semantics": 4,
+      "moving": false
+    },
+    {
+      "scene": "tile:listbox",
+      "theme": "light",
+      "file": "tile-listbox-light.png",
+      "bounds": [
+        200,
+        115,
+        424,
+        246
+      ],
+      "foreground": 29101,
+      "reference_bounds": [
+        199,
+        114,
+        425,
+        249
+      ],
+      "mae": 0.944,
+      "foreground_mae": 6.903,
+      "mask_iou": 0.9578,
+      "identical": false,
+      "nodes": 17,
+      "semantics": 13,
+      "moving": false
+    },
+    {
+      "scene": "tile:listbox",
+      "theme": "dark",
+      "file": "tile-listbox-dark.png",
+      "bounds": [
+        200,
+        114,
+        424,
+        247
+      ],
+      "foreground": 29572,
+      "reference_bounds": [
+        200,
+        114,
+        424,
+        247
+      ],
+      "mae": 0.9121,
+      "foreground_mae": 6.9176,
+      "mask_iou": 0.9957,
+      "identical": false,
+      "nodes": 17,
+      "semantics": 13,
+      "moving": false
+    },
+    {
+      "scene": "tile:meter",
+      "theme": "light",
+      "file": "tile-meter-light.png",
+      "bounds": [
+        184,
+        167,
+        440,
+        197
+      ],
+      "foreground": 2651,
+      "reference_bounds": [
+        184,
+        169,
+        440,
+        195
+      ],
+      "mae": 0.7182,
+      "foreground_mae": 46.4673,
+      "mask_iou": 0.5527,
+      "identical": false,
+      "nodes": 9,
+      "semantics": 8,
+      "moving": false
+    },
+    {
+      "scene": "tile:meter",
+      "theme": "dark",
+      "file": "tile-meter-dark.png",
+      "bounds": [
+        184,
+        167,
+        440,
+        197
+      ],
+      "foreground": 2917,
+      "reference_bounds": [
+        184,
+        169,
+        440,
+        195
+      ],
+      "mae": 0.8901,
+      "foreground_mae": 56.7251,
+      "mask_iou": 0.6279,
+      "identical": false,
+      "nodes": 9,
+      "semantics": 8,
+      "moving": false
+    },
+    {
+      "scene": "tile:modal",
+      "theme": "light",
+      "file": "tile-modal-light.png",
+      "bounds": [
+        88,
+        40,
+        536,
+        285
+      ],
+      "foreground": 97016,
+      "reference_bounds": [
+        83,
+        40,
+        541,
+        301
+      ],
+      "mae": 5.8217,
+      "foreground_mae": 10.7435,
+      "mask_iou": 0.9023,
+      "identical": false,
+      "nodes": 25,
+      "semantics": 17,
+      "moving": false
+    },
+    {
+      "scene": "tile:modal",
+      "theme": "dark",
+      "file": "tile-modal-dark.png",
+      "bounds": [
+        88,
+        40,
+        536,
+        285
+      ],
+      "foreground": 97256,
+      "reference_bounds": [
+        88,
+        40,
+        536,
+        289
+      ],
+      "mae": 4.3044,
+      "foreground_mae": 9.6815,
+      "mask_iou": 0.9707,
+      "identical": false,
+      "nodes": 25,
+      "semantics": 17,
+      "moving": false
+    },
+    {
+      "scene": "tile:numberfield",
+      "theme": "light",
+      "file": "tile-numberfield-light.png",
+      "bounds": [
+        184,
+        154,
+        440,
+        210
+      ],
+      "foreground": 9317,
+      "reference_bounds": [
+        183,
+        156,
+        441,
+        212
+      ],
+      "mae": 0.4555,
+      "foreground_mae": 9.8585,
+      "mask_iou": 0.9208,
+      "identical": false,
+      "nodes": 15,
+      "semantics": 11,
+      "moving": false
+    },
+    {
+      "scene": "tile:numberfield",
+      "theme": "dark",
+      "file": "tile-numberfield-dark.png",
+      "bounds": [
+        184,
+        154,
+        440,
+        210
+      ],
+      "foreground": 9603,
+      "reference_bounds": [
+        184,
+        156,
+        440,
+        211
+      ],
+      "mae": 0.5486,
+      "foreground_mae": 12.6877,
+      "mask_iou": 0.9553,
+      "identical": false,
+      "nodes": 15,
+      "semantics": 11,
+      "moving": false
+    },
+    {
+      "scene": "tile:pagination",
+      "theme": "light",
+      "file": "tile-pagination-light.png",
+      "bounds": [
+        230,
+        165,
+        394,
+        196
+      ],
+      "foreground": 992,
+      "reference_bounds": [
+        220,
+        165,
+        405,
+        197
+      ],
+      "mae": 0.2704,
+      "foreground_mae": 39.5511,
+      "mask_iou": 0.3277,
+      "identical": false,
+      "nodes": 18,
+      "semantics": 14,
+      "moving": false
+    },
+    {
+      "scene": "tile:pagination",
+      "theme": "dark",
+      "file": "tile-pagination-dark.png",
+      "bounds": [
+        230,
+        164,
+        394,
+        197
+      ],
+      "foreground": 1048,
+      "reference_bounds": [
+        220,
+        165,
+        405,
+        197
+      ],
+      "mae": 0.4066,
+      "foreground_mae": 57.1772,
+      "mask_iou": 0.3367,
+      "identical": false,
+      "nodes": 18,
+      "semantics": 14,
+      "moving": false
+    },
+    {
+      "scene": "tile:popover",
+      "theme": "light",
+      "file": "tile-popover-light.png",
+      "bounds": [
+        177,
+        163,
+        447,
+        306
+      ],
+      "foreground": 30840,
+      "reference_bounds": [
+        173,
+        100,
+        451,
+        265
+      ],
+      "mae": 4.3645,
+      "foreground_mae": 19.2967,
+      "mask_iou": 0.3995,
+      "identical": false,
+      "nodes": 10,
+      "semantics": 7,
+      "moving": false
+    },
+    {
+      "scene": "tile:popover",
+      "theme": "dark",
+      "file": "tile-popover-dark.png",
+      "bounds": [
+        177,
+        162,
+        447,
+        297
+      ],
+      "foreground": 29296,
+      "reference_bounds": [
+        182,
+        100,
+        442,
+        243
+      ],
+      "mae": 6.2061,
+      "foreground_mae": 31.3059,
+      "mask_iou": 0.3198,
+      "identical": false,
+      "nodes": 10,
+      "semantics": 7,
+      "moving": false
+    },
+    {
+      "scene": "tile:progressbar",
+      "theme": "light",
+      "file": "tile-progressbar-light.png",
+      "bounds": [
+        184,
+        167,
+        440,
+        197
+      ],
+      "foreground": 2641,
+      "reference_bounds": [
+        184,
+        169,
+        440,
+        195
+      ],
+      "mae": 0.7247,
+      "foreground_mae": 47.257,
+      "mask_iou": 0.5576,
+      "identical": false,
+      "nodes": 9,
+      "semantics": 8,
+      "moving": false
+    },
+    {
+      "scene": "tile:progressbar",
+      "theme": "dark",
+      "file": "tile-progressbar-dark.png",
+      "bounds": [
+        184,
+        167,
+        440,
+        197
+      ],
+      "foreground": 2905,
+      "reference_bounds": [
+        184,
+        169,
+        440,
+        195
+      ],
+      "mae": 0.8899,
+      "foreground_mae": 57.1607,
+      "mask_iou": 0.6329,
+      "identical": false,
+      "nodes": 9,
+      "semantics": 8,
+      "moving": false
+    },
+    {
+      "scene": "tile:progresscircle",
+      "theme": "light",
+      "file": "tile-progresscircle-light.png",
+      "bounds": [
+        298,
+        166,
+        326,
+        195
+      ],
+      "foreground": 265,
+      "reference_bounds": [
+        298,
+        167,
+        326,
+        195
+      ],
+      "mae": 0.0229,
+      "foreground_mae": 16.52,
+      "mask_iou": 0.8285,
+      "identical": false,
+      "nodes": 4,
+      "semantics": 3,
+      "moving": false
+    },
+    {
+      "scene": "tile:progresscircle",
+      "theme": "dark",
+      "file": "tile-progresscircle-dark.png",
+      "bounds": [
+        298,
+        166,
+        326,
+        195
+      ],
+      "foreground": 284,
+      "reference_bounds": [
+        298,
+        167,
+        326,
+        195
+      ],
+      "mae": 0.0231,
+      "foreground_mae": 15.8919,
+      "mask_iou": 0.8349,
+      "identical": false,
+      "nodes": 4,
+      "semantics": 3,
+      "moving": false
+    },
+    {
+      "scene": "tile:radiogroup",
+      "theme": "light",
+      "file": "tile-radiogroup-light.png",
+      "bounds": [
+        197,
+        98,
+        419,
+        263
+      ],
+      "foreground": 4618,
+      "reference_bounds": [
+        202,
+        97,
+        421,
+        267
+      ],
+      "mae": 2.7872,
+      "foreground_mae": 79.9397,
+      "mask_iou": 0.2364,
+      "identical": false,
+      "nodes": 27,
+      "semantics": 20,
+      "moving": false
+    },
+    {
+      "scene": "tile:radiogroup",
+      "theme": "dark",
+      "file": "tile-radiogroup-dark.png",
+      "bounds": [
+        197,
+        98,
+        419,
+        263
+      ],
+      "foreground": 4844,
+      "reference_bounds": [
+        202,
+        97,
+        421,
+        267
+      ],
+      "mae": 3.4088,
+      "foreground_mae": 94.978,
+      "mask_iou": 0.2489,
+      "identical": false,
+      "nodes": 27,
+      "semantics": 20,
+      "moving": false
+    },
+    {
+      "scene": "tile:rangecalendar",
+      "theme": "light",
+      "file": "tile-rangecalendar-light.png",
+      "bounds": [
+        186,
+        57,
+        438,
+        316
+      ],
+      "foreground": 14319,
+      "reference_bounds": [
+        186,
+        56,
+        438,
+        300
+      ],
+      "mae": 5.0911,
+      "foreground_mae": 55.7477,
+      "mask_iou": 0.3979,
+      "identical": false,
+      "nodes": 107,
+      "semantics": 103,
+      "moving": false
+    },
+    {
+      "scene": "tile:rangecalendar",
+      "theme": "dark",
+      "file": "tile-rangecalendar-dark.png",
+      "bounds": [
+        186,
+        57,
+        438,
+        316
+      ],
+      "foreground": 14432,
+      "reference_bounds": [
+        186,
+        56,
+        438,
+        300
+      ],
+      "mae": 6.1898,
+      "foreground_mae": 66.687,
+      "mask_iou": 0.3947,
+      "identical": false,
+      "nodes": 107,
+      "semantics": 103,
+      "moving": false
+    },
+    {
+      "scene": "tile:scrollshadow",
+      "theme": "light",
+      "file": "tile-scrollshadow-light.png",
+      "bounds": [
+        243,
+        104,
+        357,
+        269
+      ],
+      "foreground": 2367,
+      "reference_bounds": [
+        253,
+        102,
+        371,
+        269
+      ],
+      "mae": 1.8692,
+      "foreground_mae": 100.0872,
+      "mask_iou": 0.2233,
+      "identical": false,
+      "nodes": 22,
+      "semantics": 18,
+      "moving": false
+    },
+    {
+      "scene": "tile:scrollshadow",
+      "theme": "dark",
+      "file": "tile-scrollshadow-dark.png",
+      "bounds": [
+        243,
+        104,
+        357,
+        270
+      ],
+      "foreground": 2530,
+      "reference_bounds": [
+        253,
+        101,
+        371,
+        269
+      ],
+      "mae": 2.4355,
+      "foreground_mae": 119.3725,
+      "mask_iou": 0.2369,
+      "identical": false,
+      "nodes": 22,
+      "semantics": 18,
+      "moving": false
+    },
+    {
+      "scene": "tile:searchfield",
+      "theme": "light",
+      "file": "tile-searchfield-light.png",
+      "bounds": [
+        184,
+        154,
+        440,
+        210
+      ],
+      "foreground": 9510,
+      "reference_bounds": [
+        183,
+        138,
+        441,
+        226
+      ],
+      "mae": 1.7299,
+      "foreground_mae": 26.2671,
+      "mask_iou": 0.3646,
+      "identical": false,
+      "nodes": 9,
+      "semantics": 7,
+      "moving": false
+    },
+    {
+      "scene": "tile:searchfield",
+      "theme": "dark",
+      "file": "tile-searchfield-dark.png",
+      "bounds": [
+        184,
+        154,
+        440,
+        210
+      ],
+      "foreground": 9829,
+      "reference_bounds": [
+        184,
+        138,
+        440,
+        226
+      ],
+      "mae": 2.4082,
+      "foreground_mae": 36.3347,
+      "mask_iou": 0.3481,
+      "identical": false,
+      "nodes": 9,
+      "semantics": 7,
+      "moving": false
+    },
+    {
+      "scene": "tile:select",
+      "theme": "light",
+      "file": "tile-select-light.png",
+      "bounds": [
+        184,
+        154,
+        440,
+        208
+      ],
+      "foreground": 9188,
+      "reference_bounds": [
+        183,
+        155,
+        441,
+        211
+      ],
+      "mae": 0.5757,
+      "foreground_mae": 12.228,
+      "mask_iou": 0.8772,
+      "identical": false,
+      "nodes": 12,
+      "semantics": 10,
+      "moving": false
+    },
+    {
+      "scene": "tile:select",
+      "theme": "dark",
+      "file": "tile-select-dark.png",
+      "bounds": [
+        184,
+        154,
+        440,
+        209
+      ],
+      "foreground": 9743,
+      "reference_bounds": [
+        184,
+        155,
+        440,
+        209
+      ],
+      "mae": 0.664,
+      "foreground_mae": 14.9966,
+      "mask_iou": 0.9404,
+      "identical": false,
+      "nodes": 12,
+      "semantics": 10,
+      "moving": false
+    },
+    {
+      "scene": "tile:separator",
+      "theme": "light",
+      "file": "tile-separator-light.png",
+      "bounds": [
+        290,
+        154,
+        334,
+        208
+      ],
+      "foreground": 498,
+      "reference_bounds": [
+        291,
+        152,
+        333,
+        209
+      ],
+      "mae": 0.3609,
+      "foreground_mae": 108.1758,
+      "mask_iou": 0.4061,
+      "identical": false,
+      "nodes": 6,
+      "semantics": 5,
+      "moving": false
+    },
+    {
+      "scene": "tile:separator",
+      "theme": "dark",
+      "file": "tile-separator-dark.png",
+      "bounds": [
+        290,
+        154,
+        334,
+        208
+      ],
+      "foreground": 503,
+      "reference_bounds": [
+        290,
+        152,
+        333,
+        209
+      ],
+      "mae": 0.4361,
+      "foreground_mae": 127.2098,
+      "mask_iou": 0.4456,
+      "identical": false,
+      "nodes": 6,
+      "semantics": 5,
+      "moving": false
+    },
+    {
+      "scene": "tile:skeleton",
+      "theme": "light",
+      "file": "tile-skeleton-light.png",
+      "bounds": [
+        187,
+        77,
+        405,
+        284
+      ],
+      "foreground": 31851,
+      "reference_bounds": [
+        187,
+        77,
+        405,
+        285
+      ],
+      "mae": 0.298,
+      "foreground_mae": 2.0345,
+      "mask_iou": 0.9809,
+      "identical": false,
+      "nodes": 12,
+      "semantics": 8,
+      "moving": true
+    },
+    {
+      "scene": "tile:skeleton",
+      "theme": "dark",
+      "file": "tile-skeleton-dark.png",
+      "bounds": [
+        187,
+        76,
+        405,
+        285
+      ],
+      "foreground": 33069,
+      "reference_bounds": [
+        187,
+        77,
+        405,
+        285
+      ],
+      "mae": 0.4397,
+      "foreground_mae": 2.9923,
+      "mask_iou": 0.9814,
+      "identical": false,
+      "nodes": 12,
+      "semantics": 8,
+      "moving": true
+    },
+    {
+      "scene": "tile:slider",
+      "theme": "light",
+      "file": "tile-slider-light.png",
+      "bounds": [
+        152,
+        160,
+        472,
+        201
+      ],
+      "foreground": 5781,
+      "reference_bounds": [
+        152,
+        163,
+        472,
+        203
+      ],
+      "mae": 0.558,
+      "foreground_mae": 19.7608,
+      "mask_iou": 0.7822,
+      "identical": false,
+      "nodes": 15,
+      "semantics": 8,
+      "moving": false
+    },
+    {
+      "scene": "tile:slider",
+      "theme": "dark",
+      "file": "tile-slider-dark.png",
+      "bounds": [
+        152,
+        160,
+        472,
+        200
+      ],
+      "foreground": 5774,
+      "reference_bounds": [
+        152,
+        163,
+        472,
+        201
+      ],
+      "mae": 0.6845,
+      "foreground_mae": 24.2073,
+      "mask_iou": 0.7825,
+      "identical": false,
+      "nodes": 15,
+      "semantics": 8,
+      "moving": false
+    },
+    {
+      "scene": "tile:spinner",
+      "theme": "light",
+      "file": "tile-spinner-light.png",
+      "bounds": [
+        300,
+        169,
+        324,
+        192
+      ],
+      "foreground": 190,
+      "reference_bounds": [
+        301,
+        170,
+        323,
+        192
+      ],
+      "mae": 0.0631,
+      "foreground_mae": 52.6148,
+      "mask_iou": 0.5259,
+      "identical": false,
+      "nodes": 4,
+      "semantics": 3,
+      "moving": true
+    },
+    {
+      "scene": "tile:spinner",
+      "theme": "dark",
+      "file": "tile-spinner-dark.png",
+      "bounds": [
+        300,
+        169,
+        324,
+        192
+      ],
+      "foreground": 198,
+      "reference_bounds": [
+        301,
+        170,
+        323,
+        192
+      ],
+      "mae": 0.0764,
+      "foreground_mae": 63.0049,
+      "mask_iou": 0.5385,
+      "identical": false,
+      "nodes": 4,
+      "semantics": 3,
+      "moving": true
+    },
+    {
+      "scene": "tile:surface",
+      "theme": "light",
+      "file": "tile-surface-light.png",
+      "bounds": [
+        180,
+        148,
+        444,
+        213
+      ],
+      "foreground": 16835,
+      "reference_bounds": [
+        177,
+        147,
+        447,
+        214
+      ],
+      "mae": 0.7974,
+      "foreground_mae": 9.9332,
+      "mask_iou": 0.9277,
+      "identical": false,
+      "nodes": 4,
+      "semantics": 4,
+      "moving": false
+    },
+    {
+      "scene": "tile:surface",
+      "theme": "dark",
+      "file": "tile-surface-dark.png",
+      "bounds": [
+        179,
+        148,
+        445,
+        213
+      ],
+      "foreground": 17038,
+      "reference_bounds": [
+        177,
+        147,
+        447,
+        214
+      ],
+      "mae": 0.911,
+      "foreground_mae": 11.3439,
+      "mask_iou": 0.9418,
+      "identical": false,
+      "nodes": 4,
+      "semantics": 4,
+      "moving": false
+    },
+    {
+      "scene": "tile:switch",
+      "theme": "light",
+      "file": "tile-switch-light.png",
+      "bounds": [
+        221,
+        152,
+        401,
+        209
+      ],
+      "foreground": 2898,
+      "reference_bounds": [
+        220,
+        153,
+        404,
+        209
+      ],
+      "mae": 1.337,
+      "foreground_mae": 80.4961,
+      "mask_iou": 0.5735,
+      "identical": false,
+      "nodes": 15,
+      "semantics": 7,
+      "moving": false
+    },
+    {
+      "scene": "tile:switch",
+      "theme": "dark",
+      "file": "tile-switch-dark.png",
+      "bounds": [
+        221,
+        152,
+        401,
+        209
+      ],
+      "foreground": 3008,
+      "reference_bounds": [
+        220,
+        153,
+        404,
+        209
+      ],
+      "mae": 1.631,
+      "foreground_mae": 95.4791,
+      "mask_iou": 0.6161,
+      "identical": false,
+      "nodes": 15,
+      "semantics": 7,
+      "moving": false
+    },
+    {
+      "scene": "tile:table",
+      "theme": "light",
+      "file": "tile-table-light.png",
+      "bounds": [
+        149,
+        94,
+        475,
+        267
+      ],
+      "foreground": 55428,
+      "reference_bounds": [
+        169,
+        96,
+        455,
+        265
+      ],
+      "mae": 4.1272,
+      "foreground_mae": 16.4569,
+      "mask_iou": 0.8404,
+      "identical": false,
+      "nodes": 36,
+      "semantics": 36,
+      "moving": false
+    },
+    {
+      "scene": "tile:table",
+      "theme": "dark",
+      "file": "tile-table-dark.png",
+      "bounds": [
+        149,
+        93,
+        475,
+        268
+      ],
+      "foreground": 56830,
+      "reference_bounds": [
+        169,
+        96,
+        455,
+        265
+      ],
+      "mae": 4.4966,
+      "foreground_mae": 17.8231,
+      "mask_iou": 0.847,
+      "identical": false,
+      "nodes": 36,
+      "semantics": 36,
+      "moving": false
+    },
+    {
+      "scene": "tile:tabs",
+      "theme": "light",
+      "file": "tile-tabs-light.png",
+      "bounds": [
+        193,
+        143,
+        431,
+        218
+      ],
+      "foreground": 10537,
+      "reference_bounds": [
+        192,
+        133,
+        432,
+        225
+      ],
+      "mae": 1.5604,
+      "foreground_mae": 25.591,
+      "mask_iou": 0.4897,
+      "identical": false,
+      "nodes": 14,
+      "semantics": 11,
+      "moving": false
+    },
+    {
+      "scene": "tile:tabs",
+      "theme": "dark",
+      "file": "tile-tabs-dark.png",
+      "bounds": [
+        192,
+        143,
+        432,
+        218
+      ],
+      "foreground": 10940,
+      "reference_bounds": [
+        192,
+        133,
+        432,
+        225
+      ],
+      "mae": 2.5005,
+      "foreground_mae": 39.9492,
+      "mask_iou": 0.488,
+      "identical": false,
+      "nodes": 14,
+      "semantics": 11,
+      "moving": false
+    },
+    {
+      "scene": "tile:taggroup",
+      "theme": "light",
+      "file": "tile-taggroup-light.png",
+      "bounds": [
+        143,
+        156,
+        481,
+        208
+      ],
+      "foreground": 9600,
+      "reference_bounds": [
+        167,
+        162,
+        457,
+        205
+      ],
+      "mae": 1.3649,
+      "foreground_mae": 29.8982,
+      "mask_iou": 0.5491,
+      "identical": false,
+      "nodes": 14,
+      "semantics": 14,
+      "moving": false
+    },
+    {
+      "scene": "tile:taggroup",
+      "theme": "dark",
+      "file": "tile-taggroup-dark.png",
+      "bounds": [
+        142,
+        156,
+        482,
+        208
+      ],
+      "foreground": 9988,
+      "reference_bounds": [
+        167,
+        162,
+        457,
+        205
+      ],
+      "mae": 2.047,
+      "foreground_mae": 43.4151,
+      "mask_iou": 0.5415,
+      "identical": false,
+      "nodes": 14,
+      "semantics": 14,
+      "moving": false
+    },
+    {
+      "scene": "tile:textarea",
+      "theme": "light",
+      "file": "tile-textarea-light.png",
+      "bounds": [
+        120,
+        109,
+        504,
+        252
+      ],
+      "foreground": 54705,
+      "reference_bounds": [
+        119,
+        109,
+        505,
+        255
+      ],
+      "mae": 0.7384,
+      "foreground_mae": 2.826,
+      "mask_iou": 0.9712,
+      "identical": false,
+      "nodes": 3,
+      "semantics": 3,
+      "moving": false
+    },
+    {
+      "scene": "tile:textarea",
+      "theme": "dark",
+      "file": "tile-textarea-dark.png",
+      "bounds": [
+        120,
+        108,
+        504,
+        253
+      ],
+      "foreground": 55556,
+      "reference_bounds": [
+        120,
+        109,
+        504,
+        253
+      ],
+      "mae": 0.7759,
+      "foreground_mae": 3.1451,
+      "mask_iou": 0.9931,
+      "identical": false,
+      "nodes": 3,
+      "semantics": 3,
+      "moving": false
+    },
+    {
+      "scene": "tile:textfield",
+      "theme": "light",
+      "file": "tile-textfield-light.png",
+      "bounds": [
+        184,
+        144,
+        440,
+        220
+      ],
+      "foreground": 9739,
+      "reference_bounds": [
+        183,
+        147,
+        441,
+        218
+      ],
+      "mae": 0.7442,
+      "foreground_mae": 14.4374,
+      "mask_iou": 0.791,
+      "identical": false,
+      "nodes": 9,
+      "semantics": 9,
+      "moving": false
+    },
+    {
+      "scene": "tile:textfield",
+      "theme": "dark",
+      "file": "tile-textfield-dark.png",
+      "bounds": [
+        184,
+        144,
+        440,
+        220
+      ],
+      "foreground": 10299,
+      "reference_bounds": [
+        184,
+        147,
+        440,
+        218
+      ],
+      "mae": 0.9364,
+      "foreground_mae": 18.917,
+      "mask_iou": 0.8431,
+      "identical": false,
+      "nodes": 9,
+      "semantics": 9,
+      "moving": false
+    },
+    {
+      "scene": "tile:timefield",
+      "theme": "light",
+      "file": "tile-timefield-light.png",
+      "bounds": [
+        184,
+        154,
+        440,
+        210
+      ],
+      "foreground": 9239,
+      "reference_bounds": [
+        183,
+        156,
+        441,
+        212
+      ],
+      "mae": 0.4071,
+      "foreground_mae": 8.8622,
+      "mask_iou": 0.9221,
+      "identical": false,
+      "nodes": 14,
+      "semantics": 13,
+      "moving": false
+    },
+    {
+      "scene": "tile:timefield",
+      "theme": "dark",
+      "file": "tile-timefield-dark.png",
+      "bounds": [
+        184,
+        154,
+        440,
+        210
+      ],
+      "foreground": 9527,
+      "reference_bounds": [
+        184,
+        156,
+        440,
+        210
+      ],
+      "mae": 0.5041,
+      "foreground_mae": 11.7911,
+      "mask_iou": 0.9599,
+      "identical": false,
+      "nodes": 14,
+      "semantics": 13,
+      "moving": false
+    },
+    {
+      "scene": "tile:toast",
+      "theme": "light",
+      "file": "tile-toast-light.png",
+      "bounds": [
+        254,
+        163,
+        370,
+        198
+      ],
+      "foreground": 3840,
+      "reference_bounds": [
+        253,
+        163,
+        371,
+        198
+      ],
+      "mae": 0.1465,
+      "foreground_mae": 8.2941,
+      "mask_iou": 0.9922,
+      "identical": false,
+      "nodes": 5,
+      "semantics": 5,
+      "moving": false
+    },
+    {
+      "scene": "tile:toast",
+      "theme": "dark",
+      "file": "tile-toast-dark.png",
+      "bounds": [
+        253,
+        162,
+        371,
+        199
+      ],
+      "foreground": 4078,
+      "reference_bounds": [
+        253,
+        163,
+        371,
+        198
+      ],
+      "mae": 0.1628,
+      "foreground_mae": 8.9681,
+      "mask_iou": 0.953,
+      "identical": false,
+      "nodes": 5,
+      "semantics": 5,
+      "moving": false
+    },
+    {
+      "scene": "tile:togglebutton",
+      "theme": "light",
+      "file": "tile-togglebutton-light.png",
+      "bounds": [
+        283,
+        163,
+        341,
+        198
+      ],
+      "foreground": 1770,
+      "reference_bounds": [
+        281,
+        163,
+        343,
+        198
+      ],
+      "mae": 0.0799,
+      "foreground_mae": 9.2577,
+      "mask_iou": 0.9345,
+      "identical": false,
+      "nodes": 4,
+      "semantics": 4,
+      "moving": false
+    },
+    {
+      "scene": "tile:togglebutton",
+      "theme": "dark",
+      "file": "tile-togglebutton-dark.png",
+      "bounds": [
+        283,
+        162,
+        341,
+        199
+      ],
+      "foreground": 1874,
+      "reference_bounds": [
+        281,
+        163,
+        343,
+        198
+      ],
+      "mae": 0.1015,
+      "foreground_mae": 11.4079,
+      "mask_iou": 0.9061,
+      "identical": false,
+      "nodes": 4,
+      "semantics": 4,
+      "moving": false
+    },
+    {
+      "scene": "tile:toolbar",
+      "theme": "light",
+      "file": "tile-toolbar-light.png",
+      "bounds": [
+        227,
+        161,
+        397,
+        200
+      ],
+      "foreground": 6417,
+      "reference_bounds": [
+        227,
+        165,
+        397,
+        197
+      ],
+      "mae": 0.6559,
+      "foreground_mae": 22.5097,
+      "mask_iou": 0.6606,
+      "identical": false,
+      "nodes": 9,
+      "semantics": 9,
+      "moving": false
+    },
+    {
+      "scene": "tile:toolbar",
+      "theme": "dark",
+      "file": "tile-toolbar-dark.png",
+      "bounds": [
+        226,
+        160,
+        398,
+        201
+      ],
+      "foreground": 6792,
+      "reference_bounds": [
+        227,
+        165,
+        397,
+        197
+      ],
+      "mae": 0.689,
+      "foreground_mae": 22.8471,
+      "mask_iou": 0.6443,
+      "identical": false,
+      "nodes": 9,
+      "semantics": 9,
+      "moving": false
+    },
+    {
+      "scene": "tile:tooltip",
+      "theme": "light",
+      "file": "tile-tooltip-light.png",
+      "bounds": [
+        238,
+        163,
+        386,
+        198
+      ],
+      "foreground": 4282,
+      "reference_bounds": [
+        237,
+        163,
+        387,
+        199
+      ],
+      "mae": 0.1328,
+      "foreground_mae": 6.5818,
+      "mask_iou": 0.952,
+      "identical": false,
+      "nodes": 7,
+      "semantics": 7,
+      "moving": false
+    },
+    {
+      "scene": "tile:tooltip",
+      "theme": "dark",
+      "file": "tile-tooltip-dark.png",
+      "bounds": [
+        237,
+        162,
+        387,
+        199
+      ],
+      "foreground": 4528,
+      "reference_bounds": [
+        237,
+        163,
+        387,
+        199
+      ],
+      "mae": 0.154,
+      "foreground_mae": 7.5217,
+      "mask_iou": 0.9561,
+      "identical": false,
+      "nodes": 7,
+      "semantics": 7,
+      "moving": false
+    },
+    {
+      "scene": "tile:typography",
+      "theme": "light",
+      "file": "tile-typography-light.png",
+      "bounds": [
+        81,
+        174,
+        542,
+        190
+      ],
+      "foreground": 2622,
+      "reference_bounds": [
+        70,
+        174,
+        554,
+        191
+      ],
+      "mae": 1.8266,
+      "foreground_mae": 104.2862,
+      "mask_iou": 0.3884,
+      "identical": false,
+      "nodes": 4,
+      "semantics": 4,
+      "moving": false
+    },
+    {
+      "scene": "tile:typography",
+      "theme": "dark",
+      "file": "tile-typography-dark.png",
+      "bounds": [
+        81,
+        174,
+        542,
+        190
+      ],
+      "foreground": 2654,
+      "reference_bounds": [
+        69,
+        174,
+        554,
+        191
+      ],
+      "mae": 2.2488,
+      "foreground_mae": 121.2999,
+      "mask_iou": 0.4059,
+      "identical": false,
+      "nodes": 4,
+      "semantics": 4,
+      "moving": false
+    },
+    {
+      "scene": "tile:commandpalette",
+      "theme": "light",
+      "file": "tile-commandpalette-light.png",
+      "bounds": [
+        82,
+        66,
+        542,
+        295
+      ],
+      "foreground": 105065,
+      "reference_bounds": [
+        77,
+        71,
+        547,
+        314
+      ],
+      "mae": 7.7365,
+      "foreground_mae": 13.8105,
+      "mask_iou": 0.8872,
+      "identical": false,
+      "nodes": 29,
+      "semantics": 24,
+      "moving": false
+    },
+    {
+      "scene": "tile:commandpalette",
+      "theme": "dark",
+      "file": "tile-commandpalette-dark.png",
+      "bounds": [
+        82,
+        66,
+        542,
+        295
+      ],
+      "foreground": 105164,
+      "reference_bounds": [
+        82,
+        72,
+        542,
+        302
+      ],
+      "mae": 5.157,
+      "foreground_mae": 10.7185,
+      "mask_iou": 0.9448,
+      "identical": false,
+      "nodes": 29,
+      "semantics": 24,
+      "moving": false
+    },
+    {
+      "scene": "tile:heroicon",
+      "theme": "light",
+      "file": "tile-heroicon-light.png",
+      "bounds": [
+        58,
+        64,
+        566,
+        297
+      ],
+      "foreground": 94968,
+      "reference_bounds": [
+        58,
+        64,
+        566,
+        298
+      ],
+      "mae": 1.2179,
+      "foreground_mae": 2.7667,
+      "mask_iou": 0.9761,
+      "identical": false,
+      "nodes": 54,
+      "semantics": 42,
+      "moving": false
+    },
+    {
+      "scene": "tile:heroicon",
+      "theme": "dark",
+      "file": "tile-heroicon-dark.png",
+      "bounds": [
+        58,
+        63,
+        566,
+        298
+      ],
+      "foreground": 98040,
+      "reference_bounds": [
+        58,
+        64,
+        566,
+        298
+      ],
+      "mae": 1.5057,
+      "foreground_mae": 3.4193,
+      "mask_iou": 0.9794,
+      "identical": false,
+      "nodes": 54,
+      "semantics": 42,
+      "moving": false
+    },
+    {
+      "scene": "tile:hovercard",
+      "theme": "light",
+      "file": "tile-hovercard-light.png",
+      "bounds": [
+        172,
+        163,
+        452,
+        278
+      ],
+      "foreground": 21724,
+      "reference_bounds": [
+        169,
+        96,
+        455,
+        242
+      ],
+      "mae": 4.5233,
+      "foreground_mae": 23.4122,
+      "mask_iou": 0.2865,
+      "identical": false,
+      "nodes": 13,
+      "semantics": 13,
+      "moving": false
+    },
+    {
+      "scene": "tile:hovercard",
+      "theme": "dark",
+      "file": "tile-hovercard-dark.png",
+      "bounds": [
+        172,
+        162,
+        452,
+        269
+      ],
+      "foreground": 20282,
+      "reference_bounds": [
+        178,
+        96,
+        446,
+        220
+      ],
+      "mae": 6.5403,
+      "foreground_mae": 39.1039,
+      "mask_iou": 0.1735,
+      "identical": false,
+      "nodes": 13,
+      "semantics": 13,
+      "moving": false
+    },
+    {
+      "scene": "state:dropdown-open",
+      "theme": "light",
+      "file": "state-dropdown-open-light.png",
+      "bounds": [
+        184,
+        24,
+        440,
+        247
+      ],
+      "foreground": 55028,
+      "reference_bounds": [
+        262,
+        24,
+        600,
+        281
+      ],
+      "mae": 5.6956,
+      "foreground_mae": 12.8241,
+      "mask_iou": 0.3561,
+      "identical": false,
+      "nodes": 32,
+      "semantics": 26,
+      "moving": false
+    },
+    {
+      "scene": "state:dropdown-open",
+      "theme": "dark",
+      "file": "state-dropdown-open-dark.png",
+      "bounds": [
+        184,
+        24,
+        440,
+        238
+      ],
+      "foreground": 52980,
+      "reference_bounds": [
+        271,
+        24,
+        591,
+        259
+      ],
+      "mae": 8.3033,
+      "foreground_mae": 21.8277,
+      "mask_iou": 0.3695,
+      "identical": false,
+      "nodes": 32,
+      "semantics": 26,
+      "moving": false
+    },
+    {
+      "scene": "state:select-open",
+      "theme": "light",
+      "file": "state-select-open-light.png",
+      "bounds": [
+        184,
+        25,
+        440,
+        269
+      ],
+      "foreground": 55763,
+      "reference_bounds": [
+        175,
+        26,
+        449,
+        271
+      ],
+      "mae": 3.7363,
+      "foreground_mae": 13.6173,
+      "mask_iou": 0.9119,
+      "identical": false,
+      "nodes": 30,
+      "semantics": 24,
+      "moving": false
+    },
+    {
+      "scene": "state:select-open",
+      "theme": "dark",
+      "file": "state-select-open-dark.png",
+      "bounds": [
+        184,
+        25,
+        440,
+        260
+      ],
+      "foreground": 53801,
+      "reference_bounds": [
+        184,
+        26,
+        440,
+        249
+      ],
+      "mae": 3.9312,
+      "foreground_mae": 16.4073,
+      "mask_iou": 0.9446,
+      "identical": false,
+      "nodes": 30,
+      "semantics": 24,
+      "moving": false
+    },
+    {
+      "scene": "state:combobox-open",
+      "theme": "light",
+      "file": "state-combobox-open-light.png",
+      "bounds": [
+        184,
+        26,
+        440,
+        267
+      ],
+      "foreground": 55265,
+      "reference_bounds": [
+        175,
+        26,
+        449,
+        262
+      ],
+      "mae": 3.2599,
+      "foreground_mae": 12.0105,
+      "mask_iou": 0.9085,
+      "identical": false,
+      "nodes": 29,
+      "semantics": 24,
+      "moving": false
+    },
+    {
+      "scene": "state:combobox-open",
+      "theme": "dark",
+      "file": "state-combobox-open-dark.png",
+      "bounds": [
+        184,
+        26,
+        440,
+        258
+      ],
+      "foreground": 53219,
+      "reference_bounds": [
+        184,
+        26,
+        440,
+        240
+      ],
+      "mae": 3.2858,
+      "foreground_mae": 13.8689,
+      "mask_iou": 0.9109,
+      "identical": false,
+      "nodes": 29,
+      "semantics": 24,
+      "moving": false
+    },
+    {
+      "scene": "state:autocomplete-open",
+      "theme": "light",
+      "file": "state-autocomplete-open-light.png",
+      "bounds": [
+        184,
+        26,
+        440,
+        307
+      ],
+      "foreground": 65590,
+      "reference_bounds": [
+        175,
+        22,
+        449,
+        295
+      ],
+      "mae": 4.1313,
+      "foreground_mae": 12.6033,
+      "mask_iou": 0.871,
+      "identical": false,
+      "nodes": 32,
+      "semantics": 27,
+      "moving": false
+    },
+    {
+      "scene": "state:autocomplete-open",
+      "theme": "dark",
+      "file": "state-autocomplete-open-dark.png",
+      "bounds": [
+        184,
+        26,
+        440,
+        298
+      ],
+      "foreground": 63589,
+      "reference_bounds": [
+        184,
+        22,
+        440,
+        273
+      ],
+      "mae": 4.4742,
+      "foreground_mae": 15.2822,
+      "mask_iou": 0.85,
+      "identical": false,
+      "nodes": 32,
+      "semantics": 27,
+      "moving": false
+    },
+    {
+      "scene": "state:tooltip-open",
+      "theme": "light",
+      "file": "state-tooltip-open-light.png",
+      "bounds": [
+        214,
+        117,
+        410,
+        198
+      ],
+      "foreground": 11477,
+      "reference_bounds": [
+        211,
+        120,
+        414,
+        199
+      ],
+      "mae": 4.5065,
+      "foreground_mae": 73.7829,
+      "mask_iou": 0.7789,
+      "identical": false,
+      "nodes": 9,
+      "semantics": 9,
+      "moving": false
+    },
+    {
+      "scene": "state:tooltip-open",
+      "theme": "dark",
+      "file": "state-tooltip-open-dark.png",
+      "bounds": [
+        214,
+        116,
+        410,
+        199
+      ],
+      "foreground": 10631,
+      "reference_bounds": [
+        217,
+        126,
+        408,
+        199
+      ],
+      "mae": 4.4571,
+      "foreground_mae": 91.7725,
+      "mask_iou": 0.7739,
+      "identical": false,
+      "nodes": 9,
+      "semantics": 9,
+      "moving": false
+    },
+    {
+      "scene": "state:toast-open",
+      "theme": "light",
+      "file": "state-toast-open-light.png",
+      "bounds": [
+        239,
+        175,
+        608,
+        354
+      ],
+      "foreground": 44203,
+      "reference_bounds": [
+        24,
+        27,
+        609,
+        359
+      ],
+      "mae": 6.5447,
+      "foreground_mae": 18.4258,
+      "mask_iou": 0.5574,
+      "identical": false,
+      "nodes": 23,
+      "semantics": 17,
+      "moving": false
+    },
+    {
+      "scene": "state:toast-open",
+      "theme": "dark",
+      "file": "state-toast-open-dark.png",
+      "bounds": [
+        239,
+        175,
+        608,
+        345
+      ],
+      "foreground": 40735,
+      "reference_bounds": [
+        24,
+        27,
+        600,
+        337
+      ],
+      "mae": 8.5489,
+      "foreground_mae": 27.8529,
+      "mask_iou": 0.4821,
+      "identical": false,
+      "nodes": 23,
+      "semantics": 17,
+      "moving": false
+    },
+    {
+      "scene": "state:colorpicker-open",
+      "theme": "light",
+      "file": "state-colorpicker-open-light.png",
+      "bounds": [
+        36,
+        25,
+        388,
+        361
+      ],
+      "foreground": 83728,
+      "reference_bounds": [
+        36,
+        19,
+        397,
+        361
+      ],
+      "mae": 2.1097,
+      "foreground_mae": 4.9643,
+      "mask_iou": 0.9034,
+      "identical": false,
+      "nodes": 66,
+      "semantics": 19,
+      "moving": false
+    },
+    {
+      "scene": "state:colorpicker-open",
+      "theme": "dark",
+      "file": "state-colorpicker-open-dark.png",
+      "bounds": [
+        36,
+        25,
+        388,
+        353
+      ],
+      "foreground": 80812,
+      "reference_bounds": [
+        36,
+        25,
+        388,
+        353
+      ],
+      "mae": 2.2842,
+      "foreground_mae": 6.3121,
+      "mask_iou": 0.9806,
+      "identical": false,
+      "nodes": 66,
+      "semantics": 19,
+      "moving": false
+    },
+    {
+      "scene": "state:datepicker-open",
+      "theme": "light",
+      "file": "state-datepicker-open-light.png",
+      "bounds": [
+        174,
+        14,
+        450,
+        348
+      ],
+      "foreground": 83328,
+      "reference_bounds": [
+        165,
+        14,
+        459,
+        361
+      ],
+      "mae": 4.6315,
+      "foreground_mae": 10.8088,
+      "mask_iou": 0.8682,
+      "identical": false,
+      "nodes": 125,
+      "semantics": 118,
+      "moving": false
+    },
+    {
+      "scene": "state:datepicker-open",
+      "theme": "dark",
+      "file": "state-datepicker-open-dark.png",
+      "bounds": [
+        174,
+        14,
+        450,
+        339
+      ],
+      "foreground": 82095,
+      "reference_bounds": [
+        174,
+        14,
+        450,
+        344
+      ],
+      "mae": 5.4682,
+      "foreground_mae": 14.418,
+      "mask_iou": 0.9545,
+      "identical": false,
+      "nodes": 125,
+      "semantics": 118,
+      "moving": false
+    },
+    {
+      "scene": "state:daterangepicker-open",
+      "theme": "light",
+      "file": "state-daterangepicker-open-light.png",
+      "bounds": [
+        152,
+        14,
+        472,
+        348
+      ],
+      "foreground": 85741,
+      "reference_bounds": [
+        148,
+        14,
+        476,
+        361
+      ],
+      "mae": 7.408,
+      "foreground_mae": 16.8556,
+      "mask_iou": 0.8654,
+      "identical": false,
+      "nodes": 136,
+      "semantics": 128,
+      "moving": false
+    },
+    {
+      "scene": "state:daterangepicker-open",
+      "theme": "dark",
+      "file": "state-daterangepicker-open-dark.png",
+      "bounds": [
+        152,
+        14,
+        472,
+        339
+      ],
+      "foreground": 84510,
+      "reference_bounds": [
+        148,
+        14,
+        476,
+        352
+      ],
+      "mae": 8.5989,
+      "foreground_mae": 21.4321,
+      "mask_iou": 0.9275,
+      "identical": false,
+      "nodes": 136,
+      "semantics": 128,
+      "moving": false
+    },
+    {
+      "scene": "state:button-variants",
+      "theme": "light",
+      "file": "state-button-variants-light.png",
+      "bounds": [
+        39,
+        137,
+        585,
+        224
+      ],
+      "foreground": 21436,
+      "reference_bounds": [
+        36,
+        139,
+        588,
+        227
+      ],
+      "mae": 3.2095,
+      "foreground_mae": 30.4933,
+      "mask_iou": 0.7834,
+      "identical": false,
+      "nodes": 29,
+      "semantics": 27,
+      "moving": true
+    },
+    {
+      "scene": "state:button-variants",
+      "theme": "dark",
+      "file": "state-button-variants-dark.png",
+      "bounds": [
+        39,
+        137,
+        585,
+        224
+      ],
+      "foreground": 21837,
+      "reference_bounds": [
+        36,
+        139,
+        588,
+        227
+      ],
+      "mae": 3.5176,
+      "foreground_mae": 33.0843,
+      "mask_iou": 0.7898,
+      "identical": false,
+      "nodes": 29,
+      "semantics": 27,
+      "moving": true
+    },
+    {
+      "scene": "state:input-states",
+      "theme": "light",
+      "file": "state-input-states-light.png",
+      "bounds": [
+        84,
+        118,
+        540,
+        247
+      ],
+      "foreground": 24753,
+      "reference_bounds": [
+        83,
+        118,
+        544,
+        250
+      ],
+      "mae": 3.7187,
+      "foreground_mae": 28.3132,
+      "mask_iou": 0.7977,
+      "identical": false,
+      "nodes": 25,
+      "semantics": 25,
+      "moving": false
+    },
+    {
+      "scene": "state:input-states",
+      "theme": "dark",
+      "file": "state-input-states-dark.png",
+      "bounds": [
+        84,
+        118,
+        540,
+        247
+      ],
+      "foreground": 32913,
+      "reference_bounds": [
+        83,
+        118,
+        544,
+        250
+      ],
+      "mae": 4.1146,
+      "foreground_mae": 25.6683,
+      "mask_iou": 0.8477,
+      "identical": false,
+      "nodes": 25,
+      "semantics": 25,
+      "moving": false
+    },
+    {
+      "scene": "state:checkbox-states",
+      "theme": "light",
+      "file": "state-checkbox-states-light.png",
+      "bounds": [
+        117,
+        171,
+        505,
+        190
+      ],
+      "foreground": 2633,
+      "reference_bounds": [
+        119,
+        173,
+        505,
+        189
+      ],
+      "mae": 0.8824,
+      "foreground_mae": 62.9573,
+      "mask_iou": 0.545,
+      "identical": false,
+      "nodes": 22,
+      "semantics": 11,
+      "moving": false
+    },
+    {
+      "scene": "state:checkbox-states",
+      "theme": "dark",
+      "file": "state-checkbox-states-dark.png",
+      "bounds": [
+        117,
+        171,
+        505,
+        190
+      ],
+      "foreground": 2675,
+      "reference_bounds": [
+        119,
+        173,
+        505,
+        189
+      ],
+      "mae": 1.1553,
+      "foreground_mae": 80.4222,
+      "mask_iou": 0.5622,
+      "identical": false,
+      "nodes": 22,
+      "semantics": 11,
+      "moving": false
+    },
+    {
+      "scene": "state:switch-states",
+      "theme": "light",
+      "file": "state-switch-states-light.png",
+      "bounds": [
+        69,
+        159,
+        554,
+        202
+      ],
+      "foreground": 5513,
+      "reference_bounds": [
+        62,
+        163,
+        562,
+        203
+      ],
+      "mae": 1.9774,
+      "foreground_mae": 60.6082,
+      "mask_iou": 0.4879,
+      "identical": false,
+      "nodes": 43,
+      "semantics": 23,
+      "moving": false
+    },
+    {
+      "scene": "state:switch-states",
+      "theme": "dark",
+      "file": "state-switch-states-dark.png",
+      "bounds": [
+        69,
+        159,
+        554,
+        202
+      ],
+      "foreground": 5658,
+      "reference_bounds": [
+        62,
+        163,
+        562,
+        203
+      ],
+      "mae": 2.565,
+      "foreground_mae": 76.941,
+      "mask_iou": 0.5302,
+      "identical": false,
+      "nodes": 43,
+      "semantics": 23,
+      "moving": false
+    },
+    {
+      "scene": "state:tabs-secondary",
+      "theme": "light",
+      "file": "state-tabs-secondary-light.png",
+      "bounds": [
+        102,
+        98,
+        353,
+        274
+      ],
+      "foreground": 3599,
+      "reference_bounds": [
+        102,
+        94,
+        522,
+        277
+      ],
+      "mae": 1.9637,
+      "foreground_mae": 69.7548,
+      "mask_iou": 0.2159,
+      "identical": false,
+      "nodes": 32,
+      "semantics": 22,
+      "moving": false
+    },
+    {
+      "scene": "state:tabs-secondary",
+      "theme": "dark",
+      "file": "state-tabs-secondary-dark.png",
+      "bounds": [
+        102,
+        98,
+        354,
+        274
+      ],
+      "foreground": 3718,
+      "reference_bounds": [
+        102,
+        94,
+        522,
+        277
+      ],
+      "mae": 2.4125,
+      "foreground_mae": 83.9712,
+      "mask_iou": 0.2247,
+      "identical": false,
+      "nodes": 32,
+      "semantics": 22,
+      "moving": false
+    },
+    {
+      "scene": "state:alert-statuses",
+      "theme": "light",
+      "file": "state-alert-statuses-light.png",
+      "bounds": [
+        27,
+        75,
+        597,
+        286
+      ],
+      "foreground": 89864,
+      "reference_bounds": [
+        26,
+        69,
+        598,
+        295
+      ],
+      "mae": 5.369,
+      "foreground_mae": 11.9936,
+      "mask_iou": 0.8811,
+      "identical": false,
+      "nodes": 36,
+      "semantics": 31,
+      "moving": false
+    },
+    {
+      "scene": "state:alert-statuses",
+      "theme": "dark",
+      "file": "state-alert-statuses-dark.png",
+      "bounds": [
+        27,
+        75,
+        597,
+        286
+      ],
+      "foreground": 90540,
+      "reference_bounds": [
+        27,
+        69,
+        597,
+        293
+      ],
+      "mae": 5.4013,
+      "foreground_mae": 12.4715,
+      "mask_iou": 0.8995,
+      "identical": false,
+      "nodes": 36,
+      "semantics": 31,
+      "moving": false
+    },
+    {
+      "scene": "state:badge-variants",
+      "theme": "light",
+      "file": "state-badge-variants-light.png",
+      "bounds": [
+        149,
+        165,
+        473,
+        195
+      ],
+      "foreground": 5223,
+      "reference_bounds": [
+        153,
+        159,
+        474,
+        201
+      ],
+      "mae": 1.1598,
+      "foreground_mae": 36.5757,
+      "mask_iou": 0.4864,
+      "identical": false,
+      "nodes": 22,
+      "semantics": 20,
+      "moving": false
+    },
+    {
+      "scene": "state:badge-variants",
+      "theme": "dark",
+      "file": "state-badge-variants-dark.png",
+      "bounds": [
+        149,
+        165,
+        473,
+        195
+      ],
+      "foreground": 5392,
+      "reference_bounds": [
+        153,
+        159,
+        474,
+        201
+      ],
+      "mae": 1.493,
+      "foreground_mae": 45.8249,
+      "mask_iou": 0.4762,
+      "identical": false,
+      "nodes": 22,
+      "semantics": 20,
+      "moving": false
+    },
+    {
+      "scene": "state:chip-variants",
+      "theme": "light",
+      "file": "state-chip-variants-light.png",
+      "bounds": [
+        149,
+        118,
+        475,
+        243
+      ],
+      "foreground": 18341,
+      "reference_bounds": [
+        146,
+        122,
+        478,
+        240
+      ],
+      "mae": 3.7118,
+      "foreground_mae": 37.5526,
+      "mask_iou": 0.7089,
+      "identical": false,
+      "nodes": 47,
+      "semantics": 47,
+      "moving": false
+    },
+    {
+      "scene": "state:chip-variants",
+      "theme": "dark",
+      "file": "state-chip-variants-dark.png",
+      "bounds": [
+        149,
+        118,
+        475,
+        243
+      ],
+      "foreground": 20042,
+      "reference_bounds": [
+        146,
+        122,
+        478,
+        240
+      ],
+      "mae": 4.1752,
+      "foreground_mae": 40.9414,
+      "mask_iou": 0.7383,
+      "identical": false,
+      "nodes": 47,
+      "semantics": 47,
+      "moving": false
+    },
+    {
+      "scene": "state:slider-states",
+      "theme": "light",
+      "file": "state-slider-states-light.png",
+      "bounds": [
+        143,
+        108,
+        482,
+        253
+      ],
+      "foreground": 22713,
+      "reference_bounds": [
+        132,
+        109,
+        472,
+        254
+      ],
+      "mae": 2.7196,
+      "foreground_mae": 24.6175,
+      "mask_iou": 0.7922,
+      "identical": false,
+      "nodes": 61,
+      "semantics": 28,
+      "moving": false
+    },
+    {
+      "scene": "state:slider-states",
+      "theme": "dark",
+      "file": "state-slider-states-dark.png",
+      "bounds": [
+        143,
+        108,
+        482,
+        253
+      ],
+      "foreground": 22821,
+      "reference_bounds": [
+        132,
+        109,
+        472,
+        253
+      ],
+      "mae": 4.0526,
+      "foreground_mae": 36.9081,
+      "mask_iou": 0.8087,
+      "identical": false,
+      "nodes": 61,
+      "semantics": 28,
+      "moving": false
+    },
+    {
+      "scene": "focused:accordion",
+      "theme": "light",
+      "file": "focused-accordion-light.png",
+      "bounds": [
+        123,
+        98,
+        603,
+        322
+      ],
+      "foreground": 106856,
+      "reference_bounds": [
+        103,
+        73,
+        623,
+        347
+      ],
+      "mae": 8.0594,
+      "foreground_mae": 17.2766,
+      "mask_iou": 0.744,
+      "identical": false,
+      "nodes": 32,
+      "semantics": 21,
+      "moving": true
+    },
+    {
+      "scene": "focused:accordion",
+      "theme": "dark",
+      "file": "focused-accordion-dark.png",
+      "bounds": [
+        123,
+        98,
+        603,
+        322
+      ],
+      "foreground": 107320,
+      "reference_bounds": [
+        103,
+        73,
+        623,
+        347
+      ],
+      "mae": 9.3125,
+      "foreground_mae": 19.9443,
+      "mask_iou": 0.7538,
+      "identical": false,
+      "nodes": 32,
+      "semantics": 21,
+      "moving": true
+    },
+    {
+      "scene": "focused:alert",
+      "theme": "light",
+      "file": "focused-alert-light.png",
+      "bounds": [
+        113,
+        102,
+        613,
+        318
+      ],
+      "foreground": 97986,
+      "reference_bounds": [
+        92,
+        98,
+        634,
+        324
+      ],
+      "mae": 3.8169,
+      "foreground_mae": 10.019,
+      "mask_iou": 0.844,
+      "identical": false,
+      "nodes": 22,
+      "semantics": 17,
+      "moving": false
+    },
+    {
+      "scene": "focused:alert",
+      "theme": "dark",
+      "file": "focused-alert-dark.png",
+      "bounds": [
+        113,
+        102,
+        613,
+        318
+      ],
+      "foreground": 98648,
+      "reference_bounds": [
+        93,
+        98,
+        633,
+        322
+      ],
+      "mae": 4.0484,
+      "foreground_mae": 11.0391,
+      "mask_iou": 0.8648,
+      "identical": false,
+      "nodes": 22,
+      "semantics": 17,
+      "moving": false
+    },
+    {
+      "scene": "focused:alertdialog",
+      "theme": "light",
+      "file": "focused-alertdialog-light.png",
+      "bounds": [
+        236,
+        177,
+        489,
+        242
+      ],
+      "foreground": 6277,
+      "reference_bounds": [
+        229,
+        176,
+        496,
+        241
+      ],
+      "mae": 2.0991,
+      "foreground_mae": 79.6459,
+      "mask_iou": 0.6778,
+      "identical": false,
+      "nodes": 5,
+      "semantics": 5,
+      "moving": false
+    },
+    {
+      "scene": "focused:alertdialog",
+      "theme": "dark",
+      "file": "focused-alertdialog-dark.png",
+      "bounds": [
+        236,
+        177,
+        489,
+        242
+      ],
+      "foreground": 6317,
+      "reference_bounds": [
+        229,
+        176,
+        496,
+        241
+      ],
+      "mae": 2.1072,
+      "foreground_mae": 79.7168,
+      "mask_iou": 0.6789,
+      "identical": false,
+      "nodes": 5,
+      "semantics": 5,
+      "moving": false
+    },
+    {
+      "scene": "focused:autocomplete",
+      "theme": "light",
+      "file": "focused-autocomplete-light.png",
+      "bounds": [
+        235,
+        26,
+        491,
+        80
+      ],
+      "foreground": 9383,
+      "reference_bounds": [
+        232,
+        38,
+        494,
+        94
+      ],
+      "mae": 0.8578,
+      "foreground_mae": 19.3688,
+      "mask_iou": 0.4653,
+      "identical": false,
+      "nodes": 12,
+      "semantics": 10,
+      "moving": false
+    },
+    {
+      "scene": "focused:autocomplete",
+      "theme": "dark",
+      "file": "focused-autocomplete-dark.png",
+      "bounds": [
+        235,
+        26,
+        491,
+        80
+      ],
+      "foreground": 9493,
+      "reference_bounds": [
+        233,
+        38,
+        493,
+        92
+      ],
+      "mae": 1.1676,
+      "foreground_mae": 27.6319,
+      "mask_iou": 0.4938,
+      "identical": false,
+      "nodes": 12,
+      "semantics": 10,
+      "moving": false
+    },
+    {
+      "scene": "focused:avatar",
+      "theme": "light",
+      "file": "focused-avatar-light.png",
+      "bounds": [
+        259,
+        157,
+        467,
+        263
+      ],
+      "foreground": 10990,
+      "reference_bounds": [
+        211,
+        186,
+        515,
+        234
+      ],
+      "mae": 5.3023,
+      "foreground_mae": 88.7716,
+      "mask_iou": 0.083,
+      "identical": false,
+      "nodes": 26,
+      "semantics": 26,
+      "moving": false
+    },
+    {
+      "scene": "focused:avatar",
+      "theme": "dark",
+      "file": "focused-avatar-dark.png",
+      "bounds": [
+        259,
+        157,
+        467,
+        263
+      ],
+      "foreground": 11276,
+      "reference_bounds": [
+        211,
+        186,
+        515,
+        234
+      ],
+      "mae": 5.9656,
+      "foreground_mae": 98.4772,
+      "mask_iou": 0.0851,
+      "identical": false,
+      "nodes": 26,
+      "semantics": 26,
+      "moving": false
+    },
+    {
+      "scene": "focused:badge",
+      "theme": "light",
+      "file": "focused-badge-light.png",
+      "bounds": [
+        235,
+        189,
+        489,
+        233
+      ],
+      "foreground": 6869,
+      "reference_bounds": [
+        225,
+        187,
+        501,
+        232
+      ],
+      "mae": 2.1812,
+      "foreground_mae": 76.9846,
+      "mask_iou": 0.326,
+      "identical": false,
+      "nodes": 30,
+      "semantics": 30,
+      "moving": false
+    },
+    {
+      "scene": "focused:badge",
+      "theme": "dark",
+      "file": "focused-badge-dark.png",
+      "bounds": [
+        235,
+        189,
+        489,
+        233
+      ],
+      "foreground": 6957,
+      "reference_bounds": [
+        225,
+        187,
+        501,
+        232
+      ],
+      "mae": 2.4097,
+      "foreground_mae": 84.1314,
+      "mask_iou": 0.3325,
+      "identical": false,
+      "nodes": 30,
+      "semantics": 30,
+      "moving": false
+    },
+    {
+      "scene": "focused:breadcrumbs",
+      "theme": "light",
+      "file": "focused-breadcrumbs-light.png",
+      "bounds": [
+        215,
+        190,
+        511,
+        236
+      ],
+      "foreground": 2191,
+      "reference_bounds": [
+        216,
+        187,
+        510,
+        233
+      ],
+      "mae": 1.0066,
+      "foreground_mae": 88.0728,
+      "mask_iou": 0.2182,
+      "identical": false,
+      "nodes": 18,
+      "semantics": 15,
+      "moving": false
+    },
+    {
+      "scene": "focused:breadcrumbs",
+      "theme": "dark",
+      "file": "focused-breadcrumbs-dark.png",
+      "bounds": [
+        215,
+        190,
+        511,
+        236
+      ],
+      "foreground": 2258,
+      "reference_bounds": [
+        216,
+        187,
+        511,
+        233
+      ],
+      "mae": 1.1906,
+      "foreground_mae": 101.7436,
+      "mask_iou": 0.2252,
+      "identical": false,
+      "nodes": 18,
+      "semantics": 15,
+      "moving": false
+    },
+    {
+      "scene": "focused:button",
+      "theme": "light",
+      "file": "focused-button-light.png",
+      "bounds": [
+        38,
+        152,
+        688,
+        267
+      ],
+      "foreground": 31155,
+      "reference_bounds": [
+        31,
+        150,
+        695,
+        267
+      ],
+      "mae": 3.8202,
+      "foreground_mae": 32.2169,
+      "mask_iou": 0.7326,
+      "identical": false,
+      "nodes": 41,
+      "semantics": 35,
+      "moving": false
+    },
+    {
+      "scene": "focused:button",
+      "theme": "dark",
+      "file": "focused-button-dark.png",
+      "bounds": [
+        38,
+        152,
+        688,
+        267
+      ],
+      "foreground": 31641,
+      "reference_bounds": [
+        31,
+        150,
+        695,
+        267
+      ],
+      "mae": 4.4417,
+      "foreground_mae": 37.0907,
+      "mask_iou": 0.7396,
+      "identical": false,
+      "nodes": 41,
+      "semantics": 35,
+      "moving": false
+    },
+    {
+      "scene": "focused:buttongroup",
+      "theme": "light",
+      "file": "focused-buttongroup-light.png",
+      "bounds": [
+        228,
+        134,
+        498,
+        286
+      ],
+      "foreground": 12012,
+      "reference_bounds": [
+        169,
+        161,
+        557,
+        256
+      ],
+      "mae": 2.1702,
+      "foreground_mae": 28.9496,
+      "mask_iou": 0.0311,
+      "identical": false,
+      "nodes": 28,
+      "semantics": 18,
+      "moving": false
+    },
+    {
+      "scene": "focused:buttongroup",
+      "theme": "dark",
+      "file": "focused-buttongroup-dark.png",
+      "bounds": [
+        228,
+        134,
+        498,
+        286
+      ],
+      "foreground": 12415,
+      "reference_bounds": [
+        169,
+        161,
+        557,
+        256
+      ],
+      "mae": 3.8997,
+      "foreground_mae": 51.1542,
+      "mask_iou": 0.0329,
+      "identical": false,
+      "nodes": 28,
+      "semantics": 18,
+      "moving": false
+    },
+    {
+      "scene": "focused:calendar",
+      "theme": "light",
+      "file": "focused-calendar-light.png",
+      "bounds": [
+        244,
+        86,
+        489,
+        346
+      ],
+      "foreground": 5688,
+      "reference_bounds": [
+        238,
+        77,
+        489,
+        345
+      ],
+      "mae": 2.8219,
+      "foreground_mae": 89.9747,
+      "mask_iou": 0.2821,
+      "identical": false,
+      "nodes": 104,
+      "semantics": 100,
+      "moving": false
+    },
+    {
+      "scene": "focused:calendar",
+      "theme": "dark",
+      "file": "focused-calendar-dark.png",
+      "bounds": [
+        244,
+        86,
+        489,
+        346
+      ],
+      "foreground": 5803,
+      "reference_bounds": [
+        238,
+        77,
+        489,
+        345
+      ],
+      "mae": 3.5529,
+      "foreground_mae": 109.6847,
+      "mask_iou": 0.2902,
+      "identical": false,
+      "nodes": 104,
+      "semantics": 100,
+      "moving": false
+    },
+    {
+      "scene": "focused:card",
+      "theme": "light",
+      "file": "focused-card-light.png",
+      "bounds": [
+        163,
+        136,
+        563,
+        284
+      ],
+      "foreground": 58393,
+      "reference_bounds": [
+        162,
+        132,
+        564,
+        290
+      ],
+      "mae": 2.954,
+      "foreground_mae": 14.2219,
+      "mask_iou": 0.9234,
+      "identical": false,
+      "nodes": 11,
+      "semantics": 11,
+      "moving": false
+    },
+    {
+      "scene": "focused:card",
+      "theme": "dark",
+      "file": "focused-card-dark.png",
+      "bounds": [
+        163,
+        136,
+        563,
+        284
+      ],
+      "foreground": 58756,
+      "reference_bounds": [
+        163,
+        132,
+        563,
+        288
+      ],
+      "mae": 2.9058,
+      "foreground_mae": 14.3015,
+      "mask_iou": 0.9485,
+      "identical": false,
+      "nodes": 11,
+      "semantics": 11,
+      "moving": false
+    },
+    {
+      "scene": "focused:checkbox",
+      "theme": "light",
+      "file": "focused-checkbox-light.png",
+      "bounds": [
+        252,
+        169,
+        472,
+        251
+      ],
+      "foreground": 3939,
+      "reference_bounds": [
+        259,
+        170,
+        466,
+        250
+      ],
+      "mae": 1.192,
+      "foreground_mae": 71.1719,
+      "mask_iou": 0.434,
+      "identical": false,
+      "nodes": 17,
+      "semantics": 9,
+      "moving": false
+    },
+    {
+      "scene": "focused:checkbox",
+      "theme": "dark",
+      "file": "focused-checkbox-dark.png",
+      "bounds": [
+        252,
+        169,
+        472,
+        251
+      ],
+      "foreground": 3995,
+      "reference_bounds": [
+        259,
+        170,
+        467,
+        250
+      ],
+      "mae": 1.5708,
+      "foreground_mae": 90.3703,
+      "mask_iou": 0.4785,
+      "identical": false,
+      "nodes": 17,
+      "semantics": 9,
+      "moving": false
+    },
+    {
+      "scene": "focused:checkboxgroup",
+      "theme": "light",
+      "file": "focused-checkboxgroup-light.png",
+      "bounds": [
+        188,
+        143,
+        431,
+        277
+      ],
+      "foreground": 3512,
+      "reference_bounds": [
+        252,
+        134,
+        473,
+        288
+      ],
+      "mae": 2.5403,
+      "foreground_mae": 100.3373,
+      "mask_iou": 0.0712,
+      "identical": false,
+      "nodes": 23,
+      "semantics": 16,
+      "moving": false
+    },
+    {
+      "scene": "focused:checkboxgroup",
+      "theme": "dark",
+      "file": "focused-checkboxgroup-dark.png",
+      "bounds": [
+        188,
+        143,
+        431,
+        277
+      ],
+      "foreground": 3645,
+      "reference_bounds": [
+        252,
+        134,
+        473,
+        288
+      ],
+      "mae": 3.2026,
+      "foreground_mae": 120.9411,
+      "mask_iou": 0.0718,
+      "identical": false,
+      "nodes": 23,
+      "semantics": 16,
+      "moving": false
+    },
+    {
+      "scene": "focused:chip",
+      "theme": "light",
+      "file": "focused-chip-light.png",
+      "bounds": [
+        136,
+        126,
+        591,
+        294
+      ],
+      "foreground": 29970,
+      "reference_bounds": [
+        140,
+        134,
+        586,
+        286
+      ],
+      "mae": 6.6451,
+      "foreground_mae": 46.1531,
+      "mask_iou": 0.3784,
+      "identical": false,
+      "nodes": 61,
+      "semantics": 58,
+      "moving": false
+    },
+    {
+      "scene": "focused:chip",
+      "theme": "dark",
+      "file": "focused-chip-dark.png",
+      "bounds": [
+        136,
+        126,
+        591,
+        294
+      ],
+      "foreground": 31389,
+      "reference_bounds": [
+        140,
+        134,
+        586,
+        286
+      ],
+      "mae": 7.5068,
+      "foreground_mae": 51.125,
+      "mask_iou": 0.3865,
+      "identical": false,
+      "nodes": 61,
+      "semantics": 58,
+      "moving": false
+    },
+    {
+      "scene": "focused:closebutton",
+      "theme": "light",
+      "file": "focused-closebutton-light.png",
+      "bounds": [
+        261,
+        180,
+        465,
+        240
+      ],
+      "foreground": 1652,
+      "reference_bounds": [
+        263,
+        175,
+        463,
+        244
+      ],
+      "mae": 0.4442,
+      "foreground_mae": 38.3126,
+      "mask_iou": 0.2984,
+      "identical": false,
+      "nodes": 10,
+      "semantics": 8,
+      "moving": false
+    },
+    {
+      "scene": "focused:closebutton",
+      "theme": "dark",
+      "file": "focused-closebutton-dark.png",
+      "bounds": [
+        261,
+        180,
+        465,
+        240
+      ],
+      "foreground": 1743,
+      "reference_bounds": [
+        263,
+        175,
+        463,
+        244
+      ],
+      "mae": 0.6179,
+      "foreground_mae": 51.9205,
+      "mask_iou": 0.3063,
+      "identical": false,
+      "nodes": 10,
+      "semantics": 8,
+      "moving": false
+    },
+    {
+      "scene": "focused:colorarea",
+      "theme": "light",
+      "file": "focused-colorarea-light.png",
+      "bounds": [
+        251,
+        79,
+        484,
+        340
+      ],
+      "foreground": 51745,
+      "reference_bounds": [
+        253,
+        80,
+        483,
+        339
+      ],
+      "mae": 1.6151,
+      "foreground_mae": 9.4718,
+      "mask_iou": 0.9441,
+      "identical": false,
+      "nodes": 42,
+      "semantics": 6,
+      "moving": false
+    },
+    {
+      "scene": "focused:colorarea",
+      "theme": "dark",
+      "file": "focused-colorarea-dark.png",
+      "bounds": [
+        251,
+        80,
+        484,
+        341
+      ],
+      "foreground": 50438,
+      "reference_bounds": [
+        253,
+        81,
+        481,
+        339
+      ],
+      "mae": 1.3018,
+      "foreground_mae": 7.7467,
+      "mask_iou": 0.9249,
+      "identical": false,
+      "nodes": 42,
+      "semantics": 6,
+      "moving": false
+    },
+    {
+      "scene": "focused:colorfield",
+      "theme": "light",
+      "file": "focused-colorfield-light.png",
+      "bounds": [
+        235,
+        165,
+        491,
+        257
+      ],
+      "foreground": 10952,
+      "reference_bounds": [
+        222,
+        167,
+        504,
+        257
+      ],
+      "mae": 1.0141,
+      "foreground_mae": 23.7568,
+      "mask_iou": 0.7661,
+      "identical": false,
+      "nodes": 11,
+      "semantics": 9,
+      "moving": false
+    },
+    {
+      "scene": "focused:colorfield",
+      "theme": "dark",
+      "file": "focused-colorfield-dark.png",
+      "bounds": [
+        235,
+        165,
+        491,
+        258
+      ],
+      "foreground": 11107,
+      "reference_bounds": [
+        223,
+        167,
+        503,
+        257
+      ],
+      "mae": 1.1887,
+      "foreground_mae": 29.2385,
+      "mask_iou": 0.8038,
+      "identical": false,
+      "nodes": 11,
+      "semantics": 9,
+      "moving": false
+    },
+    {
+      "scene": "focused:colorpicker",
+      "theme": "light",
+      "file": "focused-colorpicker-light.png",
+      "bounds": [
+        295,
+        35,
+        424,
+        79
+      ],
+      "foreground": 1621,
+      "reference_bounds": [
+        298,
+        40,
+        428,
+        86
+      ],
+      "mae": 0.9572,
+      "foreground_mae": 109.1005,
+      "mask_iou": 0.2331,
+      "identical": false,
+      "nodes": 9,
+      "semantics": 9,
+      "moving": false
+    },
+    {
+      "scene": "focused:colorpicker",
+      "theme": "dark",
+      "file": "focused-colorpicker-dark.png",
+      "bounds": [
+        295,
+        35,
+        424,
+        79
+      ],
+      "foreground": 1633,
+      "reference_bounds": [
+        298,
+        40,
+        428,
+        86
+      ],
+      "mae": 1.1539,
+      "foreground_mae": 126.8908,
+      "mask_iou": 0.2377,
+      "identical": false,
+      "nodes": 9,
+      "semantics": 9,
+      "moving": false
+    },
+    {
+      "scene": "focused:colorslider",
+      "theme": "light",
+      "file": "focused-colorslider-light.png",
+      "bounds": [
+        203,
+        111,
+        524,
+        312
+      ],
+      "foreground": 16217,
+      "reference_bounds": [
+        223,
+        118,
+        503,
+        306
+      ],
+      "mae": 4.0489,
+      "foreground_mae": 53.257,
+      "mask_iou": 0.5051,
+      "identical": false,
+      "nodes": 42,
+      "semantics": 22,
+      "moving": false
+    },
+    {
+      "scene": "focused:colorslider",
+      "theme": "dark",
+      "file": "focused-colorslider-dark.png",
+      "bounds": [
+        203,
+        111,
+        524,
+        312
+      ],
+      "foreground": 17107,
+      "reference_bounds": [
+        223,
+        118,
+        503,
+        306
+      ],
+      "mae": 7.1623,
+      "foreground_mae": 90.5227,
+      "mask_iou": 0.5006,
+      "identical": false,
+      "nodes": 42,
+      "semantics": 22,
+      "moving": false
+    },
+    {
+      "scene": "focused:colorswatch",
+      "theme": "light",
+      "file": "focused-colorswatch-light.png",
+      "bounds": [
+        177,
+        173,
+        549,
+        246
+      ],
+      "foreground": 11820,
+      "reference_bounds": [
+        261,
+        173,
+        465,
+        242
+      ],
+      "mae": 4.2722,
+      "foreground_mae": 99.3871,
+      "mask_iou": 0.2653,
+      "identical": false,
+      "nodes": 13,
+      "semantics": 13,
+      "moving": false
+    },
+    {
+      "scene": "focused:colorswatch",
+      "theme": "dark",
+      "file": "focused-colorswatch-dark.png",
+      "bounds": [
+        177,
+        173,
+        549,
+        247
+      ],
+      "foreground": 12160,
+      "reference_bounds": [
+        261,
+        173,
+        465,
+        242
+      ],
+      "mae": 3.8877,
+      "foreground_mae": 88.2291,
+      "mask_iou": 0.2592,
+      "identical": false,
+      "nodes": 13,
+      "semantics": 13,
+      "moving": false
+    },
+    {
+      "scene": "focused:colorswatchpicker",
+      "theme": "light",
+      "file": "focused-colorswatchpicker-light.png",
+      "bounds": [
+        235,
+        153,
+        488,
+        264
+      ],
+      "foreground": 6755,
+      "reference_bounds": [
+        183,
+        173,
+        524,
+        247
+      ],
+      "mae": 5.0531,
+      "foreground_mae": 123.0089,
+      "mask_iou": 0.0842,
+      "identical": false,
+      "nodes": 32,
+      "semantics": 13,
+      "moving": false
+    },
+    {
+      "scene": "focused:colorswatchpicker",
+      "theme": "dark",
+      "file": "focused-colorswatchpicker-dark.png",
+      "bounds": [
+        235,
+        153,
+        488,
+        264
+      ],
+      "foreground": 6794,
+      "reference_bounds": [
+        183,
+        173,
+        524,
+        247
+      ],
+      "mae": 4.1238,
+      "foreground_mae": 100.1633,
+      "mask_iou": 0.0844,
+      "identical": false,
+      "nodes": 32,
+      "semantics": 13,
+      "moving": false
+    },
+    {
+      "scene": "focused:combobox",
+      "theme": "light",
+      "file": "focused-combobox-light.png",
+      "bounds": [
+        235,
+        26,
+        491,
+        80
+      ],
+      "foreground": 9285,
+      "reference_bounds": [
+        232,
+        38,
+        494,
+        94
+      ],
+      "mae": 0.9,
+      "foreground_mae": 20.4078,
+      "mask_iou": 0.4618,
+      "identical": false,
+      "nodes": 12,
+      "semantics": 10,
+      "moving": false
+    },
+    {
+      "scene": "focused:combobox",
+      "theme": "dark",
+      "file": "focused-combobox-dark.png",
+      "bounds": [
+        235,
+        26,
+        491,
+        80
+      ],
+      "foreground": 9363,
+      "reference_bounds": [
+        233,
+        38,
+        493,
+        92
+      ],
+      "mae": 1.1713,
+      "foreground_mae": 27.8258,
+      "mask_iou": 0.4944,
+      "identical": false,
+      "nodes": 12,
+      "semantics": 10,
+      "moving": false
+    },
+    {
+      "scene": "focused:commandpalette",
+      "theme": "light",
+      "file": "focused-commandpalette-light.png",
+      "bounds": [
+        236,
+        158,
+        489,
+        261
+      ],
+      "foreground": 9431,
+      "reference_bounds": [
+        229,
+        176,
+        497,
+        241
+      ],
+      "mae": 3.8394,
+      "foreground_mae": 76.0351,
+      "mask_iou": 0.2332,
+      "identical": false,
+      "nodes": 9,
+      "semantics": 7,
+      "moving": false
+    },
+    {
+      "scene": "focused:commandpalette",
+      "theme": "dark",
+      "file": "focused-commandpalette-dark.png",
+      "bounds": [
+        236,
+        158,
+        489,
+        261
+      ],
+      "foreground": 9509,
+      "reference_bounds": [
+        229,
+        176,
+        497,
+        241
+      ],
+      "mae": 4.7514,
+      "foreground_mae": 93.6429,
+      "mask_iou": 0.2328,
+      "identical": false,
+      "nodes": 9,
+      "semantics": 7,
+      "moving": false
+    },
+    {
+      "scene": "focused:datefield",
+      "theme": "light",
+      "file": "focused-datefield-light.png",
+      "bounds": [
+        235,
+        145,
+        491,
+        273
+      ],
+      "foreground": 11229,
+      "reference_bounds": [
+        232,
+        168,
+        494,
+        255
+      ],
+      "mae": 2.0871,
+      "foreground_mae": 34.8376,
+      "mask_iou": 0.252,
+      "identical": false,
+      "nodes": 18,
+      "semantics": 17,
+      "moving": false
+    },
+    {
+      "scene": "focused:datefield",
+      "theme": "dark",
+      "file": "focused-datefield-dark.png",
+      "bounds": [
+        235,
+        145,
+        491,
+        273
+      ],
+      "foreground": 11792,
+      "reference_bounds": [
+        233,
+        168,
+        493,
+        255
+      ],
+      "mae": 2.6516,
+      "foreground_mae": 45.0619,
+      "mask_iou": 0.2731,
+      "identical": false,
+      "nodes": 18,
+      "semantics": 17,
+      "moving": false
+    },
+    {
+      "scene": "focused:datepicker",
+      "theme": "light",
+      "file": "focused-datepicker-light.png",
+      "bounds": [
+        235,
+        183,
+        491,
+        240
+      ],
+      "foreground": 9411,
+      "reference_bounds": [
+        232,
+        40,
+        494,
+        96
+      ],
+      "mae": 1.349,
+      "foreground_mae": 20.7758,
+      "mask_iou": 0.0,
+      "identical": false,
+      "nodes": 21,
+      "semantics": 18,
+      "moving": false
+    },
+    {
+      "scene": "focused:datepicker",
+      "theme": "dark",
+      "file": "focused-datepicker-dark.png",
+      "bounds": [
+        235,
+        183,
+        491,
+        240
+      ],
+      "foreground": 9467,
+      "reference_bounds": [
+        233,
+        40,
+        493,
+        94
+      ],
+      "mae": 2.1316,
+      "foreground_mae": 33.9363,
+      "mask_iou": 0.0,
+      "identical": false,
+      "nodes": 21,
+      "semantics": 18,
+      "moving": false
+    },
+    {
+      "scene": "focused:daterangepicker",
+      "theme": "light",
+      "file": "focused-daterangepicker-light.png",
+      "bounds": [
+        203,
+        183,
+        523,
+        240
+      ],
+      "foreground": 11743,
+      "reference_bounds": [
+        202,
+        40,
+        524,
+        96
+      ],
+      "mae": 1.8047,
+      "foreground_mae": 22.4825,
+      "mask_iou": 0.0,
+      "identical": false,
+      "nodes": 32,
+      "semantics": 28,
+      "moving": false
+    },
+    {
+      "scene": "focused:daterangepicker",
+      "theme": "dark",
+      "file": "focused-daterangepicker-dark.png",
+      "bounds": [
+        203,
+        183,
+        523,
+        240
+      ],
+      "foreground": 11818,
+      "reference_bounds": [
+        203,
+        40,
+        523,
+        94
+      ],
+      "mae": 2.8532,
+      "foreground_mae": 36.6885,
+      "mask_iou": 0.0,
+      "identical": false,
+      "nodes": 32,
+      "semantics": 28,
+      "moving": false
+    },
+    {
+      "scene": "focused:disclosure",
+      "theme": "light",
+      "file": "focused-disclosure-light.png",
+      "bounds": [
+        157,
+        172,
+        566,
+        237
+      ],
+      "foreground": 3423,
+      "reference_bounds": [
+        143,
+        151,
+        532,
+        263
+      ],
+      "mae": 2.2921,
+      "foreground_mae": 51.1544,
+      "mask_iou": 0.1168,
+      "identical": false,
+      "nodes": 12,
+      "semantics": 9,
+      "moving": true
+    },
+    {
+      "scene": "focused:disclosure",
+      "theme": "dark",
+      "file": "focused-disclosure-dark.png",
+      "bounds": [
+        157,
+        172,
+        566,
+        237
+      ],
+      "foreground": 3535,
+      "reference_bounds": [
+        143,
+        151,
+        532,
+        263
+      ],
+      "mae": 3.1494,
+      "foreground_mae": 69.345,
+      "mask_iou": 0.1197,
+      "identical": false,
+      "nodes": 12,
+      "semantics": 9,
+      "moving": true
+    },
+    {
+      "scene": "focused:drawer",
+      "theme": "light",
+      "file": "focused-drawer-light.png",
+      "bounds": [
+        236,
+        154,
+        489,
+        265
+      ],
+      "foreground": 11432,
+      "reference_bounds": [
+        229,
+        154,
+        496,
+        263
+      ],
+      "mae": 2.3509,
+      "foreground_mae": 53.586,
+      "mask_iou": 0.4743,
+      "identical": false,
+      "nodes": 10,
+      "semantics": 10,
+      "moving": false
+    },
+    {
+      "scene": "focused:drawer",
+      "theme": "dark",
+      "file": "focused-drawer-dark.png",
+      "bounds": [
+        236,
+        154,
+        489,
+        265
+      ],
+      "foreground": 11638,
+      "reference_bounds": [
+        229,
+        154,
+        496,
+        263
+      ],
+      "mae": 3.0586,
+      "foreground_mae": 68.6771,
+      "mask_iou": 0.4748,
+      "identical": false,
+      "nodes": 10,
+      "semantics": 10,
+      "moving": false
+    },
+    {
+      "scene": "focused:dropdown",
+      "theme": "light",
+      "file": "focused-dropdown-light.png",
+      "bounds": [
+        302,
+        24,
+        424,
+        267
+      ],
+      "foreground": 4685,
+      "reference_bounds": [
+        281,
+        36,
+        445,
+        99
+      ],
+      "mae": 0.6388,
+      "foreground_mae": 24.4401,
+      "mask_iou": 0.3614,
+      "identical": false,
+      "nodes": 11,
+      "semantics": 9,
+      "moving": false
+    },
+    {
+      "scene": "focused:dropdown",
+      "theme": "dark",
+      "file": "focused-dropdown-dark.png",
+      "bounds": [
+        302,
+        24,
+        424,
+        267
+      ],
+      "foreground": 4728,
+      "reference_bounds": [
+        281,
+        36,
+        445,
+        99
+      ],
+      "mae": 1.0289,
+      "foreground_mae": 39.0731,
+      "mask_iou": 0.3591,
+      "identical": false,
+      "nodes": 11,
+      "semantics": 9,
+      "moving": false
+    },
+    {
+      "scene": "focused:fieldset",
+      "theme": "light",
+      "file": "focused-fieldset-light.png",
+      "bounds": [
+        173,
+        82,
+        553,
+        344
+      ],
+      "foreground": 33776,
+      "reference_bounds": [
+        182,
+        50,
+        544,
+        372
+      ],
+      "mae": 6.1277,
+      "foreground_mae": 15.9562,
+      "mask_iou": 0.275,
+      "identical": false,
+      "nodes": 21,
+      "semantics": 21,
+      "moving": false
+    },
+    {
+      "scene": "focused:fieldset",
+      "theme": "dark",
+      "file": "focused-fieldset-dark.png",
+      "bounds": [
+        173,
+        82,
+        553,
+        344
+      ],
+      "foreground": 34795,
+      "reference_bounds": [
+        183,
+        49,
+        543,
+        371
+      ],
+      "mae": 8.9687,
+      "foreground_mae": 23.2574,
+      "mask_iou": 0.281,
+      "identical": false,
+      "nodes": 21,
+      "semantics": 21,
+      "moving": false
+    },
+    {
+      "scene": "focused:form",
+      "theme": "light",
+      "file": "focused-form-light.png",
+      "bounds": [
+        203,
+        87,
+        523,
+        331
+      ],
+      "foreground": 28096,
+      "reference_bounds": [
+        142,
+        106,
+        584,
+        318
+      ],
+      "mae": 5.9991,
+      "foreground_mae": 31.5483,
+      "mask_iou": 0.2259,
+      "identical": false,
+      "nodes": 26,
+      "semantics": 23,
+      "moving": false
+    },
+    {
+      "scene": "focused:form",
+      "theme": "dark",
+      "file": "focused-form-dark.png",
+      "bounds": [
+        203,
+        87,
+        523,
+        331
+      ],
+      "foreground": 28912,
+      "reference_bounds": [
+        143,
+        106,
+        583,
+        318
+      ],
+      "mae": 8.131,
+      "foreground_mae": 43.8017,
+      "mask_iou": 0.2372,
+      "identical": false,
+      "nodes": 26,
+      "semantics": 23,
+      "moving": false
+    },
+    {
+      "scene": "focused:heroicon",
+      "theme": "light",
+      "file": "focused-heroicon-light.png",
+      "bounds": [
+        25,
+        55,
+        701,
+        365
+      ],
+      "foreground": 143147,
+      "reference_bounds": [
+        26,
+        101,
+        700,
+        319
+      ],
+      "mae": 4.5944,
+      "foreground_mae": 8.9301,
+      "mask_iou": 0.7065,
+      "identical": false,
+      "nodes": 76,
+      "semantics": 51,
+      "moving": false
+    },
+    {
+      "scene": "focused:heroicon",
+      "theme": "dark",
+      "file": "focused-heroicon-dark.png",
+      "bounds": [
+        25,
+        54,
+        701,
+        366
+      ],
+      "foreground": 150203,
+      "reference_bounds": [
+        26,
+        101,
+        700,
+        319
+      ],
+      "mae": 7.8905,
+      "foreground_mae": 15.0588,
+      "mask_iou": 0.7019,
+      "identical": false,
+      "nodes": 76,
+      "semantics": 51,
+      "moving": false
+    },
+    {
+      "scene": "focused:hovercard",
+      "theme": "light",
+      "file": "focused-hovercard-light.png",
+      "bounds": [
+        287,
+        192,
+        439,
+        228
+      ],
+      "foreground": 5220,
+      "reference_bounds": [
+        275,
+        36,
+        451,
+        72
+      ],
+      "mae": 0.7503,
+      "foreground_mae": 35.0208,
+      "mask_iou": 0.0,
+      "identical": false,
+      "nodes": 4,
+      "semantics": 4,
+      "moving": false
+    },
+    {
+      "scene": "focused:hovercard",
+      "theme": "dark",
+      "file": "focused-hovercard-dark.png",
+      "bounds": [
+        286,
+        192,
+        440,
+        228
+      ],
+      "foreground": 5276,
+      "reference_bounds": [
+        275,
+        36,
+        451,
+        72
+      ],
+      "mae": 1.2917,
+      "foreground_mae": 58.7932,
+      "mask_iou": 0.0,
+      "identical": false,
+      "nodes": 4,
+      "semantics": 4,
+      "moving": false
+    },
+    {
+      "scene": "focused:input",
+      "theme": "light",
+      "file": "focused-input-light.png",
+      "bounds": [
+        203,
+        160,
+        523,
+        263
+      ],
+      "foreground": 22896,
+      "reference_bounds": [
+        202,
+        167,
+        524,
+        253
+      ],
+      "mae": 2.1577,
+      "foreground_mae": 21.7654,
+      "mask_iou": 0.5429,
+      "identical": false,
+      "nodes": 12,
+      "semantics": 10,
+      "moving": false
+    },
+    {
+      "scene": "focused:input",
+      "theme": "dark",
+      "file": "focused-input-dark.png",
+      "bounds": [
+        203,
+        160,
+        523,
+        264
+      ],
+      "foreground": 23665,
+      "reference_bounds": [
+        203,
+        167,
+        523,
+        253
+      ],
+      "mae": 2.7478,
+      "foreground_mae": 27.3397,
+      "mask_iou": 0.5176,
+      "identical": false,
+      "nodes": 12,
+      "semantics": 10,
+      "moving": false
+    },
+    {
+      "scene": "focused:inputgroup",
+      "theme": "light",
+      "file": "focused-inputgroup-light.png",
+      "bounds": [
+        168,
+        183,
+        558,
+        239
+      ],
+      "foreground": 14137,
+      "reference_bounds": [
+        182,
+        192,
+        544,
+        230
+      ],
+      "mae": 1.2675,
+      "foreground_mae": 21.1588,
+      "mask_iou": 0.5254,
+      "identical": false,
+      "nodes": 9,
+      "semantics": 9,
+      "moving": false
+    },
+    {
+      "scene": "focused:inputgroup",
+      "theme": "dark",
+      "file": "focused-inputgroup-dark.png",
+      "bounds": [
+        168,
+        183,
+        558,
+        240
+      ],
+      "foreground": 14661,
+      "reference_bounds": [
+        183,
+        192,
+        543,
+        228
+      ],
+      "mae": 1.5657,
+      "foreground_mae": 25.7769,
+      "mask_iou": 0.4864,
+      "identical": false,
+      "nodes": 9,
+      "semantics": 9,
+      "moving": false
+    },
+    {
+      "scene": "focused:inputotp",
+      "theme": "light",
+      "file": "focused-inputotp-light.png",
+      "bounds": [
+        215,
+        164,
+        461,
+        262
+      ],
+      "foreground": 10504,
+      "reference_bounds": [
+        228,
+        172,
+        498,
+        251
+      ],
+      "mae": 1.7841,
+      "foreground_mae": 34.3514,
+      "mask_iou": 0.3762,
+      "identical": false,
+      "nodes": 16,
+      "semantics": 7,
+      "moving": false
+    },
+    {
+      "scene": "focused:inputotp",
+      "theme": "dark",
+      "file": "focused-inputotp-dark.png",
+      "bounds": [
+        215,
+        164,
+        461,
+        262
+      ],
+      "foreground": 10780,
+      "reference_bounds": [
+        229,
+        172,
+        497,
+        251
+      ],
+      "mae": 2.1848,
+      "foreground_mae": 42.1076,
+      "mask_iou": 0.3556,
+      "identical": false,
+      "nodes": 16,
+      "semantics": 7,
+      "moving": false
+    },
+    {
+      "scene": "focused:kbd",
+      "theme": "light",
+      "file": "focused-kbd-light.png",
+      "bounds": [
+        216,
+        179,
+        509,
+        241
+      ],
+      "foreground": 6660,
+      "reference_bounds": [
+        246,
+        182,
+        480,
+        237
+      ],
+      "mae": 1.1258,
+      "foreground_mae": 40.0807,
+      "mask_iou": 0.2371,
+      "identical": false,
+      "nodes": 17,
+      "semantics": 17,
+      "moving": false
+    },
+    {
+      "scene": "focused:kbd",
+      "theme": "dark",
+      "file": "focused-kbd-dark.png",
+      "bounds": [
+        216,
+        179,
+        509,
+        241
+      ],
+      "foreground": 6834,
+      "reference_bounds": [
+        246,
+        182,
+        480,
+        237
+      ],
+      "mae": 1.5911,
+      "foreground_mae": 56.0027,
+      "mask_iou": 0.2421,
+      "identical": false,
+      "nodes": 17,
+      "semantics": 17,
+      "moving": false
+    },
+    {
+      "scene": "focused:label-messages",
+      "theme": "light",
+      "file": "focused-label-messages-light.png",
+      "bounds": [
+        203,
+        171,
+        523,
+        251
+      ],
+      "foreground": 13050,
+      "reference_bounds": [
+        202,
+        172,
+        524,
+        251
+      ],
+      "mae": 0.8998,
+      "foreground_mae": 18.0621,
+      "mask_iou": 0.8077,
+      "identical": false,
+      "nodes": 9,
+      "semantics": 9,
+      "moving": false
+    },
+    {
+      "scene": "focused:label-messages",
+      "theme": "dark",
+      "file": "focused-label-messages-dark.png",
+      "bounds": [
+        203,
+        171,
+        523,
+        251
+      ],
+      "foreground": 13208,
+      "reference_bounds": [
+        203,
+        172,
+        523,
+        251
+      ],
+      "mae": 1.0601,
+      "foreground_mae": 22.3796,
+      "mask_iou": 0.8533,
+      "identical": false,
+      "nodes": 9,
+      "semantics": 9,
+      "moving": false
+    },
+    {
+      "scene": "focused:link",
+      "theme": "light",
+      "file": "focused-link-light.png",
+      "bounds": [
+        160,
+        190,
+        567,
+        236
+      ],
+      "foreground": 2867,
+      "reference_bounds": [
+        151,
+        187,
+        576,
+        234
+      ],
+      "mae": 1.3277,
+      "foreground_mae": 81.4062,
+      "mask_iou": 0.2365,
+      "identical": false,
+      "nodes": 11,
+      "semantics": 11,
+      "moving": false
+    },
+    {
+      "scene": "focused:link",
+      "theme": "dark",
+      "file": "focused-link-dark.png",
+      "bounds": [
+        160,
+        190,
+        567,
+        236
+      ],
+      "foreground": 2975,
+      "reference_bounds": [
+        151,
+        186,
+        576,
+        234
+      ],
+      "mae": 1.6547,
+      "foreground_mae": 97.6791,
+      "mask_iou": 0.2469,
+      "identical": false,
+      "nodes": 11,
+      "semantics": 11,
+      "moving": false
+    },
+    {
+      "scene": "focused:listbox",
+      "theme": "light",
+      "file": "focused-listbox-light.png",
+      "bounds": [
+        173,
+        68,
+        553,
+        358
+      ],
+      "foreground": 87119,
+      "reference_bounds": [
+        183,
+        41,
+        539,
+        389
+      ],
+      "mae": 7.5315,
+      "foreground_mae": 25.2262,
+      "mask_iou": 0.3142,
+      "identical": false,
+      "nodes": 23,
+      "semantics": 22,
+      "moving": false
+    },
+    {
+      "scene": "focused:listbox",
+      "theme": "dark",
+      "file": "focused-listbox-dark.png",
+      "bounds": [
+        173,
+        68,
+        553,
+        358
+      ],
+      "foreground": 87642,
+      "reference_bounds": [
+        183,
+        41,
+        539,
+        389
+      ],
+      "mae": 9.4189,
+      "foreground_mae": 31.4594,
+      "mask_iou": 0.3161,
+      "identical": false,
+      "nodes": 23,
+      "semantics": 22,
+      "moving": false
+    },
+    {
+      "scene": "focused:meter",
+      "theme": "light",
+      "file": "focused-meter-light.png",
+      "bounds": [
+        235,
+        174,
+        491,
+        249
+      ],
+      "foreground": 6983,
+      "reference_bounds": [
+        203,
+        175,
+        523,
+        247
+      ],
+      "mae": 1.3176,
+      "foreground_mae": 44.25,
+      "mask_iou": 0.6165,
+      "identical": false,
+      "nodes": 16,
+      "semantics": 15,
+      "moving": false
+    },
+    {
+      "scene": "focused:meter",
+      "theme": "dark",
+      "file": "focused-meter-dark.png",
+      "bounds": [
+        235,
+        173,
+        491,
+        250
+      ],
+      "foreground": 7432,
+      "reference_bounds": [
+        203,
+        175,
+        523,
+        247
+      ],
+      "mae": 1.4252,
+      "foreground_mae": 45.4936,
+      "mask_iou": 0.5966,
+      "identical": false,
+      "nodes": 16,
+      "semantics": 15,
+      "moving": false
+    },
+    {
+      "scene": "focused:modal",
+      "theme": "light",
+      "file": "focused-modal-light.png",
+      "bounds": [
+        236,
+        177,
+        489,
+        242
+      ],
+      "foreground": 5017,
+      "reference_bounds": [
+        229,
+        176,
+        496,
+        241
+      ],
+      "mae": 1.1142,
+      "foreground_mae": 49.7127,
+      "mask_iou": 0.6227,
+      "identical": false,
+      "nodes": 5,
+      "semantics": 5,
+      "moving": false
+    },
+    {
+      "scene": "focused:modal",
+      "theme": "dark",
+      "file": "focused-modal-dark.png",
+      "bounds": [
+        236,
+        177,
+        489,
+        242
+      ],
+      "foreground": 5057,
+      "reference_bounds": [
+        229,
+        176,
+        496,
+        241
+      ],
+      "mae": 1.217,
+      "foreground_mae": 54.1168,
+      "mask_iou": 0.6243,
+      "identical": false,
+      "nodes": 5,
+      "semantics": 5,
+      "moving": false
+    },
+    {
+      "scene": "focused:numberfield",
+      "theme": "light",
+      "file": "focused-numberfield-light.png",
+      "bounds": [
+        235,
+        192,
+        491,
+        228
+      ],
+      "foreground": 9080,
+      "reference_bounds": [
+        262,
+        192,
+        464,
+        230
+      ],
+      "mae": 0.1837,
+      "foreground_mae": 5.6293,
+      "mask_iou": 0.7536,
+      "identical": false,
+      "nodes": 13,
+      "semantics": 9,
+      "moving": false
+    },
+    {
+      "scene": "focused:numberfield",
+      "theme": "dark",
+      "file": "focused-numberfield-dark.png",
+      "bounds": [
+        235,
+        192,
+        491,
+        228
+      ],
+      "foreground": 9108,
+      "reference_bounds": [
+        263,
+        192,
+        463,
+        229
+      ],
+      "mae": 0.2721,
+      "foreground_mae": 9.099,
+      "mask_iou": 0.7802,
+      "identical": false,
+      "nodes": 13,
+      "semantics": 9,
+      "moving": false
+    },
+    {
+      "scene": "focused:pagination",
+      "theme": "light",
+      "file": "focused-pagination-light.png",
+      "bounds": [
+        245,
+        180,
+        481,
+        247
+      ],
+      "foreground": 1776,
+      "reference_bounds": [
+        175,
+        194,
+        538,
+        226
+      ],
+      "mae": 0.8495,
+      "foreground_mae": 77.1036,
+      "mask_iou": 0.0,
+      "identical": false,
+      "nodes": 23,
+      "semantics": 19,
+      "moving": false
+    },
+    {
+      "scene": "focused:pagination",
+      "theme": "dark",
+      "file": "focused-pagination-dark.png",
+      "bounds": [
+        245,
+        180,
+        481,
+        247
+      ],
+      "foreground": 1860,
+      "reference_bounds": [
+        175,
+        194,
+        538,
+        226
+      ],
+      "mae": 1.1229,
+      "foreground_mae": 97.726,
+      "mask_iou": 0.0,
+      "identical": false,
+      "nodes": 23,
+      "semantics": 19,
+      "moving": false
+    },
+    {
+      "scene": "focused:popover",
+      "theme": "light",
+      "file": "focused-popover-light.png",
+      "bounds": [
+        300,
+        192,
+        426,
+        228
+      ],
+      "foreground": 854,
+      "reference_bounds": [
+        295,
+        36,
+        431,
+        72
+      ],
+      "mae": 0.5743,
+      "foreground_mae": 92.5459,
+      "mask_iou": 0.0,
+      "identical": false,
+      "nodes": 4,
+      "semantics": 4,
+      "moving": false
+    },
+    {
+      "scene": "focused:popover",
+      "theme": "dark",
+      "file": "focused-popover-dark.png",
+      "bounds": [
+        300,
+        192,
+        426,
+        228
+      ],
+      "foreground": 902,
+      "reference_bounds": [
+        295,
+        36,
+        431,
+        72
+      ],
+      "mae": 0.7315,
+      "foreground_mae": 110.3769,
+      "mask_iou": 0.0,
+      "identical": false,
+      "nodes": 4,
+      "semantics": 4,
+      "moving": false
+    },
+    {
+      "scene": "focused:progressbar",
+      "theme": "light",
+      "file": "focused-progressbar-light.png",
+      "bounds": [
+        235,
+        150,
+        491,
+        272
+      ],
+      "foreground": 8642,
+      "reference_bounds": [
+        203,
+        156,
+        523,
+        266
+      ],
+      "mae": 2.6439,
+      "foreground_mae": 64.2913,
+      "mask_iou": 0.3769,
+      "identical": false,
+      "nodes": 21,
+      "semantics": 17,
+      "moving": true
+    },
+    {
+      "scene": "focused:progressbar",
+      "theme": "dark",
+      "file": "focused-progressbar-dark.png",
+      "bounds": [
+        235,
+        150,
+        491,
+        273
+      ],
+      "foreground": 9290,
+      "reference_bounds": [
+        203,
+        156,
+        523,
+        266
+      ],
+      "mae": 3.141,
+      "foreground_mae": 73.4772,
+      "mask_iou": 0.3841,
+      "identical": false,
+      "nodes": 21,
+      "semantics": 17,
+      "moving": true
+    },
+    {
+      "scene": "focused:progresscircle",
+      "theme": "light",
+      "file": "focused-progresscircle-light.png",
+      "bounds": [
+        193,
+        161,
+        533,
+        259
+      ],
+      "foreground": 7260,
+      "reference_bounds": [
+        277,
+        167,
+        449,
+        253
+      ],
+      "mae": 1.889,
+      "foreground_mae": 58.7125,
+      "mask_iou": 0.2065,
+      "identical": false,
+      "nodes": 28,
+      "semantics": 23,
+      "moving": false
+    },
+    {
+      "scene": "focused:progresscircle",
+      "theme": "dark",
+      "file": "focused-progresscircle-dark.png",
+      "bounds": [
+        193,
+        161,
+        533,
+        259
+      ],
+      "foreground": 7650,
+      "reference_bounds": [
+        277,
+        167,
+        449,
+        253
+      ],
+      "mae": 2.4602,
+      "foreground_mae": 73.4424,
+      "mask_iou": 0.2061,
+      "identical": false,
+      "nodes": 28,
+      "semantics": 23,
+      "moving": false
+    },
+    {
+      "scene": "focused:radiogroup",
+      "theme": "light",
+      "file": "focused-radiogroup-light.png",
+      "bounds": [
+        218,
+        127,
+        374,
+        293
+      ],
+      "foreground": 4028,
+      "reference_bounds": [
+        249,
+        118,
+        477,
+        307
+      ],
+      "mae": 2.5731,
+      "foreground_mae": 85.8757,
+      "mask_iou": 0.0273,
+      "identical": false,
+      "nodes": 27,
+      "semantics": 20,
+      "moving": false
+    },
+    {
+      "scene": "focused:radiogroup",
+      "theme": "dark",
+      "file": "focused-radiogroup-dark.png",
+      "bounds": [
+        218,
+        127,
+        374,
+        293
+      ],
+      "foreground": 4217,
+      "reference_bounds": [
+        249,
+        118,
+        477,
+        307
+      ],
+      "mae": 3.2483,
+      "foreground_mae": 104.5897,
+      "mask_iou": 0.0286,
+      "identical": false,
+      "nodes": 27,
+      "semantics": 20,
+      "moving": false
+    },
+    {
+      "scene": "focused:rangecalendar",
+      "theme": "light",
+      "file": "focused-rangecalendar-light.png",
+      "bounds": [
+        237,
+        86,
+        489,
+        346
+      ],
+      "foreground": 14286,
+      "reference_bounds": [
+        237,
+        69,
+        489,
+        354
+      ],
+      "mae": 3.7164,
+      "foreground_mae": 55.8039,
+      "mask_iou": 0.4577,
+      "identical": false,
+      "nodes": 107,
+      "semantics": 103,
+      "moving": false
+    },
+    {
+      "scene": "focused:rangecalendar",
+      "theme": "dark",
+      "file": "focused-rangecalendar-dark.png",
+      "bounds": [
+        237,
+        86,
+        489,
+        346
+      ],
+      "foreground": 14423,
+      "reference_bounds": [
+        237,
+        69,
+        489,
+        354
+      ],
+      "mae": 4.5262,
+      "foreground_mae": 67.001,
+      "mask_iou": 0.4581,
+      "identical": false,
+      "nodes": 107,
+      "semantics": 103,
+      "moving": false
+    },
+    {
+      "scene": "focused:scrollshadow",
+      "theme": "light",
+      "file": "focused-scrollshadow-light.png",
+      "bounds": [
+        183,
+        104,
+        305,
+        318
+      ],
+      "foreground": 3910,
+      "reference_bounds": [
+        183,
+        100,
+        543,
+        318
+      ],
+      "mae": 4.0403,
+      "foreground_mae": 20.6221,
+      "mask_iou": 0.0482,
+      "identical": false,
+      "nodes": 22,
+      "semantics": 18,
+      "moving": false
+    },
+    {
+      "scene": "focused:scrollshadow",
+      "theme": "dark",
+      "file": "focused-scrollshadow-dark.png",
+      "bounds": [
+        183,
+        104,
+        305,
+        318
+      ],
+      "foreground": 4014,
+      "reference_bounds": [
+        183,
+        100,
+        543,
+        318
+      ],
+      "mae": 9.1183,
+      "foreground_mae": 42.0951,
+      "mask_iou": 0.0492,
+      "identical": false,
+      "nodes": 22,
+      "semantics": 18,
+      "moving": false
+    },
+    {
+      "scene": "focused:searchfield",
+      "theme": "light",
+      "file": "focused-searchfield-light.png",
+      "bounds": [
+        183,
+        173,
+        543,
+        249
+      ],
+      "foreground": 13857,
+      "reference_bounds": [
+        212,
+        176,
+        514,
+        247
+      ],
+      "mae": 1.0314,
+      "foreground_mae": 19.7843,
+      "mask_iou": 0.6723,
+      "identical": false,
+      "nodes": 10,
+      "semantics": 8,
+      "moving": false
+    },
+    {
+      "scene": "focused:searchfield",
+      "theme": "dark",
+      "file": "focused-searchfield-dark.png",
+      "bounds": [
+        183,
+        173,
+        543,
+        249
+      ],
+      "foreground": 13986,
+      "reference_bounds": [
+        213,
+        176,
+        513,
+        247
+      ],
+      "mae": 1.3104,
+      "foreground_mae": 26.1268,
+      "mask_iou": 0.7021,
+      "identical": false,
+      "nodes": 10,
+      "semantics": 8,
+      "moving": false
+    },
+    {
+      "scene": "focused:select",
+      "theme": "light",
+      "file": "focused-select-light.png",
+      "bounds": [
+        235,
+        25,
+        491,
+        80
+      ],
+      "foreground": 9372,
+      "reference_bounds": [
+        232,
+        38,
+        494,
+        111
+      ],
+      "mae": 1.3895,
+      "foreground_mae": 29.0088,
+      "mask_iou": 0.435,
+      "identical": false,
+      "nodes": 12,
+      "semantics": 10,
+      "moving": false
+    },
+    {
+      "scene": "focused:select",
+      "theme": "dark",
+      "file": "focused-select-dark.png",
+      "bounds": [
+        235,
+        25,
+        491,
+        80
+      ],
+      "foreground": 9433,
+      "reference_bounds": [
+        233,
+        38,
+        493,
+        111
+      ],
+      "mae": 1.7122,
+      "foreground_mae": 37.2132,
+      "mask_iou": 0.4585,
+      "identical": false,
+      "nodes": 12,
+      "semantics": 10,
+      "moving": false
+    },
+    {
+      "scene": "focused:separator",
+      "theme": "light",
+      "file": "focused-separator-light.png",
+      "bounds": [
+        198,
+        164,
+        528,
+        259
+      ],
+      "foreground": 1635,
+      "reference_bounds": [
+        153,
+        141,
+        573,
+        284
+      ],
+      "mae": 1.0301,
+      "foreground_mae": 73.6569,
+      "mask_iou": 0.0066,
+      "identical": false,
+      "nodes": 12,
+      "semantics": 9,
+      "moving": false
+    },
+    {
+      "scene": "focused:separator",
+      "theme": "dark",
+      "file": "focused-separator-dark.png",
+      "bounds": [
+        198,
+        164,
+        528,
+        259
+      ],
+      "foreground": 1659,
+      "reference_bounds": [
+        153,
+        141,
+        573,
+        284
+      ],
+      "mae": 1.2897,
+      "foreground_mae": 90.5794,
+      "mask_iou": 0.0067,
+      "identical": false,
+      "nodes": 12,
+      "semantics": 9,
+      "moving": false
+    },
+    {
+      "scene": "focused:skeleton",
+      "theme": "light",
+      "file": "focused-skeleton-light.png",
+      "bounds": [
+        238,
+        106,
+        456,
+        314
+      ],
+      "foreground": 32376,
+      "reference_bounds": [
+        202,
+        183,
+        524,
+        237
+      ],
+      "mae": 0.6227,
+      "foreground_mae": 5.3903,
+      "mask_iou": 0.1806,
+      "identical": false,
+      "nodes": 12,
+      "semantics": 8,
+      "moving": true
+    },
+    {
+      "scene": "focused:skeleton",
+      "theme": "dark",
+      "file": "focused-skeleton-dark.png",
+      "bounds": [
+        238,
+        106,
+        456,
+        314
+      ],
+      "foreground": 32496,
+      "reference_bounds": [
+        202,
+        183,
+        524,
+        237
+      ],
+      "mae": 2.4595,
+      "foreground_mae": 21.2597,
+      "mask_iou": 0.1809,
+      "identical": false,
+      "nodes": 12,
+      "semantics": 8,
+      "moving": true
+    },
+    {
+      "scene": "focused:slider",
+      "theme": "light",
+      "file": "focused-slider-light.png",
+      "bounds": [
+        203,
+        189,
+        523,
+        231
+      ],
+      "foreground": 6076,
+      "reference_bounds": [
+        193,
+        192,
+        533,
+        232
+      ],
+      "mae": 0.7483,
+      "foreground_mae": 32.629,
+      "mask_iou": 0.7673,
+      "identical": false,
+      "nodes": 15,
+      "semantics": 8,
+      "moving": false
+    },
+    {
+      "scene": "focused:slider",
+      "theme": "dark",
+      "file": "focused-slider-dark.png",
+      "bounds": [
+        203,
+        189,
+        523,
+        230
+      ],
+      "foreground": 6077,
+      "reference_bounds": [
+        193,
+        192,
+        533,
+        230
+      ],
+      "mae": 0.8901,
+      "foreground_mae": 38.6318,
+      "mask_iou": 0.7694,
+      "identical": false,
+      "nodes": 15,
+      "semantics": 8,
+      "moving": false
+    },
+    {
+      "scene": "focused:spinner",
+      "theme": "light",
+      "file": "focused-spinner-light.png",
+      "bounds": [
+        263,
+        191,
+        462,
+        229
+      ],
+      "foreground": 1117,
+      "reference_bounds": [
+        264,
+        192,
+        461,
+        228
+      ],
+      "mae": 0.3248,
+      "foreground_mae": 59.5889,
+      "mask_iou": 0.481,
+      "identical": false,
+      "nodes": 13,
+      "semantics": 8,
+      "moving": true
+    },
+    {
+      "scene": "focused:spinner",
+      "theme": "dark",
+      "file": "focused-spinner-dark.png",
+      "bounds": [
+        263,
+        191,
+        462,
+        229
+      ],
+      "foreground": 1196,
+      "reference_bounds": [
+        264,
+        192,
+        461,
+        228
+      ],
+      "mae": 0.37,
+      "foreground_mae": 65.7677,
+      "mask_iou": 0.4857,
+      "identical": false,
+      "nodes": 13,
+      "semantics": 8,
+      "moving": true
+    },
+    {
+      "scene": "focused:surface",
+      "theme": "light",
+      "file": "focused-surface-light.png",
+      "bounds": [
+        117,
+        124,
+        609,
+        296
+      ],
+      "foreground": 58501,
+      "reference_bounds": [
+        117,
+        123,
+        609,
+        297
+      ],
+      "mae": 1.4379,
+      "foreground_mae": 7.2313,
+      "mask_iou": 0.9424,
+      "identical": false,
+      "nodes": 17,
+      "semantics": 17,
+      "moving": false
+    },
+    {
+      "scene": "focused:surface",
+      "theme": "dark",
+      "file": "focused-surface-dark.png",
+      "bounds": [
+        117,
+        124,
+        609,
+        296
+      ],
+      "foreground": 58791,
+      "reference_bounds": [
+        117,
+        123,
+        609,
+        297
+      ],
+      "mae": 1.659,
+      "foreground_mae": 8.3254,
+      "mask_iou": 0.945,
+      "identical": false,
+      "nodes": 17,
+      "semantics": 17,
+      "moving": false
+    },
+    {
+      "scene": "focused:switch",
+      "theme": "light",
+      "file": "focused-switch-light.png",
+      "bounds": [
+        223,
+        150,
+        502,
+        269
+      ],
+      "foreground": 5831,
+      "reference_bounds": [
+        197,
+        157,
+        529,
+        263
+      ],
+      "mae": 2.4039,
+      "foreground_mae": 72.2471,
+      "mask_iou": 0.1198,
+      "identical": false,
+      "nodes": 22,
+      "semantics": 10,
+      "moving": false
+    },
+    {
+      "scene": "focused:switch",
+      "theme": "dark",
+      "file": "focused-switch-dark.png",
+      "bounds": [
+        222,
+        150,
+        502,
+        270
+      ],
+      "foreground": 6020,
+      "reference_bounds": [
+        197,
+        157,
+        529,
+        263
+      ],
+      "mae": 4.0138,
+      "foreground_mae": 112.1976,
+      "mask_iou": 0.1368,
+      "identical": false,
+      "nodes": 22,
+      "semantics": 10,
+      "moving": false
+    },
+    {
+      "scene": "focused:table",
+      "theme": "light",
+      "file": "focused-table-light.png",
+      "bounds": [
+        108,
+        109,
+        618,
+        311
+      ],
+      "foreground": 89592,
+      "reference_bounds": [
+        113,
+        110,
+        613,
+        307
+      ],
+      "mae": 3.904,
+      "foreground_mae": 13.1225,
+      "mask_iou": 0.9366,
+      "identical": false,
+      "nodes": 37,
+      "semantics": 37,
+      "moving": false
+    },
+    {
+      "scene": "focused:table",
+      "theme": "dark",
+      "file": "focused-table-dark.png",
+      "bounds": [
+        108,
+        109,
+        618,
+        311
+      ],
+      "foreground": 89806,
+      "reference_bounds": [
+        113,
+        110,
+        613,
+        307
+      ],
+      "mae": 3.9429,
+      "foreground_mae": 13.2954,
+      "mask_iou": 0.9385,
+      "identical": false,
+      "nodes": 37,
+      "semantics": 37,
+      "moving": false
+    },
+    {
+      "scene": "focused:tabs",
+      "theme": "light",
+      "file": "focused-tabs-light.png",
+      "bounds": [
+        194,
+        154,
+        532,
+        264
+      ],
+      "foreground": 16850,
+      "reference_bounds": [
+        103,
+        112,
+        623,
+        305
+      ],
+      "mae": 3.9247,
+      "foreground_mae": 33.5749,
+      "mask_iou": 0.0556,
+      "identical": false,
+      "nodes": 20,
+      "semantics": 13,
+      "moving": false
+    },
+    {
+      "scene": "focused:tabs",
+      "theme": "dark",
+      "file": "focused-tabs-dark.png",
+      "bounds": [
+        194,
+        153,
+        532,
+        265
+      ],
+      "foreground": 17555,
+      "reference_bounds": [
+        103,
+        112,
+        623,
+        305
+      ],
+      "mae": 7.2052,
+      "foreground_mae": 60.2635,
+      "mask_iou": 0.0561,
+      "identical": false,
+      "nodes": 20,
+      "semantics": 13,
+      "moving": false
+    },
+    {
+      "scene": "focused:taggroup",
+      "theme": "light",
+      "file": "focused-taggroup-light.png",
+      "bounds": [
+        224,
+        171,
+        502,
+        250
+      ],
+      "foreground": 7921,
+      "reference_bounds": [
+        179,
+        198,
+        547,
+        222
+      ],
+      "mae": 1.8079,
+      "foreground_mae": 50.8796,
+      "mask_iou": 0.4522,
+      "identical": false,
+      "nodes": 15,
+      "semantics": 15,
+      "moving": false
+    },
+    {
+      "scene": "focused:taggroup",
+      "theme": "dark",
+      "file": "focused-taggroup-dark.png",
+      "bounds": [
+        224,
+        171,
+        502,
+        250
+      ],
+      "foreground": 8251,
+      "reference_bounds": [
+        179,
+        198,
+        547,
+        222
+      ],
+      "mae": 2.3025,
+      "foreground_mae": 63.5705,
+      "mask_iou": 0.4488,
+      "identical": false,
+      "nodes": 15,
+      "semantics": 15,
+      "moving": false
+    },
+    {
+      "scene": "focused:textarea",
+      "theme": "light",
+      "file": "focused-textarea-light.png",
+      "bounds": [
+        171,
+        168,
+        555,
+        252
+      ],
+      "foreground": 31981,
+      "reference_bounds": [
+        152,
+        168,
+        574,
+        254
+      ],
+      "mae": 1.4929,
+      "foreground_mae": 12.4455,
+      "mask_iou": 0.8824,
+      "identical": false,
+      "nodes": 3,
+      "semantics": 3,
+      "moving": false
+    },
+    {
+      "scene": "focused:textarea",
+      "theme": "dark",
+      "file": "focused-textarea-dark.png",
+      "bounds": [
+        171,
+        168,
+        555,
+        252
+      ],
+      "foreground": 32148,
+      "reference_bounds": [
+        153,
+        168,
+        573,
+        252
+      ],
+      "mae": 1.737,
+      "foreground_mae": 15.052,
+      "mask_iou": 0.9136,
+      "identical": false,
+      "nodes": 3,
+      "semantics": 3,
+      "moving": false
+    },
+    {
+      "scene": "focused:textfield",
+      "theme": "light",
+      "file": "focused-textfield-light.png",
+      "bounds": [
+        235,
+        173,
+        491,
+        249
+      ],
+      "foreground": 10484,
+      "reference_bounds": [
+        202,
+        176,
+        524,
+        247
+      ],
+      "mae": 1.1929,
+      "foreground_mae": 24.0283,
+      "mask_iou": 0.6191,
+      "identical": false,
+      "nodes": 10,
+      "semantics": 10,
+      "moving": false
+    },
+    {
+      "scene": "focused:textfield",
+      "theme": "dark",
+      "file": "focused-textfield-dark.png",
+      "bounds": [
+        235,
+        173,
+        491,
+        249
+      ],
+      "foreground": 10634,
+      "reference_bounds": [
+        203,
+        176,
+        523,
+        247
+      ],
+      "mae": 1.4804,
+      "foreground_mae": 31.1962,
+      "mask_iou": 0.6512,
+      "identical": false,
+      "nodes": 10,
+      "semantics": 10,
+      "moving": false
+    },
+    {
+      "scene": "focused:theme-preview",
+      "theme": "light",
+      "file": "focused-theme-preview-light.png",
+      "bounds": [
+        43,
+        63,
+        683,
+        357
+      ],
+      "foreground": 184459,
+      "reference_bounds": [
+        42,
+        62,
+        684,
+        360
+      ],
+      "mae": 6.6811,
+      "foreground_mae": 10.6351,
+      "mask_iou": 0.9514,
+      "identical": false,
+      "nodes": 43,
+      "semantics": 37,
+      "moving": false
+    },
+    {
+      "scene": "focused:theme-preview",
+      "theme": "dark",
+      "file": "focused-theme-preview-dark.png",
+      "bounds": [
+        43,
+        63,
+        683,
+        357
+      ],
+      "foreground": 187664,
+      "reference_bounds": [
+        43,
+        62,
+        683,
+        358
+      ],
+      "mae": 6.446,
+      "foreground_mae": 10.3997,
+      "mask_iou": 0.993,
+      "identical": false,
+      "nodes": 43,
+      "semantics": 37,
+      "moving": false
+    },
+    {
+      "scene": "focused:timefield",
+      "theme": "light",
+      "file": "focused-timefield-light.png",
+      "bounds": [
+        235,
+        173,
+        491,
+        249
+      ],
+      "foreground": 10601,
+      "reference_bounds": [
+        232,
+        176,
+        494,
+        247
+      ],
+      "mae": 0.9486,
+      "foreground_mae": 22.7982,
+      "mask_iou": 0.7484,
+      "identical": false,
+      "nodes": 15,
+      "semantics": 14,
+      "moving": false
+    },
+    {
+      "scene": "focused:timefield",
+      "theme": "dark",
+      "file": "focused-timefield-dark.png",
+      "bounds": [
+        235,
+        173,
+        491,
+        249
+      ],
+      "foreground": 10707,
+      "reference_bounds": [
+        233,
+        176,
+        493,
+        247
+      ],
+      "mae": 1.1431,
+      "foreground_mae": 28.7166,
+      "mask_iou": 0.7846,
+      "identical": false,
+      "nodes": 15,
+      "semantics": 14,
+      "moving": false
+    },
+    {
+      "scene": "focused:toast",
+      "theme": "light",
+      "file": "focused-toast-light.png",
+      "bounds": [
+        165,
+        192,
+        561,
+        228
+      ],
+      "foreground": 12934,
+      "reference_bounds": [
+        130,
+        176,
+        596,
+        241
+      ],
+      "mae": 5.7718,
+      "foreground_mae": 76.7231,
+      "mask_iou": 0.292,
+      "identical": false,
+      "nodes": 9,
+      "semantics": 9,
+      "moving": false
+    },
+    {
+      "scene": "focused:toast",
+      "theme": "dark",
+      "file": "focused-toast-dark.png",
+      "bounds": [
+        165,
+        192,
+        561,
+        228
+      ],
+      "foreground": 12956,
+      "reference_bounds": [
+        130,
+        176,
+        596,
+        241
+      ],
+      "mae": 6.7084,
+      "foreground_mae": 88.9864,
+      "mask_iou": 0.292,
+      "identical": false,
+      "nodes": 9,
+      "semantics": 9,
+      "moving": false
+    },
+    {
+      "scene": "focused:togglebutton",
+      "theme": "light",
+      "file": "focused-togglebutton-light.png",
+      "bounds": [
+        300,
+        192,
+        426,
+        228
+      ],
+      "foreground": 3680,
+      "reference_bounds": [
+        248,
+        192,
+        478,
+        228
+      ],
+      "mae": 0.5894,
+      "foreground_mae": 27.1555,
+      "mask_iou": 0.1748,
+      "identical": false,
+      "nodes": 5,
+      "semantics": 5,
+      "moving": false
+    },
+    {
+      "scene": "focused:togglebutton",
+      "theme": "dark",
+      "file": "focused-togglebutton-dark.png",
+      "bounds": [
+        300,
+        192,
+        426,
+        228
+      ],
+      "foreground": 3764,
+      "reference_bounds": [
+        248,
+        192,
+        478,
+        228
+      ],
+      "mae": 0.8865,
+      "foreground_mae": 40.3731,
+      "mask_iou": 0.1773,
+      "identical": false,
+      "nodes": 5,
+      "semantics": 5,
+      "moving": false
+    },
+    {
+      "scene": "focused:toolbar",
+      "theme": "light",
+      "file": "focused-toolbar-light.png",
+      "bounds": [
+        261,
+        176,
+        465,
+        244
+      ],
+      "foreground": 7406,
+      "reference_bounds": [
+        195,
+        167,
+        537,
+        242
+      ],
+      "mae": 1.3063,
+      "foreground_mae": 25.9613,
+      "mask_iou": 0.2866,
+      "identical": false,
+      "nodes": 13,
+      "semantics": 13,
+      "moving": false
+    },
+    {
+      "scene": "focused:toolbar",
+      "theme": "dark",
+      "file": "focused-toolbar-dark.png",
+      "bounds": [
+        261,
+        176,
+        465,
+        244
+      ],
+      "foreground": 7551,
+      "reference_bounds": [
+        194,
+        172,
+        532,
+        243
+      ],
+      "mae": 1.5886,
+      "foreground_mae": 37.2004,
+      "mask_iou": 0.3315,
+      "identical": false,
+      "nodes": 13,
+      "semantics": 13,
+      "moving": false
+    },
+    {
+      "scene": "focused:tooltip",
+      "theme": "light",
+      "file": "focused-tooltip-light.png",
+      "bounds": [
+        305,
+        192,
+        421,
+        228
+      ],
+      "foreground": 3924,
+      "reference_bounds": [
+        293,
+        192,
+        433,
+        228
+      ],
+      "mae": 0.3183,
+      "foreground_mae": 20.3511,
+      "mask_iou": 0.8237,
+      "identical": false,
+      "nodes": 5,
+      "semantics": 5,
+      "moving": false
+    },
+    {
+      "scene": "focused:tooltip",
+      "theme": "dark",
+      "file": "focused-tooltip-dark.png",
+      "bounds": [
+        304,
+        192,
+        422,
+        228
+      ],
+      "foreground": 3980,
+      "reference_bounds": [
+        293,
+        192,
+        433,
+        228
+      ],
+      "mae": 0.4181,
+      "foreground_mae": 26.5786,
+      "mask_iou": 0.8299,
+      "identical": false,
+      "nodes": 5,
+      "semantics": 5,
+      "moving": false
+    },
+    {
+      "scene": "focused:typography",
+      "theme": "light",
+      "file": "focused-typography-light.png",
+      "bounds": [
+        103,
+        93,
+        530,
+        333
+      ],
+      "foreground": 18937,
+      "reference_bounds": [
+        103,
+        91,
+        541,
+        334
+      ],
+      "mae": 7.5089,
+      "foreground_mae": 84.0156,
+      "mask_iou": 0.4949,
+      "identical": false,
+      "nodes": 14,
+      "semantics": 14,
+      "moving": false
+    },
+    {
+      "scene": "focused:typography",
+      "theme": "dark",
+      "file": "focused-typography-dark.png",
+      "bounds": [
+        103,
+        93,
+        530,
+        334
+      ],
+      "foreground": 19479,
+      "reference_bounds": [
+        103,
+        91,
+        541,
+        334
+      ],
+      "mae": 9.0136,
+      "foreground_mae": 97.6855,
+      "mask_iou": 0.5155,
+      "identical": false,
+      "nodes": 14,
+      "semantics": 14,
+      "moving": false
+    }
+  ],
+  "failures": [],
+  "groups": {
+    "shell": {
+      "captures": 50,
+      "median_mae": 11.8193,
+      "median_foreground_mae": 26.6379,
+      "median_mask_iou": 0.489,
+      "identical": 0
+    },
+    "tile": {
+      "captures": 138,
+      "median_mae": 0.9184,
+      "median_foreground_mae": 21.8178,
+      "median_mask_iou": 0.7823,
+      "identical": 0
+    },
+    "state": {
+      "captures": 36,
+      "median_mae": 3.8338,
+      "median_foreground_mae": 25.1429,
+      "median_mask_iou": 0.791,
+      "identical": 0
+    },
+    "focused": {
+      "captures": 140,
+      "median_mae": 2.1032,
+      "median_foreground_mae": 40.2269,
+      "median_mask_iou": 0.3765,
+      "identical": 0
+    }
+  }
+}

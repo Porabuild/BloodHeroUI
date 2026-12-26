@@ -1,0 +1,103 @@
+[
+  {
+    "workload": "buttons",
+    "hz": 60,
+    "frames": 180,
+    "different": []
+  },
+  {
+    "workload": "switch",
+    "hz": 60,
+    "frames": 180,
+    "different": []
+  },
+  {
+    "workload": "tabs",
+    "hz": 60,
+    "frames": 180,
+    "different": []
+  },
+  {
+    "workload": "overlays",
+    "hz": 60,
+    "frames": 180,
+    "different": []
+  },
+  {
+    "workload": "accordion",
+    "hz": 60,
+    "frames": 180,
+    "different": []
+  },
+  {
+    "workload": "listbox",
+    "hz": 60,
+    "frames": 180,
+    "different": []
+  },
+  {
+    "workload": "table",
+    "hz": 60,
+    "frames": 180,
+    "different": []
+  },
+  {
+    "workload": "theme",
+    "hz": 60,
+    "frames": 180,
+    "different": []
+  },
+  {
+    "workload": "buttons",
+    "hz": 120,
+    "frames": 360,
+    "different": []
+  },
+  {
+    "workload": "switch",
+    "hz": 120,
+    "frames": 360,
+    "different": []
+  },
+  {
+    "workload": "tabs",
+    "hz": 120,
+    "frames": 360,
+    "different": []
+  },
+  {
+    "workload": "overlays",
+    "hz": 120,
+    "frames": 360,
+    "different": []
+  },
+  {
+    "workload": "accordion",
+    "hz": 120,
+    "frames": 360,
+    "different": []
+  },
+  {
+    "workload": "listbox",
+    "hz": 120,
+    "frames": 360,
+    "different": []
+  },
+  {
+    "workload": "table",
+    "hz": 120,
+    "frames": 360,
+    "different": []
+  },
+  {
+    "workload": "theme",
+    "hz": 120,
+    "frames": 360,
+    "different": []
+  },
+  {
+    "workload": "gallery",
+    "frames": 364,
+    "different": []
+  }
+]

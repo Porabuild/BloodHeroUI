@@ -1,0 +1,106 @@
+[
+  {
+    "other": "linux",
+    "theme": "light",
+    "scale": 1,
+    "count": 245,
+    "mean_iou": 1.0,
+    "min_iou": [
+      1.0,
+      "Activity"
+    ],
+    "mean_channel_error": 0.00213,
+    "max_channel_error": 2
+  },
+  {
+    "other": "windows",
+    "theme": "light",
+    "scale": 1,
+    "count": 245,
+    "mean_iou": 1.0,
+    "min_iou": [
+      1.0,
+      "Activity"
+    ],
+    "mean_channel_error": 0.00063,
+    "max_channel_error": 3
+  },
+  {
+    "other": "linux",
+    "theme": "light",
+    "scale": 2,
+    "count": 245,
+    "mean_iou": 0.99999,
+    "min_iou": [
+      0.9982847341337907,
+      "Star"
+    ],
+    "mean_channel_error": 0.00162,
+    "max_channel_error": 2
+  },
+  {
+    "other": "windows",
+    "theme": "light",
+    "scale": 2,
+    "count": 245,
+    "mean_iou": 1.0,
+    "min_iou": [
+      1.0,
+      "Activity"
+    ],
+    "mean_channel_error": 0.00022,
+    "max_channel_error": 1
+  },
+  {
+    "other": "linux",
+    "theme": "dark",
+    "scale": 1,
+    "count": 245,
+    "mean_iou": 0.99995,
+    "min_iou": [
+      0.9872611464968153,
+      "Scissors"
+    ],
+    "mean_channel_error": 0.00746,
+    "max_channel_error": 2
+  },
+  {
+    "other": "windows",
+    "theme": "dark",
+    "scale": 1,
+    "count": 245,
+    "mean_iou": 1.0,
+    "min_iou": [
+      1.0,
+      "Activity"
+    ],
+    "mean_channel_error": 0.00114,
+    "max_channel_error": 3
+  },
+  {
+    "other": "linux",
+    "theme": "dark",
+    "scale": 2,
+    "count": 245,
+    "mean_iou": 1.0,
+    "min_iou": [
+      1.0,
+      "Activity"
+    ],
+    "mean_channel_error": 0.00155,
+    "max_channel_error": 2
+  },
+  {
+    "other": "windows",
+    "theme": "dark",
+    "scale": 2,
+    "count": 245,
+    "mean_iou": 1.0,
+    "min_iou": [
+      1.0,
+      "Activity"
+    ],
+    "mean_channel_error": 0.00033,
+    "max_channel_error": 1
+  }
+]

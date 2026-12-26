@@ -1,0 +1,81 @@
+{
+  "platform": "macOS arm64",
+  "hz": 60,
+  "initial_cycles": 2,
+  "opening_ticks": 2,
+  "forced_frames": 6,
+  "before": {
+    "modal": {
+      "warm_slots": 128,
+      "opening_slots": 128,
+      "peak_slots": 128,
+      "allocations": 0,
+      "allocated_bytes": 0
+    },
+    "drawer": {
+      "warm_slots": 128,
+      "opening_slots": 128,
+      "peak_slots": 256,
+      "allocations": 2,
+      "allocated_bytes": 20496
+    },
+    "accordion": {
+      "warm_slots": 128,
+      "opening_slots": 128,
+      "peak_slots": 128,
+      "allocations": 0,
+      "allocated_bytes": 0
+    },
+    "disclosure": {
+      "warm_slots": 64,
+      "opening_slots": 64,
+      "peak_slots": 64,
+      "allocations": 0,
+      "allocated_bytes": 0
+    },
+    "popover": {
+      "warm_slots": 64,
+      "opening_slots": 64,
+      "peak_slots": 64,
+      "allocations": 0,
+      "allocated_bytes": 0
+    }
+  },
+  "after": {
+    "modal": {
+      "warm_slots": 256,
+      "opening_slots": 256,
+      "peak_slots": 256,
+      "allocations": 0,
+      "allocated_bytes": 0
+    },
+    "drawer": {
+      "warm_slots": 256,
+      "opening_slots": 256,
+      "peak_slots": 256,
+      "allocations": 0,
+      "allocated_bytes": 0
+    },
+    "accordion": {
+      "warm_slots": 256,
+      "opening_slots": 256,
+      "peak_slots": 256,
+      "allocations": 0,
+      "allocated_bytes": 0
+    },
+    "disclosure": {
+      "warm_slots": 256,
+      "opening_slots": 256,
+      "peak_slots": 256,
+      "allocations": 0,
+      "allocated_bytes": 0
+    },
+    "popover": {
+      "warm_slots": 256,
+      "opening_slots": 256,
+      "peak_slots": 256,
+      "allocations": 0,
+      "allocated_bytes": 0
+    }
+  }
+}

@@ -1,0 +1,5470 @@
+[
+  {
+    "id": "macos",
+    "name": "macOS",
+    "backend": "Metal · Apple Silicon",
+    "pickers": [
+      {
+        "name": "ListBox",
+        "rows": 50,
+        "min": 13.888,
+        "median": 14.199,
+        "max": 14.471,
+        "allocations": 0.0,
+        "heap": 3970880,
+        "rss": 11042816,
+        "process_allocations": 394,
+        "live": 0,
+        "argument_cache": 0,
+        "heap_source": "Blood live heap",
+        "direct": {
+          "runs": 11,
+          "min_us": 26.89,
+          "median_us": 27.82,
+          "max_us": 29.156,
+          "peak_rss_bytes": 11075584,
+          "allocations": 0,
+          "allocated_bytes": 0
+        },
+        "memo": {
+          "runs": 11,
+          "min_us": 13.67,
+          "median_us": 13.974,
+          "max_us": 15.262,
+          "peak_rss_bytes": 11173888,
+          "allocations": 0,
+          "allocated_bytes": 0
+        }
+      },
+      {
+        "name": "ListBox",
+        "rows": 200,
+        "min": 13.935,
+        "median": 14.034,
+        "max": 14.156,
+        "allocations": 0.0,
+        "heap": 4024310,
+        "rss": 11157504,
+        "process_allocations": 549,
+        "live": 0,
+        "argument_cache": 0,
+        "heap_source": "Blood live heap",
+        "direct": {
+          "runs": 11,
+          "min_us": 27.067,
+          "median_us": 27.978,
+          "max_us": 30.156,
+          "peak_rss_bytes": 11206656,
+          "allocations": 0,
+          "allocated_bytes": 0
+        },
+        "memo": {
+          "runs": 11,
+          "min_us": 13.762,
+          "median_us": 14.125,
+          "max_us": 14.363,
+          "peak_rss_bytes": 11288576,
+          "allocations": 0,
+          "allocated_bytes": 0
+        }
+      },
+      {
+        "name": "ListBox",
+        "rows": 1000,
+        "min": 13.877,
+        "median": 14.021,
+        "max": 14.2,
+        "allocations": 0.0,
+        "heap": 4294188,
+        "rss": 11468800,
+        "process_allocations": 1354,
+        "live": 0,
+        "argument_cache": 0,
+        "heap_source": "Blood live heap",
+        "direct": {
+          "runs": 11,
+          "min_us": 26.855,
+          "median_us": 27.9,
+          "max_us": 28.164,
+          "peak_rss_bytes": 11534336,
+          "allocations": 0,
+          "allocated_bytes": 0
+        },
+        "memo": {
+          "runs": 11,
+          "min_us": 13.752,
+          "median_us": 14.077,
+          "max_us": 14.332,
+          "peak_rss_bytes": 11616256,
+          "allocations": 0,
+          "allocated_bytes": 0
+        }
+      },
+      {
+        "name": "Table",
+        "rows": 50,
+        "min": 18.928,
+        "median": 19.262,
+        "max": 19.811,
+        "allocations": 0.0,
+        "heap": 3951980,
+        "rss": 10895360,
+        "process_allocations": 365,
+        "live": 0,
+        "argument_cache": 0,
+        "heap_source": "Blood live heap",
+        "direct": {
+          "runs": 11,
+          "min_us": 25.982,
+          "median_us": 26.821,
+          "max_us": 28.341,
+          "peak_rss_bytes": 10928128,
+          "allocations": 0,
+          "allocated_bytes": 0
+        },
+        "memo": {
+          "runs": 11,
+          "min_us": 18.234,
+          "median_us": 18.61,
+          "max_us": 19.721,
+          "peak_rss_bytes": 11010048,
+          "allocations": 0,
+          "allocated_bytes": 0
+        }
+      },
+      {
+        "name": "Table",
+        "rows": 200,
+        "min": 19.083,
+        "median": 19.339,
+        "max": 19.638,
+        "allocations": 0.0,
+        "heap": 4004000,
+        "rss": 10993664,
+        "process_allocations": 520,
+        "live": 0,
+        "argument_cache": 0,
+        "heap_source": "Blood live heap",
+        "direct": {
+          "runs": 11,
+          "min_us": 25.69,
+          "median_us": 26.79,
+          "max_us": 28.055,
+          "peak_rss_bytes": 11059200,
+          "allocations": 0,
+          "allocated_bytes": 0
+        },
+        "memo": {
+          "runs": 11,
+          "min_us": 18.136,
+          "median_us": 18.981,
+          "max_us": 20.057,
+          "peak_rss_bytes": 11108352,
+          "allocations": 0,
+          "allocated_bytes": 0
+        }
+      },
+      {
+        "name": "Table",
+        "rows": 1000,
+        "min": 19.026,
+        "median": 19.302,
+        "max": 19.819,
+        "allocations": 0.0,
+        "heap": 4271268,
+        "rss": 11321344,
+        "process_allocations": 1325,
+        "live": 0,
+        "argument_cache": 0,
+        "heap_source": "Blood live heap",
+        "direct": {
+          "runs": 11,
+          "min_us": 25.971,
+          "median_us": 26.738,
+          "max_us": 28.422,
+          "peak_rss_bytes": 11386880,
+          "allocations": 0,
+          "allocated_bytes": 0
+        },
+        "memo": {
+          "runs": 11,
+          "min_us": 18.552,
+          "median_us": 18.95,
+          "max_us": 19.659,
+          "peak_rss_bytes": 11419648,
+          "allocations": 0,
+          "allocated_bytes": 0
+        }
+      },
+      {
+        "name": "Select",
+        "rows": 50,
+        "min": 19.609,
+        "median": 20.029,
+        "max": 20.587,
+        "allocations": 0.0,
+        "heap": 3983540,
+        "rss": 11157504,
+        "process_allocations": 400,
+        "live": 0,
+        "argument_cache": 0,
+        "heap_source": "Blood live heap",
+        "direct": {
+          "runs": 11,
+          "min_us": 33.313,
+          "median_us": 34.565,
+          "max_us": 35.379,
+          "peak_rss_bytes": 11173888,
+          "allocations": 0,
+          "allocated_bytes": 0
+        },
+        "memo": {
+          "runs": 11,
+          "min_us": 19.779,
+          "median_us": 20.419,
+          "max_us": 22.281,
+          "peak_rss_bytes": 11272192,
+          "allocations": 0,
+          "allocated_bytes": 0
+        }
+      },
+      {
+        "name": "Select",
+        "rows": 200,
+        "min": 19.813,
+        "median": 20.06,
+        "max": 20.555,
+        "allocations": 0.0,
+        "heap": 4036929,
+        "rss": 11255808,
+        "process_allocations": 555,
+        "live": 0,
+        "argument_cache": 0,
+        "heap_source": "Blood live heap",
+        "direct": {
+          "runs": 11,
+          "min_us": 33.474,
+          "median_us": 35.036,
+          "max_us": 36.858,
+          "peak_rss_bytes": 11304960,
+          "allocations": 0,
+          "allocated_bytes": 0
+        },
+        "memo": {
+          "runs": 11,
+          "min_us": 19.894,
+          "median_us": 20.761,
+          "max_us": 21.798,
+          "peak_rss_bytes": 11370496,
+          "allocations": 0,
+          "allocated_bytes": 0
+        }
+      },
+      {
+        "name": "Select",
+        "rows": 1000,
+        "min": 19.6,
+        "median": 19.98,
+        "max": 20.973,
+        "allocations": 0.0,
+        "heap": 4304764,
+        "rss": 11567104,
+        "process_allocations": 1360,
+        "live": 0,
+        "argument_cache": 0,
+        "heap_source": "Blood live heap",
+        "direct": {
+          "runs": 11,
+          "min_us": 34.194,
+          "median_us": 35.027,
+          "max_us": 35.722,
+          "peak_rss_bytes": 11632640,
+          "allocations": 0,
+          "allocated_bytes": 0
+        },
+        "memo": {
+          "runs": 11,
+          "min_us": 19.945,
+          "median_us": 20.562,
+          "max_us": 21.527,
+          "peak_rss_bytes": 11698176,
+          "allocations": 0,
+          "allocated_bytes": 0
+        }
+      },
+      {
+        "name": "Autocomplete",
+        "rows": 50,
+        "min": 19.74,
+        "median": 20.064,
+        "max": 20.772,
+        "allocations": 0.0,
+        "heap": 3984744,
+        "rss": 11255808,
+        "process_allocations": 403,
+        "live": 0,
+        "argument_cache": 0,
+        "heap_source": "Blood live heap",
+        "direct": {
+          "runs": 11,
+          "min_us": 33.566,
+          "median_us": 34.831,
+          "max_us": 35.38,
+          "peak_rss_bytes": 11304960,
+          "allocations": 0,
+          "allocated_bytes": 0
+        },
+        "memo": {
+          "runs": 11,
+          "min_us": 19.872,
+          "median_us": 20.39,
+          "max_us": 20.864,
+          "peak_rss_bytes": 11370496,
+          "allocations": 0,
+          "allocated_bytes": 0
+        }
+      },
+      {
+        "name": "Autocomplete",
+        "rows": 200,
+        "min": 20.292,
+        "median": 20.862,
+        "max": 22.666,
+        "allocations": 0.0,
+        "heap": 4039064,
+        "rss": 11386880,
+        "process_allocations": 558,
+        "live": 0,
+        "argument_cache": 0,
+        "heap_source": "Blood live heap",
+        "direct": {
+          "runs": 11,
+          "min_us": 33.378,
+          "median_us": 34.997,
+          "max_us": 35.627,
+          "peak_rss_bytes": 11419648,
+          "allocations": 0,
+          "allocated_bytes": 0
+        },
+        "memo": {
+          "runs": 11,
+          "min_us": 19.924,
+          "median_us": 20.562,
+          "max_us": 21.242,
+          "peak_rss_bytes": 11468800,
+          "allocations": 0,
+          "allocated_bytes": 0
+        }
+      },
+      {
+        "name": "Autocomplete",
+        "rows": 1000,
+        "min": 19.672,
+        "median": 20.446,
+        "max": 20.814,
+        "allocations": 0.0,
+        "heap": 4306644,
+        "rss": 11649024,
+        "process_allocations": 1363,
+        "live": 0,
+        "argument_cache": 0,
+        "heap_source": "Blood live heap",
+        "direct": {
+          "runs": 11,
+          "min_us": 33.347,
+          "median_us": 35.168,
+          "max_us": 35.646,
+          "peak_rss_bytes": 11730944,
+          "allocations": 0,
+          "allocated_bytes": 0
+        },
+        "memo": {
+          "runs": 11,
+          "min_us": 20.064,
+          "median_us": 20.654,
+          "max_us": 20.982,
+          "peak_rss_bytes": 11780096,
+          "allocations": 0,
+          "allocated_bytes": 0
+        }
+      },
+      {
+        "name": "ComboBox",
+        "rows": 50,
+        "min": 19.764,
+        "median": 19.897,
+        "max": 20.221,
+        "allocations": 0.0,
+        "heap": 3985960,
+        "rss": 11239424,
+        "process_allocations": 403,
+        "live": 0,
+        "argument_cache": 0,
+        "heap_source": "Blood live heap",
+        "direct": {
+          "runs": 11,
+          "min_us": 33.227,
+          "median_us": 34.654,
+          "max_us": 35.753,
+          "peak_rss_bytes": 11304960,
+          "allocations": 0,
+          "allocated_bytes": 0
+        },
+        "memo": {
+          "runs": 11,
+          "min_us": 20.212,
+          "median_us": 20.511,
+          "max_us": 21.316,
+          "peak_rss_bytes": 11370496,
+          "allocations": 0,
+          "allocated_bytes": 0
+        }
+      },
+      {
+        "name": "ComboBox",
+        "rows": 200,
+        "min": 19.744,
+        "median": 19.876,
+        "max": 20.099,
+        "allocations": 0.0,
+        "heap": 4040480,
+        "rss": 11386880,
+        "process_allocations": 558,
+        "live": 0,
+        "argument_cache": 0,
+        "heap_source": "Blood live heap",
+        "direct": {
+          "runs": 11,
+          "min_us": 33.752,
+          "median_us": 35.512,
+          "max_us": 36.444,
+          "peak_rss_bytes": 11403264,
+          "allocations": 0,
+          "allocated_bytes": 0
+        },
+        "memo": {
+          "runs": 11,
+          "min_us": 20.199,
+          "median_us": 20.645,
+          "max_us": 21.326,
+          "peak_rss_bytes": 11485184,
+          "allocations": 0,
+          "allocated_bytes": 0
+        }
+      },
+      {
+        "name": "ComboBox",
+        "rows": 1000,
+        "min": 19.588,
+        "median": 19.78,
+        "max": 20.037,
+        "allocations": 0.0,
+        "heap": 4307940,
+        "rss": 11649024,
+        "process_allocations": 1363,
+        "live": 0,
+        "argument_cache": 0,
+        "heap_source": "Blood live heap",
+        "direct": {
+          "runs": 11,
+          "min_us": 34.141,
+          "median_us": 35.109,
+          "max_us": 35.969,
+          "peak_rss_bytes": 11730944,
+          "allocations": 0,
+          "allocated_bytes": 0
+        },
+        "memo": {
+          "runs": 11,
+          "min_us": 20.005,
+          "median_us": 20.896,
+          "max_us": 21.269,
+          "peak_rss_bytes": 11780096,
+          "allocations": 0,
+          "allocated_bytes": 0
+        }
+      },
+      {
+        "name": "CommandPalette",
+        "rows": 50,
+        "min": 17.449,
+        "median": 17.556,
+        "max": 17.754,
+        "allocations": 0.0,
+        "heap": 3979836,
+        "rss": 11206656,
+        "process_allocations": 389,
+        "live": 0,
+        "argument_cache": 0,
+        "heap_source": "Blood live heap",
+        "direct": {
+          "runs": 11,
+          "min_us": 21.654,
+          "median_us": 22.0,
+          "max_us": 22.789,
+          "peak_rss_bytes": 11239424,
+          "allocations": 0,
+          "allocated_bytes": 0
+        },
+        "memo": {
+          "runs": 11,
+          "min_us": 17.321,
+          "median_us": 18.002,
+          "max_us": 18.858,
+          "peak_rss_bytes": 11321344,
+          "allocations": 0,
+          "allocated_bytes": 0
+        }
+      },
+      {
+        "name": "CommandPalette",
+        "rows": 200,
+        "min": 17.308,
+        "median": 17.463,
+        "max": 17.643,
+        "allocations": 0.0,
+        "heap": 4032950,
+        "rss": 11304960,
+        "process_allocations": 544,
+        "live": 0,
+        "argument_cache": 0,
+        "heap_source": "Blood live heap",
+        "direct": {
+          "runs": 11,
+          "min_us": 21.709,
+          "median_us": 22.613,
+          "max_us": 23.28,
+          "peak_rss_bytes": 11354112,
+          "allocations": 0,
+          "allocated_bytes": 0
+        },
+        "memo": {
+          "runs": 11,
+          "min_us": 17.72,
+          "median_us": 18.159,
+          "max_us": 18.765,
+          "peak_rss_bytes": 11403264,
+          "allocations": 0,
+          "allocated_bytes": 0
+        }
+      },
+      {
+        "name": "CommandPalette",
+        "rows": 1000,
+        "min": 17.607,
+        "median": 17.748,
+        "max": 17.929,
+        "allocations": 0.0,
+        "heap": 4298484,
+        "rss": 11599872,
+        "process_allocations": 1349,
+        "live": 0,
+        "argument_cache": 0,
+        "heap_source": "Blood live heap",
+        "direct": {
+          "runs": 11,
+          "min_us": 21.953,
+          "median_us": 22.546,
+          "max_us": 22.868,
+          "peak_rss_bytes": 11681792,
+          "allocations": 0,
+          "allocated_bytes": 0
+        },
+        "memo": {
+          "runs": 11,
+          "min_us": 17.533,
+          "median_us": 18.071,
+          "max_us": 18.787,
+          "peak_rss_bytes": 11730944,
+          "allocations": 0,
+          "allocated_bytes": 0
+        }
+      }
+    ],
+    "frames": [
+      {
+        "workload": "buttons",
+        "scene": "buttons",
+        "size": "1200x800",
+        "fps": 60,
+        "samples": 180,
+        "rendered": 174,
+        "idle": 6,
+        "cpu_ms": {
+          "p50": 0.13512,
+          "p95": 0.22554,
+          "p99": 0.29346,
+          "p100": 0.30671
+        },
+        "submit_ms": {
+          "p50": 0.37362,
+          "p95": 1.10067,
+          "p99": 1.52758,
+          "p100": 2.76267
+        },
+        "cpu_submit_ms": {
+          "p50": 0.51513,
+          "p95": 1.28638,
+          "p99": 1.819,
+          "p100": 2.91417
+        },
+        "host_reported_ms": {
+          "p50": 0.012,
+          "p95": 0.029,
+          "p99": 0.041,
+          "p100": 0.053
+        },
+        "fence_ms": null,
+        "fence_samples": 0,
+        "readback_ms": {
+          "p50": 0.59571,
+          "p95": 0.70279,
+          "p99": 0.7235,
+          "p100": 0.78812
+        },
+        "over_budget_cpu": 0,
+        "over_budget_cpu_submit": 0,
+        "overruns": [],
+        "frames_with_allocations": 0,
+        "heap_allocations": 0,
+        "peak_nodes": 270,
+        "native_source": "Metal command-buffer completion",
+        "native_samples": 174,
+        "native_encode_ms": {
+          "p50": 0.011,
+          "p95": 0.028,
+          "p99": 0.048,
+          "p100": 0.082
+        },
+        "native_wait_ms": {
+          "p50": 0.345,
+          "p95": 0.382,
+          "p99": 1.349,
+          "p100": 2.019
+        },
+        "name": "Buttons"
+      },
+      {
+        "workload": "switch",
+        "scene": "focused:switch",
+        "size": "726x420",
+        "fps": 60,
+        "samples": 180,
+        "rendered": 172,
+        "idle": 8,
+        "cpu_ms": {
+          "p50": 0.00996,
+          "p95": 0.01896,
+          "p99": 0.02975,
+          "p100": 0.03267
+        },
+        "submit_ms": {
+          "p50": 0.17829,
+          "p95": 0.33179,
+          "p99": 0.34558,
+          "p100": 0.35842
+        },
+        "cpu_submit_ms": {
+          "p50": 0.18925,
+          "p95": 0.34663,
+          "p99": 0.37025,
+          "p100": 0.37108
+        },
+        "host_reported_ms": {
+          "p50": 0.008,
+          "p95": 0.013,
+          "p99": 0.017,
+          "p100": 0.019
+        },
+        "fence_ms": null,
+        "fence_samples": 0,
+        "readback_ms": {
+          "p50": 0.1695,
+          "p95": 0.18971,
+          "p99": 0.19467,
+          "p100": 0.19879
+        },
+        "over_budget_cpu": 0,
+        "over_budget_cpu_submit": 0,
+        "overruns": [],
+        "frames_with_allocations": 0,
+        "heap_allocations": 0,
+        "peak_nodes": 22,
+        "native_source": "Metal command-buffer completion",
+        "native_samples": 172,
+        "native_encode_ms": {
+          "p50": 0.008,
+          "p95": 0.013,
+          "p99": 0.016,
+          "p100": 0.016
+        },
+        "native_wait_ms": {
+          "p50": 0.168,
+          "p95": 0.316,
+          "p99": 0.831,
+          "p100": 1.186
+        },
+        "name": "Switch"
+      },
+      {
+        "workload": "tabs",
+        "scene": "focused:tabs",
+        "size": "726x420",
+        "fps": 60,
+        "samples": 180,
+        "rendered": 172,
+        "idle": 8,
+        "cpu_ms": {
+          "p50": 0.01038,
+          "p95": 0.02554,
+          "p99": 0.05604,
+          "p100": 0.08388
+        },
+        "submit_ms": {
+          "p50": 0.18183,
+          "p95": 0.34608,
+          "p99": 0.574,
+          "p100": 0.88642
+        },
+        "cpu_submit_ms": {
+          "p50": 0.19246,
+          "p95": 0.36433,
+          "p99": 0.63004,
+          "p100": 0.97029
+        },
+        "host_reported_ms": {
+          "p50": 0.008,
+          "p95": 0.014,
+          "p99": 0.03,
+          "p100": 0.054
+        },
+        "fence_ms": null,
+        "fence_samples": 0,
+        "readback_ms": {
+          "p50": 0.17467,
+          "p95": 0.19242,
+          "p99": 0.19546,
+          "p100": 0.19567
+        },
+        "over_budget_cpu": 0,
+        "over_budget_cpu_submit": 0,
+        "overruns": [],
+        "frames_with_allocations": 1,
+        "heap_allocations": 2,
+        "peak_nodes": 20,
+        "native_source": "Metal command-buffer completion",
+        "native_samples": 172,
+        "native_encode_ms": {
+          "p50": 0.007,
+          "p95": 0.013,
+          "p99": 0.032,
+          "p100": 0.053
+        },
+        "native_wait_ms": {
+          "p50": 0.169,
+          "p95": 0.328,
+          "p99": 0.634,
+          "p100": 0.768
+        },
+        "name": "Tabs"
+      },
+      {
+        "workload": "overlays",
+        "scene": "overlays",
+        "size": "1200x800",
+        "fps": 60,
+        "samples": 180,
+        "rendered": 175,
+        "idle": 5,
+        "cpu_ms": {
+          "p50": 0.095,
+          "p95": 0.16687,
+          "p99": 0.22971,
+          "p100": 0.66992
+        },
+        "submit_ms": {
+          "p50": 0.62046,
+          "p95": 0.98967,
+          "p99": 2.27167,
+          "p100": 5.11804
+        },
+        "cpu_submit_ms": {
+          "p50": 0.70275,
+          "p95": 1.15467,
+          "p99": 2.44837,
+          "p100": 5.27667
+        },
+        "host_reported_ms": {
+          "p50": 0.036,
+          "p95": 0.053,
+          "p99": 0.069,
+          "p100": 0.741
+        },
+        "fence_ms": null,
+        "fence_samples": 0,
+        "readback_ms": {
+          "p50": 0.8085,
+          "p95": 1.12088,
+          "p99": 1.16917,
+          "p100": 1.18613
+        },
+        "over_budget_cpu": 0,
+        "over_budget_cpu_submit": 0,
+        "overruns": [],
+        "frames_with_allocations": 4,
+        "heap_allocations": 23,
+        "peak_nodes": 159,
+        "native_source": "Metal command-buffer completion",
+        "native_samples": 175,
+        "native_encode_ms": {
+          "p50": 0.034,
+          "p95": 0.048,
+          "p99": 0.063,
+          "p100": 0.452
+        },
+        "native_wait_ms": {
+          "p50": 0.551,
+          "p95": 0.734,
+          "p99": 2.176,
+          "p100": 4.062
+        },
+        "name": "Overlays"
+      },
+      {
+        "workload": "accordion",
+        "scene": "focused:accordion",
+        "size": "726x420",
+        "fps": 60,
+        "samples": 180,
+        "rendered": 180,
+        "idle": 0,
+        "cpu_ms": {
+          "p50": 0.00875,
+          "p95": 0.02438,
+          "p99": 0.114,
+          "p100": 0.15896
+        },
+        "submit_ms": {
+          "p50": 0.20663,
+          "p95": 0.44438,
+          "p99": 0.71854,
+          "p100": 1.07942
+        },
+        "cpu_submit_ms": {
+          "p50": 0.21629,
+          "p95": 0.46371,
+          "p99": 0.7275,
+          "p100": 1.09754
+        },
+        "host_reported_ms": {
+          "p50": 0.008,
+          "p95": 0.014,
+          "p99": 0.032,
+          "p100": 0.051
+        },
+        "fence_ms": null,
+        "fence_samples": 0,
+        "readback_ms": {
+          "p50": 0.19187,
+          "p95": 0.21604,
+          "p99": 0.25371,
+          "p100": 0.3265
+        },
+        "over_budget_cpu": 0,
+        "over_budget_cpu_submit": 0,
+        "overruns": [],
+        "frames_with_allocations": 1,
+        "heap_allocations": 1,
+        "peak_nodes": 32,
+        "native_source": "Metal command-buffer completion",
+        "native_samples": 180,
+        "native_encode_ms": {
+          "p50": 0.008,
+          "p95": 0.012,
+          "p99": 0.031,
+          "p100": 0.051
+        },
+        "native_wait_ms": {
+          "p50": 0.189,
+          "p95": 0.323,
+          "p99": 1.791,
+          "p100": 2.674
+        },
+        "name": "Accordion"
+      },
+      {
+        "workload": "listbox",
+        "scene": "listbox",
+        "size": "726x600",
+        "fps": 60,
+        "samples": 180,
+        "rendered": 117,
+        "idle": 63,
+        "cpu_ms": {
+          "p50": 0.05183,
+          "p95": 0.08013,
+          "p99": 0.09492,
+          "p100": 0.10158
+        },
+        "submit_ms": {
+          "p50": 0.83271,
+          "p95": 0.90321,
+          "p99": 0.99683,
+          "p100": 4.99212
+        },
+        "cpu_submit_ms": {
+          "p50": 0.87817,
+          "p95": 0.97979,
+          "p99": 1.05796,
+          "p100": 5.05975
+        },
+        "host_reported_ms": {
+          "p50": 0.011,
+          "p95": 0.023,
+          "p99": 0.032,
+          "p100": 0.032
+        },
+        "fence_ms": null,
+        "fence_samples": 0,
+        "readback_ms": {
+          "p50": 0.28025,
+          "p95": 0.31767,
+          "p99": 0.32167,
+          "p100": 0.46346
+        },
+        "over_budget_cpu": 0,
+        "over_budget_cpu_submit": 0,
+        "overruns": [],
+        "frames_with_allocations": 2,
+        "heap_allocations": 41,
+        "peak_nodes": 69,
+        "native_source": "Metal command-buffer completion",
+        "native_samples": 117,
+        "native_encode_ms": {
+          "p50": 0.008,
+          "p95": 0.02,
+          "p99": 0.033,
+          "p100": 0.034
+        },
+        "native_wait_ms": {
+          "p50": 0.295,
+          "p95": 0.345,
+          "p99": 0.351,
+          "p100": 0.351
+        },
+        "name": "ListBox · 1k"
+      },
+      {
+        "workload": "table",
+        "scene": "table",
+        "size": "726x600",
+        "fps": 60,
+        "samples": 180,
+        "rendered": 117,
+        "idle": 63,
+        "cpu_ms": {
+          "p50": 0.045,
+          "p95": 0.07342,
+          "p99": 0.096,
+          "p100": 0.10783
+        },
+        "submit_ms": {
+          "p50": 0.325,
+          "p95": 0.42137,
+          "p99": 0.50033,
+          "p100": 1.80612
+        },
+        "cpu_submit_ms": {
+          "p50": 0.37588,
+          "p95": 0.4945,
+          "p99": 0.569,
+          "p100": 1.86783
+        },
+        "host_reported_ms": {
+          "p50": 0.008,
+          "p95": 0.019,
+          "p99": 0.023,
+          "p100": 0.028
+        },
+        "fence_ms": null,
+        "fence_samples": 0,
+        "readback_ms": {
+          "p50": 0.28554,
+          "p95": 0.32662,
+          "p99": 0.34846,
+          "p100": 0.49317
+        },
+        "over_budget_cpu": 0,
+        "over_budget_cpu_submit": 0,
+        "overruns": [],
+        "frames_with_allocations": 2,
+        "heap_allocations": 41,
+        "peak_nodes": 103,
+        "native_source": "Metal command-buffer completion",
+        "native_samples": 117,
+        "native_encode_ms": {
+          "p50": 0.008,
+          "p95": 0.016,
+          "p99": 0.021,
+          "p100": 0.033
+        },
+        "native_wait_ms": {
+          "p50": 0.281,
+          "p95": 0.386,
+          "p99": 1.0,
+          "p100": 1.299
+        },
+        "name": "Table · 1k"
+      },
+      {
+        "workload": "theme",
+        "scene": "overview",
+        "size": "1200x800",
+        "fps": 60,
+        "samples": 180,
+        "rendered": 174,
+        "idle": 6,
+        "cpu_ms": {
+          "p50": 0.05054,
+          "p95": 0.15658,
+          "p99": 0.184,
+          "p100": 0.21525
+        },
+        "submit_ms": {
+          "p50": 0.36125,
+          "p95": 0.50683,
+          "p99": 1.4795,
+          "p100": 2.4315
+        },
+        "cpu_submit_ms": {
+          "p50": 0.41342,
+          "p95": 0.67437,
+          "p99": 1.52937,
+          "p100": 2.48317
+        },
+        "host_reported_ms": {
+          "p50": 0.014,
+          "p95": 0.025,
+          "p99": 0.039,
+          "p100": 0.053
+        },
+        "fence_ms": null,
+        "fence_samples": 0,
+        "readback_ms": {
+          "p50": 0.62529,
+          "p95": 0.71896,
+          "p99": 0.73058,
+          "p100": 0.73162
+        },
+        "over_budget_cpu": 0,
+        "over_budget_cpu_submit": 0,
+        "overruns": [],
+        "frames_with_allocations": 0,
+        "heap_allocations": 0,
+        "peak_nodes": 161,
+        "native_source": "Metal command-buffer completion",
+        "native_samples": 174,
+        "native_encode_ms": {
+          "p50": 0.012,
+          "p95": 0.023,
+          "p99": 0.04,
+          "p100": 0.058
+        },
+        "native_wait_ms": {
+          "p50": 0.322,
+          "p95": 0.517,
+          "p99": 0.628,
+          "p100": 1.403
+        },
+        "name": "Theme swap"
+      },
+      {
+        "workload": "buttons",
+        "scene": "buttons",
+        "size": "1200x800",
+        "fps": 120,
+        "samples": 360,
+        "rendered": 348,
+        "idle": 12,
+        "cpu_ms": {
+          "p50": 0.13012,
+          "p95": 0.20375,
+          "p99": 0.225,
+          "p100": 0.29013
+        },
+        "submit_ms": {
+          "p50": 0.36604,
+          "p95": 0.67488,
+          "p99": 1.07908,
+          "p100": 1.89496
+        },
+        "cpu_submit_ms": {
+          "p50": 0.49667,
+          "p95": 0.88567,
+          "p99": 1.25192,
+          "p100": 2.02738
+        },
+        "host_reported_ms": {
+          "p50": 0.011,
+          "p95": 0.022,
+          "p99": 0.031,
+          "p100": 0.05
+        },
+        "fence_ms": null,
+        "fence_samples": 0,
+        "readback_ms": {
+          "p50": 0.57588,
+          "p95": 0.66254,
+          "p99": 0.70533,
+          "p100": 0.78138
+        },
+        "over_budget_cpu": 0,
+        "over_budget_cpu_submit": 0,
+        "overruns": [],
+        "frames_with_allocations": 0,
+        "heap_allocations": 0,
+        "peak_nodes": 270,
+        "native_source": "Metal command-buffer completion",
+        "native_samples": 348,
+        "native_encode_ms": {
+          "p50": 0.011,
+          "p95": 0.023,
+          "p99": 0.029,
+          "p100": 0.039
+        },
+        "native_wait_ms": {
+          "p50": 0.33,
+          "p95": 0.411,
+          "p99": 1.359,
+          "p100": 1.851
+        },
+        "name": "Buttons"
+      },
+      {
+        "workload": "switch",
+        "scene": "focused:switch",
+        "size": "726x420",
+        "fps": 120,
+        "samples": 360,
+        "rendered": 344,
+        "idle": 16,
+        "cpu_ms": {
+          "p50": 0.00863,
+          "p95": 0.01508,
+          "p99": 0.02217,
+          "p100": 0.03779
+        },
+        "submit_ms": {
+          "p50": 0.17433,
+          "p95": 0.31021,
+          "p99": 0.60154,
+          "p100": 1.23179
+        },
+        "cpu_submit_ms": {
+          "p50": 0.18296,
+          "p95": 0.32267,
+          "p99": 0.61204,
+          "p100": 1.24058
+        },
+        "host_reported_ms": {
+          "p50": 0.007,
+          "p95": 0.011,
+          "p99": 0.014,
+          "p100": 0.019
+        },
+        "fence_ms": null,
+        "fence_samples": 0,
+        "readback_ms": {
+          "p50": 0.16233,
+          "p95": 0.18292,
+          "p99": 0.18804,
+          "p100": 0.20521
+        },
+        "over_budget_cpu": 0,
+        "over_budget_cpu_submit": 0,
+        "overruns": [],
+        "frames_with_allocations": 0,
+        "heap_allocations": 0,
+        "peak_nodes": 22,
+        "native_source": "Metal command-buffer completion",
+        "native_samples": 344,
+        "native_encode_ms": {
+          "p50": 0.007,
+          "p95": 0.01,
+          "p99": 0.014,
+          "p100": 0.016
+        },
+        "native_wait_ms": {
+          "p50": 0.162,
+          "p95": 0.281,
+          "p99": 0.291,
+          "p100": 0.814
+        },
+        "name": "Switch"
+      },
+      {
+        "workload": "tabs",
+        "scene": "focused:tabs",
+        "size": "726x420",
+        "fps": 120,
+        "samples": 360,
+        "rendered": 344,
+        "idle": 16,
+        "cpu_ms": {
+          "p50": 0.00833,
+          "p95": 0.01992,
+          "p99": 0.03075,
+          "p100": 0.08904
+        },
+        "submit_ms": {
+          "p50": 0.17625,
+          "p95": 0.22725,
+          "p99": 0.59404,
+          "p100": 5.08596
+        },
+        "cpu_submit_ms": {
+          "p50": 0.18513,
+          "p95": 0.2385,
+          "p99": 0.68308,
+          "p100": 5.09767
+        },
+        "host_reported_ms": {
+          "p50": 0.007,
+          "p95": 0.011,
+          "p99": 0.015,
+          "p100": 0.051
+        },
+        "fence_ms": null,
+        "fence_samples": 0,
+        "readback_ms": {
+          "p50": 0.16946,
+          "p95": 0.19137,
+          "p99": 0.1955,
+          "p100": 0.274
+        },
+        "over_budget_cpu": 0,
+        "over_budget_cpu_submit": 0,
+        "overruns": [],
+        "frames_with_allocations": 1,
+        "heap_allocations": 2,
+        "peak_nodes": 20,
+        "native_source": "Metal command-buffer completion",
+        "native_samples": 344,
+        "native_encode_ms": {
+          "p50": 0.007,
+          "p95": 0.011,
+          "p99": 0.019,
+          "p100": 0.047
+        },
+        "native_wait_ms": {
+          "p50": 0.168,
+          "p95": 0.213,
+          "p99": 0.251,
+          "p100": 1.447
+        },
+        "name": "Tabs"
+      },
+      {
+        "workload": "overlays",
+        "scene": "overlays",
+        "size": "1200x800",
+        "fps": 120,
+        "samples": 360,
+        "rendered": 350,
+        "idle": 10,
+        "cpu_ms": {
+          "p50": 0.08933,
+          "p95": 0.12671,
+          "p99": 0.18442,
+          "p100": 0.68854
+        },
+        "submit_ms": {
+          "p50": 0.61313,
+          "p95": 0.74604,
+          "p99": 2.68854,
+          "p100": 3.95187
+        },
+        "cpu_submit_ms": {
+          "p50": 0.66858,
+          "p95": 0.88487,
+          "p99": 2.7805,
+          "p100": 4.12563
+        },
+        "host_reported_ms": {
+          "p50": 0.034,
+          "p95": 0.043,
+          "p99": 0.066,
+          "p100": 0.404
+        },
+        "fence_ms": null,
+        "fence_samples": 0,
+        "readback_ms": {
+          "p50": 0.8125,
+          "p95": 1.01696,
+          "p99": 1.07292,
+          "p100": 1.17613
+        },
+        "over_budget_cpu": 0,
+        "over_budget_cpu_submit": 0,
+        "overruns": [],
+        "frames_with_allocations": 4,
+        "heap_allocations": 23,
+        "peak_nodes": 159,
+        "native_source": "Metal command-buffer completion",
+        "native_samples": 350,
+        "native_encode_ms": {
+          "p50": 0.035,
+          "p95": 0.044,
+          "p99": 0.059,
+          "p100": 0.375
+        },
+        "native_wait_ms": {
+          "p50": 0.553,
+          "p95": 0.709,
+          "p99": 1.579,
+          "p100": 2.86
+        },
+        "name": "Overlays"
+      },
+      {
+        "workload": "accordion",
+        "scene": "focused:accordion",
+        "size": "726x420",
+        "fps": 120,
+        "samples": 360,
+        "rendered": 360,
+        "idle": 0,
+        "cpu_ms": {
+          "p50": 0.00813,
+          "p95": 0.01367,
+          "p99": 0.04704,
+          "p100": 0.17108
+        },
+        "submit_ms": {
+          "p50": 0.20225,
+          "p95": 0.29854,
+          "p99": 0.73817,
+          "p100": 1.10271
+        },
+        "cpu_submit_ms": {
+          "p50": 0.21092,
+          "p95": 0.31858,
+          "p99": 0.74925,
+          "p100": 1.11292
+        },
+        "host_reported_ms": {
+          "p50": 0.007,
+          "p95": 0.011,
+          "p99": 0.016,
+          "p100": 0.05
+        },
+        "fence_ms": null,
+        "fence_samples": 0,
+        "readback_ms": {
+          "p50": 0.19021,
+          "p95": 0.21375,
+          "p99": 0.21838,
+          "p100": 0.30475
+        },
+        "over_budget_cpu": 0,
+        "over_budget_cpu_submit": 0,
+        "overruns": [],
+        "frames_with_allocations": 1,
+        "heap_allocations": 1,
+        "peak_nodes": 32,
+        "native_source": "Metal command-buffer completion",
+        "native_samples": 360,
+        "native_encode_ms": {
+          "p50": 0.007,
+          "p95": 0.011,
+          "p99": 0.017,
+          "p100": 0.049
+        },
+        "native_wait_ms": {
+          "p50": 0.187,
+          "p95": 0.309,
+          "p99": 0.413,
+          "p100": 0.939
+        },
+        "name": "Accordion"
+      },
+      {
+        "workload": "listbox",
+        "scene": "listbox",
+        "size": "726x600",
+        "fps": 120,
+        "samples": 360,
+        "rendered": 175,
+        "idle": 185,
+        "cpu_ms": {
+          "p50": 0.03579,
+          "p95": 0.056,
+          "p99": 0.06863,
+          "p100": 0.07833
+        },
+        "submit_ms": {
+          "p50": 0.29875,
+          "p95": 0.64429,
+          "p99": 0.83946,
+          "p100": 0.84875
+        },
+        "cpu_submit_ms": {
+          "p50": 0.33479,
+          "p95": 0.69954,
+          "p99": 0.89121,
+          "p100": 0.90217
+        },
+        "host_reported_ms": {
+          "p50": 0.008,
+          "p95": 0.017,
+          "p99": 0.026,
+          "p100": 0.031
+        },
+        "fence_ms": null,
+        "fence_samples": 0,
+        "readback_ms": {
+          "p50": 0.27713,
+          "p95": 0.31592,
+          "p99": 0.32062,
+          "p100": 0.46287
+        },
+        "over_budget_cpu": 0,
+        "over_budget_cpu_submit": 0,
+        "overruns": [],
+        "frames_with_allocations": 1,
+        "heap_allocations": 1,
+        "peak_nodes": 69,
+        "native_source": "Metal command-buffer completion",
+        "native_samples": 175,
+        "native_encode_ms": {
+          "p50": 0.008,
+          "p95": 0.017,
+          "p99": 0.025,
+          "p100": 0.03
+        },
+        "native_wait_ms": {
+          "p50": 0.271,
+          "p95": 0.582,
+          "p99": 0.801,
+          "p100": 1.279
+        },
+        "name": "ListBox · 1k"
+      },
+      {
+        "workload": "table",
+        "scene": "table",
+        "size": "726x600",
+        "fps": 120,
+        "samples": 360,
+        "rendered": 175,
+        "idle": 185,
+        "cpu_ms": {
+          "p50": 0.03658,
+          "p95": 0.05754,
+          "p99": 0.07379,
+          "p100": 0.07542
+        },
+        "submit_ms": {
+          "p50": 0.30538,
+          "p95": 0.87838,
+          "p99": 0.90733,
+          "p100": 1.22629
+        },
+        "cpu_submit_ms": {
+          "p50": 0.34375,
+          "p95": 0.9305,
+          "p99": 0.94496,
+          "p100": 1.25717
+        },
+        "host_reported_ms": {
+          "p50": 0.008,
+          "p95": 0.017,
+          "p99": 0.02,
+          "p100": 0.027
+        },
+        "fence_ms": null,
+        "fence_samples": 0,
+        "readback_ms": {
+          "p50": 0.28421,
+          "p95": 0.32588,
+          "p99": 0.36558,
+          "p100": 0.47525
+        },
+        "over_budget_cpu": 0,
+        "over_budget_cpu_submit": 0,
+        "overruns": [],
+        "frames_with_allocations": 1,
+        "heap_allocations": 1,
+        "peak_nodes": 103,
+        "native_source": "Metal command-buffer completion",
+        "native_samples": 175,
+        "native_encode_ms": {
+          "p50": 0.01,
+          "p95": 0.018,
+          "p99": 0.025,
+          "p100": 0.031
+        },
+        "native_wait_ms": {
+          "p50": 0.281,
+          "p95": 0.683,
+          "p99": 0.84,
+          "p100": 1.217
+        },
+        "name": "Table · 1k"
+      },
+      {
+        "workload": "theme",
+        "scene": "overview",
+        "size": "1200x800",
+        "fps": 120,
+        "samples": 360,
+        "rendered": 348,
+        "idle": 12,
+        "cpu_ms": {
+          "p50": 0.05,
+          "p95": 0.14525,
+          "p99": 0.18088,
+          "p100": 0.23475
+        },
+        "submit_ms": {
+          "p50": 0.34963,
+          "p95": 0.3905,
+          "p99": 0.97317,
+          "p100": 1.93846
+        },
+        "cpu_submit_ms": {
+          "p50": 0.40271,
+          "p95": 0.51787,
+          "p99": 1.11921,
+          "p100": 2.00675
+        },
+        "host_reported_ms": {
+          "p50": 0.012,
+          "p95": 0.019,
+          "p99": 0.034,
+          "p100": 0.051
+        },
+        "fence_ms": null,
+        "fence_samples": 0,
+        "readback_ms": {
+          "p50": 0.62675,
+          "p95": 0.67133,
+          "p99": 0.73692,
+          "p100": 0.78904
+        },
+        "over_budget_cpu": 0,
+        "over_budget_cpu_submit": 0,
+        "overruns": [],
+        "frames_with_allocations": 0,
+        "heap_allocations": 0,
+        "peak_nodes": 161,
+        "native_source": "Metal command-buffer completion",
+        "native_samples": 348,
+        "native_encode_ms": {
+          "p50": 0.012,
+          "p95": 0.018,
+          "p99": 0.033,
+          "p100": 0.046
+        },
+        "native_wait_ms": {
+          "p50": 0.321,
+          "p95": 0.398,
+          "p99": 1.419,
+          "p100": 1.907
+        },
+        "name": "Theme swap"
+      }
+    ],
+    "totals": [
+      {
+        "fps": 60,
+        "rendered": 1281,
+        "idle": 159,
+        "cpu_ms": {
+          "p50": 0.04437,
+          "p95": 0.16192,
+          "p99": 0.21525,
+          "p100": 0.66992
+        },
+        "submit_ms": {
+          "p50": 0.35283,
+          "p95": 0.84475,
+          "p99": 1.35867,
+          "p100": 5.11804
+        },
+        "cpu_submit_ms": {
+          "p50": 0.40763,
+          "p95": 0.90246,
+          "p99": 1.64463,
+          "p100": 5.27667
+        },
+        "over_budget_cpu": 0,
+        "over_budget_cpu_submit": 0
+      },
+      {
+        "fps": 120,
+        "rendered": 2444,
+        "idle": 436,
+        "cpu_ms": {
+          "p50": 0.03567,
+          "p95": 0.13496,
+          "p99": 0.19625,
+          "p100": 0.68854
+        },
+        "submit_ms": {
+          "p50": 0.3065,
+          "p95": 0.63296,
+          "p99": 1.06925,
+          "p100": 5.08596
+        },
+        "cpu_submit_ms": {
+          "p50": 0.34187,
+          "p95": 0.73029,
+          "p99": 1.20454,
+          "p100": 5.09767
+        },
+        "over_budget_cpu": 0,
+        "over_budget_cpu_submit": 0
+      }
+    ],
+    "comparison": null
+  },
+  {
+    "id": "windows",
+    "name": "Windows x64",
+    "backend": "D3D12 · WARP · x64 on ARM64 · SwiftVM",
+    "pickers": [
+      {
+        "name": "ListBox",
+        "rows": 50,
+        "min": 30.507,
+        "median": 30.642,
+        "max": 33.558,
+        "allocations": 0.0,
+        "heap": 3970682,
+        "rss": 20680704,
+        "process_allocations": 367,
+        "live": 162,
+        "argument_cache": 162,
+        "heap_source": "Blood IR host allocations",
+        "direct": {
+          "runs": 11,
+          "min_us": 49.412,
+          "median_us": 49.704,
+          "max_us": 52.409,
+          "peak_rss_bytes": 20361216,
+          "allocations": 0,
+          "allocated_bytes": 0
+        },
+        "memo": {
+          "runs": 11,
+          "min_us": 29.338,
+          "median_us": 29.438,
+          "max_us": 30.466,
+          "peak_rss_bytes": 20680704,
+          "allocations": 0,
+          "allocated_bytes": 0
+        }
+      },
+      {
+        "name": "ListBox",
+        "rows": 200,
+        "min": 29.803,
+        "median": 30.953,
+        "max": 36.124,
+        "allocations": 0.0,
+        "heap": 4024131,
+        "rss": 20008960,
+        "process_allocations": 517,
+        "live": 163,
+        "argument_cache": 163,
+        "heap_source": "Blood IR host allocations",
+        "direct": {
+          "runs": 11,
+          "min_us": 49.404,
+          "median_us": 49.746,
+          "max_us": 50.779,
+          "peak_rss_bytes": 19906560,
+          "allocations": 0,
+          "allocated_bytes": 0
+        },
+        "memo": {
+          "runs": 11,
+          "min_us": 29.065,
+          "median_us": 29.731,
+          "max_us": 30.08,
+          "peak_rss_bytes": 20008960,
+          "allocations": 0,
+          "allocated_bytes": 0
+        }
+      },
+      {
+        "name": "ListBox",
+        "rows": 1000,
+        "min": 30.85,
+        "median": 48.857,
+        "max": 93.081,
+        "allocations": 0.0,
+        "heap": 4291024,
+        "rss": 20570112,
+        "process_allocations": 1318,
+        "live": 164,
+        "argument_cache": 164,
+        "heap_source": "Blood IR host allocations",
+        "direct": {
+          "runs": 11,
+          "min_us": 49.378,
+          "median_us": 49.639,
+          "max_us": 50.561,
+          "peak_rss_bytes": 20447232,
+          "allocations": 0,
+          "allocated_bytes": 0
+        },
+        "memo": {
+          "runs": 11,
+          "min_us": 29.223,
+          "median_us": 29.636,
+          "max_us": 29.891,
+          "peak_rss_bytes": 20570112,
+          "allocations": 0,
+          "allocated_bytes": 0
+        }
+      },
+      {
+        "name": "Table",
+        "rows": 50,
+        "min": 40.686,
+        "median": 40.957,
+        "max": 41.623,
+        "allocations": 0.0,
+        "heap": 3950888,
+        "rss": 20185088,
+        "process_allocations": 349,
+        "live": 160,
+        "argument_cache": 160,
+        "heap_source": "Blood IR host allocations",
+        "direct": {
+          "runs": 11,
+          "min_us": 59.039,
+          "median_us": 59.672,
+          "max_us": 60.38,
+          "peak_rss_bytes": 20160512,
+          "allocations": 0,
+          "allocated_bytes": 0
+        },
+        "memo": {
+          "runs": 11,
+          "min_us": 40.359,
+          "median_us": 40.935,
+          "max_us": 41.453,
+          "peak_rss_bytes": 20185088,
+          "allocations": 0,
+          "allocated_bytes": 0
+        }
+      },
+      {
+        "name": "Table",
+        "rows": 200,
+        "min": 40.883,
+        "median": 41.067,
+        "max": 41.907,
+        "allocations": 0.0,
+        "heap": 4004337,
+        "rss": 19984384,
+        "process_allocations": 499,
+        "live": 161,
+        "argument_cache": 161,
+        "heap_source": "Blood IR host allocations",
+        "direct": {
+          "runs": 11,
+          "min_us": 59.006,
+          "median_us": 59.517,
+          "max_us": 60.149,
+          "peak_rss_bytes": 19836928,
+          "allocations": 0,
+          "allocated_bytes": 0
+        },
+        "memo": {
+          "runs": 11,
+          "min_us": 40.157,
+          "median_us": 40.679,
+          "max_us": 41.444,
+          "peak_rss_bytes": 19984384,
+          "allocations": 0,
+          "allocated_bytes": 0
+        }
+      },
+      {
+        "name": "Table",
+        "rows": 1000,
+        "min": 40.751,
+        "median": 40.938,
+        "max": 41.565,
+        "allocations": 0.0,
+        "heap": 4271230,
+        "rss": 20520960,
+        "process_allocations": 1300,
+        "live": 162,
+        "argument_cache": 162,
+        "heap_source": "Blood IR host allocations",
+        "direct": {
+          "runs": 11,
+          "min_us": 59.072,
+          "median_us": 59.804,
+          "max_us": 61.943,
+          "peak_rss_bytes": 20398080,
+          "allocations": 0,
+          "allocated_bytes": 0
+        },
+        "memo": {
+          "runs": 11,
+          "min_us": 39.752,
+          "median_us": 40.528,
+          "max_us": 41.025,
+          "peak_rss_bytes": 20520960,
+          "allocations": 0,
+          "allocated_bytes": 0
+        }
+      },
+      {
+        "name": "Select",
+        "rows": 50,
+        "min": 42.081,
+        "median": 42.407,
+        "max": 44.159,
+        "allocations": 0.0,
+        "heap": 3983017,
+        "rss": 20992000,
+        "process_allocations": 373,
+        "live": 161,
+        "argument_cache": 161,
+        "heap_source": "Blood IR host allocations",
+        "direct": {
+          "runs": 11,
+          "min_us": 62.237,
+          "median_us": 62.758,
+          "max_us": 63.752,
+          "peak_rss_bytes": 20869120,
+          "allocations": 0,
+          "allocated_bytes": 0
+        },
+        "memo": {
+          "runs": 11,
+          "min_us": 42.545,
+          "median_us": 43.014,
+          "max_us": 44.091,
+          "peak_rss_bytes": 20992000,
+          "allocations": 0,
+          "allocated_bytes": 0
+        }
+      },
+      {
+        "name": "Select",
+        "rows": 200,
+        "min": 42.027,
+        "median": 42.266,
+        "max": 56.298,
+        "allocations": 0.0,
+        "heap": 4036466,
+        "rss": 20164608,
+        "process_allocations": 523,
+        "live": 162,
+        "argument_cache": 162,
+        "heap_source": "Blood IR host allocations",
+        "direct": {
+          "runs": 11,
+          "min_us": 62.197,
+          "median_us": 62.546,
+          "max_us": 63.274,
+          "peak_rss_bytes": 20008960,
+          "allocations": 0,
+          "allocated_bytes": 0
+        },
+        "memo": {
+          "runs": 11,
+          "min_us": 42.578,
+          "median_us": 42.979,
+          "max_us": 43.843,
+          "peak_rss_bytes": 20164608,
+          "allocations": 0,
+          "allocated_bytes": 0
+        }
+      },
+      {
+        "name": "Select",
+        "rows": 1000,
+        "min": 42.912,
+        "median": 42.957,
+        "max": 45.435,
+        "allocations": 0.0,
+        "heap": 4303359,
+        "rss": 20836352,
+        "process_allocations": 1324,
+        "live": 163,
+        "argument_cache": 163,
+        "heap_source": "Blood IR host allocations",
+        "direct": {
+          "runs": 11,
+          "min_us": 61.918,
+          "median_us": 62.5,
+          "max_us": 63.404,
+          "peak_rss_bytes": 20594688,
+          "allocations": 0,
+          "allocated_bytes": 0
+        },
+        "memo": {
+          "runs": 11,
+          "min_us": 42.265,
+          "median_us": 43.044,
+          "max_us": 43.511,
+          "peak_rss_bytes": 20836352,
+          "allocations": 0,
+          "allocated_bytes": 0
+        }
+      },
+      {
+        "name": "Autocomplete",
+        "rows": 50,
+        "min": 42.111,
+        "median": 42.635,
+        "max": 44.608,
+        "allocations": 0.0,
+        "heap": 3985079,
+        "rss": 21028864,
+        "process_allocations": 374,
+        "live": 167,
+        "argument_cache": 167,
+        "heap_source": "Blood IR host allocations",
+        "direct": {
+          "runs": 11,
+          "min_us": 62.718,
+          "median_us": 63.664,
+          "max_us": 64.32,
+          "peak_rss_bytes": 20918272,
+          "allocations": 0,
+          "allocated_bytes": 0
+        },
+        "memo": {
+          "runs": 11,
+          "min_us": 43.255,
+          "median_us": 43.708,
+          "max_us": 44.108,
+          "peak_rss_bytes": 21028864,
+          "allocations": 0,
+          "allocated_bytes": 0
+        }
+      },
+      {
+        "name": "Autocomplete",
+        "rows": 200,
+        "min": 41.797,
+        "median": 42.277,
+        "max": 43.696,
+        "allocations": 0.0,
+        "heap": 4038528,
+        "rss": 20238336,
+        "process_allocations": 524,
+        "live": 168,
+        "argument_cache": 168,
+        "heap_source": "Blood IR host allocations",
+        "direct": {
+          "runs": 11,
+          "min_us": 62.688,
+          "median_us": 63.36,
+          "max_us": 64.105,
+          "peak_rss_bytes": 20123648,
+          "allocations": 0,
+          "allocated_bytes": 0
+        },
+        "memo": {
+          "runs": 11,
+          "min_us": 43.404,
+          "median_us": 43.694,
+          "max_us": 45.095,
+          "peak_rss_bytes": 20238336,
+          "allocations": 0,
+          "allocated_bytes": 0
+        }
+      },
+      {
+        "name": "Autocomplete",
+        "rows": 1000,
+        "min": 42.256,
+        "median": 43.293,
+        "max": 45.753,
+        "allocations": 0.0,
+        "heap": 4305421,
+        "rss": 20893696,
+        "process_allocations": 1325,
+        "live": 169,
+        "argument_cache": 169,
+        "heap_source": "Blood IR host allocations",
+        "direct": {
+          "runs": 11,
+          "min_us": 62.566,
+          "median_us": 63.375,
+          "max_us": 64.354,
+          "peak_rss_bytes": 20660224,
+          "allocations": 0,
+          "allocated_bytes": 0
+        },
+        "memo": {
+          "runs": 11,
+          "min_us": 43.121,
+          "median_us": 43.627,
+          "max_us": 44.035,
+          "peak_rss_bytes": 20893696,
+          "allocations": 0,
+          "allocated_bytes": 0
+        }
+      },
+      {
+        "name": "ComboBox",
+        "rows": 50,
+        "min": 44.026,
+        "median": 45.324,
+        "max": 50.054,
+        "allocations": 0.0,
+        "heap": 3985075,
+        "rss": 20393984,
+        "process_allocations": 374,
+        "live": 163,
+        "argument_cache": 163,
+        "heap_source": "Blood IR host allocations",
+        "direct": {
+          "runs": 11,
+          "min_us": 62.565,
+          "median_us": 63.504,
+          "max_us": 63.936,
+          "peak_rss_bytes": 20262912,
+          "allocations": 0,
+          "allocated_bytes": 0
+        },
+        "memo": {
+          "runs": 11,
+          "min_us": 43.028,
+          "median_us": 43.581,
+          "max_us": 44.335,
+          "peak_rss_bytes": 20393984,
+          "allocations": 0,
+          "allocated_bytes": 0
+        }
+      },
+      {
+        "name": "ComboBox",
+        "rows": 200,
+        "min": 40.145,
+        "median": 41.17,
+        "max": 42.543,
+        "allocations": 0.0,
+        "heap": 4038524,
+        "rss": 20193280,
+        "process_allocations": 524,
+        "live": 164,
+        "argument_cache": 164,
+        "heap_source": "Blood IR host allocations",
+        "direct": {
+          "runs": 11,
+          "min_us": 63.272,
+          "median_us": 63.666,
+          "max_us": 64.195,
+          "peak_rss_bytes": 20094976,
+          "allocations": 0,
+          "allocated_bytes": 0
+        },
+        "memo": {
+          "runs": 11,
+          "min_us": 43.022,
+          "median_us": 43.708,
+          "max_us": 44.333,
+          "peak_rss_bytes": 20193280,
+          "allocations": 0,
+          "allocated_bytes": 0
+        }
+      },
+      {
+        "name": "ComboBox",
+        "rows": 1000,
+        "min": 41.787,
+        "median": 42.857,
+        "max": 45.507,
+        "allocations": 0.0,
+        "heap": 4305417,
+        "rss": 20905984,
+        "process_allocations": 1325,
+        "live": 165,
+        "argument_cache": 165,
+        "heap_source": "Blood IR host allocations",
+        "direct": {
+          "runs": 11,
+          "min_us": 62.651,
+          "median_us": 63.662,
+          "max_us": 64.73,
+          "peak_rss_bytes": 20664320,
+          "allocations": 0,
+          "allocated_bytes": 0
+        },
+        "memo": {
+          "runs": 11,
+          "min_us": 42.812,
+          "median_us": 43.476,
+          "max_us": 44.198,
+          "peak_rss_bytes": 20905984,
+          "allocations": 0,
+          "allocated_bytes": 0
+        }
+      },
+      {
+        "name": "CommandPalette",
+        "rows": 50,
+        "min": 38.108,
+        "median": 38.267,
+        "max": 39.949,
+        "allocations": 0.0,
+        "heap": 3978785,
+        "rss": 20832256,
+        "process_allocations": 367,
+        "live": 169,
+        "argument_cache": 169,
+        "heap_source": "Blood IR host allocations",
+        "direct": {
+          "runs": 11,
+          "min_us": 48.777,
+          "median_us": 49.292,
+          "max_us": 50.318,
+          "peak_rss_bytes": 20828160,
+          "allocations": 0,
+          "allocated_bytes": 0
+        },
+        "memo": {
+          "runs": 11,
+          "min_us": 38.861,
+          "median_us": 39.49,
+          "max_us": 40.269,
+          "peak_rss_bytes": 20832256,
+          "allocations": 0,
+          "allocated_bytes": 0
+        }
+      },
+      {
+        "name": "CommandPalette",
+        "rows": 200,
+        "min": 38.4,
+        "median": 41.077,
+        "max": 49.995,
+        "allocations": 0.0,
+        "heap": 4032234,
+        "rss": 20213760,
+        "process_allocations": 517,
+        "live": 170,
+        "argument_cache": 170,
+        "heap_source": "Blood IR host allocations",
+        "direct": {
+          "runs": 11,
+          "min_us": 48.499,
+          "median_us": 48.883,
+          "max_us": 49.46,
+          "peak_rss_bytes": 20140032,
+          "allocations": 0,
+          "allocated_bytes": 0
+        },
+        "memo": {
+          "runs": 11,
+          "min_us": 38.285,
+          "median_us": 39.412,
+          "max_us": 39.863,
+          "peak_rss_bytes": 20213760,
+          "allocations": 0,
+          "allocated_bytes": 0
+        }
+      },
+      {
+        "name": "CommandPalette",
+        "rows": 1000,
+        "min": 37.971,
+        "median": 38.221,
+        "max": 68.699,
+        "allocations": 0.0,
+        "heap": 4299127,
+        "rss": 20893696,
+        "process_allocations": 1318,
+        "live": 171,
+        "argument_cache": 171,
+        "heap_source": "Blood IR host allocations",
+        "direct": {
+          "runs": 11,
+          "min_us": 48.74,
+          "median_us": 49.068,
+          "max_us": 50.291,
+          "peak_rss_bytes": 20688896,
+          "allocations": 0,
+          "allocated_bytes": 0
+        },
+        "memo": {
+          "runs": 11,
+          "min_us": 38.927,
+          "median_us": 39.373,
+          "max_us": 39.869,
+          "peak_rss_bytes": 20893696,
+          "allocations": 0,
+          "allocated_bytes": 0
+        }
+      }
+    ],
+    "frames": [
+      {
+        "workload": "buttons",
+        "scene": "buttons",
+        "size": "1200x800",
+        "fps": 60,
+        "samples": 180,
+        "rendered": 174,
+        "idle": 6,
+        "cpu_ms": {
+          "p50": 0.29125,
+          "p95": 0.44483,
+          "p99": 0.72358,
+          "p100": 2.25621
+        },
+        "submit_ms": {
+          "p50": 1.61442,
+          "p95": 3.18425,
+          "p99": 3.33721,
+          "p100": 3.50254
+        },
+        "cpu_submit_ms": {
+          "p50": 1.90417,
+          "p95": 3.65037,
+          "p99": 3.90783,
+          "p100": 3.95171
+        },
+        "host_reported_ms": {
+          "p50": 0.13,
+          "p95": 0.15,
+          "p99": 0.182,
+          "p100": 0.229
+        },
+        "fence_ms": null,
+        "fence_samples": 0,
+        "readback_ms": {
+          "p50": 1.08421,
+          "p95": 1.11258,
+          "p99": 1.14362,
+          "p100": 1.15858
+        },
+        "over_budget_cpu": 0,
+        "over_budget_cpu_submit": 0,
+        "overruns": [],
+        "frames_with_allocations": 0,
+        "heap_allocations": 0,
+        "peak_nodes": 270,
+        "native_source": "D3D12 WARP fence",
+        "native_samples": 174,
+        "native_encode_ms": {
+          "p50": 0.132,
+          "p95": 0.162,
+          "p99": 0.209,
+          "p100": 0.258
+        },
+        "native_wait_ms": {
+          "p50": 1.428,
+          "p95": 2.966,
+          "p99": 3.217,
+          "p100": 3.252
+        },
+        "name": "Buttons"
+      },
+      {
+        "workload": "switch",
+        "scene": "focused:switch",
+        "size": "726x420",
+        "fps": 60,
+        "samples": 180,
+        "rendered": 172,
+        "idle": 8,
+        "cpu_ms": {
+          "p50": 0.0215,
+          "p95": 0.03787,
+          "p99": 0.07421,
+          "p100": 0.17125
+        },
+        "submit_ms": {
+          "p50": 0.33521,
+          "p95": 0.38379,
+          "p99": 0.41054,
+          "p100": 0.41929
+        },
+        "cpu_submit_ms": {
+          "p50": 0.35813,
+          "p95": 0.40875,
+          "p99": 0.45717,
+          "p100": 0.46158
+        },
+        "host_reported_ms": {
+          "p50": 0.035,
+          "p95": 0.041,
+          "p99": 0.051,
+          "p100": 0.061
+        },
+        "fence_ms": null,
+        "fence_samples": 0,
+        "readback_ms": {
+          "p50": 0.39629,
+          "p95": 0.407,
+          "p99": 0.42742,
+          "p100": 0.42925
+        },
+        "over_budget_cpu": 0,
+        "over_budget_cpu_submit": 0,
+        "overruns": [],
+        "frames_with_allocations": 0,
+        "heap_allocations": 0,
+        "peak_nodes": 22,
+        "native_source": "D3D12 WARP fence",
+        "native_samples": 172,
+        "native_encode_ms": {
+          "p50": 0.036,
+          "p95": 0.04,
+          "p99": 0.054,
+          "p100": 0.064
+        },
+        "native_wait_ms": {
+          "p50": 0.294,
+          "p95": 0.332,
+          "p99": 0.342,
+          "p100": 0.357
+        },
+        "name": "Switch"
+      },
+      {
+        "workload": "tabs",
+        "scene": "focused:tabs",
+        "size": "726x420",
+        "fps": 60,
+        "samples": 180,
+        "rendered": 172,
+        "idle": 8,
+        "cpu_ms": {
+          "p50": 0.02337,
+          "p95": 0.05183,
+          "p99": 0.41592,
+          "p100": 1.18783
+        },
+        "submit_ms": {
+          "p50": 0.55792,
+          "p95": 0.66775,
+          "p99": 0.83083,
+          "p100": 0.83867
+        },
+        "cpu_submit_ms": {
+          "p50": 0.5835,
+          "p95": 0.72821,
+          "p99": 1.25458,
+          "p100": 1.58025
+        },
+        "host_reported_ms": {
+          "p50": 0.036,
+          "p95": 0.042,
+          "p99": 0.054,
+          "p100": 0.085
+        },
+        "fence_ms": null,
+        "fence_samples": 0,
+        "readback_ms": {
+          "p50": 0.39971,
+          "p95": 0.40871,
+          "p99": 0.42467,
+          "p100": 0.43746
+        },
+        "over_budget_cpu": 0,
+        "over_budget_cpu_submit": 0,
+        "overruns": [],
+        "frames_with_allocations": 1,
+        "heap_allocations": 2,
+        "peak_nodes": 20,
+        "native_source": "D3D12 WARP fence",
+        "native_samples": 172,
+        "native_encode_ms": {
+          "p50": 0.037,
+          "p95": 0.046,
+          "p99": 0.05,
+          "p100": 0.079
+        },
+        "native_wait_ms": {
+          "p50": 0.514,
+          "p95": 0.615,
+          "p99": 0.648,
+          "p100": 0.661
+        },
+        "name": "Tabs"
+      },
+      {
+        "workload": "overlays",
+        "scene": "overlays",
+        "size": "1200x800",
+        "fps": 60,
+        "samples": 180,
+        "rendered": 175,
+        "idle": 5,
+        "cpu_ms": {
+          "p50": 0.2105,
+          "p95": 0.38788,
+          "p99": 1.52508,
+          "p100": 2.06258
+        },
+        "submit_ms": {
+          "p50": 4.10404,
+          "p95": 5.34542,
+          "p99": 5.95133,
+          "p100": 6.95196
+        },
+        "cpu_submit_ms": {
+          "p50": 4.19625,
+          "p95": 5.58333,
+          "p99": 6.15517,
+          "p100": 7.62858
+        },
+        "host_reported_ms": {
+          "p50": 0.12,
+          "p95": 0.149,
+          "p99": 0.203,
+          "p100": 1.1
+        },
+        "fence_ms": null,
+        "fence_samples": 0,
+        "readback_ms": {
+          "p50": 1.09404,
+          "p95": 1.13467,
+          "p99": 1.19054,
+          "p100": 1.33792
+        },
+        "over_budget_cpu": 0,
+        "over_budget_cpu_submit": 0,
+        "overruns": [],
+        "frames_with_allocations": 4,
+        "heap_allocations": 23,
+        "peak_nodes": 159,
+        "native_source": "D3D12 WARP fence",
+        "native_samples": 175,
+        "native_encode_ms": {
+          "p50": 0.114,
+          "p95": 0.142,
+          "p99": 0.181,
+          "p100": 0.872
+        },
+        "native_wait_ms": {
+          "p50": 3.983,
+          "p95": 5.261,
+          "p99": 5.516,
+          "p100": 5.606
+        },
+        "name": "Overlays"
+      },
+      {
+        "workload": "accordion",
+        "scene": "focused:accordion",
+        "size": "726x420",
+        "fps": 60,
+        "samples": 180,
+        "rendered": 180,
+        "idle": 0,
+        "cpu_ms": {
+          "p50": 0.02533,
+          "p95": 0.06033,
+          "p99": 0.23913,
+          "p100": 0.46683
+        },
+        "submit_ms": {
+          "p50": 1.04508,
+          "p95": 1.42988,
+          "p99": 1.50421,
+          "p100": 1.52033
+        },
+        "cpu_submit_ms": {
+          "p50": 1.08333,
+          "p95": 1.45896,
+          "p99": 1.53825,
+          "p100": 1.55462
+        },
+        "host_reported_ms": {
+          "p50": 0.049,
+          "p95": 0.064,
+          "p99": 0.138,
+          "p100": 0.153
+        },
+        "fence_ms": null,
+        "fence_samples": 0,
+        "readback_ms": {
+          "p50": 0.40033,
+          "p95": 0.41454,
+          "p99": 0.45483,
+          "p100": 0.93579
+        },
+        "over_budget_cpu": 0,
+        "over_budget_cpu_submit": 0,
+        "overruns": [],
+        "frames_with_allocations": 1,
+        "heap_allocations": 1,
+        "peak_nodes": 32,
+        "native_source": "D3D12 WARP fence",
+        "native_samples": 180,
+        "native_encode_ms": {
+          "p50": 0.047,
+          "p95": 0.059,
+          "p99": 0.091,
+          "p100": 0.117
+        },
+        "native_wait_ms": {
+          "p50": 0.974,
+          "p95": 1.346,
+          "p99": 1.387,
+          "p100": 1.41
+        },
+        "name": "Accordion"
+      },
+      {
+        "workload": "listbox",
+        "scene": "listbox",
+        "size": "726x600",
+        "fps": 60,
+        "samples": 180,
+        "rendered": 117,
+        "idle": 63,
+        "cpu_ms": {
+          "p50": 0.09946,
+          "p95": 0.18283,
+          "p99": 0.52471,
+          "p100": 1.67292
+        },
+        "submit_ms": {
+          "p50": 3.57246,
+          "p95": 3.745,
+          "p99": 3.88821,
+          "p100": 4.1565
+        },
+        "cpu_submit_ms": {
+          "p50": 3.663,
+          "p95": 3.89767,
+          "p99": 4.12312,
+          "p100": 5.82942
+        },
+        "host_reported_ms": {
+          "p50": 0.053,
+          "p95": 0.075,
+          "p99": 0.211,
+          "p100": 0.553
+        },
+        "fence_ms": null,
+        "fence_samples": 0,
+        "readback_ms": {
+          "p50": 0.53554,
+          "p95": 0.55754,
+          "p99": 0.58442,
+          "p100": 1.48096
+        },
+        "over_budget_cpu": 0,
+        "over_budget_cpu_submit": 0,
+        "overruns": [],
+        "frames_with_allocations": 2,
+        "heap_allocations": 41,
+        "peak_nodes": 69,
+        "native_source": "D3D12 WARP fence",
+        "native_samples": 117,
+        "native_encode_ms": {
+          "p50": 0.052,
+          "p95": 0.067,
+          "p99": 0.217,
+          "p100": 0.574
+        },
+        "native_wait_ms": {
+          "p50": 3.482,
+          "p95": 3.663,
+          "p99": 3.775,
+          "p100": 4.21
+        },
+        "name": "ListBox · 1k"
+      },
+      {
+        "workload": "table",
+        "scene": "table",
+        "size": "726x600",
+        "fps": 60,
+        "samples": 180,
+        "rendered": 117,
+        "idle": 63,
+        "cpu_ms": {
+          "p50": 0.10892,
+          "p95": 0.16475,
+          "p99": 0.19296,
+          "p100": 0.21008
+        },
+        "submit_ms": {
+          "p50": 3.42929,
+          "p95": 3.66083,
+          "p99": 3.87879,
+          "p100": 3.99175
+        },
+        "cpu_submit_ms": {
+          "p50": 3.54896,
+          "p95": 3.79567,
+          "p99": 4.015,
+          "p100": 4.08387
+        },
+        "host_reported_ms": {
+          "p50": 0.05,
+          "p95": 0.067,
+          "p99": 0.076,
+          "p100": 0.166
+        },
+        "fence_ms": null,
+        "fence_samples": 0,
+        "readback_ms": {
+          "p50": 0.54175,
+          "p95": 0.562,
+          "p99": 0.58017,
+          "p100": 1.27646
+        },
+        "over_budget_cpu": 0,
+        "over_budget_cpu_submit": 0,
+        "overruns": [],
+        "frames_with_allocations": 2,
+        "heap_allocations": 41,
+        "peak_nodes": 103,
+        "native_source": "D3D12 WARP fence",
+        "native_samples": 117,
+        "native_encode_ms": {
+          "p50": 0.047,
+          "p95": 0.061,
+          "p99": 0.064,
+          "p100": 0.202
+        },
+        "native_wait_ms": {
+          "p50": 3.437,
+          "p95": 3.706,
+          "p99": 3.817,
+          "p100": 3.835
+        },
+        "name": "Table · 1k"
+      },
+      {
+        "workload": "theme",
+        "scene": "overview",
+        "size": "1200x800",
+        "fps": 60,
+        "samples": 180,
+        "rendered": 174,
+        "idle": 6,
+        "cpu_ms": {
+          "p50": 0.10096,
+          "p95": 0.36517,
+          "p99": 0.3895,
+          "p100": 0.47325
+        },
+        "submit_ms": {
+          "p50": 4.7015,
+          "p95": 5.91825,
+          "p99": 7.53354,
+          "p100": 7.68283
+        },
+        "cpu_submit_ms": {
+          "p50": 4.94846,
+          "p95": 6.26867,
+          "p99": 7.90854,
+          "p100": 8.052
+        },
+        "host_reported_ms": {
+          "p50": 0.178,
+          "p95": 0.217,
+          "p99": 0.277,
+          "p100": 0.286
+        },
+        "fence_ms": null,
+        "fence_samples": 0,
+        "readback_ms": {
+          "p50": 1.09912,
+          "p95": 1.13712,
+          "p99": 1.17813,
+          "p100": 1.21992
+        },
+        "over_budget_cpu": 0,
+        "over_budget_cpu_submit": 0,
+        "overruns": [],
+        "frames_with_allocations": 0,
+        "heap_allocations": 0,
+        "peak_nodes": 161,
+        "native_source": "D3D12 WARP fence",
+        "native_samples": 174,
+        "native_encode_ms": {
+          "p50": 0.174,
+          "p95": 0.212,
+          "p99": 0.272,
+          "p100": 0.283
+        },
+        "native_wait_ms": {
+          "p50": 4.484,
+          "p95": 5.732,
+          "p99": 7.039,
+          "p100": 7.094
+        },
+        "name": "Theme swap"
+      },
+      {
+        "workload": "buttons",
+        "scene": "buttons",
+        "size": "1200x800",
+        "fps": 120,
+        "samples": 360,
+        "rendered": 348,
+        "idle": 12,
+        "cpu_ms": {
+          "p50": 0.27887,
+          "p95": 0.40346,
+          "p99": 0.48163,
+          "p100": 0.65171
+        },
+        "submit_ms": {
+          "p50": 1.58288,
+          "p95": 1.8055,
+          "p99": 3.32271,
+          "p100": 3.49463
+        },
+        "cpu_submit_ms": {
+          "p50": 1.86667,
+          "p95": 2.13296,
+          "p99": 3.80029,
+          "p100": 3.93546
+        },
+        "host_reported_ms": {
+          "p50": 0.126,
+          "p95": 0.149,
+          "p99": 0.176,
+          "p100": 0.241
+        },
+        "fence_ms": null,
+        "fence_samples": 0,
+        "readback_ms": {
+          "p50": 1.04254,
+          "p95": 1.09438,
+          "p99": 1.16333,
+          "p100": 1.31267
+        },
+        "over_budget_cpu": 0,
+        "over_budget_cpu_submit": 0,
+        "overruns": [],
+        "frames_with_allocations": 0,
+        "heap_allocations": 0,
+        "peak_nodes": 270,
+        "native_source": "D3D12 WARP fence",
+        "native_samples": 348,
+        "native_encode_ms": {
+          "p50": 0.124,
+          "p95": 0.159,
+          "p99": 0.183,
+          "p100": 0.212
+        },
+        "native_wait_ms": {
+          "p50": 1.413,
+          "p95": 1.655,
+          "p99": 3.14,
+          "p100": 3.193
+        },
+        "name": "Buttons"
+      },
+      {
+        "workload": "switch",
+        "scene": "focused:switch",
+        "size": "726x420",
+        "fps": 120,
+        "samples": 360,
+        "rendered": 344,
+        "idle": 16,
+        "cpu_ms": {
+          "p50": 0.02013,
+          "p95": 0.03017,
+          "p99": 0.04283,
+          "p100": 0.13096
+        },
+        "submit_ms": {
+          "p50": 0.35171,
+          "p95": 0.38083,
+          "p99": 0.39763,
+          "p100": 0.40104
+        },
+        "cpu_submit_ms": {
+          "p50": 0.37317,
+          "p95": 0.40308,
+          "p99": 0.41796,
+          "p100": 0.43667
+        },
+        "host_reported_ms": {
+          "p50": 0.034,
+          "p95": 0.04,
+          "p99": 0.047,
+          "p100": 0.054
+        },
+        "fence_ms": null,
+        "fence_samples": 0,
+        "readback_ms": {
+          "p50": 0.39208,
+          "p95": 0.40408,
+          "p99": 0.41808,
+          "p100": 0.43871
+        },
+        "over_budget_cpu": 0,
+        "over_budget_cpu_submit": 0,
+        "overruns": [],
+        "frames_with_allocations": 0,
+        "heap_allocations": 0,
+        "peak_nodes": 22,
+        "native_source": "D3D12 WARP fence",
+        "native_samples": 344,
+        "native_encode_ms": {
+          "p50": 0.036,
+          "p95": 0.042,
+          "p99": 0.057,
+          "p100": 0.066
+        },
+        "native_wait_ms": {
+          "p50": 0.298,
+          "p95": 0.338,
+          "p99": 0.369,
+          "p100": 0.463
+        },
+        "name": "Switch"
+      },
+      {
+        "workload": "tabs",
+        "scene": "focused:tabs",
+        "size": "726x420",
+        "fps": 120,
+        "samples": 360,
+        "rendered": 344,
+        "idle": 16,
+        "cpu_ms": {
+          "p50": 0.02108,
+          "p95": 0.04517,
+          "p99": 0.11321,
+          "p100": 0.83896
+        },
+        "submit_ms": {
+          "p50": 0.55788,
+          "p95": 0.61683,
+          "p99": 0.69054,
+          "p100": 0.73179
+        },
+        "cpu_submit_ms": {
+          "p50": 0.57983,
+          "p95": 0.66025,
+          "p99": 0.845,
+          "p100": 1.22229
+        },
+        "host_reported_ms": {
+          "p50": 0.035,
+          "p95": 0.042,
+          "p99": 0.047,
+          "p100": 0.081
+        },
+        "fence_ms": null,
+        "fence_samples": 0,
+        "readback_ms": {
+          "p50": 0.39208,
+          "p95": 0.40621,
+          "p99": 0.427,
+          "p100": 0.44471
+        },
+        "over_budget_cpu": 0,
+        "over_budget_cpu_submit": 0,
+        "overruns": [],
+        "frames_with_allocations": 1,
+        "heap_allocations": 2,
+        "peak_nodes": 20,
+        "native_source": "D3D12 WARP fence",
+        "native_samples": 344,
+        "native_encode_ms": {
+          "p50": 0.035,
+          "p95": 0.04,
+          "p99": 0.048,
+          "p100": 0.08
+        },
+        "native_wait_ms": {
+          "p50": 0.513,
+          "p95": 0.583,
+          "p99": 0.648,
+          "p100": 0.72
+        },
+        "name": "Tabs"
+      },
+      {
+        "workload": "overlays",
+        "scene": "overlays",
+        "size": "1200x800",
+        "fps": 120,
+        "samples": 360,
+        "rendered": 350,
+        "idle": 10,
+        "cpu_ms": {
+          "p50": 0.19096,
+          "p95": 0.27204,
+          "p99": 0.41867,
+          "p100": 0.64654
+        },
+        "submit_ms": {
+          "p50": 4.05962,
+          "p95": 5.04158,
+          "p99": 5.15775,
+          "p100": 6.62925
+        },
+        "cpu_submit_ms": {
+          "p50": 4.15279,
+          "p95": 5.24858,
+          "p99": 5.43075,
+          "p100": 6.89467
+        },
+        "host_reported_ms": {
+          "p50": 0.106,
+          "p95": 0.138,
+          "p99": 0.156,
+          "p100": 0.917
+        },
+        "fence_ms": null,
+        "fence_samples": 0,
+        "readback_ms": {
+          "p50": 1.08775,
+          "p95": 1.10925,
+          "p99": 1.12946,
+          "p100": 1.16846
+        },
+        "over_budget_cpu": 0,
+        "over_budget_cpu_submit": 0,
+        "overruns": [],
+        "frames_with_allocations": 4,
+        "heap_allocations": 23,
+        "peak_nodes": 159,
+        "native_source": "D3D12 WARP fence",
+        "native_samples": 350,
+        "native_encode_ms": {
+          "p50": 0.105,
+          "p95": 0.137,
+          "p99": 0.17,
+          "p100": 0.976
+        },
+        "native_wait_ms": {
+          "p50": 3.988,
+          "p95": 5.031,
+          "p99": 5.31,
+          "p100": 5.728
+        },
+        "name": "Overlays"
+      },
+      {
+        "workload": "accordion",
+        "scene": "focused:accordion",
+        "size": "726x420",
+        "fps": 120,
+        "samples": 360,
+        "rendered": 360,
+        "idle": 0,
+        "cpu_ms": {
+          "p50": 0.02071,
+          "p95": 0.03175,
+          "p99": 0.09983,
+          "p100": 0.26813
+        },
+        "submit_ms": {
+          "p50": 1.004,
+          "p95": 1.38917,
+          "p99": 1.45104,
+          "p100": 1.50733
+        },
+        "cpu_submit_ms": {
+          "p50": 1.03729,
+          "p95": 1.4115,
+          "p99": 1.47188,
+          "p100": 1.52862
+        },
+        "host_reported_ms": {
+          "p50": 0.046,
+          "p95": 0.054,
+          "p99": 0.066,
+          "p100": 0.105
+        },
+        "fence_ms": null,
+        "fence_samples": 0,
+        "readback_ms": {
+          "p50": 0.39437,
+          "p95": 0.41308,
+          "p99": 0.43308,
+          "p100": 0.94037
+        },
+        "over_budget_cpu": 0,
+        "over_budget_cpu_submit": 0,
+        "overruns": [],
+        "frames_with_allocations": 1,
+        "heap_allocations": 1,
+        "peak_nodes": 32,
+        "native_source": "D3D12 WARP fence",
+        "native_samples": 360,
+        "native_encode_ms": {
+          "p50": 0.046,
+          "p95": 0.055,
+          "p99": 0.063,
+          "p100": 0.072
+        },
+        "native_wait_ms": {
+          "p50": 0.945,
+          "p95": 1.326,
+          "p99": 1.391,
+          "p100": 1.398
+        },
+        "name": "Accordion"
+      },
+      {
+        "workload": "listbox",
+        "scene": "listbox",
+        "size": "726x600",
+        "fps": 120,
+        "samples": 360,
+        "rendered": 175,
+        "idle": 185,
+        "cpu_ms": {
+          "p50": 0.07396,
+          "p95": 0.12304,
+          "p99": 0.13596,
+          "p100": 0.15129
+        },
+        "submit_ms": {
+          "p50": 3.55225,
+          "p95": 3.73396,
+          "p99": 3.86454,
+          "p100": 4.50875
+        },
+        "cpu_submit_ms": {
+          "p50": 3.62492,
+          "p95": 3.80046,
+          "p99": 3.93104,
+          "p100": 4.61783
+        },
+        "host_reported_ms": {
+          "p50": 0.052,
+          "p95": 0.065,
+          "p99": 0.127,
+          "p100": 0.198
+        },
+        "fence_ms": null,
+        "fence_samples": 0,
+        "readback_ms": {
+          "p50": 0.53567,
+          "p95": 0.55371,
+          "p99": 0.69788,
+          "p100": 1.26533
+        },
+        "over_budget_cpu": 0,
+        "over_budget_cpu_submit": 0,
+        "overruns": [],
+        "frames_with_allocations": 1,
+        "heap_allocations": 1,
+        "peak_nodes": 69,
+        "native_source": "D3D12 WARP fence",
+        "native_samples": 175,
+        "native_encode_ms": {
+          "p50": 0.052,
+          "p95": 0.066,
+          "p99": 0.082,
+          "p100": 0.114
+        },
+        "native_wait_ms": {
+          "p50": 3.46,
+          "p95": 3.638,
+          "p99": 3.827,
+          "p100": 4.31
+        },
+        "name": "ListBox · 1k"
+      },
+      {
+        "workload": "table",
+        "scene": "table",
+        "size": "726x600",
+        "fps": 120,
+        "samples": 360,
+        "rendered": 175,
+        "idle": 185,
+        "cpu_ms": {
+          "p50": 0.08621,
+          "p95": 0.12342,
+          "p99": 0.17883,
+          "p100": 0.18546
+        },
+        "submit_ms": {
+          "p50": 3.46417,
+          "p95": 3.74542,
+          "p99": 3.91367,
+          "p100": 3.94871
+        },
+        "cpu_submit_ms": {
+          "p50": 3.57017,
+          "p95": 3.83729,
+          "p99": 4.02688,
+          "p100": 4.03129
+        },
+        "host_reported_ms": {
+          "p50": 0.047,
+          "p95": 0.059,
+          "p99": 0.084,
+          "p100": 0.097
+        },
+        "fence_ms": null,
+        "fence_samples": 0,
+        "readback_ms": {
+          "p50": 0.53496,
+          "p95": 0.55671,
+          "p99": 0.58929,
+          "p100": 1.34163
+        },
+        "over_budget_cpu": 0,
+        "over_budget_cpu_submit": 0,
+        "overruns": [],
+        "frames_with_allocations": 1,
+        "heap_allocations": 1,
+        "peak_nodes": 103,
+        "native_source": "D3D12 WARP fence",
+        "native_samples": 175,
+        "native_encode_ms": {
+          "p50": 0.048,
+          "p95": 0.061,
+          "p99": 0.079,
+          "p100": 0.097
+        },
+        "native_wait_ms": {
+          "p50": 3.348,
+          "p95": 3.666,
+          "p99": 3.809,
+          "p100": 3.847
+        },
+        "name": "Table · 1k"
+      },
+      {
+        "workload": "theme",
+        "scene": "overview",
+        "size": "1200x800",
+        "fps": 120,
+        "samples": 360,
+        "rendered": 348,
+        "idle": 12,
+        "cpu_ms": {
+          "p50": 0.09583,
+          "p95": 0.28992,
+          "p99": 0.39042,
+          "p100": 0.45217
+        },
+        "submit_ms": {
+          "p50": 4.66212,
+          "p95": 5.66258,
+          "p99": 7.48388,
+          "p100": 7.55412
+        },
+        "cpu_submit_ms": {
+          "p50": 4.85729,
+          "p95": 5.827,
+          "p99": 7.86692,
+          "p100": 7.93367
+        },
+        "host_reported_ms": {
+          "p50": 0.175,
+          "p95": 0.212,
+          "p99": 0.239,
+          "p100": 0.278
+        },
+        "fence_ms": null,
+        "fence_samples": 0,
+        "readback_ms": {
+          "p50": 1.09379,
+          "p95": 1.13646,
+          "p99": 1.15617,
+          "p100": 1.23633
+        },
+        "over_budget_cpu": 0,
+        "over_budget_cpu_submit": 0,
+        "overruns": [],
+        "frames_with_allocations": 0,
+        "heap_allocations": 0,
+        "peak_nodes": 161,
+        "native_source": "D3D12 WARP fence",
+        "native_samples": 348,
+        "native_encode_ms": {
+          "p50": 0.175,
+          "p95": 0.229,
+          "p99": 0.276,
+          "p100": 0.333
+        },
+        "native_wait_ms": {
+          "p50": 4.432,
+          "p95": 5.421,
+          "p99": 6.923,
+          "p100": 7.099
+        },
+        "name": "Theme swap"
+      }
+    ],
+    "totals": [
+      {
+        "fps": 60,
+        "rendered": 1281,
+        "idle": 159,
+        "cpu_ms": {
+          "p50": 0.09229,
+          "p95": 0.32592,
+          "p99": 0.49304,
+          "p100": 2.25621
+        },
+        "submit_ms": {
+          "p50": 1.62387,
+          "p95": 5.51863,
+          "p99": 5.88329,
+          "p100": 7.68283
+        },
+        "cpu_submit_ms": {
+          "p50": 1.91017,
+          "p95": 5.63138,
+          "p99": 6.15517,
+          "p100": 8.052
+        },
+        "over_budget_cpu": 0,
+        "over_budget_cpu_submit": 0
+      },
+      {
+        "fps": 120,
+        "rendered": 2444,
+        "idle": 436,
+        "cpu_ms": {
+          "p50": 0.07583,
+          "p95": 0.29196,
+          "p99": 0.40058,
+          "p100": 0.83896
+        },
+        "submit_ms": {
+          "p50": 1.40892,
+          "p95": 5.4995,
+          "p99": 5.62863,
+          "p100": 7.55412
+        },
+        "cpu_submit_ms": {
+          "p50": 1.62283,
+          "p95": 5.59488,
+          "p99": 5.78808,
+          "p100": 7.93367
+        },
+        "over_budget_cpu": 0,
+        "over_budget_cpu_submit": 0
+      }
+    ],
+    "comparison": [
+      {
+        "workload": "Buttons",
+        "fps": 60,
+        "stock": {
+          "p50": 29.12187,
+          "p95": 29.84896,
+          "p99": 30.77483,
+          "p100": 33.41492
+        },
+        "release": {
+          "p50": 1.90417,
+          "p95": 3.65037,
+          "p99": 3.90783,
+          "p100": 3.95171
+        },
+        "before_misses": 174,
+        "after_misses": 0
+      },
+      {
+        "workload": "Switch",
+        "fps": 60,
+        "stock": {
+          "p50": 4.21829,
+          "p95": 4.393,
+          "p99": 5.7265,
+          "p100": 6.87104
+        },
+        "release": {
+          "p50": 0.35813,
+          "p95": 0.40875,
+          "p99": 0.45717,
+          "p100": 0.46158
+        },
+        "before_misses": 0,
+        "after_misses": 0
+      },
+      {
+        "workload": "Tabs",
+        "fps": 60,
+        "stock": {
+          "p50": 4.41842,
+          "p95": 4.64596,
+          "p99": 5.56025,
+          "p100": 6.19925
+        },
+        "release": {
+          "p50": 0.5835,
+          "p95": 0.72821,
+          "p99": 1.25458,
+          "p100": 1.58025
+        },
+        "before_misses": 0,
+        "after_misses": 0
+      },
+      {
+        "workload": "Overlays",
+        "fps": 60,
+        "stock": {
+          "p50": 45.31633,
+          "p95": 47.57958,
+          "p99": 48.01383,
+          "p100": 48.11675
+        },
+        "release": {
+          "p50": 4.19625,
+          "p95": 5.58333,
+          "p99": 6.15517,
+          "p100": 7.62858
+        },
+        "before_misses": 175,
+        "after_misses": 0
+      },
+      {
+        "workload": "Accordion",
+        "fps": 60,
+        "stock": {
+          "p50": 6.68942,
+          "p95": 6.99242,
+          "p99": 7.24642,
+          "p100": 8.65492
+        },
+        "release": {
+          "p50": 1.08333,
+          "p95": 1.45896,
+          "p99": 1.53825,
+          "p100": 1.55462
+        },
+        "before_misses": 0,
+        "after_misses": 0
+      },
+      {
+        "workload": "ListBox · 1k",
+        "fps": 60,
+        "stock": {
+          "p50": 20.56625,
+          "p95": 21.185,
+          "p99": 22.60325,
+          "p100": 23.31796
+        },
+        "release": {
+          "p50": 3.663,
+          "p95": 3.89767,
+          "p99": 4.12312,
+          "p100": 5.82942
+        },
+        "before_misses": 117,
+        "after_misses": 0
+      },
+      {
+        "workload": "Table · 1k",
+        "fps": 60,
+        "stock": {
+          "p50": 21.46542,
+          "p95": 22.08817,
+          "p99": 23.433,
+          "p100": 24.23108
+        },
+        "release": {
+          "p50": 3.54896,
+          "p95": 3.79567,
+          "p99": 4.015,
+          "p100": 4.08387
+        },
+        "before_misses": 117,
+        "after_misses": 0
+      },
+      {
+        "workload": "Theme swap",
+        "fps": 60,
+        "stock": {
+          "p50": 26.25033,
+          "p95": 29.02175,
+          "p99": 32.02767,
+          "p100": 33.30604
+        },
+        "release": {
+          "p50": 4.94846,
+          "p95": 6.26867,
+          "p99": 7.90854,
+          "p100": 8.052
+        },
+        "before_misses": 174,
+        "after_misses": 0
+      },
+      {
+        "workload": "Buttons",
+        "fps": 120,
+        "stock": {
+          "p50": 28.83375,
+          "p95": 29.46529,
+          "p99": 30.38729,
+          "p100": 38.17088
+        },
+        "release": {
+          "p50": 1.86667,
+          "p95": 2.13296,
+          "p99": 3.80029,
+          "p100": 3.93546
+        },
+        "before_misses": 348,
+        "after_misses": 0
+      },
+      {
+        "workload": "Switch",
+        "fps": 120,
+        "stock": {
+          "p50": 4.23167,
+          "p95": 4.44975,
+          "p99": 4.70354,
+          "p100": 5.03496
+        },
+        "release": {
+          "p50": 0.37317,
+          "p95": 0.40308,
+          "p99": 0.41796,
+          "p100": 0.43667
+        },
+        "before_misses": 0,
+        "after_misses": 0
+      },
+      {
+        "workload": "Tabs",
+        "fps": 120,
+        "stock": {
+          "p50": 4.41679,
+          "p95": 4.59308,
+          "p99": 4.72875,
+          "p100": 4.93642
+        },
+        "release": {
+          "p50": 0.57983,
+          "p95": 0.66025,
+          "p99": 0.845,
+          "p100": 1.22229
+        },
+        "before_misses": 0,
+        "after_misses": 0
+      },
+      {
+        "workload": "Overlays",
+        "fps": 120,
+        "stock": {
+          "p50": 45.1455,
+          "p95": 65.13992,
+          "p99": 91.01158,
+          "p100": 106.39833
+        },
+        "release": {
+          "p50": 4.15279,
+          "p95": 5.24858,
+          "p99": 5.43075,
+          "p100": 6.89467
+        },
+        "before_misses": 350,
+        "after_misses": 0
+      },
+      {
+        "workload": "Accordion",
+        "fps": 120,
+        "stock": {
+          "p50": 6.66263,
+          "p95": 6.92358,
+          "p99": 7.15529,
+          "p100": 7.54421
+        },
+        "release": {
+          "p50": 1.03729,
+          "p95": 1.4115,
+          "p99": 1.47188,
+          "p100": 1.52862
+        },
+        "before_misses": 0,
+        "after_misses": 0
+      },
+      {
+        "workload": "ListBox · 1k",
+        "fps": 120,
+        "stock": {
+          "p50": 20.52342,
+          "p95": 20.94146,
+          "p99": 21.47125,
+          "p100": 21.64833
+        },
+        "release": {
+          "p50": 3.62492,
+          "p95": 3.80046,
+          "p99": 3.93104,
+          "p100": 4.61783
+        },
+        "before_misses": 175,
+        "after_misses": 0
+      },
+      {
+        "workload": "Table · 1k",
+        "fps": 120,
+        "stock": {
+          "p50": 21.15017,
+          "p95": 21.73117,
+          "p99": 22.19333,
+          "p100": 22.32637
+        },
+        "release": {
+          "p50": 3.57017,
+          "p95": 3.83729,
+          "p99": 4.02688,
+          "p100": 4.03129
+        },
+        "before_misses": 175,
+        "after_misses": 0
+      },
+      {
+        "workload": "Theme swap",
+        "fps": 120,
+        "stock": {
+          "p50": 25.40483,
+          "p95": 27.39783,
+          "p99": 28.18833,
+          "p100": 29.2175
+        },
+        "release": {
+          "p50": 4.85729,
+          "p95": 5.827,
+          "p99": 7.86692,
+          "p100": 7.93367
+        },
+        "before_misses": 348,
+        "after_misses": 0
+      }
+    ]
+  },
+  {
+    "id": "linux",
+    "name": "Ubuntu ARM64",
+    "backend": "Vulkan · llvmpipe · SwiftVM",
+    "pickers": [
+      {
+        "name": "ListBox",
+        "rows": 50,
+        "min": 14.406,
+        "median": 14.681,
+        "max": 14.764,
+        "allocations": 0.0,
+        "heap": 3967432,
+        "rss": 7995392,
+        "process_allocations": 394,
+        "live": 0,
+        "argument_cache": 0,
+        "heap_source": "Blood live heap",
+        "direct": {
+          "runs": 11,
+          "min_us": 27.167,
+          "median_us": 27.686,
+          "max_us": 28.9,
+          "peak_rss_bytes": 7270400,
+          "allocations": 0,
+          "allocated_bytes": 0
+        },
+        "memo": {
+          "runs": 11,
+          "min_us": 13.867,
+          "median_us": 14.086,
+          "max_us": 16.383,
+          "peak_rss_bytes": 7270400,
+          "allocations": 0,
+          "allocated_bytes": 0
+        }
+      },
+      {
+        "name": "ListBox",
+        "rows": 200,
+        "min": 14.095,
+        "median": 14.479,
+        "max": 14.615,
+        "allocations": 0.0,
+        "heap": 4020880,
+        "rss": 8126464,
+        "process_allocations": 549,
+        "live": 0,
+        "argument_cache": 0,
+        "heap_source": "Blood live heap",
+        "direct": {
+          "runs": 11,
+          "min_us": 26.633,
+          "median_us": 27.427,
+          "max_us": 29.808,
+          "peak_rss_bytes": 7360512,
+          "allocations": 0,
+          "allocated_bytes": 0
+        },
+        "memo": {
+          "runs": 11,
+          "min_us": 13.939,
+          "median_us": 14.355,
+          "max_us": 14.815,
+          "peak_rss_bytes": 7360512,
+          "allocations": 0,
+          "allocated_bytes": 0
+        }
+      },
+      {
+        "name": "ListBox",
+        "rows": 1000,
+        "min": 13.953,
+        "median": 14.456,
+        "max": 14.845,
+        "allocations": 0.0,
+        "heap": 4287772,
+        "rss": 8257536,
+        "process_allocations": 1354,
+        "live": 0,
+        "argument_cache": 0,
+        "heap_source": "Blood live heap",
+        "direct": {
+          "runs": 11,
+          "min_us": 27.524,
+          "median_us": 27.808,
+          "max_us": 29.561,
+          "peak_rss_bytes": 7626752,
+          "allocations": 0,
+          "allocated_bytes": 0
+        },
+        "memo": {
+          "runs": 11,
+          "min_us": 13.862,
+          "median_us": 14.152,
+          "max_us": 14.812,
+          "peak_rss_bytes": 7622656,
+          "allocations": 0,
+          "allocated_bytes": 0
+        }
+      },
+      {
+        "name": "Table",
+        "rows": 50,
+        "min": 19.001,
+        "median": 19.247,
+        "max": 19.558,
+        "allocations": 0.0,
+        "heap": 3946296,
+        "rss": 7995392,
+        "process_allocations": 365,
+        "live": 0,
+        "argument_cache": 0,
+        "heap_source": "Blood live heap",
+        "direct": {
+          "runs": 11,
+          "min_us": 25.642,
+          "median_us": 26.404,
+          "max_us": 27.176,
+          "peak_rss_bytes": 7270400,
+          "allocations": 0,
+          "allocated_bytes": 0
+        },
+        "memo": {
+          "runs": 11,
+          "min_us": 17.842,
+          "median_us": 18.578,
+          "max_us": 20.057,
+          "peak_rss_bytes": 7270400,
+          "allocations": 0,
+          "allocated_bytes": 0
+        }
+      },
+      {
+        "name": "Table",
+        "rows": 200,
+        "min": 18.56,
+        "median": 19.2,
+        "max": 19.47,
+        "allocations": 0.0,
+        "heap": 3999744,
+        "rss": 7995392,
+        "process_allocations": 520,
+        "live": 0,
+        "argument_cache": 0,
+        "heap_source": "Blood live heap",
+        "direct": {
+          "runs": 11,
+          "min_us": 25.475,
+          "median_us": 26.268,
+          "max_us": 27.686,
+          "peak_rss_bytes": 7385088,
+          "allocations": 0,
+          "allocated_bytes": 0
+        },
+        "memo": {
+          "runs": 11,
+          "min_us": 18.536,
+          "median_us": 18.848,
+          "max_us": 20.683,
+          "peak_rss_bytes": 7385088,
+          "allocations": 0,
+          "allocated_bytes": 0
+        }
+      },
+      {
+        "name": "Table",
+        "rows": 1000,
+        "min": 18.81,
+        "median": 19.308,
+        "max": 19.498,
+        "allocations": 0.0,
+        "heap": 4266636,
+        "rss": 8257536,
+        "process_allocations": 1325,
+        "live": 0,
+        "argument_cache": 0,
+        "heap_source": "Blood live heap",
+        "direct": {
+          "runs": 11,
+          "min_us": 26.085,
+          "median_us": 26.244,
+          "max_us": 27.767,
+          "peak_rss_bytes": 7639040,
+          "allocations": 0,
+          "allocated_bytes": 0
+        },
+        "memo": {
+          "runs": 11,
+          "min_us": 18.497,
+          "median_us": 18.761,
+          "max_us": 19.617,
+          "peak_rss_bytes": 7634944,
+          "allocations": 0,
+          "allocated_bytes": 0
+        }
+      },
+      {
+        "name": "Select",
+        "rows": 50,
+        "min": 21.076,
+        "median": 21.554,
+        "max": 22.146,
+        "allocations": 0.0,
+        "heap": 3979376,
+        "rss": 7995392,
+        "process_allocations": 400,
+        "live": 0,
+        "argument_cache": 0,
+        "heap_source": "Blood live heap",
+        "direct": {
+          "runs": 11,
+          "min_us": 34.696,
+          "median_us": 35.622,
+          "max_us": 37.889,
+          "peak_rss_bytes": 7282688,
+          "allocations": 0,
+          "allocated_bytes": 0
+        },
+        "memo": {
+          "runs": 11,
+          "min_us": 20.333,
+          "median_us": 21.064,
+          "max_us": 22.274,
+          "peak_rss_bytes": 7278592,
+          "allocations": 0,
+          "allocated_bytes": 0
+        }
+      },
+      {
+        "name": "Select",
+        "rows": 200,
+        "min": 20.583,
+        "median": 21.059,
+        "max": 21.279,
+        "allocations": 0.0,
+        "heap": 4032752,
+        "rss": 8126464,
+        "process_allocations": 555,
+        "live": 0,
+        "argument_cache": 0,
+        "heap_source": "Blood live heap",
+        "direct": {
+          "runs": 11,
+          "min_us": 35.22,
+          "median_us": 35.695,
+          "max_us": 36.496,
+          "peak_rss_bytes": 7397376,
+          "allocations": 0,
+          "allocated_bytes": 0
+        },
+        "memo": {
+          "runs": 11,
+          "min_us": 20.685,
+          "median_us": 21.083,
+          "max_us": 22.148,
+          "peak_rss_bytes": 7393280,
+          "allocations": 0,
+          "allocated_bytes": 0
+        }
+      },
+      {
+        "name": "Select",
+        "rows": 1000,
+        "min": 20.479,
+        "median": 20.773,
+        "max": 21.168,
+        "allocations": 0.0,
+        "heap": 4300108,
+        "rss": 8388608,
+        "process_allocations": 1360,
+        "live": 0,
+        "argument_cache": 0,
+        "heap_source": "Blood live heap",
+        "direct": {
+          "runs": 11,
+          "min_us": 35.031,
+          "median_us": 35.541,
+          "max_us": 36.213,
+          "peak_rss_bytes": 7651328,
+          "allocations": 0,
+          "allocated_bytes": 0
+        },
+        "memo": {
+          "runs": 11,
+          "min_us": 20.134,
+          "median_us": 20.797,
+          "max_us": 22.126,
+          "peak_rss_bytes": 7651328,
+          "allocations": 0,
+          "allocated_bytes": 0
+        }
+      },
+      {
+        "name": "Autocomplete",
+        "rows": 50,
+        "min": 20.479,
+        "median": 20.614,
+        "max": 20.884,
+        "allocations": 0.0,
+        "heap": 3981920,
+        "rss": 7995392,
+        "process_allocations": 403,
+        "live": 0,
+        "argument_cache": 0,
+        "heap_source": "Blood live heap",
+        "direct": {
+          "runs": 11,
+          "min_us": 35.292,
+          "median_us": 36.115,
+          "max_us": 39.301,
+          "peak_rss_bytes": 7282688,
+          "allocations": 0,
+          "allocated_bytes": 0
+        },
+        "memo": {
+          "runs": 11,
+          "min_us": 20.839,
+          "median_us": 21.337,
+          "max_us": 22.339,
+          "peak_rss_bytes": 7282688,
+          "allocations": 0,
+          "allocated_bytes": 0
+        }
+      },
+      {
+        "name": "Autocomplete",
+        "rows": 200,
+        "min": 20.381,
+        "median": 20.752,
+        "max": 21.508,
+        "allocations": 0.0,
+        "heap": 4035336,
+        "rss": 8126464,
+        "process_allocations": 558,
+        "live": 0,
+        "argument_cache": 0,
+        "heap_source": "Blood live heap",
+        "direct": {
+          "runs": 11,
+          "min_us": 36.041,
+          "median_us": 36.67,
+          "max_us": 38.556,
+          "peak_rss_bytes": 7397376,
+          "allocations": 0,
+          "allocated_bytes": 0
+        },
+        "memo": {
+          "runs": 11,
+          "min_us": 20.572,
+          "median_us": 21.463,
+          "max_us": 22.929,
+          "peak_rss_bytes": 7397376,
+          "allocations": 0,
+          "allocated_bytes": 0
+        }
+      },
+      {
+        "name": "Autocomplete",
+        "rows": 1000,
+        "min": 20.231,
+        "median": 20.801,
+        "max": 21.663,
+        "allocations": 0.0,
+        "heap": 4301740,
+        "rss": 8388608,
+        "process_allocations": 1363,
+        "live": 0,
+        "argument_cache": 0,
+        "heap_source": "Blood live heap",
+        "direct": {
+          "runs": 11,
+          "min_us": 34.979,
+          "median_us": 36.278,
+          "max_us": 38.174,
+          "peak_rss_bytes": 7651328,
+          "allocations": 0,
+          "allocated_bytes": 0
+        },
+        "memo": {
+          "runs": 11,
+          "min_us": 20.696,
+          "median_us": 21.541,
+          "max_us": 22.542,
+          "peak_rss_bytes": 7651328,
+          "allocations": 0,
+          "allocated_bytes": 0
+        }
+      },
+      {
+        "name": "ComboBox",
+        "rows": 50,
+        "min": 20.315,
+        "median": 20.673,
+        "max": 21.573,
+        "allocations": 0.0,
+        "heap": 3982120,
+        "rss": 7995392,
+        "process_allocations": 403,
+        "live": 0,
+        "argument_cache": 0,
+        "heap_source": "Blood live heap",
+        "direct": {
+          "runs": 11,
+          "min_us": 35.527,
+          "median_us": 35.907,
+          "max_us": 38.007,
+          "peak_rss_bytes": 7282688,
+          "allocations": 0,
+          "allocated_bytes": 0
+        },
+        "memo": {
+          "runs": 11,
+          "min_us": 21.103,
+          "median_us": 21.322,
+          "max_us": 23.235,
+          "peak_rss_bytes": 7282688,
+          "allocations": 0,
+          "allocated_bytes": 0
+        }
+      },
+      {
+        "name": "ComboBox",
+        "rows": 200,
+        "min": 20.16,
+        "median": 20.409,
+        "max": 20.689,
+        "allocations": 0.0,
+        "heap": 4034848,
+        "rss": 7995392,
+        "process_allocations": 558,
+        "live": 0,
+        "argument_cache": 0,
+        "heap_source": "Blood live heap",
+        "direct": {
+          "runs": 11,
+          "min_us": 34.757,
+          "median_us": 36.207,
+          "max_us": 37.439,
+          "peak_rss_bytes": 7397376,
+          "allocations": 0,
+          "allocated_bytes": 0
+        },
+        "memo": {
+          "runs": 11,
+          "min_us": 20.363,
+          "median_us": 21.434,
+          "max_us": 22.515,
+          "peak_rss_bytes": 7397376,
+          "allocations": 0,
+          "allocated_bytes": 0
+        }
+      },
+      {
+        "name": "ComboBox",
+        "rows": 1000,
+        "min": 20.292,
+        "median": 20.532,
+        "max": 20.8,
+        "allocations": 0.0,
+        "heap": 4302260,
+        "rss": 8388608,
+        "process_allocations": 1363,
+        "live": 0,
+        "argument_cache": 0,
+        "heap_source": "Blood live heap",
+        "direct": {
+          "runs": 11,
+          "min_us": 34.876,
+          "median_us": 36.494,
+          "max_us": 38.24,
+          "peak_rss_bytes": 7651328,
+          "allocations": 0,
+          "allocated_bytes": 0
+        },
+        "memo": {
+          "runs": 11,
+          "min_us": 20.359,
+          "median_us": 21.49,
+          "max_us": 24.28,
+          "peak_rss_bytes": 7651328,
+          "allocations": 0,
+          "allocated_bytes": 0
+        }
+      },
+      {
+        "name": "CommandPalette",
+        "rows": 50,
+        "min": 18.762,
+        "median": 18.946,
+        "max": 18.975,
+        "allocations": 0.0,
+        "heap": 3976400,
+        "rss": 7864320,
+        "process_allocations": 389,
+        "live": 0,
+        "argument_cache": 0,
+        "heap_source": "Blood live heap",
+        "direct": {
+          "runs": 11,
+          "min_us": 22.574,
+          "median_us": 23.136,
+          "max_us": 23.724,
+          "peak_rss_bytes": 7270400,
+          "allocations": 0,
+          "allocated_bytes": 0
+        },
+        "memo": {
+          "runs": 11,
+          "min_us": 18.124,
+          "median_us": 18.871,
+          "max_us": 20.417,
+          "peak_rss_bytes": 7270400,
+          "allocations": 0,
+          "allocated_bytes": 0
+        }
+      },
+      {
+        "name": "CommandPalette",
+        "rows": 200,
+        "min": 18.397,
+        "median": 18.584,
+        "max": 18.837,
+        "allocations": 0.0,
+        "heap": 4029608,
+        "rss": 7995392,
+        "process_allocations": 544,
+        "live": 0,
+        "argument_cache": 0,
+        "heap_source": "Blood live heap",
+        "direct": {
+          "runs": 11,
+          "min_us": 22.722,
+          "median_us": 23.122,
+          "max_us": 23.997,
+          "peak_rss_bytes": 7380992,
+          "allocations": 0,
+          "allocated_bytes": 0
+        },
+        "memo": {
+          "runs": 11,
+          "min_us": 18.25,
+          "median_us": 18.967,
+          "max_us": 19.153,
+          "peak_rss_bytes": 7380992,
+          "allocations": 0,
+          "allocated_bytes": 0
+        }
+      },
+      {
+        "name": "CommandPalette",
+        "rows": 1000,
+        "min": 18.287,
+        "median": 18.651,
+        "max": 18.968,
+        "allocations": 0.0,
+        "heap": 4296604,
+        "rss": 8388608,
+        "process_allocations": 1349,
+        "live": 0,
+        "argument_cache": 0,
+        "heap_source": "Blood live heap",
+        "direct": {
+          "runs": 11,
+          "min_us": 22.514,
+          "median_us": 23.518,
+          "max_us": 24.939,
+          "peak_rss_bytes": 7626752,
+          "allocations": 0,
+          "allocated_bytes": 0
+        },
+        "memo": {
+          "runs": 11,
+          "min_us": 18.59,
+          "median_us": 18.996,
+          "max_us": 20.315,
+          "peak_rss_bytes": 7626752,
+          "allocations": 0,
+          "allocated_bytes": 0
+        }
+      }
+    ],
+    "frames": [
+      {
+        "workload": "buttons",
+        "scene": "buttons",
+        "size": "1200x800",
+        "fps": 60,
+        "samples": 180,
+        "rendered": 174,
+        "idle": 6,
+        "cpu_ms": {
+          "p50": 0.17121,
+          "p95": 0.25355,
+          "p99": 0.30021,
+          "p100": 0.30588
+        },
+        "submit_ms": {
+          "p50": 2.9567,
+          "p95": 3.1522,
+          "p99": 3.2457,
+          "p100": 3.26987
+        },
+        "cpu_submit_ms": {
+          "p50": 3.13799,
+          "p95": 3.39416,
+          "p99": 3.48241,
+          "p100": 3.49533
+        },
+        "host_reported_ms": {
+          "p50": 0.027,
+          "p95": 0.045,
+          "p99": 0.056,
+          "p100": 0.07
+        },
+        "fence_ms": null,
+        "fence_samples": 0,
+        "readback_ms": {
+          "p50": 0.49184,
+          "p95": 0.53696,
+          "p99": 0.60563,
+          "p100": 0.64226
+        },
+        "over_budget_cpu": 0,
+        "over_budget_cpu_submit": 0,
+        "overruns": [],
+        "frames_with_allocations": 0,
+        "heap_allocations": 0,
+        "peak_nodes": 270,
+        "native_source": "wgpu-native blocking device poll",
+        "native_samples": 174,
+        "native_encode_ms": {
+          "p50": 0.027,
+          "p95": 0.04,
+          "p99": 0.046,
+          "p100": 0.051
+        },
+        "native_wait_ms": {
+          "p50": 2.874,
+          "p95": 3.011,
+          "p99": 3.089,
+          "p100": 3.138
+        },
+        "name": "Buttons"
+      },
+      {
+        "workload": "switch",
+        "scene": "focused:switch",
+        "size": "726x420",
+        "fps": 60,
+        "samples": 180,
+        "rendered": 172,
+        "idle": 8,
+        "cpu_ms": {
+          "p50": 0.01204,
+          "p95": 0.02142,
+          "p99": 0.03467,
+          "p100": 0.03717
+        },
+        "submit_ms": {
+          "p50": 0.5268,
+          "p95": 0.5743,
+          "p99": 0.60521,
+          "p100": 0.6338
+        },
+        "cpu_submit_ms": {
+          "p50": 0.54101,
+          "p95": 0.59413,
+          "p99": 0.62059,
+          "p100": 0.64838
+        },
+        "host_reported_ms": {
+          "p50": 0.014,
+          "p95": 0.022,
+          "p99": 0.028,
+          "p100": 0.029
+        },
+        "fence_ms": null,
+        "fence_samples": 0,
+        "readback_ms": {
+          "p50": 0.184,
+          "p95": 0.20392,
+          "p99": 0.21009,
+          "p100": 0.21421
+        },
+        "over_budget_cpu": 0,
+        "over_budget_cpu_submit": 0,
+        "overruns": [],
+        "frames_with_allocations": 0,
+        "heap_allocations": 0,
+        "peak_nodes": 22,
+        "native_source": "wgpu-native blocking device poll",
+        "native_samples": 172,
+        "native_encode_ms": {
+          "p50": 0.013,
+          "p95": 0.019,
+          "p99": 0.029,
+          "p100": 0.035
+        },
+        "native_wait_ms": {
+          "p50": 0.506,
+          "p95": 0.539,
+          "p99": 0.59,
+          "p100": 0.606
+        },
+        "name": "Switch"
+      },
+      {
+        "workload": "tabs",
+        "scene": "focused:tabs",
+        "size": "726x420",
+        "fps": 60,
+        "samples": 180,
+        "rendered": 172,
+        "idle": 8,
+        "cpu_ms": {
+          "p50": 0.01217,
+          "p95": 0.02604,
+          "p99": 0.04292,
+          "p100": 0.04742
+        },
+        "submit_ms": {
+          "p50": 0.5583,
+          "p95": 0.59967,
+          "p99": 0.63559,
+          "p100": 0.67226
+        },
+        "cpu_submit_ms": {
+          "p50": 0.57313,
+          "p95": 0.61684,
+          "p99": 0.67851,
+          "p100": 0.71967
+        },
+        "host_reported_ms": {
+          "p50": 0.014,
+          "p95": 0.022,
+          "p99": 0.025,
+          "p100": 0.026
+        },
+        "fence_ms": null,
+        "fence_samples": 0,
+        "readback_ms": {
+          "p50": 0.18333,
+          "p95": 0.20396,
+          "p99": 0.21296,
+          "p100": 0.21521
+        },
+        "over_budget_cpu": 0,
+        "over_budget_cpu_submit": 0,
+        "overruns": [],
+        "frames_with_allocations": 1,
+        "heap_allocations": 2,
+        "peak_nodes": 20,
+        "native_source": "wgpu-native blocking device poll",
+        "native_samples": 172,
+        "native_encode_ms": {
+          "p50": 0.014,
+          "p95": 0.021,
+          "p99": 0.03,
+          "p100": 0.031
+        },
+        "native_wait_ms": {
+          "p50": 0.538,
+          "p95": 0.581,
+          "p99": 0.615,
+          "p100": 0.628
+        },
+        "name": "Tabs"
+      },
+      {
+        "workload": "overlays",
+        "scene": "overlays",
+        "size": "1200x800",
+        "fps": 60,
+        "samples": 180,
+        "rendered": 175,
+        "idle": 5,
+        "cpu_ms": {
+          "p50": 0.12579,
+          "p95": 0.18454,
+          "p99": 0.26909,
+          "p100": 0.52309
+        },
+        "submit_ms": {
+          "p50": 4.50293,
+          "p95": 5.15206,
+          "p99": 6.10061,
+          "p100": 6.25582
+        },
+        "cpu_submit_ms": {
+          "p50": 4.6653,
+          "p95": 5.31556,
+          "p99": 6.23261,
+          "p100": 6.52491
+        },
+        "host_reported_ms": {
+          "p50": 0.025,
+          "p95": 0.037,
+          "p99": 0.042,
+          "p100": 0.044
+        },
+        "fence_ms": null,
+        "fence_samples": 0,
+        "readback_ms": {
+          "p50": 0.4945,
+          "p95": 0.53842,
+          "p99": 0.58667,
+          "p100": 0.61992
+        },
+        "over_budget_cpu": 0,
+        "over_budget_cpu_submit": 0,
+        "overruns": [],
+        "frames_with_allocations": 3,
+        "heap_allocations": 16,
+        "peak_nodes": 159,
+        "native_source": "wgpu-native blocking device poll",
+        "native_samples": 175,
+        "native_encode_ms": {
+          "p50": 0.026,
+          "p95": 0.04,
+          "p99": 0.05,
+          "p100": 0.081
+        },
+        "native_wait_ms": {
+          "p50": 4.503,
+          "p95": 5.202,
+          "p99": 5.689,
+          "p100": 6.063
+        },
+        "name": "Overlays"
+      },
+      {
+        "workload": "accordion",
+        "scene": "focused:accordion",
+        "size": "726x420",
+        "fps": 60,
+        "samples": 180,
+        "rendered": 180,
+        "idle": 0,
+        "cpu_ms": {
+          "p50": 0.0105,
+          "p95": 0.02329,
+          "p99": 0.07958,
+          "p100": 0.11063
+        },
+        "submit_ms": {
+          "p50": 0.75438,
+          "p95": 0.80468,
+          "p99": 0.83722,
+          "p100": 0.87709
+        },
+        "cpu_submit_ms": {
+          "p50": 0.76718,
+          "p95": 0.82409,
+          "p99": 0.8938,
+          "p100": 0.9153
+        },
+        "host_reported_ms": {
+          "p50": 0.014,
+          "p95": 0.022,
+          "p99": 0.029,
+          "p100": 0.03
+        },
+        "fence_ms": null,
+        "fence_samples": 0,
+        "readback_ms": {
+          "p50": 0.18392,
+          "p95": 0.20546,
+          "p99": 0.23696,
+          "p100": 0.44042
+        },
+        "over_budget_cpu": 0,
+        "over_budget_cpu_submit": 0,
+        "overruns": [],
+        "frames_with_allocations": 0,
+        "heap_allocations": 0,
+        "peak_nodes": 32,
+        "native_source": "wgpu-native blocking device poll",
+        "native_samples": 180,
+        "native_encode_ms": {
+          "p50": 0.014,
+          "p95": 0.024,
+          "p99": 0.027,
+          "p100": 0.03
+        },
+        "native_wait_ms": {
+          "p50": 0.731,
+          "p95": 0.792,
+          "p99": 0.923,
+          "p100": 0.94
+        },
+        "name": "Accordion"
+      },
+      {
+        "workload": "listbox",
+        "scene": "listbox",
+        "size": "726x600",
+        "fps": 60,
+        "samples": 180,
+        "rendered": 117,
+        "idle": 63,
+        "cpu_ms": {
+          "p50": 0.05208,
+          "p95": 0.06979,
+          "p99": 0.09638,
+          "p100": 0.0975
+        },
+        "submit_ms": {
+          "p50": 1.87581,
+          "p95": 1.99886,
+          "p99": 2.02727,
+          "p100": 2.02827
+        },
+        "cpu_submit_ms": {
+          "p50": 1.92706,
+          "p95": 2.03877,
+          "p99": 2.06536,
+          "p100": 2.06686
+        },
+        "host_reported_ms": {
+          "p50": 0.016,
+          "p95": 0.027,
+          "p99": 0.034,
+          "p100": 0.035
+        },
+        "fence_ms": null,
+        "fence_samples": 0,
+        "readback_ms": {
+          "p50": 0.24296,
+          "p95": 0.30734,
+          "p99": 0.374,
+          "p100": 0.60326
+        },
+        "over_budget_cpu": 0,
+        "over_budget_cpu_submit": 0,
+        "overruns": [],
+        "frames_with_allocations": 1,
+        "heap_allocations": 40,
+        "peak_nodes": 69,
+        "native_source": "wgpu-native blocking device poll",
+        "native_samples": 117,
+        "native_encode_ms": {
+          "p50": 0.017,
+          "p95": 0.026,
+          "p99": 0.035,
+          "p100": 0.036
+        },
+        "native_wait_ms": {
+          "p50": 1.843,
+          "p95": 1.971,
+          "p99": 2.007,
+          "p100": 2.036
+        },
+        "name": "ListBox · 1k"
+      },
+      {
+        "workload": "table",
+        "scene": "table",
+        "size": "726x600",
+        "fps": 60,
+        "samples": 180,
+        "rendered": 117,
+        "idle": 63,
+        "cpu_ms": {
+          "p50": 0.05183,
+          "p95": 0.06446,
+          "p99": 0.08308,
+          "p100": 0.10733
+        },
+        "submit_ms": {
+          "p50": 1.88931,
+          "p95": 2.00248,
+          "p99": 2.04852,
+          "p100": 2.07386
+        },
+        "cpu_submit_ms": {
+          "p50": 1.94148,
+          "p95": 2.06002,
+          "p99": 2.0954,
+          "p100": 2.12165
+        },
+        "host_reported_ms": {
+          "p50": 0.016,
+          "p95": 0.024,
+          "p99": 0.033,
+          "p100": 0.033
+        },
+        "fence_ms": null,
+        "fence_samples": 0,
+        "readback_ms": {
+          "p50": 0.25296,
+          "p95": 0.31055,
+          "p99": 0.36442,
+          "p100": 0.57776
+        },
+        "over_budget_cpu": 0,
+        "over_budget_cpu_submit": 0,
+        "overruns": [],
+        "frames_with_allocations": 1,
+        "heap_allocations": 40,
+        "peak_nodes": 103,
+        "native_source": "wgpu-native blocking device poll",
+        "native_samples": 117,
+        "native_encode_ms": {
+          "p50": 0.017,
+          "p95": 0.026,
+          "p99": 0.032,
+          "p100": 0.039
+        },
+        "native_wait_ms": {
+          "p50": 1.93,
+          "p95": 2.0,
+          "p99": 2.031,
+          "p100": 2.081
+        },
+        "name": "Table · 1k"
+      },
+      {
+        "workload": "theme",
+        "scene": "overview",
+        "size": "1200x800",
+        "fps": 60,
+        "samples": 180,
+        "rendered": 174,
+        "idle": 6,
+        "cpu_ms": {
+          "p50": 0.06796,
+          "p95": 0.197,
+          "p99": 0.2363,
+          "p100": 0.2505
+        },
+        "submit_ms": {
+          "p50": 2.90566,
+          "p95": 3.21616,
+          "p99": 3.34912,
+          "p100": 3.40433
+        },
+        "cpu_submit_ms": {
+          "p50": 3.01228,
+          "p95": 3.29912,
+          "p99": 3.42987,
+          "p100": 3.57191
+        },
+        "host_reported_ms": {
+          "p50": 0.028,
+          "p95": 0.039,
+          "p99": 0.049,
+          "p100": 0.073
+        },
+        "fence_ms": null,
+        "fence_samples": 0,
+        "readback_ms": {
+          "p50": 0.49609,
+          "p95": 0.54326,
+          "p99": 0.58896,
+          "p100": 0.5943
+        },
+        "over_budget_cpu": 0,
+        "over_budget_cpu_submit": 0,
+        "overruns": [],
+        "frames_with_allocations": 0,
+        "heap_allocations": 0,
+        "peak_nodes": 161,
+        "native_source": "wgpu-native blocking device poll",
+        "native_samples": 174,
+        "native_encode_ms": {
+          "p50": 0.031,
+          "p95": 0.049,
+          "p99": 0.061,
+          "p100": 0.069
+        },
+        "native_wait_ms": {
+          "p50": 2.893,
+          "p95": 3.181,
+          "p99": 3.411,
+          "p100": 3.417
+        },
+        "name": "Theme swap"
+      },
+      {
+        "workload": "buttons",
+        "scene": "buttons",
+        "size": "1200x800",
+        "fps": 120,
+        "samples": 360,
+        "rendered": 348,
+        "idle": 12,
+        "cpu_ms": {
+          "p50": 0.16588,
+          "p95": 0.24155,
+          "p99": 0.28388,
+          "p100": 0.35109
+        },
+        "submit_ms": {
+          "p50": 2.97707,
+          "p95": 3.11758,
+          "p99": 3.23208,
+          "p100": 3.31195
+        },
+        "cpu_submit_ms": {
+          "p50": 3.14612,
+          "p95": 3.31791,
+          "p99": 3.46262,
+          "p100": 3.54783
+        },
+        "host_reported_ms": {
+          "p50": 0.025,
+          "p95": 0.036,
+          "p99": 0.044,
+          "p100": 0.049
+        },
+        "fence_ms": null,
+        "fence_samples": 0,
+        "readback_ms": {
+          "p50": 0.50267,
+          "p95": 0.56384,
+          "p99": 0.60772,
+          "p100": 0.80576
+        },
+        "over_budget_cpu": 0,
+        "over_budget_cpu_submit": 0,
+        "overruns": [],
+        "frames_with_allocations": 0,
+        "heap_allocations": 0,
+        "peak_nodes": 270,
+        "native_source": "wgpu-native blocking device poll",
+        "native_samples": 348,
+        "native_encode_ms": {
+          "p50": 0.028,
+          "p95": 0.038,
+          "p99": 0.046,
+          "p100": 0.053
+        },
+        "native_wait_ms": {
+          "p50": 2.977,
+          "p95": 3.111,
+          "p99": 3.232,
+          "p100": 4.197
+        },
+        "name": "Buttons"
+      },
+      {
+        "workload": "switch",
+        "scene": "focused:switch",
+        "size": "726x420",
+        "fps": 120,
+        "samples": 360,
+        "rendered": 344,
+        "idle": 16,
+        "cpu_ms": {
+          "p50": 0.01246,
+          "p95": 0.02113,
+          "p99": 0.02792,
+          "p100": 0.03638
+        },
+        "submit_ms": {
+          "p50": 0.54721,
+          "p95": 0.58405,
+          "p99": 0.62001,
+          "p100": 0.66109
+        },
+        "cpu_submit_ms": {
+          "p50": 0.56059,
+          "p95": 0.6028,
+          "p99": 0.63113,
+          "p100": 0.68417
+        },
+        "host_reported_ms": {
+          "p50": 0.016,
+          "p95": 0.023,
+          "p99": 0.027,
+          "p100": 0.034
+        },
+        "fence_ms": null,
+        "fence_samples": 0,
+        "readback_ms": {
+          "p50": 0.19192,
+          "p95": 0.20817,
+          "p99": 0.21563,
+          "p100": 0.21809
+        },
+        "over_budget_cpu": 0,
+        "over_budget_cpu_submit": 0,
+        "overruns": [],
+        "frames_with_allocations": 0,
+        "heap_allocations": 0,
+        "peak_nodes": 22,
+        "native_source": "wgpu-native blocking device poll",
+        "native_samples": 344,
+        "native_encode_ms": {
+          "p50": 0.016,
+          "p95": 0.024,
+          "p99": 0.027,
+          "p100": 0.05
+        },
+        "native_wait_ms": {
+          "p50": 0.528,
+          "p95": 0.566,
+          "p99": 0.588,
+          "p100": 0.615
+        },
+        "name": "Switch"
+      },
+      {
+        "workload": "tabs",
+        "scene": "focused:tabs",
+        "size": "726x420",
+        "fps": 120,
+        "samples": 360,
+        "rendered": 344,
+        "idle": 16,
+        "cpu_ms": {
+          "p50": 0.012,
+          "p95": 0.02554,
+          "p99": 0.03021,
+          "p100": 0.06242
+        },
+        "submit_ms": {
+          "p50": 0.58409,
+          "p95": 0.62147,
+          "p99": 0.65059,
+          "p100": 0.77684
+        },
+        "cpu_submit_ms": {
+          "p50": 0.5983,
+          "p95": 0.63972,
+          "p99": 0.66476,
+          "p100": 0.82522
+        },
+        "host_reported_ms": {
+          "p50": 0.016,
+          "p95": 0.023,
+          "p99": 0.027,
+          "p100": 0.038
+        },
+        "fence_ms": null,
+        "fence_samples": 0,
+        "readback_ms": {
+          "p50": 0.18729,
+          "p95": 0.201,
+          "p99": 0.20613,
+          "p100": 0.21075
+        },
+        "over_budget_cpu": 0,
+        "over_budget_cpu_submit": 0,
+        "overruns": [],
+        "frames_with_allocations": 1,
+        "heap_allocations": 2,
+        "peak_nodes": 20,
+        "native_source": "wgpu-native blocking device poll",
+        "native_samples": 344,
+        "native_encode_ms": {
+          "p50": 0.015,
+          "p95": 0.022,
+          "p99": 0.027,
+          "p100": 0.031
+        },
+        "native_wait_ms": {
+          "p50": 0.569,
+          "p95": 0.608,
+          "p99": 0.637,
+          "p100": 0.649
+        },
+        "name": "Tabs"
+      },
+      {
+        "workload": "overlays",
+        "scene": "overlays",
+        "size": "1200x800",
+        "fps": 120,
+        "samples": 360,
+        "rendered": 350,
+        "idle": 10,
+        "cpu_ms": {
+          "p50": 0.13092,
+          "p95": 0.18075,
+          "p99": 0.25759,
+          "p100": 0.62076
+        },
+        "submit_ms": {
+          "p50": 4.70276,
+          "p95": 5.4396,
+          "p99": 6.08107,
+          "p100": 6.47178
+        },
+        "cpu_submit_ms": {
+          "p50": 4.85285,
+          "p95": 5.54006,
+          "p99": 6.24199,
+          "p100": 6.78528
+        },
+        "host_reported_ms": {
+          "p50": 0.029,
+          "p95": 0.043,
+          "p99": 0.057,
+          "p100": 0.087
+        },
+        "fence_ms": null,
+        "fence_samples": 0,
+        "readback_ms": {
+          "p50": 0.52763,
+          "p95": 0.58163,
+          "p99": 0.65263,
+          "p100": 0.66459
+        },
+        "over_budget_cpu": 0,
+        "over_budget_cpu_submit": 0,
+        "overruns": [],
+        "frames_with_allocations": 3,
+        "heap_allocations": 16,
+        "peak_nodes": 159,
+        "native_source": "wgpu-native blocking device poll",
+        "native_samples": 350,
+        "native_encode_ms": {
+          "p50": 0.026,
+          "p95": 0.037,
+          "p99": 0.043,
+          "p100": 0.076
+        },
+        "native_wait_ms": {
+          "p50": 4.605,
+          "p95": 5.321,
+          "p99": 6.054,
+          "p100": 6.401
+        },
+        "name": "Overlays"
+      },
+      {
+        "workload": "accordion",
+        "scene": "focused:accordion",
+        "size": "726x420",
+        "fps": 120,
+        "samples": 360,
+        "rendered": 360,
+        "idle": 0,
+        "cpu_ms": {
+          "p50": 0.01075,
+          "p95": 0.01833,
+          "p99": 0.06083,
+          "p100": 0.12867
+        },
+        "submit_ms": {
+          "p50": 0.77738,
+          "p95": 0.85884,
+          "p99": 0.92234,
+          "p100": 0.9781
+        },
+        "cpu_submit_ms": {
+          "p50": 0.7893,
+          "p95": 0.87389,
+          "p99": 0.94047,
+          "p100": 0.99809
+        },
+        "host_reported_ms": {
+          "p50": 0.014,
+          "p95": 0.023,
+          "p99": 0.031,
+          "p100": 0.034
+        },
+        "fence_ms": null,
+        "fence_samples": 0,
+        "readback_ms": {
+          "p50": 0.18179,
+          "p95": 0.2005,
+          "p99": 0.21454,
+          "p100": 0.4513
+        },
+        "over_budget_cpu": 0,
+        "over_budget_cpu_submit": 0,
+        "overruns": [],
+        "frames_with_allocations": 0,
+        "heap_allocations": 0,
+        "peak_nodes": 32,
+        "native_source": "wgpu-native blocking device poll",
+        "native_samples": 360,
+        "native_encode_ms": {
+          "p50": 0.016,
+          "p95": 0.022,
+          "p99": 0.028,
+          "p100": 0.03
+        },
+        "native_wait_ms": {
+          "p50": 0.76,
+          "p95": 0.8,
+          "p99": 0.827,
+          "p100": 0.866
+        },
+        "name": "Accordion"
+      },
+      {
+        "workload": "listbox",
+        "scene": "listbox",
+        "size": "726x600",
+        "fps": 120,
+        "samples": 360,
+        "rendered": 175,
+        "idle": 185,
+        "cpu_ms": {
+          "p50": 0.04312,
+          "p95": 0.06583,
+          "p99": 0.07896,
+          "p100": 0.07933
+        },
+        "submit_ms": {
+          "p50": 1.94973,
+          "p95": 2.09948,
+          "p99": 2.1909,
+          "p100": 2.3079
+        },
+        "cpu_submit_ms": {
+          "p50": 1.9974,
+          "p95": 2.14107,
+          "p99": 2.23286,
+          "p100": 2.34994
+        },
+        "host_reported_ms": {
+          "p50": 0.017,
+          "p95": 0.027,
+          "p99": 0.035,
+          "p100": 0.038
+        },
+        "fence_ms": null,
+        "fence_samples": 0,
+        "readback_ms": {
+          "p50": 0.25025,
+          "p95": 0.28638,
+          "p99": 0.38459,
+          "p100": 0.59342
+        },
+        "over_budget_cpu": 0,
+        "over_budget_cpu_submit": 0,
+        "overruns": [],
+        "frames_with_allocations": 0,
+        "heap_allocations": 0,
+        "peak_nodes": 69,
+        "native_source": "wgpu-native blocking device poll",
+        "native_samples": 175,
+        "native_encode_ms": {
+          "p50": 0.018,
+          "p95": 0.028,
+          "p99": 0.031,
+          "p100": 0.037
+        },
+        "native_wait_ms": {
+          "p50": 1.912,
+          "p95": 2.003,
+          "p99": 2.036,
+          "p100": 2.081
+        },
+        "name": "ListBox · 1k"
+      },
+      {
+        "workload": "table",
+        "scene": "table",
+        "size": "726x600",
+        "fps": 120,
+        "samples": 360,
+        "rendered": 175,
+        "idle": 185,
+        "cpu_ms": {
+          "p50": 0.04263,
+          "p95": 0.0635,
+          "p99": 0.08054,
+          "p100": 0.08383
+        },
+        "submit_ms": {
+          "p50": 1.93744,
+          "p95": 2.06098,
+          "p99": 2.14065,
+          "p100": 2.14202
+        },
+        "cpu_submit_ms": {
+          "p50": 1.98211,
+          "p95": 2.10198,
+          "p99": 2.18673,
+          "p100": 2.19919
+        },
+        "host_reported_ms": {
+          "p50": 0.017,
+          "p95": 0.026,
+          "p99": 0.032,
+          "p100": 0.043
+        },
+        "fence_ms": null,
+        "fence_samples": 0,
+        "readback_ms": {
+          "p50": 0.25234,
+          "p95": 0.2955,
+          "p99": 0.41625,
+          "p100": 0.82209
+        },
+        "over_budget_cpu": 0,
+        "over_budget_cpu_submit": 0,
+        "overruns": [],
+        "frames_with_allocations": 0,
+        "heap_allocations": 0,
+        "peak_nodes": 103,
+        "native_source": "wgpu-native blocking device poll",
+        "native_samples": 175,
+        "native_encode_ms": {
+          "p50": 0.017,
+          "p95": 0.026,
+          "p99": 0.035,
+          "p100": 0.038
+        },
+        "native_wait_ms": {
+          "p50": 1.919,
+          "p95": 2.05,
+          "p99": 2.171,
+          "p100": 2.241
+        },
+        "name": "Table · 1k"
+      },
+      {
+        "workload": "theme",
+        "scene": "overview",
+        "size": "1200x800",
+        "fps": 120,
+        "samples": 360,
+        "rendered": 348,
+        "idle": 12,
+        "cpu_ms": {
+          "p50": 0.06658,
+          "p95": 0.16388,
+          "p99": 0.22188,
+          "p100": 0.23105
+        },
+        "submit_ms": {
+          "p50": 2.88012,
+          "p95": 3.2267,
+          "p99": 3.33675,
+          "p100": 3.43004
+        },
+        "cpu_submit_ms": {
+          "p50": 2.98862,
+          "p95": 3.30525,
+          "p99": 3.4237,
+          "p100": 3.542
+        },
+        "host_reported_ms": {
+          "p50": 0.027,
+          "p95": 0.037,
+          "p99": 0.044,
+          "p100": 0.063
+        },
+        "fence_ms": null,
+        "fence_samples": 0,
+        "readback_ms": {
+          "p50": 0.51721,
+          "p95": 0.58255,
+          "p99": 0.61755,
+          "p100": 0.62372
+        },
+        "over_budget_cpu": 0,
+        "over_budget_cpu_submit": 0,
+        "overruns": [],
+        "frames_with_allocations": 0,
+        "heap_allocations": 0,
+        "peak_nodes": 161,
+        "native_source": "wgpu-native blocking device poll",
+        "native_samples": 348,
+        "native_encode_ms": {
+          "p50": 0.027,
+          "p95": 0.036,
+          "p99": 0.045,
+          "p100": 0.063
+        },
+        "native_wait_ms": {
+          "p50": 2.911,
+          "p95": 3.171,
+          "p99": 3.248,
+          "p100": 3.378
+        },
+        "name": "Theme swap"
+      }
+    ],
+    "totals": [
+      {
+        "fps": 60,
+        "rendered": 1281,
+        "idle": 159,
+        "cpu_ms": {
+          "p50": 0.05121,
+          "p95": 0.192,
+          "p99": 0.25113,
+          "p100": 0.52309
+        },
+        "submit_ms": {
+          "p50": 1.88344,
+          "p95": 4.79155,
+          "p99": 5.13593,
+          "p100": 6.25582
+        },
+        "cpu_submit_ms": {
+          "p50": 1.93485,
+          "p95": 4.85909,
+          "p99": 5.28418,
+          "p100": 6.52491
+        },
+        "over_budget_cpu": 0,
+        "over_budget_cpu_submit": 0
+      },
+      {
+        "fps": 120,
+        "rendered": 2444,
+        "idle": 436,
+        "cpu_ms": {
+          "p50": 0.04329,
+          "p95": 0.17525,
+          "p99": 0.23654,
+          "p100": 0.62076
+        },
+        "submit_ms": {
+          "p50": 1.94502,
+          "p95": 5.06635,
+          "p99": 5.34568,
+          "p100": 6.47178
+        },
+        "cpu_submit_ms": {
+          "p50": 1.9899,
+          "p95": 5.18197,
+          "p99": 5.48302,
+          "p100": 6.78528
+        },
+        "over_budget_cpu": 0,
+        "over_budget_cpu_submit": 0
+      }
+    ],
+    "comparison": [
+      {
+        "workload": "Buttons",
+        "fps": 60,
+        "stock": {
+          "p50": 6.36293,
+          "p95": 6.64739,
+          "p99": 6.72002,
+          "p100": 6.8151
+        },
+        "release": {
+          "p50": 3.13799,
+          "p95": 3.39416,
+          "p99": 3.48241,
+          "p100": 3.49533
+        },
+        "before_misses": 0,
+        "after_misses": 0
+      },
+      {
+        "workload": "Switch",
+        "fps": 60,
+        "stock": {
+          "p50": 0.9319,
+          "p95": 1.01399,
+          "p99": 1.04415,
+          "p100": 1.08999
+        },
+        "release": {
+          "p50": 0.54101,
+          "p95": 0.59413,
+          "p99": 0.62059,
+          "p100": 0.64838
+        },
+        "before_misses": 0,
+        "after_misses": 0
+      },
+      {
+        "workload": "Tabs",
+        "fps": 60,
+        "stock": {
+          "p50": 0.99594,
+          "p95": 1.0679,
+          "p99": 1.13303,
+          "p100": 1.17762
+        },
+        "release": {
+          "p50": 0.57313,
+          "p95": 0.61684,
+          "p99": 0.67851,
+          "p100": 0.71967
+        },
+        "before_misses": 0,
+        "after_misses": 0
+      },
+      {
+        "workload": "Overlays",
+        "fps": 60,
+        "stock": {
+          "p50": 9.32012,
+          "p95": 10.10219,
+          "p99": 10.4719,
+          "p100": 11.84169
+        },
+        "release": {
+          "p50": 4.6653,
+          "p95": 5.31556,
+          "p99": 6.23261,
+          "p100": 6.52491
+        },
+        "before_misses": 0,
+        "after_misses": 0
+      },
+      {
+        "workload": "Accordion",
+        "fps": 60,
+        "stock": {
+          "p50": 1.56712,
+          "p95": 1.69821,
+          "p99": 1.75634,
+          "p100": 2.02701
+        },
+        "release": {
+          "p50": 0.76718,
+          "p95": 0.82409,
+          "p99": 0.8938,
+          "p100": 0.9153
+        },
+        "before_misses": 0,
+        "after_misses": 0
+      },
+      {
+        "workload": "ListBox · 1k",
+        "fps": 60,
+        "stock": {
+          "p50": 4.62691,
+          "p95": 5.04425,
+          "p99": 5.95294,
+          "p100": 5.96828
+        },
+        "release": {
+          "p50": 1.92706,
+          "p95": 2.03877,
+          "p99": 2.06536,
+          "p100": 2.06686
+        },
+        "before_misses": 0,
+        "after_misses": 0
+      },
+      {
+        "workload": "Table · 1k",
+        "fps": 60,
+        "stock": {
+          "p50": 4.75391,
+          "p95": 5.17917,
+          "p99": 5.58898,
+          "p100": 5.82273
+        },
+        "release": {
+          "p50": 1.94148,
+          "p95": 2.06002,
+          "p99": 2.0954,
+          "p100": 2.12165
+        },
+        "before_misses": 0,
+        "after_misses": 0
+      },
+      {
+        "workload": "Theme swap",
+        "fps": 60,
+        "stock": {
+          "p50": 5.7879,
+          "p95": 6.26107,
+          "p99": 6.40762,
+          "p100": 6.48704
+        },
+        "release": {
+          "p50": 3.01228,
+          "p95": 3.29912,
+          "p99": 3.42987,
+          "p100": 3.57191
+        },
+        "before_misses": 0,
+        "after_misses": 0
+      },
+      {
+        "workload": "Buttons",
+        "fps": 120,
+        "stock": {
+          "p50": 6.45558,
+          "p95": 6.69529,
+          "p99": 6.92588,
+          "p100": 7.10276
+        },
+        "release": {
+          "p50": 3.14612,
+          "p95": 3.31791,
+          "p99": 3.46262,
+          "p100": 3.54783
+        },
+        "before_misses": 0,
+        "after_misses": 0
+      },
+      {
+        "workload": "Switch",
+        "fps": 120,
+        "stock": {
+          "p50": 0.97036,
+          "p95": 1.02607,
+          "p99": 1.07028,
+          "p100": 1.44683
+        },
+        "release": {
+          "p50": 0.56059,
+          "p95": 0.6028,
+          "p99": 0.63113,
+          "p100": 0.68417
+        },
+        "before_misses": 0,
+        "after_misses": 0
+      },
+      {
+        "workload": "Tabs",
+        "fps": 120,
+        "stock": {
+          "p50": 1.03632,
+          "p95": 1.09757,
+          "p99": 1.1514,
+          "p100": 1.19232
+        },
+        "release": {
+          "p50": 0.5983,
+          "p95": 0.63972,
+          "p99": 0.66476,
+          "p100": 0.82522
+        },
+        "before_misses": 0,
+        "after_misses": 0
+      },
+      {
+        "workload": "Overlays",
+        "fps": 120,
+        "stock": {
+          "p50": 9.60518,
+          "p95": 10.50174,
+          "p99": 10.67858,
+          "p100": 10.75979
+        },
+        "release": {
+          "p50": 4.85285,
+          "p95": 5.54006,
+          "p99": 6.24199,
+          "p100": 6.78528
+        },
+        "before_misses": 259,
+        "after_misses": 0
+      },
+      {
+        "workload": "Accordion",
+        "fps": 120,
+        "stock": {
+          "p50": 1.5637,
+          "p95": 1.66412,
+          "p99": 1.77821,
+          "p100": 1.85246
+        },
+        "release": {
+          "p50": 0.7893,
+          "p95": 0.87389,
+          "p99": 0.94047,
+          "p100": 0.99809
+        },
+        "before_misses": 0,
+        "after_misses": 0
+      },
+      {
+        "workload": "ListBox · 1k",
+        "fps": 120,
+        "stock": {
+          "p50": 4.5896,
+          "p95": 4.85807,
+          "p99": 5.23849,
+          "p100": 5.35133
+        },
+        "release": {
+          "p50": 1.9974,
+          "p95": 2.14107,
+          "p99": 2.23286,
+          "p100": 2.34994
+        },
+        "before_misses": 0,
+        "after_misses": 0
+      },
+      {
+        "workload": "Table · 1k",
+        "fps": 120,
+        "stock": {
+          "p50": 4.67177,
+          "p95": 4.90798,
+          "p99": 5.20828,
+          "p100": 5.29262
+        },
+        "release": {
+          "p50": 1.98211,
+          "p95": 2.10198,
+          "p99": 2.18673,
+          "p100": 2.19919
+        },
+        "before_misses": 0,
+        "after_misses": 0
+      },
+      {
+        "workload": "Theme swap",
+        "fps": 120,
+        "stock": {
+          "p50": 5.88863,
+          "p95": 6.40801,
+          "p99": 6.50218,
+          "p100": 6.70256
+        },
+        "release": {
+          "p50": 2.98862,
+          "p95": 3.30525,
+          "p99": 3.4237,
+          "p100": 3.542
+        },
+        "before_misses": 0,
+        "after_misses": 0
+      }
+    ]
+  }
+]
