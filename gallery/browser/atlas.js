@@ -13,7 +13,7 @@ export function paintLines(ink, run, x, center, scale) {
   const hasNewline = text.includes('\n')
   const lineHeight = size * (16 / 13)
   const capacity = Math.floor((h + 0.001) / lineHeight)
-  if (!hasNewline && (capacity < 2 || !text.includes(' ') ||
+  if (!hasNewline && (run.trimCap || capacity < 2 || !text.includes(' ') ||
       ink.measureText(text).width <= w)) {
     ink.fillText(text, x, center, w)
     return

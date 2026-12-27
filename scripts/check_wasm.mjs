@@ -436,8 +436,14 @@ try {
     measureText: s => ({ width: s.length * 7 }),
     fillText: (text, x, y) => drawn.push({ text, x, y }),
   };
-  paintLines(fakeInk, { text: "Create your first BloodHeroUI workspace to start tracking components and themes.", w: 300, h: 40, size: 13, align: 1 }, 150, 20, 2);
+  paintLines(fakeInk, { text: "Create your first BloodHeroUI workspace to start tracking components and themes.", w: 300, h: 40, size: 13, align: 1, trimCap: false }, 150, 20, 2);
   assert.ok(drawn.length >= 2, `centered multiline text must wrap onto >=2 lines, got ${drawn.length}`);
+  const btnDrawn = [];
+  paintLines({
+    measureText: s => ({ width: s.length * 7 }),
+    fillText: (text, x, y) => btnDrawn.push({ text, x, y }),
+  }, { text: "Clear filters", w: 80, h: 32, size: 13, align: 1, trimCap: true }, 40, 16, 2);
+  assert.equal(btnDrawn.length, 1, `single-line trimCap button label must never wrap, got ${btnDrawn.length}`);
   console.log("4 embedded live app examples and centered multiline wrapping verified");
   console.log("Pointer, focus, arrows, theme, state, multiline edit and stale revision guards passed");
 } finally {
