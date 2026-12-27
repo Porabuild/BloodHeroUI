@@ -342,8 +342,16 @@ test "range calendar keeps continuous band and endpoint caps across month bounda
         assert h.scene.slab.shown.style[i].bg == .Some(ink(dark.accent))
     } else { assert false }
     let expected_band = for_blend(hero.core.soft_mix(dark.accent, 0.22), dark.surface)
-    if h.scene.slab.shown.find(hero.scene.id(mid_path)) is .Some(i) {
+    let run_path = "cal/#${sep28_i / 7}/#${sep28_i % 7}/run_bg"
+    if h.scene.slab.shown.find(hero.scene.id(run_path)) is .Some(i) {
         assert h.scene.slab.shown.style[i].bg == .Some(ink(expected_band))
+        assert (h.scene.slab.shown.style[i].radius - 18.0).abs() < 0.01
+    } else { assert false }
+    if h.find(run_path) is .Some(rr) {
+        assert (rr.w - 36.0 * 6.0).abs() < 0.01
+    } else { assert false }
+    if h.scene.slab.shown.find(hero.scene.id(mid_path)) is .Some(i) {
+        assert h.scene.slab.shown.style[i].bg == .Some(ui.Color.clear())
     } else { assert false }
 
     // Week-wrap ends use pill cap radius (pitch * 0.5 = 18.0).
@@ -378,6 +386,8 @@ test "range calendar keeps continuous band and endpoint caps across month bounda
     }
     let prev = hero.scene.Harness.open<DatesTestModel, DatesTestMsg>(move anchor_model, 320.0, 320.0, false)
     prev.redraw()
+    let .Some(day14_i) = wgrid.index(dt(2026, 9, 14)) else { assert false
+        return }
     let .Some(day18_i) = wgrid.index(dt(2026, 9, 18)) else { assert false
         return }
     let .Some(day16_i) = wgrid.index(dt(2026, 9, 16)) else { assert false
@@ -386,8 +396,15 @@ test "range calendar keeps continuous band and endpoint caps across month bounda
         return }
     prev.input(.Move { x: day18_r.x + day18_r.w * 0.5, y: day18_r.y + day18_r.h * 0.5 })
     assert prev.settle(240)
-    if prev.scene.slab.shown.find(hero.scene.id("cal/#${day16_i / 7}/#${day16_i % 7}")) is .Some(i) {
+    let prev_run_path = "cal/#${day14_i / 7}/#${day14_i % 7}/run_bg"
+    if prev.scene.slab.shown.find(hero.scene.id(prev_run_path)) is .Some(i) {
         assert prev.scene.slab.shown.style[i].bg == .Some(ink(expected_band))
+    } else { assert false }
+    if prev.find(prev_run_path) is .Some(rr) {
+        assert (rr.w - 36.0 * 5.0).abs() < 0.01
+    } else { assert false }
+    if prev.scene.slab.shown.find(hero.scene.id("cal/#${day16_i / 7}/#${day16_i % 7}")) is .Some(i) {
+        assert prev.scene.slab.shown.style[i].bg == .Some(ui.Color.clear())
     } else { assert false }
     prev.redraw()
     let before = std.perf.heap_allocs()

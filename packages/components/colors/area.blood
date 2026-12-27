@@ -48,29 +48,35 @@ priv fn at_xy(p: hero.core.PickerColor, x: f32, y: f32) -> hero.core.PickerColor
     hero.core.PickerColor.hsb(c.hue, hero.core.unit(x), hero.core.unit(1.0 - y)).with_alpha(c.alpha)
 }
 
-// Single opaque HSV pass with Chebyshev-tuned vertical knots keeps linear-RGB error low
-// (~7.4/255 max) while eliminating horizontal AA seams (1.5 pt overlap) and bottom-corner
-// white/red leak (every bottom cell terminates directly at opaque black).
+// Two-layer GPU gradient plane: 5 contiguous horizontal saturation bands eliminate vertical
+// striping, and 5 contiguous vertical transparent-to-black alpha bands match sRGB HSV brightness
+// (~7.4/255 max error) with exact opaque black along the bottom edge.
 priv fn color_plane<Msg>(mut v: ui.View<Msg>, hue: f32, w: f32, h: f32, rtl: bool) {
-    let cols: u64 = 48
-    let rows: u64 = 4
-    let knots: [f32; 5] = [1.0, 0.62, 0.34, 0.13, 0.0]
-    let ov: f32 = 1.5
-    for r in 0..rows {
-        let v_top = knots[r]
-        let v_bot = knots[r + 1]
-        let y0 = h * (1.0 - v_top)
-        let y1 = if r + 1 == rows { h } else { std.f32.min(h, h * (1.0 - v_bot) + ov) }
-        for c in 0..cols {
-            let s_norm = c.to_f32() / (cols - 1).to_f32()
-            let s = if rtl { 1.0 - s_norm } else { s_norm }
-            let x0 = w * c.to_f32() / cols.to_f32()
-            let x1 = if c + 1 == cols { w } else { std.f32.min(w, w * (c + 1).to_f32() / cols.to_f32() + ov) }
-            let top = hero.core.PickerColor.hsb(hue, s, v_top).linear()
-            let bot = hero.core.PickerColor.hsb(hue, s, v_bot).linear()
-            let cell = ui.Box { w: .Fixed(x1), h: .Fixed(y1), pad: ui.Insets { left: x0, top: y0 } }
-            v.col_ix(r * cols + c, cell) { mut v =>
-                v.rect("g", ui.Box { w: .Fill, h: .Fill, style: v.style(gradient(top, bot, true)) })
+    let s_knots: [f32; 6] = [0.0, 0.25, 0.5, 0.75, 0.9, 1.0]
+    let v_knots: [f32; 6] = [1.0, 0.75, 0.5, 0.25, 0.1, 0.0]
+    v.stack("saturation", ui.Box { h: .Fill }) { mut v =>
+        for i in 0..5u64 {
+            let x0 = if i == 0 { 0.0 } else { std.f32.round(w * s_knots[i]) }
+            let x1 = if i == 4 { w } else { std.f32.round(w * s_knots[i + 1]) }
+            let s0 = if rtl { 1.0 - x0 / w } else { x0 / w }
+            let s1 = if rtl { 1.0 - x1 / w } else { x1 / w }
+            let from = hero.core.PickerColor.hsb(hue, s0, 1.0).linear()
+            let to = hero.core.PickerColor.hsb(hue, s1, 1.0).linear()
+            band_rect(mut v, i, x0, x1, from, to)
+        }
+    }
+    v.col("brightness", ui.Box { h: .Fill, gap: 0.0 }) { mut v =>
+        for i in 0..5u64 {
+            let y0 = if i == 0 { 0.0 } else { std.f32.round(h * (1.0 - v_knots[i])) }
+            let y1 = if i == 4 { h } else { std.f32.round(h * (1.0 - v_knots[i + 1])) }
+            let v_top = 1.0 - y0 / h
+            let v_bot = 1.0 - y1 / h
+            let a_top = if i == 0 { 0.0 } else { 1.0 - hero.core.PickerColor.hsb(0.0, 0.0, v_top).linear().r }
+            let a_bot = if i == 4 { 1.0 } else { 1.0 - hero.core.PickerColor.hsb(0.0, 0.0, v_bot).linear().r }
+            let from = hero.core.RgbaColor { a: a_top }
+            let to = hero.core.RgbaColor { a: a_bot }
+            v.col_ix(i, ui.Box { w: .Fill, h: .Fixed(y1 - y0) }) { mut v =>
+                v.rect("g", ui.Box { w: .Fill, h: .Fill, style: v.style(gradient(from, to, true)) })
             }
         }
     }
@@ -146,14 +152,14 @@ priv fn band_rect<Msg>(mut v: ui.View<Msg>, ix: u64, x0: f32, x1: f32, from: her
 }
 
 priv fn color_track<Msg>(mut v: ui.View<Msg>, p: hero.core.PickerColor, spec: ColorSlider, w: f32) {
-    let ov: f32 = 1.5
     if spec.channel == .Hue {
-        let count: u64 = 12
+        // Use exact snapped contiguous boundaries with matching endpoint hues so stops never shift or seam.
+        let count: u64 = 24
         for i in 0..count {
-            let x0 = w * i.to_f32() / count.to_f32()
-            let x1 = if i + 1 == count { w } else { std.f32.min(w, w * (i + 1).to_f32() / count.to_f32() + ov) }
-            let from = hero.core.PickerColor.hsb((i * 30).to_f32(), 1.0, 1.0).linear()
-            let to = hero.core.PickerColor.hsb(((i + 1) * 30).to_f32(), 1.0, 1.0).linear()
+            let x0 = if i == 0 { 0.0 } else { std.f32.round(w * i.to_f32() / count.to_f32()) }
+            let x1 = if i + 1 == count { w } else { std.f32.round(w * (i + 1).to_f32() / count.to_f32()) }
+            let from = hero.core.PickerColor.hsb(360.0 * x0 / w, 1.0, 1.0).linear()
+            let to = hero.core.PickerColor.hsb(360.0 * x1 / w, 1.0, 1.0).linear()
             band_rect(mut v, i, x0, x1, from, to)
         }
     } else {
@@ -161,9 +167,9 @@ priv fn color_track<Msg>(mut v: ui.View<Msg>, p: hero.core.PickerColor, spec: Co
         let start = sample.with_channel(spec.channel, spec.space, 0.0).linear()
         let end = sample.with_channel(spec.channel, spec.space, spec.channel.maximum()).linear()
         if spec.channel == .Lightness {
-            let middle = sample.with_channel(.Lightness, .Hsl, 0.5).linear()
-            let mid_x = w * 0.5
-            band_rect(mut v, 0, 0.0, std.f32.min(w, mid_x + ov), start, middle)
+            let mid_x = std.f32.round(w * 0.5)
+            let middle = sample.with_channel(.Lightness, .Hsl, mid_x / w).linear()
+            band_rect(mut v, 0, 0.0, mid_x, start, middle)
             band_rect(mut v, 1, mid_x, w, middle, end)
         } else { v.rect("color", ui.Box { h: .Fill, style: v.style(gradient(start, end, false)) }) }
     }

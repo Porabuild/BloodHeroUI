@@ -116,7 +116,7 @@ pub fn toggle_button<Msg>(mut v: ui.View<Msg>, key: str, label: str, selected: b
     let rtl = v.rtl()
     let blocked = spec.disabled || spec.pending
     let adj_spec = Button { preview: if continuous(v) { spec.preview } else if spec.preview == .Pressed { .Rest } else { spec.preview }, ..spec }
-    let width: ui.Sizing = if only { .Fixed(h) } else if spec.full_width { .Fill } else { .Fixed(std.f32.ceil(v.measure_text(label, face)) + 2.0 * px + space) }
+    let width: ui.Sizing = if only { .Fixed(h) } else if spec.full_width { .Fill } else { .Fixed(std.f32.ceil(measure_ui_text(mut v, label, face)) + 2.0 * px + space) }
     let flags = ui.SELECTABLE | disabled_flag(blocked) | (if selected { ui.SELECTED } else { 0u8 })
     let desc = if spec.pending { "Busy" } else if selected { "Pressed" } else { "Released" }
     if !has_icon {
@@ -167,11 +167,14 @@ pub fn toggle_button_group<Msg: std.Storable>(
         let has_icon = item.icon.is_some()
         let only = spec.icon_only && has_icon
         let space: f32 = if has_icon && !only { side + 8.0 } else { 0.0 }
-        let iw = if only { h } else { std.f32.ceil(v.measure_text(item.label, face)) + 2.0 * px + space }
+        let iw = if only { h } else { std.f32.ceil(measure_ui_text(mut v, item.label, face)) + 2.0 * px + space }
         if i < 16 { widths[i] = iw }
         if vertical && iw > cross { cross = iw }
     }
     let count = items.len()
+    let radius = if spec.radius == .Full { h * 0.5 } else { t.corner(spec.radius) }
+    let default_bg = for_blend(t.default, t.surface)
+    let use_run_backing = !spec.detached && spec.variant != .Ghost && !spec.disabled && count >= 2 && (!spec.full_width || vertical)
     let sep_ink = for_blend(hero.core.soft_mix(t.foreground, 0.15), t.surface)
     let sep_hidden = ui.Style { bg: .Some(ink(sep_ink)), opacity: 0.0, transition: .Curve(ui.motion.SWIFT.exit) }
     let sep_shown = ui.Style { bg: .Some(ink(sep_ink)), opacity: 1.0, transition: .Curve(ui.motion.SWIFT.exit) }
@@ -179,8 +182,10 @@ pub fn toggle_button_group<Msg: std.Storable>(
         let parent = v.scope_id()
         let sep_on = v.style(sep_shown)
         let sep_off = v.style(sep_hidden)
+        let rtl_stack = v.style(ui.Style { direction: .RightToLeft })
         v.describe(disabled_flag(spec.disabled), if spec.selection_mode == .Single { "Toggle group" } else { "Multi-select toggle group" })
         let prev_selected = false
+        let backed_end: u64 = 0
         for i in 0..count {
             let item = items[i]
             let is_selected = selected.contains(item.key)
@@ -198,13 +203,58 @@ pub fn toggle_button_group<Msg: std.Storable>(
             let item_w: f32 = if vertical { cross }
                 else if i < 16 { widths[i] }
                 else if only { h }
-                else { std.f32.ceil(v.measure_text(item.label, face)) + 2.0 * px + space }
+                else { std.f32.ceil(measure_ui_text(mut v, item.label, face)) + 2.0 * px + space }
             let box_w: ui.Sizing = if spec.full_width { .Fill } else { .Fixed(item_w) }
             let hide_sep = is_selected || prev_selected
             prev_selected = is_selected
-            v.stack_ix(i, ui.Box { w: box_w, h: .Fixed(h) }) { mut v =>
+            // Merge contiguous unselected non-disabled items behind one continuous backing quad
+            // without changing any child ID path (selected and disabled items stay unbacked).
+            let run_len: u64 = 0
+            let in_backed_run = false
+            if use_run_backing {
+                if i < backed_end {
+                    in_backed_run = true
+                } else if !is_selected && !blocked {
+                    let k = i + 1
+                    while k < count && !selected.contains(items[k].key) && !items[k].disabled { k += 1 }
+                    if k - i >= 2 {
+                        backed_end = k
+                        run_len = k - i
+                        in_backed_run = true
+                    }
+                }
+            }
+            let stack_style = if run_len >= 2 && rtl && !vertical { rtl_stack } else { ui.StyleId.none() }
+            v.stack_ix(i, ui.Box { w: box_w, h: .Fixed(h), style: stack_style }) { mut v =>
+                if run_len >= 2 {
+                    let run_w: f32 = if vertical { cross } else {
+                        let sum: f32 = 0.0
+                        for m in i..(i + run_len) {
+                            let mi = items[m]
+                            let m_has_icon = mi.icon.is_some()
+                            let m_only = spec.icon_only && m_has_icon
+                            let m_space: f32 = if m_has_icon && !m_only { side + 8.0 } else { 0.0 }
+                            sum += if m < 16 { widths[m] }
+                                else if m_only { h }
+                                else { std.f32.ceil(measure_ui_text(mut v, mi.label, face)) + 2.0 * px + m_space }
+                        }
+                        sum
+                    }
+                    let run_h: f32 = if vertical { h * run_len.to_f32() } else { h }
+                    let at_start = i == 0
+                    let at_end = i + run_len == count
+                    let run_radii: Option<ui.CornerRadii> = if at_start && at_end { .None }
+                        else if at_start { edge_radii(if vertical { .Top } else { .First }, radius, rtl) }
+                        else if at_end { edge_radii(if vertical { .Bottom } else { .Last }, radius, rtl) }
+                        else { .Some(ui.CornerRadii {}) }
+                    let run_style = ui.Style { bg: .Some(ink(default_bg)), radius, radii: run_radii }
+                    v.rect("run_bg", ui.Box { w: .Fixed(run_w), h: .Fixed(run_h), style: v.style(run_style) })
+                    v.decorative()
+                }
                 let owner = v.scope_id().child("action")
-                let btn_style = toggle_style(t, member, is_selected, owner, face, h, px, space, only, rtl, blocked)
+                let center_pair = spec.full_width && has_icon && !only
+                let raw_style = toggle_style(t, member, is_selected, owner, face, h, px, space, only || center_pair, rtl, blocked)
+                let btn_style = if in_backed_run { ui.Style { bg: .Some(ui.Color.clear()), ..raw_style } } else { raw_style }
                 v.button_box("action", item.label, .Fill, .Fill, v.style(btn_style), send(.Toggle { index: i }))
                 v.describe(ui.SELECTABLE | disabled_flag(blocked) | (if is_selected { ui.SELECTED } else { 0u8 }), if is_selected { "Selected" } else { "Not selected" })
                 if !blocked {
@@ -212,10 +262,14 @@ pub fn toggle_button_group<Msg: std.Storable>(
                 }
                 if item.icon is .Some(ic) {
                     let fg = if is_selected { t.soft_foreground(spec.color) } else { t.foreground }
-                    let justify: ui.Justify = if only { .Center } else { .Start }
-                    v.row("mark", ui.Box { h: .Fill, align: .Center, justify, pad: ui.Insets.xy(if only { 0.0 } else { px }, 0.0) }) { mut v =>
+                    let tinted_fg = hero.core.soft_mix(fg, opacity(t, blocked))
+                    let justify: ui.Justify = if only || center_pair { .Center } else { .Start }
+                    v.row("mark", ui.Box { h: .Fill, align: .Center, justify, gap: if center_pair { 8.0 } else { 0.0 }, pad: ui.Insets.xy(if only || center_pair { 0.0 } else { px }, 0.0) }) { mut v =>
                         v.decorative()
-                        hero_icon(mut v, "icon", ic, side, hero.core.soft_mix(fg, opacity(t, blocked)), "")
+                        hero_icon(mut v, "icon", ic, side, tinted_fg, "")
+                        if center_pair {
+                            v.text("label", item.label, v.style(cap_label_style(tinted_fg, control_font(t, spec.size), ui.FACE_MEDIUM)))
+                        }
                     }
                 }
                 if spec.separators && !spec.detached && i > 0 {
@@ -342,7 +396,7 @@ pub fn tag_group<Msg: std.Storable>(mut v: ui.View<Msg>, key: str, items: [Item]
             let item = items[i]
             let is_selected = selected.contains(item.key)
             let icon_space: f32 = if item.icon.is_some() { 16.0 } else { 0.0 }
-            let w = std.f32.ceil(v.measure_text(item.label, face)) + 16.0 + icon_space
+            let w = std.f32.ceil(measure_ui_text(mut v, item.label, face)) + 16.0 + icon_space
             let fg = if is_selected { fg_on } else { t.foreground }
             v.stack_ix(i, ui.Box { w: .Fixed(w), h: .Fixed(24.0) }) { mut v =>
                 let style = ui.Style {
@@ -394,7 +448,7 @@ pub fn pagination<Msg: std.Storable>(mut v: ui.View<Msg>, key: str, page: u64, t
             let ellipsis = n - prev > 1
             prev = n
             let label = "$n"
-            let w = std.f32.max(32.0, std.f32.ceil(v.measure_text(label, page_face)) + 16.0)
+            let w = std.f32.max(32.0, std.f32.ceil(measure_ui_text(mut v, label, page_face)) + 16.0)
             v.row_ix(n, ui.Box { w: .Hug, align: .Center, gap: 4.0 }) { mut v =>
                 if ellipsis { v.text("more", "…", muted) }
                 let shape = if n == current { chosen } else { plain }

@@ -65,9 +65,61 @@ priv fn edge_radii(edge: ButtonEdge, radius: f32, rtl: bool) -> Option<ui.Corner
     }
 }
 
+priv fn ensure_contrast(candidate: hero.core.RgbaColor, ground: hero.core.RgbaColor, anchor: hero.core.RgbaColor, min_ratio: f32) -> hero.core.RgbaColor {
+    if hero.core.contrast(candidate, ground) >= min_ratio { return candidate }
+    let lo: f32 = 0.0
+    let hi: f32 = 1.0
+    for _ in 0..8 {
+        let mid = (lo + hi) * 0.5
+        if hero.core.contrast(hero.core.mix_oklab(candidate, anchor, mid), ground) >= min_ratio { hi = mid }
+        else { lo = mid }
+    }
+    hero.core.mix_oklab(candidate, anchor, hi)
+}
+
+priv fn light_disabled_colors(t: hero.theme.Theme, spec: Button) -> (hero.core.RgbaColor, hero.core.RgbaColor, hero.core.RgbaColor) {
+    let c = if spec.variant == .Danger || spec.variant == .DangerSoft { hero.core.Color.Danger } else { spec.color }
+    let r = t.role(c)
+    let dim_border = hero.core.mix_oklab(t.border, t.background, 0.45)
+    match spec.variant {
+        .Primary => {
+            let bg = hero.core.mix_oklab(r.color, t.default, 0.68)
+            let fg = ensure_contrast(hero.core.mix_oklab(t.muted, r.color, 0.18), bg, t.foreground, 3.6)
+            (bg, fg, dim_border)
+        }
+        .Danger => {
+            let bg = hero.core.mix_oklab(r.color, t.default, 0.72)
+            let fg = ensure_contrast(hero.core.mix_oklab(t.muted, r.color, 0.18), bg, t.foreground, 3.6)
+            (bg, fg, dim_border)
+        }
+        .DangerSoft => {
+            let bg = hero.core.mix_oklab(r.color, t.background, 0.85)
+            let fg = ensure_contrast(hero.core.mix_oklab(t.muted, r.color, 0.15), bg, t.foreground, 3.6)
+            (bg, fg, dim_border)
+        }
+        .Secondary => {
+            let bg = hero.core.mix_oklab(t.default, t.background, 0.25)
+            let fg = ensure_contrast(hero.core.mix_oklab(t.muted, r.color, 0.12), bg, t.foreground, 3.6)
+            (bg, fg, dim_border)
+        }
+        .Tertiary => {
+            let bg = hero.core.mix_oklab(t.default, t.background, 0.25)
+            let fg = ensure_contrast(hero.core.mix_oklab(t.muted, t.background, 0.10), bg, t.foreground, 3.5)
+            (bg, fg, dim_border)
+        }
+        .Outline | .Ghost => {
+            let ref_bg = if hero.core.luminance(t.background) < hero.core.luminance(t.surface) { t.background } else { t.surface }
+            let fg = ensure_contrast(hero.core.mix_oklab(t.muted, ref_bg, 0.12), ref_bg, t.foreground, 3.5)
+            (clear(), fg, dim_border)
+        }
+    }
+}
+
 /// Add scoped keyboard or hover handlers directly to the native button, preserving a single Tab stop.
 pub fn button_with_target<Msg>(mut v: ui.View<Msg>, key: str, label: str, t: hero.theme.Theme, spec: Button, move press: Msg, bind: (mut ui.View<Msg>) -> ()) {
-    let (fill, fg, hover, down) = action_colors(t, spec)
+    let (raw_fill, raw_fg, hover, down) = action_colors(t, spec)
+    let light_disabled = spec.disabled && !t.is_dark()
+    let (fill, fg, border_color) = if light_disabled { light_disabled_colors(t, spec) } else { (raw_fill, raw_fg, t.border) }
     let h = control_height(spec.size)
     let size = control_font(t, spec.size)
     let side: f32 = if spec.size == .Lg { 18.0 } else { 16.0 }
@@ -77,7 +129,8 @@ pub fn button_with_target<Msg>(mut v: ui.View<Msg>, key: str, label: str, t: her
     let blocked = spec.disabled || spec.pending
     let space = if has_icon && !only { side + 8.0 } else { 0.0 }
     let rtl = v.rtl()
-    let tint = opacity(t, spec.disabled)
+    // Keep Dark mode at t.disabled_opacity; Light mode uses pre-muted opaque tones so separate bg/text alpha never washes labels out.
+    let tint = if light_disabled { 1.0 } else { opacity(t, spec.disabled) }
     let width: ui.Sizing = if only { .Fixed(h) } else if spec.full_width { .Fill } else { .Hug }
     let rest_bg = for_blend(fill, t.surface)
     let hover_fill = for_blend(hover, t.surface)
@@ -93,7 +146,7 @@ pub fn button_with_target<Msg>(mut v: ui.View<Msg>, key: str, label: str, t: her
         pad: ui.Insets { left: if only { 0.0 } else if spec.trailing { padding } else { padding + space },
             right: if only { 0.0 } else if spec.trailing { padding + space } else { padding }, top: 0.0, bottom: 0.0 }
         color: .Some(if only { ui.Color.clear() } else { ink(fg) }), bg: .Some(ink(bg))
-        border: .Some(ink(t.border)), border_w: if spec.variant == .Outline { t.border_width } else { 0.0 }
+        border: .Some(ink(border_color)), border_w: if spec.variant == .Outline { t.border_width } else { 0.0 }
         focus_for: owner
         radius, radii
         hover_bg: .Some(ink(if blocked { rest_bg } else { hover_fill })), pressed_bg: .Some(ink(if blocked { rest_bg } else { down_fill }))
@@ -163,47 +216,93 @@ pub fn close_button<Msg>(mut v: ui.View<Msg>, key: str, label: str, t: hero.them
     icon_action(mut v, key, name, 24.0, 24.0, style, .X, 16.0, t.muted, move press) { mut _v => () }
 }
 
+priv fn is_flat_group_edge(st: ui.Style, idx: u64, count: u64, vertical: bool, rtl: bool) -> bool {
+    let .Some(r) = st.radii else { return false }
+    let first = idx == 0
+    let last = idx + 1 == count
+    if vertical {
+        let top_ok = first || (r.tl == 0.0 && r.tr == 0.0)
+        let bot_ok = last || (r.bl == 0.0 && r.br == 0.0)
+        top_ok && bot_ok
+    } else if rtl {
+        let lead_ok = first || (r.tr == 0.0 && r.br == 0.0)
+        let trail_ok = last || (r.tl == 0.0 && r.bl == 0.0)
+        lead_ok && trail_ok
+    } else {
+        let lead_ok = first || (r.tl == 0.0 && r.bl == 0.0)
+        let trail_ok = last || (r.tr == 0.0 && r.br == 0.0)
+        lead_ok && trail_ok
+    }
+}
+
 priv fn normalize_button_group<Msg>(mut v: ui.View<Msg>, group_node: u64, start: u64, end: u64, vertical: bool) {
     if group_node >= v.decl.w.len() || start >= end { return }
+    let rtl = v.rtl()
     let count: u64 = 0
     let max_w: f32 = 0.0
     let all_outline = true
+    let all_shared_bg = true
     let bw: f32 = 0.0
     let outer_r: f32 = 0.0
     let border_ink: Option<ui.Color> = .None
+    let shared_bg: Option<ui.Color> = .None
+    let shared_r: f32 = 0.0
     let c = start
     while c < end {
         let c_end = v.decl.end[c].to_u64()
         count += 1
+        c = c_end
+    }
+    let idx: u64 = 0
+    c = start
+    while c < end {
+        let c_end = v.decl.end[c].to_u64()
         let has_action = c + 1 < c_end && v.decl.id[c + 1] == v.decl.id[c].child("action")
         if has_action {
             let act = c + 1
             let st_slot = v.decl.style[act].to_u64()
             let st = if st_slot < v.decl.styles.len() { v.decl.styles[st_slot] } else { ui.Style.plain() }
+            let wrap_pad = v.decl.pad[c]
+            let no_pad = wrap_pad.left <= 0.0 && wrap_pad.right <= 0.0 && wrap_pad.top <= 0.0 && wrap_pad.bottom <= 0.0
             if vertical {
                 if v.decl.w[c] is .Hug && v.decl.w[act] is .Hug {
                     let at = v.decl.text_at[act].to_u64()
                     let len = v.decl.text_len[act].to_u64()
-                    let text_w = if at + len <= v.decl.bytes.len() { v.measure_bytes(v.decl.bytes.view_of()[at..at + len], st.font) } else { 0.0 }
-                    let pad = v.decl.pad[c]
-                    let nat_w = std.f32.ceil(text_w) + st.pad.left + st.pad.right + pad.left + pad.right
+                    let text_w = if at + len <= v.decl.bytes.len() { measure_ui_bytes(mut v, v.decl.bytes.view_of()[at..at + len], st.font) } else { 0.0 }
+                    let nat_w = std.f32.ceil(text_w) + st.pad.left + st.pad.right + wrap_pad.left + wrap_pad.right
                     if nat_w > max_w { max_w = nat_w }
                 } else if v.decl.w[c] is .Fixed { pt } {
                     if pt > max_w { max_w = pt }
                 }
             }
-            if st.border_w <= 0.0 || v.decl.pad[c].left > 0.0 || v.decl.pad[c].right > 0.0 {
+            if st.border_w <= 0.0 || wrap_pad.left > 0.0 || wrap_pad.right > 0.0 {
                 all_outline = false
-            } else if count == 1 {
+            } else if idx == 0 {
                 bw = st.border_w
                 outer_r = st.radius
                 border_ink = st.border
             } else if st.border_w != bw || st.border != border_ink {
                 all_outline = false
             }
+            if all_shared_bg {
+                if st.border_w > 0.0 || !no_pad || st.opacity < 0.999 || !is_flat_group_edge(st, idx, count, vertical, rtl) {
+                    all_shared_bg = false
+                } else if st.bg is .Some(bg_c) && bg_c.a >= 0.999 {
+                    if idx == 0 {
+                        shared_bg = .Some(bg_c)
+                        shared_r = st.radius
+                    } else if shared_bg != .Some(bg_c) || st.radius != shared_r {
+                        all_shared_bg = false
+                    }
+                } else {
+                    all_shared_bg = false
+                }
+            }
         } else {
             all_outline = false
+            all_shared_bg = false
         }
+        idx += 1
         c = c_end
     }
     if vertical && max_w > 0.0 {
@@ -222,7 +321,7 @@ priv fn normalize_button_group<Msg>(mut v: ui.View<Msg>, group_node: u64, start:
         v.decl.style[group_node] = v.decl.intern_style(ui.engine.NO_SLOT, group_style)
         v.decl.pad[group_node] = ui.Insets.all(bw)
         let sep_slot = v.decl.intern_style(ui.engine.NO_SLOT, ui.Style { bg: border_ink, radius: 0.0 })
-        let idx: u64 = 0
+        let s_idx: u64 = 0
         let i = start
         while i < end {
             let i_end = v.decl.end[i].to_u64()
@@ -231,7 +330,7 @@ priv fn normalize_button_group<Msg>(mut v: ui.View<Msg>, group_node: u64, start:
             let st = if st_slot < v.decl.styles.len() { v.decl.styles[st_slot] } else { ui.Style.plain() }
             let flat = ui.Style { border_w: 0.0, ..st }
             v.decl.style[act] = v.decl.intern_style(ui.engine.NO_SLOT, flat)
-            if idx > 0 {
+            if s_idx > 0 {
                 let s = v.decl.end[act].to_u64()
                 while s < i_end {
                     let s_end = v.decl.end[s].to_u64()
@@ -245,9 +344,13 @@ priv fn normalize_button_group<Msg>(mut v: ui.View<Msg>, group_node: u64, start:
                     s = s_end
                 }
             }
-            idx += 1
+            s_idx += 1
             i = i_end
         }
+    } else if all_shared_bg && count >= 2 {
+        // Paint one continuous opaque backing behind touching buttons so fractional SDF AA edges cannot leak the background.
+        let group_style = ui.Style { bg: shared_bg, radius: shared_r }
+        v.decl.style[group_node] = v.decl.intern_style(ui.engine.NO_SLOT, group_style)
     }
 }
 

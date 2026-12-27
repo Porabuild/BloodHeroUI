@@ -56,12 +56,29 @@ priv fn wrapped_lines<Msg>(mut v: ui.View<Msg>, text: str, face: ui.Font, avail:
     for i in 0..text.len() {
         if text.byte(i) == '\n' {
             let part = text[start..i]
-            lines += std.f32.max(1.0, std.f32.ceil(v.measure_text(part, face) / width))
+            lines += std.f32.max(1.0, std.f32.ceil(measure_ui_text(mut v, part, face) / width))
             start = i + 1
         }
     }
     let tail = text[start..text.len()]
-    lines + std.f32.max(1.0, std.f32.ceil(v.measure_text(tail, face) / width))
+    lines + std.f32.max(1.0, std.f32.ceil(measure_ui_text(mut v, tail, face) / width))
+}
+
+// Always query the host's native measurement first so desktop backends cache real
+// CoreText/DirectWrite/Pango widths; fall back to proportional BloodInter tables only
+// when the host returns ui.OutlineText's monospace 7.8pt/glyph fallback ("iiii" >= 24pt).
+priv fn measure_ui_bytes<Msg>(mut v: ui.View<Msg>, bytes: [u8], face: ui.Font) -> f32 {
+    let raw = v.measure_bytes(bytes, face)
+    let probe = v.measure_text("iiii", font(13.0, ui.FACE_REGULAR))
+    if probe < 24.0 { return raw }
+    hero.core.inter_advance_bytes(bytes, face.face, face.effective_scale(), face.letter_spacing)
+}
+
+priv fn measure_ui_text<Msg>(mut v: ui.View<Msg>, text: str, face: ui.Font) -> f32 {
+    let raw = v.measure_text(text, face)
+    let probe = v.measure_text("iiii", font(13.0, ui.FACE_REGULAR))
+    if probe < 24.0 { return raw }
+    hero.core.inter_advance_str(text, face.face, face.effective_scale(), face.letter_spacing)
 }
 
 priv fn caption<Msg>(mut v: ui.View<Msg>, key: str, label: str, c: hero.core.RgbaColor, points: f32, face: u8) {

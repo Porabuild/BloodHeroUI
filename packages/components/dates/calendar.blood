@@ -44,8 +44,8 @@ pub struct CalendarYearPicker {
     pub current_year: Option<i32> = .None
     /// Width in logical points. Default 252 matches HeroUI 3.2.9 w-63 calendar width.
     pub width: f32 = 252.0
-    /// Visible viewport height in logical points. Default 208 matches a five-week day grid.
-    pub height: f32 = 208.0
+    /// Visible viewport height in logical points. Default 224 fits six year rows with padding.
+    pub height: f32 = 224.0
     /// Disable all year selection and navigation, off by default.
     pub disabled: bool = false
     /// Display only the allowed bounds instead of dimming out-of-range years. Off by default.
@@ -56,7 +56,7 @@ pub struct CalendarYearPicker {
 @derive(Copy, Eq)
 pub enum YearPickerEvent {
     /// Toggle an embedded year grid open or closed, moving focus to the grid or back to the trigger.
-    Toggle { trigger: ui.Id, grid: ui.Id, clip_to_bounds: bool = false, viewport_height: f32 = 208.0, focus_target: bool = true }
+    Toggle { trigger: ui.Id, grid: ui.Id, clip_to_bounds: bool = false, viewport_height: f32 = 224.0, focus_target: bool = true }
     /// Close the year picker and restore keyboard focus to the trigger.
     Close { trigger: ui.Id }
     /// Move roving focus and reveal offset within the year grid.
@@ -64,7 +64,7 @@ pub enum YearPickerEvent {
     /// Scroll the year grid vertically in logical points.
     Scroll { offset: f32 }
     /// Commit a year choice, closing an embedded picker and restoring focus to the trigger when requested.
-    Choose { year: i32, trigger: ui.Id, focus_target: bool = true, clip_to_bounds: bool = false, viewport_height: f32 = 208.0 }
+    Choose { year: i32, trigger: ui.Id, focus_target: bool = true, clip_to_bounds: bool = false, viewport_height: f32 = 224.0 }
 }
 
 priv const YEAR_ROW_HEIGHT: f32 = 32.0
@@ -472,7 +472,9 @@ priv fn calendar_days_body<Msg: std.Storable>(
     let week_end = ui.Style { corners: .Rounded, radii: .Some(ui.CornerRadii { tr: cap_r, br: cap_r }), ..band_base }
     let week_both = ui.Style { corners: .Capsule, ..band_base }
     let track_half = v.style(ui.Style { bg: .Some(ink(band_bg)) })
+    let run_band = v.style(ui.Style { bg: .Some(ink(band_bg)), corners: .Capsule, radius: cap_r })
     let ltr = v.style(ui.Style { direction: .LeftToRight })
+    let rtl_dir = v.style(ui.Style { direction: .RightToLeft })
     let disabled = v.style(ui.Style { opacity: t.disabled_opacity, hover_bg: .None, pressed_bg: .None, ..day_style(t, t.muted, clear()) })
     let strike_bar = v.style(ui.Style { bg: .Some(ink(t.muted)) })
     let normal_day = v.style(cap_label_style(t.foreground, t.font_sm, ui.FACE_MEDIUM))
@@ -491,6 +493,7 @@ priv fn calendar_days_body<Msg: std.Storable>(
         let top_pad: f32 = if range_mode { if week == 0 { 6.0 } else { 2.0 } } else if week == 0 { 4.0 } else { 0.0 }
         let bot_pad: f32 = if range_mode { 2.0 } else { 0.0 }
         v.row_ix(week, ui.Box { h: .Fixed(pitch + top_pad + bot_pad), pad: ui.Insets { top: top_pad, bottom: bot_pad } }) { mut v =>
+            let run_end_col: u64 = 0
             for col in 0..7 {
                 let index = week * 7 + col
                 let .Some(d) = grid.cell(index) else { v.row_ix(col, ui.Box { w: .Fixed(pitch), h: .Fill }) { mut _v => () }
@@ -510,16 +513,38 @@ priv fn calendar_days_body<Msg: std.Storable>(
                     let next_break = if col == 6 { true } else if grid.cell(index + 1) is .Some(n) {
                         day_blocked(nav, n, spec.disabled) || !(selected is .Some(span) && span.contains(n))
                     } else { true }
+                    let run_len: u64 = 0
+                    let in_backed_run = false
+                    if col < run_end_col {
+                        in_backed_run = true
+                    } else if prev_break {
+                        let k = col + 1
+                        while k < 7 {
+                            if grid.cell(week * 7 + k) is .Some(n) {
+                                if day_blocked(nav, n, spec.disabled) || !(selected is .Some(span) && span.contains(n)) { break }
+                                k += 1
+                            } else { break }
+                        }
+                        if k - col >= 2 {
+                            run_end_col = k
+                            run_len = k - col
+                            in_backed_run = true
+                        }
+                    }
                     let left_edge = if rtl { next_break } else { prev_break }
                     let right_edge = if rtl { prev_break } else { next_break }
-                    let band_style = if left_edge && right_edge { week_both }
+                    let raw_band_style = if left_edge && right_edge { week_both }
                         else if left_edge { week_start } else if right_edge { week_end } else { band_base }
+                    let band_style = if in_backed_run { ui.Style { bg: .Some(ui.Color.clear()), ..raw_band_style } } else { raw_band_style }
                     if endpoint && (is_start != is_end) {
                         let connect_next = if is_start { !next_break } else { !prev_break }
                         let connect_right = if is_start { !rtl } else { rtl }
                         let cap = v.style(ui.Style { inherit_hover: true, ..picked.with_focus_for(cell_id) })
-                        v.stack_ix(col, ui.Box { w: .Fixed(pitch), h: .Fixed(pitch) }) { mut v =>
-                            if connect_next {
+                        v.stack_ix(col, ui.Box { w: .Fixed(pitch), h: .Fixed(pitch), style: if run_len >= 2 && rtl { rtl_dir } else { ui.StyleId.none() } }) { mut v =>
+                            if run_len >= 2 {
+                                v.rect("run_bg", ui.Box { w: .Fixed(pitch * run_len.to_f32()), h: .Fixed(pitch), style: run_band })
+                                v.decorative()
+                            } else if !in_backed_run && connect_next {
                                 v.row("track", ui.Box { h: .Fill, justify: if connect_right { .End } else { .Start }, style: ltr }) { mut v =>
                                     v.decorative()
                                     v.rect("half", ui.Box { w: .Fixed(pitch * 0.5), h: .Fill, style: track_half })
@@ -531,10 +556,25 @@ priv fn calendar_days_body<Msg: std.Storable>(
                         }
                     } else if !endpoint && is_today {
                         let cap = v.style(ui.Style { inherit_hover: true, ..current_in_range.with_focus_for(cell_id) })
-                        let outer_band = v.style(ui.Style { hover_bg: .None, pressed_bg: .None, ..band_style })
+                        let outer_band = v.style(ui.Style { hover_bg: .None, pressed_bg: .None, direction: if run_len >= 2 && rtl { .RightToLeft } else { .Inherit }, ..band_style })
                         v.stack_ix(col, ui.Box { w: .Fixed(pitch), h: .Fixed(pitch), style: outer_band }) { mut v =>
+                            if run_len >= 2 {
+                                v.rect("run_bg", ui.Box { w: .Fixed(pitch * run_len.to_f32()), h: .Fixed(pitch), style: run_band })
+                                v.decorative()
+                            }
                             v.row("cap", ui.Box { h: .Fill, align: .Center, justify: .Center, style: cap }) { mut v =>
                                 v.text("day", "${d.date().day.to_u64()}", if outside { faint_day } else { tinted_day })
+                            }
+                        }
+                    } else if run_len >= 2 {
+                        let text_st = if outside { faint_day } else { normal_day }
+                        let outer_style = ui.Style { bg: .None, hover_bg: .None, pressed_bg: .None, direction: if rtl { .RightToLeft } else { .Inherit }, ..band_style.with_focus_for(cell_id) }
+                        let face_style = v.style(ui.Style { inherit_hover: true, ..band_style })
+                        v.stack_ix(col, ui.Box { w: .Fixed(pitch), h: .Fixed(pitch), style: v.style(outer_style) }) { mut v =>
+                            v.rect("run_bg", ui.Box { w: .Fixed(pitch * run_len.to_f32()), h: .Fixed(pitch), style: run_band })
+                            v.decorative()
+                            v.row("face", ui.Box { h: .Fill, align: .Center, justify: .Center, style: face_style }) { mut v =>
+                                v.text("day", "${d.date().day.to_u64()}", text_st)
                             }
                         }
                     } else {
