@@ -2,7 +2,7 @@
 namespace gallery
 
 @derive(Copy, Eq)
-priv enum Mode { Shell, Tile, Focused, State, Example }
+priv enum Mode { Shell, Tile, Focused, State, Example, App }
 
 @derive(Copy, Eq)
 priv enum Popup { None, Modal, Alert, Drawer, Popover, Hover, Tooltip, Palette, Menu }
@@ -22,6 +22,7 @@ priv enum Msg {
     Accent { preset: hero.theme.Preset }
     Navigate { scene: str }
     ShowPicker { name: str, trigger: ui.Id }
+    AnchorPicker(ui.Rect)
     Popup { panel: Popup, trigger: ui.Id }
     Hover { panel: Popup, intent: hero.HoverEvent }
     HoverCard { event: hero.HoverCardEvent }
@@ -62,6 +63,7 @@ priv enum Msg {
     ResetAddress
     Submit
     Reset
+    App { event: AppMsg }
 }
 
 priv struct Model {
@@ -143,6 +145,7 @@ priv struct Model {
     date: hero.DatePickerState
     dates: hero.DatePickerState
     time: hero.core.TimeFieldState
+    app: AppExamplesState
 }
 
 priv fn is_tile(s: Model) -> bool { s.mode == .Tile }
@@ -275,6 +278,7 @@ priv fn initialize_skin(name: str, dark: bool, preset: hero.theme.Preset) -> Mod
         else if name.starts_with("focused:") { .Focused }
         else if name.starts_with("state:") { .State }
         else if name.starts_with("example:") { .Example }
+        else if is_app_scene(name) { .App }
         else { .Shell }
     let slug: str = match mode {
         .Tile => name[5..name.len()].clone()
@@ -287,6 +291,7 @@ priv fn initialize_skin(name: str, dark: bool, preset: hero.theme.Preset) -> Mod
             } else { rest.len() }
             rest[0..colon].clone()
         }
+        .App => name[4..name.len()].clone()
         .Shell => name.strip_suffix("-open") ?? name.clone()
     }
     let category = if name.ends_with("-open") { "overlays" } else { name.clone() }
@@ -342,6 +347,7 @@ priv fn initialize_skin(name: str, dark: bool, preset: hero.theme.Preset) -> Mod
         color: hero.ColorPickerState { value: start_color() }, nav: hero.core.CalendarNavState { focused: start, first: .Sun }, today: start
         date: hero.DatePickerState.single(selected), dates: hero.DatePickerState.between(span)
         time: hero.core.TimeFieldState { value: hero.core.TimeValue { hour: 9, minute: 30 }, segment: .Hour }
+        app: init_app_examples(name, preset)
     }
     seed_color(mut result)
     result.saved_street = result.street.clone()

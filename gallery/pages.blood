@@ -179,9 +179,15 @@ priv fn overlays_page(s: Model, mut v: ui.View<Msg>) {
         let ids = ["dropdown", "select", "combobox", "autocomplete"]
         let titles = ["Dropdown", "Select", "ComboBox", "Autocomplete"]
         v.row("actions", line(8.0)) { mut v =>
+            let last_rect = s.hover_rect
             for i in 0..4 {
                 let trigger = v.scope_id().child(ids[i]).child("action")
-                hero.button(mut v, ids[i], titles[i], t, hero.Button { icon: .Some(.ChevronDown), trailing: true, variant: .Secondary }, .ShowPicker { name: ids[i].clone(), trigger })
+                hero.button_with_target(mut v, ids[i], titles[i], t, hero.Button { icon: .Some(.ChevronDown), trailing: true, variant: .Secondary }, .ShowPicker { name: ids[i].clone(), trigger }) { mut v =>
+                    v.on_input { move e =>
+                        if e.kind is .Move { .. } && last_rect != .Some(e.rect) { return .Send(.AnchorPicker(e.rect)) }
+                        .Pass
+                    }
+                }
             }
         }
         feedback(s, mut v)

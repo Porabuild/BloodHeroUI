@@ -2,7 +2,11 @@
 namespace gallery
 
 priv fn dimensions(name: str) -> hero.capture.Size {
-    if name.starts_with("focused:") || name.starts_with("example:") { hero.capture.Size { width: 726, height: 420 } }
+    if name == "app:hello" { hero.capture.Size { width: 460, height: 340 } }
+    else if name == "app:form" { hero.capture.Size { width: 580, height: 760 } }
+    else if name == "app:theme-switch" { hero.capture.Size { width: 640, height: 600 } }
+    else if name == "app:workspace" { hero.capture.Size { width: 1040, height: 720 } }
+    else if name.starts_with("focused:") || name.starts_with("example:") { hero.capture.Size { width: 726, height: 420 } }
     else if name.starts_with("state:") || name.starts_with("tile:") { hero.capture.Size { width: 624, height: 361 } }
     else { hero.capture.Size {} }
 }
@@ -11,6 +15,7 @@ priv fn draw(s: Model, mut v: ui.View<Msg>) {
     let background = ui.Style { bg: .Some(hero.ink(s.theme.background)) }
     v.stack("root", ui.Box { h: .Fill, style: v.style(background) }) { mut v =>
         if s.mode == .Shell { shell(s, mut v) }
+        else if s.mode == .App { draw_app(s, mut v) }
         else {
             v.col("stage", ui.Box { h: .Fill, gap: 14.0, align: .Center, justify: .Center }) { mut v =>
                 if s.mode == .State { state_scene(s, mut v, s.scene) }

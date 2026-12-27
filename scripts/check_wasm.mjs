@@ -413,6 +413,32 @@ try {
     }
   }
   console.log("Seven presets × two appearances, Blood Red startup, linear channels and sparse native ThemeDocument exports passed");
+  // Verify all 4 embedded live full-app examples render and handle interactive actions cleanly.
+  for (const [scene, w, h, expectText] of [
+    ["app:hello", 460, 340, "Studio lights"],
+    ["app:form", 580, 760, "Create a workspace"],
+    ["app:theme-switch", 640, 600, "Theme Studio"],
+    ["app:workspace", 1040, 720, "North Star"],
+  ]) {
+    assert.ok(win.configure({ scene, dark: true, accent: "blood-red", reduced: true }), scene);
+    const af = settle(step(EV.resize, 0, w * 16, h * 16));
+    assert.ok(af.runs.some(r => r.text.includes(expectText)), `missing ${expectText} in ${scene}`);
+  }
+  assert.ok(win.configure({ scene: "app:hello", dark: true, accent: "blood-red", reduced: true }));
+  let hf = settle(step(EV.resize, 0, 460 * 16, 340 * 16));
+  const toggleBtn = hf.controls.find(c => c.name === "Toggle");
+  assert.ok(toggleBtn, "missing Toggle button in app:hello");
+  hf = settle(dispatch(toggleBtn.id, A11Y_ACT.press));
+  assert.ok(hf.runs.some(r => r.text.includes("Presses 1")), "app:hello Toggle did not increment presses");
+  // Verify paintLines wraps center-aligned multiline text (e.g. EmptyState description) instead of squishing.
+  const drawn = [];
+  const fakeInk = {
+    measureText: s => ({ width: s.length * 7 }),
+    fillText: (text, x, y) => drawn.push({ text, x, y }),
+  };
+  paintLines(fakeInk, { text: "Create your first BloodHeroUI workspace to start tracking components and themes.", w: 300, h: 40, size: 13, align: 1 }, 150, 20, 2);
+  assert.ok(drawn.length >= 2, `centered multiline text must wrap onto >=2 lines, got ${drawn.length}`);
+  console.log("4 embedded live app examples and centered multiline wrapping verified");
   console.log("Pointer, focus, arrows, theme, state, multiline edit and stale revision guards passed");
 } finally {
   win.close();

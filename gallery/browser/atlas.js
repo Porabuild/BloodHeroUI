@@ -13,7 +13,7 @@ export function paintLines(ink, run, x, center, scale) {
   const hasNewline = text.includes('\n')
   const lineHeight = size * (16 / 13)
   const capacity = Math.floor((h + 0.001) / lineHeight)
-  if (!hasNewline && (capacity < 2 || run.align !== 0 || !text.includes(' ') ||
+  if (!hasNewline && (capacity < 2 || !text.includes(' ') ||
       ink.measureText(text).width <= w)) {
     ink.fillText(text, x, center, w)
     return
@@ -23,7 +23,7 @@ export function paintLines(ink, run, x, center, scale) {
   const maxLines = Math.max(1, capacity)
   for (let p = 0; p < paragraphs.length; p++) {
     const para = paragraphs[p]
-    if (!para || lines.length + 1 >= maxLines || run.align !== 0 ||
+    if (!para || lines.length + 1 >= maxLines ||
         !para.includes(' ') || ink.measureText(para).width <= w) {
       lines.push(para)
       continue

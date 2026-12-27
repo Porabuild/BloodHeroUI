@@ -127,6 +127,7 @@ priv fn update(mut s: Model, msg: Msg, mut cmds: ui.Cmds<Msg>) {
             s.menu.overlay.show(trigger, ui.Id.none(), mut cmds)
             s.popup = .Menu
         }
+        .AnchorPicker(rect) => s.hover_rect = .Some(rect)
         .Popup { panel, trigger } => {
             if s.popup == panel { close_panel(mut s, mut cmds) }
             else { open_panel(mut s, panel, trigger, mut cmds) }
@@ -266,5 +267,6 @@ priv fn update(mut s: Model, msg: Msg, mut cmds: ui.Cmds<Msg>) {
             s.submitted = false
             s.errors = hero.core.ValidationErrors.new()
         }
+        .App(event) => update_app(mut s, event, mut cmds)
     }
 }

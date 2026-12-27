@@ -81,26 +81,6 @@ priv fn draw_layer(s: Model, mut v: ui.View<Msg>) {
             hero.command_palette(mut v, "commands", s.command, t, opts) { move event => .Command(move event) }
         }
         .Menu => {
-            if s.mode == .Shell && s.menu.overlay.open {
-                let scrim = ui.Style {
-                    overlay: true, blocks_input: false
-                    bg: .Some(hero.ink(hero.for_blend(t.backdrop, t.background)))
-                    frost: 1.0
-                }
-                v.stack_at("menu-scrim", 0, ui.Box { h: .Fill, style: v.style(scrim) }) { mut v =>
-                    let w: f32 = if s.part == "dropdown" { 116.0 } else { 256.0 }
-                    let fx = std.f32.max(0.0, (v.width() - w) * 0.5) - 16.0
-                    let top_pad: f32 = if s.part == "dropdown" { 16.0 } else { 36.0 }
-                    let fh: f32 = if s.part == "dropdown" { 68.0 } else { 88.0 }
-                    let card_style = ui.Style {
-                        bg: .Some(hero.ink(t.overlay)), radius: t.capped(t.radius * 3.0)
-                        border: .Some(hero.ink(hero.core.soft_mix(t.foreground, if t.is_dark() { 0.1 } else { 0.08 }))), border_w: t.border_width
-                    }
-                    v.col("tray", ui.Box { h: .Fill, pad: ui.Insets { left: fx, top: 240.0 - top_pad } }) { mut v =>
-                        v.rect("frame", ui.Box { w: .Fixed(w + 32.0), h: .Fixed(fh), style: v.style(card_style) })
-                    }
-                }
-            }
             match s.part {
                 "combobox" => demo_combo_box(s, mut v)
                 "select" => demo_select(s, mut v)

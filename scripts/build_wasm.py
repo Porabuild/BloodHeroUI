@@ -180,9 +180,10 @@ def adapt_host(src):
       if (tornDown || ui.dead || !ui.configure(options)) return false
       return !!send()
     }
-    // Keep one dedicated offscreen handle for 2x example captures so live WebGPU state is never disturbed.
+    // Keep one dedicated offscreen handle for example/tile/app captures so live WebGPU state is never disturbed.
     let capUi = null, capCanvas = null, capDraw = null, capNow = 0
-    const CAP_W = 726, CAP_H = 420, CAP_SCALE = 2
+    const CAP_SIZES = { 'app:hello': [460, 340], 'app:form': [580, 760], 'app:theme-switch': [640, 600], 'app:workspace': [1040, 720] }
+    const captureSizeFor = scene => CAP_SIZES[scene] ?? ((scene.startsWith('tile:') || scene.startsWith('state:')) ? [624, 361] : [726, 420])
     const closeCapture = () => {
       try { capUi?.close() } catch {}
       capUi = null
@@ -194,7 +195,7 @@ def adapt_host(src):
     const ensureCapture = async () => {
       if (tornDown) return null
       if (!capUi || capUi.dead) {
-        capUi = await openWindow(bytes, CAP_W, CAP_H, true)
+        capUi = await openWindow(bytes, 726, 420, true)
         if (tornDown) { closeCapture(); return null }
         capCanvas = document.createElement('canvas')
         if (typeof document !== 'undefined' && document.body) {
@@ -202,24 +203,26 @@ def adapt_host(src):
           capCanvas.setAttribute('aria-hidden', 'true')
           document.body.appendChild(capCanvas)
         }
-        capCanvas.width = CAP_W * CAP_SCALE
-        capCanvas.height = CAP_H * CAP_SCALE
+        capCanvas.width = 726 * 2
+        capCanvas.height = 420 * 2
         capDraw = create2d(capCanvas)
       }
       return true
     }
-    teardown.captureBatch = async (scenes, { dark, accent, shouldCancel, onScene }) => {
+    teardown.captureBatch = async (scenes, { dark, accent, scale = 2, shouldCancel, onScene }) => {
       if (shouldCancel?.() || !(await ensureCapture())) return
+      const capScale = Number.isFinite(scale) ? Math.min(2, Math.max(1, scale)) : 2
       for (const scene of scenes) {
         if (tornDown || shouldCancel?.()) return
         if (!capUi.configure({ scene, dark, accent, reduced: true })) continue
+        const [capW, capH] = captureSizeFor(scene)
         capNow += 16.66667
-        let frame = capUi.step(capNow, ev.resize, 0, CAP_W * 16, CAP_H * 16)
+        let frame = capUi.step(capNow, ev.resize, 0, capW * 16, capH * 16)
         for (let i = 0; i < 24 && frame.wakeup.kind === 'now'; i++) {
           capNow += 16.66667
           frame = capUi.step(capNow, 0, 0, 0, 0)
         }
-        capDraw(frame, CAP_W, CAP_H, CAP_SCALE)
+        capDraw(frame, capW, capH, capScale)
         onScene?.(scene, capCanvas.toDataURL('image/png'))
         await new Promise(resolve => setTimeout(resolve, 0))
       }
