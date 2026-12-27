@@ -8,7 +8,7 @@ For an external dependency, use the [hostless test](installation.md#hostless-int
 
 The web gallery starts in Blood Red. Set `--accent blood-red` on a native capture to match it, or `?accent=default-blue` in the browser to match the native blue preset. The other IDs are `emerald`, `rose`, `amber`, `violet` and `cyan`. A color explicitly selected by a visitor survives a theme switch.
 
-`--list-scenes` prints 192 names in reference order. There are 25 shell scenes across ten categories, 74 tiles, 18 interactive states and 75 focused stages (extending the original 182-scene RuneHeroUI baseline with `togglebuttongroup`, `disclosuregroup`, `switchgroup`, `emptystate` and `calendaryearpicker`). `rune-kit-interop` is the compatibility name for the Blood ui.kit page. Focused stages include `theme-preview`.
+`--list-scenes` prints 207 names in reference order. There are 26 shell scenes across eleven categories, 80 tiles, 20 interactive states and 81 focused stages (extending the original 182-scene RuneHeroUI baseline with `togglebuttongroup`, `disclosuregroup`, `switchgroup`, `emptystate`, `calendaryearpicker` and the six charts). `rune-kit-interop` is the compatibility name for the Blood ui.kit page. Focused stages include `theme-preview`.
 
 ```sh
 blood build gallery.main -o gallery-app
@@ -19,7 +19,7 @@ blood build gallery.main -o gallery-app
 ./gallery-app --scene overlays --fps 60 --frames 180 --script scripts/video_scripts/07-overlays.json --video layers.mp4 --strip layers.png
 ```
 
-The default sizes are 1200×800, 624×361 for tiles and states, and 726×420 for focused stages. `--out DIR` saves a PNG sequence. `--motion` accepts `full`, `reduced` or `instant`. FFmpeg is needed for `--video` only. Capture writes are atomic for individual PNGs and traces. Use a fresh output directory for each run.
+The default sizes are 1200×800, 624×361 for tiles and states, and 726×420 for focused stages. `--out DIR` saves a PNG sequence. `--motion` accepts `full`, `reduced` or `instant`. FFmpeg is needed for `--video` only. Capture writes are atomic for individual PNGs and traces. `--snap` records the first frame, so pass `--motion instant` to see a chart after its entrance (`scripts/pixel_parity.py` does this for every chart scene). Use a fresh output directory for each run.
 
 Scripts contain an ordered `events` array. `t` is absolute time in seconds. `key` identifies slash-separated view IDs, with `#0` for index zero. Tap, move, down, up and scroll can use coordinates in points. A key event uses `name` such as `ArrowRight` or `Escape`. A type event commits `text` to the focused field.
 
@@ -27,7 +27,7 @@ Use `--trace-pixels` with `--trace` to include a digest of every full RGBA readb
 
 For icons, build `checks.main` and use `python3 scripts/verify_icons.py --bin ./icon-check --out artifacts/icons`. Each sheet contains all 245 symbols with no font dependencies. The focused HeroIcon demo also exposes the complete list by name.
 
-Use `python3 scripts/check_focus.py --bin ./gallery-app --out artifacts/keyboard` to verify all four sides of a rendered ring after actual Tab, ArrowDown and End inputs at 1× and 2×. Editable text fields (`focused:input`) are intentionally excluded because BloodHeroUI omits `focus_for` on them to avoid upstream Blood 0.0.23 **U2** (see [components](components.md#upstream-blood-0023-engine-limits-u1u6)). The JSON trace includes `keyboard_focus` and `ring` in logical coordinates and excludes the text users enter. Screenshots still contain visible text, so keep private content out of fixtures.
+Use `python3 scripts/check_focus.py --bin ./gallery-app --out artifacts/keyboard` to verify all four sides of a rendered ring after actual Tab, ArrowDown and End inputs at 1× and 2×. Editable text fields (`focused:input`) are intentionally excluded because BloodHeroUI omits `focus_for` on them to avoid upstream Blood 0.0.23 **U2** (see [components](components.md#upstream-blood-0023-engine-limits-u1u8)). The JSON trace includes `keyboard_focus` and `ring` in logical coordinates and excludes the text users enter. Screenshots still contain visible text, so keep private content out of fixtures.
 
 For applications that switch themes at runtime, use `hero.capture.command_themed` with a callback returning `.Some(model.theme.is_dark())`. Use `hero.scene.reserve_motion(mut scene)` once when building a custom host to reserve the same spring capacity used by the gallery.
 

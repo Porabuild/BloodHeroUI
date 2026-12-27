@@ -2,7 +2,7 @@
 
 [Documentation](https://porabuild.com/bloodheroui) · [Component gallery](https://porabuild.com/bloodheroui/docs/components) · [Downloads](https://github.com/Porabuild/BloodHeroUI/releases) · [Agent reference](llms.txt)
 
-Build [Blood](https://github.com/anomalyco/blood) apps with 74 typed controls, 245 Lucide icons and shared themes across macOS, Windows, Linux and the web.
+Build [Blood](https://github.com/anomalyco/blood) apps with 80 typed controls, including charts, 245 Lucide icons and shared themes across macOS, Windows, Linux and the web.
 
 ## Start with an agent
 
@@ -23,9 +23,9 @@ Package {
     deps: [
         Dep { name: "ui", source: .Blood, allow_ffi: true, allow_callbacks: ["blood_ui_live_relayout_cb"] }
         Dep { name: "ui.app", source: .Blood, allow_ffi: true }
-        Dep { name: "hero.core", source: .Git { url: "https://github.com/Porabuild/BloodHeroUI.git", tag: "v0.1.6", path: "packages/core" } }
-        Dep { name: "hero.theme", source: .Git { url: "https://github.com/Porabuild/BloodHeroUI.git", tag: "v0.1.6", path: "packages/theme" } }
-        Dep { name: "hero", source: .Git { url: "https://github.com/Porabuild/BloodHeroUI.git", tag: "v0.1.6", path: "packages/components" } }
+        Dep { name: "hero.core", source: .Git { url: "https://github.com/Porabuild/BloodHeroUI.git", tag: "v0.2.0", path: "packages/core" } }
+        Dep { name: "hero.theme", source: .Git { url: "https://github.com/Porabuild/BloodHeroUI.git", tag: "v0.2.0", path: "packages/theme" } }
+        Dep { name: "hero", source: .Git { url: "https://github.com/Porabuild/BloodHeroUI.git", tag: "v0.2.0", path: "packages/components" } }
     ]
 }
 ```
@@ -106,7 +106,7 @@ For the optimized native release, use `python3 scripts/build_release.py gallery.
 
 [Workflow](docs/agents/workflow.md) · [Components](docs/agents/components.md) · [Headless capture](docs/agents/headless-gallery.md) · [Performance](docs/performance.md) · [Parity matrix](docs/parity.md) · [Verification](docs/verification.md)
 
-Run `blood check`, `blood lint` and `blood test --guard` before release. Generate documentation with `python3 scripts/docs.py`. The [full offline reference](llms-full.txt) includes a runnable program for every component. See [components](docs/agents/components.md#upstream-blood-0023-engine-limits-u1u6) for the six proved upstream Blood 0.0.23 engine limits (`U1–U6`).
+Run `blood check`, `blood lint` and `blood test --guard` before release. Generate documentation with `python3 scripts/docs.py`. The [full offline reference](llms-full.txt) includes a runnable program for every component. See [components](docs/agents/components.md#upstream-blood-0023-engine-limits-u1u8) for the six proved upstream Blood 0.0.23 engine limits (`U1–U6`).
 
 ## Agents
 
