@@ -166,10 +166,12 @@ test "legend switches hide a series without recoloring, and an empty chart says 
     let h = landed(.Line)
     let path = "root/chart/legend/#0/#0/toggle"
     assert h.flags(path) == .Some(ui.CHECKED)
+    assert h.speak(path) == "Online, switch, On, checked"
     let strokes = h.scene.slab.shown.live.len()
     assert h.click(path)
     assert h.settle(240)
     assert h.flags(path) == .Some(0)
+    assert h.speak(path).contains("switch, Off")
     assert !h.model.state.is_visible(0)
     assert h.scene.slab.shown.live.len() < strokes
     h.model.state.apply(.Inspect { index: 2 })

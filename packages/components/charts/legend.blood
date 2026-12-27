@@ -34,7 +34,8 @@ priv fn legend_item<Msg>(
         let clear_style = ui.Style { color: .Some(ui.Color.clear()), bg: .Some(ui.Color.clear()), hover_bg: .Some(ui.Color.clear()), pressed_bg: .Some(ui.Color.clear()), pad: ui.Insets.all(0.0) }
         v.button_box("toggle", label, .Fill, .Fill, v.style(clear_style), send(.Toggle { index }))
         v.describe_switch(on)
-        if disabled { v.describe(ui.DISABLED | (if on { ui.CHECKED } else { 0 }), "") }
+        // The value separates a switch from a check box in the browser's tree.
+        v.describe(disabled_flag(disabled) | (if on { ui.CHECKED } else { 0u8 }), if on { "On" } else { "Off" })
     }
 }
 

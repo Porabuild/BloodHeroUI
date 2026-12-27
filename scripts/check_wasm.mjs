@@ -72,6 +72,8 @@ function chartChecks() {
   // Legend entries are switches. Hiding a series rescales the axis and keeps the rest.
   const legend=f.controls.find(c=>c.role===ROLE.switch && (c.name==="Search" || c.value==="Search"));
   assert.ok(legend && (legend.flags&1),"missing legend switch");
+  // The host turns a switch without a value into a check box.
+  assert.equal(legend.value,"On");
   f=settle(dispatch(legend.id,A11Y_ACT.press));
   assert.equal(f.controls.find(c=>c.id===legend.id).flags&1,0);
   assert.ok(f.runs.some(r=>r.text==="6K") && !f.runs.some(r=>r.text==="10K"),"axis did not follow the visible series");
