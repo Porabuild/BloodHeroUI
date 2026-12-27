@@ -10,19 +10,18 @@ priv fn demo_alert(s: Model, mut v: ui.View<Msg>) {
         }
     } else {
         v.row("alerts", ui.Box { w: .Hug, gap: 12.0, align: .Start }) { mut v =>
-            v.col("left", stack(332.0, 10.0)) { mut v =>
+            v.col("left", stack(368.0, 10.0)) { mut v =>
                 if !s.flags[16] {
                     hero.alert(mut v, "default", t, hero.Alert { title: "Default Alert", description: "Use the close action to dismiss this notice." }, .Some(.Flag(16)))
                 } else { hero.button(mut v, "reset", "Restore alert", t, hero.Button { variant: .Secondary }, .Flag(16)) }
-                v.col("accent-card", stack(332.0, 6.0)) { mut v =>
-                    hero.alert(mut v, "accent", t, hero.Alert { title: "Update available", description: "BloodHeroUI v0.1.3 is ready.", color: .Accent }, .None)
-                    v.row("actions", ui.Box { justify: .End }) { mut v =>
+                hero.alert_with_action(mut v, "accent", t, hero.Alert { title: "Update available", description: "BloodHeroUI v0.1.4 is ready.", color: .Accent }, .None) { mut v =>
+                    v.row("actions", ui.Box { w: .Hug, pad: ui.Insets { top: 4.0 } }) { mut v =>
                         hero.button(mut v, "upgrade", "Review changes", t, hero.Button { size: .Sm, variant: .Secondary }, .Click("Review changes"))
                     }
                 }
                 hero.alert(mut v, "warning", t, hero.Alert { title: "Storage almost full", description: "You have used 92% of your quota.", color: .Warning }, .None)
             }
-            v.col("right", stack(332.0, 10.0)) { mut v =>
+            v.col("right", stack(318.0, 10.0)) { mut v =>
                 if !s.flags[17] {
                     hero.alert(mut v, "success", t, hero.Alert { title: "All changes saved", color: .Success }, .Some(.Flag(17)))
                 } else { hero.button(mut v, "restore-success", "Restore success alert", t, hero.Button { variant: .Secondary }, .Flag(17)) }
@@ -48,7 +47,7 @@ priv fn demo_empty_state(s: Model, mut v: ui.View<Msg>) {
         }
         return
     }
-    v.col("empty", stack(440.0, 0.0)) { mut v =>
+    v.col("empty", ui.Box { w: .Fixed(440.0), gap: 10.0, align: .Center }) { mut v =>
         let spec = hero.EmptyState {
             title: "No projects yet"
             description: "Create your first BloodHeroUI workspace to start tracking components and themes."
@@ -132,12 +131,14 @@ priv fn demo_progress_circle(s: Model, mut v: ui.View<Msg>) {
 priv fn demo_scroll_shadow(s: Model, mut v: ui.View<Msg>) {
     let tile = is_tile(s)
     let size = ui.Size { w: if tile { 140.0 } else { 360.0 }, h: if tile { 180.0 } else { 240.0 } }
+    let fade: f32 = if tile { 48.0 } else { 72.0 }
+    let row_h: f32 = 32.0
     let ground = if s.mode == .Shell { s.theme.surface } else { s.theme.background }
-    hero.scroll_shadow_on(mut v, "shadow", size, 40.0, ground, .Bottom) { mut v =>
+    hero.scroll_shadow_on(mut v, "shadow", size, fade, ground, .Bottom) { mut v =>
         let st = v.style(ui.Style { text_trim: .Cap, color: .Some(hero.ink(s.theme.foreground)), font: ui.Font { size_pt: 14.0 } })
         for i in 1..=14 {
             let item = if tile { "Row $i of fourteen" } else { "Scrollable entry #$i" }
-            v.text_box("$i", item, .Fill, .Fixed(40.0), st)
+            v.text_box("$i", item, .Fill, .Fixed(row_h), st)
         }
     }
 }

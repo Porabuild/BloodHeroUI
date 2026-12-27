@@ -2,7 +2,7 @@
 namespace gallery
 
 @derive(Copy, Eq)
-priv enum Mode { Shell, Tile, Focused, State }
+priv enum Mode { Shell, Tile, Focused, State, Example }
 
 @derive(Copy, Eq)
 priv enum Popup { None, Modal, Alert, Drawer, Popover, Hover, Tooltip, Palette, Menu }
@@ -271,12 +271,22 @@ priv fn initialize(name: str, dark: bool) -> Model {
 }
 
 priv fn initialize_skin(name: str, dark: bool, preset: hero.theme.Preset) -> Model {
-    let mode: Mode = if name.starts_with("tile:") { .Tile } else if name.starts_with("focused:") { .Focused }
-        else if name.starts_with("state:") { .State } else { .Shell }
+    let mode: Mode = if name.starts_with("tile:") { .Tile }
+        else if name.starts_with("focused:") { .Focused }
+        else if name.starts_with("state:") { .State }
+        else if name.starts_with("example:") { .Example }
+        else { .Shell }
     let slug: str = match mode {
         .Tile => name[5..name.len()].clone()
         .Focused => name[8..name.len()].clone()
         .State => state_part(name[6..name.len()])
+        .Example => {
+            let rest = name[8..name.len()]
+            let colon = for i in 0..rest.len() {
+                if rest.byte(i) == ':' { break i }
+            } else { rest.len() }
+            rest[0..colon].clone()
+        }
         .Shell => name.strip_suffix("-open") ?? name.clone()
     }
     let category = if name.ends_with("-open") { "overlays" } else { name.clone() }
@@ -336,7 +346,7 @@ priv fn initialize_skin(name: str, dark: bool, preset: hero.theme.Preset) -> Mod
     seed_color(mut result)
     result.saved_street = result.street.clone()
     result.saved_city = result.city.clone()
-    if name == "focused:heroicon" { query_icons(mut result.icons, "") }
+    if name == "focused:heroicon" || (mode == .Example && slug == "heroicon") { query_icons(mut result.icons, "") }
     result.flags[0] = true
     result.flags[1] = true
     result.flags[2] = false

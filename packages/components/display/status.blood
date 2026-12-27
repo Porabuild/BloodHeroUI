@@ -19,8 +19,8 @@ priv fn status_icon(role: hero.core.Color) -> hero.theme.IconName {
     match role { .Success => .CircleCheck, .Warning => .TriangleAlert, .Danger => .CircleAlert, _ => .Info }
 }
 
-/// Status alert with an optional, explicitly named dismissal action.
-pub fn alert<Msg>(mut v: ui.View<Msg>, key: str, t: hero.theme.Theme, spec: Alert, move dismiss: Option<Msg>) {
+/// Status alert with optional dismissal and trailing action content rendered inside the card.
+pub fn alert_with_action<Msg>(mut v: ui.View<Msg>, key: str, t: hero.theme.Theme, spec: Alert, move dismiss: Option<Msg>, action: (mut ui.View<Msg>) -> ()) {
     let tint = t.soft_foreground(spec.color)
     let base = elevated(t, t.surface, t.capped(spec.radius ?? (t.radius * 3.0)), false)
     v.row(key, ui.Box { gap: 16.0, pad: ui.Insets.xy(16.0, 12.0), align: .Start, style: v.style(base) }) { mut v =>
@@ -32,9 +32,15 @@ pub fn alert<Msg>(mut v: ui.View<Msg>, key: str, t: hero.theme.Theme, spec: Aler
             v.describe_heading()
             if !spec.description.is_empty() { text(mut v, "detail", spec.description, t, Text { muted: true, width: .Fill }) }
         }
-        if move dismiss is .Some(action) { close_button(mut v, "close", "Dismiss alert", t, move action) }
+        action(mut v)
+        if move dismiss is .Some(close) { close_button(mut v, "close", "Dismiss alert", t, move close) }
     }
     v.describe(ui.READ_ONLY, spec.title)
+}
+
+/// Status alert with an optional, explicitly named dismissal action.
+pub fn alert<Msg>(mut v: ui.View<Msg>, key: str, t: hero.theme.Theme, spec: Alert, move dismiss: Option<Msg>) {
+    alert_with_action(mut v, key, t, spec, move dismiss) { mut _v => () }
 }
 
 /// Avatar with an optional caller-managed image and a grapheme-safe initials fallback.
@@ -139,25 +145,36 @@ pub fn separator<Msg>(mut v: ui.View<Msg>, key: str, direction: hero.core.Orient
 @derive(Copy, Eq)
 pub enum ScrollFade { None, Top, Bottom, Both }
 
+priv fn scroll_fade_mask<Msg>(mut v: ui.View<Msg>, key: str, h: f32, c: ui.Color, reverse: bool) {
+    // Three contiguous bands match a perceptual sRGB ease on linear GPU blending so text visibly fades across the edge.
+    let stops: [f32; 4] = [0.0, 0.33, 0.67, 1.0]
+    let alphas: [f32; 4] = if reverse { [1.0, 0.89, 0.56, 0.0] } else { [0.0, 0.56, 0.89, 1.0] }
+    v.col(key, ui.Box { w: .Fill, h: .Fixed(h), gap: 0.0 }) { mut v =>
+        for i in 0..3u64 {
+            let y0 = if i == 0 { 0.0 } else { std.f32.round(h * stops[i]) }
+            let y1 = if i == 2 { h } else { std.f32.round(h * stops[i + 1]) }
+            let grad = ui.Gradient { from: c.with_alpha(alphas[i]), to: c.with_alpha(alphas[i + 1]), vertical: true }
+            v.col_ix(i, ui.Box { w: .Fill, h: .Fixed(y1 - y0) }) { mut v =>
+                v.rect("g", ui.Box { w: .Fill, h: .Fill, style: v.style(ui.Style { gradient: .Some(grad) }) })
+            }
+        }
+    }
+}
+
 /// Scrollable body with stationary, noninteractive gradient edges matched to the surrounding ground color.
 pub fn scroll_shadow_on<Msg>(mut v: ui.View<Msg>, key: str, size: ui.Size, fade: f32, ground: hero.core.RgbaColor, edges: ScrollFade, body: (mut ui.View<Msg>) -> ()) {
     let top = edges == .Top || edges == .Both
     let bottom = edges == .Bottom || edges == .Both
     let h = std.f32.min(std.f32.max(0.0, fade), size.h * 0.5)
     let c = ink(ground)
-    let transparent = c.with_alpha(0.0)
     v.stack(key, ui.Box { w: .Fixed(size.w), h: .Fixed(size.h) }) { mut v =>
         v.scroll("scroll", ui.Box { h: .Fill }) { mut v => body(mut v) }
         if top || bottom {
             v.col("fade", ui.Box { h: .Fill }) { mut v =>
                 v.decorative()
-                if top {
-                    v.rect("start", ui.Box { h: .Fixed(h), style: v.style(ui.Style { gradient: .Some(ui.Gradient { from: c, to: transparent, vertical: true }) }) })
-                }
+                if top { scroll_fade_mask(mut v, "start", h, c, true) }
                 v.spacer("middle", .Fill, .Fill)
-                if bottom {
-                    v.rect("end", ui.Box { h: .Fixed(h), style: v.style(ui.Style { gradient: .Some(ui.Gradient { from: transparent, to: c, vertical: true }) }) })
-                }
+                if bottom { scroll_fade_mask(mut v, "end", h, c, false) }
             }
         }
     }

@@ -1,0 +1,680 @@
+{
+  "checkbox": [
+    {
+      "id": "basic",
+      "title": "Basic",
+      "description": "Default controlled checkbox toggle.",
+      "scene": "example:checkbox:basic",
+      "fn": "ex_checkbox_basic",
+      "code": "hero.checkbox(mut v, \"terms\", \"Accept terms and conditions\", s.on, t, hero.Choice {}, .Toggle)"
+    },
+    {
+      "id": "default-selected",
+      "title": "Default Selected",
+      "description": "Pair of checkboxes starting checked and unchecked.",
+      "scene": "example:checkbox:default-selected",
+      "fn": "ex_checkbox_default_selected",
+      "code": "hero.checkbox(mut v, \"terms\", \"Accept workspace terms\", s.accepted, t, hero.Choice {}, .Toggle)"
+    },
+    {
+      "id": "with-description",
+      "title": "With Description",
+      "description": "Checkbox paired with muted supporting description text.",
+      "scene": "example:checkbox:with-description",
+      "fn": "ex_checkbox_with_description",
+      "code": "hero.checkbox(mut v, \"marketing\", \"Email notifications\", s.on, t, hero.Choice {}, .Toggle)\nhero.description(mut v, \"hint\", \"Get product updates and weekly summaries.\", t)"
+    },
+    {
+      "id": "indeterminate",
+      "title": "Indeterminate",
+      "description": "Mixed parent state toggling cleanly between partial and checked.",
+      "scene": "example:checkbox:indeterminate",
+      "fn": "ex_checkbox_indeterminate",
+      "code": "hero.checkbox(mut v, \"all\", \"Select all packages\", all_on, t, hero.Choice { mixed: !all_on }, .ToggleAll)"
+    },
+    {
+      "id": "variants",
+      "title": "Colors & Sizes",
+      "description": "Semantic colors alongside small, large, invalid, and disabled states.",
+      "scene": "example:checkbox:variants",
+      "fn": "ex_checkbox_variants",
+      "code": "hero.checkbox(mut v, \"ok\", \"Success\", true, t, hero.Choice { color: .Success, size: .Lg }, .Toggle)"
+    }
+  ],
+  "checkboxgroup": [
+    {
+      "id": "basic",
+      "title": "Basic",
+      "description": "Multi-select checkbox group keyed by stable item identifiers.",
+      "scene": "example:checkboxgroup:basic",
+      "fn": "ex_checkboxgroup_basic",
+      "code": "hero.checkbox_group(mut v, \"choices\", s.modules.view_of(), s.checked, t, hero.Choice {}) { i => .Check(i) }"
+    },
+    {
+      "id": "with-description",
+      "title": "With Description",
+      "description": "Group label, supporting description, and item details.",
+      "scene": "example:checkboxgroup:with-description",
+      "fn": "ex_checkboxgroup_with_description",
+      "code": "hero.label(mut v, \"label\", \"Packages\", false, t)\nhero.description(mut v, \"desc\", \"Select the packages to include.\", t)\nhero.checkbox_group(mut v, \"choices\", s.modules.view_of(), s.checked, t, hero.Choice {}) { i => .Check(i) }"
+    },
+    {
+      "id": "invalid",
+      "title": "Validation",
+      "description": "Invalid group highlighting with an inline field error message.",
+      "scene": "example:checkboxgroup:invalid",
+      "fn": "ex_checkboxgroup_invalid",
+      "code": "hero.checkbox_group(mut v, \"choices\", s.modules.view_of(), s.checked, t, hero.Choice { invalid: true }) { i => .Check(i) }\nhero.field_error(mut v, \"error\", \"Select at least two packages.\", t)"
+    },
+    {
+      "id": "disabled",
+      "title": "Disabled",
+      "description": "Locked group ignoring pointer and keyboard selection.",
+      "scene": "example:checkboxgroup:disabled",
+      "fn": "ex_checkboxgroup_disabled",
+      "code": "hero.checkbox_group(mut v, \"choices\", s.modules.view_of(), s.checked, t, hero.Choice { disabled: true }) { i => .Check(i) }"
+    }
+  ],
+  "textfield": [
+    {
+      "id": "basic",
+      "title": "Basic",
+      "description": "Labeled text field wrapping a controlled single-line input.",
+      "scene": "example:textfield:basic",
+      "fn": "ex_textfield_basic",
+      "code": "hero.field(mut v, \"name\", \"Name\", false, t) { mut v =>\n    hero.input(mut v, \"input\", \"Enter your name\", s.name, t, hero.Input {}) { move val => .Name(move val) }\n}"
+    },
+    {
+      "id": "with-description",
+      "title": "With Description",
+      "description": "Field composition with helper description below the input.",
+      "scene": "example:textfield:with-description",
+      "fn": "ex_textfield_with_description",
+      "code": "hero.field(mut v, \"display\", \"Display name\", false, t) { mut v =>\n    hero.input(mut v, \"input\", \"Ada Lovelace\", s.name, t, hero.Input {}) { move val => .Name(move val) }\n    hero.description(mut v, \"hint\", \"Shown in workspace reviews and commit history.\", t)\n}"
+    },
+    {
+      "id": "required",
+      "title": "Required Field",
+      "description": "Required indicator with leading icon and helper copy.",
+      "scene": "example:textfield:required",
+      "fn": "ex_textfield_required",
+      "code": "hero.field(mut v, \"email\", \"Work email\", true, t) { mut v =>\n    hero.input(mut v, \"input\", \"ada@example.com\", s.email, t, hero.Input { icon: .Some(.Mail) }) { move val => .Email(move val) }\n}"
+    },
+    {
+      "id": "invalid",
+      "title": "Error Message",
+      "description": "Invalid outline paired with an accessible field error message.",
+      "scene": "example:textfield:invalid",
+      "fn": "ex_textfield_invalid",
+      "code": "hero.field(mut v, \"email\", \"Work email\", true, t) { mut v =>\n    hero.input(mut v, \"input\", \"name@example.com\", s.email, t, hero.Input { invalid: true }) { move val => .Email(move val) }\n    hero.field_error(mut v, \"error\", \"Please enter a valid work email address.\", t)\n}"
+    },
+    {
+      "id": "disabled",
+      "title": "Disabled State",
+      "description": "Read-only field that preserves accessible name and description.",
+      "scene": "example:textfield:disabled",
+      "fn": "ex_textfield_disabled",
+      "code": "hero.field(mut v, \"owner\", \"Workspace owner\", false, t) { mut v =>\n    hero.input(mut v, \"input\", \"Ada Lovelace\", s.name, t, hero.Input { disabled: true }) { move val => .Name(move val) }\n}"
+    }
+  ],
+  "fieldset": [
+    {
+      "id": "basic",
+      "title": "Basic",
+      "description": "Grouped shipping address fields with cancel and save actions.",
+      "scene": "example:fieldset:basic",
+      "fn": "ex_fieldset_basic",
+      "code": "hero.fieldset(mut v, \"address\", \"Shipping address\", t) { mut v =>\n    hero.field(mut v, \"street\", \"Street\", false, t) { mut v =>\n        hero.input(mut v, \"line\", \"221B Baker Street\", s.street, t, hero.Input {}) { move val => .Street(move val) }\n    }\n}"
+    },
+    {
+      "id": "in-surface",
+      "title": "In Surface",
+      "description": "Fieldset inside a card using secondary-fill inputs.",
+      "scene": "example:fieldset:in-surface",
+      "fn": "ex_fieldset_in_surface",
+      "code": "hero.card(mut v, \"card\", t, hero.Card { width: .Fixed(400.0) }) { mut v =>\n    hero.fieldset(mut v, \"address\", \"Billing details\", t) { mut v =>\n        hero.input(mut v, \"street\", \"221B Baker Street\", s.street, t, hero.Input { secondary: true }) { move val => .Street(move val) }\n    }\n}"
+    },
+    {
+      "id": "with-description",
+      "title": "With Description",
+      "description": "Fieldset legend paired with intro guidance and required inputs.",
+      "scene": "example:fieldset:with-description",
+      "fn": "ex_fieldset_with_description",
+      "code": "hero.fieldset(mut v, \"profile\", \"Profile details\", t) { mut v =>\n    hero.description(mut v, \"intro\", \"Update the name and email shown to collaborators.\", t)\n    hero.field(mut v, \"name\", \"Display name\", true, t) { mut v =>\n        hero.input(mut v, \"line\", \"Your name\", s.name, t, hero.Input {}) { move val => .Name(move val) }\n    }\n}"
+    }
+  ],
+  "form": [
+    {
+      "id": "basic",
+      "title": "Basic",
+      "description": "Named form with submit button, reset link, and status feedback.",
+      "scene": "example:form:basic",
+      "fn": "ex_form_basic",
+      "code": "hero.form(mut v, \"form\", \"Contact form\", t, .Submit) { mut v =>\n    hero.field(mut v, \"email\", \"Work email\", true, t) { mut v =>\n        hero.input(mut v, \"edit\", \"name@example.com\", s.email, t, hero.Input {}) { move val => .Email(move val) }\n    }\n}"
+    },
+    {
+      "id": "with-validation",
+      "title": "Validation",
+      "description": "Inline validation errors triggered when required values are missing.",
+      "scene": "example:form:with-validation",
+      "fn": "ex_form_with_validation",
+      "code": "hero.form(mut v, \"form\", \"Validation form\", t, .Submit) { mut v =>\n    hero.input(mut v, \"email\", \"you@domain.com\", s.email, t, hero.Input { invalid: bad_email }) { move val => .Email(move val) }\n    if bad_email { hero.field_error(mut v, \"err\", \"Include an @ symbol.\", t) }\n}"
+    },
+    {
+      "id": "disabled",
+      "title": "Disabled",
+      "description": "Locked form fields and submit button while edits are frozen.",
+      "scene": "example:form:disabled",
+      "fn": "ex_form_disabled",
+      "code": "hero.input(mut v, \"edit\", \"Ada Lovelace\", s.name, t, hero.Input { disabled: true }) { move val => .Name(move val) }\nhero.button(mut v, \"submit\", \"Submit\", t, hero.Button { disabled: true }, .Submit)"
+    }
+  ],
+  "input": [
+    {
+      "id": "basic",
+      "title": "Basic",
+      "description": "Default single-line text input with placeholder and IME support.",
+      "scene": "example:input:basic",
+      "fn": "ex_input_basic",
+      "code": "hero.input(mut v, \"name\", \"Enter your name\", s.name, t, hero.Input {}) { move val => .Name(move val) }"
+    },
+    {
+      "id": "variants",
+      "title": "Variants",
+      "description": "Primary and secondary fills rendered inside a surface card.",
+      "scene": "example:input:variants",
+      "fn": "ex_input_variants",
+      "code": "hero.input(mut v, \"primary\", \"Primary input\", s.name, t, hero.Input {}) { move val => .Name(move val) }\nhero.input(mut v, \"secondary\", \"Secondary input\", s.email, t, hero.Input { secondary: true }) { move val => .Email(move val) }"
+    },
+    {
+      "id": "sizes",
+      "title": "Sizes",
+      "description": "Small, medium, and large control heights.",
+      "scene": "example:input:sizes",
+      "fn": "ex_input_sizes",
+      "code": "hero.input(mut v, \"sm\", \"Small input\", s.name, t, hero.Input { size: .Sm }) { move val => .Name(move val) }\nhero.input(mut v, \"lg\", \"Large input\", s.name, t, hero.Input { size: .Lg }) { move val => .Name(move val) }"
+    },
+    {
+      "id": "with-icons",
+      "title": "With Icons & Clearable",
+      "description": "Leading Lucide icons and trailing clear button support.",
+      "scene": "example:input:with-icons",
+      "fn": "ex_input_with_icons",
+      "code": "hero.input(mut v, \"email\", \"ada@example.com\", s.email, t, hero.Input { icon: .Some(.Mail), clearable: true }) { move val => .Email(move val) }"
+    },
+    {
+      "id": "states",
+      "title": "Disabled & Invalid",
+      "description": "Focus ring preview, invalid error state, and disabled input.",
+      "scene": "example:input:states",
+      "fn": "ex_input_states",
+      "code": "hero.input(mut v, \"invalid\", \"Invalid value\", s.email, t, hero.Input { invalid: true }) { move val => .Email(move val) }\nhero.input(mut v, \"disabled\", \"Disabled field\", s.name, t, hero.Input { disabled: true }) { move val => .Name(move val) }"
+    }
+  ],
+  "inputgroup": [
+    {
+      "id": "text-prefix",
+      "title": "Text Prefix",
+      "description": "Fixed protocol prefix placed outside the editable text buffer.",
+      "scene": "example:inputgroup:text-prefix",
+      "fn": "ex_inputgroup_text_prefix",
+      "code": "hero.input_group(mut v, \"url\", \"porabuild.com\", s.web, hero.Affixes { prefix: \"https://\" }, t, hero.Input {}) { move val => .Web(move val) }"
+    },
+    {
+      "id": "text-suffix",
+      "title": "Text Suffix",
+      "description": "Fixed domain suffix separated from user input and undo history.",
+      "scene": "example:inputgroup:text-suffix",
+      "fn": "ex_inputgroup_text_suffix",
+      "code": "hero.input_group(mut v, \"domain\", \"workspace\", s.web, hero.Affixes { suffix: \".porabuild.com\" }, t, hero.Input {}) { move val => .Web(move val) }"
+    },
+    {
+      "id": "prefix-and-suffix",
+      "title": "Prefix and Suffix",
+      "description": "Both leading scheme and trailing domain affixes on one field.",
+      "scene": "example:inputgroup:prefix-and-suffix",
+      "fn": "ex_inputgroup_prefix_and_suffix",
+      "code": "let affixes = hero.Affixes { prefix: \"https://\", suffix: \".porabuild.com\" }\nhero.input_group(mut v, \"host\", \"subdomain\", s.web, affixes, t, hero.Input {}) { move val => .Web(move val) }"
+    },
+    {
+      "id": "variants",
+      "title": "Variants & States",
+      "description": "Secondary surface fill alongside invalid and disabled states.",
+      "scene": "example:inputgroup:variants",
+      "fn": "ex_inputgroup_variants",
+      "code": "hero.input_group(mut v, \"site\", \"site\", s.web, hero.Affixes { prefix: \"https://\" }, t, hero.Input { secondary: true }) { move val => .Web(move val) }"
+    }
+  ],
+  "inputotp": [
+    {
+      "id": "basic",
+      "title": "Basic",
+      "description": "Six-digit passcode entry defaulting to two groups of three.",
+      "scene": "example:inputotp:basic",
+      "fn": "ex_inputotp_basic",
+      "code": "hero.input_otp(mut v, \"code\", s.code, 6, t, hero.Input {}) { move val => .Code(move val) }"
+    },
+    {
+      "id": "four-digits",
+      "title": "Four Digits",
+      "description": "Compact ungrouped four-digit PIN input.",
+      "scene": "example:inputotp:four-digits",
+      "fn": "ex_inputotp_four_digits",
+      "code": "hero.input_otp(mut v, \"code\", s.code, 4, t, hero.Input {}) { move val => .Code(move val) }"
+    },
+    {
+      "id": "grouped",
+      "title": "Custom Grouping",
+      "description": "Six-digit entry split into pairs via input_otp_grouped.",
+      "scene": "example:inputotp:grouped",
+      "fn": "ex_inputotp_grouped",
+      "code": "hero.input_otp_grouped(mut v, \"code\", s.code, 6, 2, t, hero.Input {}) { move val => .Code(move val) }"
+    },
+    {
+      "id": "states",
+      "title": "Disabled & Invalid",
+      "description": "Validation error state and locked completed passcode.",
+      "scene": "example:inputotp:states",
+      "fn": "ex_inputotp_states",
+      "code": "hero.input_otp(mut v, \"code\", s.code, 6, t, hero.Input { invalid: true }) { move val => .Code(move val) }\nhero.input_otp(mut v, \"locked\", \"123456\", 6, t, hero.Input { disabled: true }) { move val => .Code(move val) }"
+    }
+  ],
+  "label-messages": [
+    {
+      "id": "basic",
+      "title": "Basic",
+      "description": "Label and muted description paired with an editable input.",
+      "scene": "example:label-messages:basic",
+      "fn": "ex_label_messages_basic",
+      "code": "hero.label(mut v, \"label\", \"Display name\", false, t)\nhero.input(mut v, \"name\", \"Ada Lovelace\", s.name, t, hero.Input {}) { move val => .Name(move val) }\nhero.description(mut v, \"hint\", \"Shown in workspace reviews.\", t)"
+    },
+    {
+      "id": "required",
+      "title": "With Required Indicator",
+      "description": "Label displaying a danger-tinted asterisk for required fields.",
+      "scene": "example:label-messages:required",
+      "fn": "ex_label_messages_required",
+      "code": "hero.label(mut v, \"label\", \"Email address\", true, t)\nhero.input(mut v, \"email\", \"ada@example.com\", s.email, t, hero.Input { icon: .Some(.Mail) }) { move val => .Email(move val) }"
+    },
+    {
+      "id": "error-message",
+      "title": "Field Error",
+      "description": "Validation error copy replacing the helper description.",
+      "scene": "example:label-messages:error-message",
+      "fn": "ex_label_messages_error_message",
+      "code": "hero.label(mut v, \"label\", \"Email address\", true, t)\nhero.input(mut v, \"email\", \"name@example.com\", s.email, t, hero.Input { invalid: true }) { move val => .Email(move val) }\nhero.field_error(mut v, \"error\", \"Enter a valid email address before saving.\", t)"
+    },
+    {
+      "id": "disabled",
+      "title": "Disabled State",
+      "description": "Label and guidance copy paired with a read-only field.",
+      "scene": "example:label-messages:disabled",
+      "fn": "ex_label_messages_disabled",
+      "code": "hero.label(mut v, \"label\", \"Organization ID\", false, t)\nhero.input(mut v, \"id\", \"org_01J8\", s.name, t, hero.Input { disabled: true }) { move val => .Name(move val) }\nhero.description(mut v, \"hint\", \"Assigned automatically and cannot be edited.\", t)"
+    }
+  ],
+  "listbox": [
+    {
+      "id": "basic",
+      "title": "Basic",
+      "description": "Virtualized multi-select list box with selection count readout.",
+      "scene": "example:listbox:basic",
+      "fn": "ex_listbox_basic",
+      "code": "hero.list_box(mut v, \"list\", s.inbox, t, hero.ListBox { width: .Fixed(380.0), row_height: 54.0 }) { e => .List(e) }"
+    },
+    {
+      "id": "without-surface",
+      "title": "Without Surface",
+      "description": "Frameless list projection suitable for embedding inside menus or cards.",
+      "scene": "example:listbox:without-surface",
+      "fn": "ex_listbox_without_surface",
+      "code": "hero.list_box(mut v, \"list\", s.inbox, t, hero.ListBox { width: .Fixed(360.0), surface: false }) { e => .List(e) }"
+    },
+    {
+      "id": "without-checkmarks",
+      "title": "Without Checkmarks",
+      "description": "Selection highlighted by row background without trailing tick icons.",
+      "scene": "example:listbox:without-checkmarks",
+      "fn": "ex_listbox_without_checkmarks",
+      "code": "hero.list_box(mut v, \"list\", s.inbox, t, hero.ListBox { width: .Fixed(380.0), checkmarks: false }) { e => .List(e) }"
+    },
+    {
+      "id": "disabled",
+      "title": "Disabled",
+      "description": "Read-only list blocking row focus and pointer selection.",
+      "scene": "example:listbox:disabled",
+      "fn": "ex_listbox_disabled",
+      "code": "hero.list_box(mut v, \"list\", s.inbox, t, hero.ListBox { width: .Fixed(380.0), disabled: true }) { e => .List(e) }"
+    }
+  ],
+  "meter": [
+    {
+      "id": "basic",
+      "title": "Basic",
+      "description": "Normalized disk usage gauge with interactive preset buttons.",
+      "scene": "example:meter:basic",
+      "fn": "ex_meter_basic",
+      "code": "hero.meter(mut v, \"disk\", \"Disk usage\", s.ratio, t, hero.Progress { width: 320.0 })"
+    },
+    {
+      "id": "colors",
+      "title": "Colors",
+      "description": "Semantic Accent, Success, Warning, and Danger thresholds.",
+      "scene": "example:meter:colors",
+      "fn": "ex_meter_colors",
+      "code": "hero.meter(mut v, \"warning\", \"Memory pressure\", 0.80, t, hero.Progress { width: 320.0, color: .Warning })\nhero.meter(mut v, \"danger\", \"Quota limit\", 0.94, t, hero.Progress { width: 320.0, color: .Danger })"
+    },
+    {
+      "id": "sizes",
+      "title": "Sizes",
+      "description": "Track heights ranging from 4 pt to 16 pt.",
+      "scene": "example:meter:sizes",
+      "fn": "ex_meter_sizes",
+      "code": "hero.meter(mut v, \"xs\", \"Thin (4 pt)\", s.ratio, t, hero.Progress { width: 320.0, height: 4.0 })\nhero.meter(mut v, \"xl\", \"Bold (16 pt)\", s.ratio, t, hero.Progress { width: 320.0, height: 16.0 })"
+    },
+    {
+      "id": "without-label",
+      "title": "Without Label",
+      "description": "Compact meter bar omitting the built-in header row.",
+      "scene": "example:meter:without-label",
+      "fn": "ex_meter_without_label",
+      "code": "hero.meter(mut v, \"bar\", \"\", s.ratio, t, hero.Progress { width: 320.0, height: 10.0, show_value: false })"
+    }
+  ],
+  "numberfield": [
+    {
+      "id": "basic",
+      "title": "Basic",
+      "description": "Numeric input with decrement/increment steppers and draft validation.",
+      "scene": "example:numberfield:basic",
+      "fn": "ex_numberfield_basic",
+      "code": "hero.number_field(mut v, \"input\", \"Quantity\", s.number, t, hero.Input {}) { move e => .Number(move e) }"
+    },
+    {
+      "id": "sizes",
+      "title": "Sizes",
+      "description": "Small, medium, and large stepper control heights.",
+      "scene": "example:numberfield:sizes",
+      "fn": "ex_numberfield_sizes",
+      "code": "hero.number_field(mut v, \"sm\", \"Small\", s.number, t, hero.Input { size: .Sm }) { move e => .Number(move e) }\nhero.number_field(mut v, \"lg\", \"Large\", s.number, t, hero.Input { size: .Lg }) { move e => .Number(move e) }"
+    },
+    {
+      "id": "variants",
+      "title": "Variants",
+      "description": "Primary and secondary fills inside a surface card.",
+      "scene": "example:numberfield:variants",
+      "fn": "ex_numberfield_variants",
+      "code": "hero.number_field(mut v, \"primary\", \"Primary\", s.number, t, hero.Input {}) { move e => .Number(move e) }\nhero.number_field(mut v, \"secondary\", \"Secondary\", s.number, t, hero.Input { secondary: true }) { move e => .Number(move e) }"
+    },
+    {
+      "id": "states",
+      "title": "Disabled & Invalid",
+      "description": "Invalid state with error copy and disabled stepper controls.",
+      "scene": "example:numberfield:states",
+      "fn": "ex_numberfield_states",
+      "code": "hero.number_field(mut v, \"invalid\", \"Invalid\", s.number, t, hero.Input { invalid: true }) { move e => .Number(move e) }\nhero.number_field(mut v, \"disabled\", \"Disabled\", s.number, t, hero.Input { disabled: true }) { move e => .Number(move e) }"
+    }
+  ],
+  "progressbar": [
+    {
+      "id": "basic",
+      "title": "Basic",
+      "description": "Determinate progress bar with interactive step controls.",
+      "scene": "example:progressbar:basic",
+      "fn": "ex_progressbar_basic",
+      "code": "hero.progress_bar(mut v, \"build\", \"Build progress\", .Some(s.ratio), t, hero.Progress { width: 320.0 })"
+    },
+    {
+      "id": "colors",
+      "title": "Colors",
+      "description": "Accent, Success, Warning, and Danger progress bar roles.",
+      "scene": "example:progressbar:colors",
+      "fn": "ex_progressbar_colors",
+      "code": "hero.progress_bar(mut v, \"success\", \"Success\", .Some(0.85), t, hero.Progress { width: 320.0, color: .Success })"
+    },
+    {
+      "id": "sizes",
+      "title": "Sizes",
+      "description": "Bar thickness scaled across 4, 8, 12, and 16 points.",
+      "scene": "example:progressbar:sizes",
+      "fn": "ex_progressbar_sizes",
+      "code": "hero.progress_bar(mut v, \"lg\", \"Large (12 pt)\", .Some(s.ratio), t, hero.Progress { width: 320.0, height: 12.0 })"
+    },
+    {
+      "id": "indeterminate",
+      "title": "Indeterminate",
+      "description": "Travelling highlight rendered when value is None.",
+      "scene": "example:progressbar:indeterminate",
+      "fn": "ex_progressbar_indeterminate",
+      "code": "hero.progress_bar(mut v, \"loading\", \"Syncing theme tokens…\", .None, t, hero.Progress { width: 320.0, show_value: false })"
+    },
+    {
+      "id": "without-label",
+      "title": "Without Label",
+      "description": "Minimal progress track without label or percentage readout.",
+      "scene": "example:progressbar:without-label",
+      "fn": "ex_progressbar_without_label",
+      "code": "hero.progress_bar(mut v, \"bar\", \"\", .Some(s.ratio), t, hero.Progress { width: 320.0, height: 10.0, show_value: false })"
+    }
+  ],
+  "radiogroup": [
+    {
+      "id": "basic",
+      "title": "Basic",
+      "description": "Single-selection radio group with roving arrow navigation.",
+      "scene": "example:radiogroup:basic",
+      "fn": "ex_radiogroup_basic",
+      "code": "hero.radio_group(mut v, \"options\", s.plans.view_of(), s.radio, t, hero.Choice {}) { nav => .Radio(nav) }"
+    },
+    {
+      "id": "sizes",
+      "title": "Sizes & Colors",
+      "description": "Small accent radios beside large success radios.",
+      "scene": "example:radiogroup:sizes",
+      "fn": "ex_radiogroup_sizes",
+      "code": "hero.radio_group(mut v, \"lg\", s.plans.view_of(), s.radio, t, hero.Choice { size: .Lg, color: .Success }) { nav => .Radio(nav) }"
+    },
+    {
+      "id": "invalid",
+      "title": "Validation",
+      "description": "Invalid radio outlines with a field error message.",
+      "scene": "example:radiogroup:invalid",
+      "fn": "ex_radiogroup_invalid",
+      "code": "hero.radio_group(mut v, \"options\", s.plans.view_of(), s.radio, t, hero.Choice { invalid: true }) { nav => .Radio(nav) }\nhero.field_error(mut v, \"error\", \"This plan is unavailable in your region.\", t)"
+    },
+    {
+      "id": "disabled",
+      "title": "Disabled",
+      "description": "Locked radio group suppressing pointer and arrow focus.",
+      "scene": "example:radiogroup:disabled",
+      "fn": "ex_radiogroup_disabled",
+      "code": "hero.radio_group(mut v, \"options\", s.plans.view_of(), s.radio, t, hero.Choice { disabled: true }) { nav => .Radio(nav) }"
+    }
+  ],
+  "searchfield": [
+    {
+      "id": "basic",
+      "title": "Basic",
+      "description": "Search input with leading icon, Escape clear, and clear button.",
+      "scene": "example:searchfield:basic",
+      "fn": "ex_searchfield_basic",
+      "code": "hero.search_field(mut v, \"control\", \"Type to search\", s.search, t, hero.Input {}) { move val => .Search(move val) }"
+    },
+    {
+      "id": "variants",
+      "title": "Variants",
+      "description": "Primary and secondary search inputs inside a surface card.",
+      "scene": "example:searchfield:variants",
+      "fn": "ex_searchfield_variants",
+      "code": "hero.search_field(mut v, \"control\", \"Search tokens\", s.search, t, hero.Input { secondary: true }) { move val => .Search(move val) }"
+    },
+    {
+      "id": "sizes",
+      "title": "Sizes",
+      "description": "Small, medium, and large search field heights.",
+      "scene": "example:searchfield:sizes",
+      "fn": "ex_searchfield_sizes",
+      "code": "hero.search_field(mut v, \"sm\", \"Small search\", s.search, t, hero.Input { size: .Sm }) { move val => .Search(move val) }\nhero.search_field(mut v, \"lg\", \"Large search\", s.search, t, hero.Input { size: .Lg }) { move val => .Search(move val) }"
+    },
+    {
+      "id": "states",
+      "title": "Disabled & Invalid",
+      "description": "Invalid query error state and disabled search field.",
+      "scene": "example:searchfield:states",
+      "fn": "ex_searchfield_states",
+      "code": "hero.search_field(mut v, \"invalid\", \"Search\", s.search, t, hero.Input { invalid: true }) { move val => .Search(move val) }\nhero.search_field(mut v, \"disabled\", \"Search unavailable\", s.search, t, hero.Input { disabled: true }) { move val => .Search(move val) }"
+    }
+  ],
+  "slider": [
+    {
+      "id": "basic",
+      "title": "Basic",
+      "description": "Horizontal slider with live label, value output, and drag tracking.",
+      "scene": "example:slider:basic",
+      "fn": "ex_slider_basic",
+      "code": "hero.slider(mut v, \"volume\", \"Volume\", s.volume, t, hero.Slider { width: 320.0 }) { val => .Volume(val) }"
+    },
+    {
+      "id": "steps",
+      "title": "Steps",
+      "description": "Discrete 10-unit snapping across drag and arrow key movement.",
+      "scene": "example:slider:steps",
+      "fn": "ex_slider_steps",
+      "code": "hero.slider(mut v, \"steps\", \"Opacity step\", s.volume, t, hero.Slider { width: 320.0, step: 10.0 }) { val => .Volume(val) }"
+    },
+    {
+      "id": "colors",
+      "title": "Colors",
+      "description": "Accent, Success, Warning, and Danger active track colors.",
+      "scene": "example:slider:colors",
+      "fn": "ex_slider_colors",
+      "code": "hero.slider(mut v, \"success\", \"Success\", s.volume, t, hero.Slider { width: 320.0, color: .Success }) { val => .Volume(val) }"
+    },
+    {
+      "id": "without-label",
+      "title": "Without Label",
+      "description": "Track-only slider paired with a custom readout caption.",
+      "scene": "example:slider:without-label",
+      "fn": "ex_slider_without_label",
+      "code": "hero.slider(mut v, \"volume\", \"Volume\", s.volume, t, hero.Slider { width: 320.0, show_label: false }) { val => .Volume(val) }"
+    },
+    {
+      "id": "states",
+      "title": "Interactive States",
+      "description": "Hover, pressed, focus ring, and disabled slider previews.",
+      "scene": "example:slider:states",
+      "fn": "ex_slider_states",
+      "code": "hero.slider(mut v, \"focus\", \"Focus\", s.volume, t, hero.Slider { preview: .Focus, show_label: false }) { val => .Volume(val) }\nhero.slider(mut v, \"disabled\", \"Disabled\", s.volume, t, hero.Slider { disabled: true, show_label: false }) { val => .Volume(val) }"
+    }
+  ],
+  "switch": [
+    {
+      "id": "basic",
+      "title": "Basic",
+      "description": "Controlled toggle switch with spring-animated thumb.",
+      "scene": "example:switch:basic",
+      "fn": "ex_switch_basic",
+      "code": "hero.switch(mut v, \"preview\", \"Enable live preview\", s.on, t, hero.Choice {}, .Toggle)"
+    },
+    {
+      "id": "sizes",
+      "title": "Sizes",
+      "description": "Small, medium, and large switch dimensions.",
+      "scene": "example:switch:sizes",
+      "fn": "ex_switch_sizes",
+      "code": "hero.switch(mut v, \"sm\", \"Small\", s.on, t, hero.Choice { size: .Sm }, .Toggle)\nhero.switch(mut v, \"lg\", \"Large\", s.on, t, hero.Choice { size: .Lg }, .Toggle)"
+    },
+    {
+      "id": "colors",
+      "title": "Colors",
+      "description": "Accent, Success, Warning, and Danger active tracks.",
+      "scene": "example:switch:colors",
+      "fn": "ex_switch_colors",
+      "code": "hero.switch(mut v, \"success\", \"Success\", s.on, t, hero.Choice { color: .Success }, .Toggle)"
+    },
+    {
+      "id": "with-description",
+      "title": "With Description",
+      "description": "Switch paired with indented explanatory copy.",
+      "scene": "example:switch:with-description",
+      "fn": "ex_switch_with_description",
+      "code": "hero.switch(mut v, \"alerts\", \"Push notifications\", s.on, t, hero.Choice {}, .Toggle)\nhero.description(mut v, \"desc\", \"Receive instant desktop alerts when a build finishes.\", t)"
+    },
+    {
+      "id": "disabled",
+      "title": "Disabled",
+      "description": "Off and on switches locked against interaction.",
+      "scene": "example:switch:disabled",
+      "fn": "ex_switch_disabled",
+      "code": "hero.switch(mut v, \"off\", \"Disabled off\", false, t, hero.Choice { disabled: true }, .Toggle)\nhero.switch(mut v, \"on\", \"Disabled on\", true, t, hero.Choice { disabled: true }, .Toggle)"
+    }
+  ],
+  "switchgroup": [
+    {
+      "id": "basic",
+      "title": "Basic",
+      "description": "Vertical group of switches sharing label, description, and key set.",
+      "scene": "example:switchgroup:basic",
+      "fn": "ex_switchgroup_basic",
+      "code": "let spec = hero.SwitchGroup { label: \"Notification preferences\", description: \"Choose updates.\" }\nhero.switch_group(mut v, \"prefs\", s.switches.view_of(), s.switched, t, spec) { i => .Switch(i) }"
+    },
+    {
+      "id": "horizontal",
+      "title": "Horizontal",
+      "description": "Switches arranged in a single horizontal row.",
+      "scene": "example:switchgroup:horizontal",
+      "fn": "ex_switchgroup_horizontal",
+      "code": "let spec = hero.SwitchGroup { label: \"Channels\", orientation: .Horizontal }\nhero.switch_group(mut v, \"prefs\", s.switches.view_of(), s.switched, t, spec) { i => .Switch(i) }"
+    },
+    {
+      "id": "invalid",
+      "title": "Validation",
+      "description": "Group-level error message highlighting all child switches.",
+      "scene": "example:switchgroup:invalid",
+      "fn": "ex_switchgroup_invalid",
+      "code": "let spec = hero.SwitchGroup { label: \"Alerts\", error: \"Enable at least one channel.\" }\nhero.switch_group(mut v, \"prefs\", s.switches.view_of(), s.switched, t, spec) { i => .Switch(i) }"
+    },
+    {
+      "id": "disabled",
+      "title": "Disabled",
+      "description": "Disabled switch group preserving accessible header text.",
+      "scene": "example:switchgroup:disabled",
+      "fn": "ex_switchgroup_disabled",
+      "code": "let spec = hero.SwitchGroup { label: \"Managed preferences\", choice: hero.Choice { disabled: true } }\nhero.switch_group(mut v, \"prefs\", s.switches.view_of(), s.switched, t, spec) { i => .Switch(i) }"
+    }
+  ],
+  "textarea": [
+    {
+      "id": "basic",
+      "title": "Basic",
+      "description": "Multiline text editor with grapheme-safe undo/redo history.",
+      "scene": "example:textarea:basic",
+      "fn": "ex_textarea_basic",
+      "code": "hero.text_area(mut v, \"notes\", \"Share a quick update…\", s.notes, 112.0, t, hero.Input { width: .Fixed(380.0) }) { move c => .Area(move c) }"
+    },
+    {
+      "id": "variants",
+      "title": "Variants",
+      "description": "Primary and secondary text areas inside a surface card.",
+      "scene": "example:textarea:variants",
+      "fn": "ex_textarea_variants",
+      "code": "hero.text_area(mut v, \"notes\", \"Secondary notes…\", s.notes, 80.0, t, hero.Input { secondary: true }) { move c => .Area(move c) }"
+    },
+    {
+      "id": "with-label",
+      "title": "With Description",
+      "description": "Required text area field paired with supporting guidance.",
+      "scene": "example:textarea:with-label",
+      "fn": "ex_textarea_with_label",
+      "code": "hero.field(mut v, \"bio\", \"Project summary\", true, t) { mut v =>\n    hero.text_area(mut v, \"notes\", \"Describe scope…\", s.notes, 104.0, t, hero.Input {}) { move c => .Area(move c) }\n    hero.description(mut v, \"hint\", \"Supports undo/redo and grapheme-safe editing.\", t)\n}"
+    },
+    {
+      "id": "states",
+      "title": "Disabled & Invalid",
+      "description": "Invalid validation error beside a read-only text area.",
+      "scene": "example:textarea:states",
+      "fn": "ex_textarea_states",
+      "code": "hero.text_area(mut v, \"invalid\", \"Notes\", s.notes, 72.0, t, hero.Input { invalid: true }) { move c => .Area(move c) }\nhero.text_area(mut v, \"disabled\", \"Read-only\", s.notes, 72.0, t, hero.Input { disabled: true }) { move c => .Area(move c) }"
+    }
+  ]
+}

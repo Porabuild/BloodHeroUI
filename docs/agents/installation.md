@@ -14,7 +14,7 @@ Package {
     entry: "civil.main"
     caps: []
     deps: [
-        Dep { name: "hero.core", source: .Git { url: "https://github.com/Porabuild/BloodHeroUI.git", tag: "v0.1.3", path: "packages/core" } }
+        Dep { name: "hero.core", source: .Git { url: "https://github.com/Porabuild/BloodHeroUI.git", tag: "v0.1.4", path: "packages/core" } }
     ]
 }
 ```
@@ -36,8 +36,8 @@ Package {
     entry: "colors.main"
     caps: []
     deps: [
-        Dep { name: "hero.core", source: .Git { url: "https://github.com/Porabuild/BloodHeroUI.git", tag: "v0.1.3", path: "packages/core" } }
-        Dep { name: "hero.theme", source: .Git { url: "https://github.com/Porabuild/BloodHeroUI.git", tag: "v0.1.3", path: "packages/theme" } }
+        Dep { name: "hero.core", source: .Git { url: "https://github.com/Porabuild/BloodHeroUI.git", tag: "v0.1.4", path: "packages/core" } }
+        Dep { name: "hero.theme", source: .Git { url: "https://github.com/Porabuild/BloodHeroUI.git", tag: "v0.1.4", path: "packages/theme" } }
     ]
 }
 ```
@@ -60,7 +60,7 @@ Package {
     caps: []
     deps: [
         Dep { name: "ui", source: .Blood, allow_ffi: true, allow_callbacks: ["blood_ui_live_relayout_cb"] }
-        Dep { name: "hero.scene", source: .Git { url: "https://github.com/Porabuild/BloodHeroUI.git", tag: "v0.1.3", path: "packages/scene" } }
+        Dep { name: "hero.scene", source: .Git { url: "https://github.com/Porabuild/BloodHeroUI.git", tag: "v0.1.4", path: "packages/scene" } }
     ]
 }
 ```
@@ -101,10 +101,10 @@ Package {
     entry: "shellcolors.main"
     deps: [
         Dep { name: "ui", source: .Blood, allow_ffi: true, allow_callbacks: ["blood_ui_live_relayout_cb"] }
-        Dep { name: "hero.core", source: .Git { url: "https://github.com/Porabuild/BloodHeroUI.git", tag: "v0.1.3", path: "packages/core" } }
-        Dep { name: "hero.theme", source: .Git { url: "https://github.com/Porabuild/BloodHeroUI.git", tag: "v0.1.3", path: "packages/theme" } }
+        Dep { name: "hero.core", source: .Git { url: "https://github.com/Porabuild/BloodHeroUI.git", tag: "v0.1.4", path: "packages/core" } }
+        Dep { name: "hero.theme", source: .Git { url: "https://github.com/Porabuild/BloodHeroUI.git", tag: "v0.1.4", path: "packages/theme" } }
         Dep { name: "ui.terminal", source: .Blood, allow_ffi: true, caps: [.Clock, .Fs, .Net, .Process, .Random, .Scheduler] }
-        Dep { name: "hero.terminal", source: .Git { url: "https://github.com/Porabuild/BloodHeroUI.git", tag: "v0.1.3", path: "adapters/terminal" }, caps: [.Clock, .Fs, .Net, .Process, .Random, .Scheduler] }
+        Dep { name: "hero.terminal", source: .Git { url: "https://github.com/Porabuild/BloodHeroUI.git", tag: "v0.1.4", path: "adapters/terminal" }, caps: [.Clock, .Fs, .Net, .Process, .Random, .Scheduler] }
     ]
     grants: [
         Grant { via: ["ui.terminal", "http"], caps: [.Clock, .Fs, .Net, .Process, .Random, .Scheduler] }
@@ -133,11 +133,11 @@ Package {
     entry: "hello.main"
     deps: [
         Dep { name: "ui", source: .Blood, allow_ffi: true, allow_callbacks: ["blood_ui_live_relayout_cb"] }
-        Dep { name: "hero.core", source: .Git { url: "https://github.com/Porabuild/BloodHeroUI.git", tag: "v0.1.3", path: "packages/core" } }
-        Dep { name: "hero.theme", source: .Git { url: "https://github.com/Porabuild/BloodHeroUI.git", tag: "v0.1.3", path: "packages/theme" } }
-        Dep { name: "hero", source: .Git { url: "https://github.com/Porabuild/BloodHeroUI.git", tag: "v0.1.3", path: "packages/components" } }
-        Dep { name: "hero.scene", source: .Git { url: "https://github.com/Porabuild/BloodHeroUI.git", tag: "v0.1.3", path: "packages/scene" } }
-        Dep { name: "hero.capture", source: .Git { url: "https://github.com/Porabuild/BloodHeroUI.git", tag: "v0.1.3", path: "packages/headless" }, allow_ffi: true, caps: [.Env, .Fs, .Process, .Stdio] }
+        Dep { name: "hero.core", source: .Git { url: "https://github.com/Porabuild/BloodHeroUI.git", tag: "v0.1.4", path: "packages/core" } }
+        Dep { name: "hero.theme", source: .Git { url: "https://github.com/Porabuild/BloodHeroUI.git", tag: "v0.1.4", path: "packages/theme" } }
+        Dep { name: "hero", source: .Git { url: "https://github.com/Porabuild/BloodHeroUI.git", tag: "v0.1.4", path: "packages/components" } }
+        Dep { name: "hero.scene", source: .Git { url: "https://github.com/Porabuild/BloodHeroUI.git", tag: "v0.1.4", path: "packages/scene" } }
+        Dep { name: "hero.capture", source: .Git { url: "https://github.com/Porabuild/BloodHeroUI.git", tag: "v0.1.4", path: "packages/headless" }, allow_ffi: true, caps: [.Env, .Fs, .Process, .Stdio] }
     ]
 }
 ```
@@ -152,11 +152,11 @@ Package {
     entry: "form.main"
     deps: [
         Dep { name: "ui", source: .Blood, allow_ffi: true, allow_callbacks: ["blood_ui_live_relayout_cb"] }
-        Dep { name: "hero.core", source: .Git { url: "https://github.com/Porabuild/BloodHeroUI.git", tag: "v0.1.3", path: "packages/core" } }
-        Dep { name: "hero.theme", source: .Git { url: "https://github.com/Porabuild/BloodHeroUI.git", tag: "v0.1.3", path: "packages/theme" } }
-        Dep { name: "hero", source: .Git { url: "https://github.com/Porabuild/BloodHeroUI.git", tag: "v0.1.3", path: "packages/components" } }
-        Dep { name: "hero.scene", source: .Git { url: "https://github.com/Porabuild/BloodHeroUI.git", tag: "v0.1.3", path: "packages/scene" } }
-        Dep { name: "hero.capture", source: .Git { url: "https://github.com/Porabuild/BloodHeroUI.git", tag: "v0.1.3", path: "packages/headless" }, allow_ffi: true, caps: [.Env, .Fs, .Process, .Stdio] }
+        Dep { name: "hero.core", source: .Git { url: "https://github.com/Porabuild/BloodHeroUI.git", tag: "v0.1.4", path: "packages/core" } }
+        Dep { name: "hero.theme", source: .Git { url: "https://github.com/Porabuild/BloodHeroUI.git", tag: "v0.1.4", path: "packages/theme" } }
+        Dep { name: "hero", source: .Git { url: "https://github.com/Porabuild/BloodHeroUI.git", tag: "v0.1.4", path: "packages/components" } }
+        Dep { name: "hero.scene", source: .Git { url: "https://github.com/Porabuild/BloodHeroUI.git", tag: "v0.1.4", path: "packages/scene" } }
+        Dep { name: "hero.capture", source: .Git { url: "https://github.com/Porabuild/BloodHeroUI.git", tag: "v0.1.4", path: "packages/headless" }, allow_ffi: true, caps: [.Env, .Fs, .Process, .Stdio] }
     ]
 }
 ```
@@ -171,11 +171,11 @@ Package {
     entry: "theme_switch.main"
     deps: [
         Dep { name: "ui", source: .Blood, allow_ffi: true, allow_callbacks: ["blood_ui_live_relayout_cb"] }
-        Dep { name: "hero.core", source: .Git { url: "https://github.com/Porabuild/BloodHeroUI.git", tag: "v0.1.3", path: "packages/core" } }
-        Dep { name: "hero.theme", source: .Git { url: "https://github.com/Porabuild/BloodHeroUI.git", tag: "v0.1.3", path: "packages/theme" } }
-        Dep { name: "hero", source: .Git { url: "https://github.com/Porabuild/BloodHeroUI.git", tag: "v0.1.3", path: "packages/components" } }
-        Dep { name: "hero.scene", source: .Git { url: "https://github.com/Porabuild/BloodHeroUI.git", tag: "v0.1.3", path: "packages/scene" } }
-        Dep { name: "hero.capture", source: .Git { url: "https://github.com/Porabuild/BloodHeroUI.git", tag: "v0.1.3", path: "packages/headless" }, allow_ffi: true, caps: [.Env, .Fs, .Process, .Stdio] }
+        Dep { name: "hero.core", source: .Git { url: "https://github.com/Porabuild/BloodHeroUI.git", tag: "v0.1.4", path: "packages/core" } }
+        Dep { name: "hero.theme", source: .Git { url: "https://github.com/Porabuild/BloodHeroUI.git", tag: "v0.1.4", path: "packages/theme" } }
+        Dep { name: "hero", source: .Git { url: "https://github.com/Porabuild/BloodHeroUI.git", tag: "v0.1.4", path: "packages/components" } }
+        Dep { name: "hero.scene", source: .Git { url: "https://github.com/Porabuild/BloodHeroUI.git", tag: "v0.1.4", path: "packages/scene" } }
+        Dep { name: "hero.capture", source: .Git { url: "https://github.com/Porabuild/BloodHeroUI.git", tag: "v0.1.4", path: "packages/headless" }, allow_ffi: true, caps: [.Env, .Fs, .Process, .Stdio] }
     ]
 }
 ```
@@ -190,11 +190,11 @@ Package {
     entry: "workspace.main"
     deps: [
         Dep { name: "ui", source: .Blood, allow_ffi: true, allow_callbacks: ["blood_ui_live_relayout_cb"] }
-        Dep { name: "hero.core", source: .Git { url: "https://github.com/Porabuild/BloodHeroUI.git", tag: "v0.1.3", path: "packages/core" } }
-        Dep { name: "hero.theme", source: .Git { url: "https://github.com/Porabuild/BloodHeroUI.git", tag: "v0.1.3", path: "packages/theme" } }
-        Dep { name: "hero", source: .Git { url: "https://github.com/Porabuild/BloodHeroUI.git", tag: "v0.1.3", path: "packages/components" } }
-        Dep { name: "hero.scene", source: .Git { url: "https://github.com/Porabuild/BloodHeroUI.git", tag: "v0.1.3", path: "packages/scene" } }
-        Dep { name: "hero.capture", source: .Git { url: "https://github.com/Porabuild/BloodHeroUI.git", tag: "v0.1.3", path: "packages/headless" }, allow_ffi: true, caps: [.Env, .Fs, .Process, .Stdio] }
+        Dep { name: "hero.core", source: .Git { url: "https://github.com/Porabuild/BloodHeroUI.git", tag: "v0.1.4", path: "packages/core" } }
+        Dep { name: "hero.theme", source: .Git { url: "https://github.com/Porabuild/BloodHeroUI.git", tag: "v0.1.4", path: "packages/theme" } }
+        Dep { name: "hero", source: .Git { url: "https://github.com/Porabuild/BloodHeroUI.git", tag: "v0.1.4", path: "packages/components" } }
+        Dep { name: "hero.scene", source: .Git { url: "https://github.com/Porabuild/BloodHeroUI.git", tag: "v0.1.4", path: "packages/scene" } }
+        Dep { name: "hero.capture", source: .Git { url: "https://github.com/Porabuild/BloodHeroUI.git", tag: "v0.1.4", path: "packages/headless" }, allow_ffi: true, caps: [.Env, .Fs, .Process, .Stdio] }
     ]
 }
 ```

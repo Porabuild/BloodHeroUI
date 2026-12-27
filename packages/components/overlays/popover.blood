@@ -101,7 +101,7 @@ pub fn hover_card<Msg: std.Clone + std.Storable>(mut v: ui.View<Msg>, key: str, 
 pub fn tooltip<Msg: std.Clone + std.Storable>(mut v: ui.View<Msg>, key: str, message: str, t: hero.theme.Theme, spec: Popover, move dismiss: Msg) {
     let pad: f32 = 8.0
     let face = font(t.font_xs, ui.FACE_REGULAR)
-    let text_w = v.measure_text(message, face)
+    let text_w = measure_ui_text(mut v, message, face)
     let max_w = std.f32.min(320.0, std.f32.max(1.0, v.width() - 16.0))
     let width = std.f32.min(text_w + pad * 2.0 + 2.0, max_w)
     let inner_w = std.f32.max(1.0, width - pad * 2.0)

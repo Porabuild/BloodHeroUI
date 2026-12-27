@@ -26,9 +26,9 @@ Package {
     deps: [
         Dep { name: "ui", source: .Blood, allow_ffi: true, allow_callbacks: ["blood_ui_live_relayout_cb"] }
         Dep { name: "ui.app", source: .Blood, allow_ffi: true }
-        Dep { name: "hero.core", source: .Git { url: "https://github.com/Porabuild/BloodHeroUI.git", tag: "v0.1.3", path: "packages/core" } }
-        Dep { name: "hero.theme", source: .Git { url: "https://github.com/Porabuild/BloodHeroUI.git", tag: "v0.1.3", path: "packages/theme" } }
-        Dep { name: "hero", source: .Git { url: "https://github.com/Porabuild/BloodHeroUI.git", tag: "v0.1.3", path: "packages/components" } }
+        Dep { name: "hero.core", source: .Git { url: "https://github.com/Porabuild/BloodHeroUI.git", tag: "v0.1.4", path: "packages/core" } }
+        Dep { name: "hero.theme", source: .Git { url: "https://github.com/Porabuild/BloodHeroUI.git", tag: "v0.1.4", path: "packages/theme" } }
+        Dep { name: "hero", source: .Git { url: "https://github.com/Porabuild/BloodHeroUI.git", tag: "v0.1.4", path: "packages/components" } }
     ]
 }
 ```
@@ -3114,8 +3114,8 @@ pub struct CalendarYearPicker {
     pub current_year: Option<i32> = .None
     /// Width in logical points. Default 252 matches HeroUI 3.2.9 w-63 calendar width.
     pub width: f32 = 252.0
-    /// Visible viewport height in logical points. Default 208 matches a five-week day grid.
-    pub height: f32 = 208.0
+    /// Visible viewport height in logical points. Default 224 fits six year rows with padding.
+    pub height: f32 = 224.0
     /// Disable all year selection and navigation, off by default.
     pub disabled: bool = false
     /// Display only the allowed bounds instead of dimming out-of-range years. Off by default.
@@ -4394,7 +4394,7 @@ Year picker interaction routed to the owning application.
 ```text
 pub enum YearPickerEvent {
     /// Toggle an embedded year grid open or closed, moving focus to the grid or back to the trigger.
-    Toggle { trigger: ui.Id, grid: ui.Id, clip_to_bounds: bool = false, viewport_height: f32 = 208.0, focus_target: bool = true }
+    Toggle { trigger: ui.Id, grid: ui.Id, clip_to_bounds: bool = false, viewport_height: f32 = 224.0, focus_target: bool = true }
     /// Close the year picker and restore keyboard focus to the trigger.
     Close { trigger: ui.Id }
     /// Move roving focus and reveal offset within the year grid.
@@ -4402,7 +4402,7 @@ pub enum YearPickerEvent {
     /// Scroll the year grid vertically in logical points.
     Scroll { offset: f32 }
     /// Commit a year choice, closing an embedded picker and restoring focus to the trigger when requested.
-    Choose { year: i32, trigger: ui.Id, focus_target: bool = true, clip_to_bounds: bool = false, viewport_height: f32 = 208.0 }
+    Choose { year: i32, trigger: ui.Id, focus_target: bool = true, clip_to_bounds: bool = false, viewport_height: f32 = 224.0 }
 }
 ```
 
@@ -4436,6 +4436,14 @@ Confirmation dialog.
 
 ```text
 pub fn alert_dialog<Msg: std.Clone + std.Storable>(mut v: ui.View<Msg>, key: str, t: hero.theme.Theme, spec: AlertDialog, move dismiss: Msg, move confirm: Msg)
+```
+
+### hero.alert_with_action
+
+Status alert with optional dismissal and trailing action content rendered inside the card.
+
+```text
+pub fn alert_with_action<Msg>(mut v: ui.View<Msg>, key: str, t: hero.theme.Theme, spec: Alert, move dismiss: Option<Msg>, action: (mut ui.View<Msg>) -> ())
 ```
 
 ### hero.autocomplete
@@ -5920,6 +5928,30 @@ Join selected names using an English list conjunction.
 
 ```text
 pub fn format_selected_names(names: [str]) -> str
+```
+
+### hero.core.inter_advance_bytes
+
+Advance width of UTF-8 bytes using measured 13pt BloodInter tables scaled by `scale`.
+
+```text
+pub fn inter_advance_bytes(bytes: [u8], face: u8, scale: f32, letter_spacing: f32) -> f32
+```
+
+### hero.core.inter_advance_str
+
+Advance width of a UTF-8 `str` using measured 13pt BloodInter tables scaled by `scale`.
+
+```text
+pub fn inter_advance_str(text: str, face: u8, scale: f32, letter_spacing: f32) -> f32
+```
+
+### hero.core.inter_glyph_advance
+
+Advance width in points at 13.0pt for one Unicode scalar in the requested ui.FACE_* slot.
+
+```text
+pub fn inter_glyph_advance(cp: u32, face: u8) -> f32
 ```
 
 ### hero.core.luminance

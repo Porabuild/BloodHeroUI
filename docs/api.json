@@ -1,5 +1,5 @@
 {
-  "version": "0.1.3",
+  "version": "0.1.4",
   "components": [
     {
       "name": "Alert",
@@ -39,6 +39,36 @@
           "declaration": "pub enum Color { Default, Accent, Success, Warning, Danger }",
           "methods": []
         }
+      ],
+      "examples": [
+        {
+          "id": "statuses",
+          "title": "Statuses",
+          "description": "Default, accent, success, warning, and danger alerts communicating semantic priority.",
+          "scene": "example:alert:statuses",
+          "code": "hero.alert(mut v, \"alert\", t, hero.Alert { title: \"Changes saved\", description: \"Workspace settings synced.\", color: hero.core.Color.Success }, .None)"
+        },
+        {
+          "id": "with-action",
+          "title": "With Action",
+          "description": "Accent and danger alerts paired with explicit follow-up actions.",
+          "scene": "example:alert:with-action",
+          "code": "hero.alert(mut v, \"alert\", t, hero.Alert { title: \"Update available\", description: \"Refresh to apply updates.\", color: hero.core.Color.Accent }, .None)\nhero.button(mut v, \"refresh\", \"Refresh\", t, hero.Button { size: hero.core.Size.Sm }, .Click)"
+        },
+        {
+          "id": "dismissible",
+          "title": "Dismissible",
+          "description": "Closable alerts passing an explicit dismissal message and one-click restore trigger.",
+          "scene": "example:alert:dismissible",
+          "code": "hero.alert(mut v, \"info\", t, hero.Alert { title: \"Default Alert\", description: \"Use the close button to dismiss.\" }, .Some(.Dismiss))"
+        },
+        {
+          "id": "with-list",
+          "title": "With List",
+          "description": "Connection error alert formatting multi-line troubleshooting steps inside description text.",
+          "scene": "example:alert:with-list",
+          "code": "hero.alert(mut v, \"alert\", t, hero.Alert { title: \"Unable to connect to server\", description: \"• Check your internet connection\\n• Refresh the page\", color: hero.core.Color.Danger }, .None)"
+        }
       ]
     },
     {
@@ -77,6 +107,43 @@
           "doc": "Semantic intent.",
           "declaration": "pub enum Color { Default, Accent, Success, Warning, Danger }",
           "methods": []
+        }
+      ],
+      "examples": [
+        {
+          "id": "sizes",
+          "title": "Sizes",
+          "description": "Circular avatars scaled across 32pt, 40pt, 48pt, and 56pt diameters.",
+          "scene": "example:avatar:sizes",
+          "code": "hero.avatar(mut v, \"avatar\", \"Jane Doe\", t, hero.Avatar { size: 48.0, color: hero.core.Color.Accent })"
+        },
+        {
+          "id": "colors",
+          "title": "Colors",
+          "description": "Avatars tinted with Default, Accent, Success, Warning, and Danger semantic roles.",
+          "scene": "example:avatar:colors",
+          "code": "hero.avatar(mut v, \"avatar\", \"Jane Doe\", t, hero.Avatar { size: 44.0, color: hero.core.Color.Success })"
+        },
+        {
+          "id": "variants",
+          "title": "Variants",
+          "description": "Solid role fills contrasted with translucent soft fills and tinted initials.",
+          "scene": "example:avatar:variants",
+          "code": "hero.avatar(mut v, \"avatar\", \"Jane Doe\", t, hero.Avatar { size: 40.0, color: hero.core.Color.Accent, soft: true })"
+        },
+        {
+          "id": "fallbacks",
+          "title": "Fallback Content",
+          "description": "Two-letter initials, single-name initial, anonymous user glyph, and overflow count badge.",
+          "scene": "example:avatar:fallbacks",
+          "code": "hero.avatar(mut v, \"anon\", \"\", t, hero.Avatar { size: 44.0, color: hero.core.Color.Default })"
+        },
+        {
+          "id": "group",
+          "title": "Avatar Group",
+          "description": "Overlapping avatar stack with surface rings and automatic overflow count.",
+          "scene": "example:avatar:group",
+          "code": "hero.avatar_group(mut v, \"group\", s.names.view_of(), 4, t, 40.0)"
         }
       ]
     },
@@ -120,6 +187,43 @@
           "declaration": "pub enum Surface { Default, Secondary, Tertiary, Transparent }",
           "methods": []
         }
+      ],
+      "examples": [
+        {
+          "id": "variants",
+          "title": "Variants",
+          "description": "Transparent, Default, Secondary, and Tertiary card surface hierarchy.",
+          "scene": "example:card:variants",
+          "code": "hero.card(mut v, \"card\", t, hero.Card { level: hero.Surface.Secondary, width: .Fixed(260.0) }) { mut v =>\n    hero.card_title(mut v, \"Secondary\", t)\n}"
+        },
+        {
+          "id": "horizontal",
+          "title": "Horizontal Layout",
+          "description": "Horizontal card pairing a leading icon surface with metadata, version chip, and action.",
+          "scene": "example:card:horizontal",
+          "code": "hero.card(mut v, \"card\", t, hero.Card { width: .Fixed(500.0) }) { mut v =>\n    hero.surface(mut v, \"thumb\", t, hero.Surface.Secondary, layout) { mut v =>\n        hero.hero_icon(mut v, \"icon\", hero.theme.IconName.Layers, 28.0, t.accent, \"Bundle\")\n    }\n}"
+        },
+        {
+          "id": "with-avatar",
+          "title": "With Avatar",
+          "description": "Social profile card combining an avatar, handle, interactive Follow toggle, and metrics footer.",
+          "scene": "example:card:with-avatar",
+          "code": "hero.card(mut v, \"profile\", t, hero.Card { width: .Fixed(400.0) }) { mut v =>\n    hero.avatar(mut v, \"avatar\", \"Jane Doe\", t, hero.Avatar { size: 44.0, color: hero.core.Color.Accent })\n    hero.button(mut v, \"follow\", \"Follow\", t, hero.Button { size: hero.core.Size.Sm }, .Toggle)\n}"
+        },
+        {
+          "id": "with-form",
+          "title": "With Form",
+          "description": "Interactive sign-in card embedding text inputs and validation feedback.",
+          "scene": "example:card:with-form",
+          "code": "hero.card(mut v, \"login\", t, hero.Card { width: .Fixed(380.0) }) { mut v =>\n    hero.card_content(mut v) { mut v =>\n        hero.input(mut v, \"email\", \"Email\", s.email, t, hero.Input { secondary: true }) { move v => .Edit(move v) }\n    }\n    hero.card_footer(mut v) { mut v =>\n        hero.button(mut v, \"submit\", \"Continue\", t, hero.Button { full_width: true }, .Submit)\n    }\n}"
+        },
+        {
+          "id": "interactive",
+          "title": "Interactive Footer",
+          "description": "Snapshot card tracking footer action clicks and toggling pending button feedback.",
+          "scene": "example:card:interactive",
+          "code": "hero.card(mut v, \"snapshot\", t, hero.Card { width: .Fixed(400.0) }) { mut v =>\n    hero.card_footer(mut v) { mut v =>\n        hero.button(mut v, \"act\", \"Trigger action\", t, hero.Button { pending: s.pending }, .Click)\n    }\n}"
+        }
       ]
     },
     {
@@ -158,6 +262,29 @@
           "doc": "Semantic surface level.",
           "declaration": "pub enum Surface { Default, Secondary, Tertiary, Transparent }",
           "methods": []
+        }
+      ],
+      "examples": [
+        {
+          "id": "basic",
+          "title": "Basic",
+          "description": "Transparent empty state with icon, centered copy, and secondary Clear filters action.",
+          "scene": "example:emptystate:basic",
+          "code": "hero.empty_state(mut v, \"empty\", t, hero.EmptyState { title: \"No results found\", description: \"Try adjusting your filters.\", icon: .Some(hero.theme.IconName.Inbox) }) { mut v =>\n    hero.button(mut v, \"clear\", \"Clear filters\", t, hero.Button { variant: hero.core.Variant.Secondary }, .Click)\n}"
+        },
+        {
+          "id": "with-surface",
+          "title": "With Surface",
+          "description": "Secondary boxed empty state featuring primary and tertiary follow-up buttons.",
+          "scene": "example:emptystate:with-surface",
+          "code": "hero.empty_state(mut v, \"empty\", t, hero.EmptyState { title: \"No projects yet\", icon: .Some(hero.theme.IconName.FolderOpen), surface: hero.Surface.Secondary }) { mut v =>\n    hero.button(mut v, \"create\", \"Create project\", t, hero.Button { icon: .Some(hero.theme.IconName.Plus) }, .Click)\n}"
+        },
+        {
+          "id": "search",
+          "title": "No Search Results",
+          "description": "Live search field connected to an empty state reflecting the current query text.",
+          "scene": "example:emptystate:search",
+          "code": "hero.search_field(mut v, \"search\", \"Filter\", s.search, t, hero.Input {}) { move q => .Search(move q) }\nhero.empty_state(mut v, \"empty\", t, hero.EmptyState { title: \"Nothing found\", icon: .Some(hero.theme.IconName.Search), surface: hero.Surface.Default }) { mut _v => () }"
         }
       ]
     },
@@ -277,6 +404,36 @@
             }
           ]
         }
+      ],
+      "examples": [
+        {
+          "id": "gallery",
+          "title": "Icon Grid",
+          "description": "Selectable Lucide vector glyphs reporting the active Blood symbol on click.",
+          "scene": "example:heroicon:gallery",
+          "code": "hero.hero_icon(mut v, \"glyph\", hero.theme.IconName.Sparkles, 20.0, t.accent, \"Sparkles\")"
+        },
+        {
+          "id": "sizes",
+          "title": "Sizes",
+          "description": "Device-independent vector scaling from 14pt inline icons to 40pt emblems.",
+          "scene": "example:heroicon:sizes",
+          "code": "hero.hero_icon(mut v, \"icon\", hero.theme.IconName.Sparkles, 32.0, t.accent, \"Sparkles\")"
+        },
+        {
+          "id": "colors",
+          "title": "Semantic Colors",
+          "description": "Lucide strokes tinted using theme foreground, muted, accent, and status inks.",
+          "scene": "example:heroicon:colors",
+          "code": "hero.hero_icon(mut v, \"ok\", hero.theme.IconName.CircleCheck, 24.0, t.soft_foreground(hero.core.Color.Success), \"Success\")"
+        },
+        {
+          "id": "rotation",
+          "title": "Rotation",
+          "description": "Clockwise vector rotation around icon center across every GPU backend.",
+          "scene": "example:heroicon:rotation",
+          "code": "hero.hero_icon_rotated(mut v, \"icon\", hero.theme.IconName.ChevronRight, 26.0, t.accent, 90.0, \"Down chevron\")"
+        }
       ]
     },
     {
@@ -318,6 +475,36 @@
           "declaration": "pub enum Color { Default, Accent, Success, Warning, Danger }",
           "methods": []
         }
+      ],
+      "examples": [
+        {
+          "id": "sizes",
+          "title": "Sizes",
+          "description": "Circular progress arcs scaled from 28pt to 64pt with live step controls.",
+          "scene": "example:progresscircle:sizes",
+          "code": "hero.progress_circle(mut v, \"ring\", \"Progress\", s.volume / 100.0, t, hero.ProgressCircle { size: 52.0, thickness: 5.0 })"
+        },
+        {
+          "id": "colors",
+          "title": "Colors",
+          "description": "Default, Accent, Success, Warning, and Danger circular progress rings.",
+          "scene": "example:progresscircle:colors",
+          "code": "hero.progress_circle(mut v, \"ring\", \"Status\", s.volume / 100.0, t, hero.ProgressCircle { size: 52.0, color: hero.core.Color.Success })"
+        },
+        {
+          "id": "with-label",
+          "title": "With Label",
+          "description": "Centered percentage readout animated smoothly alongside the retargetable arc spring.",
+          "scene": "example:progresscircle:with-label",
+          "code": "hero.progress_circle(mut v, \"accent\", \"Uploading\", s.volume / 100.0, t, hero.ProgressCircle { size: 64.0, show_value: true })"
+        },
+        {
+          "id": "indeterminate",
+          "title": "Indeterminate",
+          "description": "Spinning indeterminate activity rings respecting full and reduced motion modes.",
+          "scene": "example:progresscircle:indeterminate",
+          "code": "hero.progress_circle(mut v, \"ring\", \"Syncing\", 0.0, t, hero.ProgressCircle { size: 48.0, indeterminate: true })"
+        }
       ]
     },
     {
@@ -338,7 +525,30 @@
       "signature": "pub fn scroll_shadow<Msg>(mut v: ui.View<Msg>, key: str, t: hero.theme.Theme, size: ui.Size, fade: f32, body: (mut ui.View<Msg>) -> ())",
       "summary": "Scrollable body with a stationary, noninteractive bottom gradient edge.",
       "usage": "namespace sample_scroll_shadow\n\n@derive(Copy)\npriv enum Msg { Act }\npriv struct Model {\n    theme: hero.theme.Theme\n}\n\npriv fn draw(s: Model, mut v: ui.View<Msg>) {\n    let t = s.theme\n    hero.page(mut v, \"page\", t) { mut v =>\n        v.col(\"sample\", ui.Box { w: .Fixed(360.0), gap: 12.0, align: .Center }) { mut v =>\n            hero.scroll_shadow(mut v, \"feed\", t, ui.Size { w: 240.0, h: 160.0 }, 24.0) { mut v =>\n                let style = v.style(ui.Style { color: .Some(hero.ink(t.foreground)), text_trim: .Cap })\n                for i in 1..=12 { v.text_box(\"$i\", \"Activity $i\", .Fill, .Fixed(32.0), style) }\n            }\n        }\n    }\n}\n\npriv fn on(mut _s: Model, move msg: Msg, mut _cmds: ui.Cmds<Msg>) {\n    let _ = msg\n}\n\n/// Open this example.\npub fn main() -> u8 {\n    provide { ui.WindowHost } {\n        let model = Model { theme: hero.theme.Theme.skin(.Dark, .BloodRed) }\n        ui.app.run(\"BloodHeroUI\", 560.0, 480.0, move model, draw, on)\n    }\n}",
-      "types": []
+      "types": [],
+      "examples": [
+        {
+          "id": "bottom-fade",
+          "title": "Bottom Fade",
+          "description": "Stationary bottom gradient fade matching the page background over scrollable content.",
+          "scene": "example:scrollshadow:bottom-fade",
+          "code": "hero.scroll_shadow_on(mut v, \"shadow\", ui.Size { w: 360.0, h: 210.0 }, 42.0, t.background, hero.ScrollFade.Bottom) { mut v =>\n    hero.text(mut v, \"item\", \"Scrollable entry\", t, hero.Text {})\n}"
+        },
+        {
+          "id": "both-edges",
+          "title": "Top and Bottom Fade",
+          "description": "Dual-edge stationary gradients framing a tall scrollable feed.",
+          "scene": "example:scrollshadow:both-edges",
+          "code": "hero.scroll_shadow_on(mut v, \"shadow\", ui.Size { w: 360.0, h: 220.0 }, 36.0, t.background, hero.ScrollFade.Both) { mut v =>\n    hero.text(mut v, \"item\", \"Changelog entry\", t, hero.Text {})\n}"
+        },
+        {
+          "id": "with-card",
+          "title": "With Card",
+          "description": "ScrollShadow nested inside a Card passing `t.surface` as its fade ground.",
+          "scene": "example:scrollshadow:with-card",
+          "code": "hero.scroll_shadow_on(mut v, \"shadow\", ui.Size { w: 348.0, h: 160.0 }, 36.0, t.surface, hero.ScrollFade.Bottom) { mut v =>\n    hero.text(mut v, \"item\", \"Component update\", t, hero.Text {})\n}"
+        }
+      ]
     },
     {
       "name": "Separator",
@@ -368,6 +578,36 @@
           "declaration": "pub enum Orientation { Horizontal, Vertical }",
           "methods": []
         }
+      ],
+      "examples": [
+        {
+          "id": "basic",
+          "title": "Basic",
+          "description": "Horizontal hairline dividing a heading from vertical-separated footer links.",
+          "scene": "example:separator:basic",
+          "code": "hero.separator(mut v, \"rule\", hero.core.Orientation.Horizontal, t)"
+        },
+        {
+          "id": "vertical",
+          "title": "Vertical",
+          "description": "Vertical hairline dividers separating inline navigation labels.",
+          "scene": "example:separator:vertical",
+          "code": "hero.separator(mut v, \"s1\", hero.core.Orientation.Vertical, t)"
+        },
+        {
+          "id": "with-surface",
+          "title": "With Surface",
+          "description": "Stacked preference rows separated by semantic hairlines inside a secondary surface.",
+          "scene": "example:separator:with-surface",
+          "code": "hero.surface(mut v, \"panel\", t, hero.Surface.Secondary, layout) { mut v =>\n    hero.separator(mut v, \"s1\", hero.core.Orientation.Horizontal, t)\n}"
+        },
+        {
+          "id": "with-content",
+          "title": "With Content",
+          "description": "Centered divider text placed between two flexible horizontal separator segments.",
+          "scene": "example:separator:with-content",
+          "code": "hero.separator(mut v, \"line\", hero.core.Orientation.Horizontal, t)\nhero.text(mut v, \"label\", \"OR\", t, hero.Text { muted: true })"
+        }
       ]
     },
     {
@@ -388,7 +628,37 @@
       "signature": "pub fn skeleton<Msg>(mut v: ui.View<Msg>, key: str, t: hero.theme.Theme, width: f32, height: f32)",
       "summary": "Pulsing placeholder.",
       "usage": "namespace sample_skeleton\n\n@derive(Copy)\npriv enum Msg { Act }\npriv struct Model {\n    theme: hero.theme.Theme\n}\n\npriv fn draw(s: Model, mut v: ui.View<Msg>) {\n    let t = s.theme\n    hero.page(mut v, \"page\", t) { mut v =>\n        v.col(\"sample\", ui.Box { w: .Fixed(360.0), gap: 12.0, align: .Center }) { mut v =>\n            hero.skeleton(mut v, \"placeholder\", t, 208.0, 18.0)\n        }\n    }\n}\n\npriv fn on(mut _s: Model, move msg: Msg, mut _cmds: ui.Cmds<Msg>) {\n    let _ = msg\n}\n\n/// Open this example.\npub fn main() -> u8 {\n    provide { ui.WindowHost } {\n        let model = Model { theme: hero.theme.Theme.skin(.Dark, .BloodRed) }\n        ui.app.run(\"BloodHeroUI\", 560.0, 480.0, move model, draw, on)\n    }\n}",
-      "types": []
+      "types": [],
+      "examples": [
+        {
+          "id": "text-content",
+          "title": "Text Content",
+          "description": "Pulsing heading and paragraph bars matching multi-line text placeholders.",
+          "scene": "example:skeleton:text-content",
+          "code": "hero.skeleton(mut v, \"heading\", t, 200.0, 18.0)\nhero.skeleton(mut v, \"line1\", t, 360.0, 12.0)"
+        },
+        {
+          "id": "user-profile",
+          "title": "User Profile",
+          "description": "Profile skeleton pairing a square avatar placeholder with name and role bars.",
+          "scene": "example:skeleton:user-profile",
+          "code": "hero.skeleton(mut v, \"avatar\", t, 44.0, 44.0)\nhero.skeleton(mut v, \"name\", t, 148.0, 14.0)"
+        },
+        {
+          "id": "list-items",
+          "title": "List Items",
+          "description": "Repeated list item placeholders arranged inside an elevated card.",
+          "scene": "example:skeleton:list-items",
+          "code": "hero.skeleton(mut v, \"thumb\", t, 36.0, 36.0)\nhero.skeleton(mut v, \"title\", t, 180.0, 12.0)"
+        },
+        {
+          "id": "card-placeholder",
+          "title": "Card Placeholder",
+          "description": "Cover thumbnail block stacked above staggered loading content lines.",
+          "scene": "example:skeleton:card-placeholder",
+          "code": "hero.skeleton(mut v, \"cover\", t, 260.0, 130.0)"
+        }
+      ]
     },
     {
       "name": "Spinner",
@@ -417,6 +687,29 @@
           "doc": "Semantic intent.",
           "declaration": "pub enum Color { Default, Accent, Success, Warning, Danger }",
           "methods": []
+        }
+      ],
+      "examples": [
+        {
+          "id": "colors",
+          "title": "Colors",
+          "description": "Indeterminate activity arcs tinted across Default, Accent, Success, Warning, and Danger.",
+          "scene": "example:spinner:colors",
+          "code": "hero.spinner(mut v, \"spin\", \"Loading\", t, hero.core.Color.Accent, 28.0)"
+        },
+        {
+          "id": "sizes",
+          "title": "Sizes",
+          "description": "Spinner diameter progression from 16pt compact inline to 40pt loading indicator.",
+          "scene": "example:spinner:sizes",
+          "code": "hero.spinner(mut v, \"spin\", \"Loading\", t, hero.core.Color.Accent, 40.0)"
+        },
+        {
+          "id": "with-label",
+          "title": "With Label",
+          "description": "Spinners composed inline with status text and inside pending action buttons.",
+          "scene": "example:spinner:with-label",
+          "code": "hero.spinner(mut v, \"spin\", \"Loading workspace\", t, hero.core.Color.Accent, 20.0)\nhero.button(mut v, \"saving\", \"Saving…\", t, hero.Button { pending: true }, .Click)"
         }
       ]
     },
@@ -447,6 +740,22 @@
           "doc": "Semantic surface level.",
           "declaration": "pub enum Surface { Default, Secondary, Tertiary, Transparent }",
           "methods": []
+        }
+      ],
+      "examples": [
+        {
+          "id": "variants",
+          "title": "Variants",
+          "description": "Transparent, Default, Secondary, and Tertiary surface fills layered over the background.",
+          "scene": "example:surface:variants",
+          "code": "hero.surface(mut v, \"secondary\", t, hero.Surface.Secondary, layout) { mut v =>\n    hero.text(mut v, \"title\", \"Secondary\", t, hero.Text {})\n}"
+        },
+        {
+          "id": "with-controls",
+          "title": "With Form Components",
+          "description": "Interactive input, switch, and submit button composed inside a secondary surface.",
+          "scene": "example:surface:with-controls",
+          "code": "hero.surface(mut v, \"panel\", t, hero.Surface.Secondary, layout) { mut v =>\n    hero.input(mut v, \"email\", \"Alert email\", s.email, t, hero.Input {}) { move v => .Edit(move v) }\n    hero.switch(mut v, \"digest\", \"Weekly summary\", s.flags[0], t, hero.Choice {}, .Toggle)\n}"
         }
       ]
     },
@@ -701,6 +1010,29 @@
           "declaration": "pub enum Color { Default, Accent, Success, Warning, Danger }",
           "methods": []
         }
+      ],
+      "examples": [
+        {
+          "id": "basic",
+          "title": "Basic",
+          "description": "Virtualized table with sortable column headings and semantic status badges.",
+          "scene": "example:table:basic",
+          "code": "hero.table(mut v, \"table\", s.people, s.columns.view_of(), t, hero.ListBox { width: .Fixed(510.0) }) { e => .Table(e) }"
+        },
+        {
+          "id": "selection",
+          "title": "Row Selection",
+          "description": "Interactive table echoing the active row selection and supporting column header sorting.",
+          "scene": "example:table:selection",
+          "code": "hero.table(mut v, \"table\", s.people, s.columns.view_of(), t, hero.ListBox { width: .Fixed(510.0) }) { e => .Table(e) }"
+        },
+        {
+          "id": "disabled",
+          "title": "Disabled State",
+          "description": "Disabled table suspending column sorting and row selection gestures.",
+          "scene": "example:table:disabled",
+          "code": "hero.table(mut v, \"table\", s.people, s.columns.view_of(), t, hero.ListBox { width: .Fixed(510.0), disabled: true }) { e => .Table(e) }"
+        }
       ]
     },
     {
@@ -739,6 +1071,29 @@
           "doc": "Semantic heading levels from the page title to a small section.",
           "declaration": "pub enum Heading { H1, H2, H3, H4, H5, H6 }",
           "methods": []
+        }
+      ],
+      "examples": [
+        {
+          "id": "scale",
+          "title": "Type Scale",
+          "description": "Semantic H1–H4 headings stacked above body and small muted copy.",
+          "scene": "example:typography:scale",
+          "code": "hero.heading(mut v, \"h1\", \"Heading H1\", t, hero.Heading.H1)\nhero.text(mut v, \"body\", \"Readable desktop prose.\", t, hero.Text { width: .Fill })"
+        },
+        {
+          "id": "prose",
+          "title": "Prose",
+          "description": "Article layout combining headings, body prose, muted notes, and inline code.",
+          "scene": "example:typography:prose",
+          "code": "hero.heading(mut v, \"title\", \"Semantic Tokens\", t, hero.Heading.H3)\nhero.code(mut v, \"command\", \"blood test --guard\", t)"
+        },
+        {
+          "id": "primitives",
+          "title": "Primitives",
+          "description": "Composed Typography block paired with semantic foreground ink swatches.",
+          "scene": "example:typography:primitives",
+          "code": "hero.typography(mut v, \"group\", t, hero.Typography { title: \"Typography\", level: hero.Heading.H3, body: \"Shared rhythm.\", expression: \"hero.theme.Theme\" })"
         }
       ]
     },
@@ -865,6 +1220,43 @@
           "declaration": "pub enum SelectionMode { None, Single, Multiple }",
           "methods": []
         }
+      ],
+      "examples": [
+        {
+          "id": "basic",
+          "title": "Basic",
+          "description": "Single-expansion FAQ accordion on a raised surface card with keyboard roving focus.",
+          "scene": "example:accordion:basic",
+          "code": "hero.accordion_with_focus(mut v, \"accordion\", s.questions.view_of(), s.expanded, t, hero.Disclosure { width: 460.0 }) { e => .Accordion(e) }"
+        },
+        {
+          "id": "plain",
+          "title": "Plain",
+          "description": "Transparent borderless accordion sitting directly on the page background with dividers.",
+          "scene": "example:accordion:plain",
+          "code": "hero.accordion_with_focus(mut v, \"accordion\", s.questions.view_of(), s.expanded, t, hero.Disclosure { plain: true, width: 460.0 }) { e => .Accordion(e) }"
+        },
+        {
+          "id": "multiple",
+          "title": "Multiple Expanded",
+          "description": "Independent panel toggling allowing multiple FAQ items to stay open simultaneously.",
+          "scene": "example:accordion:multiple",
+          "code": "hero.accordion_with_focus(mut v, \"accordion\", items.view_of(), expanded, t, hero.Disclosure { width: 460.0 }) { e => .Accordion(e) }"
+        },
+        {
+          "id": "disabled",
+          "title": "Disabled State",
+          "description": "Accordion disabling every disclosure trigger against pointer and keyboard activation.",
+          "scene": "example:accordion:disabled",
+          "code": "hero.accordion_with_focus(mut v, \"accordion\", s.questions.view_of(), s.expanded, t, hero.Disclosure { width: 460.0, disabled: true }) { e => .Accordion(e) }"
+        },
+        {
+          "id": "with-icons",
+          "title": "With Icons",
+          "description": "Accordion items pairing Lucide leading icons with collapsible detail copy.",
+          "scene": "example:accordion:with-icons",
+          "code": "hero.accordion_with_focus(mut v, \"accordion\", items.view_of(), expanded, t, hero.Disclosure { width: 460.0, trigger_height: 50.0 }) { e => .Accordion(e) }"
+        }
       ]
     },
     {
@@ -895,6 +1287,36 @@
           "doc": "Semantic intent.",
           "declaration": "pub enum Color { Default, Accent, Success, Warning, Danger }",
           "methods": []
+        }
+      ],
+      "examples": [
+        {
+          "id": "colors",
+          "title": "Colors",
+          "description": "Count badges anchored over avatars across Default, Accent, Success, Warning, and Danger.",
+          "scene": "example:badge:colors",
+          "code": "hero.badge(mut v, \"badge\", \"5\", t, hero.core.Color.Danger) { mut v =>\n    hero.avatar(mut v, \"avatar\", \"Jane Doe\", t, hero.Avatar { size: 42.0 })\n}"
+        },
+        {
+          "id": "dot",
+          "title": "Dot Badge",
+          "description": "Compact status dots rendered when the badge value string is empty.",
+          "scene": "example:badge:dot",
+          "code": "hero.badge(mut v, \"status\", \"\", t, hero.core.Color.Success) { mut v =>\n    hero.avatar(mut v, \"a\", \"Jane Doe\", t, hero.Avatar { size: 44.0 })\n}"
+        },
+        {
+          "id": "with-content",
+          "title": "With Content",
+          "description": "Numeric and text badges attached to avatars, icons, and a secondary button.",
+          "scene": "example:badge:with-content",
+          "code": "hero.badge(mut v, \"inbox\", \"3\", t, hero.core.Color.Accent) { mut v =>\n    hero.hero_icon(mut v, \"mail\", hero.theme.IconName.Mail, 28.0, t.foreground, \"Inbox\")\n}"
+        },
+        {
+          "id": "interactive",
+          "title": "Interactive Counter",
+          "description": "Press the anchored button to increment the live notification badge count.",
+          "scene": "example:badge:interactive",
+          "code": "hero.badge(mut v, \"notify\", label, t, hero.core.Color.Danger) { mut v =>\n    hero.button(mut v, \"send\", \"Add notification\", t, hero.Button { variant: hero.core.Variant.Secondary }, .Click)\n}"
         }
       ]
     },
@@ -934,6 +1356,29 @@
           "doc": "Semantic intent.",
           "declaration": "pub enum Color { Default, Accent, Success, Warning, Danger }",
           "methods": []
+        }
+      ],
+      "examples": [
+        {
+          "id": "basic",
+          "title": "Basic",
+          "description": "Hierarchical breadcrumb path where parent items emit clicks and the current page is inert.",
+          "scene": "example:breadcrumbs:basic",
+          "code": "hero.breadcrumbs(mut v, \"crumbs\", items, t) { i => .Click(i) }"
+        },
+        {
+          "id": "with-icons",
+          "title": "With Icons",
+          "description": "Breadcrumb trail pairing a leading Home icon with clickable ancestor links.",
+          "scene": "example:breadcrumbs:with-icons",
+          "code": "hero.breadcrumbs(mut v, \"crumbs\", s.crumbs.view_of(), t) { i => .Click(i) }"
+        },
+        {
+          "id": "disabled",
+          "title": "Disabled Item",
+          "description": "Trail containing a disabled intermediate item skipped by interaction.",
+          "scene": "example:breadcrumbs:disabled",
+          "code": "hero.breadcrumbs(mut v, \"crumbs\", [hero.Item { key: \"a\", label: \"Archive\", disabled: true }], t) { i => .Click(i) }"
         }
       ]
     },
@@ -1023,6 +1468,57 @@
           "declaration": "pub enum Radius { None, Sm, Md, Lg, Full }",
           "methods": []
         }
+      ],
+      "examples": [
+        {
+          "id": "variants",
+          "title": "Variants",
+          "description": "Primary, Secondary, Tertiary, Outline, Ghost, Danger, and Danger Soft actions.",
+          "scene": "example:button:variants",
+          "code": "hero.button(mut v, \"primary\", \"Primary\", t, hero.Button { variant: hero.core.Variant.Primary }, .Click)"
+        },
+        {
+          "id": "sizes",
+          "title": "Sizes",
+          "description": "Small, Medium, and Large button control heights.",
+          "scene": "example:button:sizes",
+          "code": "hero.button(mut v, \"sm\", \"Small\", t, hero.Button { size: hero.core.Size.Sm }, .Click)\nhero.button(mut v, \"md\", \"Medium\", t, hero.Button { size: hero.core.Size.Md }, .Click)\nhero.button(mut v, \"lg\", \"Large\", t, hero.Button { size: hero.core.Size.Lg }, .Click)"
+        },
+        {
+          "id": "with-icons",
+          "title": "With Icons",
+          "description": "Buttons pairing leading or trailing Lucide icons across semantic variants.",
+          "scene": "example:button:with-icons",
+          "code": "hero.button(mut v, \"add\", \"Add Member\", t, hero.Button { variant: hero.core.Variant.Secondary, icon: .Some(hero.theme.IconName.Plus) }, .Click)"
+        },
+        {
+          "id": "icon-only",
+          "title": "Icon Only",
+          "description": "Square icon-only triggers retaining accessible labels across variants.",
+          "scene": "example:button:icon-only",
+          "code": "hero.button(mut v, \"settings\", \"Settings\", t, hero.Button { icon: .Some(hero.theme.IconName.Settings), icon_only: true }, .Click)"
+        },
+        {
+          "id": "loading",
+          "title": "Loading",
+          "description": "Active pending button displaying a spinning progress arc while blocking duplicate submissions, with a toggle control.",
+          "scene": "example:button:loading",
+          "code": "hero.button(mut v, \"upload\", if busy { \"Uploading…\" } else { \"Upload\" }, t, hero.Button { pending: busy }, .Click)\nhero.button(mut v, \"toggle\", if busy { \"Stop loading\" } else { \"Resume loading\" }, t, hero.Button { variant: hero.core.Variant.Ghost, size: hero.core.Size.Sm }, .Toggle)"
+        },
+        {
+          "id": "full-width",
+          "title": "Full Width",
+          "description": "Stacked full-width actions filling their parent container width.",
+          "scene": "example:button:full-width",
+          "code": "hero.button(mut v, \"primary\", \"Create workspace\", t, hero.Button { full_width: true }, .Click)"
+        },
+        {
+          "id": "disabled",
+          "title": "Disabled State",
+          "description": "Disabled buttons dimmed and blocked across Primary, Secondary, Tertiary, Outline, Ghost, and Danger.",
+          "scene": "example:button:disabled",
+          "code": "hero.button(mut v, \"primary\", \"Primary\", t, hero.Button { disabled: true }, .Click)\nhero.button(mut v, \"secondary\", \"Secondary\", t, hero.Button { variant: hero.core.Variant.Secondary, disabled: true }, .Click)\nhero.button(mut v, \"tertiary\", \"Tertiary\", t, hero.Button { variant: hero.core.Variant.Tertiary, disabled: true }, .Click)\nhero.button(mut v, \"outline\", \"Outline\", t, hero.Button { variant: hero.core.Variant.Outline, disabled: true }, .Click)\nhero.button(mut v, \"ghost\", \"Ghost\", t, hero.Button { variant: hero.core.Variant.Ghost, disabled: true }, .Click)\nhero.button(mut v, \"danger\", \"Danger\", t, hero.Button { variant: hero.core.Variant.Danger, disabled: true }, .Click)"
+        }
       ]
     },
     {
@@ -1052,6 +1548,43 @@
           "doc": "Axis for control groups.",
           "declaration": "pub enum Orientation { Horizontal, Vertical }",
           "methods": []
+        }
+      ],
+      "examples": [
+        {
+          "id": "basic",
+          "title": "Basic",
+          "description": "Joined split action pairing Merge pull request with a chevron options toggle.",
+          "scene": "example:buttongroup:basic",
+          "code": "hero.button_group(mut v, \"merge\", hero.core.Orientation.Horizontal) { mut v =>\n    hero.button(mut v, \"act\", \"Merge pull request\", t, hero.Button { edge: hero.ButtonEdge.First }, .Click)\n    hero.button(mut v, \"opt\", \"Options\", t, hero.Button { icon_only: true, icon: .Some(hero.theme.IconName.ChevronDown), edge: hero.ButtonEdge.Last }, .Toggle)\n}"
+        },
+        {
+          "id": "variants",
+          "title": "Variants",
+          "description": "Primary, Secondary, Outline, and Danger Soft horizontal button groups.",
+          "scene": "example:buttongroup:variants",
+          "code": "hero.button_group(mut v, \"group\", hero.core.Orientation.Horizontal) { mut v =>\n    hero.button(mut v, \"a\", \"First\", t, hero.Button { variant: hero.core.Variant.Outline, edge: hero.ButtonEdge.First }, .Click)\n    hero.button(mut v, \"b\", \"Second\", t, hero.Button { variant: hero.core.Variant.Outline, edge: hero.ButtonEdge.Last }, .Click)\n}"
+        },
+        {
+          "id": "sizes",
+          "title": "Sizes",
+          "description": "Small, Medium, and Large horizontal button groups.",
+          "scene": "example:buttongroup:sizes",
+          "code": "hero.button_group(mut v, \"group\", hero.core.Orientation.Horizontal) { mut v =>\n    hero.button(mut v, \"a\", \"Day\", t, hero.Button { variant: hero.core.Variant.Secondary, size: hero.core.Size.Sm, edge: hero.ButtonEdge.First }, .Click)\n    hero.button(mut v, \"b\", \"Week\", t, hero.Button { variant: hero.core.Variant.Secondary, size: hero.core.Size.Sm, edge: hero.ButtonEdge.Last }, .Click)\n}"
+        },
+        {
+          "id": "orientation",
+          "title": "Orientation",
+          "description": "Horizontal alignment group alongside a vertical Zoom In / Zoom Out outline stack.",
+          "scene": "example:buttongroup:orientation",
+          "code": "hero.button_group(mut v, \"zoom\", hero.core.Orientation.Vertical) { mut v =>\n    hero.button(mut v, \"in\", \"Zoom In\", t, hero.Button { variant: hero.core.Variant.Outline, edge: hero.ButtonEdge.Top }, .Click)\n    hero.button(mut v, \"out\", \"Zoom Out\", t, hero.Button { variant: hero.core.Variant.Outline, edge: hero.ButtonEdge.Bottom }, .Click)\n}"
+        },
+        {
+          "id": "disabled",
+          "title": "Disabled State",
+          "description": "Joined primary and outline button groups with interaction disabled.",
+          "scene": "example:buttongroup:disabled",
+          "code": "hero.button_group(mut v, \"group\", hero.core.Orientation.Horizontal) { mut v =>\n    hero.button(mut v, \"a\", \"Merge\", t, hero.Button { edge: hero.ButtonEdge.First, disabled: true }, .Click)\n    hero.button(mut v, \"b\", \"Options\", t, hero.Button { icon_only: true, icon: .Some(hero.theme.IconName.ChevronDown), edge: hero.ButtonEdge.Last, disabled: true }, .Click)\n}"
         }
       ]
     },
@@ -1113,6 +1646,36 @@
           "declaration": "pub enum Size { Sm, Md, Lg }",
           "methods": []
         }
+      ],
+      "examples": [
+        {
+          "id": "variants",
+          "title": "Variants",
+          "description": "Primary, Secondary, Tertiary, and Soft chips across all semantic colors.",
+          "scene": "example:chip:variants",
+          "code": "hero.chip(mut v, \"accent\", \"Accent\", t, hero.Chip { color: hero.core.Color.Accent, variant: hero.ChipVariant.Soft })"
+        },
+        {
+          "id": "sizes",
+          "title": "Sizes",
+          "description": "Small, Medium, and Large chip heights and label sizes.",
+          "scene": "example:chip:sizes",
+          "code": "hero.chip(mut v, \"lg\", \"Large\", t, hero.Chip { color: hero.core.Color.Accent, size: hero.core.Size.Lg })"
+        },
+        {
+          "id": "statuses",
+          "title": "Statuses",
+          "description": "Compact status lozenges for Draft, Active, Passed, Paused, and Failed states.",
+          "scene": "example:chip:statuses",
+          "code": "hero.chip(mut v, \"passed\", \"Passed\", t, hero.Chip { color: hero.core.Color.Success, variant: hero.ChipVariant.Soft })"
+        },
+        {
+          "id": "with-icons",
+          "title": "With Icons",
+          "description": "Leading Lucide icons inside status and category chips.",
+          "scene": "example:chip:with-icons",
+          "code": "hero.chip(mut v, \"native\", \"Native\", t, hero.Chip { icon: .Some(hero.theme.IconName.Layers), color: hero.core.Color.Success })"
+        }
       ]
     },
     {
@@ -1133,7 +1696,23 @@
       "signature": "pub fn close_button<Msg>(mut v: ui.View<Msg>, key: str, label: str, t: hero.theme.Theme, move press: Msg)",
       "summary": "Named close action with a Lucide X and a compact 24x24 circular target.",
       "usage": "namespace sample_close_button\n\n@derive(Copy)\npriv enum Msg { Act }\npriv struct Model {\n    theme: hero.theme.Theme\n    on: bool = false\n}\n\npriv fn draw(s: Model, mut v: ui.View<Msg>) {\n    let t = s.theme\n    hero.page(mut v, \"page\", t) { mut v =>\n        v.col(\"sample\", ui.Box { w: .Fixed(360.0), gap: 12.0, align: .Center }) { mut v =>\n            if !s.on { hero.close_button(mut v, \"close\", \"Dismiss message\", t, Msg.Act) }\n            else { hero.button(mut v, \"restore\", \"Restore\", t, hero.Button {}, Msg.Act) }\n        }\n    }\n}\n\npriv fn on(mut s: Model, move msg: Msg, mut _cmds: ui.Cmds<Msg>) {\n    match msg { .Act => s.on = !s.on }\n}\n\n/// Open this example.\npub fn main() -> u8 {\n    provide { ui.WindowHost } {\n        let model = Model { theme: hero.theme.Theme.skin(.Dark, .BloodRed) }\n        ui.app.run(\"BloodHeroUI\", 560.0, 480.0, move model, draw, on)\n    }\n}",
-      "types": []
+      "types": [],
+      "examples": [
+        {
+          "id": "basic",
+          "title": "Interactive",
+          "description": "Compact 24×24 circular close trigger reporting dismissal clicks.",
+          "scene": "example:closebutton:basic",
+          "code": "hero.close_button(mut v, \"close\", \"Dismiss panel\", t, .Click)"
+        },
+        {
+          "id": "in-context",
+          "title": "In Context",
+          "description": "Dismissible banner header pairing title text with a close button and restore trigger.",
+          "scene": "example:closebutton:in-context",
+          "code": "hero.close_button(mut v, \"close\", \"Dismiss release banner\", t, .Dismiss)"
+        }
+      ]
     },
     {
       "name": "Disclosure",
@@ -1164,6 +1743,29 @@
           "doc": "Configuration for an independently controlled disclosure.",
           "declaration": "pub struct Disclosure {\n    /// Expanded content viewport, default 64 points.\n    pub height: f32 = 64.0\n    /// Trigger height, default 44 points (standalone pill disclosure defaults to 36 points unless overridden).\n    pub trigger_height: f32 = 44.0\n    /// Use a transparent accordion container on a page, or opt a standalone disclosure out of pill fill. Default false.\n    pub plain: bool = false\n    /// Disable activation, off by default.\n    pub disabled: bool = false\n    /// Optional container width hint in points for accordion detail wrapping. Zero uses a conservative viewport estimate.\n    pub width: f32 = 0.0\n    /// Force height in accordion instead of auto-fitting wrapped detail text. Off by default.\n    pub fixed_height: bool = false\n}",
           "methods": []
+        }
+      ],
+      "examples": [
+        {
+          "id": "basic",
+          "title": "Basic",
+          "description": "Standalone pill-trigger disclosure with animated viewport height and chevron rotation.",
+          "scene": "example:disclosure:basic",
+          "code": "hero.disclosure(mut v, \"d\", \"Show runtime notes\", s.open, t, hero.Disclosure { height: 68.0 }, .Toggle) { mut v =>\n    hero.text(mut v, \"body\", \"Animated content.\", t, hero.Text { width: .Fill, muted: true })\n}"
+        },
+        {
+          "id": "plain",
+          "title": "Plain",
+          "description": "Transparent disclosure trigger opting out of the capsule fill.",
+          "scene": "example:disclosure:plain",
+          "code": "hero.disclosure(mut v, \"d\", \"Shipping details\", s.open, t, hero.Disclosure { plain: true }, .Toggle) { mut v =>\n    hero.text(mut v, \"body\", \"Ships in 2–4 business days.\", t, hero.Text { muted: true })\n}"
+        },
+        {
+          "id": "disabled",
+          "title": "Disabled State",
+          "description": "Disabled disclosure preventing expansion while preserving its heading label.",
+          "scene": "example:disclosure:disabled",
+          "code": "hero.disclosure(mut v, \"d\", \"Archived section\", false, t, hero.Disclosure { disabled: true }, .Toggle) { mut _v => () }"
         }
       ]
     },
@@ -1324,6 +1926,29 @@
             }
           ]
         }
+      ],
+      "examples": [
+        {
+          "id": "basic",
+          "title": "Basic",
+          "description": "Coordinated single-expansion disclosure group with hairline separators and roving arrow keys.",
+          "scene": "example:disclosuregroup:basic",
+          "code": "hero.disclosure_group(mut v, \"group\", s.group_questions.view_of(), s.group_expanded, t, hero.DisclosureGroup {}) { e => .DisclosureGroup(e) }"
+        },
+        {
+          "id": "surface",
+          "title": "Surface Card",
+          "description": "Raised surface-card disclosure group with subtle inner row dividers.",
+          "scene": "example:disclosuregroup:surface",
+          "code": "hero.disclosure_group(mut v, \"group\", s.group_questions.view_of(), s.group_expanded, t, hero.DisclosureGroup { plain: false }) { e => .DisclosureGroup(e) }"
+        },
+        {
+          "id": "multiple",
+          "title": "Multiple Expanded",
+          "description": "Multi-expansion group allowing independent sections to stay open together.",
+          "scene": "example:disclosuregroup:multiple",
+          "code": "hero.disclosure_group(mut v, \"group\", items.view_of(), expanded, t, hero.DisclosureGroup { allows_multiple_expanded: true }) { e => .DisclosureGroup(e) }"
+        }
       ]
     },
     {
@@ -1344,7 +1969,37 @@
       "signature": "pub fn kbd<Msg>(mut v: ui.View<Msg>, key: str, chord: str, t: hero.theme.Theme)",
       "summary": "A compact keyboard shortcut, with one accessible label for the whole chord.",
       "usage": "namespace sample_kbd\n\n@derive(Copy)\npriv enum Msg { Act }\npriv struct Model {\n    theme: hero.theme.Theme\n}\n\npriv fn draw(s: Model, mut v: ui.View<Msg>) {\n    let t = s.theme\n    hero.page(mut v, \"page\", t) { mut v =>\n        v.col(\"sample\", ui.Box { w: .Fixed(360.0), gap: 12.0, align: .Center }) { mut v =>\n            hero.kbd(mut v, \"keys\", \"Ctrl K\", t)\n        }\n    }\n}\n\npriv fn on(mut _s: Model, move msg: Msg, mut _cmds: ui.Cmds<Msg>) {\n    let _ = msg\n}\n\n/// Open this example.\npub fn main() -> u8 {\n    provide { ui.WindowHost } {\n        let model = Model { theme: hero.theme.Theme.skin(.Dark, .BloodRed) }\n        ui.app.run(\"BloodHeroUI\", 560.0, 480.0, move model, draw, on)\n    }\n}",
-      "types": []
+      "types": [],
+      "examples": [
+        {
+          "id": "navigation",
+          "title": "Navigation Keys",
+          "description": "Arrow and directional boundary keycaps for list and canvas navigation.",
+          "scene": "example:kbd:navigation",
+          "code": "hero.kbd(mut v, \"up\", \"↑\", t)\nhero.kbd(mut v, \"home\", \"Home\", t)"
+        },
+        {
+          "id": "inline",
+          "title": "Inline Usage",
+          "description": "Keyboard chords placed inline within instructional sentences.",
+          "scene": "example:kbd:inline",
+          "code": "hero.text(mut v, \"a\", \"Press\", t, hero.Text {})\nhero.kbd(mut v, \"cmd\", \"⌘\", t)\nhero.kbd(mut v, \"k\", \"K\", t)"
+        },
+        {
+          "id": "shortcuts",
+          "title": "Shortcut List",
+          "description": "Command list rows pairing action labels with aligned shortcut keycaps.",
+          "scene": "example:kbd:shortcuts",
+          "code": "hero.kbd(mut v, \"key\", \"⌘ K\", t)"
+        },
+        {
+          "id": "special-keys",
+          "title": "Special Keys",
+          "description": "Modifier chords combining Command, Shift, Control, Option, Delete, and Escape.",
+          "scene": "example:kbd:special-keys",
+          "code": "hero.kbd(mut v, \"cmd\", \"⌘ ⇧ P\", t)\nhero.kbd(mut v, \"esc\", \"Esc\", t)"
+        }
+      ]
     },
     {
       "name": "Link",
@@ -1376,6 +2031,29 @@
           "declaration": "pub enum Color { Default, Accent, Success, Warning, Danger }",
           "methods": []
         }
+      ],
+      "examples": [
+        {
+          "id": "colors",
+          "title": "Colors",
+          "description": "Default, Accent, Success, and Danger inline links with hover underline indicators.",
+          "scene": "example:link:colors",
+          "code": "hero.link(mut v, \"accent\", \"Accent Link\", hero.core.Color.Accent, false, t, .Click)"
+        },
+        {
+          "id": "with-icon",
+          "title": "With Icon",
+          "description": "Inline links paired with trailing external or leading back Lucide icons.",
+          "scene": "example:link:with-icon",
+          "code": "hero.link(mut v, \"docs\", \"Read documentation\", hero.core.Color.Default, false, t, .Click)\nhero.hero_icon(mut v, \"open\", hero.theme.IconName.ExternalLink, 14.0, t.link, \"\")"
+        },
+        {
+          "id": "disabled",
+          "title": "Disabled State",
+          "description": "Disabled link contrasted next to an enabled interactive link.",
+          "scene": "example:link:disabled",
+          "code": "hero.link(mut v, \"disabled\", \"Disabled link\", hero.core.Color.Default, true, t, .Click)"
+        }
       ]
     },
     {
@@ -1396,7 +2074,30 @@
       "signature": "pub fn pagination<Msg: std.Storable>(mut v: ui.View<Msg>, key: str, page: u64, total: u64, t: hero.theme.Theme, send: (u64) -> Msg)",
       "summary": "Compact bounded pagination.",
       "usage": "namespace sample_pagination\n\n@derive(Copy)\npriv enum Msg { Page { index: u64 } }\npriv struct Model {\n    theme: hero.theme.Theme\n    index: u64 = 1\n}\n\npriv fn draw(s: Model, mut v: ui.View<Msg>) {\n    let t = s.theme\n    hero.page(mut v, \"page\", t) { mut v =>\n        v.col(\"sample\", ui.Box { w: .Fixed(360.0), gap: 12.0, align: .Center }) { mut v =>\n            hero.pagination(mut v, \"pages\", s.index, 12, t) { i => .Page(i) }\n        }\n    }\n}\n\npriv fn on(mut s: Model, move msg: Msg, mut _cmds: ui.Cmds<Msg>) {\n    match msg { .Page(i) => s.index = i }\n}\n\n/// Open this example.\npub fn main() -> u8 {\n    provide { ui.WindowHost } {\n        let model = Model { theme: hero.theme.Theme.skin(.Dark, .BloodRed) }\n        ui.app.run(\"BloodHeroUI\", 560.0, 480.0, move model, draw, on)\n    }\n}",
-      "types": []
+      "types": [],
+      "examples": [
+        {
+          "id": "basic",
+          "title": "Basic",
+          "description": "Bounded page navigation across 12 pages with dynamic ellipsis indicators.",
+          "scene": "example:pagination:basic",
+          "code": "hero.pagination(mut v, \"pagination\", s.page, 12, t) { page => .Page(page) }"
+        },
+        {
+          "id": "with-summary",
+          "title": "With Summary",
+          "description": "Item range summary line synchronized above interactive pagination controls.",
+          "scene": "example:pagination:with-summary",
+          "code": "hero.pagination(mut v, \"pagination\", s.page, 12, t) { page => .Page(page) }"
+        },
+        {
+          "id": "compact",
+          "title": "Small Range",
+          "description": "Short 3-page navigation without ellipses highlighting disabled boundary arrows.",
+          "scene": "example:pagination:compact",
+          "code": "hero.pagination(mut v, \"pagination\", s.page, 3, t) { page => .Page(page) }"
+        }
+      ]
     },
     {
       "name": "Tabs",
@@ -1481,6 +2182,43 @@
           "doc": "Density for fields and controls.",
           "declaration": "pub enum Size { Sm, Md, Lg }",
           "methods": []
+        }
+      ],
+      "examples": [
+        {
+          "id": "basic",
+          "title": "Basic",
+          "description": "Segmented horizontal tabs with a spring-animated active pill indicator.",
+          "scene": "example:tabs:basic",
+          "code": "hero.tabs(mut v, \"tabs\", items, s.tab, t, hero.Tabs { item_width: 112.0 }) { nav => .Tab(nav) }"
+        },
+        {
+          "id": "secondary",
+          "title": "Secondary Variant",
+          "description": "Underline tabs placing an accent indicator directly along the baseline.",
+          "scene": "example:tabs:secondary",
+          "code": "hero.tabs(mut v, \"tabs\", items, s.tab, t, hero.Tabs { secondary: true, item_width: 112.0 }) { nav => .Tab(nav) }"
+        },
+        {
+          "id": "vertical",
+          "title": "Vertical",
+          "description": "Vertical segmented and secondary underline tab rails paired with panel copy.",
+          "scene": "example:tabs:vertical",
+          "code": "hero.tabs(mut v, \"vtabs\", items, s.vertical, t, hero.Tabs { orientation: hero.core.Orientation.Vertical }) { nav => .Tab(nav) }"
+        },
+        {
+          "id": "sizes",
+          "title": "Sizes",
+          "description": "Small, Medium, and Large horizontal segmented tab bars.",
+          "scene": "example:tabs:sizes",
+          "code": "hero.tabs(mut v, \"tabs\", items, s.tab, t, hero.Tabs { size: hero.core.Size.Sm }) { nav => .Tab(nav) }"
+        },
+        {
+          "id": "disabled",
+          "title": "Disabled Tab",
+          "description": "Tab strip with one disabled entry automatically skipped by keyboard arrow navigation.",
+          "scene": "example:tabs:disabled",
+          "code": "hero.tabs(mut v, \"tabs\", [hero.Item { key: \"billing\", label: \"Billing\", disabled: true }], s.tab, t, hero.Tabs {}) { nav => .Tab(nav) }"
         }
       ]
     },
@@ -1596,6 +2334,29 @@
           "declaration": "pub enum SelectionMode { None, Single, Multiple }",
           "methods": []
         }
+      ],
+      "examples": [
+        {
+          "id": "basic",
+          "title": "Basic",
+          "description": "Single-select category tags with Lucide icons and live selected count.",
+          "scene": "example:taggroup:basic",
+          "code": "hero.tag_group(mut v, \"tags\", s.tags.view_of(), s.tagged, t) { i => .Tag(i) }"
+        },
+        {
+          "id": "selection",
+          "title": "Multiple Selection",
+          "description": "Topic filter tags supporting independent multi-item selection.",
+          "scene": "example:taggroup:selection",
+          "code": "hero.tag_group(mut v, \"tags\", items, selected, t) { i => .Toggle(i) }"
+        },
+        {
+          "id": "disabled",
+          "title": "Disabled Tags",
+          "description": "Tag row mixing interactive and disabled tag entries.",
+          "scene": "example:taggroup:disabled",
+          "code": "hero.tag_group(mut v, \"tags\", [hero.Item { key: \"travel\", label: \"Travel\", disabled: true }], s.tagged, t) { i => .Tag(i) }"
+        }
       ]
     },
     {
@@ -1682,6 +2443,36 @@
           "doc": "Corner treatment, from square to a pill.",
           "declaration": "pub enum Radius { None, Sm, Md, Lg, Full }",
           "methods": []
+        }
+      ],
+      "examples": [
+        {
+          "id": "basic",
+          "title": "Basic",
+          "description": "Formatting toggle buttons exposing native pressed/released selection semantics.",
+          "scene": "example:togglebutton:basic",
+          "code": "hero.toggle_button(mut v, \"bold\", \"Bold\", s.bold, t, hero.Button { icon: .Some(hero.theme.IconName.Bold) }, .Toggle)"
+        },
+        {
+          "id": "sizes",
+          "title": "Sizes",
+          "description": "Small, Medium, and Large toggle button control heights.",
+          "scene": "example:togglebutton:sizes",
+          "code": "hero.toggle_button(mut v, \"lg\", \"Large\", s.on, t, hero.Button { size: hero.core.Size.Lg, icon: .Some(hero.theme.IconName.Star) }, .Toggle)"
+        },
+        {
+          "id": "icon-only",
+          "title": "Icon Only",
+          "description": "Compact square icon-only toggle buttons with accessible names.",
+          "scene": "example:togglebutton:icon-only",
+          "code": "hero.toggle_button(mut v, \"like\", \"Like\", s.liked, t, hero.Button { icon: .Some(hero.theme.IconName.Heart), icon_only: true }, .Toggle)"
+        },
+        {
+          "id": "disabled",
+          "title": "Disabled State",
+          "description": "Disabled toggle buttons shown in both released and selected states.",
+          "scene": "example:togglebutton:disabled",
+          "code": "hero.toggle_button(mut v, \"on\", \"Selected\", true, t, hero.Button { disabled: true, icon: .Some(hero.theme.IconName.Check) }, .Toggle)"
         }
       ]
     },
@@ -1878,6 +2669,43 @@
             }
           ]
         }
+      ],
+      "examples": [
+        {
+          "id": "basic",
+          "title": "Basic",
+          "description": "Attached multi-select toggle group with seamless resting surface and smart dividers.",
+          "scene": "example:togglebuttongroup:basic",
+          "code": "hero.toggle_button_group(mut v, \"format\", s.toggle_items.view_of(), s.toggled, t, hero.ToggleButtonGroup {}) { e => .ToggleGroup(e) }"
+        },
+        {
+          "id": "detached",
+          "title": "Detached",
+          "description": "Separated icon-only toggle pills rendered with gaps and full corner radii.",
+          "scene": "example:togglebuttongroup:detached",
+          "code": "hero.toggle_button_group(mut v, \"icons\", s.toggle_items.view_of(), s.toggled, t, hero.ToggleButtonGroup { detached: true, icon_only: true }) { e => .ToggleGroup(e) }"
+        },
+        {
+          "id": "orientation",
+          "title": "Orientation",
+          "description": "Horizontal and vertical attached toggle button groups with roving arrow focus.",
+          "scene": "example:togglebuttongroup:orientation",
+          "code": "hero.toggle_button_group(mut v, \"v\", s.toggle_items.view_of(), s.toggled, t, hero.ToggleButtonGroup { orientation: hero.core.Orientation.Vertical }) { e => .ToggleGroup(e) }"
+        },
+        {
+          "id": "selection-mode",
+          "title": "Selection Mode",
+          "description": "Single required alignment selection ensuring one option always remains active.",
+          "scene": "example:togglebuttongroup:selection-mode",
+          "code": "hero.toggle_button_group(mut v, \"align\", items, selected, t, hero.ToggleButtonGroup { selection_mode: hero.core.SelectionMode.Single, required: true }) { e => .ToggleGroup(e) }"
+        },
+        {
+          "id": "full-width",
+          "title": "Full Width",
+          "description": "Full-width toggle groups comparing enabled and disabled surfaces.",
+          "scene": "example:togglebuttongroup:full-width",
+          "code": "hero.toggle_button_group(mut v, \"full\", s.toggle_items.view_of(), s.toggled, t, hero.ToggleButtonGroup { full_width: true }) { e => .ToggleGroup(e) }"
+        }
       ]
     },
     {
@@ -1900,7 +2728,30 @@
       "signature": "pub fn toolbar<Msg>(mut v: ui.View<Msg>, key: str, name: str, t: hero.theme.Theme, body: (mut ui.View<Msg>) -> ())",
       "summary": "A labelled toolbar region for related commands.",
       "usage": "namespace sample_toolbar\n\n@derive(Copy)\npriv enum Msg { Act }\npriv struct Model {\n    theme: hero.theme.Theme\n    on: bool = false\n}\n\npriv fn draw(s: Model, mut v: ui.View<Msg>) {\n    let t = s.theme\n    hero.page(mut v, \"page\", t) { mut v =>\n        v.col(\"sample\", ui.Box { w: .Fixed(360.0), gap: 12.0, align: .Center }) { mut v =>\n            hero.toolbar(mut v, \"options\", \"Formatting commands\", t) { mut v =>\n                hero.toggle_button(mut v, \"bold\", \"Bold\", s.on, t, hero.Button {}, Msg.Act)\n                hero.kbd(mut v, \"key\", \"B\", t)\n            }\n        }\n    }\n}\n\npriv fn on(mut s: Model, move msg: Msg, mut _cmds: ui.Cmds<Msg>) {\n    match msg { .Act => s.on = !s.on }\n}\n\n/// Open this example.\npub fn main() -> u8 {\n    provide { ui.WindowHost } {\n        let model = Model { theme: hero.theme.Theme.skin(.Dark, .BloodRed) }\n        ui.app.run(\"BloodHeroUI\", 560.0, 480.0, move model, draw, on)\n    }\n}",
-      "types": []
+      "types": [],
+      "examples": [
+        {
+          "id": "basic",
+          "title": "Basic",
+          "description": "Formatting toggle group, vertical separator, and clipboard actions inside a toolbar.",
+          "scene": "example:toolbar:basic",
+          "code": "hero.toolbar(mut v, \"toolbar\", \"Formatting and clipboard\", t) { mut v =>\n    hero.toggle_button_group(mut v, \"format\", s.toggle_items.view_of(), s.toggled, t, hero.ToggleButtonGroup { icon_only: true, size: hero.core.Size.Sm, variant: hero.core.Variant.Ghost }) { e => .ToggleGroup(e) }\n}"
+        },
+        {
+          "id": "with-button-group",
+          "title": "With ButtonGroup",
+          "description": "Editor toolbar combining an alignment button group, vertical separator, and Save button.",
+          "scene": "example:toolbar:with-button-group",
+          "code": "hero.toolbar(mut v, \"toolbar\", \"Editor actions\", t) { mut v =>\n    hero.button_group(mut v, \"align\", hero.core.Orientation.Horizontal) { mut v =>\n        hero.button(mut v, \"left\", \"Left\", t, hero.Button { size: hero.core.Size.Sm, edge: hero.ButtonEdge.First }, .Click)\n    }\n}"
+        },
+        {
+          "id": "disabled",
+          "title": "Disabled State",
+          "description": "Formatting toolbar with all nested toggle and clipboard controls disabled.",
+          "scene": "example:toolbar:disabled",
+          "code": "hero.toolbar(mut v, \"toolbar\", \"Disabled toolbar\", t) { mut v =>\n    hero.toggle_button_group(mut v, \"format\", s.toggle_items.view_of(), s.toggled, t, hero.ToggleButtonGroup { icon_only: true, disabled: true }) { e => .ToggleGroup(e) }\n}"
+        }
+      ]
     },
     {
       "name": "Checkbox",
@@ -1960,6 +2811,43 @@
           "doc": "Density for fields and controls.",
           "declaration": "pub enum Size { Sm, Md, Lg }",
           "methods": []
+        }
+      ],
+      "examples": [
+        {
+          "id": "basic",
+          "title": "Basic",
+          "description": "Default controlled checkbox toggle.",
+          "scene": "example:checkbox:basic",
+          "code": "hero.checkbox(mut v, \"terms\", \"Accept terms and conditions\", s.on, t, hero.Choice {}, .Toggle)"
+        },
+        {
+          "id": "default-selected",
+          "title": "Default Selected",
+          "description": "Pair of checkboxes starting checked and unchecked.",
+          "scene": "example:checkbox:default-selected",
+          "code": "hero.checkbox(mut v, \"terms\", \"Accept workspace terms\", s.accepted, t, hero.Choice {}, .Toggle)"
+        },
+        {
+          "id": "with-description",
+          "title": "With Description",
+          "description": "Checkbox paired with muted supporting description text.",
+          "scene": "example:checkbox:with-description",
+          "code": "hero.checkbox(mut v, \"marketing\", \"Email notifications\", s.on, t, hero.Choice {}, .Toggle)\nhero.description(mut v, \"hint\", \"Get product updates and weekly summaries.\", t)"
+        },
+        {
+          "id": "indeterminate",
+          "title": "Indeterminate",
+          "description": "Mixed parent state toggling cleanly between partial and checked.",
+          "scene": "example:checkbox:indeterminate",
+          "code": "hero.checkbox(mut v, \"all\", \"Select all packages\", all_on, t, hero.Choice { mixed: !all_on }, .ToggleAll)"
+        },
+        {
+          "id": "variants",
+          "title": "Colors & Sizes",
+          "description": "Semantic colors alongside small, large, invalid, and disabled states.",
+          "scene": "example:checkbox:variants",
+          "code": "hero.checkbox(mut v, \"ok\", \"Success\", true, t, hero.Choice { color: .Success, size: .Lg }, .Toggle)"
         }
       ]
     },
@@ -2105,6 +2993,36 @@
           "declaration": "pub enum Size { Sm, Md, Lg }",
           "methods": []
         }
+      ],
+      "examples": [
+        {
+          "id": "basic",
+          "title": "Basic",
+          "description": "Multi-select checkbox group keyed by stable item identifiers.",
+          "scene": "example:checkboxgroup:basic",
+          "code": "hero.checkbox_group(mut v, \"choices\", s.modules.view_of(), s.checked, t, hero.Choice {}) { i => .Check(i) }"
+        },
+        {
+          "id": "with-description",
+          "title": "With Description",
+          "description": "Group label, supporting description, and item details.",
+          "scene": "example:checkboxgroup:with-description",
+          "code": "hero.label(mut v, \"label\", \"Packages\", false, t)\nhero.description(mut v, \"desc\", \"Select the packages to include.\", t)\nhero.checkbox_group(mut v, \"choices\", s.modules.view_of(), s.checked, t, hero.Choice {}) { i => .Check(i) }"
+        },
+        {
+          "id": "invalid",
+          "title": "Validation",
+          "description": "Invalid group highlighting with an inline field error message.",
+          "scene": "example:checkboxgroup:invalid",
+          "code": "hero.checkbox_group(mut v, \"choices\", s.modules.view_of(), s.checked, t, hero.Choice { invalid: true }) { i => .Check(i) }\nhero.field_error(mut v, \"error\", \"Select at least two packages.\", t)"
+        },
+        {
+          "id": "disabled",
+          "title": "Disabled",
+          "description": "Locked group ignoring pointer and keyboard selection.",
+          "scene": "example:checkboxgroup:disabled",
+          "code": "hero.checkbox_group(mut v, \"choices\", s.modules.view_of(), s.checked, t, hero.Choice { disabled: true }) { i => .Check(i) }"
+        }
       ]
     },
     {
@@ -2128,7 +3046,44 @@
       "signature": "pub fn field<Msg>(mut v: ui.View<Msg>, key: str, title: str, required: bool, t: hero.theme.Theme, body: (mut ui.View<Msg>) -> ())",
       "summary": "Wrap a field with its name, required state and a scoped control body.",
       "usage": "namespace sample_field\n\npriv enum Msg { Changed { value: str } }\npriv struct Model {\n    theme: hero.theme.Theme\n    value: str = \"\"\n}\n\npriv fn draw(s: Model, mut v: ui.View<Msg>) {\n    let t = s.theme\n    hero.page(mut v, \"page\", t) { mut v =>\n        v.col(\"sample\", ui.Box { w: .Fixed(360.0), gap: 12.0, align: .Center }) { mut v =>\n            hero.field(mut v, \"profile\", \"Full name\", true, t) { mut v =>\n                hero.input(mut v, \"name\", \"Name\", s.value, t, hero.Input {}) { move value => .Changed(move value) }\n            }\n        }\n    }\n}\n\npriv fn on(mut s: Model, move msg: Msg, mut _cmds: ui.Cmds<Msg>) {\n    match move msg { .Changed(value) => s.value = move value }\n}\n\n/// Open this example.\npub fn main() -> u8 {\n    provide { ui.WindowHost } {\n        let model = Model { theme: hero.theme.Theme.skin(.Dark, .BloodRed) }\n        ui.app.run(\"BloodHeroUI\", 560.0, 480.0, move model, draw, on)\n    }\n}",
-      "types": []
+      "types": [],
+      "examples": [
+        {
+          "id": "basic",
+          "title": "Basic",
+          "description": "Labeled text field wrapping a controlled single-line input.",
+          "scene": "example:textfield:basic",
+          "code": "hero.field(mut v, \"name\", \"Name\", false, t) { mut v =>\n    hero.input(mut v, \"input\", \"Enter your name\", s.name, t, hero.Input {}) { move val => .Name(move val) }\n}"
+        },
+        {
+          "id": "with-description",
+          "title": "With Description",
+          "description": "Field composition with helper description below the input.",
+          "scene": "example:textfield:with-description",
+          "code": "hero.field(mut v, \"display\", \"Display name\", false, t) { mut v =>\n    hero.input(mut v, \"input\", \"Ada Lovelace\", s.name, t, hero.Input {}) { move val => .Name(move val) }\n    hero.description(mut v, \"hint\", \"Shown in workspace reviews and commit history.\", t)\n}"
+        },
+        {
+          "id": "required",
+          "title": "Required Field",
+          "description": "Required indicator with leading icon and helper copy.",
+          "scene": "example:textfield:required",
+          "code": "hero.field(mut v, \"email\", \"Work email\", true, t) { mut v =>\n    hero.input(mut v, \"input\", \"ada@example.com\", s.email, t, hero.Input { icon: .Some(.Mail) }) { move val => .Email(move val) }\n}"
+        },
+        {
+          "id": "invalid",
+          "title": "Error Message",
+          "description": "Invalid outline paired with an accessible field error message.",
+          "scene": "example:textfield:invalid",
+          "code": "hero.field(mut v, \"email\", \"Work email\", true, t) { mut v =>\n    hero.input(mut v, \"input\", \"name@example.com\", s.email, t, hero.Input { invalid: true }) { move val => .Email(move val) }\n    hero.field_error(mut v, \"error\", \"Please enter a valid work email address.\", t)\n}"
+        },
+        {
+          "id": "disabled",
+          "title": "Disabled State",
+          "description": "Read-only field that preserves accessible name and description.",
+          "scene": "example:textfield:disabled",
+          "code": "hero.field(mut v, \"owner\", \"Workspace owner\", false, t) { mut v =>\n    hero.input(mut v, \"input\", \"Ada Lovelace\", s.name, t, hero.Input { disabled: true }) { move val => .Name(move val) }\n}"
+        }
+      ]
     },
     {
       "name": "Fieldset",
@@ -2152,7 +3107,30 @@
       "signature": "pub fn fieldset<Msg>(mut v: ui.View<Msg>, key: str, legend: str, t: hero.theme.Theme, body: (mut ui.View<Msg>) -> ())",
       "summary": "Compose a labelled region of related fields.",
       "usage": "namespace sample_fieldset\n\npriv enum Msg { Changed { value: str } }\npriv struct Model {\n    theme: hero.theme.Theme\n    value: str = \"\"\n}\n\npriv fn draw(s: Model, mut v: ui.View<Msg>) {\n    let t = s.theme\n    hero.page(mut v, \"page\", t) { mut v =>\n        v.col(\"sample\", ui.Box { w: .Fixed(360.0), gap: 12.0, align: .Center }) { mut v =>\n            hero.fieldset(mut v, \"profile\", \"Profile\", t) { mut v =>\n                hero.input(mut v, \"name\", \"Name\", s.value, t, hero.Input {}) { move value => .Changed(move value) }\n            }\n        }\n    }\n}\n\npriv fn on(mut s: Model, move msg: Msg, mut _cmds: ui.Cmds<Msg>) {\n    match move msg { .Changed(value) => s.value = move value }\n}\n\n/// Open this example.\npub fn main() -> u8 {\n    provide { ui.WindowHost } {\n        let model = Model { theme: hero.theme.Theme.skin(.Dark, .BloodRed) }\n        ui.app.run(\"BloodHeroUI\", 560.0, 480.0, move model, draw, on)\n    }\n}",
-      "types": []
+      "types": [],
+      "examples": [
+        {
+          "id": "basic",
+          "title": "Basic",
+          "description": "Grouped shipping address fields with cancel and save actions.",
+          "scene": "example:fieldset:basic",
+          "code": "hero.fieldset(mut v, \"address\", \"Shipping address\", t) { mut v =>\n    hero.field(mut v, \"street\", \"Street\", false, t) { mut v =>\n        hero.input(mut v, \"line\", \"221B Baker Street\", s.street, t, hero.Input {}) { move val => .Street(move val) }\n    }\n}"
+        },
+        {
+          "id": "in-surface",
+          "title": "In Surface",
+          "description": "Fieldset inside a card using secondary-fill inputs.",
+          "scene": "example:fieldset:in-surface",
+          "code": "hero.card(mut v, \"card\", t, hero.Card { width: .Fixed(400.0) }) { mut v =>\n    hero.fieldset(mut v, \"address\", \"Billing details\", t) { mut v =>\n        hero.input(mut v, \"street\", \"221B Baker Street\", s.street, t, hero.Input { secondary: true }) { move val => .Street(move val) }\n    }\n}"
+        },
+        {
+          "id": "with-description",
+          "title": "With Description",
+          "description": "Fieldset legend paired with intro guidance and required inputs.",
+          "scene": "example:fieldset:with-description",
+          "code": "hero.fieldset(mut v, \"profile\", \"Profile details\", t) { mut v =>\n    hero.description(mut v, \"intro\", \"Update the name and email shown to collaborators.\", t)\n    hero.field(mut v, \"name\", \"Display name\", true, t) { mut v =>\n        hero.input(mut v, \"line\", \"Your name\", s.name, t, hero.Input {}) { move val => .Name(move val) }\n    }\n}"
+        }
+      ]
     },
     {
       "name": "Form",
@@ -2175,7 +3153,30 @@
       "signature": "pub fn form<Msg>(mut v: ui.View<Msg>, key: str, name: str, t: hero.theme.Theme, move submit: Msg, body: (mut ui.View<Msg>) -> ())",
       "summary": "A named form with a local submit action.",
       "usage": "namespace sample_form\n\npriv enum Msg { Changed { value: str }, Submit }\npriv struct Model {\n    theme: hero.theme.Theme\n    value: str = \"\"\n    invalid: bool = false\n}\n\npriv fn draw(s: Model, mut v: ui.View<Msg>) {\n    let t = s.theme\n    hero.page(mut v, \"page\", t) { mut v =>\n        v.col(\"sample\", ui.Box { w: .Fixed(360.0), gap: 12.0, align: .Center }) { mut v =>\n            hero.form(mut v, \"profile\", \"Profile\", t, Msg.Submit) { mut v =>\n                hero.input(mut v, \"name\", \"Name\", s.value, t, hero.Input {}) { move value => .Changed(move value) }\n                if s.invalid { hero.field_error(mut v, \"error\", \"Name is required.\", t) }\n            }\n        }\n    }\n}\n\npriv fn on(mut s: Model, move msg: Msg, mut _cmds: ui.Cmds<Msg>) {\n    match move msg {\n        .Changed(value) => { s.value = move value\n            s.invalid = false }\n        .Submit => s.invalid = s.value.trim().is_empty()\n    }\n}\n\n/// Open this example.\npub fn main() -> u8 {\n    provide { ui.WindowHost } {\n        let model = Model { theme: hero.theme.Theme.skin(.Dark, .BloodRed) }\n        ui.app.run(\"BloodHeroUI\", 560.0, 480.0, move model, draw, on)\n    }\n}",
-      "types": []
+      "types": [],
+      "examples": [
+        {
+          "id": "basic",
+          "title": "Basic",
+          "description": "Named form with submit button, reset link, and status feedback.",
+          "scene": "example:form:basic",
+          "code": "hero.form(mut v, \"form\", \"Contact form\", t, .Submit) { mut v =>\n    hero.field(mut v, \"email\", \"Work email\", true, t) { mut v =>\n        hero.input(mut v, \"edit\", \"name@example.com\", s.email, t, hero.Input {}) { move val => .Email(move val) }\n    }\n}"
+        },
+        {
+          "id": "with-validation",
+          "title": "Validation",
+          "description": "Inline validation errors triggered when required values are missing.",
+          "scene": "example:form:with-validation",
+          "code": "hero.form(mut v, \"form\", \"Validation form\", t, .Submit) { mut v =>\n    hero.input(mut v, \"email\", \"you@domain.com\", s.email, t, hero.Input { invalid: bad_email }) { move val => .Email(move val) }\n    if bad_email { hero.field_error(mut v, \"err\", \"Include an @ symbol.\", t) }\n}"
+        },
+        {
+          "id": "disabled",
+          "title": "Disabled",
+          "description": "Locked form fields and submit button while edits are frozen.",
+          "scene": "example:form:disabled",
+          "code": "hero.input(mut v, \"edit\", \"Ada Lovelace\", s.name, t, hero.Input { disabled: true }) { move val => .Name(move val) }\nhero.button(mut v, \"submit\", \"Submit\", t, hero.Button { disabled: true }, .Submit)"
+        }
+      ]
     },
     {
       "name": "Input",
@@ -2226,6 +3227,43 @@
           "doc": "Density for fields and controls.",
           "declaration": "pub enum Size { Sm, Md, Lg }",
           "methods": []
+        }
+      ],
+      "examples": [
+        {
+          "id": "basic",
+          "title": "Basic",
+          "description": "Default single-line text input with placeholder and IME support.",
+          "scene": "example:input:basic",
+          "code": "hero.input(mut v, \"name\", \"Enter your name\", s.name, t, hero.Input {}) { move val => .Name(move val) }"
+        },
+        {
+          "id": "variants",
+          "title": "Variants",
+          "description": "Primary and secondary fills rendered inside a surface card.",
+          "scene": "example:input:variants",
+          "code": "hero.input(mut v, \"primary\", \"Primary input\", s.name, t, hero.Input {}) { move val => .Name(move val) }\nhero.input(mut v, \"secondary\", \"Secondary input\", s.email, t, hero.Input { secondary: true }) { move val => .Email(move val) }"
+        },
+        {
+          "id": "sizes",
+          "title": "Sizes",
+          "description": "Small, medium, and large control heights.",
+          "scene": "example:input:sizes",
+          "code": "hero.input(mut v, \"sm\", \"Small input\", s.name, t, hero.Input { size: .Sm }) { move val => .Name(move val) }\nhero.input(mut v, \"lg\", \"Large input\", s.name, t, hero.Input { size: .Lg }) { move val => .Name(move val) }"
+        },
+        {
+          "id": "with-icons",
+          "title": "With Icons & Clearable",
+          "description": "Leading Lucide icons and trailing clear button support.",
+          "scene": "example:input:with-icons",
+          "code": "hero.input(mut v, \"email\", \"ada@example.com\", s.email, t, hero.Input { icon: .Some(.Mail), clearable: true }) { move val => .Email(move val) }"
+        },
+        {
+          "id": "states",
+          "title": "Disabled & Invalid",
+          "description": "Focus ring preview, invalid error state, and disabled input.",
+          "scene": "example:input:states",
+          "code": "hero.input(mut v, \"invalid\", \"Invalid value\", s.email, t, hero.Input { invalid: true }) { move val => .Email(move val) }\nhero.input(mut v, \"disabled\", \"Disabled field\", s.name, t, hero.Input { disabled: true }) { move val => .Name(move val) }"
         }
       ]
     },
@@ -2287,6 +3325,36 @@
           "declaration": "pub enum Size { Sm, Md, Lg }",
           "methods": []
         }
+      ],
+      "examples": [
+        {
+          "id": "text-prefix",
+          "title": "Text Prefix",
+          "description": "Fixed protocol prefix placed outside the editable text buffer.",
+          "scene": "example:inputgroup:text-prefix",
+          "code": "hero.input_group(mut v, \"url\", \"porabuild.com\", s.web, hero.Affixes { prefix: \"https://\" }, t, hero.Input {}) { move val => .Web(move val) }"
+        },
+        {
+          "id": "text-suffix",
+          "title": "Text Suffix",
+          "description": "Fixed domain suffix separated from user input and undo history.",
+          "scene": "example:inputgroup:text-suffix",
+          "code": "hero.input_group(mut v, \"domain\", \"workspace\", s.web, hero.Affixes { suffix: \".porabuild.com\" }, t, hero.Input {}) { move val => .Web(move val) }"
+        },
+        {
+          "id": "prefix-and-suffix",
+          "title": "Prefix and Suffix",
+          "description": "Both leading scheme and trailing domain affixes on one field.",
+          "scene": "example:inputgroup:prefix-and-suffix",
+          "code": "let affixes = hero.Affixes { prefix: \"https://\", suffix: \".porabuild.com\" }\nhero.input_group(mut v, \"host\", \"subdomain\", s.web, affixes, t, hero.Input {}) { move val => .Web(move val) }"
+        },
+        {
+          "id": "variants",
+          "title": "Variants & States",
+          "description": "Secondary surface fill alongside invalid and disabled states.",
+          "scene": "example:inputgroup:variants",
+          "code": "hero.input_group(mut v, \"site\", \"site\", s.web, hero.Affixes { prefix: \"https://\" }, t, hero.Input { secondary: true }) { move val => .Web(move val) }"
+        }
       ]
     },
     {
@@ -2338,6 +3406,36 @@
           "declaration": "pub enum Size { Sm, Md, Lg }",
           "methods": []
         }
+      ],
+      "examples": [
+        {
+          "id": "basic",
+          "title": "Basic",
+          "description": "Six-digit passcode entry defaulting to two groups of three.",
+          "scene": "example:inputotp:basic",
+          "code": "hero.input_otp(mut v, \"code\", s.code, 6, t, hero.Input {}) { move val => .Code(move val) }"
+        },
+        {
+          "id": "four-digits",
+          "title": "Four Digits",
+          "description": "Compact ungrouped four-digit PIN input.",
+          "scene": "example:inputotp:four-digits",
+          "code": "hero.input_otp(mut v, \"code\", s.code, 4, t, hero.Input {}) { move val => .Code(move val) }"
+        },
+        {
+          "id": "grouped",
+          "title": "Custom Grouping",
+          "description": "Six-digit entry split into pairs via input_otp_grouped.",
+          "scene": "example:inputotp:grouped",
+          "code": "hero.input_otp_grouped(mut v, \"code\", s.code, 6, 2, t, hero.Input {}) { move val => .Code(move val) }"
+        },
+        {
+          "id": "states",
+          "title": "Disabled & Invalid",
+          "description": "Validation error state and locked completed passcode.",
+          "scene": "example:inputotp:states",
+          "code": "hero.input_otp(mut v, \"code\", s.code, 6, t, hero.Input { invalid: true }) { move val => .Code(move val) }\nhero.input_otp(mut v, \"locked\", \"123456\", 6, t, hero.Input { disabled: true }) { move val => .Code(move val) }"
+        }
       ]
     },
     {
@@ -2361,7 +3459,37 @@
       "signature": "pub fn label<Msg>(mut v: ui.View<Msg>, key: str, value: str, required: bool, t: hero.theme.Theme)",
       "summary": "Emit the field label and a visible required marker.",
       "usage": "namespace sample_label\n\n@derive(Copy)\npriv enum Msg { Act }\npriv struct Model {\n    theme: hero.theme.Theme\n}\n\npriv fn draw(s: Model, mut v: ui.View<Msg>) {\n    let t = s.theme\n    hero.page(mut v, \"page\", t) { mut v =>\n        v.col(\"sample\", ui.Box { w: .Fixed(360.0), gap: 12.0, align: .Center }) { mut v =>\n            hero.label(mut v, \"label\", \"Work email\", true, t)\n            hero.description(mut v, \"hint\", \"Use your team account.\", t)\n            hero.field_error(mut v, \"error\", \"Enter a valid email address.\", t)\n        }\n    }\n}\n\npriv fn on(mut _s: Model, move msg: Msg, mut _cmds: ui.Cmds<Msg>) {\n    let _ = msg\n}\n\n/// Open this example.\npub fn main() -> u8 {\n    provide { ui.WindowHost } {\n        let model = Model { theme: hero.theme.Theme.skin(.Dark, .BloodRed) }\n        ui.app.run(\"BloodHeroUI\", 560.0, 480.0, move model, draw, on)\n    }\n}",
-      "types": []
+      "types": [],
+      "examples": [
+        {
+          "id": "basic",
+          "title": "Basic",
+          "description": "Label and muted description paired with an editable input.",
+          "scene": "example:label-messages:basic",
+          "code": "hero.label(mut v, \"label\", \"Display name\", false, t)\nhero.input(mut v, \"name\", \"Ada Lovelace\", s.name, t, hero.Input {}) { move val => .Name(move val) }\nhero.description(mut v, \"hint\", \"Shown in workspace reviews.\", t)"
+        },
+        {
+          "id": "required",
+          "title": "With Required Indicator",
+          "description": "Label displaying a danger-tinted asterisk for required fields.",
+          "scene": "example:label-messages:required",
+          "code": "hero.label(mut v, \"label\", \"Email address\", true, t)\nhero.input(mut v, \"email\", \"ada@example.com\", s.email, t, hero.Input { icon: .Some(.Mail) }) { move val => .Email(move val) }"
+        },
+        {
+          "id": "error-message",
+          "title": "Field Error",
+          "description": "Validation error copy replacing the helper description.",
+          "scene": "example:label-messages:error-message",
+          "code": "hero.label(mut v, \"label\", \"Email address\", true, t)\nhero.input(mut v, \"email\", \"name@example.com\", s.email, t, hero.Input { invalid: true }) { move val => .Email(move val) }\nhero.field_error(mut v, \"error\", \"Enter a valid email address before saving.\", t)"
+        },
+        {
+          "id": "disabled",
+          "title": "Disabled State",
+          "description": "Label and guidance copy paired with a read-only field.",
+          "scene": "example:label-messages:disabled",
+          "code": "hero.label(mut v, \"label\", \"Organization ID\", false, t)\nhero.input(mut v, \"id\", \"org_01J8\", s.name, t, hero.Input { disabled: true }) { move val => .Name(move val) }\nhero.description(mut v, \"hint\", \"Assigned automatically and cannot be edited.\", t)"
+        }
+      ]
     },
     {
       "name": "ListBox",
@@ -2605,6 +3733,36 @@
           "declaration": "pub enum Color { Default, Accent, Success, Warning, Danger }",
           "methods": []
         }
+      ],
+      "examples": [
+        {
+          "id": "basic",
+          "title": "Basic",
+          "description": "Virtualized multi-select list box with selection count readout.",
+          "scene": "example:listbox:basic",
+          "code": "hero.list_box(mut v, \"list\", s.inbox, t, hero.ListBox { width: .Fixed(380.0), row_height: 54.0 }) { e => .List(e) }"
+        },
+        {
+          "id": "without-surface",
+          "title": "Without Surface",
+          "description": "Frameless list projection suitable for embedding inside menus or cards.",
+          "scene": "example:listbox:without-surface",
+          "code": "hero.list_box(mut v, \"list\", s.inbox, t, hero.ListBox { width: .Fixed(360.0), surface: false }) { e => .List(e) }"
+        },
+        {
+          "id": "without-checkmarks",
+          "title": "Without Checkmarks",
+          "description": "Selection highlighted by row background without trailing tick icons.",
+          "scene": "example:listbox:without-checkmarks",
+          "code": "hero.list_box(mut v, \"list\", s.inbox, t, hero.ListBox { width: .Fixed(380.0), checkmarks: false }) { e => .List(e) }"
+        },
+        {
+          "id": "disabled",
+          "title": "Disabled",
+          "description": "Read-only list blocking row focus and pointer selection.",
+          "scene": "example:listbox:disabled",
+          "code": "hero.list_box(mut v, \"list\", s.inbox, t, hero.ListBox { width: .Fixed(380.0), disabled: true }) { e => .List(e) }"
+        }
       ]
     },
     {
@@ -2643,6 +3801,36 @@
           "doc": "Semantic intent.",
           "declaration": "pub enum Color { Default, Accent, Success, Warning, Danger }",
           "methods": []
+        }
+      ],
+      "examples": [
+        {
+          "id": "basic",
+          "title": "Basic",
+          "description": "Normalized disk usage gauge with interactive preset buttons.",
+          "scene": "example:meter:basic",
+          "code": "hero.meter(mut v, \"disk\", \"Disk usage\", s.ratio, t, hero.Progress { width: 320.0 })"
+        },
+        {
+          "id": "colors",
+          "title": "Colors",
+          "description": "Semantic Accent, Success, Warning, and Danger thresholds.",
+          "scene": "example:meter:colors",
+          "code": "hero.meter(mut v, \"warning\", \"Memory pressure\", 0.80, t, hero.Progress { width: 320.0, color: .Warning })\nhero.meter(mut v, \"danger\", \"Quota limit\", 0.94, t, hero.Progress { width: 320.0, color: .Danger })"
+        },
+        {
+          "id": "sizes",
+          "title": "Sizes",
+          "description": "Track heights ranging from 4 pt to 16 pt.",
+          "scene": "example:meter:sizes",
+          "code": "hero.meter(mut v, \"xs\", \"Thin (4 pt)\", s.ratio, t, hero.Progress { width: 320.0, height: 4.0 })\nhero.meter(mut v, \"xl\", \"Bold (16 pt)\", s.ratio, t, hero.Progress { width: 320.0, height: 16.0 })"
+        },
+        {
+          "id": "without-label",
+          "title": "Without Label",
+          "description": "Compact meter bar omitting the built-in header row.",
+          "scene": "example:meter:without-label",
+          "code": "hero.meter(mut v, \"bar\", \"\", s.ratio, t, hero.Progress { width: 320.0, height: 10.0, show_value: false })"
         }
       ]
     },
@@ -2721,6 +3909,36 @@
           "declaration": "pub enum Size { Sm, Md, Lg }",
           "methods": []
         }
+      ],
+      "examples": [
+        {
+          "id": "basic",
+          "title": "Basic",
+          "description": "Numeric input with decrement/increment steppers and draft validation.",
+          "scene": "example:numberfield:basic",
+          "code": "hero.number_field(mut v, \"input\", \"Quantity\", s.number, t, hero.Input {}) { move e => .Number(move e) }"
+        },
+        {
+          "id": "sizes",
+          "title": "Sizes",
+          "description": "Small, medium, and large stepper control heights.",
+          "scene": "example:numberfield:sizes",
+          "code": "hero.number_field(mut v, \"sm\", \"Small\", s.number, t, hero.Input { size: .Sm }) { move e => .Number(move e) }\nhero.number_field(mut v, \"lg\", \"Large\", s.number, t, hero.Input { size: .Lg }) { move e => .Number(move e) }"
+        },
+        {
+          "id": "variants",
+          "title": "Variants",
+          "description": "Primary and secondary fills inside a surface card.",
+          "scene": "example:numberfield:variants",
+          "code": "hero.number_field(mut v, \"primary\", \"Primary\", s.number, t, hero.Input {}) { move e => .Number(move e) }\nhero.number_field(mut v, \"secondary\", \"Secondary\", s.number, t, hero.Input { secondary: true }) { move e => .Number(move e) }"
+        },
+        {
+          "id": "states",
+          "title": "Disabled & Invalid",
+          "description": "Invalid state with error copy and disabled stepper controls.",
+          "scene": "example:numberfield:states",
+          "code": "hero.number_field(mut v, \"invalid\", \"Invalid\", s.number, t, hero.Input { invalid: true }) { move e => .Number(move e) }\nhero.number_field(mut v, \"disabled\", \"Disabled\", s.number, t, hero.Input { disabled: true }) { move e => .Number(move e) }"
+        }
       ]
     },
     {
@@ -2761,6 +3979,43 @@
           "doc": "Semantic intent.",
           "declaration": "pub enum Color { Default, Accent, Success, Warning, Danger }",
           "methods": []
+        }
+      ],
+      "examples": [
+        {
+          "id": "basic",
+          "title": "Basic",
+          "description": "Determinate progress bar with interactive step controls.",
+          "scene": "example:progressbar:basic",
+          "code": "hero.progress_bar(mut v, \"build\", \"Build progress\", .Some(s.ratio), t, hero.Progress { width: 320.0 })"
+        },
+        {
+          "id": "colors",
+          "title": "Colors",
+          "description": "Accent, Success, Warning, and Danger progress bar roles.",
+          "scene": "example:progressbar:colors",
+          "code": "hero.progress_bar(mut v, \"success\", \"Success\", .Some(0.85), t, hero.Progress { width: 320.0, color: .Success })"
+        },
+        {
+          "id": "sizes",
+          "title": "Sizes",
+          "description": "Bar thickness scaled across 4, 8, 12, and 16 points.",
+          "scene": "example:progressbar:sizes",
+          "code": "hero.progress_bar(mut v, \"lg\", \"Large (12 pt)\", .Some(s.ratio), t, hero.Progress { width: 320.0, height: 12.0 })"
+        },
+        {
+          "id": "indeterminate",
+          "title": "Indeterminate",
+          "description": "Travelling highlight rendered when value is None.",
+          "scene": "example:progressbar:indeterminate",
+          "code": "hero.progress_bar(mut v, \"loading\", \"Syncing theme tokens…\", .None, t, hero.Progress { width: 320.0, show_value: false })"
+        },
+        {
+          "id": "without-label",
+          "title": "Without Label",
+          "description": "Minimal progress track without label or percentage readout.",
+          "scene": "example:progressbar:without-label",
+          "code": "hero.progress_bar(mut v, \"bar\", \"\", .Some(s.ratio), t, hero.Progress { width: 320.0, height: 10.0, show_value: false })"
         }
       ]
     },
@@ -2848,6 +4103,36 @@
           "declaration": "pub enum Size { Sm, Md, Lg }",
           "methods": []
         }
+      ],
+      "examples": [
+        {
+          "id": "basic",
+          "title": "Basic",
+          "description": "Single-selection radio group with roving arrow navigation.",
+          "scene": "example:radiogroup:basic",
+          "code": "hero.radio_group(mut v, \"options\", s.plans.view_of(), s.radio, t, hero.Choice {}) { nav => .Radio(nav) }"
+        },
+        {
+          "id": "sizes",
+          "title": "Sizes & Colors",
+          "description": "Small accent radios beside large success radios.",
+          "scene": "example:radiogroup:sizes",
+          "code": "hero.radio_group(mut v, \"lg\", s.plans.view_of(), s.radio, t, hero.Choice { size: .Lg, color: .Success }) { nav => .Radio(nav) }"
+        },
+        {
+          "id": "invalid",
+          "title": "Validation",
+          "description": "Invalid radio outlines with a field error message.",
+          "scene": "example:radiogroup:invalid",
+          "code": "hero.radio_group(mut v, \"options\", s.plans.view_of(), s.radio, t, hero.Choice { invalid: true }) { nav => .Radio(nav) }\nhero.field_error(mut v, \"error\", \"This plan is unavailable in your region.\", t)"
+        },
+        {
+          "id": "disabled",
+          "title": "Disabled",
+          "description": "Locked radio group suppressing pointer and arrow focus.",
+          "scene": "example:radiogroup:disabled",
+          "code": "hero.radio_group(mut v, \"options\", s.plans.view_of(), s.radio, t, hero.Choice { disabled: true }) { nav => .Radio(nav) }"
+        }
       ]
     },
     {
@@ -2899,6 +4184,36 @@
           "declaration": "pub enum Size { Sm, Md, Lg }",
           "methods": []
         }
+      ],
+      "examples": [
+        {
+          "id": "basic",
+          "title": "Basic",
+          "description": "Search input with leading icon, Escape clear, and clear button.",
+          "scene": "example:searchfield:basic",
+          "code": "hero.search_field(mut v, \"control\", \"Type to search\", s.search, t, hero.Input {}) { move val => .Search(move val) }"
+        },
+        {
+          "id": "variants",
+          "title": "Variants",
+          "description": "Primary and secondary search inputs inside a surface card.",
+          "scene": "example:searchfield:variants",
+          "code": "hero.search_field(mut v, \"control\", \"Search tokens\", s.search, t, hero.Input { secondary: true }) { move val => .Search(move val) }"
+        },
+        {
+          "id": "sizes",
+          "title": "Sizes",
+          "description": "Small, medium, and large search field heights.",
+          "scene": "example:searchfield:sizes",
+          "code": "hero.search_field(mut v, \"sm\", \"Small search\", s.search, t, hero.Input { size: .Sm }) { move val => .Search(move val) }\nhero.search_field(mut v, \"lg\", \"Large search\", s.search, t, hero.Input { size: .Lg }) { move val => .Search(move val) }"
+        },
+        {
+          "id": "states",
+          "title": "Disabled & Invalid",
+          "description": "Invalid query error state and disabled search field.",
+          "scene": "example:searchfield:states",
+          "code": "hero.search_field(mut v, \"invalid\", \"Search\", s.search, t, hero.Input { invalid: true }) { move val => .Search(move val) }\nhero.search_field(mut v, \"disabled\", \"Search unavailable\", s.search, t, hero.Input { disabled: true }) { move val => .Search(move val) }"
+        }
       ]
     },
     {
@@ -2949,6 +4264,43 @@
           "doc": "Semantic intent.",
           "declaration": "pub enum Color { Default, Accent, Success, Warning, Danger }",
           "methods": []
+        }
+      ],
+      "examples": [
+        {
+          "id": "basic",
+          "title": "Basic",
+          "description": "Horizontal slider with live label, value output, and drag tracking.",
+          "scene": "example:slider:basic",
+          "code": "hero.slider(mut v, \"volume\", \"Volume\", s.volume, t, hero.Slider { width: 320.0 }) { val => .Volume(val) }"
+        },
+        {
+          "id": "steps",
+          "title": "Steps",
+          "description": "Discrete 10-unit snapping across drag and arrow key movement.",
+          "scene": "example:slider:steps",
+          "code": "hero.slider(mut v, \"steps\", \"Opacity step\", s.volume, t, hero.Slider { width: 320.0, step: 10.0 }) { val => .Volume(val) }"
+        },
+        {
+          "id": "colors",
+          "title": "Colors",
+          "description": "Accent, Success, Warning, and Danger active track colors.",
+          "scene": "example:slider:colors",
+          "code": "hero.slider(mut v, \"success\", \"Success\", s.volume, t, hero.Slider { width: 320.0, color: .Success }) { val => .Volume(val) }"
+        },
+        {
+          "id": "without-label",
+          "title": "Without Label",
+          "description": "Track-only slider paired with a custom readout caption.",
+          "scene": "example:slider:without-label",
+          "code": "hero.slider(mut v, \"volume\", \"Volume\", s.volume, t, hero.Slider { width: 320.0, show_label: false }) { val => .Volume(val) }"
+        },
+        {
+          "id": "states",
+          "title": "Interactive States",
+          "description": "Hover, pressed, focus ring, and disabled slider previews.",
+          "scene": "example:slider:states",
+          "code": "hero.slider(mut v, \"focus\", \"Focus\", s.volume, t, hero.Slider { preview: .Focus, show_label: false }) { val => .Volume(val) }\nhero.slider(mut v, \"disabled\", \"Disabled\", s.volume, t, hero.Slider { disabled: true, show_label: false }) { val => .Volume(val) }"
         }
       ]
     },
@@ -3010,6 +4362,43 @@
           "doc": "Density for fields and controls.",
           "declaration": "pub enum Size { Sm, Md, Lg }",
           "methods": []
+        }
+      ],
+      "examples": [
+        {
+          "id": "basic",
+          "title": "Basic",
+          "description": "Controlled toggle switch with spring-animated thumb.",
+          "scene": "example:switch:basic",
+          "code": "hero.switch(mut v, \"preview\", \"Enable live preview\", s.on, t, hero.Choice {}, .Toggle)"
+        },
+        {
+          "id": "sizes",
+          "title": "Sizes",
+          "description": "Small, medium, and large switch dimensions.",
+          "scene": "example:switch:sizes",
+          "code": "hero.switch(mut v, \"sm\", \"Small\", s.on, t, hero.Choice { size: .Sm }, .Toggle)\nhero.switch(mut v, \"lg\", \"Large\", s.on, t, hero.Choice { size: .Lg }, .Toggle)"
+        },
+        {
+          "id": "colors",
+          "title": "Colors",
+          "description": "Accent, Success, Warning, and Danger active tracks.",
+          "scene": "example:switch:colors",
+          "code": "hero.switch(mut v, \"success\", \"Success\", s.on, t, hero.Choice { color: .Success }, .Toggle)"
+        },
+        {
+          "id": "with-description",
+          "title": "With Description",
+          "description": "Switch paired with indented explanatory copy.",
+          "scene": "example:switch:with-description",
+          "code": "hero.switch(mut v, \"alerts\", \"Push notifications\", s.on, t, hero.Choice {}, .Toggle)\nhero.description(mut v, \"desc\", \"Receive instant desktop alerts when a build finishes.\", t)"
+        },
+        {
+          "id": "disabled",
+          "title": "Disabled",
+          "description": "Off and on switches locked against interaction.",
+          "scene": "example:switch:disabled",
+          "code": "hero.switch(mut v, \"off\", \"Disabled off\", false, t, hero.Choice { disabled: true }, .Toggle)\nhero.switch(mut v, \"on\", \"Disabled on\", true, t, hero.Choice { disabled: true }, .Toggle)"
         }
       ]
     },
@@ -3173,6 +4562,36 @@
           "declaration": "pub enum Size { Sm, Md, Lg }",
           "methods": []
         }
+      ],
+      "examples": [
+        {
+          "id": "basic",
+          "title": "Basic",
+          "description": "Vertical group of switches sharing label, description, and key set.",
+          "scene": "example:switchgroup:basic",
+          "code": "let spec = hero.SwitchGroup { label: \"Notification preferences\", description: \"Choose updates.\" }\nhero.switch_group(mut v, \"prefs\", s.switches.view_of(), s.switched, t, spec) { i => .Switch(i) }"
+        },
+        {
+          "id": "horizontal",
+          "title": "Horizontal",
+          "description": "Switches arranged in a single horizontal row.",
+          "scene": "example:switchgroup:horizontal",
+          "code": "let spec = hero.SwitchGroup { label: \"Channels\", orientation: .Horizontal }\nhero.switch_group(mut v, \"prefs\", s.switches.view_of(), s.switched, t, spec) { i => .Switch(i) }"
+        },
+        {
+          "id": "invalid",
+          "title": "Validation",
+          "description": "Group-level error message highlighting all child switches.",
+          "scene": "example:switchgroup:invalid",
+          "code": "let spec = hero.SwitchGroup { label: \"Alerts\", error: \"Enable at least one channel.\" }\nhero.switch_group(mut v, \"prefs\", s.switches.view_of(), s.switched, t, spec) { i => .Switch(i) }"
+        },
+        {
+          "id": "disabled",
+          "title": "Disabled",
+          "description": "Disabled switch group preserving accessible header text.",
+          "scene": "example:switchgroup:disabled",
+          "code": "let spec = hero.SwitchGroup { label: \"Managed preferences\", choice: hero.Choice { disabled: true } }\nhero.switch_group(mut v, \"prefs\", s.switches.view_of(), s.switched, t, spec) { i => .Switch(i) }"
+        }
       ]
     },
     {
@@ -3269,6 +4688,36 @@
           "declaration": "pub enum Size { Sm, Md, Lg }",
           "methods": []
         }
+      ],
+      "examples": [
+        {
+          "id": "basic",
+          "title": "Basic",
+          "description": "Multiline text editor with grapheme-safe undo/redo history.",
+          "scene": "example:textarea:basic",
+          "code": "hero.text_area(mut v, \"notes\", \"Share a quick update…\", s.notes, 112.0, t, hero.Input { width: .Fixed(380.0) }) { move c => .Area(move c) }"
+        },
+        {
+          "id": "variants",
+          "title": "Variants",
+          "description": "Primary and secondary text areas inside a surface card.",
+          "scene": "example:textarea:variants",
+          "code": "hero.text_area(mut v, \"notes\", \"Secondary notes…\", s.notes, 80.0, t, hero.Input { secondary: true }) { move c => .Area(move c) }"
+        },
+        {
+          "id": "with-label",
+          "title": "With Description",
+          "description": "Required text area field paired with supporting guidance.",
+          "scene": "example:textarea:with-label",
+          "code": "hero.field(mut v, \"bio\", \"Project summary\", true, t) { mut v =>\n    hero.text_area(mut v, \"notes\", \"Describe scope…\", s.notes, 104.0, t, hero.Input {}) { move c => .Area(move c) }\n    hero.description(mut v, \"hint\", \"Supports undo/redo and grapheme-safe editing.\", t)\n}"
+        },
+        {
+          "id": "states",
+          "title": "Disabled & Invalid",
+          "description": "Invalid validation error beside a read-only text area.",
+          "scene": "example:textarea:states",
+          "code": "hero.text_area(mut v, \"invalid\", \"Notes\", s.notes, 72.0, t, hero.Input { invalid: true }) { move c => .Area(move c) }\nhero.text_area(mut v, \"disabled\", \"Read-only\", s.notes, 72.0, t, hero.Input { disabled: true }) { move c => .Area(move c) }"
+        }
       ]
     },
     {
@@ -3310,6 +4759,36 @@
           "doc": "Backdrop treatment.",
           "declaration": "pub enum Backdrop { Opaque, Blur, Transparent }",
           "methods": []
+        }
+      ],
+      "examples": [
+        {
+          "id": "basic",
+          "title": "Basic",
+          "description": "Destructive confirmation prompt that ignores outside pointer clicks.",
+          "scene": "example:alertdialog:basic",
+          "code": "hero.alert_dialog(mut v, \"dialog\", t, hero.AlertDialog { title: \"Delete project?\", detail: \"This cannot be undone.\" }, .Close, .Confirm)"
+        },
+        {
+          "id": "statuses",
+          "title": "Statuses",
+          "description": "Trigger styles for default, accent, warning, and danger confirmations.",
+          "scene": "example:alertdialog:statuses",
+          "code": "hero.alert_dialog(mut v, \"dialog\", t, hero.AlertDialog { title: \"Proceed?\", detail: \"Review before continuing.\", destructive: false }, .Close, .Confirm)"
+        },
+        {
+          "id": "dismiss-disabled",
+          "title": "Dismiss Disabled",
+          "description": "Disables Escape dismissal so users must explicitly cancel or confirm.",
+          "scene": "example:alertdialog:dismiss-disabled",
+          "code": "hero.alert_dialog(mut v, \"dialog\", t, hero.AlertDialog { title: \"Migrate?\", detail: \"Choose an action.\", keyboard_dismiss_disabled: true }, .Close, .Confirm)"
+        },
+        {
+          "id": "with-feedback",
+          "title": "Controlled State",
+          "description": "Confirmation trigger paired with live action count and result readout.",
+          "scene": "example:alertdialog:with-feedback",
+          "code": "hero.button(mut v, \"open\", \"Open AlertDialog\", t, hero.Button { variant: .Danger }, .OpenAlert)"
         }
       ]
     },
@@ -3630,6 +5109,36 @@
           "declaration": "pub enum Color { Default, Accent, Success, Warning, Danger }",
           "methods": []
         }
+      ],
+      "examples": [
+        {
+          "id": "basic",
+          "title": "Basic",
+          "description": "Searchable inline suggestion picker with Unicode case-folding.",
+          "scene": "example:autocomplete:basic",
+          "code": "hero.autocomplete(mut v, \"ac\", \"Select a language\", s.menu, t, hero.Picker { width: 260.0 }) { move e => .Pick(move e) }"
+        },
+        {
+          "id": "with-description",
+          "title": "With Description",
+          "description": "Labeled autocomplete input with helper text.",
+          "scene": "example:autocomplete:with-description",
+          "code": "hero.autocomplete(mut v, \"ac\", \"Search languages…\", s.menu, t, hero.Picker { width: 300.0 }) { move e => .Pick(move e) }\nhero.description(mut v, \"desc\", \"Filters with once-folded Unicode matching.\", t)"
+        },
+        {
+          "id": "full-width",
+          "title": "Full Width",
+          "description": "Wider 480 pt autocomplete field matching container width.",
+          "scene": "example:autocomplete:full-width",
+          "code": "hero.autocomplete(mut v, \"ac\", \"Search options\", s.menu, t, hero.Picker { width: 480.0 }) { move e => .Pick(move e) }"
+        },
+        {
+          "id": "states",
+          "title": "Disabled & Invalid",
+          "description": "Invalid state with field error alongside disabled autocomplete.",
+          "scene": "example:autocomplete:states",
+          "code": "hero.autocomplete(mut v, \"invalid\", \"Select\", s.menu, t, hero.Picker { invalid: true }) { move e => .Pick(move e) }\nhero.autocomplete(mut v, \"disabled\", \"Select\", s.menu, t, hero.Picker { disabled: true }) { move e => .Pick(move e) }"
+        }
       ]
     },
     {
@@ -3949,6 +5458,36 @@
           "declaration": "pub enum Color { Default, Accent, Success, Warning, Danger }",
           "methods": []
         }
+      ],
+      "examples": [
+        {
+          "id": "basic",
+          "title": "Basic",
+          "description": "Editable select input with chevron toggle and filtered menu.",
+          "scene": "example:combobox:basic",
+          "code": "hero.combo_box(mut v, \"cb\", \"Filter options\", s.menu, t, hero.Picker { width: 260.0 }) { move e => .Pick(move e) }"
+        },
+        {
+          "id": "with-description",
+          "title": "With Description",
+          "description": "ComboBox paired with label and keyboard usage hint.",
+          "scene": "example:combobox:with-description",
+          "code": "hero.combo_box(mut v, \"cb\", \"Type to filter\", s.menu, t, hero.Picker { width: 300.0 }) { move e => .Pick(move e) }\nhero.description(mut v, \"desc\", \"Type to filter or click the chevron to toggle.\", t)"
+        },
+        {
+          "id": "full-width",
+          "title": "Full Width",
+          "description": "Wide 480 pt editable select field.",
+          "scene": "example:combobox:full-width",
+          "code": "hero.combo_box(mut v, \"cb\", \"Choose or filter\", s.menu, t, hero.Picker { width: 480.0 }) { move e => .Pick(move e) }"
+        },
+        {
+          "id": "states",
+          "title": "Disabled & Invalid",
+          "description": "Invalid combo box with error message and disabled state.",
+          "scene": "example:combobox:states",
+          "code": "hero.combo_box(mut v, \"invalid\", \"Choose one\", s.menu, t, hero.Picker { invalid: true }) { move e => .Pick(move e) }\nhero.combo_box(mut v, \"disabled\", \"Unavailable\", s.menu, t, hero.Picker { disabled: true }) { move e => .Pick(move e) }"
+        }
       ]
     },
     {
@@ -4267,6 +5806,29 @@
           "declaration": "pub enum Color { Default, Accent, Success, Warning, Danger }",
           "methods": []
         }
+      ],
+      "examples": [
+        {
+          "id": "basic",
+          "title": "Basic",
+          "description": "Modal command search trigger paired with its keyboard shortcut hint.",
+          "scene": "example:commandpalette:basic",
+          "code": "hero.command_palette(mut v, \"commands\", s.command, t, hero.Picker { width: 560.0 }) { move e => .Command(move e) }"
+        },
+        {
+          "id": "custom-trigger",
+          "title": "Custom Trigger",
+          "description": "Search-bar styled outline trigger launching the command palette.",
+          "scene": "example:commandpalette:custom-trigger",
+          "code": "hero.button(mut v, \"search\", \"Search actions…\", t, hero.Button { variant: .Outline, icon: .Some(.Search) }, .OpenPalette)\nhero.kbd(mut v, \"shortcut\", \"⌘ K\", t)"
+        },
+        {
+          "id": "with-feedback",
+          "title": "Controlled State",
+          "description": "Trigger displaying the current scene and last executed action.",
+          "scene": "example:commandpalette:with-feedback",
+          "code": "hero.command_palette(mut v, \"commands\", s.command, t, hero.Picker { backdrop: .Blur }) { move e => .Command(move e) }"
+        }
       ]
     },
     {
@@ -4317,6 +5879,36 @@
           "doc": "Backdrop treatment.",
           "declaration": "pub enum Backdrop { Opaque, Blur, Transparent }",
           "methods": []
+        }
+      ],
+      "examples": [
+        {
+          "id": "basic",
+          "title": "Basic",
+          "description": "Slide-over sheet triggered from a button with Escape dismissal.",
+          "scene": "example:drawer:basic",
+          "code": "hero.drawer(mut v, \"dialog\", \"Settings\", .Right, t, hero.Panel { width: 384.0 }, .Close) { mut v =>\n    hero.text(mut v, \"intro\", \"Workspace preferences\", t, hero.Text { muted: true })\n}"
+        },
+        {
+          "id": "placements",
+          "title": "Placements",
+          "description": "Toggle Left, Right, Top, or Bottom edges before opening the drawer.",
+          "scene": "example:drawer:placements",
+          "code": "hero.toggle_button(mut v, \"left\", \"Left\", s.side == .Left, t, hero.Button { size: .Sm }, .Side(.Left))\nhero.drawer(mut v, \"dialog\", \"Settings\", s.side, t, hero.Panel {}, .Close) { mut v => () }"
+        },
+        {
+          "id": "sizes",
+          "title": "Panel Dimensions",
+          "description": "Outline and secondary triggers demonstrating drawer panel sizing.",
+          "scene": "example:drawer:sizes",
+          "code": "hero.drawer(mut v, \"dialog\", \"Details\", .Right, t, hero.Panel { width: 384.0, height: 280.0 }, .Close) { mut v => () }"
+        },
+        {
+          "id": "with-feedback",
+          "title": "Controlled State",
+          "description": "Trigger reflecting the active edge and live notification preference.",
+          "scene": "example:drawer:with-feedback",
+          "code": "hero.drawer(mut v, \"dialog\", \"Preferences\", s.side, t, hero.Panel { backdrop: .Blur }, .Close) { mut v => () }"
         }
       ]
     },
@@ -4637,6 +6229,36 @@
           "declaration": "pub enum Color { Default, Accent, Success, Warning, Danger }",
           "methods": []
         }
+      ],
+      "examples": [
+        {
+          "id": "basic",
+          "title": "Basic",
+          "description": "Action menu pill keeping its trigger label unchanged on selection.",
+          "scene": "example:dropdown:basic",
+          "code": "hero.dropdown(mut v, \"dd\", \"Actions\", s.menu, t, hero.Picker { width: 116.0, menu_width: 240.0 }) { move e => .Pick(move e) }"
+        },
+        {
+          "id": "wide-menu",
+          "title": "Menu Width",
+          "description": "Custom menu_width and taller row stride independent of trigger width.",
+          "scene": "example:dropdown:wide-menu",
+          "code": "hero.dropdown(mut v, \"dd\", \"File actions\", s.menu, t, hero.Picker { width: 148.0, menu_width: 300.0, row_height: 46.0 }) { move e => .Pick(move e) }"
+        },
+        {
+          "id": "with-description",
+          "title": "With Description",
+          "description": "Dropdown paired with a label and supporting description.",
+          "scene": "example:dropdown:with-description",
+          "code": "hero.label(mut v, \"label\", \"Document menu\", false, t)\nhero.dropdown(mut v, \"dd\", \"Options\", s.menu, t, hero.Picker { width: 128.0 }) { move e => .Pick(move e) }"
+        },
+        {
+          "id": "disabled",
+          "title": "Disabled",
+          "description": "Disabled trigger ignoring clicks, Space, Enter, and arrow keys.",
+          "scene": "example:dropdown:disabled",
+          "code": "hero.dropdown(mut v, \"dd\", \"Actions\", s.menu, t, hero.Picker { width: 116.0, disabled: true }) { move e => .Pick(move e) }"
+        }
       ]
     },
     {
@@ -4687,6 +6309,29 @@
           "declaration": "pub enum Placement {\n    Bottom, BottomStart, BottomLeft, BottomEnd, BottomRight\n    Top, TopStart, TopLeft, TopEnd, TopRight\n    Left, LeftTop, LeftBottom, Right, RightTop, RightBottom\n    Start, StartTop, StartBottom, End, EndTop, EndBottom\n}",
           "methods": []
         }
+      ],
+      "examples": [
+        {
+          "id": "basic",
+          "title": "Basic",
+          "description": "Rich non-modal preview card triggered by hover, focus, or click.",
+          "scene": "example:hovercard:basic",
+          "code": "hero.button_with_target(mut v, \"hc\", \"@ada\", t, hero.Button { variant: .Secondary }, .Toggle) { mut v =>\n    hero.hover_card_trigger(mut v, owner, s.hover_card) { e => .HoverCard { event: e } }\n}"
+        },
+        {
+          "id": "profile-trigger",
+          "title": "Profile Trigger",
+          "description": "Icon-equipped profile button maintaining hover across the trigger-to-panel gap.",
+          "scene": "example:hovercard:profile-trigger",
+          "code": "hero.hover_card_controlled(mut v, \"hover-card\", s.hover_card, t, hero.Popover { anchor, width: 280.0 }, { e => .HoverCard { event: e } }) { mut v => () }"
+        },
+        {
+          "id": "controlled",
+          "title": "Controlled State",
+          "description": "Click-to-pin hover card reporting open, pinned, or closed state.",
+          "scene": "example:hovercard:controlled",
+          "code": "hero.hover_card_trigger(mut v, owner, s.hover_card) { e => .HoverCard { event: e } }"
+        }
       ]
     },
     {
@@ -4728,6 +6373,36 @@
           "doc": "Backdrop treatment.",
           "declaration": "pub enum Backdrop { Opaque, Blur, Transparent }",
           "methods": []
+        }
+      ],
+      "examples": [
+        {
+          "id": "basic",
+          "title": "Basic",
+          "description": "Centered dialog with scrim, close button, and Escape dismissal.",
+          "scene": "example:modal:basic",
+          "code": "hero.modal(mut v, \"dialog\", \"Edit settings\", t, hero.Panel { width: 448.0 }, .Close) { mut v =>\n    hero.text(mut v, \"body\", \"Press Escape to cancel.\", t, hero.Text { muted: true })\n}"
+        },
+        {
+          "id": "sizes",
+          "title": "Sizes",
+          "description": "Triggers illustrating compact, default, and wide dialog widths.",
+          "scene": "example:modal:sizes",
+          "code": "hero.modal(mut v, \"dialog\", \"Wide modal\", t, hero.Panel { width: 640.0, padding: 24.0 }, .Close) { mut v => () }"
+        },
+        {
+          "id": "with-form",
+          "title": "With Form",
+          "description": "Workspace editing trigger showing live persisted workspace name.",
+          "scene": "example:modal:with-form",
+          "code": "hero.modal(mut v, \"dialog\", \"Workspace\", t, hero.Panel { width: 448.0 }, .Close) { mut v =>\n    hero.field(mut v, \"name\", \"Workspace name\", false, t) { mut v =>\n        hero.input(mut v, \"edit\", \"Name\", s.name, t, hero.Input { secondary: true }) { move val => .Name(move val) }\n    }\n}"
+        },
+        {
+          "id": "dismiss-disabled",
+          "title": "Dismiss Behavior",
+          "description": "Disable outside click and header close button for mandatory actions.",
+          "scene": "example:modal:dismiss-disabled",
+          "code": "hero.modal(mut v, \"dialog\", \"Required\", t, hero.Panel { dismiss_outside: false, close_button: false }, .Close) { mut v => () }"
         }
       ]
     },
@@ -4778,6 +6453,29 @@
           "doc": "Where to place a floating surface relative to its trigger.",
           "declaration": "pub enum Placement {\n    Bottom, BottomStart, BottomLeft, BottomEnd, BottomRight\n    Top, TopStart, TopLeft, TopEnd, TopRight\n    Left, LeftTop, LeftBottom, Right, RightTop, RightBottom\n    Start, StartTop, StartBottom, End, EndTop, EndBottom\n}",
           "methods": []
+        }
+      ],
+      "examples": [
+        {
+          "id": "basic",
+          "title": "Basic",
+          "description": "Collision-aware anchored popover with flip and shift placement.",
+          "scene": "example:popover:basic",
+          "code": "hero.popover(mut v, \"popover\", t, hero.Popover { anchor, placement: .Bottom, width: 270.0 }, .Close) { mut v => () }"
+        },
+        {
+          "id": "custom-trigger",
+          "title": "Custom Trigger",
+          "description": "Icon-only info button anchoring a floating popover.",
+          "scene": "example:popover:custom-trigger",
+          "code": "hero.button(mut v, \"info\", \"Info\", t, hero.Button { variant: .Secondary, icon: .Some(.Info), icon_only: true }, .OpenPopover)"
+        },
+        {
+          "id": "with-feedback",
+          "title": "Interactive Content",
+          "description": "Trigger demonstrating Escape focus restoration and status readout.",
+          "scene": "example:popover:with-feedback",
+          "code": "hero.popover(mut v, \"popover\", t, hero.Popover { anchor, dismiss_outside: true }, .Close) { mut v => () }"
         }
       ]
     },
@@ -5098,6 +6796,36 @@
           "declaration": "pub enum Color { Default, Accent, Success, Warning, Danger }",
           "methods": []
         }
+      ],
+      "examples": [
+        {
+          "id": "basic",
+          "title": "Basic",
+          "description": "Single-select picker displaying the chosen item label inline.",
+          "scene": "example:select:basic",
+          "code": "hero.select(mut v, \"sel\", \"Choose one\", s.menu, t, hero.Picker { width: 260.0 }) { move e => .Pick(move e) }"
+        },
+        {
+          "id": "with-description",
+          "title": "With Description",
+          "description": "Select input paired with label and keyboard navigation hint.",
+          "scene": "example:select:with-description",
+          "code": "hero.select(mut v, \"sel\", \"Select a runtime\", s.menu, t, hero.Picker { width: 300.0 }) { move e => .Pick(move e) }\nhero.description(mut v, \"desc\", \"Use Up, Down, Enter, and Escape.\", t)"
+        },
+        {
+          "id": "full-width",
+          "title": "Full Width",
+          "description": "Expanded 480 pt select trigger matching wider form rows.",
+          "scene": "example:select:full-width",
+          "code": "hero.select(mut v, \"sel\", \"Choose a language\", s.menu, t, hero.Picker { width: 480.0 }) { move e => .Pick(move e) }"
+        },
+        {
+          "id": "states",
+          "title": "Disabled & Invalid",
+          "description": "Invalid select with error text alongside a disabled trigger.",
+          "scene": "example:select:states",
+          "code": "hero.select(mut v, \"invalid\", \"Choose one\", s.menu, t, hero.Picker { invalid: true }) { move e => .Pick(move e) }\nhero.select(mut v, \"disabled\", \"Unavailable\", s.menu, t, hero.Picker { disabled: true }) { move e => .Pick(move e) }"
+        }
       ]
     },
     {
@@ -5140,6 +6868,36 @@
           "doc": "Semantic intent.",
           "declaration": "pub enum Color { Default, Accent, Success, Warning, Danger }",
           "methods": []
+        }
+      ],
+      "examples": [
+        {
+          "id": "variants",
+          "title": "Variants",
+          "description": "Trigger buttons for Accent, Success, Warning, and Danger toasts.",
+          "scene": "example:toast:variants",
+          "code": "hero.toast_region(mut v, \"toasts\", s.notices.view_of(), t) { key => .Dismiss(key.clone()) }"
+        },
+        {
+          "id": "simple",
+          "title": "Simple Toast",
+          "description": "Inline toast card with title, detail copy, and dismiss button.",
+          "scene": "example:toast:simple",
+          "code": "hero.toast(mut v, hero.Toast { key: \"saved\", title: \"Changes saved\", detail: \"Synced workspace.\", color: .Success }, t, .Dismiss)"
+        },
+        {
+          "id": "dismissible",
+          "title": "Dismissible Stack",
+          "description": "Notifications pushed to ToastRegion with active count readout.",
+          "scene": "example:toast:dismissible",
+          "code": "hero.toast_region(mut v, \"toasts\", s.notices.view_of(), t) { key => .Dismiss(key.clone()) }"
+        },
+        {
+          "id": "queue",
+          "title": "Action Queue",
+          "description": "Region capping visible stacked notifications at three simultaneous items.",
+          "scene": "example:toast:queue",
+          "code": "hero.button(mut v, \"save\", \"Save\", t, hero.Button { size: .Sm, color: .Success }, .Toast(.Success))"
         }
       ]
     },
@@ -5191,6 +6949,29 @@
           "doc": "Where to place a floating surface relative to its trigger.",
           "declaration": "pub enum Placement {\n    Bottom, BottomStart, BottomLeft, BottomEnd, BottomRight\n    Top, TopStart, TopLeft, TopEnd, TopRight\n    Left, LeftTop, LeftBottom, Right, RightTop, RightBottom\n    Start, StartTop, StartBottom, End, EndTop, EndBottom\n}",
           "methods": []
+        }
+      ],
+      "examples": [
+        {
+          "id": "basic",
+          "title": "Basic",
+          "description": "Hover and focus target anchored to a floating tooltip panel.",
+          "scene": "example:tooltip:basic",
+          "code": "hero.button_with_target(mut v, \"tip\", \"Hover me\", t, hero.Button { variant: .Secondary }, .ShowTip) { mut v =>\n    hero.hover_target(mut v, s.open) { e => .Hover(e) }\n}\nhero.tooltip(mut v, \"tooltip\", \"Press ⌘K to search\", t, hero.Popover { anchor, placement: .Top }, .Close)"
+        },
+        {
+          "id": "custom-triggers",
+          "title": "Custom Triggers",
+          "description": "Icon-only Info and Help buttons paired with a labeled trigger.",
+          "scene": "example:tooltip:custom-triggers",
+          "code": "hero.button_with_target(mut v, \"info\", \"Info\", t, hero.Button { icon: .Some(.Info), icon_only: true }, .ShowTip) { mut v =>\n    hero.hover_target(mut v, s.open) { e => .Hover(e) }\n}"
+        },
+        {
+          "id": "placements",
+          "title": "Placements",
+          "description": "Row of triggers demonstrating edge-aware flipping and shifting.",
+          "scene": "example:tooltip:placements",
+          "code": "hero.tooltip(mut v, \"tooltip\", \"Helpful hint\", t, hero.Popover { anchor, placement: .Bottom }, .Close)"
         }
       ]
     },
@@ -5317,6 +7098,36 @@
           "doc": "Saturation and brightness plane geometry.",
           "declaration": "pub struct ColorArea {\n    /// Width in logical points, default 224.\n    pub width: f32 = 224.0\n    /// Height in logical points, default 224.\n    pub height: f32 = 224.0\n    /// Disable drag and keyboard actions, off by default.\n    pub disabled: bool = false\n}",
           "methods": []
+        }
+      ],
+      "examples": [
+        {
+          "id": "basic",
+          "title": "Basic",
+          "description": "Two-dimensional saturation and brightness plane with live hex output.",
+          "scene": "example:colorarea:basic",
+          "code": "hero.color_area(mut v, \"area\", s.color, t, hero.ColorArea {}, .SetColor)\nhero.code(mut v, \"hex\", s.color.to_hex(), t)"
+        },
+        {
+          "id": "sizes",
+          "title": "Sizes",
+          "description": "Compact, medium, and large square color planes.",
+          "scene": "example:colorarea:sizes",
+          "code": "hero.color_area(mut v, \"sm\", s.color, t, hero.ColorArea { width: 112.0, height: 112.0 }, .SetColor)\nhero.color_area(mut v, \"lg\", s.color, t, hero.ColorArea { width: 200.0, height: 200.0 }, .SetColor)"
+        },
+        {
+          "id": "with-slider",
+          "title": "With Hue Slider",
+          "description": "Color plane paired with hue, saturation, and alpha sliders.",
+          "scene": "example:colorarea:with-slider",
+          "code": "hero.color_area(mut v, \"area\", s.color, t, hero.ColorArea { width: 184.0, height: 184.0 }, .SetColor)\nhero.color_slider(mut v, \"hue\", \"Hue\", s.color, t, hero.ColorSlider { width: 240.0 }, .SetColor)"
+        },
+        {
+          "id": "disabled",
+          "title": "Disabled",
+          "description": "Locked color area suppressing drag and keyboard adjustments.",
+          "scene": "example:colorarea:disabled",
+          "code": "hero.color_area(mut v, \"area\", s.color, t, hero.ColorArea { disabled: true }, .SetColor)"
         }
       ]
     },
@@ -5519,6 +7330,36 @@
           "doc": "Density for fields and controls.",
           "declaration": "pub enum Size { Sm, Md, Lg }",
           "methods": []
+        }
+      ],
+      "examples": [
+        {
+          "id": "basic",
+          "title": "Basic",
+          "description": "Editable hex color input with live swatch preview.",
+          "scene": "example:colorfield:basic",
+          "code": "hero.color_field(mut v, \"color\", \"Color\", s.color, t, hero.Input {}) { move e => .Color(move e) }"
+        },
+        {
+          "id": "variants",
+          "title": "Variants",
+          "description": "Primary and secondary color fields inside a surface card.",
+          "scene": "example:colorfield:variants",
+          "code": "hero.color_field(mut v, \"secondary\", \"Secondary\", s.color, t, hero.Input { secondary: true }) { move e => .Color(move e) }"
+        },
+        {
+          "id": "sizes",
+          "title": "Sizes",
+          "description": "Small, medium, and large color field heights.",
+          "scene": "example:colorfield:sizes",
+          "code": "hero.color_field(mut v, \"sm\", \"Small\", s.color, t, hero.Input { size: .Sm }) { move e => .Color(move e) }\nhero.color_field(mut v, \"lg\", \"Large\", s.color, t, hero.Input { size: .Lg }) { move e => .Color(move e) }"
+        },
+        {
+          "id": "states",
+          "title": "Disabled & Invalid",
+          "description": "Validation error state paired with a disabled color field.",
+          "scene": "example:colorfield:states",
+          "code": "hero.color_field(mut v, \"invalid\", \"Invalid\", s.color, t, hero.Input { invalid: true }) { move e => .Color(move e) }\nhero.color_field(mut v, \"disabled\", \"Disabled\", s.color, t, hero.Input { disabled: true }) { move e => .Color(move e) }"
         }
       ]
     },
@@ -5740,6 +7581,36 @@
           "declaration": "pub enum Size { Sm, Md, Lg }",
           "methods": []
         }
+      ],
+      "examples": [
+        {
+          "id": "basic",
+          "title": "Basic",
+          "description": "Inline color picker trigger opening plane, hue slider, and hex field.",
+          "scene": "example:colorpicker:basic",
+          "code": "hero.color_picker(mut v, \"picker\", \"Accent\", s.color, t, hero.ColorPicker { side: 168.0, show_alpha: false }) { move e => .Color(move e) }"
+        },
+        {
+          "id": "with-alpha",
+          "title": "With Opacity",
+          "description": "Color picker including the alpha channel slider.",
+          "scene": "example:colorpicker:with-alpha",
+          "code": "hero.color_picker(mut v, \"picker\", \"Fill color\", s.color, t, hero.ColorPicker { side: 152.0, show_alpha: true }) { move e => .Color(move e) }"
+        },
+        {
+          "id": "with-swatches",
+          "title": "With Swatches",
+          "description": "Color picker paired with quick preset swatch selection.",
+          "scene": "example:colorpicker:with-swatches",
+          "code": "hero.color_picker(mut v, \"picker\", \"Brand\", s.color, t, hero.ColorPicker { show_alpha: false }) { move e => .Color(move e) }\nhero.color_swatch_picker(mut v, \"palette\", s.palette.view_of(), s.color.value, t) { move e => .Color(move e) }"
+        },
+        {
+          "id": "disabled",
+          "title": "Disabled",
+          "description": "Locked color picker ignoring pointer and keyboard open events.",
+          "scene": "example:colorpicker:disabled",
+          "code": "hero.color_picker(mut v, \"picker\", \"Locked accent\", s.color, t, hero.ColorPicker { field: hero.Input { disabled: true } }) { move e => .Color(move e) }"
+        }
       ]
     },
     {
@@ -5892,6 +7763,36 @@
           "declaration": "pub enum ColorSpace { Hsb, Hsl, Rgb }",
           "methods": []
         }
+      ],
+      "examples": [
+        {
+          "id": "basic",
+          "title": "Basic",
+          "description": "Hue, saturation, and brightness sliders in the HSB color space.",
+          "scene": "example:colorslider:basic",
+          "code": "hero.color_slider(mut v, \"hue\", \"Hue\", s.color, t, hero.ColorSlider { channel: .Hue, space: .Hsb }, .SetColor)"
+        },
+        {
+          "id": "hsl-channels",
+          "title": "HSL Channels",
+          "description": "Hue, saturation, and lightness tracks using the HSL color space.",
+          "scene": "example:colorslider:hsl-channels",
+          "code": "hero.color_slider(mut v, \"lit\", \"Lightness\", s.color, t, hero.ColorSlider { channel: .Lightness, space: .Hsl }, .SetColor)"
+        },
+        {
+          "id": "rgb-channels",
+          "title": "RGB Channels",
+          "description": "Red, green, and blue channel sliders editing the active color.",
+          "scene": "example:colorslider:rgb-channels",
+          "code": "hero.color_slider(mut v, \"red\", \"Red\", s.color, t, hero.ColorSlider { channel: .Red, space: .Rgb }, .SetColor)"
+        },
+        {
+          "id": "alpha-and-disabled",
+          "title": "Alpha & Disabled",
+          "description": "Checkerboard-backed opacity channel above a disabled hue slider.",
+          "scene": "example:colorslider:alpha-and-disabled",
+          "code": "hero.color_slider(mut v, \"alpha\", \"Alpha\", s.color, t, hero.ColorSlider { channel: .Alpha }, .SetColor)\nhero.color_slider(mut v, \"locked\", \"Hue\", s.color, t, hero.ColorSlider { disabled: true }, .SetColor)"
+        }
       ]
     },
     {
@@ -6006,6 +7907,36 @@
               "doc": "Change one channel and retain hue when editing a neutral color."
             }
           ]
+        }
+      ],
+      "examples": [
+        {
+          "id": "basic",
+          "title": "Basic",
+          "description": "Interactive row of circular palette color swatches.",
+          "scene": "example:colorswatch:basic",
+          "code": "hero.color_swatch(mut v, \"dot\", s.color, 36.0, t)"
+        },
+        {
+          "id": "sizes",
+          "title": "Sizes",
+          "description": "Circular swatches scaled from 20 pt to 60 pt.",
+          "scene": "example:colorswatch:sizes",
+          "code": "hero.color_swatch(mut v, \"sm\", s.color, 20.0, t)\nhero.color_swatch(mut v, \"lg\", s.color, 60.0, t)"
+        },
+        {
+          "id": "transparency",
+          "title": "Transparency",
+          "description": "Translucent swatches composited over a checkerboard grid.",
+          "scene": "example:colorswatch:transparency",
+          "code": "hero.color_swatch(mut v, \"dot\", s.color.with_alpha(0.5), 40.0, t)"
+        },
+        {
+          "id": "selected",
+          "title": "Selected Readout",
+          "description": "Clickable palette swatches paired with the active hex readout.",
+          "scene": "example:colorswatch:selected",
+          "code": "hero.color_swatch(mut v, \"dot\", s.color, 36.0, t)\nhero.code(mut v, \"hex\", s.color.to_hex(), t)"
         }
       ]
     },
@@ -6130,6 +8061,29 @@
           "doc": "Intent produced by a color input or its floating panel.",
           "declaration": "pub enum ColorEvent {\n    /// Toggle the popup relative to the named trigger.\n    Toggle { trigger: ui.Id, first: ui.Id = ui.Id.none() }\n    /// Close and restore keyboard focus.\n    Close\n    /// Retain the intermediate spelling during editing.\n    Edit { raw: str }\n    /// Canonicalize the draft on commit.\n    Commit\n    /// Restore the previous valid spelling.\n    Cancel\n    /// Choose a particular swatch, moving keyboard focus only when initiated from the keyboard.\n    Choose { value: hero.core.PickerColor, target: ui.Id, from_key: bool = false }\n    /// Change the color directly.\n    Set { value: hero.core.PickerColor }\n}",
           "methods": []
+        }
+      ],
+      "examples": [
+        {
+          "id": "basic",
+          "title": "Basic",
+          "description": "Accessible swatch grid with shared selection ring and hex readout.",
+          "scene": "example:colorswatchpicker:basic",
+          "code": "hero.color_swatch_picker(mut v, \"palette\", s.palette.view_of(), s.color.value, t) { move e => .Color(move e) }"
+        },
+        {
+          "id": "with-preview",
+          "title": "With Preview",
+          "description": "Swatch picker paired with a large preview swatch.",
+          "scene": "example:colorswatchpicker:with-preview",
+          "code": "hero.color_swatch(mut v, \"preview\", s.color.value, 56.0, t)\nhero.color_swatch_picker(mut v, \"palette\", s.palette.view_of(), s.color.value, t) { move e => .Color(move e) }"
+        },
+        {
+          "id": "extended",
+          "title": "Extended Palette",
+          "description": "Multi-row 10-color grid supporting arrow key navigation across rows.",
+          "scene": "example:colorswatchpicker:extended",
+          "code": "hero.color_swatch_picker(mut v, \"palette\", palette.view_of(), s.color.value, t) { move e => .Color(move e) }"
         }
       ]
     },
@@ -6307,6 +8261,36 @@
             }
           ]
         }
+      ],
+      "examples": [
+        {
+          "id": "basic",
+          "title": "Basic",
+          "description": "Single-date calendar with today highlight and selected day readout.",
+          "scene": "example:calendar:basic",
+          "code": "hero.calendar(mut v, \"calendar\", s.nav, s.selected_day, t, hero.Calendar { today: .Some(s.today) }) { e => .SelectDate(e) }"
+        },
+        {
+          "id": "year-picker",
+          "title": "Year Picker",
+          "description": "Calendar with toggleable month-heading year selector.",
+          "scene": "example:calendar:year-picker",
+          "code": "hero.calendar_with_year_picker(mut v, \"calendar\", s.nav, s.selected_day, s.years, t, hero.Calendar {}, hero.CalendarYearPicker {}, { e => .SelectDate(e) }, { e => .YearPicker { event: e } })"
+        },
+        {
+          "id": "bounds",
+          "title": "Min and Max Dates",
+          "description": "Calendar restricting selection to dates within Sep 3–25.",
+          "scene": "example:calendar:bounds",
+          "code": "let bounded = hero.core.CalendarNavState { bounds: .Some(hero.core.DateRange.between(start, end)), ..s.nav }\nhero.calendar(mut v, \"calendar\", bounded, s.selected_day, t, hero.Calendar {}) { e => .SelectDate(e) }"
+        },
+        {
+          "id": "disabled",
+          "title": "Disabled",
+          "description": "Read-only calendar suppressing paging and date clicks.",
+          "scene": "example:calendar:disabled",
+          "code": "hero.calendar(mut v, \"calendar\", s.nav, s.selected_day, t, hero.Calendar { disabled: true }) { e => .SelectDate(e) }"
+        }
       ]
     },
     {
@@ -6388,7 +8372,7 @@
           "file": "packages/components/dates/calendar.blood",
           "sig": "pub struct CalendarYearPicker",
           "doc": "Configuration for standalone and embedded three-column year pickers.",
-          "declaration": "pub struct CalendarYearPicker {\n    /// Current calendar year in the caller's timezone, highlighted when unselected. Absent by default.\n    pub current_year: Option<i32> = .None\n    /// Width in logical points. Default 252 matches HeroUI 3.2.9 w-63 calendar width.\n    pub width: f32 = 252.0\n    /// Visible viewport height in logical points. Default 208 matches a five-week day grid.\n    pub height: f32 = 208.0\n    /// Disable all year selection and navigation, off by default.\n    pub disabled: bool = false\n    /// Display only the allowed bounds instead of dimming out-of-range years. Off by default.\n    pub clip_to_bounds: bool = false\n}",
+          "declaration": "pub struct CalendarYearPicker {\n    /// Current calendar year in the caller's timezone, highlighted when unselected. Absent by default.\n    pub current_year: Option<i32> = .None\n    /// Width in logical points. Default 252 matches HeroUI 3.2.9 w-63 calendar width.\n    pub width: f32 = 252.0\n    /// Visible viewport height in logical points. Default 224 fits six year rows with padding.\n    pub height: f32 = 224.0\n    /// Disable all year selection and navigation, off by default.\n    pub disabled: bool = false\n    /// Display only the allowed bounds instead of dimming out-of-range years. Off by default.\n    pub clip_to_bounds: bool = false\n}",
           "methods": []
         },
         {
@@ -6397,7 +8381,7 @@
           "file": "packages/components/dates/calendar.blood",
           "sig": "pub enum YearPickerEvent",
           "doc": "Year picker interaction routed to the owning application.",
-          "declaration": "pub enum YearPickerEvent {\n    /// Toggle an embedded year grid open or closed, moving focus to the grid or back to the trigger.\n    Toggle { trigger: ui.Id, grid: ui.Id, clip_to_bounds: bool = false, viewport_height: f32 = 208.0, focus_target: bool = true }\n    /// Close the year picker and restore keyboard focus to the trigger.\n    Close { trigger: ui.Id }\n    /// Move roving focus and reveal offset within the year grid.\n    Focus { year: i32, target: ui.Id, offset: f32 }\n    /// Scroll the year grid vertically in logical points.\n    Scroll { offset: f32 }\n    /// Commit a year choice, closing an embedded picker and restoring focus to the trigger when requested.\n    Choose { year: i32, trigger: ui.Id, focus_target: bool = true, clip_to_bounds: bool = false, viewport_height: f32 = 208.0 }\n}",
+          "declaration": "pub enum YearPickerEvent {\n    /// Toggle an embedded year grid open or closed, moving focus to the grid or back to the trigger.\n    Toggle { trigger: ui.Id, grid: ui.Id, clip_to_bounds: bool = false, viewport_height: f32 = 224.0, focus_target: bool = true }\n    /// Close the year picker and restore keyboard focus to the trigger.\n    Close { trigger: ui.Id }\n    /// Move roving focus and reveal offset within the year grid.\n    Focus { year: i32, target: ui.Id, offset: f32 }\n    /// Scroll the year grid vertically in logical points.\n    Scroll { offset: f32 }\n    /// Commit a year choice, closing an embedded picker and restoring focus to the trigger when requested.\n    Choose { year: i32, trigger: ui.Id, focus_target: bool = true, clip_to_bounds: bool = false, viewport_height: f32 = 224.0 }\n}",
           "methods": []
         },
         {
@@ -6510,6 +8494,29 @@
               "doc": "ISO Monday-based weekday, independent of host locale."
             }
           ]
+        }
+      ],
+      "examples": [
+        {
+          "id": "basic",
+          "title": "Basic",
+          "description": "Three-column scrollable year grid inside a card frame.",
+          "scene": "example:calendaryearpicker:basic",
+          "code": "hero.calendar_year_picker(mut v, \"years\", s.year_grid, .Some(2026), t, hero.CalendarYearPicker { current_year: .Some(2026) }) { e => .YearGrid { event: e } }"
+        },
+        {
+          "id": "bounded",
+          "title": "Bounded Years",
+          "description": "Year grid clipped to an allowed 2020–2032 date span.",
+          "scene": "example:calendaryearpicker:bounded",
+          "code": "let years = hero.core.YearPickerState { bounds: .Some(span), ..s.year_grid }\nhero.calendar_year_picker(mut v, \"years\", years, .Some(2026), t, hero.CalendarYearPicker { clip_to_bounds: true }) { e => .YearGrid { event: e } }"
+        },
+        {
+          "id": "disabled",
+          "title": "Disabled",
+          "description": "Locked year grid preventing scrolling and selection changes.",
+          "scene": "example:calendaryearpicker:disabled",
+          "code": "hero.calendar_year_picker(mut v, \"years\", s.year_grid, .Some(2026), t, hero.CalendarYearPicker { disabled: true }) { e => .YearGrid { event: e } }"
         }
       ]
     },
@@ -6669,6 +8676,36 @@
           "doc": "Density for fields and controls.",
           "declaration": "pub enum Size { Sm, Md, Lg }",
           "methods": []
+        }
+      ],
+      "examples": [
+        {
+          "id": "basic",
+          "title": "Basic",
+          "description": "Segmented month/day/year input with arrow stepping and ISO paste.",
+          "scene": "example:datefield:basic",
+          "code": "hero.date_field(mut v, \"input\", s.date.start, t, hero.Input {}) { move e => .Segment(move e) }"
+        },
+        {
+          "id": "variants",
+          "title": "Variants",
+          "description": "Primary and secondary date fields rendered inside a surface card.",
+          "scene": "example:datefield:variants",
+          "code": "hero.date_field(mut v, \"input\", s.date.start, t, hero.Input { secondary: true }) { move e => .Segment(move e) }"
+        },
+        {
+          "id": "sizes",
+          "title": "Sizes",
+          "description": "Small, medium, and large segmented date inputs.",
+          "scene": "example:datefield:sizes",
+          "code": "hero.date_field(mut v, \"sm\", s.date.start, t, hero.Input { size: .Sm }) { move e => .Segment(move e) }\nhero.date_field(mut v, \"lg\", s.date.start, t, hero.Input { size: .Lg }) { move e => .Segment(move e) }"
+        },
+        {
+          "id": "states",
+          "title": "Disabled & Invalid",
+          "description": "Invalid date error message above a disabled date field.",
+          "scene": "example:datefield:states",
+          "code": "hero.date_field(mut v, \"invalid\", s.date.start, t, hero.Input { invalid: true }) { move e => .Segment(move e) }\nhero.date_field(mut v, \"disabled\", s.date.start, t, hero.Input { disabled: true }) { move e => .Segment(move e) }"
         }
       ]
     },
@@ -7030,6 +9067,36 @@
           "declaration": "pub enum Size { Sm, Md, Lg }",
           "methods": []
         }
+      ],
+      "examples": [
+        {
+          "id": "basic",
+          "title": "Basic",
+          "description": "Segmented date input paired with an inline popup calendar.",
+          "scene": "example:datepicker:basic",
+          "code": "hero.date_picker(mut v, \"picker\", s.date, t, hero.DatePicker { label: \"Due date\" }) { move e => .Date(move e) }"
+        },
+        {
+          "id": "with-description",
+          "title": "With Description",
+          "description": "Date picker paired with helper instructions.",
+          "scene": "example:datepicker:with-description",
+          "code": "hero.date_picker(mut v, \"picker\", s.date, t, hero.DatePicker { label: \"Launch date\" }) { move e => .Date(move e) }\nhero.description(mut v, \"hint\", \"Type MM/DD/YYYY or open the calendar icon.\", t)"
+        },
+        {
+          "id": "with-today",
+          "title": "Today & Fixed Weeks",
+          "description": "Marks today and locks the calendar popup to six week rows.",
+          "scene": "example:datepicker:with-today",
+          "code": "let cal = hero.Calendar { today: .Some(s.today), fixed_weeks: true }\nhero.date_picker(mut v, \"picker\", s.date, t, hero.DatePicker { label: \"Publish date\", calendar: cal }) { move e => .Date(move e) }"
+        },
+        {
+          "id": "states",
+          "title": "Disabled & Invalid",
+          "description": "Invalid date picker with error copy and disabled state.",
+          "scene": "example:datepicker:states",
+          "code": "hero.date_picker(mut v, \"invalid\", s.date, t, hero.DatePicker { label: \"Invalid\", field: hero.Input { invalid: true } }) { move e => .Date(move e) }"
+        }
       ]
     },
     {
@@ -7390,6 +9457,36 @@
           "declaration": "pub enum Size { Sm, Md, Lg }",
           "methods": []
         }
+      ],
+      "examples": [
+        {
+          "id": "basic",
+          "title": "Basic",
+          "description": "Inclusive start and end date segments with range calendar popup.",
+          "scene": "example:daterangepicker:basic",
+          "code": "hero.date_range_picker(mut v, \"picker\", s.dates, t, hero.DatePicker { label: \"Trip dates\" }) { move e => .DateRange(move e) }"
+        },
+        {
+          "id": "with-description",
+          "title": "With Description",
+          "description": "Range picker paired with keyboard and calendar guidance.",
+          "scene": "example:daterangepicker:with-description",
+          "code": "hero.date_range_picker(mut v, \"picker\", s.dates, t, hero.DatePicker { label: \"Booking window\" }) { move e => .DateRange(move e) }\nhero.description(mut v, \"hint\", \"Edit either endpoint or open the calendar.\", t)"
+        },
+        {
+          "id": "with-today",
+          "title": "Today & Fixed Weeks",
+          "description": "Today highlight with consistent six-week popup height across months.",
+          "scene": "example:daterangepicker:with-today",
+          "code": "let cal = hero.Calendar { today: .Some(s.today), fixed_weeks: true }\nhero.date_range_picker(mut v, \"picker\", s.dates, t, hero.DatePicker { label: \"Sprint dates\", calendar: cal }) { move e => .DateRange(move e) }"
+        },
+        {
+          "id": "states",
+          "title": "Disabled & Invalid",
+          "description": "Invalid range with error message and disabled range picker.",
+          "scene": "example:daterangepicker:states",
+          "code": "hero.date_range_picker(mut v, \"invalid\", s.dates, t, hero.DatePicker { label: \"Invalid\", field: hero.Input { invalid: true } }) { move e => .DateRange(move e) }"
+        }
       ]
     },
     {
@@ -7590,6 +9687,36 @@
             }
           ]
         }
+      ],
+      "examples": [
+        {
+          "id": "basic",
+          "title": "Basic",
+          "description": "Continuous range selection band with start and end readout.",
+          "scene": "example:rangecalendar:basic",
+          "code": "hero.range_calendar(mut v, \"calendar\", s.nav, s.range, t, hero.Calendar { today: .Some(s.today) }) { e => .SelectRange(e) }"
+        },
+        {
+          "id": "year-picker",
+          "title": "Year Picker",
+          "description": "Range calendar with an embedded year selector trigger.",
+          "scene": "example:rangecalendar:year-picker",
+          "code": "hero.range_calendar_with_year_picker(mut v, \"calendar\", s.nav, s.range, s.years, t, hero.Calendar {}, hero.CalendarYearPicker {}, { e => .SelectRange(e) }, { e => .YearPicker { event: e } })"
+        },
+        {
+          "id": "bounds",
+          "title": "Min and Max Dates",
+          "description": "Range selection constrained between Sep 3 and Sep 25.",
+          "scene": "example:rangecalendar:bounds",
+          "code": "let bounded = hero.core.CalendarNavState { bounds: .Some(hero.core.DateRange.between(start, end)), ..s.nav }\nhero.range_calendar(mut v, \"calendar\", bounded, s.range, t, hero.Calendar {}) { e => .SelectRange(e) }"
+        },
+        {
+          "id": "disabled",
+          "title": "Disabled",
+          "description": "Locked range calendar ignoring pointer and keyboard input.",
+          "scene": "example:rangecalendar:disabled",
+          "code": "hero.range_calendar(mut v, \"calendar\", s.nav, s.range, t, hero.Calendar { disabled: true }) { e => .SelectRange(e) }"
+        }
       ]
     },
     {
@@ -7736,6 +9863,36 @@
           "doc": "Density for fields and controls.",
           "declaration": "pub enum Size { Sm, Md, Lg }",
           "methods": []
+        }
+      ],
+      "examples": [
+        {
+          "id": "basic",
+          "title": "Basic",
+          "description": "12-hour segmented time input with AM/PM toggle.",
+          "scene": "example:timefield:basic",
+          "code": "hero.time_field(mut v, \"input\", s.time, hero.TimeField { twelve_hour: true }, t, hero.Input {}) { move e => .Clock(move e) }"
+        },
+        {
+          "id": "twenty-four-hour",
+          "title": "24-Hour Clock",
+          "description": "Default 24-hour clock format without a meridiem segment.",
+          "scene": "example:timefield:twenty-four-hour",
+          "code": "hero.time_field(mut v, \"input\", s.time, hero.TimeField { twelve_hour: false }, t, hero.Input {}) { move e => .Clock(move e) }"
+        },
+        {
+          "id": "with-seconds",
+          "title": "With Seconds",
+          "description": "Segmented time field including editable seconds.",
+          "scene": "example:timefield:with-seconds",
+          "code": "hero.time_field(mut v, \"input\", s.time, hero.TimeField { twelve_hour: true, seconds: true }, t, hero.Input {}) { move e => .Clock(move e) }"
+        },
+        {
+          "id": "states",
+          "title": "Disabled & Invalid",
+          "description": "Invalid time error state above a disabled time field.",
+          "scene": "example:timefield:states",
+          "code": "hero.time_field(mut v, \"invalid\", s.time, hero.TimeField { twelve_hour: true }, t, hero.Input { invalid: true }) { move e => .Clock(move e) }\nhero.time_field(mut v, \"disabled\", s.time, hero.TimeField { twelve_hour: true }, t, hero.Input { disabled: true }) { move e => .Clock(move e) }"
         }
       ]
     }

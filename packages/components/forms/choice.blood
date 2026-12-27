@@ -96,7 +96,7 @@ priv fn choice<Msg>(mut v: ui.View<Msg>, key: str, label: str, checked: bool, t:
     let (w, h) = choice_size(kind, spec.size)
     let height = std.f32.max(h, 24.0)
     let face = font(control_font(t, spec.size), ui.FACE_MEDIUM)
-    let extra = if spec.compact { 0.0 } else { v.measure_text(label, face) + 12.0 }
+    let extra = if spec.compact { 0.0 } else { measure_ui_text(mut v, label, face) + 12.0 }
     let width: ui.Sizing = .Fixed(w + extra)
     v.stack(key, ui.Box { w: width, h: .Fixed(height) }) { mut v =>
         let owner = v.scope_id().child("action")
