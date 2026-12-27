@@ -46,11 +46,12 @@ pub fn badge<Msg>(mut v: ui.View<Msg>, key: str, value: str, t: hero.theme.Theme
     let role = t.role(color)
     let dot = value.is_empty()
     let height: f32 = if dot { 10.0 } else { 20.0 }
+    let rtl = v.rtl()
     let anchor = height * 0.25
     let style = rounded(role.color).with_border(1.5, ink(t.background))
     let text_style = cap_label_style(role.foreground, 11.0, ui.FACE_MEDIUM)
     v.stack(key, ui.Box { w: .Hug }) { mut v =>
-        v.row("base", ui.Box { w: .Hug, pad: ui.Insets { top: anchor, right: anchor } }) { mut v => body(mut v) }
+        v.row("base", ui.Box { w: .Hug, pad: ui.Insets { top: anchor, left: if rtl { anchor } else { 0.0 }, right: if rtl { 0.0 } else { anchor } } }) { mut v => body(mut v) }
         v.row("top", ui.Box { justify: .End }) { mut v =>
             v.row("count", ui.Box { w: .Hug, min_w: height, h: .Fixed(height), align: .Center, justify: .Center, pad: ui.Insets.xy(if dot { 0.0 } else { 6.0 }, 0.0), style: v.style(style) }) { mut v =>
                 if !dot { v.text("label", value, v.style(text_style)) }

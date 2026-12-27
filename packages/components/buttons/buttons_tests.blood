@@ -1,0 +1,260 @@
+namespace hero
+
+@derive(Copy)
+priv enum ButtonsTestMsg {
+    Disc
+    Acc { index: u64 }
+    Group { event: ToggleGroupEvent }
+    DGroup { event: DisclosureGroupEvent }
+    Noop
+}
+
+priv struct ButtonsTestApp {
+    theme: hero.theme.Theme
+    rtl: bool = false
+    disc_open: bool = false
+    disc_plain: bool = false
+    acc_keys: hero.core.SelectedKeys = hero.core.SelectedKeys.new()
+    tg_spec: ToggleButtonGroup = ToggleButtonGroup {}
+    tg_items: Vec<Item> = [
+        Item { key: "bold", label: "Bold", icon: .Some(.Bold) }
+        Item { key: "italic", label: "Italic", disabled: true, icon: .Some(.Italic) }
+        Item { key: "under", label: "Underline", icon: .Some(.Underline) }
+    ]
+    tg_keys: hero.core.SelectedKeys = hero.core.SelectedKeys.new()
+    dg_spec: DisclosureGroup = DisclosureGroup {}
+    dg_items: Vec<Item> = [
+        Item { key: "a", label: "Alpha", detail: "First section body." }
+        Item { key: "b", label: "Beta", disabled: true, detail: "Disabled body." }
+        Item { key: "c", label: "Gamma", detail: "Third section body." }
+    ]
+    dg_keys: hero.core.SelectedKeys = hero.core.SelectedKeys.new()
+}
+
+impl ui.App<ButtonsTestMsg> for ButtonsTestApp {
+    fn draw(s: ButtonsTestApp, mut v: ui.View<ButtonsTestMsg>) {
+        let t = s.theme
+        let dir = ui.Style { direction: if s.rtl { .RightToLeft } else { .LeftToRight } }
+        v.col("root", ui.Box { w: .Fixed(360.0), gap: 12.0, style: v.style(dir) }) { mut v =>
+            disclosure(mut v, "disc", "Details", s.disc_open, t, Disclosure { plain: s.disc_plain }, .Disc) { mut v =>
+                text(mut v, "body", "Inside details.", t, Text { width: .Fill })
+            }
+            accordion(mut v, "acc", s.dg_items.view_of(), s.acc_keys, t, Disclosure { width: 360.0 }) { i => .Acc { index: i } }
+            toggle_button_group(mut v, "tg", s.tg_items.view_of(), s.tg_keys, t, s.tg_spec) { e => .Group { event: e } }
+            disclosure_group(mut v, "dg", s.dg_items.view_of(), s.dg_keys, t, s.dg_spec) { e => .DGroup { event: e } }
+            let crumbs: [Item; 3] = [
+                Item { key: "home", label: "Home", icon: .Some(.House) }
+                Item { key: "pkg", label: "Packages", disabled: true }
+                Item { key: "tabs", label: "Tabs" }
+            ]
+            breadcrumbs(mut v, "crumbs", crumbs, t) { _ => .Noop }
+            button(mut v, "lead", "Launch", t, Button { icon: .Some(.Rocket), edge: .First }, .Noop)
+        }
+    }
+
+    fn on(mut s: ButtonsTestApp, msg: ButtonsTestMsg, mut cmds: ui.Cmds<ButtonsTestMsg>) {
+        match msg {
+            .Disc => s.disc_open = !s.disc_open
+            .Acc { index } => {
+                if index < s.dg_items.len() && !s.dg_items[index].disabled {
+                    let _ = s.acc_keys.activate(s.dg_items[index].key, .Multiple, .Toggle, false)
+                }
+            }
+            .Group { event } => {
+                let _ = s.tg_spec.apply(s.tg_items.view_of(), mut s.tg_keys, event, mut cmds)
+            }
+            .DGroup { event } => {
+                let _ = s.dg_spec.apply(s.dg_items.view_of(), mut s.dg_keys, event, mut cmds)
+            }
+            .Noop => ()
+        }
+    }
+}
+
+priv fn style_at(h: hero.scene.Harness<ButtonsTestApp, ButtonsTestMsg>, path: str) -> Option<ui.Style> {
+    if h.scene.slab.shown.find(hero.scene.id(path)) is .Some(i) {
+        return .Some(h.scene.slab.shown.style[i])
+    }
+    .None
+}
+
+priv fn canvas_apex_y(h: hero.scene.Harness<ButtonsTestApp, ButtonsTestMsg>, path: str) -> Option<f32> {
+    let target = hero.scene.id(path)
+    let .Some(node) = h.scene.slab.shown.find(target) else { return .None }
+    for rec in h.scene.slab.shown.lives {
+        if rec.node.to_u64() == node && rec.to > rec.from {
+            return .Some(std.simd.f32x4.lane(h.scene.slab.shown.live[rec.from.to_u64()].end_w, 1))
+        }
+    }
+    .None
+}
+
+priv fn open_buttons(move app: ButtonsTestApp) -> hero.scene.Harness<ButtonsTestApp, ButtonsTestMsg> {
+    let h = hero.scene.Harness.open<ButtonsTestApp, ButtonsTestMsg>(move app, 420.0, 900.0, false)
+    h.redraw()
+    move h
+}
+
+@budget(max_heap_allocs: 0)
+priv fn step_motion(mut h: hero.scene.Harness<ButtonsTestApp, ButtonsTestMsg>) -> ui.engine.FrameKind {
+    h.frame(8333333)
+}
+
+test "standalone disclosure uses capsule pill trigger while accordion rows stay transparent and rotate chevron" {
+    let t = hero.theme.Theme.light()
+    let h = open_buttons(ButtonsTestApp { theme: t.clone(), disc_open: true })
+    if style_at(h, "root/disc/header/trigger") is .Some(st) {
+        assert st.corners == .Capsule
+        assert st.bg == .Some(ink(for_blend(t.default, t.surface)))
+    } else { assert false }
+    if h.find("root/disc/header/trigger") is .Some(r) { assert (r.h - 36.0).abs() < 0.01 } else { assert false }
+    // Static first-frame expanded chevron points UP (smaller local y apex than collapsed).
+    let expanded_y = canvas_apex_y(h, "root/disc/header/arrow/glyph") ?? -1.0
+    assert expanded_y > 0.0 && expanded_y < 8.0
+
+    // Accordion rows stay borderless/transparent (clear bg, not pill).
+    if style_at(h, "root/acc/#0/section/header/trigger") is .Some(st) {
+        assert st.corners == .Rounded
+        assert st.bg == .Some(ui.Color.clear())
+        assert st.hover_bg == .Some(ink(for_blend(t.default, t.surface)))
+    } else { assert false }
+    let acc_closed_y = canvas_apex_y(h, "root/acc/#0/section/header/arrow/glyph") ?? -1.0
+    assert acc_closed_y > 8.0
+
+    // Toggle disclosure closed and ensure spring settles cleanly with zero heap allocs on warm ticks.
+    assert h.click("root/disc/header/trigger")
+    let _ = h.frame(8333333)
+    let before = std.perf.heap_allocs()
+    let _ = step_motion(mut h)
+    assert std.perf.heap_allocs() == before
+    assert h.settle(240)
+    assert !h.model.disc_open
+    let closed_y = canvas_apex_y(h, "root/disc/header/arrow/glyph") ?? -1.0
+    assert closed_y > 8.0
+    assert style_at(h, "root/disc/header/arrow/glyph").map { move s => s.rotation }.unwrap_or(0.0) == 0.0
+}
+
+test "toggle button group supports single/multiple, attached/detached, disabled, RTL and roving keyboard" {
+    let t = hero.theme.Theme.light()
+    let h = open_buttons(ButtonsTestApp { theme: t.clone() })
+    // Attached horizontal: First has left radii, Middle none, Last right radii; separators on #1 and #2.
+    let rad: f32 = 18.0
+    if style_at(h, "root/tg/#0/action") is .Some(s0) { assert s0.radii == .Some(ui.CornerRadii { tl: rad, bl: rad }) } else { assert false }
+    if style_at(h, "root/tg/#1/action") is .Some(s1) { assert s1.radii == .Some(ui.CornerRadii {}) } else { assert false }
+    if style_at(h, "root/tg/#2/action") is .Some(s2) { assert s2.radii == .Some(ui.CornerRadii { tr: rad, br: rad }) } else { assert false }
+    assert h.find("root/tg/#1/sep/line").is_some()
+    assert ((h.flags("root/tg/#1/action") ?? 0) & ui.DISABLED) != 0
+
+    // Keyboard roving skips disabled #1 on Right, toggles with Space, Home/End work.
+    h.input(.Focus(hero.scene.id("root/tg/#0/action")))
+    h.key(.Right)
+    let _ = h.frame(8333333)
+    assert h.scene.focused() == hero.scene.id("root/tg/#2/action")
+    h.key(.Space)
+    assert h.settle(240)
+    assert h.model.tg_keys.contains("under")
+    assert ((h.flags("root/tg/#2/action") ?? 0) & ui.SELECTED) != 0
+    // Adjacent separator fades out when #2 is selected.
+    if style_at(h, "root/tg/#2/sep/line") is .Some(sep) { assert sep.opacity == 0.0 } else { assert false }
+
+    // Multiple mode keeps both selected; disabled item refuses click.
+    assert h.click("root/tg/#0/action")
+    assert h.click("root/tg/#1/action")
+    let _ = h.frame(8333333)
+    assert h.model.tg_keys.contains("bold") && h.model.tg_keys.contains("under") && !h.model.tg_keys.contains("italic")
+
+    // Single + required mode prevents deselecting last active item.
+    h.model.tg_spec = ToggleButtonGroup { selection_mode: .Single, required: true, detached: true, icon_only: true }
+    h.model.tg_keys = hero.core.SelectedKeys.from_keys(["bold"], .Single)
+    h.redraw()
+    assert h.find("root/tg/#1/sep/line").is_none()
+    if style_at(h, "root/tg/#0/action") is .Some(s0) { assert s0.radii.is_none() } else { assert false }
+    if h.find("root/tg/#0/action") is .Some(r0) { assert (r0.w - r0.h).abs() < 0.01 } else { assert false }
+    assert h.click("root/tg/#0/action")
+    let _ = h.frame(8333333)
+    assert h.model.tg_keys.contains("bold")
+
+    // Vertical orientation stacks rows vertically with top/bottom radii.
+    h.model.tg_spec = ToggleButtonGroup { orientation: .Vertical }
+    h.redraw()
+    let .Some(v0) = h.find("root/tg/#0") else { assert false
+        return }
+    let .Some(v2) = h.find("root/tg/#2") else { assert false
+        return }
+    assert v2.y > v0.y && (v2.w - v0.w).abs() < 0.01
+    if style_at(h, "root/tg/#0/action") is .Some(s0) { assert s0.radii == .Some(ui.CornerRadii { tl: rad, tr: rad }) } else { assert false }
+    if style_at(h, "root/tg/#2/action") is .Some(s2) { assert s2.radii == .Some(ui.CornerRadii { bl: rad, br: rad }) } else { assert false }
+    h.input(.Focus(hero.scene.id("root/tg/#0/action")))
+    h.key(.Down)
+    let _ = h.frame(8333333)
+    assert h.scene.focused() == hero.scene.id("root/tg/#2/action")
+
+    // RTL reverses horizontal corner radii and arrow direction.
+    h.model.rtl = true
+    h.model.tg_spec = ToggleButtonGroup { orientation: .Horizontal }
+    h.redraw()
+    if style_at(h, "root/tg/#0/action") is .Some(s0) { assert s0.radii == .Some(ui.CornerRadii { tr: rad, br: rad }) } else { assert false }
+    if style_at(h, "root/tg/#2/action") is .Some(s2) { assert s2.radii == .Some(ui.CornerRadii { tl: rad, bl: rad }) } else { assert false }
+    h.input(.Focus(hero.scene.id("root/tg/#0/action")))
+    h.key(.Left)
+    let _ = h.frame(8333333)
+    assert h.scene.focused() == hero.scene.id("root/tg/#2/action")
+    // RTL button leading icon places icon on right, mirrors leaf pad via directed_slot, and flips .First edge radius.
+    if style_at(h, "root/lead/action") is .Some(lb) {
+        assert lb.radii == .Some(ui.CornerRadii { tr: rad, br: rad })
+        let .Some(btn_r) = h.find("root/lead/action") else { assert false
+            return }
+        let .Some(ico_r) = h.find("root/lead/mark/icon") else { assert false
+            return }
+        assert ico_r.x >= btn_r.x + btn_r.w - 34.0
+        assert (lb.pad.left - 16.0).abs() < 0.01 && (lb.pad.right - 40.0).abs() < 0.01
+    } else { assert false }
+    if style_at(h, "root/crumbs/#0/link/action") is .Some(cb) {
+        assert (cb.pad.left - 0.0).abs() < 0.01 && (cb.pad.right - 16.0).abs() < 0.01
+    } else { assert false }
+    // RTL breadcrumb separator uses zero node rotation and rotated vector chevron.
+    if style_at(h, "root/crumbs/#1/separator") is .Some(sep) { assert sep.rotation == 0.0 } else { assert false }
+    if style_at(h, "root/crumbs/#1/link/action") is .Some(dis) {
+        assert dis.hover_color.is_none()
+        assert ((h.flags("root/crumbs/#1/link/action") ?? 0) & ui.DISABLED) != 0
+    } else { assert false }
+}
+
+test "disclosure group coordinates single/multiple expansion, keyboard roving and disabled state" {
+    let t = hero.theme.Theme.light()
+    let h = open_buttons(ButtonsTestApp { theme: t.clone() })
+    // Single expansion: passing two keys only displays the first open.
+    h.model.dg_keys = hero.core.SelectedKeys.from_keys(["a", "c"], .Multiple)
+    h.redraw()
+    assert ((h.flags("root/dg/#0/section/header/trigger") ?? 0) & ui.EXPANDED) != 0
+    assert ((h.flags("root/dg/#2/section/header/trigger") ?? 0) & ui.EXPANDED) == 0
+    assert ((h.flags("root/dg/#1/section/header/trigger") ?? 0) & ui.DISABLED) != 0
+
+    // Clicking #2 collapses #0 and expands #2 in single mode.
+    assert h.click("root/dg/#2/section/header/trigger")
+    assert h.settle(240)
+    assert h.model.dg_keys.len() == 1 && h.model.dg_keys.contains("c")
+    assert ((h.flags("root/dg/#0/section/header/trigger") ?? 0) & ui.EXPANDED) == 0
+    assert ((h.flags("root/dg/#2/section/header/trigger") ?? 0) & ui.EXPANDED) != 0
+
+    // Down arrow moves from #2 wrapping past disabled #1 to #0.
+    h.input(.Focus(hero.scene.id("root/dg/#2/section/header/trigger")))
+    h.key(.Down)
+    let _ = h.frame(8333333)
+    assert h.scene.focused() == hero.scene.id("root/dg/#0/section/header/trigger")
+    // Up arrow wraps backwards past disabled #1 to #2.
+    h.key(.Up)
+    let _ = h.frame(8333333)
+    assert h.scene.focused() == hero.scene.id("root/dg/#2/section/header/trigger")
+
+    // Multiple mode permits both #0 and #2 expanded simultaneously.
+    h.model.dg_spec = DisclosureGroup { allows_multiple_expanded: true }
+    h.redraw()
+    assert h.click("root/dg/#0/section/header/trigger")
+    assert h.settle(240)
+    assert h.model.dg_keys.contains("a") && h.model.dg_keys.contains("c")
+    // Disabled item ignores click.
+    assert h.click("root/dg/#1/section/header/trigger")
+    let _ = h.frame(8333333)
+    assert !h.model.dg_keys.contains("b")
+}

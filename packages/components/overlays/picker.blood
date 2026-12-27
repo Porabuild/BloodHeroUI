@@ -190,8 +190,8 @@ priv fn picker_field<Msg: std.Storable>(
             hero_icon(mut v, "mark", .Search, 16.0, t.muted, "")
         } else {
             let spin = v.spring("chevron", if expanded { 180.0 } else { 0.0 }, ui.motion.SWIFT)
-            v.row("mark", ui.Box { w: .Fixed(16.0), h: .Fixed(16.0), justify: .Center, align: .Center, style: v.style(ui.Style { rotation: spin }) }) { mut v =>
-                hero_icon(mut v, "glyph", .ChevronDown, 16.0, t.muted, "")
+            v.row("mark", ui.Box { w: .Fixed(16.0), h: .Fixed(16.0), justify: .Center, align: .Center }) { mut v =>
+                hero_icon_rotated(mut v, "glyph", .ChevronDown, 16.0, t.muted, spin, "")
             }
         }
     }
