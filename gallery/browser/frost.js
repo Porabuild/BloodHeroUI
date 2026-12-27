@@ -34,11 +34,12 @@ struct Screen {
 }
 @group(0) @binding(0) var source: texture_2d<f32>;
 @group(0) @binding(1) var linearEdge: sampler;
+@group(0) @binding(2) var<uniform> params: vec4f;
 
 @vertex fn screen(@builtin(vertex_index) vertex: u32,
                   @builtin(instance_index) index: u32) -> Screen {
   let uv = vec2f(f32((vertex << 1u) & 2u), f32(vertex & 2u));
-  let spacing = array<f32,3>(1.5, 3.2, 6.0)[index >> 1u];
+  let spacing = array<f32,3>(1.5, 3.2, 6.0)[index >> 1u] * params.x;
   let step = select(vec2f(spacing,0), vec2f(0,spacing), (index & 1u) == 1u);
   return Screen(vec4f(uv * vec2f(2,-2) + vec2f(-1,1), 0, 1), uv, step);
 }
@@ -77,6 +78,7 @@ export async function makeFrost(device, format) {
   const inputs = device.createBindGroupLayout({ entries: [
     { binding: 0, visibility: GPUShaderStage.FRAGMENT, texture: {} },
     { binding: 1, visibility: GPUShaderStage.FRAGMENT, sampler: {} },
+    { binding: 2, visibility: GPUShaderStage.VERTEX, buffer: { type: 'uniform' } },
   ] })
   const layout = device.createPipelineLayout({ bindGroupLayouts: [inputs] })
   const opacity = {srcFactor: 'constant', dstFactor: 'one-minus-constant', operation: 'add'}
@@ -90,17 +92,30 @@ export async function makeFrost(device, format) {
     pipeline('scatter', {format, blend: {color:opacity, alpha:opacity}}),
   ])
   const sampler = device.createSampler({ minFilter:'linear', magFilter:'linear' })
+  const params = device.createBuffer({ size: 16, usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST })
+  const paramsData = new Float32Array(4)
+  let lastFactor = 0
   const bind = view => device.createBindGroup({layout:inputs,entries:[
-    { binding:0,resource:view }, { binding:1,resource:sampler },
+    { binding:0,resource:view }, { binding:1,resource:sampler }, { binding:2,resource:{ buffer: params } },
   ]})
   const surfaces = []
   function release() {
     for (const plane of surfaces) plane.texture.destroy()
     surfaces.length = 0
   }
-  function encode(command, base, w, h, strength) {
-    const width = Math.max(1, Math.floor(w/2))
-    const height = Math.max(1, Math.floor(h/2))
+  function destroy() {
+    release()
+    params.destroy()
+  }
+  function encode(command, base, w, h, strength, scale = 1) {
+    const factor = Math.min(Math.max(Number.isFinite(scale) ? scale : 1, 1), 2)
+    if (factor !== lastFactor) {
+      paramsData[0] = factor
+      device.queue.writeBuffer(params, 0, paramsData)
+      lastFactor = factor
+    }
+    const width = Math.max(1, Math.floor((w * factor) / 2))
+    const height = Math.max(1, Math.floor((h * factor) / 2))
     if (surfaces[0]?.texture.width !== width || surfaces[0]?.texture.height !== height) {
       release()
       for (let i = 0; i < 2; i++) {
@@ -133,5 +148,5 @@ export async function makeFrost(device, format) {
     pass.draw(3)
     pass.end()
   }
-  return {encode,release}
+  return {encode,release,destroy}
 }

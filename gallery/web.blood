@@ -11,6 +11,7 @@ priv struct State {
 @export("open_surface")
 pub fn open_surface(width: f32, height: f32, reduced: bool) -> u64 {
     let surface = ui.web.Surface.open<Msg>(width, height, reduced)
+    surface.win.escape_keeps_pointer_focus = true
     hero.scene.reserve_motion(mut surface.win)
     std.hot.box_new<State>(State {
         model: initialize_skin("overview", false, .BloodRed)
@@ -87,7 +88,7 @@ priv fn clamp_px(v: f32) -> u32 {
 
 // ui.web 0.0.23 strips single-line TextField runs so HTML inputs paint editable text,
 // but A11yNode omits Style.text_align, Style.pad and clear ink. Carry those resolved
-// fields in reserved bits 2..5 and pad (CSS TRBL u8 bytes) for every projected editor.
+// fields in reserved bits 2..6 and pad (CSS TRBL u8 bytes) for every projected editor.
 priv fn project_field_styles(mut s: State) {
     let fields = s.surface.win.slab.v.fields
     if fields.is_empty() || s.surface.controls.is_empty() { return }
@@ -113,7 +114,8 @@ priv fn project_field_styles(mut s: State) {
             }
             let hidden_bit: u16 = if st.color is .Some(c) && c.a <= 0.0 { 16u16 } else { 0u16 }
             let pad_bit: u16 = if st.pad.specified { 32u16 } else { 0u16 }
-            ctrl.reserved = (ctrl.reserved & 3u16) | (align_bits << 2u16) | hidden_bit | pad_bit
+            let rtl_bit: u16 = if st.direction == .RightToLeft { 64u16 } else { 0u16 }
+            ctrl.reserved = (ctrl.reserved & 3u16) | (align_bits << 2u16) | hidden_bit | pad_bit | rtl_bit
             if st.pad.specified {
                 let top = clamp_px(st.pad.top)
                 let right = clamp_px(st.pad.right)

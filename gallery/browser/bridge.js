@@ -84,10 +84,15 @@ function size() {
   const [baseW,baseH] = view === "focused" ? [726,420] : view === "shell" ? [Math.max(embedded ? 1200 : 1080,w),Math.max(embedded ? 800 : 690,h)] : [624,361]
   const scale = Math.min(w/baseW,h/baseH)
   const logicalH = view === "shell" ? Math.max(baseH,h/scale) : baseH
+  const fullShell = view === "shell" && w >= baseW && h >= baseH
+  const cssW = fullShell ? w : Math.max(1, Math.round(baseW * scale))
+  const cssH = fullShell ? h : Math.max(1, Math.round(logicalH * scale))
+  stage.dataset.logicalWidth = String(baseW)
+  stage.dataset.logicalHeight = String(logicalH)
   Object.assign(stage.style, {
-    width: baseW+"px", height: logicalH+"px",
-    left: Math.max(0,(w-baseW*scale)/2)+"px", top: Math.max(0,(h-logicalH*scale)/2)+"px",
-    transform: "scale("+scale+")",
+    width: cssW+"px", height: cssH+"px",
+    left: Math.round(Math.max(0,(w-cssW)/2))+"px", top: Math.round(Math.max(0,(h-cssH)/2))+"px",
+    transform: "",
   })
   host?.resize()
 }
@@ -165,6 +170,26 @@ const observer = new ResizeObserver(size)
 observer.observe(main)
 const onMotion = () => apply({ reduced: motion.matches })
 motion.addEventListener("change", onMotion)
+let dprMedia = null
+const onDprChange = () => {
+  if (tornDown) return
+  watchDpr()
+  size()
+}
+function watchDpr() {
+  dprMedia?.removeEventListener("change", onDprChange)
+  dprMedia = matchMedia(`(resolution: ${window.devicePixelRatio || 1}dppx)`)
+  dprMedia.addEventListener("change", onDprChange)
+}
+watchDpr()
+const onFontsDone = () => {
+  queueMicrotask(() => {
+    if (tornDown) return
+    if (document.fonts?.check?.("500 14px BloodInter")) root.dataset.font = "Inter"
+    host?.repaint?.()
+  })
+}
+document.fonts?.addEventListener?.("loadingdone", onFontsDone)
 themeButton.onclick = () => apply({ dark: !dark })
 window.addEventListener("message",message)
 let tornDown = false
@@ -173,6 +198,9 @@ window.addEventListener("pagehide",e => {
   tornDown = true
   observer.disconnect()
   motion.removeEventListener("change",onMotion)
+  dprMedia?.removeEventListener("change", onDprChange)
+  dprMedia = null
+  document.fonts?.removeEventListener?.("loadingdone", onFontsDone)
   window.removeEventListener("message",message)
   if (target) {
     target.onmessage = null
@@ -186,10 +214,13 @@ try {
   // Rasterize the first text atlas only after the actual UI face is ready.
   // The host can still paint with local system fonts if a font request fails.
   try {
-    const loaded = await document.fonts.load('500 14px BloodInter')
-    root.dataset.font = loaded.length ? 'Inter' : 'system'
+    const loaded = await Promise.all(
+      ["400", "500", "600", "700"].map(w => document.fonts.load(`${w} 14px BloodInter`))
+    )
+    await document.fonts.ready
+    root.dataset.font = loaded.some(list => list.length > 0) ? "Inter" : "system"
   } catch {
-    root.dataset.font = 'system'
+    root.dataset.font = "system"
   }
   if (tornDown) {
     // Page tore down while waiting for fonts; avoid starting the Wasm host.
