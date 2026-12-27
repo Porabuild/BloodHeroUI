@@ -1174,20 +1174,115 @@ def classify_commit_subject(subject: str) -> tuple[str, str, str]:
     return "changed", scope, desc
 
 
-def draft_entry(
+def _auto_migration(symbol: str, reason: str) -> str:
+    if reason.startswith("removed public "):
+        return f"Remove calls or references to `{symbol}` and switch to its replacement if listed under New/Changed."
+    if reason.startswith("signature changed "):
+        new_sig = reason.rsplit("→ ", 1)[-1]
+        return f"Update callers of `{symbol}` to match {new_sig}."
+    if reason.startswith("declaration header changed "):
+        new_hdr = reason.rsplit("→ ", 1)[-1]
+        return f"Update type annotations and generic parameters for `{symbol}` to match {new_hdr}."
+    if reason.startswith("declaration kind changed "):
+        return f"Update usages of `{symbol}` for the changed declaration kind ({reason})."
+    if "added variant `" in reason:
+        vname = reason.split("added variant `", 1)[1].split("`", 1)[0]
+        return f"Add a `.{vname}` arm to exhaustive `match` expressions on `{symbol}`."
+    if "removed variant `" in reason:
+        vname = reason.split("removed variant `", 1)[1].split("`", 1)[0]
+        return f"Remove `.{vname}` arms and constructors for `{symbol}`."
+    if "removed field `" in reason:
+        fname = reason.split("removed field `", 1)[1].split("`", 1)[0]
+        return f"Remove `{fname}` from `{symbol}` literals and field accesses."
+    if "added required field `" in reason:
+        fspec = reason.split("added required field `", 1)[1].split("`", 1)[0]
+        return f"Provide `{fspec}` in manual `{symbol}` literals or construct via its factory method."
+    if "type changed `" in reason:
+        new_type = reason.rsplit("→ ", 1)[-1]
+        return f"Update `{symbol}` values to match {new_type}."
+    if "removed default value on field `" in reason:
+        fspec = reason.split("removed default value on field `", 1)[1].split("`", 1)[0]
+        return f"Pass `{fspec}` explicitly when constructing `{symbol}`."
+    return f"Update usages of `{symbol}` for this change ({reason})."
+
+
+def _synthesize_summary(
+    version: str,
+    breaking: list[dict],
+    new: list[dict],
+    changed: list[dict],
+    fixed: list[dict],
+    explicit_summary: str | None = None,
+) -> str:
+    if explicit_summary and explicit_summary.strip():
+        return normalize_ws(explicit_summary)
+    parts: list[str] = []
+    if breaking:
+        parts.append(f"{len(breaking)} breaking change{'s' if len(breaking) != 1 else ''}")
+    if new:
+        parts.append(f"{len(new)} addition{'s' if len(new) != 1 else ''}")
+    if changed:
+        parts.append(f"{len(changed)} update{'s' if len(changed) != 1 else ''}")
+    if fixed:
+        parts.append(f"{len(fixed)} fix{'es' if len(fixed) != 1 else ''}")
+    if not parts:
+        return f"Maintenance release BloodHeroUI v{version}."
+    joined = ", ".join(parts[:-1]) + f", and {parts[-1]}" if len(parts) > 1 else parts[0]
+    return f"BloodHeroUI v{version} delivers {joined}."
+
+
+def _sanitize_commit_text(
+    text: str, cur_api: dict[str, dict], allowed_extra: set[str]
+) -> str:
+    cleaned = TODO_RE.sub("follow-up", normalize_ws(text))
+    # Replace relative Markdown links in raw commit subjects with plain link labels.
+    cleaned = MD_LINK_RE.sub(
+        lambda m: m.group(0)
+        if m.group(1).strip().startswith(("https://", "http://", "#"))
+        else m.group(0).split("](", 1)[0][1:],
+        cleaned,
+    )
+    # Strip unknown/private hero.* references from raw commit subjects so auto-releases
+    # never fail symbol validation on internal refactors or renames.
+    cleaned = HERO_SYMBOL_RE.sub(
+        lambda m: m.group(0)
+        if is_valid_hero_symbol(m.group(0), cur_api, allowed_extra)
+        else m.group(0).rsplit(".", 1)[-1],
+        cleaned,
+    )
+    return cleaned
+
+
+def _build_entry(
     version: str,
     prev_tag: str | None,
     cur_ref: str | None,
     manifest_diff: dict,
     api_diff: dict,
+    *,
+    auto: bool = False,
+    summary: str | None = None,
+    cur_api: dict[str, dict] | None = None,
 ) -> dict:
     breaking: list[dict] = []
     new: list[dict] = []
     changed: list[dict] = []
     fixed: list[dict] = []
+    seen_texts: set[str] = set()
+    prev_texts = extract_previous_bullet_texts(prev_tag) if auto else set()
+
+    def add_unique(target: list[dict], item: dict, *, mandatory: bool = False) -> None:
+        norm = normalize_ws(item["text"]).lower()
+        if auto and norm in seen_texts:
+            return
+        if auto and not mandatory and norm in prev_texts:
+            return
+        seen_texts.add(norm)
+        target.append(item)
 
     if manifest_diff["toolchain_changed"]:
-        breaking.append(
+        add_unique(
+            breaking,
             {
                 "scope": "workspace.blood",
                 "symbols": [],
@@ -1196,33 +1291,47 @@ def draft_entry(
                     f"to `{manifest_diff['toolchain_after']}`."
                 ),
                 "migration": f"Install Blood `{manifest_diff['toolchain_after']}` and update `workspace.blood`.",
-            }
+            },
+            mandatory=True,
         )
     for pkg in manifest_diff["packages_added"]:
-        new.append(
+        add_unique(
+            new,
             {
                 "scope": pkg,
                 "symbols": [],
                 "text": f"Added published package `{pkg}`.",
-            }
+            },
         )
     for pkg in manifest_diff["packages_removed"]:
-        breaking.append(
+        add_unique(
+            breaking,
             {
                 "scope": pkg,
                 "symbols": [],
                 "text": f"Removed published package `{pkg}`.",
-                "migration": f"TODO: remove `{pkg}` from `package.blood` dependencies.",
-            }
+                "migration": (
+                    f"Remove `{pkg}` from `package.blood` dependencies and run `blood pkg lock`."
+                    if auto
+                    else f"TODO: remove `{pkg}` from `package.blood` dependencies."
+                ),
+            },
+            mandatory=True,
         )
     for item in manifest_diff["packages_changed"]:
-        breaking.append(
+        add_unique(
+            breaking,
             {
                 "scope": item["package"],
                 "symbols": [],
                 "text": f"`{item['package']}` manifest changed: " + "; ".join(item["reasons"]) + ".",
-                "migration": "TODO: update consumer `package.blood` capabilities/deps/grants.",
-            }
+                "migration": (
+                    f"Update `{item['package']}` capabilities, FFI flags, and dependencies in `package.blood`, then run `blood pkg lock`."
+                    if auto
+                    else "TODO: update consumer `package.blood` capabilities/deps/grants."
+                ),
+            },
+            mandatory=True,
         )
     if manifest_diff["grants_added"] or manifest_diff["grants_removed"]:
         parts = []
@@ -1230,68 +1339,161 @@ def draft_entry(
             parts.append("added: " + ", ".join(f"`{g}`" for g in manifest_diff["grants_added"]))
         if manifest_diff["grants_removed"]:
             parts.append("removed: " + ", ".join(f"`{g}`" for g in manifest_diff["grants_removed"]))
-        breaking.append(
+        add_unique(
+            breaking,
             {
                 "scope": "workspace.blood",
                 "symbols": [],
                 "text": "Workspace `grants` changed (" + "; ".join(parts) + ").",
-                "migration": "TODO: update delegated `grants` in consumer `package.blood`.",
-            }
+                "migration": (
+                    "Copy the updated `grants` block from `docs/agents/installation.md` into `package.blood` and run `blood pkg lock`."
+                    if auto
+                    else "TODO: update delegated `grants` in consumer `package.blood`."
+                ),
+            },
+            mandatory=True,
         )
     for b in api_diff["breaking"]:
-        breaking.append(
+        reason = b["reason"]
+        add_unique(
+            breaking,
             {
                 "scope": b["symbol"],
                 "symbols": [b["symbol"]],
-                "text": f"`{b['symbol']}`: {b['reason']}.",
-                "migration": "TODO: describe exact upgrade action for callers.",
-            }
+                "text": f"`{b['symbol']}` {reason}.",
+                "migration": (
+                    _auto_migration(b["symbol"], reason)
+                    if auto
+                    else "TODO: describe exact upgrade action for callers."
+                ),
+            },
+            mandatory=True,
         )
-    for a in api_diff["added"]:
-        new.append(
-            {
-                "scope": a["symbol"],
-                "symbols": [a["symbol"]],
-                "text": f"Added `{a['symbol']}` (`{a['signature']}`).",
-            }
-        )
+    if auto and len(api_diff["added"]) > 10:
+        groups: dict[str, list[str]] = {}
+        for a in api_diff["added"]:
+            groups.setdefault(symbol_namespace(a["symbol"]), []).append(a["symbol"])
+        for ns in sorted(groups):
+            syms = groups[ns]
+            add_unique(
+                new,
+                {
+                    "scope": ns,
+                    "symbols": syms,
+                    "text": f"Added {len(syms)} public symbols in `{ns}` (see Public API Diff below).",
+                },
+            )
+    else:
+        for a in api_diff["added"]:
+            add_unique(
+                new,
+                {
+                    "scope": a["symbol"],
+                    "symbols": [a["symbol"]],
+                    "text": f"Added `{a['symbol']}` (`{a['signature']}`).",
+                },
+            )
     for c in api_diff["changed"]:
-        changed.append(
+        reason = c["reason"]
+        add_unique(
+            changed,
             {
                 "scope": c["symbol"],
                 "symbols": [c["symbol"]],
-                "text": f"`{c['symbol']}`: {c['reason']}.",
-            }
+                "text": f"`{c['symbol']}` {reason}.",
+            },
         )
 
     if prev_tag:
         rev_range = f"{prev_tag}..{cur_ref or 'HEAD'}"
         raw_log = git_output("log", rev_range, "--no-merges", "--format=%s", check=False) or ""
+        removed_set = set(api_diff["removed_symbols"]) | set(manifest_diff["packages_removed"])
         for line in raw_log.splitlines():
             subject = line.strip()
             if not subject or subject.lower().startswith("chore(release)"):
                 continue
             sec, scope, desc = classify_commit_subject(subject)
+            if auto:
+                allowed = removed_set if sec == "breaking" else set()
+                scope = _sanitize_commit_text(scope, cur_api or {}, allowed) or "General"
+                desc = _sanitize_commit_text(desc, cur_api or {}, allowed)
+                if not desc or any(p in desc.lower() or p in scope.lower() for p in BANNED_BOILERPLATE):
+                    continue
             item = {"scope": scope, "symbols": [], "text": desc}
             if sec == "breaking":
-                item["migration"] = "TODO: describe migration."
-                breaking.append(item)
+                item["migration"] = (
+                    f"Review breaking change in `{scope}` and update affected callers before upgrading."
+                    if auto
+                    else "TODO: describe migration."
+                )
+                add_unique(breaking, item)
             elif sec == "new":
-                new.append(item)
+                add_unique(new, item)
             elif sec == "fixed":
-                fixed.append(item)
+                add_unique(fixed, item)
             else:
-                changed.append(item)
+                add_unique(changed, item)
 
+    if auto and not (breaking or new or changed or fixed):
+        raise RuntimeError(
+            f"No API, manifest, or commit changes found since {prev_tag or 'initial'}; "
+            "nothing to release."
+        )
+
+    entry_summary = (
+        _synthesize_summary(version, breaking, new, changed, fixed, summary)
+        if auto
+        else (
+            normalize_ws(summary)
+            if summary and summary.strip()
+            else f"TODO: concise one-sentence summary of BloodHeroUI v{version}."
+        )
+    )
     return {
         "version": version,
         "previous": prev_tag,
-        "summary": f"TODO: concise one-sentence summary of BloodHeroUI v{version}.",
+        "summary": entry_summary,
         "breaking": breaking,
         "new": new,
         "changed": changed,
         "fixed": fixed,
     }
+
+
+def draft_entry(
+    version: str,
+    prev_tag: str | None,
+    cur_ref: str | None,
+    manifest_diff: dict,
+    api_diff: dict,
+    *,
+    summary: str | None = None,
+) -> dict:
+    return _build_entry(
+        version, prev_tag, cur_ref, manifest_diff, api_diff, auto=False, summary=summary
+    )
+
+
+def auto_entry(
+    version: str,
+    prev_tag: str | None,
+    cur_ref: str | None,
+    manifest_diff: dict,
+    api_diff: dict,
+    *,
+    summary: str | None = None,
+    cur_api: dict[str, dict] | None = None,
+) -> dict:
+    return _build_entry(
+        version,
+        prev_tag,
+        cur_ref,
+        manifest_diff,
+        api_diff,
+        auto=True,
+        summary=summary,
+        cur_api=cur_api,
+    )
 
 
 def resolve_target_ref(version: str, cur_ref: str | None) -> tuple[str | None, bool]:
@@ -1320,6 +1522,27 @@ def load_diff_context(version: str, prev_override: str | None, cur_ref: str | No
     return prev_tag, cur_api, manifest_diff, api_diff, effective_ref, post_release
 
 
+def _validate_and_render(
+    entry: dict,
+    version: str,
+    prev_tag: str | None,
+    cur_api: dict[str, dict],
+    manifest_diff: dict,
+    api_diff: dict,
+) -> str:
+    errors = validate_entry(entry, version, prev_tag, cur_api, manifest_diff, api_diff)
+    if errors:
+        bullet_list = "\n".join(f"  - {e}" for e in errors)
+        raise SystemExit(f"Release notes validation failed:\n{bullet_list}")
+
+    rendered = render_release_notes(entry, prev_tag, manifest_diff, api_diff)
+    md_errors = validate_rendered_markdown(rendered)
+    if md_errors:
+        bullet_list = "\n".join(f"  - {e}" for e in md_errors)
+        raise SystemExit(f"Release notes validation failed:\n{bullet_list}")
+    return rendered
+
+
 def load_and_validate_entry(
     version: str,
     prev_tag: str | None,
@@ -1338,17 +1561,9 @@ def load_and_validate_entry(
     except json.JSONDecodeError as exc:
         raise SystemExit(f"Invalid JSON in {entry_path.relative_to(ROOT)}: {exc}") from exc
 
-    errors = validate_entry(entry, version, prev_tag, cur_api, manifest_diff, api_diff)
-    if errors:
-        bullet_list = "\n".join(f"  - {e}" for e in errors)
-        raise SystemExit(f"Release notes validation failed:\n{bullet_list}")
-
-    rendered = render_release_notes(entry, prev_tag, manifest_diff, api_diff)
-    md_errors = validate_rendered_markdown(rendered)
-    if md_errors:
-        bullet_list = "\n".join(f"  - {e}" for e in md_errors)
-        raise SystemExit(f"Release notes validation failed:\n{bullet_list}")
-    return entry, rendered
+    return entry, _validate_and_render(
+        entry, version, prev_tag, cur_api, manifest_diff, api_diff
+    )
 
 
 def _verify_context(
@@ -1435,9 +1650,18 @@ def main(argv: list[str] | None = None) -> int:
         help="Scaffold docs/releases/v<VERSION>.json from API, manifest, and commit diffs",
     )
     parser.add_argument(
+        "--auto",
+        action="store_true",
+        help="Auto-generate TODO-free docs/releases/v<VERSION>.json (reusing existing unless --force) and docs/release.md",
+    )
+    parser.add_argument(
+        "--summary",
+        help="Optional one-sentence release summary for --draft or --auto",
+    )
+    parser.add_argument(
         "--force",
         action="store_true",
-        help="Allow --draft to overwrite an existing docs/releases/v<VERSION>.json",
+        help="Allow --draft or --auto to overwrite an existing docs/releases/v<VERSION>.json",
     )
     parser.add_argument(
         "--stdout",
@@ -1461,7 +1685,9 @@ def main(argv: list[str] | None = None) -> int:
         raise SystemExit(str(exc)) from exc
 
     if args.draft:
-        entry = draft_entry(version, prev_tag, effective_ref, manifest_diff, api_diff)
+        entry = draft_entry(
+            version, prev_tag, effective_ref, manifest_diff, api_diff, summary=args.summary
+        )
         if args.stdout or args.json:
             print(json.dumps(entry, indent=2, ensure_ascii=False))
             return 0
@@ -1483,6 +1709,41 @@ def main(argv: list[str] | None = None) -> int:
         )
         return 0
 
+    in_memory_entry: dict | None = None
+    wrote_auto_json = False
+    if args.auto:
+        dest = RELEASES_DIR / f"v{version}.json"
+        if not dest.exists() or args.force:
+            try:
+                generated = auto_entry(
+                    version,
+                    prev_tag,
+                    effective_ref,
+                    manifest_diff,
+                    api_diff,
+                    summary=args.summary,
+                    cur_api=cur_api,
+                )
+            except RuntimeError as exc:
+                raise SystemExit(str(exc)) from exc
+            if args.stdout or args.json:
+                in_memory_entry = generated
+            else:
+                _validate_and_render(
+                    generated, version, prev_tag, cur_api, manifest_diff, api_diff
+                )
+                RELEASES_DIR.mkdir(parents=True, exist_ok=True)
+                dest.write_text(
+                    json.dumps(generated, indent=2, ensure_ascii=False) + "\n",
+                    encoding="utf-8",
+                    newline="\n",
+                )
+                wrote_auto_json = True
+                print(
+                    f"Generated {dest.relative_to(ROOT)} for v{version} "
+                    f"(from {prev_tag or 'initial'})"
+                )
+
     if args.check:
         _verify_context(
             version,
@@ -1501,7 +1762,7 @@ def main(argv: list[str] | None = None) -> int:
         return 0
 
     entry_path = RELEASES_DIR / f"v{version}.json"
-    if args.json and not entry_path.is_file():
+    if args.json and in_memory_entry is None and not entry_path.is_file():
         print(
             json.dumps(
                 {
@@ -1516,9 +1777,15 @@ def main(argv: list[str] | None = None) -> int:
         )
         return 0
 
-    entry, rendered = load_and_validate_entry(
-        version, prev_tag, cur_api, manifest_diff, api_diff
-    )
+    if in_memory_entry is not None:
+        entry = in_memory_entry
+        rendered = _validate_and_render(
+            entry, version, prev_tag, cur_api, manifest_diff, api_diff
+        )
+    else:
+        entry, rendered = load_and_validate_entry(
+            version, prev_tag, cur_api, manifest_diff, api_diff
+        )
 
     if args.json:
         print(
@@ -1542,6 +1809,8 @@ def main(argv: list[str] | None = None) -> int:
         return 0
 
     if version != active_version or args.ref is not None:
+        if wrote_auto_json:
+            return 0
         raise SystemExit(
             f"Refusing to overwrite docs/release.md (active VERSION is {active_version}) "
             f"with v{version}. Pass --stdout or --json instead."

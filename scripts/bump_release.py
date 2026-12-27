@@ -1,0 +1,207 @@
+#!/usr/bin/env python3
+"""Bump BloodHeroUI version across all manifests/docs and generate delta release notes."""
+
+from __future__ import annotations
+
+import argparse
+import os
+import re
+import subprocess
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "scripts"))
+import release_notes as rn
+
+PACKAGE_ROOTS = frozenset(
+    {"packages", "adapters", "examples", "gallery", "benchmarks", "checks"}
+)
+
+
+def compute_next_version(
+    current: str, bump: str | None = None, explicit: str | None = None
+) -> str:
+    cur_tuple = rn.parse_semver(current)
+    if explicit and explicit.strip():
+        target = explicit.strip().removeprefix("v")
+        target_tuple = rn.parse_semver(target)
+        if target_tuple <= cur_tuple:
+            raise ValueError(
+                f"Target version {target} must be greater than current version {current}"
+            )
+        return target
+    major, minor, patch = cur_tuple
+    if bump == "major":
+        return f"{major + 1}.0.0"
+    if bump == "minor":
+        return f"{major}.{minor + 1}.0"
+    if bump == "patch":
+        return f"{major}.{minor}.{patch + 1}"
+    raise ValueError(f"Expected bump in patch/minor/major or explicit version, got {bump!r}")
+
+
+def _replace_exact(path: Path, pattern: str, replacement: str) -> None:
+    text = path.read_text(encoding="utf-8").replace("\r\n", "\n")
+    updated, count = re.subn(pattern, replacement, text, flags=re.MULTILINE)
+    if count != 1:
+        display = path.relative_to(ROOT) if path.is_relative_to(ROOT) else path
+        raise RuntimeError(f"Expected 1 match for {pattern!r} in {display}, found {count}")
+    path.write_text(updated, encoding="utf-8", newline="\n")
+
+
+def package_manifest_paths(root: Path = ROOT) -> list[Path]:
+    found = []
+    for path in sorted(root.glob("**/package.blood")):
+        rel = path.relative_to(root)
+        if rel.parts[0] in PACKAGE_ROOTS:
+            found.append(path)
+    return found
+
+
+def bump_version_files(old_version: str, new_version: str, root: Path = ROOT) -> list[str]:
+    touched: list[str] = []
+
+    docs_py = root / "scripts/docs.py"
+    _replace_exact(
+        docs_py,
+        rf'^VERSION = "{re.escape(old_version)}"$',
+        f'VERSION = "{new_version}"',
+    )
+    touched.append("scripts/docs.py")
+
+    for manifest in package_manifest_paths(root):
+        _replace_exact(
+            manifest,
+            rf'^(\s*version:\s*)"{re.escape(old_version)}"$',
+            rf'\1"{new_version}"',
+        )
+        touched.append(manifest.relative_to(root).as_posix())
+
+    readme = root / "README.md"
+    readme_text = readme.read_text(encoding="utf-8").replace("\r\n", "\n")
+    parts = readme_text.split("```blood\n", 1)
+    if len(parts) != 2 or "\n```" not in parts[1]:
+        raise RuntimeError("README.md is missing its Blood Package manifest block")
+    block, tail = parts[1].split("\n```", 1)
+    updated_block, count = re.subn(
+        rf'tag: "v{re.escape(old_version)}"',
+        f'tag: "v{new_version}"',
+        block,
+    )
+    if count != 3:
+        raise RuntimeError(
+            f"Expected 3 BloodHeroUI Git tag pins for v{old_version} in README.md, found {count}"
+        )
+    readme.write_text(
+        parts[0] + "```blood\n" + updated_block + "\n```" + tail,
+        encoding="utf-8",
+        newline="\n",
+    )
+    touched.append("README.md")
+
+    overview = root / "gallery/overview.blood"
+    _replace_exact(
+        overview,
+        rf'"version", "v{re.escape(old_version)}"',
+        f'"version", "v{new_version}"',
+    )
+    touched.append("gallery/overview.blood")
+
+    shell = root / "gallery/shell.blood"
+    _replace_exact(
+        shell,
+        rf'("version", ")v{re.escape(old_version)}( · Blood [^"]+")',
+        rf"\1v{new_version}\2",
+    )
+    touched.append("gallery/shell.blood")
+
+    return touched
+
+
+def write_github_outputs(values: dict[str, str]) -> None:
+    out_path = os.environ.get("GITHUB_OUTPUT")
+    if not out_path:
+        return
+    with Path(out_path).open("a", encoding="utf-8", newline="\n") as out:
+        for key, value in values.items():
+            if "\n" in value:
+                raise ValueError(f"Multiline GITHUB_OUTPUT value not supported for {key}")
+            out.write(f"{key}={value}\n")
+
+
+def main(argv: list[str] | None = None) -> int:
+    rn._configure_utf8_stdio()
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument(
+        "--bump",
+        choices=("patch", "minor", "major"),
+        default="patch",
+        help="Semver increment (ignored when --version is provided)",
+    )
+    parser.add_argument("--version", help="Explicit target version (e.g. 0.2.0)")
+    parser.add_argument("--summary", help="Optional one-sentence release summary")
+    parser.add_argument(
+        "--skip-docs",
+        action="store_true",
+        help="Skip running blood load / scripts/docs.py (for tests or offline preview)",
+    )
+    parser.add_argument(
+        "--dry-run",
+        action="store_true",
+        help="Validate target version and preview auto-generated release notes without editing files",
+    )
+    parser.add_argument(
+        "--github-output",
+        action="store_true",
+        help="Emit tag and branch to $GITHUB_OUTPUT",
+    )
+    args = parser.parse_args(argv)
+
+    old_version = rn.current_version()
+    try:
+        new_version = compute_next_version(old_version, args.bump, args.version)
+    except ValueError as exc:
+        raise SystemExit(str(exc)) from exc
+    tag = f"v{new_version}"
+    if rn.git_output("rev-parse", "--verify", f"refs/tags/{tag}", check=False) is not None:
+        raise SystemExit(f"Git tag {tag} already exists")
+
+    prev_tag = rn.resolve_prev_tag(new_version)
+    notes_cmd = [
+        sys.executable,
+        str(ROOT / "scripts/release_notes.py"),
+        "--version",
+        new_version,
+        "--auto",
+    ]
+    if args.summary:
+        notes_cmd.append(f"--summary={args.summary}")
+
+    if args.dry_run:
+        subprocess.run([*notes_cmd, "--stdout"], cwd=ROOT, check=True)
+        if args.github_output:
+            write_github_outputs({"tag": tag, "branch": f"release/{tag}"})
+        return 0
+
+    touched = bump_version_files(old_version, new_version)
+    print(f"Bumped {len(touched)} files: v{old_version} → {tag}")
+
+    if not args.skip_docs:
+        subprocess.run(["blood", "load", "."], cwd=ROOT, check=True)
+        subprocess.run([sys.executable, str(ROOT / "scripts/docs.py")], cwd=ROOT, check=True)
+
+    subprocess.run(notes_cmd, cwd=ROOT, check=True)
+    subprocess.run(
+        [sys.executable, str(ROOT / "scripts/release_notes.py"), "--check"],
+        cwd=ROOT,
+        check=True,
+    )
+    if args.github_output:
+        write_github_outputs({"tag": tag, "branch": f"release/{tag}"})
+    print(f"Prepared release {tag} (from {prev_tag or 'initial'})")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

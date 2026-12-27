@@ -546,10 +546,13 @@ class ReleaseNotesTests(unittest.TestCase):
         )
         self.assertEqual(len(diff_014["changed"]), 3)
 
-        # Current release (v0.1.5) verifies byte-for-byte against docs/release.md.
+        # Current release verifies byte-for-byte against docs/release.md for any active VERSION.
+        cur_ver = rn.current_version()
+        cur_prev = rn.resolve_prev_tag(cur_ver)
         rendered = rn.verify_current()
         self.assertIn("## Upgrade Summary", rendered)
-        self.assertIn("## Public API Diff (`v0.1.4` → `v0.1.5`)", rendered)
+        if cur_prev:
+            self.assertIn(f"## Public API Diff (`{cur_prev}` → `v{cur_ver}`)", rendered)
 
     def test_shallow_clone_missing_prev_tag_gives_clear_error(self):
         cur_api = rn.parse_llms_api(make_llms([("hero.tabs", "Tabs.", "pub fn tabs()")]))
