@@ -129,14 +129,15 @@ priv struct SegmentStyle {
 }
 
 priv fn segment_styles<Msg>(mut v: ui.View<Msg>, t: hero.theme.Theme, spec: Input) -> SegmentStyle {
+    let ground = if spec.secondary { for_blend(t.fill, t.surface) } else { t.field }
     let base = ui.Style {
         text_trim: .Cap, pad: ui.Insets.xy(2.0, 0.0), radius: 6.0
         font: font(t.font_sm, ui.FACE_REGULAR), color: .Some(ink(if spec.invalid { t.danger } else { t.foreground }))
         bg: .Some(ui.Color.clear())
-        hover_bg: if spec.disabled { .None } else { .Some(ink(t.default)) }
-        pressed_bg: if spec.disabled { .None } else { .Some(ink(t.soft(.Accent, true))) }
+        hover_bg: if spec.disabled { .None } else { .Some(ink(for_blend(t.default, ground))) }
+        pressed_bg: if spec.disabled { .None } else { .Some(ink(for_blend(t.soft(.Accent, true), ground))) }
     }
-    let active_bg = if spec.invalid { for_blend(t.soft(.Danger, false), t.field) } else { for_blend(t.soft(.Accent, false), t.field) }
+    let active_bg = if spec.invalid { for_blend(t.soft(.Danger, false), ground) } else { for_blend(t.soft(.Accent, false), ground) }
     let active_fg = if spec.invalid { t.soft_foreground(.Danger) } else { t.soft_foreground(.Accent) }
     let current = if spec.disabled { base } else { ui.Style { bg: .Some(ink(active_bg)), color: .Some(ink(active_fg)), ..base } }
     let disabled_box = v.style(base)
@@ -152,6 +153,9 @@ priv fn segment<Msg: std.Storable>(
     twelve_hour: bool, seconds: bool, send: (move SegmentEvent) -> Msg
 ) {
     let root = v.scope_id()
+    let rtl = v.rtl()
+    let left = if rtl { next } else { previous }
+    let right = if rtl { previous } else { next }
     v.row_ix(index, ui.Box { w: .Hug, align: .Center }) { mut v =>
         let target = root.index(index).child("value")
         let press = if index == 3 { SegmentEvent.Step { index, amount: 1 } } else { SegmentEvent.Focus { index, target } }
@@ -166,8 +170,8 @@ priv fn segment<Msg: std.Storable>(
             v.describe(field_flags(false, styles.invalid), name)
             v.on_key(.Up, ui.Mods {}, send(.Step { index, amount: 1 }))
             v.on_key(.Down, ui.Mods {}, send(.Step { index, amount: -1 }))
-            v.on_key(.Left, ui.Mods {}, send(.Focus { index: previous, target: root.index(previous).child("value") }))
-            v.on_key(.Right, ui.Mods {}, send(.Focus { index: next, target: root.index(next).child("value") }))
+            v.on_key(.Left, ui.Mods {}, send(.Focus { index: left, target: root.index(left).child("value") }))
+            v.on_key(.Right, ui.Mods {}, send(.Focus { index: right, target: root.index(right).child("value") }))
             v.on_input { move e =>
                 if move e.kind is .Text(text) { return .Send(send(.Type { index, value: move text, root, twelve_hour, seconds })) }
                 .Pass
