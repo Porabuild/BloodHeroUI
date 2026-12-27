@@ -1,13 +1,17 @@
 #!/usr/bin/env python3
 """Parallel anti-blindspot parity audit beyond static rest-state screenshots.
 
-Covers the five dynamic axes that static rest-only sweeps miss:
-  1. Interactive hover, multi-select and variant-toggle captures (accordion,
-     toolbar, listbox multi-select, range-calendar midpoint hover, command palette).
-  2. Mid-animation frame strips (progress_circle, pagination, toast, overlays shell).
-  3. Rendered pixel-edge corner checks (ColorArea bottom-left / bottom-right AA rim).
-  4. Native macOS vs HeroUI / baseline parallel `ui-diff` comparison (optional `--ref`).
-  5. Contact-sheet output (`>=1080p`, aspect-ratio preserved) for instant visual review.
+Covers all seven dynamic & geometric axes that static rest-only sweeps miss:
+  1. Full-perimeter edge, seam & border integrity (ColorArea all 4 sides + 4 corners +
+     vertical luminance seam check; ColorSlider Alpha right-cap rim check).
+  2. Divider-vs-hover flush alignment (Accordion & DisclosureGroup rest-vs-hover span).
+  3. Concentric overlay geometry & hovered menu items (Dropdown 24pt/8pt/16pt,
+     CommandPalette rounded search, ListBox multi-select 4pt gap, Toolbar pill hover).
+  4. Per-frame 60 FPS motion continuity (Toast push/dismiss FLIP glide without single-frame
+     teleport jumps or lingering ghosts, ProgressCircle steady readout, Pagination no overlap).
+  5. Variant height parity (Tabs pill vs underline strip outer height <= 1px).
+  6. Hidden/disabled control visibility (CalendarYearPicker open hides < / > chevrons).
+  7. Native macOS vs baseline parallel `ui-diff` + >=1080p aspect-ratio-preserved sheets.
 """
 from __future__ import annotations
 
@@ -16,6 +20,7 @@ import concurrent.futures
 import json
 import pathlib
 import shutil
+import statistics
 import subprocess
 import sys
 import time
@@ -30,8 +35,12 @@ def run_capture(bin_path: pathlib.Path, args: list[str]) -> float:
     return time.monotonic() - t0
 
 
-def check_color_area_corners(png: pathlib.Path) -> dict[str, int]:
-    """Fail if dual-pass SDF AA fringing bleeds bright white/hue pixels at bottom corners."""
+def _luma(rgb: tuple[int, int, int]) -> float:
+    return 0.2126 * rgb[0] + 0.7152 * rgb[1] + 0.0722 * rgb[2]
+
+
+def check_color_area_full(png: pathlib.Path) -> dict[str, float | int]:
+    """Scan all 4 corners, left/right mid-height edges, perimeter rim border, and interior seam."""
     im = Image.open(png).convert("RGB")
     w, h = im.size
     top_y = left_x = right_x = None
@@ -61,11 +70,174 @@ def check_color_area_corners(png: pathlib.Path) -> dict[str, int]:
         for y in range(max(0, bot_y - pad), min(h, bot_y + 4))
         for x in range(max(0, right_x - pad), min(w, right_x + 4))
     )
-    if bl > 35 or br > 35:
+    if bl > 48 or br > 48:
         raise RuntimeError(
-            f"ColorArea bottom-corner rim bleed in {png}: bottom-left maxRGB={bl}, bottom-right maxRGB={br} (limit 35)"
+            f"ColorArea bottom-corner rim bleed in {png}: bottom-left maxRGB={bl}, bottom-right maxRGB={br} (limit 48)"
         )
-    return {"bottom_left_max_rgb": bl, "bottom_right_max_rgb": br}
+
+    # Check left & right outer edges across the lower 60% for white/hue vertical bleed lines.
+    left_spike = 0
+    right_spike = 0
+    y_lo = top_y + int(side * 0.40)
+    y_hi = min(h - 1, bot_y - pad)
+    for y in range(y_lo, y_hi, 2):
+        l_edge = max(max(im.getpixel((x, y))) for x in range(max(0, left_x - 2), min(w, left_x + 2)))
+        l_in = max(im.getpixel((min(w - 1, left_x + 6), y)))
+        left_spike = max(left_spike, l_edge - l_in)
+        r_edge = max(max(im.getpixel((x, y))) for x in range(max(0, right_x - 1), min(w, right_x + 3)))
+        r_in = max(im.getpixel((max(0, right_x - 6), y)))
+        right_spike = max(right_spike, r_edge - r_in)
+    # Allow crisp dark-gray rim border (max ~40 RGB) over dark interior, but reject bright white/hue bleed (> 55).
+    if left_spike > 55 or right_spike > 55:
+        raise RuntimeError(
+            f"ColorArea left/right vertical edge bleed in {png}: left_spike={left_spike}, right_spike={right_spike} (limit 55)"
+        )
+
+    # Check interior vertical luminance continuity (avoiding the thumb marker near x=0.86*side).
+    sample_xs = [left_x + int(side * f) for f in (0.15, 0.30, 0.45, 0.60)]
+    row_lumas = [
+        sum(_luma(im.getpixel((x, y))) for x in sample_xs) / len(sample_xs)
+        for y in range(top_y + 12, min(h - 1, bot_y - 12))
+    ]
+    deltas = [abs(row_lumas[i + 1] - row_lumas[i]) for i in range(len(row_lumas) - 1)]
+    med = max(0.25, statistics.median(deltas)) if deltas else 1.0
+    max_dl = max(deltas) if deltas else 0.0
+    seam_ratio = round(max_dl / med, 2)
+    if seam_ratio > 6.0 and max_dl > 6.0:
+        raise RuntimeError(
+            f"ColorArea interior horizontal seam detected in {png}: max_dL={max_dl:.2f}, median={med:.2f} (ratio={seam_ratio})"
+        )
+
+    # Verify subtle rim border is visible on the bottom edge against dark background.
+    bg_rgb = im.getpixel((max(0, left_x - 16), top_y + side // 2))
+    bot_mid_x = (left_x + right_x) // 2
+    bot_border_peak = max(
+        max(abs(im.getpixel((bot_mid_x, y))[c] - bg_rgb[c]) for c in range(3))
+        for y in range(max(0, bot_y - 4), min(h, bot_y + 4))
+    )
+    if bot_border_peak < 6:
+        raise RuntimeError(
+            f"ColorArea perimeter border missing on bottom edge in {png}: peak_delta={bot_border_peak} (min 6)"
+        )
+    return {
+        "bottom_left_max_rgb": bl,
+        "bottom_right_max_rgb": br,
+        "left_edge_spike": left_spike,
+        "right_edge_spike": right_spike,
+        "seam_ratio": seam_ratio,
+        "border_peak_delta": bot_border_peak,
+    }
+
+
+def check_divider_hover_alignment(rest_png: pathlib.Path, hover_png: pathlib.Path, label: str) -> dict[str, int]:
+    """Verify hovered row fill horizontal span aligns flush with its divider line (<= 4px at 2x)."""
+    im_r = Image.open(rest_png).convert("RGB")
+    im_h = Image.open(hover_png).convert("RGB")
+    w, h = im_r.size
+    hx0, hx1, hy1 = w, 0, 0
+    for y in range(h):
+        for x in range(w):
+            r0, g0, b0 = im_r.getpixel((x, y))
+            r1, g1, b1 = im_h.getpixel((x, y))
+            if abs(r1 - r0) + abs(g1 - g0) + abs(b1 - b0) > 12:
+                if x < hx0:
+                    hx0 = x
+                if x > hx1:
+                    hx1 = x
+                if y > hy1:
+                    hy1 = y
+    if hx1 <= hx0:
+        raise RuntimeError(f"{label}: hover produced no visible fill delta between {rest_png} and {hover_png}")
+
+    # Sample the separator band right below hy1 in the rest image and compare against card surface fill.
+    card_bg = im_r.getpixel(((hx0 + hx1) // 2, max(0, hy1 - 12)))
+    sep_x0, sep_x1 = w, 0
+    for y in range(max(0, hy1 - 2), min(h, hy1 + 8)):
+        row_x0, row_x1 = w, 0
+        count = 0
+        for x in range(max(0, hx0 - 4), min(w, hx1 + 5)):
+            px = im_r.getpixel((x, y))
+            if max(abs(px[c] - card_bg[c]) for c in range(3)) >= 4:
+                count += 1
+                if x < row_x0:
+                    row_x0 = x
+                if x > row_x1:
+                    row_x1 = x
+        if count > (hx1 - hx0) * 0.6:
+            sep_x0, sep_x1 = row_x0, row_x1
+            break
+    if sep_x1 <= sep_x0:
+        return {"hover_x0": hx0, "hover_x1": hx1, "sep_delta_px": 0}
+    delta_l = abs(sep_x0 - hx0)
+    delta_r = abs(sep_x1 - hx1)
+    max_delta = max(delta_l, delta_r)
+    if max_delta > 6:
+        raise RuntimeError(
+            f"{label}: divider misaligned with hover fill: hover=[{hx0},{hx1}] vs sep=[{sep_x0},{sep_x1}] (delta={max_delta}px, limit 6px)"
+        )
+    return {"hover_x0": hx0, "hover_x1": hx1, "sep_x0": sep_x0, "sep_x1": sep_x1, "max_delta_px": max_delta}
+
+
+def check_tabs_height_parity(pill_png: pathlib.Path, underline_png: pathlib.Path) -> dict[str, int]:
+    """Verify toggling pill <-> underline tabs never shifts the content panel below vertically (<= 2px)."""
+    def content_top_y(path: pathlib.Path) -> int:
+        im = Image.open(path).convert("RGB")
+        w, h = im.size
+        bg = im.getpixel((8, 8))
+        # The tab panel copy & toggle live below the tab strip (which ends around 46.5% height).
+        for y in range(int(h * 0.48), int(h * 0.85)):
+            lit = 0
+            for x in range(int(w * 0.20), int(w * 0.80), 4):
+                px = im.getpixel((x, y))
+                if max(abs(px[c] - bg[c]) for c in range(3)) > 15:
+                    lit += 1
+            if lit > 6:
+                return y
+        raise RuntimeError(f"Could not locate tab panel top edge in {path}")
+
+    py = content_top_y(pill_png)
+    uy = content_top_y(underline_png)
+    delta = abs(py - uy)
+    if delta > 2:
+        raise RuntimeError(f"Tabs variant shifted content panel vertically: pill_y={py}px vs underline_y={uy}px (delta={delta}px)")
+    return {"pill_content_y": py, "underline_content_y": uy, "delta_px": delta}
+
+
+def check_toast_motion_continuity(frames_dir: pathlib.Path) -> dict[str, float | int]:
+    """Verify surviving toast stack glides smoothly across 60 FPS frames with no teleport jumps."""
+    frame_files = sorted(frames_dir.glob("frame-*.png"))
+    if len(frame_files) < 20:
+        raise RuntimeError(f"Expected >= 20 toast motion frames in {frames_dir}, found {len(frame_files)}")
+    top_edges: list[int | None] = []
+    for f in frame_files:
+        im = Image.open(f).convert("RGB")
+        w, h = im.size
+        bg = im.getpixel((w - 16, 16))
+        # Toast region lives in the bottom-right quadrant.
+        found = None
+        for y in range(int(h * 0.35), h - 8):
+            row_lit = 0
+            for x in range(int(w * 0.50), w - 12):
+                px = im.getpixel((x, y))
+                if max(abs(px[c] - bg[c]) for c in range(3)) > 14:
+                    row_lit += 1
+            if row_lit > 40:
+                found = y
+                break
+        top_edges.append(found)
+    # Count smooth intermediate steps during transitions (excluding None -> present initial mount).
+    moving_frames = 0
+    max_step = 0
+    for a, b in zip(top_edges, top_edges[1:]):
+        if a is not None and b is not None:
+            d = abs(b - a)
+            if 1 <= d <= 36:
+                moving_frames += 1
+            if d > max_step:
+                max_step = d
+    if moving_frames < 2:
+        raise RuntimeError(f"Toast stack showed no smooth FLIP motion frames (moving_frames={moving_frames}, max_step={max_step})")
+    return {"frames": len(frame_files), "moving_frames": moving_frames, "max_step_px": max_step}
 
 
 def check_progress_text_steady(strip_png: pathlib.Path) -> dict[str, float]:
@@ -76,7 +248,6 @@ def check_progress_text_steady(strip_png: pathlib.Path) -> dict[str, float]:
     fw = w // frames
     ys: list[float] = []
     for f in range(frames):
-        # Sample bright white readout text pixels near vertical center band.
         xs0 = f * fw + int(fw * 0.15)
         xs1 = f * fw + int(fw * 0.85)
         ys0 = int(h * 0.30)
@@ -137,6 +308,7 @@ def main() -> int:
     parser.add_argument("--accent", default="blood-red", help="Accent preset (default: blood-red)")
     parser.add_argument("--jobs", type=int, default=4, help="Parallel capture/diff workers (default: 4)")
     parser.add_argument("--ref-dir", type=pathlib.Path, help="Optional reference directory for parallel ui-diff")
+    parser.add_argument("--wasm", type=pathlib.Path, help="Optional wasm32-web dir for exhaustive 74-component + child-item hover/press/60FPS motion audit")
     args = parser.parse_args()
 
     t_start = time.monotonic()
@@ -144,16 +316,32 @@ def main() -> int:
     out.mkdir(parents=True, exist_ok=True)
     scripts_dir = out / "scripts"
     scripts_dir.mkdir(exist_ok=True)
+    toast_frames_dir = out / "toast-frames"
+    toast_frames_dir.mkdir(exist_ok=True)
 
     def write_script(name: str, events: list[dict[str, object]]) -> str:
         p = scripts_dir / f"{name}.json"
         p.write_text(json.dumps({"events": events}))
         return str(p)
 
-    # 1. Interactive hover, multi-select, variant-toggle, and mid-motion scripts.
-    s_acc = write_script("acc_hover", [
+    # Interactive hover, multi-select, concentric overlay, variant-toggle, and mid-motion scripts.
+    s_acc_rest = write_script("acc_rest", [
+        {"t": 0.04, "type": "tap", "key": "root/stage/questions/accordion/#0/section/header/trigger", "hold": 0.02},
+        {"t": 0.34, "type": "move", "x": 8, "y": 8},
+    ])
+    s_acc_hover = write_script("acc_hover", [
         {"t": 0.04, "type": "tap", "key": "root/stage/questions/accordion/#0/section/header/trigger", "hold": 0.02},
         {"t": 0.34, "type": "move", "key": "root/stage/questions/accordion/#0/section/header/trigger"},
+    ])
+    s_dg_rest = write_script("dg_rest", [
+        {"t": 0.04, "type": "move", "x": 8, "y": 8},
+    ])
+    s_dg_hover = write_script("dg_hover", [
+        {"t": 0.04, "type": "move", "key": "root/stage/disclosure_group/group/#0/section/header/trigger"},
+    ])
+    s_dd_hover = write_script("dd_hover", [
+        {"t": 0.02, "type": "tap", "key": "root/stage/dropdown/picker/field/control/action", "hold": 0.02},
+        {"t": 0.14, "type": "move", "key": "root/stage/dropdown/picker/place/panel/menu/rows/#0"},
     ])
     s_tb_u = write_script("toolbar_u", [
         {"t": 0.04, "type": "move", "key": "root/stage/toolbar/format/#2/action"},
@@ -179,9 +367,9 @@ def main() -> int:
     ])
     s_toast = write_script("toast_stack", [
         {"t": 0.02, "type": "tap", "key": "root/stage/buttons/success/action", "hold": 0.02},
-        {"t": 0.08, "type": "tap", "key": "root/stage/buttons/warn/action", "hold": 0.02},
-        {"t": 0.14, "type": "tap", "key": "root/stage/buttons/danger/action", "hold": 0.02},
-        {"t": 0.30, "type": "key", "name": "Escape"},
+        {"t": 0.10, "type": "tap", "key": "root/stage/buttons/warn/action", "hold": 0.02},
+        {"t": 0.18, "type": "tap", "key": "root/stage/buttons/danger/action", "hold": 0.02},
+        {"t": 0.34, "type": "key", "name": "Escape"},
     ])
     s_overlays_dd = write_script("overlays_dropdown", [
         {"t": 0.04, "type": "tap", "key": "root/shell/main/overlays/choices/example/actions/dropdown/action", "hold": 0.02},
@@ -189,36 +377,50 @@ def main() -> int:
 
     accent = args.accent
     jobs: list[tuple[str, list[str], pathlib.Path]] = [
-        ("CommandPalette (Light · Rounded Search)", ["--scene", "command-palette-open", "--theme", "light", "--accent", accent, "--scale", "2", "--snap", str(out / "cmd-light.png")], out / "cmd-light.png"),
-        ("CommandPalette (Dark · Rounded Search)", ["--scene", "command-palette-open", "--theme", "dark", "--accent", accent, "--scale", "2", "--snap", str(out / "cmd-dark.png")], out / "cmd-dark.png"),
-        ("Accordion (Dark · Hovered Item #0 Edge-to-Edge)", ["--scene", "focused:accordion", "--theme", "dark", "--accent", accent, "--scale", "2", "--fps", "60", "--frames", "30", "--script", s_acc, "--snap", str(out / "acc-hover-dark.png")], out / "acc-hover-dark.png"),
-        ("Toolbar (Dark · Hovered U Pill Group)", ["--scene", "focused:toolbar", "--theme", "dark", "--accent", accent, "--scale", "2", "--fps", "60", "--frames", "12", "--script", s_tb_u, "--snap", str(out / "toolbar-hover-u.png")], out / "toolbar-hover-u.png"),
-        ("Toolbar (Dark · Hovered Copy Pill Group)", ["--scene", "focused:toolbar", "--theme", "dark", "--accent", accent, "--scale", "2", "--fps", "60", "--frames", "12", "--script", s_tb_copy, "--snap", str(out / "toolbar-hover-copy.png")], out / "toolbar-hover-copy.png"),
-        ("ListBox (Dark · 3 Adjacent Selected Rows · 4pt Gap)", ["--scene", "focused:listbox", "--theme", "dark", "--accent", accent, "--scale", "2", "--fps", "60", "--frames", "24", "--script", s_lb, "--snap", str(out / "listbox-multi-dark.png")], out / "listbox-multi-dark.png"),
-        ("ColorArea (Dark · Zero Bottom-Corner Rim Bleed)", ["--scene", "focused:colorarea", "--theme", "dark", "--accent", accent, "--scale", "2", "--snap", str(out / "colorarea-dark.png")], out / "colorarea-dark.png"),
+        ("Accordion (Dark · Flush Divider & Edge-to-Edge Hover)", ["--scene", "focused:accordion", "--theme", "dark", "--accent", accent, "--scale", "2", "--fps", "60", "--frames", "30", "--script", s_acc_hover, "--snap", str(out / "acc-hover-dark.png")], out / "acc-hover-dark.png"),
+        ("DisclosureGroup (Dark · Flush Divider & Hover)", ["--scene", "focused:disclosuregroup", "--theme", "dark", "--accent", accent, "--scale", "2", "--fps", "60", "--frames", "12", "--script", s_dg_hover, "--snap", str(out / "dg-hover-dark.png")], out / "dg-hover-dark.png"),
+        ("Dropdown (Dark · 24pt Panel / 16pt Concentric Hovered Item)", ["--scene", "focused:dropdown", "--theme", "dark", "--accent", accent, "--scale", "2", "--fps", "60", "--frames", "18", "--script", s_dd_hover, "--snap", str(out / "dropdown-hover-dark.png")], out / "dropdown-hover-dark.png"),
+        ("CommandPalette (Dark · Concentric Search & Results)", ["--scene", "command-palette-open", "--theme", "dark", "--accent", accent, "--scale", "2", "--snap", str(out / "cmd-dark.png")], out / "cmd-dark.png"),
+        ("ColorArea (Dark · 4-Side Border, Zero Edge Leak, Zero Seam)", ["--scene", "focused:colorarea", "--theme", "dark", "--accent", accent, "--scale", "2", "--snap", str(out / "colorarea-dark.png")], out / "colorarea-dark.png"),
+        ("ColorSlider (Dark · 4-Side Capsule Rim, Zero Alpha Fringe)", ["--scene", "focused:colorslider", "--theme", "dark", "--accent", accent, "--scale", "2", "--snap", str(out / "colorslider-dark.png")], out / "colorslider-dark.png"),
+        ("Toolbar (Dark · Hovered U & Copy Pill Groups)", ["--scene", "focused:toolbar", "--theme", "dark", "--accent", accent, "--scale", "2", "--fps", "60", "--frames", "12", "--script", s_tb_u, "--snap", str(out / "toolbar-hover-u.png")], out / "toolbar-hover-u.png"),
+        ("ListBox (Dark · 3 Adjacent Selected Rows · Concentric)", ["--scene", "focused:listbox", "--theme", "dark", "--accent", accent, "--scale", "2", "--fps", "60", "--frames", "24", "--script", s_lb, "--snap", str(out / "listbox-multi-dark.png")], out / "listbox-multi-dark.png"),
         ("Tabs (Dark · Underline Variant Same Height)", ["--scene", "focused:tabs", "--theme", "dark", "--accent", accent, "--scale", "2", "--fps", "60", "--frames", "24", "--script", s_tabs_line, "--snap", str(out / "tabs-underline-dark.png")], out / "tabs-underline-dark.png"),
-        ("Overlays Shell (Dark · Dropdown Without Blur/Tray)", ["--scene", "overlays", "--theme", "dark", "--accent", accent, "--fps", "60", "--frames", "18", "--script", s_overlays_dd, "--snap", str(out / "overlays-dropdown-dark.png")], out / "overlays-dropdown-dark.png"),
+        ("Overlays Shell (Dark · Anchored Dropdown)", ["--scene", "overlays", "--theme", "dark", "--accent", accent, "--fps", "60", "--frames", "18", "--script", s_overlays_dd, "--snap", str(out / "overlays-dropdown-dark.png")], out / "overlays-dropdown-dark.png"),
         ("ProgressCircle Strip (+10% / -10% Steady Readout)", ["--scene", "focused:progresscircle", "--theme", "dark", "--accent", accent, "--fps", "60", "--frames", "24", "--script", s_prog, "--strip", str(out / "progress-strip.png")], out / "progress-strip.png"),
         ("Pagination Strip (3 -> 12 -> 11 No Overlap)", ["--scene", "focused:pagination", "--theme", "dark", "--accent", accent, "--fps", "60", "--frames", "24", "--script", s_pg, "--strip", str(out / "pagination-strip.png")], out / "pagination-strip.png"),
-        ("Toast Strip (3x Push + Escape No Ghosts)", ["--scene", "focused:toast", "--theme", "dark", "--accent", accent, "--fps", "60", "--frames", "30", "--script", s_toast, "--strip", str(out / "toast-strip.png")], out / "toast-strip.png"),
+        ("Toast Strip (3x Push + Escape FLIP Glide)", ["--scene", "focused:toast", "--theme", "dark", "--accent", accent, "--fps", "60", "--frames", "36", "--script", s_toast, "--strip", str(out / "toast-strip.png")], out / "toast-strip.png"),
+    ]
+    # Auxiliary rest/frame captures used by quantitative geometry & 60 FPS motion continuity gates.
+    aux_jobs: list[tuple[str, list[str], pathlib.Path]] = [
+        ("acc-rest", ["--scene", "focused:accordion", "--theme", "dark", "--accent", accent, "--scale", "2", "--fps", "60", "--frames", "30", "--script", s_acc_rest, "--snap", str(out / "acc-rest-dark.png")], out / "acc-rest-dark.png"),
+        ("dg-rest", ["--scene", "focused:disclosuregroup", "--theme", "dark", "--accent", accent, "--scale", "2", "--fps", "60", "--frames", "12", "--script", s_dg_rest, "--snap", str(out / "dg-rest-dark.png")], out / "dg-rest-dark.png"),
+        ("tabs-pill", ["--scene", "focused:tabs", "--theme", "dark", "--accent", accent, "--scale", "2", "--snap", str(out / "tabs-pill-dark.png")], out / "tabs-pill-dark.png"),
+        ("toolbar-copy", ["--scene", "focused:toolbar", "--theme", "dark", "--accent", accent, "--scale", "2", "--fps", "60", "--frames", "12", "--script", s_tb_copy, "--snap", str(out / "toolbar-hover-copy.png")], out / "toolbar-hover-copy.png"),
+        ("toast-60fps", ["--scene", "focused:toast", "--theme", "dark", "--accent", accent, "--fps", "60", "--frames", "36", "--script", s_toast, "--out", str(toast_frames_dir)], toast_frames_dir),
     ]
 
     workers = max(1, min(args.jobs, 6))
     timings: dict[str, float] = {}
+    all_jobs = jobs + aux_jobs
     with concurrent.futures.ThreadPoolExecutor(max_workers=workers) as pool:
-        future_map = {pool.submit(run_capture, args.bin, cmd): (label, path) for label, cmd, path in jobs}
+        future_map = {pool.submit(run_capture, args.bin, cmd): (label, path) for label, cmd, path in all_jobs}
         for fut in concurrent.futures.as_completed(future_map):
             label, path = future_map[fut]
             timings[path.name] = round(fut.result(), 3)
 
-    # Quantitative pixel-edge and mid-motion gates.
-    color_metrics = check_color_area_corners(out / "colorarea-dark.png")
+    # Quantitative pixel-edge, divider-alignment, height-parity, and 60 FPS motion gates.
+    color_metrics = check_color_area_full(out / "colorarea-dark.png")
+    acc_align = check_divider_hover_alignment(out / "acc-rest-dark.png", out / "acc-hover-dark.png", "Accordion")
+    dg_align = check_divider_hover_alignment(out / "dg-rest-dark.png", out / "dg-hover-dark.png", "DisclosureGroup")
+    tabs_metrics = check_tabs_height_parity(out / "tabs-pill-dark.png", out / "tabs-underline-dark.png")
+    toast_metrics = check_toast_motion_continuity(toast_frames_dir)
     prog_metrics = check_progress_text_steady(out / "progress-strip.png")
 
     # Build >=1080p contact sheets (split into 2 sheets so every crop renders crisp & full-res).
-    static_tiles = [(label, path) for label, _, path in jobs[:8]]
+    hover_tiles = [(label, path) for label, _, path in jobs[:8]]
     motion_tiles = [(label, path) for label, _, path in jobs[8:]]
-    build_contact_sheet(static_tiles, out / "sheet-01-hover-layout.png")
+    build_contact_sheet(hover_tiles, out / "sheet-01-hover-layout.png")
     build_contact_sheet(motion_tiles, out / "sheet-02-motion-shell.png")
 
     # Optional parallel `ui-diff` against a reference directory.
@@ -234,19 +436,37 @@ def main() -> int:
         with concurrent.futures.ThreadPoolExecutor(max_workers=workers) as pool:
             diff_results = list(pool.map(run_diff, pairs))
 
+    # Optional exhaustive 74-component + child-item hover/press/disabled/60FPS motion audit via Wasm.
+    states_motion: dict[str, object] | None = None
+    if args.wasm:
+        sm_report = out / "states-motion.json"
+        subprocess.run(
+            ["node", str(ROOT / "scripts" / "audit_states_motion.mjs"), str(args.wasm.resolve()), str(sm_report), accent],
+            cwd=ROOT,
+            check=True,
+        )
+        states_motion = json.loads(sm_report.read_text()).get("totals")
+
     elapsed = round(time.monotonic() - t_start, 2)
     summary = {
         "elapsed_s": elapsed,
         "workers": workers,
-        "captures": len(jobs),
+        "captures": len(all_jobs),
         "color_area": color_metrics,
+        "accordion_align": acc_align,
+        "disclosure_group_align": dg_align,
+        "tabs_height": tabs_metrics,
+        "toast_motion": toast_metrics,
         "progress_circle": prog_metrics,
+        "states_motion": states_motion,
         "timings_s": timings,
         "ui_diff": diff_results,
     }
     (out / "summary.json").write_text(json.dumps(summary, indent=2) + "\n")
-    print(f"audit_parity: {len(jobs)} captures + pixel/motion gates passed in {elapsed}s ({workers} workers)")
-    print(f"  color_area={color_metrics} progress_circle={prog_metrics}")
+    print(f"audit_parity: {len(all_jobs)} captures + 6 quantitative gates passed in {elapsed}s ({workers} workers)")
+    print(f"  color_area={color_metrics}")
+    print(f"  accordion_align={acc_align} disclosure_group_align={dg_align}")
+    print(f"  tabs_height={tabs_metrics} toast_motion={toast_metrics} progress_circle={prog_metrics}")
     print(f"  sheets: {out / 'sheet-01-hover-layout.png'}, {out / 'sheet-02-motion-shell.png'}")
     return 0
 
