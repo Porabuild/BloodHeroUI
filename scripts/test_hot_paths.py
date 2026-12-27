@@ -225,6 +225,8 @@ class Regressions(unittest.TestCase):
             "verify_icons.py",
             "verify_measurements.py",
             "docs.py",
+            "release_notes.py",
+            "test_release_notes.py",
             "coverage.py",
             "check_consumer.py",
             "linux/accessibility_smoke.py",

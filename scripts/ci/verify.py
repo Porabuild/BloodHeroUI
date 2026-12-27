@@ -49,9 +49,11 @@ def main():
         script(tool + ".py", "--check")
     script("sync_inter.py")
     script("test_hot_paths.py")
+    script("test_release_notes.py")
     script("coverage.py", "--check")
     script("verify_measurements.py")
     script("docs.py", "--check", *(["--link"] if args.target == "linux" else []))
+    script("release_notes.py", "--check")
     run("blood", "test", "--guard")
     if args.target == "wasm":
         web = base / "web"
