@@ -9,7 +9,7 @@ const { openWindow } = await import(pathToFileURL(resolve(dir, "window.js")));
 const { TextLayout, paintLines } = await import(pathToFileURL(resolve(dir, "atlas.js")));
 const { frostOpacity } = await import(pathToFileURL(resolve(dir, "frost.js")));
 const { decodeHalf, drawQuads2d } = await import(pathToFileURL(resolve(dir, "render.js")));
-const { EV, EDIT_OP, A11Y_ACT, QUAD, QUAD_FROST, QUAD_KIND, STRIDE } =
+const { EV, EDIT_OP, A11Y_ACT, ROLE, QUAD, QUAD_FROST, QUAD_KIND, STRIDE } =
   await import(pathToFileURL(resolve(dir, "abi.js")));
 const bytes = await readFile(resolve(dir,"surface.wasm"));
 const module = new WebAssembly.Module(bytes);
@@ -445,6 +445,40 @@ try {
   }, { text: "Clear filters", w: 80, h: 32, size: 13, align: 1, trimCap: true }, 40, 16, 2);
   assert.equal(btnDrawn.length, 1, `single-line trimCap button label must never wrap, got ${btnDrawn.length}`);
   console.log("4 embedded live app examples and centered multiline wrapping verified");
+  // Verify pre-compiled WebAssembly.Module instantiation and global cursorPolicy / scrollBehavior exports.
+  const sharedWin = await openWindow(module, 726, 420, true);
+  try {
+    assert.ok(sharedWin.configure({ scene: "focused:button", dark: true, accent: "blood-red" }));
+    let sf = sharedWin.step(16.66667, EV.resize, 0, 726 * 16, 420 * 16);
+    assert.equal(sf.cursorPolicy, "auto");
+    assert.equal(sf.scrollBehavior, "smooth");
+    assert.ok(sharedWin.configure({ cursorPolicy: "default", scrollBehavior: "instant" }));
+    sf = sharedWin.step(33.33334, 0, 0, 0, 0);
+    assert.equal(sf.cursorPolicy, "default");
+    assert.equal(sf.scrollBehavior, "instant");
+    assert.ok(sharedWin.configure({ cursorPolicy: "pointer", scrollBehavior: "smooth" }));
+    sf = sharedWin.step(50.0, 0, 0, 0, 0);
+    assert.equal(sf.cursorPolicy, "pointer");
+    assert.equal(sf.scrollBehavior, "smooth");
+    assert.equal(sharedWin.configure({ cursorPolicy: "bogus" }), false);
+    assert.equal(sharedWin.configure({ scrollBehavior: "bogus" }), false);
+    // Verify no-op pointermove over empty space skips Wasm projection & JS plane pulls (`unchanged: true`)
+    // while moving onto a live button repaints immediately (`unchanged: false`).
+    assert.ok(sharedWin.configure({ scene: "overview", dark: true, accent: "blood-red", reduced: true }));
+    const ov = settle(sharedWin.step(66.66667, EV.resize, 0, 1200 * 16, 800 * 16));
+    assert.equal(ov.unchanged, false);
+    const noop1 = sharedWin.step(83.33334, EV.move, 0, 2 * 16, 2 * 16);
+    assert.equal(noop1.unchanged, true, "first empty-space move must short-circuit with unchanged=true");
+    const noop2 = sharedWin.step(100.0, EV.move, 0, 4 * 16, 4 * 16);
+    assert.equal(noop2.unchanged, true, "repeated empty-space moves must stay unchanged=true");
+    const btn = ov.controls.find(c => c.role === ROLE.button && !(c.flags & 8) && c.rect[2] > 20 && c.rect[3] > 20);
+    assert.ok(btn, "expected enabled button in overview");
+    const hov = sharedWin.step(116.66667, EV.move, 0, Math.round((btn.rect[0] + btn.rect[2] / 2) * 16), Math.round((btn.rect[1] + btn.rect[3] / 2) * 16));
+    assert.equal(hov.unchanged, false, "hovering a live button must repaint with unchanged=false");
+  } finally {
+    sharedWin.close();
+  }
+  console.log("Shared WebAssembly.Module instantiation, CursorPolicy/ScrollBehavior and no-op move fast path verified");
   console.log("Pointer, focus, arrows, theme, state, multiline edit and stale revision guards passed");
 } finally {
   win.close();

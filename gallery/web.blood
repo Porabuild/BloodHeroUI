@@ -20,6 +20,10 @@ priv struct State {
     focus_value_len: u32 = 0u32
     field_control_nodes: Vec<u32> = []
     reduced: bool = false
+    has_frame: bool = false
+    dirty: bool = true
+    frame_seq: u32 = 0u32
+    last_header: ui.web.FrameHeader
 }
 
 priv fn clamp_u32(v: u64) -> u32 {
@@ -197,6 +201,20 @@ priv fn web_has_active_modal_dialog(win: ui.Scene<Msg>) -> bool {
         k = if end > k { end } else { k + 1u64 }
     }
     false
+}
+
+priv fn clone_header(h: ui.web.FrameHeader) -> ui.web.FrameHeader {
+    ui.web.FrameHeader {
+        focus_ring: h.focus_ring, wakeup: h.wakeup
+        quads: h.quads, tris: h.tris, icons: h.icons, runs: h.runs, glyphs: h.glyphs
+        strokes: h.strokes, images: h.images, clips: h.clips, text_bytes: h.text_bytes
+        controls: h.controls, name_bytes: h.name_bytes, surfaces: h.surfaces
+        focus: h.focus, selection_anchor: h.selection_anchor, selection_caret: h.selection_caret
+        glass_layers: h.glass_layers, glyph_layers: h.glyph_layers
+        quit: h.quit, focus_rev: h.focus_rev
+        has_focus_value: h.has_focus_value, focus_value_at: h.focus_value_at, focus_value_len: h.focus_value_len
+        has_modal: h.has_modal
+    }
 }
 
 priv fn web_quit_header() -> ui.web.FrameHeader {
@@ -572,7 +590,7 @@ priv fn step_web_surface(
     mods: u32,
     a: i32,
     b: i32,
-) -> ui.web.FrameHeader {
+) -> (ui.web.FrameHeader, bool) {
     if kind == ui.engine.EV_DOWN {
         s.surface.last_was_pointer = true
     } else if kind == ui.engine.EV_KEY || kind == ui.engine.EV_TEXT || kind == ui.engine.EV_HOTKEY {
@@ -585,6 +603,7 @@ priv fn step_web_surface(
     let prev_owner = s.surface.win.eph.focus_owner
     let prev_caret = s.surface.win.eph.caret
     let prev_selection = s.surface.win.eph.selection
+    let prev_ring = s.surface.win.slab.shown.focus_anchor != ui.NO_NODE
     let key_sel_changed = false
     let alive = ui.engine.route_event_tick(ev, mut s.surface.win, mut s.model)
     if alive {
@@ -617,17 +636,30 @@ priv fn step_web_surface(
         s.has_focus_value = false
         s.focus_value_at = 0u32
         s.focus_value_len = 0u32
-        return web_quit_header()
+        s.has_frame = false
+        return (web_quit_header(), true)
     }
     if kind == ui.engine.EV_KEY && a == 0 && b == 0 && s.surface.win.eph.pointer_focus {
         s.surface.win.eph.pointer_focus = false
         s.surface.win.pending = s.surface.win.pending.join(ui.engine.FrameKind.Paint)
     }
-    if kind == ui.engine.EV_A11Y_ACTION && s.surface.last_was_pointer && !s.surface.win.eph.focus.is_none() {
+    if s.surface.last_was_pointer && !s.surface.win.eph.focus.is_none()
+        && kind != ui.engine.EV_KEY && kind != ui.engine.EV_TEXT && kind != ui.engine.EV_HOTKEY {
         s.surface.win.eph.pointer_focus = true
     }
-    let _ = s.surface.win.step(s.model, mut s.surface.shell, InterText {})
-    finish_web_step(mut s, key_sel_changed)
+    let frame_kind = s.surface.win.step(s.model, mut s.surface.shell, InterText {})
+    let passive_ev = kind == ui.engine.EV_MOVE || kind == ui.engine.EV_TICK || kind == ui.engine.EV_SCROLL
+    let cur_ring = s.surface.win.slab.shown.focus_anchor != ui.NO_NODE
+    if passive_ev && s.has_frame && !s.dirty && !key_sel_changed && (frame_kind is .Idle)
+        && s.surface.win.eph.focus == prev_focus
+        && s.surface.win.eph.caret == prev_caret
+        && s.surface.win.eph.selection == prev_selection
+        && cur_ring == prev_ring {
+        let h = clone_header(s.last_header)
+        h.wakeup = s.surface.wakeup()
+        return (h, false)
+    }
+    (finish_web_step(mut s, key_sel_changed), true)
 }
 
 /// Open an independent gallery surface in logical CSS pixels.
@@ -640,6 +672,7 @@ pub fn open_surface(width: f32, height: f32, reduced: bool) -> u64 {
         model: initialize_skin("overview", false, .BloodRed)
         surface: move surface
         reduced
+        last_header: web_quit_header()
     })
 }
 
@@ -660,14 +693,24 @@ pub fn step_surface(
     // Blood uses the window's ink for its native focus ring and text selection.
     let dark = s.model.theme.is_dark()
     s.surface.shell.core.theme = hero.kit(s.model.theme)
-    let h = step_web_surface(mut s, now_ns, kind, mods, a, b)
-    if dark != s.model.theme.is_dark() {
+    let (h, changed) = step_web_surface(mut s, now_ns, kind, mods, a, b)
+    let dark_changed = dark != s.model.theme.is_dark()
+    if dark_changed {
         s.surface.win.invalidate()
         h.wakeup = .Now
+        s.dirty = true
     }
-    project_notes(mut s, mut h)
-    project_field_styles(mut s)
-    project_labels(mut s, mut h)
+    if changed || dark_changed {
+        project_notes(mut s, mut h)
+        project_field_styles(mut s)
+        project_labels(mut s, mut h)
+        if !h.quit {
+            s.has_frame = true
+            s.dirty = dark_changed
+            s.last_header = clone_header(h)
+            s.frame_seq = (s.frame_seq + 1u32) & 0x0fffffffu32
+        }
+    }
     ui.web.write_header(h, mut header)
 }
 
@@ -803,12 +846,18 @@ pub fn edit_surface(
                 operation: op, text: move text, basis: .Some(basis), time_ns
                 selection: ui.FieldSelection { anchor: anchor.to_u64(), caret: caret.to_u64() }
             })
-            if changed { s.surface.win.invalidate() }
+            if changed {
+                s.surface.win.invalidate()
+                s.dirty = true
+            }
             return changed
         }
     }
     let ok = s.surface.edit(mut s.model, id, time_ns, basis, command, anchor, caret, data)
-    if ok && s.sel_override && s.sel_focus.bits == id { s.sel_override = false }
+    if ok {
+        s.dirty = true
+        if s.sel_override && s.sel_focus.bits == id { s.sel_override = false }
+    }
     ok
 }
 
@@ -939,6 +988,8 @@ priv struct Configure {
     invalid: Option<bool> = .None
     pending: Option<bool> = .None
     reduced: Option<bool> = .None
+    cursorPolicy: str = ""
+    scrollBehavior: str = ""
 }
 
 priv fn configure(mut s: Model, p: Configure) -> bool {
@@ -975,6 +1026,14 @@ priv fn configure(mut s: Model, p: Configure) -> bool {
         s.document.vibrant = vibrant
         s.flags[7] = vibrant
     }
+    if !p.cursorPolicy.is_empty() {
+        let .Some(cp) = hero.theme.CursorPolicy.parse(p.cursorPolicy) else { return false }
+        s.document.cursor_policy = cp
+    }
+    if !p.scrollBehavior.is_empty() {
+        let .Some(sb) = hero.theme.ScrollBehavior.parse(p.scrollBehavior) else { return false }
+        s.document.scroll_behavior = sb
+    }
     s.disabled = p.disabled ?? s.disabled
     s.invalid = p.invalid ?? s.invalid
     s.pending = p.pending ?? s.pending
@@ -1009,9 +1068,11 @@ pub fn bloodhero_configure(handle: u64, bytes: [u8]) -> bool {
         s.focus_value_at = 0u32
         s.focus_value_len = 0u32
         s.field_control_nodes.clear()
+        s.has_frame = false
     } else if config.reduced is .Some(reduced) {
         s.surface.win.prefer(if reduced { .Reduced } else { .Full })
     }
+    s.dirty = true
     s.surface.win.invalidate()
     true
 }
@@ -1027,6 +1088,20 @@ pub fn bloodhero_theme(handle: u64) -> u32 {
         .BloodRed => 0, .Default => 1, .Emerald => 2, .Rose => 3, .Amber => 4, .Violet => 5, .Cyan => 6
     }
     (t.focus.packed() & 0xffffff00u32) | (index << 1) | (if t.is_dark() { 1u32 } else { 0u32 })
+}
+
+/// Read global cursor, scroll policies, and monotonic frame revision in one non-allocating call.
+/// Bits 0..1: cursor_policy (0 = Auto, 1 = Default, 2 = Pointer).
+/// Bits 2..3: scroll_behavior (0 = Smooth, 1 = Instant).
+/// Bits 4..31: monotonic 28-bit frame revision (unchanged on FrameKind.None no-op steps).
+@export("bloodhero_interaction")
+pub fn bloodhero_interaction(handle: u64) -> u32 {
+    let .Some(s) = std.hot.try_box_take<State>(handle) else { return 0u32 }
+    defer { std.hot.box_put<State>(handle, move s) }
+    let t = s.model.theme
+    let cp: u32 = match t.cursor_policy { .Auto => 0u32, .Default => 1u32, .Pointer => 2u32 }
+    let sb: u32 = match t.scroll_behavior { .Smooth => 0u32, .Instant => 1u32 }
+    cp | (sb << 2) | ((s.frame_seq & 0x0fffffffu32) << 4)
 }
 
 @derive(std.Json)
