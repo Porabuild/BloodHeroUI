@@ -1,42 +1,61 @@
-# BloodHeroUI v0.1.5
+# BloodHeroUI v0.1.6
 
-Live Wasm app examples, smooth hover and layout geometry across calendars, lists, tabs, accordions, and toolbars, rounded CommandPalette search chrome, centered multiline Wasm text wrapping, and resize-safe browser embeds.
+Global cursor and smooth-scroll policies, multi-canvas shared WebGPU Wasm host with empty-space move fast path, HeroUI v3 concentric radii, flush accordion dividers, 4-side color borders, smooth Toast FLIP motion, and an exhaustive 74-component hover/press/60-FPS audit.
 
 ## Upgrade Summary
 
-- **Version:** `v0.1.4` → `v0.1.5` ([compare](https://github.com/Porabuild/BloodHeroUI/compare/v0.1.4...v0.1.5))
+- **Version:** `v0.1.5` → `v0.1.6` ([compare](https://github.com/Porabuild/BloodHeroUI/compare/v0.1.5...v0.1.6))
 - **Blood toolchain:** `0.0.23` (unchanged)
-- **Package manifests (`package.blood`):** Update `tag: "v0.1.4"` → `tag: "v0.1.5"` for all `hero*` Git dependencies. Package capabilities, FFI flags, and grants are unchanged.
-- **Public API delta:** `0` breaking, `0` added, `0` non-breaking changes.
+- **Package manifests (`package.blood`):** Update `tag: "v0.1.5"` → `tag: "v0.1.6"` for all `hero*` Git dependencies. Package capabilities, FFI flags, and grants are unchanged.
+- **Public API delta:** `2` breaking, `7` added, `4` non-breaking changes.
 
 ## Breaking Changes
 
-None.
+- **`hero.theme.Theme`:** `hero.theme.Theme`: added required field `cursor_policy: CursorPolicy` (no default). **Migration:** Callers using `Theme.skin(...)`, `Theme.dark()`, `Theme.light()`, or `ThemeDocument.resolve()` require no changes. Struct literals constructing `hero.theme.Theme` directly must add `cursor_policy: .Auto` (or spread `..Theme.skin(...)`).
+- **`hero.theme.Theme`:** `hero.theme.Theme`: added required field `scroll_behavior: ScrollBehavior` (no default). **Migration:** Callers using `Theme.skin(...)`, `Theme.dark()`, `Theme.light()`, or `ThemeDocument.resolve()` require no changes. Struct literals constructing `hero.theme.Theme` directly must add `scroll_behavior: .Smooth` (or spread `..Theme.skin(...)`).
 
 ## New
 
-- **`gallery/examples/apps.blood`:** Embedded the four standalone applications (`app:hello`, `app:form`, `app:theme-switch`, `app:workspace`) directly into the gallery WebAssembly bundle.
-- **`gallery/browser/bridge.js`:** Added `bloodheroui:resize` viewport synchronization and an optional `scale` (`1..2`) parameter to `bloodheroui:capture-batch`.
+- **`hero.theme.CursorPolicy`:** Added global `CursorPolicy` (`.Auto`, `.Default`, `.Pointer`) on `Theme` / `ThemeDocument` / `ThemeBuilder` and zero-allocation `hero.resolve_cursor` for native hosts, defaulting to native arrow on desktop and pointer hand on interactive web controls.
+- **`hero.theme.ScrollBehavior`:** Added global `ScrollBehavior` (`.Smooth`, `.Instant`) on `Theme` / `ThemeDocument` / `ThemeBuilder` driving smooth discrete-wheel scrolling across virtualized lists, menus, tables, and the Wasm host while preserving 1:1 trackpad scrolling.
+- **`scripts/build_wasm.py`:** Added direct in-DOM multi-canvas mounting (`opts.container`), shared `WebAssembly.Module` compilation (`compileSurfaceModule`), shared `GPUDevice` with lazy overlay swapchains, `paintTile` direct canvas rendering, `setPaused`/`visibilitychange` `rAF` suspension, and `bloodhero_interaction` export.
+- **`scripts/audit_states_motion.mjs`:** Added an exhaustive 74-component × dark/light + opened child-item (menus, pickers, dialogs, drawers) hover, pressed, disabled, mouse focus-ring, and 60 FPS animation duration/frame audit integrated into `scripts/audit_parity.py --wasm`.
 
 ## Changed
 
-- **`hero.list_box`:** Added a `4pt` vertical gap (`2pt` top + `2pt` bottom) between adjacent non-table rows while preserving constant-height virtualization, zero-allocation redraws, and `0pt` `hero.table` alignment.
-- **`hero.tabs`:** Matched outer height across horizontal pill and underline tab strips (`36pt` `Sm`, `40pt` `Md`, `44pt` `Lg`) so switching variants does not shift surrounding layout.
-- **`hero.command_palette`:** Styled the `"search"` row as a concentric rounded input bar (`t.capped(t.radius * 2.0)` inside the `t.capped(t.radius * 3.0)` panel) with surface fill, hairline border, and concentric `Esc` keycap while keeping `hero.command_query_id` unchanged.
-- **`hero.accordion`:** Removed outer container padding and the dark outer hairline border on surface cards, enabled `clip_children: true` for edge-to-edge corner hover fills, and aligned muted leading icons and `12pt` inset separators across `hero.accordion` and `hero.disclosure_group`.
-- **`hero.progress_circle`:** Kept centered percentage text steady while the progress arc springs instead of bouncing vertically.
-- **`hero.toast`:** Switched notification entry to `fade_enter` / `SWIFT.enter` and dropped exit ghosts so stacked dismissals do not overlap text or leave hollow iconless slots.
-- **Gallery toolbar demos:** Switched attached pill groups in `focused:toolbar`, `example:toolbar:basic`, and `example:toolbar:disabled` from `.Ghost` to `.Tertiary` so group edges stay visually consistent from rest to hover.
+- **`hero.ColorArea`:** Added optional `radius: Option<f32> = .None` to `hero.ColorArea`, inset clipped color planes by `0.5pt` under a top opaque sRGB `1pt` rim border across `color_area`, `color_slider` (with RTL mirroring), and semi-transparent `color_swatch` to eliminate edge/corner leaks and seams, and added hover/press opacity feedback on `color_swatch_picker`.
+- **`hero.ListEvent`:** Added optional `smooth: bool = false` to `ListEvent.Scroll`, aligned HeroUI v3 concentric container/item radii (`24pt`/`8pt`/`16pt` overlay menus and command palette, `20pt`/`6pt`/`14pt` list boxes, `16pt`/`4pt`/`12pt` tables, `24pt`/`12pt`/`12pt` color picker), and improved `list_box` danger label contrast.
+- **`hero.theme.ThemeDocument`:** Added optional sparse JSON fields `cursor_policy: CursorPolicy = .Auto` and `scroll_behavior: ScrollBehavior = .Smooth` on `ThemeDocument`.
+- **`hero.accordion`:** Aligned dividers flush (`sep_pad = 0.0`) with edge-to-edge hover fills and removed expansion trigger height/padding jumps in `disclosure_group`.
+- **`hero.toast_region`:** Kept `toast_region` permanently mounted at full height with `animate: true` on each toast so surviving toasts FLIP-glide smoothly on push and dismiss without list jumps.
+- **`gallery/web.blood`:** Short-circuited `FrameKind.Idle` steps via a monotonic frame sequence in `bloodhero_interaction` so empty-space pointer moves skip Wasm projections, JS plane pulls, `TextDecoder`, WebGPU repaints, and DOM sync (`~0.008 ms/ev`), paired with leading/rAF `pointermove` coalescing and cached `DOMRect`.
 
 ## Fixed
 
-- **`hero.range_calendar`:** Moved `2pt` top and bottom week-row padding inside each day cell hit target, eliminating the dead hover gap and range preview flicker between week rows.
-- **`hero.pagination`:** Removed layout-sliding `transition` on dynamically keyed page buttons and reserved a dedicated `24pt` slot for `"…"` so page numbers never overlap during page changes.
-- **`hero.color_area`:** Stopped the bright horizontal saturation layer above the bottom rounded corners (`y_split`) and rendered the bottom strip with pre-darkened vertical gradients to pure black, eliminating dual-pass SDF corner rim bleed.
-- **`gallery/layers.blood`:** Removed the unintended modal blur scrim and misaligned `tray/frame` rectangle behind `Dropdown`, `Select`, `ComboBox`, and `Autocomplete` in the gallery `Overlays` view.
-- **`gallery/browser/bridge.js`:** Ordered viewport `size()` before `host.configure()` so persistent browser embeds keep their full viewport size without shrinking on navigation.
-- **`gallery/browser/atlas.js`:** Wrapped centered and RTL multiline text runs in `paintLines` instead of squishing them onto one line, while keeping `trimCap` single-line button labels on a single line.
+- **`gallery/web.blood`:** Preserved `pointer_focus` across programmatic `cmds.focus` on mouse-opened and mouse-closed overlays (and pointer-picked menu items in `PickerState.apply`), eliminating keyboard focus-ring leaks and restoring hover styling on focused dialog close/cancel buttons.
+- **`hero.calendar_with_year_picker`:** Kept arrow-key focus inside `body/days` and hid `<`/`>` header chevrons cleanly when the year grid is open.
+- **`hero.input_group`:** Fixed interior hover fills on `input_group` and clearable `search_field`, disabled hover silence on `color_picker`, closed `hover_card_controlled` overlay unmounting, light-mode outline `button_group` collapse with disabled buttons, `number_field` double-dimming and `caret_ink`, `card` `bordered: true` on all surfaces, `avatar` photo ring overlay, `drawer` bottom grabber padding, `slider` min focus ring, and RTL form/display alignment.
 
-## Public API Diff (`v0.1.4` → `v0.1.5`)
+## Public API Diff (`v0.1.5` → `v0.1.6`)
 
-No public API signature, struct, enum, or constant changes.
+### Breaking (2)
+
+- `hero.theme.Theme`: added required field `cursor_policy: CursorPolicy` (no default)
+- `hero.theme.Theme`: added required field `scroll_behavior: ScrollBehavior` (no default)
+
+### Added (7)
+
+- `hero.resolve_cursor` — `pub fn resolve_cursor<Msg>(scene: ui.Scene<Msg>, t: hero.theme.Theme) -> ui.PointerCursor`
+- `hero.theme.CursorPolicy` — `pub enum CursorPolicy`
+- `hero.theme.CursorPolicy.parse` — `pub fn CursorPolicy.parse(value: str) -> Option<CursorPolicy>`
+- `hero.theme.ScrollBehavior` — `pub enum ScrollBehavior`
+- `hero.theme.ScrollBehavior.parse` — `pub fn ScrollBehavior.parse(value: str) -> Option<ScrollBehavior>`
+- `hero.theme.ThemeBuilder.cursor_policy` — `pub fn ThemeBuilder.cursor_policy(mut b: ThemeBuilder, policy: CursorPolicy)`
+- `hero.theme.ThemeBuilder.scroll_behavior` — `pub fn ThemeBuilder.scroll_behavior(mut b: ThemeBuilder, behavior: ScrollBehavior)`
+
+### Changed (Non-Breaking) (4)
+
+- `hero.ColorArea`: added optional field `radius: Option<f32> = .None`
+- `hero.ListEvent`: variant `Scroll` added optional field `smooth: bool = false`
+- `hero.theme.ThemeDocument`: added optional field `cursor_policy: CursorPolicy = .Auto`
+- `hero.theme.ThemeDocument`: added optional field `scroll_behavior: ScrollBehavior = .Smooth`

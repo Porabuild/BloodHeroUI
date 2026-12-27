@@ -1,6 +1,6 @@
 Package {
     name: "hero.core"
-    version: "0.1.5"
+    version: "0.1.6"
     caps: []
     deps: [
         Dep { name: "color", source: .Blood }

@@ -1,5 +1,5 @@
 {
-  "version": "0.1.5",
+  "version": "0.1.6",
   "components": [
     {
       "name": "Alert",
@@ -905,7 +905,7 @@
           "file": "packages/components/collection.blood",
           "sig": "pub enum ListEvent",
           "doc": "Input passed to the owner, with source indices stable under filtering and sorting.",
-          "declaration": "pub enum ListEvent {\n    /// Attach keyboard focus feedback to one row or column header without selecting it.\n    Focus { index: u64, header: bool = false }\n    /// Activate a row in the source dataset.\n    Pick { index: u64 }\n    /// Rove focus to a row, bringing its rectangle into the viewport.\n    Navigate { index: u64, target: ui.Id, offset: f32, follow: bool = false }\n    /// Update the scroll position in points.\n    Scroll { offset: f32 }\n    /// Toggle sorting on a column.\n    Sort { column: u64 }\n}",
+          "declaration": "pub enum ListEvent {\n    /// Attach keyboard focus feedback to one row or column header without selecting it.\n    Focus { index: u64, header: bool = false }\n    /// Activate a row in the source dataset.\n    Pick { index: u64 }\n    /// Rove focus to a row, bringing its rectangle into the viewport.\n    Navigate { index: u64, target: ui.Id, offset: f32, follow: bool = false }\n    /// Update the scroll position in points.\n    Scroll { offset: f32, smooth: bool = false }\n    /// Toggle sorting on a column.\n    Sort { column: u64 }\n}",
           "methods": []
         },
         {
@@ -3628,7 +3628,7 @@
           "file": "packages/components/collection.blood",
           "sig": "pub enum ListEvent",
           "doc": "Input passed to the owner, with source indices stable under filtering and sorting.",
-          "declaration": "pub enum ListEvent {\n    /// Attach keyboard focus feedback to one row or column header without selecting it.\n    Focus { index: u64, header: bool = false }\n    /// Activate a row in the source dataset.\n    Pick { index: u64 }\n    /// Rove focus to a row, bringing its rectangle into the viewport.\n    Navigate { index: u64, target: ui.Id, offset: f32, follow: bool = false }\n    /// Update the scroll position in points.\n    Scroll { offset: f32 }\n    /// Toggle sorting on a column.\n    Sort { column: u64 }\n}",
+          "declaration": "pub enum ListEvent {\n    /// Attach keyboard focus feedback to one row or column header without selecting it.\n    Focus { index: u64, header: bool = false }\n    /// Activate a row in the source dataset.\n    Pick { index: u64 }\n    /// Rove focus to a row, bringing its rectangle into the viewport.\n    Navigate { index: u64, target: ui.Id, offset: f32, follow: bool = false }\n    /// Update the scroll position in points.\n    Scroll { offset: f32, smooth: bool = false }\n    /// Toggle sorting on a column.\n    Sort { column: u64 }\n}",
           "methods": []
         },
         {
@@ -5013,7 +5013,7 @@
           "file": "packages/components/collection.blood",
           "sig": "pub enum ListEvent",
           "doc": "Input passed to the owner, with source indices stable under filtering and sorting.",
-          "declaration": "pub enum ListEvent {\n    /// Attach keyboard focus feedback to one row or column header without selecting it.\n    Focus { index: u64, header: bool = false }\n    /// Activate a row in the source dataset.\n    Pick { index: u64 }\n    /// Rove focus to a row, bringing its rectangle into the viewport.\n    Navigate { index: u64, target: ui.Id, offset: f32, follow: bool = false }\n    /// Update the scroll position in points.\n    Scroll { offset: f32 }\n    /// Toggle sorting on a column.\n    Sort { column: u64 }\n}",
+          "declaration": "pub enum ListEvent {\n    /// Attach keyboard focus feedback to one row or column header without selecting it.\n    Focus { index: u64, header: bool = false }\n    /// Activate a row in the source dataset.\n    Pick { index: u64 }\n    /// Rove focus to a row, bringing its rectangle into the viewport.\n    Navigate { index: u64, target: ui.Id, offset: f32, follow: bool = false }\n    /// Update the scroll position in points.\n    Scroll { offset: f32, smooth: bool = false }\n    /// Toggle sorting on a column.\n    Sort { column: u64 }\n}",
           "methods": []
         },
         {
@@ -5362,7 +5362,7 @@
           "file": "packages/components/collection.blood",
           "sig": "pub enum ListEvent",
           "doc": "Input passed to the owner, with source indices stable under filtering and sorting.",
-          "declaration": "pub enum ListEvent {\n    /// Attach keyboard focus feedback to one row or column header without selecting it.\n    Focus { index: u64, header: bool = false }\n    /// Activate a row in the source dataset.\n    Pick { index: u64 }\n    /// Rove focus to a row, bringing its rectangle into the viewport.\n    Navigate { index: u64, target: ui.Id, offset: f32, follow: bool = false }\n    /// Update the scroll position in points.\n    Scroll { offset: f32 }\n    /// Toggle sorting on a column.\n    Sort { column: u64 }\n}",
+          "declaration": "pub enum ListEvent {\n    /// Attach keyboard focus feedback to one row or column header without selecting it.\n    Focus { index: u64, header: bool = false }\n    /// Activate a row in the source dataset.\n    Pick { index: u64 }\n    /// Rove focus to a row, bringing its rectangle into the viewport.\n    Navigate { index: u64, target: ui.Id, offset: f32, follow: bool = false }\n    /// Update the scroll position in points.\n    Scroll { offset: f32, smooth: bool = false }\n    /// Toggle sorting on a column.\n    Sort { column: u64 }\n}",
           "methods": []
         },
         {
@@ -5710,7 +5710,7 @@
           "file": "packages/components/collection.blood",
           "sig": "pub enum ListEvent",
           "doc": "Input passed to the owner, with source indices stable under filtering and sorting.",
-          "declaration": "pub enum ListEvent {\n    /// Attach keyboard focus feedback to one row or column header without selecting it.\n    Focus { index: u64, header: bool = false }\n    /// Activate a row in the source dataset.\n    Pick { index: u64 }\n    /// Rove focus to a row, bringing its rectangle into the viewport.\n    Navigate { index: u64, target: ui.Id, offset: f32, follow: bool = false }\n    /// Update the scroll position in points.\n    Scroll { offset: f32 }\n    /// Toggle sorting on a column.\n    Sort { column: u64 }\n}",
+          "declaration": "pub enum ListEvent {\n    /// Attach keyboard focus feedback to one row or column header without selecting it.\n    Focus { index: u64, header: bool = false }\n    /// Activate a row in the source dataset.\n    Pick { index: u64 }\n    /// Rove focus to a row, bringing its rectangle into the viewport.\n    Navigate { index: u64, target: ui.Id, offset: f32, follow: bool = false }\n    /// Update the scroll position in points.\n    Scroll { offset: f32, smooth: bool = false }\n    /// Toggle sorting on a column.\n    Sort { column: u64 }\n}",
           "methods": []
         },
         {
@@ -6133,7 +6133,7 @@
           "file": "packages/components/collection.blood",
           "sig": "pub enum ListEvent",
           "doc": "Input passed to the owner, with source indices stable under filtering and sorting.",
-          "declaration": "pub enum ListEvent {\n    /// Attach keyboard focus feedback to one row or column header without selecting it.\n    Focus { index: u64, header: bool = false }\n    /// Activate a row in the source dataset.\n    Pick { index: u64 }\n    /// Rove focus to a row, bringing its rectangle into the viewport.\n    Navigate { index: u64, target: ui.Id, offset: f32, follow: bool = false }\n    /// Update the scroll position in points.\n    Scroll { offset: f32 }\n    /// Toggle sorting on a column.\n    Sort { column: u64 }\n}",
+          "declaration": "pub enum ListEvent {\n    /// Attach keyboard focus feedback to one row or column header without selecting it.\n    Focus { index: u64, header: bool = false }\n    /// Activate a row in the source dataset.\n    Pick { index: u64 }\n    /// Rove focus to a row, bringing its rectangle into the viewport.\n    Navigate { index: u64, target: ui.Id, offset: f32, follow: bool = false }\n    /// Update the scroll position in points.\n    Scroll { offset: f32, smooth: bool = false }\n    /// Toggle sorting on a column.\n    Sort { column: u64 }\n}",
           "methods": []
         },
         {
@@ -6700,7 +6700,7 @@
           "file": "packages/components/collection.blood",
           "sig": "pub enum ListEvent",
           "doc": "Input passed to the owner, with source indices stable under filtering and sorting.",
-          "declaration": "pub enum ListEvent {\n    /// Attach keyboard focus feedback to one row or column header without selecting it.\n    Focus { index: u64, header: bool = false }\n    /// Activate a row in the source dataset.\n    Pick { index: u64 }\n    /// Rove focus to a row, bringing its rectangle into the viewport.\n    Navigate { index: u64, target: ui.Id, offset: f32, follow: bool = false }\n    /// Update the scroll position in points.\n    Scroll { offset: f32 }\n    /// Toggle sorting on a column.\n    Sort { column: u64 }\n}",
+          "declaration": "pub enum ListEvent {\n    /// Attach keyboard focus feedback to one row or column header without selecting it.\n    Focus { index: u64, header: bool = false }\n    /// Activate a row in the source dataset.\n    Pick { index: u64 }\n    /// Rove focus to a row, bringing its rectangle into the viewport.\n    Navigate { index: u64, target: ui.Id, offset: f32, follow: bool = false }\n    /// Update the scroll position in points.\n    Scroll { offset: f32, smooth: bool = false }\n    /// Toggle sorting on a column.\n    Sort { column: u64 }\n}",
           "methods": []
         },
         {
@@ -7096,7 +7096,7 @@
           "file": "packages/components/colors/area.blood",
           "sig": "pub struct ColorArea",
           "doc": "Saturation and brightness plane geometry.",
-          "declaration": "pub struct ColorArea {\n    /// Width in logical points, default 224.\n    pub width: f32 = 224.0\n    /// Height in logical points, default 224.\n    pub height: f32 = 224.0\n    /// Disable drag and keyboard actions, off by default.\n    pub disabled: bool = false\n}",
+          "declaration": "pub struct ColorArea {\n    /// Width in logical points, default 224.\n    pub width: f32 = 224.0\n    /// Height in logical points, default 224.\n    pub height: f32 = 224.0\n    /// Optional corner radius override in points. Defaults to `t.capped(t.radius * 2.0)`.\n    pub radius: Option<f32> = .None\n    /// Disable drag and keyboard actions, off by default.\n    pub disabled: bool = false\n}",
           "methods": []
         }
       ],
