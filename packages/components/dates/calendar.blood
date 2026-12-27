@@ -130,7 +130,7 @@ priv fn calendar_grid<Msg: std.Storable>(
     let rtl = v.rtl()
     v.col(key, ui.Box { w: .Fixed(pitch * 7.0), gap: 0.0 }) { mut v =>
         let root = v.scope_id()
-        v.row("header", ui.Box { h: .Fixed(32.0), align: .Center, justify: .SpaceBetween }) { mut v =>
+        v.row("header", ui.Box { h: .Fixed(40.0), pad: ui.Insets { left: 2.0, right: 2.0, bottom: 16.0 }, align: .Center, justify: .SpaceBetween }) { mut v =>
             calendar_page(mut v, "previous", false, nav, t, spec, send)
             caption(mut v, "month", "${std.time.month_long(day.month)} ${day.year}", t.foreground, t.font_sm, ui.FACE_MEDIUM)
             v.describe_heading()
@@ -158,7 +158,7 @@ priv fn calendar_grid<Msg: std.Storable>(
         let active_day = v.style(cap_label_style(t.accent_foreground, t.font_sm, ui.FACE_SEMIBOLD))
         let tinted_day = v.style(cap_label_style(t.soft_foreground(.Accent), t.font_sm, ui.FACE_MEDIUM))
         let header = v.style(ui.Style { text_align: .Some(.Center), ..cap_label_style(t.muted, t.font_xs, ui.FACE_MEDIUM) })
-        v.row("weekdays", ui.Box { h: .Fixed(24.0), align: .Center }) { mut v =>
+        v.row("weekdays", ui.Box { h: .Fixed(24.0), pad: ui.Insets { bottom: 8.0 }, align: .Center }) { mut v =>
             for col in 0..7 {
                 v.row_ix(col, ui.Box { w: .Fixed(pitch), h: .Fill, align: .Center }) { mut v =>
                     v.text_box("weekday", labels[(col + first) % 7], .Fill, .Hug, header)
@@ -166,8 +166,9 @@ priv fn calendar_grid<Msg: std.Storable>(
             }
         }
         for week in 0..weeks {
-            let top_pad: f32 = if week == 0 { 4.0 } else if range_mode { 2.0 } else { 0.0 }
-            v.row_ix(week, ui.Box { h: .Fixed(pitch + top_pad), pad: ui.Insets { top: top_pad } }) { mut v =>
+            let top_pad: f32 = if range_mode { if week == 0 { 6.0 } else { 2.0 } } else if week == 0 { 4.0 } else { 0.0 }
+            let bot_pad: f32 = if range_mode { 2.0 } else { 0.0 }
+            v.row_ix(week, ui.Box { h: .Fixed(pitch + top_pad + bot_pad), pad: ui.Insets { top: top_pad, bottom: bot_pad } }) { mut v =>
                 for col in 0..7 {
                     let index = week * 7 + col
                     let .Some(d) = grid.cell(index) else { v.row_ix(col, ui.Box { w: .Fixed(pitch), h: .Fill }) { mut _v => () }

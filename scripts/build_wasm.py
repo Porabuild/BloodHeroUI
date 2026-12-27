@@ -39,10 +39,20 @@ def replace(src, needle, replacement):
 def adapt_window(src):
     src = replace(
         src,
+        "      const flags = d.getUint8(A11Y.flags)",
+        """      const flags = d.getUint8(A11Y.flags)
+      const reserved = d.getUint16(A11Y.reserved, true)
+      const padWord = d.getUint32(A11Y.pad, true)""",
+    )
+    src = replace(
+        src,
         "        overlay: !!(flags & CTRL_OVERLAY),",
-        """        passive: !!(d.getUint16(A11Y.reserved, true) & 2),
+        """        passive: !!(reserved & 2),
         invalid: !!(flags & 64),
-        multiline: !!(d.getUint16(A11Y.reserved, true) & 1),
+        multiline: !!(reserved & 1),
+        textAlign: (reserved >>> 2) & 3,
+        hiddenInk: !!(reserved & 16),
+        pad: (reserved & 32) ? [padWord & 255, (padWord >>> 8) & 255, (padWord >>> 16) & 255, (padWord >>> 24) & 255] : null,
         overlay: !!(flags & CTRL_OVERLAY),""",
     )
     src = replace(
@@ -212,6 +222,12 @@ const keyCode = key => Object.hasOwn(navCodes, key) ? navCodes[key] : key === 'E
         "        if (input) b.syncEditor(c, frame)",
         """        if (input) {
           b.placeholder = c.name
+          const align = c.textAlign === 1 ? 'center' : c.textAlign === 2 ? 'right' : 'left'
+          if (b.style.textAlign !== align) b.style.textAlign = align
+          const pad = c.pad ? `${c.pad[0]}px ${c.pad[1]}px ${c.pad[2]}px ${c.pad[3]}px` : ''
+          if (b._bloodPad !== pad) { b._bloodPad = pad; b.style.padding = pad }
+          if (c.hiddenInk) { if (!b.dataset.hiddenInk) b.dataset.hiddenInk = '1' }
+          else if (b.dataset.hiddenInk) delete b.dataset.hiddenInk
           b.syncEditor(c, frame)
         }
         if (!input && (c.flags & 8) && c.value === 'Busy') b.setAttribute('aria-busy','true')

@@ -166,8 +166,8 @@ priv fn date_control<Msg: std.Storable>(
     let viewport = ui.Size { w: v.width(), h: v.height() }
     let a = spec.anchor ?? ui.Rect.new(0.0, caption, 0.0, h)
     let weeks = calendar_weeks(s.nav, spec.calendar.fixed_weeks).to_f32()
-    let chrome: f32 = 60.0 + 2.0 * t.border_width + 24.0
-    let row_gap: f32 = if range { 2.0 } else { 0.0 }
+    let chrome: f32 = 68.0 + (if range { 4.0 } else { 0.0 }) + 2.0 * t.border_width + 24.0
+    let row_gap: f32 = if range { 4.0 } else { 0.0 }
     let available = (viewport.h - h - caption - chrome - 16.0) / weeks - row_gap
     let pitch = std.f32.clamp(std.f32.min(spec.calendar.cell, std.f32.min((viewport.w - 40.0) / 7.0, available)), 24.0, 64.0)
     let w = 7.0 * pitch + 24.0

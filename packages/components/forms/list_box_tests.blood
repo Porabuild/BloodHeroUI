@@ -184,3 +184,69 @@ test "table header headings align with body cells for fill and fixed columns" {
         assert (head.x - cell.x).abs() < 0.5
     }
 }
+
+test "compact tile table columns align and leave wide-font room for the status pill" {
+    let rows: Vec<Item> = [
+        Item { key: "tony", label: "Tony Reichert", cells: ["CEO", "Active"], status: .Some(.Success) }
+        Item { key: "zoey", label: "Zoey Lang", cells: ["Tech Lead", "Paused"], status: .Some(.Warning) }
+        Item { key: "jane", label: "Jane Fisher", cells: ["Designer", "Vacation"], status: .Some(.Danger) }
+    ]
+    let cols: Vec<TableColumn> = [
+        TableColumn { title: "Name", width: .Fixed(126.0) }
+        TableColumn { title: "Role", width: .Fixed(92.0) }
+        TableColumn { title: "Status" }
+    ]
+    let h = hero.scene.Harness.open<FixedTableTest, ListEvent>(
+        FixedTableTest { data: Collection.new(move rows, .Single), theme: hero.theme.Theme.dark(), columns: move cols },
+        340.0, 200.0, true
+    )
+    h.redraw()
+    for col in 0..3 {
+        let .Some(head) = h.find("list/head/#$col/heading") else { assert false
+            return }
+        let path = if col == 2 { "list/surface/body/rows/#2/#$col/status" } else { "list/surface/body/rows/#2/#$col/value" }
+        let .Some(cell) = h.find(path) else { assert false
+            return }
+        assert (head.x - cell.x).abs() < 0.5
+    }
+    let .Some(c0) = h.find("list/surface/body/rows/#0/#0") else { assert false
+        return }
+    let .Some(c1) = h.find("list/surface/body/rows/#1/#1") else { assert false
+        return }
+    let .Some(c2) = h.find("list/surface/body/rows/#2/#2") else { assert false
+        return }
+    let .Some(pill) = h.find("list/surface/body/rows/#2/#2/status") else { assert false
+        return }
+    let .Some(val) = h.find("list/surface/body/rows/#2/#2/status/value") else { assert false
+        return }
+    // Cell padding is 12 pt each side (24 pt); status pill adds 6 pt each side (12 pt).
+    // Budget leaves >= 102 pt for Name, >= 68 pt for Role, and >= 80 pt pill / >= 68 pt text for Status.
+    assert (c0.w - 126.0).abs() < 0.5
+    assert (c1.w - 92.0).abs() < 0.5
+    assert c2.w >= 103.5
+    let status_content = c2.w - 24.0
+    assert status_content >= 79.5
+    assert val.w > 0.0 && pill.w <= status_content - 4.0
+    assert (pill.w - (val.w + 12.0)).abs() < 0.5
+    if h.scene.slab.shown.find(hero.scene.id("list/surface/body/rows/#2/#2/status/value")) is .Some(i) {
+        assert h.scene.slab.shown.style[i].font.face == ui.FACE_MEDIUM
+    } else { assert false }
+    // Focused header and focused row keep 0pt column alignment and Status pill room.
+    h.input(.Focus(hero.scene.id("list/head/#2")))
+    let _ = h.frame(8333333)
+    let .Some(fhead) = h.find("list/head/#2/cell/heading") else { assert false
+        return }
+    let .Some(fpill) = h.find("list/surface/body/rows/#2/#2/status") else { assert false
+        return }
+    assert (fhead.x - fpill.x).abs() < 0.5
+    h.input(.Focus(hero.scene.id("list/surface/body/rows/#2")))
+    let _ = h.frame(8333333)
+    let .Some(rhead) = h.find("list/head/#2/cell/heading") else { assert false
+        return }
+    let .Some(rc2) = h.find("list/surface/body/rows/#2/line/#2") else { assert false
+        return }
+    let .Some(rpill) = h.find("list/surface/body/rows/#2/line/#2/status") else { assert false
+        return }
+    assert (rhead.x - rpill.x).abs() < 0.5
+    assert (rc2.w - c2.w).abs() < 0.5
+}

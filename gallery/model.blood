@@ -286,7 +286,7 @@ priv fn initialize_skin(name: str, dark: bool, preset: hero.theme.Preset) -> Mod
         number: hero.NumberFieldState { value: if tile { 1024.0 } else { 3.0 } }
         errors: hero.core.ValidationErrors.new(), inbox: inbox(tile), people: table_data()
         columns: if tile {
-            [hero.TableColumn { title: "Name", width: .Fixed(124.0) }, hero.TableColumn { title: "Role" }, hero.TableColumn { title: "Status" }]
+            [hero.TableColumn { title: "Name", width: .Fixed(126.0) }, hero.TableColumn { title: "Role", width: .Fixed(92.0) }, hero.TableColumn { title: "Status" }]
         } else {
             [hero.TableColumn { title: "Name" }, hero.TableColumn { title: "Role" }, hero.TableColumn { title: "Status" }]
         }

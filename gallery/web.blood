@@ -41,6 +41,7 @@ pub fn step_surface(
         h.wakeup = .Now
     }
     project_notes(mut s, mut h)
+    project_field_styles(mut s)
     project_labels(mut s, mut h)
     ui.web.write_header(h, mut header)
 }
@@ -76,6 +77,56 @@ priv fn project_notes(mut s: State, mut frame: ui.web.FrameHeader) {
     }
     frame.controls = s.surface.controls.len().to_u32()
     frame.runs = s.surface.runs.len().to_u32()
+}
+
+priv fn clamp_px(v: f32) -> u32 {
+    if !std.f32.is_finite(v) || !(v > 0.0) { return 0u32 }
+    if v >= 255.0 { return 255u32 }
+    (v + 0.5).to_u32()
+}
+
+// ui.web 0.0.23 strips single-line TextField runs so HTML inputs paint editable text,
+// but A11yNode omits Style.text_align, Style.pad and clear ink. Carry those resolved
+// fields in reserved bits 2..5 and pad (CSS TRBL u8 bytes) for every projected editor.
+priv fn project_field_styles(mut s: State) {
+    let fields = s.surface.win.slab.v.fields
+    if fields.is_empty() || s.surface.controls.is_empty() { return }
+    let decl = s.surface.win.slab.v.decl
+    let shown = s.surface.win.slab.shown
+    let field_role = ui.engine.Role.TextField.raw()
+    for ci in 0..s.surface.controls.len() {
+        let ctrl = s.surface.controls[ci]
+        if ctrl.role != field_role { continue }
+        for field in fields {
+            if field.id.bits != ctrl.id { continue }
+            let node = field.node.to_u64()
+            if node >= shown.style.len() || node >= decl.font.len() || node >= shown.id.len() || shown.id[node] != field.id { break }
+            let st = shown.style[node]
+            let al = match st.text_align {
+                .Some(a) => a
+                .None => decl.font[node].align
+            }
+            let align_bits: u16 = match al {
+                .Left => 0u16
+                .Center => 1u16
+                .Right => 2u16
+            }
+            let hidden_bit: u16 = if st.color is .Some(c) && c.a <= 0.0 { 16u16 } else { 0u16 }
+            let pad_bit: u16 = if st.pad.specified { 32u16 } else { 0u16 }
+            ctrl.reserved = (ctrl.reserved & 3u16) | (align_bits << 2u16) | hidden_bit | pad_bit
+            if st.pad.specified {
+                let top = clamp_px(st.pad.top)
+                let right = clamp_px(st.pad.right)
+                let bottom = clamp_px(st.pad.bottom)
+                let left = clamp_px(st.pad.left)
+                ctrl.pad = top | (right << 8u32) | (bottom << 16u32) | (left << 24u32)
+            } else {
+                ctrl.pad = 0u32
+            }
+            s.surface.controls[ci] = ctrl
+            break
+        }
+    }
 }
 
 // ui.web projects interactive hit targets. Keep the static semantic text
@@ -114,7 +165,7 @@ pub fn edit_surface(
             if s.model.disabled || s.surface.win.focused().bits != id || route.text_rev != basis ||
                 data.len() > ui.web.MAX_EDIT_BYTES { return false }
             let admitted = for node in s.surface.controls {
-                if node.id == id && node.reserved == 1u16 && (node.flags & ui.DISABLED) == 0 { break true }
+                if node.id == id && (node.reserved & 1u16) != 0u16 && (node.flags & ui.DISABLED) == 0 { break true }
             } else { false }
             if !admitted { return false }
             let op: ui.FieldOperation = match command {

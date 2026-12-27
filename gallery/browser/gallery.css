@@ -25,7 +25,6 @@ a { color:color-mix(in srgb, var(--accent), var(--fg) 32%) }
 :is(#access,#access-overlay) :is(input,textarea):focus-visible { outline:2px solid var(--accent); outline-offset:2px }
 :is(#access,#access-overlay) textarea { resize:none; padding-block:10px; white-space:pre-wrap }
 :is(#access,#access-overlay) input::placeholder, textarea::placeholder { color:var(--subtle) }
-:is(#access,#access-overlay) input[aria-label="One-time code"] { color:transparent; caret-color:transparent }
-:is(#access,#access-overlay) input[aria-label="One-time code"]::placeholder { color:transparent }
-:is(#access,#access-overlay) input:is([aria-label="Your name"][data-icon="true"],[aria-label="Display name with icon"],[aria-label="Type to search"],[aria-label="Your email"],[aria-label="Color"],[aria-label="Hex color"]) { padding-left:38px }
+:is(#access,#access-overlay) :is(input,textarea)[data-hidden-ink="1"] { color:transparent; caret-color:transparent }
+:is(#access,#access-overlay) :is(input,textarea)[data-hidden-ink="1"]::placeholder { color:transparent }
 #semantics { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; pointer-events: none }

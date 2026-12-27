@@ -21,7 +21,7 @@ priv fn status_styles<Msg>(mut v: ui.View<Msg>, role: hero.core.Color, t: hero.t
     let fill = for_blend(t.soft(role, false), t.surface)
     StatusStyles {
         fill: v.style(rounded(fill))
-        label: v.style(cap_label_style(t.soft_foreground(role), t.font_xs, ui.FACE_SEMIBOLD))
+        label: v.style(cap_label_style(t.soft_foreground(role), t.font_xs, ui.FACE_MEDIUM))
     }
 }
 
