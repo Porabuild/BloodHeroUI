@@ -308,7 +308,7 @@ def main() -> int:
     parser.add_argument("--accent", default="blood-red", help="Accent preset (default: blood-red)")
     parser.add_argument("--jobs", type=int, default=4, help="Parallel capture/diff workers (default: 4)")
     parser.add_argument("--ref-dir", type=pathlib.Path, help="Optional reference directory for parallel ui-diff")
-    parser.add_argument("--wasm", type=pathlib.Path, help="Optional wasm32-web dir for exhaustive 74-component + child-item hover/press/60FPS motion audit")
+    parser.add_argument("--wasm", type=pathlib.Path, help="Optional wasm32-web dir for exhaustive 80-component + child-item hover/press/60FPS motion audit")
     args = parser.parse_args()
 
     t_start = time.monotonic()
@@ -436,7 +436,7 @@ def main() -> int:
         with concurrent.futures.ThreadPoolExecutor(max_workers=workers) as pool:
             diff_results = list(pool.map(run_diff, pairs))
 
-    # Optional exhaustive 74-component + child-item hover/press/disabled/60FPS motion audit via Wasm.
+    # Optional exhaustive 80-component + child-item hover/press/disabled/60FPS motion audit via Wasm.
     states_motion: dict[str, object] | None = None
     if args.wasm:
         sm_report = out / "states-motion.json"

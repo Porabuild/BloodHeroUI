@@ -10,7 +10,7 @@ from pathlib import Path
 
 from compare_captures import compare
 from PIL import Image, ImageChops, ImageStat
-from scenes import SCENES
+from scenes import CATALOG, SCENES
 
 SIZES = {
     "shell": (1200, 800),
@@ -22,6 +22,15 @@ SIZES = {
 
 def group(name):
     return name.split(":")[0] if ":" in name else "shell"
+
+
+# A still taken on the first frame would catch a chart before its marks grow in.
+CHARTS = {entry["slug"] for entry in CATALOG if entry["group"] == "charts"}
+
+
+def is_chart(scene):
+    slug = scene.rpartition(":")[2]
+    return scene == "charts" or slug.partition("-")[0] in CHARTS
 
 
 def filename(scene, theme):
@@ -46,6 +55,8 @@ def render(binary, directory, scene, theme, scale=1, rune=False, accent="default
         cmd += ["--settle"]
     else:
         cmd += ["--accent", accent, "--trace", str(png.with_suffix(".json"))]
+        if is_chart(scene):
+            cmd += ["--motion", "instant"]
     run = subprocess.run(
         cmd + ["--snap", str(png)], capture_output=True, check=False, timeout=60
     )
@@ -136,6 +147,14 @@ def run(args):
         raise ValueError(
             f"Scene order or membership mismatch: {set(actual) ^ set(SCENES)}"
         )
+    # Components added after the RuneHeroUI port have nothing to compare against.
+    paired = set(SCENES)
+    if args.reference_bin:
+        paired = set(
+            subprocess.check_output(
+                [str(args.reference_bin.resolve()), "--list-scenes"], text=True, timeout=60
+            ).splitlines()
+        )
     chosen = args.scene or [
         s for s in SCENES if args.mode == "all" or group(s) == args.mode.rstrip("s")
     ]
@@ -151,8 +170,8 @@ def run(args):
             expected = tuple(args.scale * d for d in SIZES[group(name)])
             if im.size != expected:
                 raise ValueError(f"{p} has size {im.size}, expected {expected}")
-        ref = reference / p.name if reference else None
-        if args.reference_bin and not ref.exists():
+        ref = reference / p.name if reference and name in paired else None
+        if args.reference_bin and ref and not ref.exists():
             render(
                 args.reference_bin.resolve(), reference, name, theme, args.scale, True
             )
@@ -186,12 +205,14 @@ def run(args):
         if not group_rows:
             continue
         stats = {"captures": len(group_rows)}
-        if reference:
+        compared = [r for r in group_rows if "mae" in r]
+        if compared:
             for field in ("mae", "foreground_mae", "mask_iou"):
                 stats["median_" + field] = round(
-                    statistics.median(r[field] for r in group_rows), 4
+                    statistics.median(r[field] for r in compared), 4
                 )
-            stats["identical"] = sum(r["identical"] for r in group_rows)
+            stats["identical"] = sum(r["identical"] for r in compared)
+            stats["paired"] = len(compared)
         report["groups"][kind] = stats
         print(kind, stats)
     (out / "report.json").write_text(json.dumps(report, indent=2) + "\n")

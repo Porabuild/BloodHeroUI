@@ -33,6 +33,10 @@ PR_SCENES = (
     "focused:colorarea",
     "focused:toast",
     "focused:table",
+    "focused:areachart",
+    "focused:barchart",
+    "focused:donutchart",
+    "state:linechart-inspect",
     "state:colorpicker-open",
 )
 

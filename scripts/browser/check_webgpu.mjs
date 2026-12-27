@@ -132,6 +132,13 @@ async function verify(browser, base, scale) {
     r>=145 && r<200 && Math.abs(r-g)<12 && Math.abs(g-b)<12);
   console.log("Frosted backdrop",scale,gray);
   assert.ok(gray > 85000,"Inconsistent linear backdrop");
+  // Chart areas are the only triangles. A renderer that skips that plane leaves lines over a bare page.
+  await page.setViewportSize({width:726,height:420});
+  await visit("component=areachart&theme=light");
+  const area = await capture(page,"areachart",scale);
+  const wash = count(area,scale,[60,120,700,300],(r,g,b)=>r>225 && r<250 && g>200 && g<232 && b>190 && b<235 && r-g>8);
+  console.log("Chart area",scale,wash);
+  assert.ok(wash > 30000,"The chart area did not paint: "+wash);
   await page.close();
 }
 
@@ -182,7 +189,7 @@ async function catalogSweep(browser, base, scale, scenes) {
     if (captures % 50 === 0) console.log(scale+"x",captures,"visible frames",scene);
   }
   await page.close();
-  assert.equal(captures,384);
+  assert.equal(captures,scenes.length*2);
   console.log(scale+"x",captures,"visible browser frames across all scenes");
 }
 
@@ -194,7 +201,7 @@ try {
   for (const scale of [1,2]) await verify(browser,base,scale);
   if (process.argv[4]) {
     const {scenes} = JSON.parse(await readFile(process.argv[4],"utf8"));
-    assert.equal(new Set(scenes).size,192);
+    assert.equal(new Set(scenes).size,207);
     for (const scale of [1,2]) await catalogSweep(browser,base,scale,scenes);
   }
   assert.deepEqual(errors,[]);
