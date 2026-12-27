@@ -13,14 +13,18 @@ priv fn demo_calendar_year_picker(s: Model, mut v: ui.View<Msg>) {
     let spec = hero.CalendarYearPicker { current_year: .Some(s.today.date().year), disabled: s.disabled }
     if is_tile(s) {
         v.col("grid", center(6.0)) { mut v =>
-            hero.calendar_year_picker(mut v, "years", s.year_grid, .Some(s.nav.focused.date().year), t, spec) { e => .YearGrid { event: e } }
+            hero.card(mut v, "frame", t, hero.Card { width: .Hug, padding: 12.0, gap: 0.0 }) { mut v =>
+                hero.calendar_year_picker(mut v, "years", s.year_grid, .Some(s.nav.focused.date().year), t, spec) { e => .YearGrid { event: e } }
+            }
             note(mut v, "choice", "Selected year ${s.nav.focused.date().year}", t)
         }
         return
     }
-    v.row("pair", line(28.0)) { mut v =>
+    v.row("pair", ui.Box { w: .Hug, gap: 28.0, align: .Start }) { mut v =>
         v.col("grid", center(6.0)) { mut v =>
-            hero.calendar_year_picker(mut v, "years", s.year_grid, .Some(s.nav.focused.date().year), t, spec) { e => .YearGrid { event: e } }
+            hero.card(mut v, "frame", t, hero.Card { width: .Hug, padding: 12.0, gap: 0.0 }) { mut v =>
+                hero.calendar_year_picker(mut v, "years", s.year_grid, .Some(s.nav.focused.date().year), t, spec) { e => .YearGrid { event: e } }
+            }
             note(mut v, "choice", "Year ${s.nav.focused.date().year}", t)
         }
         v.col("integrated", center(6.0)) { mut v =>

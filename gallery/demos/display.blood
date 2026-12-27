@@ -5,16 +5,30 @@ priv fn demo_alert(s: Model, mut v: ui.View<Msg>) {
     let t = s.theme
     if is_tile(s) {
         v.col("container", stack(560.0, 0.0)) { mut v =>
-            let alert = hero.Alert { title: "New features available", radius: 24.0, description: "Check out our latest updates including dark mode support and improved accessibility features." }
+            let alert = hero.Alert { title: "New features available", description: "Check out our latest updates including dark mode support and improved accessibility features." }
             hero.alert(mut v, "alert", t, alert, .None)
         }
     } else {
-        v.col("alerts", stack(500.0, 10.0)) { mut v =>
-            if !s.flags[16] {
-                hero.alert(mut v, "default", t, hero.Alert { title: "Default Alert", description: "Use the close action to dismiss this notice." }, .Some(.Flag(16)))
-            } else { hero.button(mut v, "reset", "Restore alert", t, hero.Button { variant: .Secondary }, .Flag(16)) }
-            hero.alert(mut v, "success", t, hero.Alert { title: "Success Alert", description: "All changes have been saved.", color: .Success }, .None)
-            hero.alert(mut v, "danger", t, hero.Alert { title: "Danger Alert", description: "Review the highlighted fields before submitting.", color: .Danger }, .None)
+        v.row("alerts", ui.Box { w: .Hug, gap: 12.0, align: .Start }) { mut v =>
+            v.col("left", stack(332.0, 10.0)) { mut v =>
+                if !s.flags[16] {
+                    hero.alert(mut v, "default", t, hero.Alert { title: "Default Alert", description: "Use the close action to dismiss this notice." }, .Some(.Flag(16)))
+                } else { hero.button(mut v, "reset", "Restore alert", t, hero.Button { variant: .Secondary }, .Flag(16)) }
+                v.col("accent-card", stack(332.0, 6.0)) { mut v =>
+                    hero.alert(mut v, "accent", t, hero.Alert { title: "Update available", description: "BloodHeroUI v0.1.3 is ready.", color: .Accent }, .None)
+                    v.row("actions", ui.Box { justify: .End }) { mut v =>
+                        hero.button(mut v, "upgrade", "Review changes", t, hero.Button { size: .Sm, variant: .Secondary }, .Click("Review changes"))
+                    }
+                }
+                hero.alert(mut v, "warning", t, hero.Alert { title: "Storage almost full", description: "You have used 92% of your quota.", color: .Warning }, .None)
+            }
+            v.col("right", stack(332.0, 10.0)) { mut v =>
+                if !s.flags[17] {
+                    hero.alert(mut v, "success", t, hero.Alert { title: "All changes saved", color: .Success }, .Some(.Flag(17)))
+                } else { hero.button(mut v, "restore-success", "Restore success alert", t, hero.Button { variant: .Secondary }, .Flag(17)) }
+                hero.alert(mut v, "danger", t, hero.Alert { title: "Unable to submit", description: "• Name is required\n• Email address is invalid", color: .Danger }, .None)
+                hero.alert(mut v, "loading", t, hero.Alert { title: "Syncing workspace…", description: "Applying updated theme tokens.", icon: .Some(.LoaderCircle) }, .None)
+            }
         }
     }
 }
@@ -130,18 +144,33 @@ priv fn demo_scroll_shadow(s: Model, mut v: ui.View<Msg>) {
 
 priv fn demo_separator(s: Model, mut v: ui.View<Msg>) {
     let t = s.theme
-    v.col("lines", stack(if is_tile(s) { 44.0 } else { 330.0 }, 12.0)) { mut v =>
-        hero.text(mut v, "first", if is_tile(s) { "Above" } else { "Default" }, t, hero.Text {})
-        hero.separator(mut v, "divider", .Horizontal, t)
-        hero.text(mut v, "last", if is_tile(s) { "Below" } else { "Secondary" }, t, hero.Text {})
-        if !is_tile(s) {
-            v.row("horizontal", ui.Box { h: .Fixed(28.0), gap: 14.0, align: .Center }) { mut v =>
-                hero.text(mut v, "a", "Left", t, hero.Text {})
-                hero.separator(mut v, "x", .Vertical, t)
-                hero.text(mut v, "b", "Center", t, hero.Text {})
-                hero.separator(mut v, "y", .Vertical, t)
-                hero.text(mut v, "c", "Right", t, hero.Text {})
+    if is_tile(s) {
+        v.col("lines", stack(230.0, 12.0)) { mut v =>
+            v.col("header", ui.Box { gap: 2.0 }) { mut v =>
+                hero.text(mut v, "first", "BloodHeroUI", t, hero.Text { face: ui.FACE_MEDIUM })
+                hero.text(mut v, "subtitle", "Native GPU components for Blood.", t, hero.Text { muted: true, size: t.font_xs })
             }
+            hero.separator(mut v, "divider", .Horizontal, t)
+            v.row("links", ui.Box { h: .Fixed(20.0), gap: 12.0, align: .Center }) { mut v =>
+                hero.text(mut v, "a", "Docs", t, hero.Text { size: t.font_sm })
+                hero.separator(mut v, "x", .Vertical, t)
+                hero.text(mut v, "b", "Source", t, hero.Text { size: t.font_sm })
+                hero.separator(mut v, "y", .Vertical, t)
+                hero.text(mut v, "c", "Themes", t, hero.Text { size: t.font_sm })
+            }
+        }
+        return
+    }
+    v.col("lines", stack(330.0, 12.0)) { mut v =>
+        hero.text(mut v, "first", "Default", t, hero.Text {})
+        hero.separator(mut v, "divider", .Horizontal, t)
+        hero.text(mut v, "last", "Secondary", t, hero.Text {})
+        v.row("horizontal", ui.Box { h: .Fixed(28.0), gap: 14.0, align: .Center }) { mut v =>
+            hero.text(mut v, "a", "Left", t, hero.Text {})
+            hero.separator(mut v, "x", .Vertical, t)
+            hero.text(mut v, "b", "Center", t, hero.Text {})
+            hero.separator(mut v, "y", .Vertical, t)
+            hero.text(mut v, "c", "Right", t, hero.Text {})
         }
     }
 }
@@ -176,14 +205,17 @@ priv fn demo_surface(s: Model, mut v: ui.View<Msg>) {
     }
     let tokens = [hero.Surface.Transparent, .Default, .Secondary, .Tertiary]
     let labels = ["Transparent", "Default", "Secondary", "Tertiary"]
-    let border = v.style(ui.Style { border: .Some(hero.ink(s.theme.border)), border_w: 1.0 })
+    let border = v.style(ui.Style { border: .Some(hero.ink(s.theme.border)), border_w: s.theme.border_width })
+    let ring = v.style(ui.Style { border: .Some(hero.ink(hero.core.soft_mix(s.theme.foreground, if s.theme.is_dark() { 0.09 } else { 0.08 }))), border_w: s.theme.border_width })
+    let tray = v.style(ui.Style { bg: .Some(hero.ink(s.theme.background)), radius: s.theme.capped(s.theme.radius * 3.0) })
     let compact = v.width() < 560.0
-    v.col("levels", center(12.0)) { mut v =>
+    v.col("levels", ui.Box { w: .Hug, gap: 12.0, pad: ui.Insets.all(16.0), align: .Center, justify: .Center, style: tray }) { mut v =>
         for row in 0..2 {
             v.row_ix(row, line(12.0)) { mut v =>
                 for col in 0..2 {
                     let i = row * 2 + col
-                    let box = ui.Box { w: .Fixed(if compact { 130.0 } else { 240.0 }), gap: 4.0, pad: ui.Insets.all(16.0), style: if i == 0 { border } else { ui.StyleId.none() } }
+                    let frame = if i == 0 { border } else if i == 1 { ring } else { ui.StyleId.none() }
+                    let box = ui.Box { w: .Fixed(if compact { 130.0 } else { 240.0 }), gap: 4.0, pad: ui.Insets.all(16.0), style: frame }
                     hero.surface(mut v, labels[i], s.theme, tokens[i], box) { mut v =>
                         hero.text(mut v, "level", labels[i], s.theme, hero.Text { face: ui.FACE_SEMIBOLD, line_height: 24.0 })
                         hero.text(mut v, "detail", if compact { labels[i] } else { "Surface.${labels[i]}" }, s.theme,
@@ -207,11 +239,11 @@ priv fn demo_typography(s: Model, mut v: ui.View<Msg>) {
         hero.typography(mut v, "text", t, hero.Typography { body: "Typography sets the size, weight and line height of a run of text." })
         return
     }
-    v.col("scale", stack(520.0, 8.0)) { mut v =>
+    v.col("scale", stack(520.0, 6.0)) { mut v =>
+        hero.heading(mut v, "h1", "Heading H1 — display title", t, .H1)
         hero.typography(mut v, "h2", t, hero.Typography { title: "Heading H2 — type scale" })
         hero.heading(mut v, "h3", "Heading H3 — section title", t, .H3)
         hero.heading(mut v, "h4", "Heading H4 — card header", t, .H4)
-        hero.heading(mut v, "h5", "Heading H5 — subsection", t, .H5)
         hero.text(mut v, "body", "Base text (16/28) — Designed for readable desktop prose.", t, hero.Text { width: .Fill, size: 16.0, line_height: 28.0 })
         hero.text(mut v, "small", "Small muted text (14/24) — Secondary metadata and descriptions.", t, hero.Text { muted: true, line_height: 24.0 })
         v.row("example", line(10.0)) { mut v =>
@@ -225,7 +257,7 @@ priv fn demo_theme_preview(s: Model, mut v: ui.View<Msg>) {
     let t = s.theme
     let width = std.f32.max(240.0, std.f32.min(v.width() - 32.0, 640.0))
     let small = width < 500.0
-    hero.card(mut v, "studio", t, hero.Card { width: .Fixed(width), padding: 16.0, gap: 14.0 }) { mut v =>
+    hero.card(mut v, "studio", t, hero.Card { width: .Fixed(width), padding: 16.0, gap: 14.0, clip: true }) { mut v =>
         v.row("summary", ui.Box { align: .Center, gap: 8.0 }) { mut v =>
             v.col("intro", ui.Box { gap: 4.0 }) { mut v =>
                 hero.card_title(mut v, "Theme Studio Preview", t)
@@ -237,7 +269,7 @@ priv fn demo_theme_preview(s: Model, mut v: ui.View<Msg>) {
             }
         }
         v.row("buttons", line(8.0)) { mut v =>
-            let base = hero.Button { size: .Sm }
+            let base = hero.Button { size: .Sm, radius: .Lg }
             hero.button(mut v, "primary", "Primary", t, base, .Click("Primary"))
             hero.button(mut v, "secondary", "Secondary", t, hero.Button { variant: .Secondary, ..base }, .Click("Secondary"))
             if !small {
@@ -247,7 +279,7 @@ priv fn demo_theme_preview(s: Model, mut v: ui.View<Msg>) {
             }
         }
         v.row("controls", ui.Box { align: .Center, gap: 16.0 }) { mut v =>
-            hero.input(mut v, "field", "Display name", s.name, t, hero.Input {}) { move value => .Edit { field: .Name, value: move value } }
+            hero.input(mut v, "field", "Display name", s.name, t, hero.Input { secondary: true }) { move value => .Edit { field: .Name, value: move value } }
             if !small { hero.switch(mut v, "live", "Live notifications", s.flags[0], t, hero.Choice {}, .Flag(0)) }
         }
         hero.progress_bar(mut v, "progress", "Accent coverage", .Some(s.volume / 100.0), t, hero.Progress { width: width - 32.0 })

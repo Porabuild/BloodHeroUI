@@ -176,13 +176,17 @@ priv fn update(mut s: Model, msg: Msg, mut cmds: ui.Cmds<Msg>) {
         .VerticalTab(nav) => s.vertical = nav.focus(mut cmds)
         .Radio(nav) => s.radio = nav.focus(mut cmds)
         .Page(page) => s.page = page
-        .Tag(i) => { if i < s.tags.len() { let _ = s.tagged.activate(s.tags[i].key, .Multiple, .Toggle, false) } }
+        .Tag(i) => { if i < s.tags.len() { let _ = s.tagged.activate(s.tags[i].key, .Single, .Toggle, false) } }
         .Check(i) => { if i < s.modules.len() { let _ = s.checked.activate(s.modules[i].key, .Multiple, .Toggle, false) } }
         .Switch(i) => { if !s.disabled && i < s.switches.len() { let _ = s.switched.activate(s.switches[i].key, .Multiple, .Toggle, false) } }
         .Expand(i) => { if i < s.questions.len() { let _ = s.expanded.activate(s.questions[i].key, .Single, .Toggle, false) } }
+        .Accordion(event) => {
+            let spec = hero.DisclosureGroup { allows_multiple_expanded: false, disabled: s.disabled }
+            let _ = spec.apply(s.questions.view_of(), mut s.expanded, event, mut cmds)
+        }
         .DisclosureGroup(event) => {
             let spec = hero.DisclosureGroup { allows_multiple_expanded: false, disabled: s.disabled }
-            let _ = spec.apply(s.questions.view_of(), mut s.group_expanded, event, mut cmds)
+            let _ = spec.apply(s.group_questions.view_of(), mut s.group_expanded, event, mut cmds)
         }
         .ToggleGroup(event) => {
             let spec = hero.ToggleButtonGroup { selection_mode: .Multiple, disabled: s.disabled }

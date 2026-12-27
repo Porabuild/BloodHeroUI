@@ -62,12 +62,14 @@ priv fn demo_toast(s: Model, mut v: ui.View<Msg>) {
     if s.mode == .State { note(mut v, "hint", "ToastRegion · Bottom End", t)
         return }
     v.row("buttons", line(8.0)) { mut v =>
-        hero.button(mut v, "success", if is_tile(s) { "Show a toast" } else { "Success Toast" }, t, hero.Button { variant: if is_tile(s) { .Secondary } else { .Primary }, ..button_spec(s) }, .Toast(.Success))
+        let ok_color: hero.core.Color = if is_tile(s) { .Accent } else { .Success }
+        hero.button(mut v, "success", if is_tile(s) { "Show a toast" } else { "Success Toast" }, t, hero.Button { variant: if is_tile(s) { .Secondary } else { .Primary }, color: ok_color, ..button_spec(s) }, .Toast(.Success))
         if !is_tile(s) {
             hero.button(mut v, "warn", "Warning Toast", t, hero.Button { color: .Warning, ..button_spec(s) }, .Toast(.Warning))
             hero.button(mut v, "danger", "Danger Toast", t, hero.Button { variant: .Danger, ..button_spec(s) }, .Toast(.Danger))
         }
     }
+    if focused(s) { v.spacer("toast-clearance", .Hug, .Fixed(170.0)) }
 }
 
 priv fn demo_command_palette(s: Model, mut v: ui.View<Msg>) {
@@ -81,9 +83,10 @@ priv fn picker_box(s: Model, mut v: ui.View<Msg>, name: str) -> hero.Picker {
     let wide = s.part == "select" && (s.mode == .State || s.mode == .Shell)
     let w: f32 = if s.part == "dropdown" { 116.0 } else { 256.0 }
     let x = std.f32.max(0.0, (v.width() - w) * 0.5)
-    let y = if s.mode == .Shell { v.height() * 0.46 } else if s.menu.overlay.open || focused(s) { if name.is_empty() { 24.0 } else { 44.0 } } else { v.height() * 0.5 - 8.0 }
+    let y = if s.mode == .Shell { 240.0 } else if s.menu.overlay.open || focused(s) { if name.is_empty() { 24.0 } else { 44.0 } } else { v.height() * 0.5 - 8.0 }
     if !name.is_empty() {
-        v.col("caption", ui.Box { h: .Fill, pad: ui.Insets { left: x, top: std.f32.max(0.0, y - 22.0) } }) { mut v =>
+        let lift = v.style(ui.Style { overlay: s.mode == .Shell && s.menu.overlay.open })
+        v.col("caption", ui.Box { h: .Fill, pad: ui.Insets { left: x, top: std.f32.max(0.0, y - 22.0) }, style: lift }) { mut v =>
             hero.label(mut v, "name", name, false, s.theme)
         }
     }

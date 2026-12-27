@@ -4,8 +4,8 @@
     {"t": 0.42, "type": "tap", "key": "root/shell/main/navigation/tabs/example/tabs/items/#2", "hold": 0.1},
     {"t": 0.74, "type": "tap", "key": "root/shell/main/navigation/tabs/example/tabs/items/#0", "hold": 0.1},
     {"t": 1.02, "type": "tap", "key": "root/shell/main/navigation/tabs/example/secondary/action", "hold": 0.1},
-    {"t": 1.32, "type": "tap", "key": "root/shell/main/navigation/expand/example/questions/accordion/#1/section/header/trigger", "hold": 0.1},
-    {"t": 1.84, "type": "tap", "key": "root/shell/main/navigation/expand/example/questions/accordion/#2/section/header/trigger", "hold": 0.1},
-    {"t": 2.4, "type": "tap", "key": "root/shell/main/navigation/expand/example/wrap/disclosure/header/trigger", "hold": 0.1}
+    {"t": 1.32, "type": "tap", "key": "root/shell/main/navigation/expand/example/accordion-section/questions/accordion/#1/section/header/trigger", "hold": 0.1},
+    {"t": 1.84, "type": "tap", "key": "root/shell/main/navigation/expand/example/accordion-section/questions/accordion/#2/section/header/trigger", "hold": 0.1},
+    {"t": 2.4, "type": "tap", "key": "root/shell/main/navigation/expand/example/single-section/wrap/disclosure/header/trigger", "hold": 0.1}
   ]
 }

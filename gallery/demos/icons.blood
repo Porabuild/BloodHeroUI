@@ -52,7 +52,7 @@ priv fn icon_browser(s: IconBrowser, t: hero.theme.Theme, mut v: ui.View<Msg>) {
         v.row("tools", ui.Box { align: .Center, gap: 8.0 }) { mut v =>
             hero.search_field(mut v, "query", "Find a Lucide icon", s.query, t, hero.Input { width: .Fixed(310.0) }) { move query => .FindIcon(move query) }
             v.spacer("gap", .Fill, .Hug)
-            note(mut v, "total", "$count icons", t)
+            note(mut v, "total", if count == 1 { "1 icon" } else { "$count icons" }, t)
             let control = hero.Button { variant: .Tertiary, icon_only: true, size: .Sm }
             hero.button(mut v, "previous", "Previous icons", t, hero.Button { disabled: page == 0, icon: .Some(.ChevronLeft), ..control }, .IconPage(lo))
             note(mut v, "position", "${page + 1} / ${last + 1}", t)

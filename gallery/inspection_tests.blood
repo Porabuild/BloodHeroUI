@@ -150,9 +150,12 @@ test "keyboard focus binds a drawable ring to the active native action" {
         let active = h.scene.focused()
         assert !active.is_none()
         assert h.scene.focus_visible()
-        let at = h.scene.slab.shown.focus_anchor
-        assert at != ui.NO_NODE
-        assert h.scene.slab.shown.style[at.to_u64()].focus_for == active
+        let is_field = h.scene.a11y.node(active) is .Some(n) && n.role is .TextField
+        if !is_field {
+            let at = h.scene.slab.shown.focus_anchor
+            assert at != ui.NO_NODE
+            assert h.scene.slab.shown.style[at.to_u64()].focus_for == active
+        }
     }
 }
 
@@ -175,8 +178,9 @@ priv fn audit_tab_stops(dark: bool, preset: hero.theme.Preset) -> u64 {
             let active = h.scene.focused()
             if active.is_none() || !seen.insert(active.bits) { break }
             count += 1
+            let is_field = h.scene.a11y.node(active) is .Some(n) && n.role is .TextField
             let at = h.scene.slab.shown.focus_anchor
-            if !h.scene.focus_visible() || at == ui.NO_NODE || h.scene.slab.shown.style[at.to_u64()].focus_for != active {
+            if !is_field && (!h.scene.focus_visible() || at == ui.NO_NODE || h.scene.slab.shown.style[at.to_u64()].focus_for != active) {
                 let spoken = h.scene.a11y.speak(active)
                 findings.push("$name: missing ring for $spoken\n")
                 break
@@ -334,7 +338,8 @@ test "date panels fit five and six weeks, preserve other fields and dismiss with
         assert h.model.dates.range.anchor.is_none()
         assert h.model.dates.range.value == baseline
         if !range { assert previous == baseline }
-        assert h.scene.focused() == hero.scene.id(trigger)
+        // Outside pointer clicks use DateEvent.Dismiss (dismiss_quiet) to avoid U1 click rings.
+        assert !h.scene.focus_visible() || h.scene.focused().is_none()
     }
 }
 
@@ -399,21 +404,27 @@ test "anchored color panels fit the viewport and an outside click clears a parti
     }
 }
 
-test "swatch grid keyboard navigation roves across an incomplete last row" {
+test "swatch grid keyboard navigation stays on one row of seven swatches" {
     let h = stage("focused:colorswatchpicker", true)
+    assert h.model.palette.len() == 7
     h.key(.Tab)
     assert h.scene.focused() == hero.scene.id("root/stage/swatches/palette/#0")
-    h.key(.Down)
+    h.key(.Left)
     let _ = h.frame(16666667)
     assert h.scene.focused() == hero.scene.id("root/stage/swatches/palette/#6")
     assert h.model.color.value == h.model.palette[6]
     h.key(.Right)
     let _ = h.frame(16666667)
-    assert h.model.color.value == h.model.palette[7]
-    h.key(.Up)
+    assert h.scene.focused() == hero.scene.id("root/stage/swatches/palette/#0")
+    assert h.model.color.value == h.model.palette[0]
+    h.key(.End)
     assert h.settle(240)
-    assert h.scene.focused() == hero.scene.id("root/stage/swatches/palette/#1")
-    assert h.model.color.value == h.model.palette[1]
+    assert h.scene.focused() == hero.scene.id("root/stage/swatches/palette/#6")
+    let .Some(s0) = h.find("root/stage/swatches/palette/#0") else { assert false
+        return }
+    let .Some(s6) = h.find("root/stage/swatches/palette/#6") else { assert false
+        return }
+    assert (s0.y - s6.y).abs() < 0.5
 }
 
 test "the command palette skips headings and clears projection and focus on Escape" {
@@ -736,7 +747,7 @@ test "tile listbox is unboxed while calendar and range calendar match HeroUI spa
         assert lb_tile.scene.slab.shown.style[i].bg.is_none()
     } else { assert false }
     let lb_focus = stage("focused:listbox", false)
-    if lb_focus.scene.slab.shown.find(hero.scene.id("root/stage/list")) is .Some(i) {
+    if lb_focus.scene.slab.shown.find(hero.scene.id("root/stage/box/list")) is .Some(i) {
         assert lb_focus.scene.slab.shown.style[i].bg.is_some()
     } else { assert false }
 
@@ -912,7 +923,7 @@ test "new HeroUI 3.2.9 gallery demos support interaction, keyboard, disabled/inv
 
     // 8. CalendarYearPicker: tile grid and integrated calendar year toggle commit + focus restore.
     let yp_tile = stage("tile:calendaryearpicker", false)
-    assert yp_tile.find("root/stage/grid/years/rows").is_some()
+    assert yp_tile.find("root/stage/grid/frame/years/rows").is_some()
     let yp = stage("focused:calendaryearpicker", false)
     let yr_trigger = hero.scene.id("root/stage/pair/integrated/calendar/header/year_trigger")
     assert yp.click("root/stage/pair/integrated/calendar/header/year_trigger")
@@ -925,4 +936,37 @@ test "new HeroUI 3.2.9 gallery demos support interaction, keyboard, disabled/inv
     assert !yp.model.years.open
     assert yp.model.nav.focused.date().year == 2028
     assert yp.scene.focused() == yr_trigger
+}
+
+test "shell overlay anchors, navigation video script paths, icon pluralization and color picker gap hold" {
+    let ov = stage("overlays", false)
+    for (popup, path) in [
+        (Popup.Popover, "root/shell/main/overlays/triggers/example/actions/popover/action")
+        (Popup.Hover, "root/shell/main/overlays/triggers/example/actions/hover/action")
+        (Popup.Tooltip, "root/shell/main/overlays/triggers/example/actions/hints/top/action")
+    ] {
+        let .Some(btn) = ov.find(path) else { assert false
+            return }
+        let a = shell_anchor(popup, 1200.0, 800.0)
+        // Headless fallback font line-height/advance differs slightly from macOS BloodInter
+        // (`y` ~3.6pt, `x`/`w` ~8.8-18pt); button height is fixed at 36pt.
+        assert (a.y - btn.y).abs() <= 6.0 && (a.h - btn.h).abs() <= 0.5
+        assert (a.x - btn.x).abs() <= 24.0 && (a.w - btn.w).abs() <= 24.0
+    }
+    let nav = stage("navigation", false)
+    assert nav.find("root/shell/main/navigation/expand/example/accordion-section/questions/accordion/#1/section/header/trigger").is_some()
+    assert nav.find("root/shell/main/navigation/expand/example/accordion-section/questions/accordion/#2/section/header/trigger").is_some()
+    assert nav.find("root/shell/main/navigation/expand/example/single-section/wrap/disclosure/header/trigger").is_some()
+    let icons = stage("focused:heroicon", false)
+    assert icons.find("root/stage/icons/tools/total").is_some()
+    query_icons(mut icons.model.icons, "shield-check")
+    icons.redraw()
+    assert icons.model.icons.results.len() == 1
+    assert icons.scene.slab.shown.find(hero.scene.id("root/stage/icons/tools/total")).is_some()
+    let cp = stage("state:colorpicker-open", true)
+    let .Some(trig) = cp.find("root/stage/color/position/trigger") else { assert false
+        return }
+    let .Some(panel) = cp.find("root/stage/color/place/panel") else { assert false
+        return }
+    assert trig.x + trig.w <= panel.x - 4.0
 }

@@ -55,7 +55,7 @@ impl ui.App<Msg> for Model {
                 hero.slider(mut v, "radius", "Corner radius", t.radius, t, hero.Slider { min: 0.0, max: 20.0, width: width - 48.0 }) { x => .Radius(x) }
                 hero.switch(mut v, "vibrant", "Vibrant palette", t.vibrant, t, hero.Choice {}, .Vibrant)
                 hero.switch(mut v, "notify", "Notifications", s.notify, t, hero.Choice {}, .Notify)
-                hero.alert(mut v, "preview", t, hero.Alert { title: "Changes appear immediately", color: .Accent, radius: t.radius, description: "Save only overrides. Hover and pressed colors stay live." }, .None)
+                hero.alert(mut v, "preview", t, hero.Alert { title: "Changes appear immediately", color: .Accent, radius: .Some(t.radius), description: "Save only overrides. Hover and pressed colors stay live." }, .None)
                 hero.card_footer(mut v) { mut v =>
                     hero.chip(mut v, "accent", "Accent", t, hero.Chip { color: .Accent })
                     v.spacer("space", .Fill, .Hug)

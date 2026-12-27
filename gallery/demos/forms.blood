@@ -50,10 +50,17 @@ priv fn demo_radio_group(s: Model, mut v: ui.View<Msg>) {
 
 priv fn demo_list_box(s: Model, mut v: ui.View<Msg>) {
     let tile = is_tile(s)
-    if !tile { hero.heading(mut v, "heading", "Core Modules", s.theme, .H5) }
-    let spec = hero.ListBox { width: .Fixed(if tile { 224.0 } else { 380.0 }), row_height: if tile { 40.0 } else { 54.0 }, disabled: s.disabled, surface: !tile }
-    hero.list_box(mut v, "list", s.inbox, s.theme, spec) { event => .List(event) }
-    if focused(s) { note(mut v, "selected", "${s.inbox.selected.len()} selected", s.theme) }
+    let w: f32 = if tile { 224.0 } else { 380.0 }
+    let spec = hero.ListBox { width: .Fixed(w), row_height: if tile { 40.0 } else { 54.0 }, disabled: s.disabled, surface: !tile }
+    if tile {
+        hero.list_box(mut v, "list", s.inbox, s.theme, spec) { event => .List(event) }
+        return
+    }
+    v.col("box", stack(w, 8.0)) { mut v =>
+        hero.heading(mut v, "heading", "Core Modules", s.theme, .H5)
+        hero.list_box(mut v, "list", s.inbox, s.theme, spec) { event => .List(event) }
+        if focused(s) { note(mut v, "selected", "${s.inbox.selected.len()} selected", s.theme) }
+    }
 }
 
 priv fn demo_meter(s: Model, mut v: ui.View<Msg>) {
@@ -154,7 +161,7 @@ priv fn demo_text_area(s: Model, mut v: ui.View<Msg>) {
 
 priv fn demo_search_field(s: Model, mut v: ui.View<Msg>) {
     let t = s.theme
-    v.col("search", stack(if is_tile(s) { 256.0 } else { 360.0 }, 6.0)) { mut v =>
+    v.col("search", stack(if is_tile(s) { 256.0 } else { 380.0 }, 6.0)) { mut v =>
         hero.label(mut v, "label", "Search docs", false, t)
         hero.search_field(mut v, "control", "Type to search", s.search, t, input_spec(s)) { move value => .Edit { field: .Search, value: move value } }
         if !is_tile(s) { hero.description(mut v, "helper", "Press Escape or × to clear.", t) }

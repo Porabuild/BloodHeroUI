@@ -202,6 +202,13 @@ def main():
             cwd=ROOT,
             check=True,
         )
+        oxfmt = base / "node_modules/.bin/oxfmt"
+        if oxfmt.is_file():
+            subprocess.run(
+                [str(oxfmt), "--write", "app/bloodheroui/catalog.json"],
+                cwd=base,
+                check=True,
+            )
         manifest = (
             (ROOT / "README.md").read_text().split("```blood\n")[1].split("\n```")[0]
         )
