@@ -1,0 +1,467 @@
+namespace hero
+
+@derive(Copy, Eq, Show)
+priv enum ChartCase { Line, Area, StackedArea, Bars, StackedBars, Pie, Donut, Spark }
+
+priv const CARTESIAN: [ChartCase; 5] = [.Line, .Area, .StackedArea, .Bars, .StackedBars]
+priv const INTERACTIVE: [ChartCase; 7] = [.Line, .Area, .StackedArea, .Bars, .StackedBars, .Pie, .Donut]
+priv const ALL_CHARTS: [ChartCase; 8] = [.Line, .Area, .StackedArea, .Bars, .StackedBars, .Pie, .Donut, .Spark]
+
+priv struct ChartTest {
+    kind: ChartCase
+    data: ChartData
+    state: ChartState = ChartState {}
+    spec: Chart = Chart {}
+    pie: Pie = Pie {}
+    rtl: bool = false
+    mounted: bool = true
+    events: u64 = 0
+}
+
+impl ui.App<ChartEvent> for ChartTest {
+    fn draw(s: ChartTest, mut v: ui.View<ChartEvent>) {
+        let t = hero.theme.Theme.light()
+        let dir = ui.Style { direction: if s.rtl { .RightToLeft } else { .LeftToRight } }
+        v.col("root", ui.Box { style: v.style(dir) }) { mut v =>
+            if !s.mounted { return }
+            match s.kind {
+                .Line => line_chart(mut v, "chart", "Revenue", s.data, s.state, t, s.spec) { e => e }
+                .Area => area_chart(mut v, "chart", "Revenue", s.data, s.state, t, s.spec) { e => e }
+                .StackedArea => area_chart(mut v, "chart", "Revenue", s.data, s.state, t, Chart { stacked: true, ..s.spec }) { e => e }
+                .Bars => bar_chart(mut v, "chart", "Revenue", s.data, s.state, t, .Grouped, s.spec) { e => e }
+                .StackedBars => bar_chart(mut v, "chart", "Revenue", s.data, s.state, t, .Stacked, s.spec) { e => e }
+                .Pie => pie_chart(mut v, "chart", "Revenue", s.data, s.state, t, s.pie) { e => e }
+                .Donut => donut_chart(mut v, "chart", "Revenue", s.data, s.state, t, s.pie) { e => e }
+                .Spark => sparkline(mut v, "chart", "Revenue", s.data, t, Sparkline {})
+            }
+        }
+    }
+    fn on(mut s: ChartTest, msg: ChartEvent, mut _cmds: ui.Cmds<ChartEvent>) {
+        s.events += 1
+        s.state.apply(msg)
+    }
+}
+
+priv fn months() -> Vec<str> { ["Jan", "Feb", "Mar", "Apr", "May", "Jun"] }
+
+priv fn sales() -> Vec<ChartSeries> {
+    [ChartSeries { label: "Online", values: [1200.0, 1900.0, 1500.0, 2400.0, 2200.0, 3100.0] }
+        ChartSeries { label: "Retail", values: [800.0, 700.0, 950.0, 900.0, 1300.0, 1250.0] }
+        ChartSeries { label: "Partner", values: [300.0, 420.0, 380.0, 610.0, 540.0, 720.0] }]
+}
+
+priv fn chart_test(kind: ChartCase) -> hero.scene.Harness<ChartTest, ChartEvent> {
+    let model = ChartTest { kind, data: ChartData.new(months(), sales(), .Compact) }
+    let h = hero.scene.Harness.open<ChartTest, ChartEvent>(move model, 720.0, 480.0, false)
+    h.redraw()
+    move h
+}
+
+priv fn landed(kind: ChartCase) -> hero.scene.Harness<ChartTest, ChartEvent> {
+    let h = chart_test(kind)
+    assert h.settle(480)
+    move h
+}
+
+priv fn dropped(h: hero.scene.Harness<ChartTest, ChartEvent>) -> u64 {
+    let n: u64 = 0
+    for rec in h.scene.slab.shown.lives { n += rec.dropped.to_u64() }
+    n
+}
+
+priv fn plot_rect(h: hero.scene.Harness<ChartTest, ChartEvent>) -> ui.Rect {
+    let .Some(box) = h.find("root/chart/plot/action") else { return ui.Rect.zero() }
+    box
+}
+
+test "chart input reads out each point, follows arrow keys and leaves with the pointer" {
+    for kind in CARTESIAN {
+        let h = landed(kind)
+        let path = "root/chart/plot/action"
+        assert h.speak(path).contains("6 points, Jan to Jun")
+        h.key(.Tab)
+        while h.scene.focused() != hero.scene.id(path) { h.key(.Tab) }
+        h.key(.Right)
+        h.redraw()
+        assert h.model.state.active == .Some(0)
+        assert h.speak(path).contains("Jan: Online 1.2K, Retail 800, Partner 300")
+        h.key(.Right)
+        h.redraw()
+        assert h.model.state.active == .Some(1)
+        h.key(.End)
+        h.redraw()
+        h.key(.Right)
+        h.redraw()
+        assert h.model.state.active == .Some(5)
+        h.key(.Home)
+        h.redraw()
+        h.key(.Left)
+        h.redraw()
+        assert h.model.state.active == .Some(0)
+        assert h.find("root/chart/plot/tip/panel").is_some()
+        h.key(.Escape)
+        assert h.settle(240)
+        assert h.model.state.active.is_none()
+        assert h.find("root/chart/plot/tip/panel").is_none()
+        let box = plot_rect(h)
+        h.input(.Move { x: box.x + box.w - 10.0, y: box.y + 40.0 })
+        h.redraw()
+        assert h.model.state.active == .Some(5)
+        let seen = h.model.events
+        h.input(.Move { x: box.x + box.w - 11.0, y: box.y + 60.0 })
+        assert h.model.events == seen
+        h.input(.Move { x: box.x + 200.0, y: box.y + box.h + 30.0 })
+        h.redraw()
+        assert h.model.state.active.is_none()
+    }
+}
+
+test "right-to-left charts mirror the pointer and the arrow keys" {
+    for kind in CARTESIAN {
+        let h = chart_test(kind)
+        h.model.rtl = true
+        h.redraw()
+        assert h.settle(480)
+        let box = plot_rect(h)
+        h.input(.Move { x: box.x + 12.0, y: box.y + 40.0 })
+        h.redraw()
+        assert h.model.state.active == .Some(5)
+        h.input(.Down { x: box.x + box.w - 60.0, y: box.y + 40.0 })
+        h.input(.Up { x: box.x + box.w - 60.0, y: box.y + 40.0 })
+        h.redraw()
+        assert h.model.state.active == .Some(0)
+        assert h.scene.focused() == hero.scene.id("root/chart/plot/action")
+        h.key(.Left)
+        h.redraw()
+        assert h.model.state.active == .Some(1)
+        h.key(.Right)
+        h.redraw()
+        assert h.model.state.active == .Some(0)
+    }
+}
+
+test "a tooltip follows the reading direction and stays inside the plot" {
+    for rtl in [false, true] {
+        let h = chart_test(.Line)
+        h.model.rtl = rtl
+        h.redraw()
+        assert h.settle(480)
+        let plot = plot_rect(h)
+        for index in [0u64, 2, 5] {
+            h.model.state.apply(.Inspect { index })
+            h.redraw()
+            assert h.settle(480)
+            let .Some(panel) = h.find("root/chart/plot/tip/panel") else { assert false
+                return }
+            let .Some(name) = h.find("root/chart/plot/tip/panel/#0/name") else { assert false
+                return }
+            assert panel.x >= plot.x && panel.x + panel.w <= plot.x + plot.w
+            let leading = name.x - panel.x < panel.x + panel.w - name.x - name.w
+            assert leading != rtl
+        }
+    }
+}
+
+test "legend switches hide a series without recoloring, and an empty chart says so" {
+    let h = landed(.Line)
+    let path = "root/chart/legend/#0/#0/toggle"
+    assert h.flags(path) == .Some(ui.CHECKED)
+    let strokes = h.scene.slab.shown.live.len()
+    assert h.click(path)
+    assert h.settle(240)
+    assert h.flags(path) == .Some(0)
+    assert !h.model.state.is_visible(0)
+    assert h.scene.slab.shown.live.len() < strokes
+    h.model.state.apply(.Inspect { index: 2 })
+    h.redraw()
+    assert !h.speak("root/chart/plot/action").contains("Online")
+    assert h.speak("root/chart/plot/action").contains("Retail 950")
+    assert h.click("root/chart/legend/#0/#1/toggle")
+    assert h.click("root/chart/legend/#0/#2/toggle")
+    assert h.settle(240)
+    assert h.find("root/chart/plot/notice/text").is_some()
+    assert h.scene.slab.shown.live.len() == 0
+    assert h.click(path)
+    assert h.settle(240)
+    assert h.find("root/chart/plot/notice/text").is_none()
+    assert h.model.state.is_visible(0)
+}
+
+test "pointer hits the slice under it and nothing in the hole or corners" {
+    for kind in [ChartCase.Pie, .Donut] {
+        for rtl in [false, true] {
+            let h = chart_test(kind)
+            h.model.rtl = rtl
+            h.model.data = ChartData.new(["A", "B", "C", "D"], [ChartSeries { label: "Share", values: [25.0, 25.0, 25.0, 25.0] }], .Compact)
+            h.redraw()
+            assert h.settle(480)
+            let box = plot_rect(h)
+            let cx = box.x + box.w * 0.5
+            let cy = box.y + box.h * 0.5
+            let r = box.w * 0.5 * 0.60
+            h.input(.Move { x: cx + r, y: cy - r })
+            h.redraw()
+            assert h.model.state.active == .Some(if rtl { 3 } else { 0 })
+            assert h.speak("root/chart/plot/action").contains(if rtl { "D: 25, 25%" } else { "A: 25, 25%" })
+            h.input(.Move { x: cx + r, y: cy + r })
+            assert h.model.state.active == .Some(if rtl { 2 } else { 1 })
+            h.input(.Move { x: cx - r, y: cy + r })
+            assert h.model.state.active == .Some(if rtl { 1 } else { 2 })
+            h.input(.Move { x: box.x + 3.0, y: box.y + 3.0 })
+            assert h.model.state.active.is_none()
+            h.input(.Move { x: cx + 6.0, y: cy - 6.0 })
+            assert h.model.state.active.is_none() == (kind == .Donut)
+        }
+    }
+}
+
+test "ring keys skip hidden and empty slices" {
+    let h = chart_test(.Donut)
+    h.model.data = ChartData.new(["A", "B", "C", "D"], [ChartSeries { label: "Share", values: [4.0, 0.0, -3.0, 6.0] }], .Compact)
+    h.redraw()
+    assert h.settle(480)
+    let path = "root/chart/plot/action"
+    while h.scene.focused() != hero.scene.id(path) { h.key(.Tab) }
+    h.key(.Right)
+    h.redraw()
+    assert h.model.state.active == .Some(0)
+    h.key(.Right)
+    h.redraw()
+    assert h.model.state.active == .Some(3)
+    assert h.speak(path).contains("D: 6, 60%")
+    h.model.state.apply(.Toggle { index: 0 })
+    h.redraw()
+    h.key(.Right)
+    h.redraw()
+    assert h.model.state.active == .Some(3)
+    assert h.speak(path).contains("D: 6, 100%")
+    h.model.state.apply(.Toggle { index: 3 })
+    assert h.settle(240)
+    h.redraw()
+    assert h.speak(path).contains("4 points")
+}
+
+test "stale, disabled and empty charts ignore input without failing" {
+    for kind in INTERACTIVE {
+        let h = landed(kind)
+        h.model.state.apply(.Inspect { index: 5 })
+        h.redraw()
+        h.model.data.update(["Jan", "Feb"], [ChartSeries { label: "Online", values: [3.0, 4.0] }])
+        h.redraw()
+        assert h.settle(480)
+        assert h.speak("root/chart/plot/action").contains("2 points")
+        h.model.data.update([], [])
+        h.redraw()
+        assert h.settle(480)
+        assert (h.flags("root/chart/plot/action") ?? 0) & ui.DISABLED != 0
+        assert h.find("root/chart/plot/notice/text").is_some()
+        h.model.data.update(months(), sales())
+        h.model.spec.disabled = true
+        h.model.pie.disabled = true
+        h.model.state.apply(.Leave)
+        h.redraw()
+        assert h.settle(480)
+        let seen = h.model.events
+        let box = plot_rect(h)
+        h.input(.Move { x: box.x + box.w * 0.7, y: box.y + box.h * 0.3 })
+        h.input(.Down { x: box.x + box.w * 0.7, y: box.y + box.h * 0.3 })
+        h.input(.Up { x: box.x + box.w * 0.7, y: box.y + box.h * 0.3 })
+        h.key(.Tab)
+        h.key(.Right)
+        assert h.model.events == seen
+    }
+}
+
+test "missing values leave gaps and never reach the renderer" {
+    for kind in ALL_CHARTS {
+        let h = chart_test(kind)
+        let nan = std.f64.NAN
+        h.model.data = ChartData.new(months(), [
+            ChartSeries { label: "Gaps", values: [nan, 4.0, nan, std.f64.INFINITY, 5.0, 6.0, 99.0] }
+            ChartSeries { label: "Short", values: [1.0e300, -1.0e300] }
+            ChartSeries { label: "None", values: [] }
+        ], .Compact)
+        h.redraw()
+        assert h.settle(480)
+        for s in h.scene.slab.shown.live {
+            for lane in std.simd.f32x4.to_array(s.ctrl) { assert lane.is_finite() }
+            for lane in std.simd.f32x4.to_array(s.end_w) { assert lane.is_finite() }
+        }
+        assert dropped(h) == 0
+        if kind != .Pie && kind != .Donut && kind != .Spark {
+            h.model.state.apply(.Inspect { index: 2 })
+            h.redraw()
+            assert h.speak("root/chart/plot/action").contains("Gaps no data")
+        }
+    }
+}
+
+test "long series keep their peaks and fit every canvas" {
+    for kind in ALL_CHARTS {
+        for count in [1u64, 2, 40, 200, 700, 5000] {
+            // Motion is covered elsewhere. Land at once so thousands of points stay quick to check.
+            let h = chart_test(kind)
+            h.scene.prefer(.Instant)
+            let values = [std.f64.sin(i.to_f64() * 0.7) * 40.0 + (if i == count / 3 { 900.0 } else { 50.0 }) for i in 0..count]
+            let more = [std.f64.cos(i.to_f64() * 1.3) * 25.0 for i in 0..count]
+            h.model.data = ChartData.new(["$i" for i in 0..count], [ChartSeries { label: "A", values: move values }, ChartSeries { label: "B", values: move more }], .Compact)
+            h.redraw()
+            assert h.settle(480)
+            assert dropped(h) == 0
+            assert h.scene.slab.shown.live.len() < 4000
+        }
+    }
+}
+
+test "entrances start empty, move every frame and land. Reduced motion skips them" {
+    for kind in ALL_CHARTS {
+        let h = chart_test(kind)
+        assert h.scene.wants_frame_now()
+        assert h.settle(480)
+        assert !h.scene.wants_frame()
+        h.redraw()
+        // A redraw must not replay it.
+        assert !h.scene.wants_frame_now()
+        for pref in [ui.MotionPref.Reduced, .Instant] {
+            let still = hero.scene.Harness.open<ChartTest, ChartEvent>(ChartTest { kind, data: ChartData.new(months(), sales(), .Compact) }, 720.0, 480.0, false)
+            still.scene.prefer(pref)
+            still.redraw()
+            let _ = still.frame(16666667)
+            assert !still.scene.wants_frame_now()
+        }
+        h.model.mounted = false
+        h.redraw()
+        assert h.settle(240)
+        assert h.scene.slab.v.springs.items.is_empty()
+    }
+}
+
+priv fn bar_height(h: hero.scene.Harness<ChartTest, ChartEvent>) -> f32 {
+    let .Some(box) = h.find("root/chart/plot/marks/bars/#0/bar/#5/fill") else { return 0.0 }
+    box.h
+}
+
+test "bars grow from the baseline without a jump, and a reversed toggle keeps its place" {
+    let h = chart_test(.Bars)
+    let last = bar_height(h)
+    assert last < 1.0
+    for _ in 0..12 {
+        let _ = h.frame(16666667)
+        assert bar_height(h) > last
+        last = bar_height(h)
+    }
+    assert h.settle(480)
+    let full = bar_height(h)
+    assert full > last
+    let .Some(before) = h.find("root/chart/plot/marks/bars/#1/bar/#0/fill") else { assert false; return }
+    h.model.state.apply(.Toggle { index: 0 })
+    h.redraw()
+    for _ in 0..6 { let _ = h.frame(8333333) }
+    let .Some(midway) = h.find("root/chart/plot/marks/bars/#1/bar/#0/fill") else { assert false; return }
+    assert midway.x < before.x
+    h.model.state.apply(.Toggle { index: 0 })
+    h.redraw()
+    let .Some(resumed) = h.find("root/chart/plot/marks/bars/#1/bar/#0/fill") else { assert false; return }
+    assert (resumed.x - midway.x).abs() < 1.5
+    assert h.settle(480)
+    assert (bar_height(h) - full).abs() < 0.01
+}
+
+@budget(max_heap_allocs: 0)
+priv fn paint_chart(mut h: hero.scene.Harness<ChartTest, ChartEvent>, delta: u64) {
+    h.scene.invalidate()
+    let _ = h.frame(delta)
+}
+
+priv fn exercise(mut h: hero.scene.Harness<ChartTest, ChartEvent>, delta: u64) {
+    // Warm every layout the measured frames use: rest, crosshair, legend fold and morph.
+    for round in 0..3 {
+        for i in 0..6 {
+            h.model.state.apply(.Inspect { index: i })
+            for _ in 0..4 { let _ = h.frame(delta) }
+            h.redraw()
+        }
+        h.model.state.apply(.Leave)
+        h.model.state.apply(.Toggle { index: round % 2 })
+        h.redraw()
+        for _ in 0..40 { let _ = h.frame(delta) }
+        h.model.state.apply(.Toggle { index: round % 2 })
+        h.redraw()
+        for _ in 0..40 { let _ = h.frame(delta) }
+    }
+    assert h.settle(480)
+}
+
+test "chart entrance, hover, legend and data morph frames never touch the heap at 60 and 120 Hz" {
+    for hz in [60u64, 120] {
+        let delta = 1000000000 / hz
+        for kind in ALL_CHARTS {
+            let h = chart_test(kind)
+            exercise(mut h, delta)
+            let before = std.perf.heap_allocs()
+            paint_chart(mut h, delta)
+            h.model.state.apply(.Inspect { index: 3 })
+            for _ in 0..8 { paint_chart(mut h, delta) }
+            h.model.state.apply(.Inspect { index: 1 })
+            for _ in 0..8 { paint_chart(mut h, delta) }
+            h.model.state.apply(.Leave)
+            h.model.state.apply(.Toggle { index: 1 })
+            for _ in 0..24 { paint_chart(mut h, delta) }
+            assert std.perf.heap_allocs() == before
+            // Building new data allocates. Drawing its transition does not.
+            h.model.data.update(months(), [ChartSeries { label: "Online", values: [3.0e3, 1.0e3, 2.0e3, 1.0e3, 3.0e3, 2.0e3] }, ChartSeries { label: "Retail", values: Vec.filled(6, 900.0) }, ChartSeries { label: "Partner", values: Vec.filled(6, 200.0) }])
+            let _ = h.frame(delta)
+            let settled = std.perf.heap_allocs()
+            for _ in 0..24 { paint_chart(mut h, delta) }
+            assert std.perf.heap_allocs() == settled
+        }
+    }
+}
+
+priv fn one(x: f64) -> Vec<ChartSeries> { [ChartSeries { label: "A", values: [x, x] }] }
+
+test "a second update continues a morph from the values on screen" {
+    let d = ChartData.new(["a", "b"], one(0.0), .Compact)
+    d.update(["a", "b"], one(100.0))
+    assert chart_sample(d, 0, 0, -1.0) == 0.0
+    assert chart_sample(d, 0, 0, -0.75) == 25.0
+    assert chart_sample(d, 0, 0, 0.0) == 100.0
+    // Interrupted a quarter of the way: the spring is now 1.75 generations behind.
+    d.update(["a", "b"], one(40.0))
+    assert chart_sample(d, 0, 0, -1.75) == 25.0
+    assert chart_sample(d, 0, 0, -1.0) == 100.0
+    assert chart_sample(d, 0, 0, -0.5) == 70.0
+    // Matching by label keeps identity when the order changes.
+    d.update(["a", "b"], [ChartSeries { label: "B", values: [7.0, 7.0] }, ChartSeries { label: "A", values: [60.0, 60.0] }])
+    assert chart_sample(d, 1, 0, -1.0) == 40.0
+    assert chart_sample(d, 0, 0, -1.0) == 7.0
+}
+
+test "summaries name the range, extremes and latest value" {
+    let d = ChartData.new(months(), sales(), .Currency)
+    assert d.summary().starts_with("6 points, Jan to Jun. Online: low $1.2K at Jan, high $3.1K at Jun, latest $3.1K.")
+    assert ChartData.new([], [], .Compact).summary() == "No data"
+    let s = ChartState {}
+    s.apply(.Toggle { index: 63 })
+    s.apply(.Toggle { index: 64 })
+    assert !s.is_visible(63) && s.is_visible(0) && s.is_visible(64)
+}
+
+test "a morph takes the same time whatever the size of the values" {
+    let took: [u64; 3] = [0; 3]
+    for k in 0..3 {
+        let scale: f64 = match k { 0 => 0.001, 1 => 1.0, _ => 1000000.0 }
+        let h = landed(.Line)
+        h.model.data = ChartData.new(["a", "b"], [ChartSeries { label: "One", values: [4.0 * scale, 9.0 * scale] }], .Compact)
+        h.redraw()
+        assert h.settle(480)
+        h.model.data.update(["a", "b"], [ChartSeries { label: "One", values: [40.0 * scale, 90.0 * scale] }])
+        h.redraw()
+        while h.scene.wants_frame_now() && took[k] < 480 {
+            let _ = h.frame(16666667)
+            took[k] += 1
+        }
+    }
+    assert took[0] >= 12 && took[0] <= 60
+    for n in took { assert n + 4 >= took[1] && n <= took[1] + 4 }
+}

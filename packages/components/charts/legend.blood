@@ -1,0 +1,177 @@
+/// Legend switches and the floating readout.
+namespace hero
+
+@derive(Copy, Eq)
+priv enum Mark { Line, Block }
+
+priv const LEGEND_HEIGHT: f32 = 28.0
+
+// A pie's legend lists its categories. Every other chart lists its series.
+priv fn entry_label(data: ChartData, slices: bool, index: u64) -> view str from { data } {
+    if slices { data.labels[index] } else { data.columns[index].label }
+}
+
+priv fn swatch<Msg>(mut v: ui.View<Msg>, key: str, mark: Mark, c: hero.core.RgbaColor) {
+    let (w, h, r) = if mark == .Line { (12.0f32, 3.0f32, 1.5f32) } else { (10.0f32, 10.0f32, 3.0f32) }
+    v.rect(key, ui.Box { w: .Fixed(w), h: .Fixed(h), style: v.style(solid(c, r)) })
+}
+
+priv fn legend_item<Msg>(
+    mut v: ui.View<Msg>, index: u64, label: str, width: f32, mark: Mark, color: hero.core.RgbaColor,
+    on: bool, disabled: bool, t: hero.theme.Theme, send: (ChartEvent) -> Msg
+) {
+    v.stack_ix(index, ui.Box { w: .Fixed(width), h: .Fixed(LEGEND_HEIGHT) }) { mut v =>
+        let owner = v.scope_id().child("toggle")
+        let lit = v.spring("hover", if !disabled && v.is_hovered(owner) { 1.0 } else { 0.0 }, ui.motion.SNAP)
+        let presence = hero.core.unit(v.spring("on", if on { 1.0 } else { 0.0 }, ui.motion.SETTLE))
+        let back = ui.Style { focus_for: owner, radius: 8.0, bg: .Some(ink(hero.core.with_alpha(t.default, t.default.a * lit))) }
+        v.rect("back", ui.Box { h: .Fill, style: v.style(back) })
+        v.row("label", ui.Box { h: .Fill, align: .Center, gap: 8.0, pad: ui.Insets { left: 8.0, right: 8.0 } }) { mut v =>
+            v.decorative()
+            swatch(mut v, "swatch", mark, hero.core.mix_oklab(t.edge(true), color, presence))
+            caption(mut v, "name", label, hero.core.mix_oklab(t.muted, t.foreground, presence), t.font_xs, ui.FACE_MEDIUM)
+        }
+        let clear_style = ui.Style { color: .Some(ui.Color.clear()), bg: .Some(ui.Color.clear()), hover_bg: .Some(ui.Color.clear()), pressed_bg: .Some(ui.Color.clear()), pad: ui.Insets.all(0.0) }
+        v.button_box("toggle", label, .Fill, .Fill, v.style(clear_style), send(.Toggle { index }))
+        v.describe_switch(on)
+        if disabled { v.describe(ui.DISABLED | (if on { ui.CHECKED } else { 0 }), "") }
+    }
+}
+
+/// One switch per entry, wrapped to the chart's width and centered under a ring. Switching one off never recolors the rest.
+priv fn chart_legend<Msg>(
+    mut v: ui.View<Msg>, data: ChartData, slices: bool, state: ChartState, width: f32, mark: Mark,
+    t: hero.theme.Theme, disabled: bool, send: (ChartEvent) -> Msg
+) {
+    let count = std.num.min(CHART_LIMIT, if slices { data.len() } else { data.series() })
+    let face = font(t.font_xs, ui.FACE_MEDIUM)
+    let padding: f32 = if mark == .Line { 36.0 } else { 34.0 }
+    v.col("legend", ui.Box { gap: 2.0 }) { mut v =>
+        let from: u64 = 0
+        let row: u64 = 0
+        while from < count {
+            let to = from
+            let used: f32 = 0.0
+            while to < count {
+                let w = std.f32.ceil(measure_ui_text(mut v, entry_label(data, slices, to), face)) + padding
+                if to > from && used + w > width { break }
+                used += w + 4.0
+                to += 1
+            }
+            let first = from
+            let last = to
+            v.row_ix(row, ui.Box { gap: 4.0, justify: if slices { .Center } else { .Start } }) { mut v =>
+                for i in first..last {
+                    let label = entry_label(data, slices, i)
+                    let w = std.f32.min(width, std.f32.ceil(measure_ui_text(mut v, label, face)) + padding)
+                    let color = if slices { t.chart(i) } else { series_color(data, t, i) }
+                    legend_item(mut v, i, label, w, mark, color, state.is_visible(i), disabled, t, send)
+                }
+            }
+            from = to
+            row += 1
+        }
+    }
+}
+
+priv const TIP_ROWS: u64 = 10
+priv const TIP_LINE: f32 = 20.0
+
+priv fn tip_row<Msg>(mut v: ui.View<Msg>, index: u64, label: str, value: str, mark: Mark, color: hero.core.RgbaColor, t: hero.theme.Theme) {
+    v.row_ix(index, ui.Box { h: .Fixed(TIP_LINE), align: .Center, gap: 8.0 }) { mut v =>
+        swatch(mut v, "swatch", mark, color)
+        caption(mut v, "name", label, t.muted, t.font_xs, ui.FACE_REGULAR)
+        v.spacer("gap", .Fill, .Hug)
+        caption(mut v, "value", value, t.foreground, t.font_xs, ui.FACE_SEMIBOLD)
+    }
+}
+
+/// Readout beside an inspected point. It flips before it would leave the chart and glides between points.
+priv fn chart_tip<Msg>(
+    mut v: ui.View<Msg>, data: ChartData, slices: bool, state: ChartState, index: u64,
+    x: f32, y: f32, w: f32, h: f32, mark: Mark, rtl: bool, t: hero.theme.Theme
+) {
+    let small = font(t.font_xs, ui.FACE_REGULAR)
+    let strong = font(t.font_xs, ui.FACE_SEMIBOLD)
+    let series: u64 = if slices { 1 } else { data.series() }
+    let inner = if slices { 0.0 } else { measure_ui_text(mut v, data.labels[index], strong) }
+    let rows: u64 = 0
+    let total: u64 = 0
+    for s in 0..series {
+        if !slices && !state.is_visible(s) { continue }
+        total += 1
+        if rows == TIP_ROWS { continue }
+        rows += 1
+        let label = if slices { data.labels[index] } else { data.columns[s].label }
+        let value = data.format.text(data.columns[s].now[index])
+        inner = std.f32.max(inner, 12.0 + 8.0 + 24.0 + measure_ui_text(mut v, label, small) + measure_ui_text(mut v, value, strong))
+    }
+    let more = total - rows
+    let width = std.f32.min(w, std.f32.ceil(inner) + 24.0)
+    let lines = rows + (if slices { 0 } else { 1 }) + (if more > 0 { 1 } else { 0 })
+    let height = lines.to_f32() * TIP_LINE + 16.0
+    // Open toward the end of the line, or back over the start when there is no room.
+    let after = x + 12.0
+    let before = x - 12.0 - width
+    let target = if rtl { if before >= 0.0 { before } else { after } } else if after + width <= w { after } else { before }
+    let left = v.spring("tip_x", std.f32.clamp(target, 0.0, std.f32.max(0.0, w - width)), ui.motion.LEAD)
+    let top = v.spring("tip_y", std.f32.clamp(y, 0.0, std.f32.max(0.0, h - height)), ui.motion.LEAD)
+    // The entry fade belongs to the moving parent, which stays out of hit testing.
+    let layer = ui.Style { blocks_input: false, fade_enter: true, fade_exit: true, transition: .Curve(ui.motion.SWIFT.enter) }
+    v.row("tip", ui.Box { w: .Hug, pad: ui.Insets { left, top }, style: v.style(layer) }) { mut v =>
+        v.decorative()
+        // The plot lays out left to right, so restore the reading direction for the words.
+        let direction: ui.Direction = if rtl { .RightToLeft } else { .LeftToRight }
+        let panel = ui.Style { direction, blocks_input: false, clip_children: true, ..elevated(t, t.overlay, t.radius * 1.25, true) }
+        v.col("panel", ui.Box { w: .Fixed(width), h: .Fixed(height), pad: ui.Insets { left: 12.0, right: 12.0, top: 8.0, bottom: 8.0 }, style: v.style(panel) }) { mut v =>
+            if !slices {
+                v.row("title", ui.Box { h: .Fixed(TIP_LINE), align: .Center }) { mut v =>
+                    caption(mut v, "text", data.labels[index], t.foreground, t.font_xs, ui.FACE_SEMIBOLD)
+                }
+            }
+            let shown: u64 = 0
+            for s in 0..series {
+                if (!slices && !state.is_visible(s)) || shown == TIP_ROWS { continue }
+                shown += 1
+                let label = if slices { data.labels[index] } else { data.columns[s].label }
+                let color = if slices { t.chart(index) } else { series_color(data, t, s) }
+                tip_row(mut v, s, label, data.format.text(data.columns[s].now[index]), mark, color, t)
+            }
+            if more > 0 {
+                v.row("more", ui.Box { h: .Fixed(TIP_LINE), align: .Center }) { mut v =>
+                    caption(mut v, "text", "+$more more", t.muted, t.font_xs, ui.FACE_REGULAR)
+                }
+            }
+        }
+    }
+}
+
+priv fn push_clipped(mut out: [u8; 512], mut at: u64, text: str) -> bool {
+    // Never cut inside a UTF-8 sequence. Stop at the last whole phrase instead.
+    if at + text.len() > out.len() { return false }
+    for i in 0..text.len() { out[at + i] = text.byte(i) }
+    at += text.len()
+    true
+}
+
+/// Speak the inspected category and its visible values from a stack buffer.
+priv fn describe_point<Msg>(mut v: ui.View<Msg>, data: ChartData, state: ChartState, index: u64, flags: u8) {
+    let out: [u8; 512] = [0u8; 512]
+    let at: u64 = 0
+    let _ = push_clipped(mut out, mut at, data.labels[index])
+    let separator = ": "
+    for s in 0..data.series() {
+        if !state.is_visible(s) { continue }
+        let mark = at
+        let x = data.columns[s].now[index]
+        let value = if x.is_finite() { data.format.text(x) } else { "no data" }
+        let whole = push_clipped(mut out, mut at, separator) && push_clipped(mut out, mut at, data.columns[s].label)
+            && push_clipped(mut out, mut at, " ") && push_clipped(mut out, mut at, value)
+        if !whole {
+            at = mark
+            break
+        }
+        separator = ", "
+    }
+    v.describe_bytes(flags, out[0..at])
+}

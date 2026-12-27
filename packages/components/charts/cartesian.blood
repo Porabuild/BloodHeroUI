@@ -1,0 +1,412 @@
+/// Line, area and bar charts on one value axis.
+namespace hero
+
+/// How bars of the same category share space.
+@derive(Copy, Eq, Hash, Show, std.Name)
+pub enum BarLayout {
+    /// Side by side.
+    Grouped
+    /// On top of each other, with negative values growing down.
+    Stacked
+}
+
+/// Shared options for line, area and bar charts.
+@derive(Copy)
+pub struct Chart {
+    /// Overall width in points, default 560.
+    pub width: f32 = 560.0
+    /// Plot height in points without the legend, default 260.
+    pub height: f32 = 260.0
+    /// Path between points, default Smooth. Bars ignore it.
+    pub curve: hero.core.ChartCurve = .Smooth
+    /// Stack area series, off by default. Bars use [[BarLayout]].
+    pub stacked: bool = false
+    /// Mark every data point on a line, off by default.
+    pub points: bool = false
+    /// Horizontal hairlines, on by default.
+    pub grid: bool = true
+    /// Value and category labels, on by default.
+    pub axes: bool = true
+    /// Legend switches, on by default. A single series never needs one.
+    pub legend: bool = true
+    /// Readout beside the inspected point, on by default.
+    pub tooltip: bool = true
+    /// Start the value axis at zero, on by default. Bars and areas always do.
+    pub from_zero: bool = true
+    /// Play the entrance and glide between data updates, on by default. Reduced motion skips both.
+    pub animate: bool = true
+    /// Color behind the chart, used for rings and gaps. Defaults to the theme's surface.
+    pub ground: Option<hero.core.RgbaColor> = .None
+    /// Dim the chart and ignore input, off by default.
+    pub disabled: bool = false
+}
+
+@derive(Copy, Eq)
+priv enum ChartKind { Line, Area, Bars }
+
+priv const AXIS_ROW: f32 = 28.0
+priv const TICK_HEIGHT: f32 = 16.0
+priv const BAR_LIMIT: f32 = 24.0
+
+priv fn sane(x: f32, fallback: f32, floor: f32) -> f32 { if x.is_finite() { std.f32.clamp(x, floor, 8192.0) } else { fallback } }
+
+priv fn axis_label<Msg>(mut v: ui.View<Msg>, name: str, index: u64, label: str, x: f32, y: f32, width: f32, align: ui.TextAlign, t: hero.theme.Theme) {
+    place(mut v, name, index, x, y) { mut v =>
+        let style = ui.Style { text_align: .Some(align), ..label_style(t.muted, t.font_xs, ui.FACE_REGULAR) }
+        v.text_box("text", label, .Fixed(width), .Fixed(TICK_HEIGHT), v.style(style))
+    }
+}
+
+// Thin the category labels until the widest one fits its share of the axis.
+priv fn label_stride<Msg>(mut v: ui.View<Msg>, data: ChartData, g: Plot, face: ui.Font) -> u64 {
+    let n = data.len()
+    if n < 2 { return 1 }
+    let pitch = g.iw / (if g.bands { n } else { n - 1 }).to_f32()
+    let stride = std.num.max(1, std.f32.ceil(28.0 / std.f32.max(0.001, pitch)).to_u64())
+    let widest: f32 = 0.0
+    let i: u64 = 0
+    while i < n {
+        widest = std.f32.max(widest, measure_ui_text(mut v, data.labels[i], face))
+        i += stride
+    }
+    std.num.max(stride, std.f32.ceil((std.f32.min(widest, g.iw * 0.5) + 12.0) / std.f32.max(0.001, pitch)).to_u64())
+}
+
+priv fn chart_axes<Msg>(mut v: ui.View<Msg>, data: ChartData, g: Plot, scale: hero.core.ChartScale, spec: Chart, t: hero.theme.Theme) {
+    for i in 0..scale.ticks() {
+        let value = scale.tick(i)
+        let y = plot_y(g, value)
+        // While the axis moves, a line can sit outside the plot for a few frames.
+        if y < g.top - 1.0 || y > g.top + g.ih + 1.0 { continue }
+        if spec.grid {
+            let c = if value == 0.0 { t.edge(false) } else { t.chart_grid() }
+            place(mut v, "grid", i, g.left, std.f32.round(y)) { mut v =>
+                v.rect("line", ui.Box { w: .Fixed(g.iw), h: .Fixed(1.0), style: v.style(solid(c, 0.0)) })
+            }
+        }
+        if spec.axes {
+            let gutter = (if g.rtl { g.w - g.left - g.iw } else { g.left }) - 8.0
+            let x = if g.rtl { g.left + g.iw + 8.0 } else { 0.0 }
+            axis_label(mut v, "tick", i, data.format.text(value), x, y - TICK_HEIGHT * 0.5, gutter, if g.rtl { .Left } else { .Right }, t)
+        }
+    }
+    if !spec.axes { return }
+    let face = font(t.font_xs, ui.FACE_REGULAR)
+    let stride = label_stride(mut v, data, g, face)
+    let i: u64 = 0
+    while i < data.len() {
+        let w = std.f32.min(g.iw * 0.5, std.f32.ceil(measure_ui_text(mut v, data.labels[i], face)) + 2.0)
+        let x = std.f32.clamp(plot_x(g, i) - w * 0.5, 0.0, std.f32.max(0.0, g.w - w))
+        axis_label(mut v, "category", i, data.labels[i], x, g.h - TICK_HEIGHT - 2.0, w, .Center, t)
+        i += stride
+    }
+}
+
+@derive(Copy)
+priv struct Bar { x: f32, y: f32, w: f32, h: f32, up: bool = true, tip: bool = true, drawn: bool = false }
+
+priv fn plot_bar(g: Plot, data: ChartData, series: u64, index: u64, enter: f32) -> Bar {
+    let none = Bar { x: 0.0, y: 0.0, w: 0.0, h: 0.0 }
+    let raw = chart_sample(data, series, index, g.phase)
+    let shown = g.vis[series]
+    if !raw.is_finite() || shown <= 0.001 { return none }
+    let slot = g.iw / std.num.max(1, g.count).to_f32()
+    let center = plot_x(g, index)
+    if g.stacked {
+        let below: f64 = 0.0
+        for s in 0..series {
+            let x = chart_sample(data, s, index, g.phase)
+            if x.is_finite() && (x >= 0.0) == (raw >= 0.0) { below += x * g.vis[s].to_f64() }
+        }
+        let tip = true
+        for s in series + 1..data.series() {
+            let x = chart_sample(data, s, index, g.phase)
+            if x.is_finite() && x != 0.0 && (x >= 0.0) == (raw >= 0.0) && g.vis[s] > 0.5 { tip = false }
+        }
+        let k = enter.to_f64()
+        let a = plot_y(g, below * k)
+        let b = plot_y(g, (below + raw * shown.to_f64()) * k)
+        // Neighbors keep a two-point gap at the end nearer zero.
+        let seam: f32 = if below != 0.0 { 2.0 } else { 0.0 }
+        let h = std.f32.max(0.0, (a - b).abs() - seam)
+        let w = std.f32.max(1.0, std.f32.min(BAR_LIMIT, slot * 0.6))
+        let up = raw >= 0.0
+        return Bar { x: center - w * 0.5, y: if up { b } else { b - h }, w, h, up, tip, drawn: h > 0.0 }
+    }
+    let total: f32 = 0.0
+    let before: f32 = 0.0
+    for s in 0..data.series() {
+        total += g.vis[s]
+        if s < series { before += g.vis[s] }
+    }
+    let gap: f32 = if slot >= 6.0 * total { 2.0 } else { 0.0 }
+    let w = std.f32.max(1.0, std.f32.min(BAR_LIMIT, (slot * 0.76 - gap * (total - 1.0)) / std.f32.max(1.0, total)))
+    let group = total * w + gap * std.f32.max(0.0, total - 1.0)
+    let offset = before * (w + gap)
+    let own = w * shown
+    let x = if g.rtl { center + group * 0.5 - offset - own } else { center - group * 0.5 + offset }
+    let a = plot_baseline(g)
+    let b = a + (plot_y(g, raw) - a) * enter
+    Bar { x, y: std.f32.min(a, b), w: own, h: (a - b).abs(), up: raw >= 0.0, drawn: a != b }
+}
+
+// When categories outnumber columns, let the tallest in each column stand for it.
+priv fn bar_index(g: Plot, data: ChartData, column: u64, columns: u64) -> u64 {
+    if columns >= g.count { return column }
+    let from = column * g.count / columns
+    let to = (column + 1) * g.count / columns
+    let best = from
+    let reach: f64 = -1.0
+    for i in from..to {
+        let size: f64 = 0.0
+        for s in 0..data.series() {
+            let x = chart_sample(data, s, i, g.phase).abs() * g.vis[s].to_f64()
+            if x.is_finite() { size = if g.stacked { size + x } else { std.f64.max(size, x) } }
+        }
+        if size > reach {
+            best = i
+            reach = size
+        }
+    }
+    best
+}
+
+priv fn bar_ink(g: Plot, c: hero.core.RgbaColor, dim: f32, active: bool) -> hero.core.RgbaColor {
+    if active || dim <= 0.0 { c } else { hero.core.mix_oklab(c, g.ground, 0.55 * dim) }
+}
+
+priv fn paint_bars<Msg>(mut v: ui.View<Msg>, data: ChartData, g: Plot, series: u64, color: hero.core.RgbaColor, enter: f32, active: Option<u64>, dim: f32) {
+    let columns = std.num.max(1, std.num.min(g.count, (g.iw * 0.5).to_u64()))
+    let thin = plot_bar(g, data, series, bar_index(g, data, 0, columns), 1.0).w < 5.0 && g.count > 32
+    if thin {
+        // Too narrow to show a rounded end, so draw strokes instead of one box per bar.
+        let from: u64 = 0
+        while from < columns {
+            let first = from
+            let last = std.num.min(columns, from + ui.canvas.CTX_STROKES)
+            v.canvas_static("bars$series-$first", ui.Size { w: g.w, h: g.h }) { mut ctx =>
+                for k in first..last {
+                    let i = bar_index(g, data, k, columns)
+                    let b = plot_bar(g, data, series, i, enter)
+                    if !b.drawn { continue }
+                    let x = b.x + b.w * 0.5
+                    let c = bar_ink(g, color, dim, active == .Some(i))
+                    ctx.line(ui.canvas.Pt.new(x, b.y), ui.canvas.Pt.new(x, b.y + b.h), ui.canvas.StrokeStyle { width: b.w, ink: ink(c) })
+                }
+            }
+            from = last
+        }
+        return
+    }
+    v.stack_at("bars", series, ui.Box { h: .Fill }) { mut v =>
+        for k in 0..columns {
+            let i = bar_index(g, data, k, columns)
+            let b = plot_bar(g, data, series, i, enter)
+            if !b.drawn { continue }
+            // Whole-point columns stay crisp. Round only once the group stops moving.
+            let still = g.vis[series] == 1.0 && b.w >= 4.0
+            let x = if still { std.f32.round(b.x) } else { b.x }
+            let w = if still { std.f32.floor(b.w) } else { b.w }
+            let r: f32 = if b.tip { std.f32.min(4.0, std.f32.min(w * 0.5, b.h)) } else { 0.0 }
+            let radii = if b.up { ui.CornerRadii.new(r, r, 0.0, 0.0) } else { ui.CornerRadii.new(0.0, 0.0, r, r) }
+            place(mut v, "bar", i, x, b.y) { mut v =>
+                let c = bar_ink(g, color, dim, active == .Some(i))
+                v.rect("fill", ui.Box { w: .Fixed(w), h: .Fixed(b.h), style: v.style(ui.Style { bg: .Some(ink(c)), radii: .Some(radii) }) })
+            }
+        }
+    }
+}
+
+// Discs from zero-length round strokes: a ring in the ground color, then the point itself.
+priv fn dot(mut ctx: ui.canvas.Ctx, g: Plot, x: f32, y: f32, size: f32, c: hero.core.RgbaColor) {
+    let at = ui.canvas.Pt.new(x, y)
+    ctx.line(at, at, ui.canvas.StrokeStyle { width: size + 4.0, ink: ink(g.ground), caps: ui.CAP_ROUND })
+    ctx.line(at, at, ui.canvas.StrokeStyle { width: size, ink: ink(c), caps: ui.CAP_ROUND })
+}
+
+priv fn paint_points<Msg>(mut v: ui.View<Msg>, data: ChartData, g: Plot, series: u64, color: hero.core.RgbaColor, reveal: f32) {
+    if g.count.to_f32() * 12.0 > g.iw || g.vis[series] < 0.5 { return }
+    v.canvas_static("points$series", ui.Size { w: g.w, h: g.h }) { mut ctx =>
+        clip_reveal(mut ctx, g, reveal)
+        for i in 0..std.num.min(g.count, ui.canvas.CTX_STROKES / 2) {
+            let y = plot_edge(g, data, series, i, false)
+            if y.is_finite() { dot(mut ctx, g, plot_x(g, i), y, 6.0, color) }
+        }
+    }
+}
+
+priv fn paint_cursor<Msg>(mut v: ui.View<Msg>, data: ChartData, g: Plot, state: ChartState, index: u64, t: hero.theme.Theme) {
+    v.canvas_static("cursor", ui.Size { w: g.w, h: g.h }) { mut ctx =>
+        let x = plot_x(g, index)
+        // Center the hairline on a pixel so it does not blur across two.
+        let snapped = std.f32.floor(x) + 0.5
+        ctx.line(ui.canvas.Pt.new(snapped, g.top), ui.canvas.Pt.new(snapped, g.top + g.ih), ui.canvas.StrokeStyle { width: 1.0, ink: ink(t.edge(true)) })
+        for s in 0..data.series() {
+            if !state.is_visible(s) || !data.columns[s].now[index].is_finite() { continue }
+            let y = plot_edge(g, data, s, index, false)
+            if y.is_finite() { dot(mut ctx, g, x, y, 8.0, series_color(data, t, s)) }
+        }
+    }
+}
+
+priv fn step_index(at: Option<u64>, count: u64, by: u64, forward: bool) -> u64 {
+    let .Some(i) = at else { return if forward { 0 } else { count - 1 } }
+    if forward { std.num.min(count - 1, i + by) } else if i > by { i - by } else { 0 }
+}
+
+priv fn chart_keys<Msg>(mut v: ui.View<Msg>, at: Option<u64>, count: u64, rtl: bool, send: (ChartEvent) -> Msg) {
+    let page = std.num.max(1, count / 10)
+    v.on_key(.Right, ui.Mods {}, send(.Inspect { index: step_index(at, count, 1, !rtl) }))
+    v.on_key(.Left, ui.Mods {}, send(.Inspect { index: step_index(at, count, 1, rtl) }))
+    v.on_key(.PageDown, ui.Mods {}, send(.Inspect { index: step_index(at, count, page, true) }))
+    v.on_key(.PageUp, ui.Mods {}, send(.Inspect { index: step_index(at, count, page, false) }))
+    v.on_key(.Home, ui.Mods {}, send(.Inspect { index: 0 }))
+    v.on_key(.End, ui.Mods {}, send(.Inspect { index: count - 1 }))
+    // Claim Escape only while there is something to close, so dialogs still receive it.
+    if at.is_some() { v.on_key(.Escape, ui.Mods {}, send(.Leave)) }
+}
+
+/// The plot's one focus target. `hit` maps a pointer position to a category.
+priv fn chart_action<Msg>(
+    mut v: ui.View<Msg>, title: str, data: ChartData, state: ChartState, disabled: bool, rtl: bool,
+    send: (ChartEvent) -> Msg, hit: (f32, f32, ui.Rect) -> Option<u64>
+) {
+    let count = data.len()
+    let at: Option<u64> = if disabled { .None } else { inspected(state, count) }
+    let clear_ink = ui.Color.clear()
+    let style = ui.Style { color: .Some(clear_ink), bg: .Some(clear_ink), hover_bg: .Some(clear_ink), pressed_bg: .Some(clear_ink), pad: ui.Insets.all(0.0) }
+    v.button_box("action", title, .Fill, .Fill, v.style(style), send(if count == 0 { .Leave } else { .Inspect { index: at ?? 0 } }))
+    if at is .Some(i) { describe_point(mut v, data, state, i, 0) }
+    else { v.describe(disabled_flag(disabled || count == 0), data.summary) }
+    if disabled || count == 0 { return }
+    chart_keys(mut v, at, count, rtl, send)
+    v.on_input { move e =>
+        let pressed = e.kind is .Down { button: .Left, .. }
+        let next: Option<u64> = if pressed || e.kind is .Move { hit(e.x, e.y, e.rect) }
+            else if e.kind is .Leave || e.kind is .Blur || e.kind is .Cancel { .None }
+            else { return .Pass }
+        // Capture a press so a finger can scrub past the plot's edge.
+        if next == at { return if pressed { .Take } else { .Pass } }
+        .Send(send(if next is .Some(index) { .Inspect { index } } else { .Leave }))
+    }
+}
+
+priv fn chart_notice<Msg>(mut v: ui.View<Msg>, message: str, t: hero.theme.Theme) {
+    v.row("notice", ui.Box { h: .Fill, align: .Center, justify: .Center }) { mut v =>
+        v.decorative()
+        caption(mut v, "text", message, t.muted, t.font_sm, ui.FACE_REGULAR)
+    }
+}
+
+priv fn axis_scale(data: ChartData, state: ChartState, spec: Chart, kind: ChartKind) -> Option<hero.core.ChartScale> {
+    let (lo, hi) = chart_extent(data, state, spec.stacked)?
+    if spec.from_zero || kind != .Line {
+        lo = std.f64.min(0.0, lo)
+        hi = std.f64.max(0.0, hi)
+    }
+    .Some(hero.core.ChartScale.nice(lo, hi, if spec.height < 160.0 { 3 } else { 5 }))
+}
+
+priv fn tick_gutter<Msg>(mut v: ui.View<Msg>, data: ChartData, scale: hero.core.ChartScale, t: hero.theme.Theme) -> f32 {
+    let face = font(t.font_xs, ui.FACE_REGULAR)
+    let widest: f32 = 0.0
+    for i in 0..scale.ticks() { widest = std.f32.max(widest, measure_ui_text(mut v, data.format.text(scale.tick(i)), face)) }
+    std.f32.ceil(widest) + 2.0
+}
+
+// Lines end on the last category, so leave room for the outer half of its label.
+priv fn end_inset<Msg>(mut v: ui.View<Msg>, data: ChartData, kind: ChartKind, width: f32, t: hero.theme.Theme) -> f32 {
+    if kind == .Bars || data.len() == 0 { return 8.0 }
+    let half = std.f32.ceil(measure_ui_text(mut v, data.labels[data.len() - 1], font(t.font_xs, ui.FACE_REGULAR)) * 0.5) + 1.0
+    std.f32.clamp(half, 8.0, std.f32.max(8.0, width * 0.1))
+}
+
+priv fn chart_marks<Msg>(mut v: ui.View<Msg>, data: ChartData, g: Plot, state: ChartState, at: Option<u64>, kind: ChartKind, spec: Chart, enter: f32, t: hero.theme.Theme) {
+    let count = std.num.min(CHART_LIMIT, data.series())
+    if kind == .Bars {
+        let dim = hero.core.unit(v.spring("dim", if at.is_some() { 1.0 } else { 0.0 }, ui.motion.SNAP))
+        for s in 0..count { if g.vis[s] > 0.001 { paint_bars(mut v, data, g, s, series_color(data, t, s), enter, at, dim) } }
+        return
+    }
+    if kind == .Area {
+        let zero = plot_baseline(g)
+        // Fills blend in linear light, where the same alpha reads much stronger over a dark surface.
+        let band: f32 = if t.is_dark() { 0.13 } else { 0.26 }
+        let wash = if spec.stacked { Wash { near: band, far: band, zero, reach: 1.0 } }
+            else { Wash { near: 0.02, far: if t.is_dark() { 0.18 } else { 0.26 }, zero, reach: std.f32.max(zero - g.top, g.top + g.ih - zero) } }
+        for s in 0..count { paint_area(mut v, data, g, s, t.chart_wash(series_color(data, t, s)), wash, enter) }
+    }
+    for s in 0..count {
+        if g.vis[s] <= 0.001 { continue }
+        let c = series_color(data, t, s)
+        paint_line(mut v, data, g, s, c, 2.0, enter)
+        if spec.points && !plot_dense(g) { paint_points(mut v, data, g, s, c, enter) }
+    }
+    if at is .Some(i) { paint_cursor(mut v, data, g, state, i, t) }
+}
+
+priv fn cartesian<Msg>(
+    mut v: ui.View<Msg>, key: str, title: str, data: ChartData, state: ChartState, t: hero.theme.Theme,
+    spec: Chart, kind: ChartKind, send: (ChartEvent) -> Msg
+) {
+    let w = sane(spec.width, 560.0, 96.0)
+    let h = sane(spec.height, 260.0, 64.0)
+    let rtl = v.rtl()
+    let mark: Mark = if kind == .Line { .Line } else { .Block }
+    v.col(key, ui.Box { w: .Fixed(w), gap: 8.0, style: v.style(ui.Style { opacity: opacity(t, spec.disabled) }) }) { mut v =>
+        if spec.legend && data.series() > 1 { chart_legend(mut v, data, false, state, w, mark, t, spec.disabled, send) }
+        // Plot coordinates are physical. Mirroring happens in Plot, not in layout.
+        v.stack("plot", ui.Box { h: .Fixed(h), style: v.style(ui.Style { direction: .LeftToRight }) }) { mut v =>
+            let scale = axis_scale(data, state, spec, kind)
+            let at: Option<u64> = if spec.disabled { .None } else { inspected(state, data.len()) }
+            let axis = scale ?? hero.core.ChartScale {}
+            let gutter: f32 = if spec.axes && scale.is_some() { tick_gutter(mut v, data, axis, t) } else { -8.0 }
+            let side = v.spring("gutter", gutter + 8.0, ui.motion.REFLOW)
+            let edge: f32 = if spec.axes { v.spring("edge", end_inset(mut v, data, kind, w, t), ui.motion.REFLOW) } else { 6.0 }
+            let g = Plot {
+                w, h, iw: std.f32.max(16.0, w - side - edge), ih: std.f32.max(16.0, h - TICK_HEIGHT * 0.5 - (if spec.axes { AXIS_ROW } else { 6.0 }))
+                left: if rtl { edge } else { side }, top: TICK_HEIGHT * 0.5, count: data.len(), rtl, bands: kind == .Bars
+                stacked: spec.stacked, smooth: spec.curve == .Smooth, ground: spec.ground ?? t.surface
+                phase: morph_phase(mut v, data, spec.animate)
+                lo: axis_end(mut v, "lo", axis.lo), hi: axis_end(mut v, "hi", axis.hi)
+            }
+            series_presence(mut v, data.series(), state, mut g.vis)
+            let enter = entrance(mut v, "enter", spec.animate, ui.motion.DRIFT)
+            if scale.is_none() {
+                chart_notice(mut v, if data.len() == 0 || data.series() == 0 { "No data" } else if chart_extent(data, ChartState {}, false).is_none() { "No data" } else { "Every series is hidden" }, t)
+            } else {
+                v.stack("marks", ui.Box { h: .Fill }) { mut v =>
+                    v.decorative()
+                    chart_axes(mut v, data, g, axis, spec, t)
+                    chart_marks(mut v, data, g, state, at, kind, spec, enter, t)
+                }
+            }
+            v.rect("ring", ui.Box { h: .Fill, style: v.style(ui.Style { focus_for: v.scope_id().child("action"), radius: 8.0 }) })
+            chart_action(mut v, title, data, state, spec.disabled, rtl, send) { x, _, rect =>
+                let scaled = if rect.w > 0.0 { x * g.w / rect.w } else { x }
+                .Some(plot_index(g, scaled))
+            }
+            if at is .Some(i) && spec.tooltip && scale.is_some() {
+                chart_tip(mut v, data, false, state, i, plot_x(g, i), g.top, w, h, mark, rtl, t)
+            }
+        }
+    }
+}
+
+/// Trend of one or more series over ordered categories.
+///
+/// The plot is one tab stop. Arrow keys, Home, End, Page Up and Page Down move a crosshair that
+/// reads out every visible series, and each legend entry is a switch.
+pub fn line_chart<Msg>(mut v: ui.View<Msg>, key: str, title: str, data: ChartData, state: ChartState, t: hero.theme.Theme, spec: Chart, send: (ChartEvent) -> Msg) {
+    cartesian(mut v, key, title, data, state, t, Chart { stacked: false, ..spec }, .Line, send)
+}
+
+/// Volume under one or more series, overlaid or stacked.
+pub fn area_chart<Msg>(mut v: ui.View<Msg>, key: str, title: str, data: ChartData, state: ChartState, t: hero.theme.Theme, spec: Chart, send: (ChartEvent) -> Msg) {
+    cartesian(mut v, key, title, data, state, t, spec, .Area, send)
+}
+
+/// Magnitude per category, grouped or stacked. The value axis always includes zero.
+pub fn bar_chart<Msg>(mut v: ui.View<Msg>, key: str, title: str, data: ChartData, state: ChartState, t: hero.theme.Theme, layout: BarLayout, spec: Chart, send: (ChartEvent) -> Msg) {
+    cartesian(mut v, key, title, data, state, t, Chart { stacked: layout == .Stacked, ..spec }, .Bars, send)
+}
