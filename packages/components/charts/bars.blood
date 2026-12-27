@@ -35,19 +35,19 @@ priv fn bar_box(g: Plot, start: f32, thickness: f32, near: f32, far: f32, seam: 
 priv fn plot_bar(g: Plot, data: ChartData, series: u64, index: u64, enter: f32) -> Bar {
     let raw = chart_sample(data, series, index, g.phase)
     let shown = g.vis[series]
-    if !raw.is_finite() || shown <= 0.001 || is_overlay(g, data, series) { return Bar {} }
+    if !raw.is_finite() || shown <= 0.001 || is_overlay(g, series) { return Bar {} }
     let slot = plot_slot(g)
     let center = plot_middle(g, index)
     if g.stacked {
         let below: f64 = 0.0
         for s in 0..series {
             let x = chart_sample(data, s, index, g.phase)
-            if x.is_finite() && (x >= 0.0) == (raw >= 0.0) && !is_overlay(g, data, s) { below += x * g.vis[s].to_f64() }
+            if x.is_finite() && (x >= 0.0) == (raw >= 0.0) && !is_overlay(g, s) { below += x * g.vis[s].to_f64() }
         }
         let tip = true
         for s in series + 1..data.series() {
             let x = chart_sample(data, s, index, g.phase)
-            if x.is_finite() && x != 0.0 && (x >= 0.0) == (raw >= 0.0) && g.vis[s] > 0.5 && !is_overlay(g, data, s) { tip = false }
+            if x.is_finite() && x != 0.0 && (x >= 0.0) == (raw >= 0.0) && g.vis[s] > 0.5 && !is_overlay(g, s) { tip = false }
         }
         let k = enter.to_f64()
         let w = std.f32.max(1.0, std.f32.min(g.bar_width, slot * 0.6))
@@ -58,7 +58,7 @@ priv fn plot_bar(g: Plot, data: ChartData, series: u64, index: u64, enter: f32) 
     let total: f32 = 0.0
     let before: f32 = 0.0
     for s in 0..data.series() {
-        if is_overlay(g, data, s) { continue }
+        if is_overlay(g, s) { continue }
         total += g.vis[s]
         if s < series { before += g.vis[s] }
     }
@@ -87,7 +87,7 @@ priv fn bar_path(g: Plot, data: ChartData) -> Path {
         for i in from..to {
             let size: f64 = 0.0
             for s in 0..data.series() {
-                if is_overlay(g, data, s) { continue }
+                if is_overlay(g, s) { continue }
                 let x = chart_sample(data, s, i, g.phase).abs() * g.vis[s].to_f64()
                 if x.is_finite() { size = if g.stacked { size + x } else { std.f64.max(size, x) } }
             }
@@ -171,7 +171,7 @@ priv fn stack_total(data: ChartData, g: Plot, state: ChartState, index: u64, up:
     let now: f64 = 0.0
     let drawn: f64 = 0.0
     for s in 0..data.series() {
-        if is_overlay(g, data, s) { continue }
+        if is_overlay(g, s) { continue }
         let x = data.columns[s].now[index]
         if state.is_visible(s) && x.is_finite() && (x > 0.0) == up { now += x }
         let y = chart_sample(data, s, index, g.phase)
@@ -195,7 +195,7 @@ priv fn value_label<Msg>(mut v: ui.View<Msg>, g: Plot, index: u64, label: str, m
 priv fn values_fit<Msg>(mut v: ui.View<Msg>, data: ChartData, g: Plot, path: Path, state: ChartState, t: hero.theme.Theme) -> bool {
     if path.dense { return false }
     let groups: f32 = 0.0
-    for s in 0..data.series() { if state.is_visible(s) && !is_overlay(g, data, s) { groups += 1.0 } }
+    for s in 0..data.series() { if state.is_visible(s) && !is_overlay(g, s) { groups += 1.0 } }
     if groups == 0.0 { return false }
     let slot = plot_slot(g)
     let gap: f32 = if slot >= 6.0 * groups { 2.0 } else { 0.0 }
@@ -214,7 +214,7 @@ priv fn values_fit<Msg>(mut v: ui.View<Msg>, data: ChartData, g: Plot, path: Pat
         }
         for s in 0..data.series() {
             let x = data.columns[s].now[i]
-            if !state.is_visible(s) || is_overlay(g, data, s) || !x.is_finite() { continue }
+            if !state.is_visible(s) || is_overlay(g, s) || !x.is_finite() { continue }
             if measure_ui_text(mut v, data.text(x), face) + 3.0 > pitch { return false }
         }
     }
@@ -240,7 +240,7 @@ priv fn paint_values<Msg>(mut v: ui.View<Msg>, data: ChartData, g: Plot, path: P
             return
         }
         for s in 0..data.series() {
-            if !state.is_visible(s) || is_overlay(g, data, s) { continue }
+            if !state.is_visible(s) || is_overlay(g, s) { continue }
             v.stack_ix(s, ui.Box { h: .Fill }) { mut v =>
                 for k in 0..path.len {
                     let i = path_point(path, k)

@@ -22,6 +22,8 @@ priv struct Plot {
     rtl: bool = false
     // Categories run down the plot and values across it.
     flip: bool = false
+    // Series that sit on top as lines. See overlay_bits.
+    over: u64 = 0
     // Width of the names beside sideways bars.
     names: f32 = 0.0
     // Bars center categories in bands. Lines put the first and last on the edges.
@@ -173,32 +175,58 @@ priv fn morph_phase<Msg>(mut v: ui.View<Msg>, data: ChartData, animate: bool) ->
     std.f32.min(0.0, v.spring("morph", target, ui.motion.REFLOW) - target)
 }
 
-// A series drawn as a line on top of bars or areas. It never joins a group or a stack.
-priv fn is_overlay(g: Plot, data: ChartData, series: u64) -> bool { !g.flip && data.columns[series].line }
+// One bit per series drawn as a line on top of bars or areas. Loops over every point ask this, so it
+// is worked out once per frame.
+priv fn overlay_bits(data: ChartData, flip: bool) -> u64 {
+    let bits: u64 = 0
+    if flip { return bits }
+    for s in 0..std.num.min(CHART_LIMIT, data.series()) { if data.columns[s].line { bits = bits | (1u64 << s) } }
+    bits
+}
+
+// Such a series never joins a group or a stack.
+@inline
+priv fn is_overlay(g: Plot, series: u64) -> bool { (g.over >> series) & 1 != 0 }
 
 /// Lowest and highest visible values of the settled data between two categories, or None when nothing
-/// can be drawn. `mixed` keeps line series out of the stacks.
-priv fn chart_extent(data: ChartData, state: ChartState, stacked: bool, mixed: bool, from: u64, to: u64) -> Option<(f64, f64)> {
+/// can be drawn. `over` marks the series that stay out of the stacks.
+priv fn chart_extent(data: ChartData, state: ChartState, stacked: bool, over: u64, from: u64, to: u64) -> Option<(f64, f64)> {
     let lo = std.f64.INFINITY
     let hi = -std.f64.INFINITY
-    for i in from..to {
-        let up: f64 = 0.0
-        let down: f64 = 0.0
-        let any = false
-        for s in 0..data.series() {
-            let x = data.columns[s].now[i]
-            if !state.is_visible(s) || !x.is_finite() { continue }
-            if stacked && !(mixed && data.columns[s].line) {
-                any = true
-                if x >= 0.0 { up += x } else { down += x }
-            } else {
-                lo = std.f64.min(lo, x)
-                hi = std.f64.max(hi, x)
-            }
+    // Which series add up, as bits, so the long loop below only tests a number.
+    let sums: u64 = 0
+    for s in 0..std.num.min(CHART_LIMIT, data.series()) {
+        if !state.is_visible(s) { continue }
+        if stacked && (over >> s) & 1 == 0 {
+            sums = sums | (1u64 << s)
+            continue
         }
-        if any {
-            lo = std.f64.min(lo, down)
-            hi = std.f64.max(hi, up)
+        // Stored values are finite or NaN, and a comparison with NaN is false, so gaps skip themselves.
+        for x in data.columns[s].now[from..to] {
+            if x < lo { lo = x }
+            if x > hi { hi = x }
+        }
+    }
+    if sums != 0 {
+        for i in from..to {
+            let up: f64 = 0.0
+            let down: f64 = 0.0
+            let any = false
+            for s in 0..data.series() {
+                if (sums >> s) & 1 == 0 { continue }
+                let x = data.columns[s].now[i]
+                if x >= 0.0 {
+                    up += x
+                    any = true
+                } else if x < 0.0 {
+                    down += x
+                    any = true
+                }
+            }
+            if any {
+                if down < lo { lo = down }
+                if up > hi { hi = up }
+            }
         }
     }
     if lo <= hi { .Some((lo, hi)) } else { .None }
@@ -207,8 +235,16 @@ priv fn chart_extent(data: ChartData, state: ChartState, stacked: bool, mixed: b
 // Sum of the first `upto` stacked series, weighted by presence so a toggle folds shut.
 priv fn plot_stack(g: Plot, data: ChartData, upto: u64, index: u64) -> f64 {
     let sum: f64 = 0.0
+    // Settled stacks without lines are the common case, and large data asks this for every point.
+    if g.over == 0 && g.phase >= 0.0 {
+        for s in 0..upto {
+            let x = data.columns[s].now[index]
+            if x == x { sum += x * g.vis[s].to_f64() }
+        }
+        return sum
+    }
     for s in 0..upto {
-        if is_overlay(g, data, s) { continue }
+        if is_overlay(g, s) { continue }
         let x = chart_sample(data, s, index, g.phase)
         if x.is_finite() { sum += x * g.vis[s].to_f64() }
     }
@@ -217,7 +253,7 @@ priv fn plot_stack(g: Plot, data: ChartData, upto: u64, index: u64) -> f64 {
 
 // Top of a series, resting on every series beneath it when stacked.
 priv fn plot_level(g: Plot, data: ChartData, series: u64, index: u64) -> f64 {
-    if g.stacked && !is_overlay(g, data, series) { plot_stack(g, data, series + 1, index) } else { chart_sample(data, series, index, g.phase) }
+    if g.stacked && !is_overlay(g, series) { plot_stack(g, data, series + 1, index) } else { chart_sample(data, series, index, g.phase) }
 }
 
 // Two points per column, and one column per two points of width up to 4096.
@@ -250,7 +286,7 @@ priv fn plot_path(g: Plot, data: ChartData, series: u64) -> Path {
     let columns = g.columns()
     let path = Path { len: 2 * columns, dense: true }
     // Stacked bands share edges, so every series must visit the same categories.
-    let stacked = g.stacked && !is_overlay(g, data, series)
+    let stacked = g.stacked && !is_overlay(g, series)
     // Settled values need no blending, and this loop sees every point.
     let plain = !stacked && g.phase >= 0.0
     for c in 0..columns {

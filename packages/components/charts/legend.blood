@@ -227,7 +227,7 @@ priv fn describe_point<Msg>(mut v: ui.View<Msg>, data: ChartData, state: ChartSt
     // A total follows the parts it adds up. Lines over the stack come after it.
     for over in [false, true] {
         for s in 0..data.series() {
-            if !state.is_visible(s) || (summed && is_overlay(g, data, s)) != over { continue }
+            if !state.is_visible(s) || (summed && is_overlay(g, s)) != over { continue }
             let x = data.columns[s].now[index]
             let before = at
             let whole = push_clipped(mut out, mut at, separator) && push_clipped(mut out, mut at, data.columns[s].label)

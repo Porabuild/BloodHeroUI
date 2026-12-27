@@ -196,7 +196,7 @@ priv fn paint_cursor<Msg>(mut v: ui.View<Msg>, data: ChartData, g: Plot, state: 
         }
         for s in 0..data.series() {
             // Lit bars mark their own category. Only the lines over them need a dot.
-            if (g.bands && !is_overlay(g, data, s)) || !state.is_visible(s) || !data.columns[s].now[index].is_finite() { continue }
+            if (g.bands && !is_overlay(g, s)) || !state.is_visible(s) || !data.columns[s].now[index].is_finite() { continue }
             let y = plot_edge(g, data, s, index, false)
             if y.is_finite() && plot_holds(g, y) { dot(mut ctx, g, x, y, 8.0, series_color(data, t, s)) }
         }
@@ -282,13 +282,14 @@ priv fn chart_notice<Msg>(mut v: ui.View<Msg>, message: str, t: hero.theme.Theme
 }
 
 priv fn axis_scale(data: ChartData, state: ChartState, spec: Chart, kind: ChartKind, short: bool) -> Option<hero.core.ChartScale> {
+    let over = overlay_bits(data, spec.horizontal)
     // Fit the values on show, so zooming in also spreads them out.
     let (from, to) = if spec.zoom { chart_window(state, data.len()) } else { (0.0f32, data.len().to_f32()) }
     let first = std.f32.max(0.0, std.f32.floor(from + WINDOW_SLACK)).to_u64()
     let last = std.num.min(data.len(), std.f32.ceil(to - WINDOW_SLACK).to_u64())
-    let found = chart_extent(data, state, spec.stacked, !spec.horizontal, first, last)
+    let found = chart_extent(data, state, spec.stacked, over, first, last)
     // A window over a gap keeps its axis instead of claiming there is no data.
-    if found.is_none() && spec.zoom { found = chart_extent(data, state, spec.stacked, !spec.horizontal, 0, data.len()) }
+    if found.is_none() && spec.zoom { found = chart_extent(data, state, spec.stacked, over, 0, data.len()) }
     let (lo, hi) = found?
     if spec.from_zero || kind != .Line {
         lo = std.f64.min(0.0, lo)
@@ -333,7 +334,7 @@ priv fn chart_marks<Msg>(mut v: ui.View<Msg>, data: ChartData, g: Plot, state: C
     if kind == .Bars {
         let dim = hero.core.unit(v.spring("dim", if at.is_some() { 1.0 } else { 0.0 }, ui.motion.SNAP))
         let path = bar_path(g, data)
-        for s in 0..count { if g.vis[s] > 0.001 && !is_overlay(g, data, s) { paint_bars(mut v, data, g, path, s, series_color(data, t, s), enter, at, dim) } }
+        for s in 0..count { if g.vis[s] > 0.001 && !is_overlay(g, s) { paint_bars(mut v, data, g, path, s, series_color(data, t, s), enter, at, dim) } }
         if spec.values { paint_values(mut v, data, g, path, state, enter, t) }
     }
     if kind == .Area {
@@ -345,7 +346,7 @@ priv fn chart_marks<Msg>(mut v: ui.View<Msg>, data: ChartData, g: Plot, state: C
         let shared: Option<u64> = .None
         let path = Path { len: 0 }
         for s in 0..count {
-            if g.vis[s] <= 0.0 || is_overlay(g, data, s) { continue }
+            if g.vis[s] <= 0.0 || is_overlay(g, s) { continue }
             if shared.is_none() || (path.dense && !g.stacked) { path = plot_path(g, data, s) }
             shared = .Some(s)
             paint_area(mut v, data, g, path, s, t.chart_wash(series_color(data, t, s)), wash, enter)
@@ -357,7 +358,7 @@ priv fn chart_marks<Msg>(mut v: ui.View<Msg>, data: ChartData, g: Plot, state: C
     // Lines marked as overlays go last, on top of every stacked edge.
     for over in [false, true] {
         for s in 0..count {
-            let overlay = is_overlay(g, data, s) && kind != .Line
+            let overlay = is_overlay(g, s) && kind != .Line
             if g.vis[s] <= 0.001 || overlay != over || (kind == .Bars && !overlay) { continue }
             let c = series_color(data, t, s)
             if last != .Some(over) || (path.dense && (!g.stacked || over)) { path = plot_path(g, data, s) }
@@ -443,7 +444,7 @@ priv fn margins<Msg>(mut v: ui.View<Msg>, data: ChartData, state: ChartState, ax
         let gutter: f32 = if names > 0.0 { names + 10.0 } else { 0.0 }
         let before: f32 = 0.0
         let after: f32 = 0.0
-        if values && chart_extent(data, state, spec.stacked, false, 0, data.len()) is .Some((lo, hi)) {
+        if values && chart_extent(data, state, spec.stacked, 0, 0, data.len()) is .Some((lo, hi)) {
             // Half the chart is the least the plot keeps, so this never leaves too little.
             if lo < 0.0 { before = value_room(mut v, data, axis, lo, axis.lo, w * 0.4, t) }
             if hi > 0.0 { after = value_room(mut v, data, axis, hi, axis.hi, w * 0.4, t) }
@@ -495,7 +496,7 @@ priv fn cartesian<Msg>(
             let (low, high) = axis_bounds(data, kind)
             let g = Plot {
                 w, h, iw: std.f32.max(16.0, w - side - edge), ih: std.f32.max(16.0, h - m.top - m.bottom)
-                left: if rtl { edge } else { side }, top: m.top, count, rtl, flip, names: m.names, bands: kind == .Bars, span: count.to_f32()
+                left: if rtl { edge } else { side }, top: m.top, count, rtl, flip, names: m.names, over: overlay_bits(data, flip), bands: kind == .Bars, span: count.to_f32()
                 stacked: spec.stacked, smooth: spec.curve == .Smooth, cut: low.is_some() || high.is_some()
                 bar_width: sane(spec.bar_width, 24.0, 1.0), bar_radius: sane(spec.bar_radius, 4.0, 0.0), ground: spec.ground ?? t.surface
                 phase: morph_phase(mut v, data, spec.animate)
@@ -514,7 +515,7 @@ priv fn cartesian<Msg>(
             series_presence(mut v, data.series(), state, mut g.vis)
             let enter = entrance(mut v, "enter", spec.animate, ui.motion.DRIFT)
             if scale.is_none() {
-                chart_notice(mut v, if count == 0 || data.series() == 0 { "No data" } else if chart_extent(data, ChartState {}, false, false, 0, count).is_none() { "No data" } else { "Every series is hidden" }, t)
+                chart_notice(mut v, if count == 0 || data.series() == 0 { "No data" } else if chart_extent(data, ChartState {}, false, 0, 0, count).is_none() { "No data" } else { "Every series is hidden" }, t)
             } else {
                 v.stack("marks", ui.Box { h: .Fill }) { mut v =>
                     v.decorative()
