@@ -1,55 +1,55 @@
 /// Focused chart examples. Every value is sample data owned by the gallery model.
 namespace gallery
 
-priv fn exh_spec(s: Model) -> hero.Chart { hero.Chart { width: 600.0, height: 260.0, disabled: s.disabled, ground: .Some(chart_ground(s)) } }
+priv fn exh_spec(s: Model, window: f32) -> hero.Chart { hero.Chart { width: std.f32.min(chart_room(s, window), 600.0), height: 260.0, disabled: s.disabled, ground: .Some(chart_ground(s)) } }
 
 priv fn ex_linechart_multiple(s: Model, mut v: ui.View<Msg>) {
-    hero.line_chart(mut v, "visits", "Visits by source", s.charts.visits, s.charts.line, s.theme, exh_spec(s)) { event => .Chart(.Read { slot: .Line, event }) }
+    hero.line_chart(mut v, "visits", "Visits by source", s.charts.visits, s.charts.line, s.theme, exh_spec(s, v.width())) { event => .Chart(.Read { slot: .Line, event }) }
 }
 
 priv fn ex_linechart_points(s: Model, mut v: ui.View<Msg>) {
-    let spec = hero.Chart { curve: .Linear, points: true, from_zero: false, ..exh_spec(s) }
+    let spec = hero.Chart { curve: .Linear, points: true, from_zero: false, ..exh_spec(s, v.width()) }
     hero.line_chart(mut v, "visits", "Visits by source", s.charts.visits, s.charts.line, s.theme, spec) { event => .Chart(.Read { slot: .Line, event }) }
 }
 
 priv fn ex_linechart_update(s: Model, mut v: ui.View<Msg>) { demo_line_chart(s, mut v) }
 
 priv fn ex_areachart_stacked(s: Model, mut v: ui.View<Msg>) {
-    let spec = hero.Chart { stacked: true, ..exh_spec(s) }
+    let spec = hero.Chart { stacked: true, ..exh_spec(s, v.width()) }
     hero.area_chart(mut v, "revenue", "Revenue by product", s.charts.revenue, s.charts.area, s.theme, spec) { event => .Chart(.Read { slot: .Area, event }) }
 }
 
 priv fn ex_areachart_overlaid(s: Model, mut v: ui.View<Msg>) {
-    hero.area_chart(mut v, "revenue", "Revenue by product", s.charts.revenue, s.charts.area, s.theme, exh_spec(s)) { event => .Chart(.Read { slot: .Area, event }) }
+    hero.area_chart(mut v, "revenue", "Revenue by product", s.charts.revenue, s.charts.area, s.theme, exh_spec(s, v.width())) { event => .Chart(.Read { slot: .Area, event }) }
 }
 
 priv fn ex_areachart_plain(s: Model, mut v: ui.View<Msg>) {
-    let spec = hero.Chart { grid: false, axes: false, legend: false, height: 200.0, ..exh_spec(s) }
+    let spec = hero.Chart { grid: false, axes: false, legend: false, height: 200.0, ..exh_spec(s, v.width()) }
     hero.area_chart(mut v, "revenue", "Revenue by product", s.charts.revenue, s.charts.area, s.theme, spec) { event => .Chart(.Read { slot: .Area, event }) }
 }
 
 priv fn ex_barchart_grouped(s: Model, mut v: ui.View<Msg>) {
-    hero.bar_chart(mut v, "orders", "Orders by channel", s.charts.orders, s.charts.bars, s.theme, .Grouped, exh_spec(s)) { event => .Chart(.Read { slot: .Bars, event }) }
+    hero.bar_chart(mut v, "orders", "Orders by channel", s.charts.orders, s.charts.bars, s.theme, .Grouped, exh_spec(s, v.width())) { event => .Chart(.Read { slot: .Bars, event }) }
 }
 
 priv fn ex_barchart_stacked(s: Model, mut v: ui.View<Msg>) {
-    hero.bar_chart(mut v, "orders", "Orders by channel", s.charts.orders, s.charts.bars, s.theme, .Stacked, exh_spec(s)) { event => .Chart(.Read { slot: .Bars, event }) }
+    hero.bar_chart(mut v, "orders", "Orders by channel", s.charts.orders, s.charts.bars, s.theme, .Stacked, exh_spec(s, v.width())) { event => .Chart(.Read { slot: .Bars, event }) }
 }
 
-priv fn exh_pie(s: Model) -> hero.Pie { hero.Pie { size: 240.0, width: 400.0, disabled: s.disabled, ground: .Some(chart_ground(s)) } }
+priv fn exh_pie(s: Model, window: f32) -> hero.Pie { hero.Pie { size: std.f32.min(chart_room(s, window), 240.0), width: std.f32.min(chart_room(s, window), 400.0), disabled: s.disabled, ground: .Some(chart_ground(s)) } }
 
 priv fn ex_piechart_share(s: Model, mut v: ui.View<Msg>) {
-    hero.pie_chart(mut v, "share", "Sessions by device", s.charts.share, s.charts.pie, s.theme, exh_pie(s)) { event => .Chart(.Read { slot: .Pie, event }) }
+    hero.pie_chart(mut v, "share", "Sessions by device", s.charts.share, s.charts.pie, s.theme, exh_pie(s, v.width())) { event => .Chart(.Read { slot: .Pie, event }) }
 }
 
 priv fn ex_piechart_update(s: Model, mut v: ui.View<Msg>) { demo_pie_chart(s, mut v) }
 
 priv fn ex_donutchart_readout(s: Model, mut v: ui.View<Msg>) {
-    hero.donut_chart(mut v, "storage", "Storage by type", s.charts.storage, s.charts.donut, s.theme, exh_pie(s)) { event => .Chart(.Read { slot: .Donut, event }) }
+    hero.donut_chart(mut v, "storage", "Storage by type", s.charts.storage, s.charts.donut, s.theme, exh_pie(s, v.width())) { event => .Chart(.Read { slot: .Donut, event }) }
 }
 
 priv fn ex_donutchart_thin(s: Model, mut v: ui.View<Msg>) {
-    let spec = hero.Pie { thickness: 0.18, ..exh_pie(s) }
+    let spec = hero.Pie { thickness: 0.18, ..exh_pie(s, v.width()) }
     hero.donut_chart(mut v, "storage", "Storage by type", s.charts.storage, s.charts.donut, s.theme, spec) { event => .Chart(.Read { slot: .Donut, event }) }
 }
 
@@ -57,7 +57,7 @@ priv fn ex_sparkline_metrics(s: Model, mut v: ui.View<Msg>) { demo_sparkline(s, 
 
 priv fn ex_sparkline_styles(s: Model, mut v: ui.View<Msg>) {
     let t = s.theme
-    let base = hero.Sparkline { width: 260.0, height: 48.0, ground: .Some(chart_ground(s)) }
+    let base = hero.Sparkline { width: std.f32.min(chart_room(s, v.width()), 260.0), height: 48.0, ground: .Some(chart_ground(s)) }
     v.col("styles", exd_col(24.0)) { mut v =>
         hero.sparkline(mut v, "smooth", "Latency, smooth", s.charts.latency, t, base)
         hero.sparkline(mut v, "linear", "Latency, linear", s.charts.latency, t, hero.Sparkline { curve: .Linear, fill: false, ..base })

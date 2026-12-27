@@ -146,13 +146,27 @@ priv fn chart_message(mut s: ChartSamples, msg: ChartMsg) {
 // Stages sit on the page background and gallery cards on the surface.
 priv fn chart_ground(s: Model) -> hero.core.RgbaColor { if s.mode == .Shell { s.theme.surface } else { s.theme.background } }
 
-priv fn chart_spec(s: Model) -> hero.Chart {
-    let small = is_tile(s)
-    hero.Chart { width: if small { 500.0 } else { 620.0 }, height: if small { 220.0 } else { 260.0 }, disabled: s.disabled, ground: .Some(chart_ground(s)) }
+// Width a chart can take: the window less the shell's sidebar, page and card padding, or a stage's margin.
+priv fn chart_room(s: Model, window: f32) -> f32 {
+    if s.mode != .Shell { return window - 32.0 }
+    let side: f32 = if window < 950.0 { 63.0 } else { 225.0 }
+    let page: f32 = if window < 740.0 { 28.0 } else { 48.0 }
+    window - side - page - 36.0
 }
 
-priv fn pie_spec(s: Model) -> hero.Pie {
-    hero.Pie { size: if is_tile(s) { 200.0 } else { 230.0 }, width: 420.0, disabled: s.disabled, ground: .Some(chart_ground(s)) }
+priv fn chart_spec(s: Model, room: f32) -> hero.Chart {
+    let small = is_tile(s)
+    hero.Chart { width: std.f32.min(room, if small { 500.0 } else { 620.0 }), height: if small { 220.0 } else { 260.0 }, disabled: s.disabled, ground: .Some(chart_ground(s)) }
+}
+
+priv fn pie_spec(s: Model, room: f32) -> hero.Pie {
+    hero.Pie { size: std.f32.min(room, if is_tile(s) { 200.0 } else { 230.0 }), width: std.f32.min(room, 420.0), disabled: s.disabled, ground: .Some(chart_ground(s)) }
+}
+
+// Two charts side by side, or stacked once the pair no longer fits.
+priv fn chart_pair(mut v: ui.View<Msg>, key: str, fits: bool, gap: f32, body: (mut ui.View<Msg>) -> ()) {
+    if fits { v.row(key, line(gap)) { mut v => body(mut v) } }
+    else { v.col(key, center(gap)) { mut v => body(mut v) } }
 }
 
 priv fn chart_actions(s: Model, mut v: ui.View<Msg>, slot: ChartSlot, body: (mut ui.View<Msg>) -> ()) {
@@ -165,7 +179,7 @@ priv fn chart_actions(s: Model, mut v: ui.View<Msg>, slot: ChartSlot, body: (mut
 
 priv fn demo_line_chart(s: Model, mut v: ui.View<Msg>) {
     v.col("line", center(16.0)) { mut v =>
-        let spec = hero.Chart { points: s.charts.points, ..chart_spec(s) }
+        let spec = hero.Chart { points: s.charts.points, ..chart_spec(s, chart_room(s, v.width())) }
         hero.line_chart(mut v, "visits", "Visits by source", s.charts.visits, s.charts.line, s.theme, spec) { event => .Chart(.Read { slot: .Line, event }) }
         chart_actions(s, mut v, .Line) { mut v =>
             hero.switch(mut v, "points", "Points", s.charts.points, s.theme, hero.Choice { disabled: s.disabled }, .Chart(.Points))
@@ -175,7 +189,7 @@ priv fn demo_line_chart(s: Model, mut v: ui.View<Msg>) {
 
 priv fn demo_area_chart(s: Model, mut v: ui.View<Msg>) {
     v.col("area", center(16.0)) { mut v =>
-        let spec = hero.Chart { stacked: s.charts.stacked[0] && !is_tile(s), ..chart_spec(s) }
+        let spec = hero.Chart { stacked: s.charts.stacked[0] && !is_tile(s), ..chart_spec(s, chart_room(s, v.width())) }
         hero.area_chart(mut v, "revenue", "Revenue by product", s.charts.revenue, s.charts.area, s.theme, spec) { event => .Chart(.Read { slot: .Area, event }) }
         chart_actions(s, mut v, .Area) { mut v =>
             hero.switch(mut v, "stacked", "Stacked", s.charts.stacked[0], s.theme, hero.Choice { disabled: s.disabled }, .Chart(.Stack { slot: .Area }))
@@ -186,7 +200,7 @@ priv fn demo_area_chart(s: Model, mut v: ui.View<Msg>) {
 priv fn demo_bar_chart(s: Model, mut v: ui.View<Msg>) {
     v.col("bars", center(16.0)) { mut v =>
         let layout: hero.BarLayout = if s.charts.stacked[1] && !is_tile(s) { .Stacked } else { .Grouped }
-        hero.bar_chart(mut v, "orders", "Orders by channel", s.charts.orders, s.charts.bars, s.theme, layout, chart_spec(s)) { event => .Chart(.Read { slot: .Bars, event }) }
+        hero.bar_chart(mut v, "orders", "Orders by channel", s.charts.orders, s.charts.bars, s.theme, layout, chart_spec(s, chart_room(s, v.width()))) { event => .Chart(.Read { slot: .Bars, event }) }
         chart_actions(s, mut v, .Bars) { mut v =>
             hero.switch(mut v, "stacked", "Stacked", s.charts.stacked[1], s.theme, hero.Choice { disabled: s.disabled }, .Chart(.Stack { slot: .Bars }))
         }
@@ -195,24 +209,25 @@ priv fn demo_bar_chart(s: Model, mut v: ui.View<Msg>) {
 
 priv fn demo_pie_chart(s: Model, mut v: ui.View<Msg>) {
     v.col("pie", center(16.0)) { mut v =>
-        hero.pie_chart(mut v, "share", "Sessions by device", s.charts.share, s.charts.pie, s.theme, pie_spec(s)) { event => .Chart(.Read { slot: .Pie, event }) }
+        hero.pie_chart(mut v, "share", "Sessions by device", s.charts.share, s.charts.pie, s.theme, pie_spec(s, chart_room(s, v.width()))) { event => .Chart(.Read { slot: .Pie, event }) }
         chart_actions(s, mut v, .Pie) { mut _v => () }
     }
 }
 
 priv fn demo_donut_chart(s: Model, mut v: ui.View<Msg>) {
     v.col("donut", center(16.0)) { mut v =>
-        hero.donut_chart(mut v, "storage", "Storage by type", s.charts.storage, s.charts.donut, s.theme, pie_spec(s)) { event => .Chart(.Read { slot: .Donut, event }) }
+        hero.donut_chart(mut v, "storage", "Storage by type", s.charts.storage, s.charts.donut, s.theme, pie_spec(s, chart_room(s, v.width()))) { event => .Chart(.Read { slot: .Donut, event }) }
         chart_actions(s, mut v, .Donut) { mut _v => () }
     }
 }
 
 priv fn spark_row(s: Model, mut v: ui.View<Msg>, key: str, title: str, unit: str, data: hero.ChartData, color: hero.core.Color) {
     let t = s.theme
-    v.row(key, ui.Box { w: .Fixed(if is_tile(s) { 380.0 } else { 460.0 }), gap: 16.0, align: .Center }) { mut v =>
+    let width = std.f32.min(chart_room(s, v.width()), if is_tile(s) { 380.0 } else { 460.0 })
+    v.row(key, ui.Box { w: .Fixed(width), gap: 16.0, align: .Center }) { mut v =>
         hero.text(mut v, "title", title, t, hero.Text { face: ui.FACE_MEDIUM, size: 14.0 })
         v.spacer("flex", .Fill, .Hug)
-        let spec = hero.Sparkline { width: if is_tile(s) { 140.0 } else { 200.0 }, height: 36.0, color: .Some(color), ground: .Some(chart_ground(s)) }
+        let spec = hero.Sparkline { width: std.f32.min(width - 180.0, if is_tile(s) { 140.0 } else { 200.0 }), height: 36.0, color: .Some(color), ground: .Some(chart_ground(s)) }
         hero.sparkline(mut v, "trend", title, data, t, spec)
         v.row("reading", ui.Box { w: .Fixed(72.0), justify: .End }) { mut v =>
             hero.text(mut v, "value", "${hero.core.ChartFormat.text(.Decimal, data.value(0, data.len() - 1))}$unit", t, hero.Text { face: ui.FACE_SEMIBOLD, size: 14.0 })

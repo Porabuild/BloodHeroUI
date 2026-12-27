@@ -201,7 +201,7 @@ priv fn charts_page(s: Model, mut v: ui.View<Msg>) {
     example(mut v, "volume", "Area chart", t) { mut v => demo_area_chart(s, mut v) }
     example(mut v, "magnitude", "Bar chart", t) { mut v => demo_bar_chart(s, mut v) }
     example(mut v, "parts", "Pie and donut charts", t) { mut v =>
-        v.row("rounds", line(32.0)) { mut v =>
+        chart_pair(mut v, "rounds", chart_room(s, v.width()) >= 872.0, 32.0) { mut v =>
             demo_pie_chart(s, mut v)
             demo_donut_chart(s, mut v)
         }
