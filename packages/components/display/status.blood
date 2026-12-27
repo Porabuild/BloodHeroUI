@@ -23,7 +23,7 @@ priv fn status_icon(role: hero.core.Color) -> hero.theme.IconName {
 pub fn alert<Msg>(mut v: ui.View<Msg>, key: str, t: hero.theme.Theme, spec: Alert, move dismiss: Option<Msg>) {
     let tint = t.soft_foreground(spec.color)
     let base = elevated(t, t.surface, t.capped(spec.radius), false)
-    v.row(key, ui.Box { gap: 14.0, pad: ui.Insets.xy(16.0, 12.0), align: .Start, style: v.style(base) }) { mut v =>
+    v.row(key, ui.Box { gap: 16.0, pad: ui.Insets.xy(16.0, 12.0), align: .Start, style: v.style(base) }) { mut v =>
         v.row("indicator", ui.Box { w: .Fixed(24.0), h: .Fixed(24.0), pad: ui.Insets.all(4.0), align: .Center, justify: .Center }) { mut v =>
             hero_icon(mut v, "icon", spec.icon ?? status_icon(spec.color), 16.0, tint, "")
         }
@@ -166,4 +166,51 @@ pub fn scroll_shadow_on<Msg>(mut v: ui.View<Msg>, key: str, size: ui.Size, fade:
 /// Scrollable body with a stationary, noninteractive bottom gradient edge.
 pub fn scroll_shadow<Msg>(mut v: ui.View<Msg>, key: str, t: hero.theme.Theme, size: ui.Size, fade: f32, body: (mut ui.View<Msg>) -> ()) {
     scroll_shadow_on(mut v, key, size, fade, t.background, .Bottom, body)
+}
+
+/// Centered empty-state placeholder content and optional visual.
+pub struct EmptyState {
+    /// Short heading. Empty omits the title line.
+    pub title: str = ""
+    /// Supporting muted copy. Empty omits the description line.
+    pub description: str = ""
+    /// Optional Lucide glyph centered above the copy.
+    pub icon: Option<hero.theme.IconName> = .None
+    /// Optional surface container. Default Transparent matches HeroUI 3.2.9 `.empty-state`.
+    pub surface: Surface = .Transparent
+    /// Width constraint, default fill parent.
+    pub width: ui.Sizing = .Fill
+    /// Content inset in points, default 8.0 (`p-2`). Boxed surfaces default to 24.0 when left at 8.0.
+    pub padding: f32 = 8.0
+}
+
+/// Centered placeholder for empty lists, searches and views with optional action slots.
+pub fn empty_state<Msg>(mut v: ui.View<Msg>, key: str, t: hero.theme.Theme, spec: EmptyState, actions: (mut ui.View<Msg>) -> ()) {
+    let boxed = spec.surface != .Transparent
+    let pad = if boxed && spec.padding == 8.0 { 24.0 } else { spec.padding }
+    let r = t.capped(t.radius * 3.0)
+    let box_style = if spec.surface == .Default { elevated(t, t.surface, r, false) }
+        else if boxed { solid(surface_color(t, spec.surface), r) }
+        else { ui.Style {} }
+    let fallback = spec.title.is_empty() && spec.description.is_empty() && spec.icon.is_none()
+    v.col(key, ui.Box { w: spec.width, pad: ui.Insets.all(pad), gap: 8.0, align: .Center, justify: .Center, style: v.style(box_style) }) { mut v =>
+        if spec.icon is .Some(icon) {
+            v.row("visual", ui.Box { w: .Fixed(40.0), h: .Fixed(40.0), align: .Center, justify: .Center, style: v.style(solid(t.default, t.radius * 1.5)) }) { mut v =>
+                hero_icon(mut v, "icon", icon, 20.0, t.muted, "")
+            }
+        }
+        if !spec.title.is_empty() {
+            let title_st = v.style(ui.Style { text_align: .Some(.Center), ..cap_label_style(t.foreground, t.font_sm, ui.FACE_MEDIUM) })
+            v.text_box("title", spec.title, .Fill, .Hug, title_st)
+            v.describe_heading()
+        }
+        if !spec.description.is_empty() {
+            text(mut v, "description", spec.description, t, Text { muted: true, size: t.font_sm, width: .Fill, align: .Center })
+        } else if fallback {
+            text(mut v, "message", "No results found", t, Text { muted: true, size: t.font_sm, width: .Fill, align: .Center })
+        }
+        v.row("actions", ui.Box { w: .Hug, gap: 8.0, align: .Center, justify: .Center }) { mut v => actions(mut v) }
+    }
+    let a11y_label = if !spec.title.is_empty() { spec.title } else if !spec.description.is_empty() { spec.description } else { "No results found" }
+    v.describe(ui.READ_ONLY, a11y_label)
 }

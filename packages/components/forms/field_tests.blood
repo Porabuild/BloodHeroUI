@@ -351,3 +351,282 @@ test "time field default seconds=false, 12-hour auto-advance, number bounds/RTL/
         assert thumb.w == 22.0
     } else { assert false }
 }
+
+@derive(Copy)
+priv enum GroupDisplayMsg {
+    ToggleSwitch { index: u64 }
+    EmptyAction
+    DismissDrawer
+}
+
+priv struct GroupDisplayApp {
+    theme: hero.theme.Theme
+    items: Vec<Item>
+    selected: hero.core.SelectedKeys
+    orientation: hero.core.Orientation = .Vertical
+    group_disabled: bool = false
+    show_error: bool = false
+    rtl: bool = false
+    empty_rich: bool = false
+    empty_acted: bool = false
+    drawer_side: Option<DrawerSide> = .None
+    drawer_dismissed: bool = false
+    disabled_progress: bool = true
+    radio_press: hero.core.Interaction = .Rest
+    switch_disabled: bool = false
+    switch_on: bool = false
+}
+
+impl ui.App<GroupDisplayMsg> for GroupDisplayApp {
+    fn draw(s: GroupDisplayApp, mut v: ui.View<GroupDisplayMsg>) {
+        let dir = ui.Style { direction: if s.rtl { .RightToLeft } else { .LeftToRight } }
+        v.stack("stage", ui.Box { h: .Fill }) { mut v =>
+            v.col("root", ui.Box { gap: 12.0, style: v.style(dir) }) { mut v =>
+                input_otp(mut v, "otp6", "1234", 6, s.theme, Input { preview: .Focus }) { move _ => .EmptyAction }
+                input_otp(mut v, "otp6_dis", "12", 6, s.theme, Input { disabled: true }) { move _ => .EmptyAction }
+                input_otp_grouped(mut v, "otp4", "12", 4, 2, s.theme, Input {}) { move _ => .EmptyAction }
+                input_otp_grouped(mut v, "otp6_flat", "123456", 6, 0, s.theme, Input {}) { move _ => .EmptyAction }
+                switch_group(mut v, "swg", s.items.view_of(), s.selected, s.theme, SwitchGroup {
+                    label: "Notifications"
+                    description: "Choose alerts"
+                    error: if s.show_error { "Select at least one" } else { "" }
+                    orientation: s.orientation
+                    choice: Choice { disabled: s.group_disabled }
+                }) { index => .ToggleSwitch(index) }
+                empty_state(mut v, "empty_default", s.theme, EmptyState {}) { mut _v => () }
+                empty_state(mut v, "empty_rich", s.theme, EmptyState {
+                    title: if s.empty_rich { "No messages" } else { "" }
+                    description: if s.empty_rich { "Nothing matched your search." } else { "" }
+                    icon: if s.empty_rich { .Some(.Inbox) } else { .None }
+                    surface: if s.empty_rich { .Secondary } else { .Transparent }
+                }) { mut v =>
+                    button(mut v, "cta", "Reset filters", s.theme, Button { size: .Sm }, .EmptyAction)
+                }
+                progress_bar(mut v, "pb_dis", "Upload", .Some(0.4), s.theme, Progress { disabled: s.disabled_progress })
+                meter(mut v, "meter_dis", "Storage", 0.7, s.theme, Progress { disabled: s.disabled_progress })
+                progress_circle(mut v, "pc_dis", "Sync", 0.5, s.theme, ProgressCircle { disabled: s.disabled_progress })
+                switch(mut v, "sw_state", "Disabled", s.switch_on, s.theme, Choice { disabled: s.switch_disabled }, .EmptyAction)
+                checkbox(mut v, "cb_r", "Rounded", false, s.theme, Choice {}, .EmptyAction)
+                radio_group(mut v, "rg_press", [Item { key: "a", label: "Alpha" }], 0, s.theme, Choice { preview: s.radio_press }) { _ => .EmptyAction }
+                number_field(mut v, "num_md", "Width", NumberFieldState { value: 1024.0 }, s.theme, Input {}) { move _ => .EmptyAction }
+                number_field(mut v, "num_sm", "Small", NumberFieldState { value: 8.0 }, s.theme, Input { size: .Sm }) { move _ => .EmptyAction }
+            }
+            if s.drawer_side is .Some(side) {
+                drawer(mut v, "drw", "Filters", side, s.theme, Panel {}, .DismissDrawer) { mut v =>
+                    text(mut v, "body", "Drawer body", s.theme, Text {})
+                }
+            }
+        }
+    }
+
+    fn on(mut s: GroupDisplayApp, msg: GroupDisplayMsg, mut _cmds: ui.Cmds<GroupDisplayMsg>) {
+        match msg {
+            .ToggleSwitch(index) => {
+                if index < s.items.len() && !s.group_disabled && !s.items[index].disabled {
+                    let _ = s.selected.activate(s.items[index].key, .Multiple, .Toggle, false)
+                }
+            }
+            .EmptyAction => s.empty_acted = true
+            .DismissDrawer => {
+                s.drawer_side = .None
+                s.drawer_dismissed = true
+            }
+        }
+    }
+}
+
+@budget(max_heap_allocs: 0)
+priv fn redraw_group_display(mut h: hero.scene.Harness<GroupDisplayApp, GroupDisplayMsg>) { h.redraw() }
+
+priv fn group_display_style(h: hero.scene.Harness<GroupDisplayApp, GroupDisplayMsg>, path: str) -> Option<ui.Style> {
+    if h.scene.slab.shown.find(hero.scene.id(path)) is .Some(i) {
+        return .Some(h.scene.slab.shown.style[i])
+    }
+    .None
+}
+
+test "input_otp separators, RTL order, focus/hover ring, number stepper width, disabled progress and switch/checkbox/radio polish" {
+    let t = hero.theme.Theme.light()
+    let items: Vec<Item> = [
+        Item { key: "email", label: "Email", detail: "Send digests" }
+        Item { key: "sms", label: "SMS", disabled: true }
+        Item { key: "push", label: "Push" }
+    ]
+    let model = GroupDisplayApp { theme: t.clone(), items: move items, selected: hero.core.SelectedKeys.new() }
+    let h = hero.scene.Harness.open<GroupDisplayApp, GroupDisplayMsg>(move model, 480.0, 960.0, true)
+    h.redraw()
+
+    // 6-digit OTP defaults to 000 - 000 with 6x2 separator at 282pt total width.
+    if h.find("stage/root/otp6") is .Some(r) { assert (r.w - 282.0).abs() < 0.01 && r.h == 40.0 } else { assert false }
+    if h.find("stage/root/otp6/slots/#6") is .Some(sep) { assert sep.w == 6.0 && sep.h == 2.0 } else { assert false }
+    if group_display_style(h, "stage/root/otp6/slots/#6") is .Some(ss) {
+        assert ss.bg == .Some(ink(t.separator))
+        assert ss.opacity == 1.0
+    } else { assert false }
+    if group_display_style(h, "stage/root/otp6_dis/slots/#6") is .Some(ds) {
+        assert ds.opacity == t.disabled_opacity
+    } else { assert false }
+    if h.find("stage/root/otp4") is .Some(r) { assert (r.w - 190.0).abs() < 0.01 } else { assert false }
+    if h.find("stage/root/otp4/slots/#4") is .Some(sep) { assert sep.w == 6.0 && sep.h == 2.0 } else { assert false }
+    if h.find("stage/root/otp6_flat") is .Some(r) { assert (r.w - 268.0).abs() < 0.01 } else { assert false }
+    assert h.find("stage/root/otp6_flat/slots/#6").is_none()
+
+    // Focused input keeps resting background on hover (input.css parity).
+    let focused_st = input_style(t, Input { preview: .Focus })
+    assert focused_st.hover_bg == .Some(ink(t.field))
+    assert focused_st.border == .Some(ink(t.focus))
+
+    // Number field uses 40pt steppers at Md (36pt at Sm) while keeping centered edit text.
+    if h.find("stage/root/num_md/decrement") is .Some(d) { assert d.w == 40.0 } else { assert false }
+    if h.find("stage/root/num_md/increment") is .Some(d) { assert d.w == 40.0 } else { assert false }
+    if h.find("stage/root/num_sm/decrement") is .Some(d) { assert d.w == 36.0 } else { assert false }
+    if group_display_style(h, "stage/root/num_md/edit") is .Some(ne) {
+        assert ne.text_align == .Some(.Center)
+        assert ne.pad == ui.Insets.all(0.0)
+    } else { assert false }
+
+    // Disabled progress_bar, meter, progress_circle apply disabled opacity and flag.
+    for path in ["stage/root/pb_dis", "stage/root/meter_dis", "stage/root/pc_dis"] {
+        assert ((h.flags(path) ?? 0) & ui.DISABLED) != 0
+        if group_display_style(h, path) is .Some(ps) {
+            assert ps.opacity == t.disabled_opacity
+        } else { assert false }
+    }
+
+    // Checkbox uses rounded-md (radius * 0.75).
+    if group_display_style(h, "stage/root/cb_r/indicator/track") is .Some(cs) {
+        assert (cs.radius - t.radius * 0.75).abs() < 0.01
+    } else { assert false }
+
+    // Disabled switch thumb tints to HeroUI 3.2.9 values (unchecked & checked).
+    h.model.switch_disabled = true
+    h.model.switch_on = false
+    h.redraw()
+    if group_display_style(h, "stage/root/sw_state/indicator/track/thumb") is .Some(ts) {
+        assert ts.bg == .Some(ink(hero.core.soft_mix(t.default_foreground, 0.20)))
+    } else { assert false }
+    h.model.switch_on = true
+    h.redraw()
+    if group_display_style(h, "stage/root/sw_state/indicator/track/thumb") is .Some(ts) {
+        assert ts.bg == .Some(ink(hero.core.soft_mix(t.role(.Accent).foreground, 0.40)))
+    } else { assert false }
+
+    // Radio pressed scales track to 0.95 and grows dot to 0.5 * h (8pt).
+    h.model.radio_press = .Pressed
+    h.redraw()
+    if group_display_style(h, "stage/root/rg_press/#0/control/indicator/track") is .Some(rs) {
+        assert (rs.scale - 0.95).abs() < 0.01
+    } else { assert false }
+    if h.find("stage/root/rg_press/#0/control/indicator/track/dot") is .Some(dot) {
+        assert (dot.w - 8.0).abs() < 0.01
+    } else { assert false }
+
+    // RTL preserves left-to-right OTP slot ordering (slot 0 left of slot 5).
+    h.model.rtl = true
+    h.redraw()
+    let .Some(s0) = h.find("stage/root/otp6/slots/#0") else { assert false
+        return }
+    let .Some(s5) = h.find("stage/root/otp6/slots/#5") else { assert false
+        return }
+    assert s0.x < s5.x
+}
+
+test "switch_group, empty_state and drawer top/bottom handle spacing" {
+    let t = hero.theme.Theme.light()
+    let items: Vec<Item> = [
+        Item { key: "email", label: "Email", detail: "Send digests" }
+        Item { key: "sms", label: "SMS", disabled: true }
+        Item { key: "push", label: "Push" }
+    ]
+    let model = GroupDisplayApp {
+        theme: t.clone()
+        items: move items
+        selected: hero.core.SelectedKeys.new()
+        empty_rich: true
+    }
+    let h = hero.scene.Harness.open<GroupDisplayApp, GroupDisplayMsg>(move model, 480.0, 960.0, true)
+    h.redraw()
+
+    // SwitchGroup header, description, vertical items, detail indent, and Space toggling.
+    assert h.find("stage/root/swg/header/label").is_some()
+    assert h.find("stage/root/swg/header/description").is_some()
+    let .Some(sw0) = h.find("stage/root/swg/items/#0") else { assert false
+        return }
+    let .Some(sw2) = h.find("stage/root/swg/items/#2") else { assert false
+        return }
+    assert sw2.y > sw0.y
+    assert ((h.flags("stage/root/swg/items/#1/control/action") ?? 0) & ui.DISABLED) != 0
+    h.input(.Focus(hero.scene.id("stage/root/swg/items/#0/control/action")))
+    h.key(.Space)
+    assert h.model.selected.contains("email")
+    h.redraw()
+    assert h.click("stage/root/swg/items/#1/control/action")
+    assert !h.model.selected.contains("sms")
+
+    // Horizontal orientation places items side-by-side; error marks group & children invalid.
+    h.model.orientation = .Horizontal
+    h.model.show_error = true
+    h.redraw()
+    let .Some(h0) = h.find("stage/root/swg/items/#0") else { assert false
+        return }
+    let .Some(h2) = h.find("stage/root/swg/items/#2") else { assert false
+        return }
+    assert h2.x > h0.x
+    assert h.find("stage/root/swg/error").is_some()
+    assert ((h.flags("stage/root/swg") ?? 0) & INVALID) != 0
+    assert ((h.flags("stage/root/swg/items/#0/control/action") ?? 0) & INVALID) != 0
+
+    // RTL reverses horizontal switch_group items; group_disabled blocks toggling enabled item.
+    h.model.rtl = true
+    h.model.group_disabled = true
+    h.redraw()
+    let .Some(rh0) = h.find("stage/root/swg/items/#0") else { assert false
+        return }
+    let .Some(rh2) = h.find("stage/root/swg/items/#2") else { assert false
+        return }
+    assert rh0.x > rh2.x
+    assert h.click("stage/root/swg/items/#2/control/action")
+    assert !h.model.selected.contains("push")
+    h.model.rtl = false
+    h.model.group_disabled = false
+    h.redraw()
+
+    // EmptyState fallback copy and rich boxed variant with working action button.
+    assert h.find("stage/root/empty_default/message").is_some()
+    assert h.speak("stage/root/empty_default").contains("No results found")
+    assert h.find("stage/root/empty_rich/visual/icon").is_some()
+    assert h.find("stage/root/empty_rich/title").is_some()
+    assert h.find("stage/root/empty_rich/description").is_some()
+    if group_display_style(h, "stage/root/empty_rich") is .Some(es) {
+        assert es.bg == .Some(ink(t.surface_secondary))
+        assert es.pad == ui.Insets.all(24.0)
+    } else { assert false }
+    assert h.click("stage/root/empty_rich/actions/cta/action")
+    assert h.model.empty_acted
+
+    // Warm redraw stays zero-alloc.
+    h.redraw()
+    h.redraw()
+    let before = std.perf.heap_allocs()
+    redraw_group_display(mut h)
+    assert std.perf.heap_allocs() == before
+
+    // Drawer Top uses 8pt bottom padding (pb-2) around grabber; Bottom keeps 24pt and close path.
+    h.model.drawer_side = .Some(.Top)
+    h.redraw()
+    if group_display_style(h, "stage/drw/place/panel") is .Some(tp) {
+        assert tp.pad.bottom == 8.0
+        assert tp.pad.top == 24.0
+    } else { assert false }
+    if h.find("stage/drw/place/panel/grabber/pill") is .Some(g) {
+        assert g.w == 36.0 && g.h == 4.0
+    } else { assert false }
+    h.model.drawer_side = .Some(.Bottom)
+    h.redraw()
+    assert h.settle(240)
+    if group_display_style(h, "stage/drw/place/panel") is .Some(bp) {
+        assert bp.pad.bottom == 24.0
+    } else { assert false }
+    assert h.click("stage/drw/place/panel/title/close/action")
+    assert h.model.drawer_dismissed
+}
