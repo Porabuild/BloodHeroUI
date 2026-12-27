@@ -1,38 +1,150 @@
 name: Release
 
 on:
+  workflow_dispatch:
+    inputs:
+      bump:
+        description: "Semver increment (ignored when explicit version is set)"
+        type: choice
+        default: patch
+        options: [patch, minor, major]
+      version:
+        description: "Optional explicit version (e.g. 0.2.0)"
+        type: string
+        default: ""
+      summary:
+        description: "Optional one-sentence release summary"
+        type: string
+        default: ""
+      dry_run:
+        description: "Run bump, docs regeneration, and release-note checks without pushing or publishing"
+        type: boolean
+        default: false
   push:
     tags: ["v*"]
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
 
 permissions:
   contents: read
 
 jobs:
-  build:
-    uses: ./.github/workflows/ci.yml
-  publish:
-    needs: build
+  stage:
+    if: github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-24.04
     permissions:
       contents: write
+    outputs:
+      tag: ${{ steps.bump.outputs.tag }}
+      branch: ${{ steps.bump.outputs.branch }}
+      sha: ${{ steps.commit.outputs.sha }}
     steps:
+      - name: Require main branch for one-click releases
+        if: github.ref != 'refs/heads/main'
+        run: |
+          echo "Run Release from main (got $GITHUB_REF)" >&2
+          exit 1
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
-          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+      - name: Install verified Blood compiler
+        env:
+          RUNNER_ENVIRONMENT: ${{ runner.environment }}
+        run: python3 scripts/ci/setup.py --compiler-only
+      - name: Fetch Blood packages
+        run: blood pkg fetch
+      - name: Bump version, regenerate docs, and generate delta release notes
+        id: bump
+        env:
+          INPUT_BUMP: ${{ inputs.bump }}
+          INPUT_VERSION: ${{ inputs.version }}
+          INPUT_SUMMARY: ${{ inputs.summary }}
+        run: |
+          args=(--bump="$INPUT_BUMP" --github-output)
+          if [ -n "$INPUT_VERSION" ]; then
+            args+=(--version="$INPUT_VERSION")
+          fi
+          if [ -n "$INPUT_SUMMARY" ]; then
+            args+=(--summary="$INPUT_SUMMARY")
+          fi
+          python3 scripts/bump_release.py "${args[@]}"
+          cat docs/release.md >> "$GITHUB_STEP_SUMMARY"
+      - name: Push temporary release verification branch
+        id: commit
+        if: ${{ !inputs.dry_run }}
+        env:
+          RELEASE_TAG: ${{ steps.bump.outputs.tag }}
+          RELEASE_BRANCH: ${{ steps.bump.outputs.branch }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -b "$RELEASE_BRANCH"
+          git add -A
+          git commit -m "chore(release): BloodHeroUI $RELEASE_TAG"
+          sha="$(git rev-parse HEAD)"
+          git push origin "HEAD:refs/heads/$RELEASE_BRANCH"
+          echo "sha=$sha" >> "$GITHUB_OUTPUT"
+
+  build:
+    needs: [stage]
+    if: "!cancelled() && (github.event_name == 'push' || (needs.stage.result == 'success' && !inputs.dry_run))"
+    uses: ./.github/workflows/ci.yml
+    with:
+      ref: ${{ github.event_name == 'workflow_dispatch' && needs.stage.outputs.sha || '' }}
+
+  publish:
+    needs: [stage, build]
+    if: "!cancelled() && needs.build.result == 'success'"
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    env:
+      RELEASE_TAG: ${{ github.event_name == 'workflow_dispatch' && needs.stage.outputs.tag || github.ref_name }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event_name == 'workflow_dispatch' && needs.stage.outputs.sha || github.ref }}
+          fetch-depth: 0
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           pattern: release-*
           merge-multiple: true
           path: dist
-      - name: Verify the full release and compute checksums
+      - name: Verify artifacts, release notes, and checksums
         run: |
-          python3 scripts/ci/release.py dist
+          GITHUB_REF_NAME="$RELEASE_TAG" python3 scripts/ci/release.py dist
           cd dist
           sha256sum --check SHA256SUMS.txt
+      - name: Fast-forward main and push release tag
+        if: github.event_name == 'workflow_dispatch'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git push origin HEAD:refs/heads/main
+          git tag -a "$RELEASE_TAG" -m "BloodHeroUI $RELEASE_TAG"
+          git push origin "refs/tags/$RELEASE_TAG"
       - name: Publish the tested binaries and browser bundle
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create "$GITHUB_REF_NAME" dist/* --verify-tag \
-            --title "BloodHeroUI $GITHUB_REF_NAME" --notes-file docs/release.md
+          gh release create "$RELEASE_TAG" dist/* --verify-tag \
+            --title "BloodHeroUI $RELEASE_TAG" --notes-file docs/release.md
+
+  cleanup:
+    needs: [stage, build, publish]
+    if: always() && github.event_name == 'workflow_dispatch' && !inputs.dry_run && needs.stage.outputs.sha != '' && needs.stage.outputs.branch != ''
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - name: Delete temporary release branch
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_BRANCH: ${{ needs.stage.outputs.branch }}
+        run: |
+          gh api -X DELETE "repos/$GITHUB_REPOSITORY/git/refs/heads/$RELEASE_BRANCH" || true

@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Stage pinned compiler and graphics dependencies on disposable CI runners."""
 
+import argparse
 import os
 import platform
 import shutil
@@ -90,6 +91,13 @@ def linux(root, arch):
 
 
 def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument(
+        "--compiler-only",
+        action="store_true",
+        help="Install only the verified Blood compiler (skip wgpu-native and Vulkan setup)",
+    )
+    args = parser.parse_args()
     if (
         os.environ.get("GITHUB_ACTIONS") != "true"
         or os.environ.get("RUNNER_ENVIRONMENT") != "github-hosted"
@@ -124,7 +132,7 @@ def main():
         "GIT_TERMINAL_PROMPT": "0",
     }
     path = [tool]
-    if system == "linux":
+    if system == "linux" and not args.compiler_only:
         env.update(linux(root, arch))
         path.insert(0, Path("/usr/lib/llvm-19/bin"))
     if system == "windows":
