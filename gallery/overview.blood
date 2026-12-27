@@ -19,7 +19,7 @@ priv fn overview(s: Model, mut v: ui.View<Msg>) {
     let narrow = v.width() < 765.0
     hero.card(mut v, "hero", t, hero.Card { gap: 14.0, padding: 18.0 }) { mut v =>
         v.row("badges", line(8.0)) { mut v =>
-            hero.chip(mut v, "version", "v0.1.2", t, hero.Chip { icon: .Some(.Sparkles), color: .Accent, size: .Sm })
+            hero.chip(mut v, "version", "v0.1.3", t, hero.Chip { icon: .Some(.Sparkles), color: .Accent, size: .Sm })
             hero.chip(mut v, "kit", "Native ui.kit", t, hero.Chip { color: .Success, size: .Sm })
             if !narrow { hero.chip(mut v, "mode", if t.is_dark() { "Dark mode" } else { "Light mode" }, t, hero.Chip { size: .Sm }) }
         }

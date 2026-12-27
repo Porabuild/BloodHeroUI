@@ -1,6 +1,6 @@
 Package {
     name: "hero.theme"
-    version: "0.1.2"
+    version: "0.1.3"
     caps: []
     deps: [
         Dep { name: "color", source: .Blood }
