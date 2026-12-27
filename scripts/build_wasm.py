@@ -1268,7 +1268,7 @@ export async function renderer(back, fail, overlay = null) {
         usage: GPUTextureUsage.RENDER_ATTACHMENT | GPUTextureUsage.TEXTURE_BINDING })
       activeGpuContexts++
       counted = true
-      text = await makeTextAtlas(device, format, paintRun)
+      text = await makeTextAtlas(device, target, paintRun)
       shared.listeners.add(onError)
       const ensureOverlayGpu = () => {
         if (!overlay) return null
