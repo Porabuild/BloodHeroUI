@@ -23,9 +23,9 @@ Package {
     deps: [
         Dep { name: "ui", source: .Blood, allow_ffi: true, allow_callbacks: ["blood_ui_live_relayout_cb"] }
         Dep { name: "ui.app", source: .Blood, allow_ffi: true }
-        Dep { name: "hero.core", source: .Git { url: "https://github.com/Porabuild/BloodHeroUI.git", tag: "v0.1.4", path: "packages/core" } }
-        Dep { name: "hero.theme", source: .Git { url: "https://github.com/Porabuild/BloodHeroUI.git", tag: "v0.1.4", path: "packages/theme" } }
-        Dep { name: "hero", source: .Git { url: "https://github.com/Porabuild/BloodHeroUI.git", tag: "v0.1.4", path: "packages/components" } }
+        Dep { name: "hero.core", source: .Git { url: "https://github.com/Porabuild/BloodHeroUI.git", tag: "v0.1.5", path: "packages/core" } }
+        Dep { name: "hero.theme", source: .Git { url: "https://github.com/Porabuild/BloodHeroUI.git", tag: "v0.1.5", path: "packages/theme" } }
+        Dep { name: "hero", source: .Git { url: "https://github.com/Porabuild/BloodHeroUI.git", tag: "v0.1.5", path: "packages/components" } }
     ]
 }
 ```

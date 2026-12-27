@@ -88,14 +88,14 @@ priv fn demo_toggle_button_group(s: Model, mut v: ui.View<Msg>) {
 priv fn demo_toolbar(s: Model, mut v: ui.View<Msg>) {
     let t = s.theme
     hero.toolbar(mut v, "toolbar", "Formatting and clipboard", t) { mut v =>
-        let fmt = hero.ToggleButtonGroup { icon_only: true, size: .Sm, variant: .Ghost, disabled: s.disabled }
+        let fmt = hero.ToggleButtonGroup { icon_only: true, size: .Sm, disabled: s.disabled }
         hero.toggle_button_group(mut v, "format", s.toggle_items.view_of(), s.toggled, t, fmt) { e => .ToggleGroup { event: e } }
         v.row("divider", ui.Box { w: .Fixed(1.0), h: .Fixed(20.0) }) { mut v =>
             hero.separator(mut v, "line", .Vertical, t)
         }
         hero.button_group(mut v, "clipboard", .Horizontal) { mut v =>
-            hero.button(mut v, "copy", "Copy", t, hero.Button { variant: .Ghost, size: .Sm, icon: .Some(.Copy), icon_only: true, edge: .First, disabled: s.disabled }, .Click("Copy"))
-            hero.button(mut v, "cut", "Cut", t, hero.Button { variant: .Ghost, size: .Sm, icon: .Some(.Scissors), icon_only: true, edge: .Last, disabled: s.disabled }, .Click("Cut"))
+            hero.button(mut v, "copy", "Copy", t, hero.Button { variant: .Tertiary, size: .Sm, icon: .Some(.Copy), icon_only: true, edge: .First, disabled: s.disabled }, .Click("Copy"))
+            hero.button(mut v, "cut", "Cut", t, hero.Button { variant: .Tertiary, size: .Sm, icon: .Some(.Scissors), icon_only: true, edge: .Last, disabled: s.disabled }, .Click("Cut"))
         }
     }
     if !is_tile(s) { feedback(s, mut v) }

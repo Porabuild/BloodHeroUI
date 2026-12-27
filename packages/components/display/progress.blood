@@ -74,7 +74,6 @@ pub fn progress_circle<Msg>(mut v: ui.View<Msg>, key: str, label: str, value: f3
                 v.row("center", ui.Box { h: .Fill, align: .Center, justify: .Center, style: v.style(ui.Style { clip_children: true }) }) { mut v =>
                     let value_style = ui.Style { text_align: .Some(.Center), ..cap_label_style(t.foreground, size * 0.22, ui.FACE_SEMIBOLD) }
                     v.text("percent", "${std.f32.round(hero.core.unit(value) * 100.0).to_u64()}%", v.style(value_style))
-                    let _ = v.slide_text(0.0, (hero.core.unit(value) - fraction) * size * 0.18, 1.0)
                 }
             }
         }

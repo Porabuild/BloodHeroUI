@@ -350,18 +350,28 @@ pub fn command_palette<Msg: std.Clone + std.Storable>(mut v: ui.View<Msg>, key: 
     dialog_layer(mut v, key, "", t, panel, .None, .None, true, top_inset, send(.Close)) { mut v =>
         let root = v.scope_id()
         let field = root.child("search").child("query")
-        let available = std.f32.max(1.0, v.height() - top_inset - 74.0)
+        let available = std.f32.max(1.0, v.height() - top_inset - 86.0)
         let stride = if spec.row_height.is_finite() { std.f32.clamp(spec.row_height, 24.0, 256.0) } else { 40.0 }
         let count = std.num.max(1u64, std.num.min(spec.rows, (available / stride).to_u64()))
         let list = ListBox { rows: count, row_height: stride, revision: spec.revision, checkmarks: false, surface: false, highlight_active: true }
-        v.row("search", ui.Box { h: .Fixed(40.0), gap: 10.0, pad: ui.Insets.xy(8.0, 0.0), align: .Center }) { mut v =>
-            hero_icon(mut v, "icon", .Search, 18.0, t.muted, "")
-            let style = ui.Style { color: .Some(ink(t.foreground)), font: font(t.font_md, ui.FACE_REGULAR), pad: ui.Insets.all(0.0) }
+        let search_bg = for_blend(t.fill, t.surface)
+        let search_hover = for_blend(t.fill_hover, t.surface)
+        let search_border = for_blend(t.surface_ring(), search_bg)
+        let search_style = ui.Style {
+            bg: .Some(ink(search_bg)), hover_bg: .Some(ink(search_hover))
+            border: .Some(ink(search_border)), border_w: t.border_width
+            radius: t.capped(t.radius * 2.0)
+            transition: .Curve(ui.motion.SNAP.enter)
+        }
+        v.row("search", ui.Box { h: .Fixed(40.0), gap: 10.0, pad: ui.Insets { left: 12.0, right: 8.0 }, align: .Center, style: v.style(search_style) }) { mut v =>
+            hero_icon(mut v, "icon", .Search, 16.0, t.muted, "")
+            let style = ui.Style { color: .Some(ink(t.foreground)), caret_ink: .Some(ink(t.accent)), bg: .Some(ui.Color.clear()), font: font(t.font_md, ui.FACE_REGULAR), pad: ui.Insets.all(0.0) }
             field_leaf_ex(mut v, "query", "Type a command or search…", s.data.query(), style, Input {}, ui.Id.none(), ink(t.field_placeholder)) { move raw => send(.Query { value: move raw, trigger: field }) }
             picker_keys(mut v, s, field, root.child("results").child("rows"), project(s.data, list), send)
             let esc_id = v.scope_id().child("escape")
             let esc_style = ui.Style {
-                bg: .Some(ink(t.default)), hover_bg: .Some(ink(t.hover(.Default))), pressed_bg: .Some(ink(t.pressed(.Default)))
+                bg: .Some(ink(t.surface)), hover_bg: .Some(ink(t.hover(.Default))), pressed_bg: .Some(ink(t.pressed(.Default)))
+                border: .Some(ink(t.border)), border_w: t.border_width
                 color: .Some(ink(t.muted)), font: font(t.font_xs, ui.FACE_MEDIUM), radius: t.radius
                 pad: ui.Insets.xy(8.0, 0.0), text_align: .Some(.Center), text_trim: .Cap
                 focus_for: esc_id, transition: .Curve(ui.motion.SWIFT.enter)
@@ -369,7 +379,9 @@ pub fn command_palette<Msg: std.Clone + std.Storable>(mut v: ui.View<Msg>, key: 
             v.button_box("escape", "Esc", .Hug, .Fixed(24.0), v.style(esc_style), send(.Close))
             v.describe(0, "Close command palette")
         }
+        v.spacer("search-gap", .Hug, .Fixed(8.0))
         separator(mut v, "divider", .Horizontal, t)
+        v.spacer("results-gap", .Hug, .Fixed(4.0))
         list_box(mut v, "results", s.data, t, list) { e => send(.List(e)) }
     }
 }

@@ -567,6 +567,11 @@ test "autocomplete uses leading search icon, RTL alignment, disabled icon opacit
     let pm = RtlAutocompleteTest { state: move ps, theme: t.clone(), palette: true }
     let ph = hero.scene.Harness.open<RtlAutocompleteTest, PickerEvent>(move pm, 400.0, 320.0, false)
     ph.redraw()
+    if ph.scene.slab.shown.find(hero.scene.id("cmd/place/panel/search")) is .Some(i) {
+        let st = ph.scene.slab.shown.style[i]
+        assert st.bg.is_some()
+        assert st.radius >= t.field_radius
+    } else { assert false }
     if ph.scene.slab.shown.find(hero.scene.id("cmd/place/panel/search/query")) is .Some(i) {
         let st = ph.scene.slab.shown.style[i]
         assert st.focus_for.is_none()

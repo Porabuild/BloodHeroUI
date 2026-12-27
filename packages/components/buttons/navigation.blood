@@ -109,8 +109,10 @@ pub fn tabs<Msg>(mut v: ui.View<Msg>, key: str, items: [Item], active: u64, t: h
     let selected = std.num.min(active, items.len() - 1)
     let face = font(control_font(t, spec.size), ui.FACE_MEDIUM)
     let vertical = spec.orientation == .Vertical
-    let h = control_height(spec.size) - (if spec.secondary { 4.0 } else { 0.0 })
+    let base_h = control_height(spec.size) - 4.0
     let inset: f32 = if spec.secondary { 0.0 } else { 4.0 }
+    // Keep horizontal tab strip height identical between pill (base_h + 2*4) and underline (base_h + 8) variants.
+    let h = if spec.secondary && !vertical { base_h + 8.0 } else { base_h }
     let gap: f32 = if spec.secondary { 4.0 } else { 0.0 }
     let lead: f32 = 0.0
     let total: f32 = inset * 2.0

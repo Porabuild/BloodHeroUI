@@ -1,0 +1,530 @@
+/// Live interactive full-app examples embedded in the browser gallery (app:hello, app:form, app:theme-switch, app:workspace).
+namespace gallery
+
+@derive(Copy, Eq)
+priv enum AppFormField { Name, Email, Address }
+
+@derive(Copy, Eq)
+priv enum AppWsPage { Projects, Deployments, Settings }
+
+@derive(Copy, Eq)
+priv enum AppWsPanel { None, Project, Create, Commands }
+
+priv enum AppMsg {
+    HelloToggle
+    FormEdit { field: AppFormField, value: str }
+    FormPlan { nav: hero.Navigation }
+    FormTerms
+    FormUpdates
+    FormSubmit
+    FormReset
+    ThemeToggle
+    ThemePreset { value: hero.theme.Preset }
+    ThemeVibrant
+    ThemeRadius { points: f32 }
+    ThemeRestore
+    ThemeNotify
+    WsNavigate { page: AppWsPage }
+    WsToggleMode
+    WsNotifications
+    WsSearch { query: str }
+    WsList { event: hero.ListEvent }
+    WsOpen { panel: AppWsPanel, owner: ui.Id }
+    WsClose
+    WsCommand { event: hero.PickerEvent }
+    WsRename { value: str }
+    WsAdd
+    WsDismiss { key: str }
+}
+
+priv struct AppExamplesState {
+    hello_on: bool = true
+    hello_presses: u64 = 0
+    form_name: str = "Ada Lovelace"
+    form_email: str = "ada@example.com"
+    form_address: str = "analytical-engine"
+    form_plans: Vec<hero.Item> = []
+    form_plan: u64 = 1
+    form_accepted: bool = true
+    form_updates: bool = true
+    form_submitted: bool = false
+    form_errors: hero.core.ValidationErrors = hero.core.ValidationErrors.new()
+    theme_notify: bool = true
+    theme_initial: hero.theme.Preset = .BloodRed
+    ws_page: AppWsPage = .Projects
+    ws_panel: AppWsPanel = .None
+    ws_layer: hero.OverlayState = hero.OverlayState {}
+    ws_projects: hero.Collection = hero.Collection.new([], .Single)
+    ws_source: Vec<hero.Item> = []
+    ws_columns: Vec<hero.TableColumn> = []
+    ws_commands: hero.PickerState = hero.PickerState.new([])
+    ws_name: str = ""
+    ws_error: str = ""
+    ws_notices: Vec<hero.Toast> = []
+    ws_notify: bool = true
+    ws_current: u64 = 0
+}
+
+priv fn is_app_scene(name: str) -> bool {
+    name == "app:hello" || name == "app:form" || name == "app:theme-switch" || name == "app:workspace"
+}
+
+priv fn app_ws_project(name: str, branch: str, status: str, tone: hero.core.Color) -> hero.Item {
+    hero.Item { key: name.clone(), label: name.clone(), cells: [branch.clone(), status.clone()], status: .Some(tone) }
+}
+
+priv fn init_app_examples(name: str, preset: hero.theme.Preset) -> AppExamplesState {
+    let state = AppExamplesState { theme_initial: preset }
+    if name == "app:form" {
+        state.form_plans = [
+            hero.Item { key: "starter", label: "Starter", detail: "For personal projects and prototypes" },
+            hero.Item { key: "team", label: "Team", detail: "Shared design tokens and review workflows" }
+        ]
+    } else if name == "app:workspace" {
+        let source: Vec<hero.Item> = [
+            app_ws_project("Atlas", "main", "Ready", .Success),
+            app_ws_project("Gateway", "staging", "Building", .Warning),
+            app_ws_project("Foundation", "main", "Ready", .Success),
+            app_ws_project("Analytics", "preview", "Review", .Accent),
+            app_ws_project("Documentation", "main", "Ready", .Success)
+        ]
+        state.ws_projects = hero.Collection.new(source.clone(), .Single)
+        state.ws_source = move source
+        state.ws_columns = [
+            hero.TableColumn { title: "Project" },
+            hero.TableColumn { title: "Branch" },
+            hero.TableColumn { title: "Status" }
+        ]
+        state.ws_commands = hero.PickerState.new([
+            hero.Item { key: "create", label: "Create project", icon: .Some(.Plus), hint: "⌘N" },
+            hero.Item { key: "deployments", label: "View deployments", icon: .Some(.Rocket) },
+            hero.Item { key: "settings", label: "Workspace settings", icon: .Some(.Settings) },
+            hero.Item { key: "mode", label: "Switch appearance", icon: .Some(.SunMoon) }
+        ])
+    }
+    move state
+}
+
+priv fn draw_app_hello(s: Model, mut v: ui.View<Msg>) {
+    let t = s.theme
+    let a = s.app
+    let width = std.f32.clamp(v.width() - 40.0, 220.0, 380.0)
+    hero.page(mut v, "page", t) { mut v =>
+        hero.card(mut v, "card", t, hero.Card { width: .Fixed(width), padding: 20.0, gap: 18.0 }) { mut v =>
+            hero.card_header(mut v) { mut v =>
+                v.row("status", ui.Box { align: .Center, gap: 8.0 }) { mut v =>
+                    hero.hero_icon(mut v, "logo", .Sparkles, 20.0, t.accent, "")
+                    hero.card_title(mut v, "BloodHeroUI", t)
+                    v.spacer("space", .Fill, .Hug)
+                    hero.chip(mut v, "status", if a.hello_on { "On" } else { "Off" }, t, hero.Chip { color: if a.hello_on { .Success } else { .Default }, size: .Sm })
+                }
+                hero.card_description(mut v, "A switch and a button share one setting.", t)
+            }
+            hero.card_content(mut v) { mut v =>
+                hero.switch(mut v, "lights", "Studio lights", a.hello_on, t, hero.Choice { color: .Success }, .App(.HelloToggle))
+            }
+            hero.card_footer(mut v) { mut v =>
+                hero.text(mut v, "count", "Presses ${a.hello_presses}", t, hero.Text { muted: true })
+                v.spacer("space", .Fill, .Hug)
+                hero.button(mut v, "toggle", "Toggle", t, hero.Button { icon: .Some(.Zap) }, .App(.HelloToggle))
+            }
+        }
+    }
+}
+
+priv fn app_form_validate(mut a: AppExamplesState) {
+    a.form_errors = hero.core.ValidationErrors.new()
+    if a.form_name.trim().is_empty() { a.form_errors.set("name", "Enter your full name.") }
+    let parts = a.form_email.trim().split("@")
+    if parts.len() != 2 || parts[0].is_empty() || !parts[1].contains(".") || parts[1].starts_with(".") || parts[1].ends_with(".") || a.form_email.contains(" ") {
+        a.form_errors.set("email", "Enter your work email address.")
+    }
+    let valid = !a.form_address.is_empty() && a.form_address.len() <= 63 && !a.form_address.starts_with("-") && !a.form_address.ends_with("-")
+    for ch in a.form_address.chars() {
+        if !(ch >= 97 && ch <= 122) && !(ch >= 48 && ch <= 57) && ch != 45 { valid = false }
+    }
+    if !valid { a.form_errors.set("address", "Use lowercase letters, digits and internal hyphens.") }
+    if !a.form_accepted { a.form_errors.set("terms", "Accept the terms to continue.") }
+    a.form_submitted = a.form_errors.is_empty()
+}
+
+priv fn app_form_error(mut v: ui.View<Msg>, a: AppExamplesState, t: hero.theme.Theme, key: str) {
+    if a.form_errors.get(key) is .Some(errors) { hero.field_error(mut v, "error", errors[0], t) }
+}
+
+priv fn draw_app_form(s: Model, mut v: ui.View<Msg>) {
+    let t = s.theme
+    let a = s.app
+    let width = std.f32.clamp(v.width() - 48.0, 246.0, 460.0)
+    let height = v.height()
+    v.scroll("scroll", ui.Box { h: .Fill, style: v.style(ui.Style { bg: .Some(hero.ink(t.background)) }) }) { mut v =>
+        v.col("page", ui.Box { min_h: height, align: .Center, justify: .Center, pad: ui.Insets.all(20.0) }) { mut v =>
+            hero.card(mut v, "workspace", t, hero.Card { width: .Fixed(width), padding: 22.0, gap: 14.0 }) { mut v =>
+                hero.card_header(mut v) { mut v =>
+                    hero.heading(mut v, "title", "Create a workspace", t, .H2)
+                    hero.card_description(mut v, "Configure your team and choose a plan.", t)
+                }
+                if a.form_submitted {
+                    let message = hero.Alert { title: "Workspace ready", description: "This example keeps your data in memory.", color: .Success }
+                    hero.alert(mut v, "submitted", t, message, .None)
+                }
+                if !a.form_errors.is_empty() {
+                    hero.alert(mut v, "invalid", t, hero.Alert { title: "Check the highlighted fields", color: .Danger }, .None)
+                }
+                hero.field(mut v, "name", "Full name", true, t) { mut v =>
+                    let config = hero.Input { secondary: true, invalid: a.form_errors.get("name").is_some() }
+                    hero.input(mut v, "input", "Full name", a.form_name, t, config) { move value => .App(.FormEdit { field: .Name, value: move value }) }
+                    app_form_error(mut v, a, t, "name")
+                }
+                hero.field(mut v, "email", "Work email", true, t) { mut v =>
+                    let config = hero.Input { secondary: true, invalid: a.form_errors.get("email").is_some() }
+                    hero.input(mut v, "input", "ada@example.com", a.form_email, t, config) { move value => .App(.FormEdit { field: .Email, value: move value }) }
+                    app_form_error(mut v, a, t, "email")
+                }
+                hero.field(mut v, "workspace", "Workspace URL", true, t) { mut v =>
+                    let config = hero.Input { secondary: true, invalid: a.form_errors.get("address").is_some() }
+                    let affixes = hero.Affixes { prefix: "https://", suffix: ".porabuild.com" }
+                    hero.input_group(mut v, "input", "studio", a.form_address, affixes, t, config) { move value => .App(.FormEdit { field: .Address, value: move value }) }
+                    app_form_error(mut v, a, t, "address")
+                }
+                hero.field(mut v, "plan", "Plan", false, t) { mut v =>
+                    hero.radio_group(mut v, "options", a.form_plans.view_of(), a.form_plan, t, hero.Choice {}) { nav => .App(.FormPlan(nav)) }
+                }
+                let invalid = a.form_errors.get("terms").is_some()
+                v.col("agreement", ui.Box { gap: 4.0 }) { mut v =>
+                    hero.checkbox(mut v, "terms", "I agree to the terms of service", a.form_accepted, t, hero.Choice { invalid }, .App(.FormTerms))
+                    app_form_error(mut v, a, t, "terms")
+                }
+                hero.switch(mut v, "updates", "Product updates", a.form_updates, t, hero.Choice { color: .Success }, .App(.FormUpdates))
+                hero.card_footer(mut v) { mut v =>
+                    hero.button(mut v, "reset", "Reset", t, hero.Button { variant: .Tertiary }, .App(.FormReset))
+                    v.spacer("space", .Fill, .Hug)
+                    hero.button(mut v, "submit", "Create workspace", t, hero.Button { disabled: a.form_submitted }, .App(.FormSubmit))
+                }
+            }
+        }
+    }
+}
+
+priv const APP_SKINS: [hero.theme.Preset; 7] = [.BloodRed, .Default, .Emerald, .Rose, .Amber, .Violet, .Cyan]
+priv const APP_SKIN_LABELS: [str; 7] = ["Blood Red", "Blue", "Emerald", "Rose", "Amber", "Violet", "Cyan"]
+
+priv fn draw_app_theme_switch(s: Model, mut v: ui.View<Msg>) {
+    let t = s.theme
+    let a = s.app
+    let width = std.f32.clamp(v.width() - 48.0, 264.0, 528.0)
+    hero.page(mut v, "page", t) { mut v =>
+        hero.card(mut v, "card", t, hero.Card { width: .Fixed(width), padding: 22.0, gap: 18.0 }) { mut v =>
+            v.row("title", ui.Box { align: .Center, gap: 8.0 }) { mut v =>
+                hero.hero_icon(mut v, "icon", .Palette, 24.0, t.accent, "")
+                hero.heading(mut v, "heading", "Theme Studio", t, .H2)
+                v.spacer("gap", .Fill, .Hug)
+                hero.button(mut v, "theme", if t.is_dark() { "Light" } else { "Dark" }, t, hero.Button { variant: .Outline, icon: .Some(.SunMoon), size: .Sm }, .App(.ThemeToggle))
+            }
+            hero.description(mut v, "intro", "Adjust the accent and corners. All controls read the same theme.", t)
+            v.col("palette", ui.Box { gap: 8.0 }) { mut v =>
+                let columns = if width >= 480.0 { 4u64 } else if width >= 375.0 { 3u64 } else { 2u64 }
+                for r in 0..((APP_SKINS.len() + columns - 1) / columns) {
+                    v.row_ix(r, ui.Box { gap: 8.0 }) { mut v =>
+                        for col in 0..columns {
+                            let i = r * columns + col
+                            if i >= APP_SKINS.len() { break }
+                            let preset = APP_SKINS[i]
+                            v.row_ix(col, ui.Box { gap: 6.0, align: .Center }) { mut v =>
+                                hero.color_swatch(mut v, "sample", hero.core.PickerColor.from_linear(preset.accent(t.is_dark())), 20.0, t)
+                                hero.toggle_button(mut v, "skin", APP_SKIN_LABELS[i], preset == t.preset, t, hero.Button { size: .Sm }, .App(.ThemePreset(preset)))
+                            }
+                        }
+                    }
+                }
+            }
+            hero.separator(mut v, "divider", .Horizontal, t)
+            hero.slider(mut v, "radius", "Corner radius", t.radius, t, hero.Slider { min: 0.0, max: 20.0, width: width - 48.0 }) { x => .App(.ThemeRadius(x)) }
+            hero.switch(mut v, "vibrant", "Vibrant palette", t.vibrant, t, hero.Choice {}, .App(.ThemeVibrant))
+            hero.switch(mut v, "notify", "Notifications", a.theme_notify, t, hero.Choice {}, .App(.ThemeNotify))
+            hero.alert(mut v, "preview", t, hero.Alert { title: "Changes appear immediately", color: .Accent, radius: .Some(t.radius), description: "Save only overrides. Hover and pressed colors stay live." }, .None)
+            hero.card_footer(mut v) { mut v =>
+                hero.chip(mut v, "accent", "Accent", t, hero.Chip { color: .Accent })
+                v.spacer("space", .Fill, .Hug)
+                hero.button(mut v, "restore", "Restore defaults", t, hero.Button { icon: .Some(.RotateCcw) }, .App(.ThemeRestore))
+            }
+        }
+    }
+}
+
+priv fn app_ws_sidebar(s: Model, mut v: ui.View<Msg>) {
+    let t = s.theme
+    let a = s.app
+    let narrow = v.width() < 780.0
+    let spec = hero.Button { variant: .Ghost, full_width: true, radius: .Lg, icon_only: narrow }
+    let width: f32 = if narrow { 66.0 } else { 190.0 }
+    hero.surface(mut v, "navigation", t, .Default, ui.Box { w: .Fixed(width), h: .Fill, gap: 8.0, pad: ui.Insets.all(14.0) }) { mut v =>
+        v.row("identity", ui.Box { gap: 8.0, align: .Center }) { mut v =>
+            hero.avatar(mut v, "logo", "North Star", t, hero.Avatar { color: .Accent, size: 34.0 })
+            if !narrow { hero.card_title(mut v, "North Star", t) }
+        }
+        v.spacer("top", .Hug, .Fixed(12.0))
+        let names = ["Projects", "Deployments", "Settings"]
+        let icons = [hero.theme.IconName.LayoutDashboard, .Rocket, .Settings]
+        let pages = [AppWsPage.Projects, .Deployments, .Settings]
+        for i in 0..3 {
+            let item = hero.Button { variant: if a.ws_page == pages[i] { .Secondary } else { .Ghost }, icon: .Some(icons[i]), ..spec }
+            hero.button(mut v, names[i], names[i], t, item, .App(.WsNavigate(pages[i])))
+        }
+        v.spacer("space", .Fill, .Fill)
+        hero.button(mut v, "appearance", if t.is_dark() { "Light mode" } else { "Dark mode" }, t, hero.Button { icon: .Some(.SunMoon), ..spec }, .App(.WsToggleMode))
+    }
+}
+
+priv fn app_ws_content(s: Model, mut v: ui.View<Msg>) {
+    let t = s.theme
+    let a = s.app
+    let narrow = v.width() < 680.0
+    v.scroll("content", ui.Box { h: .Fill, gap: 20.0, pad: ui.Insets.all(if narrow { 12.0 } else { 28.0 }) }) { mut v =>
+        v.row("header", ui.Box { gap: 8.0, align: .Center }) { mut v =>
+            let title = match a.ws_page { .Projects => "Projects", .Deployments => "Deployments", .Settings => "Settings" }
+            hero.heading(mut v, "title", title, t, if narrow { .H4 } else { .H1 })
+            v.spacer("space", .Fill, .Hug)
+            let parent = v.scope_id()
+            hero.button(mut v, "commands", "Commands", t, hero.Button { variant: .Outline, icon: .Some(.Command), icon_only: narrow },
+                .App(.WsOpen { panel: .Commands, owner: parent.child("commands").child("action") }))
+            hero.button(mut v, "create", "New project", t, hero.Button { icon: .Some(.Plus), icon_only: narrow },
+                .App(.WsOpen { panel: .Create, owner: parent.child("create").child("action") }))
+        }
+        if a.ws_page == .Settings {
+            hero.card(mut v, "settings", t, hero.Card {}) { mut v =>
+                hero.card_title(mut v, "Preferences", t)
+                hero.switch(mut v, "notifications", "Deployment notifications", a.ws_notify, t, hero.Choice { color: .Success }, .App(.WsNotifications))
+                hero.switch(mut v, "mode", "Dark appearance", t.is_dark(), t, hero.Choice {}, .App(.WsToggleMode))
+                hero.card_description(mut v, "These preferences live in this example window.", t)
+            }
+        } else {
+            if a.ws_page == .Deployments {
+                hero.alert(mut v, "status", t, hero.Alert { title: "Gateway is building", description: "The last production deployment is still serving traffic.", color: .Warning }, .None)
+                hero.progress_bar(mut v, "build", "Build progress", .Some(0.72), t, hero.Progress { width: 280.0 })
+            } else {
+                v.row("summary", ui.Box { gap: 12.0 }) { mut v =>
+                    hero.card(mut v, "active", t, hero.Card {}) { mut v =>
+                        hero.card_description(mut v, "All projects", t)
+                        hero.heading(mut v, "count", "${a.ws_source.len()}", t, .H2)
+                    }
+                    hero.card(mut v, "ready", t, hero.Card {}) { mut v =>
+                        hero.card_description(mut v, "In production", t)
+                        hero.heading(mut v, "ready", "3", t, .H2)
+                    }
+                    if !narrow {
+                        hero.card(mut v, "review", t, hero.Card {}) { mut v =>
+                            hero.card_description(mut v, "Awaiting review", t)
+                            hero.heading(mut v, "review", "1", t, .H2)
+                        }
+                    }
+                }
+            }
+            hero.search_field(mut v, "filter", "Search projects", a.ws_projects.query(), t, hero.Input { width: .Fixed(if narrow { 200.0 } else { 340.0 }) }) { move query => .App(.WsSearch(move query)) }
+            hero.table(mut v, "projects", a.ws_projects, a.ws_columns.view_of(), t, hero.ListBox { row_height: 46.0, rows: 7, revision: .Some(1) }) { e => .App(.WsList(e)) }
+            hero.description(mut v, "help", "Select a project to inspect it. Use ⌘K or Ctrl K for commands.", t)
+        }
+    }
+}
+
+priv fn app_ws_layers(s: Model, mut v: ui.View<Msg>) {
+    let t = s.theme
+    let a = s.app
+    match a.ws_panel {
+        .Project => {
+            if a.ws_projects.item(a.ws_current) is .Some(item) {
+                hero.drawer(mut v, "drawer", item.label, .Right, t, hero.Panel { width: 360.0 }, .App(.WsClose)) { mut v =>
+                    hero.card_description(mut v, "Current deployment", t)
+                    hero.chip(mut v, "status", item.cells[1], t, hero.Chip { color: item.status ?? .Default })
+                    hero.code(mut v, "branch", item.cells[0], t)
+                    hero.separator(mut v, "line", .Horizontal, t)
+                    hero.switch(mut v, "notifications", "Deployment notifications", a.ws_notify, t, hero.Choice {}, .App(.WsNotifications))
+                }
+            }
+        }
+        .Create => {
+            hero.modal(mut v, "create", "New project", t, hero.Panel {}, .App(.WsClose)) { mut v =>
+                hero.field(mut v, "name", "Project name", true, t) { mut v =>
+                    hero.input(mut v, "project", "Project name", a.ws_name, t, hero.Input { secondary: true, invalid: !a.ws_error.is_empty() }) { move value => .App(.WsRename(move value)) }
+                    hero.field_error(mut v, "error", a.ws_error, t)
+                }
+                hero.card_footer(mut v) { mut v =>
+                    v.spacer("space", .Fill, .Hug)
+                    hero.button(mut v, "cancel", "Cancel", t, hero.Button { variant: .Tertiary }, .App(.WsClose))
+                    hero.button(mut v, "save", "Create", t, hero.Button {}, .App(.WsAdd))
+                }
+            }
+        }
+        .Commands => hero.command_palette(mut v, "commands", a.ws_commands, t, hero.Picker { width: 440.0 }) { move event => .App(.WsCommand(move event)) }
+        .None => ()
+    }
+    hero.toast_region(mut v, "notifications", a.ws_notices.view_of(), t) { name => .App(.WsDismiss(name.clone())) }
+}
+
+priv fn draw_app_workspace(s: Model, mut v: ui.View<Msg>) {
+    let a = s.app
+    v.row("layout", ui.Box { h: .Fill }) { mut v =>
+        app_ws_sidebar(s, mut v)
+        app_ws_content(s, mut v)
+    }
+    app_ws_layers(s, mut v)
+    if a.ws_panel == .None {
+        let owner = ui.key("root").child("layout").child("content").child("header")
+        for i in 0..2 {
+            let mods = ui.Mods { cmd: i == 0, ctrl: i == 1 }
+            v.key(.Char(107), mods, .App(.WsOpen { panel: .Commands, owner: owner.child("commands").child("action") }))
+            v.key(.Char(110), mods, .App(.WsOpen { panel: .Create, owner: owner.child("create").child("action") }))
+        }
+    }
+}
+
+priv fn draw_app(s: Model, mut v: ui.View<Msg>) {
+    match s.scene {
+        "app:hello" => draw_app_hello(s, mut v)
+        "app:form" => draw_app_form(s, mut v)
+        "app:theme-switch" => draw_app_theme_switch(s, mut v)
+        "app:workspace" => draw_app_workspace(s, mut v)
+        _ => draw_app_hello(s, mut v)
+    }
+}
+
+priv fn app_ws_open(mut s: Model, panel: AppWsPanel, owner: ui.Id, mut cmds: ui.Cmds<Msg>) {
+    let root = ui.key("root")
+    let create = root.child("create").child("place").child("panel").child("name").child("project").child("edit")
+    let drawer = root.child("drawer").child("place").child("panel").child("title").child("close").child("action")
+    s.app.ws_panel = panel
+    if panel == .Commands {
+        let query = hero.command_query_id(root.child("commands"))
+        s.app.ws_commands.overlay.show(owner, query, mut cmds)
+    } else { s.app.ws_layer.show(owner, if panel == .Create { create } else { drawer }, mut cmds) }
+}
+
+priv fn app_ws_close(mut s: Model, mut cmds: ui.Cmds<Msg>) {
+    s.app.ws_panel = .None
+    s.app.ws_layer.dismiss(mut cmds)
+    if s.app.ws_commands.overlay.open { let _ = s.app.ws_commands.apply(.Close, mut cmds) }
+    s.app.ws_name.clear()
+    s.app.ws_error.clear()
+}
+
+priv fn app_ws_add_project(mut s: Model, mut cmds: ui.Cmds<Msg>) {
+    let name = s.app.ws_name.trim()
+    if name.is_empty() || name.len() > 48 {
+        s.app.ws_error = "Use a name between 1 and 48 bytes."
+        return
+    }
+    for entry in s.app.ws_source {
+        if entry.key.eq_fold(name) {
+            s.app.ws_error = "Choose a unique project name."
+            return
+        }
+    }
+    s.app.ws_source.push(app_ws_project(name, "main", "Draft", .Default))
+    s.app.ws_projects.search("")
+    s.app.ws_projects.replace(s.app.ws_source.clone())
+    s.app.ws_page = .Projects
+    app_ws_close(mut s, mut cmds)
+    s.app.ws_notices.clear()
+    s.app.ws_notices.push(hero.Toast { key: "created", title: "Project created", detail: "$name is ready to edit." })
+}
+
+priv fn update_app(mut s: Model, msg: AppMsg, mut cmds: ui.Cmds<Msg>) {
+    match msg {
+        .HelloToggle => {
+            s.app.hello_on = !s.app.hello_on
+            s.app.hello_presses += 1
+        }
+        .FormEdit { field, value } => {
+            s.app.form_submitted = false
+            match field {
+                .Name => { s.app.form_name = value.clone()
+                    s.app.form_errors.clear("name") }
+                .Email => { s.app.form_email = value.clone()
+                    s.app.form_errors.clear("email") }
+                .Address => { s.app.form_address = value.clone()
+                    s.app.form_errors.clear("address") }
+            }
+        }
+        .FormPlan(nav) => {
+            s.app.form_submitted = false
+            s.app.form_plan = nav.focus(mut cmds)
+        }
+        .FormTerms => {
+            s.app.form_submitted = false
+            s.app.form_accepted = !s.app.form_accepted
+            s.app.form_errors.clear("terms")
+        }
+        .FormUpdates => {
+            s.app.form_submitted = false
+            s.app.form_updates = !s.app.form_updates
+        }
+        .FormSubmit => app_form_validate(mut s.app)
+        .FormReset => {
+            s.app.form_name.clear()
+            s.app.form_email.clear()
+            s.app.form_address.clear()
+            s.app.form_plan = 0
+            s.app.form_accepted = false
+            s.app.form_updates = true
+            s.app.form_submitted = false
+            s.app.form_errors = hero.core.ValidationErrors.new()
+        }
+        .ThemeToggle => flip_theme(mut s)
+        .ThemePreset(preset) => {
+            s.document.preset = preset
+            s.document.accent = .None
+            s.theme = s.document.resolve()
+            seed_color(mut s)
+        }
+        .ThemeVibrant => {
+            s.document.vibrant = !s.document.vibrant
+            s.flags[7] = s.document.vibrant
+            s.theme = s.document.resolve()
+            seed_color(mut s)
+        }
+        .ThemeRadius(x) => {
+            s.document.radius = .Some(x)
+            s.theme = s.document.resolve()
+        }
+        .ThemeRestore => {
+            s.document = hero.theme.ThemeDocument { appearance: s.document.appearance, preset: s.app.theme_initial }
+            s.flags[7] = s.document.vibrant
+            s.theme = s.document.resolve()
+            seed_color(mut s)
+        }
+        .ThemeNotify => s.app.theme_notify = !s.app.theme_notify
+        .WsNavigate(page) => s.app.ws_page = page
+        .WsToggleMode => flip_theme(mut s)
+        .WsNotifications => s.app.ws_notify = !s.app.ws_notify
+        .WsSearch(query) => s.app.ws_projects.search(query)
+        .WsList(event) => {
+            let _ = s.app.ws_projects.apply(event, mut cmds)
+            if event is .Pick(index) {
+                s.app.ws_current = index
+                let owner = ui.key("root").child("layout").child("content").child("projects").child("body").child("rows").index(index)
+                app_ws_open(mut s, .Project, owner, mut cmds)
+            }
+        }
+        .WsOpen { panel, owner } => app_ws_open(mut s, panel, owner, mut cmds)
+        .WsClose => app_ws_close(mut s, mut cmds)
+        .WsCommand(event) => {
+            let owner = s.app.ws_commands.overlay.trigger
+            let choice = s.app.ws_commands.apply(event, mut cmds)
+            if !s.app.ws_commands.overlay.open { s.app.ws_panel = .None }
+            if choice is .Some(i) {
+                match i {
+                    0 => app_ws_open(mut s, .Create, owner, mut cmds)
+                    1 => s.app.ws_page = .Deployments
+                    2 => s.app.ws_page = .Settings
+                    _ => flip_theme(mut s)
+                }
+            }
+        }
+        .WsRename(value) => {
+            s.app.ws_name = value.clone()
+            s.app.ws_error.clear()
+        }
+        .WsAdd => app_ws_add_project(mut s, mut cmds)
+        .WsDismiss(key) => s.app.ws_notices.retain { notice => notice.key != key }
+    }
+}

@@ -268,7 +268,7 @@ test "range calendar middle cell suppresses hover flash and disabled calendar da
     // 2026-09-12 is Saturday of week 1 (index 13? Wait: Sep 1 2026 is Tue, Monday-first -> col 1, Sep 12 is row 1 col 5).
     let .Some(mid_idx) = hero.core.MonthGrid.new(dt(2026, 9, 12), .Mon).index(dt(2026, 9, 12)) else { assert false
         return }
-    let mid_path = "cal/#${mid_idx / 7}/#${mid_idx % 7}"
+    let mid_path = "cal/#${mid_idx / 7}/#${mid_idx % 7}/cell"
     let band_hover = for_blend(t.soft(.Accent, true), t.surface)
     let picked_hover = t.hover(.Accent)
     if rc.scene.slab.shown.find(hero.scene.id(mid_path)) is .Some(i) {
@@ -276,7 +276,7 @@ test "range calendar middle cell suppresses hover flash and disabled calendar da
     } else { assert false }
     let .Some(start_idx) = hero.core.MonthGrid.new(dt(2026, 9, 10), .Mon).index(dt(2026, 9, 10)) else { assert false
         return }
-    let start_cap = "cal/#${start_idx / 7}/#${start_idx % 7}/cap"
+    let start_cap = "cal/#${start_idx / 7}/#${start_idx % 7}/cell/cap"
     if rc.scene.slab.shown.find(hero.scene.id(start_cap)) is .Some(i) {
         assert rc.scene.slab.shown.style[i].hover_bg == .Some(ink(picked_hover))
     } else { assert false }
@@ -336,13 +336,13 @@ test "range calendar keeps continuous band and endpoint caps across month bounda
         return }
     let .Some(sep29_i) = grid.index(dt(2026, 9, 29)) else { assert false
         return }
-    let cap_path = "cal/#${sep28_i / 7}/#${sep28_i % 7}/cap"
-    let mid_path = "cal/#${sep29_i / 7}/#${sep29_i % 7}"
+    let cap_path = "cal/#${sep28_i / 7}/#${sep28_i % 7}/cell/cap"
+    let mid_path = "cal/#${sep29_i / 7}/#${sep29_i % 7}/cell"
     if h.scene.slab.shown.find(hero.scene.id(cap_path)) is .Some(i) {
         assert h.scene.slab.shown.style[i].bg == .Some(ink(dark.accent))
     } else { assert false }
     let expected_band = for_blend(hero.core.soft_mix(dark.accent, 0.22), dark.surface)
-    let run_path = "cal/#${sep28_i / 7}/#${sep28_i % 7}/run_bg"
+    let run_path = "cal/#${sep28_i / 7}/#${sep28_i % 7}/cell/run_bg"
     if h.scene.slab.shown.find(hero.scene.id(run_path)) is .Some(i) {
         assert h.scene.slab.shown.style[i].bg == .Some(ink(expected_band))
         assert (h.scene.slab.shown.style[i].radius - 18.0).abs() < 0.01
@@ -369,10 +369,10 @@ test "range calendar keeps continuous band and endpoint caps across month bounda
         return }
     let .Some(sun20) = wgrid.index(dt(2026, 9, 20)) else { assert false
         return }
-    if wrap.scene.slab.shown.find(hero.scene.id("cal/#${sat19 / 7}/#${sat19 % 7}")) is .Some(i) {
+    if wrap.scene.slab.shown.find(hero.scene.id("cal/#${sat19 / 7}/#${sat19 % 7}/cell")) is .Some(i) {
         assert wrap.scene.slab.shown.style[i].radii == .Some(ui.CornerRadii { tr: 18.0, br: 18.0 })
     } else { assert false }
-    if wrap.scene.slab.shown.find(hero.scene.id("cal/#${sun20 / 7}/#${sun20 % 7}")) is .Some(i) {
+    if wrap.scene.slab.shown.find(hero.scene.id("cal/#${sun20 / 7}/#${sun20 % 7}/cell")) is .Some(i) {
         assert wrap.scene.slab.shown.style[i].radii == .Some(ui.CornerRadii { tl: 18.0, bl: 18.0 })
     } else { assert false }
 
@@ -396,14 +396,14 @@ test "range calendar keeps continuous band and endpoint caps across month bounda
         return }
     prev.input(.Move { x: day18_r.x + day18_r.w * 0.5, y: day18_r.y + day18_r.h * 0.5 })
     assert prev.settle(240)
-    let prev_run_path = "cal/#${day14_i / 7}/#${day14_i % 7}/run_bg"
+    let prev_run_path = "cal/#${day14_i / 7}/#${day14_i % 7}/cell/run_bg"
     if prev.scene.slab.shown.find(hero.scene.id(prev_run_path)) is .Some(i) {
         assert prev.scene.slab.shown.style[i].bg == .Some(ink(expected_band))
     } else { assert false }
     if prev.find(prev_run_path) is .Some(rr) {
         assert (rr.w - 36.0 * 5.0).abs() < 0.01
     } else { assert false }
-    if prev.scene.slab.shown.find(hero.scene.id("cal/#${day16_i / 7}/#${day16_i % 7}")) is .Some(i) {
+    if prev.scene.slab.shown.find(hero.scene.id("cal/#${day16_i / 7}/#${day16_i % 7}/cell")) is .Some(i) {
         assert prev.scene.slab.shown.style[i].bg == .Some(ui.Color.clear())
     } else { assert false }
     prev.redraw()
@@ -512,4 +512,38 @@ test "date range picker highlights only active endpoint and fits range popover h
     let .Some(hr) = ch.find("root/clock/#0/value") else { assert false
         return }
     assert hr.h == 22.0 && hr.w >= 16.0
+}
+
+test "range calendar hover has zero dead gap between week rows" {
+    let start = dt(2026, 9, 8)
+    let range = hero.core.DateRangePickerState {}
+    let _ = range.pick(start)
+    let model = DatesTestModel {
+        theme: hero.theme.Theme.dark()
+        nav: hero.core.CalendarNavState { focused: start, first: .Sun }
+        range
+        years: hero.core.YearPickerState { focused: 2026 }
+        date_field: hero.core.DateFieldState { value: start }
+        mode: 5
+    }
+    let h = hero.scene.Harness.open<DatesTestModel, DatesTestMsg>(move model, 300.0, 320.0, false)
+    h.redraw()
+    // September 2026: week 2 col 4 is Sept 17, week 3 col 4 is Sept 24.
+    let .Some(c17) = h.find("cal/#2/#4") else { assert false
+        return }
+    let .Some(c24) = h.find("cal/#3/#4") else { assert false
+        return }
+    // Adjacent week cells must touch vertically with zero dead gap.
+    assert ((c17.y + c17.h) - c24.y).abs() < 0.01
+    let cx = c17.x + c17.w * 0.5
+    let y0 = (c17.y + c17.h * 0.5).to_i32()
+    let y1 = (c24.y + c24.h * 0.5).to_i32()
+    for py in y0..=y1 {
+        h.input(.Move { x: cx, y: py.to_f32() })
+        h.redraw()
+        // Range preview must stay continuously highlighted (Sept 10 in week 1 col 4 always selected).
+        let .Some(n10) = h.scene.a11y.node(hero.scene.id("cal/#1/#4")) else { assert false
+            return }
+        assert (n10.flags & ui.SELECTED) != 0u8
+    }
 }

@@ -69,13 +69,6 @@ priv fn layer_motion(token: ui.motion.Token, dy: f32) -> ui.Style {
         enter_dy: dy, transition: .Curve(token.enter) }
 }
 
-priv fn with_layer_motion(base: ui.Style, token: ui.motion.Token, dy: f32) -> ui.Style {
-    ui.Style {
-        overlay: true, blocks_input: false, fade_enter: true, fade_exit: true
-        enter_dy: dy, transition: .Curve(token.enter), ..base
-    }
-}
-
 priv fn anchor_enter_dy(panel: ui.Rect, anchor: ui.Rect) -> f32 {
     if panel.y + panel.h <= anchor.y + 0.5 { 4.0 }
     else if panel.y >= anchor.y + anchor.h - 0.5 { -4.0 }

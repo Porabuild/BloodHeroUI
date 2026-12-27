@@ -490,9 +490,9 @@ priv fn calendar_days_body<Msg: std.Storable>(
         }
     }
     for week in 0..weeks {
-        let top_pad: f32 = if range_mode { if week == 0 { 6.0 } else { 2.0 } } else if week == 0 { 4.0 } else { 0.0 }
-        let bot_pad: f32 = if range_mode { 2.0 } else { 0.0 }
-        v.row_ix(week, ui.Box { h: .Fixed(pitch + top_pad + bot_pad), pad: ui.Insets { top: top_pad, bottom: bot_pad } }) { mut v =>
+        let row_top: f32 = if week == 0 { 4.0 } else { 0.0 }
+        let cell_pad: f32 = if range_mode { 2.0 } else { 0.0 }
+        v.row_ix(week, ui.Box { h: .Fixed(pitch + row_top + cell_pad * 2.0), pad: ui.Insets { top: row_top } }) { mut v =>
             let run_end_col: u64 = 0
             for col in 0..7 {
                 let index = week * 7 + col
@@ -506,108 +506,110 @@ priv fn calendar_days_body<Msg: std.Storable>(
                 let endpoint = is_start || is_end
                 let is_today = spec.today == .Some(d)
                 let cell_id = v.scope_id().index(col)
-                if !blocked && chosen {
-                    let prev_break = if col == 0 { true } else if grid.cell(index - 1) is .Some(p) {
-                        day_blocked(nav, p, spec.disabled) || !(selected is .Some(span) && span.contains(p))
-                    } else { true }
-                    let next_break = if col == 6 { true } else if grid.cell(index + 1) is .Some(n) {
-                        day_blocked(nav, n, spec.disabled) || !(selected is .Some(span) && span.contains(n))
-                    } else { true }
-                    let run_len: u64 = 0
-                    let in_backed_run = false
-                    if col < run_end_col {
-                        in_backed_run = true
-                    } else if prev_break {
-                        let k = col + 1
-                        while k < 7 {
-                            if grid.cell(week * 7 + k) is .Some(n) {
-                                if day_blocked(nav, n, spec.disabled) || !(selected is .Some(span) && span.contains(n)) { break }
-                                k += 1
-                            } else { break }
-                        }
-                        if k - col >= 2 {
-                            run_end_col = k
-                            run_len = k - col
+                v.col_ix(col, ui.Box { w: .Fixed(pitch), h: .Fill, pad: ui.Insets { top: cell_pad, bottom: cell_pad } }) { mut v =>
+                    if !blocked && chosen {
+                        let prev_break = if col == 0 { true } else if grid.cell(index - 1) is .Some(p) {
+                            day_blocked(nav, p, spec.disabled) || !(selected is .Some(span) && span.contains(p))
+                        } else { true }
+                        let next_break = if col == 6 { true } else if grid.cell(index + 1) is .Some(n) {
+                            day_blocked(nav, n, spec.disabled) || !(selected is .Some(span) && span.contains(n))
+                        } else { true }
+                        let run_len: u64 = 0
+                        let in_backed_run = false
+                        if col < run_end_col {
                             in_backed_run = true
+                        } else if prev_break {
+                            let k = col + 1
+                            while k < 7 {
+                                if grid.cell(week * 7 + k) is .Some(n) {
+                                    if day_blocked(nav, n, spec.disabled) || !(selected is .Some(span) && span.contains(n)) { break }
+                                    k += 1
+                                } else { break }
+                            }
+                            if k - col >= 2 {
+                                run_end_col = k
+                                run_len = k - col
+                                in_backed_run = true
+                            }
                         }
-                    }
-                    let left_edge = if rtl { next_break } else { prev_break }
-                    let right_edge = if rtl { prev_break } else { next_break }
-                    let raw_band_style = if left_edge && right_edge { week_both }
-                        else if left_edge { week_start } else if right_edge { week_end } else { band_base }
-                    let band_style = if in_backed_run { ui.Style { bg: .Some(ui.Color.clear()), ..raw_band_style } } else { raw_band_style }
-                    if endpoint && (is_start != is_end) {
-                        let connect_next = if is_start { !next_break } else { !prev_break }
-                        let connect_right = if is_start { !rtl } else { rtl }
-                        let cap = v.style(ui.Style { inherit_hover: true, ..picked.with_focus_for(cell_id) })
-                        v.stack_ix(col, ui.Box { w: .Fixed(pitch), h: .Fixed(pitch), style: if run_len >= 2 && rtl { rtl_dir } else { ui.StyleId.none() } }) { mut v =>
-                            if run_len >= 2 {
-                                v.rect("run_bg", ui.Box { w: .Fixed(pitch * run_len.to_f32()), h: .Fixed(pitch), style: run_band })
-                                v.decorative()
-                            } else if !in_backed_run && connect_next {
-                                v.row("track", ui.Box { h: .Fill, justify: if connect_right { .End } else { .Start }, style: ltr }) { mut v =>
+                        let left_edge = if rtl { next_break } else { prev_break }
+                        let right_edge = if rtl { prev_break } else { next_break }
+                        let raw_band_style = if left_edge && right_edge { week_both }
+                            else if left_edge { week_start } else if right_edge { week_end } else { band_base }
+                        let band_style = if in_backed_run { ui.Style { bg: .Some(ui.Color.clear()), ..raw_band_style } } else { raw_band_style }
+                        if endpoint && (is_start != is_end) {
+                            let connect_next = if is_start { !next_break } else { !prev_break }
+                            let connect_right = if is_start { !rtl } else { rtl }
+                            let cap = v.style(ui.Style { inherit_hover: true, ..picked.with_focus_for(cell_id) })
+                            v.stack("cell", ui.Box { w: .Fixed(pitch), h: .Fixed(pitch), style: if run_len >= 2 && rtl { rtl_dir } else { ui.StyleId.none() } }) { mut v =>
+                                if run_len >= 2 {
+                                    v.rect("run_bg", ui.Box { w: .Fixed(pitch * run_len.to_f32()), h: .Fixed(pitch), style: run_band })
                                     v.decorative()
-                                    v.rect("half", ui.Box { w: .Fixed(pitch * 0.5), h: .Fill, style: track_half })
+                                } else if !in_backed_run && connect_next {
+                                    v.row("track", ui.Box { h: .Fill, justify: if connect_right { .End } else { .Start }, style: ltr }) { mut v =>
+                                        v.decorative()
+                                        v.rect("half", ui.Box { w: .Fixed(pitch * 0.5), h: .Fill, style: track_half })
+                                    }
+                                }
+                                v.row("cap", ui.Box { h: .Fill, align: .Center, justify: .Center, style: cap }) { mut v =>
+                                    v.text("day", "${d.date().day.to_u64()}", active_day)
                                 }
                             }
-                            v.row("cap", ui.Box { h: .Fill, align: .Center, justify: .Center, style: cap }) { mut v =>
-                                v.text("day", "${d.date().day.to_u64()}", active_day)
+                        } else if !endpoint && is_today {
+                            let cap = v.style(ui.Style { inherit_hover: true, ..current_in_range.with_focus_for(cell_id) })
+                            let outer_band = v.style(ui.Style { hover_bg: .None, pressed_bg: .None, direction: if run_len >= 2 && rtl { .RightToLeft } else { .Inherit }, ..band_style })
+                            v.stack("cell", ui.Box { w: .Fixed(pitch), h: .Fixed(pitch), style: outer_band }) { mut v =>
+                                if run_len >= 2 {
+                                    v.rect("run_bg", ui.Box { w: .Fixed(pitch * run_len.to_f32()), h: .Fixed(pitch), style: run_band })
+                                    v.decorative()
+                                }
+                                v.row("cap", ui.Box { h: .Fill, align: .Center, justify: .Center, style: cap }) { mut v =>
+                                    v.text("day", "${d.date().day.to_u64()}", if outside { faint_day } else { tinted_day })
+                                }
                             }
-                        }
-                    } else if !endpoint && is_today {
-                        let cap = v.style(ui.Style { inherit_hover: true, ..current_in_range.with_focus_for(cell_id) })
-                        let outer_band = v.style(ui.Style { hover_bg: .None, pressed_bg: .None, direction: if run_len >= 2 && rtl { .RightToLeft } else { .Inherit }, ..band_style })
-                        v.stack_ix(col, ui.Box { w: .Fixed(pitch), h: .Fixed(pitch), style: outer_band }) { mut v =>
-                            if run_len >= 2 {
+                        } else if run_len >= 2 {
+                            let text_st = if outside { faint_day } else { normal_day }
+                            let outer_style = ui.Style { bg: .None, hover_bg: .None, pressed_bg: .None, direction: if rtl { .RightToLeft } else { .Inherit }, ..band_style.with_focus_for(cell_id) }
+                            let face_style = v.style(ui.Style { inherit_hover: true, ..band_style })
+                            v.stack("cell", ui.Box { w: .Fixed(pitch), h: .Fixed(pitch), style: v.style(outer_style) }) { mut v =>
                                 v.rect("run_bg", ui.Box { w: .Fixed(pitch * run_len.to_f32()), h: .Fixed(pitch), style: run_band })
                                 v.decorative()
+                                v.row("face", ui.Box { h: .Fill, align: .Center, justify: .Center, style: face_style }) { mut v =>
+                                    v.text("day", "${d.date().day.to_u64()}", text_st)
+                                }
                             }
-                            v.row("cap", ui.Box { h: .Fill, align: .Center, justify: .Center, style: cap }) { mut v =>
-                                v.text("day", "${d.date().day.to_u64()}", if outside { faint_day } else { tinted_day })
-                            }
-                        }
-                    } else if run_len >= 2 {
-                        let text_st = if outside { faint_day } else { normal_day }
-                        let outer_style = ui.Style { bg: .None, hover_bg: .None, pressed_bg: .None, direction: if rtl { .RightToLeft } else { .Inherit }, ..band_style.with_focus_for(cell_id) }
-                        let face_style = v.style(ui.Style { inherit_hover: true, ..band_style })
-                        v.stack_ix(col, ui.Box { w: .Fixed(pitch), h: .Fixed(pitch), style: v.style(outer_style) }) { mut v =>
-                            v.rect("run_bg", ui.Box { w: .Fixed(pitch * run_len.to_f32()), h: .Fixed(pitch), style: run_band })
-                            v.decorative()
-                            v.row("face", ui.Box { h: .Fill, align: .Center, justify: .Center, style: face_style }) { mut v =>
+                        } else {
+                            let style = if endpoint { picked } else { band_style }
+                            let text_st = if endpoint { active_day } else if outside { faint_day } else { normal_day }
+                            v.row("cell", ui.Box { w: .Fixed(pitch), h: .Fixed(pitch), align: .Center, justify: .Center, style: v.style(ui.Style { inherit_hover: true, ..style.with_focus_for(cell_id) }) }) { mut v =>
                                 v.text("day", "${d.date().day.to_u64()}", text_st)
                             }
                         }
                     } else {
-                        let style = if endpoint { picked } else { band_style }
-                        let text_st = if endpoint { active_day } else if outside { faint_day } else { normal_day }
-                        v.row_ix(col, ui.Box { w: .Fixed(pitch), h: .Fixed(pitch), align: .Center, justify: .Center, style: v.style(style.with_focus_for(cell_id)) }) { mut v =>
-                            v.text("day", "${d.date().day.to_u64()}", text_st)
+                        let target = if blocked { disabled } else {
+                            let style = if outside { outside_plain }
+                                else if is_today { current }
+                                else { normal }
+                            v.style(ui.Style { inherit_hover: true, ..style.with_focus_for(cell_id) })
                         }
-                    }
-                } else {
-                    let target = if blocked { disabled } else {
-                        let style = if outside { outside_plain }
-                            else if is_today { current }
-                            else { normal }
-                        v.style(style.with_focus_for(cell_id))
-                    }
-                    let text_st = if blocked || outside { faint_day }
-                        else if is_today { tinted_day }
-                        else { normal_day }
-                    if blocked && !outside {
-                        // Blood 0.0.23 ui.Style has no text_decoration line-through; draw a centered rule inside the dimmed cell.
-                        v.stack_ix(col, ui.Box { w: .Fixed(pitch), h: .Fixed(pitch), style: target }) { mut v =>
-                            v.row("label", ui.Box { h: .Fill, align: .Center, justify: .Center }) { mut v =>
+                        let text_st = if blocked || outside { faint_day }
+                            else if is_today { tinted_day }
+                            else { normal_day }
+                        if blocked && !outside {
+                            // Blood 0.0.23 ui.Style has no text_decoration line-through; draw a centered rule inside the dimmed cell.
+                            v.stack("cell", ui.Box { w: .Fixed(pitch), h: .Fixed(pitch), style: target }) { mut v =>
+                                v.row("label", ui.Box { h: .Fill, align: .Center, justify: .Center }) { mut v =>
+                                    v.text("day", "${d.date().day.to_u64()}", text_st)
+                                }
+                                v.row("strike", ui.Box { h: .Fill, align: .Center, justify: .Center }) { mut v =>
+                                    v.decorative()
+                                    v.rect("line", ui.Box { w: .Fixed(if d.date().day >= 10 { 16.0 } else { 10.0 }), h: .Fixed(1.0), style: strike_bar })
+                                }
+                            }
+                        } else {
+                            v.row("cell", ui.Box { w: .Fixed(pitch), h: .Fixed(pitch), align: .Center, justify: .Center, style: target }) { mut v =>
                                 v.text("day", "${d.date().day.to_u64()}", text_st)
                             }
-                            v.row("strike", ui.Box { h: .Fill, align: .Center, justify: .Center }) { mut v =>
-                                v.decorative()
-                                v.rect("line", ui.Box { w: .Fixed(if d.date().day >= 10 { 16.0 } else { 10.0 }), h: .Fixed(1.0), style: strike_bar })
-                            }
-                        }
-                    } else {
-                        v.row_ix(col, ui.Box { w: .Fixed(pitch), h: .Fixed(pitch), align: .Center, justify: .Center, style: target }) { mut v =>
-                            v.text("day", "${d.date().day.to_u64()}", text_st)
                         }
                     }
                 }

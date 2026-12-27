@@ -87,7 +87,7 @@ pub fn table<Msg: std.Clone>(mut v: ui.View<Msg>, key: str, c: Collection, colum
                         v.row("cell", ui.Box { w: .Fill, ..cell_box }) { mut v =>
                             header_content(mut v, col, c.order, i, label, t)
                         }
-                        inset_focus_ring(mut v, ring)
+                        inset_focus_ring(mut v, ring, ui.Insets.all(4.0))
                     }
                 } else {
                     v.row_ix(i, cell_box) { mut v => header_content(mut v, col, c.order, i, label, t) }

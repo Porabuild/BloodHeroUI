@@ -943,7 +943,7 @@ priv struct Configure {
 
 priv fn configure(mut s: Model, p: Configure) -> bool {
     if !p.scene.is_empty() {
-        let known = (for name in SCENES { if name == p.scene { break true } } else { false }) || is_example_scene(p.scene)
+        let known = (for name in SCENES { if name == p.scene { break true } } else { false }) || is_example_scene(p.scene) || is_app_scene(p.scene)
         if !known { return false }
     }
     let skin = if p.accent.is_empty() { s.theme.preset } else {

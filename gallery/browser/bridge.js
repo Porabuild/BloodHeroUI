@@ -15,7 +15,9 @@ const presetIds = ["blood-red","default-blue","emerald","rose","amber","violet",
 const skin = new Set(presetIds)
 const valid = value => typeof value === "string" && /^[a-z][a-z0-9-]{0,48}$/.test(value)
 const validExample = value => typeof value === "string" && /^[a-z][a-z0-9-]{0,48}:[a-z0-9][a-z0-9-]{0,48}$/.test(value)
+const validApp = value => typeof value === "string" && /^(hello|form|theme-switch|workspace)$/.test(value)
 const validScene = value => typeof value === "string" && /^[a-z0-9][a-z0-9:-]{0,120}$/.test(value)
+const APP_SIZES = { "app:hello": [460, 340], "app:form": [580, 760], "app:theme-switch": [640, 600], "app:workspace": [1040, 720] }
 // A sandboxed first-party embed has an opaque origin. Bind a one-use port to
 // its exact parent origin and a private URL fragment. Static same-origin apps
 // can also use the window.postMessage interface below without a port.
@@ -35,6 +37,7 @@ const send = (type, options = {}) => {
 }
 const selected = data => {
   if (validExample(data.example)) return "example:" + data.example
+  if (validApp(data.app)) return "app:" + data.app
   for (const [name, prefix] of [["component","focused:"],["tile","tile:"],["state","state:"],["category",""]]) {
     if (valid(data[name])) return prefix + (data[name] === "interop" ? "rune-kit-interop" : data[name])
   }
@@ -86,7 +89,7 @@ function size() {
   stage.dataset.mode = view
   nav.hidden = embedded || view === "shell"
   const w = main.clientWidth || 1, h = main.clientHeight || 1
-  const [baseW,baseH] = (view === "focused" || view === "example") ? [726,420] : view === "shell" ? [Math.max(embedded ? 1200 : 1080,w),Math.max(embedded ? 800 : 690,h)] : [624,361]
+  const [baseW,baseH] = APP_SIZES[scene] ?? ((view === "focused" || view === "example") ? [726,420] : view === "shell" ? [Math.max(embedded ? 1200 : 1080,w),Math.max(embedded ? 800 : 690,h)] : [624,361])
   const scale = Math.min(w/baseW,h/baseH)
   const logicalH = view === "shell" ? Math.max(baseH,h/scale) : baseH
   const fullShell = view === "shell" && w >= baseW && h >= baseH
@@ -118,9 +121,17 @@ function showFallback(error) {
 function apply(patch) {
   if (!host || broken) return false
   applying = true
+  const prevScene = scene
   try {
-    if (!host.configure(patch)) return false
-    if (patch.scene) { scene = patch.scene; size() }
+    if (patch.scene && patch.scene !== scene) {
+      scene = patch.scene
+      size()
+    }
+    if (!host.configure(patch)) {
+      if (scene !== prevScene) { scene = prevScene; size() }
+      return false
+    }
+    if (patch.scene) size()
     if (typeof patch.dark === "boolean") appearance(patch.dark)
     return true
   } finally { applying = false }
@@ -146,6 +157,7 @@ async function runCaptureBatch(d) {
     await host.captureBatch(scenes, {
       dark: batchDark,
       accent: batchAccent,
+      scale: Number.isFinite(d.scale) ? Math.min(2, Math.max(1, d.scale)) : 2,
       shouldCancel: () => tornDown || token !== batchToken,
       onScene: (name, dataUrl) => send("captured", { id: batchId, scene: name, dark: batchDark, accent: batchAccent, dataUrl }),
     })
@@ -159,6 +171,10 @@ async function runCaptureBatch(d) {
 }
 function receive(d) {
   if (!d || typeof d !== "object") return
+  if (d.type === "bloodheroui:resize") {
+    size()
+    return
+  }
   if (d.type === "bloodheroui:capture-batch") {
     if (!(typeof d.id === "number" || typeof d.id === "string") || !Array.isArray(d.scenes)) return
     void runCaptureBatch(d)

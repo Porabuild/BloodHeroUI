@@ -542,7 +542,7 @@
       "description": "Formatting toggle group, vertical separator, and clipboard actions inside a toolbar.",
       "scene": "example:toolbar:basic",
       "fn": "ex_toolbar_basic",
-      "code": "hero.toolbar(mut v, \"toolbar\", \"Formatting and clipboard\", t) { mut v =>\n    hero.toggle_button_group(mut v, \"format\", s.toggle_items.view_of(), s.toggled, t, hero.ToggleButtonGroup { icon_only: true, size: hero.core.Size.Sm, variant: hero.core.Variant.Ghost }) { e => .ToggleGroup(e) }\n}"
+      "code": "hero.toolbar(mut v, \"toolbar\", \"Formatting and clipboard\", t) { mut v =>\n    hero.toggle_button_group(mut v, \"format\", s.toggle_items.view_of(), s.toggled, t, hero.ToggleButtonGroup { icon_only: true, size: hero.core.Size.Sm }) { e => .ToggleGroup(e) }\n}"
     },
     {
       "id": "with-button-group",

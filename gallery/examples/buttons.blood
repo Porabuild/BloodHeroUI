@@ -204,7 +204,7 @@ priv fn ex_breadcrumbs_disabled(s: Model, mut v: ui.View<Msg>) {
         hero.Item { key: "home", label: "Home", icon: .Some(.House) }
         hero.Item { key: "archive", label: "Archive", disabled: true }
         hero.Item { key: "releases", label: "Releases" }
-        hero.Item { key: "v014", label: "v0.1.4" }
+        hero.Item { key: "v015", label: "v0.1.5" }
     ]
     v.col("wrap", exb_col(12.0)) { mut v =>
         hero.breadcrumbs(mut v, "crumbs", items, s.theme) { i => .Click(items[i].label.clone()) }
@@ -467,7 +467,7 @@ priv fn ex_closebutton_in_context(s: Model, mut v: ui.View<Msg>) {
     } else {
         hero.surface(mut v, "banner", t, .Secondary, ui.Box { w: .Fixed(400.0), pad: ui.Insets.all(14.0) }) { mut v =>
             v.row("header", ui.Box { justify: .SpaceBetween, align: .Center }) { mut v =>
-                hero.text(mut v, "title", "Release v0.1.4 notes ready", t, hero.Text { face: ui.FACE_MEDIUM })
+                hero.text(mut v, "title", "Release v0.1.5 notes ready", t, hero.Text { face: ui.FACE_MEDIUM })
                 hero.close_button(mut v, "close", "Dismiss release banner", t, .Flag(16))
             }
         }
@@ -891,12 +891,12 @@ priv fn ex_toolbar_basic(s: Model, mut v: ui.View<Msg>) {
     let t = s.theme
     v.col("wrap", exb_col(12.0)) { mut v =>
         hero.toolbar(mut v, "toolbar", "Formatting and clipboard", t) { mut v =>
-            let fmt = hero.ToggleButtonGroup { icon_only: true, size: .Sm, variant: .Ghost }
+            let fmt = hero.ToggleButtonGroup { icon_only: true, size: .Sm }
             hero.toggle_button_group(mut v, "format", s.toggle_items.view_of(), s.toggled, t, fmt) { e => .ToggleGroup { event: e } }
             v.row("div", ui.Box { w: .Fixed(1.0), h: .Fixed(20.0) }) { mut v => hero.separator(mut v, "line", .Vertical, t) }
             hero.button_group(mut v, "clipboard", .Horizontal) { mut v =>
-                hero.button(mut v, "copy", "Copy", t, hero.Button { variant: .Ghost, size: .Sm, icon: .Some(.Copy), icon_only: true, edge: .First }, .Click("Copy"))
-                hero.button(mut v, "cut", "Cut", t, hero.Button { variant: .Ghost, size: .Sm, icon: .Some(.Scissors), icon_only: true, edge: .Last }, .Click("Cut"))
+                hero.button(mut v, "copy", "Copy", t, hero.Button { variant: .Tertiary, size: .Sm, icon: .Some(.Copy), icon_only: true, edge: .First }, .Click("Copy"))
+                hero.button(mut v, "cut", "Cut", t, hero.Button { variant: .Tertiary, size: .Sm, icon: .Some(.Scissors), icon_only: true, edge: .Last }, .Click("Cut"))
             }
         }
         exb_feedback(s, mut v)
@@ -922,12 +922,12 @@ priv fn ex_toolbar_with_button_group(s: Model, mut v: ui.View<Msg>) {
 priv fn ex_toolbar_disabled(s: Model, mut v: ui.View<Msg>) {
     let t = s.theme
     hero.toolbar(mut v, "toolbar", "Disabled formatting toolbar", t) { mut v =>
-        let fmt = hero.ToggleButtonGroup { icon_only: true, size: .Sm, variant: .Ghost, disabled: true }
+        let fmt = hero.ToggleButtonGroup { icon_only: true, size: .Sm, disabled: true }
         hero.toggle_button_group(mut v, "format", s.toggle_items.view_of(), s.toggled, t, fmt) { e => .ToggleGroup { event: e } }
         v.row("div", ui.Box { w: .Fixed(1.0), h: .Fixed(20.0) }) { mut v => hero.separator(mut v, "line", .Vertical, t) }
         hero.button_group(mut v, "clipboard", .Horizontal) { mut v =>
-            hero.button(mut v, "copy", "Copy", t, hero.Button { variant: .Ghost, size: .Sm, icon: .Some(.Copy), icon_only: true, edge: .First, disabled: true }, .Click("Copy"))
-            hero.button(mut v, "cut", "Cut", t, hero.Button { variant: .Ghost, size: .Sm, icon: .Some(.Scissors), icon_only: true, edge: .Last, disabled: true }, .Click("Cut"))
+            hero.button(mut v, "copy", "Copy", t, hero.Button { variant: .Tertiary, size: .Sm, icon: .Some(.Copy), icon_only: true, edge: .First, disabled: true }, .Click("Copy"))
+            hero.button(mut v, "cut", "Cut", t, hero.Button { variant: .Tertiary, size: .Sm, icon: .Some(.Scissors), icon_only: true, edge: .Last, disabled: true }, .Click("Cut"))
         }
     }
 }
