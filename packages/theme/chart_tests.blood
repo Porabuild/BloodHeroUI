@@ -1,0 +1,60 @@
+namespace hero.theme
+
+priv const PRESETS: [Preset; 7] = [.Default, .Emerald, .Rose, .Amber, .Violet, .Cyan, .BloodRed]
+
+priv fn oklab_gap(a: hero.core.RgbaColor, b: hero.core.RgbaColor) -> f32 {
+    let x = a.oklab()
+    let y = b.oklab()
+    std.f32.sqrt((x.l - y.l) * (x.l - y.l) + (x.a - y.a) * (x.a - y.a) + (x.b - y.b) * (x.b - y.b))
+}
+
+test "chart colors lead with the accent and keep neighbors apart in every preset" {
+    for mode in [Appearance.Light, .Dark] {
+        for preset in PRESETS {
+            let t = Theme.skin(mode, preset)
+            for i in 0..CHART_COLORS {
+                let c = t.chart(i)
+                // The last color touches the first in a closed donut.
+                assert oklab_gap(c, t.chart((i + 1) % CHART_COLORS)) >= 0.15
+                assert hero.core.contrast(c, t.surface) >= 2.0
+                assert c.a == 1.0
+                let light = c.oklab().l
+                assert if mode == .Dark { light >= 0.48 && light <= 0.701 } else { light >= 0.43 && light <= 0.781 }
+            }
+            assert t.chart(CHART_COLORS) == t.chart(CHART_COLORS + 5)
+        }
+    }
+}
+
+test "chart palettes match the values checked for color vision deficiency" {
+    let light: [u32; 8] = [0x0485f7ff, 0xf47230ff, 0x00b894ff, 0xf2a600ff, 0xee7facff, 0x008a17ff, 0x6a4ce2ff, 0xec4647ff]
+    let dark: [u32; 8] = [0xd91e3eff, 0xde8700ff, 0xe44e8cff, 0x9b82f7ff, 0x00a922ff, 0x4491fdff, 0xfd5d0fff, 0x00a697ff]
+    let warm: [u32; 8] = [0xbe1835ff, 0xf2a600ff, 0xee7facff, 0x6a4ce2ff, 0x008a17ff, 0x257de0ff, 0xf47230ff, 0x00b894ff]
+    for i in 0..CHART_COLORS {
+        assert Theme.light().chart(i).packed() == light[i]
+        assert Theme.skin(.Dark, .BloodRed).chart(i).packed() == dark[i]
+        assert Theme.skin(.Light, .BloodRed).chart(i).packed() == warm[i]
+    }
+    assert Theme.skin(.Light, .Cyan).chart(0).packed() == 0x0092a7ff
+    assert Theme.skin(.Dark, .Amber).chart(0).packed() == 0xd48a00ff
+}
+
+test "custom and gray accents still produce a visible chart palette" {
+    for value in [0x000000ffu32, 0xffffffff, 0x808080ff, 0x00ff00ff, 0xffff00ff, 0x0000ffff, 0xff0000ff, 0xff69b4ff] {
+        for mode in [Appearance.Light, .Dark] {
+            let b = ThemeBuilder.new(mode, .Default)
+            b.accent(hero.core.rgba32(value))
+            let t = b.build()
+            assert hero.core.contrast(t.chart(0), t.surface) >= 1.6
+            assert oklab_gap(t.chart(0), t.chart(1)) >= 0.12
+        }
+    }
+}
+
+test "area ink lifts deep colors on light surfaces and leaves the rest alone" {
+    let light = Theme.skin(.Light, .BloodRed)
+    let dark = Theme.skin(.Dark, .BloodRed)
+    assert light.chart_wash(light.chart(0)).oklab().l > light.chart(0).oklab().l + 0.08
+    assert light.chart_wash(light.chart(1)) == light.chart(1)
+    for i in 0..CHART_COLORS { assert dark.chart_wash(dark.chart(i)) == dark.chart(i) }
+}
