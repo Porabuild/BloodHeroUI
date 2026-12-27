@@ -44,8 +44,8 @@ pub fn color_swatch_picker<Msg: std.Storable>(
     if palette.is_empty() { return }
     let current = selected.linear().packed()
     let fit = std.num.max(1u64, ((v.width() + 8.0) / 44.0).to_u64())
-    let columns = std.num.min(6u64, std.num.min(palette.len(), fit))
-    let tracks: [ui.GridTrack; 6] = [ui.GridTrack.fixed(36.0); 6]
+    let columns = std.num.min(8u64, std.num.min(palette.len(), fit))
+    let tracks: [ui.GridTrack; 8] = [ui.GridTrack.fixed(36.0); 8]
     let width = columns.to_f32() * 44.0 - 8.0
     let drop = t.elevation(false)[0]
     v.grid(key, ui.Box { w: .Fixed(width), h: .Hug, gap: 8.0 }, tracks[0..columns]) { mut v =>
@@ -87,7 +87,7 @@ pub fn color_swatch_picker<Msg: std.Storable>(
             v.on_input { move e =>
                 if e.kind is .Key { key: arrow, .. } {
                     if swatch_index(i, palette.len(), columns, arrow, rtl) is .Some(next) {
-                        return .Send(send(.Choose { value: palette[next], target: parent.index(next) }))
+                        return .Send(send(.Choose { value: palette[next], target: parent.index(next), from_key: true }))
                     }
                 }
                 .Pass
@@ -108,8 +108,8 @@ pub enum ColorEvent {
     Commit
     /// Restore the previous valid spelling.
     Cancel
-    /// Focus and choose a particular swatch.
-    Choose { value: hero.core.PickerColor, target: ui.Id }
+    /// Choose a particular swatch, moving keyboard focus only when initiated from the keyboard.
+    Choose { value: hero.core.PickerColor, target: ui.Id, from_key: bool = false }
     /// Change the color directly.
     Set { value: hero.core.PickerColor }
 }
@@ -153,10 +153,10 @@ pub fn ColorPickerState.apply<Msg>(mut state: ColorPickerState, event: ColorEven
         }
         .Commit => { if !state.invalid { finish_color(mut state) } }
         .Cancel => finish_color(mut state)
-        .Choose { value, target } => {
+        .Choose { value, target, from_key } => {
             state.value = value
             finish_color(mut state)
-            cmds.focus(target)
+            if from_key { cmds.focus(target) }
         }
         .Set(value) => {
             state.value = value
@@ -171,12 +171,13 @@ pub fn color_field<Msg: std.Storable>(mut v: ui.View<Msg>, key: str, name: str, 
     let display = if s.draft is .Some(raw) { raw.clone() } else { s.value.to_hex() }
     let style = ui.Style { pad: ui.Insets { left: 36.0, right: 12.0 }, ..input_style(t, config) }
     v.stack(key, ui.Box { w: spec.width, h: .Fixed(control_height(spec.size)) }) { mut v =>
-        field_leaf(mut v, "edit", name, display, style, Input { width: .Fill, ..config }) { move next => send(.Edit(move next)) }
+        let target = v.scope_id().child("edit")
+        field_leaf_ex(mut v, "edit", name, display, style, Input { width: .Fill, ..config }, target, ink(t.field_placeholder)) { move next => send(.Edit(move next)) }
         if !spec.disabled {
             v.on_key(.Enter, ui.Mods {}, send(.Commit))
             if s.draft.is_some() { v.on_key(.Escape, ui.Mods {}, send(.Cancel)) }
         }
-        v.row("leading", ui.Box { w: .Fixed(36.0), h: .Fill, pad: ui.Insets { left: 12.0 }, align: .Center, justify: .Start }) { mut v =>
+        v.row("leading", ui.Box { w: .Fixed(36.0), h: .Fill, pad: ui.Insets { left: 12.0 }, align: .Center, justify: .Start, style: v.style(ui.Style { opacity: opacity(t, spec.disabled) }) }) { mut v =>
             v.decorative()
             color_swatch(mut v, "swatch", s.value, 16.0, t)
         }
@@ -204,13 +205,18 @@ priv fn color_trigger<Msg>(
 ) {
     let trigger = v.scope_id().child("trigger")
     let expanded = s.overlay.open && !spec.disabled
-    let style = ui.Style { focus_for: trigger, opacity: opacity(t, spec.disabled), radius: t.radius, hover_bg: .Some(ink(t.default)) }
+    let style = ui.Style {
+        focus_for: trigger, opacity: opacity(t, spec.disabled), radius: t.radius
+        hover_bg: .Some(ink(t.default)), pad: ui.Insets.xy(8.0, 4.0)
+    }
     let hex = s.value.to_hex()
-    v.col("trigger", ui.Box { w: .Hug, gap: 6.0, style: v.style(style) }) { mut v =>
-        caption(mut v, "name", label, t.foreground, t.font_sm, ui.FACE_SEMIBOLD)
+    v.col("trigger", ui.Box { w: .Hug, h: .Hug, gap: 3.0, style: v.style(style) }) { mut v =>
+        v.row("name_row", ui.Box { w: .Hug, h: .Fixed(t.font_sm), align: .Center }) { mut v =>
+            v.text("name", label, v.style(cap_label_style(t.foreground, t.font_sm, ui.FACE_SEMIBOLD)))
+        }
         v.row("value", ui.Box { w: .Hug, align: .Center, gap: 10.0 }) { mut v =>
-            color_swatch(mut v, "swatch", s.value, 24.0, t)
-            caption(mut v, "hex", hex, t.foreground, t.font_sm, ui.FACE_MEDIUM)
+            color_swatch(mut v, "swatch", s.value, 22.0, t)
+            v.text("hex", hex, v.style(cap_label_style(t.foreground, t.font_sm, ui.FACE_MEDIUM)))
         }
     }
     if !spec.disabled {
@@ -260,7 +266,7 @@ pub fn color_picker<Msg: std.Clone + std.Storable>(
         let outside = if modal { dismiss_target(mut v, "outside", "Dismiss color picker", send(.Close)) }
             else { ui.Id.none() }
         if root {
-            v.col("position", ui.Box { w: .Fixed(a.x + a.w), pad: ui.Insets { left: a.x, top: a.y } }) { mut v =>
+            v.col("position", ui.Box { w: .Hug, pad: ui.Insets { left: a.x, top: a.y } }) { mut v =>
                 color_trigger(mut v, label, s, t, spec.field, first, send)
             }
         } else { color_trigger(mut v, label, s, t, spec.field, first, send) }

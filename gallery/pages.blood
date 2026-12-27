@@ -99,9 +99,18 @@ priv fn navigation_page(s: Model, mut v: ui.View<Msg>) {
     if s.category != "navigation-extras" {
         example(mut v, "tabs", "Tabs", s.theme) { mut v => demo_tabs(s, mut v) }
         example(mut v, "expand", "Accordion and disclosure", s.theme) { mut v =>
-            demo_accordion(s, mut v)
-            demo_disclosure_group(s, mut v)
-            demo_disclosure(s, mut v)
+            v.col("accordion-section", stack(480.0, 8.0)) { mut v =>
+                hero.text(mut v, "label", "Accordion", s.theme, hero.Text { muted: true, size: s.theme.font_xs, face: ui.FACE_SEMIBOLD })
+                demo_accordion(s, mut v)
+            }
+            v.col("group-section", stack(480.0, 8.0)) { mut v =>
+                hero.text(mut v, "label", "DisclosureGroup", s.theme, hero.Text { muted: true, size: s.theme.font_xs, face: ui.FACE_SEMIBOLD })
+                demo_disclosure_group(s, mut v)
+            }
+            v.col("single-section", stack(420.0, 8.0)) { mut v =>
+                hero.text(mut v, "label", "Standalone Disclosure", s.theme, hero.Text { muted: true, size: s.theme.font_xs, face: ui.FACE_SEMIBOLD })
+                demo_disclosure(s, mut v)
+            }
         }
     }
     example(mut v, "paths", "Breadcrumbs, pagination and tags", s.theme) { mut v =>
@@ -130,7 +139,7 @@ priv fn colors_page(s: Model, mut v: ui.View<Msg>) {
 
 priv fn dates_page(s: Model, mut v: ui.View<Msg>) {
     example(mut v, "calendars", "Calendar and range selection", s.theme) { mut v =>
-        v.row("pair", line(36.0)) { mut v =>
+        v.row("pair", ui.Box { w: .Hug, gap: 36.0, align: .Start }) { mut v =>
             v.col("single", center(6.0)) { mut v => demo_calendar(s, mut v) }
             v.col("range", center(6.0)) { mut v => demo_range_calendar(s, mut v) }
         }

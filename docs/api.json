@@ -27,7 +27,7 @@
           "file": "packages/components/display/status.blood",
           "sig": "pub struct Alert",
           "doc": "Semantic alert content.",
-          "declaration": "pub struct Alert {\n    /// Short announcement.\n    pub title: str\n    /// Optional supporting information, empty by default.\n    pub description: str = \"\"\n    /// Status, default neutral.\n    pub color: hero.core.Color = .Default\n    /// Optional override of the status glyph.\n    pub icon: Option<hero.theme.IconName> = .None\n    /// Corner radius in points, default 24.\n    pub radius: f32 = 24.0\n}",
+          "declaration": "pub struct Alert {\n    /// Short announcement.\n    pub title: str\n    /// Optional supporting information, empty by default.\n    pub description: str = \"\"\n    /// Status, default neutral.\n    pub color: hero.core.Color = .Default\n    /// Optional override of the status glyph.\n    pub icon: Option<hero.theme.IconName> = .None\n    /// Optional corner radius override in points. Defaults to `t.capped(t.radius * 3.0)`.\n    pub radius: Option<f32> = .None\n}",
           "methods": []
         },
         {
@@ -108,7 +108,7 @@
           "file": "packages/components/display/card.blood",
           "sig": "pub struct Card",
           "doc": "Card geometry and hierarchy.",
-          "declaration": "pub struct Card {\n    /// Surface level, default Default.\n    pub level: Surface = .Default\n    /// Width, default fill parent.\n    pub width: ui.Sizing = .Fill\n    /// Content inset, 16 points by default.\n    pub padding: f32 = 16.0\n    /// Distance between slots, 12 points by default.\n    pub gap: f32 = 12.0\n    /// Draw a semantic outline, enabled by default.\n    pub bordered: bool = true\n}",
+          "declaration": "pub struct Card {\n    /// Surface level, default Default.\n    pub level: Surface = .Default\n    /// Width, default fill parent.\n    pub width: ui.Sizing = .Fill\n    /// Content inset, 16 points by default.\n    pub padding: f32 = 16.0\n    /// Distance between slots, 12 points by default.\n    pub gap: f32 = 12.0\n    /// Draw a semantic outline, enabled by default.\n    pub bordered: bool = true\n    /// Clip child content to the card's rounded bounds, off by default so focus rings and shadows stay visible.\n    pub clip: bool = false\n}",
           "methods": []
         },
         {
@@ -1313,14 +1313,14 @@
           "file": "packages/components/buttons/navigation.blood",
           "sig": "pub struct Navigation",
           "doc": "Activation with a stable focus target.",
-          "declaration": "pub struct Navigation {\n    /// Index in the supplied item array.\n    pub index: u64\n    /// Control ID in the current view hierarchy.\n    pub target: ui.Id\n}",
+          "declaration": "pub struct Navigation {\n    /// Index in the supplied item array.\n    pub index: u64\n    /// Control ID in the current view hierarchy.\n    pub target: ui.Id\n    /// Request keyboard focus on the target when true. Pointer clicks leave this false.\n    pub from_key: bool = true\n}",
           "methods": [
             {
               "name": "hero.Navigation.focus",
               "kind": "fn",
               "file": "packages/components/buttons/navigation.blood",
               "sig": "pub fn Navigation.focus<Msg>(n: Navigation, mut cmds: ui.Cmds<Msg>) -> u64",
-              "doc": "Move focus to the chosen control and return the index to store in the model."
+              "doc": "Move focus to the chosen control on keyboard navigation and return the index to store in the model."
             }
           ]
         }
@@ -1444,14 +1444,14 @@
           "file": "packages/components/buttons/navigation.blood",
           "sig": "pub struct Navigation",
           "doc": "Activation with a stable focus target.",
-          "declaration": "pub struct Navigation {\n    /// Index in the supplied item array.\n    pub index: u64\n    /// Control ID in the current view hierarchy.\n    pub target: ui.Id\n}",
+          "declaration": "pub struct Navigation {\n    /// Index in the supplied item array.\n    pub index: u64\n    /// Control ID in the current view hierarchy.\n    pub target: ui.Id\n    /// Request keyboard focus on the target when true. Pointer clicks leave this false.\n    pub from_key: bool = true\n}",
           "methods": [
             {
               "name": "hero.Navigation.focus",
               "kind": "fn",
               "file": "packages/components/buttons/navigation.blood",
               "sig": "pub fn Navigation.focus<Msg>(n: Navigation, mut cmds: ui.Cmds<Msg>) -> u64",
-              "doc": "Move focus to the chosen control and return the index to store in the model."
+              "doc": "Move focus to the chosen control on keyboard navigation and return the index to store in the model."
             }
           ]
         },
@@ -1867,14 +1867,14 @@
           "file": "packages/components/buttons/navigation.blood",
           "sig": "pub struct Navigation",
           "doc": "Activation with a stable focus target.",
-          "declaration": "pub struct Navigation {\n    /// Index in the supplied item array.\n    pub index: u64\n    /// Control ID in the current view hierarchy.\n    pub target: ui.Id\n}",
+          "declaration": "pub struct Navigation {\n    /// Index in the supplied item array.\n    pub index: u64\n    /// Control ID in the current view hierarchy.\n    pub target: ui.Id\n    /// Request keyboard focus on the target when true. Pointer clicks leave this false.\n    pub from_key: bool = true\n}",
           "methods": [
             {
               "name": "hero.Navigation.focus",
               "kind": "fn",
               "file": "packages/components/buttons/navigation.blood",
               "sig": "pub fn Navigation.focus<Msg>(n: Navigation, mut cmds: ui.Cmds<Msg>) -> u64",
-              "doc": "Move focus to the chosen control and return the index to store in the model."
+              "doc": "Move focus to the chosen control on keyboard navigation and return the index to store in the model."
             }
           ]
         }
@@ -2810,14 +2810,14 @@
           "file": "packages/components/buttons/navigation.blood",
           "sig": "pub struct Navigation",
           "doc": "Activation with a stable focus target.",
-          "declaration": "pub struct Navigation {\n    /// Index in the supplied item array.\n    pub index: u64\n    /// Control ID in the current view hierarchy.\n    pub target: ui.Id\n}",
+          "declaration": "pub struct Navigation {\n    /// Index in the supplied item array.\n    pub index: u64\n    /// Control ID in the current view hierarchy.\n    pub target: ui.Id\n    /// Request keyboard focus on the target when true. Pointer clicks leave this false.\n    pub from_key: bool = true\n}",
           "methods": [
             {
               "name": "hero.Navigation.focus",
               "kind": "fn",
               "file": "packages/components/buttons/navigation.blood",
               "sig": "pub fn Navigation.focus<Msg>(n: Navigation, mut cmds: ui.Cmds<Msg>) -> u64",
-              "doc": "Move focus to the chosen control and return the index to store in the model."
+              "doc": "Move focus to the chosen control on keyboard navigation and return the index to store in the model."
             }
           ]
         },
@@ -3375,7 +3375,7 @@
           "file": "packages/components/overlays/picker.blood",
           "sig": "pub enum PickerEvent",
           "doc": "Events from a select, command palette, dropdown or editable picker.",
-          "declaration": "pub enum PickerEvent {\n    /// Open at an exact trigger and first row. The scroll offset defaults to zero.\n    Open { trigger: ui.Id, first: ui.Id, offset: f32 = 0.0, active: Option<u64> = .None }\n    /// Close and restore the trigger.\n    Close\n    /// Distinguish user focus from focus returned after a close.\n    FieldFocus { trigger: ui.Id }\n    /// The editable trigger lost focus.\n    FieldBlur\n    /// Replace the search query.\n    Query { value: str, trigger: ui.Id = ui.Id.none() }\n    /// Focus, scroll, sort or activate a row.\n    List { event: ListEvent }\n}",
+          "declaration": "pub enum PickerEvent {\n    /// Open at an exact trigger and first row. The scroll offset defaults to zero.\n    Open { trigger: ui.Id, first: ui.Id, offset: f32 = 0.0, active: Option<u64> = .None }\n    /// Close and restore the trigger.\n    Close\n    /// Close without restoring keyboard focus (pointer dismissals).\n    Dismiss\n    /// Distinguish user focus from focus returned after a close.\n    FieldFocus { trigger: ui.Id }\n    /// The editable trigger lost focus.\n    FieldBlur\n    /// Replace the search query.\n    Query { value: str, trigger: ui.Id = ui.Id.none() }\n    /// Focus, scroll, sort or activate a row.\n    List { event: ListEvent }\n}",
           "methods": []
         },
         {
@@ -3493,6 +3493,13 @@
               "file": "packages/components/overlays/layer.blood",
               "sig": "pub fn OverlayState.dismiss<Msg>(mut s: OverlayState, mut cmds: ui.Cmds<Msg>)",
               "doc": "Dismiss once, relinquishing the stored owner before requesting focus."
+            },
+            {
+              "name": "hero.OverlayState.dismiss_quiet",
+              "kind": "fn",
+              "file": "packages/components/overlays/layer.blood",
+              "sig": "pub fn OverlayState.dismiss_quiet<Msg>(mut s: OverlayState, mut _cmds: ui.Cmds<Msg>)",
+              "doc": "Dismiss once without calling cmds.focus, avoiding U1 keyboard-focus rings on pointer closes."
             },
             {
               "name": "hero.OverlayState.show",
@@ -3687,7 +3694,7 @@
           "file": "packages/components/overlays/picker.blood",
           "sig": "pub enum PickerEvent",
           "doc": "Events from a select, command palette, dropdown or editable picker.",
-          "declaration": "pub enum PickerEvent {\n    /// Open at an exact trigger and first row. The scroll offset defaults to zero.\n    Open { trigger: ui.Id, first: ui.Id, offset: f32 = 0.0, active: Option<u64> = .None }\n    /// Close and restore the trigger.\n    Close\n    /// Distinguish user focus from focus returned after a close.\n    FieldFocus { trigger: ui.Id }\n    /// The editable trigger lost focus.\n    FieldBlur\n    /// Replace the search query.\n    Query { value: str, trigger: ui.Id = ui.Id.none() }\n    /// Focus, scroll, sort or activate a row.\n    List { event: ListEvent }\n}",
+          "declaration": "pub enum PickerEvent {\n    /// Open at an exact trigger and first row. The scroll offset defaults to zero.\n    Open { trigger: ui.Id, first: ui.Id, offset: f32 = 0.0, active: Option<u64> = .None }\n    /// Close and restore the trigger.\n    Close\n    /// Close without restoring keyboard focus (pointer dismissals).\n    Dismiss\n    /// Distinguish user focus from focus returned after a close.\n    FieldFocus { trigger: ui.Id }\n    /// The editable trigger lost focus.\n    FieldBlur\n    /// Replace the search query.\n    Query { value: str, trigger: ui.Id = ui.Id.none() }\n    /// Focus, scroll, sort or activate a row.\n    List { event: ListEvent }\n}",
           "methods": []
         },
         {
@@ -3805,6 +3812,13 @@
               "file": "packages/components/overlays/layer.blood",
               "sig": "pub fn OverlayState.dismiss<Msg>(mut s: OverlayState, mut cmds: ui.Cmds<Msg>)",
               "doc": "Dismiss once, relinquishing the stored owner before requesting focus."
+            },
+            {
+              "name": "hero.OverlayState.dismiss_quiet",
+              "kind": "fn",
+              "file": "packages/components/overlays/layer.blood",
+              "sig": "pub fn OverlayState.dismiss_quiet<Msg>(mut s: OverlayState, mut _cmds: ui.Cmds<Msg>)",
+              "doc": "Dismiss once without calling cmds.focus, avoiding U1 keyboard-focus rings on pointer closes."
             },
             {
               "name": "hero.OverlayState.show",
@@ -3998,7 +4012,7 @@
           "file": "packages/components/overlays/picker.blood",
           "sig": "pub enum PickerEvent",
           "doc": "Events from a select, command palette, dropdown or editable picker.",
-          "declaration": "pub enum PickerEvent {\n    /// Open at an exact trigger and first row. The scroll offset defaults to zero.\n    Open { trigger: ui.Id, first: ui.Id, offset: f32 = 0.0, active: Option<u64> = .None }\n    /// Close and restore the trigger.\n    Close\n    /// Distinguish user focus from focus returned after a close.\n    FieldFocus { trigger: ui.Id }\n    /// The editable trigger lost focus.\n    FieldBlur\n    /// Replace the search query.\n    Query { value: str, trigger: ui.Id = ui.Id.none() }\n    /// Focus, scroll, sort or activate a row.\n    List { event: ListEvent }\n}",
+          "declaration": "pub enum PickerEvent {\n    /// Open at an exact trigger and first row. The scroll offset defaults to zero.\n    Open { trigger: ui.Id, first: ui.Id, offset: f32 = 0.0, active: Option<u64> = .None }\n    /// Close and restore the trigger.\n    Close\n    /// Close without restoring keyboard focus (pointer dismissals).\n    Dismiss\n    /// Distinguish user focus from focus returned after a close.\n    FieldFocus { trigger: ui.Id }\n    /// The editable trigger lost focus.\n    FieldBlur\n    /// Replace the search query.\n    Query { value: str, trigger: ui.Id = ui.Id.none() }\n    /// Focus, scroll, sort or activate a row.\n    List { event: ListEvent }\n}",
           "methods": []
         },
         {
@@ -4116,6 +4130,13 @@
               "file": "packages/components/overlays/layer.blood",
               "sig": "pub fn OverlayState.dismiss<Msg>(mut s: OverlayState, mut cmds: ui.Cmds<Msg>)",
               "doc": "Dismiss once, relinquishing the stored owner before requesting focus."
+            },
+            {
+              "name": "hero.OverlayState.dismiss_quiet",
+              "kind": "fn",
+              "file": "packages/components/overlays/layer.blood",
+              "sig": "pub fn OverlayState.dismiss_quiet<Msg>(mut s: OverlayState, mut _cmds: ui.Cmds<Msg>)",
+              "doc": "Dismiss once without calling cmds.focus, avoiding U1 keyboard-focus rings on pointer closes."
             },
             {
               "name": "hero.OverlayState.show",
@@ -4361,7 +4382,7 @@
           "file": "packages/components/overlays/picker.blood",
           "sig": "pub enum PickerEvent",
           "doc": "Events from a select, command palette, dropdown or editable picker.",
-          "declaration": "pub enum PickerEvent {\n    /// Open at an exact trigger and first row. The scroll offset defaults to zero.\n    Open { trigger: ui.Id, first: ui.Id, offset: f32 = 0.0, active: Option<u64> = .None }\n    /// Close and restore the trigger.\n    Close\n    /// Distinguish user focus from focus returned after a close.\n    FieldFocus { trigger: ui.Id }\n    /// The editable trigger lost focus.\n    FieldBlur\n    /// Replace the search query.\n    Query { value: str, trigger: ui.Id = ui.Id.none() }\n    /// Focus, scroll, sort or activate a row.\n    List { event: ListEvent }\n}",
+          "declaration": "pub enum PickerEvent {\n    /// Open at an exact trigger and first row. The scroll offset defaults to zero.\n    Open { trigger: ui.Id, first: ui.Id, offset: f32 = 0.0, active: Option<u64> = .None }\n    /// Close and restore the trigger.\n    Close\n    /// Close without restoring keyboard focus (pointer dismissals).\n    Dismiss\n    /// Distinguish user focus from focus returned after a close.\n    FieldFocus { trigger: ui.Id }\n    /// The editable trigger lost focus.\n    FieldBlur\n    /// Replace the search query.\n    Query { value: str, trigger: ui.Id = ui.Id.none() }\n    /// Focus, scroll, sort or activate a row.\n    List { event: ListEvent }\n}",
           "methods": []
         },
         {
@@ -4479,6 +4500,13 @@
               "file": "packages/components/overlays/layer.blood",
               "sig": "pub fn OverlayState.dismiss<Msg>(mut s: OverlayState, mut cmds: ui.Cmds<Msg>)",
               "doc": "Dismiss once, relinquishing the stored owner before requesting focus."
+            },
+            {
+              "name": "hero.OverlayState.dismiss_quiet",
+              "kind": "fn",
+              "file": "packages/components/overlays/layer.blood",
+              "sig": "pub fn OverlayState.dismiss_quiet<Msg>(mut s: OverlayState, mut _cmds: ui.Cmds<Msg>)",
+              "doc": "Dismiss once without calling cmds.focus, avoiding U1 keyboard-focus rings on pointer closes."
             },
             {
               "name": "hero.OverlayState.show",
@@ -4815,7 +4843,7 @@
           "file": "packages/components/overlays/picker.blood",
           "sig": "pub enum PickerEvent",
           "doc": "Events from a select, command palette, dropdown or editable picker.",
-          "declaration": "pub enum PickerEvent {\n    /// Open at an exact trigger and first row. The scroll offset defaults to zero.\n    Open { trigger: ui.Id, first: ui.Id, offset: f32 = 0.0, active: Option<u64> = .None }\n    /// Close and restore the trigger.\n    Close\n    /// Distinguish user focus from focus returned after a close.\n    FieldFocus { trigger: ui.Id }\n    /// The editable trigger lost focus.\n    FieldBlur\n    /// Replace the search query.\n    Query { value: str, trigger: ui.Id = ui.Id.none() }\n    /// Focus, scroll, sort or activate a row.\n    List { event: ListEvent }\n}",
+          "declaration": "pub enum PickerEvent {\n    /// Open at an exact trigger and first row. The scroll offset defaults to zero.\n    Open { trigger: ui.Id, first: ui.Id, offset: f32 = 0.0, active: Option<u64> = .None }\n    /// Close and restore the trigger.\n    Close\n    /// Close without restoring keyboard focus (pointer dismissals).\n    Dismiss\n    /// Distinguish user focus from focus returned after a close.\n    FieldFocus { trigger: ui.Id }\n    /// The editable trigger lost focus.\n    FieldBlur\n    /// Replace the search query.\n    Query { value: str, trigger: ui.Id = ui.Id.none() }\n    /// Focus, scroll, sort or activate a row.\n    List { event: ListEvent }\n}",
           "methods": []
         },
         {
@@ -4933,6 +4961,13 @@
               "file": "packages/components/overlays/layer.blood",
               "sig": "pub fn OverlayState.dismiss<Msg>(mut s: OverlayState, mut cmds: ui.Cmds<Msg>)",
               "doc": "Dismiss once, relinquishing the stored owner before requesting focus."
+            },
+            {
+              "name": "hero.OverlayState.dismiss_quiet",
+              "kind": "fn",
+              "file": "packages/components/overlays/layer.blood",
+              "sig": "pub fn OverlayState.dismiss_quiet<Msg>(mut s: OverlayState, mut _cmds: ui.Cmds<Msg>)",
+              "doc": "Dismiss once without calling cmds.focus, avoiding U1 keyboard-focus rings on pointer closes."
             },
             {
               "name": "hero.OverlayState.show",
@@ -5339,7 +5374,7 @@
           "file": "packages/components/colors/picker.blood",
           "sig": "pub enum ColorEvent",
           "doc": "Intent produced by a color input or its floating panel.",
-          "declaration": "pub enum ColorEvent {\n    /// Toggle the popup relative to the named trigger.\n    Toggle { trigger: ui.Id, first: ui.Id = ui.Id.none() }\n    /// Close and restore keyboard focus.\n    Close\n    /// Retain the intermediate spelling during editing.\n    Edit { raw: str }\n    /// Canonicalize the draft on commit.\n    Commit\n    /// Restore the previous valid spelling.\n    Cancel\n    /// Focus and choose a particular swatch.\n    Choose { value: hero.core.PickerColor, target: ui.Id }\n    /// Change the color directly.\n    Set { value: hero.core.PickerColor }\n}",
+          "declaration": "pub enum ColorEvent {\n    /// Toggle the popup relative to the named trigger.\n    Toggle { trigger: ui.Id, first: ui.Id = ui.Id.none() }\n    /// Close and restore keyboard focus.\n    Close\n    /// Retain the intermediate spelling during editing.\n    Edit { raw: str }\n    /// Canonicalize the draft on commit.\n    Commit\n    /// Restore the previous valid spelling.\n    Cancel\n    /// Choose a particular swatch, moving keyboard focus only when initiated from the keyboard.\n    Choose { value: hero.core.PickerColor, target: ui.Id, from_key: bool = false }\n    /// Change the color directly.\n    Set { value: hero.core.PickerColor }\n}",
           "methods": []
         },
         {
@@ -5450,6 +5485,13 @@
               "file": "packages/components/overlays/layer.blood",
               "sig": "pub fn OverlayState.dismiss<Msg>(mut s: OverlayState, mut cmds: ui.Cmds<Msg>)",
               "doc": "Dismiss once, relinquishing the stored owner before requesting focus."
+            },
+            {
+              "name": "hero.OverlayState.dismiss_quiet",
+              "kind": "fn",
+              "file": "packages/components/overlays/layer.blood",
+              "sig": "pub fn OverlayState.dismiss_quiet<Msg>(mut s: OverlayState, mut _cmds: ui.Cmds<Msg>)",
+              "doc": "Dismiss once without calling cmds.focus, avoiding U1 keyboard-focus rings on pointer closes."
             },
             {
               "name": "hero.OverlayState.show",
@@ -5534,7 +5576,7 @@
           "file": "packages/components/colors/picker.blood",
           "sig": "pub enum ColorEvent",
           "doc": "Intent produced by a color input or its floating panel.",
-          "declaration": "pub enum ColorEvent {\n    /// Toggle the popup relative to the named trigger.\n    Toggle { trigger: ui.Id, first: ui.Id = ui.Id.none() }\n    /// Close and restore keyboard focus.\n    Close\n    /// Retain the intermediate spelling during editing.\n    Edit { raw: str }\n    /// Canonicalize the draft on commit.\n    Commit\n    /// Restore the previous valid spelling.\n    Cancel\n    /// Focus and choose a particular swatch.\n    Choose { value: hero.core.PickerColor, target: ui.Id }\n    /// Change the color directly.\n    Set { value: hero.core.PickerColor }\n}",
+          "declaration": "pub enum ColorEvent {\n    /// Toggle the popup relative to the named trigger.\n    Toggle { trigger: ui.Id, first: ui.Id = ui.Id.none() }\n    /// Close and restore keyboard focus.\n    Close\n    /// Retain the intermediate spelling during editing.\n    Edit { raw: str }\n    /// Canonicalize the draft on commit.\n    Commit\n    /// Restore the previous valid spelling.\n    Cancel\n    /// Choose a particular swatch, moving keyboard focus only when initiated from the keyboard.\n    Choose { value: hero.core.PickerColor, target: ui.Id, from_key: bool = false }\n    /// Change the color directly.\n    Set { value: hero.core.PickerColor }\n}",
           "methods": []
         },
         {
@@ -5645,6 +5687,13 @@
               "file": "packages/components/overlays/layer.blood",
               "sig": "pub fn OverlayState.dismiss<Msg>(mut s: OverlayState, mut cmds: ui.Cmds<Msg>)",
               "doc": "Dismiss once, relinquishing the stored owner before requesting focus."
+            },
+            {
+              "name": "hero.OverlayState.dismiss_quiet",
+              "kind": "fn",
+              "file": "packages/components/overlays/layer.blood",
+              "sig": "pub fn OverlayState.dismiss_quiet<Msg>(mut s: OverlayState, mut _cmds: ui.Cmds<Msg>)",
+              "doc": "Dismiss once without calling cmds.focus, avoiding U1 keyboard-focus rings on pointer closes."
             },
             {
               "name": "hero.OverlayState.show",
@@ -6079,7 +6128,7 @@
           "file": "packages/components/colors/picker.blood",
           "sig": "pub enum ColorEvent",
           "doc": "Intent produced by a color input or its floating panel.",
-          "declaration": "pub enum ColorEvent {\n    /// Toggle the popup relative to the named trigger.\n    Toggle { trigger: ui.Id, first: ui.Id = ui.Id.none() }\n    /// Close and restore keyboard focus.\n    Close\n    /// Retain the intermediate spelling during editing.\n    Edit { raw: str }\n    /// Canonicalize the draft on commit.\n    Commit\n    /// Restore the previous valid spelling.\n    Cancel\n    /// Focus and choose a particular swatch.\n    Choose { value: hero.core.PickerColor, target: ui.Id }\n    /// Change the color directly.\n    Set { value: hero.core.PickerColor }\n}",
+          "declaration": "pub enum ColorEvent {\n    /// Toggle the popup relative to the named trigger.\n    Toggle { trigger: ui.Id, first: ui.Id = ui.Id.none() }\n    /// Close and restore keyboard focus.\n    Close\n    /// Retain the intermediate spelling during editing.\n    Edit { raw: str }\n    /// Canonicalize the draft on commit.\n    Commit\n    /// Restore the previous valid spelling.\n    Cancel\n    /// Choose a particular swatch, moving keyboard focus only when initiated from the keyboard.\n    Choose { value: hero.core.PickerColor, target: ui.Id, from_key: bool = false }\n    /// Change the color directly.\n    Set { value: hero.core.PickerColor }\n}",
           "methods": []
         }
       ]
@@ -6348,7 +6397,7 @@
           "file": "packages/components/dates/calendar.blood",
           "sig": "pub enum YearPickerEvent",
           "doc": "Year picker interaction routed to the owning application.",
-          "declaration": "pub enum YearPickerEvent {\n    /// Toggle an embedded year grid open or closed, moving focus to the grid or back to the trigger.\n    Toggle { trigger: ui.Id, grid: ui.Id, clip_to_bounds: bool = false, viewport_height: f32 = 208.0 }\n    /// Close the year picker and restore keyboard focus to the trigger.\n    Close { trigger: ui.Id }\n    /// Move roving focus and reveal offset within the year grid.\n    Focus { year: i32, target: ui.Id, offset: f32 }\n    /// Scroll the year grid vertically in logical points.\n    Scroll { offset: f32 }\n    /// Commit a year choice, closing an embedded picker and restoring focus to the trigger.\n    Choose { year: i32, trigger: ui.Id }\n}",
+          "declaration": "pub enum YearPickerEvent {\n    /// Toggle an embedded year grid open or closed, moving focus to the grid or back to the trigger.\n    Toggle { trigger: ui.Id, grid: ui.Id, clip_to_bounds: bool = false, viewport_height: f32 = 208.0, focus_target: bool = true }\n    /// Close the year picker and restore keyboard focus to the trigger.\n    Close { trigger: ui.Id }\n    /// Move roving focus and reveal offset within the year grid.\n    Focus { year: i32, target: ui.Id, offset: f32 }\n    /// Scroll the year grid vertically in logical points.\n    Scroll { offset: f32 }\n    /// Commit a year choice, closing an embedded picker and restoring focus to the trigger when requested.\n    Choose { year: i32, trigger: ui.Id, focus_target: bool = true, clip_to_bounds: bool = false, viewport_height: f32 = 208.0 }\n}",
           "methods": []
         },
         {
@@ -6692,7 +6741,7 @@
           "file": "packages/components/dates/picker.blood",
           "sig": "pub enum DateEvent",
           "doc": "Date popover event.",
-          "declaration": "pub enum DateEvent {\n    /// Toggle with an explicit keyboard restoration target.\n    Toggle { trigger: ui.Id, grid: ui.Id }\n    /// Escape closes without committing an unfinished range.\n    Close\n    /// Calendar navigation or date selection.\n    Calendar { event: CalendarEvent }\n    /// One segment change in either date editor.\n    Edit { end: bool, event: SegmentEvent }\n}",
+          "declaration": "pub enum DateEvent {\n    /// Toggle with an explicit keyboard restoration target.\n    Toggle { trigger: ui.Id, grid: ui.Id, focus_target: bool = true }\n    /// Escape closes without committing an unfinished range.\n    Close\n    /// Pointer dismissal closes without restoring keyboard focus.\n    Dismiss\n    /// Calendar navigation or date selection.\n    Calendar { event: CalendarEvent }\n    /// One segment change in either date editor.\n    Edit { end: bool, event: SegmentEvent }\n}",
           "methods": []
         },
         {
@@ -6781,6 +6830,13 @@
               "file": "packages/components/overlays/layer.blood",
               "sig": "pub fn OverlayState.dismiss<Msg>(mut s: OverlayState, mut cmds: ui.Cmds<Msg>)",
               "doc": "Dismiss once, relinquishing the stored owner before requesting focus."
+            },
+            {
+              "name": "hero.OverlayState.dismiss_quiet",
+              "kind": "fn",
+              "file": "packages/components/overlays/layer.blood",
+              "sig": "pub fn OverlayState.dismiss_quiet<Msg>(mut s: OverlayState, mut _cmds: ui.Cmds<Msg>)",
+              "doc": "Dismiss once without calling cmds.focus, avoiding U1 keyboard-focus rings on pointer closes."
             },
             {
               "name": "hero.OverlayState.show",
@@ -7045,7 +7101,7 @@
           "file": "packages/components/dates/picker.blood",
           "sig": "pub enum DateEvent",
           "doc": "Date popover event.",
-          "declaration": "pub enum DateEvent {\n    /// Toggle with an explicit keyboard restoration target.\n    Toggle { trigger: ui.Id, grid: ui.Id }\n    /// Escape closes without committing an unfinished range.\n    Close\n    /// Calendar navigation or date selection.\n    Calendar { event: CalendarEvent }\n    /// One segment change in either date editor.\n    Edit { end: bool, event: SegmentEvent }\n}",
+          "declaration": "pub enum DateEvent {\n    /// Toggle with an explicit keyboard restoration target.\n    Toggle { trigger: ui.Id, grid: ui.Id, focus_target: bool = true }\n    /// Escape closes without committing an unfinished range.\n    Close\n    /// Pointer dismissal closes without restoring keyboard focus.\n    Dismiss\n    /// Calendar navigation or date selection.\n    Calendar { event: CalendarEvent }\n    /// One segment change in either date editor.\n    Edit { end: bool, event: SegmentEvent }\n}",
           "methods": []
         },
         {
@@ -7134,6 +7190,13 @@
               "file": "packages/components/overlays/layer.blood",
               "sig": "pub fn OverlayState.dismiss<Msg>(mut s: OverlayState, mut cmds: ui.Cmds<Msg>)",
               "doc": "Dismiss once, relinquishing the stored owner before requesting focus."
+            },
+            {
+              "name": "hero.OverlayState.dismiss_quiet",
+              "kind": "fn",
+              "file": "packages/components/overlays/layer.blood",
+              "sig": "pub fn OverlayState.dismiss_quiet<Msg>(mut s: OverlayState, mut _cmds: ui.Cmds<Msg>)",
+              "doc": "Dismiss once without calling cmds.focus, avoiding U1 keyboard-focus rings on pointer closes."
             },
             {
               "name": "hero.OverlayState.show",

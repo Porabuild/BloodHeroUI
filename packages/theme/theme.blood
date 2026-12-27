@@ -107,9 +107,26 @@ pub fn Theme.soft(t: Theme, role: hero.core.Color, hovered: bool) -> hero.core.R
 /// Ink for translucent controls. Recomputes against the current foreground.
 pub fn Theme.soft_foreground(t: Theme, role: hero.core.Color) -> hero.core.RgbaColor {
     if role == .Default { return t.default_foreground }
-    let fraction: f32 = if t.vibrant { 0.08 } else if t.is_dark() { 30.0 / 110.0 }
+    let base = t.role(role).color
+    let fraction: f32 = if t.vibrant { 0.08 } else if t.is_dark() { 0.30 }
         else { match role { .Success => 60.0 / 140.0, .Warning => 70.0 / 150.0, .Danger => 40.0 / 110.0, _ => 0.30 } }
-    hero.core.mix_oklab(t.role(role).color, t.foreground, fraction)
+    let candidate = hero.core.mix_oklab(base, t.foreground, fraction)
+    if !t.is_dark() { return candidate }
+    let soft_bg = hero.core.mix(t.surface, hero.core.with_alpha(base, 1.0), t.soft(role, false).a)
+    if hero.core.contrast(candidate, soft_bg) >= 4.5 && hero.core.contrast(candidate, t.surface) >= 4.5 && hero.core.contrast(candidate, t.default) >= 4.5 {
+        return candidate
+    }
+    // Nudge dark semantic text toward foreground only enough to satisfy WCAG AA on soft, surface and secondary fills.
+    let lo = fraction
+    let hi: f32 = 1.0
+    for _ in 0..8 {
+        let mid = (lo + hi) * 0.5
+        let probe = hero.core.mix_oklab(base, t.foreground, mid)
+        if hero.core.contrast(probe, soft_bg) >= 4.5 && hero.core.contrast(probe, t.surface) >= 4.5 && hero.core.contrast(probe, t.default) >= 4.5 {
+            hi = mid
+        } else { lo = mid }
+    }
+    hero.core.mix_oklab(base, t.foreground, hi)
 }
 
 /// Resolve a corner token to points for the current base radius.
@@ -134,7 +151,7 @@ pub fn Theme.capped(_t: Theme, radius: f32) -> f32 { std.f32.min(32.0, radius) }
 
 /// Translucent 1-point ring approximating HeroUI 3.2.9 surface and field shadows.
 pub fn Theme.surface_ring(t: Theme) -> hero.core.RgbaColor {
-    if t.is_dark() { hero.core.RgbaColor { r: 1.0, g: 1.0, b: 1.0, a: 0.14 } }
+    if t.is_dark() { hero.core.RgbaColor { r: 1.0, g: 1.0, b: 1.0, a: 0.07 } }
     else { hero.core.RgbaColor { a: 0.04 } }
 }
 

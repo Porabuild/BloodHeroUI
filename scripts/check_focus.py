@@ -15,7 +15,7 @@ CASES = {
     "tabs": ["Tab"],
     "calendar": ["Tab"],
     "checkbox": ["Tab"],
-    "input": ["Tab"],
+    # Editable text fields intentionally omit GPU focus_for rings (S10 / U2).
     "table": ["Tab"],
     "listbox": ["Tab"],
     "listbox-down": ["Tab", "ArrowDown"],

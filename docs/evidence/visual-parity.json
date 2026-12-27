@@ -9107,14 +9107,14 @@
       "theme": "dark",
       "file": "focused-calendaryearpicker-dark.png",
       "bounds": [
-        101,
-        82,
-        629,
+        85,
+        76,
+        641,
         344
       ],
-      "foreground": 11826,
-      "nodes": 178,
-      "semantics": 173,
+      "foreground": 70090,
+      "nodes": 179,
+      "semantics": 174,
       "moving": false
     },
     {
@@ -9122,14 +9122,14 @@
       "theme": "light",
       "file": "focused-calendaryearpicker-light.png",
       "bounds": [
-        101,
-        82,
-        629,
+        86,
+        77,
+        641,
         344
       ],
-      "foreground": 11649,
-      "nodes": 178,
-      "semantics": 173,
+      "foreground": 68679,
+      "nodes": 179,
+      "semantics": 174,
       "moving": false
     },
     {
@@ -9142,7 +9142,7 @@
         603,
         324
       ],
-      "foreground": 109012,
+      "foreground": 109006,
       "nodes": 31,
       "semantics": 23,
       "moving": false
@@ -9157,7 +9157,7 @@
         602,
         323
       ],
-      "foreground": 106265,
+      "foreground": 106245,
       "nodes": 31,
       "semantics": 23,
       "moving": false
@@ -9202,7 +9202,7 @@
         411,
         316
       ],
-      "foreground": 8397,
+      "foreground": 8393,
       "nodes": 35,
       "semantics": 23,
       "moving": false
@@ -9257,14 +9257,14 @@
       "theme": "dark",
       "file": "tile-calendaryearpicker-dark.png",
       "bounds": [
-        190,
-        92,
-        412,
-        295
+        174,
+        54,
+        450,
+        307
       ],
-      "foreground": 5880,
-      "nodes": 69,
-      "semantics": 69,
+      "foreground": 64372,
+      "nodes": 70,
+      "semantics": 70,
       "moving": false
     },
     {
@@ -9272,14 +9272,14 @@
       "theme": "light",
       "file": "tile-calendaryearpicker-light.png",
       "bounds": [
-        190,
-        92,
-        412,
-        295
+        175,
+        55,
+        449,
+        307
       ],
-      "foreground": 5825,
-      "nodes": 69,
-      "semantics": 69,
+      "foreground": 62840,
+      "nodes": 70,
+      "semantics": 70,
       "moving": false
     },
     {
@@ -9290,9 +9290,9 @@
         157,
         80,
         467,
-        264
+        266
       ],
-      "foreground": 15135,
+      "foreground": 15057,
       "nodes": 31,
       "semantics": 23,
       "moving": false
@@ -9305,9 +9305,9 @@
         157,
         81,
         467,
-        264
+        266
       ],
-      "foreground": 14450,
+      "foreground": 14373,
       "nodes": 31,
       "semantics": 23,
       "moving": false
@@ -9352,7 +9352,7 @@
         402,
         277
       ],
-      "foreground": 6951,
+      "foreground": 6947,
       "nodes": 34,
       "semantics": 22,
       "moving": false

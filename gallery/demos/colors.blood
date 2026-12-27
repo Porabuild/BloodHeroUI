@@ -20,8 +20,14 @@ priv fn demo_color_slider(s: Model, mut v: ui.View<Msg>) {
 }
 
 priv fn demo_color_swatch(s: Model, mut v: ui.View<Msg>) {
-    if is_tile(s) { hero.color_swatch(mut v, "blue", s.color.value, 32.0, s.theme) }
-    else {
+    if is_tile(s) {
+        let samples: [u32; 5] = [0x0485f7ff, 0xef4444ff, 0xf59e0bff, 0x10b981ff, 0xd946efff]
+        v.row("samples", line(10.0)) { mut v =>
+            for i in 0..5 {
+                hero.color_swatch(mut v, "$i", hero.core.PickerColor.from_linear(hero.core.rgba32(samples[i])), 32.0, s.theme)
+            }
+        }
+    } else {
         v.row("samples", line(12.0)) { mut v =>
             for i in 0..s.palette.len() {
                 hero.color_swatch(mut v, "$i", s.palette[i], 36.0, s.theme)
@@ -33,7 +39,7 @@ priv fn demo_color_swatch(s: Model, mut v: ui.View<Msg>) {
 }
 
 priv fn demo_color_swatch_picker(s: Model, mut v: ui.View<Msg>) {
-    v.col("swatches", stack(256.0, 16.0)) { mut v =>
+    v.col("swatches", center(16.0)) { mut v =>
         hero.color_swatch_picker(mut v, "palette", s.palette.view_of(), s.color.value, s.theme) { move event => .Color(move event) }
         hero.text(mut v, "result", "Selected: ${s.color.value.to_hex()}", s.theme, hero.Text {})
     }
@@ -51,7 +57,7 @@ priv fn demo_color_field(s: Model, mut v: ui.View<Msg>) {
 priv fn demo_color_picker(s: Model, mut v: ui.View<Msg>) {
     let fixed = s.mode == .State
     let stage = focused(s)
-    let w: f32 = if stage { 136.0 } else { 96.0 }
+    let w: f32 = if stage { 136.0 } else { 128.0 }
     let x = if fixed { 36.0 } else { (v.width() - w) * 0.5 }
     let y = if stage { 32.0 } else { (v.height() - 48.0) * 0.5 }
     let config = hero.ColorPicker {

@@ -92,7 +92,7 @@ pub fn number_field<Msg>(mut v: ui.View<Msg>, key: str, name: str, s: NumberFiel
     let eps = std.f32.min(step_tol, bound_scale * 0.000001)
     let ground = if spec.secondary { for_blend(t.fill, t.surface) } else { t.field }
     let base = input_style(t, spec)
-    let group_style = ui.Style { focus_for: v.scope_id().child(key).child("edit"), pad: ui.Insets.all(0.0), ..base }
+    let group_style = ui.Style { pad: ui.Insets.all(0.0), ..base }
     v.row(key, ui.Box { w: spec.width, h: .Fixed(h), align: .Center, style: v.style(group_style) }) { mut v =>
         let divider = v.style(ui.Style { bg: .Some(ink(for_blend(hero.core.soft_mix(t.field_placeholder, 0.18), ground))) })
         number_stepper(mut v, "decrement", "Decrease", .Minus, step_w, h, dec_radii, ground, spec.disabled || s.value <= s.min + eps, t, send(.Step(-1)))

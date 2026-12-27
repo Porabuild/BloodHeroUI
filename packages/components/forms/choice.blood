@@ -68,6 +68,7 @@ priv fn choice_indicator<Msg>(mut v: ui.View<Msg>, owner: ui.Id, hovered: bool, 
             let thumb_fill = if spec.disabled && !checked { hero.core.soft_mix(t.default_foreground, 0.20) }
                 else if spec.disabled { hero.core.soft_mix(c.foreground, 0.40) }
                 else if checked { c.foreground }
+                else if t.is_dark() { t.muted }
                 else { hero.core.rgba32(0xffffffff) }
             let thumb = ui.Style { corners: .Capsule, bg: .Some(ink(thumb_fill)), shadow_blur: 2.0, shadow_alpha: 0.18, shadow_dy: 1.0 }
             v.rect("thumb", ui.Box { w: .Fixed(tw), h: .Fixed(th), style: v.style(thumb) })
@@ -102,7 +103,7 @@ priv fn choice<Msg>(mut v: ui.View<Msg>, key: str, label: str, checked: bool, t:
         let hovered = !spec.disabled && v.is_hovered(owner)
         let label_color = if spec.compact { clear() } else if spec.invalid { t.danger } else { t.foreground }
         let style = ui.Style {
-            font: face, text_trim: .Cap, bg: .Some(ui.Color.clear()), text_align: .Some(.Left), color: .Some(ink(label_color))
+            font: face, text_trim: .Cap, bg: .Some(ui.Color.clear()), text_align: .Some(if v.rtl() { .Right } else { .Left }), color: .Some(ink(label_color))
             pad: ui.Insets { left: if spec.compact { 0.0 } else { w + 12.0 }, top: 0.0, bottom: 0.0, right: 0.0 }
             opacity: opacity(t, spec.disabled)
         }
@@ -148,7 +149,7 @@ pub fn radio_group<Msg: std.Storable>(mut v: ui.View<Msg>, key: str, items: [Ite
             let item = items[i]
             let disabled = spec.disabled || item.disabled
             v.col_ix(i, ui.Box { gap: 2.0 }) { mut v =>
-                choice(mut v, "control", item.label, i == selected, t, Choice { disabled, ..spec }, .Radio, send(navigation_target(parent, i, true))) { mut v =>
+                choice(mut v, "control", item.label, i == selected, t, Choice { disabled, ..spec }, .Radio, send(navigation_target(parent, i, true, false))) { mut v =>
                     if !disabled { rove(mut v, parent, items, i, true, send) }
                 }
                 if !item.detail.is_empty() {

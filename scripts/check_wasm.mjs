@@ -8,8 +8,8 @@ const dir = resolve(process.argv[2] ?? "dist/wasm32-web");
 const { openWindow } = await import(pathToFileURL(resolve(dir, "window.js")));
 const { TextLayout, paintLines } = await import(pathToFileURL(resolve(dir, "atlas.js")));
 const { frostOpacity } = await import(pathToFileURL(resolve(dir, "frost.js")));
-const { decodeHalf } = await import(pathToFileURL(resolve(dir, "render.js")));
-const { EV, EDIT_OP, A11Y_ACT, QUAD, QUAD_FROST, STRIDE } =
+const { decodeHalf, drawQuads2d } = await import(pathToFileURL(resolve(dir, "render.js")));
+const { EV, EDIT_OP, A11Y_ACT, QUAD, QUAD_FROST, QUAD_KIND, STRIDE } =
   await import(pathToFileURL(resolve(dir, "abi.js")));
 const bytes = await readFile(resolve(dir,"surface.wasm"));
 const module = new WebAssembly.Module(bytes);
@@ -130,6 +130,74 @@ try {
     assert.equal(cache.layout([{...wrap[0],...change}],1200,800,2),true);
     assert.equal(cache.layout(wrap,1200,800,2),true);
   }
+  assert.equal(cache.layout(structuredClone(wrap),1200,800,2),false);
+  cache.invalidate();
+  assert.equal(cache.layout(structuredClone(wrap),1200,800,2),true);
+  // Canvas 2D interpolates gradients in straight RGBA; alpha-0 stops must inherit the opaque RGB.
+  {
+    const toHalf = v => {
+      const f = new Float32Array([v]), u = new Uint32Array(f.buffer)[0];
+      const s = (u >>> 16) & 0x8000, e = ((u >>> 23) & 0xff) - 112, m = u & 0x7fffff;
+      if (e <= 0) return s;
+      return s | (e << 10) | (m >>> 13);
+    };
+    const buf = new Uint8Array(STRIDE.quad * 2);
+    const dv = new DataView(buf.buffer);
+    const writeGrad = (off, c0, c1) => {
+      dv.setFloat32(off + QUAD.rect + 8, 100, true);
+      dv.setFloat32(off + QUAD.rect + 12, 24, true);
+      dv.setUint32(off + QUAD.kind, QUAD_KIND.gradient, true);
+      for (let i = 0; i < 4; i++) {
+        dv.setUint16(off + QUAD.fill + i * 2, toHalf(c0[i]), true);
+        dv.setUint16(off + QUAD.secondInk + i * 2, toHalf(c1[i]), true);
+      }
+      dv.setUint16(off + QUAD.shadow, toHalf(1), true);
+    };
+    writeGrad(0, [0, 0, 0, 0], [0.913, 0.913, 0.913, 1]);
+    writeGrad(STRIDE.quad, [0.913, 0.913, 0.913, 1], [0, 0, 0, 0]);
+    const gradients = [];
+    const ctx = {
+      canvas: { width: 100, height: 24 },
+      setTransform() {}, clearRect() {}, save() {}, restore() {},
+      beginPath() {}, rect() {}, roundRect() {}, clip() {}, fill() {}, stroke() {},
+      setLineDash() {},
+      createLinearGradient() {
+        const stops = [];
+        gradients.push(stops);
+        return { addColorStop(t, col) { stops.push([t, col]); } };
+      },
+    };
+    drawQuads2d(ctx, { quads: buf, count: 2, clips: new Uint8Array(0), clipCount: 0 }, 100, 24, 1);
+    assert.deepEqual(gradients, [
+      [[0, "rgba(245,245,245,0)"], [1, "rgba(245,245,245,1)"]],
+      [[0, "rgba(245,245,245,1)"], [1, "rgba(245,245,245,0)"]],
+    ]);
+    // Translucent rects must solve sRGB src-over paint matching linear-light blending over the ground below.
+    const fills = [];
+    const rectBuf = new Uint8Array(STRIDE.quad * 2);
+    const rdv = new DataView(rectBuf.buffer);
+    const writeRect = (off, w, h, c) => {
+      rdv.setFloat32(off + QUAD.rect + 8, w, true);
+      rdv.setFloat32(off + QUAD.rect + 12, h, true);
+      rdv.setUint32(off + QUAD.kind, QUAD_KIND.rect, true);
+      for (let i = 0; i < 4; i++) rdv.setUint16(off + QUAD.fill + i * 2, toHalf(c[i]), true);
+    };
+    writeRect(0, 100, 100, [0.0017, 0.0017, 0.0022, 1]);
+    writeRect(STRIDE.quad, 50, 36, [0.0204, 0.0017, 0.0041, 0.12]);
+    const rctx = {
+      ...ctx,
+      set fillStyle(v) { fills.push(v); },
+      get fillStyle() { return fills.at(-1); },
+    };
+    drawQuads2d(rctx, { quads: rectBuf, count: 2, clips: new Uint8Array(0), clipCount: 0 }, 100, 100, 1);
+    const m = /^rgba\((\d+),(\d+),(\d+),([\d.]+)\)$/.exec(fills[1]);
+    assert.ok(m, `unexpected fillStyle ${fills[1]}`);
+    const [, rr, rg, rb, ra] = m.map(Number);
+    assert.deepEqual(
+      [Math.round(rr * ra + 6 * (1 - ra)), Math.round(rg * ra + 6 * (1 - ra)), Math.round(rb * ra + 7 * (1 - ra))],
+      [41, 11, 18],
+    );
+  }
   console.log(`Wasm: ${bytes.length} bytes, zero imports, 384 frames, ${controls} controls, ${labels} text runs, ${largest} bytes of linear memory`);
   assert.ok(settle(show("focused:typography")).labels.some(c=>c.role===5 && c.name.includes("Heading H2")));
   const checks=settle(show("state:checkbox-states")).controls;
@@ -192,7 +260,7 @@ try {
     ["focused:heroicon", "Find a Lucide icon", 0, [0, 32, 0, 36], false],
     ["tile:colorfield", "Color", 0, [0, 12, 0, 36], false],
     ["tile:inputotp", "One-time code", 0, [0, 0, 0, 0], true],
-    ["focused:combobox", "Filter options", 0, [0, 36, 0, 12], false],
+    ["focused:combobox", "Filter options", 0, [0, 4, 0, 12], false],
   ]) {
     const sf = settle(show(scene));
     const ctrl = sf.controls.find(c => c.name === label);
@@ -200,6 +268,7 @@ try {
     assert.equal(ctrl.textAlign, wantAlign, `${scene} textAlign`);
     assert.deepEqual(ctrl.pad, wantPad, `${scene} pad`);
     assert.equal(ctrl.hiddenInk, wantHidden, `${scene} hiddenInk`);
+    assert.equal(typeof ctrl.rtl, "boolean", `${scene} rtl`);
   }
   assert.ok(win.configure({scene:"focused:button",accent:"rose"}));
   f=settle(step(EV.tick));

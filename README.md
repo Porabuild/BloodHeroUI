@@ -106,7 +106,7 @@ For the optimized native release, use `python3 scripts/build_release.py gallery.
 
 [Workflow](docs/agents/workflow.md) · [Components](docs/agents/components.md) · [Headless capture](docs/agents/headless-gallery.md) · [Performance](docs/performance.md) · [Parity matrix](docs/parity.md) · [Verification](docs/verification.md)
 
-Run `blood check`, `blood lint` and `blood test --guard` before release. Generate documentation with `python3 scripts/docs.py`. The [full offline reference](llms-full.txt) includes a runnable program for every component.
+Run `blood check`, `blood lint` and `blood test --guard` before release. Generate documentation with `python3 scripts/docs.py`. The [full offline reference](llms-full.txt) includes a runnable program for every component. See [components](docs/agents/components.md#upstream-blood-0023-engine-limits-u1u6) for the six proved upstream Blood 0.0.23 engine limits (`U1–U6`).
 
 ## Agents
 

@@ -70,7 +70,7 @@ priv fn header(s: Model, mut v: ui.View<Msg>) {
     let compact = usable < 580.0
     let style = ui.Style { bg: .Some(hero.ink(t.surface)) }
     v.row("header", ui.Box { h: .Fixed(58.0), gap: 10.0, align: .Center, pad: ui.Insets { left: 16.0 + s.leading, right: 16.0 }, style: v.style(style) }) { mut v =>
-        let logo = ui.Style { radius: 8.0, bg: .Some(hero.ink(t.accent)), focus_for: v.scope_id().child("identity") }
+        let logo = ui.Style { radius: t.radius, bg: .Some(hero.ink(t.accent)), focus_for: v.scope_id().child("identity") }
         v.row("identity", ui.Box { w: .Fixed(32.0), h: .Fixed(32.0), align: .Center, justify: .Center, style: v.style(logo) }) { mut v =>
             hero.hero_icon(mut v, "star", .Sparkles, 18.0, t.accent_foreground, "BloodHeroUI")
         }

@@ -53,6 +53,7 @@ def adapt_window(src):
         textAlign: (reserved >>> 2) & 3,
         hiddenInk: !!(reserved & 16),
         pad: (reserved & 32) ? [padWord & 255, (padWord >>> 8) & 255, (padWord >>> 16) & 255, (padWord >>> 24) & 255] : null,
+        rtl: !!(reserved & 64),
         overlay: !!(flags & CTRL_OVERLAY),""",
     )
     src = replace(
@@ -105,13 +106,55 @@ def adapt_host(src):
     # Keep Blood's public ABI, clock, pointer queue, text and IME algorithms.
     src = replace(
         src,
+        "  let scale = 1, serial = 0, sendSeq = 0, raf = 0, timer = 0, pointer = null, pointerCaptured = false",
+        "  let scale = 1, viewX = 1, viewY = 1, backW = 0, backH = 0, serial = 0, sendSeq = 0, raf = 0, timer = 0, pointer = null, pointerCaptured = false",
+    )
+    src = replace(
+        src,
+        "    ui = await openWindow(bytes, posFinite(surface.clientWidth), height, matchMedia('(prefers-reduced-motion: reduce)').matches)",
+        "    ui = await openWindow(bytes, posFinite(Number(surface.dataset?.logicalWidth)) || posFinite(surface.clientWidth), fixedHeight || posFinite(Number(surface.dataset?.logicalHeight)) || height, matchMedia('(prefers-reduced-motion: reduce)').matches)",
+    )
+    src = replace(
+        src,
         "    const nextS = Math.min(rawDpr || 1, 3)",
-        """    // A standalone tile may be magnified well beyond its logical
-    // size. Rasterize at the displayed density, including transform-only
-    // resizes. Keep within a 4K frame and the portable 2D texture limit.
-    const zoom = Math.max(1, (surface.getBoundingClientRect().width || 1) / (nextW || 1))
-    const nextS = Math.min((rawDpr || 1) * zoom, 8192 / Math.max(1, nextW, nextH),
-      Math.sqrt(8388608 / Math.max(1, nextW * nextH)))""",
+        """    const cssW = nextW
+    const cssH = nextH
+    const dispW = posFinite(surface.getBoundingClientRect().width) || cssW
+    const dispH = posFinite(surface.getBoundingClientRect().height) || cssH
+    const logicalW = posFinite(Number(surface.dataset?.logicalWidth)) || cssW
+    const logicalH = fixedHeight || posFinite(Number(surface.dataset?.logicalHeight)) || cssH
+    const nextViewX = logicalW > 0 ? dispW / logicalW : 1
+    const nextViewY = logicalH > 0 ? dispH / logicalH : 1
+    const zoom = Math.max(nextViewX, nextViewY)
+    const cap = Math.min(8192 / Math.max(1, logicalW, logicalH),
+      Math.sqrt(8388608 / Math.max(1, logicalW * logicalH)))
+    const nextS = Math.min((rawDpr || 1) * zoom, cap)""",
+    )
+    src = replace(
+        src,
+        """    if (!nextW || !nextH || (nextW === width && nextH === height && nextS === scale)) return
+    width = nextW
+    height = nextH
+    scale = nextS
+    for (const canvas of surface.querySelectorAll('canvas')) {
+      canvas.width = Math.round(width * scale)
+      canvas.height = Math.round(height * scale)
+    }""",
+        """    const nextBW = ((rawDpr || 1) * zoom <= cap) ? Math.max(1, Math.round(dispW * (rawDpr || 1))) : Math.max(1, Math.round(logicalW * nextS))
+    const nextBH = ((rawDpr || 1) * zoom <= cap) ? Math.max(1, Math.round(dispH * (rawDpr || 1))) : Math.max(1, Math.round(logicalH * nextS))
+    if (!logicalW || !logicalH || (logicalW === width && logicalH === height && nextS === scale &&
+        nextViewX === viewX && nextViewY === viewY && nextBW === backW && nextBH === backH)) return
+    width = logicalW
+    height = logicalH
+    scale = nextS
+    viewX = nextViewX
+    viewY = nextViewY
+    backW = nextBW
+    backH = nextBH
+    for (const canvas of surface.querySelectorAll('canvas')) {
+      canvas.width = nextBW
+      canvas.height = nextBH
+    }""",
     )
     src = replace(
         src,
@@ -123,12 +166,21 @@ def adapt_host(src):
         "    teardown.announce = announcer.announce",
         """    teardown.announce = announcer.announce
     teardown.resize = resize
+    teardown.repaint = () => {
+      if (tornDown || ui.dead || !lastFrame || !(width > 0 && height > 0)) return
+      try { paint(lastFrame) } catch (err) { failRuntime(err) }
+    }
     teardown.studio = () => ui.studio()
     teardown.configure = options => {
       if (tornDown || ui.dead || !ui.configure(options)) return false
       return !!send()
     }
     if (opts.initial && !ui.configure(opts.initial)) throw Error('Unsupported gallery configuration')""",
+    )
+    src = replace(
+        src,
+        "      if (type === ev.key) lastInputWasPointer = false",
+        "      if (type === ev.key && a !== 27) lastInputWasPointer = false",
     )
     src = replace(
         src,
@@ -182,6 +234,77 @@ const keyCode = key => Object.hasOwn(navCodes, key) ? navCodes[key] : key === 'E
     )
     src = replace(
         src,
+        "  const onKeyDown = e => {\n    if (e.defaultPrevented || e.metaKey || e.altKey || e.ctrlKey || e.isComposing) return\n    const wasPointer = !!(getPointerMode && getPointerMode())",
+        """  const trapModalTab = (e, wasPointer) => {
+    if (!modalOpen || !accessOverlay || e.key !== 'Tab') return false
+    const items = [...accessOverlay.children].filter(ch =>
+      !ch.disabled && !ch.hidden && ch.dataset?.offscreen !== '1' &&
+      ch.getAttribute?.('aria-hidden') !== 'true' && ch.tabIndex >= 0 && typeof ch.focus === 'function')
+    if (!items.length) return false
+    const cur = items.indexOf(document.activeElement)
+    const next = e.shiftKey
+      ? (cur <= 0 ? items[items.length - 1] : items[cur - 1])
+      : (cur < 0 || cur >= items.length - 1 ? items[0] : items[cur + 1])
+    e.preventDefault()
+    setClass('pointer-focus', false)
+    if (wasPointer) send(ev.key, 0, 0)
+    next.focus({ preventScroll: true })
+    return true
+  }
+  const onKeyDown = e => {
+    if (e.defaultPrevented || e.metaKey || e.altKey || e.ctrlKey || e.isComposing) return
+    const wasPointer = !!(getPointerMode && getPointerMode())""",
+    )
+    src = replace(
+        src,
+        """      if (e.key === 'Tab') {
+        setClass('pointer-focus', false)
+        if (wasPointer) send(ev.key, 0, 0)
+      }
+      return""",
+        """      if (e.key === 'Tab') {
+        if (trapModalTab(e, wasPointer)) return
+        setClass('pointer-focus', false)
+        if (wasPointer) send(ev.key, 0, 0)
+      }
+      return""",
+    )
+    src = replace(
+        src,
+        """      if (e.key === 'Escape' && isEditableTarget(e.target) && inAccess(e.target)) {
+        e.preventDefault()
+        setClass('pointer-focus', false)
+        if (!e.repeat) send(ev.key, e.shiftKey ? 2 : 0, 27)
+        else if (wasPointer) send(ev.key, 0, 0)
+        return
+      }""",
+        """      if (e.key === 'Escape' && isEditableTarget(e.target) && inAccess(e.target)) {
+        e.preventDefault()
+        if (!e.repeat) send(ev.key, e.shiftKey ? 2 : 0, 27)
+        else if (wasPointer) send(ev.key, 0, 0)
+        return
+      }""",
+    )
+    src = replace(
+        src,
+        "    if (code || isNavKey(e.key)) setClass('pointer-focus', false)\n    if (!code) {",
+        "    if (trapModalTab(e, wasPointer)) return\n    if ((code && code !== 27) || isNavKey(e.key)) setClass('pointer-focus', false)\n    if (!code) {",
+    )
+    src = replace(
+        src,
+        """      const ownsKeys = (targetIn || (captureScroll && isRootTarget(e.target)))
+        && (!active || activeIn || (captureScroll && isRootTarget(active)))
+        && (targetIn || !isInteractiveOutside(e.target))
+        && (!active || activeIn || !isInteractiveOutside(active))""",
+        """      const hasOverlay = [...accessOverlay.children].some(ch => ch.dataset?.offscreen !== '1')
+      const escapeOverlay = e.key === 'Escape' && hasOverlay
+      const ownsKeys = (targetIn || ((captureScroll || escapeOverlay) && isRootTarget(e.target)))
+        && (!active || activeIn || ((captureScroll || escapeOverlay) && isRootTarget(active)))
+        && (targetIn || !isInteractiveOutside(e.target))
+        && (!active || activeIn || !isInteractiveOutside(active))""",
+    )
+    src = replace(
+        src,
         "    const code = keyCode(e.key)",
         """    const code = keyCode(e.key)
     if (code && e.target === document.activeElement && e.target.dataset?.id && !e.target.disabled) {
@@ -219,12 +342,54 @@ const keyCode = key => Object.hasOwn(navCodes, key) ? navCodes[key] : key === 'E
     )
     src = replace(
         src,
+        "export function semantics(access, accessOverlay, send, commit, getPointerMode = null) {",
+        "export function semantics(access, accessOverlay, send, commit, getPointerMode = null, getViewScale = null) {",
+    )
+    src = replace(
+        src,
+        "    }, () => lastInputWasPointer)",
+        "    }, () => lastInputWasPointer, () => [viewX, viewY])",
+    )
+    src = replace(
+        src,
+        """      if (isInputElement(e.target)) {
+        if (point(ev.down, e)) send(ev.cancel)
+        return
+      }""",
+        """      if (isInputElement(e.target)) {
+        const prevParent = e.target.parentNode
+        if (point(ev.down, e)) send(ev.cancel)
+        // Moving an input from #access to #access-overlay during pointerdown makes Chromium
+        // target the compatibility mousedown at the old parent and steal focus to #surface.
+        if (e.target.parentNode !== prevParent) e.preventDefault()
+        return
+      }""",
+    )
+    src = replace(
+        src,
+        """        b.style.transform = `translate3d(${x}px,${y}px,0)`
+        b.style.width = `${w}px`
+        b.style.height = `${h}px`""",
+        """        const [vx, vy] = getViewScale ? getViewScale() : [1, 1]
+        const vs = Math.min(vx, vy)
+        b.style.transform = `translate3d(${x * vx}px,${y * vy}px,0)`
+        b.style.width = `${w * vx}px`
+        b.style.height = `${h * vy}px`""",
+    )
+    src = replace(
+        src,
         "        if (input) b.syncEditor(c, frame)",
         """        if (input) {
           b.placeholder = c.name
           const align = c.textAlign === 1 ? 'center' : c.textAlign === 2 ? 'right' : 'left'
           if (b.style.textAlign !== align) b.style.textAlign = align
-          const pad = c.pad ? `${c.pad[0]}px ${c.pad[1]}px ${c.pad[2]}px ${c.pad[3]}px` : ''
+          const dir = c.rtl ? 'rtl' : ''
+          if (b.dir !== dir) b.dir = dir
+          const wantSize = vs !== 1 ? `${14 * vs}px` : ''
+          if (b.style.fontSize !== wantSize) b.style.fontSize = wantSize
+          const wantRadius = vs !== 1 ? `${12 * vs}px` : ''
+          if (b.style.borderRadius !== wantRadius) b.style.borderRadius = wantRadius
+          const pad = c.pad ? `${c.pad[0] * vy}px ${c.pad[1] * vx}px ${c.pad[2] * vy}px ${c.pad[3] * vx}px` : ''
           if (b._bloodPad !== pad) { b._bloodPad = pad; b.style.padding = pad }
           if (c.hiddenInk) { if (!b.dataset.hiddenInk) b.dataset.hiddenInk = '1' }
           else if (b.dataset.hiddenInk) delete b.dataset.hiddenInk
@@ -241,13 +406,14 @@ const keyCode = key => Object.hasOwn(navCodes, key) ? navCodes[key] : key === 'E
         src,
         "        const isPlainButton = !input && c.role !== ROLE.switch",
         """        const isRadio = !input && c.role !== ROLE.switch && !!(c.flags & A11Y_FLAG.selectable) && c.value === 'Radio option'
-        const isPlainButton = !input && c.role !== ROLE.switch && !isRadio""",
+        const isPlainButton = !input && c.role !== ROLE.switch && !isRadio
+        const isCombobox = input && (!!(c.flags & (A11Y_FLAG.expanded | A11Y_FLAG.selectable)) || c.value === 'Collapsed')""",
     )
     src = replace(
         src,
         "        if (isPlainButton && (c.flags & A11Y_FLAG.expanded)) b.setAttribute('aria-expanded', 'true')",
-        """        if (isPlainButton && (c.flags & A11Y_FLAG.expanded)) b.setAttribute('aria-expanded', 'true')
-        else if (isPlainButton && c.value === 'Collapsed') b.setAttribute('aria-expanded', 'false')""",
+        """        if ((isPlainButton || isCombobox) && (c.flags & A11Y_FLAG.expanded)) b.setAttribute('aria-expanded', 'true')
+        else if ((isPlainButton && c.value === 'Collapsed') || isCombobox) b.setAttribute('aria-expanded', 'false')""",
     )
     src = replace(
         src,
@@ -255,6 +421,24 @@ const keyCode = key => Object.hasOwn(navCodes, key) ? navCodes[key] : key === 'E
           const wantRole = isMixedSwitch ? 'checkbox' : 'switch'""",
         """        if (c.role === ROLE.switch || isRadio) {
           const wantRole = isRadio ? 'radio' : isMixedSwitch || !c.value ? 'checkbox' : 'switch'""",
+    )
+    src = replace(
+        src,
+        """          if (b.role !== wantRole) b.role = wantRole
+          if (b.ariaChecked !== checked) b.ariaChecked = checked
+        } else if (b.role) {
+          b.removeAttribute('role')
+          b.removeAttribute('aria-checked')
+        }""",
+        """          if (b.role !== wantRole) b.role = wantRole
+          if (b.ariaChecked !== checked) b.ariaChecked = checked
+        } else if (isCombobox) {
+          if (b.role !== 'combobox') b.role = 'combobox'
+          b.removeAttribute('aria-checked')
+        } else if (b.role) {
+          b.removeAttribute('role')
+          b.removeAttribute('aria-checked')
+        }""",
     )
     return replace(
         src,
@@ -292,11 +476,33 @@ def gpu_text(src):
     )
     src = replace(
         src,
+        "    let device = null\n    let destroyed = false",
+        "    let device = null\n    let onUncapturedError = null\n    let destroyed = false",
+    )
+    src = replace(
+        src,
         "      const format = navigator.gpu.getPreferredCanvasFormat()",
-        """      device.addEventListener('uncapturederror', event => {
+        """      onUncapturedError = event => {
         if (!destroyed) fail(Error('WebGPU: ' + event.error.message))
-      })
+      }
+      device.addEventListener('uncapturederror', onUncapturedError)
       const format = navigator.gpu.getPreferredCanvasFormat()""",
+    )
+    src = replace(
+        src,
+        "        try { device?.destroy?.() } catch {}\n        device = null",
+        """        try { if (onUncapturedError) device?.removeEventListener?.('uncapturederror', onUncapturedError) } catch {}
+        onUncapturedError = null
+        try { device?.destroy?.() } catch {}
+        device = null""",
+    )
+    src = replace(
+        src,
+        "      destroyed = true\n      try { device?.destroy?.() } catch {}",
+        """      destroyed = true
+      try { if (onUncapturedError) device?.removeEventListener?.('uncapturederror', onUncapturedError) } catch {}
+      onUncapturedError = null
+      try { device?.destroy?.() } catch {}""",
     )
     src = replace(
         src,
@@ -307,7 +513,7 @@ def gpu_text(src):
     src = replace(
         src,
         "    try { uniforms.destroy?.() } catch {}",
-        "    text.destroy()\n    frost.release()\n    try { uniforms.destroy?.() } catch {}",
+        "    text.destroy()\n    frost.destroy()\n    try { uniforms.destroy?.() } catch {}",
     )
     src = replace(
         src,
@@ -357,7 +563,7 @@ def gpu_text(src):
         const strength = !split && ovLayer.qTotal ? frostOpacity(frame, w, h, decodeHalf) : 0
         if (strength) {
           passApi.encodeLayers(command, baseView, [baseLayer])
-          passApi.frost.encode(command, baseView, w, h, strength)
+          passApi.frost.encode(command, baseView, w, h, strength, scale)
           passApi.encodeLayers(command, baseView, [ovLayer], 'load')
         } else if (split) {
           passApi.encodeLayers(command, baseView, [baseLayer])
@@ -392,15 +598,95 @@ def adapt_render(src):
     src = gpu_text(src)
     src = replace(
         src,
+        """        g.addColorStop(0, color(p + QUAD.fill))
+        g.addColorStop(1, color(p + QUAD.secondInk))""",
+        """        const decodeStop = off => {
+          const rawA = half(off + 6)
+          if (!(rawA > 0) || !Number.isFinite(rawA)) return null
+          const a = Math.min(1, rawA)
+          return [linToSrgbByte(half(off) / rawA), linToSrgbByte(half(off + 2) / rawA), linToSrgbByte(half(off + 4) / rawA), a]
+        }
+        const s0 = decodeStop(p + QUAD.fill)
+        const s1 = decodeStop(p + QUAD.secondInk)
+        g.addColorStop(0, s0 ? `rgba(${s0[0]},${s0[1]},${s0[2]},${s0[3]})` : s1 ? `rgba(${s1[0]},${s1[1]},${s1[2]},0)` : 'transparent')
+        g.addColorStop(1, s1 ? `rgba(${s1[0]},${s1[1]},${s1[2]},${s1[3]})` : s0 ? `rgba(${s0[0]},${s0[1]},${s0[2]},0)` : 'transparent')""",
+    )
+    src = replace(
+        src,
+        "  const color = p => decodePremulColor(data, p)",
+        """  const color = p => decodePremulColor(data, p)
+  const grounds = []
+  const linToSrgbUnit = c => !(c > 0) ? 0 : c >= 1 ? 1 : c < 0.0031308 ? 12.92 * c : 1.055 * c ** (1 / 2.4) - 0.055
+  const minAlphaFor = (bg, res) => res < bg && bg > 0 ? (bg - res) / bg : res > bg && bg < 1 ? (res - bg) / (1 - bg) : 0
+  const findGround = (cx, cy) => {
+    for (let i = grounds.length - 1; i >= 0; i--) {
+      const g = grounds[i]
+      if (cx >= g[0] && cx <= g[2] && cy >= g[1] && cy <= g[3]) return g
+    }
+    return null
+  }
+  const solveLinearOver = (off, bg) => {
+    const rawA = half(off + 6)
+    if (!(rawA > 0) || !Number.isFinite(rawA)) return 'transparent'
+    if (rawA >= 0.999 || !bg) return color(off)
+    const a = Math.min(1, rawA), inv = 1 - a
+    const dr = linToSrgbUnit(half(off) + bg[4] * inv)
+    const dg = linToSrgbUnit(half(off + 2) + bg[5] * inv)
+    const db = linToSrgbUnit(half(off + 4) + bg[6] * inv)
+    const br = linToSrgbUnit(bg[4]), bgc = linToSrgbUnit(bg[5]), bb = linToSrgbUnit(bg[6])
+    const sa = Math.min(1, Math.max(a, minAlphaFor(br, dr), minAlphaFor(bgc, dg), minAlphaFor(bb, db)))
+    if (!(sa > 0)) return 'transparent'
+    const ch = (base, dest) => Math.min(255, Math.max(0, Math.round(255 * (base + (dest - base) / sa))))
+    return `rgba(${ch(br, dr)},${ch(bgc, dg)},${ch(bb, db)},${sa})`
+  }""",
+    )
+    src = replace(
+        src,
+        "      if (flags & QUAD_CLIP_INDEX) {\n        const c = readClipSlot(frame.clips, fbClipCount, flags >>> 16)\n        clip(ctx, c.rect, c.radii)\n      } else {\n        clip(ctx, [\n          data.getFloat32(p + QUAD.clip, true),\n          data.getFloat32(p + QUAD.clip + 4, true),\n          data.getFloat32(p + QUAD.clip + 8, true),\n          data.getFloat32(p + QUAD.clip + 12, true),\n        ])\n      }",
+        """      let clipRect
+      if (flags & QUAD_CLIP_INDEX) {
+        const c = readClipSlot(frame.clips, fbClipCount, flags >>> 16)
+        clipRect = c.rect
+        clip(ctx, clipRect, c.radii)
+      } else {
+        clipRect = [
+          data.getFloat32(p + QUAD.clip, true),
+          data.getFloat32(p + QUAD.clip + 4, true),
+          data.getFloat32(p + QUAD.clip + 8, true),
+          data.getFloat32(p + QUAD.clip + 12, true),
+        ]
+        clip(ctx, clipRect)
+      }
+      const ground = findGround(x + w * 0.5, y + h * 0.5)""",
+    )
+    src = replace(
+        src,
         "        ctx.fillStyle = color(p + QUAD.fill)",
-        """        // A neutral full-screen dimmer is encoded for linear-light
-        // blending. Canvas 2D composites its CSS layers in display sRGB.
+        """        // Canvas 2D composites translucent fills in display sRGB while Blood emits
+        // premultiplied linear RGBA. Solve the equivalent sRGB src-over paint
+        // against the opaque linear ground directly behind this quad.
         const fill = p + QUAD.fill
+        const fillA = half(fill + 6)
         if ((flags & QUAD_OVERLAY) && kind === QUAD_KIND.rect && x === 0 && y === 0 &&
-            Math.round(w * scale) === ctx.canvas.width && Math.round(h * scale) === ctx.canvas.height &&
+            Math.abs(w * scale - ctx.canvas.width) <= 2 && Math.abs(h * scale - ctx.canvas.height) <= 2 &&
             half(fill) === 0 && half(fill + 2) === 0 && half(fill + 4) === 0) {
-          ctx.fillStyle = 'rgba(0,0,0,' + (1 - linToSrgbByte(1 - half(fill + 6))/255) + ')'
-        } else ctx.fillStyle = color(fill)""",
+          ctx.fillStyle = 'rgba(0,0,0,' + (1 - linToSrgbByte(1 - fillA)/255) + ')'
+        } else if (kind === QUAD_KIND.rect && fillA > 0 && fillA < 0.999 && ground) {
+          ctx.fillStyle = solveLinearOver(fill, ground)
+        } else ctx.fillStyle = color(fill)
+        if (kind === QUAD_KIND.rect && fillA >= 0.999 && Number.isFinite(fillA)) {
+          let gx0 = x, gy0 = y, gx1 = x + w, gy1 = y + h
+          if (clipRect[0] || clipRect[1] || clipRect[2] || clipRect[3]) {
+            gx0 = Math.max(gx0, clipRect[0]); gy0 = Math.max(gy0, clipRect[1])
+            gx1 = Math.min(gx1, clipRect[0] + clipRect[2]); gy1 = Math.min(gy1, clipRect[1] + clipRect[3])
+          }
+          if (gx1 > gx0 && gy1 > gy0) grounds.push([gx0, gy0, gx1, gy1, half(fill), half(fill + 2), half(fill + 4)])
+        }""",
+    )
+    src = replace(
+        src,
+        "          strokeStyle = color(p + QUAD.secondInk)",
+        "          strokeStyle = (fillA <= 0.001 && ground) ? solveLinearOver(p + QUAD.secondInk, ground) : color(p + QUAD.secondInk)",
     )
     src = replace(
         src,

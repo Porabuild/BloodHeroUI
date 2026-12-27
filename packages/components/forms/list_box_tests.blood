@@ -250,3 +250,51 @@ test "compact tile table columns align and leave wide-font room for the status p
     assert (rhead.x - rpill.x).abs() < 0.5
     assert (rc2.w - c2.w).abs() < 0.5
 }
+
+test "light-mode selected list and table rows strengthen secondary copy contrast and use opaque status pills" {
+    let t = hero.theme.Theme.skin(.Light, .BloodRed)
+    let want_detail = hero.core.mix_oklab(t.muted, t.foreground, 0.35)
+    let lrows: Vec<Item> = [
+        Item { key: "core", label: "hero.core", detail: "Color math and dates" }
+        Item { key: "theme", label: "hero.theme", detail: "OKLCH tokens" }
+    ]
+    let lh = hero.scene.Harness.open<ListTest, ListEvent>(
+        ListTest { data: Collection.new(move lrows, .Single), theme: t.clone(), columns: [] },
+        320.0, 200.0, false
+    )
+    lh.redraw()
+    assert lh.click("list/rows/#0")
+    lh.redraw()
+    let detail_path = if lh.find("list/rows/#0/line/body/detail").is_some() { "list/rows/#0/line/body/detail" } else { "list/rows/#0/body/detail" }
+    if lh.scene.slab.shown.find(hero.scene.id(detail_path)) is .Some(i) {
+        assert lh.scene.slab.shown.style[i].color == .Some(ink(want_detail))
+    } else { assert false }
+    if lh.scene.slab.shown.find(hero.scene.id("list/rows/#1/body/detail")) is .Some(i) {
+        assert lh.scene.slab.shown.style[i].color == .Some(ink(t.muted))
+    } else { assert false }
+
+    let trows: Vec<Item> = [
+        Item { key: "tony", label: "Tony Reichert", cells: ["CEO", "Active"], status: .Some(.Success) }
+    ]
+    let tcols: Vec<TableColumn> = [
+        TableColumn { title: "Name" }
+        TableColumn { title: "Role" }
+        TableColumn { title: "Status" }
+    ]
+    let th = hero.scene.Harness.open<FixedTableTest, ListEvent>(
+        FixedTableTest { data: Collection.new(move trows, .Single), theme: t.clone(), columns: move tcols },
+        360.0, 200.0, false
+    )
+    th.redraw()
+    assert th.click("list/surface/body/rows/#0")
+    th.redraw()
+    let cell_path = if th.find("list/surface/body/rows/#0/line/#1/value").is_some() { "list/surface/body/rows/#0/line/#1/value" } else { "list/surface/body/rows/#0/#1/value" }
+    if th.scene.slab.shown.find(hero.scene.id(cell_path)) is .Some(i) {
+        assert th.scene.slab.shown.style[i].color == .Some(ink(want_detail))
+    } else { assert false }
+    let status_path = if th.find("list/surface/body/rows/#0/line/#2/status").is_some() { "list/surface/body/rows/#0/line/#2/status" } else { "list/surface/body/rows/#0/#2/status" }
+    if th.scene.slab.shown.find(hero.scene.id(status_path)) is .Some(i) {
+        let bg = th.scene.slab.shown.style[i].bg ?? ui.Color.clear()
+        assert (bg.a - 1.0).abs() < 0.001
+    } else { assert false }
+}

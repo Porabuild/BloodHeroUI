@@ -2976,8 +2976,8 @@ pub struct Alert {
     pub color: hero.core.Color = .Default
     /// Optional override of the status glyph.
     pub icon: Option<hero.theme.IconName> = .None
-    /// Corner radius in points, default 24.
-    pub radius: f32 = 24.0
+    /// Optional corner radius override in points. Defaults to `t.capped(t.radius * 3.0)`.
+    pub radius: Option<f32> = .None
 }
 ```
 
@@ -3139,6 +3139,8 @@ pub struct Card {
     pub gap: f32 = 12.0
     /// Draw a semantic outline, enabled by default.
     pub bordered: bool = true
+    /// Clip child content to the card's rounded bounds, off by default so focus rings and shadows stay visible.
+    pub clip: bool = false
 }
 ```
 
@@ -3345,8 +3347,8 @@ pub enum ColorEvent {
     Commit
     /// Restore the previous valid spelling.
     Cancel
-    /// Focus and choose a particular swatch.
-    Choose { value: hero.core.PickerColor, target: ui.Id }
+    /// Choose a particular swatch, moving keyboard focus only when initiated from the keyboard.
+    Choose { value: hero.core.PickerColor, target: ui.Id, from_key: bool = false }
     /// Change the color directly.
     Set { value: hero.core.PickerColor }
 }
@@ -3422,9 +3424,11 @@ Date popover event.
 ```text
 pub enum DateEvent {
     /// Toggle with an explicit keyboard restoration target.
-    Toggle { trigger: ui.Id, grid: ui.Id }
+    Toggle { trigger: ui.Id, grid: ui.Id, focus_target: bool = true }
     /// Escape closes without committing an unfinished range.
     Close
+    /// Pointer dismissal closes without restoring keyboard focus.
+    Dismiss
     /// Calendar navigation or date selection.
     Calendar { event: CalendarEvent }
     /// One segment change in either date editor.
@@ -3802,12 +3806,14 @@ pub struct Navigation {
     pub index: u64
     /// Control ID in the current view hierarchy.
     pub target: ui.Id
+    /// Request keyboard focus on the target when true. Pointer clicks leave this false.
+    pub from_key: bool = true
 }
 ```
 
 ### hero.Navigation.focus
 
-Move focus to the chosen control and return the index to store in the model.
+Move focus to the chosen control on keyboard navigation and return the index to store in the model.
 
 ```text
 pub fn Navigation.focus<Msg>(n: Navigation, mut cmds: ui.Cmds<Msg>) -> u64
@@ -3876,6 +3882,14 @@ Dismiss once, relinquishing the stored owner before requesting focus.
 
 ```text
 pub fn OverlayState.dismiss<Msg>(mut s: OverlayState, mut cmds: ui.Cmds<Msg>)
+```
+
+### hero.OverlayState.dismiss_quiet
+
+Dismiss once without calling cmds.focus, avoiding U1 keyboard-focus rings on pointer closes.
+
+```text
+pub fn OverlayState.dismiss_quiet<Msg>(mut s: OverlayState, mut _cmds: ui.Cmds<Msg>)
 ```
 
 ### hero.OverlayState.show
@@ -3948,6 +3962,8 @@ pub enum PickerEvent {
     Open { trigger: ui.Id, first: ui.Id, offset: f32 = 0.0, active: Option<u64> = .None }
     /// Close and restore the trigger.
     Close
+    /// Close without restoring keyboard focus (pointer dismissals).
+    Dismiss
     /// Distinguish user focus from focus returned after a close.
     FieldFocus { trigger: ui.Id }
     /// The editable trigger lost focus.
@@ -4378,15 +4394,15 @@ Year picker interaction routed to the owning application.
 ```text
 pub enum YearPickerEvent {
     /// Toggle an embedded year grid open or closed, moving focus to the grid or back to the trigger.
-    Toggle { trigger: ui.Id, grid: ui.Id, clip_to_bounds: bool = false, viewport_height: f32 = 208.0 }
+    Toggle { trigger: ui.Id, grid: ui.Id, clip_to_bounds: bool = false, viewport_height: f32 = 208.0, focus_target: bool = true }
     /// Close the year picker and restore keyboard focus to the trigger.
     Close { trigger: ui.Id }
     /// Move roving focus and reveal offset within the year grid.
     Focus { year: i32, target: ui.Id, offset: f32 }
     /// Scroll the year grid vertically in logical points.
     Scroll { offset: f32 }
-    /// Commit a year choice, closing an embedded picker and restoring focus to the trigger.
-    Choose { year: i32, trigger: ui.Id }
+    /// Commit a year choice, closing an embedded picker and restoring focus to the trigger when requested.
+    Choose { year: i32, trigger: ui.Id, focus_target: bool = true, clip_to_bounds: bool = false, viewport_height: f32 = 208.0 }
 }
 ```
 
@@ -4396,6 +4412,14 @@ A set of disclosures.
 
 ```text
 pub fn accordion<Msg: std.Storable>(mut v: ui.View<Msg>, key: str, items: [Item], expanded: hero.core.SelectedKeys, t: hero.theme.Theme, spec: Disclosure, send: (u64) -> Msg)
+```
+
+### hero.accordion_with_focus
+
+A set of disclosures with ArrowDown/ArrowUp/Home/End roving focus matching DisclosureGroup.
+
+```text
+pub fn accordion_with_focus<Msg: std.Storable>( mut v: ui.View<Msg>, key: str, items: [Item], expanded: hero.core.SelectedKeys, t: hero.theme.Theme, spec: Disclosure, send: (DisclosureGroupEvent) -> Msg, )
 ```
 
 ### hero.alert

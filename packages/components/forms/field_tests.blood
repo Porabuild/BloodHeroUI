@@ -83,6 +83,54 @@ test "text input, paste, Escape, number keys and slider all route to their owner
     assert h.model.volume == 50.0
 }
 
+test "search field clear button never overlaps input and stays clickable after typing from empty" {
+    let h = editor_harness()
+    // Start non-empty: clear button sits strictly right of the edit box and clears on click.
+    if h.find("form/find/edit") is .Some(e) && h.find("form/find/trailing/clear") is .Some(c) {
+        assert e.x + e.w <= c.x + 0.01
+    } else { assert false }
+    assert h.click("form/find/trailing/clear/action")
+    assert h.model.search.is_empty()
+    h.redraw()
+    // Start empty -> focus -> type -> verify focus stays on edit, clear button is non-overlapping, and clicking X clears.
+    h.input(.Focus(hero.scene.id("form/find/edit")))
+    h.input(.Commit { text: "arrow" })
+    assert h.model.search == "arrow"
+    h.redraw()
+    assert h.scene.focused() == hero.scene.id("form/find/edit")
+    if h.find("form/find/edit") is .Some(e) && h.find("form/find/trailing/clear") is .Some(c) {
+        assert e.x + e.w <= c.x + 0.01
+    } else { assert false }
+    assert h.click("form/find/trailing/clear/action")
+    assert h.model.search.is_empty()
+    h.redraw()
+    // Editable fields never bind outer GPU focus rings or loud focus pressed borders unless invalid.
+    let t = hero.theme.Theme.dark()
+    let rest_st = input_style(t, Input {})
+    assert rest_st.pressed_border == .Some(ink(for_blend(t.field_edge(true), t.field)))
+    let inv_st = input_style(t, Input { invalid: true })
+    assert inv_st.pressed_border == .Some(ink(t.danger))
+    assert (h.scene.slab.shown.find(hero.scene.id("form/name/edit")).map { move i => h.scene.slab.shown.style[i].focus_for } ?? ui.Id.none()) == ui.Id.none()
+    assert (h.scene.slab.shown.find(hero.scene.id("form/notes")).map { move i => h.scene.slab.shown.style[i].focus_for } ?? ui.Id.none()) == ui.Id.none()
+    assert (h.scene.slab.shown.find(hero.scene.id("form/code/slots/#0")).map { move i => h.scene.slab.shown.style[i].focus_for } ?? ui.Id.none()) == ui.Id.none()
+}
+
+test "dark OTP separator, dark muted switch thumb and RTL choice alignment" {
+    let dt = hero.theme.Theme.dark()
+    let model = GroupDisplayApp { theme: dt.clone(), items: [], selected: hero.core.SelectedKeys.new(), rtl: true }
+    let h = hero.scene.Harness.open<GroupDisplayApp, GroupDisplayMsg>(move model, 480.0, 960.0, true)
+    h.redraw()
+    if group_display_style(h, "stage/root/otp6/slots/#6") is .Some(ss) {
+        assert ss.bg == .Some(ink(dt.muted))
+    } else { assert false }
+    if group_display_style(h, "stage/root/sw_state/indicator/track/thumb") is .Some(ts) {
+        assert ts.bg == .Some(ink(dt.muted))
+    } else { assert false }
+    if group_display_style(h, "stage/root/sw_state/action") is .Some(act) {
+        assert act.text_align == .Some(.Right)
+    } else { assert false }
+}
+
 test "multiline selection, undo, redo and stale browser revisions are isolated" {
     let h = editor_harness()
     h.input(.Focus(hero.scene.id("form/notes")))
@@ -198,16 +246,19 @@ test "form focus ownership, secondary fields, clear button, OTP slots, switch ge
     }
     if h.find("root/search/trailing/clear") is .Some(r) {
         assert r.w == 20.0 && r.h == 20.0
+        if h.find("root/search/edit") is .Some(e) {
+            assert e.x + e.w <= r.x + 0.01
+        } else { assert false }
     } else { assert false }
     if node_style(h, "root/group") is .Some(gs) {
-        assert gs.focus_for == hero.scene.id("root/group/edit")
+        assert gs.focus_for == ui.Id.none()
     } else { assert false }
     if node_style(h, "root/group/edit") is .Some(ge) {
         assert ge.focus_for == ui.Id.none()
         assert ge.pad == ui.Insets.all(0.0)
     } else { assert false }
     if node_style(h, "root/num") is .Some(ns) {
-        assert ns.focus_for == hero.scene.id("root/num/edit")
+        assert ns.focus_for == ui.Id.none()
     } else { assert false }
     if node_style(h, "root/num/edit") is .Some(ne) {
         assert ne.focus_for == ui.Id.none()

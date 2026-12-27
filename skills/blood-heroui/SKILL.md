@@ -51,11 +51,13 @@ Resolve `hero.theme.ThemeDocument` on model changes. `hero.core.Color` describes
 
 The library exposes 74 components across six families, including `hero.toggle_button_group`, `hero.disclosure_group`, `hero.switch_group`, `hero.empty_state`, and `hero.calendar_year_picker` (plus `hero.calendar_with_year_picker` and `hero.range_calendar_with_year_picker`). `hero.input_otp` defaults to `000 - 000` grouping for 6 digits (`hero.input_otp_grouped` customizes group size). Standalone `hero.disclosure` defaults to a 36pt capsule pill trigger (`plain: true` opts out). `hero.progress_bar`, `hero.meter`, and `hero.progress_circle` support `disabled: true`.
 
-In RTL layouts, Blood 0.0.23 `ui.directed_slot` mirrors leaf `Style.pad` automatically but does NOT mirror `CornerRadii` or container `Box.pad`; keep logical insets on leaves and flip `CornerRadii`, horizontal arrow keys, icon rotation, and container `Box.pad` explicitly.
+In RTL layouts, Blood 0.0.23 `ui.directed_slot` mirrors leaf `Style.pad` automatically but does NOT mirror `CornerRadii`, container `Box.pad`, or explicit `text_align` (**U5**); keep logical insets on leaves and flip `CornerRadii`, explicit `text_align`, horizontal arrow keys, icon rotation, and container `Box.pad` explicitly.
+
+In v0.1.3, `hero.Alert` `radius` is `Option<f32> = .None` (defaults to `t.capped(t.radius * 3.0)`), `hero.Card` `clip: bool = false` allows rounded child clipping, and `hero.accordion_with_focus` adds ArrowDown/ArrowUp/Home/End roving focus. Editable text fields intentionally omit `focus_for` (**U2**), and pointer dismissals use `hero.OverlayState.dismiss_quiet`, `hero.PickerEvent.Dismiss`, or `hero.DateEvent.Dismiss` (**U1**). Known upstream Blood 0.0.23 limits **U1–U6** (including **U6**, `ui.kit.switch` rendering a dark thumb on crimson in light mode) are documented in `docs/agents/components.md`.
 
 Use stable keys. Pass `move Msg` once, or a scoped factory when the control emits user input. For lists, keep `hero.Collection` in the model. Call search on query edits and apply its events with the same command sink. A memo revision must cover configuration, callbacks and external row data.
 
-Mount overlays after regular content inside a viewport stack. Record the trigger, call `hero.OverlayState.show` and route every dismissal through `hero.OverlayState.dismiss`. Keep URL opening, network effects and persistence in the application.
+Mount overlays after regular content inside a viewport stack. Record the trigger, call `hero.OverlayState.show`, route keyboard dismissal through `hero.OverlayState.dismiss`, and route pointer dismissal through `hero.OverlayState.dismiss_quiet`. Keep URL opening, network effects and persistence in the application.
 
 ## Verify the result
 

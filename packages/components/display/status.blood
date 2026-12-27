@@ -11,8 +11,8 @@ pub struct Alert {
     pub color: hero.core.Color = .Default
     /// Optional override of the status glyph.
     pub icon: Option<hero.theme.IconName> = .None
-    /// Corner radius in points, default 24.
-    pub radius: f32 = 24.0
+    /// Optional corner radius override in points. Defaults to `t.capped(t.radius * 3.0)`.
+    pub radius: Option<f32> = .None
 }
 
 priv fn status_icon(role: hero.core.Color) -> hero.theme.IconName {
@@ -22,7 +22,7 @@ priv fn status_icon(role: hero.core.Color) -> hero.theme.IconName {
 /// Status alert with an optional, explicitly named dismissal action.
 pub fn alert<Msg>(mut v: ui.View<Msg>, key: str, t: hero.theme.Theme, spec: Alert, move dismiss: Option<Msg>) {
     let tint = t.soft_foreground(spec.color)
-    let base = elevated(t, t.surface, t.capped(spec.radius), false)
+    let base = elevated(t, t.surface, t.capped(spec.radius ?? (t.radius * 3.0)), false)
     v.row(key, ui.Box { gap: 16.0, pad: ui.Insets.xy(16.0, 12.0), align: .Start, style: v.style(base) }) { mut v =>
         v.row("indicator", ui.Box { w: .Fixed(24.0), h: .Fixed(24.0), pad: ui.Insets.all(4.0), align: .Center, justify: .Center }) { mut v =>
             hero_icon(mut v, "icon", spec.icon ?? status_icon(spec.color), 16.0, tint, "")

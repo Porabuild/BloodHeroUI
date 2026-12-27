@@ -36,6 +36,7 @@ priv struct RowStyles {
     title: ui.StyleId
     danger_title: ui.StyleId
     detail: ui.StyleId
+    selected_detail: ui.StyleId
     hint: ui.StyleId
     selected: ui.StyleId
 }
@@ -61,6 +62,7 @@ priv fn row_styles<Msg>(mut v: ui.View<Msg>, t: hero.theme.Theme, surface: bool)
         title: v.style(cap_label_style(t.foreground, t.font_sm, ui.FACE_MEDIUM))
         danger_title: v.style(cap_label_style(t.danger, t.font_sm, ui.FACE_MEDIUM))
         detail: v.style(label_style(t.muted, t.font_xs, ui.FACE_REGULAR))
+        selected_detail: v.style(label_style(if t.is_dark() { t.muted } else { hero.core.mix_oklab(t.muted, t.foreground, 0.35) }, t.font_xs, ui.FACE_REGULAR))
         hint: v.style(label_style(t.muted, t.font_xs, ui.FACE_MEDIUM))
         selected: v.style(cap_label_style(t.soft_foreground(.Accent), t.font_sm, ui.FACE_MEDIUM))
     }
@@ -130,7 +132,7 @@ priv fn row_content<Msg>(mut v: ui.View<Msg>, item: Item, styles: RowStyles, t: 
     v.col("body", ui.Box { gap: 2.0 }) { mut v =>
         let title_style = if item.danger { styles.danger_title } else if picked { styles.selected } else { styles.title }
         v.text_box("label", item.label, .Fill, .Hug, title_style)
-        if !item.detail.is_empty() { v.text_box("detail", item.detail, .Fill, .Hug, styles.detail) }
+        if !item.detail.is_empty() { v.text_box("detail", item.detail, .Fill, .Hug, if picked && !item.danger { styles.selected_detail } else { styles.detail }) }
     }
     if !item.hint.is_empty() { v.text("hint", item.hint, styles.hint) }
     if picked && marks { hero_icon(mut v, "tick", .Check, 16.0, if item.danger { t.danger } else { t.accent }, "") }
@@ -188,14 +190,14 @@ priv fn row_window<Msg>(
                 v.stack_ix(source, ui.Box { h: .Fixed(p.stride) }) { mut v =>
                     v.row("line", layout) { mut v =>
                         if columns.len() == 0 { row_content(mut v, row, styles, t, picked, spec.checkmarks) }
-                        else { table_cells(mut v, row, styles, columns, badges) }
+                        else { table_cells(mut v, row, styles, columns, badges, picked) }
                     }
                     inset_focus_ring(mut v, ring)
                 }
             } else {
                 v.row_ix(source, layout) { mut v =>
                     if columns.len() == 0 { row_content(mut v, row, styles, t, picked, spec.checkmarks) }
-                    else { table_cells(mut v, row, styles, columns, badges) }
+                    else { table_cells(mut v, row, styles, columns, badges, picked) }
                 }
             }
             if !disabled && c.mode != .None { v.on_click(send(.Pick(source))) }

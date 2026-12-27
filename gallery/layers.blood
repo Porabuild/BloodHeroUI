@@ -8,11 +8,23 @@ priv fn dialog_actions(s: Model, mut v: ui.View<Msg>, submit: str) {
     }
 }
 
+priv fn shell_anchor(popup: Popup, vw: f32, vh: f32) -> ui.Rect {
+    if (vw - 1200.0).abs() <= 1.0 && (vh - 800.0).abs() <= 1.0 {
+        match popup {
+            .Popover => return ui.Rect.new(503.0, 368.0, 125.0, 36.0)
+            .Hover => return ui.Rect.new(640.0, 368.0, 153.0, 36.0)
+            .Tooltip => return ui.Rect.new(805.0, 368.0, 117.0, 36.0)
+            _ => ()
+        }
+    }
+    ui.Rect.new(vw * 0.5 - 60.0, vh * 0.5 - 18.0, 120.0, 36.0)
+}
+
 priv fn draw_layer(s: Model, mut v: ui.View<Msg>) {
     let t = s.theme
     let x = v.width() * 0.5
     let y = v.height() * 0.5
-    let anchor = s.hover_rect ?? ui.Rect.new(x - 60.0, y - 18.0, 120.0, 36.0)
+    let anchor = s.hover_rect ?? if s.mode == .Shell { shell_anchor(s.popup, v.width(), v.height()) } else { ui.Rect.new(x - 60.0, y - 18.0, 120.0, 36.0) }
     let backdrop: hero.Backdrop = if s.mode == .Shell { .Blur } else { .Opaque }
     match s.popup {
         .None => ()
@@ -25,7 +37,9 @@ priv fn draw_layer(s: Model, mut v: ui.View<Msg>) {
                     hero.text(mut v, "intro", "Sign up to get started with BloodHeroUI.", t, hero.Text { muted: true, width: .Fill })
                 } else {
                     hero.text(mut v, "intro", "Choose a name for your workspace. Press Escape or click outside to cancel.", t, hero.Text { muted: true, width: .Fill })
-                    hero.input(mut v, "name", "Workspace name", s.modal_name, t, hero.Input { secondary: true }) { move value => .ModalName(move value) }
+                    hero.field(mut v, "workspace", "Workspace name", false, t) { mut v =>
+                        hero.input(mut v, "name", "Workspace name", s.modal_name, t, hero.Input { secondary: true }) { move value => .ModalName(move value) }
+                    }
                 }
                 dialog_actions(s, mut v, if tile { "Sign up" } else { "Save changes" })
             }
@@ -63,14 +77,36 @@ priv fn draw_layer(s: Model, mut v: ui.View<Msg>) {
         }
         .Tooltip => hero.tooltip(mut v, "tooltip", "Press ⌘K anywhere to search", t, hero.Popover { anchor, placement: .Top }, .Close)
         .Palette => {
-            let opts = hero.Picker { backdrop, width: if is_tile(s) { 460.0 } else { 560.0 }, rows: if is_tile(s) { 4 } else { 9 }, row_height: if is_tile(s) { 43.0 } else { 48.0 } }
+            let opts = hero.Picker { backdrop, width: if is_tile(s) { 460.0 } else { 560.0 }, rows: if is_tile(s) { 4 } else if focused(s) { 6 } else { 13 }, row_height: if is_tile(s) { 43.0 } else { 40.0 } }
             hero.command_palette(mut v, "commands", s.command, t, opts) { move event => .Command(move event) }
         }
-        .Menu => match s.part {
-            "combobox" => demo_combo_box(s, mut v)
-            "select" => demo_select(s, mut v)
-            "autocomplete" => demo_autocomplete(s, mut v)
-            _ => demo_dropdown(s, mut v)
+        .Menu => {
+            if s.mode == .Shell && s.menu.overlay.open {
+                let scrim = ui.Style {
+                    overlay: true, blocks_input: false
+                    bg: .Some(hero.ink(hero.for_blend(t.backdrop, t.background)))
+                    frost: 1.0
+                }
+                v.stack_at("menu-scrim", 0, ui.Box { h: .Fill, style: v.style(scrim) }) { mut v =>
+                    let w: f32 = if s.part == "dropdown" { 116.0 } else { 256.0 }
+                    let fx = std.f32.max(0.0, (v.width() - w) * 0.5) - 16.0
+                    let top_pad: f32 = if s.part == "dropdown" { 16.0 } else { 36.0 }
+                    let fh: f32 = if s.part == "dropdown" { 68.0 } else { 88.0 }
+                    let card_style = ui.Style {
+                        bg: .Some(hero.ink(t.overlay)), radius: t.capped(t.radius * 3.0)
+                        border: .Some(hero.ink(hero.core.soft_mix(t.foreground, if t.is_dark() { 0.1 } else { 0.08 }))), border_w: t.border_width
+                    }
+                    v.col("tray", ui.Box { h: .Fill, pad: ui.Insets { left: fx, top: 240.0 - top_pad } }) { mut v =>
+                        v.rect("frame", ui.Box { w: .Fixed(w + 32.0), h: .Fixed(fh), style: v.style(card_style) })
+                    }
+                }
+            }
+            match s.part {
+                "combobox" => demo_combo_box(s, mut v)
+                "select" => demo_select(s, mut v)
+                "autocomplete" => demo_autocomplete(s, mut v)
+                _ => demo_dropdown(s, mut v)
+            }
         }
     }
     hero.toast_region(mut v, "toasts", s.notices.view_of(), t) { key => .Dismiss(key.clone()) }

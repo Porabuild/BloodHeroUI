@@ -38,6 +38,7 @@ priv enum Msg {
     Check { index: u64 }
     Switch { index: u64 }
     Expand { index: u64 }
+    Accordion { event: hero.DisclosureGroupEvent }
     DisclosureGroup { event: hero.DisclosureGroupEvent }
     ToggleGroup { event: hero.ToggleGroupEvent }
     Value { value: f32 }
@@ -96,6 +97,7 @@ priv struct Model {
     tags: Vec<hero.Item>
     crumbs: Vec<hero.Item>
     questions: Vec<hero.Item>
+    group_questions: Vec<hero.Item>
     checked: hero.core.SelectedKeys
     switched: hero.core.SelectedKeys
     toggled: hero.core.SelectedKeys
@@ -134,7 +136,7 @@ priv struct Model {
     color: hero.ColorPickerState
     nav: hero.core.CalendarNavState
     years: hero.core.YearPickerState = hero.core.YearPickerState {}
-    year_grid: hero.core.YearPickerState = hero.core.YearPickerState { open: true, offset: 1430.0 }
+    year_grid: hero.core.YearPickerState = hero.core.YearPickerState { open: true, offset: 1440.0 }
     today: hero.core.DateValue
     selected_day: Option<hero.core.DateValue> = .None
     range: hero.core.DateRangePickerState = hero.core.DateRangePickerState {}
@@ -220,13 +222,25 @@ priv fn tabs_for(tile: bool, state: bool) -> Vec<hero.Item> {
 
 priv fn questions(tile: bool) -> Vec<hero.Item> {
     if tile {
-        [detail("about", "What is BloodHeroUI?", "A native component library for Blood and pkg/ui."),
-         detail("theme", "Does it support dark mode?", "Yes. Every token has a light and dark value."),
-         detail("targets", "Where does it run?", "macOS, Windows, Linux and the web.")]
+        [hero.Item { key: "about", label: "What is BloodHeroUI?", detail: "A native component library for Blood and pkg/ui.", icon: .Some(.ShoppingBag) },
+         hero.Item { key: "theme", label: "Does it support dark mode?", detail: "Yes. Every token has a light and dark value.", icon: .Some(.CreditCard) },
+         hero.Item { key: "targets", label: "Where does it run?", detail: "macOS, Windows, Linux and the web.", icon: .Some(.Truck) }]
     } else {
-        [detail("about", "How do native themes work?", "One token set supplies BloodHeroUI and the ui.tokens palette."),
-         detail("theme", "What keyboard controls are available?", "Tab moves between actions. Arrow keys move through choices. Escape closes an overlay."),
-         detail("targets", "How are theme changes applied?", "Resolve a new ThemeDocument in the app model and redraw the same controls.")]
+        [hero.Item { key: "about", label: "How do native themes work?", detail: "One token set supplies BloodHeroUI and the ui.tokens palette.", icon: .Some(.ShieldCheck) },
+         hero.Item { key: "theme", label: "What keyboard controls are available?", detail: "Tab moves between actions. Arrow keys move through choices. Escape closes an overlay.", icon: .Some(.FileText) },
+         hero.Item { key: "targets", label: "How are theme changes applied?", detail: "Resolve a new ThemeDocument in the app model and redraw the same controls.", icon: .Some(.RotateCcw) }]
+    }
+}
+
+priv fn group_questions(tile: bool) -> Vec<hero.Item> {
+    if tile {
+        [detail("about", "Shipping and delivery", "Orders ship within 2 business days with live tracking."),
+         detail("theme", "Returns and refunds", "Unopened items can be returned within 30 days for a full refund."),
+         detail("targets", "Warranty coverage", "Hardware accessories include a two-year limited warranty.")]
+    } else {
+        [detail("about", "Single-expansion coordination", "DisclosureGroup collapses the previous panel automatically when a sibling opens."),
+         detail("theme", "Roving arrow focus", "Use Up, Down, Home and End to jump between triggers without leaving the keyboard."),
+         detail("targets", "Nested content sizing", "Each panel measures wrapped detail copy and animates height with a spring.")]
     }
 }
 
@@ -282,18 +296,22 @@ priv fn initialize_skin(name: str, dark: bool, preset: hero.theme.Preset) -> Mod
         page: if tile { 1 } else { 3 }
         tabs: tabs_for(tile, state)
         plans: [detail("starter", if tile { "Free" } else { "Starter" }, if tile { "Includes 100 messages per month" } else { "Quarterly stable builds" }),
-            detail("pro", "Pro", if tile { "Includes 200 messages per month" } else { "Monthly release builds" }), row("enterprise", "Enterprise")]
-        modules: if tile { [detail("email", "Email", "Product news and offers"), row("text", "SMS"), row("push", "Push")] }
-            else { [row("email", "hero.core"), row("text", "hero.theme"), row("push", "hero")] }
+            detail("pro", "Pro", if tile { "Includes 200 messages per month" } else { "Monthly release builds" }),
+            detail("enterprise", "Enterprise", if tile { "Unlimited messages and priority support" } else { "Custom SLAs and dedicated support" })]
+        modules: if tile { [detail("email", "Email", "Product news and offers"), detail("text", "SMS", "Time-sensitive alerts"), detail("push", "Push", "Instant desktop notifications")] }
+            else { [detail("email", "hero.core", "Color math, dates, selection and validation"), detail("text", "hero.theme", "OKLCH tokens, presets and Lucide icons"), detail("push", "hero", "74 accessible native UI components")] }
         switches: [detail("alerts", "Email alerts", "Release notes and summaries"), detail("security", "Security notices", "Sign-in and key changes"), detail("digest", "Weekly digest", "One recap every Monday")]
         toggle_items: [hero.Item { key: "bold", label: "Bold", icon: .Some(.Bold) }, hero.Item { key: "italic", label: "Italic", icon: .Some(.Italic) }, hero.Item { key: "underline", label: "Underline", icon: .Some(.Underline) }]
         crumbs: if tile { [hero.Item { key: "home", label: "Home", icon: .Some(.House) }, row("components", "Components"), row("current", "Breadcrumbs")] }
             else { [hero.Item { key: "home", label: "Home", icon: .Some(.House) }, row("packages", "Packages"), row("components", "Components"), row("current", "Tabs")] }
-        tags: [row("design", "Design"), row("engineering", if tile { "Engineering" } else { "Blood" }), row("product", if tile { "Product" } else { "Desktop" }), row("research", if tile { "Research" } else { "A11y" })]
-        questions: questions(tile), checked: hero.core.SelectedKeys.from_keys(["email"], .Multiple)
+        tags: [hero.Item { key: "news", label: "News", icon: .Some(.Rss) },
+            hero.Item { key: "travel", label: "Travel", icon: .Some(.Compass) },
+            hero.Item { key: "gaming", label: "Gaming", icon: .Some(.Zap) },
+            hero.Item { key: "shopping", label: "Shopping", icon: .Some(.ShoppingBag) }]
+        questions: questions(tile), group_questions: group_questions(tile), checked: hero.core.SelectedKeys.from_keys(["email"], .Multiple)
         switched: hero.core.SelectedKeys.from_keys(["security"], .Multiple)
         toggled: hero.core.SelectedKeys.from_keys(["bold"], .Multiple)
-        tagged: hero.core.SelectedKeys.from_keys(["design"], .Multiple), expanded: hero.core.SelectedKeys.from_keys(["about"], .Multiple)
+        tagged: hero.core.SelectedKeys.from_keys(["news"], .Single), expanded: hero.core.SelectedKeys.from_keys(["about"], .Multiple)
         group_expanded: hero.core.SelectedKeys.from_keys(["about"], .Multiple)
         names: ["Ada Lovelace", "Grace Hopper", "Alan Turing", "Linus Torvalds", "Margaret Hamilton", "Ken Thompson", "Don Knuth"]
         name: if tile { "" } else { "Ada Lovelace" }, email: if tile { "" } else { "ada@example.com" }
@@ -310,7 +328,7 @@ priv fn initialize_skin(name: str, dark: bool, preset: hero.theme.Preset) -> Mod
         menu: starter_picker(slug, !tile, branded), command: actions(tile), popup,
         layer: hero.OverlayState { open: popup != .None && popup != .Palette && popup != .Menu && popup != .Hover }
         hover_card: if popup == .Hover { hero.HoverCardState.pinned() } else { hero.HoverCardState.new() }
-        palette: [hero.core.PickerColor.from_linear(hero.core.rgba32(bits)) for bits in [0x0085f5ffu32, 0x17c964ff, 0xf5a524ff, 0xf31260ff, 0x7828c8ff, 0x0e8aaaff, 0x71717aff, 0x18181bff]]
+        palette: [hero.core.PickerColor.from_linear(hero.core.rgba32(bits)) for bits in [0x0085f5ffu32, 0x17c964ff, 0xf5a524ff, 0xf31260ff, 0x7828c8ff, 0x0e8aaaff, 0x71717aff]]
         color: hero.ColorPickerState { value: start_color() }, nav: hero.core.CalendarNavState { focused: start, first: .Sun }, today: start
         date: hero.DatePickerState.single(selected), dates: hero.DatePickerState.between(span)
         time: hero.core.TimeFieldState { value: hero.core.TimeValue { hour: 9, minute: 30 }, segment: .Hour }
@@ -323,8 +341,7 @@ priv fn initialize_skin(name: str, dark: bool, preset: hero.theme.Preset) -> Mod
     result.flags[1] = true
     result.flags[2] = false
     result.flags[12] = mode == .Focused
-    if tile { result.radio = 0
-        result.checked.clear() }
+    if tile { result.checked.clear() }
     if slug == "rangecalendar" || (mode == .Shell && name == "dates") {
         result.range.value = .Some(hero.core.DateRange.between(start, date(2026, 9, 12)))
     }

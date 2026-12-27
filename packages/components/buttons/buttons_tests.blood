@@ -15,6 +15,8 @@ priv struct ButtonsTestApp {
     disc_open: bool = false
     disc_plain: bool = false
     acc_keys: hero.core.SelectedKeys = hero.core.SelectedKeys.new()
+    accf_keys: hero.core.SelectedKeys = hero.core.SelectedKeys.new()
+    tab_active: u64 = 0
     tg_spec: ToggleButtonGroup = ToggleButtonGroup {}
     tg_items: Vec<Item> = [
         Item { key: "bold", label: "Bold", icon: .Some(.Bold) }
@@ -40,6 +42,14 @@ impl ui.App<ButtonsTestMsg> for ButtonsTestApp {
                 text(mut v, "body", "Inside details.", t, Text { width: .Fill })
             }
             accordion(mut v, "acc", s.dg_items.view_of(), s.acc_keys, t, Disclosure { width: 360.0 }) { i => .Acc { index: i } }
+            accordion_with_focus(mut v, "accf", s.dg_items.view_of(), s.accf_keys, t, Disclosure { width: 360.0 }) { e => .DGroup { event: e } }
+            button_group(mut v, "bg_vert", .Vertical) { mut v =>
+                button(mut v, "in", "Zoom In", t, Button { variant: .Outline, icon: .Some(.ZoomIn), edge: .Top }, .Noop)
+                button(mut v, "out", "Zoom Out", t, Button { variant: .Outline, icon: .Some(.ZoomOut), edge: .Bottom }, .Noop)
+            }
+            chip(mut v, "chip", "default", t, Chip {})
+            tabs(mut v, "tabs_dis", s.dg_items.view_of(), s.tab_active, t, Tabs { disabled: true }) { _ => .Noop }
+            tabs(mut v, "tabs_live", s.dg_items.view_of(), s.tab_active, t, Tabs {}) { _ => .Noop }
             toggle_button_group(mut v, "tg", s.tg_items.view_of(), s.tg_keys, t, s.tg_spec) { e => .Group { event: e } }
             disclosure_group(mut v, "dg", s.dg_items.view_of(), s.dg_keys, t, s.dg_spec) { e => .DGroup { event: e } }
             let crumbs: [Item; 3] = [
@@ -257,4 +267,65 @@ test "disclosure group coordinates single/multiple expansion, keyboard roving an
     assert h.click("root/dg/#1/section/header/trigger")
     let _ = h.frame(8333333)
     assert !h.model.dg_keys.contains("b")
+}
+
+test "vertical outline button_group equalizes width and collapses doubled seam; accordion_with_focus roves; dark tabs, chip and Navigation.focus" {
+    let dt = hero.theme.Theme.dark()
+    let h = open_buttons(ButtonsTestApp { theme: dt.clone() })
+
+    // Vertical Outline ButtonGroup: equal widths, single outer 1px border, zero inner button borders, 1px separator on #2.
+    let .Some(r_in) = h.find("root/bg_vert/in") else { assert false
+        return }
+    let .Some(r_out) = h.find("root/bg_vert/out") else { assert false
+        return }
+    assert (r_in.w - r_out.w).abs() < 0.01
+    if style_at(h, "root/bg_vert") is .Some(gs) {
+        assert gs.border_w == dt.border_width
+        assert gs.border == .Some(ink(dt.border))
+    } else { assert false }
+    if style_at(h, "root/bg_vert/in/action") is .Some(si) { assert si.border_w == 0.0 } else { assert false }
+    if style_at(h, "root/bg_vert/out/action") is .Some(so) { assert so.border_w == 0.0 } else { assert false }
+    assert h.find("root/bg_vert/in/sep/line").is_none()
+    if h.find("root/bg_vert/out/sep/line") is .Some(sep) {
+        assert (sep.h - dt.border_width).abs() < 0.01
+        assert (sep.w - r_out.w).abs() < 0.01
+    } else { assert false }
+
+    // Chip centers label text so fallback glyph advance differences split symmetrically.
+    if style_at(h, "root/chip/label") is .Some(cl) {
+        assert cl.text_align == .Some(.Center)
+    } else { assert false }
+
+    // Dark active Tabs segment is matte with no bright border; disabled item inside disabled tablist is not double-dimmed.
+    if style_at(h, "root/tabs_live/indicator/marker") is .Some(ms) {
+        assert ms.bg == .Some(ink(dt.segment))
+        assert ms.border_w == 0.0
+    } else { assert false }
+    if style_at(h, "root/tabs_dis/items/#1") is .Some(ts) {
+        assert ts.opacity == 1.0
+    } else { assert false }
+
+    // Accordion_with_focus roves Down/Up/Home/End skipping disabled #1.
+    h.input(.Focus(hero.scene.id("root/accf/#0/section/header/trigger")))
+    h.key(.Down)
+    let _ = h.frame(8333333)
+    assert h.scene.focused() == hero.scene.id("root/accf/#2/section/header/trigger")
+    h.key(.Up)
+    let _ = h.frame(8333333)
+    assert h.scene.focused() == hero.scene.id("root/accf/#0/section/header/trigger")
+    h.key(.End)
+    let _ = h.frame(8333333)
+    assert h.scene.focused() == hero.scene.id("root/accf/#2/section/header/trigger")
+    h.key(.Home)
+    let _ = h.frame(8333333)
+    assert h.scene.focused() == hero.scene.id("root/accf/#0/section/header/trigger")
+
+    // Navigation.focus respects from_key: false so pointer clicks never trigger U1 keyboard focus rings.
+    let target = hero.scene.id("root/tabs_live/items/#2")
+    let cmds_click = ui.Cmds.new<ButtonsTestMsg>()
+    assert (Navigation { index: 2, target, from_key: false }).focus(mut cmds_click) == 2
+    assert cmds_click.len() == 0
+    let cmds_key = ui.Cmds.new<ButtonsTestMsg>()
+    assert (Navigation { index: 2, target, from_key: true }).focus(mut cmds_key) == 2
+    assert cmds_key.len() == 1
 }

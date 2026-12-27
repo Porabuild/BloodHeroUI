@@ -8,11 +8,13 @@ pub struct Navigation {
     pub index: u64
     /// Control ID in the current view hierarchy.
     pub target: ui.Id
+    /// Request keyboard focus on the target when true. Pointer clicks leave this false.
+    pub from_key: bool = true
 }
 
-/// Move focus to the chosen control and return the index to store in the model.
+/// Move focus to the chosen control on keyboard navigation and return the index to store in the model.
 pub fn Navigation.focus<Msg>(n: Navigation, mut cmds: ui.Cmds<Msg>) -> u64 {
-    cmds.focus(n.target)
+    if n.from_key { cmds.focus(n.target) }
     n.index
 }
 
@@ -35,9 +37,9 @@ pub fn next_enabled(items: [Item], current: u64, key: ui.KeyIn) -> Option<u64> {
     .None
 }
 
-priv fn navigation_target(parent: ui.Id, index: u64, choice: bool) -> Navigation {
+priv fn navigation_target(parent: ui.Id, index: u64, choice: bool, from_key: bool) -> Navigation {
     let row = parent.index(index)
-    Navigation { index, target: if choice { row.child("control").child("action") } else { row } }
+    Navigation { index, target: if choice { row.child("control").child("action") } else { row }, from_key }
 }
 
 priv fn rove<Msg>(mut v: ui.View<Msg>, parent: ui.Id, items: [Item], index: u64, choice: bool, send: (Navigation) -> Msg) {
@@ -46,7 +48,7 @@ priv fn rove<Msg>(mut v: ui.View<Msg>, parent: ui.Id, items: [Item], index: u64,
         if event.kind is .Key { key, .. } {
             let arrow = if rtl && key == .Left { ui.KeyIn.Right } else if rtl && key == .Right { ui.KeyIn.Left } else { key }
             if next_enabled(items, index, arrow) is .Some(i) {
-                return .Send(send(navigation_target(parent, i, choice)))
+                return .Send(send(navigation_target(parent, i, choice, true)))
             }
         }
         .Pass
@@ -136,7 +138,7 @@ pub fn tabs<Msg>(mut v: ui.View<Msg>, key: str, items: [Item], active: u64, t: h
     v.stack(key, ui.Box { w: .Fixed(w), h: .Fixed(height), pad: ui.Insets.all(inset), style: v.style(bar) }) { mut v =>
         let offset = v.spring("offset", lead, ui.motion.SWIFT)
         let length = v.spring("length", target, ui.motion.SWIFT)
-        let segment = if spec.secondary { rounded(t.accent) } else { elevated(t, t.segment, seg_radius, false) }
+        let segment = if spec.secondary { rounded(t.accent) } else if t.is_dark() { solid(t.segment, seg_radius) } else { elevated(t, t.segment, seg_radius, false) }
         if spec.secondary {
             axis(mut v, "baseline", vertical, ui.Box { h: .Fill, align: line_align }) { mut v =>
                 v.decorative()
@@ -164,7 +166,7 @@ pub fn tabs<Msg>(mut v: ui.View<Msg>, key: str, items: [Item], active: u64, t: h
                 let item = items[i]
                 let disabled = spec.disabled || item.disabled
                 let item_width = if vertical { cross } else if i < 16 { widths[i] } else { tab_width(mut v, item.label, face, spec) }
-                let item_style = if item.disabled { dim }
+                let item_style = if !spec.disabled && item.disabled { dim }
                     else if spec.disabled { v.style(active_style) }
                     else if i == selected { v.style(active_style.with_focus_for(parent.index(i))) }
                     else { v.style(rest.with_focus_for(parent.index(i))) }
@@ -172,7 +174,7 @@ pub fn tabs<Msg>(mut v: ui.View<Msg>, key: str, items: [Item], active: u64, t: h
                     v.text("label", item.label, if i == selected { chosen } else { normal })
                 }
                 if !disabled {
-                    v.on_click(send(navigation_target(parent, i, false)))
+                    v.on_click(send(navigation_target(parent, i, false, false)))
                     rove(mut v, parent, items, i, false, send)
                 }
                 v.describe(ui.SELECTABLE | disabled_flag(disabled) | (if i == selected { ui.SELECTED } else { 0u8 }), item.label)

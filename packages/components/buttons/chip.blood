@@ -33,8 +33,8 @@ pub fn chip<Msg>(mut v: ui.View<Msg>, key: str, label: str, t: hero.theme.Theme,
     let font_size: f32 = if spec.size == .Lg { t.font_sm } else { t.font_xs }
     let icon_side: f32 = if spec.size == .Sm { 12.0 } else { 14.0 }
     let st = ui.Style { opacity: opacity(t, spec.disabled), ..rounded(for_blend(bg, t.surface)) }
-    let text_style = v.style(cap_label_style(fg, font_size, ui.FACE_MEDIUM))
-    v.row(key, ui.Box { w: .Hug, h: .Fixed(height), align: .Center, gap: 2.0, pad: ui.Insets.xy(pad_x, 0.0), style: v.style(st) }) { mut v =>
+    let text_style = v.style(ui.Style { text_align: .Some(.Center), ..cap_label_style(fg, font_size, ui.FACE_MEDIUM) })
+    v.row(key, ui.Box { w: .Hug, h: .Fixed(height), align: .Center, justify: .Center, gap: 2.0, pad: ui.Insets.xy(pad_x, 0.0), style: v.style(st) }) { mut v =>
         if spec.icon is .Some(icon) { hero_icon(mut v, "icon", icon, icon_side, fg, "") }
         v.text("label", label, text_style)
     }

@@ -182,8 +182,16 @@ priv fn accordion_radii(index: u64, count: u64, expanded: bool, card_radius: f32
     .Some(ui.CornerRadii {})
 }
 
-/// A set of disclosures. The supplied selection supports single or multiple expansion.
-pub fn accordion<Msg: std.Storable>(mut v: ui.View<Msg>, key: str, items: [Item], expanded: hero.core.SelectedKeys, t: hero.theme.Theme, spec: Disclosure, send: (u64) -> Msg) {
+priv fn accordion_inner<Msg: std.Storable>(
+    mut v: ui.View<Msg>,
+    key: str,
+    items: [Item],
+    expanded: hero.core.SelectedKeys,
+    t: hero.theme.Theme,
+    spec: Disclosure,
+    allow_focus: bool,
+    send: (DisclosureGroupEvent) -> Msg,
+) {
     let detail_face = font(t.font_sm, ui.FACE_REGULAR)
     let box_w = if spec.width > 0.0 { spec.width } else { std.f32.min(v.width(), 360.0) }
     let avail = std.f32.max(120.0, box_w - 32.0) * 0.88
@@ -195,6 +203,7 @@ pub fn accordion<Msg: std.Storable>(mut v: ui.View<Msg>, key: str, items: [Item]
     let sep_color = if spec.plain { t.separator } else { for_blend(hero.core.soft_mix(t.surface_foreground, 0.06), t.surface) }
     let sep_pad: f32 = if spec.plain { 0.0 } else { 4.0 }
     v.col(key, ui.Box { pad: ui.Insets.xy(12.0, 4.0), style: v.style(container) }) { mut v =>
+        let parent = v.scope_id()
         let border = v.style(solid(sep_color, 0.0))
         let detail = v.style(label_style(t.muted, t.font_sm, ui.FACE_REGULAR))
         for i in 0..items.len() {
@@ -211,12 +220,39 @@ pub fn accordion<Msg: std.Storable>(mut v: ui.View<Msg>, key: str, items: [Item]
                     }
                 }
                 let row = Disclosure { height: row_h, disabled: spec.disabled || item.disabled, ..spec }
-                disclosure_inner(mut v, "section", item.label, item.icon, is_expanded, true, false, surface_card, row_radii, t, row, send(i), { mut _v => () }) { mut v =>
+                disclosure_inner(mut v, "section", item.label, item.icon, is_expanded, true, false, surface_card, row_radii, t, row, send(.Toggle { index: i }), { mut v =>
+                    if allow_focus {
+                        rove_axis(mut v, parent, items, i, true, disclosure_trigger_id) { nav => send(.Focus { nav }) }
+                    }
+                }) { mut v =>
                     v.text_box("detail", item.detail, .Fill, .Hug, detail)
                 }
             }
         }
     }
+}
+
+/// A set of disclosures. The supplied selection supports single or multiple expansion.
+pub fn accordion<Msg: std.Storable>(mut v: ui.View<Msg>, key: str, items: [Item], expanded: hero.core.SelectedKeys, t: hero.theme.Theme, spec: Disclosure, send: (u64) -> Msg) {
+    accordion_inner(mut v, key, items, expanded, t, spec, false) { event =>
+        match event {
+            .Toggle { index } => send(index)
+            .Focus { .. } => send(0)
+        }
+    }
+}
+
+/// A set of disclosures with ArrowDown/ArrowUp/Home/End roving focus matching DisclosureGroup.
+pub fn accordion_with_focus<Msg: std.Storable>(
+    mut v: ui.View<Msg>,
+    key: str,
+    items: [Item],
+    expanded: hero.core.SelectedKeys,
+    t: hero.theme.Theme,
+    spec: Disclosure,
+    send: (DisclosureGroupEvent) -> Msg,
+) {
+    accordion_inner(mut v, key, items, expanded, t, spec, true, send)
 }
 
 /// Coordinated group of disclosures matching HeroUI 3.2.9 DisclosureGroup.

@@ -103,7 +103,7 @@ priv fn input_style(t: hero.theme.Theme, spec: Input) -> ui.Style {
         pressed_bg: .Some(ink(rest_bg)), border: .Some(ink(edge))
         border_w
         hover_border: if spec.disabled { .None } else { .Some(ink(if spec.invalid { t.danger } else if focused { t.focus } else { hover_edge })) }
-        pressed_border: if spec.disabled { .None } else { .Some(ink(if spec.invalid { t.danger } else { t.focus })) }
+        pressed_border: if spec.disabled { .None } else { .Some(ink(if spec.invalid { t.danger } else if focused { t.focus } else { for_blend(t.field_edge(true), rest_bg) })) }
         pad: ui.Insets { left: if spec.icon.is_some() { 36.0 } else { 12.0 }, right: if spec.clearable { 32.0 } else { 12.0 } }
         radius: t.field_radius, opacity: opacity(t, spec.disabled)
         shadow_alpha: drop.opacity, shadow_blur: drop.blur, shadow_dy: drop.y
@@ -116,9 +116,9 @@ priv fn tinted_placeholder(style: ui.Style) -> ui.Color {
     c.with_alpha(0.65)
 }
 
-priv fn field_leaf_ex<Msg>(mut v: ui.View<Msg>, key: str, hint: str, value: str, style: ui.Style, spec: Input, focus_for: ui.Id, placeholder: ui.Color, send: (move str) -> Msg) {
+priv fn field_leaf_ex<Msg>(mut v: ui.View<Msg>, key: str, hint: str, value: str, style: ui.Style, spec: Input, _focus_for: ui.Id, placeholder: ui.Color, send: (move str) -> Msg) {
     let h = control_height(spec.size)
-    let control = ui.Style { focus_for, color: if value.is_empty() { .Some(placeholder) } else { style.color }, ..style }
+    let control = ui.Style { focus_for: ui.Id.none(), color: if value.is_empty() { .Some(placeholder) } else { style.color }, ..style }
     v.field(key, hint, value, ui.FieldSpec { w: spec.width, h: .Fixed(h), style: v.style(control) }, send)
     if spec.disabled || spec.invalid { v.describe(field_flags(spec.disabled, spec.invalid), value) }
 }
@@ -143,19 +143,39 @@ priv fn field_clear_button<Msg>(mut v: ui.View<Msg>, key: str, t: hero.theme.The
 /// Native text input with IME, undo, selection and clipboard support from ui.View.field.
 pub fn input<Msg>(mut v: ui.View<Msg>, key: str, hint: str, value: str, t: hero.theme.Theme, spec: Input, send: (move str) -> Msg) {
     let h = control_height(spec.size)
+    let show_clear = spec.clearable && !spec.disabled && !value.is_empty()
+    let base = input_style(t, spec)
+    let tint = opacity(t, spec.disabled)
+    if show_clear {
+        // Keep the editable field and trailing clear button disjoint so clicks on X never hit the input.
+        let frame_style = ui.Style { pad: ui.Insets.all(0.0), ..base }
+        let edit_style = ui.Style {
+            font: base.font, color: base.color, caret_ink: base.caret_ink, bg: .Some(ui.Color.clear())
+            pad: ui.Insets { left: if spec.icon.is_some() { 0.0 } else { 12.0 }, right: 0.0 }
+        }
+        v.row(key, ui.Box { w: spec.width, h: .Fixed(h), align: .Center, style: v.style(frame_style) }) { mut v =>
+            if spec.icon is .Some(icon) {
+                v.row("leading", ui.Box { w: .Fixed(36.0), h: .Fill, align: .Center, justify: .Center }) { mut v =>
+                    v.decorative()
+                    let icon_ink = hero.core.soft_mix(if icon == .Search { t.field_placeholder } else { t.muted }, tint)
+                    hero_icon(mut v, "icon", icon, 16.0, icon_ink, "")
+                }
+            }
+            field_leaf_ex(mut v, "edit", hint, value, edit_style, Input { width: .Fill, ..spec }, ui.Id.none(), ink(t.field_placeholder), send)
+            v.on_key(.Escape, ui.Mods {}, send(""))
+            v.row("trailing", ui.Box { w: .Fixed(32.0), h: .Fill, justify: .End, align: .Center, pad: ui.Insets { right: 8.0 } }) { mut v =>
+                field_clear_button(mut v, "clear", t, send(""))
+            }
+        }
+        return
+    }
     v.stack(key, ui.Box { w: spec.width, h: .Fixed(h) }) { mut v =>
-        let target = v.scope_id().child("edit")
-        field_leaf_ex(mut v, "edit", hint, value, input_style(t, spec), Input { width: .Fill, ..spec }, target, ink(t.field_placeholder), send)
-        if spec.clearable && !spec.disabled && !value.is_empty() { v.on_key(.Escape, ui.Mods {}, send("")) }
+        field_leaf_ex(mut v, "edit", hint, value, base, Input { width: .Fill, ..spec }, ui.Id.none(), ink(t.field_placeholder), send)
         if spec.icon is .Some(icon) {
             v.row("leading", ui.Box { w: .Fixed(36.0), h: .Fill, align: .Center, justify: .Center }) { mut v =>
                 v.decorative()
-                hero_icon(mut v, "icon", icon, 16.0, if icon == .Search { t.field_placeholder } else { t.muted }, "")
-            }
-        }
-        if spec.clearable && !spec.disabled && !value.is_empty() {
-            v.row("trailing", ui.Box { h: .Fill, justify: .End, align: .Center, pad: ui.Insets { right: 8.0 } }) { mut v =>
-                field_clear_button(mut v, "clear", t, send(""))
+                let icon_ink = hero.core.soft_mix(if icon == .Search { t.field_placeholder } else { t.muted }, tint)
+                hero_icon(mut v, "icon", icon, 16.0, icon_ink, "")
             }
         }
     }
@@ -177,8 +197,7 @@ pub struct Affixes {
 /// Prefix and suffix are distinct from the user-controlled text and its undo history.
 pub fn input_group<Msg>(mut v: ui.View<Msg>, key: str, hint: str, value: str, affixes: Affixes, t: hero.theme.Theme, spec: Input, send: (move str) -> Msg) {
     let base = input_style(t, spec)
-    let group_style = ui.Style { focus_for: v.scope_id().child(key).child("edit"), ..base }
-    v.row(key, ui.Box { w: spec.width, h: .Fixed(control_height(spec.size)), align: .Center, pad: ui.Insets.xy(12.0, 0.0), gap: 4.0, style: v.style(group_style) }) { mut v =>
+    v.row(key, ui.Box { w: spec.width, h: .Fixed(control_height(spec.size)), align: .Center, pad: ui.Insets.xy(12.0, 0.0), gap: 4.0, style: v.style(base) }) { mut v =>
         if !affixes.prefix.is_empty() { caption(mut v, "prefix", affixes.prefix, t.muted, t.font_sm, ui.FACE_REGULAR) }
         let style = ui.Style { color: .Some(ink(t.field_foreground)), font: base.font, bg: .Some(ui.Color.clear()), pad: ui.Insets.all(0.0) }
         field_leaf_ex(mut v, "edit", hint, value, style, Input { width: .Fill, ..spec }, ui.Id.none(), ink(t.field_placeholder), send)
@@ -194,7 +213,6 @@ pub fn input_otp_grouped<Msg>(mut v: ui.View<Msg>, key: str, value: str, digits:
     let w = 38.0 * count.to_f32() + 8.0 * (count - 1).to_f32() + 14.0 * seps.to_f32()
     let h = control_height(spec.size) + 4.0
     v.stack(key, ui.Box { w: .Fixed(w), h: .Fixed(h) }) { mut v =>
-        let action = v.scope_id().child("edit")
         let hidden = ui.Style { bg: .Some(ui.Color.clear()), color: .Some(ui.Color.clear()), caret_ink: .Some(ui.Color.clear()), pad: ui.Insets.all(0.0), direction: .LeftToRight }
         v.field("edit", "One-time code", value, ui.FieldSpec { w: .Fill, h: .Fill, style: v.style(hidden) }) { move raw =>
             let code = ""
@@ -214,9 +232,10 @@ pub fn input_otp_grouped<Msg>(mut v: ui.View<Msg>, key: str, value: str, digits:
             let base = ui.Style { pad: ui.Insets.all(0.0), ..input_style(t, slot_spec) }
             let active_base = if focused { ui.Style { pad: ui.Insets.all(0.0), ..input_style(t, spec) } } else { base }
             let slot = v.style(base)
-            let current = v.style(ui.Style { focus_for: action, ..active_base })
+            let current = v.style(active_base)
             let caret = v.style(ui.Style { bg: .Some(ink(t.field_placeholder)), corners: .Capsule })
-            let sep_style = v.style(ui.Style { bg: .Some(ink(t.separator)), corners: .Capsule, opacity: opacity(t, spec.disabled) })
+            let sep_color = if t.is_dark() { t.muted } else { t.separator }
+            let sep_style = v.style(ui.Style { bg: .Some(ink(sep_color)), corners: .Capsule, opacity: opacity(t, spec.disabled) })
             let active = std.num.min(value.len(), count - 1)
             for i in 0..count {
                 let has_digit = i < value.len() && value.byte(i) >= '0' && value.byte(i) <= '9'

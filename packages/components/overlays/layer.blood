@@ -26,6 +26,13 @@ pub fn OverlayState.dismiss<Msg>(mut s: OverlayState, mut cmds: ui.Cmds<Msg>) {
     if !id.is_none() { cmds.focus(id) }
 }
 
+/// Dismiss once without calling cmds.focus, avoiding U1 keyboard-focus rings on pointer closes.
+pub fn OverlayState.dismiss_quiet<Msg>(mut s: OverlayState, mut _cmds: ui.Cmds<Msg>) {
+    if !s.open { return }
+    s.open = false
+    s.trigger = ui.Id.none()
+}
+
 /// Edges from which a drawer can appear.
 @derive(Copy, Eq, Show, std.Name)
 pub enum DrawerSide { Left, Right, Top, Bottom }

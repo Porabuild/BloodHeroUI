@@ -73,6 +73,10 @@ export class TextLayout {
   previous = null
   size = 0
 
+  invalidate() {
+    this.previous = null
+  }
+
   layout(runs, width, height, scale) {
     if (this.width === width && this.height === height && this.scale === scale &&
         unchanged(this.previous, runs)) return false
@@ -196,6 +200,11 @@ export async function makeTextAtlas(device, format, paintRun) {
   const ink = canvas.getContext('2d')
   if (!ink) throw Error('System text canvas unavailable')
   const plan = new TextLayout()
+  const onFontsLoaded = () => {
+    plan.invalidate()
+  }
+  const fonts = typeof document !== 'undefined' ? document.fonts : null
+  fonts?.addEventListener?.('loadingdone', onFontsLoaded)
   let texture = null, group = null, buffer = null
   const prepare = (runs, width, height, scale) => {
     if (!plan.layout(runs, width, height, scale) || !plan.size) return
@@ -240,6 +249,7 @@ export async function makeTextAtlas(device, format, paintRun) {
     pass.draw(6, plan.counts[key], 0, plan.first[key])
   }
   function destroy() {
+    fonts?.removeEventListener?.('loadingdone', onFontsLoaded)
     texture?.destroy()
     buffer?.destroy()
     canvas.width = canvas.height = 0

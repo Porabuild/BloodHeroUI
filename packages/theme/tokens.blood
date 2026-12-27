@@ -271,7 +271,7 @@ pub fn ThemeDocument.resolve(d: ThemeDocument) -> Theme {
     let surface_tertiary: hero.core.RgbaColor = d.surface_tertiary ?? if dark { hero.core.oklch(0.2721, 0.0024, 247.91) } else { hero.core.oklch(0.9373, 0.0013, 286.37) }
     let overlay: hero.core.RgbaColor = d.overlay ?? surface
     let overlay_foreground: hero.core.RgbaColor = d.overlay_foreground ?? foreground
-    let overlay_hairline: hero.core.RgbaColor = d.overlay_hairline ?? hero.core.with_alpha(white, if dark { 0.3 } else { 0.0 })
+    let overlay_hairline: hero.core.RgbaColor = d.overlay_hairline ?? hero.core.with_alpha(white, if dark { 0.10 } else { 0.0 })
     let segment: hero.core.RgbaColor = d.segment ?? if dark { hero.core.oklch(0.3964, 0.01, 285.93) } else { white }
     let segment_foreground: hero.core.RgbaColor = d.segment_foreground ?? foreground
     let default: hero.core.RgbaColor = d.default ?? if dark { hero.core.oklch(0.274, 0.006, 286.033) } else { hero.core.oklch(0.94, 0.001, 286.375) }
@@ -364,7 +364,7 @@ pub fn ThemeDocument.from_theme(t: Theme) -> ThemeDocument {
     if t.surface_tertiary != (if dark { hero.core.oklch(0.2721, 0.0024, 247.91) } else { hero.core.oklch(0.9373, 0.0013, 286.37) }) { d.surface_tertiary = .Some(t.surface_tertiary) }
     if t.overlay != (surface) { d.overlay = .Some(t.overlay) }
     if t.overlay_foreground != (foreground) { d.overlay_foreground = .Some(t.overlay_foreground) }
-    if t.overlay_hairline != (hero.core.with_alpha(white, if dark { 0.3 } else { 0.0 })) { d.overlay_hairline = .Some(t.overlay_hairline) }
+    if t.overlay_hairline != (hero.core.with_alpha(white, if dark { 0.10 } else { 0.0 })) { d.overlay_hairline = .Some(t.overlay_hairline) }
     if t.segment != (if dark { hero.core.oklch(0.3964, 0.01, 285.93) } else { white }) { d.segment = .Some(t.segment) }
     if t.segment_foreground != (foreground) { d.segment_foreground = .Some(t.segment_foreground) }
     if t.default != (if dark { hero.core.oklch(0.274, 0.006, 286.033) } else { hero.core.oklch(0.94, 0.001, 286.375) }) { d.default = .Some(t.default) }

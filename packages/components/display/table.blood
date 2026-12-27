@@ -18,7 +18,10 @@ priv struct StatusStyles {
 }
 
 priv fn status_styles<Msg>(mut v: ui.View<Msg>, role: hero.core.Color, t: hero.theme.Theme) -> StatusStyles {
-    let fill = for_blend(t.soft(role, false), t.surface)
+    // Composite status badges opaquely against t.surface so selected row tints never bleed through.
+    let soft = t.soft(role, false)
+    let mixed = ink(t.surface).over_srgb(ink(soft), soft.a)
+    let fill = hero.core.RgbaColor { r: mixed.r, g: mixed.g, b: mixed.b, a: 1.0 }
     StatusStyles {
         fill: v.style(rounded(fill))
         label: v.style(cap_label_style(t.soft_foreground(role), t.font_xs, ui.FACE_MEDIUM))
@@ -35,7 +38,7 @@ priv fn status_index(role: hero.core.Color) -> u64 {
     match role { .Default => 0, .Accent => 1, .Success => 2, .Warning => 3, .Danger => 4 }
 }
 
-priv fn table_cells<Msg>(mut v: ui.View<Msg>, row: Item, styles: RowStyles, columns: [TableColumn], badges: [StatusStyles; 5]) {
+priv fn table_cells<Msg>(mut v: ui.View<Msg>, row: Item, styles: RowStyles, columns: [TableColumn], badges: [StatusStyles; 5], picked: bool) {
     for j in 0..columns.len() {
         v.col_ix(j, ui.Box { w: columns[j].width, pad: ui.Insets.xy(12.0, 0.0) }) { mut v =>
             if row.status is .Some(role) && j + 1 == columns.len() {
@@ -44,7 +47,8 @@ priv fn table_cells<Msg>(mut v: ui.View<Msg>, row: Item, styles: RowStyles, colu
                     v.text("value", cell(row, j), badge.label)
                 }
             } else {
-                v.text_box("value", cell(row, j), .Fill, .Hug, if j == 0 { styles.title } else { styles.detail })
+                let cell_style = if j == 0 { styles.title } else if picked && !row.danger { styles.selected_detail } else { styles.detail }
+                v.text_box("value", cell(row, j), .Fill, .Hug, cell_style)
             }
         }
     }
