@@ -19,6 +19,36 @@ priv fn demo_alert(s: Model, mut v: ui.View<Msg>) {
     }
 }
 
+priv fn demo_empty_state(s: Model, mut v: ui.View<Msg>) {
+    let t = s.theme
+    if is_tile(s) {
+        v.col("empty", stack(340.0, 0.0)) { mut v =>
+            let spec = hero.EmptyState {
+                title: "No results found"
+                description: "Try adjusting your search or filter criteria."
+                icon: .Some(.Inbox)
+            }
+            hero.empty_state(mut v, "state", t, spec) { mut v =>
+                hero.button(mut v, "clear", "Clear filters", t, hero.Button { variant: .Secondary, size: .Sm }, .Click("Clear filters"))
+            }
+        }
+        return
+    }
+    v.col("empty", stack(440.0, 0.0)) { mut v =>
+        let spec = hero.EmptyState {
+            title: "No projects yet"
+            description: "Create your first BloodHeroUI workspace to start tracking components and themes."
+            icon: .Some(.FolderOpen)
+            surface: .Secondary
+        }
+        hero.empty_state(mut v, "state", t, spec) { mut v =>
+            hero.button(mut v, "create", "Create project", t, hero.Button { icon: .Some(.Plus), size: .Sm }, .Click("Create project"))
+            hero.button(mut v, "docs", "Browse docs", t, hero.Button { variant: .Tertiary, size: .Sm }, .Click("Browse docs"))
+        }
+        if focused(s) { feedback(s, mut v) }
+    }
+}
+
 priv fn demo_avatar(s: Model, mut v: ui.View<Msg>) {
     if is_tile(s) { hero.avatar(mut v, "avatar", "Jane Doe", s.theme, hero.Avatar {})
         return }

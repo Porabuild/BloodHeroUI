@@ -129,7 +129,7 @@ priv fn sidebar(s: Model, mut v: ui.View<Msg>) {
             let mode_name = if t.is_dark() { "Dark" } else { "Light" }
             v.col("footer", ui.Box { gap: 2.0, pad: ui.Insets { top: 4.0 } }) { mut v =>
                 hero.text(mut v, "theme", "${preset_name(t.preset)} · $mode_name", t, hero.Text { face: ui.FACE_SEMIBOLD, size: 12.0, line_height: 16.0 })
-                hero.text(mut v, "version", "v0.1.2 · Blood 0.0.23", t, hero.Text { muted: true, size: 11.0, line_height: 15.0 })
+                hero.text(mut v, "version", "v0.1.3 · Blood 0.0.23", t, hero.Text { muted: true, size: 11.0, line_height: 15.0 })
             }
         }
     }

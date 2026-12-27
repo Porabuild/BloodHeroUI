@@ -105,9 +105,9 @@ test "switch and tab retargets preserve position under rapid reversals" {
 test "modal drawer and disclosure reflow draw moving frames without warmed heap activity" {
     for hz in [60u64, 120] {
         let delta = 1000000000 / hz
-        for name in ["focused:modal", "focused:drawer", "focused:accordion", "focused:disclosure", "focused:popover"] {
+        for name in ["focused:modal", "focused:drawer", "focused:accordion", "focused:disclosure", "focused:disclosuregroup", "focused:popover"] {
             let h = stage(name, false)
-            let panel = name != "focused:accordion" && name != "focused:disclosure"
+            let panel = name != "focused:accordion" && name != "focused:disclosure" && name != "focused:disclosuregroup"
             h.key(.Tab)
             let target = h.scene.focused()
             assert !target.is_none()

@@ -26,6 +26,7 @@ if (!standalone && /^[a-f0-9]{32}$/.test(channel)) {
   parent.postMessage({ type: "bloodheroui:connect", channel }, location.origin, [port2])
 }
 const send = (type, options = {}) => {
+  if (tornDown) return
   const data = { type: "bloodheroui:" + type, ...options }
   if (target) target.postMessage(data)
   else if (!standalone) parent.postMessage(data, location.origin)
@@ -166,13 +167,20 @@ const onMotion = () => apply({ reduced: motion.matches })
 motion.addEventListener("change", onMotion)
 themeButton.onclick = () => apply({ dark: !dark })
 window.addEventListener("message",message)
+let tornDown = false
 window.addEventListener("pagehide",e => {
   if (e.persisted) return
+  tornDown = true
   observer.disconnect()
   motion.removeEventListener("change",onMotion)
   window.removeEventListener("message",message)
-  target?.close()
+  if (target) {
+    target.onmessage = null
+    target.close()
+    target = null
+  }
   host?.()
+  host = undefined
 })
 try {
   // Rasterize the first text atlas only after the actual UI face is ready.
@@ -183,37 +191,46 @@ try {
   } catch {
     root.dataset.font = 'system'
   }
-  const initial = {scene,dark,reduced:motion.matches,accent}
-  for (const k of ["disabled","pending","invalid","vibrant"]) {
-    if (search.get(k) === "1") initial[k] = true
+  if (tornDown) {
+    // Page tore down while waiting for fonts; avoid starting the Wasm host.
+  } else {
+    const initial = {scene,dark,reduced:motion.matches,accent}
+    for (const k of ["disabled","pending","invalid","vibrant"]) {
+      if (search.get(k) === "1") initial[k] = true
+    }
+    for (const k of ["l","c","h","radius","borderWidth"]) {
+      if (search.has(k) && Number.isFinite(Number(search.get(k)))) initial[k] = Number(search.get(k))
+    }
+    host = await start({
+      initial, captureScroll: !embedded || !scene.includes(":"),
+      onFrame(frame, renderer) {
+        if (tornDown) return
+        const state = frame.wakeup.kind === "now" ? "moving" : frame.wakeup.kind === "at" ? "scheduled" : "rest"
+        if (root.dataset.motion !== state) root.dataset.motion = state
+        describe(frame)
+        if (frame.focusRGB !== focusRGB) {
+          focusRGB = frame.focusRGB
+          root.style.setProperty("--accent", "#" + focusRGB.toString(16).padStart(6,"0"))
+        }
+        const selectedAccent = presetIds[frame.preset]
+        if (selectedAccent && selectedAccent !== accent) {
+          accent = selectedAccent
+          appearance(dark)
+          if (!applying && ready) send("accent-changed", {accent})
+        }
+        if (frame.dark !== dark) { appearance(frame.dark); if (!applying) send("theme-changed",{dark}) }
+        if (!ready) {
+          ready = true
+          root.dataset.renderer = renderer
+          loading.hidden = true
+          queueMicrotask(() => send("ready",{scene,renderer}))
+        }
+      },
+      onError:showFallback,
+    })
+    if (tornDown) {
+      host?.()
+      host = undefined
+    }
   }
-  for (const k of ["l","c","h","radius","borderWidth"]) {
-    if (search.has(k) && Number.isFinite(Number(search.get(k)))) initial[k] = Number(search.get(k))
-  }
-  host = await start({
-    initial, captureScroll: !embedded || !scene.includes(":"),
-    onFrame(frame, renderer) {
-      const state = frame.wakeup.kind === "now" ? "moving" : frame.wakeup.kind === "at" ? "scheduled" : "rest"
-      if (root.dataset.motion !== state) root.dataset.motion = state
-      describe(frame)
-      if (frame.focusRGB !== focusRGB) {
-        focusRGB = frame.focusRGB
-        root.style.setProperty("--accent", "#" + focusRGB.toString(16).padStart(6,"0"))
-      }
-      const selectedAccent = presetIds[frame.preset]
-      if (selectedAccent && selectedAccent !== accent) {
-        accent = selectedAccent
-        appearance(dark)
-        if (!applying && ready) send("accent-changed", {accent})
-      }
-      if (frame.dark !== dark) { appearance(frame.dark); if (!applying) send("theme-changed",{dark}) }
-      if (!ready) {
-        ready = true
-        root.dataset.renderer = renderer
-        loading.hidden = true
-        queueMicrotask(() => send("ready",{scene,renderer}))
-      }
-    },
-    onError:showFallback,
-  })
 } catch (error) { showFallback(error) }

@@ -217,6 +217,109 @@ pub fn CalendarNavState.navigate(mut s: CalendarNavState, action: CalendarMove) 
     d != target
 }
 
+/// Move a civil date to another year, clamping leap days and optional inclusive bounds.
+pub fn clamp_date_to_year(d: DateValue, year: i32, bounds: Option<DateRange>) -> Option<DateValue> {
+    if year < 1 || year > 9999 { return .None }
+    if bounds is .Some(r) {
+        if year < r.start().date().year || year > r.end().date().year { return .None }
+    }
+    let month = d.date().month
+    let last = std.time.days_in_month(year, month)
+    let day = std.num.min(d.date().day.to_u64().to_u8(), last)
+    let target = DateValue.new(year, month.to_u64().to_u8(), day)?
+    if bounds is .Some(r) {
+        if target < r.start() { return .Some(r.start()) }
+        if target > r.end() { return .Some(r.end()) }
+    }
+    .Some(target)
+}
+
+/// Jump calendar focus to a target year while preserving month/day when valid.
+pub fn CalendarNavState.set_year(mut s: CalendarNavState, year: i32) -> bool {
+    let .Some(target) = clamp_date_to_year(s.focused, year, s.bounds) else { return false }
+    s.focused = target
+    true
+}
+
+/// Keyboard navigation actions for a three-column year picker grid.
+@derive(Copy, Eq, Show)
+pub enum YearPickerMove { Left, Right, Up, Down, Home, End, PageUp, PageDown }
+
+/// State and roving focus for a toggleable three-column year selector.
+@derive(Copy, Eq)
+pub struct YearPickerState {
+    /// Whether an embedded year grid is currently open. Closed by default.
+    pub open: bool = false
+    /// Year targeted by keyboard navigation and roving focus.
+    pub focused: i32 = 2026
+    /// Lowest displayed year (inclusive, clamped to 1..=9999). Default 1900 matches HeroUI 3.2.9.
+    pub min_year: i32 = 1900
+    /// Highest displayed year (inclusive, clamped to 1..=9999). Default 2099 matches HeroUI 3.2.9.
+    pub max_year: i32 = 2099
+    /// Optional inclusive date limits used to disable out-of-range years.
+    pub bounds: Option<DateRange> = .None
+    /// Vertical scroll offset in logical points.
+    pub offset: f32 = 0.0
+}
+
+/// Initialize year picker state from an existing calendar navigation state.
+pub fn YearPickerState.from_nav(nav: CalendarNavState) -> YearPickerState {
+    let year = nav.focused.date().year
+    let lo: i32 = if nav.bounds is .Some(r) { r.start().date().year } else { std.num.min(1900i32, year) }
+    let hi: i32 = if nav.bounds is .Some(r) { r.end().date().year } else { std.num.max(2099i32, year) }
+    YearPickerState { focused: year, min_year: lo, max_year: hi, bounds: nav.bounds }
+}
+
+/// Clamped inclusive displayed year range within Gregorian years 1..=9999.
+pub fn YearPickerState.span(s: YearPickerState) -> (i32, i32) {
+    let lo = std.num.clamp(s.min_year, 1i32, 9999i32)
+    let hi = std.num.clamp(s.max_year, 1i32, 9999i32)
+    if lo <= hi { (lo, hi) } else { (hi, lo) }
+}
+
+/// Clamped inclusive enabled year range after intersecting with optional date bounds.
+pub fn YearPickerState.allowed_span(s: YearPickerState) -> Option<(i32, i32)> {
+    let (lo, hi) = s.span()
+    if s.bounds is .Some(r) {
+        let a = std.num.max(lo, r.start().date().year)
+        let b = std.num.min(hi, r.end().date().year)
+        if a <= b { .Some((a, b)) } else { .None }
+    } else {
+        .Some((lo, hi))
+    }
+}
+
+/// Number of years in the displayed span.
+pub fn YearPickerState.year_count(s: YearPickerState) -> u64 {
+    let (lo, hi) = s.span()
+    (hi - lo + 1).to_u64()
+}
+
+/// True when a year lies within both the displayed span and optional date bounds.
+pub fn YearPickerState.year_allowed(s: YearPickerState, year: i32) -> bool {
+    if s.allowed_span() is .Some((lo, hi)) { year >= lo && year <= hi } else { false }
+}
+
+/// Move roving focus inside a three-column year grid, clamping to enabled bounds.
+pub fn YearPickerState.navigate(mut s: YearPickerState, action: YearPickerMove, page_years: i32) -> bool {
+    let .Some((lo, hi)) = s.allowed_span() else { return false }
+    let step_page = std.num.max(3i32, page_years)
+    let current = std.num.clamp(s.focused, lo, hi)
+    let target = match action {
+        .Left => std.num.max(lo, current - 1)
+        .Right => std.num.min(hi, current + 1)
+        .Up => std.num.max(lo, current - 3)
+        .Down => std.num.min(hi, current + 3)
+        .Home => lo
+        .End => hi
+        .PageUp => std.num.max(lo, current - step_page)
+        .PageDown => std.num.min(hi, current + step_page)
+    }
+    let changed = target != s.focused
+    s.focused = target
+    changed
+}
+
 /// Partial range state that keeps the last committed range while choosing a new one.
 @derive(Copy, Eq)
 pub struct DateRangePickerState {

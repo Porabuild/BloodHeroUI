@@ -1,27 +1,28 @@
 # Component and scene coverage
 
-Every row below links to a live stage. Each tile, focused view and named state was rendered in light and dark mode. The same 182 scene names and ordering are checked against the RuneHeroUI reference. A plus sign marks HeroIcon, HoverCard and CommandPalette.
+Every row below links to a live stage. Each tile, focused view and named state was rendered in light and dark mode. RuneHeroUI contains 69 components (182 scenes, 364 paired images). The 5 additional HeroUI 3.2.9 controls (`ToggleButtonGroup`, `DisclosureGroup`, `SwitchGroup`, `EmptyState`, and `CalendarYearPicker`) extend BloodHeroUI to 74 components (192 scenes, 384 native renders) and are BloodHeroUI-only renders verified directly against HeroUI 3.2.9 CSS; their MAE columns show `—` instead of a synthetic comparison. A plus sign marks HeroIcon, HoverCard and CommandPalette.
 
 ## Native comparison
 
-Mean absolute error (MAE) is the mean absolute difference per RGB channel on a 0–255 scale. The table shows medians across the paired images. The foreground mask marks pixels differing from the top-left color by more than five in any channel. The foreground MAE uses the union of both masks. IoU is their intersection divided by the union. Font rasterization, position, content and native material effects can all change these measurements. Coverage describes the inventory. It makes no claim of pixel identity.
+Mean absolute error (MAE) is the mean absolute difference per RGB channel on a 0–255 scale. The table shows medians across the 364 RuneHeroUI-paired images. The foreground mask marks pixels differing from the top-left color by more than five in any channel. The foreground MAE uses the union of both masks. IoU is their intersection divided by the union. Font rasterization, position, content and native material effects can all change these measurements. Coverage describes the inventory. It makes no claim of pixel identity.
 
-| Group | Scenes | Paired images | Median MAE | Foreground MAE | Mask IoU | Identical |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| Shell | 25 | 50 | 11.856 | 26.585 | 0.489 | 0 |
-| Tile | 69 | 138 | 0.918 | 21.818 | 0.782 | 0 |
-| State | 18 | 36 | 3.834 | 25.143 | 0.790 | 0 |
-| Focused | 70 | 140 | 2.082 | 40.227 | 0.372 | 0 |
+| Group | Scenes | Total renders | Paired images | Median MAE | Foreground MAE | Mask IoU | Identical |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Shell | 25 | 50 | 50 | 11.856 | 26.585 | 0.489 | 0 |
+| Tile | 74 | 148 | 138 | 0.918 | 21.818 | 0.782 | 0 |
+| State | 18 | 36 | 36 | 3.834 | 25.143 | 0.790 | 0 |
+| Focused | 75 | 150 | 140 | 2.082 | 40.227 | 0.372 | 0 |
 
-[All 364 comparison records](evidence/visual-parity.json) · [Verification notes](verification.md) · [Frame timings](performance.md)
+[All 384 render records (364 paired with RuneHeroUI, 20 BloodHeroUI-only)](evidence/visual-parity.json) · [Verification notes](verification.md) · [Frame timings](performance.md)
 
-## Display and surfaces (12)
+## Display and surfaces (13)
 
 | Component docs | Implementation | Tile MAE L / D | Focus MAE L / D | State | Live flags |
 | --- | --- | ---: | ---: | --- | --- |
 | [Alert](https://porabuild.com/bloodheroui/docs/components/alert) | [`hero.alert`](../packages/components/display/status.blood) | [2.99 / 2.86](https://porabuild.com/bloodheroui/gallery/index.html?tile=alert&embed=1&theme=light) | [3.82 / 4.05](https://porabuild.com/bloodheroui/gallery/index.html?component=alert&embed=1&theme=light) | [alert-statuses](https://porabuild.com/bloodheroui/gallery/index.html?state=alert-statuses&embed=1&theme=light) | — |
 | [Avatar](https://porabuild.com/bloodheroui/docs/components/avatar) | [`hero.avatar`](../packages/components/display/status.blood) | [0.03 / 0.04](https://porabuild.com/bloodheroui/gallery/index.html?tile=avatar&embed=1&theme=light) | [5.30 / 5.97](https://porabuild.com/bloodheroui/gallery/index.html?component=avatar&embed=1&theme=light) | — | — |
 | [Card](https://porabuild.com/bloodheroui/docs/components/card) | [`hero.card`](../packages/components/display/card.blood) | [3.36 / 3.38](https://porabuild.com/bloodheroui/gallery/index.html?tile=card&embed=1&theme=light) | [2.92 / 2.86](https://porabuild.com/bloodheroui/gallery/index.html?component=card&embed=1&theme=light) | — | disabled, pending |
+| [EmptyState](https://porabuild.com/bloodheroui/docs/components/emptystate) | [`hero.empty_state`](../packages/components/display/status.blood) | [—](https://porabuild.com/bloodheroui/gallery/index.html?tile=emptystate&embed=1&theme=light) | [—](https://porabuild.com/bloodheroui/gallery/index.html?component=emptystate&embed=1&theme=light) | — | — |
 | [HeroIcon +](https://porabuild.com/bloodheroui/docs/components/heroicon) | [`hero.hero_icon`](../packages/components/display/icon.blood) | [1.22 / 1.51](https://porabuild.com/bloodheroui/gallery/index.html?tile=heroicon&embed=1&theme=light) | [4.59 / 7.89](https://porabuild.com/bloodheroui/gallery/index.html?component=heroicon&embed=1&theme=light) | — | — |
 | [ProgressCircle](https://porabuild.com/bloodheroui/docs/components/progresscircle) | [`hero.progress_circle`](../packages/components/display/progress.blood) | [0.02 / 0.02](https://porabuild.com/bloodheroui/gallery/index.html?tile=progresscircle&embed=1&theme=light) | [1.89 / 2.46](https://porabuild.com/bloodheroui/gallery/index.html?component=progresscircle&embed=1&theme=light) | — | disabled |
 | [ScrollShadow](https://porabuild.com/bloodheroui/docs/components/scrollshadow) | [`hero.scroll_shadow`](../packages/components/display/status.blood) | [1.87 / 2.44](https://porabuild.com/bloodheroui/gallery/index.html?tile=scrollshadow&embed=1&theme=light) | [4.04 / 9.12](https://porabuild.com/bloodheroui/gallery/index.html?component=scrollshadow&embed=1&theme=light) | — | — |
@@ -32,7 +33,7 @@ Mean absolute error (MAE) is the mean absolute difference per RGB channel on a 0
 | [Table](https://porabuild.com/bloodheroui/docs/components/table) | [`hero.table`](../packages/components/display/table.blood) | [4.13 / 4.50](https://porabuild.com/bloodheroui/gallery/index.html?tile=table&embed=1&theme=light) | [3.90 / 3.94](https://porabuild.com/bloodheroui/gallery/index.html?component=table&embed=1&theme=light) | — | disabled |
 | [Typography](https://porabuild.com/bloodheroui/docs/components/typography) | [`hero.typography`](../packages/components/display/typography.blood) | [1.83 / 2.25](https://porabuild.com/bloodheroui/gallery/index.html?tile=typography&embed=1&theme=light) | [8.01 / 9.64](https://porabuild.com/bloodheroui/gallery/index.html?component=typography&embed=1&theme=light) | — | — |
 
-## Buttons and navigation (15)
+## Buttons and navigation (17)
 
 | Component docs | Implementation | Tile MAE L / D | Focus MAE L / D | State | Live flags |
 | --- | --- | ---: | ---: | --- | --- |
@@ -44,15 +45,17 @@ Mean absolute error (MAE) is the mean absolute difference per RGB channel on a 0
 | [Chip](https://porabuild.com/bloodheroui/docs/components/chip) | [`hero.chip`](../packages/components/buttons/chip.blood) | [0.09 / 0.11](https://porabuild.com/bloodheroui/gallery/index.html?tile=chip&embed=1&theme=light) | [6.61 / 7.47](https://porabuild.com/bloodheroui/gallery/index.html?component=chip&embed=1&theme=light) | [chip-variants](https://porabuild.com/bloodheroui/gallery/index.html?state=chip-variants&embed=1&theme=light) | disabled |
 | [CloseButton](https://porabuild.com/bloodheroui/docs/components/closebutton) | [`hero.close_button`](../packages/components/buttons/button.blood) | [0.03 / 0.07](https://porabuild.com/bloodheroui/gallery/index.html?tile=closebutton&embed=1&theme=light) | [0.44 / 0.62](https://porabuild.com/bloodheroui/gallery/index.html?component=closebutton&embed=1&theme=light) | — | — |
 | [Disclosure](https://porabuild.com/bloodheroui/docs/components/disclosure) | [`hero.disclosure`](../packages/components/buttons/disclosure.blood) | [0.75 / 1.30](https://porabuild.com/bloodheroui/gallery/index.html?tile=disclosure&embed=1&theme=light) | [2.29 / 3.15](https://porabuild.com/bloodheroui/gallery/index.html?component=disclosure&embed=1&theme=light) | — | disabled |
+| [DisclosureGroup](https://porabuild.com/bloodheroui/docs/components/disclosuregroup) | [`hero.disclosure_group`](../packages/components/buttons/disclosure.blood) | [—](https://porabuild.com/bloodheroui/gallery/index.html?tile=disclosuregroup&embed=1&theme=light) | [—](https://porabuild.com/bloodheroui/gallery/index.html?component=disclosuregroup&embed=1&theme=light) | — | disabled |
 | [Kbd](https://porabuild.com/bloodheroui/docs/components/kbd) | [`hero.kbd`](../packages/components/buttons/actions.blood) | [0.77 / 0.94](https://porabuild.com/bloodheroui/gallery/index.html?tile=kbd&embed=1&theme=light) | [1.13 / 1.59](https://porabuild.com/bloodheroui/gallery/index.html?component=kbd&embed=1&theme=light) | — | — |
 | [Link](https://porabuild.com/bloodheroui/docs/components/link) | [`hero.link`](../packages/components/buttons/actions.blood) | [0.41 / 0.47](https://porabuild.com/bloodheroui/gallery/index.html?tile=link&embed=1&theme=light) | [1.33 / 1.65](https://porabuild.com/bloodheroui/gallery/index.html?component=link&embed=1&theme=light) | — | disabled |
 | [Pagination](https://porabuild.com/bloodheroui/docs/components/pagination) | [`hero.pagination`](../packages/components/buttons/actions.blood) | [0.27 / 0.41](https://porabuild.com/bloodheroui/gallery/index.html?tile=pagination&embed=1&theme=light) | [0.80 / 1.07](https://porabuild.com/bloodheroui/gallery/index.html?component=pagination&embed=1&theme=light) | — | — |
 | [Tabs](https://porabuild.com/bloodheroui/docs/components/tabs) | [`hero.tabs`](../packages/components/buttons/navigation.blood) | [1.56 / 2.50](https://porabuild.com/bloodheroui/gallery/index.html?tile=tabs&embed=1&theme=light) | [3.92 / 7.21](https://porabuild.com/bloodheroui/gallery/index.html?component=tabs&embed=1&theme=light) | [tabs-secondary](https://porabuild.com/bloodheroui/gallery/index.html?state=tabs-secondary&embed=1&theme=light) | disabled |
 | [TagGroup](https://porabuild.com/bloodheroui/docs/components/taggroup) | [`hero.tag_group`](../packages/components/buttons/actions.blood) | [1.36 / 2.05](https://porabuild.com/bloodheroui/gallery/index.html?tile=taggroup&embed=1&theme=light) | [1.81 / 2.30](https://porabuild.com/bloodheroui/gallery/index.html?component=taggroup&embed=1&theme=light) | — | — |
 | [ToggleButton](https://porabuild.com/bloodheroui/docs/components/togglebutton) | [`hero.toggle_button`](../packages/components/buttons/actions.blood) | [0.08 / 0.10](https://porabuild.com/bloodheroui/gallery/index.html?tile=togglebutton&embed=1&theme=light) | [0.59 / 0.89](https://porabuild.com/bloodheroui/gallery/index.html?component=togglebutton&embed=1&theme=light) | — | disabled, pending |
+| [ToggleButtonGroup](https://porabuild.com/bloodheroui/docs/components/togglebuttongroup) | [`hero.toggle_button_group`](../packages/components/buttons/actions.blood) | [—](https://porabuild.com/bloodheroui/gallery/index.html?tile=togglebuttongroup&embed=1&theme=light) | [—](https://porabuild.com/bloodheroui/gallery/index.html?component=togglebuttongroup&embed=1&theme=light) | — | disabled |
 | [Toolbar](https://porabuild.com/bloodheroui/docs/components/toolbar) | [`hero.toolbar`](../packages/components/buttons/actions.blood) | [0.66 / 0.69](https://porabuild.com/bloodheroui/gallery/index.html?tile=toolbar&embed=1&theme=light) | [1.31 / 1.59](https://porabuild.com/bloodheroui/gallery/index.html?component=toolbar&embed=1&theme=light) | — | disabled |
 
-## Forms and inputs (18)
+## Forms and inputs (19)
 
 | Component docs | Implementation | Tile MAE L / D | Focus MAE L / D | State | Live flags |
 | --- | --- | ---: | ---: | --- | --- |
@@ -73,6 +76,7 @@ Mean absolute error (MAE) is the mean absolute difference per RGB channel on a 0
 | [SearchField](https://porabuild.com/bloodheroui/docs/components/searchfield) | [`hero.search_field`](../packages/components/forms/field.blood) | [1.73 / 2.41](https://porabuild.com/bloodheroui/gallery/index.html?tile=searchfield&embed=1&theme=light) | [1.03 / 1.31](https://porabuild.com/bloodheroui/gallery/index.html?component=searchfield&embed=1&theme=light) | — | disabled, invalid |
 | [Slider](https://porabuild.com/bloodheroui/docs/components/slider) | [`hero.slider`](../packages/components/forms/range.blood) | [0.56 / 0.68](https://porabuild.com/bloodheroui/gallery/index.html?tile=slider&embed=1&theme=light) | [0.75 / 0.89](https://porabuild.com/bloodheroui/gallery/index.html?component=slider&embed=1&theme=light) | [slider-states](https://porabuild.com/bloodheroui/gallery/index.html?state=slider-states&embed=1&theme=light) | disabled |
 | [Switch](https://porabuild.com/bloodheroui/docs/components/switch) | [`hero.switch`](../packages/components/forms/choice.blood) | [1.34 / 1.63](https://porabuild.com/bloodheroui/gallery/index.html?tile=switch&embed=1&theme=light) | [2.40 / 4.01](https://porabuild.com/bloodheroui/gallery/index.html?component=switch&embed=1&theme=light) | [switch-states](https://porabuild.com/bloodheroui/gallery/index.html?state=switch-states&embed=1&theme=light) | disabled, invalid |
+| [SwitchGroup](https://porabuild.com/bloodheroui/docs/components/switchgroup) | [`hero.switch_group`](../packages/components/forms/choice.blood) | [—](https://porabuild.com/bloodheroui/gallery/index.html?tile=switchgroup&embed=1&theme=light) | [—](https://porabuild.com/bloodheroui/gallery/index.html?component=switchgroup&embed=1&theme=light) | — | disabled, invalid |
 | [TextArea](https://porabuild.com/bloodheroui/docs/components/textarea) | [`hero.text_area`](../packages/components/forms/textarea.blood) | [0.74 / 0.78](https://porabuild.com/bloodheroui/gallery/index.html?tile=textarea&embed=1&theme=light) | [1.33 / 1.60](https://porabuild.com/bloodheroui/gallery/index.html?component=textarea&embed=1&theme=light) | — | disabled, invalid |
 
 ## Overlays and menus (12)
@@ -103,11 +107,12 @@ Mean absolute error (MAE) is the mean absolute difference per RGB channel on a 0
 | [ColorSwatch](https://porabuild.com/bloodheroui/docs/components/colorswatch) | [`hero.color_swatch`](../packages/components/colors/picker.blood) | [0.01 / 0.04](https://porabuild.com/bloodheroui/gallery/index.html?tile=colorswatch&embed=1&theme=light) | [4.27 / 3.89](https://porabuild.com/bloodheroui/gallery/index.html?component=colorswatch&embed=1&theme=light) | — | — |
 | [ColorSwatchPicker](https://porabuild.com/bloodheroui/docs/components/colorswatchpicker) | [`hero.color_swatch_picker`](../packages/components/colors/picker.blood) | [1.17 / 1.24](https://porabuild.com/bloodheroui/gallery/index.html?tile=colorswatchpicker&embed=1&theme=light) | [5.05 / 4.12](https://porabuild.com/bloodheroui/gallery/index.html?component=colorswatchpicker&embed=1&theme=light) | — | — |
 
-## Date and time (6)
+## Date and time (7)
 
 | Component docs | Implementation | Tile MAE L / D | Focus MAE L / D | State | Live flags |
 | --- | --- | ---: | ---: | --- | --- |
 | [Calendar](https://porabuild.com/bloodheroui/docs/components/calendar) | [`hero.calendar`](../packages/components/dates/calendar.blood) | [3.94 / 5.01](https://porabuild.com/bloodheroui/gallery/index.html?tile=calendar&embed=1&theme=light) | [2.82 / 3.55](https://porabuild.com/bloodheroui/gallery/index.html?component=calendar&embed=1&theme=light) | — | disabled |
+| [CalendarYearPicker](https://porabuild.com/bloodheroui/docs/components/calendaryearpicker) | [`hero.calendar_year_picker`](../packages/components/dates/calendar.blood) | [—](https://porabuild.com/bloodheroui/gallery/index.html?tile=calendaryearpicker&embed=1&theme=light) | [—](https://porabuild.com/bloodheroui/gallery/index.html?component=calendaryearpicker&embed=1&theme=light) | — | disabled |
 | [DateField](https://porabuild.com/bloodheroui/docs/components/datefield) | [`hero.date_field`](../packages/components/dates/field.blood) | [2.05 / 2.48](https://porabuild.com/bloodheroui/gallery/index.html?tile=datefield&embed=1&theme=light) | [2.09 / 2.65](https://porabuild.com/bloodheroui/gallery/index.html?component=datefield&embed=1&theme=light) | — | disabled, invalid |
 | [DatePicker](https://porabuild.com/bloodheroui/docs/components/datepicker) | [`hero.date_picker`](../packages/components/dates/picker.blood) | [0.71 / 0.87](https://porabuild.com/bloodheroui/gallery/index.html?tile=datepicker&embed=1&theme=light) | [1.35 / 2.13](https://porabuild.com/bloodheroui/gallery/index.html?component=datepicker&embed=1&theme=light) | [datepicker-open](https://porabuild.com/bloodheroui/gallery/index.html?state=datepicker-open&embed=1&theme=light) | disabled, invalid |
 | [DateRangePicker](https://porabuild.com/bloodheroui/docs/components/daterangepicker) | [`hero.date_range_picker`](../packages/components/dates/picker.blood) | [1.04 / 1.26](https://porabuild.com/bloodheroui/gallery/index.html?tile=daterangepicker&embed=1&theme=light) | [1.80 / 2.85](https://porabuild.com/bloodheroui/gallery/index.html?component=daterangepicker&embed=1&theme=light) | [daterangepicker-open](https://porabuild.com/bloodheroui/gallery/index.html?state=daterangepicker-open&embed=1&theme=light) | disabled, invalid |
@@ -147,4 +152,4 @@ Mean absolute error (MAE) is the mean absolute difference per RGB channel on a 0
 
 The [standalone applications](https://porabuild.com/bloodheroui/docs/examples) are hello, form, theme_switch and workspace. Their 18 named views produce 36 native light and dark captures.
 
-The browser gate exercises 85 explicit live flags and their reversals, verifies the presence of all 245 Lucide symbols across 14 pages, and checks all seven theme presets in both appearances. It checks Blood Red at startup and on every website scene. See [the Wasm checks](../scripts/check_wasm.mjs) and [cross-platform icon masks](evidence/icon-masks.json).
+The browser gate exercises 90 explicit live flags and their reversals, verifies the presence of all 245 Lucide symbols across 14 pages, and checks all seven theme presets in both appearances. It checks Blood Red at startup and on every website scene. See [the Wasm checks](../scripts/check_wasm.mjs) and [cross-platform icon masks](evidence/icon-masks.json).

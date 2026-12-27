@@ -36,7 +36,10 @@ priv enum Msg {
     Page { page: u64 }
     Tag { index: u64 }
     Check { index: u64 }
+    Switch { index: u64 }
     Expand { index: u64 }
+    DisclosureGroup { event: hero.DisclosureGroupEvent }
+    ToggleGroup { event: hero.ToggleGroupEvent }
     Value { value: f32 }
     Edit { field: Editor, value: str }
     Area { change: ui.FieldChange }
@@ -48,6 +51,8 @@ priv enum Msg {
     Color { event: hero.ColorEvent }
     SelectDate { event: hero.CalendarEvent }
     SelectRange { event: hero.CalendarEvent }
+    YearPicker { event: hero.YearPickerEvent }
+    YearGrid { event: hero.YearPickerEvent }
     Date { event: hero.DateEvent }
     DateRange { event: hero.DateEvent }
     Segment { event: hero.SegmentEvent }
@@ -86,12 +91,17 @@ priv struct Model {
     tabs: Vec<hero.Item>
     plans: Vec<hero.Item>
     modules: Vec<hero.Item>
+    switches: Vec<hero.Item>
+    toggle_items: Vec<hero.Item>
     tags: Vec<hero.Item>
     crumbs: Vec<hero.Item>
     questions: Vec<hero.Item>
     checked: hero.core.SelectedKeys
+    switched: hero.core.SelectedKeys
+    toggled: hero.core.SelectedKeys
     tagged: hero.core.SelectedKeys
     expanded: hero.core.SelectedKeys
+    group_expanded: hero.core.SelectedKeys
     names: Vec<str>
     name: str = ""
     email: str = ""
@@ -123,6 +133,8 @@ priv struct Model {
     palette: Vec<hero.core.PickerColor>
     color: hero.ColorPickerState
     nav: hero.core.CalendarNavState
+    years: hero.core.YearPickerState = hero.core.YearPickerState {}
+    year_grid: hero.core.YearPickerState = hero.core.YearPickerState { open: true, offset: 1430.0 }
     today: hero.core.DateValue
     selected_day: Option<hero.core.DateValue> = .None
     range: hero.core.DateRangePickerState = hero.core.DateRangePickerState {}
@@ -192,7 +204,7 @@ priv fn inbox(tile: bool) -> hero.Collection {
     } else {
         [detail("inbox", "hero.core", "Color math, dates, selection and validation"),
          detail("theme", "hero.theme", "OKLCH tokens, presets and Lucide icons"),
-         detail("components", "hero", "69 components across six modules"),
+         detail("components", "hero", "74 components across six modules"),
          detail("capture", "hero.capture", "Input replay and native GPU capture")]
     }
     let c = hero.Collection.new(move data, .Multiple)
@@ -221,7 +233,7 @@ priv fn questions(tile: bool) -> Vec<hero.Item> {
 priv fn notice(mut s: Model, color: hero.core.Color) {
     s.notice_count += 1
     let title = match color { .Success => "Changes saved", .Warning => "Contrast warning", .Danger => "Could not save", _ => "Workspace updated" }
-    let body = match color { .Success => "Synced 69 components to the workspace.", .Warning => "Review light mode secondary accent.", .Danger => "Your edits are still available.", _ => "The theme is ready to preview." }
+    let body = match color { .Success => "Synced 74 components to the workspace.", .Warning => "Review light mode secondary accent.", .Danger => "Your edits are still available.", _ => "The theme is ready to preview." }
     s.notices.push(hero.Toast { key: "toast-${s.notice_count}", title: move title, detail: move body, color })
     if s.notices.len() > 3 { let _ = s.notices.try_remove(0) }
 }
@@ -273,11 +285,16 @@ priv fn initialize_skin(name: str, dark: bool, preset: hero.theme.Preset) -> Mod
             detail("pro", "Pro", if tile { "Includes 200 messages per month" } else { "Monthly release builds" }), row("enterprise", "Enterprise")]
         modules: if tile { [detail("email", "Email", "Product news and offers"), row("text", "SMS"), row("push", "Push")] }
             else { [row("email", "hero.core"), row("text", "hero.theme"), row("push", "hero")] }
-        crumbs: if tile { [row("home", "Home"), row("components", "Components"), row("current", "Breadcrumbs")] }
-            else { [row("home", "Home"), row("packages", "Packages"), row("components", "Components"), row("current", "Tabs")] }
+        switches: [detail("alerts", "Email alerts", "Release notes and summaries"), detail("security", "Security notices", "Sign-in and key changes"), detail("digest", "Weekly digest", "One recap every Monday")]
+        toggle_items: [hero.Item { key: "bold", label: "Bold", icon: .Some(.Bold) }, hero.Item { key: "italic", label: "Italic", icon: .Some(.Italic) }, hero.Item { key: "underline", label: "Underline", icon: .Some(.Underline) }]
+        crumbs: if tile { [hero.Item { key: "home", label: "Home", icon: .Some(.House) }, row("components", "Components"), row("current", "Breadcrumbs")] }
+            else { [hero.Item { key: "home", label: "Home", icon: .Some(.House) }, row("packages", "Packages"), row("components", "Components"), row("current", "Tabs")] }
         tags: [row("design", "Design"), row("engineering", if tile { "Engineering" } else { "Blood" }), row("product", if tile { "Product" } else { "Desktop" }), row("research", if tile { "Research" } else { "A11y" })]
         questions: questions(tile), checked: hero.core.SelectedKeys.from_keys(["email"], .Multiple)
+        switched: hero.core.SelectedKeys.from_keys(["security"], .Multiple)
+        toggled: hero.core.SelectedKeys.from_keys(["bold"], .Multiple)
         tagged: hero.core.SelectedKeys.from_keys(["design"], .Multiple), expanded: hero.core.SelectedKeys.from_keys(["about"], .Multiple)
+        group_expanded: hero.core.SelectedKeys.from_keys(["about"], .Multiple)
         names: ["Ada Lovelace", "Grace Hopper", "Alan Turing", "Linus Torvalds", "Margaret Hamilton", "Ken Thompson", "Don Knuth"]
         name: if tile { "" } else { "Ada Lovelace" }, email: if tile { "" } else { "ada@example.com" }
         web: if tile { "porabuild.com" } else { "bloodheroui" }, code: if tile { "" } else { "42" }

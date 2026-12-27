@@ -28,6 +28,18 @@ priv fn demo_switch(s: Model, mut v: ui.View<Msg>) {
     }
 }
 
+priv fn demo_switch_group(s: Model, mut v: ui.View<Msg>) {
+    v.col("notifications", stack(if is_tile(s) { 260.0 } else { 360.0 }, 0.0)) { mut v =>
+        let spec = hero.SwitchGroup {
+            label: if is_tile(s) { "Notifications" } else { "Notification preferences" }
+            description: if is_tile(s) { "" } else { "Choose which updates reach your inbox." }
+            error: if s.invalid { "Enable at least one channel." } else { "" }
+            choice: choice_spec(s)
+        }
+        hero.switch_group(mut v, "preferences", s.switches.view_of(), s.switched, s.theme, spec) { i => .Switch(i) }
+    }
+}
+
 priv fn demo_radio_group(s: Model, mut v: ui.View<Msg>) {
     v.col("plans", stack(if is_tile(s) { 230.0 } else { 290.0 }, 10.0)) { mut v =>
         hero.label(mut v, "name", if is_tile(s) { "Plan selection" } else { "Release channel" }, false, s.theme)
@@ -116,13 +128,13 @@ priv fn demo_input_group(s: Model, mut v: ui.View<Msg>) {
 priv fn demo_input_otp(s: Model, mut v: ui.View<Msg>) {
     let t = s.theme
     v.col("code", stack(296.0, 10.0)) { mut v =>
-        hero.heading(mut v, "heading", if is_tile(s) { "Verify account" } else { "One-time passcode" }, t, .H5)
-        if is_tile(s) { note(mut v, "message", "We've sent a code to a****@gmail.com", t) }
+        hero.label(mut v, "heading", if is_tile(s) { "Verify account" } else { "One-time passcode" }, false, t)
+        if is_tile(s) { hero.text(mut v, "message", "We've sent a code to a****@gmail.com", t, hero.Text { muted: true, size: t.font_sm }) }
         hero.input_otp(mut v, "otp", s.code, 6, t, input_spec(s)) { move value => .Edit { field: .Code, value: move value } }
         if is_tile(s) {
             v.row("request", line(4.0)) { mut v =>
-                note(mut v, "help", "Didn't receive a code?", t)
-                hero.link(mut v, "resend", "Resend", .Accent, s.disabled, t, .Edit { field: .Code, value: "" })
+                hero.text(mut v, "help", "Didn't receive a code?", t, hero.Text { muted: true, size: t.font_sm })
+                hero.link(mut v, "resend", "Resend", .Default, s.disabled, t, .Edit { field: .Code, value: "" })
             }
         } else { hero.description(mut v, "hint", "Type or paste six digits to enter the code.", t) }
     }

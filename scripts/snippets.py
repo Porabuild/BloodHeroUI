@@ -14,6 +14,9 @@ SIMPLE = {
     "alert": 'hero.alert(mut v, "saved", t, hero.Alert { title: "Changes saved", color: .Success }, .None)',
     "avatar": 'hero.avatar(mut v, "owner", "Ada Lovelace", t, hero.Avatar { color: .Accent })',
     "chip": 'hero.chip(mut v, "status", "Ready", t, hero.Chip { color: .Success })',
+    "empty_state": 'hero.empty_state(mut v, "empty", t, hero.EmptyState { title: "No results", description: "Try adjusting your filters.", icon: .Some(.Inbox) }) { mut v =>\n    '
+    + ACTION
+    + "\n}",
     "hero_icon": 'hero.hero_icon(mut v, "rocket", .Rocket, 24.0, t.accent, "Launch")',
     "progress_circle": 'hero.progress_circle(mut v, "progress", "Upload", 0.72, t, hero.ProgressCircle { show_value: true })',
     "skeleton": 'hero.skeleton(mut v, "placeholder", t, 208.0, 18.0)',
@@ -151,7 +154,7 @@ def app(
         "DateEvent",
         "ColorEvent",
         "NumberEvent",
-        "PickerEvent",
+        "hero.PickerEvent",
     )
     derive = "" if any(token in msg for token in owns) else "@derive(Copy)\n"
     return f"""namespace sample_{name}
@@ -231,12 +234,14 @@ def example(name):
             "Number { event: hero.NumberEvent }",
             "match msg { .Number(e) => s.number.apply(e) }",
         )
-    if name in ("accordion", "checkbox_group", "tag_group"):
+    if name in ("accordion", "checkbox_group", "switch_group", "tag_group"):
         extra = (
             ", hero.Disclosure {}"
             if name == "accordion"
             else ", hero.Choice {}"
             if name == "checkbox_group"
+            else ", hero.SwitchGroup {}"
+            if name == "switch_group"
             else ""
         )
         return app(
@@ -247,6 +252,38 @@ def example(name):
             + "\nselected: hero.core.SelectedKeys = hero.core.SelectedKeys.new()",
             "Pick { index: u64 }",
             "match msg { .Pick(i) => { let _ = s.selected.activate(s.items[i].key, .Multiple, .Toggle, false) } }",
+        )
+    if name == "toggle_button_group":
+        return app(
+            name,
+            'hero.toggle_button_group(mut v, "format", s.items.view_of(), s.selected, t, hero.ToggleButtonGroup {}) { e => .Toggle(e) }',
+            "items: Vec<hero.Item> = "
+            + ITEMS
+            + "\nselected: hero.core.SelectedKeys = hero.core.SelectedKeys.new()",
+            "Toggle { event: hero.ToggleGroupEvent }",
+            "let group = hero.ToggleButtonGroup {}\nmatch msg { .Toggle(e) => { let _ = group.apply(s.items.view_of(), mut s.selected, e, mut cmds) } }",
+        )
+    if name == "disclosure_group":
+        return app(
+            name,
+            'hero.disclosure_group(mut v, "options", s.items.view_of(), s.expanded, t, hero.DisclosureGroup {}) { e => .Toggle(e) }',
+            "items: Vec<hero.Item> = "
+            + ITEMS
+            + "\nexpanded: hero.core.SelectedKeys = hero.core.SelectedKeys.new()",
+            "Toggle { event: hero.DisclosureGroupEvent }",
+            "let group = hero.DisclosureGroup {}\nmatch msg { .Toggle(e) => { let _ = group.apply(s.items.view_of(), mut s.expanded, e, mut cmds) } }",
+        )
+    if name == "calendar_year_picker":
+        return app(
+            name,
+            'hero.calendar_year_picker(mut v, "years", s.years, .Some(s.selected), t, hero.CalendarYearPicker { current_year: .Some(2026) }) { e => .Year(e) }',
+            "years: hero.core.YearPickerState = hero.core.YearPickerState { open: true, focused: 2026 }\nselected: i32 = 2026",
+            "Year { event: hero.YearPickerEvent }",
+            """match msg {
+    .Year(e) => {
+        if hero.year_picker_change(mut s.years, e, mut cmds) is .Some(year) { s.selected = year }
+    }
+}""",
         )
     if name in ("tabs", "radio_group"):
         spec = "hero.Tabs {}" if name == "tabs" else "hero.Choice {}"

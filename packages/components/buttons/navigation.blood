@@ -53,6 +53,34 @@ priv fn rove<Msg>(mut v: ui.View<Msg>, parent: ui.Id, items: [Item], index: u64,
     }
 }
 
+priv fn rove_axis<Msg>(
+    mut v: ui.View<Msg>,
+    parent: ui.Id,
+    items: [Item],
+    index: u64,
+    vertical: bool,
+    target_of: (ui.Id, u64) -> ui.Id,
+    send: (Navigation) -> Msg,
+) {
+    let rtl = v.rtl()
+    v.on_input { move event =>
+        if event.kind is .Key { key, .. } {
+            let allowed = if key == .Home || key == .End { true }
+                else if vertical { key == .Up || key == .Down }
+                else { key == .Left || key == .Right }
+            if allowed {
+                let arrow = if !vertical && rtl && key == .Left { ui.KeyIn.Right }
+                    else if !vertical && rtl && key == .Right { ui.KeyIn.Left }
+                    else { key }
+                if next_enabled(items, index, arrow) is .Some(i) {
+                    return .Send(send(Navigation { index: i, target: target_of(parent, i) }))
+                }
+            }
+        }
+        .Pass
+    }
+}
+
 /// Segmented or underlined tab bar.
 @derive(Copy)
 pub struct Tabs {
@@ -137,7 +165,8 @@ pub fn tabs<Msg>(mut v: ui.View<Msg>, key: str, items: [Item], active: u64, t: h
                 let disabled = spec.disabled || item.disabled
                 let item_width = if vertical { cross } else if i < 16 { widths[i] } else { tab_width(mut v, item.label, face, spec) }
                 let item_style = if item.disabled { dim }
-                    else if spec.disabled || i == selected { v.style(active_style.with_focus_for(parent.index(i))) }
+                    else if spec.disabled { v.style(active_style) }
+                    else if i == selected { v.style(active_style.with_focus_for(parent.index(i))) }
                     else { v.style(rest.with_focus_for(parent.index(i))) }
                 v.row_ix(i, ui.Box { w: .Fixed(item_width), h: .Fixed(h), align: .Center, justify: tab_justify, pad: tab_pad, style: item_style }) { mut v =>
                     v.text("label", item.label, if i == selected { chosen } else { normal })

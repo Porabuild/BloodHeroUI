@@ -1,5 +1,5 @@
 {
-  "version": "0.1.2",
+  "version": "0.1.3",
   "components": [
     {
       "name": "Alert",
@@ -109,6 +109,45 @@
           "sig": "pub struct Card",
           "doc": "Card geometry and hierarchy.",
           "declaration": "pub struct Card {\n    /// Surface level, default Default.\n    pub level: Surface = .Default\n    /// Width, default fill parent.\n    pub width: ui.Sizing = .Fill\n    /// Content inset, 16 points by default.\n    pub padding: f32 = 16.0\n    /// Distance between slots, 12 points by default.\n    pub gap: f32 = 12.0\n    /// Draw a semantic outline, enabled by default.\n    pub bordered: bool = true\n}",
+          "methods": []
+        },
+        {
+          "name": "hero.Surface",
+          "kind": "enum",
+          "file": "packages/components/display/card.blood",
+          "sig": "pub enum Surface",
+          "doc": "Semantic surface level.",
+          "declaration": "pub enum Surface { Default, Secondary, Tertiary, Transparent }",
+          "methods": []
+        }
+      ]
+    },
+    {
+      "name": "EmptyState",
+      "slug": "emptystate",
+      "group": "display",
+      "extra": false,
+      "layer": "inline",
+      "function": "empty_state",
+      "source": "packages/components/display/status.blood",
+      "states": [],
+      "related": [
+        "alert",
+        "card",
+        "skeleton",
+        "searchfield"
+      ],
+      "signature": "pub fn empty_state<Msg>(mut v: ui.View<Msg>, key: str, t: hero.theme.Theme, spec: EmptyState, actions: (mut ui.View<Msg>) -> ())",
+      "summary": "Centered placeholder for empty lists, searches and views with optional action slots.",
+      "usage": "namespace sample_empty_state\n\n@derive(Copy)\npriv enum Msg { Act }\npriv struct Model {\n    theme: hero.theme.Theme\n}\n\npriv fn draw(s: Model, mut v: ui.View<Msg>) {\n    let t = s.theme\n    hero.page(mut v, \"page\", t) { mut v =>\n        v.col(\"sample\", ui.Box { w: .Fixed(360.0), gap: 12.0, align: .Center }) { mut v =>\n            hero.empty_state(mut v, \"empty\", t, hero.EmptyState { title: \"No results\", description: \"Try adjusting your filters.\", icon: .Some(.Inbox) }) { mut v =>\n                hero.button(mut v, \"action\", \"Continue\", t, hero.Button {}, Msg.Act)\n            }\n        }\n    }\n}\n\npriv fn on(mut _s: Model, move msg: Msg, mut _cmds: ui.Cmds<Msg>) {\n    let _ = msg\n}\n\n/// Open this example.\npub fn main() -> u8 {\n    provide { ui.WindowHost } {\n        let model = Model { theme: hero.theme.Theme.skin(.Dark, .BloodRed) }\n        ui.app.run(\"BloodHeroUI\", 560.0, 480.0, move model, draw, on)\n    }\n}",
+      "types": [
+        {
+          "name": "hero.EmptyState",
+          "kind": "struct",
+          "file": "packages/components/display/status.blood",
+          "sig": "pub struct EmptyState",
+          "doc": "Centered empty-state placeholder content and optional visual.",
+          "declaration": "pub struct EmptyState {\n    /// Short heading. Empty omits the title line.\n    pub title: str = \"\"\n    /// Supporting muted copy. Empty omits the description line.\n    pub description: str = \"\"\n    /// Optional Lucide glyph centered above the copy.\n    pub icon: Option<hero.theme.IconName> = .None\n    /// Optional surface container. Default Transparent matches HeroUI 3.2.9 `.empty-state`.\n    pub surface: Surface = .Transparent\n    /// Width constraint, default fill parent.\n    pub width: ui.Sizing = .Fill\n    /// Content inset in points, default 8.0 (`p-2`). Boxed surfaces default to 24.0 when left at 8.0.\n    pub padding: f32 = 8.0\n}",
           "methods": []
         },
         {
@@ -267,7 +306,7 @@
           "file": "packages/components/display/progress.blood",
           "sig": "pub struct ProgressCircle",
           "doc": "Determinate circular progress configuration.",
-          "declaration": "pub struct ProgressCircle {\n    /// Diameter, default 40 points.\n    pub size: f32 = 40.0\n    /// Foreground semantic role, default Accent.\n    pub color: hero.core.Color = .Accent\n    /// Ring width, default 4 points.\n    pub thickness: f32 = 4.0\n    /// Center the percentage label, disabled by default.\n    pub show_value: bool = false\n    /// Render a spinning 25% arc instead of determinate progress, disabled by default.\n    pub indeterminate: bool = false\n}",
+          "declaration": "pub struct ProgressCircle {\n    /// Diameter, default 40 points.\n    pub size: f32 = 40.0\n    /// Foreground semantic role, default Accent.\n    pub color: hero.core.Color = .Accent\n    /// Ring width, default 4 points.\n    pub thickness: f32 = 4.0\n    /// Center the percentage label, disabled by default.\n    pub show_value: bool = false\n    /// Render a spinning 25% arc instead of determinate progress, disabled by default.\n    pub indeterminate: bool = false\n    /// Dim the indicator and mark it disabled for assistive technology. Default false.\n    pub disabled: bool = false\n}",
           "methods": []
         },
         {
@@ -805,7 +844,7 @@
           "file": "packages/components/buttons/disclosure.blood",
           "sig": "pub struct Disclosure",
           "doc": "Configuration for an independently controlled disclosure.",
-          "declaration": "pub struct Disclosure {\n    /// Expanded content viewport, default 64 points.\n    pub height: f32 = 64.0\n    /// Trigger height, default 44 points.\n    pub trigger_height: f32 = 44.0\n    /// Use a transparent accordion container on a page, disabled by default.\n    pub plain: bool = false\n    /// Disable activation, off by default.\n    pub disabled: bool = false\n    /// Optional container width hint in points for accordion detail wrapping. Zero uses a conservative viewport estimate.\n    pub width: f32 = 0.0\n    /// Force height in accordion instead of auto-fitting wrapped detail text. Off by default.\n    pub fixed_height: bool = false\n}",
+          "declaration": "pub struct Disclosure {\n    /// Expanded content viewport, default 64 points.\n    pub height: f32 = 64.0\n    /// Trigger height, default 44 points (standalone pill disclosure defaults to 36 points unless overridden).\n    pub trigger_height: f32 = 44.0\n    /// Use a transparent accordion container on a page, or opt a standalone disclosure out of pill fill. Default false.\n    pub plain: bool = false\n    /// Disable activation, off by default.\n    pub disabled: bool = false\n    /// Optional container width hint in points for accordion detail wrapping. Zero uses a conservative viewport estimate.\n    pub width: f32 = 0.0\n    /// Force height in accordion instead of auto-fitting wrapped detail text. Off by default.\n    pub fixed_height: bool = false\n}",
           "methods": []
         },
         {
@@ -1108,13 +1147,13 @@
         "disabled"
       ],
       "related": [
+        "disclosuregroup",
         "accordion",
         "popover",
-        "card",
-        "switch"
+        "card"
       ],
       "signature": "pub fn disclosure<Msg>(mut v: ui.View<Msg>, key: str, title: str, expanded: bool, t: hero.theme.Theme, spec: Disclosure, move toggle: Msg, body: (mut ui.View<Msg>) -> ())",
-      "summary": "Toggle an accessible body with a spring-sized viewport.",
+      "summary": "Toggle an accessible body with a pill trigger matching HeroUI 3.2.9 and a spring-sized viewport.",
       "usage": "namespace sample_disclosure\n\n@derive(Copy)\npriv enum Msg { Act }\npriv struct Model {\n    theme: hero.theme.Theme\n    on: bool = false\n}\n\npriv fn draw(s: Model, mut v: ui.View<Msg>) {\n    let t = s.theme\n    hero.page(mut v, \"page\", t) { mut v =>\n        v.col(\"sample\", ui.Box { w: .Fixed(360.0), gap: 12.0, align: .Center }) { mut v =>\n            hero.disclosure(mut v, \"details\", \"Details\", s.on, t, hero.Disclosure {}, Msg.Act) { mut v =>\n                hero.text(mut v, \"copy\", \"Changes are saved locally.\", t, hero.Text { muted: true })\n            }\n        }\n    }\n}\n\npriv fn on(mut s: Model, move msg: Msg, mut _cmds: ui.Cmds<Msg>) {\n    match msg { .Act => s.on = !s.on }\n}\n\n/// Open this example.\npub fn main() -> u8 {\n    provide { ui.WindowHost } {\n        let model = Model { theme: hero.theme.Theme.skin(.Dark, .BloodRed) }\n        ui.app.run(\"BloodHeroUI\", 560.0, 480.0, move model, draw, on)\n    }\n}",
       "types": [
         {
@@ -1123,8 +1162,167 @@
           "file": "packages/components/buttons/disclosure.blood",
           "sig": "pub struct Disclosure",
           "doc": "Configuration for an independently controlled disclosure.",
-          "declaration": "pub struct Disclosure {\n    /// Expanded content viewport, default 64 points.\n    pub height: f32 = 64.0\n    /// Trigger height, default 44 points.\n    pub trigger_height: f32 = 44.0\n    /// Use a transparent accordion container on a page, disabled by default.\n    pub plain: bool = false\n    /// Disable activation, off by default.\n    pub disabled: bool = false\n    /// Optional container width hint in points for accordion detail wrapping. Zero uses a conservative viewport estimate.\n    pub width: f32 = 0.0\n    /// Force height in accordion instead of auto-fitting wrapped detail text. Off by default.\n    pub fixed_height: bool = false\n}",
+          "declaration": "pub struct Disclosure {\n    /// Expanded content viewport, default 64 points.\n    pub height: f32 = 64.0\n    /// Trigger height, default 44 points (standalone pill disclosure defaults to 36 points unless overridden).\n    pub trigger_height: f32 = 44.0\n    /// Use a transparent accordion container on a page, or opt a standalone disclosure out of pill fill. Default false.\n    pub plain: bool = false\n    /// Disable activation, off by default.\n    pub disabled: bool = false\n    /// Optional container width hint in points for accordion detail wrapping. Zero uses a conservative viewport estimate.\n    pub width: f32 = 0.0\n    /// Force height in accordion instead of auto-fitting wrapped detail text. Off by default.\n    pub fixed_height: bool = false\n}",
           "methods": []
+        }
+      ]
+    },
+    {
+      "name": "DisclosureGroup",
+      "slug": "disclosuregroup",
+      "group": "buttons",
+      "extra": false,
+      "layer": "inline",
+      "function": "disclosure_group",
+      "source": "packages/components/buttons/disclosure.blood",
+      "states": [
+        "disabled"
+      ],
+      "related": [
+        "disclosure",
+        "accordion",
+        "card",
+        "tabs"
+      ],
+      "signature": "pub fn disclosure_group<Msg: std.Storable>( mut v: ui.View<Msg>, key: str, items: [Item], expanded: hero.core.SelectedKeys, t: hero.theme.Theme, spec: DisclosureGroup, send: (DisclosureGroupEvent) -> Msg, )",
+      "summary": "Coordinated group of disclosures matching HeroUI 3.2.9 DisclosureGroup.",
+      "usage": "namespace sample_disclosure_group\n\n@derive(Copy)\npriv enum Msg { Toggle { event: hero.DisclosureGroupEvent } }\npriv struct Model {\n    theme: hero.theme.Theme\n    items: Vec<hero.Item> = [hero.Item { key: \"photos\", label: \"Photos\", detail: \"Your library\" }, hero.Item { key: \"music\", label: \"Music\", detail: \"Your playlists\" }]\n    expanded: hero.core.SelectedKeys = hero.core.SelectedKeys.new()\n}\n\npriv fn draw(s: Model, mut v: ui.View<Msg>) {\n    let t = s.theme\n    hero.page(mut v, \"page\", t) { mut v =>\n        v.col(\"sample\", ui.Box { w: .Fixed(360.0), gap: 12.0, align: .Center }) { mut v =>\n            hero.disclosure_group(mut v, \"options\", s.items.view_of(), s.expanded, t, hero.DisclosureGroup {}) { e => .Toggle(e) }\n        }\n    }\n}\n\npriv fn on(mut s: Model, move msg: Msg, mut cmds: ui.Cmds<Msg>) {\n    let group = hero.DisclosureGroup {}\n    match msg { .Toggle(e) => { let _ = group.apply(s.items.view_of(), mut s.expanded, e, mut cmds) } }\n}\n\n/// Open this example.\npub fn main() -> u8 {\n    provide { ui.WindowHost } {\n        let model = Model { theme: hero.theme.Theme.skin(.Dark, .BloodRed) }\n        ui.app.run(\"BloodHeroUI\", 560.0, 480.0, move model, draw, on)\n    }\n}",
+      "types": [
+        {
+          "name": "hero.Item",
+          "kind": "struct",
+          "file": "packages/components/collection.blood",
+          "sig": "pub struct Item",
+          "doc": "One stable row.",
+          "declaration": "pub struct Item {\n    /// Stable, application-defined key.\n    pub key: str\n    /// Human-readable name and primary search target.\n    pub label: str\n    /// Optional context shown on a second line. Empty by default.\n    pub detail: str = \"\"\n    /// Trailing keyboard hint or status. Empty by default.\n    pub hint: str = \"\"\n    /// Leading Lucide glyph, absent by default.\n    pub icon: Option<hero.theme.IconName> = .None\n    /// Additional table cells, empty by default.\n    pub cells: Vec<str> = []\n    /// Optional semantic treatment for the final table cell, absent by default.\n    pub status: Option<hero.core.Color> = .None\n    /// Noninteractive section heading. Hidden when its section has no matches, off by default.\n    pub heading: bool = false\n    /// Unavailable rows remain visible but have no gesture or keyboard targets.\n    pub disabled: bool = false\n    /// Destructive action styling, off by default.\n    pub danger: bool = false\n}",
+          "methods": []
+        },
+        {
+          "name": "hero.core.SelectedKeys",
+          "kind": "struct",
+          "file": "packages/core/selection.blood",
+          "sig": "pub struct SelectedKeys",
+          "doc": "Ordered, unique application-owned row keys.",
+          "declaration": "pub struct SelectedKeys {\n}",
+          "methods": [
+            {
+              "name": "hero.core.SelectedKeys.activate",
+              "kind": "fn",
+              "file": "packages/core/selection.blood",
+              "sig": "pub fn SelectedKeys.activate(mut s: SelectedKeys, key: str, mode: SelectionMode, behavior: SelectionBehavior, required: bool) -> bool",
+              "doc": "Apply a user gesture and report whether membership changed."
+            },
+            {
+              "name": "hero.core.SelectedKeys.clear",
+              "kind": "fn",
+              "file": "packages/core/selection.blood",
+              "sig": "pub fn SelectedKeys.clear(mut s: SelectedKeys)",
+              "doc": "Clear all keys, retaining the table allocation."
+            },
+            {
+              "name": "hero.core.SelectedKeys.contains",
+              "kind": "fn",
+              "file": "packages/core/selection.blood",
+              "sig": "pub fn SelectedKeys.contains(s: SelectedKeys, key: str) -> bool",
+              "doc": "Expected constant-time membership without cloning the key."
+            },
+            {
+              "name": "hero.core.SelectedKeys.from_keys",
+              "kind": "fn",
+              "file": "packages/core/selection.blood",
+              "sig": "pub fn SelectedKeys.from_keys(keys: [str], mode: SelectionMode) -> SelectedKeys",
+              "doc": "Normalize duplicate IDs in insertion order, respecting the cardinality constraint."
+            },
+            {
+              "name": "hero.core.SelectedKeys.items",
+              "kind": "fn",
+              "file": "packages/core/selection.blood",
+              "sig": "pub fn SelectedKeys.items(s: SelectedKeys) -> [str]",
+              "doc": "Borrow insertion order without a copy."
+            },
+            {
+              "name": "hero.core.SelectedKeys.len",
+              "kind": "fn",
+              "file": "packages/core/selection.blood",
+              "sig": "pub fn SelectedKeys.len(s: SelectedKeys) -> u64",
+              "doc": "Current cardinality, including selected keys hidden by search."
+            },
+            {
+              "name": "hero.core.SelectedKeys.new",
+              "kind": "fn",
+              "file": "packages/core/selection.blood",
+              "sig": "pub fn SelectedKeys.new() -> SelectedKeys",
+              "doc": "Create an empty selection."
+            },
+            {
+              "name": "hero.core.SelectedKeys.revision",
+              "kind": "fn",
+              "file": "packages/core/selection.blood",
+              "sig": "pub fn SelectedKeys.revision(s: SelectedKeys) -> u64",
+              "doc": "Opaque revision for retained views, updated in constant work per changed key."
+            }
+          ]
+        },
+        {
+          "name": "hero.DisclosureGroup",
+          "kind": "struct",
+          "file": "packages/components/buttons/disclosure.blood",
+          "sig": "pub struct DisclosureGroup",
+          "doc": "Configuration for a coordinated group of disclosures.",
+          "declaration": "pub struct DisclosureGroup {\n    /// Allow more than one panel to remain open simultaneously. Default false (single expansion).\n    pub allows_multiple_expanded: bool = false\n    /// Disable all triggers in the group. Default false.\n    pub disabled: bool = false\n    /// Render separators between adjacent rows. Default true.\n    pub separators: bool = true\n    /// Use a transparent container matching HeroUI DisclosureGroup, or false for a raised surface card. Default true.\n    pub plain: bool = true\n    /// Trigger height in points, default 44.0.\n    pub trigger_height: f32 = 44.0\n    /// Optional container width hint in points for detail wrapping. Zero uses a conservative viewport estimate.\n    pub width: f32 = 0.0\n    /// Expanded content viewport height when fixed_height is true. Default 64.0.\n    pub height: f32 = 64.0\n    /// Force height instead of auto-fitting wrapped detail text. Default false.\n    pub fixed_height: bool = false\n}",
+          "methods": [
+            {
+              "name": "hero.DisclosureGroup.apply",
+              "kind": "fn",
+              "file": "packages/components/buttons/disclosure.blood",
+              "sig": "pub fn DisclosureGroup.apply<Msg>( g: DisclosureGroup, items: [Item], mut expanded: hero.core.SelectedKeys, event: DisclosureGroupEvent, mut cmds: ui.Cmds<Msg>, ) -> bool",
+              "doc": "Apply a toggle or roving-focus event against selected keys."
+            }
+          ]
+        },
+        {
+          "name": "hero.DisclosureGroupEvent",
+          "kind": "enum",
+          "file": "packages/components/buttons/disclosure.blood",
+          "sig": "pub enum DisclosureGroupEvent",
+          "doc": "Input event emitted by a disclosure group.",
+          "declaration": "pub enum DisclosureGroupEvent {\n    /// Expand or collapse the item at index.\n    Toggle { index: u64 }\n    /// Move keyboard focus to another enabled disclosure trigger without toggling it.\n    Focus { nav: Navigation }\n}",
+          "methods": []
+        },
+        {
+          "name": "hero.core.Color",
+          "kind": "enum",
+          "file": "packages/core/types.blood",
+          "sig": "pub enum Color",
+          "doc": "Semantic intent.",
+          "declaration": "pub enum Color { Default, Accent, Success, Warning, Danger }",
+          "methods": []
+        },
+        {
+          "name": "hero.core.SelectionMode",
+          "kind": "enum",
+          "file": "packages/core/types.blood",
+          "sig": "pub enum SelectionMode",
+          "doc": "Cardinality constraint for collections.",
+          "declaration": "pub enum SelectionMode { None, Single, Multiple }",
+          "methods": []
+        },
+        {
+          "name": "hero.Navigation",
+          "kind": "struct",
+          "file": "packages/components/buttons/navigation.blood",
+          "sig": "pub struct Navigation",
+          "doc": "Activation with a stable focus target.",
+          "declaration": "pub struct Navigation {\n    /// Index in the supplied item array.\n    pub index: u64\n    /// Control ID in the current view hierarchy.\n    pub target: ui.Id\n}",
+          "methods": [
+            {
+              "name": "hero.Navigation.focus",
+              "kind": "fn",
+              "file": "packages/components/buttons/navigation.blood",
+              "sig": "pub fn Navigation.focus<Msg>(n: Navigation, mut cmds: ui.Cmds<Msg>) -> u64",
+              "doc": "Move focus to the chosen control and return the index to store in the model."
+            }
+          ]
         }
       ]
     },
@@ -1413,9 +1611,9 @@
         "pending"
       ],
       "related": [
+        "togglebuttongroup",
         "button",
         "buttongroup",
-        "switch",
         "toolbar"
       ],
       "signature": "pub fn toggle_button<Msg>(mut v: ui.View<Msg>, key: str, label: str, selected: bool, t: hero.theme.Theme, spec: Button, move toggle: Msg)",
@@ -1484,6 +1682,201 @@
           "doc": "Corner treatment, from square to a pill.",
           "declaration": "pub enum Radius { None, Sm, Md, Lg, Full }",
           "methods": []
+        }
+      ]
+    },
+    {
+      "name": "ToggleButtonGroup",
+      "slug": "togglebuttongroup",
+      "group": "buttons",
+      "extra": false,
+      "layer": "inline",
+      "function": "toggle_button_group",
+      "source": "packages/components/buttons/actions.blood",
+      "states": [
+        "disabled"
+      ],
+      "related": [
+        "togglebutton",
+        "buttongroup",
+        "toolbar",
+        "tabs"
+      ],
+      "signature": "pub fn toggle_button_group<Msg: std.Storable>( mut v: ui.View<Msg>, key: str, items: [Item], selected: hero.core.SelectedKeys, t: hero.theme.Theme, spec: ToggleButtonGroup, send: (ToggleGroupEvent) -> Msg, )",
+      "summary": "Coordinated single- or multiple-selection toggle button group matching HeroUI 3.2.9 ToggleButtonGroup.",
+      "usage": "namespace sample_toggle_button_group\n\n@derive(Copy)\npriv enum Msg { Toggle { event: hero.ToggleGroupEvent } }\npriv struct Model {\n    theme: hero.theme.Theme\n    items: Vec<hero.Item> = [hero.Item { key: \"photos\", label: \"Photos\", detail: \"Your library\" }, hero.Item { key: \"music\", label: \"Music\", detail: \"Your playlists\" }]\n    selected: hero.core.SelectedKeys = hero.core.SelectedKeys.new()\n}\n\npriv fn draw(s: Model, mut v: ui.View<Msg>) {\n    let t = s.theme\n    hero.page(mut v, \"page\", t) { mut v =>\n        v.col(\"sample\", ui.Box { w: .Fixed(360.0), gap: 12.0, align: .Center }) { mut v =>\n            hero.toggle_button_group(mut v, \"format\", s.items.view_of(), s.selected, t, hero.ToggleButtonGroup {}) { e => .Toggle(e) }\n        }\n    }\n}\n\npriv fn on(mut s: Model, move msg: Msg, mut cmds: ui.Cmds<Msg>) {\n    let group = hero.ToggleButtonGroup {}\n    match msg { .Toggle(e) => { let _ = group.apply(s.items.view_of(), mut s.selected, e, mut cmds) } }\n}\n\n/// Open this example.\npub fn main() -> u8 {\n    provide { ui.WindowHost } {\n        let model = Model { theme: hero.theme.Theme.skin(.Dark, .BloodRed) }\n        ui.app.run(\"BloodHeroUI\", 560.0, 480.0, move model, draw, on)\n    }\n}",
+      "types": [
+        {
+          "name": "hero.Item",
+          "kind": "struct",
+          "file": "packages/components/collection.blood",
+          "sig": "pub struct Item",
+          "doc": "One stable row.",
+          "declaration": "pub struct Item {\n    /// Stable, application-defined key.\n    pub key: str\n    /// Human-readable name and primary search target.\n    pub label: str\n    /// Optional context shown on a second line. Empty by default.\n    pub detail: str = \"\"\n    /// Trailing keyboard hint or status. Empty by default.\n    pub hint: str = \"\"\n    /// Leading Lucide glyph, absent by default.\n    pub icon: Option<hero.theme.IconName> = .None\n    /// Additional table cells, empty by default.\n    pub cells: Vec<str> = []\n    /// Optional semantic treatment for the final table cell, absent by default.\n    pub status: Option<hero.core.Color> = .None\n    /// Noninteractive section heading. Hidden when its section has no matches, off by default.\n    pub heading: bool = false\n    /// Unavailable rows remain visible but have no gesture or keyboard targets.\n    pub disabled: bool = false\n    /// Destructive action styling, off by default.\n    pub danger: bool = false\n}",
+          "methods": []
+        },
+        {
+          "name": "hero.core.SelectedKeys",
+          "kind": "struct",
+          "file": "packages/core/selection.blood",
+          "sig": "pub struct SelectedKeys",
+          "doc": "Ordered, unique application-owned row keys.",
+          "declaration": "pub struct SelectedKeys {\n}",
+          "methods": [
+            {
+              "name": "hero.core.SelectedKeys.activate",
+              "kind": "fn",
+              "file": "packages/core/selection.blood",
+              "sig": "pub fn SelectedKeys.activate(mut s: SelectedKeys, key: str, mode: SelectionMode, behavior: SelectionBehavior, required: bool) -> bool",
+              "doc": "Apply a user gesture and report whether membership changed."
+            },
+            {
+              "name": "hero.core.SelectedKeys.clear",
+              "kind": "fn",
+              "file": "packages/core/selection.blood",
+              "sig": "pub fn SelectedKeys.clear(mut s: SelectedKeys)",
+              "doc": "Clear all keys, retaining the table allocation."
+            },
+            {
+              "name": "hero.core.SelectedKeys.contains",
+              "kind": "fn",
+              "file": "packages/core/selection.blood",
+              "sig": "pub fn SelectedKeys.contains(s: SelectedKeys, key: str) -> bool",
+              "doc": "Expected constant-time membership without cloning the key."
+            },
+            {
+              "name": "hero.core.SelectedKeys.from_keys",
+              "kind": "fn",
+              "file": "packages/core/selection.blood",
+              "sig": "pub fn SelectedKeys.from_keys(keys: [str], mode: SelectionMode) -> SelectedKeys",
+              "doc": "Normalize duplicate IDs in insertion order, respecting the cardinality constraint."
+            },
+            {
+              "name": "hero.core.SelectedKeys.items",
+              "kind": "fn",
+              "file": "packages/core/selection.blood",
+              "sig": "pub fn SelectedKeys.items(s: SelectedKeys) -> [str]",
+              "doc": "Borrow insertion order without a copy."
+            },
+            {
+              "name": "hero.core.SelectedKeys.len",
+              "kind": "fn",
+              "file": "packages/core/selection.blood",
+              "sig": "pub fn SelectedKeys.len(s: SelectedKeys) -> u64",
+              "doc": "Current cardinality, including selected keys hidden by search."
+            },
+            {
+              "name": "hero.core.SelectedKeys.new",
+              "kind": "fn",
+              "file": "packages/core/selection.blood",
+              "sig": "pub fn SelectedKeys.new() -> SelectedKeys",
+              "doc": "Create an empty selection."
+            },
+            {
+              "name": "hero.core.SelectedKeys.revision",
+              "kind": "fn",
+              "file": "packages/core/selection.blood",
+              "sig": "pub fn SelectedKeys.revision(s: SelectedKeys) -> u64",
+              "doc": "Opaque revision for retained views, updated in constant work per changed key."
+            }
+          ]
+        },
+        {
+          "name": "hero.ToggleButtonGroup",
+          "kind": "struct",
+          "file": "packages/components/buttons/actions.blood",
+          "sig": "pub struct ToggleButtonGroup",
+          "doc": "Selection mode and layout for a coordinated group of toggle buttons.",
+          "declaration": "pub struct ToggleButtonGroup {\n    /// Single or multiple selection cardinality. Default Multiple.\n    pub selection_mode: hero.core.SelectionMode = .Multiple\n    /// Require at least one selected button when true. Default false.\n    pub required: bool = false\n    /// Axis along which buttons are arranged. Default Horizontal.\n    pub orientation: hero.core.Orientation = .Horizontal\n    /// Separate buttons with gaps and full radii instead of attaching them. Default false.\n    pub detached: bool = false\n    /// Show subtle dividers between adjacent attached buttons. Default true.\n    pub separators: bool = true\n    /// Stretch the group to fill its container, giving each button equal width. Default false.\n    pub full_width: bool = false\n    /// Button surface variant (.Tertiary or .Ghost). Default Tertiary.\n    pub variant: hero.core.Variant = .Tertiary\n    /// Semantic tint for selected buttons. Default Accent.\n    pub color: hero.core.Color = .Accent\n    /// Control density, default Md.\n    pub size: hero.core.Size = .Md\n    /// Corner treatment for outer or detached edges, default Full.\n    pub radius: hero.core.Radius = .Full\n    /// Disable every button in the group. Default false.\n    pub disabled: bool = false\n    /// Render square icon-only buttons using each item's label as its accessible name. Default false.\n    pub icon_only: bool = false\n}",
+          "methods": [
+            {
+              "name": "hero.ToggleButtonGroup.apply",
+              "kind": "fn",
+              "file": "packages/components/buttons/actions.blood",
+              "sig": "pub fn ToggleButtonGroup.apply<Msg>( g: ToggleButtonGroup, items: [Item], mut selected: hero.core.SelectedKeys, event: ToggleGroupEvent, mut cmds: ui.Cmds<Msg>, ) -> bool",
+              "doc": "Apply a toggle or roving-focus event against selected keys."
+            }
+          ]
+        },
+        {
+          "name": "hero.ToggleGroupEvent",
+          "kind": "enum",
+          "file": "packages/components/buttons/actions.blood",
+          "sig": "pub enum ToggleGroupEvent",
+          "doc": "Input event emitted by a toggle button group.",
+          "declaration": "pub enum ToggleGroupEvent {\n    /// Toggle selection of the item at index.\n    Toggle { index: u64 }\n    /// Move keyboard focus to another enabled button without toggling it.\n    Focus { nav: Navigation }\n}",
+          "methods": []
+        },
+        {
+          "name": "hero.core.Color",
+          "kind": "enum",
+          "file": "packages/core/types.blood",
+          "sig": "pub enum Color",
+          "doc": "Semantic intent.",
+          "declaration": "pub enum Color { Default, Accent, Success, Warning, Danger }",
+          "methods": []
+        },
+        {
+          "name": "hero.core.SelectionMode",
+          "kind": "enum",
+          "file": "packages/core/types.blood",
+          "sig": "pub enum SelectionMode",
+          "doc": "Cardinality constraint for collections.",
+          "declaration": "pub enum SelectionMode { None, Single, Multiple }",
+          "methods": []
+        },
+        {
+          "name": "hero.core.Orientation",
+          "kind": "enum",
+          "file": "packages/core/types.blood",
+          "sig": "pub enum Orientation",
+          "doc": "Axis for control groups.",
+          "declaration": "pub enum Orientation { Horizontal, Vertical }",
+          "methods": []
+        },
+        {
+          "name": "hero.core.Variant",
+          "kind": "enum",
+          "file": "packages/core/types.blood",
+          "sig": "pub enum Variant",
+          "doc": "Visual hierarchy for actions.",
+          "declaration": "pub enum Variant { Primary, Secondary, Tertiary, Outline, Ghost, Danger, DangerSoft }",
+          "methods": []
+        },
+        {
+          "name": "hero.core.Size",
+          "kind": "enum",
+          "file": "packages/core/types.blood",
+          "sig": "pub enum Size",
+          "doc": "Density for fields and controls.",
+          "declaration": "pub enum Size { Sm, Md, Lg }",
+          "methods": []
+        },
+        {
+          "name": "hero.core.Radius",
+          "kind": "enum",
+          "file": "packages/core/types.blood",
+          "sig": "pub enum Radius",
+          "doc": "Corner treatment, from square to a pill.",
+          "declaration": "pub enum Radius { None, Sm, Md, Lg, Full }",
+          "methods": []
+        },
+        {
+          "name": "hero.Navigation",
+          "kind": "struct",
+          "file": "packages/components/buttons/navigation.blood",
+          "sig": "pub struct Navigation",
+          "doc": "Activation with a stable focus target.",
+          "declaration": "pub struct Navigation {\n    /// Index in the supplied item array.\n    pub index: u64\n    /// Control ID in the current view hierarchy.\n    pub target: ui.Id\n}",
+          "methods": [
+            {
+              "name": "hero.Navigation.focus",
+              "kind": "fn",
+              "file": "packages/components/buttons/navigation.blood",
+              "sig": "pub fn Navigation.focus<Msg>(n: Navigation, mut cmds: ui.Cmds<Msg>) -> u64",
+              "doc": "Move focus to the chosen control and return the index to store in the model."
+            }
+          ]
         }
       ]
     },
@@ -2239,7 +2632,7 @@
           "file": "packages/components/forms/range.blood",
           "sig": "pub struct Progress",
           "doc": "Progress and meter presentation.",
-          "declaration": "pub struct Progress {\n    /// Track width in points, default 256.\n    pub width: f32 = 256.0\n    /// Track height, default 8 points.\n    pub height: f32 = 8.0\n    /// Filled portion, default Accent.\n    pub color: hero.core.Color = .Accent\n    /// Show a percentage beside the label, enabled by default.\n    pub show_value: bool = true\n}",
+          "declaration": "pub struct Progress {\n    /// Track width in points, default 256.\n    pub width: f32 = 256.0\n    /// Track height, default 8 points.\n    pub height: f32 = 8.0\n    /// Filled portion, default Accent.\n    pub color: hero.core.Color = .Accent\n    /// Show a percentage beside the label, enabled by default.\n    pub show_value: bool = true\n    /// Dim the indicator and mark it disabled for assistive technology. Default false.\n    pub disabled: bool = false\n}",
           "methods": []
         },
         {
@@ -2357,7 +2750,7 @@
           "file": "packages/components/forms/range.blood",
           "sig": "pub struct Progress",
           "doc": "Progress and meter presentation.",
-          "declaration": "pub struct Progress {\n    /// Track width in points, default 256.\n    pub width: f32 = 256.0\n    /// Track height, default 8 points.\n    pub height: f32 = 8.0\n    /// Filled portion, default Accent.\n    pub color: hero.core.Color = .Accent\n    /// Show a percentage beside the label, enabled by default.\n    pub show_value: bool = true\n}",
+          "declaration": "pub struct Progress {\n    /// Track width in points, default 256.\n    pub width: f32 = 256.0\n    /// Track height, default 8 points.\n    pub height: f32 = 8.0\n    /// Filled portion, default Accent.\n    pub color: hero.core.Color = .Accent\n    /// Show a percentage beside the label, enabled by default.\n    pub show_value: bool = true\n    /// Dim the indicator and mark it disabled for assistive technology. Default false.\n    pub disabled: bool = false\n}",
           "methods": []
         },
         {
@@ -2573,10 +2966,10 @@
         "invalid"
       ],
       "related": [
+        "switchgroup",
         "checkbox",
         "togglebutton",
-        "radiogroup",
-        "form"
+        "radiogroup"
       ],
       "signature": "pub fn switch<Msg>(mut v: ui.View<Msg>, key: str, label: str, checked: bool, t: hero.theme.Theme, spec: Choice, move change: Msg)",
       "summary": "Controlled switch.",
@@ -2607,6 +3000,168 @@
           "sig": "pub enum Color",
           "doc": "Semantic intent.",
           "declaration": "pub enum Color { Default, Accent, Success, Warning, Danger }",
+          "methods": []
+        },
+        {
+          "name": "hero.core.Size",
+          "kind": "enum",
+          "file": "packages/core/types.blood",
+          "sig": "pub enum Size",
+          "doc": "Density for fields and controls.",
+          "declaration": "pub enum Size { Sm, Md, Lg }",
+          "methods": []
+        }
+      ]
+    },
+    {
+      "name": "SwitchGroup",
+      "slug": "switchgroup",
+      "group": "forms",
+      "extra": false,
+      "layer": "inline",
+      "function": "switch_group",
+      "source": "packages/components/forms/choice.blood",
+      "states": [
+        "disabled",
+        "invalid"
+      ],
+      "related": [
+        "switch",
+        "checkboxgroup",
+        "radiogroup",
+        "form"
+      ],
+      "signature": "pub fn switch_group<Msg>(mut v: ui.View<Msg>, key: str, items: [Item], selected: hero.core.SelectedKeys, t: hero.theme.Theme, spec: SwitchGroup, send: (u64) -> Msg)",
+      "summary": "Controlled group of switches keyed by stable item IDs, matching HeroUI 3.2.9 SwitchGroup.",
+      "usage": "namespace sample_switch_group\n\n@derive(Copy)\npriv enum Msg { Pick { index: u64 } }\npriv struct Model {\n    theme: hero.theme.Theme\n    items: Vec<hero.Item> = [hero.Item { key: \"photos\", label: \"Photos\", detail: \"Your library\" }, hero.Item { key: \"music\", label: \"Music\", detail: \"Your playlists\" }]\n    selected: hero.core.SelectedKeys = hero.core.SelectedKeys.new()\n}\n\npriv fn draw(s: Model, mut v: ui.View<Msg>) {\n    let t = s.theme\n    hero.page(mut v, \"page\", t) { mut v =>\n        v.col(\"sample\", ui.Box { w: .Fixed(360.0), gap: 12.0, align: .Center }) { mut v =>\n            hero.switch_group(mut v, \"options\", s.items.view_of(), s.selected, t, hero.SwitchGroup {}) { i => .Pick(i) }\n        }\n    }\n}\n\npriv fn on(mut s: Model, move msg: Msg, mut _cmds: ui.Cmds<Msg>) {\n    match msg { .Pick(i) => { let _ = s.selected.activate(s.items[i].key, .Multiple, .Toggle, false) } }\n}\n\n/// Open this example.\npub fn main() -> u8 {\n    provide { ui.WindowHost } {\n        let model = Model { theme: hero.theme.Theme.skin(.Dark, .BloodRed) }\n        ui.app.run(\"BloodHeroUI\", 560.0, 480.0, move model, draw, on)\n    }\n}",
+      "types": [
+        {
+          "name": "hero.Item",
+          "kind": "struct",
+          "file": "packages/components/collection.blood",
+          "sig": "pub struct Item",
+          "doc": "One stable row.",
+          "declaration": "pub struct Item {\n    /// Stable, application-defined key.\n    pub key: str\n    /// Human-readable name and primary search target.\n    pub label: str\n    /// Optional context shown on a second line. Empty by default.\n    pub detail: str = \"\"\n    /// Trailing keyboard hint or status. Empty by default.\n    pub hint: str = \"\"\n    /// Leading Lucide glyph, absent by default.\n    pub icon: Option<hero.theme.IconName> = .None\n    /// Additional table cells, empty by default.\n    pub cells: Vec<str> = []\n    /// Optional semantic treatment for the final table cell, absent by default.\n    pub status: Option<hero.core.Color> = .None\n    /// Noninteractive section heading. Hidden when its section has no matches, off by default.\n    pub heading: bool = false\n    /// Unavailable rows remain visible but have no gesture or keyboard targets.\n    pub disabled: bool = false\n    /// Destructive action styling, off by default.\n    pub danger: bool = false\n}",
+          "methods": []
+        },
+        {
+          "name": "hero.core.SelectedKeys",
+          "kind": "struct",
+          "file": "packages/core/selection.blood",
+          "sig": "pub struct SelectedKeys",
+          "doc": "Ordered, unique application-owned row keys.",
+          "declaration": "pub struct SelectedKeys {\n}",
+          "methods": [
+            {
+              "name": "hero.core.SelectedKeys.activate",
+              "kind": "fn",
+              "file": "packages/core/selection.blood",
+              "sig": "pub fn SelectedKeys.activate(mut s: SelectedKeys, key: str, mode: SelectionMode, behavior: SelectionBehavior, required: bool) -> bool",
+              "doc": "Apply a user gesture and report whether membership changed."
+            },
+            {
+              "name": "hero.core.SelectedKeys.clear",
+              "kind": "fn",
+              "file": "packages/core/selection.blood",
+              "sig": "pub fn SelectedKeys.clear(mut s: SelectedKeys)",
+              "doc": "Clear all keys, retaining the table allocation."
+            },
+            {
+              "name": "hero.core.SelectedKeys.contains",
+              "kind": "fn",
+              "file": "packages/core/selection.blood",
+              "sig": "pub fn SelectedKeys.contains(s: SelectedKeys, key: str) -> bool",
+              "doc": "Expected constant-time membership without cloning the key."
+            },
+            {
+              "name": "hero.core.SelectedKeys.from_keys",
+              "kind": "fn",
+              "file": "packages/core/selection.blood",
+              "sig": "pub fn SelectedKeys.from_keys(keys: [str], mode: SelectionMode) -> SelectedKeys",
+              "doc": "Normalize duplicate IDs in insertion order, respecting the cardinality constraint."
+            },
+            {
+              "name": "hero.core.SelectedKeys.items",
+              "kind": "fn",
+              "file": "packages/core/selection.blood",
+              "sig": "pub fn SelectedKeys.items(s: SelectedKeys) -> [str]",
+              "doc": "Borrow insertion order without a copy."
+            },
+            {
+              "name": "hero.core.SelectedKeys.len",
+              "kind": "fn",
+              "file": "packages/core/selection.blood",
+              "sig": "pub fn SelectedKeys.len(s: SelectedKeys) -> u64",
+              "doc": "Current cardinality, including selected keys hidden by search."
+            },
+            {
+              "name": "hero.core.SelectedKeys.new",
+              "kind": "fn",
+              "file": "packages/core/selection.blood",
+              "sig": "pub fn SelectedKeys.new() -> SelectedKeys",
+              "doc": "Create an empty selection."
+            },
+            {
+              "name": "hero.core.SelectedKeys.revision",
+              "kind": "fn",
+              "file": "packages/core/selection.blood",
+              "sig": "pub fn SelectedKeys.revision(s: SelectedKeys) -> u64",
+              "doc": "Opaque revision for retained views, updated in constant work per changed key."
+            }
+          ]
+        },
+        {
+          "name": "hero.SwitchGroup",
+          "kind": "struct",
+          "file": "packages/components/forms/choice.blood",
+          "sig": "pub struct SwitchGroup",
+          "doc": "Layout, labeling and validation options for a group of switches.",
+          "declaration": "pub struct SwitchGroup {\n    /// Accessible group label. Empty omits the header label.\n    pub label: str = \"\"\n    /// Optional supporting description rendered under the label. Empty by default.\n    pub description: str = \"\"\n    /// Optional validation error message. Non-empty forces invalid state across the group.\n    pub error: str = \"\"\n    /// Axis for child switches, default Vertical.\n    pub orientation: hero.core.Orientation = .Vertical\n    /// Shared switch presentation (color, size, disabled, invalid, preview, compact).\n    pub choice: Choice = Choice {}\n}",
+          "methods": []
+        },
+        {
+          "name": "hero.core.Color",
+          "kind": "enum",
+          "file": "packages/core/types.blood",
+          "sig": "pub enum Color",
+          "doc": "Semantic intent.",
+          "declaration": "pub enum Color { Default, Accent, Success, Warning, Danger }",
+          "methods": []
+        },
+        {
+          "name": "hero.core.SelectionMode",
+          "kind": "enum",
+          "file": "packages/core/types.blood",
+          "sig": "pub enum SelectionMode",
+          "doc": "Cardinality constraint for collections.",
+          "declaration": "pub enum SelectionMode { None, Single, Multiple }",
+          "methods": []
+        },
+        {
+          "name": "hero.core.Orientation",
+          "kind": "enum",
+          "file": "packages/core/types.blood",
+          "sig": "pub enum Orientation",
+          "doc": "Axis for control groups.",
+          "declaration": "pub enum Orientation { Horizontal, Vertical }",
+          "methods": []
+        },
+        {
+          "name": "hero.Choice",
+          "kind": "struct",
+          "file": "packages/components/forms/choice.blood",
+          "sig": "pub struct Choice",
+          "doc": "Boolean control options.",
+          "declaration": "pub struct Choice {\n    /// Optional visual preview, default Rest uses native interaction.\n    pub preview: hero.core.Interaction = .Rest\n    /// Checked fill, default Accent.\n    pub color: hero.core.Color = .Accent\n    /// Control density, default Md.\n    pub size: hero.core.Size = .Md\n    /// Keep the label accessible but suppress interaction. Default false.\n    pub disabled: bool = false\n    /// Announce an invalid selection. Default false.\n    pub invalid: bool = false\n    /// Mixed checkbox state, default false.\n    pub mixed: bool = false\n    /// Visually hide the label while keeping its accessible name. Default false.\n    pub compact: bool = false\n}",
+          "methods": []
+        },
+        {
+          "name": "hero.core.Interaction",
+          "kind": "enum",
+          "file": "packages/core/types.blood",
+          "sig": "pub enum Interaction",
+          "doc": "Optional visual preview for design tooling.",
+          "declaration": "pub enum Interaction { Rest, Hover, Pressed, Focus }",
           "methods": []
         },
         {
@@ -5541,10 +6096,10 @@
         "disabled"
       ],
       "related": [
+        "calendaryearpicker",
         "rangecalendar",
         "datepicker",
-        "datefield",
-        "daterangepicker"
+        "datefield"
       ],
       "signature": "pub fn calendar<Msg: std.Storable>(mut v: ui.View<Msg>, key: str, nav: hero.core.CalendarNavState, selected: Option<hero.core.DateValue>, t: hero.theme.Theme, spec: Calendar, send: (CalendarEvent) -> Msg)",
       "summary": "Standalone single-date calendar with optional selection.",
@@ -5564,6 +6119,13 @@
               "file": "packages/core/date.blood",
               "sig": "pub fn CalendarNavState.navigate(mut s: CalendarNavState, action: CalendarMove) -> bool",
               "doc": "Move the focus, keeping it stable at unsupported or disabled boundaries."
+            },
+            {
+              "name": "hero.core.CalendarNavState.set_year",
+              "kind": "fn",
+              "file": "packages/core/date.blood",
+              "sig": "pub fn CalendarNavState.set_year(mut s: CalendarNavState, year: i32) -> bool",
+              "doc": "Jump calendar focus to a target year while preserving month/day when valid."
             }
           ]
         },
@@ -5693,6 +6255,210 @@
               "file": "packages/core/date.blood",
               "sig": "pub fn DateRange.start(r: DateRange) -> DateValue",
               "doc": "First included day."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "CalendarYearPicker",
+      "slug": "calendaryearpicker",
+      "group": "dates",
+      "extra": false,
+      "layer": "inline",
+      "function": "calendar_year_picker",
+      "source": "packages/components/dates/calendar.blood",
+      "states": [
+        "disabled"
+      ],
+      "related": [
+        "calendar",
+        "rangecalendar",
+        "datepicker",
+        "daterangepicker"
+      ],
+      "signature": "pub fn calendar_year_picker<Msg: std.Storable>( mut v: ui.View<Msg>, key: str, state: hero.core.YearPickerState, selected_year: Option<i32>, t: hero.theme.Theme, spec: CalendarYearPicker, send: (YearPickerEvent) -> Msg )",
+      "summary": "Standalone three-column scrollable year selector matching HeroUI 3.2.9 CalendarYearPicker.",
+      "usage": "namespace sample_calendar_year_picker\n\n@derive(Copy)\npriv enum Msg { Year { event: hero.YearPickerEvent } }\npriv struct Model {\n    theme: hero.theme.Theme\n    years: hero.core.YearPickerState = hero.core.YearPickerState { open: true, focused: 2026 }\n    selected: i32 = 2026\n}\n\npriv fn draw(s: Model, mut v: ui.View<Msg>) {\n    let t = s.theme\n    hero.page(mut v, \"page\", t) { mut v =>\n        v.col(\"sample\", ui.Box { w: .Fixed(360.0), gap: 12.0, align: .Center }) { mut v =>\n            hero.calendar_year_picker(mut v, \"years\", s.years, .Some(s.selected), t, hero.CalendarYearPicker { current_year: .Some(2026) }) { e => .Year(e) }\n        }\n    }\n}\n\npriv fn on(mut s: Model, move msg: Msg, mut cmds: ui.Cmds<Msg>) {\n    match msg {\n        .Year(e) => {\n            if hero.year_picker_change(mut s.years, e, mut cmds) is .Some(year) { s.selected = year }\n        }\n    }\n}\n\n/// Open this example.\npub fn main() -> u8 {\n    provide { ui.WindowHost } {\n        let model = Model { theme: hero.theme.Theme.skin(.Dark, .BloodRed) }\n        ui.app.run(\"BloodHeroUI\", 560.0, 480.0, move model, draw, on)\n    }\n}",
+      "types": [
+        {
+          "name": "hero.core.YearPickerState",
+          "kind": "struct",
+          "file": "packages/core/date.blood",
+          "sig": "pub struct YearPickerState",
+          "doc": "State and roving focus for a toggleable three-column year selector.",
+          "declaration": "pub struct YearPickerState {\n    /// Whether an embedded year grid is currently open. Closed by default.\n    pub open: bool = false\n    /// Year targeted by keyboard navigation and roving focus.\n    pub focused: i32 = 2026\n    /// Lowest displayed year (inclusive, clamped to 1..=9999). Default 1900 matches HeroUI 3.2.9.\n    pub min_year: i32 = 1900\n    /// Highest displayed year (inclusive, clamped to 1..=9999). Default 2099 matches HeroUI 3.2.9.\n    pub max_year: i32 = 2099\n    /// Optional inclusive date limits used to disable out-of-range years.\n    pub bounds: Option<DateRange> = .None\n    /// Vertical scroll offset in logical points.\n    pub offset: f32 = 0.0\n}",
+          "methods": [
+            {
+              "name": "hero.core.YearPickerState.allowed_span",
+              "kind": "fn",
+              "file": "packages/core/date.blood",
+              "sig": "pub fn YearPickerState.allowed_span(s: YearPickerState) -> Option<(i32, i32)>",
+              "doc": "Clamped inclusive enabled year range after intersecting with optional date bounds."
+            },
+            {
+              "name": "hero.core.YearPickerState.from_nav",
+              "kind": "fn",
+              "file": "packages/core/date.blood",
+              "sig": "pub fn YearPickerState.from_nav(nav: CalendarNavState) -> YearPickerState",
+              "doc": "Initialize year picker state from an existing calendar navigation state."
+            },
+            {
+              "name": "hero.core.YearPickerState.navigate",
+              "kind": "fn",
+              "file": "packages/core/date.blood",
+              "sig": "pub fn YearPickerState.navigate(mut s: YearPickerState, action: YearPickerMove, page_years: i32) -> bool",
+              "doc": "Move roving focus inside a three-column year grid, clamping to enabled bounds."
+            },
+            {
+              "name": "hero.core.YearPickerState.span",
+              "kind": "fn",
+              "file": "packages/core/date.blood",
+              "sig": "pub fn YearPickerState.span(s: YearPickerState) -> (i32, i32)",
+              "doc": "Clamped inclusive displayed year range within Gregorian years 1..=9999."
+            },
+            {
+              "name": "hero.core.YearPickerState.year_allowed",
+              "kind": "fn",
+              "file": "packages/core/date.blood",
+              "sig": "pub fn YearPickerState.year_allowed(s: YearPickerState, year: i32) -> bool",
+              "doc": "True when a year lies within both the displayed span and optional date bounds."
+            },
+            {
+              "name": "hero.core.YearPickerState.year_count",
+              "kind": "fn",
+              "file": "packages/core/date.blood",
+              "sig": "pub fn YearPickerState.year_count(s: YearPickerState) -> u64",
+              "doc": "Number of years in the displayed span."
+            }
+          ]
+        },
+        {
+          "name": "hero.CalendarYearPicker",
+          "kind": "struct",
+          "file": "packages/components/dates/calendar.blood",
+          "sig": "pub struct CalendarYearPicker",
+          "doc": "Configuration for standalone and embedded three-column year pickers.",
+          "declaration": "pub struct CalendarYearPicker {\n    /// Current calendar year in the caller's timezone, highlighted when unselected. Absent by default.\n    pub current_year: Option<i32> = .None\n    /// Width in logical points. Default 252 matches HeroUI 3.2.9 w-63 calendar width.\n    pub width: f32 = 252.0\n    /// Visible viewport height in logical points. Default 208 matches a five-week day grid.\n    pub height: f32 = 208.0\n    /// Disable all year selection and navigation, off by default.\n    pub disabled: bool = false\n    /// Display only the allowed bounds instead of dimming out-of-range years. Off by default.\n    pub clip_to_bounds: bool = false\n}",
+          "methods": []
+        },
+        {
+          "name": "hero.YearPickerEvent",
+          "kind": "enum",
+          "file": "packages/components/dates/calendar.blood",
+          "sig": "pub enum YearPickerEvent",
+          "doc": "Year picker interaction routed to the owning application.",
+          "declaration": "pub enum YearPickerEvent {\n    /// Toggle an embedded year grid open or closed, moving focus to the grid or back to the trigger.\n    Toggle { trigger: ui.Id, grid: ui.Id, clip_to_bounds: bool = false, viewport_height: f32 = 208.0 }\n    /// Close the year picker and restore keyboard focus to the trigger.\n    Close { trigger: ui.Id }\n    /// Move roving focus and reveal offset within the year grid.\n    Focus { year: i32, target: ui.Id, offset: f32 }\n    /// Scroll the year grid vertically in logical points.\n    Scroll { offset: f32 }\n    /// Commit a year choice, closing an embedded picker and restoring focus to the trigger.\n    Choose { year: i32, trigger: ui.Id }\n}",
+          "methods": []
+        },
+        {
+          "name": "hero.core.DateRange",
+          "kind": "struct",
+          "file": "packages/core/date.blood",
+          "sig": "pub struct DateRange",
+          "doc": "Inclusive range with ordered endpoints.",
+          "declaration": "pub struct DateRange {\n}",
+          "methods": [
+            {
+              "name": "hero.core.DateRange.between",
+              "kind": "fn",
+              "file": "packages/core/date.blood",
+              "sig": "pub fn DateRange.between(a: DateValue, b: DateValue) -> DateRange",
+              "doc": "Sort the endpoints when a user selects in reverse order."
+            },
+            {
+              "name": "hero.core.DateRange.contains",
+              "kind": "fn",
+              "file": "packages/core/date.blood",
+              "sig": "pub fn DateRange.contains(r: DateRange, day: DateValue) -> bool",
+              "doc": "Test membership, including both endpoints."
+            },
+            {
+              "name": "hero.core.DateRange.end",
+              "kind": "fn",
+              "file": "packages/core/date.blood",
+              "sig": "pub fn DateRange.end(r: DateRange) -> DateValue",
+              "doc": "Last included day."
+            },
+            {
+              "name": "hero.core.DateRange.len",
+              "kind": "fn",
+              "file": "packages/core/date.blood",
+              "sig": "pub fn DateRange.len(r: DateRange) -> u64",
+              "doc": "Number of days, including both endpoints."
+            },
+            {
+              "name": "hero.core.DateRange.start",
+              "kind": "fn",
+              "file": "packages/core/date.blood",
+              "sig": "pub fn DateRange.start(r: DateRange) -> DateValue",
+              "doc": "First included day."
+            }
+          ]
+        },
+        {
+          "name": "hero.core.DateValue",
+          "kind": "struct",
+          "file": "packages/core/date.blood",
+          "sig": "pub struct DateValue",
+          "doc": "Gregorian date, restricted to years 1 through 9999 by the checked constructors.",
+          "declaration": "pub struct DateValue {\n}",
+          "methods": [
+            {
+              "name": "hero.core.DateValue.date",
+              "kind": "fn",
+              "file": "packages/core/date.blood",
+              "sig": "pub fn DateValue.date(d: DateValue) -> std.time.Date",
+              "doc": "Return the stored standard-library date."
+            },
+            {
+              "name": "hero.core.DateValue.epoch",
+              "kind": "fn",
+              "file": "packages/core/date.blood",
+              "sig": "pub fn DateValue.epoch() -> DateValue",
+              "doc": "January 1, 1970, a deterministic origin for date arithmetic."
+            },
+            {
+              "name": "hero.core.DateValue.format",
+              "kind": "fn",
+              "file": "packages/core/date.blood",
+              "sig": "pub fn DateValue.format(d: DateValue) -> str",
+              "doc": "Four-digit ISO year, month and day."
+            },
+            {
+              "name": "hero.core.DateValue.label",
+              "kind": "fn",
+              "file": "packages/core/date.blood",
+              "sig": "pub fn DateValue.label(d: DateValue) -> str",
+              "doc": "Localized presentation fallback in English, with the full month name."
+            },
+            {
+              "name": "hero.core.DateValue.new",
+              "kind": "fn",
+              "file": "packages/core/date.blood",
+              "sig": "pub fn DateValue.new(year: i32, month: u8, day: u8) -> Option<DateValue>",
+              "doc": "Reject impossible dates before constructing the refined standard-library fields."
+            },
+            {
+              "name": "hero.core.DateValue.ordinal",
+              "kind": "fn",
+              "file": "packages/core/date.blood",
+              "sig": "pub fn DateValue.ordinal(d: DateValue) -> i64",
+              "doc": "Chronological day offset, useful for constant-time range selection."
+            },
+            {
+              "name": "hero.core.DateValue.parse",
+              "kind": "fn",
+              "file": "packages/core/date.blood",
+              "sig": "pub fn DateValue.parse(input: str) -> Option<DateValue>",
+              "doc": "Validate a complete ISO 8601 date, including month length."
+            },
+            {
+              "name": "hero.core.DateValue.weekday",
+              "kind": "fn",
+              "file": "packages/core/date.blood",
+              "sig": "pub fn DateValue.weekday(d: DateValue) -> std.time.Weekday",
+              "doc": "ISO Monday-based weekday, independent of host locale."
             }
           ]
         }
@@ -5967,6 +6733,13 @@
               "file": "packages/core/date.blood",
               "sig": "pub fn CalendarNavState.navigate(mut s: CalendarNavState, action: CalendarMove) -> bool",
               "doc": "Move the focus, keeping it stable at unsupported or disabled boundaries."
+            },
+            {
+              "name": "hero.core.CalendarNavState.set_year",
+              "kind": "fn",
+              "file": "packages/core/date.blood",
+              "sig": "pub fn CalendarNavState.set_year(mut s: CalendarNavState, year: i32) -> bool",
+              "doc": "Jump calendar focus to a target year while preserving month/day when valid."
             }
           ]
         },
@@ -6313,6 +7086,13 @@
               "file": "packages/core/date.blood",
               "sig": "pub fn CalendarNavState.navigate(mut s: CalendarNavState, action: CalendarMove) -> bool",
               "doc": "Move the focus, keeping it stable at unsupported or disabled boundaries."
+            },
+            {
+              "name": "hero.core.CalendarNavState.set_year",
+              "kind": "fn",
+              "file": "packages/core/date.blood",
+              "sig": "pub fn CalendarNavState.set_year(mut s: CalendarNavState, year: i32) -> bool",
+              "doc": "Jump calendar focus to a target year while preserving month/day when valid."
             }
           ]
         },
@@ -6584,6 +7364,13 @@
               "file": "packages/core/date.blood",
               "sig": "pub fn CalendarNavState.navigate(mut s: CalendarNavState, action: CalendarMove) -> bool",
               "doc": "Move the focus, keeping it stable at unsupported or disabled boundaries."
+            },
+            {
+              "name": "hero.core.CalendarNavState.set_year",
+              "kind": "fn",
+              "file": "packages/core/date.blood",
+              "sig": "pub fn CalendarNavState.set_year(mut s: CalendarNavState, year: i32) -> bool",
+              "doc": "Jump calendar focus to a target year while preserving month/day when valid."
             }
           ]
         },
@@ -6926,6 +7713,7 @@
     "tile:button",
     "tile:buttongroup",
     "tile:calendar",
+    "tile:calendaryearpicker",
     "tile:card",
     "tile:checkbox",
     "tile:checkboxgroup",
@@ -6942,8 +7730,10 @@
     "tile:datepicker",
     "tile:daterangepicker",
     "tile:disclosure",
+    "tile:disclosuregroup",
     "tile:drawer",
     "tile:dropdown",
+    "tile:emptystate",
     "tile:fieldset",
     "tile:form",
     "tile:input",
@@ -6971,6 +7761,7 @@
     "tile:spinner",
     "tile:surface",
     "tile:switch",
+    "tile:switchgroup",
     "tile:table",
     "tile:tabs",
     "tile:taggroup",
@@ -6979,6 +7770,7 @@
     "tile:timefield",
     "tile:toast",
     "tile:togglebutton",
+    "tile:togglebuttongroup",
     "tile:toolbar",
     "tile:tooltip",
     "tile:typography",
@@ -7013,6 +7805,7 @@
     "focused:button",
     "focused:buttongroup",
     "focused:calendar",
+    "focused:calendaryearpicker",
     "focused:card",
     "focused:checkbox",
     "focused:checkboxgroup",
@@ -7030,8 +7823,10 @@
     "focused:datepicker",
     "focused:daterangepicker",
     "focused:disclosure",
+    "focused:disclosuregroup",
     "focused:drawer",
     "focused:dropdown",
+    "focused:emptystate",
     "focused:fieldset",
     "focused:form",
     "focused:heroicon",
@@ -7061,6 +7856,7 @@
     "focused:spinner",
     "focused:surface",
     "focused:switch",
+    "focused:switchgroup",
     "focused:table",
     "focused:tabs",
     "focused:taggroup",
@@ -7070,6 +7866,7 @@
     "focused:timefield",
     "focused:toast",
     "focused:togglebutton",
+    "focused:togglebuttongroup",
     "focused:toolbar",
     "focused:tooltip",
     "focused:typography"

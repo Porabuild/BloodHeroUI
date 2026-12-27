@@ -52,6 +52,22 @@
     ]
   },
   {
+    "name": "EmptyState",
+    "slug": "emptystate",
+    "group": "display",
+    "extra": false,
+    "layer": "inline",
+    "function": "empty_state",
+    "source": "packages/components/display/status.blood",
+    "states": [],
+    "related": [
+      "alert",
+      "card",
+      "skeleton",
+      "searchfield"
+    ]
+  },
+  {
     "name": "HeroIcon",
     "slug": "heroicon",
     "group": "display",
@@ -333,10 +349,28 @@
       "disabled"
     ],
     "related": [
+      "disclosuregroup",
       "accordion",
       "popover",
+      "card"
+    ]
+  },
+  {
+    "name": "DisclosureGroup",
+    "slug": "disclosuregroup",
+    "group": "buttons",
+    "extra": false,
+    "layer": "inline",
+    "function": "disclosure_group",
+    "source": "packages/components/buttons/disclosure.blood",
+    "states": [
+      "disabled"
+    ],
+    "related": [
+      "disclosure",
+      "accordion",
       "card",
-      "switch"
+      "tabs"
     ]
   },
   {
@@ -437,10 +471,28 @@
       "pending"
     ],
     "related": [
+      "togglebuttongroup",
       "button",
       "buttongroup",
-      "switch",
       "toolbar"
+    ]
+  },
+  {
+    "name": "ToggleButtonGroup",
+    "slug": "togglebuttongroup",
+    "group": "buttons",
+    "extra": false,
+    "layer": "inline",
+    "function": "toggle_button_group",
+    "source": "packages/components/buttons/actions.blood",
+    "states": [
+      "disabled"
+    ],
+    "related": [
+      "togglebutton",
+      "buttongroup",
+      "toolbar",
+      "tabs"
     ]
   },
   {
@@ -777,8 +829,27 @@
       "invalid"
     ],
     "related": [
+      "switchgroup",
       "checkbox",
       "togglebutton",
+      "radiogroup"
+    ]
+  },
+  {
+    "name": "SwitchGroup",
+    "slug": "switchgroup",
+    "group": "forms",
+    "extra": false,
+    "layer": "inline",
+    "function": "switch_group",
+    "source": "packages/components/forms/choice.blood",
+    "states": [
+      "disabled",
+      "invalid"
+    ],
+    "related": [
+      "switch",
+      "checkboxgroup",
       "radiogroup",
       "form"
     ]
@@ -1154,9 +1225,27 @@
       "disabled"
     ],
     "related": [
+      "calendaryearpicker",
       "rangecalendar",
       "datepicker",
-      "datefield",
+      "datefield"
+    ]
+  },
+  {
+    "name": "CalendarYearPicker",
+    "slug": "calendaryearpicker",
+    "group": "dates",
+    "extra": false,
+    "layer": "inline",
+    "function": "calendar_year_picker",
+    "source": "packages/components/dates/calendar.blood",
+    "states": [
+      "disabled"
+    ],
+    "related": [
+      "calendar",
+      "rangecalendar",
+      "datepicker",
       "daterangepicker"
     ]
   },

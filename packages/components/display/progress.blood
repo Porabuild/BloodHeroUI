@@ -36,6 +36,8 @@ pub struct ProgressCircle {
     pub show_value: bool = false
     /// Render a spinning 25% arc instead of determinate progress, disabled by default.
     pub indeterminate: bool = false
+    /// Dim the indicator and mark it disabled for assistive technology. Default false.
+    pub disabled: bool = false
 }
 
 priv fn paint_progress_arc(
@@ -56,7 +58,7 @@ pub fn progress_circle<Msg>(mut v: ui.View<Msg>, key: str, label: str, value: f3
     let size = std.f32.max(8.0, spec.size)
     let weight = std.f32.clamp(spec.thickness, 1.0, size * 0.5)
     let fill = range_fill(t, spec.color)
-    v.stack(key, ui.Box { w: .Fixed(size), h: .Fixed(size) }) { mut v =>
+    v.stack(key, ui.Box { w: .Fixed(size), h: .Fixed(size), style: v.style(ui.Style { opacity: opacity(t, spec.disabled) }) }) { mut v =>
         if spec.indeterminate {
             let drift: ui.canvas.Drift = if continuous(v) { .Spin(std.f32.TAU) } else { .Still }
             v.canvas("progress", ui.Size { w: size, h: size }) { mut ctx, _ =>
@@ -77,7 +79,7 @@ pub fn progress_circle<Msg>(mut v: ui.View<Msg>, key: str, label: str, value: f3
             }
         }
     }
-    v.describe(ui.READ_ONLY, label)
+    v.describe(ui.READ_ONLY | disabled_flag(spec.disabled), label)
 }
 
 /// Pulsing placeholder. Retained canvas drift schedules paint only while mounted in full motion.

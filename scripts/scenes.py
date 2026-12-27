@@ -69,13 +69,13 @@ SCENES = (
 
 
 def generate():
-    assert len(set(SCENES)) == len(SCENES) == 182
+    assert len(set(SCENES)) == len(SCENES) == 192
     assert {e["state"] for e in CATALOG if "state" in e} == set(STATES)
     result = [
         "// Generated from docs/catalog.json by scripts/scenes.py.",
         "namespace gallery",
         "",
-        "priv const SCENES: [str; 182] = [",
+        "priv const SCENES: [str; 192] = [",
     ]
     result.extend('    "' + s + '",' for s in SCENES)
     result += ["]", "", "priv fn state_part(name: str) -> str {", "    match name {"]
@@ -111,4 +111,4 @@ if __name__ == "__main__":
             raise SystemExit("Scene registry drift. Run scripts/scenes.py")
     else:
         OUT.write_text(generate())
-    print("25 shell + 69 tiles + 18 states + 70 focused = 182 scenes")
+    print("25 shell + 74 tiles + 18 states + 75 focused = 192 scenes")

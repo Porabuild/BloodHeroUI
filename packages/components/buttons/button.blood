@@ -54,6 +54,17 @@ pub fn button<Msg>(mut v: ui.View<Msg>, key: str, label: str, t: hero.theme.Them
     button_with_target(mut v, key, label, t, spec, move press) { mut _v => () }
 }
 
+priv fn edge_radii(edge: ButtonEdge, radius: f32, rtl: bool) -> Option<ui.CornerRadii> {
+    match edge {
+        .Alone => .None
+        .First => .Some(if rtl { ui.CornerRadii { tr: radius, br: radius } } else { ui.CornerRadii { tl: radius, bl: radius } })
+        .Middle => .Some(ui.CornerRadii {})
+        .Last => .Some(if rtl { ui.CornerRadii { tl: radius, bl: radius } } else { ui.CornerRadii { tr: radius, br: radius } })
+        .Top => .Some(ui.CornerRadii { tl: radius, tr: radius })
+        .Bottom => .Some(ui.CornerRadii { bl: radius, br: radius })
+    }
+}
+
 /// Add scoped keyboard or hover handlers directly to the native button, preserving a single Tab stop.
 pub fn button_with_target<Msg>(mut v: ui.View<Msg>, key: str, label: str, t: hero.theme.Theme, spec: Button, move press: Msg, bind: (mut ui.View<Msg>) -> ()) {
     let (fill, fg, hover, down) = action_colors(t, spec)
@@ -65,6 +76,7 @@ pub fn button_with_target<Msg>(mut v: ui.View<Msg>, key: str, label: str, t: her
     let padding: f32 = match spec.size { .Sm => 12.0, .Md => 16.0, .Lg => 20.0 }
     let blocked = spec.disabled || spec.pending
     let space = if has_icon && !only { side + 8.0 } else { 0.0 }
+    let rtl = v.rtl()
     let tint = opacity(t, spec.disabled)
     let width: ui.Sizing = if only { .Fixed(h) } else if spec.full_width { .Fill } else { .Hug }
     let rest_bg = for_blend(fill, t.surface)
@@ -74,16 +86,10 @@ pub fn button_with_target<Msg>(mut v: ui.View<Msg>, key: str, label: str, t: her
     let focus = spec.preview == .Focus && !blocked
     let owner = v.scope_id().child(key).child("action")
     let radius = if spec.radius == .Full { h * 0.5 } else { t.corner(spec.radius) }
-    let radii: Option<ui.CornerRadii> = match spec.edge {
-        .Alone => .None
-        .First => .Some(ui.CornerRadii { tl: radius, bl: radius })
-        .Middle => .Some(ui.CornerRadii {})
-        .Last => .Some(ui.CornerRadii { tr: radius, br: radius })
-        .Top => .Some(ui.CornerRadii { tl: radius, tr: radius })
-        .Bottom => .Some(ui.CornerRadii { bl: radius, br: radius })
-    }
+    let radii = edge_radii(spec.edge, radius, rtl)
     let style = ui.Style {
         font: font(size, ui.FACE_MEDIUM)
+        // Blood's directed_slot mirrors leaf Style.pad horizontally in RTL, so declare logical insets here.
         pad: ui.Insets { left: if only { 0.0 } else if spec.trailing { padding } else { padding + space },
             right: if only { 0.0 } else if spec.trailing { padding + space } else { padding }, top: 0.0, bottom: 0.0 }
         color: .Some(if only { ui.Color.clear() } else { ink(fg) }), bg: .Some(ink(bg))

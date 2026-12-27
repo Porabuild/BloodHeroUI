@@ -182,7 +182,7 @@ async function catalogSweep(browser, base, scale, scenes) {
     if (captures % 50 === 0) console.log(scale+"x",captures,"visible frames",scene);
   }
   await page.close();
-  assert.equal(captures,364);
+  assert.equal(captures,384);
   console.log(scale+"x",captures,"visible browser frames across all scenes");
 }
 
@@ -194,7 +194,7 @@ try {
   for (const scale of [1,2]) await verify(browser,base,scale);
   if (process.argv[4]) {
     const {scenes} = JSON.parse(await readFile(process.argv[4],"utf8"));
-    assert.equal(new Set(scenes).size,182);
+    assert.equal(new Set(scenes).size,192);
     for (const scale of [1,2]) await catalogSweep(browser,base,scale,scenes);
   }
   assert.deepEqual(errors,[]);

@@ -27,17 +27,47 @@ def link(scene):
     return f"{SITE}/gallery/index.html?{key}={value}&embed=1&theme=light"
 
 
+PAIR_FIELDS = ("mae", "foreground_mae", "mask_iou", "identical")
+PAIRED_COUNTS = {"shell": 50, "tile": 138, "state": 36, "focused": 140}
+HEROUI_ONLY_SLUGS = {
+    "togglebuttongroup",
+    "disclosuregroup",
+    "switchgroup",
+    "emptystate",
+    "calendaryearpicker",
+}
+
+
+def has_pair(row):
+    return all(field in row for field in PAIR_FIELDS)
+
+
 def build():
     render = json.loads((DOCS / "evidence/visual-parity.json").read_text())
     rows = {(row["scene"], row["theme"]): row for row in render["rows"]}
     expected = {(name, theme) for name in SCENES for theme in ["light", "dark"]}
-    if render["failures"] or set(rows) != expected or len(render["rows"]) != 364:
-        raise ValueError("A comparison requires two independent renders of every scene")
+    if render["failures"] or set(rows) != expected or len(render["rows"]) != 384:
+        raise ValueError("Expected 384 native renders (192 scenes × 2 appearances)")
     if not all(
         row["semantics"] and row["nodes"] > 2 and row["foreground"] > 0
         for row in rows.values()
     ):
         raise ValueError("A stage was empty or had no semantics")
+    for row in rows.values():
+        present = [field for field in PAIR_FIELDS if field in row]
+        if present and len(present) != len(PAIR_FIELDS):
+            raise ValueError(f"Incomplete RuneHeroUI pair metrics in {row['scene']} {row['theme']}")
+    unpaired_expected = {
+        (f"{kind}:{slug}", theme)
+        for slug in HEROUI_ONLY_SLUGS
+        for kind in ("tile", "focused")
+        for theme in ("light", "dark")
+    }
+    unpaired_actual = {key for key, row in rows.items() if not has_pair(row)}
+    if unpaired_actual != unpaired_expected:
+        raise ValueError(
+            f"Unexpected unpaired scenes: {sorted(unpaired_actual ^ unpaired_expected)}"
+        )
     controls = {entry["slug"] for entry in CATALOG}
     if {entry["slug"] for entry in CATALOG if entry["extra"]} != {
         "heroicon",
@@ -50,14 +80,14 @@ def build():
     lines = [
         "# Component and scene coverage",
         "",
-        "Every row below links to a live stage. Each tile, focused view and named state was rendered in light and dark mode. The same 182 scene names and ordering are checked against the RuneHeroUI reference. A plus sign marks HeroIcon, HoverCard and CommandPalette.",
+        "Every row below links to a live stage. Each tile, focused view and named state was rendered in light and dark mode. RuneHeroUI contains 69 components (182 scenes, 364 paired images). The 5 additional HeroUI 3.2.9 controls (`ToggleButtonGroup`, `DisclosureGroup`, `SwitchGroup`, `EmptyState`, and `CalendarYearPicker`) extend BloodHeroUI to 74 components (192 scenes, 384 native renders) and are BloodHeroUI-only renders verified directly against HeroUI 3.2.9 CSS; their MAE columns show `—` instead of a synthetic comparison. A plus sign marks HeroIcon, HoverCard and CommandPalette.",
         "",
         "## Native comparison",
         "",
-        "Mean absolute error (MAE) is the mean absolute difference per RGB channel on a 0–255 scale. The table shows medians across the paired images. The foreground mask marks pixels differing from the top-left color by more than five in any channel. The foreground MAE uses the union of both masks. IoU is their intersection divided by the union. Font rasterization, position, content and native material effects can all change these measurements. Coverage describes the inventory. It makes no claim of pixel identity.",
+        "Mean absolute error (MAE) is the mean absolute difference per RGB channel on a 0–255 scale. The table shows medians across the 364 RuneHeroUI-paired images. The foreground mask marks pixels differing from the top-left color by more than five in any channel. The foreground MAE uses the union of both masks. IoU is their intersection divided by the union. Font rasterization, position, content and native material effects can all change these measurements. Coverage describes the inventory. It makes no claim of pixel identity.",
         "",
-        "| Group | Scenes | Paired images | Median MAE | Foreground MAE | Mask IoU | Identical |",
-        "| --- | ---: | ---: | ---: | ---: | ---: | ---: |",
+        "| Group | Scenes | Total renders | Paired images | Median MAE | Foreground MAE | Mask IoU | Identical |",
+        "| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |",
     ]
     for group, names in [
         ("shell", SHELL),
@@ -72,16 +102,19 @@ def build():
         ]
         if len(group_rows) != len(names) * 2:
             raise ValueError(group)
+        paired_rows = [row for row in group_rows if has_pair(row)]
+        if len(paired_rows) != PAIRED_COUNTS[group]:
+            raise ValueError(f"Expected {PAIRED_COUNTS[group]} paired {group} rows, got {len(paired_rows)}")
         metrics = [
-            median(row[field] for row in group_rows)
+            median(row[field] for row in paired_rows)
             for field in ("mae", "foreground_mae", "mask_iou")
         ]
         lines.append(
-            f"| {group.title()} | {len(names)} | {len(group_rows)} | {metrics[0]:.3f} | {metrics[1]:.3f} | {metrics[2]:.3f} | {sum(r['identical'] for r in group_rows)} |"
+            f"| {group.title()} | {len(names)} | {len(group_rows)} | {len(paired_rows)} | {metrics[0]:.3f} | {metrics[1]:.3f} | {metrics[2]:.3f} | {sum(r['identical'] for r in paired_rows)} |"
         )
     lines += [
         "",
-        "[All 364 comparison records](evidence/visual-parity.json) · [Verification notes](verification.md) · [Frame timings](performance.md)",
+        "[All 384 render records (364 paired with RuneHeroUI, 20 BloodHeroUI-only)](evidence/visual-parity.json) · [Verification notes](verification.md) · [Frame timings](performance.md)",
         "",
     ]
     for group, heading in GROUPS.items():
@@ -101,9 +134,11 @@ def build():
             samples = []
             for kind in ("tile", "focused"):
                 scene = kind + ":" + slug
-                errors = " / ".join(
-                    f"{rows[scene, m]['mae']:.2f}" for m in ["light", "dark"]
-                )
+                pair = [rows[scene, m] for m in ["light", "dark"]]
+                if all(has_pair(r) for r in pair):
+                    errors = " / ".join(f"{r['mae']:.2f}" for r in pair)
+                else:
+                    errors = "—"
                 samples.append(f"[{errors}]({link(scene)})")
             state = item.get("state")
             panel = f"[{state}]({link('state:' + state)})" if state else "—"
@@ -136,4 +171,4 @@ if __name__ == "__main__":
             )
     else:
         RESULT.write_text(build(), encoding="utf-8")
-    print("69 controls, 182 stages, 364 paired renders, no missing semantic trees")
+    print("74 controls, 192 stages, 384 native renders (364 paired with RuneHeroUI, 20 BloodHeroUI-only), no missing semantic trees")

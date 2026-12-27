@@ -15,6 +15,7 @@ priv fn buttons_page(s: Model, mut v: ui.View<Msg>) {
         example(mut v, "groups", "Button groups and toggles", t) { mut v =>
             demo_button_group(s, mut v)
             demo_toggle_button(s, mut v)
+            demo_toggle_button_group(s, mut v)
             demo_toolbar(s, mut v)
         }
     }
@@ -48,6 +49,7 @@ priv fn surfaces_page(s: Model, mut v: ui.View<Msg>) {
     example(mut v, "lucide", "Lucide icons", t) { mut v => demo_hero_icon(s, mut v) }
     example(mut v, "avatar", "People", t) { mut v => demo_avatar(s, mut v) }
     example(mut v, "alerts", "Alerts", t) { mut v => demo_alert(s, mut v) }
+    example(mut v, "empty", "Empty state", t) { mut v => demo_empty_state(s, mut v) }
     example(mut v, "scroll", "Scroll shadow", t) { mut v => demo_scroll_shadow(s, mut v) }
 }
 
@@ -69,6 +71,7 @@ priv fn forms_page(s: Model, mut v: ui.View<Msg>) {
             demo_progress_bar(s, mut v)
         }
         example(mut v, "modules", "Checkbox group", t) { mut v => demo_checkbox_group(s, mut v) }
+        example(mut v, "switch-group", "Switch group", t) { mut v => demo_switch_group(s, mut v) }
     }
     example(mut v, "entry", "Inputs and validation", t) { mut v =>
         v.row("columns", line(32.0)) { mut v =>
@@ -97,6 +100,7 @@ priv fn navigation_page(s: Model, mut v: ui.View<Msg>) {
         example(mut v, "tabs", "Tabs", s.theme) { mut v => demo_tabs(s, mut v) }
         example(mut v, "expand", "Accordion and disclosure", s.theme) { mut v =>
             demo_accordion(s, mut v)
+            demo_disclosure_group(s, mut v)
             demo_disclosure(s, mut v)
         }
     }
@@ -131,6 +135,7 @@ priv fn dates_page(s: Model, mut v: ui.View<Msg>) {
             v.col("range", center(6.0)) { mut v => demo_range_calendar(s, mut v) }
         }
     }
+    example(mut v, "year-picker", "Calendar year picker", s.theme) { mut v => demo_calendar_year_picker(s, mut v) }
     example(mut v, "segments", "Date and time fields", s.theme) { mut v =>
         v.row("pair", line(36.0)) { mut v =>
             v.col("date", center(6.0)) { mut v => demo_date_field(s, mut v) }
