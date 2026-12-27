@@ -1,0 +1,418 @@
+/// Curated HeroUI-matched interactive examples for overlay components.
+namespace gallery
+
+priv fn exo_status(s: Model, mut v: ui.View<Msg>, fallback: str) {
+    note(mut v, "ex-status", if s.presses > 0 { s.last.clone() } else { fallback.clone() }, s.theme)
+}
+
+priv fn exo_picker_spec(s: Model, width: f32, menu_width: f32, row_height: f32, disabled: bool, invalid: bool) -> hero.Picker {
+    let _ = s.part
+    hero.Picker { width, menu_width, rows: 5, row_height, disabled, invalid }
+}
+
+// --- AlertDialog ---
+
+priv fn ex_alertdialog_basic(s: Model, mut v: ui.View<Msg>) {
+    trigger(mut v, "ex-alert-open", "Delete project", .Alert, s.theme, hero.Button { variant: .Danger })
+    exo_status(s, mut v, "Outside clicks never dismiss or confirm.")
+}
+
+priv fn ex_alertdialog_statuses(s: Model, mut v: ui.View<Msg>) {
+    let t = s.theme
+    v.row("ex-alert-statuses", line(10.0)) { mut v =>
+        trigger(mut v, "ex-alert-default", "Default", .Alert, t, hero.Button { variant: .Secondary })
+        trigger(mut v, "ex-alert-accent", "Accent", .Alert, t, hero.Button { color: .Accent })
+        trigger(mut v, "ex-alert-warning", "Warning", .Alert, t, hero.Button { color: .Warning })
+        trigger(mut v, "ex-alert-danger", "Danger", .Alert, t, hero.Button { variant: .Danger })
+    }
+    note(mut v, "ex-alert-hint", "Set destructive: false for informational confirmation dialogs.", t)
+}
+
+priv fn ex_alertdialog_dismiss_disabled(s: Model, mut v: ui.View<Msg>) {
+    let t = s.theme
+    trigger(mut v, "ex-alert-locked", "Confirm migration", .Alert, t, hero.Button { variant: .DangerSoft, icon: .Some(.Lock) })
+    hero.code(mut v, "ex-alert-prop", "keyboard_dismiss_disabled: true", t)
+    note(mut v, "ex-alert-note", "Requires an explicit Cancel or Confirm choice.", t)
+}
+
+priv fn ex_alertdialog_with_feedback(s: Model, mut v: ui.View<Msg>) {
+    trigger(mut v, "ex-alert-ctrl", "Open AlertDialog", .Alert, s.theme, hero.Button { variant: .Danger })
+    v.row("ex-alert-readout", line(8.0)) { mut v =>
+        note(mut v, "ex-alert-count", "Actions: ${s.presses}", s.theme)
+        note(mut v, "ex-alert-sep", "·", s.theme)
+        note(mut v, "ex-alert-last", s.last, s.theme)
+    }
+}
+
+// --- Autocomplete ---
+
+priv fn ex_autocomplete_basic(s: Model, mut v: ui.View<Msg>) {
+    v.col("ex-ac-wrap", stack(260.0, 6.0)) { mut v =>
+        hero.label(mut v, "ex-ac-label", "Language", false, s.theme)
+        hero.autocomplete(mut v, "ex-ac", "Select a language", s.menu, s.theme, exo_picker_spec(s, 260.0, 0.0, 40.0, false, false)) { move e => .Pick(move e) }
+    }
+}
+
+priv fn ex_autocomplete_with_description(s: Model, mut v: ui.View<Msg>) {
+    let t = s.theme
+    v.col("ex-ac-wrap", stack(300.0, 6.0)) { mut v =>
+        hero.label(mut v, "ex-ac-label", "Favorite language", false, t)
+        hero.autocomplete(mut v, "ex-ac", "Search languages…", s.menu, t, exo_picker_spec(s, 300.0, 0.0, 40.0, false, false)) { move e => .Pick(move e) }
+        hero.description(mut v, "ex-ac-desc", "Filters with once-folded Unicode matching.", t)
+    }
+}
+
+priv fn ex_autocomplete_full_width(s: Model, mut v: ui.View<Msg>) {
+    v.col("ex-ac-wrap", stack(480.0, 6.0)) { mut v =>
+        hero.label(mut v, "ex-ac-label", "Primary runtime", false, s.theme)
+        hero.autocomplete(mut v, "ex-ac", "Search options", s.menu, s.theme, exo_picker_spec(s, 480.0, 0.0, 40.0, false, false)) { move e => .Pick(move e) }
+    }
+}
+
+priv fn ex_autocomplete_states(s: Model, mut v: ui.View<Msg>) {
+    let t = s.theme
+    v.col("ex-ac-states", stack(280.0, 14.0)) { mut v =>
+        v.col("ex-ac-invalid", stack(280.0, 6.0)) { mut v =>
+            hero.label(mut v, "ex-ac-label", "Invalid", false, t)
+            hero.autocomplete(mut v, "ex-ac", "Select a language", s.menu, t, exo_picker_spec(s, 280.0, 0.0, 40.0, false, true)) { move e => .Pick(move e) }
+            hero.field_error(mut v, "ex-ac-err", "Choose a supported language.", t)
+        }
+        v.col("ex-ac-disabled", stack(280.0, 6.0)) { mut v =>
+            hero.label(mut v, "ex-ac-label", "Disabled", false, t)
+            hero.autocomplete(mut v, "ex-ac", "Select a language", s.menu, t, exo_picker_spec(s, 280.0, 0.0, 40.0, true, false)) { move e => .Pick(move e) }
+        }
+    }
+}
+
+// --- ComboBox ---
+
+priv fn ex_combobox_basic(s: Model, mut v: ui.View<Msg>) {
+    v.col("ex-cb-wrap", stack(260.0, 6.0)) { mut v =>
+        hero.label(mut v, "ex-cb-label", "Language", false, s.theme)
+        hero.combo_box(mut v, "ex-cb", "Filter options", s.menu, s.theme, exo_picker_spec(s, 260.0, 0.0, 40.0, false, false)) { move e => .Pick(move e) }
+    }
+}
+
+priv fn ex_combobox_with_description(s: Model, mut v: ui.View<Msg>) {
+    let t = s.theme
+    v.col("ex-cb-wrap", stack(300.0, 6.0)) { mut v =>
+        hero.label(mut v, "ex-cb-label", "Theme preset", false, t)
+        hero.combo_box(mut v, "ex-cb", "Type to filter", s.menu, t, exo_picker_spec(s, 300.0, 0.0, 40.0, false, false)) { move e => .Pick(move e) }
+        hero.description(mut v, "ex-cb-desc", "Type to filter or click the chevron to toggle.", t)
+    }
+}
+
+priv fn ex_combobox_full_width(s: Model, mut v: ui.View<Msg>) {
+    v.col("ex-cb-wrap", stack(480.0, 6.0)) { mut v =>
+        hero.label(mut v, "ex-cb-label", "Target platform", false, s.theme)
+        hero.combo_box(mut v, "ex-cb", "Choose or filter", s.menu, s.theme, exo_picker_spec(s, 480.0, 0.0, 40.0, false, false)) { move e => .Pick(move e) }
+    }
+}
+
+priv fn ex_combobox_states(s: Model, mut v: ui.View<Msg>) {
+    let t = s.theme
+    v.col("ex-cb-states", stack(280.0, 14.0)) { mut v =>
+        v.col("ex-cb-invalid", stack(280.0, 6.0)) { mut v =>
+            hero.label(mut v, "ex-cb-label", "Invalid", false, t)
+            hero.combo_box(mut v, "ex-cb", "Choose one", s.menu, t, exo_picker_spec(s, 280.0, 0.0, 40.0, false, true)) { move e => .Pick(move e) }
+            hero.field_error(mut v, "ex-cb-err", "Select an option from the list.", t)
+        }
+        v.col("ex-cb-disabled", stack(280.0, 6.0)) { mut v =>
+            hero.label(mut v, "ex-cb-label", "Disabled", false, t)
+            hero.combo_box(mut v, "ex-cb", "Unavailable", s.menu, t, exo_picker_spec(s, 280.0, 0.0, 40.0, true, false)) { move e => .Pick(move e) }
+        }
+    }
+}
+
+// --- CommandPalette ---
+
+priv fn ex_commandpalette_basic(s: Model, mut v: ui.View<Msg>) {
+    if s.popup == .Palette { return }
+    v.row("ex-cp-row", line(10.0)) { mut v =>
+        trigger(mut v, "ex-cp-open", "Open CommandPalette", .Palette, s.theme, hero.Button { icon: .Some(.Command) })
+        hero.kbd(mut v, "ex-cp-kbd", "⌘ K", s.theme)
+    }
+    exo_status(s, mut v, "Search commands, navigate scenes, or switch theme.")
+}
+
+priv fn ex_commandpalette_custom_trigger(s: Model, mut v: ui.View<Msg>) {
+    if s.popup == .Palette { return }
+    let t = s.theme
+    v.row("ex-cp-bar", line(12.0)) { mut v =>
+        trigger(mut v, "ex-cp-search", "Search actions…", .Palette, t, hero.Button { variant: .Outline, icon: .Some(.Search) })
+        hero.kbd(mut v, "ex-cp-shortcut", "⌘ K", t)
+    }
+    note(mut v, "ex-cp-hint", "Press Escape to close and return focus to this trigger.", t)
+}
+
+priv fn ex_commandpalette_with_feedback(s: Model, mut v: ui.View<Msg>) {
+    if s.popup == .Palette { return }
+    trigger(mut v, "ex-cp-ctrl", "Run command", .Palette, s.theme, hero.Button { variant: .Secondary, icon: .Some(.Sparkles) })
+    hero.code(mut v, "ex-cp-route", "Current scene · ${s.scene}", s.theme)
+    exo_status(s, mut v, "Select a command to navigate or toggle dark mode.")
+}
+
+// --- Drawer ---
+
+priv fn ex_drawer_basic(s: Model, mut v: ui.View<Msg>) {
+    trigger(mut v, "ex-drawer-open", "Open Drawer", .Drawer, s.theme, hero.Button {})
+    exo_status(s, mut v, "Slides in from the active edge with Escape dismissal.")
+}
+
+priv fn ex_drawer_placements(s: Model, mut v: ui.View<Msg>) {
+    let t = s.theme
+    v.row("ex-drawer-sides", line(8.0)) { mut v =>
+        let sides = [hero.DrawerSide.Left, .Right, .Top, .Bottom]
+        for i in 0..4 {
+            let side = sides[i]
+            hero.toggle_button(mut v, "ex-side-$i", side.name(), side == s.side, t, hero.Button { size: .Sm }, .Side(side))
+        }
+    }
+    trigger(mut v, "ex-drawer-launch", "Open ${s.side.name()} Drawer", .Drawer, t, hero.Button {})
+}
+
+priv fn ex_drawer_sizes(s: Model, mut v: ui.View<Msg>) {
+    let t = s.theme
+    v.row("ex-drawer-opts", line(10.0)) { mut v =>
+        trigger(mut v, "ex-drawer-outline", "Open Settings", .Drawer, t, hero.Button { variant: .Outline, icon: .Some(.Settings) })
+        trigger(mut v, "ex-drawer-sec", "Open Details", .Drawer, t, hero.Button { variant: .Secondary })
+    }
+    hero.code(mut v, "ex-drawer-panel", "hero.Panel { width: 384.0, height: 280.0 }", t)
+}
+
+priv fn ex_drawer_with_feedback(s: Model, mut v: ui.View<Msg>) {
+    let t = s.theme
+    let notif = if s.flags[0] { "On" } else { "Off" }
+    trigger(mut v, "ex-drawer-ctrl", "Open Preferences", .Drawer, t, hero.Button { icon: .Some(.SlidersHorizontal) })
+    note(mut v, "ex-drawer-state", "Edge: ${s.side.name()} · Notifications: $notif", t)
+}
+
+// --- Dropdown ---
+
+priv fn ex_dropdown_basic(s: Model, mut v: ui.View<Msg>) {
+    v.col("ex-dd-wrap", center(12.0)) { mut v =>
+        hero.dropdown(mut v, "ex-dd", "Actions", s.menu, s.theme, exo_picker_spec(s, 116.0, 240.0, 40.0, false, false)) { move e => .Pick(move e) }
+        note(mut v, "ex-dd-last", if s.last == "No action triggered yet" { "Last action · none" } else { "Last action · ${s.last}" }, s.theme)
+    }
+}
+
+priv fn ex_dropdown_wide_menu(s: Model, mut v: ui.View<Msg>) {
+    v.col("ex-dd-wrap", center(12.0)) { mut v =>
+        hero.dropdown(mut v, "ex-dd", "File actions", s.menu, s.theme, exo_picker_spec(s, 148.0, 300.0, 46.0, false, false)) { move e => .Pick(move e) }
+        note(mut v, "ex-dd-hint", "menu_width overrides the trigger width for spacious rows.", s.theme)
+    }
+}
+
+priv fn ex_dropdown_with_description(s: Model, mut v: ui.View<Msg>) {
+    let t = s.theme
+    v.col("ex-dd-wrap", center(8.0)) { mut v =>
+        hero.label(mut v, "ex-dd-label", "Document menu", false, t)
+        hero.dropdown(mut v, "ex-dd", "Options", s.menu, t, exo_picker_spec(s, 128.0, 240.0, 40.0, false, false)) { move e => .Pick(move e) }
+        hero.description(mut v, "ex-dd-desc", "Keyboard shortcuts and icons live inside each menu row.", t)
+    }
+}
+
+priv fn ex_dropdown_disabled(s: Model, mut v: ui.View<Msg>) {
+    v.col("ex-dd-wrap", center(10.0)) { mut v =>
+        hero.dropdown(mut v, "ex-dd", "Actions", s.menu, s.theme, exo_picker_spec(s, 116.0, 240.0, 40.0, true, false)) { move e => .Pick(move e) }
+        note(mut v, "ex-dd-hint", "Disabled triggers ignore clicks and arrow keys.", s.theme)
+    }
+}
+
+// --- HoverCard ---
+
+priv fn ex_hovercard_basic(s: Model, mut v: ui.View<Msg>) {
+    let owner = v.scope_id().child("ex-hc").child("action")
+    hero.button_with_target(mut v, "ex-hc", "@ada", s.theme, hero.Button { variant: .Secondary }, .HoverCard { event: .Toggle { trigger: owner } }) { mut v =>
+        hero.hover_card_trigger(mut v, owner, s.hover_card) { e => .HoverCard { event: e } }
+    }
+    note(mut v, "ex-hc-hint", "Hover or click to preview profile details.", s.theme)
+}
+
+priv fn ex_hovercard_profile_trigger(s: Model, mut v: ui.View<Msg>) {
+    let owner = v.scope_id().child("ex-hc-profile").child("action")
+    hero.button_with_target(mut v, "ex-hc-profile", "Ada Lovelace", s.theme, hero.Button { variant: .Outline, icon: .Some(.User) }, .HoverCard { event: .Toggle { trigger: owner } }) { mut v =>
+        hero.hover_card_trigger(mut v, owner, s.hover_card) { e => .HoverCard { event: e } }
+    }
+    note(mut v, "ex-hc-hint", "Pointer stays live across the gap between trigger and card.", s.theme)
+}
+
+priv fn ex_hovercard_controlled(s: Model, mut v: ui.View<Msg>) {
+    let owner = v.scope_id().child("ex-hc-ctrl").child("action")
+    hero.button_with_target(mut v, "ex-hc-ctrl", "Pin preview card", s.theme, hero.Button { variant: .Secondary }, .HoverCard { event: .Toggle { trigger: owner } }) { mut v =>
+        hero.hover_card_trigger(mut v, owner, s.hover_card) { e => .HoverCard { event: e } }
+    }
+    note(mut v, "ex-hc-state", if s.hover_card.pinned { "Pinned open · press Escape to dismiss" } else if s.hover_card.open { "Open on hover" } else { "Closed" }, s.theme)
+}
+
+// --- Modal ---
+
+priv fn ex_modal_basic(s: Model, mut v: ui.View<Msg>) {
+    trigger(mut v, "ex-modal-open", "Open modal", .Modal, s.theme, hero.Button {})
+    exo_status(s, mut v, "Press Escape or click outside the dialog to dismiss.")
+}
+
+priv fn ex_modal_sizes(s: Model, mut v: ui.View<Msg>) {
+    let t = s.theme
+    v.row("ex-modal-sizes", line(10.0)) { mut v =>
+        trigger(mut v, "ex-modal-sm", "Small (320)", .Modal, t, hero.Button { size: .Sm, variant: .Secondary })
+        trigger(mut v, "ex-modal-md", "Medium (448)", .Modal, t, hero.Button { size: .Md })
+        trigger(mut v, "ex-modal-lg", "Large (640)", .Modal, t, hero.Button { size: .Lg, variant: .Outline })
+    }
+    note(mut v, "ex-modal-hint", "hero.Panel.width configures dialog width up to the viewport inset.", t)
+}
+
+priv fn ex_modal_with_form(s: Model, mut v: ui.View<Msg>) {
+    let t = s.theme
+    v.col("ex-modal-form", center(10.0)) { mut v =>
+        note(mut v, "ex-ws", "Workspace · ${s.workspace_name}", t)
+        trigger(mut v, "ex-modal-edit", "Edit workspace settings", .Modal, t, hero.Button { icon: .Some(.Settings) })
+    }
+}
+
+priv fn ex_modal_dismiss_disabled(s: Model, mut v: ui.View<Msg>) {
+    let t = s.theme
+    trigger(mut v, "ex-modal-lock", "Open modal", .Modal, t, hero.Button { variant: .Secondary, icon: .Some(.Shield) })
+    hero.code(mut v, "ex-modal-code", "dismiss_outside: false, close_button: false", t)
+    note(mut v, "ex-modal-note", "Use explicit actions inside the dialog to close.", t)
+}
+
+// --- Popover ---
+
+priv fn ex_popover_basic(s: Model, mut v: ui.View<Msg>) {
+    trigger(mut v, "ex-pop-open", "Open popover", .Popover, s.theme, hero.Button { variant: .Outline })
+    note(mut v, "ex-pop-hint", "Anchored with collision flip and shift.", s.theme)
+}
+
+priv fn ex_popover_custom_trigger(s: Model, mut v: ui.View<Msg>) {
+    trigger(mut v, "ex-pop-info", "Info", .Popover, s.theme, hero.Button { variant: .Secondary, icon: .Some(.Info), icon_only: true })
+    note(mut v, "ex-pop-hint", "Any named button can anchor a floating popover.", s.theme)
+}
+
+priv fn ex_popover_with_feedback(s: Model, mut v: ui.View<Msg>) {
+    trigger(mut v, "ex-pop-ctrl", "Show quick note", .Popover, s.theme, hero.Button {})
+    exo_status(s, mut v, "Open the popover and press Escape to restore focus.")
+}
+
+// --- Select ---
+
+priv fn ex_select_basic(s: Model, mut v: ui.View<Msg>) {
+    v.col("ex-sel-wrap", stack(260.0, 6.0)) { mut v =>
+        hero.label(mut v, "ex-sel-label", "Language", false, s.theme)
+        hero.select(mut v, "ex-sel", "Choose one", s.menu, s.theme, exo_picker_spec(s, 260.0, 0.0, 40.0, false, false)) { move e => .Pick(move e) }
+    }
+}
+
+priv fn ex_select_with_description(s: Model, mut v: ui.View<Msg>) {
+    let t = s.theme
+    v.col("ex-sel-wrap", stack(300.0, 6.0)) { mut v =>
+        hero.label(mut v, "ex-sel-label", "Runtime", false, t)
+        hero.select(mut v, "ex-sel", "Select a runtime", s.menu, t, exo_picker_spec(s, 300.0, 0.0, 40.0, false, false)) { move e => .Pick(move e) }
+        hero.description(mut v, "ex-sel-desc", "Use Up, Down, Enter, and Escape for keyboard selection.", t)
+    }
+}
+
+priv fn ex_select_full_width(s: Model, mut v: ui.View<Msg>) {
+    v.col("ex-sel-wrap", stack(480.0, 6.0)) { mut v =>
+        hero.label(mut v, "ex-sel-label", "Default language", false, s.theme)
+        hero.select(mut v, "ex-sel", "Choose a language", s.menu, s.theme, exo_picker_spec(s, 480.0, 0.0, 40.0, false, false)) { move e => .Pick(move e) }
+    }
+}
+
+priv fn ex_select_states(s: Model, mut v: ui.View<Msg>) {
+    let t = s.theme
+    v.col("ex-sel-states", stack(280.0, 14.0)) { mut v =>
+        v.col("ex-sel-invalid", stack(280.0, 6.0)) { mut v =>
+            hero.label(mut v, "ex-sel-label", "Invalid", false, t)
+            hero.select(mut v, "ex-sel", "Choose one", s.menu, t, exo_picker_spec(s, 280.0, 0.0, 40.0, false, true)) { move e => .Pick(move e) }
+            hero.field_error(mut v, "ex-sel-err", "Please select a runtime.", t)
+        }
+        v.col("ex-sel-disabled", stack(280.0, 6.0)) { mut v =>
+            hero.label(mut v, "ex-sel-label", "Disabled", false, t)
+            hero.select(mut v, "ex-sel", "Unavailable", s.menu, t, exo_picker_spec(s, 280.0, 0.0, 40.0, true, false)) { move e => .Pick(move e) }
+        }
+    }
+}
+
+// --- Toast ---
+
+priv fn ex_toast_variants(s: Model, mut v: ui.View<Msg>) {
+    let t = s.theme
+    v.row("ex-toast-btns", line(8.0)) { mut v =>
+        hero.button(mut v, "ex-t-accent", "Accent", t, hero.Button { color: .Accent }, .Toast(.Accent))
+        hero.button(mut v, "ex-t-ok", "Success", t, hero.Button { color: .Success }, .Toast(.Success))
+        hero.button(mut v, "ex-t-warn", "Warning", t, hero.Button { color: .Warning }, .Toast(.Warning))
+        hero.button(mut v, "ex-t-err", "Danger", t, hero.Button { variant: .Danger }, .Toast(.Danger))
+    }
+    note(mut v, "ex-toast-note", "Click any status to push a live toast into the region.", t)
+}
+
+priv fn ex_toast_simple(s: Model, mut v: ui.View<Msg>) {
+    let t = s.theme
+    v.col("ex-toast-box", stack(380.0, 12.0)) { mut v =>
+        hero.toast(mut v, hero.Toast { key: "ex-preview", title: "Changes saved", detail: "Synced 74 components to the workspace.", color: .Success }, t, .Click("Dismissed"))
+    }
+    hero.button(mut v, "ex-toast-fire", "Show live toast", t, hero.Button { variant: .Secondary }, .Toast(.Success))
+}
+
+priv fn ex_toast_dismissible(s: Model, mut v: ui.View<Msg>) {
+    let t = s.theme
+    v.row("ex-toast-actions", line(10.0)) { mut v =>
+        hero.button(mut v, "ex-t-add", "Add notification", t, hero.Button { icon: .Some(.Bell) }, .Toast(.Success))
+        hero.button(mut v, "ex-t-warn", "Add warning", t, hero.Button { variant: .Secondary }, .Toast(.Warning))
+    }
+    note(mut v, "ex-toast-count", "${s.notices.len()} active in ToastRegion · press Escape or × to dismiss", t)
+}
+
+priv fn ex_toast_queue(s: Model, mut v: ui.View<Msg>) {
+    let t = s.theme
+    v.row("ex-toast-queue", line(8.0)) { mut v =>
+        hero.button(mut v, "ex-q-save", "Save", t, hero.Button { size: .Sm, color: .Success }, .Toast(.Success))
+        hero.button(mut v, "ex-q-warn", "Warn", t, hero.Button { size: .Sm, color: .Warning }, .Toast(.Warning))
+        hero.button(mut v, "ex-q-fail", "Fail", t, hero.Button { size: .Sm, variant: .Danger }, .Toast(.Danger))
+    }
+    note(mut v, "ex-q-note", "hero.toast_region caps visible notifications at three stacked items.", t)
+}
+
+// --- Tooltip ---
+
+priv fn ex_tooltip_basic(s: Model, mut v: ui.View<Msg>) {
+    let owner = v.scope_id().child("ex-tip").child("action")
+    hero.button_with_target(mut v, "ex-tip", "Hover me", s.theme, hero.Button { variant: .Secondary }, .Popup { panel: .Tooltip, trigger: owner }) { mut v =>
+        hero.hover_target(mut v, s.popup == .Tooltip) { e => .Hover { panel: .Tooltip, intent: e } }
+    }
+    note(mut v, "ex-tip-hint", "Hover or focus the button to show the tooltip.", s.theme)
+}
+
+priv fn ex_tooltip_custom_triggers(s: Model, mut v: ui.View<Msg>) {
+    let t = s.theme
+    v.row("ex-tip-row", line(12.0)) { mut v =>
+        let info = v.scope_id().child("ex-tip-info").child("action")
+        hero.button_with_target(mut v, "ex-tip-info", "Info", t, hero.Button { variant: .Secondary, icon: .Some(.Info), icon_only: true }, .Popup { panel: .Tooltip, trigger: info }) { mut v =>
+            hero.hover_target(mut v, s.popup == .Tooltip) { e => .Hover { panel: .Tooltip, intent: e } }
+        }
+        let help = v.scope_id().child("ex-tip-help").child("action")
+        hero.button_with_target(mut v, "ex-tip-help", "Help", t, hero.Button { variant: .Outline, icon: .Some(.CircleHelp), icon_only: true }, .Popup { panel: .Tooltip, trigger: help }) { mut v =>
+            hero.hover_target(mut v, s.popup == .Tooltip) { e => .Hover { panel: .Tooltip, intent: e } }
+        }
+        let kbd = v.scope_id().child("ex-tip-cmd").child("action")
+        hero.button_with_target(mut v, "ex-tip-cmd", "Search", t, hero.Button { icon: .Some(.Command) }, .Popup { panel: .Tooltip, trigger: kbd }) { mut v =>
+            hero.hover_target(mut v, s.popup == .Tooltip) { e => .Hover { panel: .Tooltip, intent: e } }
+        }
+    }
+}
+
+priv fn ex_tooltip_placements(s: Model, mut v: ui.View<Msg>) {
+    let t = s.theme
+    let names = ["Top", "Bottom", "Left", "Right"]
+    v.row("ex-tip-sides", line(10.0)) { mut v =>
+        for i in 0..4 {
+            let key = "ex-tip-s$i"
+            let owner = v.scope_id().child(key).child("action")
+            hero.button_with_target(mut v, key, names[i], t, hero.Button { variant: .Secondary, size: .Sm }, .Popup { panel: .Tooltip, trigger: owner }) { mut v =>
+                hero.hover_target(mut v, s.popup == .Tooltip) { e => .Hover { panel: .Tooltip, intent: e } }
+            }
+        }
+    }
+    note(mut v, "ex-tip-place", "Popover.resolve flips and shifts automatically near viewport edges.", t)
+}

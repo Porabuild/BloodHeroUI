@@ -1,0 +1,198 @@
+{
+  "colorarea": [
+    {
+      "id": "basic",
+      "title": "Basic",
+      "description": "Two-dimensional saturation and brightness plane with live hex output.",
+      "scene": "example:colorarea:basic",
+      "fn": "ex_colorarea_basic",
+      "code": "hero.color_area(mut v, \"area\", s.color, t, hero.ColorArea {}, .SetColor)\nhero.code(mut v, \"hex\", s.color.to_hex(), t)"
+    },
+    {
+      "id": "sizes",
+      "title": "Sizes",
+      "description": "Compact, medium, and large square color planes.",
+      "scene": "example:colorarea:sizes",
+      "fn": "ex_colorarea_sizes",
+      "code": "hero.color_area(mut v, \"sm\", s.color, t, hero.ColorArea { width: 112.0, height: 112.0 }, .SetColor)\nhero.color_area(mut v, \"lg\", s.color, t, hero.ColorArea { width: 200.0, height: 200.0 }, .SetColor)"
+    },
+    {
+      "id": "with-slider",
+      "title": "With Hue Slider",
+      "description": "Color plane paired with hue, saturation, and alpha sliders.",
+      "scene": "example:colorarea:with-slider",
+      "fn": "ex_colorarea_with_slider",
+      "code": "hero.color_area(mut v, \"area\", s.color, t, hero.ColorArea { width: 184.0, height: 184.0 }, .SetColor)\nhero.color_slider(mut v, \"hue\", \"Hue\", s.color, t, hero.ColorSlider { width: 240.0 }, .SetColor)"
+    },
+    {
+      "id": "disabled",
+      "title": "Disabled",
+      "description": "Locked color area suppressing drag and keyboard adjustments.",
+      "scene": "example:colorarea:disabled",
+      "fn": "ex_colorarea_disabled",
+      "code": "hero.color_area(mut v, \"area\", s.color, t, hero.ColorArea { disabled: true }, .SetColor)"
+    }
+  ],
+  "colorfield": [
+    {
+      "id": "basic",
+      "title": "Basic",
+      "description": "Editable hex color input with live swatch preview.",
+      "scene": "example:colorfield:basic",
+      "fn": "ex_colorfield_basic",
+      "code": "hero.color_field(mut v, \"color\", \"Color\", s.color, t, hero.Input {}) { move e => .Color(move e) }"
+    },
+    {
+      "id": "variants",
+      "title": "Variants",
+      "description": "Primary and secondary color fields inside a surface card.",
+      "scene": "example:colorfield:variants",
+      "fn": "ex_colorfield_variants",
+      "code": "hero.color_field(mut v, \"secondary\", \"Secondary\", s.color, t, hero.Input { secondary: true }) { move e => .Color(move e) }"
+    },
+    {
+      "id": "sizes",
+      "title": "Sizes",
+      "description": "Small, medium, and large color field heights.",
+      "scene": "example:colorfield:sizes",
+      "fn": "ex_colorfield_sizes",
+      "code": "hero.color_field(mut v, \"sm\", \"Small\", s.color, t, hero.Input { size: .Sm }) { move e => .Color(move e) }\nhero.color_field(mut v, \"lg\", \"Large\", s.color, t, hero.Input { size: .Lg }) { move e => .Color(move e) }"
+    },
+    {
+      "id": "states",
+      "title": "Disabled & Invalid",
+      "description": "Validation error state paired with a disabled color field.",
+      "scene": "example:colorfield:states",
+      "fn": "ex_colorfield_states",
+      "code": "hero.color_field(mut v, \"invalid\", \"Invalid\", s.color, t, hero.Input { invalid: true }) { move e => .Color(move e) }\nhero.color_field(mut v, \"disabled\", \"Disabled\", s.color, t, hero.Input { disabled: true }) { move e => .Color(move e) }"
+    }
+  ],
+  "colorpicker": [
+    {
+      "id": "basic",
+      "title": "Basic",
+      "description": "Inline color picker trigger opening plane, hue slider, and hex field.",
+      "scene": "example:colorpicker:basic",
+      "fn": "ex_colorpicker_basic",
+      "code": "hero.color_picker(mut v, \"picker\", \"Accent\", s.color, t, hero.ColorPicker { side: 168.0, show_alpha: false }) { move e => .Color(move e) }"
+    },
+    {
+      "id": "with-alpha",
+      "title": "With Opacity",
+      "description": "Color picker including the alpha channel slider.",
+      "scene": "example:colorpicker:with-alpha",
+      "fn": "ex_colorpicker_with_alpha",
+      "code": "hero.color_picker(mut v, \"picker\", \"Fill color\", s.color, t, hero.ColorPicker { side: 152.0, show_alpha: true }) { move e => .Color(move e) }"
+    },
+    {
+      "id": "with-swatches",
+      "title": "With Swatches",
+      "description": "Color picker paired with quick preset swatch selection.",
+      "scene": "example:colorpicker:with-swatches",
+      "fn": "ex_colorpicker_with_swatches",
+      "code": "hero.color_picker(mut v, \"picker\", \"Brand\", s.color, t, hero.ColorPicker { show_alpha: false }) { move e => .Color(move e) }\nhero.color_swatch_picker(mut v, \"palette\", s.palette.view_of(), s.color.value, t) { move e => .Color(move e) }"
+    },
+    {
+      "id": "disabled",
+      "title": "Disabled",
+      "description": "Locked color picker ignoring pointer and keyboard open events.",
+      "scene": "example:colorpicker:disabled",
+      "fn": "ex_colorpicker_disabled",
+      "code": "hero.color_picker(mut v, \"picker\", \"Locked accent\", s.color, t, hero.ColorPicker { field: hero.Input { disabled: true } }) { move e => .Color(move e) }"
+    }
+  ],
+  "colorslider": [
+    {
+      "id": "basic",
+      "title": "Basic",
+      "description": "Hue, saturation, and brightness sliders in the HSB color space.",
+      "scene": "example:colorslider:basic",
+      "fn": "ex_colorslider_basic",
+      "code": "hero.color_slider(mut v, \"hue\", \"Hue\", s.color, t, hero.ColorSlider { channel: .Hue, space: .Hsb }, .SetColor)"
+    },
+    {
+      "id": "hsl-channels",
+      "title": "HSL Channels",
+      "description": "Hue, saturation, and lightness tracks using the HSL color space.",
+      "scene": "example:colorslider:hsl-channels",
+      "fn": "ex_colorslider_hsl_channels",
+      "code": "hero.color_slider(mut v, \"lit\", \"Lightness\", s.color, t, hero.ColorSlider { channel: .Lightness, space: .Hsl }, .SetColor)"
+    },
+    {
+      "id": "rgb-channels",
+      "title": "RGB Channels",
+      "description": "Red, green, and blue channel sliders editing the active color.",
+      "scene": "example:colorslider:rgb-channels",
+      "fn": "ex_colorslider_rgb_channels",
+      "code": "hero.color_slider(mut v, \"red\", \"Red\", s.color, t, hero.ColorSlider { channel: .Red, space: .Rgb }, .SetColor)"
+    },
+    {
+      "id": "alpha-and-disabled",
+      "title": "Alpha & Disabled",
+      "description": "Checkerboard-backed opacity channel above a disabled hue slider.",
+      "scene": "example:colorslider:alpha-and-disabled",
+      "fn": "ex_colorslider_alpha_and_disabled",
+      "code": "hero.color_slider(mut v, \"alpha\", \"Alpha\", s.color, t, hero.ColorSlider { channel: .Alpha }, .SetColor)\nhero.color_slider(mut v, \"locked\", \"Hue\", s.color, t, hero.ColorSlider { disabled: true }, .SetColor)"
+    }
+  ],
+  "colorswatch": [
+    {
+      "id": "basic",
+      "title": "Basic",
+      "description": "Interactive row of circular palette color swatches.",
+      "scene": "example:colorswatch:basic",
+      "fn": "ex_colorswatch_basic",
+      "code": "hero.color_swatch(mut v, \"dot\", s.color, 36.0, t)"
+    },
+    {
+      "id": "sizes",
+      "title": "Sizes",
+      "description": "Circular swatches scaled from 20 pt to 60 pt.",
+      "scene": "example:colorswatch:sizes",
+      "fn": "ex_colorswatch_sizes",
+      "code": "hero.color_swatch(mut v, \"sm\", s.color, 20.0, t)\nhero.color_swatch(mut v, \"lg\", s.color, 60.0, t)"
+    },
+    {
+      "id": "transparency",
+      "title": "Transparency",
+      "description": "Translucent swatches composited over a checkerboard grid.",
+      "scene": "example:colorswatch:transparency",
+      "fn": "ex_colorswatch_transparency",
+      "code": "hero.color_swatch(mut v, \"dot\", s.color.with_alpha(0.5), 40.0, t)"
+    },
+    {
+      "id": "selected",
+      "title": "Selected Readout",
+      "description": "Clickable palette swatches paired with the active hex readout.",
+      "scene": "example:colorswatch:selected",
+      "fn": "ex_colorswatch_selected",
+      "code": "hero.color_swatch(mut v, \"dot\", s.color, 36.0, t)\nhero.code(mut v, \"hex\", s.color.to_hex(), t)"
+    }
+  ],
+  "colorswatchpicker": [
+    {
+      "id": "basic",
+      "title": "Basic",
+      "description": "Accessible swatch grid with shared selection ring and hex readout.",
+      "scene": "example:colorswatchpicker:basic",
+      "fn": "ex_colorswatchpicker_basic",
+      "code": "hero.color_swatch_picker(mut v, \"palette\", s.palette.view_of(), s.color.value, t) { move e => .Color(move e) }"
+    },
+    {
+      "id": "with-preview",
+      "title": "With Preview",
+      "description": "Swatch picker paired with a large preview swatch.",
+      "scene": "example:colorswatchpicker:with-preview",
+      "fn": "ex_colorswatchpicker_with_preview",
+      "code": "hero.color_swatch(mut v, \"preview\", s.color.value, 56.0, t)\nhero.color_swatch_picker(mut v, \"palette\", s.palette.view_of(), s.color.value, t) { move e => .Color(move e) }"
+    },
+    {
+      "id": "extended",
+      "title": "Extended Palette",
+      "description": "Multi-row 10-color grid supporting arrow key navigation across rows.",
+      "scene": "example:colorswatchpicker:extended",
+      "fn": "ex_colorswatchpicker_extended",
+      "code": "hero.color_swatch_picker(mut v, \"palette\", palette.view_of(), s.color.value, t) { move e => .Color(move e) }"
+    }
+  ]
+}
