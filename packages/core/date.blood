@@ -271,7 +271,7 @@ pub fn DateFieldState.step(mut s: DateFieldState, delta: i64) {
 
 /// Editable clock field segment.
 @derive(Copy, Eq)
-pub enum TimeSegment { Hour, Minute, Second }
+pub enum TimeSegment { Hour, Minute, Second, Meridiem }
 
 /// State for a segmented time input.
 @derive(Copy, Eq)
@@ -290,25 +290,34 @@ pub struct TimeFieldState {
 pub fn TimeFieldState.step(mut s: TimeFieldState, delta: i64) {
     s.prefix = 0
     s.digits = 0
-    let factor: i64 = match s.segment { .Hour => 3600, .Minute => 60, .Second => 1 }
+    let factor: i64 = match s.segment { .Hour => 3600, .Minute => 60, .Second => 1, .Meridiem => 43200 }
     s.value = s.value.advance((delta % 86400) * factor)
+}
+
+priv fn push_digit(mut prefix: u64, mut digits: u8, digit: u8, count: u8, max: u64, wrap: u64) -> u64 {
+    if digits >= count {
+        prefix = 0
+        digits = 0
+    }
+    let value = (prefix % wrap) * 10 + digit.to_u64()
+    if value > max {
+        value = digit.to_u64()
+        digits = 0
+    }
+    prefix = value
+    digits += 1
+    value
 }
 
 /// Enter a decimal digit. Completed month or year edits clamp the previous day.
 pub fn DateFieldState.enter(mut s: DateFieldState, digit: u8) -> bool {
     if digit > 9 { return false }
     let count: u8 = if s.segment == .Year { 4 } else { 2 }
-    if s.digits >= count { s.prefix = 0
-        s.digits = 0 }
     let current = s.value.date()
     let max = match s.segment {
         .Year => 9999u64, .Month => 12u64, .Day => std.time.days_in_month(current.year, current.month).to_u64()
     }
-    let value = (s.prefix % 10000) * 10 + digit.to_u64()
-    if value > max { value = digit.to_u64()
-        s.digits = 0 }
-    s.prefix = value
-    s.digits += 1
+    let value = push_digit(mut s.prefix, mut s.digits, digit, count, max, 10000)
     if value == 0 { return false }
     let year = if s.segment == .Year { value.to_i32() } else { current.year }
     let month = if s.segment == .Month { std.time.Month(value.to_u8()) } else { current.month }
@@ -320,19 +329,25 @@ pub fn DateFieldState.enter(mut s: DateFieldState, digit: u8) -> bool {
 
 /// Enter a decimal digit in the active clock part. True means the part is complete.
 pub fn TimeFieldState.enter(mut s: TimeFieldState, digit: u8) -> bool {
-    if digit > 9 { return false }
-    if s.digits >= 2 { s.prefix = 0
-        s.digits = 0 }
+    if digit > 9 || s.segment == .Meridiem { return false }
     let max: u64 = if s.segment == .Hour { 23 } else { 59 }
-    let value = (s.prefix % 100) * 10 + digit.to_u64()
-    if value > max { value = digit.to_u64()
-        s.digits = 0 }
-    s.prefix = value
-    s.digits += 1
+    let value = push_digit(mut s.prefix, mut s.digits, digit, 2, max, 100)
     match s.segment {
         .Hour => s.value.hour = std.time.Hour(value.to_u8())
         .Minute => s.value.minute = std.time.Minute(value.to_u8())
         .Second => s.value.second = std.time.Second(value.to_u8())
+        .Meridiem => ()
     }
     s.digits == 2 || value * 10 > max
+}
+
+/// Enter a decimal digit on a 12-hour clock, preserving the current AM/PM half.
+pub fn TimeFieldState.enter_12(mut s: TimeFieldState, digit: u8, pm: bool) -> bool {
+    if s.segment != .Hour { return s.enter(digit) }
+    if digit > 9 { return false }
+    let value = push_digit(mut s.prefix, mut s.digits, digit, 2, 12, 100)
+    if value == 0 { return false }
+    let hour24 = (value % 12) + (if pm { 12u64 } else { 0u64 })
+    s.value.hour = std.time.Hour(hour24.to_u8())
+    s.digits == 2 || value * 10 > 12
 }

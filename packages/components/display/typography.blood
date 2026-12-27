@@ -25,7 +25,11 @@ pub fn text<Msg>(mut v: ui.View<Msg>, key: str, value: str, t: hero.theme.Theme,
     let size = if spec.size > 0.0 { spec.size } else { t.font_sm }
     let c = spec.color ?? (if spec.muted { t.muted } else { t.foreground })
     let explicit = spec.line_height > 0.0 && spec.line_height.is_finite()
-    let pitch = if explicit { spec.line_height } else { size * t.line_height }
+    let base_pitch = if size <= 12.0 { size * (20.0 / 12.0) }
+        else if size <= 14.0 { 20.0 + (size - 12.0) * 2.0 }
+        else if size <= 16.0 { 24.0 + (size - 14.0) * 2.0 }
+        else { std.f32.max(28.0, size * 1.5) }
+    let pitch = if explicit { spec.line_height } else { base_pitch * (t.line_height / 1.5) }
     let face = ui.Font { align: spec.align, line_height: pitch, trim_line_height: !explicit, ..font(size, spec.face) }
     let st = v.style(ui.Style { color: .Some(ink(c)), font: face })
     v.text_box(key, value, spec.width, .Hug, st)
@@ -56,8 +60,8 @@ pub fn heading<Msg>(mut v: ui.View<Msg>, key: str, value: str, t: hero.theme.The
 
 /// Inline code using the platform monospace face and neutral background.
 pub fn code<Msg>(mut v: ui.View<Msg>, key: str, value: str, t: hero.theme.Theme) {
-    v.row(key, ui.Box { w: .Hug, pad: ui.Insets.xy(6.0, 3.0), style: v.style(solid(t.default, t.radius * 0.75)) }) { mut v =>
-        caption(mut v, "code", value, t.default_foreground, t.font_sm, ui.FACE_MONO)
+    v.row(key, ui.Box { w: .Hug, pad: ui.Insets.xy(6.0, 2.0), style: v.style(solid(t.default, t.radius * 0.75)) }) { mut v =>
+        v.text("code", value, v.style(cap_label_style(t.default_foreground, t.font_sm, ui.FACE_MONO)))
     }
 }
 

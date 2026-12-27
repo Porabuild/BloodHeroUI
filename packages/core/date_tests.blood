@@ -85,3 +85,52 @@ test "civil time never splits a malformed field and always round trips" (seed: u
     let time = TimeValue {}.advance(t.draw<i64>())
     assert TimeValue.parse(time.format(true)) == .Some(time)
 }
+
+test "12-hour clock entry and meridiem stepping handle noon, midnight and rollover" {
+    let am = TimeFieldState { value: TimeValue { hour: 9, minute: 30 }, segment: .Hour }
+    assert !am.enter_12(1, false)
+    assert am.value.hour.to_u64() == 1
+    assert am.enter_12(2, false)
+    assert am.value.hour.to_u64() == 0
+
+    let pm = TimeFieldState { value: TimeValue { hour: 15, minute: 0 }, segment: .Hour }
+    assert !pm.enter_12(1, true)
+    assert pm.value.hour.to_u64() == 13
+    assert pm.enter_12(2, true)
+    assert pm.value.hour.to_u64() == 12
+
+    let zero = TimeFieldState { value: TimeValue { hour: 9, minute: 0 }, segment: .Hour }
+    assert !zero.enter_12(0, false)
+    assert zero.value.hour.to_u64() == 9
+    assert !zero.enter_12(0, false)
+    assert zero.value.hour.to_u64() == 9
+
+    let rollover = TimeFieldState { value: TimeValue { hour: 9, minute: 0 }, segment: .Hour }
+    assert !rollover.enter_12(1, false)
+    assert rollover.enter_12(5, false)
+    assert rollover.value.hour.to_u64() == 5
+
+    let mer = TimeFieldState { value: TimeValue { hour: 9, minute: 15 }, segment: .Meridiem }
+    assert !mer.enter(5)
+    assert !mer.enter_12(5, false)
+    mer.step(1)
+    assert mer.value.hour.to_u64() == 21
+    mer.step(-1)
+    assert mer.value.hour.to_u64() == 9
+
+    let min = TimeFieldState { value: TimeValue { hour: 9, minute: 0 }, segment: .Minute }
+    assert !min.enter_12(4, true)
+    assert min.value.minute.to_u64() == 4
+}
+
+test "12-hour clock entry preserves AM/PM half across valid digits" (seed: u64) {
+    let t = std.tape.fresh(seed)
+    let pm = t.bool()
+    let start_h = if pm { 12u8 + t.pick(12).to_u8() } else { t.pick(12).to_u8() }
+    let s = TimeFieldState { value: TimeValue { hour: std.time.Hour(start_h), minute: 0 }, segment: .Hour }
+    let d1 = t.pick(10).to_u8()
+    let _ = s.enter_12(d1, pm)
+    let d2 = t.pick(10).to_u8()
+    let _ = s.enter_12(d2, pm)
+    assert (s.value.hour >= 12) == pm
+}

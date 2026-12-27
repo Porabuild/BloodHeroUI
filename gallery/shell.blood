@@ -5,7 +5,18 @@ priv const CATEGORIES: [str; 10] = ["overview", "buttons", "surfaces", "forms", 
 priv const NAMES: [str; 10] = ["Overview", "Buttons", "Surfaces", "Forms", "Navigation", "Colors", "Dates", "Overlays", "States", "Interop"]
 priv const SYMBOLS: [hero.theme.IconName; 10] = [.LayoutDashboard, .MousePointer, .Layers, .SlidersHorizontal, .Compass, .Palette, .Calendar, .Expand, .Eye, .Puzzle]
 priv const SKINS: [hero.theme.Preset; 5] = [.BloodRed, .Default, .Emerald, .Rose, .Amber]
-priv const SKIN_NAMES: [str; 5] = ["Blood Red", "Default Blue", "Emerald", "Rose", "Amber"]
+
+priv fn preset_name(p: hero.theme.Preset) -> str {
+    match p {
+        .Default => "Default Blue"
+        .Emerald => "Emerald"
+        .Rose => "Rose"
+        .Amber => "Amber"
+        .Violet => "Violet"
+        .Cyan => "Cyan"
+        .BloodRed => "Blood Red"
+    }
+}
 
 priv fn section(s: Model) -> u64 {
     for i in 0..10 {
@@ -38,7 +49,7 @@ priv fn skin_picker(s: Model, mut v: ui.View<Msg>) {
         let start = if s.branded { 0u64 } else { 1u64 }
         for i in 0..(SKINS.len() - start) {
             let skin = SKINS[i + start]
-            let title: view str = if s.branded && skin == .Default { "Blue" } else { SKIN_NAMES[i + start] }
+            let title: view str = if s.branded && skin == .Default { "Blue" } else { preset_name(skin) }
             let active = skin == t.preset
             let shape = if active { selected } else { neutral }
             let style = v.style(shape.with_focus_for(v.scope_id().index(i)))
@@ -79,7 +90,8 @@ priv fn header(s: Model, mut v: ui.View<Msg>) {
         let button = hero.Button { variant: .Outline, size: .Sm, icon_only: compact }
         let theme_icon: hero.theme.IconName = if t.is_dark() { .Sun } else { .Moon }
         hero.button(mut v, "mode", if t.is_dark() { "Light" } else { "Dark" }, t, hero.Button { icon: .Some(theme_icon), ..button }, .Theme)
-        trigger(mut v, "search", if wide { "Search    ⌘ K" } else { "Search" }, .Palette, t, hero.Button { variant: .Tertiary, icon: .Some(.Search), ..button })
+        trigger(mut v, "search", "Search", .Palette, t, hero.Button { variant: .Tertiary, icon: .Some(.Search), ..button })
+        if wide { hero.kbd(mut v, "shortcut", "⌘ K", t) }
     }
 }
 
@@ -95,7 +107,7 @@ priv fn sidebar(s: Model, mut v: ui.View<Msg>) {
         }
         let active = section(s)
         let normal = ui.Style { hover_bg: .Some(hero.ink(t.default)), radius: t.radius }
-        let selected = ui.Style { bg: .Some(hero.ink(t.soft(.Accent, false))), radius: t.radius }
+        let selected = ui.Style { bg: .Some(hero.ink(hero.for_blend(t.soft(.Accent, false), t.surface))), radius: t.radius }
         let highlight = t.soft_foreground(.Accent)
         let inactive = v.style(ui.Style { color: .Some(hero.ink(t.muted)), font: ui.Font { size_pt: t.font_sm, face: ui.FACE_MEDIUM } })
         let chosen = v.style(ui.Style { color: .Some(hero.ink(highlight)), font: ui.Font { size_pt: t.font_sm, face: ui.FACE_SEMIBOLD } })
@@ -114,8 +126,11 @@ priv fn sidebar(s: Model, mut v: ui.View<Msg>) {
         }
         if !small {
             hero.separator(mut v, "edge", .Horizontal, t)
-            let name = if t.preset == .BloodRed { "blood red" } else { t.preset.name() }
-            hero.text(mut v, "theme", "$name · ${t.appearance.name()}", t, hero.Text { face: ui.FACE_SEMIBOLD, size: 12.0 })
+            let mode_name = if t.is_dark() { "Dark" } else { "Light" }
+            v.col("footer", ui.Box { gap: 2.0, pad: ui.Insets { top: 4.0 } }) { mut v =>
+                hero.text(mut v, "theme", "${preset_name(t.preset)} · $mode_name", t, hero.Text { face: ui.FACE_SEMIBOLD, size: 12.0, line_height: 16.0 })
+                hero.text(mut v, "version", "v0.1.2 · Blood 0.0.23", t, hero.Text { muted: true, size: 11.0, line_height: 15.0 })
+            }
         }
     }
 }

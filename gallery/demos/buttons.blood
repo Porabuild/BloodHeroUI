@@ -202,7 +202,7 @@ priv fn demo_disclosure(s: Model, mut v: ui.View<Msg>) {
 priv fn demo_accordion(s: Model, mut v: ui.View<Msg>) {
     let tile = is_tile(s)
     v.col("questions", stack(if tile { 310.0 } else { 480.0 }, 0.0)) { mut v =>
-        let spec = hero.Disclosure { plain: tile, trigger_height: if tile { 54.0 } else { 50.0 }, height: 64.0, disabled: s.disabled }
+        let spec = hero.Disclosure { plain: tile, trigger_height: if tile { 54.0 } else { 50.0 }, width: if tile { 310.0 } else { 480.0 }, disabled: s.disabled }
         hero.accordion(mut v, "accordion", s.questions.view_of(), s.expanded, s.theme, spec) { i => .Expand(i) }
     }
 }

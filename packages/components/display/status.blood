@@ -11,8 +11,8 @@ pub struct Alert {
     pub color: hero.core.Color = .Default
     /// Optional override of the status glyph.
     pub icon: Option<hero.theme.IconName> = .None
-    /// Corner radius in points, default 12.
-    pub radius: f32 = 12.0
+    /// Corner radius in points, default 24.
+    pub radius: f32 = 24.0
 }
 
 priv fn status_icon(role: hero.core.Color) -> hero.theme.IconName {
@@ -22,11 +22,13 @@ priv fn status_icon(role: hero.core.Color) -> hero.theme.IconName {
 /// Status alert with an optional, explicitly named dismissal action.
 pub fn alert<Msg>(mut v: ui.View<Msg>, key: str, t: hero.theme.Theme, spec: Alert, move dismiss: Option<Msg>) {
     let tint = t.soft_foreground(spec.color)
-    let base = solid(t.surface, spec.radius).with_border(t.border_width, ink(t.border))
-    v.row(key, ui.Box { gap: 12.0, pad: ui.Insets.all(14.0), style: v.style(base) }) { mut v =>
-        hero_icon(mut v, "icon", spec.icon ?? status_icon(spec.color), 18.0, tint, "")
+    let base = elevated(t, t.surface, t.capped(spec.radius), false)
+    v.row(key, ui.Box { gap: 14.0, pad: ui.Insets.xy(16.0, 12.0), align: .Start, style: v.style(base) }) { mut v =>
+        v.row("indicator", ui.Box { w: .Fixed(24.0), h: .Fixed(24.0), pad: ui.Insets.all(4.0), align: .Center, justify: .Center }) { mut v =>
+            hero_icon(mut v, "icon", spec.icon ?? status_icon(spec.color), 16.0, tint, "")
+        }
         v.col("content", ui.Box { gap: 4.0 }) { mut v =>
-            caption(mut v, "title", spec.title, tint, t.font_sm, ui.FACE_SEMIBOLD)
+            v.text("title", spec.title, v.style(cap_label_style(tint, t.font_sm, ui.FACE_MEDIUM)))
             v.describe_heading()
             if !spec.description.is_empty() { text(mut v, "detail", spec.description, t, Text { muted: true, width: .Fill }) }
         }
@@ -46,6 +48,17 @@ pub struct Avatar {
     pub image: Option<ui.ImageId> = .None
     /// Optional surrounding ring for overlapping groups, default 0.
     pub ring: f32 = 0.0
+    /// Use translucent soft fill with tinted foreground instead of solid, disabled by default.
+    pub soft: bool = false
+}
+
+priv fn push_upper_grapheme(mut out: str, grapheme: str) {
+    for ch in grapheme.chars() {
+        let mapped: u32 = if ch >= 97 && ch <= 122 { ch - 32 }
+            else if ch >= 0xE0 && ch <= 0xFE && ch != 0xF7 { ch - 0x20 }
+            else { ch }
+        std.text.push_scalar(mut out, mapped)
+    }
 }
 
 priv fn initials(name: str) -> str {
@@ -53,7 +66,8 @@ priv fn initials(name: str) -> str {
     if value.len() == 0 { return "" }
     if value.starts_with("+") { return value.to_owned() }
     let first = std.text.next_grapheme(value, 0)
-    let out = value[0..first].clone()
+    let out = ""
+    push_upper_grapheme(mut out, value[0..first])
     let last: u64 = 0
     let gap = false
     for (offset, ch) in value.char_indices() {
@@ -63,61 +77,93 @@ priv fn initials(name: str) -> str {
             last = offset
         }
     }
-    if last > 0 { out.push(value[last..std.text.next_grapheme(value, last)]) }
+    if last > 0 { push_upper_grapheme(mut out, value[last..std.text.next_grapheme(value, last)]) }
     move out
 }
 
-/// Render an image, initials or a user glyph, retaining the full name for accessibility.
-pub fn avatar<Msg>(mut v: ui.View<Msg>, key: str, name: str, t: hero.theme.Theme, spec: Avatar) {
+priv fn avatar_with_ring<Msg>(mut v: ui.View<Msg>, key: str, name: str, t: hero.theme.Theme, spec: Avatar, ring_color: hero.core.RgbaColor) {
     let size = std.f32.max(12.0, spec.size)
     let role = t.role(spec.color)
-    let st = ui.Style { corners: .Circle, bg: .Some(ink(role.color)), clip_children: true, border_w: spec.ring, border: .Some(ink(t.surface)) }
+    let bg = if spec.soft { for_blend(t.soft(spec.color, false), t.surface) } else { role.color }
+    let fg = if spec.soft { t.soft_foreground(spec.color) } else { role.foreground }
+    let font_size: f32 = if size <= 32.0 { 12.0 } else if size <= 40.0 { 14.0 } else { 16.0 }
+    let st = ui.Style { corners: .Circle, bg: .Some(ink(bg)), clip_children: true, border_w: spec.ring, border: .Some(ink(ring_color)) }
     v.row(key, ui.Box { w: .Fixed(size), h: .Fixed(size), justify: .Center, align: .Center, style: v.style(st) }) { mut v =>
         if spec.image is .Some(image) { v.image("photo", ui.Size { w: size, h: size }, image) }
         else {
             let fallback = initials(name)
-            if fallback.is_empty() { hero_icon(mut v, "person", .User, size * 0.55, role.foreground, "User") }
-            else { caption(mut v, "initials", fallback, role.foreground, size * 0.38, ui.FACE_SEMIBOLD) }
+            if fallback.is_empty() { hero_icon(mut v, "person", .User, size * 0.55, fg, "User") }
+            else {
+                let init_style = ui.Style { text_align: .Some(.Center), ..cap_label_style(fg, font_size, ui.FACE_MEDIUM) }
+                v.text("initials", fallback, v.style(init_style))
+            }
         }
     }
     v.describe(ui.READ_ONLY, name)
 }
 
+/// Render an image, initials or a user glyph, retaining the full name for accessibility.
+pub fn avatar<Msg>(mut v: ui.View<Msg>, key: str, name: str, t: hero.theme.Theme, spec: Avatar) {
+    avatar_with_ring(mut v, key, name, t, spec, t.surface)
+}
+
 /// Overlapping avatars with a final count for identities beyond the visible limit.
 pub fn avatar_group<Msg>(mut v: ui.View<Msg>, key: str, names: [str], limit: u64, t: hero.theme.Theme, size: f32) {
     let count = std.num.min(limit, names.len())
+    let overlap = std.f32.min(8.0, size * 0.22)
     let roles = [hero.core.Color.Accent, hero.core.Color.Success, hero.core.Color.Warning, hero.core.Color.Default]
     v.row(key, ui.Box { w: .Hug, align: .Center }) { mut v =>
         for i in 0..count {
             let last = i + 1 == names.len()
-            v.row_ix(i, ui.Box { w: .Fixed(if last { size } else { size * 0.78 }) }) { mut v =>
-                avatar(mut v, "avatar", names[i], t, Avatar { color: roles[i % 4], size, ring: 1.5 })
+            v.row_ix(i, ui.Box { w: .Fixed(if last { size } else { size - overlap }) }) { mut v =>
+                avatar_with_ring(mut v, "avatar", names[i], t, Avatar { color: roles[i % 4], size, ring: 1.5 }, t.background)
             }
         }
-        if names.len() > count { avatar(mut v, "extra", "+${names.len() - count}", t, Avatar { size, ring: 1.5 }) }
+        if names.len() > count { avatar_with_ring(mut v, "extra", "+${names.len() - count}", t, Avatar { size, ring: 1.5 }, t.background) }
     }
 }
 
 /// A horizontal or vertical hairline within the supplied parent.
 pub fn separator<Msg>(mut v: ui.View<Msg>, key: str, direction: hero.core.Orientation, t: hero.theme.Theme) {
     let horizontal = direction == .Horizontal
-    v.rect(key, ui.Box { w: if horizontal { .Fill } else { .Fixed(t.border_width) },
-        h: if horizontal { .Fixed(t.border_width) } else { .Fill }, style: v.style(solid(t.separator, 0.0)) })
+    v.rect(key, ui.Box {
+        w: if horizontal { .Fill } else { .Fixed(t.border_width) }
+        h: if horizontal { .Fixed(t.border_width) } else { .Fill }
+        min_h: if horizontal { 0.0 } else { 8.0 }
+        style: v.style(solid(t.separator, if horizontal { 0.0 } else { t.border_width * 0.5 }))
+    })
     v.decorative()
 }
 
-/// Scrollable body with stationary, noninteractive gradient edges.
-pub fn scroll_shadow<Msg>(mut v: ui.View<Msg>, key: str, t: hero.theme.Theme, size: ui.Size, fade: f32, body: (mut ui.View<Msg>) -> ()) {
+/// Which stationary fade edges a scroll shadow draws.
+@derive(Copy, Eq)
+pub enum ScrollFade { None, Top, Bottom, Both }
+
+/// Scrollable body with stationary, noninteractive gradient edges matched to the surrounding ground color.
+pub fn scroll_shadow_on<Msg>(mut v: ui.View<Msg>, key: str, size: ui.Size, fade: f32, ground: hero.core.RgbaColor, edges: ScrollFade, body: (mut ui.View<Msg>) -> ()) {
+    let top = edges == .Top || edges == .Both
+    let bottom = edges == .Bottom || edges == .Both
     let h = std.f32.min(std.f32.max(0.0, fade), size.h * 0.5)
-    let c = ink(t.background)
+    let c = ink(ground)
     let transparent = c.with_alpha(0.0)
     v.stack(key, ui.Box { w: .Fixed(size.w), h: .Fixed(size.h) }) { mut v =>
         v.scroll("scroll", ui.Box { h: .Fill }) { mut v => body(mut v) }
-        v.col("fade", ui.Box { h: .Fill }) { mut v =>
-            v.decorative()
-            v.rect("start", ui.Box { h: .Fixed(h), style: v.style(ui.Style { gradient: .Some(ui.Gradient { from: c, to: transparent, vertical: true }) }) })
-            v.spacer("middle", .Fill, .Fill)
-            v.rect("end", ui.Box { h: .Fixed(h), style: v.style(ui.Style { gradient: .Some(ui.Gradient { from: transparent, to: c, vertical: true }) }) })
+        if top || bottom {
+            v.col("fade", ui.Box { h: .Fill }) { mut v =>
+                v.decorative()
+                if top {
+                    v.rect("start", ui.Box { h: .Fixed(h), style: v.style(ui.Style { gradient: .Some(ui.Gradient { from: c, to: transparent, vertical: true }) }) })
+                }
+                v.spacer("middle", .Fill, .Fill)
+                if bottom {
+                    v.rect("end", ui.Box { h: .Fixed(h), style: v.style(ui.Style { gradient: .Some(ui.Gradient { from: transparent, to: c, vertical: true }) }) })
+                }
+            }
         }
     }
+}
+
+/// Scrollable body with a stationary, noninteractive bottom gradient edge.
+pub fn scroll_shadow<Msg>(mut v: ui.View<Msg>, key: str, t: hero.theme.Theme, size: ui.Size, fade: f32, body: (mut ui.View<Msg>) -> ()) {
+    scroll_shadow_on(mut v, key, size, fade, t.background, .Bottom, body)
 }

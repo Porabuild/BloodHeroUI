@@ -133,3 +133,214 @@ test "number drafts support cancel and reject invalid input" {
     n.apply(.Step(300))
     assert n.value == 50.0
 }
+
+priv struct ParityForm {
+    theme: hero.theme.Theme
+    on: bool = false
+    value: f32 = 50.0
+    code: str = "12"
+    num: NumberFieldState = NumberFieldState { value: 0.0, min: 0.0, max: 1.0 }
+}
+
+impl ui.App<FormMsg> for ParityForm {
+    fn draw(s: ParityForm, mut v: ui.View<FormMsg>) {
+        let t = s.theme
+        v.col("root", ui.Box { gap: 8.0 }) { mut v =>
+            input(mut v, "primary", "Primary", "", t, Input {}) { move value => .Name(move value) }
+            input(mut v, "secondary", "Secondary", "hi", t, Input { secondary: true }) { move value => .Name(move value) }
+            input(mut v, "disabled", "Disabled", "", t, Input { disabled: true }) { move value => .Name(move value) }
+            search_field(mut v, "search", "Search", "q", t, Input {}) { move value => .Search(move value) }
+            input_group(mut v, "group", "Site", "", Affixes { prefix: "https://" }, t, Input {}) { move value => .Name(move value) }
+            input_otp(mut v, "otp", s.code, 6, t, Input { preview: .Focus }) { move value => .Code(move value) }
+            number_field(mut v, "num", "Qty", s.num, t, Input {}) { move change => .Number(move change) }
+            switch(mut v, "sw_sm", "Small", s.on, t, Choice { size: .Sm }, .Send)
+            switch(mut v, "sw_md", "Medium", s.on, t, Choice {}, .Send)
+            switch(mut v, "sw_lg", "Large", s.on, t, Choice { size: .Lg }, .Send)
+            checkbox(mut v, "cb", "Check", true, t, Choice {}, .Send)
+            progress_bar(mut v, "bar", "Default", .Some(0.5), t, Progress { color: .Default })
+            progress_bar(mut v, "indet", "Busy", .None, t, Progress { color: .Default })
+        }
+    }
+
+    fn on(mut _s: ParityForm, _msg: FormMsg, mut _cmds: ui.Cmds<FormMsg>) {}
+}
+
+priv fn node_style(h: hero.scene.Harness<ParityForm, FormMsg>, path: str) -> Option<ui.Style> {
+    if h.scene.slab.shown.find(hero.scene.id(path)) is .Some(i) {
+        return .Some(h.scene.slab.shown.style[i])
+    }
+    .None
+}
+
+test "form focus ownership, secondary fields, clear button, OTP slots, switch geometry and default progress fill" {
+    let h = hero.scene.Harness.open<ParityForm, FormMsg>(ParityForm { theme: hero.theme.Theme.light() }, 360.0, 900.0, false)
+    let t = hero.theme.Theme.light()
+    h.redraw()
+    let primary_st = node_style(h, "root/primary/edit")
+    assert primary_st.is_some()
+    let secondary_st = node_style(h, "root/secondary/edit")
+    assert secondary_st.is_some()
+    let disabled_st = node_style(h, "root/disabled/edit")
+    assert disabled_st.is_some()
+    if primary_st is .Some(ps) {
+        assert ps.border_w == t.border_width
+        assert ps.shadow_alpha == 0.04
+        assert ps.color == .Some(ink(t.field_placeholder))
+    }
+    if secondary_st is .Some(ss) {
+        assert ss.border_w == 0.0
+        assert ss.shadow_alpha == 0.0
+        assert ss.bg == .Some(ink(for_blend(t.fill, t.surface)))
+    }
+    if disabled_st is .Some(ds) {
+        assert ds.hover_border.is_none()
+        assert ds.pressed_border.is_none()
+    }
+    if h.find("root/search/trailing/clear") is .Some(r) {
+        assert r.w == 20.0 && r.h == 20.0
+    } else { assert false }
+    if node_style(h, "root/group") is .Some(gs) {
+        assert gs.focus_for == hero.scene.id("root/group/edit")
+    } else { assert false }
+    if node_style(h, "root/group/edit") is .Some(ge) {
+        assert ge.focus_for == ui.Id.none()
+    } else { assert false }
+    if node_style(h, "root/num") is .Some(ns) {
+        assert ns.focus_for == hero.scene.id("root/num/edit")
+    } else { assert false }
+    if node_style(h, "root/num/edit") is .Some(ne) {
+        assert ne.focus_for == ui.Id.none()
+    } else { assert false }
+    assert ((h.flags("root/num/decrement/action") ?? 0) & ui.DISABLED) != 0
+    assert ((h.flags("root/num/increment/action") ?? 0) & ui.DISABLED) == 0
+    if h.find("root/otp/slots/#0") is .Some(s0) { assert s0.w == 38.0 && s0.h == 40.0 } else { assert false }
+    if h.find("root/otp/slots/#2/caret") is .Some(c) { assert c.w == 2.0 && c.h == 16.0 } else { assert false }
+    if node_style(h, "root/otp/slots/#0") is .Some(o0) { assert o0.border_w == t.border_width } else { assert false }
+    if node_style(h, "root/otp/slots/#2") is .Some(o2) { assert o2.border_w == 2.0 } else { assert false }
+    if h.find("root/sw_sm/indicator/track") is .Some(r) { assert r.w == 32.0 && r.h == 20.0 } else { assert false }
+    if h.find("root/sw_md/indicator/track") is .Some(r) { assert r.w == 40.0 && r.h == 24.0 } else { assert false }
+    if h.find("root/sw_lg/indicator/track") is .Some(r) { assert r.w == 48.0 && r.h == 28.0 } else { assert false }
+    if h.find("root/sw_md/indicator/track/thumb") is .Some(r) { assert r.w == 22.0 && r.h == 16.0 } else { assert false }
+    if h.find("root/cb/indicator/track") is .Some(r) { assert r.w == 16.0 && r.h == 16.0 } else { assert false }
+    if node_style(h, "root/bar/track/fill") is .Some(fs) {
+        assert fs.bg == .Some(ink(t.default_foreground))
+    } else { assert false }
+}
+
+priv enum DateTestMsg { Seg { event: SegmentEvent }, Num { event: NumberEvent }, Noop }
+
+priv struct DateFieldTestApp {
+    time: hero.core.TimeFieldState = hero.core.TimeFieldState { value: hero.core.TimeValue { hour: 9, minute: 0 }, segment: .Hour }
+    twelve: bool = true
+    seconds: bool = false
+    num: NumberFieldState = NumberFieldState { value: 0.0, min: 0.0, max: 0.05, step: 0.01 }
+    theme: hero.theme.Theme
+    rtl: bool = false
+    preview: hero.core.Interaction = .Rest
+}
+
+impl ui.App<DateTestMsg> for DateFieldTestApp {
+    fn draw(s: DateFieldTestApp, mut v: ui.View<DateTestMsg>) {
+        let dir = ui.Style { direction: if s.rtl { .RightToLeft } else { .LeftToRight } }
+        v.col("root", ui.Box { gap: 8.0, style: v.style(dir) }) { mut v =>
+            time_field(mut v, "tf", s.time, TimeField { twelve_hour: s.twelve, seconds: s.seconds }, s.theme, Input {}) { move event => .Seg(move event) }
+            number_field(mut v, "num", "Qty", s.num, s.theme, Input { icon: .Some(.Hash), clearable: true }) { move event => .Num(move event) }
+            slider(mut v, "sl", "Level", 50.0, s.theme, Slider { preview: s.preview }) { _ => .Noop }
+            switch(mut v, "sw", "Toggle", false, s.theme, Choice { preview: s.preview }, .Noop)
+        }
+    }
+    fn on(mut s: DateFieldTestApp, msg: DateTestMsg, mut cmds: ui.Cmds<DateTestMsg>) {
+        match msg {
+            .Seg(e) => edit_time(mut s.time, e, mut cmds)
+            .Num(e) => s.num.apply(e)
+            .Noop => ()
+        }
+    }
+}
+
+test "time field default seconds=false, 12-hour auto-advance, number bounds/RTL/flush steppers, focus preview and reduced motion" {
+    let t = hero.theme.Theme.light()
+    // Default SegmentEvent.Type has seconds: false, staying on Minute without focusing missing #2.
+    let tf24 = hero.core.TimeFieldState { value: hero.core.TimeValue { hour: 9, minute: 0 }, segment: .Minute }
+    let cmds = ui.Cmds.new<DateTestMsg>()
+    edit_time(mut tf24, SegmentEvent.Type { index: 1, value: "45", root: hero.scene.id("root/tf") }, mut cmds)
+    assert tf24.segment == .Minute
+    assert tf24.value.minute.to_u64() == 45
+
+    // 12-hour without seconds: "9","3","0","p" -> 21:30 on Meridiem.
+    let h = hero.scene.Harness.open<DateFieldTestApp, DateTestMsg>(DateFieldTestApp { theme: t.clone() }, 360.0, 320.0, false)
+    h.redraw()
+    h.input(.Focus(hero.scene.id("root/tf/#0/value")))
+    for ch in ["9", "3", "0", "p"] {
+        h.input(.Commit { text: ch.clone() })
+        let _ = h.frame(8333333)
+    }
+    assert h.model.time.value.hour.to_u64() == 21
+    assert h.model.time.value.minute.to_u64() == 30
+    assert h.model.time.segment == .Meridiem
+    assert h.scene.focused() == hero.scene.id("root/tf/#3/value")
+
+    // 12-hour with seconds: "9","3","0","1","5","p" -> 21:30:15.
+    h.model.seconds = true
+    h.model.time = hero.core.TimeFieldState { value: hero.core.TimeValue { hour: 9, minute: 0 }, segment: .Hour }
+    h.redraw()
+    h.input(.Focus(hero.scene.id("root/tf/#0/value")))
+    for ch in ["9", "3", "0", "1", "5", "p"] {
+        h.input(.Commit { text: ch.clone() })
+        let _ = h.frame(8333333)
+    }
+    assert h.model.time.value.hour.to_u64() == 21
+    assert h.model.time.value.minute.to_u64() == 30
+    assert h.model.time.value.second.to_u64() == 15
+    assert h.model.time.segment == .Meridiem
+
+    // Flush steppers even with icon + clearable.
+    let .Some(num_r) = h.find("root/num") else { assert false
+        return }
+    let .Some(dec_r) = h.find("root/num/decrement") else { assert false
+        return }
+    let .Some(inc_r) = h.find("root/num/increment") else { assert false
+        return }
+    assert (dec_r.x - num_r.x).abs() < 0.01
+    assert ((inc_r.x + inc_r.w) - (num_r.x + num_r.w)).abs() < 0.01
+
+    // Fractional max step disables increment on 5th step.
+    for _ in 0..5 { h.model.num.apply(.Step(1)) }
+    h.redraw()
+    assert ((h.flags("root/num/increment/action") ?? 0) & ui.DISABLED) != 0
+
+    // Tiny range 0..1e-9 step 1e-10 keeps both steppers enabled.
+    h.model.num = NumberFieldState { value: 0.0000000005, min: 0.0, max: 0.000000001, step: 0.0000000001 }
+    h.redraw()
+    assert ((h.flags("root/num/decrement/action") ?? 0) & ui.DISABLED) == 0
+    assert ((h.flags("root/num/increment/action") ?? 0) & ui.DISABLED) == 0
+
+    // RTL stepper CornerRadii flip.
+    h.model.rtl = true
+    h.redraw()
+    let r = t.field_radius
+    if h.scene.slab.shown.find(hero.scene.id("root/num/decrement/action")) is .Some(i) {
+        assert h.scene.slab.shown.style[i].radii == .Some(ui.CornerRadii { tr: r, br: r })
+    } else { assert false }
+    if h.scene.slab.shown.find(hero.scene.id("root/num/increment/action")) is .Some(i) {
+        assert h.scene.slab.shown.style[i].radii == .Some(ui.CornerRadii { tl: r, bl: r })
+    } else { assert false }
+
+    // input_style disables focus ring when disabled and preserves focus border on hover.
+    let dis_f = input_style(t, Input { preview: .Focus, disabled: true })
+    assert dis_f.border_w == t.border_width
+    let en_f = input_style(t, Input { preview: .Focus })
+    assert en_f.hover_border == .Some(ink(t.focus))
+
+    // Slider & Switch honor reduced motion on hover/press.
+    h.scene.prefer(.Reduced)
+    h.model.preview = .Hover
+    h.redraw()
+    let _ = h.settle(120)
+    if h.scene.slab.shown.find(hero.scene.id("root/sl/slider/handle/thumb")) is .Some(i) {
+        assert h.scene.slab.shown.style[i].scale == 1.0
+    } else { assert false }
+    if h.find("root/sw/indicator/track/thumb") is .Some(thumb) {
+        assert thumb.w == 22.0
+    } else { assert false }
+}

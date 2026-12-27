@@ -117,7 +117,9 @@ priv fn area_edit(s: TextAreaState, move event: ui.InputEvent) -> Option<ui.Fiel
 
 /// Multiline text with native field semantics. Pass each change to TextAreaState.apply.
 pub fn text_area<Msg>(mut v: ui.View<Msg>, key: str, name: str, s: TextAreaState, height: f32, t: hero.theme.Theme, spec: Input, send: (move ui.FieldChange) -> Msg) {
-    let style = ui.Style { focus_for: v.scope_id().child(key), pad: ui.Insets.xy(12.0, 10.0), clip_children: true, ..input_style(t, spec) }
+    let base = input_style(t, spec)
+    let color = if s.doc.text().is_empty() { ink(t.field_placeholder) } else { ink(t.field_foreground) }
+    let style = ui.Style { focus_for: v.scope_id().child(key), pad: ui.Insets.xy(12.0, 8.0), clip_children: true, color: .Some(color), ..base }
     v.platform_field_with_hint(key, name, name, s.doc.text(), s.selection, s.doc.rev(), true,
         ui.FieldSpec { w: spec.width, h: .Fixed(std.f32.max(48.0, height)), style: v.style(style) })
     if spec.disabled || spec.invalid { v.describe(field_flags(spec.disabled, spec.invalid), s.doc.text()) }

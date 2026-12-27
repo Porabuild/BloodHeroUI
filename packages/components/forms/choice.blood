@@ -23,49 +23,82 @@ pub struct Choice {
 @derive(Copy, Eq)
 priv enum ChoiceKind { Switch, Checkbox, Radio }
 
-priv fn choice_indicator<Msg>(mut v: ui.View<Msg>, owner: ui.Id, t: hero.theme.Theme, spec: Choice, kind: ChoiceKind, checked: bool, w: f32, h: f32) {
-    let c = t.role(if spec.invalid { .Danger } else { spec.color })
-    let switch = kind == .Switch
-    let fill = if checked || spec.mixed { c.color } else if switch { t.default } else { t.field }
-    let outline = if !checked && !spec.mixed && (!switch || spec.invalid) { t.border_width * 1.5 } else { 0.0 }
-    let preview = match spec.preview {
-        .Hover => hero.core.mix_oklab(fill, t.foreground, 0.08)
-        .Pressed => hero.core.mix_oklab(fill, t.foreground, 0.15)
-        _ => fill
+priv fn choice_size(kind: ChoiceKind, size: hero.core.Size) -> (f32, f32) {
+    if kind == .Switch {
+        return match size { .Sm => (32.0, 20.0), .Md => (40.0, 24.0), .Lg => (48.0, 28.0) }
     }
+    let side: f32 = match size { .Sm => 14.0, .Md => 16.0, .Lg => 18.0 }
+    (side, side)
+}
+
+priv fn switch_thumb_size(size: hero.core.Size) -> (f32, f32) {
+    match size { .Sm => (16.5, 12.0), .Md => (22.0, 16.0), .Lg => (27.5, 20.0) }
+}
+
+priv fn choice_indicator<Msg>(mut v: ui.View<Msg>, owner: ui.Id, hovered: bool, t: hero.theme.Theme, spec: Choice, kind: ChoiceKind, checked: bool, w: f32, h: f32) {
+    let role: hero.core.Color = if spec.invalid { .Danger } else { spec.color }
+    let c = t.role(role)
+    let switch = kind == .Switch
+    let on = checked || spec.mixed
+    let fill = if on { c.color } else if switch { t.default } else { t.field }
+    let active_hover = !spec.disabled && (hovered || spec.preview == .Hover)
+    let active_press = !spec.disabled && spec.preview == .Pressed
+    let preview = if active_press {
+        if on { t.pressed(role) } else if switch { t.pressed(.Default) } else { hero.core.mix_oklab(fill, t.foreground, 0.12) }
+    } else if active_hover {
+        if on { t.hover(role) } else if switch { t.hover(.Default) } else { t.field_hover() }
+    } else { fill }
+    let border_color = if switch && !spec.invalid { for_blend(t.surface_ring(), t.surface) }
+        else if spec.invalid { t.danger } else { t.border }
+    let outline = if !on { t.border_width } else { 0.0 }
     let track = ui.Style {
-        radius: if kind == .Checkbox { t.radius * 0.75 } else { h * 0.5 }, focus_for: owner
-        bg: .Some(ink(preview)), border: .Some(ink(if spec.invalid { t.danger } else { t.border })), border_w: outline
+        radius: if kind == .Checkbox { t.radius * 0.625 } else { h * 0.5 }, focus_for: owner
+        bg: .Some(ink(preview)), border: .Some(ink(border_color)), border_w: outline
         transition: .Curve(ui.motion.SWIFT.enter), opacity: opacity(t, spec.disabled)
     }
     v.row("track", ui.Box { w: .Fixed(w), h: .Fixed(h), align: .Center, justify: if switch { .Start } else { .Center }, style: v.style(track) }) { mut v =>
         if switch {
-            let at = v.spring("position", if checked { w - h } else { 0.0 }, ui.motion.SWIFT)
-            v.spacer("lead", .Fixed(at + 2.0), .Hug)
-            let thumb = ui.Style { corners: .Circle, bg: .Some(ink(hero.core.rgba32(0xffffffff))), shadow_blur: 2.0, shadow_alpha: 0.18, shadow_dy: 1.0 }
-            v.rect("thumb", square(h - 4.0, v.style(thumb)))
+            let (base_tw, th) = switch_thumb_size(spec.size)
+            let stretch = if (active_hover || active_press) && continuous(v) { 2.0 } else { 0.0 }
+            let tw = v.spring("thumb_w", base_tw + stretch, ui.motion.SWIFT)
+            let lead_target = if checked { w - base_tw - 4.0 - stretch } else { 4.0 }
+            let lead = v.spring("position", lead_target, ui.motion.SWIFT)
+            v.spacer("lead", .Fixed(std.f32.max(0.0, lead)), .Hug)
+            let thumb_fill = if checked { c.foreground } else { hero.core.rgba32(0xffffffff) }
+            let thumb = ui.Style { corners: .Capsule, bg: .Some(ink(thumb_fill)), shadow_blur: 2.0, shadow_alpha: 0.18, shadow_dy: 1.0 }
+            v.rect("thumb", ui.Box { w: .Fixed(tw), h: .Fixed(th), style: v.style(thumb) })
         } else if kind == .Radio {
-            if checked { v.rect("dot", square(h * 0.48, v.style(rounded(c.foreground)))) }
-        } else if checked || spec.mixed {
-            hero_icon(mut v, "mark", if spec.mixed { .Minus } else { .Check }, h - 4.0, c.foreground, "")
+            let dot_scale = v.spring("dot_scale", if checked { 1.0 } else { 0.0 }, ui.motion.SWIFT)
+            if dot_scale > 0.01 {
+                let dot = ui.Style { corners: .Circle, bg: .Some(ink(c.foreground)), scale: dot_scale }
+                v.rect("dot", square(h * 0.375, v.style(dot)))
+            }
+        } else {
+            let mark_scale = v.spring("mark_scale", if on { 1.0 } else { 0.0 }, ui.motion.SWIFT)
+            if mark_scale > 0.01 {
+                let mark_style = v.style(ui.Style { scale: mark_scale })
+                v.row("mark_wrap", ui.Box { w: .Fixed(12.0), h: .Fixed(12.0), align: .Center, justify: .Center, style: mark_style }) { mut v =>
+                    hero_icon(mut v, "mark", if spec.mixed { .Minus } else { .Check }, 12.0, c.foreground, "")
+                }
+            }
         }
     }
 }
 
 priv fn choice<Msg>(mut v: ui.View<Msg>, key: str, label: str, checked: bool, t: hero.theme.Theme, spec: Choice, kind: ChoiceKind, move change: Msg, bind: (mut ui.View<Msg>) -> ()) {
     let switch = kind == .Switch
-    let h = control_height(spec.size) - (if switch { 16.0 } else { 18.0 })
-    let w = if switch { 2.0 * h } else { h }
+    let (w, h) = choice_size(kind, spec.size)
     let height = std.f32.max(h, 24.0)
     let face = font(control_font(t, spec.size), ui.FACE_MEDIUM)
-    let extra = if spec.compact { 0.0 } else { v.measure_text(label, face) + 10.0 }
+    let extra = if spec.compact { 0.0 } else { v.measure_text(label, face) + 12.0 }
     let width: ui.Sizing = .Fixed(w + extra)
     v.stack(key, ui.Box { w: width, h: .Fixed(height) }) { mut v =>
         let owner = v.scope_id().child("action")
+        let hovered = !spec.disabled && v.is_hovered(owner)
         let label_color = if spec.compact { clear() } else if spec.invalid { t.danger } else { t.foreground }
         let style = ui.Style {
             font: face, text_trim: .Cap, bg: .Some(ui.Color.clear()), text_align: .Some(.Left), color: .Some(ink(label_color))
-            pad: ui.Insets { left: if spec.compact { 0.0 } else { w + 9.0 }, top: 0.0, bottom: 0.0, right: 0.0 }
+            pad: ui.Insets { left: if spec.compact { 0.0 } else { w + 12.0 }, top: 0.0, bottom: 0.0, right: 0.0 }
             opacity: opacity(t, spec.disabled)
         }
         v.button_box("action", label, .Fill, .Fill, v.style(style), move change)
@@ -85,7 +118,7 @@ priv fn choice<Msg>(mut v: ui.View<Msg>, key: str, label: str, checked: bool, t:
         }
         v.row("indicator", ui.Box { w: width, h: .Fill, align: .Center }) { mut v =>
             v.decorative()
-            choice_indicator(mut v, owner, t, spec, kind, checked, w, h)
+            choice_indicator(mut v, owner, hovered, t, spec, kind, checked, w, h)
         }
     }
 }
@@ -102,7 +135,8 @@ pub fn checkbox<Msg>(mut v: ui.View<Msg>, key: str, label: str, checked: bool, t
 
 /// A single-selection group with wrapping arrow navigation and a controlled active index.
 pub fn radio_group<Msg: std.Storable>(mut v: ui.View<Msg>, key: str, items: [Item], selected: u64, t: hero.theme.Theme, spec: Choice, send: (Navigation) -> Msg) {
-    v.col(key, ui.Box { gap: 8.0 }) { mut v =>
+    let (w, _) = choice_size(.Radio, spec.size)
+    v.col(key, ui.Box { gap: 12.0 }) { mut v =>
         let parent = v.scope_id()
         let secondary = v.style(label_style(t.muted, t.font_xs, ui.FACE_REGULAR))
         for i in 0..items.len() {
@@ -113,7 +147,7 @@ pub fn radio_group<Msg: std.Storable>(mut v: ui.View<Msg>, key: str, items: [Ite
                     if !disabled { rove(mut v, parent, items, i, true, send) }
                 }
                 if !item.detail.is_empty() {
-                    v.row("indent", ui.Box { pad: ui.Insets { left: 28.0 } }) { mut v => v.text("detail", item.detail, secondary) }
+                    v.row("indent", ui.Box { pad: ui.Insets { left: w + 12.0 } }) { mut v => v.text("detail", item.detail, secondary) }
                 }
             }
         }
@@ -122,14 +156,15 @@ pub fn radio_group<Msg: std.Storable>(mut v: ui.View<Msg>, key: str, items: [Ite
 
 /// Multi-select checkboxes using stable-key membership, including disabled options.
 pub fn checkbox_group<Msg>(mut v: ui.View<Msg>, key: str, items: [Item], selected: hero.core.SelectedKeys, t: hero.theme.Theme, spec: Choice, send: (u64) -> Msg) {
-    v.col(key, ui.Box { gap: 8.0 }) { mut v =>
+    let (w, _) = choice_size(.Checkbox, spec.size)
+    v.col(key, ui.Box { gap: 12.0 }) { mut v =>
         let secondary = v.style(label_style(t.muted, t.font_xs, ui.FACE_REGULAR))
         for i in 0..items.len() {
             let item = items[i]
             v.col_ix(i, ui.Box { gap: 2.0 }) { mut v =>
                 checkbox(mut v, "control", item.label, selected.contains(item.key), t, Choice { disabled: spec.disabled || item.disabled, ..spec }, send(i))
                 if !item.detail.is_empty() {
-                    v.row("indent", ui.Box { pad: ui.Insets { left: 28.0 } }) { mut v => v.text("detail", item.detail, secondary) }
+                    v.row("indent", ui.Box { pad: ui.Insets { left: w + 12.0 } }) { mut v => v.text("detail", item.detail, secondary) }
                 }
             }
         }

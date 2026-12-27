@@ -42,9 +42,10 @@ priv fn day_id(root: ui.Id, day: hero.core.DateValue, first: std.time.Weekday) -
     root.index(index / 7).index(index % 7)
 }
 
-priv fn calendar_key(key: ui.KeyIn, year: bool) -> Option<hero.core.CalendarMove> {
+priv fn calendar_key(key: ui.KeyIn, year: bool, rtl: bool) -> Option<hero.core.CalendarMove> {
     match key {
-        .Left => .Some(.Left), .Right => .Some(.Right)
+        .Left => .Some(if rtl { .Right } else { .Left })
+        .Right => .Some(if rtl { .Left } else { .Right })
         .Up => .Some(.Up), .Down => .Some(.Down)
         .Home => .Some(.Home), .End => .Some(.End)
         .PageUp => .Some(if year { .PrevYear } else { .PrevMonth })
@@ -59,15 +60,40 @@ priv fn calendar_move(nav: hero.core.CalendarNavState, d: hero.core.DateValue, a
     .Some(.Focus { day: state.focused, target: day_id(root, state.focused, nav.first) })
 }
 
+priv fn date_icon_button<Msg>(
+    mut v: ui.View<Msg>, key: str, label: str, side: f32, icon: hero.theme.IconName, icon_size: f32,
+    tint: hero.core.RgbaColor, enabled: bool, t: hero.theme.Theme, move press: Msg, bind: (mut ui.View<Msg>) -> ()
+) {
+    let target = v.scope_id().child(key).child("action")
+    let style = ui.Style {
+        corners: .Capsule, pad: ui.Insets.all(0.0), bg: .Some(ui.Color.clear()), color: .Some(ui.Color.clear())
+        hover_bg: if enabled { .Some(ink(t.default)) } else { .None }
+        pressed_bg: if enabled { .Some(ink(t.soft(.Accent, true))) } else { .None }
+        opacity: opacity(t, !enabled), focus_for: target, transition: .Curve(ui.motion.SNAP.enter)
+    }
+    if enabled {
+        icon_action(mut v, key, label, side, side, style, icon, icon_size, tint, move press, bind)
+    } else {
+        v.stack(key, ui.Box { w: .Fixed(side), h: .Fixed(side) }) { mut v =>
+            v.row("action", ui.Box { w: .Fill, h: .Fill, align: .Center, justify: .Center, style: v.style(style) }) { mut v =>
+                hero_icon(mut v, "icon", icon, icon_size, tint, "")
+            }
+            v.describe(ui.DISABLED, label)
+        }
+    }
+}
+
 priv fn calendar_page<Msg>(mut v: ui.View<Msg>, key: str, forward: bool, nav: hero.core.CalendarNavState, t: hero.theme.Theme, spec: Calendar, send: (CalendarEvent) -> Msg) {
     let direction: hero.core.CalendarMove = if forward { .NextMonth } else { .PrevMonth }
     let root = v.scope_id()
+    let rtl = v.rtl()
     let state = hero.core.CalendarNavState { ..nav }
     let enabled = state.navigate(direction) && !spec.disabled
-    let icon: hero.theme.IconName = if forward { .ChevronRight } else { .ChevronLeft }
-    let item = Button { icon_only: true, icon: .Some(icon), variant: .Ghost, size: .Sm, disabled: !enabled }
-    button(mut v, key, if forward { "Next month" } else { "Previous month" }, t, item,
-        send(.Focus { day: state.focused, target: root.child(key).child("action") }))
+    let icon: hero.theme.IconName = if forward != rtl { .ChevronRight } else { .ChevronLeft }
+    let label = if forward { "Next month" } else { "Previous month" }
+    let target = root.child(key).child("action")
+    date_icon_button(mut v, key, label, 24.0, icon, 14.0, t.soft_foreground(.Accent), enabled, t,
+        send(.Focus { day: state.focused, target })) { mut _v => () }
 }
 
 priv fn day_style(t: hero.theme.Theme, fg: hero.core.RgbaColor, bg: hero.core.RgbaColor) -> ui.Style {
@@ -76,6 +102,10 @@ priv fn day_style(t: hero.theme.Theme, fg: hero.core.RgbaColor, bg: hero.core.Rg
         color: .Some(ink(fg)), hover_bg: .Some(ink(t.default)), pressed_bg: .Some(ink(t.soft(.Accent, true)))
         pad: ui.Insets.all(0.0), corners: .Circle, transition: .Curve(ui.motion.SNAP.enter)
     }
+}
+
+priv fn day_blocked(nav: hero.core.CalendarNavState, d: hero.core.DateValue, disabled: bool) -> bool {
+    disabled || (nav.bounds is .Some(range) && !range.contains(d))
 }
 
 priv fn weekday_column(first: std.time.Weekday) -> u64 {
@@ -90,37 +120,45 @@ priv fn calendar_weeks(nav: hero.core.CalendarNavState, fixed: bool) -> u64 {
 }
 
 priv fn calendar_grid<Msg: std.Storable>(
-    mut v: ui.View<Msg>, key: str, nav: hero.core.CalendarNavState, selected: Option<hero.core.DateRange>, t: hero.theme.Theme, spec: Calendar, send: (CalendarEvent) -> Msg
+    mut v: ui.View<Msg>, key: str, nav: hero.core.CalendarNavState, selected: Option<hero.core.DateRange>, range_mode: bool, t: hero.theme.Theme, spec: Calendar, send: (CalendarEvent) -> Msg
 ) {
     let day = nav.focused.date()
     let grid = hero.core.MonthGrid.new(nav.focused, nav.first)
     let pitch = std.f32.clamp(spec.cell, 24.0, 64.0)
     let first = weekday_column(nav.first)
     let weeks = calendar_weeks(nav, spec.fixed_weeks)
-    v.col(key, ui.Box { w: .Fixed(pitch * 7.0) }) { mut v =>
+    let rtl = v.rtl()
+    v.col(key, ui.Box { w: .Fixed(pitch * 7.0), gap: 0.0 }) { mut v =>
         let root = v.scope_id()
-        v.row("header", ui.Box { h: .Fixed(38.0), align: .Center, justify: .SpaceBetween }) { mut v =>
+        v.row("header", ui.Box { h: .Fixed(32.0), align: .Center, justify: .SpaceBetween }) { mut v =>
             calendar_page(mut v, "previous", false, nav, t, spec, send)
-            caption(mut v, "month", "${std.time.month_long(day.month)} ${day.year}", t.foreground, t.font_sm, ui.FACE_SEMIBOLD)
+            caption(mut v, "month", "${std.time.month_long(day.month)} ${day.year}", t.foreground, t.font_sm, ui.FACE_MEDIUM)
             v.describe_heading()
             calendar_page(mut v, "next", true, nav, t, spec, send)
         }
         let labels = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"]
-        let normal = v.style(day_style(t, t.foreground, clear()))
-        let muted = v.style(day_style(t, hero.core.soft_mix(t.muted, 0.65), clear()))
-        let current = v.style(day_style(t, t.accent, t.soft(.Accent, false)))
-        let picked = v.style(ui.Style { hover_bg: .Some(ink(t.hover(.Accent))), pressed_bg: .Some(ink(t.pressed(.Accent))), ..day_style(t, t.accent_foreground, t.accent) })
-        let band = ui.Style { corners: .Sharp, ..day_style(t, t.foreground, for_blend(t.soft(.Accent, false), t.overlay)) }
-        let middle = v.style(band)
-        let week_start = v.style(ui.Style { corners: .Rounded, radii: .Some(ui.CornerRadii { tl: t.radius, bl: t.radius }), ..band })
-        let week_end = v.style(ui.Style { corners: .Rounded, radii: .Some(ui.CornerRadii { tr: t.radius, br: t.radius }), ..band })
-        let disabled = v.style(ui.Style { opacity: t.disabled_opacity, ..day_style(t, t.muted, clear()) })
-        let normal_day = v.style(label_style(t.foreground, t.font_sm, ui.FACE_MEDIUM))
-        let faint_day = v.style(label_style(t.muted, t.font_sm, ui.FACE_REGULAR))
-        let active_day = v.style(label_style(t.accent_foreground, t.font_sm, ui.FACE_SEMIBOLD))
-        let tinted_day = v.style(label_style(t.soft_foreground(.Accent), t.font_sm, ui.FACE_MEDIUM))
-        let header = v.style(ui.Style { text_align: .Some(.Center), text_trim: .Cap, ..label_style(t.muted, t.font_xs, ui.FACE_MEDIUM) })
-        v.row("weekdays", ui.Box { h: .Fixed(28.0), align: .Center }) { mut v =>
+        let soft_accent = for_blend(t.soft(.Accent, false), t.surface)
+        let soft_accent_hover = for_blend(t.soft(.Accent, true), t.surface)
+        let today_in_range_hover = for_blend(hero.core.soft_mix(t.accent, 0.28), t.surface)
+        let normal = day_style(t, t.foreground, clear())
+        let outside_plain = ui.Style { opacity: 0.5, ..day_style(t, t.muted, clear()) }
+        let outside_picked = ui.Style { opacity: 0.5, ..day_style(t, t.muted, t.default) }
+        let current = ui.Style { hover_bg: .Some(ink(soft_accent_hover)), ..day_style(t, t.soft_foreground(.Accent), soft_accent) }
+        let current_in_range = ui.Style { hover_bg: .Some(ink(today_in_range_hover)), ..day_style(t, t.soft_foreground(.Accent), soft_accent_hover) }
+        let picked = ui.Style { hover_bg: .Some(ink(t.hover(.Accent))), pressed_bg: .Some(ink(t.pressed(.Accent))), ..day_style(t, t.accent_foreground, t.accent) }
+        let band_base = ui.Style { corners: .Sharp, ..day_style(t, t.foreground, soft_accent) }
+        let week_start = ui.Style { corners: .Rounded, radii: .Some(ui.CornerRadii { tl: t.radius, bl: t.radius }), ..band_base }
+        let week_end = ui.Style { corners: .Rounded, radii: .Some(ui.CornerRadii { tr: t.radius, br: t.radius }), ..band_base }
+        let week_both = ui.Style { corners: .Rounded, radius: t.radius, ..band_base }
+        let track_half = v.style(ui.Style { bg: .Some(ink(soft_accent)) })
+        let ltr = v.style(ui.Style { direction: .LeftToRight })
+        let disabled = v.style(ui.Style { opacity: t.disabled_opacity, hover_bg: .None, pressed_bg: .None, ..day_style(t, t.muted, clear()) })
+        let normal_day = v.style(cap_label_style(t.foreground, t.font_sm, ui.FACE_MEDIUM))
+        let faint_day = v.style(cap_label_style(t.muted, t.font_sm, ui.FACE_REGULAR))
+        let active_day = v.style(cap_label_style(t.accent_foreground, t.font_sm, ui.FACE_SEMIBOLD))
+        let tinted_day = v.style(cap_label_style(t.soft_foreground(.Accent), t.font_sm, ui.FACE_MEDIUM))
+        let header = v.style(ui.Style { text_align: .Some(.Center), ..cap_label_style(t.muted, t.font_xs, ui.FACE_MEDIUM) })
+        v.row("weekdays", ui.Box { h: .Fixed(24.0), align: .Center }) { mut v =>
             for col in 0..7 {
                 v.row_ix(col, ui.Box { w: .Fixed(pitch), h: .Fill, align: .Center }) { mut v =>
                     v.text_box("weekday", labels[(col + first) % 7], .Fill, .Hug, header)
@@ -128,27 +166,80 @@ priv fn calendar_grid<Msg: std.Storable>(
             }
         }
         for week in 0..weeks {
-            v.row_ix(week, ui.Box { h: .Fixed(pitch) }) { mut v =>
+            let top_pad: f32 = if week == 0 { 4.0 } else if range_mode { 2.0 } else { 0.0 }
+            v.row_ix(week, ui.Box { h: .Fixed(pitch + top_pad), pad: ui.Insets { top: top_pad } }) { mut v =>
                 for col in 0..7 {
-                    let .Some(d) = grid.cell(week * 7 + col) else { v.row_ix(col, ui.Box { w: .Fixed(pitch), h: .Fill }) { mut _v => () }
+                    let index = week * 7 + col
+                    let .Some(d) = grid.cell(index) else { v.row_ix(col, ui.Box { w: .Fixed(pitch), h: .Fill }) { mut _v => () }
                         continue }
                     let outside = d.date().month != day.month
-                    let blocked = spec.disabled || (nav.bounds is .Some(range) && !range.contains(d))
+                    let blocked = day_blocked(nav, d, spec.disabled)
                     let chosen = selected is .Some(span) && span.contains(d)
-                    let endpoint = selected is .Some(r) && (d == r.start() || d == r.end())
-                    let style = if blocked { disabled } else if endpoint { picked }
-                        else if chosen { if col == 0 { week_start } else if col == 6 { week_end } else { middle } }
-                        else if outside { muted } else if spec.today == .Some(d) { current } else { normal }
-                    let cell = v.lookup_style(style)
-                    let target = if blocked { style } else { v.style(cell.with_focus_for(v.scope_id().index(col))) }
-                    v.row_ix(col, ui.Box { w: .Fixed(pitch), h: .Fixed(pitch), align: .Center, justify: .Center, style: target }) { mut v =>
-                        v.text("day", "${d.date().day.to_u64()}", if blocked || (outside && !endpoint) { faint_day } else if endpoint { active_day } else if !chosen && spec.today == .Some(d) { tinted_day } else { normal_day })
+                    let is_start = selected is .Some(r) && d == r.start()
+                    let is_end = selected is .Some(r) && d == r.end()
+                    let endpoint = is_start || is_end
+                    let is_today = spec.today == .Some(d)
+                    let cell_id = v.scope_id().index(col)
+                    if !blocked && !outside && chosen {
+                        let prev_break = if col == 0 { true } else if grid.cell(index - 1) is .Some(p) {
+                            p.date().month != day.month || day_blocked(nav, p, spec.disabled)
+                        } else { true }
+                        let next_break = if col == 6 { true } else if grid.cell(index + 1) is .Some(n) {
+                            n.date().month != day.month || day_blocked(nav, n, spec.disabled)
+                        } else { true }
+                        let left_edge = if rtl { next_break } else { prev_break }
+                        let right_edge = if rtl { prev_break } else { next_break }
+                        let band_style = if left_edge && right_edge { week_both }
+                            else if left_edge { week_start } else if right_edge { week_end } else { band_base }
+                        if endpoint && (is_start != is_end) {
+                            let connect_next = if is_start { !next_break } else { !prev_break }
+                            let connect_right = if is_start { !rtl } else { rtl }
+                            let cap = v.style(ui.Style { inherit_hover: true, ..picked.with_focus_for(cell_id) })
+                            v.stack_ix(col, ui.Box { w: .Fixed(pitch), h: .Fixed(pitch) }) { mut v =>
+                                if connect_next {
+                                    v.row("track", ui.Box { h: .Fill, justify: if connect_right { .End } else { .Start }, style: ltr }) { mut v =>
+                                        v.decorative()
+                                        v.rect("half", ui.Box { w: .Fixed(pitch * 0.5), h: .Fill, style: track_half })
+                                    }
+                                }
+                                v.row("cap", ui.Box { h: .Fill, align: .Center, justify: .Center, style: cap }) { mut v =>
+                                    v.text("day", "${d.date().day.to_u64()}", active_day)
+                                }
+                            }
+                        } else if !endpoint && is_today {
+                            let cap = v.style(ui.Style { inherit_hover: true, ..current_in_range.with_focus_for(cell_id) })
+                            let outer_band = v.style(ui.Style { hover_bg: .None, pressed_bg: .None, ..band_style })
+                            v.stack_ix(col, ui.Box { w: .Fixed(pitch), h: .Fixed(pitch), style: outer_band }) { mut v =>
+                                v.row("cap", ui.Box { h: .Fill, align: .Center, justify: .Center, style: cap }) { mut v =>
+                                    v.text("day", "${d.date().day.to_u64()}", tinted_day)
+                                }
+                            }
+                        } else {
+                            let style = if endpoint { picked } else { band_style }
+                            let text_st = if endpoint { active_day } else { normal_day }
+                            v.row_ix(col, ui.Box { w: .Fixed(pitch), h: .Fixed(pitch), align: .Center, justify: .Center, style: v.style(style.with_focus_for(cell_id)) }) { mut v =>
+                                v.text("day", "${d.date().day.to_u64()}", text_st)
+                            }
+                        }
+                    } else {
+                        let target = if blocked { disabled } else {
+                            let style = if outside { if chosen { outside_picked } else { outside_plain } }
+                                else if is_today { current }
+                                else { normal }
+                            v.style(style.with_focus_for(cell_id))
+                        }
+                        let text_st = if blocked || outside { faint_day }
+                            else if is_today { tinted_day }
+                            else { normal_day }
+                        v.row_ix(col, ui.Box { w: .Fixed(pitch), h: .Fixed(pitch), align: .Center, justify: .Center, style: target }) { mut v =>
+                            v.text("day", "${d.date().day.to_u64()}", text_st)
+                        }
                     }
                     if !blocked {
                         v.on_click(send(.Choose(d)))
                         v.on_input { move event =>
                             if event.kind is .Key { key: pressed, .. } {
-                                if calendar_key(pressed, event.mods.shift) is .Some(action) {
+                                if calendar_key(pressed, event.mods.shift, rtl) is .Some(action) {
                                     if calendar_move(nav, d, action, root) is .Some(next) { return .Send(send(next)) }
                                     return .Take
                                 }
@@ -167,11 +258,11 @@ priv fn calendar_grid<Msg: std.Storable>(
 /// Standalone single-date calendar with optional selection.
 pub fn calendar<Msg: std.Storable>(mut v: ui.View<Msg>, key: str, nav: hero.core.CalendarNavState, selected: Option<hero.core.DateValue>, t: hero.theme.Theme, spec: Calendar, send: (CalendarEvent) -> Msg) {
     let range: Option<hero.core.DateRange> = if selected is .Some(day) { .Some(hero.core.DateRange.between(day, day)) } else { .None }
-    calendar_grid(mut v, key, nav, range, t, spec, send)
+    calendar_grid(mut v, key, nav, range, false, t, spec, send)
 }
 
 /// Inclusive two-endpoint calendar. The anchor stays visible while selecting the second date.
 pub fn range_calendar<Msg: std.Storable>(mut v: ui.View<Msg>, key: str, nav: hero.core.CalendarNavState, state: hero.core.DateRangePickerState, t: hero.theme.Theme, spec: Calendar, send: (CalendarEvent) -> Msg) {
     let range = if state.anchor is .Some(d) { Option.Some(hero.core.DateRange.between(d, nav.focused)) } else { state.value }
-    calendar_grid(mut v, key, nav, range, t, spec, send)
+    calendar_grid(mut v, key, nav, range, true, t, spec, send)
 }

@@ -95,8 +95,10 @@ pub fn DatePickerState.apply<Msg>(mut s: DatePickerState, event: DateEvent, mut 
         }
         .Edit { end, event: edit } => {
             let field = if end { s.end ?? s.start } else { s.start }
-            edit_date(mut field, edit, mut cmds)
+            let prev = field.value
+            let focus = edit_date_inner(mut field, edit)
             if s.nav.bounds is .Some(bounds) { if !bounds.contains(field.value) { return } }
+            if focus is .Some(target) { cmds.focus(target) }
             if end && s.end.is_some() { s.end = .Some(field) } else { s.start = field }
             if s.end is .Some(last) {
                 if s.start.value > last.value {
@@ -106,8 +108,10 @@ pub fn DatePickerState.apply<Msg>(mut s: DatePickerState, event: DateEvent, mut 
                 let corrected = s.end ?? s.start
                 s.range.value = .Some(hero.core.DateRange.between(s.start.value, corrected.value))
             }
-            s.range.cancel()
-            s.nav.focused = field.value
+            if field.value != prev {
+                s.range.cancel()
+                s.nav.focused = field.value
+            }
         }
     }
 }
@@ -131,18 +135,18 @@ priv fn date_editor<Msg: std.Storable>(
         let styles = segment_styles(mut v, t, opts)
         if open { styles.current = styles.normal }
         let base = ui.Style { pad: ui.Insets { left: 10.0, right: 2.0 }, ..input_style(t, opts) }
-        v.row("control", ui.Box { h: .Fixed(h), align: .Center, gap: 4.0, style: v.style(base) }) { mut v =>
+        v.row("control", ui.Box { h: .Fixed(h), align: .Center, gap: 6.0, style: v.style(base) }) { mut v =>
             date_segments(mut v, "start", s.start, styles) { move event => send(.Edit { end: false, event: move event }) }
             if range {
-                v.spacer("between", .Fill, .Hug)
                 v.text("to", "–", styles.slash)
                 date_segments(mut v, "end", s.end ?? s.start, styles) { move event => send(.Edit { end: true, event: move event }) }
             }
             v.spacer("gap", .Fill, .Hug)
             let trigger = v.scope_id().child("trigger").child("action")
-            let button_spec = Button { variant: .Ghost, icon_only: true, icon: .Some(.Calendar), size: .Sm, disabled: blocked }
+            let trigger_size: f32 = std.f32.min(32.0, h - 4.0)
             let name = if range { "Choose date range" } else { "Choose date" }
-            button_with_target(mut v, "trigger", name, t, button_spec, send(.Toggle { trigger, grid })) { mut v =>
+            date_icon_button(mut v, "trigger", name, trigger_size, .Calendar, 16.0, t.muted, !blocked, t,
+                send(.Toggle { trigger, grid })) { mut v =>
                 v.describe(if open { ui.EXPANDED } else { 0u8 }, if open { "Expanded" } else { "Collapsed" })
                 if !open { v.on_key(.Down, ui.Mods {}, send(.Toggle { trigger, grid })) }
             }
@@ -162,10 +166,12 @@ priv fn date_control<Msg: std.Storable>(
     let viewport = ui.Size { w: v.width(), h: v.height() }
     let a = spec.anchor ?? ui.Rect.new(0.0, caption, 0.0, h)
     let weeks = calendar_weeks(s.nav, spec.calendar.fixed_weeks).to_f32()
-    let available = (viewport.h - h - caption - 104.0) / weeks
+    let chrome: f32 = 60.0 + 2.0 * t.border_width + 24.0
+    let row_gap: f32 = if range { 2.0 } else { 0.0 }
+    let available = (viewport.h - h - caption - chrome - 16.0) / weeks - row_gap
     let pitch = std.f32.clamp(std.f32.min(spec.calendar.cell, std.f32.min((viewport.w - 40.0) / 7.0, available)), 24.0, 64.0)
     let w = 7.0 * pitch + 24.0
-    let height = 82.0 + pitch * weeks
+    let height = chrome + pitch * weeks + row_gap * std.f32.max(0.0, weeks - 1.0)
     let layer = ui.Style { overlay: root && open, blocks_input: root && open }
     let layout = if root { ui.Box { h: .Fill, style: v.style(layer) } }
         else { ui.Box { w: field.width, h: .Fixed(h + caption + (if open { height + 6.0 } else { 0.0 })) } }
@@ -178,11 +184,11 @@ priv fn date_control<Msg: std.Storable>(
             v.key(.Escape, ui.Mods {}, send(.Close))
             let geometry = Popover { anchor: ui.Rect { h, ..a }, width: w, height, placement: spec.placement }
             let pos = if root { geometry.resolve(viewport, v.rtl()) } else { ui.Rect.new(0.0, h + caption + 6.0, w, height) }
-            let enter = layer_motion(ui.motion.POP, if pos.y < a.y { -6.0 } else { 6.0 })
+            let enter = layer_motion(ui.motion.SWIFT, anchor_enter_dy(pos, a))
             v.col("place", ui.Box { w: .Fixed(pos.x + pos.w), pad: ui.Insets { left: pos.x, top: pos.y }, style: v.style(enter) }) { mut v =>
-                let style = floating(t, t.radius * 2.0, ui.motion.POP, true).with_focus_for(outside)
+                let style = ui.Style { overlay: true, blocks_input: true, ..elevated(t, t.overlay, t.capped(t.radius * 2.5), true) }.with_focus_for(outside)
                 let config = Calendar { cell: pitch, ..spec.calendar }
-                v.col("panel", ui.Box { pad: ui.Insets.xy(12.0, 8.0), style: v.style(style) }) { mut v =>
+                v.col("panel", ui.Box { pad: ui.Insets.all(12.0), style: v.style(style) }) { mut v =>
                     v.describe_dialog()
                     if range { range_calendar(mut v, "calendar", s.nav, s.range, t, config) { e => send(.Calendar(e)) } }
                     else { calendar(mut v, "calendar", s.nav, .Some(s.start.value), t, config) { e => send(.Calendar(e)) } }

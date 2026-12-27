@@ -35,18 +35,22 @@ pub struct Card {
 
 /// Compose a surface with named header, body and footer groups.
 pub fn card<Msg>(mut v: ui.View<Msg>, key: str, t: hero.theme.Theme, spec: Card, body: (mut ui.View<Msg>) -> ()) {
-    let base = elevated(t, surface_color(t, spec.level), t.radius * 3.0, false)
-    v.col(key, ui.Box { w: spec.width, gap: spec.gap, pad: ui.Insets.all(spec.padding), style: v.style(ui.Style { border_w: if spec.bordered { t.border_width } else { 0.0 }, ..base }) }) { mut v => body(mut v) }
+    let r = t.capped(t.radius * 3.0)
+    let style = if spec.level == .Default {
+        let base = elevated(t, t.surface, r, false)
+        ui.Style { border_w: if spec.bordered { base.border_w } else { 0.0 }, ..base }
+    } else { solid(surface_color(t, spec.level), r) }
+    v.col(key, ui.Box { w: spec.width, gap: spec.gap, pad: ui.Insets.all(spec.padding), style: v.style(style) }) { mut v => body(mut v) }
 }
 
 /// Vertical card header group.
 pub fn card_header<Msg>(mut v: ui.View<Msg>, body: (mut ui.View<Msg>) -> ()) {
-    v.col("header", ui.Box { gap: 4.0 }) { mut v => body(mut v) }
+    v.col("header", ui.Box { gap: 2.0 }) { mut v => body(mut v) }
 }
 
 /// Accessible card heading.
 pub fn card_title<Msg>(mut v: ui.View<Msg>, title: str, t: hero.theme.Theme) {
-    caption(mut v, "card-title", title, t.foreground, t.font_md, ui.FACE_SEMIBOLD)
+    caption(mut v, "card-title", title, t.foreground, t.font_md, ui.FACE_MEDIUM)
     v.describe_heading()
 }
 
@@ -57,7 +61,7 @@ pub fn card_description<Msg>(mut v: ui.View<Msg>, description: str, t: hero.them
 
 /// Vertical content slot.
 pub fn card_content<Msg>(mut v: ui.View<Msg>, body: (mut ui.View<Msg>) -> ()) {
-    v.col("content", ui.Box { gap: 8.0 }) { mut v => body(mut v) }
+    v.col("content", ui.Box { gap: 4.0 }) { mut v => body(mut v) }
 }
 
 /// Horizontal action slot.

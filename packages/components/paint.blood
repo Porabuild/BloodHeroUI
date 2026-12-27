@@ -7,11 +7,11 @@ pub fn ink(c: hero.core.RgbaColor) -> ui.Color { ui.Color { r: c.r, g: c.g, b: c
 /// Resolve the appearance enum accepted by ui.kit widgets.
 pub fn kit(t: hero.theme.Theme) -> ui.tokens.Theme { if t.is_dark() { .Dark } else { .Light } }
 
-/// The seven-slot Blood palette. Subtle is a foreground, never a surface.
+/// The seven-slot Blood palette. Subtle is a foreground fainter than muted, never a surface.
 pub fn ui_theme(t: hero.theme.Theme) -> ui.Theme {
     ui.Theme {
         bg: ink(t.background), surface: ink(t.surface), border: ink(t.border)
-        text: ink(t.foreground), muted: ink(t.muted), subtle: ink(hero.core.mix_oklab(t.muted, t.foreground, 0.25))
+        text: ink(t.foreground), muted: ink(t.muted), subtle: ink(hero.core.mix_oklab(t.muted, t.background, 0.25))
         accent: ink(t.accent)
     }
 }
@@ -22,7 +22,7 @@ priv fn rgb(c: hero.core.RgbaColor) -> u32 { c.packed() >> 8 }
 pub fn theme_spec(t: hero.theme.Theme) -> ui.tokens.ThemeSpec {
     ui.tokens.ThemeSpec {
         tones: [rgb(t.background), rgb(t.surface), rgb(t.surface_secondary), rgb(t.overlay), rgb(t.segment)]
-        inks: [rgb(t.foreground), rgb(t.muted), rgb(hero.core.mix_oklab(t.muted, t.foreground, 0.25)), rgb(t.accent), rgb(t.link), rgb(t.success), rgb(t.warning), rgb(t.danger)]
+        inks: [rgb(t.foreground), rgb(t.muted), rgb(hero.core.mix_oklab(t.muted, t.background, 0.25)), rgb(t.accent), rgb(t.link), rgb(t.success), rgb(t.warning), rgb(t.danger)]
         is_dark: t.is_dark(), border_rgb: rgb(t.border), border_alpha: t.border.a, focus_rgb: rgb(t.focus)
     }
 }
@@ -38,6 +38,30 @@ priv fn font(points: f32, face: u8) -> ui.Font { ui.Font { size_pt: points, face
 
 priv fn label_style(c: hero.core.RgbaColor, points: f32, face: u8) -> ui.Style {
     ui.Style { color: .Some(ink(c)), font: font(points, face) }
+}
+
+priv fn cap_label_style(c: hero.core.RgbaColor, points: f32, face: u8) -> ui.Style {
+    ui.Style { text_trim: .Cap, ..label_style(c, points, face) }
+}
+
+priv fn range_fill(t: hero.theme.Theme, role: hero.core.Color) -> hero.core.RgbaColor {
+    if role == .Default { t.default_foreground } else { t.role(role).color }
+}
+
+priv fn wrapped_lines<Msg>(mut v: ui.View<Msg>, text: str, face: ui.Font, avail: f32) -> f32 {
+    if text.is_empty() { return 0.0 }
+    let width = std.f32.max(1.0, avail)
+    let lines: f32 = 0.0
+    let start: u64 = 0
+    for i in 0..text.len() {
+        if text.byte(i) == '\n' {
+            let part = text[start..i]
+            lines += std.f32.max(1.0, std.f32.ceil(v.measure_text(part, face) / width))
+            start = i + 1
+        }
+    }
+    let tail = text[start..text.len()]
+    lines + std.f32.max(1.0, std.f32.ceil(v.measure_text(tail, face) / width))
 }
 
 priv fn caption<Msg>(mut v: ui.View<Msg>, key: str, label: str, c: hero.core.RgbaColor, points: f32, face: u8) {
@@ -65,14 +89,28 @@ priv fn axis<Msg>(mut v: ui.View<Msg>, key: str, vertical: bool, box: ui.Box, bo
     if !v.is_probe || ui.engine.probe_enter(v) { body(mut v) }
 }
 
+priv fn press_scale(size: hero.core.Size) -> f32 { match size { .Sm => 0.98, .Md => 0.97, .Lg => 0.96 } }
+
+priv fn srgb_light(c: hero.core.RgbaColor) -> bool {
+    let packed = c.packed()
+    let r = ((packed >> 24) & 0xff).to_f32()
+    let g = ((packed >> 16) & 0xff).to_f32()
+    let b = ((packed >> 8) & 0xff).to_f32()
+    (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255.0 > 0.5
+}
+
 priv fn elevated(t: hero.theme.Theme, c: hero.core.RgbaColor, radius: f32, overlay: bool) -> ui.Style {
     let levels = t.elevation(overlay)
+    if overlay && t.is_dark() {
+        return ui.Style {
+            bg: .Some(ink(c)), radius, shadow_blur: 0.0, shadow_dy: 0.0, shadow_alpha: 0.0
+            border: .Some(ink(for_blend(t.overlay_hairline, c))), border_w: t.border_width
+        }
+    }
     let layer = if overlay { levels[2] } else { levels[0] }
-    let hair = overlay && t.is_dark()
     ui.Style {
         bg: .Some(ink(c)), radius, shadow_blur: layer.blur, shadow_dy: layer.y, shadow_alpha: layer.opacity
-        border: .Some(ink(if hair { t.overlay_hairline } else { t.border }))
-        border_w: if hair { t.border_width } else { 0.0 }
+        border: .Some(ink(for_blend(t.surface_ring(), c))), border_w: if overlay { 0.0 } else { t.border_width }
     }
 }
 

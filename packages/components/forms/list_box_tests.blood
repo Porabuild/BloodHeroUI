@@ -98,3 +98,89 @@ test "table and list steady frames stay allocation free with and without revisio
     assert h.click("list/head/#0")
     assert h.model.data.sort() == .Some(TableSort { descending: true })
 }
+
+test "danger items keep destructive styling after selection" {
+    let t = hero.theme.Theme.light()
+    let rows: Vec<Item> = [
+        Item { key: "edit", label: "Edit" }
+        Item { key: "delete", label: "Delete", danger: true, icon: .Some(.Trash2) }
+    ]
+    let model = ListTest { data: Collection.new(move rows, .Single), theme: t.clone(), columns: [] }
+    let h = hero.scene.Harness.open<ListTest, ListEvent>(move model, 320.0, 200.0, false)
+    h.redraw()
+    assert h.find("list/rows/#1").is_some()
+    assert h.click("list/rows/#1")
+    h.redraw()
+    assert h.model.data.selected.contains("delete")
+    let row_path = if h.find("list/rows/#1/line").is_some() { "list/rows/#1/line" } else { "list/rows/#1" }
+    let label_path = if h.find("list/rows/#1/line/body/label").is_some() { "list/rows/#1/line/body/label" } else { "list/rows/#1/body/label" }
+    if h.scene.slab.shown.find(hero.scene.id(row_path)) is .Some(i) {
+        assert h.scene.slab.shown.style[i].bg == .Some(ink(for_blend(t.soft(.Danger, false), t.surface)))
+    } else { assert false }
+    if h.scene.slab.shown.find(hero.scene.id(label_path)) is .Some(i) {
+        assert h.scene.slab.shown.style[i].color == .Some(ink(t.danger))
+    } else { assert false }
+}
+
+priv struct FixedTableTest {
+    data: Collection
+    theme: hero.theme.Theme
+    columns: Vec<TableColumn>
+}
+
+impl ui.App<ListEvent> for FixedTableTest {
+    fn draw(s: FixedTableTest, mut v: ui.View<ListEvent>) {
+        table(mut v, "list", s.data, s.columns.view_of(), s.theme, ListBox { rows: 4 }) { e => e }
+    }
+    fn on(mut s: FixedTableTest, msg: ListEvent, mut cmds: ui.Cmds<ListEvent>) {
+        let _ = s.data.apply(msg, mut cmds)
+    }
+}
+
+test "table header headings align with body cells for fill and fixed columns" {
+    let fill = hero.scene.Harness.open<ListTest, ListEvent>(ListTest { table: true, ..list_model(4) }, 510.0, 260.0, true)
+    fill.redraw()
+    for col in 0..2 {
+        let .Some(head) = fill.find("list/head/#$col/heading") else { assert false
+            return }
+        let .Some(cell) = fill.find("list/surface/body/rows/#0/#$col/value") else { assert false
+            return }
+        assert (head.x - cell.x).abs() < 0.5
+    }
+    let rows: Vec<Item> = [Item { key: "r0", label: "Ada", cells: ["Core", "Active"] }]
+    let cols: Vec<TableColumn> = [
+        TableColumn { title: "Name", width: .Fixed(100.0) }
+        TableColumn { title: "Team", width: .Fixed(100.0) }
+        TableColumn { title: "State", width: .Fixed(100.0) }
+    ]
+    let fixed = hero.scene.Harness.open<FixedTableTest, ListEvent>(
+        FixedTableTest { data: Collection.new(move rows, .Single), theme: hero.theme.Theme.dark(), columns: move cols },
+        340.0, 200.0, true
+    )
+    fixed.redraw()
+    for col in 0..3 {
+        let .Some(head) = fixed.find("list/head/#$col/heading") else { assert false
+            return }
+        let .Some(cell) = fixed.find("list/surface/body/rows/#0/#$col/value") else { assert false
+            return }
+        assert (head.x - cell.x).abs() < 0.5
+    }
+    let mrows: Vec<Item> = [Item { key: "tony", label: "Tony Reichert", cells: ["CEO", "Active"] }]
+    let mcols: Vec<TableColumn> = [
+        TableColumn { title: "Name", width: .Fixed(124.0) }
+        TableColumn { title: "Role" }
+        TableColumn { title: "Status" }
+    ]
+    let mixed = hero.scene.Harness.open<FixedTableTest, ListEvent>(
+        FixedTableTest { data: Collection.new(move mrows, .Single), theme: hero.theme.Theme.dark(), columns: move mcols },
+        326.0, 200.0, true
+    )
+    mixed.redraw()
+    for col in 0..3 {
+        let .Some(head) = mixed.find("list/head/#$col/heading") else { assert false
+            return }
+        let .Some(cell) = mixed.find("list/surface/body/rows/#0/#$col/value") else { assert false
+            return }
+        assert (head.x - cell.x).abs() < 0.5
+    }
+}

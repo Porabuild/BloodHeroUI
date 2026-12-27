@@ -22,6 +22,8 @@ pub struct Item {
     pub heading: bool = false
     /// Unavailable rows remain visible but have no gesture or keyboard targets.
     pub disabled: bool = false
+    /// Destructive action styling, off by default.
+    pub danger: bool = false
 }
 
 /// Input passed to the owner, with source indices stable under filtering and sorting.
@@ -135,6 +137,13 @@ pub fn Collection.source(c: Collection, position: u64) -> Option<u64> { c.visibl
 
 /// Active row in the source array.
 pub fn Collection.active(c: Collection) -> Option<u64> { c.current }
+
+priv fn is_visible_enabled(c: Collection, index: u64) -> bool {
+    if index >= c.items.len() { return false }
+    let row = c.items[index]
+    if row.disabled || row.heading { return false }
+    c.matcher.is_empty() || c.matcher.matches(row.label) || c.matcher.matches(row.detail)
+}
 
 /// Accessible label for the last selected row, or the supplied placeholder.
 pub fn Collection.label(c: Collection, fallback: str) -> view str from { c, fallback } {
