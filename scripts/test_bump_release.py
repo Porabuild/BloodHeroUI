@@ -161,9 +161,23 @@ class BumpReleaseTests(unittest.TestCase):
             capture_output=True,
         )
         self.assertEqual(res.returncode, 0, res.stderr.decode("utf-8", "replace"))
+        expected = subprocess.run(
+            [
+                sys.executable,
+                str(ROOT / "scripts/release_notes.py"),
+                "--version",
+                "0.1.5",
+                "--ref",
+                "v0.1.5",
+                "--stdout",
+            ],
+            cwd=ROOT,
+            capture_output=True,
+        )
+        self.assertEqual(expected.returncode, 0, expected.stderr.decode("utf-8", "replace"))
         self.assertEqual(
             res.stdout.decode("utf-8").replace("\r\n", "\n"),
-            (ROOT / "docs/release.md").read_text(encoding="utf-8").replace("\r\n", "\n"),
+            expected.stdout.decode("utf-8").replace("\r\n", "\n"),
         )
 
         # Deterministic --dry-run test that does not depend on unreleased commits past the latest tag.
