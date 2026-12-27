@@ -12,11 +12,12 @@ import subprocess
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
+from component_examples import EXAMPLES_DIR, load_examples
 from installations import EXAMPLES, installation_guide, installations
 from scenes import CATALOG, ROOT, SCENES
 from snippets import example
 
-VERSION = "0.1.3"
+VERSION = "0.1.4"
 INTRO = """# BloodHeroUI
 
 Use Blood 0.0.23 and qualified names in the hero namespace.
@@ -206,6 +207,8 @@ def api_context(api, signature, show_icons):
 
 
 def website(api):
+    has_examples = EXAMPLES_DIR.is_dir() and any(EXAMPLES_DIR.glob("*.json"))
+    all_examples = load_examples(allow_partial=True) if has_examples else {}
     entries = []
     for item in CATALOG:
         fn = item["function"]
@@ -223,15 +226,21 @@ def website(api):
             or not links.issubset({row["slug"] for row in CATALOG})
         ):
             raise ValueError(f"Bad sibling links on {item['slug']}")
-        entries.append(
-            dict(
-                **item,
-                signature=symbol["sig"],
-                summary=symbol["doc"],
-                usage=usage,
-                types=related,
-            )
+        entry = dict(
+            **item,
+            signature=symbol["sig"],
+            summary=symbol["doc"],
+            usage=usage,
+            types=related,
         )
+        slug_examples = all_examples.get(item["slug"])
+        if slug_examples:
+            public_examples = []
+            for ex in slug_examples:
+                audit_symbols(EXAMPLES_DIR / f"{item['slug']}.json", api, ex["code"])
+                public_examples.append({k: v for k, v in ex.items() if k != "fn"})
+            entry["examples"] = public_examples
+        entries.append(entry)
     return {
         "version": VERSION,
         "components": entries,
