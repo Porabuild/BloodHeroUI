@@ -17,7 +17,7 @@ from installations import EXAMPLES, installation_guide, installations
 from scenes import CATALOG, ROOT, SCENES
 from snippets import example
 
-VERSION = "0.1.4"
+VERSION = "0.1.5"
 INTRO = """# BloodHeroUI
 
 Use Blood 0.0.23 and qualified names in the hero namespace.
