@@ -14,6 +14,7 @@ Components live in `hero`. Use `hero.core` for data and math, `hero.theme` for t
 - For the gallery, edit its demos and update `scripts/scenes.py` before regenerating (currently 74 components and 192 scenes). Check the entire binary registry against the declared scenes.
 - Before changing focus, borders, RTL text alignment or `ui.kit` interop, review the six proved upstream Blood 0.0.23 engine limits (`U1–U6`) in [components](components.md#upstream-blood-0023-engine-limits-u1u6).
 - Before a release, run the workspace guard, lint, check, native builds and Wasm verification. Archive measurements from each actual host. Review [the platform notes](../platforms.md).
+- For release notes, bump `VERSION` and regenerate `llms-full.txt` with `python3 scripts/docs.py`, scaffold `docs/releases/v<VERSION>.json` with `python3 scripts/release_notes.py --draft`, curate only delta entries for this release (`breaking`, `new`, `changed`, `fixed` — with `migration` on every breaking entry and no repeated boilerplate), regenerate `docs/release.md` with `python3 scripts/release_notes.py`, and verify with `python3 scripts/release_notes.py --check`.
 
 ## Mandatory Parity & Anti-Blindspot Gates (Beyond Static Rest Frames)
 

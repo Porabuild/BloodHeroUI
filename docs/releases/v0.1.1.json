@@ -1,0 +1,32 @@
+{
+  "version": "0.1.1",
+  "previous": "v0.1.0",
+  "summary": "WebKit WebGPU composition fix, bundled Inter typography, DPR-aware standalone previews, and foreground-focus guards for Windows UI Automation edits.",
+  "breaking": [],
+  "new": [
+    {
+      "scope": "Inter font asset",
+      "symbols": [],
+      "text": "Bundled the `Inter` font for consistent browser and native text rendering alongside app-first installation documentation."
+    }
+  ],
+  "changed": [
+    {
+      "scope": "Standalone previews",
+      "symbols": [],
+      "text": "Matched large standalone previews to the displayed device pixel density."
+    },
+    {
+      "scope": "Windows UI Automation verification",
+      "symbols": [],
+      "text": "Required foreground window focus before driving UI Automation text edits and refreshed the `v0.1.1` cross-platform study."
+    }
+  ],
+  "fixed": [
+    {
+      "scope": "WebKit WebGPU renderer",
+      "symbols": [],
+      "text": "Packed browser text into a reusable texture drawn in the same WebGPU pass as shapes, fixing missing layers on WebKit when text and shapes overlap."
+    }
+  ]
+}

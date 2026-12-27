@@ -13,11 +13,13 @@ sys.path.insert(0, str(ROOT / "scripts"))
 from stage_site import FILES
 
 from docs import VERSION
+from release_notes import verify_current
 
 
 def stage(folder):
     if os.environ.get("GITHUB_REF_NAME") != "v" + VERSION:
         raise SystemExit("Tag and documented library version must match")
+    verify_current(VERSION)
     expected = {
         f"blood-heroui-gallery-{VERSION}-{triple}"
         for triple in (

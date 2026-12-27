@@ -1,0 +1,21 @@
+{
+  "version": "0.1.2",
+  "previous": "v0.1.1",
+  "summary": "Hardware D3D12 pixel parity fix on physical Windows GPUs while retaining WARP software optimizations and hardware GPU fence verification.",
+  "breaking": [],
+  "new": [
+    {
+      "scope": "Physical Windows GPU verification",
+      "symbols": [],
+      "text": "Added hardware D3D12 adapter and GPU fence verification (`docs/evidence/windows-physical.json`) while archiving WARP VM measurements separately (`docs/evidence/windows-vm.json.gz`)."
+    }
+  ],
+  "changed": [],
+  "fixed": [
+    {
+      "scope": "scripts/windows/accelerate.py",
+      "symbols": [],
+      "text": "Kept Blood's original quad and vibrancy shaders on hardware D3D12 adapters to eliminate pixel differences observed on physical GPUs while retaining specialized software paths on WARP."
+    }
+  ]
+}
