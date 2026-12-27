@@ -269,8 +269,16 @@ test "range calendar middle cell suppresses hover flash and disabled calendar da
     let .Some(mid_idx) = hero.core.MonthGrid.new(dt(2026, 9, 12), .Mon).index(dt(2026, 9, 12)) else { assert false
         return }
     let mid_path = "cal/#${mid_idx / 7}/#${mid_idx % 7}"
+    let band_hover = for_blend(t.soft(.Accent, true), t.surface)
+    let picked_hover = t.hover(.Accent)
     if rc.scene.slab.shown.find(hero.scene.id(mid_path)) is .Some(i) {
-        assert rc.scene.slab.shown.style[i].hover_bg.is_none()
+        assert rc.scene.slab.shown.style[i].hover_bg == .Some(ink(band_hover))
+    } else { assert false }
+    let .Some(start_idx) = hero.core.MonthGrid.new(dt(2026, 9, 10), .Mon).index(dt(2026, 9, 10)) else { assert false
+        return }
+    let start_cap = "cal/#${start_idx / 7}/#${start_idx % 7}/cap"
+    if rc.scene.slab.shown.find(hero.scene.id(start_cap)) is .Some(i) {
+        assert rc.scene.slab.shown.style[i].hover_bg == .Some(ink(picked_hover))
     } else { assert false }
 
     let dis_model = DatesTestModel {
@@ -309,4 +317,182 @@ test "date field reverses Left and Right segment navigation in RTL and blends se
     h.key(.Right)
     let _ = h.frame(16666667)
     assert h.model.date_field.segment == .Day
+}
+
+test "range calendar keeps continuous band and endpoint caps across month boundary and previews hover" {
+    let dark = hero.theme.Theme.dark()
+    let span = hero.core.DateRange.between(dt(2026, 9, 28), dt(2026, 10, 3))
+    let model = DatesTestModel {
+        theme: dark.clone()
+        nav: hero.core.CalendarNavState { focused: dt(2026, 10, 3), first: .Sun }
+        range: hero.core.DateRangePickerState { value: .Some(span) }
+        date_field: hero.core.DateFieldState { value: dt(2026, 10, 3) }
+        mode: 5
+    }
+    let h = hero.scene.Harness.open<DatesTestModel, DatesTestMsg>(move model, 320.0, 320.0, false)
+    h.redraw()
+    let grid = hero.core.MonthGrid.new(dt(2026, 10, 3), .Sun)
+    let .Some(sep28_i) = grid.index(dt(2026, 9, 28)) else { assert false
+        return }
+    let .Some(sep29_i) = grid.index(dt(2026, 9, 29)) else { assert false
+        return }
+    let cap_path = "cal/#${sep28_i / 7}/#${sep28_i % 7}/cap"
+    let mid_path = "cal/#${sep29_i / 7}/#${sep29_i % 7}"
+    if h.scene.slab.shown.find(hero.scene.id(cap_path)) is .Some(i) {
+        assert h.scene.slab.shown.style[i].bg == .Some(ink(dark.accent))
+    } else { assert false }
+    let expected_band = for_blend(hero.core.soft_mix(dark.accent, 0.22), dark.surface)
+    if h.scene.slab.shown.find(hero.scene.id(mid_path)) is .Some(i) {
+        assert h.scene.slab.shown.style[i].bg == .Some(ink(expected_band))
+    } else { assert false }
+
+    // Week-wrap ends use pill cap radius (pitch * 0.5 = 18.0).
+    let wrap_model = DatesTestModel {
+        theme: dark.clone()
+        nav: hero.core.CalendarNavState { focused: dt(2026, 9, 14), first: .Sun }
+        range: hero.core.DateRangePickerState { value: .Some(hero.core.DateRange.between(dt(2026, 9, 14), dt(2026, 9, 22))) }
+        date_field: hero.core.DateFieldState { value: dt(2026, 9, 14) }
+        mode: 5
+    }
+    let wrap = hero.scene.Harness.open<DatesTestModel, DatesTestMsg>(move wrap_model, 320.0, 320.0, false)
+    wrap.redraw()
+    let wgrid = hero.core.MonthGrid.new(dt(2026, 9, 14), .Sun)
+    let .Some(sat19) = wgrid.index(dt(2026, 9, 19)) else { assert false
+        return }
+    let .Some(sun20) = wgrid.index(dt(2026, 9, 20)) else { assert false
+        return }
+    if wrap.scene.slab.shown.find(hero.scene.id("cal/#${sat19 / 7}/#${sat19 % 7}")) is .Some(i) {
+        assert wrap.scene.slab.shown.style[i].radii == .Some(ui.CornerRadii { tr: 18.0, br: 18.0 })
+    } else { assert false }
+    if wrap.scene.slab.shown.find(hero.scene.id("cal/#${sun20 / 7}/#${sun20 % 7}")) is .Some(i) {
+        assert wrap.scene.slab.shown.style[i].radii == .Some(ui.CornerRadii { tl: 18.0, bl: 18.0 })
+    } else { assert false }
+
+    // Pointer hover previews intermediate band while anchor is active, with zero steady-redraw allocs.
+    let anchor_model = DatesTestModel {
+        theme: dark.clone()
+        nav: hero.core.CalendarNavState { focused: dt(2026, 9, 14), first: .Sun }
+        range: hero.core.DateRangePickerState { anchor: .Some(dt(2026, 9, 14)) }
+        date_field: hero.core.DateFieldState { value: dt(2026, 9, 14) }
+        mode: 5
+    }
+    let prev = hero.scene.Harness.open<DatesTestModel, DatesTestMsg>(move anchor_model, 320.0, 320.0, false)
+    prev.redraw()
+    let .Some(day18_i) = wgrid.index(dt(2026, 9, 18)) else { assert false
+        return }
+    let .Some(day16_i) = wgrid.index(dt(2026, 9, 16)) else { assert false
+        return }
+    let .Some(day18_r) = prev.find("cal/#${day18_i / 7}/#${day18_i % 7}") else { assert false
+        return }
+    prev.input(.Move { x: day18_r.x + day18_r.w * 0.5, y: day18_r.y + day18_r.h * 0.5 })
+    assert prev.settle(240)
+    if prev.scene.slab.shown.find(hero.scene.id("cal/#${day16_i / 7}/#${day16_i % 7}")) is .Some(i) {
+        assert prev.scene.slab.shown.style[i].bg == .Some(ink(expected_band))
+    } else { assert false }
+    prev.redraw()
+    let before = std.perf.heap_allocs()
+    redraw_dates(mut prev)
+    assert before == std.perf.heap_allocs()
+}
+
+test "calendar year picker aligns initial offset and reveals clipped year on Choose" {
+    let model = DatesTestModel {
+        theme: hero.theme.Theme.dark()
+        nav: hero.core.CalendarNavState { focused: dt(2026, 9, 5) }
+        years: hero.core.YearPickerState { open: true, focused: 2026, min_year: 1900, max_year: 2099, offset: 1430.0 }
+        date_field: hero.core.DateFieldState { value: dt(2026, 9, 5) }
+        mode: 0
+    }
+    let h = hero.scene.Harness.open<DatesTestModel, DatesTestMsg>(move model, 300.0, 260.0, false)
+    h.redraw()
+    // 2017 is index 117 (row 39, top = 1404.0), clipped when offset = 1430.0 — click its visible bottom slice.
+    let .Some(yr2017) = h.find("years/rows/#39/#0") else { assert false
+        return }
+    let click_x = yr2017.x + yr2017.w * 0.5
+    let click_y = yr2017.y + yr2017.h - 2.0
+    h.input(.Move { x: click_x, y: click_y })
+    h.input(.Down { x: click_x, y: click_y })
+    h.input(.Up { x: click_x, y: click_y })
+    assert h.model.chosen_year == .Some(2017)
+    assert (h.model.years.offset - 1404.0).abs() < 0.01
+
+    // Embedded Toggle aligns row 42 (2026) cleanly to 1440.0 (unclipped top row 2020-2022).
+    let cmds = ui.Cmds.new<DatesTestMsg>()
+    let closed = hero.core.YearPickerState { open: false, focused: 2026, min_year: 1900, max_year: 2099 }
+    let _ = year_picker_change(mut closed, .Toggle { trigger: ui.Id.none(), grid: ui.Id.none(), focus_target: false }, mut cmds)
+    assert (closed.offset - 1440.0).abs() < 0.01
+}
+
+priv struct DateRangeControlApp {
+    state: DatePickerState
+    time: hero.core.TimeFieldState
+    theme: hero.theme.Theme
+    range: bool
+}
+
+impl ui.App<DateEvent> for DateRangeControlApp {
+    fn draw(s: DateRangeControlApp, mut v: ui.View<DateEvent>) {
+        v.stack("root", ui.Box { h: .Fill }) { mut v =>
+            let spec = DatePicker { anchor: .Some(ui.Rect.new(20.0, 20.0, 320.0, 36.0)) }
+            if s.range { date_range_picker(mut v, "picker", s.state, s.theme, spec) { move e => move e } }
+            else { time_field(mut v, "clock", s.time, TimeField { twelve_hour: true }, s.theme, Input { width: .Fixed(256.0) }) { move _ => .Close } }
+        }
+    }
+    fn on(mut s: DateRangeControlApp, msg: DateEvent, mut cmds: ui.Cmds<DateEvent>) {
+        s.state.apply(msg, mut cmds)
+    }
+}
+
+test "date range picker highlights only active endpoint and fits range popover height" {
+    let t = hero.theme.Theme.light()
+    let span = hero.core.DateRange.between(dt(2025, 12, 8), dt(2025, 12, 14))
+    let app = DateRangeControlApp {
+        state: DatePickerState.between(span)
+        time: hero.core.TimeFieldState { value: hero.core.TimeValue { hour: 9, minute: 30 }, segment: .Hour }
+        theme: t.clone()
+        range: true
+    }
+    let h = hero.scene.Harness.open<DateRangeControlApp, DateEvent>(move app, 400.0, 420.0, false)
+    h.redraw()
+    let active_bg = for_blend(t.soft(.Accent, false), t.field)
+    if h.scene.slab.shown.find(hero.scene.id("root/picker/position/control/start/#0/value")) is .Some(i) {
+        assert h.scene.slab.shown.style[i].bg == .Some(ink(active_bg))
+        assert (h.scene.slab.shown.style[i].radius - t.radius * 0.75).abs() < 0.01
+        assert h.scene.slab.shown.style[i].pad.left == 5.0
+    } else { assert false }
+    if h.scene.slab.shown.find(hero.scene.id("root/picker/position/control/end/#0/value")) is .Some(i) {
+        assert h.scene.slab.shown.style[i].bg == .Some(ui.Color.clear())
+    } else { assert false }
+    // Clicking end segment moves active highlight exclusively to end.
+    assert h.click("root/picker/position/control/end/#0/value")
+    h.redraw()
+    if h.scene.slab.shown.find(hero.scene.id("root/picker/position/control/start/#0/value")) is .Some(i) {
+        assert h.scene.slab.shown.style[i].bg == .Some(ui.Color.clear())
+    } else { assert false }
+    if h.scene.slab.shown.find(hero.scene.id("root/picker/position/control/end/#0/value")) is .Some(i) {
+        assert h.scene.slab.shown.style[i].bg == .Some(ink(active_bg))
+    } else { assert false }
+    // Open via pointer click keeps calendar cells unfocused (no U1 ring), and popover fits full 5-week range calendar.
+    assert h.click("root/picker/position/control/trigger/action")
+    assert h.settle(240)
+    assert h.model.state.overlay.open
+    let .Some(panel) = h.find("root/picker/place/panel") else { assert false
+        return }
+    let .Some(last_week) = h.find("root/picker/place/panel/calendar/#4") else { assert false
+        return }
+    assert panel.y + panel.h >= last_week.y + last_week.h + 12.0
+    assert h.scene.focused() == hero.scene.id("root/picker/position/control/trigger/action")
+
+    // Time field active segment pill has balanced width/height and theme-derived radius.
+    let clk = DateRangeControlApp {
+        state: DatePickerState.between(span)
+        time: hero.core.TimeFieldState { value: hero.core.TimeValue { hour: 9, minute: 30 }, segment: .Hour }
+        theme: t.clone()
+        range: false
+    }
+    let ch = hero.scene.Harness.open<DateRangeControlApp, DateEvent>(move clk, 300.0, 80.0, false)
+    ch.redraw()
+    let .Some(hr) = ch.find("root/clock/#0/value") else { assert false
+        return }
+    assert hr.h == 22.0 && hr.w >= 16.0
 }

@@ -56,15 +56,15 @@ pub struct CalendarYearPicker {
 @derive(Copy, Eq)
 pub enum YearPickerEvent {
     /// Toggle an embedded year grid open or closed, moving focus to the grid or back to the trigger.
-    Toggle { trigger: ui.Id, grid: ui.Id, clip_to_bounds: bool = false, viewport_height: f32 = 208.0 }
+    Toggle { trigger: ui.Id, grid: ui.Id, clip_to_bounds: bool = false, viewport_height: f32 = 208.0, focus_target: bool = true }
     /// Close the year picker and restore keyboard focus to the trigger.
     Close { trigger: ui.Id }
     /// Move roving focus and reveal offset within the year grid.
     Focus { year: i32, target: ui.Id, offset: f32 }
     /// Scroll the year grid vertically in logical points.
     Scroll { offset: f32 }
-    /// Commit a year choice, closing an embedded picker and restoring focus to the trigger.
-    Choose { year: i32, trigger: ui.Id }
+    /// Commit a year choice, closing an embedded picker and restoring focus to the trigger when requested.
+    Choose { year: i32, trigger: ui.Id, focus_target: bool = true, clip_to_bounds: bool = false, viewport_height: f32 = 208.0 }
 }
 
 priv const YEAR_ROW_HEIGHT: f32 = 32.0
@@ -103,16 +103,17 @@ priv fn year_center_offset(row: u64, rows: u64, viewport_height: f32) -> f32 {
     let inner_h = std.f32.max(YEAR_ROW_STRIDE, viewport_height - 2.0 * YEAR_GRID_PAD)
     let max_off = year_max_offset(rows, viewport_height)
     let target = row.to_f32() * YEAR_ROW_STRIDE - (inner_h - YEAR_ROW_STRIDE) * 0.5
-    std.f32.clamp(target, 0.0, max_off)
+    let aligned = std.f32.round(target / YEAR_ROW_STRIDE) * YEAR_ROW_STRIDE
+    std.f32.clamp(aligned, 0.0, max_off)
 }
 
 /// Apply a year picker event and return the chosen year on activation.
 pub fn year_picker_change<Msg>(mut state: hero.core.YearPickerState, event: YearPickerEvent, mut cmds: ui.Cmds<Msg>) -> Option<i32> {
     match event {
-        .Toggle { trigger, grid, clip_to_bounds, viewport_height } => {
+        .Toggle { trigger, grid, clip_to_bounds, viewport_height, focus_target } => {
             if state.open {
                 state.open = false
-                if !trigger.is_none() { cmds.focus(trigger) }
+                if focus_target && !trigger.is_none() { cmds.focus(trigger) }
                 return .None
             }
             state.open = true
@@ -123,8 +124,10 @@ pub fn year_picker_change<Msg>(mut state: hero.core.YearPickerState, event: Year
                 let rows = ((hi - lo + 1).to_u64() + 2) / 3
                 let idx = (std.num.clamp(state.focused, lo, hi) - lo).to_u64()
                 state.offset = year_center_offset(idx / 3, rows, viewport_height)
-                let cell = year_cell_id(grid, state, state.focused, clip_to_bounds)
-                if !cell.is_none() { cmds.focus(cell) }
+                if focus_target {
+                    let cell = year_cell_id(grid, state, state.focused, clip_to_bounds)
+                    if !cell.is_none() { cmds.focus(cell) }
+                }
             }
             .None
         }
@@ -144,11 +147,16 @@ pub fn year_picker_change<Msg>(mut state: hero.core.YearPickerState, event: Year
             if offset.is_finite() { state.offset = std.f32.max(0.0, offset) }
             .None
         }
-        .Choose { year, trigger } => {
+        .Choose { year, trigger, focus_target, clip_to_bounds, viewport_height } => {
             if !state.year_allowed(year) { return .None }
             state.focused = year
             state.open = false
-            if !trigger.is_none() { cmds.focus(trigger) }
+            if year_display_span(state, clip_to_bounds) is .Some((lo, hi)) {
+                let rows = ((hi - lo + 1).to_u64() + 2) / 3
+                let idx = (std.num.clamp(year, lo, hi) - lo).to_u64()
+                state.offset = year_reveal_offset(idx / 3, rows, state.offset, viewport_height)
+            }
+            if focus_target && !trigger.is_none() { cmds.focus(trigger) }
             .Some(year)
         }
     }
@@ -221,8 +229,27 @@ priv fn calendar_page<Msg>(mut v: ui.View<Msg>, key: str, forward: bool, nav: he
     let icon: hero.theme.IconName = if forward != rtl { .ChevronRight } else { .ChevronLeft }
     let label = if forward { "Next month" } else { "Previous month" }
     let target = root.child(key).child("action")
-    date_icon_button(mut v, key, label, 24.0, icon, 16.0, t.soft_foreground(.Accent), enabled, hidden, t,
-        send(.Focus { day: state.focused, target })) { mut _v => () }
+    let alpha = if hidden { 0.0 } else { opacity(t, !enabled) }
+    let style = ui.Style {
+        corners: .Capsule, pad: ui.Insets.all(0.0), bg: .Some(ui.Color.clear()), color: .Some(ui.Color.clear())
+        hover_bg: if enabled && !hidden { .Some(ink(for_blend(t.default, t.surface))) } else { .None }
+        pressed_bg: if enabled && !hidden { .Some(ink(for_blend(t.hover(.Default), t.surface))) } else { .None }
+        opacity: alpha, focus_for: if enabled && !hidden { target } else { ui.Id.none() }, transition: .Curve(ui.motion.SNAP.enter)
+    }
+    v.stack(key, ui.Box { w: .Fixed(24.0), h: .Fixed(24.0) }) { mut v =>
+        if enabled && !hidden {
+            v.button_box("action", label, .Fill, .Fill, v.style(style), send(.Focus { day: state.focused, target: ui.Id.none() }))
+            v.on_key(.Enter, ui.Mods {}, send(.Focus { day: state.focused, target }))
+            v.on_key(.Space, ui.Mods {}, send(.Focus { day: state.focused, target }))
+        } else {
+            v.row("action", ui.Box { w: .Fill, h: .Fill, align: .Center, justify: .Center, style: v.style(style) }) { mut _v => () }
+            if !hidden { v.describe(ui.DISABLED, label) } else { v.decorative() }
+        }
+        v.row("mark", ui.Box { h: .Fill, align: .Center, justify: .Center }) { mut v =>
+            v.decorative()
+            hero_icon(mut v, "icon", icon, 16.0, t.soft_foreground(.Accent), "")
+        }
+    }
 }
 
 priv fn day_style(t: hero.theme.Theme, fg: hero.core.RgbaColor, bg: hero.core.RgbaColor) -> ui.Style {
@@ -346,7 +373,7 @@ priv fn year_grid_view<Msg: std.Storable>(
                             v.text("year", "$year", label_st)
                         }
                         if !blocked {
-                            v.on_click(send(.Choose { year, trigger }))
+                            v.on_click(send(.Choose { year, trigger, focus_target: false, clip_to_bounds: spec.clip_to_bounds, viewport_height: h }))
                             v.on_input { move e =>
                                 if e.kind is .Focus && state.focused != year {
                                     return .Send(send(.Focus { year, target: ui.Id.none(), offset }))
@@ -357,6 +384,9 @@ priv fn year_grid_view<Msg: std.Storable>(
                                 }
                                 if e.kind is .Key { key: pressed, .. } {
                                     if pressed == .Escape { return .Send(send(.Close { trigger })) }
+                                    if pressed == .Enter || pressed == .Space {
+                                        return .Send(send(.Choose { year, trigger, focus_target: true, clip_to_bounds: spec.clip_to_bounds, viewport_height: h }))
+                                    }
                                     if year_key(pressed, rtl) is .Some(action) {
                                         let next_state = hero.core.YearPickerState { focused: year, ..state }
                                         if next_state.navigate(action, page_years) {
@@ -398,30 +428,50 @@ priv fn day_grid_height(weeks: u64, pitch: f32, range_mode: bool) -> f32 {
 }
 
 priv fn calendar_days_body<Msg: std.Storable>(
-    mut v: ui.View<Msg>, nav: hero.core.CalendarNavState, selected: Option<hero.core.DateRange>,
-    range_mode: bool, t: hero.theme.Theme, spec: Calendar, pitch: f32, weeks: u64, rtl: bool,
-    root: ui.Id, send: (CalendarEvent) -> Msg
+    mut v: ui.View<Msg>, nav: hero.core.CalendarNavState, committed: Option<hero.core.DateRange>,
+    anchor: Option<hero.core.DateValue>, range_mode: bool, t: hero.theme.Theme, spec: Calendar,
+    pitch: f32, weeks: u64, rtl: bool, root: ui.Id, send: (CalendarEvent) -> Msg
 ) {
     let day = nav.focused.date()
     let grid = hero.core.MonthGrid.new(nav.focused, nav.first)
     let first = weekday_column(nav.first)
     let labels = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"]
-    let default_fill = for_blend(t.default, t.surface)
-    let outside_range_fill = for_blend(hero.core.soft_mix(t.default, 0.2 * t.default.a), t.surface)
+    let rows_root = v.scope_id()
+    let preview_end = nav.focused
+    if anchor is .Some {
+        if !spec.disabled {
+            let hovered = v.hovered()
+            if !hovered.is_none() {
+                for index in 0..(weeks * 7) {
+                    if grid.cell(index) is .Some(cand) {
+                        if !day_blocked(nav, cand, spec.disabled) && rows_root.index(index / 7).index(index % 7) == hovered {
+                            preview_end = cand
+                            break
+                        }
+                    }
+                }
+            }
+        }
+    }
+    let selected: Option<hero.core.DateRange> = if anchor is .Some(start) {
+        .Some(hero.core.DateRange.between(start, preview_end))
+    } else { committed }
     let soft_accent = for_blend(t.soft(.Accent, false), t.surface)
     let soft_accent_hover = for_blend(t.soft(.Accent, true), t.surface)
-    let today_in_range_hover = for_blend(hero.core.soft_mix(t.accent, 0.28), t.surface)
+    let band_bg = if t.is_dark() { for_blend(hero.core.soft_mix(t.accent, 0.22), t.surface) } else { soft_accent }
+    let band_hover = if t.is_dark() { for_blend(hero.core.soft_mix(t.accent, 0.30), t.surface) } else { soft_accent_hover }
+    let today_in_range_hover = for_blend(hero.core.soft_mix(t.accent, if t.is_dark() { 0.38 } else { 0.28 }), t.surface)
+    let cap_r = pitch * 0.5
     let normal = day_style(t, t.foreground, clear())
     let outside_plain = ui.Style { opacity: 0.5, ..day_style(t, t.muted, clear()) }
-    let outside_picked = ui.Style { opacity: 0.5, ..day_style(t, t.muted, if range_mode { outside_range_fill } else { default_fill }) }
     let current = ui.Style { hover_bg: .Some(ink(soft_accent_hover)), ..day_style(t, t.soft_foreground(.Accent), soft_accent) }
-    let current_in_range = ui.Style { hover_bg: .Some(ink(today_in_range_hover)), ..day_style(t, t.soft_foreground(.Accent), soft_accent_hover) }
-    let picked = ui.Style { hover_bg: .Some(ink(t.accent)), pressed_bg: .Some(ink(t.hover(.Accent))), ..day_style(t, t.accent_foreground, t.accent) }
-    let band_base = ui.Style { corners: .Sharp, hover_bg: .None, pressed_bg: .None, ..day_style(t, t.foreground, soft_accent) }
-    let week_start = ui.Style { corners: .Rounded, radii: .Some(ui.CornerRadii { tl: t.radius, bl: t.radius }), ..band_base }
-    let week_end = ui.Style { corners: .Rounded, radii: .Some(ui.CornerRadii { tr: t.radius, br: t.radius }), ..band_base }
-    let week_both = ui.Style { corners: .Rounded, radius: t.radius, ..band_base }
-    let track_half = v.style(ui.Style { bg: .Some(ink(soft_accent)) })
+    let current_in_range = ui.Style { hover_bg: .Some(ink(today_in_range_hover)), ..day_style(t, t.soft_foreground(.Accent), band_hover) }
+    let picked = ui.Style { hover_bg: .Some(ink(t.hover(.Accent))), pressed_bg: .Some(ink(t.pressed(.Accent))), ..day_style(t, t.accent_foreground, t.accent) }
+    let band_base = ui.Style { corners: .Sharp, hover_bg: .Some(ink(band_hover)), pressed_bg: .Some(ink(band_hover)), ..day_style(t, t.foreground, band_bg) }
+    let week_start = ui.Style { corners: .Rounded, radii: .Some(ui.CornerRadii { tl: cap_r, bl: cap_r }), ..band_base }
+    let week_end = ui.Style { corners: .Rounded, radii: .Some(ui.CornerRadii { tr: cap_r, br: cap_r }), ..band_base }
+    let week_both = ui.Style { corners: .Capsule, ..band_base }
+    let track_half = v.style(ui.Style { bg: .Some(ink(band_bg)) })
     let ltr = v.style(ui.Style { direction: .LeftToRight })
     let disabled = v.style(ui.Style { opacity: t.disabled_opacity, hover_bg: .None, pressed_bg: .None, ..day_style(t, t.muted, clear()) })
     let strike_bar = v.style(ui.Style { bg: .Some(ink(t.muted)) })
@@ -453,12 +503,12 @@ priv fn calendar_days_body<Msg: std.Storable>(
                 let endpoint = is_start || is_end
                 let is_today = spec.today == .Some(d)
                 let cell_id = v.scope_id().index(col)
-                if !blocked && !outside && chosen {
+                if !blocked && chosen {
                     let prev_break = if col == 0 { true } else if grid.cell(index - 1) is .Some(p) {
-                        p.date().month != day.month || day_blocked(nav, p, spec.disabled)
+                        day_blocked(nav, p, spec.disabled) || !(selected is .Some(span) && span.contains(p))
                     } else { true }
                     let next_break = if col == 6 { true } else if grid.cell(index + 1) is .Some(n) {
-                        n.date().month != day.month || day_blocked(nav, n, spec.disabled)
+                        day_blocked(nav, n, spec.disabled) || !(selected is .Some(span) && span.contains(n))
                     } else { true }
                     let left_edge = if rtl { next_break } else { prev_break }
                     let right_edge = if rtl { prev_break } else { next_break }
@@ -484,19 +534,19 @@ priv fn calendar_days_body<Msg: std.Storable>(
                         let outer_band = v.style(ui.Style { hover_bg: .None, pressed_bg: .None, ..band_style })
                         v.stack_ix(col, ui.Box { w: .Fixed(pitch), h: .Fixed(pitch), style: outer_band }) { mut v =>
                             v.row("cap", ui.Box { h: .Fill, align: .Center, justify: .Center, style: cap }) { mut v =>
-                                v.text("day", "${d.date().day.to_u64()}", tinted_day)
+                                v.text("day", "${d.date().day.to_u64()}", if outside { faint_day } else { tinted_day })
                             }
                         }
                     } else {
                         let style = if endpoint { picked } else { band_style }
-                        let text_st = if endpoint { active_day } else { normal_day }
+                        let text_st = if endpoint { active_day } else if outside { faint_day } else { normal_day }
                         v.row_ix(col, ui.Box { w: .Fixed(pitch), h: .Fixed(pitch), align: .Center, justify: .Center, style: v.style(style.with_focus_for(cell_id)) }) { mut v =>
                             v.text("day", "${d.date().day.to_u64()}", text_st)
                         }
                     }
                 } else {
                     let target = if blocked { disabled } else {
-                        let style = if outside { if chosen { outside_picked } else { outside_plain } }
+                        let style = if outside { outside_plain }
                             else if is_today { current }
                             else { normal }
                         v.style(style.with_focus_for(cell_id))
@@ -541,8 +591,8 @@ priv fn calendar_days_body<Msg: std.Storable>(
 }
 
 priv fn calendar_grid<Msg: std.Storable>(
-    mut v: ui.View<Msg>, key: str, nav: hero.core.CalendarNavState, selected: Option<hero.core.DateRange>,
-    range_mode: bool, t: hero.theme.Theme, spec: Calendar, send: (CalendarEvent) -> Msg
+    mut v: ui.View<Msg>, key: str, nav: hero.core.CalendarNavState, committed: Option<hero.core.DateRange>,
+    anchor: Option<hero.core.DateValue>, range_mode: bool, t: hero.theme.Theme, spec: Calendar, send: (CalendarEvent) -> Msg
 ) {
     let day = nav.focused.date()
     let pitch = std.f32.clamp(spec.cell, 24.0, 64.0)
@@ -556,13 +606,13 @@ priv fn calendar_grid<Msg: std.Storable>(
             v.describe_heading()
             calendar_page(mut v, "next", true, nav, t, spec, false, send)
         }
-        calendar_days_body(mut v, nav, selected, range_mode, t, spec, pitch, weeks, rtl, root, send)
+        calendar_days_body(mut v, nav, committed, anchor, range_mode, t, spec, pitch, weeks, rtl, root, send)
     }
 }
 
 priv fn calendar_grid_with_year_picker<Msg: std.Storable>(
-    mut v: ui.View<Msg>, key: str, nav: hero.core.CalendarNavState, selected: Option<hero.core.DateRange>,
-    range_mode: bool, years: hero.core.YearPickerState, t: hero.theme.Theme, spec: Calendar,
+    mut v: ui.View<Msg>, key: str, nav: hero.core.CalendarNavState, committed: Option<hero.core.DateRange>,
+    anchor: Option<hero.core.DateValue>, range_mode: bool, years: hero.core.YearPickerState, t: hero.theme.Theme, spec: Calendar,
     year_spec: CalendarYearPicker, send_day: (CalendarEvent) -> Msg, send_year: (YearPickerEvent) -> Msg
 ) {
     let day = nav.focused.date()
@@ -596,8 +646,34 @@ priv fn calendar_grid_with_year_picker<Msg: std.Storable>(
                 hero_icon_rotated(mut v, "indicator", .ChevronRight, 12.0, t.soft_foreground(.Accent), chevron_deg, "")
             }
             if !spec.disabled && !year_spec.disabled {
-                v.on_click(send_year(.Toggle { trigger: trigger_id, grid: year_grid_id, clip_to_bounds: year_spec.clip_to_bounds, viewport_height: body_h }))
-                if open { v.on_key(.Escape, ui.Mods {}, send_year(.Close { trigger: trigger_id })) }
+                v.on_click(send_year(.Toggle { trigger: trigger_id, grid: year_grid_id, clip_to_bounds: year_spec.clip_to_bounds, viewport_height: body_h, focus_target: false }))
+                v.on_key(.Enter, ui.Mods {}, send_year(.Toggle { trigger: trigger_id, grid: year_grid_id, clip_to_bounds: year_spec.clip_to_bounds, viewport_height: body_h, focus_target: true }))
+                v.on_key(.Space, ui.Mods {}, send_year(.Toggle { trigger: trigger_id, grid: year_grid_id, clip_to_bounds: year_spec.clip_to_bounds, viewport_height: body_h, focus_target: true }))
+                if open {
+                    let clip = year_spec.clip_to_bounds
+                    let page_rows = std.num.max(1i32, (std.f32.max(YEAR_ROW_STRIDE, body_h - 2.0 * YEAR_GRID_PAD) / YEAR_ROW_STRIDE).to_i32())
+                    let page_years = page_rows * 3
+                    v.on_input { move e =>
+                        if e.kind is .Key { key: pressed, .. } {
+                            if pressed == .Escape { return .Send(send_year(.Close { trigger: trigger_id })) }
+                            if year_key(pressed, rtl) is .Some(action) {
+                                if year_display_span(effective_years, clip) is .Some((lo, hi)) {
+                                    let rows = ((hi - lo + 1).to_u64() + 2) / 3
+                                    let next_state = hero.core.YearPickerState { ..effective_years }
+                                    if next_state.navigate(action, page_years) {
+                                        let next_year = next_state.focused
+                                        let next_idx = (next_year - lo).to_u64()
+                                        let next_off = year_reveal_offset(next_idx / 3, rows, effective_years.offset, body_h)
+                                        let target = year_grid_id.child("rows").index(next_idx / 3).index(next_idx % 3)
+                                        return .Send(send_year(.Focus { year: next_year, target, offset: next_off }))
+                                    }
+                                    return .Take
+                                }
+                            }
+                        }
+                        .Pass
+                    }
+                }
             }
             v.describe(disabled_flag(spec.disabled || year_spec.disabled) | (if open { ui.EXPANDED } else { 0u8 }), "Year selector")
             v.row("nav", ui.Box { w: .Hug, h: .Fixed(24.0), align: .Center, gap: 4.0 }) { mut v =>
@@ -611,7 +687,7 @@ priv fn calendar_grid_with_year_picker<Msg: std.Storable>(
             } else {
                 let fade = v.style(ui.Style { fade_enter: true, fade_exit: true, transition: .Curve(ui.motion.SWIFT.enter) })
                 v.col("days", ui.Box { w: .Fixed(width), h: .Fixed(body_h), gap: 0.0, style: fade }) { mut v =>
-                    calendar_days_body(mut v, nav, selected, range_mode, t, spec, pitch, weeks, rtl, root, send_day)
+                    calendar_days_body(mut v, nav, committed, anchor, range_mode, t, spec, pitch, weeks, rtl, root, send_day)
                 }
             }
         }
@@ -629,7 +705,7 @@ pub fn calendar_year_picker<Msg: std.Storable>(
 /// Standalone single-date calendar with optional selection.
 pub fn calendar<Msg: std.Storable>(mut v: ui.View<Msg>, key: str, nav: hero.core.CalendarNavState, selected: Option<hero.core.DateValue>, t: hero.theme.Theme, spec: Calendar, send: (CalendarEvent) -> Msg) {
     let range: Option<hero.core.DateRange> = if selected is .Some(day) { .Some(hero.core.DateRange.between(day, day)) } else { .None }
-    calendar_grid(mut v, key, nav, range, false, t, spec, send)
+    calendar_grid(mut v, key, nav, range, .None, false, t, spec, send)
 }
 
 /// Single-date calendar with a toggleable HeroUI 3.2.9 year-picker header trigger.
@@ -639,13 +715,12 @@ pub fn calendar_with_year_picker<Msg: std.Storable>(
     send_day: (CalendarEvent) -> Msg, send_year: (YearPickerEvent) -> Msg
 ) {
     let range: Option<hero.core.DateRange> = if selected is .Some(day) { .Some(hero.core.DateRange.between(day, day)) } else { .None }
-    calendar_grid_with_year_picker(mut v, key, nav, range, false, years, t, spec, year_spec, send_day, send_year)
+    calendar_grid_with_year_picker(mut v, key, nav, range, .None, false, years, t, spec, year_spec, send_day, send_year)
 }
 
 /// Inclusive two-endpoint calendar. The anchor stays visible while selecting the second date.
 pub fn range_calendar<Msg: std.Storable>(mut v: ui.View<Msg>, key: str, nav: hero.core.CalendarNavState, state: hero.core.DateRangePickerState, t: hero.theme.Theme, spec: Calendar, send: (CalendarEvent) -> Msg) {
-    let range = if state.anchor is .Some(d) { Option.Some(hero.core.DateRange.between(d, nav.focused)) } else { state.value }
-    calendar_grid(mut v, key, nav, range, true, t, spec, send)
+    calendar_grid(mut v, key, nav, state.value, state.anchor, true, t, spec, send)
 }
 
 /// Range calendar with a toggleable HeroUI 3.2.9 year-picker header trigger.
@@ -654,6 +729,5 @@ pub fn range_calendar_with_year_picker<Msg: std.Storable>(
     years: hero.core.YearPickerState, t: hero.theme.Theme, spec: Calendar, year_spec: CalendarYearPicker,
     send_day: (CalendarEvent) -> Msg, send_year: (YearPickerEvent) -> Msg
 ) {
-    let range = if state.anchor is .Some(d) { Option.Some(hero.core.DateRange.between(d, nav.focused)) } else { state.value }
-    calendar_grid_with_year_picker(mut v, key, nav, range, true, years, t, spec, year_spec, send_day, send_year)
+    calendar_grid_with_year_picker(mut v, key, nav, state.value, state.anchor, true, years, t, spec, year_spec, send_day, send_year)
 }

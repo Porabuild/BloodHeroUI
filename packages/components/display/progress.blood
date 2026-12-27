@@ -84,10 +84,10 @@ pub fn progress_circle<Msg>(mut v: ui.View<Msg>, key: str, label: str, value: f3
 
 /// Pulsing placeholder. Retained canvas drift schedules paint only while mounted in full motion.
 pub fn skeleton<Msg>(mut v: ui.View<Msg>, key: str, t: hero.theme.Theme, width: f32, height: f32) {
-    let drift: ui.canvas.Drift = if continuous(v) { .Breathe { period_ns: 2000000000, low: 0.52 } } else { .Still }
+    let drift: ui.canvas.Drift = if continuous(v) { .Breathe { period_ns: 2000000000, low: if t.is_dark() { 0.58 } else { 0.52 } } } else { .Still }
     let h = std.f32.max(1.0, height)
     let w = std.f32.max(1.0, width)
-    let fill = t.surface_tertiary
+    let fill = if t.is_dark() { hero.core.mix_oklab(t.surface_tertiary, t.foreground, 0.14) } else { t.surface_tertiary }
     let style = ui.Style { radius: std.f32.min(t.radius * 0.5, h * 0.5), clip_children: true }
     v.col(key, ui.Box { w: .Fixed(w), h: .Fixed(h), style: v.style(style) }) { mut v =>
         v.canvas("fill", ui.Size { w, h }) { mut ctx, _ =>

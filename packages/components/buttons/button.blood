@@ -112,6 +112,13 @@ pub fn button_with_target<Msg>(mut v: ui.View<Msg>, key: str, label: str, t: her
         v.button_box("action", name, width, .Fixed(h), v.style(style), move press)
         v.describe(disabled_flag(blocked), if spec.pending { "Busy" } else { "" })
         if !blocked { bind(mut v) }
+        if spec.variant == .Outline && (spec.edge == .Middle || spec.edge == .Last || spec.edge == .Bottom) {
+            // Hidden by default; button_group enables this hairline when collapsing contiguous Outline borders.
+            v.row("sep", ui.Box { h: .Fill, align: .Start, justify: .Start }) { mut v =>
+                v.decorative()
+                v.rect("line", ui.Box { w: .Fixed(0.0), h: .Fixed(0.0), style: v.style(solid(clear(), 0.0)) })
+            }
+        }
         if has_icon {
             let justify: ui.Justify = if only { .Center } else if spec.trailing { .End } else { .Start }
             v.row("mark", ui.Box { h: .Fill, align: .Center, justify, pad: ui.Insets.xy(if only { 0.0 } else { padding }, 0.0) }) { mut v =>
@@ -156,11 +163,108 @@ pub fn close_button<Msg>(mut v: ui.View<Msg>, key: str, label: str, t: hero.them
     icon_action(mut v, key, name, 24.0, 24.0, style, .X, 16.0, t.muted, move press) { mut _v => () }
 }
 
+priv fn normalize_button_group<Msg>(mut v: ui.View<Msg>, group_node: u64, start: u64, end: u64, vertical: bool) {
+    if group_node >= v.decl.w.len() || start >= end { return }
+    let count: u64 = 0
+    let max_w: f32 = 0.0
+    let all_outline = true
+    let bw: f32 = 0.0
+    let outer_r: f32 = 0.0
+    let border_ink: Option<ui.Color> = .None
+    let c = start
+    while c < end {
+        let c_end = v.decl.end[c].to_u64()
+        count += 1
+        let has_action = c + 1 < c_end && v.decl.id[c + 1] == v.decl.id[c].child("action")
+        if has_action {
+            let act = c + 1
+            let st_slot = v.decl.style[act].to_u64()
+            let st = if st_slot < v.decl.styles.len() { v.decl.styles[st_slot] } else { ui.Style.plain() }
+            if vertical {
+                if v.decl.w[c] is .Hug && v.decl.w[act] is .Hug {
+                    let at = v.decl.text_at[act].to_u64()
+                    let len = v.decl.text_len[act].to_u64()
+                    let text_w = if at + len <= v.decl.bytes.len() { v.measure_bytes(v.decl.bytes.view_of()[at..at + len], st.font) } else { 0.0 }
+                    let pad = v.decl.pad[c]
+                    let nat_w = std.f32.ceil(text_w) + st.pad.left + st.pad.right + pad.left + pad.right
+                    if nat_w > max_w { max_w = nat_w }
+                } else if v.decl.w[c] is .Fixed { pt } {
+                    if pt > max_w { max_w = pt }
+                }
+            }
+            if st.border_w <= 0.0 || v.decl.pad[c].left > 0.0 || v.decl.pad[c].right > 0.0 {
+                all_outline = false
+            } else if count == 1 {
+                bw = st.border_w
+                outer_r = st.radius
+                border_ink = st.border
+            } else if st.border_w != bw || st.border != border_ink {
+                all_outline = false
+            }
+        } else {
+            all_outline = false
+        }
+        c = c_end
+    }
+    if vertical && max_w > 0.0 {
+        let i = start
+        while i < end {
+            let i_end = v.decl.end[i].to_u64()
+            if i + 1 < i_end && v.decl.id[i + 1] == v.decl.id[i].child("action") && v.decl.w[i] is .Hug && v.decl.w[i + 1] is .Hug {
+                v.decl.w[i] = .Fixed(max_w)
+                v.decl.w[i + 1] = .Fill
+            }
+            i = i_end
+        }
+    }
+    if all_outline && count >= 2 && bw > 0.0 {
+        let group_style = ui.Style { border: border_ink, border_w: bw, radius: outer_r + bw }
+        v.decl.style[group_node] = v.decl.intern_style(ui.engine.NO_SLOT, group_style)
+        v.decl.pad[group_node] = ui.Insets.all(bw)
+        let sep_slot = v.decl.intern_style(ui.engine.NO_SLOT, ui.Style { bg: border_ink, radius: 0.0 })
+        let idx: u64 = 0
+        let i = start
+        while i < end {
+            let i_end = v.decl.end[i].to_u64()
+            let act = i + 1
+            let st_slot = v.decl.style[act].to_u64()
+            let st = if st_slot < v.decl.styles.len() { v.decl.styles[st_slot] } else { ui.Style.plain() }
+            let flat = ui.Style { border_w: 0.0, ..st }
+            v.decl.style[act] = v.decl.intern_style(ui.engine.NO_SLOT, flat)
+            if idx > 0 {
+                let s = v.decl.end[act].to_u64()
+                while s < i_end {
+                    let s_end = v.decl.end[s].to_u64()
+                    if v.decl.id[s] == v.decl.id[i].child("sep") && s + 1 < s_end && v.decl.id[s + 1] == v.decl.id[s].child("line") {
+                        let line = s + 1
+                        v.decl.w[line] = if vertical { .Fill } else { .Fixed(bw) }
+                        v.decl.h[line] = if vertical { .Fixed(bw) } else { .Fill }
+                        v.decl.style[line] = sep_slot
+                        break
+                    }
+                    s = s_end
+                }
+            }
+            idx += 1
+            i = i_end
+        }
+    }
+}
+
 /// A horizontal or vertical group of related actions.
 @inline
 pub fn button_group<Msg>(mut v: ui.View<Msg>, key: str, direction: hero.core.Orientation, body: (mut ui.View<Msg>) -> ()) {
+    let vertical = direction == .Vertical
+    let group_node = v.decl.w.len()
     let layout = ui.Box { w: .Hug, align: .Center, gap: 0.0 }
-    axis(mut v, key, direction == .Vertical, layout) { mut v => body(mut v) }
+    let group = if vertical { v.open_col(key, layout) } else { v.open_row(key, layout) }
+    defer v.end(move group)
+    if !v.is_probe || ui.engine.probe_enter(v) {
+        let start = v.decl.w.len()
+        body(mut v)
+        let end = v.decl.w.len()
+        normalize_button_group(mut v, group_node, start, end, vertical)
+    }
 }
 
 /// Optional pointer tracking for an interruptible press animation.

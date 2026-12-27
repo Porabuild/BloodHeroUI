@@ -48,20 +48,31 @@ priv fn at_xy(p: hero.core.PickerColor, x: f32, y: f32) -> hero.core.PickerColor
     hero.core.PickerColor.hsb(c.hue, hero.core.unit(x), hero.core.unit(1.0 - y)).with_alpha(c.alpha)
 }
 
-// GPU gradients interpolate linear components. Subdivide the encoded sRGB ramps
-// so their endpoints reproduce the picker's HSV coordinates, including dark tints.
-priv fn ramp<Msg>(mut v: ui.View<Msg>, hue: f32, vertical: bool, rtl: bool) {
-    let count: u64 = 16
-    let previous = if vertical { clear() } else if rtl { hero.core.PickerColor.hsb(hue, 1.0, 1.0).linear() } else { hero.core.rgba32(0xffffffff) }
-    for i in 1..=count {
-        let u = i.to_f32() / count.to_f32()
-        let next = if vertical {
-            let channel = color.Transfer.Srgb.decode((1.0 - u).to_f64()).to_f32()
-            hero.core.RgbaColor { a: 1.0 - channel }
-        } else { hero.core.PickerColor.hsb(hue, if rtl { 1.0 - u } else { u }, 1.0).linear() }
-        let stop = gradient(previous, next, vertical)
-        v.rect("$i", ui.Box { h: .Fill, style: v.style(stop) })
-        previous = next
+// Single opaque HSV pass with Chebyshev-tuned vertical knots keeps linear-RGB error low
+// (~7.4/255 max) while eliminating horizontal AA seams (1.5 pt overlap) and bottom-corner
+// white/red leak (every bottom cell terminates directly at opaque black).
+priv fn color_plane<Msg>(mut v: ui.View<Msg>, hue: f32, w: f32, h: f32, rtl: bool) {
+    let cols: u64 = 48
+    let rows: u64 = 4
+    let knots: [f32; 5] = [1.0, 0.62, 0.34, 0.13, 0.0]
+    let ov: f32 = 1.5
+    for r in 0..rows {
+        let v_top = knots[r]
+        let v_bot = knots[r + 1]
+        let y0 = h * (1.0 - v_top)
+        let y1 = if r + 1 == rows { h } else { std.f32.min(h, h * (1.0 - v_bot) + ov) }
+        for c in 0..cols {
+            let s_norm = c.to_f32() / (cols - 1).to_f32()
+            let s = if rtl { 1.0 - s_norm } else { s_norm }
+            let x0 = w * c.to_f32() / cols.to_f32()
+            let x1 = if c + 1 == cols { w } else { std.f32.min(w, w * (c + 1).to_f32() / cols.to_f32() + ov) }
+            let top = hero.core.PickerColor.hsb(hue, s, v_top).linear()
+            let bot = hero.core.PickerColor.hsb(hue, s, v_bot).linear()
+            let cell = ui.Box { w: .Fixed(x1), h: .Fixed(y1), pad: ui.Insets { left: x0, top: y0 } }
+            v.col_ix(r * cols + c, cell) { mut v =>
+                v.rect("g", ui.Box { w: .Fill, h: .Fill, style: v.style(gradient(top, bot, true)) })
+            }
+        }
     }
 }
 
@@ -100,13 +111,12 @@ pub fn color_area<Msg>(mut v: ui.View<Msg>, key: str, p: hero.core.PickerColor, 
             v.on_key(.End, ui.Mods {}, send(at_xy(p, 1.0, y)))
         }
         let base = ui.Style {
-            radius: t.capped(t.radius * 2.0), clip_children: true, focus_for: target
+            direction: .LeftToRight, radius: t.capped(t.radius * 2.0), clip_children: true, focus_for: target
             border: .Some(ink(for_blend(t.surface_ring(), t.surface))), border_w: t.border_width
         }
         v.stack("plane", ui.Box { h: .Fill, style: v.style(base) }) { mut v =>
             v.decorative()
-            v.row("saturation", ui.Box { h: .Fill, style: v.style(ui.Style { direction: .LeftToRight }) }) { mut v => ramp(mut v, c.hue, false, rtl) }
-            v.col("brightness", ui.Box { h: .Fill }) { mut v => ramp(mut v, c.hue, true, false) }
+            color_plane(mut v, c.hue, w, h, rtl)
         }
         let marker_x = (if rtl { 1.0 - x } else { x }) * w
         v.canvas_static("cursor", ui.Size { w, h }) { mut ctx => marker(mut ctx, marker_x, y * h, p.with_alpha(1.0).linear()) }
@@ -129,27 +139,32 @@ pub struct ColorSlider {
     pub disabled: bool = false
 }
 
-priv fn hue_band<Msg>(mut v: ui.View<Msg>, ix: u64, from: u32, to: u32) {
-    let style = gradient(hero.core.rgba32(from), hero.core.rgba32(to), false)
-    v.row_ix(ix, ui.Box { h: .Fill, style: v.style(style) }) { mut _v => () }
+priv fn band_rect<Msg>(mut v: ui.View<Msg>, ix: u64, x0: f32, x1: f32, from: hero.core.RgbaColor, to: hero.core.RgbaColor) {
+    v.col_ix(ix, ui.Box { w: .Fixed(x1), h: .Fill, pad: ui.Insets { left: x0 } }) { mut v =>
+        v.rect("g", ui.Box { w: .Fill, h: .Fill, style: v.style(gradient(from, to, false)) })
+    }
 }
 
-priv fn color_track<Msg>(mut v: ui.View<Msg>, p: hero.core.PickerColor, spec: ColorSlider) {
+priv fn color_track<Msg>(mut v: ui.View<Msg>, p: hero.core.PickerColor, spec: ColorSlider, w: f32) {
+    let ov: f32 = 1.5
     if spec.channel == .Hue {
-        hue_band(mut v, 0, 0xff0000ff, 0xffff00ff)
-        hue_band(mut v, 1, 0xffff00ff, 0x00ff00ff)
-        hue_band(mut v, 2, 0x00ff00ff, 0x00ffffff)
-        hue_band(mut v, 3, 0x00ffffff, 0x0000ffff)
-        hue_band(mut v, 4, 0x0000ffff, 0xff00ffff)
-        hue_band(mut v, 5, 0xff00ffff, 0xff0000ff)
+        let count: u64 = 12
+        for i in 0..count {
+            let x0 = w * i.to_f32() / count.to_f32()
+            let x1 = if i + 1 == count { w } else { std.f32.min(w, w * (i + 1).to_f32() / count.to_f32() + ov) }
+            let from = hero.core.PickerColor.hsb((i * 30).to_f32(), 1.0, 1.0).linear()
+            let to = hero.core.PickerColor.hsb(((i + 1) * 30).to_f32(), 1.0, 1.0).linear()
+            band_rect(mut v, i, x0, x1, from, to)
+        }
     } else {
         let sample = if spec.channel == .Alpha { p } else { p.with_alpha(1.0) }
         let start = sample.with_channel(spec.channel, spec.space, 0.0).linear()
         let end = sample.with_channel(spec.channel, spec.space, spec.channel.maximum()).linear()
         if spec.channel == .Lightness {
             let middle = sample.with_channel(.Lightness, .Hsl, 0.5).linear()
-            v.rect("start", ui.Box { h: .Fill, style: v.style(gradient(start, middle, false)) })
-            v.rect("end", ui.Box { h: .Fill, style: v.style(gradient(middle, end, false)) })
+            let mid_x = w * 0.5
+            band_rect(mut v, 0, 0.0, std.f32.min(w, mid_x + ov), start, middle)
+            band_rect(mut v, 1, mid_x, w, middle, end)
         } else { v.rect("color", ui.Box { h: .Fill, style: v.style(gradient(start, end, false)) }) }
     }
 }
@@ -162,24 +177,25 @@ pub fn color_slider<Msg: std.Storable>(mut v: ui.View<Msg>, key: str, label: str
     let display = hero.core.format_channel_value(p, spec.channel, spec.space)
     let range = ui.kit.SliderSpec { min: 0.0, max: maximum, step: if maximum == 1.0 { 0.01 } else { 1.0 }, width, disabled: spec.disabled }
     let is_alpha = spec.channel == .Alpha
+    let thumb_r: f32 = 10.0
     v.col(key, ui.Box { w: .Fixed(width), gap: 6.0, style: v.style(ui.Style { opacity: opacity(t, spec.disabled) }) }) { mut v =>
         if spec.show_label { value_header(mut v, label, display, t) }
         v.stack("slider", ui.Box { h: .Fixed(24.0) }) { mut v =>
             let target = v.scope_id().child("action")
-            track_action(mut v, label, display, amount, range, 16.0) { next => send(p.with_channel(spec.channel, spec.space, next)) }
+            track_action(mut v, label, display, amount, range, thumb_r * 2.0) { next => send(p.with_channel(spec.channel, spec.space, next)) }
             v.row("center", ui.Box { h: .Fill, align: .Center }) { mut v =>
                 v.decorative()
                 let base = ui.Style {
                     corners: .Capsule, clip_children: true, focus_for: target
-                    bg: .Some(ink(if is_alpha { hero.core.rgba32(0xf7f7f7ff) } else { t.default }))
+                    bg: if is_alpha { .Some(ink(hero.core.rgba32(0xf7f7f7ff))) } else { .None }
                     border: .Some(ink(for_blend(t.surface_ring(), t.surface))), border_w: t.border_width
                 }
                 v.stack("gradient", ui.Box { h: .Fixed(20.0), style: v.style(base) }) { mut v =>
                     if is_alpha { checkerboard(mut v, "checker", width, 20.0) }
-                    v.row("track", ui.Box { h: .Fill }) { mut v => color_track(mut v, p, spec) }
+                    v.stack("track", ui.Box { h: .Fill, style: v.style(ui.Style { direction: .LeftToRight }) }) { mut v => color_track(mut v, p, spec, width) }
                 }
             }
-            let at = 8.0 + hero.core.unit(v.spring("amount", amount / maximum, ui.motion.SNAP)) * (width - 16.0)
+            let at = thumb_r + hero.core.unit(v.spring("amount", amount / maximum, ui.motion.SNAP)) * (width - thumb_r * 2.0)
             let thumb = if is_alpha { p.linear() } else { p.with_alpha(1.0).linear() }
             v.canvas_static("cursor", ui.Size { w: width, h: 24.0 }) { mut ctx => marker(mut ctx, at, 12.0, thumb) }
             v.decorative()

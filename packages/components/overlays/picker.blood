@@ -7,6 +7,8 @@ pub enum PickerEvent {
     Open { trigger: ui.Id, first: ui.Id, offset: f32 = 0.0, active: Option<u64> = .None }
     /// Close and restore the trigger.
     Close
+    /// Close without restoring keyboard focus (pointer dismissals).
+    Dismiss
     /// Distinguish user focus from focus returned after a close.
     FieldFocus { trigger: ui.Id }
     /// The editable trigger lost focus.
@@ -25,6 +27,7 @@ pub struct PickerState {
     pub overlay: OverlayState = OverlayState {}
     priv editing: bool = false
     priv returning: bool = false
+    priv opened_by_key: bool = true
 }
 
 /// Create a single-select picker with replace-on-activation behavior.
@@ -40,11 +43,15 @@ pub fn PickerState.apply<Msg>(mut state: PickerState, event: PickerEvent, mut cm
         .Open { trigger, first, offset, active } => {
             state.data.current = if active is .Some(i) && is_visible_enabled(state.data, i) { .Some(i) } else { .None }
             if offset.is_finite() { state.data.offset = std.f32.max(0.0, offset) }
+            state.opened_by_key = !first.is_none()
             state.overlay.show(trigger, first, mut cmds)
         }
         .FieldFocus(trigger) => {
             state.editing = true
-            if !state.returning && !state.overlay.open { state.overlay.show(trigger, ui.Id.none(), mut cmds) }
+            if !state.returning && !state.overlay.open {
+                state.opened_by_key = false
+                state.overlay.show(trigger, ui.Id.none(), mut cmds)
+            }
             state.returning = false
         }
         .FieldBlur => {
@@ -52,14 +59,27 @@ pub fn PickerState.apply<Msg>(mut state: PickerState, event: PickerEvent, mut cm
             state.returning = false
         }
         .Close => {
-            state.returning = state.overlay.open && !state.editing
-            state.overlay.dismiss(mut cmds)
+            state.returning = state.overlay.open && !state.editing && state.opened_by_key
+            if state.opened_by_key { state.overlay.dismiss(mut cmds) }
+            else { state.overlay.dismiss_quiet(mut cmds) }
+            state.opened_by_key = true
+            state.data.current = .None
+            state.data.focus_row = .None
+            state.data.search("")
+        }
+        .Dismiss => {
+            state.returning = false
+            state.opened_by_key = true
+            state.overlay.dismiss_quiet(mut cmds)
             state.data.current = .None
             state.data.focus_row = .None
             state.data.search("")
         }
         .Query { value, trigger } => {
-            if !state.overlay.open { state.overlay.show(trigger, ui.Id.none(), mut cmds) }
+            if !state.overlay.open {
+                state.opened_by_key = true
+                state.overlay.show(trigger, ui.Id.none(), mut cmds)
+            }
             state.data.search(value)
             state.overlay.open = true
         }
@@ -137,12 +157,34 @@ priv fn picker_field<Msg: std.Storable>(
     let expanded = s.overlay.open && !spec.disabled
     let edit = kind == .Combo || kind == .Autocomplete
     let p = project(s.data, ListBox { rows: spec.rows, row_height: spec.row_height })
+    let rtl = v.rtl()
+    let align_text: ui.TextAlign = if rtl { .Right } else { .Left }
+    let icon_opacity = opacity(t, spec.disabled)
     if edit {
         let config = Input { disabled: spec.disabled, invalid: spec.invalid }
         let base = input_style(t, config)
-        let style = ui.Style { focus_for: trigger, pad: ui.Insets { left: 12.0, right: 36.0 }, text_align: .Some(.Left), text_trim: .Cap, ..base }
         let value = if expanded { s.data.query() } else { s.data.label("") }
-        field_leaf(mut v, "action", label, value, style, config) { move raw => send(.Query { value: move raw, trigger }) }
+        if kind == .Combo {
+            // Render the field chrome full width, then keep the editable leaf clear of the 28pt chevron button.
+            v.rect("chrome", ui.Box { w: .Fill, h: .Fill, style: v.style(base) })
+            v.decorative()
+            let input_w = std.f32.max(1.0, spec.width - 32.0)
+            let inner_style = ui.Style {
+                color: .Some(ink(t.field_foreground)), caret_ink: .Some(ink(t.accent)), font: base.font
+                bg: .Some(ui.Color.clear()), hover_bg: .Some(ui.Color.clear()), pressed_bg: .Some(ui.Color.clear())
+                border: .None, border_w: 0.0, hover_border: .None, pressed_border: .None
+                shadow_alpha: 0.0, shadow_blur: 0.0, shadow_dy: 0.0
+                pad: ui.Insets { left: 12.0, right: 4.0 }, text_align: .Some(align_text), text_trim: .Cap
+                opacity: icon_opacity
+            }
+            let inner_config = Input { width: .Fixed(input_w), disabled: spec.disabled, invalid: spec.invalid }
+            field_leaf_ex(mut v, "action", label, value, inner_style, inner_config, ui.Id.none(), ink(t.field_placeholder)) { move raw => send(.Query { value: move raw, trigger }) }
+        } else {
+            let style = ui.Style {
+                pad: ui.Insets { left: 36.0, right: 12.0 }, text_align: .Some(align_text), text_trim: .Cap, ..base
+            }
+            field_leaf_ex(mut v, "action", label, value, style, config, ui.Id.none(), ink(t.field_placeholder)) { move raw => send(.Query { value: move raw, trigger }) }
+        }
         if !spec.disabled {
             v.on_input { move e =>
                 if e.kind is .Focus { return .Send(send(.FieldFocus(trigger))) }
@@ -151,7 +193,7 @@ priv fn picker_field<Msg: std.Storable>(
             }
         }
     } else if kind == .Dropdown {
-        let press = if expanded { PickerEvent.Close } else { open_edge(s.data, trigger, rows, p, s.data.first_enabled) }
+        let click_press = if expanded { PickerEvent.Dismiss } else { PickerEvent.Open { trigger, first: ui.Id.none() } }
         let pill = ui.Style {
             focus_for: trigger
             font: font(control_font(t, .Md), ui.FACE_MEDIUM)
@@ -161,22 +203,34 @@ priv fn picker_field<Msg: std.Storable>(
             pressed_bg: .Some(ink(if spec.disabled { t.default } else { t.pressed(.Default) }))
             corners: .Capsule, radius: anchor_h * 0.5
             pad: ui.Insets { left: 16.0, right: 36.0 }
-            text_align: .Some(.Left), text_trim: .Cap
-            opacity: opacity(t, spec.disabled)
+            text_align: .Some(align_text), text_trim: .Cap
+            opacity: icon_opacity
             transition: .Curve(ui.motion.SWIFT.enter)
         }
-        v.button_box("action", label, .Fill, .Fill, v.style(pill), send(move press))
+        v.button_box("action", label, .Fill, .Fill, v.style(pill), send(move click_press))
+        if !spec.disabled {
+            v.on_key(.Space, ui.Mods {}, send(if expanded { PickerEvent.Close } else { open_edge(s.data, trigger, rows, p, s.data.first_enabled) }))
+            if !expanded { v.on_key(.Enter, ui.Mods {}, send(open_edge(s.data, trigger, rows, p, s.data.first_enabled))) }
+        }
     } else {
         let config = Input { disabled: spec.disabled, invalid: spec.invalid }
         let base = input_style(t, config)
-        let style = ui.Style { focus_for: trigger, pad: ui.Insets { left: 12.0, right: 36.0 }, text_align: .Some(.Left), text_trim: .Cap, ..base }
+        let style = ui.Style { focus_for: trigger, pad: ui.Insets { left: 12.0, right: 36.0 }, text_align: .Some(align_text), text_trim: .Cap, ..base }
         let text: view str = s.data.label(label)
         let empty = s.data.selected.len() == 0
-        let press = if expanded { PickerEvent.Close } else { open_edge(s.data, trigger, rows, p, s.data.first_enabled) }
+        let click_press = if expanded { PickerEvent.Dismiss } else { PickerEvent.Open { trigger, first: ui.Id.none() } }
         let select_style = if empty { ui.Style { color: .Some(ink(t.field_placeholder)), ..style } } else { style }
-        v.button_box("action", text, .Fill, .Fill, v.style(select_style), send(move press))
+        v.button_box("action", text, .Fill, .Fill, v.style(select_style), send(move click_press))
+        if !spec.disabled {
+            v.on_key(.Space, ui.Mods {}, send(if expanded { PickerEvent.Close } else { open_edge(s.data, trigger, rows, p, s.data.first_enabled) }))
+            if !expanded { v.on_key(.Enter, ui.Mods {}, send(open_edge(s.data, trigger, rows, p, s.data.first_enabled))) }
+        }
     }
-    let flags = field_flags(spec.disabled, spec.invalid) | (if expanded { ui.EXPANDED } else { 0u8 })
+    // Tag editable pickers with SELECTABLE so hosts can expose role="combobox" and
+    // aria-expanded="false" while closed without corrupting the IME editing buffer in value.
+    let flags = field_flags(spec.disabled, spec.invalid)
+        | (if expanded { ui.EXPANDED } else { 0u8 })
+        | (if edit { ui.SELECTABLE } else { 0u8 })
     if edit {
         // The text field value is also the platform IME's editing buffer.
         v.describe(flags, if expanded { s.data.query() } else { s.data.label("") })
@@ -184,11 +238,40 @@ priv fn picker_field<Msg: std.Storable>(
         v.describe(flags, if spec.invalid { "Invalid" } else if expanded { "Expanded" } else { "Collapsed" })
     }
     if !spec.disabled { picker_keys(mut v, s, trigger, rows, p, send) }
-    v.row("icon", ui.Box { h: .Fill, justify: .End, align: .Center, pad: ui.Insets.xy(10.0, 0.0) }) { mut v =>
-        v.decorative()
-        if kind == .Autocomplete {
-            hero_icon(mut v, "mark", .Search, 16.0, t.muted, "")
-        } else {
+    if kind == .Combo {
+        let spin = v.spring("chevron", if expanded { 180.0 } else { 0.0 }, ui.motion.SWIFT)
+        let toggle_side = std.f32.min(28.0, anchor_h - 4.0)
+        let toggle_id = root.child("icon").child("mark").child("toggle")
+        let toggle_bg = ui.Style {
+            corners: .Capsule, pad: ui.Insets.all(0.0), bg: .Some(ui.Color.clear()), color: .Some(ui.Color.clear())
+            hover_bg: if spec.disabled { .None } else { .Some(ink(for_blend(t.default, t.field))) }
+            pressed_bg: if spec.disabled { .None } else { .Some(ink(for_blend(t.hover(.Default), t.field))) }
+            opacity: icon_opacity, focus_for: if spec.disabled { ui.Id.none() } else { toggle_id }
+            transition: .Curve(ui.motion.SNAP.enter)
+        }
+        v.row("icon", ui.Box { h: .Fill, justify: .End, align: .Center, pad: ui.Insets { right: 4.0 } }) { mut v =>
+            v.stack("mark", ui.Box { w: .Fixed(toggle_side), h: .Fixed(toggle_side) }) { mut v =>
+                if !spec.disabled {
+                    let click_toggle = if expanded { PickerEvent.Dismiss } else { PickerEvent.Open { trigger, first: ui.Id.none() } }
+                    v.button_box("toggle", if expanded { "Close options" } else { "Open options" }, .Fill, .Fill, v.style(toggle_bg), send(move click_toggle))
+                    v.on_key(.Enter, ui.Mods {}, send(if expanded { PickerEvent.Close } else { open_edge(s.data, trigger, rows, p, s.data.first_enabled) }))
+                    v.on_key(.Space, ui.Mods {}, send(if expanded { PickerEvent.Close } else { open_edge(s.data, trigger, rows, p, s.data.first_enabled) }))
+                    v.describe(if expanded { ui.EXPANDED } else { 0u8 }, if expanded { "Expanded" } else { "Collapsed" })
+                }
+                v.row("glyph_wrap", ui.Box { h: .Fill, justify: .Center, align: .Center, style: v.style(ui.Style { opacity: icon_opacity }) }) { mut v =>
+                    v.decorative()
+                    hero_icon_rotated(mut v, "glyph", .ChevronDown, 16.0, t.muted, spin, "")
+                }
+            }
+        }
+    } else if kind == .Autocomplete {
+        v.row("icon", ui.Box { h: .Fill, justify: .Start, align: .Center, pad: ui.Insets.xy(10.0, 0.0), style: v.style(ui.Style { opacity: icon_opacity }) }) { mut v =>
+            v.decorative()
+            hero_icon(mut v, "mark", .Search, 16.0, t.field_placeholder, "")
+        }
+    } else {
+        v.row("icon", ui.Box { h: .Fill, justify: .End, align: .Center, pad: ui.Insets.xy(10.0, 0.0), style: v.style(ui.Style { opacity: icon_opacity }) }) { mut v =>
+            v.decorative()
             let spin = v.spring("chevron", if expanded { 180.0 } else { 0.0 }, ui.motion.SWIFT)
             v.row("mark", ui.Box { w: .Fixed(16.0), h: .Fixed(16.0), justify: .Center, align: .Center }) { mut v =>
                 hero_icon_rotated(mut v, "glyph", .ChevronDown, 16.0, t.muted, spin, "")
@@ -216,7 +299,7 @@ priv fn picker_control<Msg: std.Clone + std.Storable>(
     let base = if root { ui.Box { h: .Fill, style: v.style(style) } } else { local }
     v.stack(key, base) { mut v =>
         let rows = v.scope_id().child("place").child("panel").child("menu").child("rows")
-        let outside = if root && open { dismiss_target(mut v, "outside", "Dismiss menu", send(.Close)) }
+        let outside = if root && open { dismiss_target(mut v, "outside", "Dismiss menu", send(.Dismiss)) }
             else { ui.Id.none() }
         v.col("field", ui.Box { w: .Fixed(anchor.x + spec.width), pad: ui.Insets { top: anchor.y, left: anchor.x } }) { mut v =>
             v.stack("control", local) { mut v => picker_field(mut v, label, kind, state, t, spec, anchor.h, rows, send) }
@@ -274,7 +357,7 @@ pub fn command_palette<Msg: std.Clone + std.Storable>(mut v: ui.View<Msg>, key: 
         v.row("search", ui.Box { h: .Fixed(40.0), gap: 10.0, pad: ui.Insets.xy(8.0, 0.0), align: .Center }) { mut v =>
             hero_icon(mut v, "icon", .Search, 18.0, t.muted, "")
             let style = ui.Style { color: .Some(ink(t.foreground)), font: font(t.font_md, ui.FACE_REGULAR), pad: ui.Insets.all(0.0) }
-            field_leaf(mut v, "query", "Type a command or search…", s.data.query(), style, Input {}) { move raw => send(.Query { value: move raw, trigger: field }) }
+            field_leaf_ex(mut v, "query", "Type a command or search…", s.data.query(), style, Input {}, ui.Id.none(), ink(t.field_placeholder)) { move raw => send(.Query { value: move raw, trigger: field }) }
             picker_keys(mut v, s, field, root.child("results").child("rows"), project(s.data, list), send)
             let esc_id = v.scope_id().child("escape")
             let esc_style = ui.Style {

@@ -65,7 +65,9 @@ priv fn edit_date_inner(mut state: hero.core.DateFieldState, event: SegmentEvent
 
 /// Apply a keyboard edit to a calendar field. ISO paste is atomic.
 pub fn edit_date<Msg>(mut state: hero.core.DateFieldState, event: SegmentEvent, mut cmds: ui.Cmds<Msg>) {
-    if edit_date_inner(mut state, event) is .Some(target) { cmds.focus(target) }
+    if edit_date_inner(mut state, event) is .Some(target) {
+        if !target.is_none() { cmds.focus(target) }
+    }
 }
 
 /// Apply a clock-field edit. The optional fourth segment switches AM and PM.
@@ -73,7 +75,7 @@ pub fn edit_time<Msg>(mut state: hero.core.TimeFieldState, event: SegmentEvent, 
     match event {
         .Focus { index, target } => {
             choose_time_part(mut state, index)
-            cmds.focus(target)
+            if !target.is_none() { cmds.focus(target) }
         }
         .Step { index, amount } => {
             choose_time_part(mut state, index)
@@ -131,7 +133,7 @@ priv struct SegmentStyle {
 priv fn segment_styles<Msg>(mut v: ui.View<Msg>, t: hero.theme.Theme, spec: Input) -> SegmentStyle {
     let ground = if spec.secondary { for_blend(t.fill, t.surface) } else { t.field }
     let base = ui.Style {
-        text_trim: .Cap, pad: ui.Insets.xy(2.0, 0.0), radius: 6.0
+        text_trim: .Cap, pad: ui.Insets.xy(5.0, 0.0), radius: t.radius * 0.75
         font: font(t.font_sm, ui.FACE_REGULAR), color: .Some(ink(if spec.invalid { t.danger } else { t.foreground }))
         bg: .Some(ui.Color.clear())
         hover_bg: if spec.disabled { .None } else { .Some(ink(for_blend(t.default, ground))) }
@@ -158,15 +160,15 @@ priv fn segment<Msg: std.Storable>(
     let right = if rtl { previous } else { next }
     v.row_ix(index, ui.Box { w: .Hug, align: .Center }) { mut v =>
         let target = root.index(index).child("value")
-        let press = if index == 3 { SegmentEvent.Step { index, amount: 1 } } else { SegmentEvent.Focus { index, target } }
+        let press = if index == 3 { SegmentEvent.Step { index, amount: 1 } } else { SegmentEvent.Focus { index, target: ui.Id.none() } }
         if styles.disabled {
-            v.row("value", ui.Box { w: .Hug, h: .Fixed(24.0), align: .Center, style: styles.disabled_box }) { mut v =>
+            v.row("value", ui.Box { w: .Hug, h: .Fixed(22.0), align: .Center, style: styles.disabled_box }) { mut v =>
                 v.text("text", value, styles.disabled_text)
             }
             v.describe(field_flags(true, styles.invalid), name)
         } else {
             let shape = if active { styles.current } else { styles.normal }
-            v.button_box("value", value, .Hug, .Fixed(24.0), v.style(shape.with_focus_for(target)), send(move press))
+            v.button_box("value", value, .Hug, .Fixed(22.0), v.style(shape.with_focus_for(target)), send(move press))
             v.describe(field_flags(false, styles.invalid), name)
             v.on_key(.Up, ui.Mods {}, send(.Step { index, amount: 1 }))
             v.on_key(.Down, ui.Mods {}, send(.Step { index, amount: -1 }))
@@ -218,7 +220,7 @@ pub fn time_field<Msg: std.Storable>(mut v: ui.View<Msg>, key: str, state: hero.
     let hour = if twelve_hour { (h + 11) % 12 + 1 } else { h }
     let display = time.format(true)
     let last: u64 = if twelve_hour { 3 } else if seconds { 2 } else { 1 }
-    v.row(key, ui.Box { w: spec.width, h: .Fixed(control_height(spec.size)), align: .Center, gap: 1.0, style: v.style(input_style(t, spec)) }) { mut v =>
+    v.row(key, ui.Box { w: spec.width, h: .Fixed(control_height(spec.size)), align: .Center, gap: 2.0, style: v.style(input_style(t, spec)) }) { mut v =>
         segment(mut v, 0, if twelve_hour { "$hour" } else { display[0..2] }, "Hour", state.segment == .Hour, styles, last, 1, twelve_hour, seconds, send)
         v.text("colon", ":", styles.slash)
         segment(mut v, 1, display[3..5], "Minute", state.segment == .Minute, styles, 0, if seconds { 2 } else if twelve_hour { 3 } else { 0 }, twelve_hour, seconds, send)

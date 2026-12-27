@@ -31,15 +31,18 @@ pub struct Card {
     pub gap: f32 = 12.0
     /// Draw a semantic outline, enabled by default.
     pub bordered: bool = true
+    /// Clip child content to the card's rounded bounds, off by default so focus rings and shadows stay visible.
+    pub clip: bool = false
 }
 
 /// Compose a surface with named header, body and footer groups.
 pub fn card<Msg>(mut v: ui.View<Msg>, key: str, t: hero.theme.Theme, spec: Card, body: (mut ui.View<Msg>) -> ()) {
     let r = t.capped(t.radius * 3.0)
-    let style = if spec.level == .Default {
-        let base = elevated(t, t.surface, r, false)
-        ui.Style { border_w: if spec.bordered { base.border_w } else { 0.0 }, ..base }
+    let base = if spec.level == .Default {
+        let e = elevated(t, t.surface, r, false)
+        ui.Style { border_w: if spec.bordered { e.border_w } else { 0.0 }, ..e }
     } else { solid(surface_color(t, spec.level), r) }
+    let style = ui.Style { clip_children: spec.clip, ..base }
     v.col(key, ui.Box { w: spec.width, gap: spec.gap, pad: ui.Insets.all(spec.padding), style: v.style(style) }) { mut v => body(mut v) }
 }
 

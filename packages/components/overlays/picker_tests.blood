@@ -456,3 +456,184 @@ test "hover card persists across trigger bridge and panel, pins on click, and le
     assert h.scene.focused() == hero.scene.id("root/bar/next/action")
     assert !h.model.card.open
 }
+
+test "combo box chevron button does not overlap editable input and toggles open and closed" {
+    let h = picker_test(.Combo)
+    let .Some(field_r) = h.find("test/field/control/action") else { assert false
+        return }
+    let .Some(toggle_r) = h.find("test/field/control/icon/mark/toggle") else { assert false
+        return }
+    assert field_r.x + field_r.w <= toggle_r.x + 0.01
+    if h.scene.slab.shown.find(hero.scene.id("test/field/control/icon/mark/toggle")) is .Some(i) {
+        assert h.scene.slab.shown.style[i].focus_for == hero.scene.id("test/field/control/icon/mark/toggle")
+    } else { assert false }
+    assert h.click("test/field/control/icon/mark/toggle")
+    assert h.settle(240)
+    assert h.model.state.overlay.open
+    assert h.click("test/field/control/icon/mark/toggle")
+    assert h.settle(240)
+    assert !h.model.state.overlay.open
+    // Editable combo box field omits focus_for so U2 never paints an outer ring,
+    // and carries SELECTABLE as its closed combobox marker without touching IME value.
+    if h.scene.slab.shown.find(hero.scene.id("test/field/control/action")) is .Some(i) {
+        assert h.scene.slab.shown.style[i].focus_for.is_none()
+    } else { assert false }
+    let closed_flags = h.flags("test/field/control/action") ?? 0u8
+    assert closed_flags & ui.SELECTABLE != 0u8
+    assert closed_flags & ui.EXPANDED == 0u8
+    assert h.click("test/field/control/icon/mark/toggle")
+    assert h.settle(240)
+    let open_flags = h.flags("test/field/control/action") ?? 0u8
+    assert open_flags & ui.SELECTABLE != 0u8
+    assert open_flags & ui.EXPANDED != 0u8
+    assert h.click("test/field/control/icon/mark/toggle")
+    assert h.settle(240)
+}
+
+test "pointer-opened select and dropdown skip cmds.focus on open and dismiss" {
+    for kind in [PickerKind.Select, PickerKind.Dropdown] {
+        let h = picker_test(kind)
+        let trigger = "test/field/control/action"
+        assert h.click(trigger)
+        assert h.settle(240)
+        assert h.model.state.overlay.open
+        assert h.scene.focused() == hero.scene.id(trigger)
+        assert h.click(trigger)
+        assert h.settle(240)
+        assert !h.model.state.overlay.open
+        // Pointer open + Close skips cmds.focus (dismiss_quiet) while keeping trigger owner cleared.
+        assert h.click(trigger)
+        assert h.settle(240)
+        assert h.model.state.overlay.open
+        assert !h.model.state.opened_by_key
+        let quiet_cmds = ui.Cmds.new<PickerEvent>()
+        let _ = h.model.state.apply(.Close, mut quiet_cmds)
+        assert !h.model.state.overlay.open
+        assert h.model.state.opened_by_key
+        h.redraw()
+        // Keyboard Down still focuses the first row cleanly.
+        h.key(.Down)
+        assert h.settle(240)
+        assert h.model.state.overlay.open
+        assert h.model.state.opened_by_key
+        assert h.scene.focused() == hero.scene.id("test/place/panel/menu/rows/#0")
+    }
+}
+
+priv struct RtlAutocompleteTest {
+    state: PickerState
+    theme: hero.theme.Theme
+    disabled: bool = false
+    palette: bool = false
+}
+
+impl ui.App<PickerEvent> for RtlAutocompleteTest {
+    fn draw(s: RtlAutocompleteTest, mut v: ui.View<PickerEvent>) {
+        if s.palette {
+            command_palette(mut v, "cmd", s.state, s.theme, Picker { width: 320.0 }) { move m => move m }
+            return
+        }
+        v.col("rtl", ui.Box { w: .Fill, h: .Fill, style: v.style(ui.Style { direction: .RightToLeft }) }) { mut v =>
+            autocomplete(mut v, "auto", "Search", s.state, s.theme, Picker { anchor: .Some(ui.Rect.new(20.0, 20.0, 240.0, 36.0)), width: 240.0, disabled: s.disabled }) { move m => move m }
+        }
+    }
+    fn on(mut s: RtlAutocompleteTest, msg: PickerEvent, mut cmds: ui.Cmds<PickerEvent>) {
+        let _ = s.state.apply(msg, mut cmds)
+    }
+}
+
+test "autocomplete uses leading search icon, RTL alignment, disabled icon opacity and palette placeholder" {
+    let t = hero.theme.Theme.dark()
+    let model = RtlAutocompleteTest {
+        state: PickerState.new([Item { key: "a", label: "Ada" }])
+        theme: t.clone()
+        disabled: true
+    }
+    let h = hero.scene.Harness.open<RtlAutocompleteTest, PickerEvent>(move model, 320.0, 200.0, false)
+    h.redraw()
+    if h.scene.slab.shown.find(hero.scene.id("rtl/auto/field/control/action")) is .Some(i) {
+        let st = h.scene.slab.shown.style[i]
+        assert st.pad.left == 12.0 && st.pad.right == 36.0
+        assert st.text_align == .Some(.Right)
+        assert st.focus_for.is_none()
+        assert st.color == .Some(ink(t.field_placeholder))
+    } else { assert false }
+    if h.scene.slab.shown.find(hero.scene.id("rtl/auto/field/control/icon")) is .Some(i) {
+        assert (h.scene.slab.shown.style[i].opacity - t.disabled_opacity).abs() < 0.01
+    } else { assert false }
+    // Command palette query uses ink(t.field_placeholder) and omits focus_for (VA-13, CE-14).
+    let ps = PickerState.new([Item { key: "a", label: "Ada" }])
+    ps.overlay.open = true
+    let pm = RtlAutocompleteTest { state: move ps, theme: t.clone(), palette: true }
+    let ph = hero.scene.Harness.open<RtlAutocompleteTest, PickerEvent>(move pm, 400.0, 320.0, false)
+    ph.redraw()
+    if ph.scene.slab.shown.find(hero.scene.id("cmd/place/panel/search/query")) is .Some(i) {
+        let st = ph.scene.slab.shown.style[i]
+        assert st.focus_for.is_none()
+        assert st.color == .Some(ink(t.field_placeholder))
+    } else { assert false }
+}
+
+@derive(Copy)
+priv enum DialogTestMsg { OpenPop, OpenModal, Close }
+priv struct DialogTestModel {
+    pop: bool = false
+    modal: bool = false
+    theme: hero.theme.Theme
+}
+
+impl ui.App<DialogTestMsg> for DialogTestModel {
+    fn draw(s: DialogTestModel, mut v: ui.View<DialogTestMsg>) {
+        v.stack("root", ui.Box { h: .Fill }) { mut v =>
+            v.row("bar", ui.Box { gap: 8.0, pad: ui.Insets.all(20.0) }) { mut v =>
+                button(mut v, "open_pop", "Open popover", s.theme, Button {}, .OpenPop)
+                button(mut v, "open_modal", "Open modal", s.theme, Button {}, .OpenModal)
+            }
+            if s.pop {
+                popover(mut v, "pop", s.theme, Popover { anchor: ui.Rect.new(20.0, 20.0, 120.0, 36.0) }, .Close) { mut v =>
+                    text(mut v, "note", "Quick note", s.theme, Text {})
+                }
+            }
+            if s.modal {
+                modal(mut v, "dlg", "Edit", s.theme, Panel { width: 320.0 }, .Close) { mut v =>
+                    button(mut v, "cancel", "Cancel", s.theme, Button { variant: .Tertiary }, .Close)
+                    button(mut v, "save", "Save changes", s.theme, Button {}, .Close)
+                }
+            }
+        }
+    }
+    fn on(mut s: DialogTestModel, msg: DialogTestMsg, mut _cmds: ui.Cmds<DialogTestMsg>) {
+        match msg {
+            .OpenPop => s.pop = true
+            .OpenModal => s.modal = true
+            .Close => { s.pop = false; s.modal = false }
+        }
+    }
+}
+
+test "popover dismisses on Escape after Tab and modal Tab cycle stays inside overlay" {
+    let pop = hero.scene.Harness.open<DialogTestModel, DialogTestMsg>(DialogTestModel { theme: hero.theme.Theme.light() }, 400.0, 300.0, false)
+    pop.redraw()
+    assert pop.click("root/bar/open_pop/action")
+    assert pop.settle(240)
+    pop.key(.Tab)
+    let _ = pop.frame(16666667)
+    pop.key(.Escape)
+    assert pop.settle(240)
+    assert !pop.model.pop
+
+    let dlg = hero.scene.Harness.open<DialogTestModel, DialogTestMsg>(DialogTestModel { theme: hero.theme.Theme.light() }, 420.0, 320.0, false)
+    dlg.redraw()
+    assert dlg.click("root/bar/open_modal/action")
+    assert dlg.settle(240)
+    let backdrop = hero.scene.id("root/dlg/#0/backdrop")
+    let close = hero.scene.id("root/dlg/place/panel/title/close/action")
+    let cancel = hero.scene.id("root/dlg/place/panel/cancel/action")
+    let save = hero.scene.id("root/dlg/place/panel/save/action")
+    for _ in 0..8 {
+        dlg.key(.Tab)
+        let _ = dlg.frame(16666667)
+        let f = dlg.scene.focused()
+        assert f == backdrop || f == close || f == cancel || f == save
+    }
+}
