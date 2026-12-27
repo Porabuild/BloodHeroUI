@@ -8,6 +8,29 @@ priv fn demo_calendar(s: Model, mut v: ui.View<Msg>) {
     else { note(mut v, "choice", "No date selected", s.theme) }
 }
 
+priv fn demo_calendar_year_picker(s: Model, mut v: ui.View<Msg>) {
+    let t = s.theme
+    let spec = hero.CalendarYearPicker { current_year: .Some(s.today.date().year), disabled: s.disabled }
+    if is_tile(s) {
+        v.col("grid", center(6.0)) { mut v =>
+            hero.calendar_year_picker(mut v, "years", s.year_grid, .Some(s.nav.focused.date().year), t, spec) { e => .YearGrid { event: e } }
+            note(mut v, "choice", "Selected year ${s.nav.focused.date().year}", t)
+        }
+        return
+    }
+    v.row("pair", line(28.0)) { mut v =>
+        v.col("grid", center(6.0)) { mut v =>
+            hero.calendar_year_picker(mut v, "years", s.year_grid, .Some(s.nav.focused.date().year), t, spec) { e => .YearGrid { event: e } }
+            note(mut v, "choice", "Year ${s.nav.focused.date().year}", t)
+        }
+        v.col("integrated", center(6.0)) { mut v =>
+            let cal_spec = hero.Calendar { today: .Some(s.today), disabled: s.disabled }
+            hero.calendar_with_year_picker(mut v, "calendar", s.nav, s.selected_day, s.years, t, cal_spec, spec, { e => .SelectDate(e) }, { e => .YearPicker { event: e } })
+            note(mut v, "hint", "Click month heading to pick a year", t)
+        }
+    }
+}
+
 priv fn demo_range_calendar(s: Model, mut v: ui.View<Msg>) {
     hero.range_calendar(mut v, "calendar", s.nav, s.range, s.theme, hero.Calendar { today: .Some(s.today), disabled: s.disabled }) { e => .SelectRange(e) }
     if !is_tile(s) {

@@ -159,6 +159,45 @@ pub fn main() -> u8 {
 }
 ```
 
+### EmptyState
+
+Centered placeholder for empty lists, searches and views with optional action slots.
+
+Source in packages/components/display/status.blood
+
+```blood
+namespace sample_empty_state
+
+@derive(Copy)
+priv enum Msg { Act }
+priv struct Model {
+    theme: hero.theme.Theme
+}
+
+priv fn draw(s: Model, mut v: ui.View<Msg>) {
+    let t = s.theme
+    hero.page(mut v, "page", t) { mut v =>
+        v.col("sample", ui.Box { w: .Fixed(360.0), gap: 12.0, align: .Center }) { mut v =>
+            hero.empty_state(mut v, "empty", t, hero.EmptyState { title: "No results", description: "Try adjusting your filters.", icon: .Some(.Inbox) }) { mut v =>
+                hero.button(mut v, "action", "Continue", t, hero.Button {}, Msg.Act)
+            }
+        }
+    }
+}
+
+priv fn on(mut _s: Model, move msg: Msg, mut _cmds: ui.Cmds<Msg>) {
+    let _ = msg
+}
+
+/// Open this example.
+pub fn main() -> u8 {
+    provide { ui.WindowHost } {
+        let model = Model { theme: hero.theme.Theme.skin(.Dark, .BloodRed) }
+        ui.app.run("BloodHeroUI", 560.0, 480.0, move model, draw, on)
+    }
+}
+```
+
 ### HeroIcon
 
 Emit a square Lucide glyph.
@@ -776,7 +815,7 @@ pub fn main() -> u8 {
 
 ### Disclosure
 
-Toggle an accessible body with a spring-sized viewport.
+Toggle an accessible body with a pill trigger matching HeroUI 3.2.9 and a spring-sized viewport.
 
 Source in packages/components/buttons/disclosure.blood
 
@@ -803,6 +842,46 @@ priv fn draw(s: Model, mut v: ui.View<Msg>) {
 
 priv fn on(mut s: Model, move msg: Msg, mut _cmds: ui.Cmds<Msg>) {
     match msg { .Act => s.on = !s.on }
+}
+
+/// Open this example.
+pub fn main() -> u8 {
+    provide { ui.WindowHost } {
+        let model = Model { theme: hero.theme.Theme.skin(.Dark, .BloodRed) }
+        ui.app.run("BloodHeroUI", 560.0, 480.0, move model, draw, on)
+    }
+}
+```
+
+### DisclosureGroup
+
+Coordinated group of disclosures matching HeroUI 3.2.9 DisclosureGroup.
+
+Source in packages/components/buttons/disclosure.blood
+
+```blood
+namespace sample_disclosure_group
+
+@derive(Copy)
+priv enum Msg { Toggle { event: hero.DisclosureGroupEvent } }
+priv struct Model {
+    theme: hero.theme.Theme
+    items: Vec<hero.Item> = [hero.Item { key: "photos", label: "Photos", detail: "Your library" }, hero.Item { key: "music", label: "Music", detail: "Your playlists" }]
+    expanded: hero.core.SelectedKeys = hero.core.SelectedKeys.new()
+}
+
+priv fn draw(s: Model, mut v: ui.View<Msg>) {
+    let t = s.theme
+    hero.page(mut v, "page", t) { mut v =>
+        v.col("sample", ui.Box { w: .Fixed(360.0), gap: 12.0, align: .Center }) { mut v =>
+            hero.disclosure_group(mut v, "options", s.items.view_of(), s.expanded, t, hero.DisclosureGroup {}) { e => .Toggle(e) }
+        }
+    }
+}
+
+priv fn on(mut s: Model, move msg: Msg, mut cmds: ui.Cmds<Msg>) {
+    let group = hero.DisclosureGroup {}
+    match msg { .Toggle(e) => { let _ = group.apply(s.items.view_of(), mut s.expanded, e, mut cmds) } }
 }
 
 /// Open this example.
@@ -1033,6 +1112,46 @@ priv fn draw(s: Model, mut v: ui.View<Msg>) {
 
 priv fn on(mut s: Model, move msg: Msg, mut _cmds: ui.Cmds<Msg>) {
     match msg { .Act => s.on = !s.on }
+}
+
+/// Open this example.
+pub fn main() -> u8 {
+    provide { ui.WindowHost } {
+        let model = Model { theme: hero.theme.Theme.skin(.Dark, .BloodRed) }
+        ui.app.run("BloodHeroUI", 560.0, 480.0, move model, draw, on)
+    }
+}
+```
+
+### ToggleButtonGroup
+
+Coordinated single- or multiple-selection toggle button group matching HeroUI 3.2.9 ToggleButtonGroup.
+
+Source in packages/components/buttons/actions.blood
+
+```blood
+namespace sample_toggle_button_group
+
+@derive(Copy)
+priv enum Msg { Toggle { event: hero.ToggleGroupEvent } }
+priv struct Model {
+    theme: hero.theme.Theme
+    items: Vec<hero.Item> = [hero.Item { key: "photos", label: "Photos", detail: "Your library" }, hero.Item { key: "music", label: "Music", detail: "Your playlists" }]
+    selected: hero.core.SelectedKeys = hero.core.SelectedKeys.new()
+}
+
+priv fn draw(s: Model, mut v: ui.View<Msg>) {
+    let t = s.theme
+    hero.page(mut v, "page", t) { mut v =>
+        v.col("sample", ui.Box { w: .Fixed(360.0), gap: 12.0, align: .Center }) { mut v =>
+            hero.toggle_button_group(mut v, "format", s.items.view_of(), s.selected, t, hero.ToggleButtonGroup {}) { e => .Toggle(e) }
+        }
+    }
+}
+
+priv fn on(mut s: Model, move msg: Msg, mut cmds: ui.Cmds<Msg>) {
+    let group = hero.ToggleButtonGroup {}
+    match msg { .Toggle(e) => { let _ = group.apply(s.items.view_of(), mut s.selected, e, mut cmds) } }
 }
 
 /// Open this example.
@@ -1728,6 +1847,45 @@ priv fn draw(s: Model, mut v: ui.View<Msg>) {
 
 priv fn on(mut s: Model, move msg: Msg, mut _cmds: ui.Cmds<Msg>) {
     match msg { .Act => s.on = !s.on }
+}
+
+/// Open this example.
+pub fn main() -> u8 {
+    provide { ui.WindowHost } {
+        let model = Model { theme: hero.theme.Theme.skin(.Dark, .BloodRed) }
+        ui.app.run("BloodHeroUI", 560.0, 480.0, move model, draw, on)
+    }
+}
+```
+
+### SwitchGroup
+
+Controlled group of switches keyed by stable item IDs, matching HeroUI 3.2.9 SwitchGroup.
+
+Source in packages/components/forms/choice.blood
+
+```blood
+namespace sample_switch_group
+
+@derive(Copy)
+priv enum Msg { Pick { index: u64 } }
+priv struct Model {
+    theme: hero.theme.Theme
+    items: Vec<hero.Item> = [hero.Item { key: "photos", label: "Photos", detail: "Your library" }, hero.Item { key: "music", label: "Music", detail: "Your playlists" }]
+    selected: hero.core.SelectedKeys = hero.core.SelectedKeys.new()
+}
+
+priv fn draw(s: Model, mut v: ui.View<Msg>) {
+    let t = s.theme
+    hero.page(mut v, "page", t) { mut v =>
+        v.col("sample", ui.Box { w: .Fixed(360.0), gap: 12.0, align: .Center }) { mut v =>
+            hero.switch_group(mut v, "options", s.items.view_of(), s.selected, t, hero.SwitchGroup {}) { i => .Pick(i) }
+        }
+    }
+}
+
+priv fn on(mut s: Model, move msg: Msg, mut _cmds: ui.Cmds<Msg>) {
+    match msg { .Pick(i) => { let _ = s.selected.activate(s.items[i].key, .Multiple, .Toggle, false) } }
 }
 
 /// Open this example.
@@ -2555,6 +2713,49 @@ pub fn main() -> u8 {
 }
 ```
 
+### CalendarYearPicker
+
+Standalone three-column scrollable year selector matching HeroUI 3.2.9 CalendarYearPicker.
+
+Source in packages/components/dates/calendar.blood
+
+```blood
+namespace sample_calendar_year_picker
+
+@derive(Copy)
+priv enum Msg { Year { event: hero.YearPickerEvent } }
+priv struct Model {
+    theme: hero.theme.Theme
+    years: hero.core.YearPickerState = hero.core.YearPickerState { open: true, focused: 2026 }
+    selected: i32 = 2026
+}
+
+priv fn draw(s: Model, mut v: ui.View<Msg>) {
+    let t = s.theme
+    hero.page(mut v, "page", t) { mut v =>
+        v.col("sample", ui.Box { w: .Fixed(360.0), gap: 12.0, align: .Center }) { mut v =>
+            hero.calendar_year_picker(mut v, "years", s.years, .Some(s.selected), t, hero.CalendarYearPicker { current_year: .Some(2026) }) { e => .Year(e) }
+        }
+    }
+}
+
+priv fn on(mut s: Model, move msg: Msg, mut cmds: ui.Cmds<Msg>) {
+    match msg {
+        .Year(e) => {
+            if hero.year_picker_change(mut s.years, e, mut cmds) is .Some(year) { s.selected = year }
+        }
+    }
+}
+
+/// Open this example.
+pub fn main() -> u8 {
+    provide { ui.WindowHost } {
+        let model = Model { theme: hero.theme.Theme.skin(.Dark, .BloodRed) }
+        ui.app.run("BloodHeroUI", 560.0, 480.0, move model, draw, on)
+    }
+}
+```
+
 ### DateField
 
 Editable month, day and year with keyboard navigation and validated paste.
@@ -2900,6 +3101,25 @@ pub enum CalendarEvent {
     Focus { day: hero.core.DateValue, target: ui.Id }
     /// Choose a day with a pointer, Enter, Space or an accessibility action.
     Choose { day: hero.core.DateValue }
+}
+```
+
+### hero.CalendarYearPicker
+
+Configuration for standalone and embedded three-column year pickers.
+
+```text
+pub struct CalendarYearPicker {
+    /// Current calendar year in the caller's timezone, highlighted when unselected. Absent by default.
+    pub current_year: Option<i32> = .None
+    /// Width in logical points. Default 252 matches HeroUI 3.2.9 w-63 calendar width.
+    pub width: f32 = 252.0
+    /// Visible viewport height in logical points. Default 208 matches a five-week day grid.
+    pub height: f32 = 208.0
+    /// Disable all year selection and navigation, off by default.
+    pub disabled: bool = false
+    /// Display only the allowed bounds instead of dimming out-of-range years. Off by default.
+    pub clip_to_bounds: bool = false
 }
 ```
 
@@ -3282,9 +3502,9 @@ Configuration for an independently controlled disclosure.
 pub struct Disclosure {
     /// Expanded content viewport, default 64 points.
     pub height: f32 = 64.0
-    /// Trigger height, default 44 points.
+    /// Trigger height, default 44 points (standalone pill disclosure defaults to 36 points unless overridden).
     pub trigger_height: f32 = 44.0
-    /// Use a transparent accordion container on a page, disabled by default.
+    /// Use a transparent accordion container on a page, or opt a standalone disclosure out of pill fill. Default false.
     pub plain: bool = false
     /// Disable activation, off by default.
     pub disabled: bool = false
@@ -3295,12 +3515,79 @@ pub struct Disclosure {
 }
 ```
 
+### hero.DisclosureGroup
+
+Configuration for a coordinated group of disclosures.
+
+```text
+pub struct DisclosureGroup {
+    /// Allow more than one panel to remain open simultaneously. Default false (single expansion).
+    pub allows_multiple_expanded: bool = false
+    /// Disable all triggers in the group. Default false.
+    pub disabled: bool = false
+    /// Render separators between adjacent rows. Default true.
+    pub separators: bool = true
+    /// Use a transparent container matching HeroUI DisclosureGroup, or false for a raised surface card. Default true.
+    pub plain: bool = true
+    /// Trigger height in points, default 44.0.
+    pub trigger_height: f32 = 44.0
+    /// Optional container width hint in points for detail wrapping. Zero uses a conservative viewport estimate.
+    pub width: f32 = 0.0
+    /// Expanded content viewport height when fixed_height is true. Default 64.0.
+    pub height: f32 = 64.0
+    /// Force height instead of auto-fitting wrapped detail text. Default false.
+    pub fixed_height: bool = false
+}
+```
+
+### hero.DisclosureGroup.apply
+
+Apply a toggle or roving-focus event against selected keys.
+
+```text
+pub fn DisclosureGroup.apply<Msg>( g: DisclosureGroup, items: [Item], mut expanded: hero.core.SelectedKeys, event: DisclosureGroupEvent, mut cmds: ui.Cmds<Msg>, ) -> bool
+```
+
+### hero.DisclosureGroupEvent
+
+Input event emitted by a disclosure group.
+
+```text
+pub enum DisclosureGroupEvent {
+    /// Expand or collapse the item at index.
+    Toggle { index: u64 }
+    /// Move keyboard focus to another enabled disclosure trigger without toggling it.
+    Focus { nav: Navigation }
+}
+```
+
 ### hero.DrawerSide
 
 Edges from which a drawer can appear.
 
 ```text
 pub enum DrawerSide { Left, Right, Top, Bottom }
+```
+
+### hero.EmptyState
+
+Centered empty-state placeholder content and optional visual.
+
+```text
+pub struct EmptyState {
+    /// Short heading. Empty omits the title line.
+    pub title: str = ""
+    /// Supporting muted copy. Empty omits the description line.
+    pub description: str = ""
+    /// Optional Lucide glyph centered above the copy.
+    pub icon: Option<hero.theme.IconName> = .None
+    /// Optional surface container. Default Transparent matches HeroUI 3.2.9 `.empty-state`.
+    pub surface: Surface = .Transparent
+    /// Width constraint, default fill parent.
+    pub width: ui.Sizing = .Fill
+    /// Content inset in points, default 8.0 (`p-2`). Boxed surfaces default to 24.0 when left at 8.0.
+    pub padding: f32 = 8.0
+}
 ```
 
 ### hero.Heading
@@ -3761,6 +4048,8 @@ pub struct Progress {
     pub color: hero.core.Color = .Accent
     /// Show a percentage beside the label, enabled by default.
     pub show_value: bool = true
+    /// Dim the indicator and mark it disabled for assistive technology. Default false.
+    pub disabled: bool = false
 }
 ```
 
@@ -3780,6 +4069,8 @@ pub struct ProgressCircle {
     pub show_value: bool = false
     /// Render a spinning 25% arc instead of determinate progress, disabled by default.
     pub indeterminate: bool = false
+    /// Dim the indicator and mark it disabled for assistive technology. Default false.
+    pub disabled: bool = false
 }
 ```
 
@@ -3837,6 +4128,25 @@ Semantic surface level.
 
 ```text
 pub enum Surface { Default, Secondary, Tertiary, Transparent }
+```
+
+### hero.SwitchGroup
+
+Layout, labeling and validation options for a group of switches.
+
+```text
+pub struct SwitchGroup {
+    /// Accessible group label. Empty omits the header label.
+    pub label: str = ""
+    /// Optional supporting description rendered under the label. Empty by default.
+    pub description: str = ""
+    /// Optional validation error message. Non-empty forces invalid state across the group.
+    pub error: str = ""
+    /// Axis for child switches, default Vertical.
+    pub orientation: hero.core.Orientation = .Vertical
+    /// Shared switch presentation (color, size, disabled, invalid, preview, compact).
+    pub choice: Choice = Choice {}
+}
 ```
 
 ### hero.TableColumn
@@ -3988,6 +4298,60 @@ pub struct Toast {
 }
 ```
 
+### hero.ToggleButtonGroup
+
+Selection mode and layout for a coordinated group of toggle buttons.
+
+```text
+pub struct ToggleButtonGroup {
+    /// Single or multiple selection cardinality. Default Multiple.
+    pub selection_mode: hero.core.SelectionMode = .Multiple
+    /// Require at least one selected button when true. Default false.
+    pub required: bool = false
+    /// Axis along which buttons are arranged. Default Horizontal.
+    pub orientation: hero.core.Orientation = .Horizontal
+    /// Separate buttons with gaps and full radii instead of attaching them. Default false.
+    pub detached: bool = false
+    /// Show subtle dividers between adjacent attached buttons. Default true.
+    pub separators: bool = true
+    /// Stretch the group to fill its container, giving each button equal width. Default false.
+    pub full_width: bool = false
+    /// Button surface variant (.Tertiary or .Ghost). Default Tertiary.
+    pub variant: hero.core.Variant = .Tertiary
+    /// Semantic tint for selected buttons. Default Accent.
+    pub color: hero.core.Color = .Accent
+    /// Control density, default Md.
+    pub size: hero.core.Size = .Md
+    /// Corner treatment for outer or detached edges, default Full.
+    pub radius: hero.core.Radius = .Full
+    /// Disable every button in the group. Default false.
+    pub disabled: bool = false
+    /// Render square icon-only buttons using each item's label as its accessible name. Default false.
+    pub icon_only: bool = false
+}
+```
+
+### hero.ToggleButtonGroup.apply
+
+Apply a toggle or roving-focus event against selected keys.
+
+```text
+pub fn ToggleButtonGroup.apply<Msg>( g: ToggleButtonGroup, items: [Item], mut selected: hero.core.SelectedKeys, event: ToggleGroupEvent, mut cmds: ui.Cmds<Msg>, ) -> bool
+```
+
+### hero.ToggleGroupEvent
+
+Input event emitted by a toggle button group.
+
+```text
+pub enum ToggleGroupEvent {
+    /// Toggle selection of the item at index.
+    Toggle { index: u64 }
+    /// Move keyboard focus to another enabled button without toggling it.
+    Focus { nav: Navigation }
+}
+```
+
 ### hero.Typography
 
 A typography group.
@@ -4004,6 +4368,25 @@ pub struct Typography {
     pub detail: str = ""
     /// Monospaced expression, omitted by default.
     pub expression: str = ""
+}
+```
+
+### hero.YearPickerEvent
+
+Year picker interaction routed to the owning application.
+
+```text
+pub enum YearPickerEvent {
+    /// Toggle an embedded year grid open or closed, moving focus to the grid or back to the trigger.
+    Toggle { trigger: ui.Id, grid: ui.Id, clip_to_bounds: bool = false, viewport_height: f32 = 208.0 }
+    /// Close the year picker and restore keyboard focus to the trigger.
+    Close { trigger: ui.Id }
+    /// Move roving focus and reveal offset within the year grid.
+    Focus { year: i32, target: ui.Id, offset: f32 }
+    /// Scroll the year grid vertically in logical points.
+    Scroll { offset: f32 }
+    /// Commit a year choice, closing an embedded picker and restoring focus to the trigger.
+    Choose { year: i32, trigger: ui.Id }
 }
 ```
 
@@ -4109,6 +4492,22 @@ Apply navigation or selection and return the day on activation.
 
 ```text
 pub fn calendar_change<Msg>(mut nav: hero.core.CalendarNavState, event: CalendarEvent, mut cmds: ui.Cmds<Msg>) -> Option<hero.core.DateValue>
+```
+
+### hero.calendar_with_year_picker
+
+Single-date calendar with a toggleable HeroUI 3.2.9 year-picker header trigger.
+
+```text
+pub fn calendar_with_year_picker<Msg: std.Storable>( mut v: ui.View<Msg>, key: str, nav: hero.core.CalendarNavState, selected: Option<hero.core.DateValue>, years: hero.core.YearPickerState, t: hero.theme.Theme, spec: Calendar, year_spec: CalendarYearPicker, send_day: (CalendarEvent) -> Msg, send_year: (YearPickerEvent) -> Msg )
+```
+
+### hero.calendar_year_picker
+
+Standalone three-column scrollable year selector matching HeroUI 3.2.9 CalendarYearPicker.
+
+```text
+pub fn calendar_year_picker<Msg: std.Storable>( mut v: ui.View<Msg>, key: str, state: hero.core.YearPickerState, selected_year: Option<i32>, t: hero.theme.Theme, spec: CalendarYearPicker, send: (YearPickerEvent) -> Msg )
 ```
 
 ### hero.capture.Error
@@ -4457,6 +4856,14 @@ Move the focus, keeping it stable at unsupported or disabled boundaries.
 
 ```text
 pub fn CalendarNavState.navigate(mut s: CalendarNavState, action: CalendarMove) -> bool
+```
+
+### hero.core.CalendarNavState.set_year
+
+Jump calendar focus to a target year while preserving month/day when valid.
+
+```text
+pub fn CalendarNavState.set_year(mut s: CalendarNavState, year: i32) -> bool
 ```
 
 ### hero.core.Color
@@ -5358,6 +5765,83 @@ Visual hierarchy for actions.
 pub enum Variant { Primary, Secondary, Tertiary, Outline, Ghost, Danger, DangerSoft }
 ```
 
+### hero.core.YearPickerMove
+
+Keyboard navigation actions for a three-column year picker grid.
+
+```text
+pub enum YearPickerMove { Left, Right, Up, Down, Home, End, PageUp, PageDown }
+```
+
+### hero.core.YearPickerState
+
+State and roving focus for a toggleable three-column year selector.
+
+```text
+pub struct YearPickerState {
+    /// Whether an embedded year grid is currently open. Closed by default.
+    pub open: bool = false
+    /// Year targeted by keyboard navigation and roving focus.
+    pub focused: i32 = 2026
+    /// Lowest displayed year (inclusive, clamped to 1..=9999). Default 1900 matches HeroUI 3.2.9.
+    pub min_year: i32 = 1900
+    /// Highest displayed year (inclusive, clamped to 1..=9999). Default 2099 matches HeroUI 3.2.9.
+    pub max_year: i32 = 2099
+    /// Optional inclusive date limits used to disable out-of-range years.
+    pub bounds: Option<DateRange> = .None
+    /// Vertical scroll offset in logical points.
+    pub offset: f32 = 0.0
+}
+```
+
+### hero.core.YearPickerState.allowed_span
+
+Clamped inclusive enabled year range after intersecting with optional date bounds.
+
+```text
+pub fn YearPickerState.allowed_span(s: YearPickerState) -> Option<(i32, i32)>
+```
+
+### hero.core.YearPickerState.from_nav
+
+Initialize year picker state from an existing calendar navigation state.
+
+```text
+pub fn YearPickerState.from_nav(nav: CalendarNavState) -> YearPickerState
+```
+
+### hero.core.YearPickerState.navigate
+
+Move roving focus inside a three-column year grid, clamping to enabled bounds.
+
+```text
+pub fn YearPickerState.navigate(mut s: YearPickerState, action: YearPickerMove, page_years: i32) -> bool
+```
+
+### hero.core.YearPickerState.span
+
+Clamped inclusive displayed year range within Gregorian years 1..=9999.
+
+```text
+pub fn YearPickerState.span(s: YearPickerState) -> (i32, i32)
+```
+
+### hero.core.YearPickerState.year_allowed
+
+True when a year lies within both the displayed span and optional date bounds.
+
+```text
+pub fn YearPickerState.year_allowed(s: YearPickerState, year: i32) -> bool
+```
+
+### hero.core.YearPickerState.year_count
+
+Number of years in the displayed span.
+
+```text
+pub fn YearPickerState.year_count(s: YearPickerState) -> u64
+```
+
 ### hero.core.add_days
 
 Shift by signed days.
@@ -5380,6 +5864,14 @@ Shift by signed years.
 
 ```text
 pub fn add_years(d: DateValue, delta: i64) -> Option<DateValue>
+```
+
+### hero.core.clamp_date_to_year
+
+Move a civil date to another year, clamping leap days and optional inclusive bounds.
+
+```text
+pub fn clamp_date_to_year(d: DateValue, year: i32, bounds: Option<DateRange>) -> Option<DateValue>
 ```
 
 ### hero.core.contrast
@@ -5528,10 +6020,18 @@ pub fn description<Msg>(mut v: ui.View<Msg>, key: str, value: str, t: hero.theme
 
 ### hero.disclosure
 
-Toggle an accessible body with a spring-sized viewport.
+Toggle an accessible body with a pill trigger matching HeroUI 3.2.9 and a spring-sized viewport.
 
 ```text
 pub fn disclosure<Msg>(mut v: ui.View<Msg>, key: str, title: str, expanded: bool, t: hero.theme.Theme, spec: Disclosure, move toggle: Msg, body: (mut ui.View<Msg>) -> ())
+```
+
+### hero.disclosure_group
+
+Coordinated group of disclosures matching HeroUI 3.2.9 DisclosureGroup.
+
+```text
+pub fn disclosure_group<Msg: std.Storable>( mut v: ui.View<Msg>, key: str, items: [Item], expanded: hero.core.SelectedKeys, t: hero.theme.Theme, spec: DisclosureGroup, send: (DisclosureGroupEvent) -> Msg, )
 ```
 
 ### hero.drawer
@@ -5564,6 +6064,14 @@ Apply a clock-field edit.
 
 ```text
 pub fn edit_time<Msg>(mut state: hero.core.TimeFieldState, event: SegmentEvent, mut cmds: ui.Cmds<Msg>)
+```
+
+### hero.empty_state
+
+Centered placeholder for empty lists, searches and views with optional action slots.
+
+```text
+pub fn empty_state<Msg>(mut v: ui.View<Msg>, key: str, t: hero.theme.Theme, spec: EmptyState, actions: (mut ui.View<Msg>) -> ())
 ```
 
 ### hero.field
@@ -5630,6 +6138,14 @@ Emit a square Lucide glyph.
 pub fn hero_icon<Msg>(mut v: ui.View<Msg>, key: str, name: hero.theme.IconName, size: f32, tint: hero.core.RgbaColor, label: str)
 ```
 
+### hero.hero_icon_rotated
+
+Emit a square Lucide glyph rotated clockwise by degrees around its center.
+
+```text
+pub fn hero_icon_rotated<Msg>(mut v: ui.View<Msg>, key: str, name: hero.theme.IconName, size: f32, tint: hero.core.RgbaColor, degrees: f32, label: str)
+```
+
 ### hero.hover_card
 
 Nonblocking rich preview.
@@ -5692,6 +6208,14 @@ A code entry backed by one real text field for paste, selection and keyboard foc
 
 ```text
 pub fn input_otp<Msg>(mut v: ui.View<Msg>, key: str, value: str, digits: u64, t: hero.theme.Theme, spec: Input, send: (move str) -> Msg)
+```
+
+### hero.input_otp_grouped
+
+A code entry with optional group separators matching HeroUI 3.2.9 (`0` disables separators).
+
+```text
+pub fn input_otp_grouped<Msg>(mut v: ui.View<Msg>, key: str, value: str, digits: u64, group_size: u64, t: hero.theme.Theme, spec: Input, send: (move str) -> Msg)
 ```
 
 ### hero.kbd
@@ -5790,6 +6314,14 @@ Draw Lucide into an existing canvas without a texture, a font or a per-frame SVG
 pub fn paint_icon(mut ctx: ui.canvas.Ctx, name: hero.theme.IconName, size: f32, tint: hero.core.RgbaColor)
 ```
 
+### hero.paint_icon_rotated
+
+Draw Lucide rotated clockwise around its center in canvas coordinates without heap allocations.
+
+```text
+pub fn paint_icon_rotated(mut ctx: ui.canvas.Ctx, name: hero.theme.IconName, size: f32, tint: hero.core.RgbaColor, degrees: f32)
+```
+
 ### hero.popover
 
 Place a floating panel as the last child of the viewport stack.
@@ -5836,6 +6368,14 @@ Inclusive two-endpoint calendar.
 
 ```text
 pub fn range_calendar<Msg: std.Storable>(mut v: ui.View<Msg>, key: str, nav: hero.core.CalendarNavState, state: hero.core.DateRangePickerState, t: hero.theme.Theme, spec: Calendar, send: (CalendarEvent) -> Msg)
+```
+
+### hero.range_calendar_with_year_picker
+
+Range calendar with a toggleable HeroUI 3.2.9 year-picker header trigger.
+
+```text
+pub fn range_calendar_with_year_picker<Msg: std.Storable>( mut v: ui.View<Msg>, key: str, nav: hero.core.CalendarNavState, state: hero.core.DateRangePickerState, years: hero.core.YearPickerState, t: hero.theme.Theme, spec: Calendar, year_spec: CalendarYearPicker, send_day: (CalendarEvent) -> Msg, send_year: (YearPickerEvent) -> Msg )
 ```
 
 ### hero.raster_icon
@@ -6045,6 +6585,14 @@ Controlled switch.
 
 ```text
 pub fn switch<Msg>(mut v: ui.View<Msg>, key: str, label: str, checked: bool, t: hero.theme.Theme, spec: Choice, move change: Msg)
+```
+
+### hero.switch_group
+
+Controlled group of switches keyed by stable item IDs, matching HeroUI 3.2.9 SwitchGroup.
+
+```text
+pub fn switch_group<Msg>(mut v: ui.View<Msg>, key: str, items: [Item], selected: hero.core.SelectedKeys, t: hero.theme.Theme, spec: SwitchGroup, send: (u64) -> Msg)
 ```
 
 ### hero.table
@@ -7289,6 +7837,14 @@ Pressable state with native selection semantics and a semantic tint.
 pub fn toggle_button<Msg>(mut v: ui.View<Msg>, key: str, label: str, selected: bool, t: hero.theme.Theme, spec: Button, move toggle: Msg)
 ```
 
+### hero.toggle_button_group
+
+Coordinated single- or multiple-selection toggle button group matching HeroUI 3.2.9 ToggleButtonGroup.
+
+```text
+pub fn toggle_button_group<Msg: std.Storable>( mut v: ui.View<Msg>, key: str, items: [Item], selected: hero.core.SelectedKeys, t: hero.theme.Theme, spec: ToggleButtonGroup, send: (ToggleGroupEvent) -> Msg, )
+```
+
 ### hero.toolbar
 
 A labelled toolbar region for related commands.
@@ -7319,4 +7875,20 @@ The seven-slot Blood palette.
 
 ```text
 pub fn ui_theme(t: hero.theme.Theme) -> ui.Theme
+```
+
+### hero.year_cell_id
+
+Compute the stable row-major ui.Id for a year cell inside a year grid.
+
+```text
+pub fn year_cell_id(grid: ui.Id, state: hero.core.YearPickerState, year: i32, clip_to_bounds: bool) -> ui.Id
+```
+
+### hero.year_picker_change
+
+Apply a year picker event and return the chosen year on activation.
+
+```text
+pub fn year_picker_change<Msg>(mut state: hero.core.YearPickerState, event: YearPickerEvent, mut cmds: ui.Cmds<Msg>) -> Option<i32>
 ```

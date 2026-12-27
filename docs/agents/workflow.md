@@ -10,8 +10,8 @@ Components live in `hero`. Use `hero.core` for data and math, `hero.theme` for t
 - For dates, filtering or color math, add seeded property cases and run `python3 scripts/fuzz.py --cases 512`. The native guard and VM tape provider are separate compiler modes.
 - For a dependency change, run `python3 scripts/check_consumer.py` to install each tier from Git into an unrelated directory. Add `--published` to verify the remote tag after release.
 - For public APIs, document the declaration, fields and defaults. Update `scripts/snippets.py` and `docs/catalog.json` if the call shape changes. Regenerate with `python3 scripts/docs.py` and run `python3 scripts/docs.py --check --link`.
-- For tokens, edit `scripts/theme_tokens.py` and regenerate. For icons, regenerate from `assets/lucide` with `scripts/sync_lucide.py`. Preserve notices and verify both generators with `--check`.
-- For the gallery, edit its demos and update `scripts/scenes.py` before regenerating. Check the entire binary registry against the declared scenes.
+- For tokens, edit `scripts/theme_tokens.py` and regenerate. For icons, regenerate from `assets/lucide` with `scripts/sync_lucide.py`. Use `hero.hero_icon_rotated` or `hero.paint_icon_rotated` when rotating glyphs because Blood 0.0.23 disables node rotation on GPU backends (`rotation_supported = false`). Preserve notices and verify both generators with `--check`.
+- For the gallery, edit its demos and update `scripts/scenes.py` before regenerating (currently 74 components and 192 scenes). Check the entire binary registry against the declared scenes.
 - Before a release, run the workspace guard, lint, check, native builds and Wasm verification. Archive measurements from each actual host. Review [the platform notes](../platforms.md).
 
 The web documentation consumes the compiler-derived catalog. Use `python3 scripts/stage_site.py --site ../porabuild-website --docs` to refresh the raw text endpoints, manifest, program sources, checksums and catalog. Keep real screenshots distinct from reference captures.

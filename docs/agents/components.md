@@ -18,6 +18,14 @@ Use semantic `hero.core.Color` roles and convert `hero.core.RgbaColor` through `
 
 Use a scoped `v.spring` for shared numerical state or `v.spring_size()` on a fixed-size viewport. Avoid driving the same property through two simultaneous transitions. Indeterminate strokes are the only intentional permanent wake source. Check reduced motion and verify unmounting removes those wakeups.
 
+## New and updated HeroUI 3.2.9 controls
+
+- **Grouped controls**: `hero.toggle_button_group` (`hero.ToggleButtonGroup`, `hero.ToggleGroupEvent`) supports attached/detached layout, horizontal/vertical axes, separators, `icon_only`, and roving arrow/Home/End focus. `hero.disclosure_group` (`hero.DisclosureGroup`, `hero.DisclosureGroupEvent`) coordinates single or multiple expanded panels with Up/Down/Home/End focus. `hero.switch_group` (`hero.SwitchGroup`) arranges switches vertically or horizontally with label, description, error and `hero.INVALID` propagation.
+- **Empty states and year selection**: `hero.empty_state` (`hero.EmptyState`) renders centered optional icon, title, description and action slots (transparent by default; `.Default`/`.Secondary`/`.Tertiary` use boxed 24pt padding). `hero.calendar_year_picker` (`hero.CalendarYearPicker`, `hero.YearPickerEvent`, `hero.year_picker_change`) provides a virtualized 3-column grid (1900–2099 default). `hero.calendar_with_year_picker` and `hero.range_calendar_with_year_picker` add a spring-animated header toggle to `hero.calendar` and `hero.range_calendar`.
+- **OTP, disclosure and progress**: `hero.input_otp` defaults to `000 - 000` grouping for 6-digit codes; use `hero.input_otp_grouped` to pick an explicit group size (`0` disables separators). Standalone `hero.disclosure` defaults to a 36pt capsule pill trigger (`plain: true` opts out); `hero.accordion` stays borderless/transparent. `disabled` on `hero.Progress` and `hero.ProgressCircle` dims and marks `hero.progress_bar`, `hero.meter` and `hero.progress_circle` disabled for assistive technology.
+- **Icon rotation**: Blood 0.0.23's GPU slab (`slab.blood:1290`) disables node rotation (`rotation_supported = false`). Use `hero.hero_icon_rotated` or `hero.paint_icon_rotated` for clockwise vector rotation around the icon center instead of `ui.Style.rotation`.
+- **RTL layout**: Blood 0.0.23 `ui.directed_slot` automatically swaps leaf `Style.pad` (`left`/`right`) in RTL, while NOT swapping `CornerRadii` or container `Box.pad`. Keep logical insets on leaf nodes (`button_box`, `text`) so text does not double-flip onto icons, and manually flip `CornerRadii`, horizontal arrow keys, icon rotation angles and container `Box.pad`.
+
 ## Collections
 
 Pass all `hero.ListEvent` values to `hero.Collection.apply`. Focus notifications bind the native ring without changing selection. Keep the revision current when changing caller-owned columns or message factories. The collection tracks data replacements, projection changes and selection edits itself.

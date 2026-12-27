@@ -832,3 +832,97 @@ test "gallery hovered-only and clicked tooltips dismiss on Escape and tile table
         assert tbl.scene.slab.shown.style[i].font.face == ui.FACE_MEDIUM
     } else { assert false }
 }
+
+test "new HeroUI 3.2.9 gallery demos support interaction, keyboard, disabled/invalid state and polish" {
+    let t = hero.theme.Theme.light()
+
+    // 1. Breadcrumbs demo includes leading House icon in tile and focused views.
+    for scene in ["tile:breadcrumbs", "focused:breadcrumbs"] {
+        let b = stage(scene, false)
+        assert b.find("root/stage/crumbs/#0/link/lead/icon").is_some()
+    }
+
+    // 2. Standalone disclosure defaults to a capsule pill trigger (36pt tall).
+    let disc = stage("tile:disclosure", false)
+    let .Some(disc_btn) = disc.find("root/stage/wrap/disclosure/header/trigger") else { assert false
+        return }
+    assert (disc_btn.h - 36.0).abs() < 0.01
+    if disc.scene.slab.shown.find(hero.scene.id("root/stage/wrap/disclosure/header/trigger")) is .Some(i) {
+        assert disc.scene.slab.shown.style[i].corners == .Capsule
+        assert disc.scene.slab.shown.style[i].bg == .Some(hero.ink(hero.for_blend(t.default, t.surface)))
+    } else { assert false }
+
+    // 3. InputOtp tile uses 14pt medium label, 000 - 000 dash separators, and foreground link.
+    let otp = stage("tile:inputotp", false)
+    if otp.scene.slab.shown.find(hero.scene.id("root/stage/code/heading/text")) is .Some(i) {
+        assert otp.scene.slab.shown.style[i].font.size_pt == t.font_sm
+        assert otp.scene.slab.shown.style[i].font.face == ui.FACE_MEDIUM
+    } else { assert false }
+    assert otp.find("root/stage/code/otp/slots/#6").is_some()
+    if otp.scene.slab.shown.find(hero.scene.id("root/stage/code/request/resend/action")) is .Some(i) {
+        assert otp.scene.slab.shown.style[i].color == .Some(hero.ink(t.link))
+    } else { assert false }
+
+    // 4. ToggleButtonGroup: attached + detached, toggle and ArrowRight roving focus, disabled guard.
+    let tg = stage("focused:togglebuttongroup", false)
+    assert tg.model.toggled.contains("bold")
+    assert tg.click("root/stage/groups/format/#1/action")
+    tg.redraw()
+    assert tg.model.toggled.contains("italic")
+    tg.key(.Right)
+    let _ = tg.frame(8333333)
+    assert tg.scene.focused() == hero.scene.id("root/stage/groups/format/#2/action")
+    tg.model.disabled = true
+    tg.redraw()
+    assert (tg.flags("root/stage/groups/format/#0/action") ?? 0u8) & ui.DISABLED != 0u8
+
+    // 5. DisclosureGroup: single-expansion coordination and Down roving focus.
+    let dg = stage("focused:disclosuregroup", false)
+    assert dg.model.group_expanded.contains("about")
+    let dg_first = "root/stage/disclosure_group/group/#0/section/header/trigger"
+    let dg_second = "root/stage/disclosure_group/group/#1/section/header/trigger"
+    dg.input(.Focus(hero.scene.id(dg_first)))
+    dg.key(.Down)
+    let _ = dg.frame(8333333)
+    assert dg.scene.focused() == hero.scene.id(dg_second)
+    dg.key(.Enter)
+    assert dg.settle(240)
+    assert dg.model.group_expanded.contains("theme") && !dg.model.group_expanded.contains("about")
+
+    // 6. SwitchGroup: toggle, invalid error + INVALID flags, disabled guard.
+    let sg = stage("focused:switchgroup", false)
+    assert sg.model.switched.contains("security")
+    assert sg.click("root/stage/notifications/preferences/items/#0/control/action")
+    sg.redraw()
+    assert sg.model.switched.contains("alerts")
+    sg.model.invalid = true
+    sg.redraw()
+    assert sg.find("root/stage/notifications/preferences/error").is_some()
+    assert (sg.flags("root/stage/notifications/preferences/items/#0/control/action") ?? 0u8) & hero.INVALID != 0u8
+    sg.model.invalid = false
+    sg.model.disabled = true
+    sg.redraw()
+    assert (sg.flags("root/stage/notifications/preferences/items/#0/control/action") ?? 0u8) & ui.DISABLED != 0u8
+
+    // 7. EmptyState: action button dispatches click cleanly.
+    let es = stage("focused:emptystate", true)
+    assert es.click("root/stage/empty/state/actions/create/action")
+    es.redraw()
+    assert es.model.presses == 1 && es.model.last == "Create project"
+
+    // 8. CalendarYearPicker: tile grid and integrated calendar year toggle commit + focus restore.
+    let yp_tile = stage("tile:calendaryearpicker", false)
+    assert yp_tile.find("root/stage/grid/years/rows").is_some()
+    let yp = stage("focused:calendaryearpicker", false)
+    let yr_trigger = hero.scene.id("root/stage/pair/integrated/calendar/header/year_trigger")
+    assert yp.click("root/stage/pair/integrated/calendar/header/year_trigger")
+    assert yp.settle(240)
+    assert yp.model.years.open
+    let picked_year = hero.year_cell_id(hero.scene.id("root/stage/pair/integrated/calendar/body/years"), yp.model.years, 2028, false)
+    assert !picked_year.is_none()
+    yp.input(.Activate(picked_year))
+    assert yp.settle(240)
+    assert !yp.model.years.open
+    assert yp.model.nav.focused.date().year == 2028
+    assert yp.scene.focused() == yr_trigger
+}

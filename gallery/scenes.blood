@@ -1,7 +1,7 @@
 // Generated from docs/catalog.json by scripts/scenes.py.
 namespace gallery
 
-priv const SCENES: [str; 182] = [
+priv const SCENES: [str; 192] = [
     "overview",
     "buttons",
     "buttons-extras",
@@ -37,6 +37,7 @@ priv const SCENES: [str; 182] = [
     "tile:button",
     "tile:buttongroup",
     "tile:calendar",
+    "tile:calendaryearpicker",
     "tile:card",
     "tile:checkbox",
     "tile:checkboxgroup",
@@ -53,8 +54,10 @@ priv const SCENES: [str; 182] = [
     "tile:datepicker",
     "tile:daterangepicker",
     "tile:disclosure",
+    "tile:disclosuregroup",
     "tile:drawer",
     "tile:dropdown",
+    "tile:emptystate",
     "tile:fieldset",
     "tile:form",
     "tile:input",
@@ -82,6 +85,7 @@ priv const SCENES: [str; 182] = [
     "tile:spinner",
     "tile:surface",
     "tile:switch",
+    "tile:switchgroup",
     "tile:table",
     "tile:tabs",
     "tile:taggroup",
@@ -90,6 +94,7 @@ priv const SCENES: [str; 182] = [
     "tile:timefield",
     "tile:toast",
     "tile:togglebutton",
+    "tile:togglebuttongroup",
     "tile:toolbar",
     "tile:tooltip",
     "tile:typography",
@@ -124,6 +129,7 @@ priv const SCENES: [str; 182] = [
     "focused:button",
     "focused:buttongroup",
     "focused:calendar",
+    "focused:calendaryearpicker",
     "focused:card",
     "focused:checkbox",
     "focused:checkboxgroup",
@@ -141,8 +147,10 @@ priv const SCENES: [str; 182] = [
     "focused:datepicker",
     "focused:daterangepicker",
     "focused:disclosure",
+    "focused:disclosuregroup",
     "focused:drawer",
     "focused:dropdown",
+    "focused:emptystate",
     "focused:fieldset",
     "focused:form",
     "focused:heroicon",
@@ -172,6 +180,7 @@ priv const SCENES: [str; 182] = [
     "focused:spinner",
     "focused:surface",
     "focused:switch",
+    "focused:switchgroup",
     "focused:table",
     "focused:tabs",
     "focused:taggroup",
@@ -181,6 +190,7 @@ priv const SCENES: [str; 182] = [
     "focused:timefield",
     "focused:toast",
     "focused:togglebutton",
+    "focused:togglebuttongroup",
     "focused:toolbar",
     "focused:tooltip",
     "focused:typography",
@@ -215,6 +225,7 @@ priv fn demo(s: Model, mut v: ui.View<Msg>) {
         "alert" => demo_alert(s, mut v)
         "avatar" => demo_avatar(s, mut v)
         "card" => demo_card(s, mut v)
+        "emptystate" => demo_empty_state(s, mut v)
         "heroicon" => demo_hero_icon(s, mut v)
         "progresscircle" => demo_progress_circle(s, mut v)
         "scrollshadow" => demo_scroll_shadow(s, mut v)
@@ -232,12 +243,14 @@ priv fn demo(s: Model, mut v: ui.View<Msg>) {
         "chip" => demo_chip(s, mut v)
         "closebutton" => demo_close_button(s, mut v)
         "disclosure" => demo_disclosure(s, mut v)
+        "disclosuregroup" => demo_disclosure_group(s, mut v)
         "kbd" => demo_kbd(s, mut v)
         "link" => demo_link(s, mut v)
         "pagination" => demo_pagination(s, mut v)
         "tabs" => demo_tabs(s, mut v)
         "taggroup" => demo_tag_group(s, mut v)
         "togglebutton" => demo_toggle_button(s, mut v)
+        "togglebuttongroup" => demo_toggle_button_group(s, mut v)
         "toolbar" => demo_toolbar(s, mut v)
         "checkbox" => demo_checkbox(s, mut v)
         "checkboxgroup" => demo_checkbox_group(s, mut v)
@@ -256,6 +269,7 @@ priv fn demo(s: Model, mut v: ui.View<Msg>) {
         "searchfield" => demo_search_field(s, mut v)
         "slider" => demo_slider(s, mut v)
         "switch" => demo_switch(s, mut v)
+        "switchgroup" => demo_switch_group(s, mut v)
         "textarea" => demo_text_area(s, mut v)
         "alertdialog" => demo_alert_dialog(s, mut v)
         "autocomplete" => demo_autocomplete(s, mut v)
@@ -276,6 +290,7 @@ priv fn demo(s: Model, mut v: ui.View<Msg>) {
         "colorswatch" => demo_color_swatch(s, mut v)
         "colorswatchpicker" => demo_color_swatch_picker(s, mut v)
         "calendar" => demo_calendar(s, mut v)
+        "calendaryearpicker" => demo_calendar_year_picker(s, mut v)
         "datefield" => demo_date_field(s, mut v)
         "datepicker" => demo_date_picker(s, mut v)
         "daterangepicker" => demo_date_range_picker(s, mut v)

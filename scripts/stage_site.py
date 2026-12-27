@@ -160,7 +160,7 @@ def main():
             for theme in ["light", "dark"]:
                 name = f"{scene.replace(':', '-')}-{theme}.png"
                 copy(args.gallery / name, public / "snapshots" / name)
-        print("364 native snapshots")
+        print("384 native snapshots")
     if args.clips:
         stage_clips(args.clips, public / "motion", 1)
     if args.clips_2x:
@@ -188,7 +188,7 @@ def main():
         hashes = json.loads(manifest.read_text()) if manifest.is_file() else {}
         hashes["accent"] = "blood-red"
         for source, folder, count in [
-            (args.gallery, "snapshots", 364),
+            (args.gallery, "snapshots", 384),
             (args.examples, "examples", 36),
             (args.clips, "motion", 16),
             (args.clips_2x, "motion/2x", 16),

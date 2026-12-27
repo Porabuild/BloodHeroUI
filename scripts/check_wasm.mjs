@@ -16,7 +16,7 @@ const module = new WebAssembly.Module(bytes);
 assert.deepEqual(WebAssembly.Module.imports(module), []);
 const scenes = [...(await readFile(new URL("../gallery/scenes.blood",import.meta.url),"utf8"))
   .split("= [")[1].split("]")[0].matchAll(/"([^"]+)"/g)].map(x => x[1]);
-assert.equal(new Set(scenes).size,182);
+assert.equal(new Set(scenes).size,192);
 let now = 0;
 const win = await openWindow(bytes, 726,420,false);
 function viewport(scene) {
@@ -130,7 +130,7 @@ try {
     assert.equal(cache.layout([{...wrap[0],...change}],1200,800,2),true);
     assert.equal(cache.layout(wrap,1200,800,2),true);
   }
-  console.log(`Wasm: ${bytes.length} bytes, zero imports, 364 frames, ${controls} controls, ${labels} text runs, ${largest} bytes of linear memory`);
+  console.log(`Wasm: ${bytes.length} bytes, zero imports, 384 frames, ${controls} controls, ${labels} text runs, ${largest} bytes of linear memory`);
   assert.ok(settle(show("focused:typography")).labels.some(c=>c.role===5 && c.name.includes("Heading H2")));
   const checks=settle(show("state:checkbox-states")).controls;
   assert.deepEqual(checks.map(c=>[c.role,c.flags,c.value]),[[9,0,""],[9,1,""],[9,0,"mixed"],[9,9,""]]);

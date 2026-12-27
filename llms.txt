@@ -89,6 +89,7 @@ runnable desktop app for each component.
 pub fn alert<Msg>(mut v: ui.View<Msg>, key: str, t: hero.theme.Theme, spec: Alert, move dismiss: Option<Msg>)
 pub fn avatar<Msg>(mut v: ui.View<Msg>, key: str, name: str, t: hero.theme.Theme, spec: Avatar)
 pub fn card<Msg>(mut v: ui.View<Msg>, key: str, t: hero.theme.Theme, spec: Card, body: (mut ui.View<Msg>) -> ())
+pub fn empty_state<Msg>(mut v: ui.View<Msg>, key: str, t: hero.theme.Theme, spec: EmptyState, actions: (mut ui.View<Msg>) -> ())
 pub fn hero_icon<Msg>(mut v: ui.View<Msg>, key: str, name: hero.theme.IconName, size: f32, tint: hero.core.RgbaColor, label: str)
 pub fn progress_circle<Msg>(mut v: ui.View<Msg>, key: str, label: str, value: f32, t: hero.theme.Theme, spec: ProgressCircle)
 pub fn scroll_shadow<Msg>(mut v: ui.View<Msg>, key: str, t: hero.theme.Theme, size: ui.Size, fade: f32, body: (mut ui.View<Msg>) -> ())
@@ -111,12 +112,14 @@ pub fn button_group<Msg>(mut v: ui.View<Msg>, key: str, direction: hero.core.Ori
 pub fn chip<Msg>(mut v: ui.View<Msg>, key: str, label: str, t: hero.theme.Theme, spec: Chip)
 pub fn close_button<Msg>(mut v: ui.View<Msg>, key: str, label: str, t: hero.theme.Theme, move press: Msg)
 pub fn disclosure<Msg>(mut v: ui.View<Msg>, key: str, title: str, expanded: bool, t: hero.theme.Theme, spec: Disclosure, move toggle: Msg, body: (mut ui.View<Msg>) -> ())
+pub fn disclosure_group<Msg: std.Storable>( mut v: ui.View<Msg>, key: str, items: [Item], expanded: hero.core.SelectedKeys, t: hero.theme.Theme, spec: DisclosureGroup, send: (DisclosureGroupEvent) -> Msg, )
 pub fn kbd<Msg>(mut v: ui.View<Msg>, key: str, chord: str, t: hero.theme.Theme)
 pub fn link<Msg>(mut v: ui.View<Msg>, key: str, label: str, color: hero.core.Color, disabled: bool, t: hero.theme.Theme, move open: Msg)
 pub fn pagination<Msg: std.Storable>(mut v: ui.View<Msg>, key: str, page: u64, total: u64, t: hero.theme.Theme, send: (u64) -> Msg)
 pub fn tabs<Msg>(mut v: ui.View<Msg>, key: str, items: [Item], active: u64, t: hero.theme.Theme, spec: Tabs, send: (Navigation) -> Msg)
 pub fn tag_group<Msg: std.Storable>(mut v: ui.View<Msg>, key: str, items: [Item], selected: hero.core.SelectedKeys, t: hero.theme.Theme, send: (u64) -> Msg)
 pub fn toggle_button<Msg>(mut v: ui.View<Msg>, key: str, label: str, selected: bool, t: hero.theme.Theme, spec: Button, move toggle: Msg)
+pub fn toggle_button_group<Msg: std.Storable>( mut v: ui.View<Msg>, key: str, items: [Item], selected: hero.core.SelectedKeys, t: hero.theme.Theme, spec: ToggleButtonGroup, send: (ToggleGroupEvent) -> Msg, )
 pub fn toolbar<Msg>(mut v: ui.View<Msg>, key: str, name: str, t: hero.theme.Theme, body: (mut ui.View<Msg>) -> ())
 ```
 
@@ -140,6 +143,7 @@ pub fn radio_group<Msg: std.Storable>(mut v: ui.View<Msg>, key: str, items: [Ite
 pub fn search_field<Msg>(mut v: ui.View<Msg>, key: str, hint: str, value: str, t: hero.theme.Theme, spec: Input, send: (move str) -> Msg)
 pub fn slider<Msg>(mut v: ui.View<Msg>, key: str, label: str, value: f32, t: hero.theme.Theme, spec: Slider, send: (f32) -> Msg)
 pub fn switch<Msg>(mut v: ui.View<Msg>, key: str, label: str, checked: bool, t: hero.theme.Theme, spec: Choice, move change: Msg)
+pub fn switch_group<Msg>(mut v: ui.View<Msg>, key: str, items: [Item], selected: hero.core.SelectedKeys, t: hero.theme.Theme, spec: SwitchGroup, send: (u64) -> Msg)
 pub fn text_area<Msg>(mut v: ui.View<Msg>, key: str, name: str, s: TextAreaState, height: f32, t: hero.theme.Theme, spec: Input, send: (move ui.FieldChange) -> Msg)
 ```
 
@@ -175,6 +179,7 @@ pub fn color_swatch_picker<Msg: std.Storable>( mut v: ui.View<Msg>, key: str, pa
 
 ```text
 pub fn calendar<Msg: std.Storable>(mut v: ui.View<Msg>, key: str, nav: hero.core.CalendarNavState, selected: Option<hero.core.DateValue>, t: hero.theme.Theme, spec: Calendar, send: (CalendarEvent) -> Msg)
+pub fn calendar_year_picker<Msg: std.Storable>( mut v: ui.View<Msg>, key: str, state: hero.core.YearPickerState, selected_year: Option<i32>, t: hero.theme.Theme, spec: CalendarYearPicker, send: (YearPickerEvent) -> Msg )
 pub fn date_field<Msg: std.Storable>(mut v: ui.View<Msg>, key: str, state: hero.core.DateFieldState, t: hero.theme.Theme, spec: Input, send: (move SegmentEvent) -> Msg)
 pub fn date_picker<Msg: std.Storable>(mut v: ui.View<Msg>, key: str, s: DatePickerState, t: hero.theme.Theme, spec: DatePicker, send: (move DateEvent) -> Msg)
 pub fn date_range_picker<Msg: std.Storable>(mut v: ui.View<Msg>, key: str, s: DatePickerState, t: hero.theme.Theme, spec: DatePicker, send: (move DateEvent) -> Msg)

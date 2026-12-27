@@ -47,7 +47,11 @@ pub fn main() -> u8 {
 
 ## Keep the app in control
 
-Resolve `hero.theme.ThemeDocument` on model changes. `hero.core.Color` describes intent. `hero.core.RgbaColor` is a linear pixel. Convert with `hero.ink` when using a Blood style. For glyphs use `hero.hero_icon` with a named Lucide variant. Supply a real label on the action around a decorative icon.
+Resolve `hero.theme.ThemeDocument` on model changes. `hero.core.Color` describes intent. `hero.core.RgbaColor` is a linear pixel. Convert with `hero.ink` when using a Blood style. For glyphs use `hero.hero_icon` with a named Lucide variant (or `hero.hero_icon_rotated` / `hero.paint_icon_rotated` for rotation, since Blood 0.0.23 sets `rotation_supported = false` in its GPU slab). Supply a real label on the action around a decorative icon.
+
+The library exposes 74 components across six families, including `hero.toggle_button_group`, `hero.disclosure_group`, `hero.switch_group`, `hero.empty_state`, and `hero.calendar_year_picker` (plus `hero.calendar_with_year_picker` and `hero.range_calendar_with_year_picker`). `hero.input_otp` defaults to `000 - 000` grouping for 6 digits (`hero.input_otp_grouped` customizes group size). Standalone `hero.disclosure` defaults to a 36pt capsule pill trigger (`plain: true` opts out). `hero.progress_bar`, `hero.meter`, and `hero.progress_circle` support `disabled: true`.
+
+In RTL layouts, Blood 0.0.23 `ui.directed_slot` mirrors leaf `Style.pad` automatically but does NOT mirror `CornerRadii` or container `Box.pad`; keep logical insets on leaves and flip `CornerRadii`, horizontal arrow keys, icon rotation, and container `Box.pad` explicitly.
 
 Use stable keys. Pass `move Msg` once, or a scoped factory when the control emits user input. For lists, keep `hero.Collection` in the model. Call search on query edits and apply its events with the same command sink. A memo revision must cover configuration, callbacks and external row data.
 

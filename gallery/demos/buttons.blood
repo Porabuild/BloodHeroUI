@@ -67,6 +67,20 @@ priv fn demo_toggle_button(s: Model, mut v: ui.View<Msg>) {
     }
 }
 
+priv fn demo_toggle_button_group(s: Model, mut v: ui.View<Msg>) {
+    let t = s.theme
+    if is_tile(s) {
+        let spec = hero.ToggleButtonGroup { icon_only: true, disabled: s.disabled }
+        hero.toggle_button_group(mut v, "format", s.toggle_items.view_of(), s.toggled, t, spec) { e => .ToggleGroup { event: e } }
+        return
+    }
+    v.col("groups", center(14.0)) { mut v =>
+        hero.toggle_button_group(mut v, "format", s.toggle_items.view_of(), s.toggled, t, hero.ToggleButtonGroup { disabled: s.disabled }) { e => .ToggleGroup { event: e } }
+        hero.toggle_button_group(mut v, "icons", s.toggle_items.view_of(), s.toggled, t, hero.ToggleButtonGroup { detached: true, icon_only: true, disabled: s.disabled }) { e => .ToggleGroup { event: e } }
+        if focused(s) { note(mut v, "count", "${s.toggled.len()} active", t) }
+    }
+}
+
 priv fn demo_toolbar(s: Model, mut v: ui.View<Msg>) {
     let t = s.theme
     hero.toolbar(mut v, "toolbar", "Clipboard", t) { mut v =>
@@ -204,5 +218,13 @@ priv fn demo_accordion(s: Model, mut v: ui.View<Msg>) {
     v.col("questions", stack(if tile { 310.0 } else { 480.0 }, 0.0)) { mut v =>
         let spec = hero.Disclosure { plain: tile, trigger_height: if tile { 54.0 } else { 50.0 }, width: if tile { 310.0 } else { 480.0 }, disabled: s.disabled }
         hero.accordion(mut v, "accordion", s.questions.view_of(), s.expanded, s.theme, spec) { i => .Expand(i) }
+    }
+}
+
+priv fn demo_disclosure_group(s: Model, mut v: ui.View<Msg>) {
+    let tile = is_tile(s)
+    v.col("disclosure_group", stack(if tile { 310.0 } else { 480.0 }, 0.0)) { mut v =>
+        let spec = hero.DisclosureGroup { plain: tile, trigger_height: if tile { 44.0 } else { 48.0 }, width: if tile { 310.0 } else { 480.0 }, disabled: s.disabled }
+        hero.disclosure_group(mut v, "group", s.questions.view_of(), s.group_expanded, s.theme, spec) { e => .DisclosureGroup { event: e } }
     }
 }

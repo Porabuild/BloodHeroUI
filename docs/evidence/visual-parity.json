@@ -9101,6 +9101,306 @@
       "nodes": 14,
       "semantics": 14,
       "moving": false
+    },
+    {
+      "scene": "focused:calendaryearpicker",
+      "theme": "dark",
+      "file": "focused-calendaryearpicker-dark.png",
+      "bounds": [
+        101,
+        82,
+        629,
+        344
+      ],
+      "foreground": 11826,
+      "nodes": 178,
+      "semantics": 173,
+      "moving": false
+    },
+    {
+      "scene": "focused:calendaryearpicker",
+      "theme": "light",
+      "file": "focused-calendaryearpicker-light.png",
+      "bounds": [
+        101,
+        82,
+        629,
+        344
+      ],
+      "foreground": 11649,
+      "nodes": 178,
+      "semantics": 173,
+      "moving": false
+    },
+    {
+      "scene": "focused:disclosuregroup",
+      "theme": "dark",
+      "file": "focused-disclosuregroup-dark.png",
+      "bounds": [
+        123,
+        96,
+        603,
+        324
+      ],
+      "foreground": 109012,
+      "nodes": 31,
+      "semantics": 23,
+      "moving": false
+    },
+    {
+      "scene": "focused:disclosuregroup",
+      "theme": "light",
+      "file": "focused-disclosuregroup-light.png",
+      "bounds": [
+        124,
+        97,
+        602,
+        323
+      ],
+      "foreground": 106265,
+      "nodes": 31,
+      "semantics": 23,
+      "moving": false
+    },
+    {
+      "scene": "focused:emptystate",
+      "theme": "dark",
+      "file": "focused-emptystate-dark.png",
+      "bounds": [
+        143,
+        102,
+        583,
+        318
+      ],
+      "foreground": 89306,
+      "nodes": 19,
+      "semantics": 16,
+      "moving": false
+    },
+    {
+      "scene": "focused:emptystate",
+      "theme": "light",
+      "file": "focused-emptystate-light.png",
+      "bounds": [
+        143,
+        103,
+        583,
+        318
+      ],
+      "foreground": 88343,
+      "nodes": 19,
+      "semantics": 16,
+      "moving": false
+    },
+    {
+      "scene": "focused:switchgroup",
+      "theme": "dark",
+      "file": "focused-switchgroup-dark.png",
+      "bounds": [
+        183,
+        107,
+        411,
+        316
+      ],
+      "foreground": 8397,
+      "nodes": 35,
+      "semantics": 23,
+      "moving": false
+    },
+    {
+      "scene": "focused:switchgroup",
+      "theme": "light",
+      "file": "focused-switchgroup-light.png",
+      "bounds": [
+        183,
+        107,
+        411,
+        316
+      ],
+      "foreground": 8110,
+      "nodes": 35,
+      "semantics": 23,
+      "moving": false
+    },
+    {
+      "scene": "focused:togglebuttongroup",
+      "theme": "dark",
+      "file": "focused-togglebuttongroup-dark.png",
+      "bounds": [
+        216,
+        152,
+        510,
+        266
+      ],
+      "foreground": 13768,
+      "nodes": 34,
+      "semantics": 18,
+      "moving": false
+    },
+    {
+      "scene": "focused:togglebuttongroup",
+      "theme": "light",
+      "file": "focused-togglebuttongroup-light.png",
+      "bounds": [
+        216,
+        153,
+        510,
+        266
+      ],
+      "foreground": 13569,
+      "nodes": 34,
+      "semantics": 18,
+      "moving": false
+    },
+    {
+      "scene": "tile:calendaryearpicker",
+      "theme": "dark",
+      "file": "tile-calendaryearpicker-dark.png",
+      "bounds": [
+        190,
+        92,
+        412,
+        295
+      ],
+      "foreground": 5880,
+      "nodes": 69,
+      "semantics": 69,
+      "moving": false
+    },
+    {
+      "scene": "tile:calendaryearpicker",
+      "theme": "light",
+      "file": "tile-calendaryearpicker-light.png",
+      "bounds": [
+        190,
+        92,
+        412,
+        295
+      ],
+      "foreground": 5825,
+      "nodes": 69,
+      "semantics": 69,
+      "moving": false
+    },
+    {
+      "scene": "tile:disclosuregroup",
+      "theme": "dark",
+      "file": "tile-disclosuregroup-dark.png",
+      "bounds": [
+        157,
+        80,
+        467,
+        264
+      ],
+      "foreground": 15135,
+      "nodes": 31,
+      "semantics": 23,
+      "moving": false
+    },
+    {
+      "scene": "tile:disclosuregroup",
+      "theme": "light",
+      "file": "tile-disclosuregroup-light.png",
+      "bounds": [
+        157,
+        81,
+        467,
+        264
+      ],
+      "foreground": 14450,
+      "nodes": 31,
+      "semantics": 23,
+      "moving": false
+    },
+    {
+      "scene": "tile:emptystate",
+      "theme": "dark",
+      "file": "tile-emptystate-dark.png",
+      "bounds": [
+        179,
+        116,
+        444,
+        245
+      ],
+      "foreground": 6221,
+      "nodes": 11,
+      "semantics": 10,
+      "moving": false
+    },
+    {
+      "scene": "tile:emptystate",
+      "theme": "light",
+      "file": "tile-emptystate-light.png",
+      "bounds": [
+        179,
+        116,
+        444,
+        245
+      ],
+      "foreground": 6086,
+      "nodes": 11,
+      "semantics": 10,
+      "moving": false
+    },
+    {
+      "scene": "tile:switchgroup",
+      "theme": "dark",
+      "file": "tile-switchgroup-dark.png",
+      "bounds": [
+        182,
+        87,
+        402,
+        277
+      ],
+      "foreground": 6951,
+      "nodes": 34,
+      "semantics": 22,
+      "moving": false
+    },
+    {
+      "scene": "tile:switchgroup",
+      "theme": "light",
+      "file": "tile-switchgroup-light.png",
+      "bounds": [
+        182,
+        87,
+        402,
+        277
+      ],
+      "foreground": 6735,
+      "nodes": 34,
+      "semantics": 22,
+      "moving": false
+    },
+    {
+      "scene": "tile:togglebuttongroup",
+      "theme": "dark",
+      "file": "tile-togglebuttongroup-dark.png",
+      "bounds": [
+        258,
+        162,
+        366,
+        199
+      ],
+      "foreground": 3692,
+      "nodes": 19,
+      "semantics": 9,
+      "moving": false
+    },
+    {
+      "scene": "tile:togglebuttongroup",
+      "theme": "light",
+      "file": "tile-togglebuttongroup-light.png",
+      "bounds": [
+        258,
+        162,
+        366,
+        199
+      ],
+      "foreground": 3624,
+      "nodes": 19,
+      "semantics": 9,
+      "moving": false
     }
   ],
   "failures": [],
@@ -9110,28 +9410,32 @@
       "median_mae": 11.8563,
       "median_foreground_mae": 26.5852,
       "median_mask_iou": 0.4885,
-      "identical": 0
+      "identical": 0,
+      "paired": 50
     },
     "tile": {
-      "captures": 138,
+      "captures": 148,
       "median_mae": 0.9184,
       "median_foreground_mae": 21.8178,
       "median_mask_iou": 0.7823,
-      "identical": 0
+      "identical": 0,
+      "paired": 138
     },
     "state": {
       "captures": 36,
       "median_mae": 3.8338,
       "median_foreground_mae": 25.1429,
       "median_mask_iou": 0.7903,
-      "identical": 0
+      "identical": 0,
+      "paired": 36
     },
     "focused": {
-      "captures": 140,
+      "captures": 150,
       "median_mae": 2.0821,
       "median_foreground_mae": 40.2269,
       "median_mask_iou": 0.3719,
-      "identical": 0
+      "identical": 0,
+      "paired": 140
     }
   }
 }

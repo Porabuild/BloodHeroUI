@@ -12,7 +12,7 @@ assert.ok(dirs.length >= 2 && new Set(dirs).size === dirs.length,
 const registry = await readFile(new URL("../gallery/scenes.blood", import.meta.url), "utf8");
 const scenes = [...registry.split("= [")[1].split("]")[0].matchAll(/"([^"]+)"/g)]
   .map((match) => match[1]);
-assert.equal(scenes.length, 182);
+assert.equal(scenes.length, 192);
 assert.equal(new Set(scenes).size, scenes.length);
 
 const windows = [];

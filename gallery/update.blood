@@ -178,7 +178,16 @@ priv fn update(mut s: Model, msg: Msg, mut cmds: ui.Cmds<Msg>) {
         .Page(page) => s.page = page
         .Tag(i) => { if i < s.tags.len() { let _ = s.tagged.activate(s.tags[i].key, .Multiple, .Toggle, false) } }
         .Check(i) => { if i < s.modules.len() { let _ = s.checked.activate(s.modules[i].key, .Multiple, .Toggle, false) } }
+        .Switch(i) => { if !s.disabled && i < s.switches.len() { let _ = s.switched.activate(s.switches[i].key, .Multiple, .Toggle, false) } }
         .Expand(i) => { if i < s.questions.len() { let _ = s.expanded.activate(s.questions[i].key, .Single, .Toggle, false) } }
+        .DisclosureGroup(event) => {
+            let spec = hero.DisclosureGroup { allows_multiple_expanded: false, disabled: s.disabled }
+            let _ = spec.apply(s.questions.view_of(), mut s.group_expanded, event, mut cmds)
+        }
+        .ToggleGroup(event) => {
+            let spec = hero.ToggleButtonGroup { selection_mode: .Multiple, disabled: s.disabled }
+            let _ = spec.apply(s.toggle_items.view_of(), mut s.toggled, event, mut cmds)
+        }
         .Value(value) => s.volume = std.f32.clamp(value, 0.0, 100.0)
         .Edit { field, value } => edit(mut s, field, value)
         .Area(change) => { let _ = s.notes.apply(change) }
@@ -209,9 +218,24 @@ priv fn update(mut s: Model, msg: Msg, mut cmds: ui.Cmds<Msg>) {
         }
         .SelectDate(event) => {
             if hero.calendar_change(mut s.nav, event, mut cmds) is .Some(day) { s.selected_day = .Some(day) }
+            s.years.focused = s.nav.focused.date().year
+            s.year_grid.focused = s.nav.focused.date().year
         }
         .SelectRange(event) => {
             if hero.calendar_change(mut s.nav, event, mut cmds) is .Some(day) { let _ = s.range.pick(day) }
+        }
+        .YearPicker(event) => {
+            if hero.year_picker_change(mut s.years, event, mut cmds) is .Some(year) {
+                let _ = s.nav.set_year(year)
+                s.year_grid.focused = year
+            }
+        }
+        .YearGrid(event) => {
+            if hero.year_picker_change(mut s.year_grid, event, mut cmds) is .Some(year) {
+                let _ = s.nav.set_year(year)
+                s.years.focused = year
+            }
+            s.year_grid.open = true
         }
         .Date(event) => s.date.apply(event, mut cmds)
         .DateRange(event) => s.dates.apply(event, mut cmds)
