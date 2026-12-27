@@ -222,6 +222,7 @@ class Regressions(unittest.TestCase):
             "pixel_parity.py",
             "compare_replays.py",
             "check_wasm.mjs",
+            "audit_states_motion.mjs",
             "verify_icons.py",
             "verify_measurements.py",
             "docs.py",
@@ -239,6 +240,9 @@ class Regressions(unittest.TestCase):
         pipeline = (ROOT / ".github/workflows/ci.yml").read_text()
         self.assertIn("name: release-wasm", pipeline)
         self.assertIn("node check_webgpu.mjs", pipeline)
+        ci_cfg = yaml.safe_load(pipeline)
+        self.assertEqual(ci_cfg["jobs"]["browser"]["needs"], "wasm")
+        self.assertIn("github.event_name == 'pull_request' && '--pr'", pipeline)
         workflows = sorted((ROOT / ".github/workflows").glob("*.y*ml"))
         self.assertIn("ci.yml", [file.name for file in workflows])
         for file in workflows:

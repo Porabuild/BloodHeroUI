@@ -25,12 +25,29 @@ def script(name, *args):
     run(sys.executable, ROOT / "scripts" / name, *args)
 
 
+PR_SCENES = (
+    "overview",
+    "focused:theme-preview",
+    "focused:accordion",
+    "focused:dropdown",
+    "focused:colorarea",
+    "focused:toast",
+    "focused:table",
+    "state:colorpicker-open",
+)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
         "target", choices=("macos", "windows", "linux", "linux-arm", "wasm")
     )
     parser.add_argument("--out", type=Path, required=True)
+    parser.add_argument(
+        "--pr",
+        action="store_true",
+        help="Fast pull-request mode (skip slow exhaustive comparisons that run on main/releases/locally)",
+    )
     args = parser.parse_args()
     base = args.out.resolve()
     release = base / "release"
@@ -53,13 +70,14 @@ def main():
     script("test_bump_release.py")
     script("coverage.py", "--check")
     script("verify_measurements.py")
-    script("docs.py", "--check", *(["--link"] if args.target == "linux" else []))
+    script("docs.py", "--check", *(["--link"] if args.target == "linux" and not args.pr else []))
     script("release_notes.py", "--check")
     run("blood", "test", "--guard")
     if args.target == "wasm":
         web = base / "web"
         script("build_wasm.py", "--out", web)
         run("node", "scripts/check_wasm.mjs", web)
+        run("node", "scripts/audit_states_motion.mjs", web)
         print("Web archive", archive(web, release / "wasm32-web.tar.gz"))
         return
     triples = {
@@ -85,8 +103,11 @@ def main():
             "--report",
             proof / "build.json",
         )
-        run("blood", "build", "checks.main", "-o", icons)
-        script("verify_icons.py", "--bin", icons, "--out", proof / "icons")
+        if not args.pr:
+            run("blood", "build", "checks.main", "-o", icons)
+            script("verify_icons.py", "--bin", icons, "--out", proof / "icons")
+    elif args.pr:
+        script("build_release.py", "gallery.main", "-o", binary)
     else:
         stock = base / ("stock" + ext)
         baseline = base / ("stock-bench" + ext)
@@ -122,15 +143,30 @@ def main():
             "--out",
             proof / "replays",
         )
-    script(
-        "pixel_parity.py",
-        "--bin",
-        binary,
-        "--out-dir",
-        proof / "gallery",
-        "--jobs",
-        "1" if os.name == "nt" else "2",
-    )
+    if args.pr:
+        scene_args = []
+        for scene in PR_SCENES:
+            scene_args.extend(["--scene", scene])
+        script(
+            "pixel_parity.py",
+            "--bin",
+            binary,
+            "--out-dir",
+            proof / "gallery",
+            "--jobs",
+            "1" if os.name == "nt" else "2",
+            *scene_args,
+        )
+    else:
+        script(
+            "pixel_parity.py",
+            "--bin",
+            binary,
+            "--out-dir",
+            proof / "gallery",
+            "--jobs",
+            "1" if os.name == "nt" else "2",
+        )
     script(
         "pixel_parity.py",
         "--bin",
@@ -196,7 +232,7 @@ def main():
         run("cargo", "test", *cargo, "--", "--test-threads=3")
         run("cargo", "clippy", *cargo, "--all-targets", "--", "-D", "warnings")
         script("linux/notices.py", "--check")
-    if args.target == "linux":
+    if args.target == "linux" and not args.pr:
         # A release tag already exists when this reusable workflow runs.
         # Exercise its actual public URL before attaching any binaries.
         install = ["--published"] if os.environ.get("GITHUB_REF_TYPE") == "tag" else []
