@@ -151,6 +151,7 @@ pub fn input<Msg>(mut v: ui.View<Msg>, key: str, hint: str, value: str, t: hero.
         let frame_style = ui.Style { pad: ui.Insets.all(0.0), ..base }
         let edit_style = ui.Style {
             font: base.font, color: base.color, caret_ink: base.caret_ink, bg: .Some(ui.Color.clear())
+            hover_bg: base.hover_bg
             pad: ui.Insets { left: if spec.icon.is_some() { 0.0 } else { 12.0 }, right: 0.0 }
         }
         v.row(key, ui.Box { w: spec.width, h: .Fixed(h), align: .Center, style: v.style(frame_style) }) { mut v =>
@@ -163,7 +164,8 @@ pub fn input<Msg>(mut v: ui.View<Msg>, key: str, hint: str, value: str, t: hero.
             }
             field_leaf_ex(mut v, "edit", hint, value, edit_style, Input { width: .Fill, ..spec }, ui.Id.none(), ink(t.field_placeholder), send)
             v.on_key(.Escape, ui.Mods {}, send(""))
-            v.row("trailing", ui.Box { w: .Fixed(32.0), h: .Fill, justify: .End, align: .Center, pad: ui.Insets { right: 8.0 } }) { mut v =>
+            let trail_pad = if v.rtl() { ui.Insets { left: 8.0 } } else { ui.Insets { right: 8.0 } }
+            v.row("trailing", ui.Box { w: .Fixed(32.0), h: .Fill, justify: .End, align: .Center, pad: trail_pad }) { mut v =>
                 field_clear_button(mut v, "clear", t, send(""))
             }
         }
@@ -172,7 +174,8 @@ pub fn input<Msg>(mut v: ui.View<Msg>, key: str, hint: str, value: str, t: hero.
     v.stack(key, ui.Box { w: spec.width, h: .Fixed(h) }) { mut v =>
         field_leaf_ex(mut v, "edit", hint, value, base, Input { width: .Fill, ..spec }, ui.Id.none(), ink(t.field_placeholder), send)
         if spec.icon is .Some(icon) {
-            v.row("leading", ui.Box { w: .Fixed(36.0), h: .Fill, align: .Center, justify: .Center }) { mut v =>
+            let lead_pad = if v.rtl() { ui.Insets { right: 10.0 } } else { ui.Insets { left: 10.0 } }
+            v.row("leading", ui.Box { h: .Fill, pad: lead_pad, align: .Center, justify: .Start }) { mut v =>
                 v.decorative()
                 let icon_ink = hero.core.soft_mix(if icon == .Search { t.field_placeholder } else { t.muted }, tint)
                 hero_icon(mut v, "icon", icon, 16.0, icon_ink, "")
@@ -197,9 +200,10 @@ pub struct Affixes {
 /// Prefix and suffix are distinct from the user-controlled text and its undo history.
 pub fn input_group<Msg>(mut v: ui.View<Msg>, key: str, hint: str, value: str, affixes: Affixes, t: hero.theme.Theme, spec: Input, send: (move str) -> Msg) {
     let base = input_style(t, spec)
-    v.row(key, ui.Box { w: spec.width, h: .Fixed(control_height(spec.size)), align: .Center, pad: ui.Insets.xy(12.0, 0.0), gap: 4.0, style: v.style(base) }) { mut v =>
+    let frame = ui.Style { pad: ui.Insets.all(0.0), ..base }
+    v.row(key, ui.Box { w: spec.width, h: .Fixed(control_height(spec.size)), align: .Center, pad: ui.Insets.xy(12.0, 0.0), gap: 4.0, style: v.style(frame) }) { mut v =>
         if !affixes.prefix.is_empty() { caption(mut v, "prefix", affixes.prefix, t.muted, t.font_sm, ui.FACE_REGULAR) }
-        let style = ui.Style { color: .Some(ink(t.field_foreground)), font: base.font, bg: .Some(ui.Color.clear()), pad: ui.Insets.all(0.0) }
+        let style = ui.Style { color: .Some(ink(t.field_foreground)), caret_ink: base.caret_ink, font: base.font, bg: .Some(ui.Color.clear()), hover_bg: base.hover_bg, pad: ui.Insets.all(0.0) }
         field_leaf_ex(mut v, "edit", hint, value, style, Input { width: .Fill, ..spec }, ui.Id.none(), ink(t.field_placeholder), send)
         if !affixes.suffix.is_empty() { caption(mut v, "suffix", affixes.suffix, t.muted, t.font_sm, ui.FACE_REGULAR) }
     }

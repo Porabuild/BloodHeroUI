@@ -41,7 +41,14 @@ pub fn card<Msg>(mut v: ui.View<Msg>, key: str, t: hero.theme.Theme, spec: Card,
     let base = if spec.level == .Default {
         let e = elevated(t, t.surface, r, false)
         ui.Style { border_w: if spec.bordered { e.border_w } else { 0.0 }, ..e }
-    } else { solid(surface_color(t, spec.level), r) }
+    } else {
+        let bg = surface_color(t, spec.level)
+        let s = solid(bg, r)
+        if spec.bordered {
+            let ring = for_blend(t.surface_ring(), if spec.level == .Transparent { t.background } else { bg })
+            ui.Style { border: .Some(ink(ring)), border_w: t.border_width, ..s }
+        } else { s }
+    }
     let style = ui.Style { clip_children: spec.clip, ..base }
     v.col(key, ui.Box { w: spec.width, gap: spec.gap, pad: ui.Insets.all(spec.padding), style: v.style(style) }) { mut v => body(mut v) }
 }

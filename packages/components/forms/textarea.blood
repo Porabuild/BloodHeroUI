@@ -62,14 +62,15 @@ priv fn line_start(value: str, index: u64) -> u64 {
 
 priv fn line_end(value: str, index: u64) -> u64 { value.find_from("\n", index) ?? value.len() }
 
-priv fn cursor_position(value: str, caret: u64, key: ui.KeyIn) -> u64 {
-    if key == .Left { return if caret > 0 { std.text.prev_grapheme(value, caret) } else { 0 } }
-    if key == .Right { return if caret < value.len() { std.text.next_grapheme(value, caret) } else { caret } }
+priv fn cursor_position(value: str, caret: u64, key: ui.KeyIn, rtl: bool) -> u64 {
+    let eff = if rtl && key == .Left { ui.KeyIn.Right } else if rtl && key == .Right { ui.KeyIn.Left } else { key }
+    if eff == .Left { return if caret > 0 { std.text.prev_grapheme(value, caret) } else { 0 } }
+    if eff == .Right { return if caret < value.len() { std.text.next_grapheme(value, caret) } else { caret } }
     let start = line_start(value, caret)
     let end = line_end(value, caret)
-    if key == .Home { return start }
-    if key == .End { return end }
-    let target = if key == .Up { if start > 0 { line_start(value, start - 1) } else { return 0 } }
+    if eff == .Home { return start }
+    if eff == .End { return end }
+    let target = if eff == .Up { if start > 0 { line_start(value, start - 1) } else { return 0 } }
         else { if end < value.len() { end + 1 } else { return value.len() } }
     let limit = line_end(value, target)
     let offset = start
@@ -80,7 +81,7 @@ priv fn cursor_position(value: str, caret: u64, key: ui.KeyIn) -> u64 {
     target
 }
 
-priv fn area_edit(s: TextAreaState, move event: ui.InputEvent) -> Option<ui.FieldChange> {
+priv fn area_edit(s: TextAreaState, move event: ui.InputEvent, rtl: bool) -> Option<ui.FieldChange> {
     let selection = s.selection
     let basis = Option.Some(s.doc.rev())
     let change = ui.FieldChange { operation: .Select, selection, basis, time_ns: event.time_ns }
@@ -103,7 +104,7 @@ priv fn area_edit(s: TextAreaState, move event: ui.InputEvent) -> Option<ui.Fiel
                     .Backspace => change.operation = .Backspace
                     .Delete => change.operation = .ForwardDelete
                     .Home | .End | .Left | .Right | .Up | .Down => {
-                        let to = cursor_position(s.doc.text(), selection.caret, key)
+                        let to = cursor_position(s.doc.text(), selection.caret, key, rtl)
                         change.selection = ui.FieldSelection { anchor: if event.mods.shift { selection.anchor } else { to }, caret: to }
                     }
                     _ => return .None
@@ -124,8 +125,9 @@ pub fn text_area<Msg>(mut v: ui.View<Msg>, key: str, name: str, s: TextAreaState
         ui.FieldSpec { w: spec.width, h: .Fixed(std.f32.max(48.0, height)), style: v.style(style) })
     if spec.disabled || spec.invalid { v.describe(field_flags(spec.disabled, spec.invalid), s.doc.text()) }
     if !spec.disabled {
+        let rtl = v.rtl()
         v.on_input { move e =>
-            let .Some(change) = area_edit(s, move e) else { return .Pass }
+            let .Some(change) = area_edit(s, move e, rtl) else { return .Pass }
             .Send(send(move change))
         }
     }

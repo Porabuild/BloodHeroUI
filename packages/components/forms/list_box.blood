@@ -41,10 +41,18 @@ priv struct RowStyles {
     selected: ui.StyleId
 }
 
-priv fn row_styles<Msg>(mut v: ui.View<Msg>, t: hero.theme.Theme, surface: bool) -> RowStyles {
-    let ground = if surface { t.surface } else { t.overlay }
+priv fn item_corner_radius(t: hero.theme.Theme, surface: bool, is_table: bool) -> f32 {
+    if is_table { return std.f32.max(0.0, t.capped(t.radius * 2.0) - 4.0) }
+    if surface { return std.f32.max(0.0, t.capped(t.radius * 2.5) - 6.0) }
+    // Concentric with HeroUI 3.2.9 overlay popovers (24pt outer - 8pt pad = 16pt item).
+    std.f32.max(0.0, t.capped(t.radius * 3.0) - 8.0)
+}
+
+priv fn row_styles<Msg>(mut v: ui.View<Msg>, t: hero.theme.Theme, surface: bool, is_table: bool) -> RowStyles {
+    let ground = if surface || is_table { t.surface } else { t.overlay }
+    let r = item_corner_radius(t, surface, is_table)
     let base = ui.Style {
-        radius: t.radius * 1.25, bg: .Some(ui.Color.clear()), hover_bg: .Some(ink(t.default))
+        radius: r, bg: .Some(ui.Color.clear()), hover_bg: .Some(ink(t.default))
         pressed_bg: .Some(ink(t.hover(.Default))), inherit_hover: true, transition: .Curve(ui.motion.SNAP.enter)
     }
     let danger_bg = for_blend(t.soft(.Danger, false), ground)
@@ -60,7 +68,7 @@ priv fn row_styles<Msg>(mut v: ui.View<Msg>, t: hero.theme.Theme, surface: bool)
         picked: v.style(ui.Style { bg: .Some(ink(picked_bg)), hover_bg: .Some(ink(picked_hover)), ..base })
         disabled: v.style(ui.Style { opacity: t.disabled_opacity })
         title: v.style(cap_label_style(t.foreground, t.font_sm, ui.FACE_MEDIUM))
-        danger_title: v.style(cap_label_style(t.danger, t.font_sm, ui.FACE_MEDIUM))
+        danger_title: v.style(cap_label_style(t.soft_foreground(.Danger), t.font_sm, ui.FACE_MEDIUM))
         detail: v.style(label_style(t.muted, t.font_xs, ui.FACE_REGULAR))
         selected_detail: v.style(label_style(if t.is_dark() { t.muted } else { hero.core.mix_oklab(t.muted, t.foreground, 0.35) }, t.font_xs, ui.FACE_REGULAR))
         hint: v.style(label_style(t.muted, t.font_xs, ui.FACE_MEDIUM))
@@ -83,18 +91,20 @@ priv struct Projection {
     at: ui.ListAt
 }
 
-priv fn project(c: Collection, spec: ListBox) -> Projection {
+priv fn project_at(c: Collection, spec: ListBox, raw_offset: f32) -> Projection {
     let n = c.len()
     let stride = if spec.row_height.is_finite() { std.f32.clamp(spec.row_height, 24.0, 256.0) } else { 40.0 }
     let count = std.num.max(1u64, std.num.min(spec.rows, n))
     let max = (n - std.num.min(n, count)).to_f32() * stride
-    let offset = std.f32.clamp(c.offset, 0.0, max)
+    let offset = std.f32.clamp(raw_offset, 0.0, max)
     let anchor = std.num.min(n, (offset / stride).to_u64())
     let first = if anchor > 0 { anchor - 1 } else { 0 }
     let end = std.num.min(n, anchor + count + 2)
     let at = ui.ListAt { first, end, anchor, top: anchor.to_f32() * stride - offset, sticky: .None, count: n }
     Projection { height: count.to_f32() * stride, stride, offset, max, at }
 }
+
+priv fn project(c: Collection, spec: ListBox) -> Projection { project_at(c, spec, c.offset) }
 
 priv fn reveal(p: Projection, position: u64) -> f32 {
     let start = position.to_f32() * p.stride
@@ -141,14 +151,16 @@ priv fn row_content<Msg>(mut v: ui.View<Msg>, item: Item, styles: RowStyles, t: 
 priv fn row_window<Msg>(
     mut v: ui.View<Msg>, c: Collection, t: hero.theme.Theme, spec: ListBox, p: Projection, columns: [TableColumn], send: (ListEvent) -> Msg
 ) {
-    let styles = row_styles(mut v, t, spec.surface)
-    let badges = table_styles(mut v, t, columns.len() > 0)
+    let is_table = columns.len() > 0
+    let styles = row_styles(mut v, t, spec.surface, is_table)
+    let badges = table_styles(mut v, t, is_table)
     if c.len() == 0 {
         v.row("empty", ui.Box { h: .Fixed(p.height), justify: .Center, align: .Center }) { mut v =>
             v.text("hint", "No results", styles.detail)
         }
         return
     }
+    let item_r = item_corner_radius(t, spec.surface, is_table)
     v.list("rows", ui.Box { h: .Fixed(p.height), style: v.style(ui.Style { clip_children: true, snap_children: true }) }, p.at) { mut v =>
         let parent = v.scope_id()
         // A Blood focus ring requires a concrete ID. Bind the last focused source once,
@@ -156,9 +168,8 @@ priv fn row_window<Msg>(
         let highlighted: Option<u64> = if c.current.is_some() { c.current }
             else if c.first_enabled is .Some(at) { Option.Some(c.visible[at]) } else { .None }
         let ring = if c.focus_row is .Some(index) {
-            v.style(ui.Style { radius: std.f32.max(0.0, t.radius * 1.25 - 4.0), focus_for: parent.index(index) })
+            v.style(ui.Style { radius: std.f32.max(0.0, item_r - 4.0), focus_for: parent.index(index) })
         } else { ui.StyleId.none() }
-        let is_table = columns.len() > 0
         let line = ui.Box {
             h: if is_table { .Fixed(p.stride) } else { .Fill }
             pad: if is_table { ui.Insets.all(0.0) } else { ui.Insets.xy(10.0, 0.0) }
@@ -215,9 +226,12 @@ priv fn row_window<Msg>(
                     if e.kind is .Focus && !row.disabled && c.focus_row != .Some(source) {
                         return .Send(send(.Focus { index: source }))
                     }
-                    if e.kind is .Wheel { dy, .. } {
-                        let next = std.f32.clamp(p.offset + dy, 0.0, p.max)
-                        if next != p.offset { return .Send(send(.Scroll(next))) }
+                    if e.kind is .Wheel { dy, precise, .. } {
+                        let next = std.f32.clamp(c.offset + dy, 0.0, p.max)
+                        if next != c.offset {
+                            let smooth = !precise && dy.abs() <= p.height
+                            return .Send(send(.Scroll { offset: next, smooth }))
+                        }
                     }
                     if e.kind is .Key { key, .. } {
                         if !row.disabled {
@@ -255,8 +269,11 @@ priv struct ListStamp {
 priv fn collection_view<Msg: std.Clone>(
     mut v: ui.View<Msg>, key: str, c: Collection, t: hero.theme.Theme, spec: ListBox, columns: [TableColumn], send: (ListEvent) -> Msg
 ) {
-    let p = project(c, spec)
-    let base = if spec.surface { elevated(t, t.surface, t.capped(2.0 * t.radius), false) } else { ui.Style {} }
+    let raw_p = project(c, spec)
+    let smooth_active = t.scroll_behavior == .Smooth && c.smooth_scroll && continuous(v)
+    let vis_offset = if smooth_active { v.spring("scroll", raw_p.offset, ui.motion.GLIDE) } else { raw_p.offset }
+    let p = if smooth_active && vis_offset != raw_p.offset { project_at(c, spec, vis_offset) } else { raw_p }
+    let base = if spec.surface { elevated(t, t.surface, t.capped(2.5 * t.radius), false) } else { ui.Style {} }
     let layout = ui.Box { w: spec.width, pad: ui.Insets.all(if spec.surface { 6.0 } else { 0.0 }), style: v.style(base) }
     if spec.revision is .Some(revision) {
         let stamp = ListStamp { caller: revision, theme: t.hash(), data: c.revision, selected: c.selected.revision(),

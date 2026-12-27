@@ -24,10 +24,10 @@ pub fn alert_with_action<Msg>(mut v: ui.View<Msg>, key: str, t: hero.theme.Theme
     let tint = t.soft_foreground(spec.color)
     let base = elevated(t, t.surface, t.capped(spec.radius ?? (t.radius * 3.0)), false)
     v.row(key, ui.Box { gap: 16.0, pad: ui.Insets.xy(16.0, 12.0), align: .Start, style: v.style(base) }) { mut v =>
-        v.row("indicator", ui.Box { w: .Fixed(24.0), h: .Fixed(24.0), pad: ui.Insets.all(4.0), align: .Center, justify: .Center }) { mut v =>
+        v.row("indicator", ui.Box { w: .Fixed(24.0), h: .Fixed(20.0), align: .Center, justify: .Center }) { mut v =>
             hero_icon(mut v, "icon", spec.icon ?? status_icon(spec.color), 16.0, tint, "")
         }
-        v.col("content", ui.Box { gap: 4.0 }) { mut v =>
+        v.col("content", ui.Box { gap: 4.0, pad: ui.Insets { top: 2.0 } }) { mut v =>
             v.text("title", spec.title, v.style(cap_label_style(tint, t.font_sm, ui.FACE_MEDIUM)))
             v.describe_heading()
             if !spec.description.is_empty() { text(mut v, "detail", spec.description, t, Text { muted: true, width: .Fill }) }
@@ -93,10 +93,25 @@ priv fn avatar_with_ring<Msg>(mut v: ui.View<Msg>, key: str, name: str, t: hero.
     let bg = if spec.soft { for_blend(t.soft(spec.color, false), t.surface) } else { role.color }
     let fg = if spec.soft { t.soft_foreground(spec.color) } else { role.foreground }
     let font_size: f32 = if size <= 32.0 { 12.0 } else if size <= 40.0 { 14.0 } else { 16.0 }
-    let st = ui.Style { corners: .Circle, bg: .Some(ink(bg)), clip_children: true, border_w: spec.ring, border: .Some(ink(ring_color)) }
-    v.row(key, ui.Box { w: .Fixed(size), h: .Fixed(size), justify: .Center, align: .Center, style: v.style(st) }) { mut v =>
-        if spec.image is .Some(image) { v.image("photo", ui.Size { w: size, h: size }, image) }
-        else {
+    let ring_w = std.f32.max(0.0, spec.ring)
+    let st = ui.Style { corners: .Circle, bg: .Some(ink(bg)), clip_children: true, border_w: if spec.image.is_some() { 0.0 } else { ring_w }, border: if spec.image.is_some() { .None } else { .Some(ink(ring_color)) } }
+    if spec.image is .Some(image) {
+        let inset = if ring_w > 0.0 { std.f32.min(0.5, ring_w * 0.5) } else { 0.0 }
+        let photo_s = std.f32.max(1.0, size - inset * 2.0)
+        v.stack(key, ui.Box { w: .Fixed(size), h: .Fixed(size) }) { mut v =>
+            v.col("frame", ui.Box { h: .Fill, pad: ui.Insets.all(inset) }) { mut v =>
+                v.row("clip", ui.Box { h: .Fill, justify: .Center, align: .Center, style: v.style(st) }) { mut v =>
+                    v.image("photo", ui.Size { w: photo_s, h: photo_s }, image)
+                }
+            }
+            if ring_w > 0.0 {
+                let rim = ui.Style { corners: .Circle, border_w: ring_w, border: .Some(ink(ring_color)) }
+                v.rect("rim", ui.Box { h: .Fill, style: v.style(rim) })
+                v.decorative()
+            }
+        }
+    } else {
+        v.row(key, ui.Box { w: .Fixed(size), h: .Fixed(size), justify: .Center, align: .Center, style: v.style(st) }) { mut v =>
             let fallback = initials(name)
             if fallback.is_empty() { hero_icon(mut v, "person", .User, size * 0.55, fg, "User") }
             else {

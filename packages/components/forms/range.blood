@@ -106,9 +106,10 @@ pub fn slider<Msg>(mut v: ui.View<Msg>, key: str, label: str, value: f32, t: her
             if spec.preview == .Focus {
                 v.row("ring", ui.Box { h: .Fill, align: .Center }) { mut v =>
                     v.decorative()
-                    v.spacer("lead", .Fixed(std.f32.max(0.0, x - 3.0)), .Hug)
+                    let pad_x = std.f32.min(x, 3.0)
+                    v.spacer("lead", .Fixed(x - pad_x), .Hug)
                     let ring = ui.Style { corners: .Capsule, border: .Some(ink(t.focus)), border_w: 1.5 }
-                    v.rect("outline", ui.Box { w: .Fixed(30.0), h: .Fixed(22.0), style: v.style(ring) })
+                    v.rect("outline", ui.Box { w: .Fixed(24.0 + pad_x * 2.0), h: .Fixed(22.0), style: v.style(ring) })
                 }
             }
         }

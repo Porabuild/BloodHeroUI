@@ -89,8 +89,10 @@ pub fn PickerState.apply<Msg>(mut state: PickerState, event: PickerEvent, mut cm
                 if !is_visible_enabled(state.data, index) { return .None }
                 let _ = state.data.apply(row_event, mut cmds)
                 if state.data.mode != .Multiple {
-                    state.returning = !state.editing
-                    state.overlay.dismiss(mut cmds)
+                    state.returning = !state.editing && state.opened_by_key
+                    if state.opened_by_key { state.overlay.dismiss(mut cmds) }
+                    else { state.overlay.dismiss_quiet(mut cmds) }
+                    state.opened_by_key = true
                     state.data.current = .None
                     state.data.focus_row = .None
                     state.data.search("")
@@ -165,8 +167,9 @@ priv fn picker_field<Msg: std.Storable>(
         let base = input_style(t, config)
         let value = if expanded { s.data.query() } else { s.data.label("") }
         if kind == .Combo {
-            // Render the field chrome full width, then keep the editable leaf clear of the 28pt chevron button.
-            v.rect("chrome", ui.Box { w: .Fill, h: .Fill, style: v.style(base) })
+            // Render the field chrome full width, then keep the editable leaf clear of the 28pt chevron button in both LTR and RTL.
+            let chrome_style = ui.Style { inherit_hover: !spec.disabled, ..base }
+            v.rect("chrome", ui.Box { w: .Fill, h: .Fill, style: v.style(chrome_style) })
             v.decorative()
             let input_w = std.f32.max(1.0, spec.width - 32.0)
             let inner_style = ui.Style {
@@ -249,7 +252,8 @@ priv fn picker_field<Msg: std.Storable>(
             opacity: icon_opacity, focus_for: if spec.disabled { ui.Id.none() } else { toggle_id }
             transition: .Curve(ui.motion.SNAP.enter)
         }
-        v.row("icon", ui.Box { h: .Fill, justify: .End, align: .Center, pad: ui.Insets { right: 4.0 } }) { mut v =>
+        let toggle_pad = if rtl { ui.Insets { left: 4.0 } } else { ui.Insets { right: 4.0 } }
+        v.row("icon", ui.Box { h: .Fill, justify: .End, align: .Center, pad: toggle_pad }) { mut v =>
             v.stack("mark", ui.Box { w: .Fixed(toggle_side), h: .Fixed(toggle_side) }) { mut v =>
                 if !spec.disabled {
                     let click_toggle = if expanded { PickerEvent.Dismiss } else { PickerEvent.Open { trigger, first: ui.Id.none() } }
@@ -288,11 +292,12 @@ priv fn picker_control<Msg: std.Clone + std.Storable>(
     let anchor = spec.anchor ?? ui.Rect.new(0.0, 0.0, spec.width, 36.0)
     let local = ui.Box { w: .Fixed(spec.width), h: .Fixed(anchor.h) }
     let opts = ListBox { rows: spec.rows, row_height: spec.row_height, surface: false, revision: spec.revision }
-    let height = project(state.data, opts).height + 12.0
+    let menu_pad: f32 = 8.0
+    let height = project(state.data, opts).height + menu_pad * 2.0
     let panel_w = if spec.menu_width.is_finite() && spec.menu_width > 0.0 { spec.menu_width }
         else if kind == .Dropdown { std.f32.max(spec.width, 220.0) }
         else { spec.width }
-    let position = Popover { anchor, width: panel_w, height, padding: 6.0 }
+    let position = Popover { anchor, width: panel_w, height, padding: menu_pad }
     let panel = if root { position.resolve(ui.Size { w: v.width(), h: v.height() }, v.rtl()) }
         else { ui.Rect.new(0.0, anchor.h + 6.0, panel_w, height) }
     let style = ui.Style { overlay: root && open, blocks_input: root && open }
@@ -308,8 +313,8 @@ priv fn picker_control<Msg: std.Clone + std.Storable>(
             v.key(.Escape, ui.Mods {}, send(.Close))
             let enter = layer_motion(ui.motion.SWIFT, anchor_enter_dy(panel, anchor))
             v.col("place", ui.Box { w: .Fixed(panel.x + panel.w), pad: ui.Insets { left: panel.x, top: panel.y }, style: v.style(enter) }) { mut v =>
-                let panel_style = floating(t, t.capped(t.radius * 2.0 + 6.0), ui.motion.SWIFT, true).with_focus_for(outside)
-                v.col("panel", ui.Box { w: .Fixed(panel.w), pad: ui.Insets.all(6.0), style: v.style(panel_style) }) { mut v =>
+                let panel_style = floating(t, t.capped(t.radius * 3.0), ui.motion.SWIFT, true).with_focus_for(outside)
+                v.col("panel", ui.Box { w: .Fixed(panel.w), pad: ui.Insets.all(menu_pad), style: v.style(panel_style) }) { mut v =>
                     list_box(mut v, "menu", state.data, t, opts) { e => send(.List(e)) }
                 }
             }

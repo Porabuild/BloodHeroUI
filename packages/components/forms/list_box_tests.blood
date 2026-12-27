@@ -119,7 +119,7 @@ test "danger items keep destructive styling after selection" {
         assert h.scene.slab.shown.style[i].bg == .Some(ink(for_blend(t.soft(.Danger, false), t.surface)))
     } else { assert false }
     if h.scene.slab.shown.find(hero.scene.id(label_path)) is .Some(i) {
-        assert h.scene.slab.shown.style[i].color == .Some(ink(t.danger))
+        assert h.scene.slab.shown.style[i].color == .Some(ink(t.soft_foreground(.Danger)))
     } else { assert false }
 }
 

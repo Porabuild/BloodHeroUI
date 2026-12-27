@@ -315,6 +315,7 @@ pub fn hover_card_controlled<Msg: std.Clone + std.Storable>(
     mut v: ui.View<Msg>, key: str, state: HoverCardState, t: hero.theme.Theme, spec: Popover,
     send: (HoverCardEvent) -> Msg, body: (mut ui.View<Msg>) -> ()
 ) {
+    if !state.open { return }
     let resolved = Popover { dismiss_outside: false, ..spec }
     let pos = resolved.resolve(ui.Size { w: v.width(), h: v.height() }, v.rtl())
     let zone = hover_zone_rect(resolved.anchor, pos)

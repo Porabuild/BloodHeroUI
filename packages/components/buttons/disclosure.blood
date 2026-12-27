@@ -175,15 +175,6 @@ pub fn disclosure<Msg>(mut v: ui.View<Msg>, key: str, title: str, expanded: bool
     disclosure_inner(mut v, key, title, .None, expanded, false, !spec.plain, false, .None, t, spec, move toggle, { mut _v => () }, body)
 }
 
-priv fn accordion_radii(index: u64, count: u64, expanded: bool, card_radius: f32) -> Option<ui.CornerRadii> {
-    let first = index == 0
-    let last = index + 1 == count && !expanded
-    if first && last { return .Some(ui.CornerRadii { tl: card_radius, tr: card_radius, bl: card_radius, br: card_radius }) }
-    if first { return .Some(ui.CornerRadii { tl: card_radius, tr: card_radius }) }
-    if last { return .Some(ui.CornerRadii { bl: card_radius, br: card_radius }) }
-    .Some(ui.CornerRadii {})
-}
-
 priv fn accordion_inner<Msg: std.Storable>(
     mut v: ui.View<Msg>,
     key: str,
@@ -205,7 +196,6 @@ priv fn accordion_inner<Msg: std.Storable>(
         else if t.is_dark() { ui.Style { clip_children: true, ..solid(t.surface, card_radius) } }
         else { ui.Style { clip_children: true, ..elevated(t, t.surface, card_radius, false) } }
     let sep_color = if spec.plain { t.separator } else { for_blend(hero.core.soft_mix(t.surface_foreground, 0.06), t.surface) }
-    let sep_pad: f32 = if spec.plain { 0.0 } else { 12.0 }
     v.col(key, ui.Box { pad: ui.Insets.all(0.0), style: v.style(container) }) { mut v =>
         let parent = v.scope_id()
         let border = v.style(solid(sep_color, 0.0))
@@ -216,10 +206,10 @@ priv fn accordion_inner<Msg: std.Storable>(
             let row_h = if custom_h { spec.height }
                 else if !is_expanded || item.detail.is_empty() { 0.0 }
                 else { wrapped_lines(mut v, item.detail, detail_face, avail) * line_h + 16.0 }
-            let row_radii: Option<ui.CornerRadii> = if surface_card { accordion_radii(i, items.len(), is_expanded, card_radius) } else { .None }
+            let row_radii: Option<ui.CornerRadii> = if surface_card { .Some(ui.CornerRadii {}) } else { .None }
             v.col_ix(i, ui.Box {}) { mut v =>
                 if i > 0 {
-                    v.row("sep", ui.Box { pad: ui.Insets.xy(sep_pad, 0.0) }) { mut v =>
+                    v.row("sep", ui.Box { pad: ui.Insets.all(0.0) }) { mut v =>
                         v.rect("separator", ui.Box { h: .Fixed(t.border_width), style: border })
                     }
                 }
@@ -281,7 +271,6 @@ pub fn disclosure_group<Msg: std.Storable>(
         else if t.is_dark() { ui.Style { clip_children: true, ..solid(t.surface, card_radius) } }
         else { ui.Style { clip_children: true, ..elevated(t, t.surface, card_radius, false) } }
     let sep_color = if spec.plain { t.separator } else { for_blend(hero.core.soft_mix(t.surface_foreground, 0.06), t.surface) }
-    let sep_pad: f32 = if spec.plain { 4.0 } else { 12.0 }
     v.col(key, ui.Box { pad: ui.Insets.all(0.0), style: v.style(container) }) { mut v =>
         let parent = v.scope_id()
         let border = v.style(solid(sep_color, 0.0))
@@ -299,16 +288,15 @@ pub fn disclosure_group<Msg: std.Storable>(
             let row_h = if spec.fixed_height { spec.height }
                 else if !is_expanded || item.detail.is_empty() { 0.0 }
                 else { wrapped_lines(mut v, item.detail, detail_face, avail) * line_h + 16.0 }
-            let row_radii: Option<ui.CornerRadii> = if surface_card { accordion_radii(i, items.len(), is_expanded, card_radius) } else { .None }
-            let row_pill = spec.plain && is_expanded
+            let row_radii: Option<ui.CornerRadii> = if surface_card { .Some(ui.CornerRadii {}) } else { .None }
             let row = Disclosure { height: row_h, trigger_height: spec.trigger_height, plain: spec.plain, disabled: spec.disabled || item.disabled, width: spec.width, fixed_height: spec.fixed_height }
             v.col_ix(i, ui.Box {}) { mut v =>
                 if spec.separators && i > 0 {
-                    v.row("sep", ui.Box { pad: ui.Insets.xy(sep_pad, 4.0) }) { mut v =>
+                    v.row("sep", ui.Box { pad: ui.Insets.all(0.0) }) { mut v =>
                         v.rect("separator", ui.Box { h: .Fixed(t.border_width), style: border })
                     }
                 }
-                disclosure_inner(mut v, "section", item.label, item.icon, is_expanded, false, row_pill, surface_card, row_radii, t, row, send(.Toggle { index: i }), { mut v =>
+                disclosure_inner(mut v, "section", item.label, item.icon, is_expanded, false, false, surface_card, row_radii, t, row, send(.Toggle { index: i }), { mut v =>
                     rove_axis(mut v, parent, items, i, true, disclosure_trigger_id) { nav => send(.Focus { nav }) }
                 }) { mut v =>
                     v.text_box("detail", item.detail, .Fill, .Hug, detail)

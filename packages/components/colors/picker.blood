@@ -7,13 +7,19 @@ pub fn color_swatch<Msg>(mut v: ui.View<Msg>, key: str, p: hero.core.PickerColor
     let edge = hero.core.soft_mix(t.foreground, 0.12)
     let focus_id = v.scope_id().child(key)
     if paint.a < 1.0 {
-        let outer = ui.Style {
-            bg: .Some(ink(hero.core.rgba32(0xf7f7f7ff))), corners: .Capsule, clip_children: true
-            border: .Some(ink(edge)), border_w: 1.0, focus_for: focus_id
-        }
-        v.stack(key, square(size, v.style(outer))) { mut v =>
-            checkerboard(mut v, "checker", size, size)
-            v.rect("fill", ui.Box { h: .Fill, style: v.style(ui.Style { bg: .Some(ink(paint)) }) })
+        let inset: f32 = 0.5
+        let inner = std.f32.max(1.0, size - inset * 2.0)
+        let clip_style = ui.Style { bg: .Some(ink(hero.core.rgba32(0xf7f7f7ff))), corners: .Capsule, clip_children: true }
+        let rim_style = ui.Style { corners: .Capsule, border: .Some(opaque_over(edge, t.surface)), border_w: 1.0, focus_for: focus_id }
+        v.stack(key, square(size, ui.StyleId.none())) { mut v =>
+            v.col("frame", ui.Box { h: .Fill, pad: ui.Insets.all(inset) }) { mut v =>
+                v.stack("clip", ui.Box { h: .Fill, style: v.style(clip_style) }) { mut v =>
+                    checkerboard(mut v, "checker", inner, inner)
+                    v.rect("fill", ui.Box { h: .Fill, style: v.style(ui.Style { bg: .Some(ink(paint)) }) })
+                }
+            }
+            v.rect("rim", ui.Box { h: .Fill, style: v.style(rim_style) })
+            v.decorative()
         }
     } else {
         let style = rounded(paint).with_border(1.0, ink(edge)).with_focus_for(focus_id)
@@ -58,7 +64,10 @@ pub fn color_swatch_picker<Msg: std.Storable>(
             let paint = p.linear()
             let active = !matched && paint.packed() == current
             if active { matched = true }
-            let target = v.style(ui.Style { corners: .Circle, focus_for: parent.index(i) })
+            let target = v.style(ui.Style {
+                corners: .Circle, focus_for: parent.index(i)
+                hover_opacity: .Some(0.84), pressed_opacity: .Some(0.72)
+            })
             v.stack_ix(i, ui.Box { w: .Fixed(36.0), h: .Fixed(36.0), style: target }) { mut v =>
                 v.row("center", ui.Box { h: .Fill, align: .Center, justify: .Center }) { mut v =>
                     v.decorative()
@@ -177,7 +186,9 @@ pub fn color_field<Msg: std.Storable>(mut v: ui.View<Msg>, key: str, name: str, 
             v.on_key(.Enter, ui.Mods {}, send(.Commit))
             if s.draft.is_some() { v.on_key(.Escape, ui.Mods {}, send(.Cancel)) }
         }
-        v.row("leading", ui.Box { w: .Fixed(36.0), h: .Fill, pad: ui.Insets { left: 12.0 }, align: .Center, justify: .Start, style: v.style(ui.Style { opacity: opacity(t, spec.disabled) }) }) { mut v =>
+        let rtl = v.rtl()
+        let lead_pad = if rtl { ui.Insets { right: 12.0 } } else { ui.Insets { left: 12.0 } }
+        v.row("leading", ui.Box { h: .Fill, pad: lead_pad, align: .Center, justify: .Start, style: v.style(ui.Style { opacity: opacity(t, spec.disabled) }) }) { mut v =>
             v.decorative()
             color_swatch(mut v, "swatch", s.value, 16.0, t)
         }
@@ -206,8 +217,10 @@ priv fn color_trigger<Msg>(
     let trigger = v.scope_id().child("trigger")
     let expanded = s.overlay.open && !spec.disabled
     let style = ui.Style {
-        focus_for: trigger, opacity: opacity(t, spec.disabled), radius: t.radius
-        hover_bg: .Some(ink(t.default)), pad: ui.Insets.xy(8.0, 4.0)
+        focus_for: if spec.disabled { ui.Id.none() } else { trigger }
+        opacity: opacity(t, spec.disabled), radius: t.radius
+        hover_bg: if spec.disabled { .None } else { .Some(ink(t.default)) }
+        pad: ui.Insets.xy(8.0, 4.0)
     }
     let hex = s.value.to_hex()
     v.col("trigger", ui.Box { w: .Hug, h: .Hug, gap: 3.0, style: v.style(style) }) { mut v =>
@@ -274,10 +287,12 @@ pub fn color_picker<Msg: std.Clone + std.Storable>(
             v.key(.Escape, ui.Mods {}, send(.Close))
             let enter = layer_motion(ui.motion.SWIFT, anchor_enter_dy(pos, swatch))
             v.col("place", ui.Box { w: .Fixed(pos.x + pos.w), pad: ui.Insets { top: pos.y, left: pos.x }, style: v.style(enter) }) { mut v =>
-                let style = ui.Style { overlay: true, blocks_input: true, ..elevated(t, t.overlay, t.capped(t.radius * 2.5), true) }.with_focus_for(outside)
+                let panel_r = t.capped(t.radius * 3.0)
+                let area_r = std.f32.max(0.0, panel_r - 12.0)
+                let style = ui.Style { overlay: true, blocks_input: true, ..elevated(t, t.overlay, panel_r, true) }.with_focus_for(outside)
                 v.col("panel", ui.Box { w: .Fixed(pos.w), pad: ui.Insets.all(12.0), gap: 12.0, style: v.style(style) }) { mut v =>
                     v.describe_dialog()
-                    color_area(mut v, "area", s.value, t, ColorArea { width: w, height: h }) { value => send(.Set(value)) }
+                    color_area(mut v, "area", s.value, t, ColorArea { width: w, height: h, radius: .Some(area_r) }) { value => send(.Set(value)) }
                     color_slider(mut v, "hue", "Hue", s.value, t, ColorSlider { width: w, show_label: false }) { value => send(.Set(value)) }
                     if spec.show_alpha {
                         color_slider(mut v, "alpha", "Opacity", s.value, t, ColorSlider { channel: .Alpha, width: w, show_label: false }) { value => send(.Set(value)) }

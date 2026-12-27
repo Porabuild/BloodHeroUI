@@ -642,3 +642,92 @@ test "popover dismisses on Escape after Tab and modal Tab cycle stays inside ove
         assert f == backdrop || f == close || f == cancel || f == save
     }
 }
+
+priv struct ConcentricToastCursorApp {
+    theme: hero.theme.Theme
+    dropdown: PickerState
+    hover_closed: HoverCardState
+    toasts: Vec<Toast>
+}
+
+impl ui.App<u64> for ConcentricToastCursorApp {
+    fn draw(s: ConcentricToastCursorApp, mut v: ui.View<u64>) {
+        v.stack("root", ui.Box { h: .Fill }) { mut v =>
+            v.col("body", ui.Box { pad: ui.Insets.all(16.0), gap: 12.0 }) { mut v =>
+                button(mut v, "btn", "Run", s.theme, Button {}, 1)
+                input(mut v, "inp", "Type", "", s.theme, Input {}) { move _ => 0 }
+                dropdown(mut v, "dd", "Actions", s.dropdown, s.theme, Picker { anchor: .Some(ui.Rect.new(16.0, 100.0, 120.0, 36.0)) }) { move _ => 0 }
+            }
+            hover_card_controlled(mut v, "hc", s.hover_closed, s.theme, Popover { anchor: ui.Rect.new(16.0, 16.0, 80.0, 32.0) }, { _ => 0 }) { mut v =>
+                text(mut v, "t", "Hidden", s.theme, Text {})
+            }
+            toast_region(mut v, "toasts", s.toasts.view_of(), s.theme) { _ => 2 }
+        }
+    }
+    fn on(mut _s: ConcentricToastCursorApp, _m: u64, mut _cmds: ui.Cmds<u64>) {}
+}
+
+test "dropdown concentric radii, toast FLIP region stability, closed hover_card silence, and global cursor/scroll policies" {
+    let doc = hero.theme.ThemeDocument { appearance: .Dark, preset: .BloodRed, cursor_policy: .Pointer, scroll_behavior: .Smooth }
+    let round_doc = hero.theme.ThemeDocument.from_json(doc.to_json()) catch { std.json.Bad { .. } => { assert false
+        return } }
+    assert round_doc.cursor_policy == .Pointer && round_doc.scroll_behavior == .Smooth
+    let t = doc.resolve()
+    let dd = PickerState.new([Item { key: "new", label: "New File" }, Item { key: "del", label: "Delete", danger: true }])
+    dd.overlay.open = true
+    let app = ConcentricToastCursorApp {
+        theme: t.clone()
+        dropdown: move dd
+        hover_closed: HoverCardState.new()
+        toasts: [Toast { key: "t1", title: "Saved", detail: "Synced." }, Toast { key: "t2", title: "Warn", color: .Warning }]
+    }
+    let h = hero.scene.Harness.open<ConcentricToastCursorApp, u64>(move app, 480.0, 400.0, true)
+    h.redraw()
+
+    // Dropdown outer panel (24pt) - pad (8pt) == menu item radius (16pt) (exact HeroUI v3 concentricity).
+    let .Some(panel_ix) = h.scene.slab.shown.find(hero.scene.id("root/body/dd/place/panel")) else { assert false
+        return }
+    let .Some(item_ix) = h.scene.slab.shown.find(hero.scene.id("root/body/dd/place/panel/menu/rows/#0/line")) else { assert false
+        return }
+    assert (h.scene.slab.shown.style[panel_ix].radius - 24.0).abs() < 0.01
+    assert (h.scene.slab.shown.style[item_ix].radius - 16.0).abs() < 0.01
+
+    // Closed hover_card_controlled emits zero overlay nodes.
+    assert h.find("root/hc/place/panel").is_none()
+
+    // Toast stack stays mounted even when empty and enables FLIP animate on surviving rows.
+    let .Some(t1_ix) = h.scene.slab.shown.find(hero.scene.id("root/toasts/messages/t1")) else { assert false
+        return }
+    assert h.scene.slab.shown.style[t1_ix].animate
+    let .Some(t1_before) = h.find("root/toasts/messages/t1") else { assert false
+        return }
+    h.model.toasts = [Toast { key: "t1", title: "Saved", detail: "Synced." }]
+    h.redraw()
+    let .Some(t1_frame0) = h.find("root/toasts/messages/t1") else { assert false
+        return }
+    // Frame 0 of dismissal: FLIP anchors t1 at its previous y (zero 1-frame jump!).
+    assert (t1_frame0.y - t1_before.y).abs() < 0.01
+    let _ = h.frame(16666667)
+    let .Some(t1_mid) = h.find("root/toasts/messages/t1") else { assert false
+        return }
+    assert h.settle(240)
+    let .Some(t1_end) = h.find("root/toasts/messages/t1") else { assert false
+        return }
+    // Mid-flight frame sits strictly between start and settled target.
+    assert t1_end.y > t1_before.y + 40.0
+    assert t1_mid.y > t1_before.y && t1_mid.y < t1_end.y
+    h.model.toasts = []
+    h.redraw()
+    assert h.find("root/toasts/messages").is_some()
+
+    // Global CursorPolicy resolves Pointer on enabled buttons only when Pointer is chosen; Auto stays Default on desktop.
+    h.model.dropdown.overlay.open = false
+    h.redraw()
+    let .Some(btn) = h.find("root/body/btn/action") else { assert false
+        return }
+    h.input(.Move { x: btn.x + 8.0, y: btn.y + 8.0 })
+    let _ = h.frame(16666667)
+    assert resolve_cursor(h.scene, t) == ui.PointerCursor.Pointer
+    let auto_t = hero.theme.Theme.skin(.Dark, .BloodRed)
+    assert resolve_cursor(h.scene, auto_t) == ui.PointerCursor.Default
+}

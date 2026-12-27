@@ -281,8 +281,12 @@ priv fn normalize_button_group<Msg>(mut v: ui.View<Msg>, group_node: u64, start:
                 bw = st.border_w
                 outer_r = st.radius
                 border_ink = st.border
-            } else if st.border_w != bw || st.border != border_ink {
+            } else if st.border_w != bw {
                 all_outline = false
+            } else if st.border != border_ink && st.hover_bg.is_some() {
+                // Keep outline single-border collapse when a disabled button uses a muted light border,
+                // preferring an enabled button's border ink for the shared outer frame.
+                border_ink = st.border
             }
             if all_shared_bg {
                 if st.border_w > 0.0 || !no_pad || st.opacity < 0.999 || !is_flat_group_edge(st, idx, count, vertical, rtl) {

@@ -478,3 +478,73 @@ test "disabled buttons remain legible across all 7 variants and presets in Light
         assert ((dh.flags("row/b$i/action") ?? 0u8) & ui.DISABLED) != 0u8
     }
 }
+
+priv struct DisclosureAuditApp {
+    theme: hero.theme.Theme
+    acc_keys: hero.core.SelectedKeys
+    dg_keys: hero.core.SelectedKeys
+}
+
+impl ui.App<DisclosureGroupEvent> for DisclosureAuditApp {
+    fn draw(s: DisclosureAuditApp, mut v: ui.View<DisclosureGroupEvent>) {
+        let items = [
+            Item { key: "a", label: "First section", detail: "Details for first." }
+            Item { key: "b", label: "Second section", detail: "Details for second." }
+        ]
+        v.col("root", ui.Box { w: .Fixed(360.0), gap: 16.0 }) { mut v =>
+            accordion(mut v, "acc", items, s.acc_keys, s.theme, Disclosure {}) { i => .Toggle { index: i } }
+            disclosure_group(mut v, "dg", items, s.dg_keys, s.theme, DisclosureGroup {}) { e => e }
+            button_group(mut v, "outline_mix", .Horizontal) { mut v =>
+                button(mut v, "a", "One", s.theme, Button { variant: .Outline, edge: .First, disabled: true }, .Toggle { index: 0 })
+                button(mut v, "b", "Two", s.theme, Button { variant: .Outline, edge: .Last }, .Toggle { index: 1 })
+            }
+        }
+    }
+    fn on(mut s: DisclosureAuditApp, msg: DisclosureGroupEvent, mut cmds: ui.Cmds<DisclosureGroupEvent>) {
+        let items = [
+            Item { key: "a", label: "First section", detail: "Details for first." }
+            Item { key: "b", label: "Second section", detail: "Details for second." }
+        ]
+        let _ = (DisclosureGroup {}).apply(items, mut s.dg_keys, msg, mut cmds)
+    }
+}
+
+test "accordion and disclosure_group dividers align flush with triggers, disclosure_group expand never jumps, and light outline group collapses with disabled item" {
+    let lt = hero.theme.Theme.skin(.Light, .BloodRed)
+    let app = DisclosureAuditApp {
+        theme: lt.clone()
+        acc_keys: hero.core.SelectedKeys.new()
+        dg_keys: hero.core.SelectedKeys.new()
+    }
+    let h = hero.scene.Harness.open<DisclosureAuditApp, DisclosureGroupEvent>(move app, 420.0, 420.0, false)
+    h.redraw()
+
+    // Accordion divider spans the exact trigger width (0pt notch mismatch).
+    let .Some(acc_t0) = h.find("root/acc/#0/section/header/trigger") else { assert false
+        return }
+    let .Some(acc_sep) = h.find("root/acc/#1/sep/separator") else { assert false
+        return }
+    assert (acc_sep.x - acc_t0.x).abs() < 0.01 && (acc_sep.w - acc_t0.w).abs() < 0.01
+
+    // DisclosureGroup divider spans trigger width AND expanding never jumps trigger height or text pad.
+    let .Some(dg_t0_before) = h.find("root/dg/#0/section/header/trigger") else { assert false
+        return }
+    let .Some(dg_sep) = h.find("root/dg/#1/sep/separator") else { assert false
+        return }
+    assert (dg_sep.x - dg_t0_before.x).abs() < 0.01 && (dg_sep.w - dg_t0_before.w).abs() < 0.01
+    let pad_before = if style_at(h, "root/dg/#0/section/header/trigger") is .Some(st) { st.pad.left } else { -1.0 }
+    assert h.click("root/dg/#0/section/header/trigger")
+    assert h.settle(240)
+    let .Some(dg_t0_after) = h.find("root/dg/#0/section/header/trigger") else { assert false
+        return }
+    let pad_after = if style_at(h, "root/dg/#0/section/header/trigger") is .Some(st) { st.pad.left } else { -2.0 }
+    assert (dg_t0_after.h - dg_t0_before.h).abs() < 0.01 && (pad_after - pad_before).abs() < 0.01
+
+    // Light outline button_group with a disabled button still collapses into a single outer border.
+    if style_at(h, "root/outline_mix") is .Some(gs) {
+        assert gs.border_w == lt.border_width
+    } else { assert false }
+    if style_at(h, "root/outline_mix/b/action") is .Some(bs) {
+        assert bs.border_w == 0.0
+    } else { assert false }
+}
