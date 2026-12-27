@@ -384,6 +384,8 @@ try {
     { name: "Donut legend toggle", scene: "focused:donutchart", pick: chartLegend, minMs: 150, maxMs: 900, minFrames: 8 },
     { name: "Line chart data morph", scene: "focused:linechart", pick: newData, minMs: 150, maxMs: 900, minFrames: 8 },
     { name: "Area chart data morph", scene: "focused:areachart", pick: newData, minMs: 150, maxMs: 900, minFrames: 8 },
+    { name: "Sideways bar growth", scene: "example:barchart:horizontal", entrance: true, minMs: 400, maxMs: 1300, minFrames: 24 },
+    { name: "Line chart zoom glide", scene: "example:linechart:zoom", pick: cs => cs.find(c => c.name === "Last 7 days"), minMs: 150, maxMs: 900, minFrames: 8 },
     { name: "Bar chart data morph", scene: "focused:barchart", pick: newData, minMs: 150, maxMs: 900, minFrames: 8 },
     { name: "Button hover paint (0-alloc immediate)", scene: "focused:button", hoverOnly: true, paintOnly: true, pick: cs => cs.find(c => c.role === ROLE.button && !(c.flags & A11Y_FLAG.disabled)), minMs: 0, maxMs: 550, minFrames: 0 },
   ];

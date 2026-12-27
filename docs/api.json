@@ -9955,11 +9955,25 @@
               "doc": "Prepare a chart."
             },
             {
+              "name": "hero.ChartData.note",
+              "kind": "fn",
+              "file": "packages/components/charts/data.blood",
+              "sig": "pub fn ChartData.note(d: ChartData, index: u64) -> view str",
+              "doc": "Note for one category, or empty when it has none."
+            },
+            {
               "name": "hero.ChartData.series",
               "kind": "fn",
               "file": "packages/components/charts/data.blood",
               "sig": "pub fn ChartData.series(d: ChartData) -> u64",
               "doc": "Number of series."
+            },
+            {
+              "name": "hero.ChartData.set_notes",
+              "kind": "fn",
+              "file": "packages/components/charts/data.blood",
+              "sig": "pub fn ChartData.set_notes(mut d: ChartData, move notes: Vec<str>)",
+              "doc": "Replace the notes."
             },
             {
               "name": "hero.ChartData.set_range",
@@ -10004,6 +10018,13 @@
               "doc": "Target value, or NaN when missing or out of range."
             },
             {
+              "name": "hero.ChartData.with_notes",
+              "kind": "fn",
+              "file": "packages/components/charts/data.blood",
+              "sig": "pub fn ChartData.with_notes(move d: ChartData, move notes: Vec<str>) -> ChartData",
+              "doc": "Add one short line per category to the tooltip and the spoken readout, such as \"Price change\"."
+            },
+            {
               "name": "hero.ChartData.with_range",
               "kind": "fn",
               "file": "packages/components/charts/data.blood",
@@ -10038,8 +10059,8 @@
           "kind": "struct",
           "file": "packages/components/charts/data.blood",
           "sig": "pub struct ChartState",
-          "doc": "What the reader is looking at and which entries they switched off.",
-          "declaration": "pub struct ChartState {\n    /// Inspected category or slice. None hides the crosshair and tooltip.\n    pub active: Option<u64> = .None\n}",
+          "doc": "What the reader is looking at, how far they zoomed and which entries they switched off.",
+          "declaration": "pub struct ChartState {\n    /// Inspected category or slice. None hides the crosshair and tooltip.\n    pub active: Option<u64> = .None\n    // Categories on show, from the first up to but not including `to`. An empty window shows all of them.\n    // Where a drag began: a category in the plot, or the distance into the window on the range bar.\n    // Keys and buttons glide to the new window. A window under the finger must not lag behind it.\n}",
           "methods": [
             {
               "name": "hero.ChartState.apply",
@@ -10056,11 +10077,25 @@
               "doc": "Whether a series or slice is switched on."
             },
             {
+              "name": "hero.ChartState.is_zoomed",
+              "kind": "fn",
+              "file": "packages/components/charts/data.blood",
+              "sig": "pub fn ChartState.is_zoomed(s: ChartState, count: u64) -> bool",
+              "doc": "Whether some categories are out of view."
+            },
+            {
               "name": "hero.ChartState.new",
               "kind": "fn",
               "file": "packages/components/charts/data.blood",
               "sig": "pub fn ChartState.new() -> ChartState",
-              "doc": "Nothing inspected and every series switched on."
+              "doc": "Nothing inspected, everything on show and every series switched on."
+            },
+            {
+              "name": "hero.ChartState.window",
+              "kind": "fn",
+              "file": "packages/components/charts/data.blood",
+              "sig": "pub fn ChartState.window(s: ChartState, count: u64) -> (u64, u64)",
+              "doc": "The first category on show and the one after the last, for labels and buttons of your own."
             }
           ]
         },
@@ -10070,7 +10105,7 @@
           "file": "packages/components/charts/cartesian.blood",
           "sig": "pub struct Chart",
           "doc": "Shared options for line, area and bar charts.",
-          "declaration": "pub struct Chart {\n    /// Overall width in points, default 560. Narrower containers shrink it. See [[available_width]].\n    pub width: f32 = 560.0\n    /// Grow to the container's full width instead of stopping at width, off by default.\n    pub stretch: bool = false\n    /// Plot height in points without the legend, default 260.\n    pub height: f32 = 260.0\n    /// Width divided by height. When set, a narrow chart also gets shorter, and height is the most it takes.\n    pub aspect: Option<f32> = .None\n    /// Path between points, default Smooth. Bars ignore it.\n    pub curve: hero.core.ChartCurve = .Smooth\n    /// Stack area series, off by default. Bars use [[BarLayout]].\n    pub stacked: bool = false\n    /// Mark every data point on a line, off by default.\n    pub points: bool = false\n    /// Horizontal hairlines, on by default.\n    pub grid: bool = true\n    /// Value and category labels, on by default.\n    pub axes: bool = true\n    /// Legend switches, on by default. A single series never needs one.\n    pub legend: bool = true\n    /// Readout beside the inspected point, on by default.\n    pub tooltip: bool = true\n    /// Start the value axis at zero, on by default. Bars and areas always do.\n    pub from_zero: bool = true\n    /// About how many gridline steps to aim for, from 1 to 20. None picks 5, or 3 on a short plot.\n    pub ticks: Option<u8> = .None\n    /// Line thickness in points, default 2.\n    pub line_width: f32 = 2.0\n    /// Widest a bar gets in points, default 24. Bars always leave a gap between categories.\n    pub bar_width: f32 = 24.0\n    /// Corner radius at the free end of a bar, default 4.\n    pub bar_radius: f32 = 4.0\n    /// Play the entrance and glide between data updates, on by default. Reduced motion skips both.\n    pub animate: bool = true\n    /// Color behind the chart, used for rings and gaps. Defaults to the theme's surface.\n    pub ground: Option<hero.core.RgbaColor> = .None\n    /// Dim the chart and ignore input, off by default.\n    pub disabled: bool = false\n}",
+          "declaration": "pub struct Chart {\n    /// Overall width in points, default 560. Narrower containers shrink it. See [[available_width]].\n    pub width: f32 = 560.0\n    /// Grow to the container's full width instead of stopping at width, off by default.\n    pub stretch: bool = false\n    /// Plot height in points without the legend, default 260.\n    pub height: f32 = 260.0\n    /// Width divided by height. When set, a narrow chart also gets shorter, and height is the most it takes.\n    pub aspect: Option<f32> = .None\n    /// Path between points, default Smooth. Bars ignore it.\n    pub curve: hero.core.ChartCurve = .Smooth\n    /// Stack area series, off by default. Bars use [[BarLayout]].\n    pub stacked: bool = false\n    /// Mark every data point on a line, off by default.\n    pub points: bool = false\n    /// Horizontal hairlines, on by default.\n    pub grid: bool = true\n    /// Value and category labels, on by default.\n    pub axes: bool = true\n    /// Legend switches, on by default. A single series never needs one.\n    pub legend: bool = true\n    /// Readout beside the inspected point, on by default.\n    pub tooltip: bool = true\n    /// Start the value axis at zero, on by default. Bars and areas always do.\n    pub from_zero: bool = true\n    /// About how many gridline steps to aim for, from 1 to 20. None picks 5, or 3 on a short plot.\n    pub ticks: Option<u8> = .None\n    /// Line thickness in points, default 2.\n    pub line_width: f32 = 2.0\n    /// Widest a bar gets in points, default 24. Bars always leave a gap between categories.\n    pub bar_width: f32 = 24.0\n    /// Corner radius at the free end of a bar, default 4.\n    pub bar_radius: f32 = 4.0\n    /// Play the entrance and glide between data updates, on by default. Reduced motion skips both.\n    pub animate: bool = true\n    /// Color behind the chart, used for rings and gaps. Defaults to the theme's surface.\n    pub ground: Option<hero.core.RgbaColor> = .None\n    /// Dim the chart and ignore input, off by default.\n    pub disabled: bool = false\n    /// Run bars sideways, with long category names beside them. Off by default. Bar charts only.\n    pub horizontal: bool = false\n    /// Write each bar's value past its end, or the total past a stack, when every label fits. Off by default.\n    pub values: bool = false\n    /// Let the reader drag across a range to zoom in, off by default. A range bar below the plot pans,\n    /// plus, minus and 0 work from the keyboard, and a double click shows everything. Horizontal bars ignore it.\n    pub zoom: bool = false\n}",
           "methods": []
         },
         {
@@ -10079,7 +10114,7 @@
           "file": "packages/components/charts/data.blood",
           "sig": "pub enum ChartEvent",
           "doc": "Pointer, touch, keyboard and legend intents.",
-          "declaration": "pub enum ChartEvent {\n    /// Move the crosshair to a category, or highlight a slice.\n    Inspect { index: u64 }\n    /// The pointer or keyboard focus left the plot.\n    Leave\n    /// Show or hide one series or slice.\n    Toggle { index: u64 }\n}",
+          "declaration": "pub enum ChartEvent {\n    /// Move the crosshair to a category, or highlight a slice.\n    Inspect { index: u64 }\n    /// The pointer or keyboard focus left the plot.\n    Leave\n    /// Show or hide one series or slice.\n    Toggle { index: u64 }\n    /// Show the categories from one position up to another, counted from zero. `from: 9.0, to: 12.0`\n    /// is the last quarter of a year. An empty range shows everything. Send it from your own buttons too.\n    Zoom { from: f32, to: f32, glide: bool }\n    /// A drag selects a range between two categories.\n    Select { from: u64, to: u64 }\n    /// The range bar was pressed or dragged at a category position.\n    Pan { at: f32 }\n    /// The drag ended. A selection of two or more categories becomes the zoom.\n    Drop\n}",
           "methods": []
         },
         {
@@ -10088,7 +10123,7 @@
           "file": "packages/components/charts/data.blood",
           "sig": "pub struct ChartSeries",
           "doc": "One named line, area, bar group or slice ring.",
-          "declaration": "pub struct ChartSeries {\n    /// Name shown in the legend and tooltip. Colors follow position, so keep the order stable.\n    pub label: str\n    /// One value per category. NaN marks a missing point and leaves a gap.\n    pub values: Vec<f64>\n    /// Replace the theme's color for this series. None by default.\n    pub color: Option<hero.core.RgbaColor> = .None\n}",
+          "declaration": "pub struct ChartSeries {\n    /// Name shown in the legend and tooltip. Colors follow position, so keep the order stable.\n    pub label: str\n    /// One value per category. NaN marks a missing point and leaves a gap.\n    pub values: Vec<f64>\n    /// Replace the theme's color for this series. None by default.\n    pub color: Option<hero.core.RgbaColor> = .None\n    /// Draw as a line over the bars or areas, on the same value axis. Off by default. Stacks leave it\n    /// out, and horizontal bars ignore it.\n    pub line: bool = false\n}",
           "methods": []
         },
         {
@@ -10195,9 +10230,16 @@
         {
           "id": "responsive",
           "title": "Responsive panels",
-          "description": "Charts fill their grid cell and get shorter as it narrows. The grid drops to one column in a narrow window.",
+          "description": "Two charts share a row and get shorter as it narrows. They stack in a narrow window.",
           "scene": "example:linechart:responsive",
-          "code": "let tracks: [ui.GridTrack; 2] = [ui.GridTrack.fr(1.0); 2]\nlet columns: u64 = if hero.available_width(mut v) < 560.0 { 1 } else { 2 }\nlet spec = hero.Chart { stretch: true, aspect: .Some(1.5) }\nv.grid(\"panels\", ui.Box { gap: 24.0 }, tracks[0..columns]) { mut v =>\n    hero.line_chart(mut v, \"visits\", \"Visits by source\", s.visits, s.reading, t, spec) { event => .Chart(event) }\n    hero.area_chart(mut v, \"revenue\", \"Revenue by product\", s.revenue, s.reading, t, spec) { event => .Chart(event) }\n}"
+          "code": "hero.columns(mut v, \"panels\", hero.Columns { min_width: 268.0 }) { mut v =>\n    let spec = hero.Chart { stretch: true, aspect: .Some(1.5) }\n    hero.line_chart(mut v, \"visits\", \"Visits by source\", s.visits, s.reading, t, spec) { event => .Chart(event) }\n    hero.area_chart(mut v, \"revenue\", \"Revenue by product\", s.revenue, s.reading, t, spec) { event => .Chart(event) }\n}"
+        },
+        {
+          "id": "zoom",
+          "title": "Zoom and pan",
+          "description": "Drag across days to zoom in. The bar below pans, a double click shows everything, and your own buttons can set the range.",
+          "scene": "example:linechart:zoom",
+          "code": "hero.line_chart(mut v, \"daily\", \"Orders by day\", s.daily, s.reading, t, hero.Chart { zoom: true, height: 300.0 }) { event => .Chart(event) }\nhero.button(mut v, \"week\", \"Last 7 days\", t, hero.Button { variant: .Tertiary, size: .Sm }, .Chart(.Zoom { from: 83.0, to: 90.0, glide: true }))"
         }
       ]
     },
@@ -10259,11 +10301,25 @@
               "doc": "Prepare a chart."
             },
             {
+              "name": "hero.ChartData.note",
+              "kind": "fn",
+              "file": "packages/components/charts/data.blood",
+              "sig": "pub fn ChartData.note(d: ChartData, index: u64) -> view str",
+              "doc": "Note for one category, or empty when it has none."
+            },
+            {
               "name": "hero.ChartData.series",
               "kind": "fn",
               "file": "packages/components/charts/data.blood",
               "sig": "pub fn ChartData.series(d: ChartData) -> u64",
               "doc": "Number of series."
+            },
+            {
+              "name": "hero.ChartData.set_notes",
+              "kind": "fn",
+              "file": "packages/components/charts/data.blood",
+              "sig": "pub fn ChartData.set_notes(mut d: ChartData, move notes: Vec<str>)",
+              "doc": "Replace the notes."
             },
             {
               "name": "hero.ChartData.set_range",
@@ -10308,6 +10364,13 @@
               "doc": "Target value, or NaN when missing or out of range."
             },
             {
+              "name": "hero.ChartData.with_notes",
+              "kind": "fn",
+              "file": "packages/components/charts/data.blood",
+              "sig": "pub fn ChartData.with_notes(move d: ChartData, move notes: Vec<str>) -> ChartData",
+              "doc": "Add one short line per category to the tooltip and the spoken readout, such as \"Price change\"."
+            },
+            {
               "name": "hero.ChartData.with_range",
               "kind": "fn",
               "file": "packages/components/charts/data.blood",
@@ -10342,8 +10405,8 @@
           "kind": "struct",
           "file": "packages/components/charts/data.blood",
           "sig": "pub struct ChartState",
-          "doc": "What the reader is looking at and which entries they switched off.",
-          "declaration": "pub struct ChartState {\n    /// Inspected category or slice. None hides the crosshair and tooltip.\n    pub active: Option<u64> = .None\n}",
+          "doc": "What the reader is looking at, how far they zoomed and which entries they switched off.",
+          "declaration": "pub struct ChartState {\n    /// Inspected category or slice. None hides the crosshair and tooltip.\n    pub active: Option<u64> = .None\n    // Categories on show, from the first up to but not including `to`. An empty window shows all of them.\n    // Where a drag began: a category in the plot, or the distance into the window on the range bar.\n    // Keys and buttons glide to the new window. A window under the finger must not lag behind it.\n}",
           "methods": [
             {
               "name": "hero.ChartState.apply",
@@ -10360,11 +10423,25 @@
               "doc": "Whether a series or slice is switched on."
             },
             {
+              "name": "hero.ChartState.is_zoomed",
+              "kind": "fn",
+              "file": "packages/components/charts/data.blood",
+              "sig": "pub fn ChartState.is_zoomed(s: ChartState, count: u64) -> bool",
+              "doc": "Whether some categories are out of view."
+            },
+            {
               "name": "hero.ChartState.new",
               "kind": "fn",
               "file": "packages/components/charts/data.blood",
               "sig": "pub fn ChartState.new() -> ChartState",
-              "doc": "Nothing inspected and every series switched on."
+              "doc": "Nothing inspected, everything on show and every series switched on."
+            },
+            {
+              "name": "hero.ChartState.window",
+              "kind": "fn",
+              "file": "packages/components/charts/data.blood",
+              "sig": "pub fn ChartState.window(s: ChartState, count: u64) -> (u64, u64)",
+              "doc": "The first category on show and the one after the last, for labels and buttons of your own."
             }
           ]
         },
@@ -10374,7 +10451,7 @@
           "file": "packages/components/charts/cartesian.blood",
           "sig": "pub struct Chart",
           "doc": "Shared options for line, area and bar charts.",
-          "declaration": "pub struct Chart {\n    /// Overall width in points, default 560. Narrower containers shrink it. See [[available_width]].\n    pub width: f32 = 560.0\n    /// Grow to the container's full width instead of stopping at width, off by default.\n    pub stretch: bool = false\n    /// Plot height in points without the legend, default 260.\n    pub height: f32 = 260.0\n    /// Width divided by height. When set, a narrow chart also gets shorter, and height is the most it takes.\n    pub aspect: Option<f32> = .None\n    /// Path between points, default Smooth. Bars ignore it.\n    pub curve: hero.core.ChartCurve = .Smooth\n    /// Stack area series, off by default. Bars use [[BarLayout]].\n    pub stacked: bool = false\n    /// Mark every data point on a line, off by default.\n    pub points: bool = false\n    /// Horizontal hairlines, on by default.\n    pub grid: bool = true\n    /// Value and category labels, on by default.\n    pub axes: bool = true\n    /// Legend switches, on by default. A single series never needs one.\n    pub legend: bool = true\n    /// Readout beside the inspected point, on by default.\n    pub tooltip: bool = true\n    /// Start the value axis at zero, on by default. Bars and areas always do.\n    pub from_zero: bool = true\n    /// About how many gridline steps to aim for, from 1 to 20. None picks 5, or 3 on a short plot.\n    pub ticks: Option<u8> = .None\n    /// Line thickness in points, default 2.\n    pub line_width: f32 = 2.0\n    /// Widest a bar gets in points, default 24. Bars always leave a gap between categories.\n    pub bar_width: f32 = 24.0\n    /// Corner radius at the free end of a bar, default 4.\n    pub bar_radius: f32 = 4.0\n    /// Play the entrance and glide between data updates, on by default. Reduced motion skips both.\n    pub animate: bool = true\n    /// Color behind the chart, used for rings and gaps. Defaults to the theme's surface.\n    pub ground: Option<hero.core.RgbaColor> = .None\n    /// Dim the chart and ignore input, off by default.\n    pub disabled: bool = false\n}",
+          "declaration": "pub struct Chart {\n    /// Overall width in points, default 560. Narrower containers shrink it. See [[available_width]].\n    pub width: f32 = 560.0\n    /// Grow to the container's full width instead of stopping at width, off by default.\n    pub stretch: bool = false\n    /// Plot height in points without the legend, default 260.\n    pub height: f32 = 260.0\n    /// Width divided by height. When set, a narrow chart also gets shorter, and height is the most it takes.\n    pub aspect: Option<f32> = .None\n    /// Path between points, default Smooth. Bars ignore it.\n    pub curve: hero.core.ChartCurve = .Smooth\n    /// Stack area series, off by default. Bars use [[BarLayout]].\n    pub stacked: bool = false\n    /// Mark every data point on a line, off by default.\n    pub points: bool = false\n    /// Horizontal hairlines, on by default.\n    pub grid: bool = true\n    /// Value and category labels, on by default.\n    pub axes: bool = true\n    /// Legend switches, on by default. A single series never needs one.\n    pub legend: bool = true\n    /// Readout beside the inspected point, on by default.\n    pub tooltip: bool = true\n    /// Start the value axis at zero, on by default. Bars and areas always do.\n    pub from_zero: bool = true\n    /// About how many gridline steps to aim for, from 1 to 20. None picks 5, or 3 on a short plot.\n    pub ticks: Option<u8> = .None\n    /// Line thickness in points, default 2.\n    pub line_width: f32 = 2.0\n    /// Widest a bar gets in points, default 24. Bars always leave a gap between categories.\n    pub bar_width: f32 = 24.0\n    /// Corner radius at the free end of a bar, default 4.\n    pub bar_radius: f32 = 4.0\n    /// Play the entrance and glide between data updates, on by default. Reduced motion skips both.\n    pub animate: bool = true\n    /// Color behind the chart, used for rings and gaps. Defaults to the theme's surface.\n    pub ground: Option<hero.core.RgbaColor> = .None\n    /// Dim the chart and ignore input, off by default.\n    pub disabled: bool = false\n    /// Run bars sideways, with long category names beside them. Off by default. Bar charts only.\n    pub horizontal: bool = false\n    /// Write each bar's value past its end, or the total past a stack, when every label fits. Off by default.\n    pub values: bool = false\n    /// Let the reader drag across a range to zoom in, off by default. A range bar below the plot pans,\n    /// plus, minus and 0 work from the keyboard, and a double click shows everything. Horizontal bars ignore it.\n    pub zoom: bool = false\n}",
           "methods": []
         },
         {
@@ -10383,7 +10460,7 @@
           "file": "packages/components/charts/data.blood",
           "sig": "pub enum ChartEvent",
           "doc": "Pointer, touch, keyboard and legend intents.",
-          "declaration": "pub enum ChartEvent {\n    /// Move the crosshair to a category, or highlight a slice.\n    Inspect { index: u64 }\n    /// The pointer or keyboard focus left the plot.\n    Leave\n    /// Show or hide one series or slice.\n    Toggle { index: u64 }\n}",
+          "declaration": "pub enum ChartEvent {\n    /// Move the crosshair to a category, or highlight a slice.\n    Inspect { index: u64 }\n    /// The pointer or keyboard focus left the plot.\n    Leave\n    /// Show or hide one series or slice.\n    Toggle { index: u64 }\n    /// Show the categories from one position up to another, counted from zero. `from: 9.0, to: 12.0`\n    /// is the last quarter of a year. An empty range shows everything. Send it from your own buttons too.\n    Zoom { from: f32, to: f32, glide: bool }\n    /// A drag selects a range between two categories.\n    Select { from: u64, to: u64 }\n    /// The range bar was pressed or dragged at a category position.\n    Pan { at: f32 }\n    /// The drag ended. A selection of two or more categories becomes the zoom.\n    Drop\n}",
           "methods": []
         },
         {
@@ -10392,7 +10469,7 @@
           "file": "packages/components/charts/data.blood",
           "sig": "pub struct ChartSeries",
           "doc": "One named line, area, bar group or slice ring.",
-          "declaration": "pub struct ChartSeries {\n    /// Name shown in the legend and tooltip. Colors follow position, so keep the order stable.\n    pub label: str\n    /// One value per category. NaN marks a missing point and leaves a gap.\n    pub values: Vec<f64>\n    /// Replace the theme's color for this series. None by default.\n    pub color: Option<hero.core.RgbaColor> = .None\n}",
+          "declaration": "pub struct ChartSeries {\n    /// Name shown in the legend and tooltip. Colors follow position, so keep the order stable.\n    pub label: str\n    /// One value per category. NaN marks a missing point and leaves a gap.\n    pub values: Vec<f64>\n    /// Replace the theme's color for this series. None by default.\n    pub color: Option<hero.core.RgbaColor> = .None\n    /// Draw as a line over the bars or areas, on the same value axis. Off by default. Stacks leave it\n    /// out, and horizontal bars ignore it.\n    pub line: bool = false\n}",
           "methods": []
         },
         {
@@ -10517,7 +10594,7 @@
         "tooltip"
       ],
       "signature": "pub fn bar_chart<Msg>(mut v: ui.View<Msg>, key: str, title: str, data: ChartData, state: ChartState, t: hero.theme.Theme, layout: BarLayout, spec: Chart, send: (ChartEvent) -> Msg)",
-      "summary": "Magnitude per category, grouped or stacked.",
+      "summary": "Magnitude per category, grouped or stacked, upright or sideways.",
       "usage": "namespace sample_bar_chart\n\n@derive(Copy)\npriv enum Msg { Chart { event: hero.ChartEvent } }\npriv struct Model {\n    theme: hero.theme.Theme\n    data: hero.ChartData\n    chart: hero.ChartState = hero.ChartState.new()\n}\n\npriv fn draw(s: Model, mut v: ui.View<Msg>) {\n    let t = s.theme\n    hero.page(mut v, \"page\", t) { mut v =>\n        v.col(\"sample\", ui.Box { w: .Fixed(360.0), gap: 12.0, align: .Center }) { mut v =>\n            hero.bar_chart(mut v, \"visits\", \"Visits\", s.data, s.chart, t, .Grouped, hero.Chart {}) { event => .Chart(event) }\n        }\n    }\n}\n\npriv fn on(mut s: Model, move msg: Msg, mut _cmds: ui.Cmds<Msg>) {\n    match msg { .Chart(event) => s.chart.apply(event) }\n}\n\n/// Open this example.\npub fn main() -> u8 {\n    provide { ui.WindowHost } {\n        let model = Model { theme: hero.theme.Theme.skin(.Dark, .BloodRed), data: hero.ChartData.new(\n            [\"Mon\", \"Tue\", \"Wed\", \"Thu\", \"Fri\"]\n            [\n                hero.ChartSeries { label: \"Direct\", values: [42.0, 51.0, 47.0, 63.0, 70.0] }\n                hero.ChartSeries { label: \"Search\", values: [28.0, 33.0, 41.0, 38.0, 52.0] }\n            ]\n            .Decimal\n        ) }\n        ui.app.run(\"BloodHeroUI\", 560.0, 480.0, move model, draw, on)\n    }\n}",
       "types": [
         {
@@ -10557,11 +10634,25 @@
               "doc": "Prepare a chart."
             },
             {
+              "name": "hero.ChartData.note",
+              "kind": "fn",
+              "file": "packages/components/charts/data.blood",
+              "sig": "pub fn ChartData.note(d: ChartData, index: u64) -> view str",
+              "doc": "Note for one category, or empty when it has none."
+            },
+            {
               "name": "hero.ChartData.series",
               "kind": "fn",
               "file": "packages/components/charts/data.blood",
               "sig": "pub fn ChartData.series(d: ChartData) -> u64",
               "doc": "Number of series."
+            },
+            {
+              "name": "hero.ChartData.set_notes",
+              "kind": "fn",
+              "file": "packages/components/charts/data.blood",
+              "sig": "pub fn ChartData.set_notes(mut d: ChartData, move notes: Vec<str>)",
+              "doc": "Replace the notes."
             },
             {
               "name": "hero.ChartData.set_range",
@@ -10606,6 +10697,13 @@
               "doc": "Target value, or NaN when missing or out of range."
             },
             {
+              "name": "hero.ChartData.with_notes",
+              "kind": "fn",
+              "file": "packages/components/charts/data.blood",
+              "sig": "pub fn ChartData.with_notes(move d: ChartData, move notes: Vec<str>) -> ChartData",
+              "doc": "Add one short line per category to the tooltip and the spoken readout, such as \"Price change\"."
+            },
+            {
               "name": "hero.ChartData.with_range",
               "kind": "fn",
               "file": "packages/components/charts/data.blood",
@@ -10640,8 +10738,8 @@
           "kind": "struct",
           "file": "packages/components/charts/data.blood",
           "sig": "pub struct ChartState",
-          "doc": "What the reader is looking at and which entries they switched off.",
-          "declaration": "pub struct ChartState {\n    /// Inspected category or slice. None hides the crosshair and tooltip.\n    pub active: Option<u64> = .None\n}",
+          "doc": "What the reader is looking at, how far they zoomed and which entries they switched off.",
+          "declaration": "pub struct ChartState {\n    /// Inspected category or slice. None hides the crosshair and tooltip.\n    pub active: Option<u64> = .None\n    // Categories on show, from the first up to but not including `to`. An empty window shows all of them.\n    // Where a drag began: a category in the plot, or the distance into the window on the range bar.\n    // Keys and buttons glide to the new window. A window under the finger must not lag behind it.\n}",
           "methods": [
             {
               "name": "hero.ChartState.apply",
@@ -10658,11 +10756,25 @@
               "doc": "Whether a series or slice is switched on."
             },
             {
+              "name": "hero.ChartState.is_zoomed",
+              "kind": "fn",
+              "file": "packages/components/charts/data.blood",
+              "sig": "pub fn ChartState.is_zoomed(s: ChartState, count: u64) -> bool",
+              "doc": "Whether some categories are out of view."
+            },
+            {
               "name": "hero.ChartState.new",
               "kind": "fn",
               "file": "packages/components/charts/data.blood",
               "sig": "pub fn ChartState.new() -> ChartState",
-              "doc": "Nothing inspected and every series switched on."
+              "doc": "Nothing inspected, everything on show and every series switched on."
+            },
+            {
+              "name": "hero.ChartState.window",
+              "kind": "fn",
+              "file": "packages/components/charts/data.blood",
+              "sig": "pub fn ChartState.window(s: ChartState, count: u64) -> (u64, u64)",
+              "doc": "The first category on show and the one after the last, for labels and buttons of your own."
             }
           ]
         },
@@ -10681,7 +10793,7 @@
           "file": "packages/components/charts/cartesian.blood",
           "sig": "pub struct Chart",
           "doc": "Shared options for line, area and bar charts.",
-          "declaration": "pub struct Chart {\n    /// Overall width in points, default 560. Narrower containers shrink it. See [[available_width]].\n    pub width: f32 = 560.0\n    /// Grow to the container's full width instead of stopping at width, off by default.\n    pub stretch: bool = false\n    /// Plot height in points without the legend, default 260.\n    pub height: f32 = 260.0\n    /// Width divided by height. When set, a narrow chart also gets shorter, and height is the most it takes.\n    pub aspect: Option<f32> = .None\n    /// Path between points, default Smooth. Bars ignore it.\n    pub curve: hero.core.ChartCurve = .Smooth\n    /// Stack area series, off by default. Bars use [[BarLayout]].\n    pub stacked: bool = false\n    /// Mark every data point on a line, off by default.\n    pub points: bool = false\n    /// Horizontal hairlines, on by default.\n    pub grid: bool = true\n    /// Value and category labels, on by default.\n    pub axes: bool = true\n    /// Legend switches, on by default. A single series never needs one.\n    pub legend: bool = true\n    /// Readout beside the inspected point, on by default.\n    pub tooltip: bool = true\n    /// Start the value axis at zero, on by default. Bars and areas always do.\n    pub from_zero: bool = true\n    /// About how many gridline steps to aim for, from 1 to 20. None picks 5, or 3 on a short plot.\n    pub ticks: Option<u8> = .None\n    /// Line thickness in points, default 2.\n    pub line_width: f32 = 2.0\n    /// Widest a bar gets in points, default 24. Bars always leave a gap between categories.\n    pub bar_width: f32 = 24.0\n    /// Corner radius at the free end of a bar, default 4.\n    pub bar_radius: f32 = 4.0\n    /// Play the entrance and glide between data updates, on by default. Reduced motion skips both.\n    pub animate: bool = true\n    /// Color behind the chart, used for rings and gaps. Defaults to the theme's surface.\n    pub ground: Option<hero.core.RgbaColor> = .None\n    /// Dim the chart and ignore input, off by default.\n    pub disabled: bool = false\n}",
+          "declaration": "pub struct Chart {\n    /// Overall width in points, default 560. Narrower containers shrink it. See [[available_width]].\n    pub width: f32 = 560.0\n    /// Grow to the container's full width instead of stopping at width, off by default.\n    pub stretch: bool = false\n    /// Plot height in points without the legend, default 260.\n    pub height: f32 = 260.0\n    /// Width divided by height. When set, a narrow chart also gets shorter, and height is the most it takes.\n    pub aspect: Option<f32> = .None\n    /// Path between points, default Smooth. Bars ignore it.\n    pub curve: hero.core.ChartCurve = .Smooth\n    /// Stack area series, off by default. Bars use [[BarLayout]].\n    pub stacked: bool = false\n    /// Mark every data point on a line, off by default.\n    pub points: bool = false\n    /// Horizontal hairlines, on by default.\n    pub grid: bool = true\n    /// Value and category labels, on by default.\n    pub axes: bool = true\n    /// Legend switches, on by default. A single series never needs one.\n    pub legend: bool = true\n    /// Readout beside the inspected point, on by default.\n    pub tooltip: bool = true\n    /// Start the value axis at zero, on by default. Bars and areas always do.\n    pub from_zero: bool = true\n    /// About how many gridline steps to aim for, from 1 to 20. None picks 5, or 3 on a short plot.\n    pub ticks: Option<u8> = .None\n    /// Line thickness in points, default 2.\n    pub line_width: f32 = 2.0\n    /// Widest a bar gets in points, default 24. Bars always leave a gap between categories.\n    pub bar_width: f32 = 24.0\n    /// Corner radius at the free end of a bar, default 4.\n    pub bar_radius: f32 = 4.0\n    /// Play the entrance and glide between data updates, on by default. Reduced motion skips both.\n    pub animate: bool = true\n    /// Color behind the chart, used for rings and gaps. Defaults to the theme's surface.\n    pub ground: Option<hero.core.RgbaColor> = .None\n    /// Dim the chart and ignore input, off by default.\n    pub disabled: bool = false\n    /// Run bars sideways, with long category names beside them. Off by default. Bar charts only.\n    pub horizontal: bool = false\n    /// Write each bar's value past its end, or the total past a stack, when every label fits. Off by default.\n    pub values: bool = false\n    /// Let the reader drag across a range to zoom in, off by default. A range bar below the plot pans,\n    /// plus, minus and 0 work from the keyboard, and a double click shows everything. Horizontal bars ignore it.\n    pub zoom: bool = false\n}",
           "methods": []
         },
         {
@@ -10690,7 +10802,7 @@
           "file": "packages/components/charts/data.blood",
           "sig": "pub enum ChartEvent",
           "doc": "Pointer, touch, keyboard and legend intents.",
-          "declaration": "pub enum ChartEvent {\n    /// Move the crosshair to a category, or highlight a slice.\n    Inspect { index: u64 }\n    /// The pointer or keyboard focus left the plot.\n    Leave\n    /// Show or hide one series or slice.\n    Toggle { index: u64 }\n}",
+          "declaration": "pub enum ChartEvent {\n    /// Move the crosshair to a category, or highlight a slice.\n    Inspect { index: u64 }\n    /// The pointer or keyboard focus left the plot.\n    Leave\n    /// Show or hide one series or slice.\n    Toggle { index: u64 }\n    /// Show the categories from one position up to another, counted from zero. `from: 9.0, to: 12.0`\n    /// is the last quarter of a year. An empty range shows everything. Send it from your own buttons too.\n    Zoom { from: f32, to: f32, glide: bool }\n    /// A drag selects a range between two categories.\n    Select { from: u64, to: u64 }\n    /// The range bar was pressed or dragged at a category position.\n    Pan { at: f32 }\n    /// The drag ended. A selection of two or more categories becomes the zoom.\n    Drop\n}",
           "methods": []
         },
         {
@@ -10699,7 +10811,7 @@
           "file": "packages/components/charts/data.blood",
           "sig": "pub struct ChartSeries",
           "doc": "One named line, area, bar group or slice ring.",
-          "declaration": "pub struct ChartSeries {\n    /// Name shown in the legend and tooltip. Colors follow position, so keep the order stable.\n    pub label: str\n    /// One value per category. NaN marks a missing point and leaves a gap.\n    pub values: Vec<f64>\n    /// Replace the theme's color for this series. None by default.\n    pub color: Option<hero.core.RgbaColor> = .None\n}",
+          "declaration": "pub struct ChartSeries {\n    /// Name shown in the legend and tooltip. Colors follow position, so keep the order stable.\n    pub label: str\n    /// One value per category. NaN marks a missing point and leaves a gap.\n    pub values: Vec<f64>\n    /// Replace the theme's color for this series. None by default.\n    pub color: Option<hero.core.RgbaColor> = .None\n    /// Draw as a line over the bars or areas, on the same value axis. Off by default. Stacks leave it\n    /// out, and horizontal bars ignore it.\n    pub line: bool = false\n}",
           "methods": []
         },
         {
@@ -10795,6 +10907,34 @@
           "description": "Bar width and corner radius, with one decimal and a unit on every value.",
           "scene": "example:barchart:styled",
           "code": "s.energy = hero.ChartData.new(quarters, series, .Fixed { places: 1 }).with_unit(\"\", \" MWh\")\nhero.bar_chart(mut v, \"energy\", \"Energy by source\", s.energy, s.reading, t, .Grouped, hero.Chart { bar_width: 44.0, bar_radius: 10.0 }) { event => .Chart(event) }"
+        },
+        {
+          "id": "horizontal",
+          "title": "Horizontal",
+          "description": "Sideways bars leave room for long names. Each stack ends with its total.",
+          "scene": "example:barchart:horizontal",
+          "code": "hero.bar_chart(mut v, \"tickets\", \"Support tickets by topic\", s.tickets, s.reading, t, .Stacked, hero.Chart { horizontal: true, values: true, height: 280.0 }) { event => .Chart(event) }"
+        },
+        {
+          "id": "negative",
+          "title": "Above and below zero",
+          "description": "Negative values grow the other way from a shared zero line.",
+          "scene": "example:barchart:negative",
+          "code": "hero.bar_chart(mut v, \"margin\", \"Margin change by category\", s.margin, s.reading, t, .Grouped, hero.Chart { horizontal: true, values: true }) { event => .Chart(event) }"
+        },
+        {
+          "id": "mixed",
+          "title": "Bars with a line",
+          "description": "Mark a series as a line to draw it over the bars. The tooltip adds up the stack and shows a note for some months.",
+          "scene": "example:barchart:mixed",
+          "code": "s.sales = hero.ChartData.new(months, [\n    hero.ChartSeries { label: \"Subscriptions\", values: subscriptions }\n    hero.ChartSeries { label: \"Services\", values: services }\n    hero.ChartSeries { label: \"Goal\", values: goal, line: true }\n], .Currency).with_notes([\"\", \"\", \"New pricing from March 1\"])\nhero.bar_chart(mut v, \"sales\", \"Sales against goal\", s.sales, s.reading, t, .Stacked, hero.Chart { points: true }) { event => .Chart(event) }"
+        },
+        {
+          "id": "values",
+          "title": "Value labels",
+          "description": "Write the numbers on the bars and drop the gridlines. Labels disappear together when they would touch.",
+          "scene": "example:barchart:values",
+          "code": "hero.bar_chart(mut v, \"orders\", \"Orders by channel\", s.orders, s.reading, t, .Grouped, hero.Chart { values: true, grid: false, bar_width: 40.0 }) { event => .Chart(event) }"
         }
       ]
     },
@@ -10856,11 +10996,25 @@
               "doc": "Prepare a chart."
             },
             {
+              "name": "hero.ChartData.note",
+              "kind": "fn",
+              "file": "packages/components/charts/data.blood",
+              "sig": "pub fn ChartData.note(d: ChartData, index: u64) -> view str",
+              "doc": "Note for one category, or empty when it has none."
+            },
+            {
               "name": "hero.ChartData.series",
               "kind": "fn",
               "file": "packages/components/charts/data.blood",
               "sig": "pub fn ChartData.series(d: ChartData) -> u64",
               "doc": "Number of series."
+            },
+            {
+              "name": "hero.ChartData.set_notes",
+              "kind": "fn",
+              "file": "packages/components/charts/data.blood",
+              "sig": "pub fn ChartData.set_notes(mut d: ChartData, move notes: Vec<str>)",
+              "doc": "Replace the notes."
             },
             {
               "name": "hero.ChartData.set_range",
@@ -10905,6 +11059,13 @@
               "doc": "Target value, or NaN when missing or out of range."
             },
             {
+              "name": "hero.ChartData.with_notes",
+              "kind": "fn",
+              "file": "packages/components/charts/data.blood",
+              "sig": "pub fn ChartData.with_notes(move d: ChartData, move notes: Vec<str>) -> ChartData",
+              "doc": "Add one short line per category to the tooltip and the spoken readout, such as \"Price change\"."
+            },
+            {
               "name": "hero.ChartData.with_range",
               "kind": "fn",
               "file": "packages/components/charts/data.blood",
@@ -10939,8 +11100,8 @@
           "kind": "struct",
           "file": "packages/components/charts/data.blood",
           "sig": "pub struct ChartState",
-          "doc": "What the reader is looking at and which entries they switched off.",
-          "declaration": "pub struct ChartState {\n    /// Inspected category or slice. None hides the crosshair and tooltip.\n    pub active: Option<u64> = .None\n}",
+          "doc": "What the reader is looking at, how far they zoomed and which entries they switched off.",
+          "declaration": "pub struct ChartState {\n    /// Inspected category or slice. None hides the crosshair and tooltip.\n    pub active: Option<u64> = .None\n    // Categories on show, from the first up to but not including `to`. An empty window shows all of them.\n    // Where a drag began: a category in the plot, or the distance into the window on the range bar.\n    // Keys and buttons glide to the new window. A window under the finger must not lag behind it.\n}",
           "methods": [
             {
               "name": "hero.ChartState.apply",
@@ -10957,11 +11118,25 @@
               "doc": "Whether a series or slice is switched on."
             },
             {
+              "name": "hero.ChartState.is_zoomed",
+              "kind": "fn",
+              "file": "packages/components/charts/data.blood",
+              "sig": "pub fn ChartState.is_zoomed(s: ChartState, count: u64) -> bool",
+              "doc": "Whether some categories are out of view."
+            },
+            {
               "name": "hero.ChartState.new",
               "kind": "fn",
               "file": "packages/components/charts/data.blood",
               "sig": "pub fn ChartState.new() -> ChartState",
-              "doc": "Nothing inspected and every series switched on."
+              "doc": "Nothing inspected, everything on show and every series switched on."
+            },
+            {
+              "name": "hero.ChartState.window",
+              "kind": "fn",
+              "file": "packages/components/charts/data.blood",
+              "sig": "pub fn ChartState.window(s: ChartState, count: u64) -> (u64, u64)",
+              "doc": "The first category on show and the one after the last, for labels and buttons of your own."
             }
           ]
         },
@@ -10971,7 +11146,7 @@
           "file": "packages/components/charts/pie.blood",
           "sig": "pub struct Pie",
           "doc": "Pie and donut options.",
-          "declaration": "pub struct Pie {\n    /// Diameter in points, default 220. Narrower containers shrink it.\n    pub size: f32 = 220.0\n    /// Ring thickness for a donut as a share of the radius, default 0.36.\n    pub thickness: f32 = 0.36\n    /// Width available to the legend, default 260.\n    pub width: f32 = 260.0\n    /// Legend switches, on by default.\n    pub legend: bool = true\n    /// Readout beside the inspected slice, on by default. A donut reads out in its center instead.\n    pub tooltip: bool = true\n    /// Sweep in once and glide between data updates, on by default. Reduced motion skips both.\n    pub animate: bool = true\n    /// Color behind the chart, used for the gaps. Defaults to the theme's surface.\n    pub ground: Option<hero.core.RgbaColor> = .None\n    /// Dim the chart and ignore input, off by default.\n    pub disabled: bool = false\n}",
+          "declaration": "pub struct Pie {\n    /// Diameter in points, default 220. Narrower containers shrink it.\n    pub size: f32 = 220.0\n    /// Ring thickness for a donut as a share of the radius, default 0.36.\n    pub thickness: f32 = 0.36\n    /// Width available to the legend, default 260.\n    pub width: f32 = 260.0\n    /// Legend switches, on by default.\n    pub legend: bool = true\n    /// Value and share beside the inspected slice, on by default. A donut reads out in its center instead.\n    pub tooltip: bool = true\n    /// Sweep in once and glide between data updates, on by default. Reduced motion skips both.\n    pub animate: bool = true\n    /// Color behind the chart, used for the gaps. Defaults to the theme's surface.\n    pub ground: Option<hero.core.RgbaColor> = .None\n    /// Dim the chart and ignore input, off by default.\n    pub disabled: bool = false\n}",
           "methods": []
         },
         {
@@ -10980,7 +11155,7 @@
           "file": "packages/components/charts/data.blood",
           "sig": "pub enum ChartEvent",
           "doc": "Pointer, touch, keyboard and legend intents.",
-          "declaration": "pub enum ChartEvent {\n    /// Move the crosshair to a category, or highlight a slice.\n    Inspect { index: u64 }\n    /// The pointer or keyboard focus left the plot.\n    Leave\n    /// Show or hide one series or slice.\n    Toggle { index: u64 }\n}",
+          "declaration": "pub enum ChartEvent {\n    /// Move the crosshair to a category, or highlight a slice.\n    Inspect { index: u64 }\n    /// The pointer or keyboard focus left the plot.\n    Leave\n    /// Show or hide one series or slice.\n    Toggle { index: u64 }\n    /// Show the categories from one position up to another, counted from zero. `from: 9.0, to: 12.0`\n    /// is the last quarter of a year. An empty range shows everything. Send it from your own buttons too.\n    Zoom { from: f32, to: f32, glide: bool }\n    /// A drag selects a range between two categories.\n    Select { from: u64, to: u64 }\n    /// The range bar was pressed or dragged at a category position.\n    Pan { at: f32 }\n    /// The drag ended. A selection of two or more categories becomes the zoom.\n    Drop\n}",
           "methods": []
         },
         {
@@ -10989,7 +11164,7 @@
           "file": "packages/components/charts/data.blood",
           "sig": "pub struct ChartSeries",
           "doc": "One named line, area, bar group or slice ring.",
-          "declaration": "pub struct ChartSeries {\n    /// Name shown in the legend and tooltip. Colors follow position, so keep the order stable.\n    pub label: str\n    /// One value per category. NaN marks a missing point and leaves a gap.\n    pub values: Vec<f64>\n    /// Replace the theme's color for this series. None by default.\n    pub color: Option<hero.core.RgbaColor> = .None\n}",
+          "declaration": "pub struct ChartSeries {\n    /// Name shown in the legend and tooltip. Colors follow position, so keep the order stable.\n    pub label: str\n    /// One value per category. NaN marks a missing point and leaves a gap.\n    pub values: Vec<f64>\n    /// Replace the theme's color for this series. None by default.\n    pub color: Option<hero.core.RgbaColor> = .None\n    /// Draw as a line over the bars or areas, on the same value axis. Off by default. Stacks leave it\n    /// out, and horizontal bars ignore it.\n    pub line: bool = false\n}",
           "methods": []
         },
         {
@@ -11130,11 +11305,25 @@
               "doc": "Prepare a chart."
             },
             {
+              "name": "hero.ChartData.note",
+              "kind": "fn",
+              "file": "packages/components/charts/data.blood",
+              "sig": "pub fn ChartData.note(d: ChartData, index: u64) -> view str",
+              "doc": "Note for one category, or empty when it has none."
+            },
+            {
               "name": "hero.ChartData.series",
               "kind": "fn",
               "file": "packages/components/charts/data.blood",
               "sig": "pub fn ChartData.series(d: ChartData) -> u64",
               "doc": "Number of series."
+            },
+            {
+              "name": "hero.ChartData.set_notes",
+              "kind": "fn",
+              "file": "packages/components/charts/data.blood",
+              "sig": "pub fn ChartData.set_notes(mut d: ChartData, move notes: Vec<str>)",
+              "doc": "Replace the notes."
             },
             {
               "name": "hero.ChartData.set_range",
@@ -11179,6 +11368,13 @@
               "doc": "Target value, or NaN when missing or out of range."
             },
             {
+              "name": "hero.ChartData.with_notes",
+              "kind": "fn",
+              "file": "packages/components/charts/data.blood",
+              "sig": "pub fn ChartData.with_notes(move d: ChartData, move notes: Vec<str>) -> ChartData",
+              "doc": "Add one short line per category to the tooltip and the spoken readout, such as \"Price change\"."
+            },
+            {
               "name": "hero.ChartData.with_range",
               "kind": "fn",
               "file": "packages/components/charts/data.blood",
@@ -11213,8 +11409,8 @@
           "kind": "struct",
           "file": "packages/components/charts/data.blood",
           "sig": "pub struct ChartState",
-          "doc": "What the reader is looking at and which entries they switched off.",
-          "declaration": "pub struct ChartState {\n    /// Inspected category or slice. None hides the crosshair and tooltip.\n    pub active: Option<u64> = .None\n}",
+          "doc": "What the reader is looking at, how far they zoomed and which entries they switched off.",
+          "declaration": "pub struct ChartState {\n    /// Inspected category or slice. None hides the crosshair and tooltip.\n    pub active: Option<u64> = .None\n    // Categories on show, from the first up to but not including `to`. An empty window shows all of them.\n    // Where a drag began: a category in the plot, or the distance into the window on the range bar.\n    // Keys and buttons glide to the new window. A window under the finger must not lag behind it.\n}",
           "methods": [
             {
               "name": "hero.ChartState.apply",
@@ -11231,11 +11427,25 @@
               "doc": "Whether a series or slice is switched on."
             },
             {
+              "name": "hero.ChartState.is_zoomed",
+              "kind": "fn",
+              "file": "packages/components/charts/data.blood",
+              "sig": "pub fn ChartState.is_zoomed(s: ChartState, count: u64) -> bool",
+              "doc": "Whether some categories are out of view."
+            },
+            {
               "name": "hero.ChartState.new",
               "kind": "fn",
               "file": "packages/components/charts/data.blood",
               "sig": "pub fn ChartState.new() -> ChartState",
-              "doc": "Nothing inspected and every series switched on."
+              "doc": "Nothing inspected, everything on show and every series switched on."
+            },
+            {
+              "name": "hero.ChartState.window",
+              "kind": "fn",
+              "file": "packages/components/charts/data.blood",
+              "sig": "pub fn ChartState.window(s: ChartState, count: u64) -> (u64, u64)",
+              "doc": "The first category on show and the one after the last, for labels and buttons of your own."
             }
           ]
         },
@@ -11245,7 +11455,7 @@
           "file": "packages/components/charts/pie.blood",
           "sig": "pub struct Pie",
           "doc": "Pie and donut options.",
-          "declaration": "pub struct Pie {\n    /// Diameter in points, default 220. Narrower containers shrink it.\n    pub size: f32 = 220.0\n    /// Ring thickness for a donut as a share of the radius, default 0.36.\n    pub thickness: f32 = 0.36\n    /// Width available to the legend, default 260.\n    pub width: f32 = 260.0\n    /// Legend switches, on by default.\n    pub legend: bool = true\n    /// Readout beside the inspected slice, on by default. A donut reads out in its center instead.\n    pub tooltip: bool = true\n    /// Sweep in once and glide between data updates, on by default. Reduced motion skips both.\n    pub animate: bool = true\n    /// Color behind the chart, used for the gaps. Defaults to the theme's surface.\n    pub ground: Option<hero.core.RgbaColor> = .None\n    /// Dim the chart and ignore input, off by default.\n    pub disabled: bool = false\n}",
+          "declaration": "pub struct Pie {\n    /// Diameter in points, default 220. Narrower containers shrink it.\n    pub size: f32 = 220.0\n    /// Ring thickness for a donut as a share of the radius, default 0.36.\n    pub thickness: f32 = 0.36\n    /// Width available to the legend, default 260.\n    pub width: f32 = 260.0\n    /// Legend switches, on by default.\n    pub legend: bool = true\n    /// Value and share beside the inspected slice, on by default. A donut reads out in its center instead.\n    pub tooltip: bool = true\n    /// Sweep in once and glide between data updates, on by default. Reduced motion skips both.\n    pub animate: bool = true\n    /// Color behind the chart, used for the gaps. Defaults to the theme's surface.\n    pub ground: Option<hero.core.RgbaColor> = .None\n    /// Dim the chart and ignore input, off by default.\n    pub disabled: bool = false\n}",
           "methods": []
         },
         {
@@ -11254,7 +11464,7 @@
           "file": "packages/components/charts/data.blood",
           "sig": "pub enum ChartEvent",
           "doc": "Pointer, touch, keyboard and legend intents.",
-          "declaration": "pub enum ChartEvent {\n    /// Move the crosshair to a category, or highlight a slice.\n    Inspect { index: u64 }\n    /// The pointer or keyboard focus left the plot.\n    Leave\n    /// Show or hide one series or slice.\n    Toggle { index: u64 }\n}",
+          "declaration": "pub enum ChartEvent {\n    /// Move the crosshair to a category, or highlight a slice.\n    Inspect { index: u64 }\n    /// The pointer or keyboard focus left the plot.\n    Leave\n    /// Show or hide one series or slice.\n    Toggle { index: u64 }\n    /// Show the categories from one position up to another, counted from zero. `from: 9.0, to: 12.0`\n    /// is the last quarter of a year. An empty range shows everything. Send it from your own buttons too.\n    Zoom { from: f32, to: f32, glide: bool }\n    /// A drag selects a range between two categories.\n    Select { from: u64, to: u64 }\n    /// The range bar was pressed or dragged at a category position.\n    Pan { at: f32 }\n    /// The drag ended. A selection of two or more categories becomes the zoom.\n    Drop\n}",
           "methods": []
         },
         {
@@ -11263,7 +11473,7 @@
           "file": "packages/components/charts/data.blood",
           "sig": "pub struct ChartSeries",
           "doc": "One named line, area, bar group or slice ring.",
-          "declaration": "pub struct ChartSeries {\n    /// Name shown in the legend and tooltip. Colors follow position, so keep the order stable.\n    pub label: str\n    /// One value per category. NaN marks a missing point and leaves a gap.\n    pub values: Vec<f64>\n    /// Replace the theme's color for this series. None by default.\n    pub color: Option<hero.core.RgbaColor> = .None\n}",
+          "declaration": "pub struct ChartSeries {\n    /// Name shown in the legend and tooltip. Colors follow position, so keep the order stable.\n    pub label: str\n    /// One value per category. NaN marks a missing point and leaves a gap.\n    pub values: Vec<f64>\n    /// Replace the theme's color for this series. None by default.\n    pub color: Option<hero.core.RgbaColor> = .None\n    /// Draw as a line over the bars or areas, on the same value axis. Off by default. Stacks leave it\n    /// out, and horizontal bars ignore it.\n    pub line: bool = false\n}",
           "methods": []
         },
         {
@@ -11402,11 +11612,25 @@
               "doc": "Prepare a chart."
             },
             {
+              "name": "hero.ChartData.note",
+              "kind": "fn",
+              "file": "packages/components/charts/data.blood",
+              "sig": "pub fn ChartData.note(d: ChartData, index: u64) -> view str",
+              "doc": "Note for one category, or empty when it has none."
+            },
+            {
               "name": "hero.ChartData.series",
               "kind": "fn",
               "file": "packages/components/charts/data.blood",
               "sig": "pub fn ChartData.series(d: ChartData) -> u64",
               "doc": "Number of series."
+            },
+            {
+              "name": "hero.ChartData.set_notes",
+              "kind": "fn",
+              "file": "packages/components/charts/data.blood",
+              "sig": "pub fn ChartData.set_notes(mut d: ChartData, move notes: Vec<str>)",
+              "doc": "Replace the notes."
             },
             {
               "name": "hero.ChartData.set_range",
@@ -11449,6 +11673,13 @@
               "file": "packages/components/charts/data.blood",
               "sig": "pub fn ChartData.value(d: ChartData, series: u64, index: u64) -> f64",
               "doc": "Target value, or NaN when missing or out of range."
+            },
+            {
+              "name": "hero.ChartData.with_notes",
+              "kind": "fn",
+              "file": "packages/components/charts/data.blood",
+              "sig": "pub fn ChartData.with_notes(move d: ChartData, move notes: Vec<str>) -> ChartData",
+              "doc": "Add one short line per category to the tooltip and the spoken readout, such as \"Price change\"."
             },
             {
               "name": "hero.ChartData.with_range",
@@ -11495,7 +11726,7 @@
           "file": "packages/components/charts/data.blood",
           "sig": "pub struct ChartSeries",
           "doc": "One named line, area, bar group or slice ring.",
-          "declaration": "pub struct ChartSeries {\n    /// Name shown in the legend and tooltip. Colors follow position, so keep the order stable.\n    pub label: str\n    /// One value per category. NaN marks a missing point and leaves a gap.\n    pub values: Vec<f64>\n    /// Replace the theme's color for this series. None by default.\n    pub color: Option<hero.core.RgbaColor> = .None\n}",
+          "declaration": "pub struct ChartSeries {\n    /// Name shown in the legend and tooltip. Colors follow position, so keep the order stable.\n    pub label: str\n    /// One value per category. NaN marks a missing point and leaves a gap.\n    pub values: Vec<f64>\n    /// Replace the theme's color for this series. None by default.\n    pub color: Option<hero.core.RgbaColor> = .None\n    /// Draw as a line over the bars or areas, on the same value axis. Off by default. Stacks leave it\n    /// out, and horizontal bars ignore it.\n    pub line: bool = false\n}",
           "methods": []
         },
         {

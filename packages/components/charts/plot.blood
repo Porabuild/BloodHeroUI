@@ -15,7 +15,15 @@ priv struct Plot {
     lo: f64 = 0.0
     hi: f64 = 1.0
     count: u64
+    // Part of the categories on show, once zoomed in.
+    zoomed: bool = false
+    from: f32 = 0.0
+    span: f32 = 1.0
     rtl: bool = false
+    // Categories run down the plot and values across it.
+    flip: bool = false
+    // Width of the names beside sideways bars.
+    names: f32 = 0.0
     // Bars center categories in bands. Lines put the first and last on the edges.
     bands: bool = false
     stacked: bool = false
@@ -32,18 +40,57 @@ priv struct Plot {
     vis: [f32; 64] = [1.0; 64]
 }
 
-priv fn plot_x(g: Plot, index: u64) -> f32 {
+// Position of a category along its axis, from 0 to 1 while it is on show.
+priv fn plot_ratio(g: Plot, index: u64) -> f32 {
     let i = index.to_f32()
-    let r: f32 = if g.bands { (i + 0.5) / std.num.max(1, g.count).to_f32() } else if g.count < 2 { 0.5 } else { i / (g.count - 1).to_f32() }
+    if g.zoomed {
+        return if g.bands { (i + 0.5 - g.from) / std.f32.max(1.0, g.span) } else { (i - g.from) / std.f32.max(1.0, g.span - 1.0) }
+    }
+    if g.bands { (i + 0.5) / std.num.max(1, g.count).to_f32() } else if g.count < 2 { 0.5 } else { i / (g.count - 1).to_f32() }
+}
+
+priv fn plot_x(g: Plot, index: u64) -> f32 {
+    let r = plot_ratio(g, index)
     g.left + g.iw * (if g.rtl { 1.0 - r } else { r })
 }
 
-priv fn plot_y(g: Plot, value: f64) -> f32 {
+// Center of a category along its axis, whichever way that runs.
+priv fn plot_middle(g: Plot, index: u64) -> f32 { if g.flip { g.top + g.ih * plot_ratio(g, index) } else { plot_x(g, index) } }
+
+// Length of the category axis, and the share of it each category gets.
+priv fn plot_length(g: Plot) -> f32 { if g.flip { g.ih } else { g.iw } }
+
+priv fn plot_slot(g: Plot) -> f32 { plot_length(g) / (if g.zoomed { std.f32.max(1.0, g.span) } else { std.num.max(1, g.count).to_f32() }) }
+
+// Categories worth drawing. One extra on each side carries a line to the edge of the plot.
+priv fn plot_range(g: Plot) -> (u64, u64) {
+    if !g.zoomed { return (0, g.count) }
+    let first = std.f32.max(0.0, std.f32.floor(g.from) - 1.0).to_u64()
+    let last = std.num.min(g.count, (std.f32.ceil(g.from + g.span) + 1.0).to_u64())
+    (std.num.min(first, last), last)
+}
+
+// Whether a category's center is on show.
+priv fn plot_shows(g: Plot, index: u64) -> bool {
+    if !g.zoomed { return true }
+    let r = plot_ratio(g, index)
+    r >= -0.001 && r <= 1.001
+}
+
+priv fn value_ratio(g: Plot, value: f64) -> f32 {
     let span = g.hi - g.lo
-    if !(span > 0.0) || !value.is_finite() { return g.top + g.ih }
+    if !(span > 0.0) || !value.is_finite() { return 0.0 }
     // A value can leave the axis for a moment while the axis is still catching up.
-    let r = std.f64.clamp((value - g.lo) / span, -1.0, 2.0).to_f32()
-    g.top + g.ih * (1.0 - r)
+    std.f64.clamp((value - g.lo) / span, -1.0, 2.0).to_f32()
+}
+
+priv fn plot_y(g: Plot, value: f64) -> f32 { g.top + g.ih * (1.0 - value_ratio(g, value)) }
+
+// Position of a value along its axis, whichever way that runs.
+priv fn plot_value(g: Plot, value: f64) -> f32 {
+    if !g.flip { return plot_y(g, value) }
+    let r = value_ratio(g, value)
+    g.left + g.iw * (if g.rtl { 1.0 - r } else { r })
 }
 
 // Whether a mark centered here belongs on the plot.
@@ -51,12 +98,25 @@ priv fn plot_holds(g: Plot, y: f32) -> bool { !g.cut || (y >= g.top - 0.5 && y <
 
 priv fn plot_baseline(g: Plot) -> f32 {
     if g.floor is .Some(y) { return y }
-    plot_y(g, std.f64.clamp(0.0, g.lo, std.f64.max(g.lo, g.hi)))
+    plot_value(g, std.f64.clamp(0.0, g.lo, std.f64.max(g.lo, g.hi)))
 }
 
-priv fn plot_index(g: Plot, x: f32) -> u64 {
+priv fn plot_index(g: Plot, x: f32, y: f32) -> u64 {
+    if g.flip { return hero.core.chart_band(y - g.top, g.ih, g.count) }
     let local = if g.rtl { g.left + g.iw - x } else { x - g.left }
-    if g.bands { hero.core.chart_band(local, g.iw, g.count) } else { hero.core.chart_nearest(local, g.iw, g.count) }
+    if !g.zoomed { return if g.bands { hero.core.chart_band(local, g.iw, g.count) } else { hero.core.chart_nearest(local, g.iw, g.count) } }
+    let at = plot_position(g, x)
+    let i = if g.bands { std.f32.floor(at) } else { std.f32.round(at) }
+    // Only whole categories, so hovering a sliver at the edge never moves the window.
+    let low = std.f32.ceil(g.from - WINDOW_SLACK)
+    let high = std.f32.max(low, std.f32.floor(g.from + g.span + WINDOW_SLACK) - 1.0)
+    std.num.min(g.count - 1, std.f32.clamp(i, low, high).to_u64())
+}
+
+// Fractional category under a pointer. It stays inside the window however far the pointer strays.
+priv fn plot_position(g: Plot, x: f32) -> f32 {
+    let r = if g.iw > 0.0 && x.is_finite() { hero.core.unit((if g.rtl { g.left + g.iw - x } else { x - g.left }) / g.iw) } else { 0.0 }
+    g.from + r * (if g.bands { g.span } else { std.f32.max(1.0, g.span - 1.0) })
 }
 
 /// Launch from zero on the first draw. Blood starts a new spring at its target, so seed the track
@@ -113,26 +173,30 @@ priv fn morph_phase<Msg>(mut v: ui.View<Msg>, data: ChartData, animate: bool) ->
     std.f32.min(0.0, v.spring("morph", target, ui.motion.REFLOW) - target)
 }
 
-/// Lowest and highest visible values of the settled data, or None when nothing can be drawn.
-priv fn chart_extent(data: ChartData, state: ChartState, stacked: bool) -> Option<(f64, f64)> {
+// A series drawn as a line on top of bars or areas. It never joins a group or a stack.
+priv fn is_overlay(g: Plot, data: ChartData, series: u64) -> bool { !g.flip && data.columns[series].line }
+
+/// Lowest and highest visible values of the settled data between two categories, or None when nothing
+/// can be drawn. `mixed` keeps line series out of the stacks.
+priv fn chart_extent(data: ChartData, state: ChartState, stacked: bool, mixed: bool, from: u64, to: u64) -> Option<(f64, f64)> {
     let lo = std.f64.INFINITY
     let hi = -std.f64.INFINITY
-    for i in 0..data.len() {
+    for i in from..to {
         let up: f64 = 0.0
         let down: f64 = 0.0
         let any = false
         for s in 0..data.series() {
             let x = data.columns[s].now[i]
             if !state.is_visible(s) || !x.is_finite() { continue }
-            any = true
-            if stacked {
+            if stacked && !(mixed && data.columns[s].line) {
+                any = true
                 if x >= 0.0 { up += x } else { down += x }
             } else {
                 lo = std.f64.min(lo, x)
                 hi = std.f64.max(hi, x)
             }
         }
-        if stacked && any {
+        if any {
             lo = std.f64.min(lo, down)
             hi = std.f64.max(hi, up)
         }
@@ -140,15 +204,20 @@ priv fn chart_extent(data: ChartData, state: ChartState, stacked: bool) -> Optio
     if lo <= hi { .Some((lo, hi)) } else { .None }
 }
 
-// Top of a series. Stacks add every series beneath it, weighted by presence so a toggle folds shut.
-priv fn plot_level(g: Plot, data: ChartData, series: u64, index: u64) -> f64 {
-    if !g.stacked { return chart_sample(data, series, index, g.phase) }
+// Sum of the first `upto` stacked series, weighted by presence so a toggle folds shut.
+priv fn plot_stack(g: Plot, data: ChartData, upto: u64, index: u64) -> f64 {
     let sum: f64 = 0.0
-    for s in 0..series + 1 {
+    for s in 0..upto {
+        if is_overlay(g, data, s) { continue }
         let x = chart_sample(data, s, index, g.phase)
         if x.is_finite() { sum += x * g.vis[s].to_f64() }
     }
     sum
+}
+
+// Top of a series, resting on every series beneath it when stacked.
+priv fn plot_level(g: Plot, data: ChartData, series: u64, index: u64) -> f64 {
+    if g.stacked && !is_overlay(g, data, series) { plot_stack(g, data, series + 1, index) } else { chart_sample(data, series, index, g.phase) }
 }
 
 // Two points per column, and one column per two points of width up to 4096.
@@ -159,33 +228,40 @@ priv const PATH_LIMIT: u64 = 4096
 priv struct Path {
     len: u64
     dense: bool = false
+    // First category on the path. Unused by dense paths, which list theirs.
+    base: u64 = 0
     at: [u32; 4096] = [0u32; 4096]
 }
 
 priv fn Plot.columns(g: Plot) -> u64 { std.num.min(PATH_LIMIT / 2, std.f32.max(16.0, g.iw * 0.5).to_u64()) }
 
-priv fn plot_dense(g: Plot) -> bool { g.count > 2 * g.columns() }
+priv fn plot_dense(g: Plot) -> bool {
+    let (first, last) = plot_range(g)
+    last - first > 2 * g.columns()
+}
 
 @inline
-priv fn path_point(p: Path, k: u64) -> u64 { if p.dense { p.at[k].to_u64() } else { k } }
+priv fn path_point(p: Path, k: u64) -> u64 { if p.dense { p.at[k].to_u64() } else { p.base + k } }
 
 priv fn plot_path(g: Plot, data: ChartData, series: u64) -> Path {
-    if !plot_dense(g) { return Path { len: g.count } }
+    let (first, last) = plot_range(g)
+    let count = last - first
+    if !plot_dense(g) { return Path { len: count, base: first } }
     let columns = g.columns()
     let path = Path { len: 2 * columns, dense: true }
     // Stacked bands share edges, so every series must visit the same categories.
-    let probe = if g.stacked { data.series() - 1 } else { series }
+    let stacked = g.stacked && !is_overlay(g, data, series)
     // Settled values need no blending, and this loop sees every point.
-    let plain = !g.stacked && g.phase >= 0.0
+    let plain = !stacked && g.phase >= 0.0
     for c in 0..columns {
-        let from = c * g.count / columns
-        let to = std.num.max(from + 1, (c + 1) * g.count / columns)
+        let from = first + c * count / columns
+        let to = std.num.max(from + 1, first + (c + 1) * count / columns)
         let low = from
         let high = from
         let low_value = std.f64.INFINITY
         let high_value = -std.f64.INFINITY
         for i in from..to {
-            let x = if plain { data.columns[series].now[i] } else { plot_level(g, data, probe, i) }
+            let x = if plain { data.columns[series].now[i] } else if stacked { plot_stack(g, data, data.series(), i) } else { chart_sample(data, series, i, g.phase) }
             if x < low_value {
                 low = i
                 low_value = x
@@ -216,7 +292,7 @@ priv struct Segment {
 // Height of a path point, or NaN at a gap. `floor` reads the edge under a stacked band.
 priv fn plot_edge(g: Plot, data: ChartData, series: u64, index: u64, floor: bool) -> f32 {
     if floor && (!g.stacked || series == 0) { return plot_baseline(g) }
-    let x = plot_level(g, data, if floor { series - 1 } else { series }, index)
+    let x = if floor { plot_stack(g, data, series, index) } else { plot_level(g, data, series, index) }
     if x.is_finite() { plot_y(g, x) } else { std.f32.NAN }
 }
 
@@ -279,10 +355,11 @@ priv fn stroke_segment(mut ctx: ui.canvas.Ctx, s: Segment, style: ui.canvas.Stro
 
 // `bleed` is how far a mark may reach past a fixed end of the axis.
 priv fn clip_reveal(mut ctx: ui.canvas.Ctx, g: Plot, reveal: f32, bleed: f32) {
-    if reveal >= 1.0 && !g.cut { return }
-    // Leave room for the round cap at the leading edge.
-    let w = g.iw + 8.0
-    let x = if g.rtl { g.left + g.iw + 4.0 - w * reveal } else { g.left - 4.0 }
+    if reveal >= 1.0 && !g.cut && !g.zoomed { return }
+    // Leave room for the round cap at the leading edge. A zoomed line runs on past the plot instead.
+    let pad: f32 = if g.zoomed { 0.0 } else { 4.0 }
+    let w = g.iw + pad * 2.0
+    let x = if g.rtl { g.left + g.iw + pad - w * reveal } else { g.left - pad }
     let (y, h) = if g.cut { (g.top - bleed, g.ih + bleed * 2.0) } else { (0.0f32, g.h) }
     ctx.set_clip(ui.Rect.new(x, y, w * reveal, h))
 }

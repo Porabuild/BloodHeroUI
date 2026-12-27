@@ -35,10 +35,18 @@
     {
       "id": "responsive",
       "title": "Responsive panels",
-      "description": "Charts fill their grid cell and get shorter as it narrows. The grid drops to one column in a narrow window.",
+      "description": "Two charts share a row and get shorter as it narrows. They stack in a narrow window.",
       "scene": "example:linechart:responsive",
       "fn": "ex_linechart_responsive",
-      "code": "let tracks: [ui.GridTrack; 2] = [ui.GridTrack.fr(1.0); 2]\nlet columns: u64 = if hero.available_width(mut v) < 560.0 { 1 } else { 2 }\nlet spec = hero.Chart { stretch: true, aspect: .Some(1.5) }\nv.grid(\"panels\", ui.Box { gap: 24.0 }, tracks[0..columns]) { mut v =>\n    hero.line_chart(mut v, \"visits\", \"Visits by source\", s.visits, s.reading, t, spec) { event => .Chart(event) }\n    hero.area_chart(mut v, \"revenue\", \"Revenue by product\", s.revenue, s.reading, t, spec) { event => .Chart(event) }\n}"
+      "code": "hero.columns(mut v, \"panels\", hero.Columns { min_width: 268.0 }) { mut v =>\n    let spec = hero.Chart { stretch: true, aspect: .Some(1.5) }\n    hero.line_chart(mut v, \"visits\", \"Visits by source\", s.visits, s.reading, t, spec) { event => .Chart(event) }\n    hero.area_chart(mut v, \"revenue\", \"Revenue by product\", s.revenue, s.reading, t, spec) { event => .Chart(event) }\n}"
+    },
+    {
+      "id": "zoom",
+      "title": "Zoom and pan",
+      "description": "Drag across days to zoom in. The bar below pans, a double click shows everything, and your own buttons can set the range.",
+      "scene": "example:linechart:zoom",
+      "fn": "ex_linechart_zoom",
+      "code": "hero.line_chart(mut v, \"daily\", \"Orders by day\", s.daily, s.reading, t, hero.Chart { zoom: true, height: 300.0 }) { event => .Chart(event) }\nhero.button(mut v, \"week\", \"Last 7 days\", t, hero.Button { variant: .Tertiary, size: .Sm }, .Chart(.Zoom { from: 83.0, to: 90.0, glide: true }))"
     }
   ],
   "areachart": [
@@ -99,6 +107,38 @@
       "scene": "example:barchart:styled",
       "fn": "ex_barchart_styled",
       "code": "s.energy = hero.ChartData.new(quarters, series, .Fixed { places: 1 }).with_unit(\"\", \" MWh\")\nhero.bar_chart(mut v, \"energy\", \"Energy by source\", s.energy, s.reading, t, .Grouped, hero.Chart { bar_width: 44.0, bar_radius: 10.0 }) { event => .Chart(event) }"
+    },
+    {
+      "id": "horizontal",
+      "title": "Horizontal",
+      "description": "Sideways bars leave room for long names. Each stack ends with its total.",
+      "scene": "example:barchart:horizontal",
+      "fn": "ex_barchart_horizontal",
+      "code": "hero.bar_chart(mut v, \"tickets\", \"Support tickets by topic\", s.tickets, s.reading, t, .Stacked, hero.Chart { horizontal: true, values: true, height: 280.0 }) { event => .Chart(event) }"
+    },
+    {
+      "id": "negative",
+      "title": "Above and below zero",
+      "description": "Negative values grow the other way from a shared zero line.",
+      "scene": "example:barchart:negative",
+      "fn": "ex_barchart_negative",
+      "code": "hero.bar_chart(mut v, \"margin\", \"Margin change by category\", s.margin, s.reading, t, .Grouped, hero.Chart { horizontal: true, values: true }) { event => .Chart(event) }"
+    },
+    {
+      "id": "mixed",
+      "title": "Bars with a line",
+      "description": "Mark a series as a line to draw it over the bars. The tooltip adds up the stack and shows a note for some months.",
+      "scene": "example:barchart:mixed",
+      "fn": "ex_barchart_mixed",
+      "code": "s.sales = hero.ChartData.new(months, [\n    hero.ChartSeries { label: \"Subscriptions\", values: subscriptions }\n    hero.ChartSeries { label: \"Services\", values: services }\n    hero.ChartSeries { label: \"Goal\", values: goal, line: true }\n], .Currency).with_notes([\"\", \"\", \"New pricing from March 1\"])\nhero.bar_chart(mut v, \"sales\", \"Sales against goal\", s.sales, s.reading, t, .Stacked, hero.Chart { points: true }) { event => .Chart(event) }"
+    },
+    {
+      "id": "values",
+      "title": "Value labels",
+      "description": "Write the numbers on the bars and drop the gridlines. Labels disappear together when they would touch.",
+      "scene": "example:barchart:values",
+      "fn": "ex_barchart_values",
+      "code": "hero.bar_chart(mut v, \"orders\", \"Orders by channel\", s.orders, s.reading, t, .Grouped, hero.Chart { values: true, grid: false, bar_width: 40.0 }) { event => .Chart(event) }"
     }
   ],
   "piechart": [

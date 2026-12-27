@@ -501,7 +501,7 @@ test "units, titles and targets reach the axis, the tooltip and the summary" {
     h.redraw()
     assert h.settle(480)
     let plot = "root/chart/plot/action"
-    assert h.speak(plot).contains("latest 90 ms. Limit: 300 ms. Vertical axis: Response time. Horizontal axis: Week.")
+    assert h.speak(plot).contains("latest 90 ms. Limit: 300 ms. Values: Response time. Categories: Week.")
     assert !h.speak(plot).contains("Broken")
     // The axis grew to hold the target, and its name sits inside the plot.
     let .Some(name) = h.find("root/chart/plot/marks/targets/name/#0/text") else { assert false; return }
@@ -566,4 +566,383 @@ test "a hundred thousand points redraw without allocating or rescanning per stro
     let kept = false
     for k in 0..path.len { if path_point(path, k) == 77777 { kept = true } }
     assert kept && path.len == 560
+}
+
+priv fn bar_at(h: hero.scene.Harness<ChartTest, ChartEvent>, series: u64, index: u64) -> ui.Rect {
+    h.find("root/chart/plot/marks/bars/#$series/bar/#$index/fill") ?? ui.Rect.zero()
+}
+
+test "sideways bars grow along the reading direction, keep zero and answer the pointer by row" {
+    for rtl in [false, true] {
+        for kind in [ChartCase.Bars, .StackedBars] {
+            let h = chart_test(kind)
+            h.model.rtl = rtl
+            h.model.spec = Chart { horizontal: true, zoom: true, values: true }
+            h.model.data = ChartData.new(["A long department name", "Sales", "Support"], [
+                ChartSeries { label: "Now", values: [40.0, -20.0, 10.0] }, ChartSeries { label: "Then", values: [30.0, 10.0, 20.0] }], .Compact)
+            h.redraw()
+            assert h.settle(480) && dropped(h) == 0
+            let up = bar_at(h, 0, 0)
+            let down = bar_at(h, 0, 1)
+            assert up.w > down.w * 1.5 && (up.x > down.x) != rtl
+            assert (up.y < down.y) && (down.y < bar_at(h, 0, 2).y)
+            // Both meet at zero.
+            let zero = if rtl { up.x + up.w } else { up.x }
+            assert ((if rtl { down.x } else { down.x + down.w }) - zero).abs() < 0.6
+            let second = bar_at(h, 1, 0)
+            if kind == .StackedBars { assert (second.y - up.y).abs() < 0.6 && (second.x > up.x) != rtl } else { assert second.y >= up.y + up.h }
+            // Names, values and ticks stay inside the chart.
+            let box = plot_rect(h)
+            for node in h.scene.slab.v.decl.id {
+                if h.scene.rect_of(node) is .Some(r) { assert r.x >= -0.5 && r.x + r.w <= 720.5 && r.y + r.h <= 480.5 }
+            }
+            h.input(.Move { x: box.x + box.w * 0.5, y: down.y + 2.0 })
+            h.redraw()
+            assert h.model.state.active == .Some(1)
+            // The readout leaves the bars it describes in view, whichever row they are in.
+            for index in 0..3u64 {
+                h.model.state.apply(.Inspect { index })
+                h.redraw()
+                assert h.settle(480)
+                let tip = h.find("root/chart/plot/tip/panel") ?? ui.Rect.zero()
+                for series in 0..2u64 {
+                    let bar = bar_at(h, series, index)
+                    assert tip.h > 0.0 && (tip.y >= bar.y + bar.h || tip.y + tip.h <= bar.y)
+                }
+            }
+            h.model.state.apply(.Inspect { index: 1 })
+            h.redraw()
+            while h.scene.focused() != hero.scene.id("root/chart/plot/action") { h.key(.Tab) }
+            h.key(.Down)
+            h.redraw()
+            assert h.model.state.active == .Some(2)
+            h.key(.Up)
+            h.redraw()
+            h.key(.Up)
+            h.redraw()
+            assert h.model.state.active == .Some(0)
+            assert h.speak("root/chart/plot/action").contains(if kind == .StackedBars { "Then 30, total 70" } else { "Now 40, Then 30" })
+            // Zoom needs an upright plot, so it is ignored here.
+            assert h.find("root/chart/plot/range/#0/bar").is_none()
+        }
+    }
+}
+
+test "value labels follow the bars, total a stack and disappear together when they would touch" {
+    let h = landed(.Bars)
+    h.model.data = ChartData.new(["A", "B"], [ChartSeries { label: "Up", values: [40.0, 0.0] }, ChartSeries { label: "Down", values: [-25.0, 10.0] }], .Compact)
+    h.model.spec = Chart { values: true, bar_width: 40.0 }
+    h.redraw()
+    assert h.settle(480)
+    let up = h.find("root/chart/plot/marks/values/#0/value/#0/text") ?? ui.Rect.zero()
+    let down = h.find("root/chart/plot/marks/values/#1/value/#0/text") ?? ui.Rect.zero()
+    assert up.h > 0.0 && up.y + up.h <= bar_at(h, 0, 0).y + 0.5
+    assert down.h > 0.0 && down.y >= bar_at(h, 1, 0).y + bar_at(h, 1, 0).h - 0.5
+    assert h.find("root/chart/plot/marks/values/#0/value/#1/text").is_some()
+    h.model.kind = .StackedBars
+    h.redraw()
+    assert h.settle(480)
+    assert h.find("root/chart/plot/marks/values/value/#0/text").is_some() && h.find("root/chart/plot/marks/values/value/#1/text").is_some()
+    h.model.kind = .Bars
+    h.model.spec = Chart { values: true, width: 120.0 }
+    h.model.data = ChartData.new(months(), sales(), .Compact)
+    h.redraw()
+    assert h.settle(480)
+    assert h.find("root/chart/plot/marks/values").is_none()
+}
+
+test "a line over bars keeps out of the group and the stack" {
+    for kind in [ChartCase.Bars, .StackedBars, .StackedArea] {
+        let h = chart_test(kind)
+        let series: Vec<ChartSeries> = [ChartSeries { label: "Goal", values: Vec.filled(6, 50.0), line: true }, ChartSeries { label: "A", values: Vec.filled(6, 30.0) }, ChartSeries { label: "B", values: Vec.filled(6, 20.0) }]
+        h.model.data = ChartData.new(months(), move series, .Compact)
+        h.model.state.apply(.Inspect { index: 2 })
+        h.redraw()
+        assert h.settle(480) && dropped(h) == 0
+        if kind != .StackedArea {
+            assert bar_at(h, 0, 2).w == 0.0 && bar_at(h, 1, 2).w > 0.0
+            // Two bars share the middle of the category, not three.
+            let a = bar_at(h, 1, 2)
+            let b = bar_at(h, 2, 2)
+            let middle = (std.f32.min(a.x, b.x) + std.f32.max(a.x + a.w, b.x + b.w)) * 0.5
+            let slots = bar_at(h, 1, 3).x - a.x
+            let first = bar_at(h, 1, 0)
+            let span = std.f32.max(first.x + first.w, bar_at(h, 2, 0).x + bar_at(h, 2, 0).w)
+            assert ((std.f32.min(first.x, bar_at(h, 2, 0).x) + span) * 0.5 + slots * 2.0 - middle).abs() < 1.1
+        }
+        let said = h.speak("root/chart/plot/action")
+        assert said.contains(if kind == .Bars { "Goal 50, A 30, B 20" } else { "A 30, B 20, total 50, Goal 50" })
+        assert h.find("root/chart/plot/tip/panel/total").is_some() == (kind != .Bars)
+        assert h.model.data.columns[0].line
+        // A hidden part leaves one number, which needs no total.
+        h.model.state.apply(.Toggle { index: 1 })
+        h.redraw()
+        assert !h.speak("root/chart/plot/action").contains("total")
+    }
+}
+
+test "notes and shares reach the tooltip and the readout, and new data drops old notes" {
+    let h = landed(.Line)
+    h.model.data.set_notes(["", "Price change"])
+    h.model.state.apply(.Inspect { index: 1 })
+    h.redraw()
+    assert h.speak("root/chart/plot/action").contains(". Price change")
+    assert h.find("root/chart/plot/tip/panel/note/text").is_some()
+    h.model.state.apply(.Inspect { index: 0 })
+    h.redraw()
+    assert h.find("root/chart/plot/tip/panel/note/text").is_none() && h.model.data.note(99) == ""
+    h.model.data.update(months(), sales())
+    assert h.model.data.note(1) == ""
+    h.model.kind = .Pie
+    h.model.data = ChartData.new(["A", "B"], [ChartSeries { label: "Share", values: [1.0, 3.0] }], .Compact).with_notes(["", "Largest"])
+    h.model.state.apply(.Inspect { index: 1 })
+    h.redraw()
+    assert h.find("root/chart/plot/tip/panel/total/value").is_some() && h.find("root/chart/plot/tip/panel/note/text").is_some()
+    assert h.speak("root/chart/plot/action").contains("B: 3, 75%. Largest")
+}
+
+priv fn year(kind: ChartCase, rtl: bool) -> hero.scene.Harness<ChartTest, ChartEvent> {
+    let h = chart_test(kind)
+    h.model.rtl = rtl
+    h.model.spec = Chart { zoom: true }
+    h.model.data = ChartData.new(["${i + 1}" for i in 0..12], [ChartSeries { label: "A", values: [(i + 1).to_f64() * 10.0 for i in 0..12] }], .Compact)
+    h.redraw()
+    assert h.settle(480)
+    move h
+}
+
+test "dragging across a range zooms to it, a double click resets and an ordinary click does nothing" {
+    for kind in CARTESIAN {
+        for rtl in [false, true] {
+            let h = year(kind, rtl)
+            let action = "root/chart/plot/action"
+            let box = plot_rect(h)
+            let whole = h.speak(action)
+            let y = box.y + 60.0
+            let (a, b) = if rtl { (box.x + box.w * 0.7, box.x + box.w * 0.4) } else { (box.x + box.w * 0.3, box.x + box.w * 0.6) }
+            h.input(.Move { x: a, y })
+            h.input(.Down { x: a, y })
+            let first = h.model.state.active ?? 99
+            h.input(.Move { x: b, y })
+            h.redraw()
+            let last = h.model.state.active ?? 99
+            assert last > first + 1 && !h.model.state.is_zoomed(12)
+            assert h.find("root/chart/plot/marks/selection/#0/band").is_some()
+            h.input(.Up { x: b, y })
+            assert h.settle(480)
+            assert h.model.state.window(12) == (first, last + 1)
+            assert h.find("root/chart/plot/marks/selection/#0/band").is_none()
+            h.model.state.apply(.Leave)
+            h.redraw()
+            assert h.speak(action).contains("Showing ${first + 1} to ${last + 1}.") && h.speak(action).contains("12 points")
+            // Hovering or clicking inside the window never moves it.
+            for r in [0.12f32, 0.5, 0.95] {
+                h.input(.Move { x: box.x + box.w * r, y })
+                h.input(.Down { x: box.x + box.w * r, y })
+                h.input(.Up { x: box.x + box.w * r, y })
+                h.redraw()
+                assert h.model.state.window(12) == (first, last + 1)
+                h.input(.Move { x: box.x - 30.0, y: box.y + box.h + 60.0 })
+                for _ in 0..40 { let _ = h.frame(16666667) }
+            }
+            h.input(.Down { x: a, y })
+            h.input(.Up { x: a, y })
+            h.input(.Down { x: a, y })
+            h.input(.Up { x: a, y })
+            assert h.settle(480)
+            assert !h.model.state.is_zoomed(12)
+            h.input(.Move { x: box.x - 30.0, y: box.y + box.h + 60.0 })
+            h.redraw()
+            assert h.speak(action) == whole
+        }
+    }
+}
+
+test "zoom keys close in on the crosshair and arrows carry the window along" {
+    let h = year(.Line, false)
+    while h.scene.focused() != hero.scene.id("root/chart/plot/action") { h.key(.Tab) }
+    h.model.state.apply(.Inspect { index: 6 })
+    h.redraw()
+    for ch in [43u32, 61] {
+        h.key(.Char { ch })
+        assert h.settle(480)
+    }
+    let (first, last) = h.model.state.window(12)
+    assert first <= 6 && last > 6 && last - first <= 5
+    for _ in 0..8 {
+        h.key(.Right)
+        h.redraw()
+    }
+    assert h.settle(480)
+    assert h.model.state.active == .Some(11) && h.model.state.window(12).1 == 12
+    h.key(.Home)
+    assert h.settle(480)
+    assert h.model.state.window(12).0 == 0 && h.model.state.is_zoomed(12)
+    h.key(.Char { ch: 45 })
+    h.redraw()
+    h.key(.Char { ch: 48 })
+    assert h.settle(480)
+    assert !h.model.state.is_zoomed(12)
+    // Closing in stops at two categories, however often it is asked.
+    for _ in 0..12 {
+        h.key(.Char { ch: 43 })
+        h.redraw()
+    }
+    assert h.settle(480) && dropped(h) == 0
+    let (a, b) = chart_window(h.model.state, 12)
+    assert (b - a - 2.0).abs() < 0.01
+}
+
+test "the range bar and sideways scrolling pan, and an upright wheel is left for the page" {
+    for rtl in [false, true] {
+        let h = year(.Bars, rtl)
+        let box = plot_rect(h)
+        let mid = box.x + box.w * 0.5
+        let seen = h.model.events
+        h.input(.Wheel { x: mid, y: box.y + 60.0, dy: 40.0 })
+        h.input(.Wheel { x: mid, y: box.y + 60.0, dx: 40.0, dy: 0.0 })
+        assert h.model.events == seen
+        h.model.state.apply(.Zoom { from: 4.0, to: 8.0, glide: true })
+        assert h.settle(480)
+        seen = h.model.events
+        h.input(.Wheel { x: mid, y: box.y + 60.0, dy: 40.0 })
+        assert h.model.events == seen
+        h.input(.Wheel { x: mid, y: box.y + 60.0, dx: 60.0, dy: 4.0, precise: true })
+        h.redraw()
+        let (from, to) = chart_window(h.model.state, 12)
+        assert (from > 4.0) != rtl && (to - from - 4.0).abs() < 0.01
+        h.model.state.apply(.Zoom { from: 0.0, to: 4.0, glide: false })
+        assert h.settle(480)
+        let .Some(bar) = h.find("root/chart/plot/range/#0/bar") else { assert false; return }
+        let lead = if rtl { bar.x + bar.w - 20.0 } else { bar.x + 20.0 }
+        let way: f32 = if rtl { -1.0 } else { 1.0 }
+        h.input(.Move { x: lead, y: bar.y + 9.0 })
+        h.input(.Down { x: lead, y: bar.y + 9.0 })
+        h.redraw()
+        assert chart_window(h.model.state, 12).0 == 0.0
+        h.input(.Move { x: lead + bar.w * 0.25 * way, y: bar.y + 9.0 })
+        h.redraw()
+        assert (chart_window(h.model.state, 12).0 - 3.0).abs() < 0.05
+        // Dragging far past the end stops there.
+        h.input(.Move { x: lead + 4000.0 * way, y: bar.y + 9.0 })
+        h.redraw()
+        assert h.model.state.window(12) == (8, 12)
+        h.input(.Up { x: lead + 4000.0 * way, y: bar.y + 9.0 })
+        h.redraw()
+        seen = h.model.events
+        h.input(.Move { x: bar.x + bar.w * 0.5, y: bar.y + 9.0 })
+        assert h.model.state.window(12) == (8, 12)
+    }
+    // Only a held modifier turns an upright wheel into a zoom around the pointer.
+    let g = Plot { w: 100.0, h: 50.0, iw: 100.0, ih: 40.0, count: 10, span: 10.0, bands: true, ground: hero.theme.Theme.light().surface }
+    assert wheel_zoom(g, ChartState {}, 10, 0.5, 0.0, -40.0, ui.Mods {}).is_none()
+    let .Some(.Zoom { from, to, glide }) = wheel_zoom(g, ChartState {}, 10, 0.5, 0.0, -40.0, ui.Mods { ctrl: true }) else { assert false; return }
+    assert from > 0.0 && (from + to - 10.0).abs() < 0.01 && !glide
+    assert wheel_zoom(g, ChartState {}, 10, 0.5, std.f32.NAN, 1.0, ui.Mods { cmd: true }).is_none()
+}
+
+test "a stale or broken window never hides the data" {
+    let s = ChartState {}
+    for (from, to) in [(std.f32.NAN, 4.0f32), (3.0, 3.0), (9.0, 2.0), (0.0, std.f32.INFINITY)] {
+        s.apply(.Zoom { from, to, glide: true })
+        assert !s.is_zoomed(12) && s.window(12) == (0, 12)
+    }
+    s.apply(.Zoom { from: 90.0, to: 95.0, glide: false })
+    assert s.window(12) == (7, 12) && s.window(2) == (0, 2) && s.window(0) == (0, 0)
+    let h = year(.StackedArea, false)
+    h.model.state.apply(.Zoom { from: 8.0, to: 12.0, glide: true })
+    assert h.settle(480)
+    h.model.data.update(["a", "b", "c"], [ChartSeries { label: "A", values: [1.0, 2.0, 3.0] }])
+    assert h.settle(480) && dropped(h) == 0
+    h.model.data.update([], [])
+    h.redraw()
+    assert h.settle(480) && h.find("root/chart/plot/notice/text").is_some()
+    // A window over a gap keeps the axis.
+    h.model.data = ChartData.new(["${i}" for i in 0..12], [ChartSeries { label: "A", values: [if i > 5 { std.f64.NAN } else { 4.0 } for i in 0..12] }], .Compact)
+    h.redraw()
+    assert h.settle(480) && h.find("root/chart/plot/notice/text").is_none()
+}
+
+// Same work either way. Only the measured round runs under the zero budget.
+priv fn zoom_frame(mut h: hero.scene.Harness<ChartTest, ChartEvent>, delta: u64, round: u64) {
+    if round == 2 { paint_chart(mut h, delta) }
+    else {
+        h.scene.invalidate()
+        let _ = h.frame(delta)
+    }
+}
+
+test "sideways, mixed, labelled and zoomed charts redraw without touching the heap" {
+    for hz in [60u64, 120] {
+        let delta = 1000000000 / hz
+        for kind in CARTESIAN {
+            for sideways in [false, true] {
+                if sideways && kind != .Bars && kind != .StackedBars { continue }
+                let h = chart_test(kind)
+                h.model.spec = Chart { horizontal: sideways, values: true, zoom: true }
+                h.model.data = ChartData.new(months(), [
+                    ChartSeries { label: "A", values: [4.0, -2.0, 6.0, 3.0, 8.0, 5.0] }, ChartSeries { label: "B", values: [2.0, 3.0, 1.0, 4.0, 2.0, 6.0] }
+                    ChartSeries { label: "Goal", values: Vec.filled(6, 5.0), line: true }], .Compact).with_notes(["Note", "", "Note"])
+                h.redraw()
+                exercise(mut h, delta)
+                // The first two rounds grow the buffers. The third must reuse them.
+                let before: u64 = 0
+                for round in 0..3 {
+                    before = std.perf.heap_allocs()
+                    h.model.state.apply(.Zoom { from: 1.0, to: 4.0, glide: true })
+                    for _ in 0..24 { zoom_frame(mut h, delta, round) }
+                    h.model.state.apply(.Inspect { index: 2 })
+                    for _ in 0..8 { zoom_frame(mut h, delta, round) }
+                    h.model.state.apply(.Zoom { from: 2.5, to: 5.5, glide: false })
+                    for _ in 0..8 { zoom_frame(mut h, delta, round) }
+                    h.model.state.apply(.Zoom { from: 0.0, to: 0.0, glide: true })
+                    for _ in 0..24 { zoom_frame(mut h, delta, round) }
+                    h.model.state.apply(.Leave)
+                    for _ in 0..40 { zoom_frame(mut h, delta, round) }
+                }
+                assert std.perf.heap_allocs() == before
+            }
+        }
+    }
+}
+
+// Visible text boxes under the plot whose names match, at rest.
+priv fn labels_clear(h: hero.scene.Harness<ChartTest, ChartEvent>, count: u64) -> str {
+    let boxes: Vec<ui.Rect> = []
+    for group in ["category", "tick", "values/#0/value", "values/#1/value", "values/value"] {
+        for i in 0..2 * count + 8 { if h.find("root/chart/plot/marks/$group/#$i/text") is .Some(r) { if r.w > 0.0 { boxes.push(r) } } }
+    }
+    // Five names and two ticks at least, or this would pass by finding nothing.
+    if boxes.len() < 7 { return "only ${boxes.len()} labels" }
+    for i in 0..boxes.len() {
+        for k in 0..i {
+            let a = boxes[i]
+            let b = boxes[k]
+            if a.x + 0.5 < b.x + b.w && b.x + 0.5 < a.x + a.w && a.y + 1.5 < b.y + b.h && b.y + 1.5 < a.y + a.h { return "${a.x},${a.y} ${a.w} over ${b.x},${b.y} ${b.w}" }
+        }
+    }
+    ""
+}
+
+test "names, ticks and values never overlap from phone to desktop widths" {
+    for kind in [ChartCase.Bars, .StackedBars] {
+        for sideways in [false, true] {
+            for rtl in [false, true] {
+                for width in [240.0f32, 300.0, 328.0, 375.0, 460.0, 560.0, 700.0] {
+                    let h = chart_test(kind)
+                    h.scene.prefer(.Instant)
+                    h.model.rtl = rtl
+                    h.model.spec = Chart { horizontal: sideways, values: true, width }
+                    for shift in [0.0f64, -9.0, 9.0] {
+                        h.model.data = ChartData.new(["Accessories", "Home and garden", "Outdoor", "Toys", "Books and music"], [
+                            ChartSeries { label: "Change", values: [12.4 + shift, 8.1 + shift, 3.6 + shift, -2.2 + shift, -6.8 + shift] }], .Decimal).with_unit("", "%")
+                        h.redraw()
+                        assert h.settle(480)
+                        let clash = labels_clear(h, 5)
+                        assert clash == ""
+                    }
+                }
+            }
+        }
+    }
 }

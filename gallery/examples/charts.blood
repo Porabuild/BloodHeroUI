@@ -20,13 +20,28 @@ priv fn ex_linechart_target(s: Model, mut v: ui.View<Msg>) {
 }
 
 priv fn ex_linechart_responsive(s: Model, mut v: ui.View<Msg>) {
-    let tracks: [ui.GridTrack; 2] = [ui.GridTrack.fr(1.0); 2]
-    let columns: u64 = if hero.available_width(mut v) < 560.0 { 1 } else { 2 }
     let spec = hero.Chart { stretch: true, aspect: .Some(1.5), ..exh_spec(s) }
-    v.grid("panels", ui.Box { gap: 24.0 }, tracks[0..columns]) { mut v =>
+    hero.columns(mut v, "panels", hero.Columns { min_width: 268.0 }) { mut v =>
         hero.line_chart(mut v, "visits", "Visits by source", s.charts.visits, s.charts.line, s.theme, spec) { event => .Chart(.Read { slot: .Line, event }) }
         hero.area_chart(mut v, "revenue", "Revenue by product", s.charts.revenue, s.charts.area, s.theme, spec) { event => .Chart(.Read { slot: .Area, event }) }
     }
+}
+
+priv fn ex_linechart_zoom(s: Model, mut v: ui.View<Msg>) {
+    let spec = hero.Chart { zoom: true, height: 300.0, ..exh_spec(s) }
+    v.col("zoom", center(12.0)) { mut v =>
+        hero.line_chart(mut v, "daily", "Orders by day", s.charts.daily, s.charts.line, s.theme, spec) { event => .Chart(.Read { slot: .Line, event }) }
+        v.row("ranges", line(8.0)) { mut v =>
+            zoom_button(s, mut v, "month", "Last 30 days", 60.0, 90.0)
+            zoom_button(s, mut v, "week", "Last 7 days", 83.0, 90.0)
+            zoom_button(s, mut v, "all", "Show all", 0.0, 0.0)
+        }
+    }
+}
+
+priv fn zoom_button(s: Model, mut v: ui.View<Msg>, key: str, label: str, from: f32, to: f32) {
+    let spec = hero.Button { variant: .Tertiary, size: .Sm, disabled: s.disabled }
+    hero.button(mut v, key, label, s.theme, spec, .Chart(.Read { slot: .Line, event: .Zoom { from, to, glide: true } }))
 }
 
 priv fn ex_areachart_stacked(s: Model, mut v: ui.View<Msg>) {
@@ -59,6 +74,26 @@ priv fn ex_barchart_stacked(s: Model, mut v: ui.View<Msg>) {
 priv fn ex_barchart_styled(s: Model, mut v: ui.View<Msg>) {
     let spec = hero.Chart { bar_width: 44.0, bar_radius: 10.0, ..exh_spec(s) }
     hero.bar_chart(mut v, "energy", "Energy by source", s.charts.energy, s.charts.bars, s.theme, .Grouped, spec) { event => .Chart(.Read { slot: .Bars, event }) }
+}
+
+priv fn ex_barchart_horizontal(s: Model, mut v: ui.View<Msg>) {
+    let spec = hero.Chart { horizontal: true, values: true, height: 280.0, ..exh_spec(s) }
+    hero.bar_chart(mut v, "tickets", "Support tickets by topic", s.charts.tickets, s.charts.bars, s.theme, .Stacked, spec) { event => .Chart(.Read { slot: .Bars, event }) }
+}
+
+priv fn ex_barchart_negative(s: Model, mut v: ui.View<Msg>) {
+    let spec = hero.Chart { horizontal: true, values: true, ..exh_spec(s) }
+    hero.bar_chart(mut v, "margin", "Margin change by category", s.charts.margin, s.charts.bars, s.theme, .Grouped, spec) { event => .Chart(.Read { slot: .Bars, event }) }
+}
+
+priv fn ex_barchart_mixed(s: Model, mut v: ui.View<Msg>) {
+    let spec = hero.Chart { points: true, ..exh_spec(s) }
+    hero.bar_chart(mut v, "sales", "Sales against goal", s.charts.sales, s.charts.bars, s.theme, .Stacked, spec) { event => .Chart(.Read { slot: .Bars, event }) }
+}
+
+priv fn ex_barchart_values(s: Model, mut v: ui.View<Msg>) {
+    let spec = hero.Chart { values: true, grid: false, bar_width: 40.0, ..exh_spec(s) }
+    hero.bar_chart(mut v, "orders", "Orders by channel", s.charts.orders, s.charts.bars, s.theme, .Grouped, spec) { event => .Chart(.Read { slot: .Bars, event }) }
 }
 
 priv fn exh_pie(s: Model) -> hero.Pie { hero.Pie { size: 240.0, width: 400.0, disabled: s.disabled, ground: .Some(chart_ground(s)) } }

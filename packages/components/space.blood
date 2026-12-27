@@ -6,7 +6,7 @@ namespace hero
 ///
 /// Columns, stacks, cards, scroll areas and grids with fixed or fractional tracks are exact. A row
 /// declares its later children after this one, so there the answer only leaves out the fixed ones
-/// before it. Put side-by-side panels in a grid, or divide the row's own width.
+/// before it. Put side-by-side panels in [[columns]], or divide the row's own width.
 @budget(max_heap_allocs: 0)
 pub fn available_width<Msg>(mut v: ui.View<Msg>) -> f32 {
     let room = v.width()
@@ -25,6 +25,33 @@ pub fn available_width<Msg>(mut v: ui.View<Msg>) -> f32 {
         }
     }
     room
+}
+
+/// How [[columns]] divides its container.
+@derive(Copy)
+pub struct Columns {
+    /// Narrowest a column may get before the grid drops one, default 320 points.
+    pub min_width: f32 = 320.0
+    /// Space between columns and between rows, default 24.
+    pub gap: f32 = 24.0
+    /// Most columns to use, from 1 to 12, default 2. Match it to the number of children in a row.
+    pub most: u64 = 2
+}
+
+/// Lay children out side by side in equal columns, with fewer columns as the container narrows.
+/// Children fill their column, so a chart needs only `stretch: true`.
+@inline
+pub fn columns<Msg>(mut v: ui.View<Msg>, key: str, spec: Columns, body: |mut ui.View<Msg>| -> ()) {
+    let gap = if spec.gap.is_finite() { std.f32.max(0.0, spec.gap) } else { 24.0 }
+    let count = column_count(available_width(mut v), spec, gap)
+    let tracks: [ui.GridTrack; 12] = [ui.GridTrack.fr(1.0); 12]
+    v.grid(key, ui.Box { gap }, tracks[0..count]) { mut v => body(mut v) }
+}
+
+priv fn column_count(room: f32, spec: Columns, gap: f32) -> u64 {
+    let least = if spec.min_width.is_finite() { std.f32.max(1.0, spec.min_width) } else { 320.0 }
+    let fits = std.f32.clamp(std.f32.floor((room + gap) / (least + gap)), 1.0, 12.0).to_u64()
+    std.num.clamp(fits, 1u64, std.num.clamp(spec.most, 1u64, 12u64))
 }
 
 priv fn row_room(d: ui.engine.Decl, row: u64, next: u64, inner: f32) -> f32 {

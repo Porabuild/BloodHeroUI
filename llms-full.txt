@@ -3043,7 +3043,7 @@ pub fn main() -> u8 {
 
 ### BarChart
 
-Magnitude per category, grouped or stacked.
+Magnitude per category, grouped or stacked, upright or sideways.
 
 Source in packages/components/charts/cartesian.blood
 
@@ -3483,6 +3483,13 @@ pub struct Chart {
     pub ground: Option<hero.core.RgbaColor> = .None
     /// Dim the chart and ignore input, off by default.
     pub disabled: bool = false
+    /// Run bars sideways, with long category names beside them. Off by default. Bar charts only.
+    pub horizontal: bool = false
+    /// Write each bar's value past its end, or the total past a stack, when every label fits. Off by default.
+    pub values: bool = false
+    /// Let the reader drag across a range to zoom in, off by default. A range bar below the plot pans,
+    /// plus, minus and 0 work from the keyboard, and a double click shows everything. Horizontal bars ignore it.
+    pub zoom: bool = false
 }
 ```
 
@@ -3527,12 +3534,28 @@ Prepare a chart.
 pub fn ChartData.new(move categories: Vec<str>, move series: Vec<ChartSeries>, format: hero.core.ChartFormat) -> ChartData requires series.len() <= CHART_LIMIT
 ```
 
+### hero.ChartData.note
+
+Note for one category, or empty when it has none.
+
+```text
+pub fn ChartData.note(d: ChartData, index: u64) -> view str
+```
+
 ### hero.ChartData.series
 
 Number of series.
 
 ```text
 pub fn ChartData.series(d: ChartData) -> u64
+```
+
+### hero.ChartData.set_notes
+
+Replace the notes.
+
+```text
+pub fn ChartData.set_notes(mut d: ChartData, move notes: Vec<str>)
 ```
 
 ### hero.ChartData.set_range
@@ -3583,6 +3606,14 @@ Target value, or NaN when missing or out of range.
 pub fn ChartData.value(d: ChartData, series: u64, index: u64) -> f64
 ```
 
+### hero.ChartData.with_notes
+
+Add one short line per category to the tooltip and the spoken readout, such as "Price change".
+
+```text
+pub fn ChartData.with_notes(move d: ChartData, move notes: Vec<str>) -> ChartData
+```
+
 ### hero.ChartData.with_range
 
 Fix one or both ends of the value axis: `with_range(.Some(0.0), .Some(100.0))`.
@@ -3627,6 +3658,15 @@ pub enum ChartEvent {
     Leave
     /// Show or hide one series or slice.
     Toggle { index: u64 }
+    /// Show the categories from one position up to another, counted from zero. `from: 9.0, to: 12.0`
+    /// is the last quarter of a year. An empty range shows everything. Send it from your own buttons too.
+    Zoom { from: f32, to: f32, glide: bool }
+    /// A drag selects a range between two categories.
+    Select { from: u64, to: u64 }
+    /// The range bar was pressed or dragged at a category position.
+    Pan { at: f32 }
+    /// The drag ended. A selection of two or more categories becomes the zoom.
+    Drop
 }
 ```
 
@@ -3642,17 +3682,23 @@ pub struct ChartSeries {
     pub values: Vec<f64>
     /// Replace the theme's color for this series. None by default.
     pub color: Option<hero.core.RgbaColor> = .None
+    /// Draw as a line over the bars or areas, on the same value axis. Off by default. Stacks leave it
+    /// out, and horizontal bars ignore it.
+    pub line: bool = false
 }
 ```
 
 ### hero.ChartState
 
-What the reader is looking at and which entries they switched off.
+What the reader is looking at, how far they zoomed and which entries they switched off.
 
 ```text
 pub struct ChartState {
     /// Inspected category or slice. None hides the crosshair and tooltip.
     pub active: Option<u64> = .None
+    // Categories on show, from the first up to but not including `to`. An empty window shows all of them.
+    // Where a drag began: a category in the plot, or the distance into the window on the range bar.
+    // Keys and buttons glide to the new window. A window under the finger must not lag behind it.
 }
 ```
 
@@ -3672,12 +3718,28 @@ Whether a series or slice is switched on.
 pub fn ChartState.is_visible(s: ChartState, index: u64) -> bool
 ```
 
+### hero.ChartState.is_zoomed
+
+Whether some categories are out of view.
+
+```text
+pub fn ChartState.is_zoomed(s: ChartState, count: u64) -> bool
+```
+
 ### hero.ChartState.new
 
-Nothing inspected and every series switched on.
+Nothing inspected, everything on show and every series switched on.
 
 ```text
 pub fn ChartState.new() -> ChartState
+```
+
+### hero.ChartState.window
+
+The first category on show and the one after the last, for labels and buttons of your own.
+
+```text
+pub fn ChartState.window(s: ChartState, count: u64) -> (u64, u64)
 ```
 
 ### hero.ChartTarget
@@ -3967,6 +4029,21 @@ pub struct ColorSlider {
     pub show_label: bool = true
     /// Disable all editing, off by default.
     pub disabled: bool = false
+}
+```
+
+### hero.Columns
+
+How [[columns]] divides its container.
+
+```text
+pub struct Columns {
+    /// Narrowest a column may get before the grid drops one, default 320 points.
+    pub min_width: f32 = 320.0
+    /// Space between columns and between rows, default 24.
+    pub gap: f32 = 24.0
+    /// Most columns to use, from 1 to 12, default 2. Match it to the number of children in a row.
+    pub most: u64 = 2
 }
 ```
 
@@ -4571,7 +4648,7 @@ pub struct Pie {
     pub width: f32 = 260.0
     /// Legend switches, on by default.
     pub legend: bool = true
-    /// Readout beside the inspected slice, on by default. A donut reads out in its center instead.
+    /// Value and share beside the inspected slice, on by default. A donut reads out in its center instead.
     pub tooltip: bool = true
     /// Sweep in once and glide between data updates, on by default. Reduced motion skips both.
     pub animate: bool = true
@@ -5101,7 +5178,7 @@ pub fn badge<Msg>(mut v: ui.View<Msg>, key: str, value: str, t: hero.theme.Theme
 
 ### hero.bar_chart
 
-Magnitude per category, grouped or stacked.
+Magnitude per category, grouped or stacked, upright or sideways.
 
 ```text
 pub fn bar_chart<Msg>(mut v: ui.View<Msg>, key: str, title: str, data: ChartData, state: ChartState, t: hero.theme.Theme, layout: BarLayout, spec: Chart, send: (ChartEvent) -> Msg)
@@ -5454,6 +5531,14 @@ A responsive swatch grid with roving focus, a moving ring and an accessible colo
 
 ```text
 pub fn color_swatch_picker<Msg: std.Storable>( mut v: ui.View<Msg>, key: str, palette: [hero.core.PickerColor], selected: hero.core.PickerColor, t: hero.theme.Theme, send: (move ColorEvent) -> Msg )
+```
+
+### hero.columns
+
+Lay children out side by side in equal columns, with fewer columns as the container narrows.
+
+```text
+pub fn columns<Msg>(mut v: ui.View<Msg>, key: str, spec: Columns, body: |mut ui.View<Msg>| -> ())
 ```
 
 ### hero.combo_box

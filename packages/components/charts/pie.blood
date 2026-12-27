@@ -12,7 +12,7 @@ pub struct Pie {
     pub width: f32 = 260.0
     /// Legend switches, on by default.
     pub legend: bool = true
-    /// Readout beside the inspected slice, on by default. A donut reads out in its center instead.
+    /// Value and share beside the inspected slice, on by default. A donut reads out in its center instead.
     pub tooltip: bool = true
     /// Sweep in once and glide between data updates, on by default. Reduced motion skips both.
     pub animate: bool = true
@@ -125,7 +125,8 @@ priv fn describe_slice<Msg>(mut v: ui.View<Msg>, data: ChartData, index: u64, to
     let size = slice_size(data, index, 0.0)
     let whole = push_clipped(mut out, mut at, data.labels[index]) && push_clipped(mut out, mut at, ": ")
         && push_clipped(mut out, mut at, data.text(size)) && push_clipped(mut out, mut at, ", ")
-        && push_clipped(mut out, mut at, hero.core.ChartFormat.Percent.text(if total > 0.0 { size / total } else { 0.0 }))
+        && push_clipped(mut out, mut at, slice_share(data, index, total))
+    if whole && !data.note(index).is_empty() { push_phrase(mut out, mut at, ". ", data.note(index), "") }
     if whole { v.describe_bytes(0, out[0..at]) } else { v.describe(0, data.labels[index]) }
 }
 
@@ -167,7 +168,7 @@ priv fn round_chart<Msg>(
                 let before: f32 = 0.0
                 for k in 0..i { before += r.share(data, k) }
                 let (sin, cos) = std.f32.sin_cos(r.angle(before + r.share(data, i) * 0.5))
-                chart_tip(mut v, data, true, state, i, size * 0.5 + cos * outer * 0.62, size * 0.5 + sin * outer * 0.62 - 18.0, size, size, .Block, rtl, t)
+                chart_tip(mut v, data, true, state, i, size * 0.5 + cos * outer * 0.62, size * 0.5 + sin * outer * 0.62 - 18.0, 0.0, size, size, .Block, rtl, false, t)
             }
         }
         if spec.legend && count > 0 { chart_legend(mut v, data, true, state, width, .Block, t, spec.disabled, send) }
