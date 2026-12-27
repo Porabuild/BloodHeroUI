@@ -547,3 +547,34 @@ test "range calendar hover has zero dead gap between week rows" {
         assert (n10.flags & ui.SELECTED) != 0u8
     }
 }
+
+test "calendar with year picker preserves day arrow focus and truly hides nav chevrons when year grid is open" {
+    let start = dt(2026, 9, 10)
+    let model = DatesTestModel {
+        theme: hero.theme.Theme.dark()
+        nav: hero.core.CalendarNavState { focused: start, first: .Sun }
+        selected: .Some(start)
+        years: hero.core.YearPickerState { open: false, focused: 2026, min_year: 1900, max_year: 2099 }
+        date_field: hero.core.DateFieldState { value: start }
+        mode: 1
+    }
+    let h = hero.scene.Harness.open<DatesTestModel, DatesTestMsg>(move model, 320.0, 340.0, true)
+    h.redraw()
+
+    // Focus Sept 10 (week 1 col 4) and press ArrowRight -> focus moves to Sept 11 (week 1 col 5) inside body/days.
+    let d10 = hero.scene.id("cal/body/days/#1/#4")
+    let d11 = hero.scene.id("cal/body/days/#1/#5")
+    h.input(.Focus(d10))
+    let _ = h.frame(16666667)
+    h.key(.Right)
+    let _ = h.frame(16666667)
+    assert h.model.nav.focused == dt(2026, 9, 11)
+    assert h.scene.focused() == d11
+
+    // Open year picker -> < and > chevrons must unmount completely.
+    assert h.find("cal/header/nav/previous/mark").is_some()
+    h.model.years.open = true
+    h.redraw()
+    assert h.find("cal/header/nav/previous/mark").is_none()
+    assert h.find("cal/header/nav/next/mark").is_none()
+}

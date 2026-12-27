@@ -36,7 +36,7 @@ pub enum ListEvent {
     /// Rove focus to a row, bringing its rectangle into the viewport.
     Navigate { index: u64, target: ui.Id, offset: f32, follow: bool = false }
     /// Update the scroll position in points.
-    Scroll { offset: f32 }
+    Scroll { offset: f32, smooth: bool = false }
     /// Toggle sorting on a column.
     Sort { column: u64 }
 }
@@ -61,6 +61,7 @@ pub struct Collection {
     priv matcher: hero.core.Filter
     priv order: Option<TableSort> = .None
     priv offset: f32 = 0.0
+    priv smooth_scroll: bool = false
     priv dataset: u64 = 0
     priv revision: u64 = 0
     priv current: Option<u64> = .None
@@ -228,14 +229,18 @@ pub fn Collection.apply<Msg>(mut c: Collection, event: ListEvent, mut cmds: ui.C
             if header { c.focus_header = .Some(index) }
             else if index < c.items.len() && !c.items[index].disabled { c.focus_row = .Some(index) }
         }
-        .Scroll(offset) => {
-            if offset.is_finite() { c.offset = std.f32.max(0.0, offset) }
+        .Scroll { offset, smooth } => {
+            if offset.is_finite() {
+                c.offset = std.f32.max(0.0, offset)
+                c.smooth_scroll = smooth
+            }
         }
         .Navigate { index, target, offset, follow } => {
             if index < c.items.len() && !c.items[index].disabled && offset.is_finite() {
                 c.current = .Some(index)
                 c.focus_row = .Some(index)
                 c.offset = std.f32.max(0.0, offset)
+                c.smooth_scroll = false
                 cmds.focus(target)
                 if follow && c.mode == .Single {
                     return c.selected.activate(c.items[index].key, .Single, .Replace, true)

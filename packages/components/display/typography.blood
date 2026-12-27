@@ -30,7 +30,8 @@ pub fn text<Msg>(mut v: ui.View<Msg>, key: str, value: str, t: hero.theme.Theme,
         else if size <= 16.0 { 24.0 + (size - 14.0) * 2.0 }
         else { std.f32.max(28.0, size * 1.5) }
     let pitch = if explicit { spec.line_height } else { base_pitch * (t.line_height / 1.5) }
-    let face = ui.Font { align: spec.align, line_height: pitch, trim_line_height: !explicit, ..font(size, spec.face) }
+    let resolved_align = if spec.align == .Left && v.rtl() { ui.TextAlign.Right } else { spec.align }
+    let face = ui.Font { align: resolved_align, line_height: pitch, trim_line_height: !explicit, ..font(size, spec.face) }
     let st = v.style(ui.Style { color: .Some(ink(c)), font: face })
     v.text_box(key, value, spec.width, .Hug, st)
 }

@@ -142,6 +142,12 @@ priv fn minimum_alpha(bg: f32, result: f32) -> f32 {
     0.0
 }
 
+/// Convert a CSS translucent paint to an opaque linear-GPU color blended in sRGB over `ground`.
+priv fn opaque_over(c: hero.core.RgbaColor, ground: hero.core.RgbaColor) -> ui.Color {
+    let dest = ink(ground).over_srgb(ink(c), c.a)
+    ui.Color { r: dest.r, g: dest.g, b: dest.b, a: 1.0 }
+}
+
 /// Convert a CSS translucent paint to a linear-GPU source over the supplied background.
 /// Choose the smallest opacity that keeps all unassociated channels in gamut.
 pub fn for_blend(c: hero.core.RgbaColor, ground: hero.core.RgbaColor) -> hero.core.RgbaColor {
@@ -155,4 +161,23 @@ pub fn for_blend(c: hero.core.RgbaColor, ground: hero.core.RgbaColor) -> hero.co
         b: hero.core.unit(ground.b + (dest.b - ground.b) / a)
         a
     }
+}
+
+/// Resolve the native desktop pointer cursor for the scene's currently hovered control
+/// according to `t.cursor_policy`. `Auto` and `Default` keep the native desktop arrow
+/// (while `TextField` keeps the text I-beam); `Pointer` uses the pointing hand on enabled
+/// buttons, switches, list items, and selectable controls.
+@budget(max_heap_allocs: 0)
+pub fn resolve_cursor<Msg>(scene: ui.Scene<Msg>, t: hero.theme.Theme) -> ui.PointerCursor {
+    let hovered = scene.hovered()
+    if hovered.is_none() { return .Default }
+    let .Some(node) = scene.a11y.node(hovered) else { return .Default }
+    if (node.flags & ui.DISABLED) != 0u8 || (node.flags & ui.READ_ONLY) != 0u8 { return .Default }
+    if node.role == ui.engine.Role.TextField { return .Text }
+    if t.cursor_policy != .Pointer { return .Default }
+    let interactive = node.role == ui.engine.Role.Button
+        || node.role == ui.engine.Role.Switch
+        || node.role == ui.engine.Role.ListItem
+        || (node.flags & ui.SELECTABLE) != 0u8
+    if interactive { .Pointer } else { .Default }
 }

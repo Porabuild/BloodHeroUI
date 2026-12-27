@@ -207,6 +207,14 @@ function receive(d) {
       if (!skin.has(d.accent)) return
       patch.accent = d.accent
       break
+    case "bloodheroui:set-cursor-policy":
+      if (!["auto", "default", "pointer"].includes(d.cursorPolicy)) return
+      patch.cursorPolicy = d.cursorPolicy
+      break
+    case "bloodheroui:set-scroll-behavior":
+      if (!["smooth", "instant"].includes(d.scrollBehavior)) return
+      patch.scrollBehavior = d.scrollBehavior
+      break
     case "bloodheroui:set-view":
       patch.scene = selected(d)
       if (d.theme === "dark" || d.theme === "light") patch.dark = d.theme === "dark"
@@ -286,6 +294,8 @@ try {
     for (const k of ["l","c","h","radius","borderWidth"]) {
       if (search.has(k) && Number.isFinite(Number(search.get(k)))) initial[k] = Number(search.get(k))
     }
+    if (["auto", "default", "pointer"].includes(search.get("cursorPolicy"))) initial.cursorPolicy = search.get("cursorPolicy")
+    if (["smooth", "instant"].includes(search.get("scrollBehavior"))) initial.scrollBehavior = search.get("scrollBehavior")
     host = await start({
       initial, captureScroll: !embedded || !scene.includes(":"),
       onFrame(frame, renderer) {

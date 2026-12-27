@@ -43,7 +43,7 @@ priv fn ex_alert_statuses(s: Model, mut v: ui.View<Msg>) {
     ]
     let bodies: [str; 5] = [
         "Dark mode support and improved keyboard access.",
-        "Version 0.1.5 is ready to install.",
+        "Version 0.1.6 is ready to install.",
         "Workspace settings have been synced.",
         "You have used 92% of your available quota.",
         "Check your network settings and try again."
@@ -264,7 +264,7 @@ priv fn ex_card_horizontal(s: Model, mut v: ui.View<Msg>) {
                 hero.card_title(mut v, "BloodHeroUI Components", t)
                 hero.card_description(mut v, "74 native GPU components with light, dark, and Blood Red themes.", t)
                 v.row("meta", exd_row(8.0)) { mut v =>
-                    hero.chip(mut v, "ver", "v0.1.5", t, hero.Chip { color: .Accent, size: .Sm })
+                    hero.chip(mut v, "ver", "v0.1.6", t, hero.Chip { color: .Accent, size: .Sm })
                     hero.button(mut v, "open", "Explore", t, hero.Button { size: .Sm, variant: .Secondary }, .Click("Explore"))
                 }
             }

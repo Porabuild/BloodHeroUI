@@ -39,6 +39,34 @@ def replace(src, needle, replacement):
 def adapt_window(src):
     src = replace(
         src,
+        "export async function openWindow(bytes, width, height, reduced) {\n  const { module, instance: { exports: e } } = await WebAssembly.instantiate(bytes, {})",
+        """const compiledModules = new Map()
+export function compileSurfaceModule(url) {
+  const key = String(url)
+  let pending = compiledModules.get(key)
+  if (!pending) {
+    pending = (async () => {
+      const res = await fetch(key)
+      if (!res.ok) throw Error(`Failed to fetch ${key} (${res.status})`)
+      if (typeof WebAssembly.compileStreaming === 'function') {
+        try { return await WebAssembly.compileStreaming(res.clone()) } catch {}
+      }
+      return await WebAssembly.compile(await res.arrayBuffer())
+    })().catch(err => { compiledModules.delete(key); throw err })
+    compiledModules.set(key, pending)
+  }
+  return pending
+}
+
+export async function openWindow(bytes, width, height, reduced) {
+  const isMod = bytes instanceof WebAssembly.Module
+  const instantiated = await WebAssembly.instantiate(bytes, {})
+  const module = isMod ? bytes : instantiated.module
+  const e = (isMod ? instantiated : instantiated.instance).exports
+  let lastFrameSeq = -1, lastFrameObj = null, lastMemBuf = null""",
+    )
+    src = replace(
+        src,
         "      const flags = d.getUint8(A11Y.flags)",
         """      const flags = d.getUint8(A11Y.flags)
       const reserved = d.getUint16(A11Y.reserved, true)
@@ -73,10 +101,26 @@ def adapt_window(src):
         "        lastFocusRev = focusRev\n        return {\n          abi,",
         """        lastFocusRev = focusRev
         const theme = e.bloodhero_theme(handle) >>> 0
-        return {
-          abi, dark: !!(theme & 1), preset: (theme >>> 1) & 127, focusRGB: theme >>> 8,""",
+        const cursorPolicy = (inter & 3) === 1 ? 'default' : (inter & 3) === 2 ? 'pointer' : 'auto'
+        const scrollBehavior = ((inter >>> 2) & 3) === 1 ? 'instant' : 'smooth'
+        lastFrameSeq = frameSeq
+        lastMemBuf = buffer
+        lastFrameObj = {
+          abi, dark: !!(theme & 1), preset: (theme >>> 1) & 127, focusRGB: theme >>> 8, cursorPolicy, scrollBehavior, unchanged: false,""",
     )
-    return replace(
+    src = replace(
+        src,
+        """          runBytes: viewBytes(planes.runs, nr),
+          runs,
+        }
+      })""",
+        """          runBytes: viewBytes(planes.runs, nr),
+          runs,
+        }
+        return lastFrameObj
+      })""",
+    )
+    src = replace(
         src,
         "    get dead() { return dead },",
         """    get dead() { return dead },
@@ -95,9 +139,31 @@ def adapt_window(src):
       return guard(() => {
         ensurePlane(planes.input, Math.max(payload.length, 1))
         new Uint8Array(e.memory.buffer, planes.input.ptr, payload.length).set(payload)
-        return !!e.bloodhero_configure(handle, planes.input.ptr, payload.length)
+        const ok = !!e.bloodhero_configure(handle, planes.input.ptr, payload.length)
+        if (ok) { lastFrameSeq = -1; lastFrameObj = null }
+        return ok
       })
     },""",
+    )
+    src = replace(
+        src,
+        "        return !!e.edit_surface(",
+        "        lastFrameSeq = -1; lastFrameObj = null\n        return !!e.edit_surface(",
+    )
+    return replace(
+        src,
+        "        const wantQuads = hv.getUint32(HEADER.quads, true)",
+        """        const inter = typeof e.bloodhero_interaction === 'function' ? (e.bloodhero_interaction(handle) >>> 0) : 0
+        const frameSeq = inter >>> 4
+        if (!(flags & FLAG_QUIT) && lastFrameObj && frameSeq === lastFrameSeq && e.memory.buffer === lastMemBuf) {
+          const focus = hv.getBigUint64(HEADER.focus, true)
+          const deadlineNs = hv.getBigUint64(HEADER.deadlineNs, true)
+          const focusRev = hv.getBigUint64(HEADER.focusRev, true)
+          lastFocus = focus
+          lastFocusRev = focusRev
+          return { ...lastFrameObj, unchanged: true, wakeup: decodeWakeup(flags, deadlineNs), focus, focusRev }
+        }
+        const wantQuads = hv.getUint32(HEADER.quads, true)""",
     )
 
 
@@ -107,7 +173,293 @@ def adapt_host(src):
         "import { load, renderer } from './render.js'",
         "import { load, renderer, create2d } from './render.js'",
     )
-    src = replace(src, "font: 13px system-ui;", "font: 14px BloodInter,system-ui,sans-serif;")
+    src = replace(
+        src,
+        "import { openWindow } from './window.js'",
+        "import { openWindow, compileSurfaceModule } from './window.js'",
+    )
+    src = replace(
+        src,
+        """export function ensureOverlayCanvases(surface, access) {
+  const createdIds = []
+  const placeAfter = (id, tag, ariaHidden, after) => {
+    let c = document.getElementById(id)
+    if (!c) {
+      c = document.createElement(tag)
+      c.id = id
+      createdIds.push(id)
+    }""",
+        """export function ensureOverlayCanvases(surface, access) {
+  const createdIds = []
+  const scoped = surface.id !== 'surface'
+  const placeAfter = (id, tag, ariaHidden, after) => {
+    let c = scoped ? surface.querySelector(`[data-blood-layer="${id}"]`) : document.getElementById(id)
+    if (!c) {
+      c = document.createElement(tag)
+      if (scoped) {
+        c.dataset.bloodLayer = id
+        if (id === 'access-overlay') c.dataset.bloodAccessOverlay = ''
+      } else {
+        c.id = id
+        createdIds.push(id)
+      }
+    }""",
+    )
+    src = replace(
+        src,
+        """const HOST_STYLE_CSS = `@layer blood-ui-host {
+  #surface { position: relative; }
+  #surface > :is(canvas, #access, #access-overlay),
+  :is(#access, #access-overlay) button { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+  :is(#access, #access-overlay) button { margin: 0; background: none; border: 0; padding: 0; color: transparent; border-radius: 6px; }
+  :is(#access, #access-overlay) button:focus-visible { outline: 1.5px solid #dee2e7; outline-offset: -5px; border-radius: 12px; }
+  :is(#access, #access-overlay) input { position: absolute; top: 0; left: 0; margin: 0; pointer-events: auto; user-select: text; touch-action: auto; background: transparent; border: 0; padding: 0 10px; font: 13px system-ui; color: #efeff1; caret-color: #b9d5ff; border-radius: 6px; min-width: 0; box-sizing: border-box; outline: none; }
+  :is(#access, #access-overlay):not(.blood-focus) input:focus-visible,
+  :is(#access, #access-overlay).no-shapes input:focus-visible { outline: 1.5px solid #dee2e7; outline-offset: 2px; }
+  @media (forced-colors: none) {
+    :is(#access, #access-overlay).blood-focus:not(.no-shapes) button:focus-visible { outline: none; }
+  }
+  @media (forced-colors: active) {
+    :is(#access, #access-overlay) input:focus { outline: 2px solid Highlight; }
+  }
+  :is(#access, #access-overlay).pointer-focus :is(input, button):focus { outline: none; }
+  .blood-ui-sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; pointer-events: none; }
+}`""",
+        """const HOST_STYLE_CSS = `@layer blood-ui-host {
+  :is(#surface, [data-blood-surface]) { position: relative; width: 100%; height: 100%; outline: none; touch-action: none; user-select: none; }
+  :is(#surface, [data-blood-surface]) > :is(canvas, #access, #access-overlay, [data-blood-access], [data-blood-access-overlay]),
+  :is(#access, #access-overlay, [data-blood-access], [data-blood-access-overlay]) button { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+  :is(#access, #access-overlay, [data-blood-access], [data-blood-access-overlay]) button { margin: 0; background: none; border: 0; padding: 0; color: transparent; border-radius: 6px; }
+  :is(#access, #access-overlay, [data-blood-access], [data-blood-access-overlay]) button:focus-visible { outline: 1.5px solid #dee2e7; outline-offset: -5px; border-radius: 12px; }
+  :is(#access, #access-overlay, [data-blood-access], [data-blood-access-overlay]) :is(input, textarea) { position: absolute; top: 0; left: 0; margin: 0; pointer-events: auto; user-select: text; touch-action: auto; cursor: text; background: transparent; border: 0; padding: 0 10px; font: 14px BloodInter,system-ui,sans-serif; color: #efeff1; caret-color: #b9d5ff; border-radius: 6px; min-width: 0; box-sizing: border-box; outline: none; resize: none; }
+  :is(#access, #access-overlay, [data-blood-access], [data-blood-access-overlay]) :is(input, textarea):disabled { cursor: default; }
+  :is(#access, #access-overlay, [data-blood-access], [data-blood-access-overlay]) :is(input, textarea)[data-hidden-ink="1"] { color: transparent !important; caret-color: transparent !important; }
+  :is(#access, #access-overlay, [data-blood-access], [data-blood-access-overlay]):not(.blood-focus) :is(input, textarea):focus-visible,
+  :is(#access, #access-overlay, [data-blood-access], [data-blood-access-overlay]).no-shapes :is(input, textarea):focus-visible { outline: 1.5px solid #dee2e7; outline-offset: 2px; }
+  @media (forced-colors: none) {
+    :is(#access, #access-overlay, [data-blood-access], [data-blood-access-overlay]).blood-focus:not(.no-shapes) button:focus-visible { outline: none; }
+  }
+  @media (forced-colors: active) {
+    :is(#access, #access-overlay, [data-blood-access], [data-blood-access-overlay]) :is(input, textarea):focus { outline: 2px solid Highlight; }
+  }
+  :is(#access, #access-overlay, [data-blood-access], [data-blood-access-overlay]).pointer-focus :is(input, textarea, button):focus { outline: none; }
+  .blood-ui-sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; pointer-events: none; }
+}`""",
+    )
+    src = replace(
+        src,
+        """export async function start(opts = {}) {
+  const surface = el('surface'), access = el('access'), back = el('back'), labelsEl = el('labels')
+  const missing = [
+    ['#surface', surface],
+    ['#access', access],
+    ['#back', back],
+    ['#labels', labelsEl],
+  ].filter(([, node]) => !node).map(([id]) => id)
+  if (missing.length) {
+    throw Error(`Missing required surface element: ${missing.join(', ')}`)
+  }""",
+        """const liveRegionRefs = new WeakMap()
+function acquireLiveRegions(surface) {
+  const doc = typeof document !== 'undefined' ? document : null
+  if (!doc) return { polite: null, assertive: null, release: () => {} }
+  let st = liveRegionRefs.get(doc)
+  if (!st) {
+    const live = ensureLiveRegions(surface)
+    st = { refs: 0, polite: live.polite, assertive: live.assertive, createdIds: live.createdIds }
+    liveRegionRefs.set(doc, st)
+  }
+  st.refs++
+  let done = false
+  return {
+    polite: st.polite,
+    assertive: st.assertive,
+    release: () => {
+      if (done) return
+      done = true
+      st.refs = Math.max(0, st.refs - 1)
+      if (st.refs === 0) {
+        for (const id of st.createdIds) doc.getElementById(id)?.remove()
+        liveRegionRefs.delete(doc)
+      }
+    },
+  }
+}
+
+function resolveCursor(frame, lx, ly, w, h, policy) {
+  if (!frame || lx === null || ly === null) return ''
+  const ctrls = frame.controls
+  if (!ctrls || !ctrls.length) return ''
+  const match = wantOverlay => {
+    for (let i = ctrls.length - 1; i >= 0; i--) {
+      const c = ctrls[i]
+      if (!!c.overlay !== wantOverlay) continue
+      const r = c.rect
+      if (!r || lx < r[0] || lx > r[0] + r[2] || ly < r[1] || ly > r[1] + r[3]) continue
+      if (wantOverlay && r[2] >= w - 2 && r[3] >= h - 2 && c.role === ROLE.button) continue
+      return c
+    }
+    return null
+  }
+  const hit = match(true) ?? (!frame.modal ? match(false) : null)
+  if (!hit) return ''
+  if (hit.flags & A11Y_FLAG.disabled) return 'default'
+  if (hit.role === ROLE.textField) return 'text'
+  const interactive = hit.role === ROLE.button || hit.role === ROLE.switch ||
+    hit.role === ROLE.listItem || !!(hit.flags & A11Y_FLAG.selectable)
+  if (!interactive) return 'default'
+  return policy === 'default' ? 'default' : 'pointer'
+}
+
+let tileUi = null, tileQueue = Promise.resolve(), tileNow = 0
+const TILE_CAP_SIZES = { 'app:hello': [460, 340], 'app:form': [580, 760], 'app:theme-switch': [640, 600], 'app:workspace': [1040, 720] }
+const tileSizeFor = scene => TILE_CAP_SIZES[scene] ?? ((scene.startsWith('tile:') || scene.startsWith('state:')) ? [624, 361] : [726, 420])
+export function paintTile(canvas, { scene, dark = true, accent = 'blood-red', scale = 2, wasmUrl } = {}) {
+  const run = async () => {
+    if (!canvas || !canvas.isConnected) return false
+    const mod = await compileSurfaceModule(wasmUrl ?? new URL('surface.wasm', import.meta.url).href)
+    if (!canvas.isConnected) return false
+    if (!tileUi || tileUi.dead) tileUi = await openWindow(mod, 624, 361, true)
+    if (!tileUi.configure({ scene, dark, accent, reduced: true })) return false
+    const [tw, th] = tileSizeFor(scene)
+    const capScale = Number.isFinite(scale) ? Math.min(2, Math.max(1, scale)) : 2
+    tileNow += 16.66667
+    let frame = tileUi.step(tileNow, ev.resize, 0, tw * 16, th * 16)
+    for (let i = 0; i < 24 && frame.wakeup.kind === 'now'; i++) {
+      tileNow += 16.66667
+      frame = tileUi.step(tileNow, 0, 0, 0, 0)
+    }
+    if (!canvas.isConnected) return false
+    const draw = create2d(canvas)
+    try { draw(frame, tw, th, capScale) } finally { draw.destroy?.() }
+    return true
+  }
+  const job = tileQueue.then(run, run)
+  tileQueue = job.catch(() => {})
+  return job
+}
+
+export async function start(opts = {}) {
+  let surface, access, back, labelsEl, ownsSurface = false
+  if (opts?.container) {
+    ownsSurface = true
+    surface = document.createElement('div')
+    surface.dataset.bloodSurface = ''
+    surface.tabIndex = 0
+    if (opts.logicalWidth) surface.dataset.logicalWidth = String(opts.logicalWidth)
+    if (opts.logicalHeight) surface.dataset.logicalHeight = String(opts.logicalHeight)
+    back = document.createElement('canvas')
+    back.dataset.bloodLayer = 'back'
+    back.setAttribute('aria-hidden', 'true')
+    labelsEl = document.createElement('canvas')
+    labelsEl.dataset.bloodLayer = 'labels'
+    labelsEl.setAttribute('aria-hidden', 'true')
+    access = document.createElement('div')
+    access.dataset.bloodAccess = ''
+    surface.append(back, labelsEl, access)
+    opts.container.replaceChildren(surface)
+  } else {
+    surface = el('surface'); access = el('access'); back = el('back'); labelsEl = el('labels')
+    const missing = [
+      ['#surface', surface],
+      ['#access', access],
+      ['#back', back],
+      ['#labels', labelsEl],
+    ].filter(([, node]) => !node).map(([id]) => id)
+    if (missing.length) {
+      throw Error(`Missing required surface element: ${missing.join(', ')}`)
+    }
+  }""",
+    )
+    src = replace(
+        src,
+        """  let releaseHostStyle = () => {}
+  let createdLiveIds = []
+  let announcer = createAnnouncer(null, null)
+  const removeCreatedOverlays = () => {
+    announcer.destroy()
+    for (const id of createdOverlayIds) el(id)?.remove()
+    for (const id of createdLiveIds) el(id)?.remove()
+    releaseHostStyle()
+  }
+  try {
+    releaseHostStyle = ensureHostStyle()
+    const live = ensureLiveRegions(surface)
+    createdLiveIds = live.createdIds
+    announcer = createAnnouncer(live.polite, live.assertive)
+  } catch (err) {
+    removeCreatedOverlays()
+    throw err
+  }""",
+        """  let releaseHostStyle = () => {}
+  let releaseLive = () => {}
+  let announcer = createAnnouncer(null, null)
+  const removeCreatedOverlays = () => {
+    announcer.destroy()
+    for (const id of createdOverlayIds) el(id)?.remove()
+    releaseLive()
+    releaseHostStyle()
+    if (ownsSurface) surface.remove()
+  }
+  try {
+    releaseHostStyle = ensureHostStyle()
+    const live = acquireLiveRegions(surface)
+    releaseLive = live.release
+    announcer = createAnnouncer(live.polite, live.assertive)
+  } catch (err) {
+    removeCreatedOverlays()
+    throw err
+  }""",
+    )
+    src = replace(
+        src,
+        "    load('surface.wasm').then(r => r.arrayBuffer()),",
+        "    compileSurfaceModule(opts?.wasmUrl ?? new URL('surface.wasm', import.meta.url).href),",
+    )
+    src = replace(
+        src,
+        """  let showShapes = el('back-toggle')?.checked !== false, showLabels = el('labels-toggle')?.checked !== false, lastInterleaved = false
+  function applyShapesVis() {
+    const vis = showShapes ? 'visible' : 'hidden'
+    const backEl = el('back')
+    if (backEl) backEl.style.visibility = vis
+    const ov = el('overlay')
+    if (ov) ov.style.visibility = vis
+    access.classList.toggle('no-shapes', !showShapes)
+    accessOverlay.classList.toggle('no-shapes', !showShapes)
+  }
+  function applyLabelsVis() {
+    const vis = showLabels ? 'visible' : 'hidden'
+    const lbl = el('labels')
+    if (lbl) lbl.style.visibility = vis
+    const ovl = el('overlay-labels')
+    if (ovl) ovl.style.visibility = vis
+  }""",
+        """  const standaloneControls = opts?.standaloneControls !== false && !ownsSurface
+  let showShapes = standaloneControls ? el('back-toggle')?.checked !== false : true
+  let showLabels = standaloneControls ? el('labels-toggle')?.checked !== false : true
+    let lastInterleaved = false, paused = false, pendingWake = false, cachedBox = null
+  let lastPointerLx = null, lastPointerLy = null, appliedCursor = ''
+  const invalidateBox = () => { cachedBox = null }
+  const isSuspended = () => paused || (typeof document !== 'undefined' && document.visibilityState === 'hidden')
+  const updateCursor = frame => {
+    const policy = opts?.cursorPolicy ?? frame?.cursorPolicy ?? 'auto'
+    const next = resolveCursor(frame ?? lastFrame, lastPointerLx, lastPointerLy, width, height, policy)
+    if (next !== appliedCursor) { appliedCursor = next; surface.style.cursor = next }
+  }
+  function applyShapesVis() {
+    const vis = showShapes ? 'visible' : 'hidden'
+    if (back) back.style.visibility = vis
+    if (overlayBack) overlayBack.style.visibility = vis
+    access.classList.toggle('no-shapes', !showShapes)
+    accessOverlay.classList.toggle('no-shapes', !showShapes)
+  }
+  function applyLabelsVis() {
+    const vis = showLabels ? 'visible' : 'hidden'
+    if (labelsEl) labelsEl.style.visibility = vis
+    if (overlayLabels) overlayLabels.style.visibility = vis
+  }""",
+    )
     # Keep Blood's public ABI, clock, pointer queue, text and IME algorithms.
     src = replace(
         src,
@@ -168,15 +520,77 @@ def adapt_host(src):
     )
     src = replace(
         src,
+        """    listen(el('back-toggle'), 'change', e => {
+      showShapes = !!e.target.checked
+      applyShapesVis()
+      repaintIfInterleaved()
+    })
+    listen(el('labels-toggle'), 'change', e => {
+      showLabels = !!e.target.checked
+      applyLabelsVis()
+      repaintIfInterleaved()
+    })
+    showShapes = el('back-toggle')?.checked !== false
+    showLabels = el('labels-toggle')?.checked !== false
+    listen(el('inspect'), 'change', e => {
+      access.classList.toggle('inspect', e.target.checked)
+      accessOverlay.classList.toggle('inspect', e.target.checked)
+    })""",
+        """    if (standaloneControls) {
+      listen(el('back-toggle'), 'change', e => {
+        showShapes = !!e.target.checked
+        applyShapesVis()
+        repaintIfInterleaved()
+      })
+      listen(el('labels-toggle'), 'change', e => {
+        showLabels = !!e.target.checked
+        applyLabelsVis()
+        repaintIfInterleaved()
+      })
+      showShapes = el('back-toggle')?.checked !== false
+      showLabels = el('labels-toggle')?.checked !== false
+      listen(el('inspect'), 'change', e => {
+        access.classList.toggle('inspect', e.target.checked)
+        accessOverlay.classList.toggle('inspect', e.target.checked)
+      })
+    }""",
+    )
+    src = replace(
+        src,
         "    teardown.announce = announcer.announce",
         """    teardown.announce = announcer.announce
+    teardown.surface = surface
     teardown.resize = resize
+    teardown.setPaused = next => {
+      const want = !!next
+      if (paused === want) return
+      paused = want
+      if (paused) {
+        if (raf) { cancelAnimationFrame(raf); raf = 0; pendingWake = true }
+      } else if (pendingWake && !isSuspended() && !tornDown && !ui.dead) {
+        pendingWake = false
+        send()
+      }
+    }
+    if (typeof document !== 'undefined') {
+      listen(document, 'visibilitychange', () => {
+        if (isSuspended()) {
+          if (raf) { cancelAnimationFrame(raf); raf = 0; pendingWake = true }
+        } else if (pendingWake && !tornDown && !ui.dead) {
+          pendingWake = false
+          send()
+        }
+      })
+    }
+    listen(window, 'scroll', invalidateBox, { capture: true, passive: true })
+    listen(surface, 'pointerenter', invalidateBox)
     teardown.repaint = () => {
       if (tornDown || ui.dead || !lastFrame || !(width > 0 && height > 0)) return
       try { paint(lastFrame) } catch (err) { failRuntime(err) }
     }
     teardown.studio = () => ui.studio()
     teardown.configure = options => {
+      stopWheelSmooth()
       if (tornDown || ui.dead || !ui.configure(options)) return false
       return !!send()
     }
@@ -231,14 +645,259 @@ def adapt_host(src):
     )
     src = replace(
         src,
-        "      if (type === ev.key) lastInputWasPointer = false",
-        "      if (type === ev.key && a !== 27) lastInputWasPointer = false",
+        """    const mySeq = ++sendSeq
+    let frame
+    lastFrame = null
+    lastInterleaved = false
+    try {
+      if (type === ev.key) lastInputWasPointer = false
+      lastStepNow = now
+      frame = ui.step(now, type, mods, a, b)
+      if (frame.quit) {
+        setText('status', 'Closed')
+        setText('counter', `${++serial} · closed`)
+        teardown()
+        return null
+      }
+      lastFrame = frame
+      frame.pointerFocus = lastInputWasPointer
+      paint(frame)
+      sync(frame, type === ev.down)
+    } catch (err) {
+      failRuntime(err, serial === 0)
+      return null
+    }
+    if (tornDown || ui.dead) return null
+    if (sendSeq !== mySeq) return lastFrame
+    const state = frame.wakeup.kind === 'now' ? 'moving' : frame.wakeup.kind === 'at' ? 'waiting' : 'at rest'
+    setText('counter', `${++serial} · ${state}`)
+    setText('stats', `${frame.count} shapes · ${frame.runs.length} labels · ${frame.controls.length} HTML controls`)
+    clearSchedule()
+    if (frame.wakeup.kind === 'now') {
+      raf = requestAnimationFrame(() => { raf = 0; send() })
+    } else if (frame.wakeup.kind === 'at') {""",
+        """    const mySeq = ++sendSeq
+    const prevFrame = lastFrame
+    const prevInterleaved = lastInterleaved
+    const prevPointerFocus = prevFrame ? !!prevFrame.pointerFocus : null
+    let frame
+    lastFrame = null
+    lastInterleaved = false
+    try {
+      if (type === ev.key && a !== 27) lastInputWasPointer = false
+      lastStepNow = now
+      frame = ui.step(now, type, mods, a, b)
+      if (frame.quit) {
+        setText('status', 'Closed')
+        setText('counter', `${++serial} · closed`)
+        teardown()
+        return null
+      }
+      lastFrame = frame
+      frame.pointerFocus = lastInputWasPointer
+      const sameFrame = !!frame.unchanged && prevFrame !== null && type !== ev.down && type !== ev.resize && prevPointerFocus === lastInputWasPointer
+      if (sameFrame) {
+        lastInterleaved = prevInterleaved
+      } else {
+        paint(frame)
+        sync(frame, type === ev.down)
+      }
+      updateCursor(frame)
+      opts.onFrame?.(frame, kind)
+    } catch (err) {
+      failRuntime(err, serial === 0)
+      return null
+    }
+    if (tornDown || ui.dead) return null
+    if (sendSeq !== mySeq) return lastFrame
+    if (standaloneControls) {
+      const state = frame.wakeup.kind === 'now' ? 'moving' : frame.wakeup.kind === 'at' ? 'waiting' : 'at rest'
+      setText('counter', `${++serial} · ${state}`)
+      setText('stats', `${frame.count} shapes · ${frame.runs.length} labels · ${frame.controls.length} HTML controls`)
+    } else {
+      ++serial
+    }
+    clearSchedule()
+    if (frame.wakeup.kind === 'now') {
+      if (isSuspended()) pendingWake = true
+      else raf = requestAnimationFrame(() => { raf = 0; send() })
+    } else if (frame.wakeup.kind === 'at') {""",
     )
     src = replace(
         src,
-        "      sync(frame, type === ev.down)",
-        """      sync(frame, type === ev.down)
-      opts.onFrame?.(frame, kind)""",
+        """    const after = send(ev.scroll, 0, sx, sy, now)
+    if (!after) return false
+    return captureScroll || (before !== null && frameDigest(after) !== before)""",
+        """    const after = send(ev.scroll, 0, sx, sy, now)
+    if (!after) return false
+    if (after.unchanged) return captureScroll
+    return captureScroll || (before !== null && frameDigest(after) !== before)""",
+    )
+    src = replace(
+        src,
+        """  function readPoint(e) {
+    const box = surface.getBoundingClientRect()
+    const bw = posFinite(box?.width)
+    const bh = posFinite(box?.height)
+    if (!bw || !bh) return null
+    const x = Math.round(16 * (e.clientX - box.left) * width / bw)
+    const y = Math.round(16 * (e.clientY - box.top) * height / bh)
+    return Number.isFinite(x) && Number.isFinite(y) ? [x, y] : null
+  }""",
+        """  function readPoint(e) {
+    const box = cachedBox ?? (cachedBox = surface.getBoundingClientRect())
+    const bw = posFinite(box?.width)
+    const bh = posFinite(box?.height)
+    if (!bw || !bh) { cachedBox = null; return null }
+    const x = Math.round(16 * (e.clientX - box.left) * width / bw)
+    const y = Math.round(16 * (e.clientY - box.top) * height / bh)
+    return Number.isFinite(x) && Number.isFinite(y) ? [x, y] : null
+  }""",
+    )
+    src = replace(
+        src,
+        "  function resize() {\n    if (tornDown || ui.dead) return",
+        "  function resize() {\n    cachedBox = null\n    if (tornDown || ui.dead) return",
+    )
+    src = replace(
+        src,
+        """    listen(surface, 'pointermove', e => {
+      if (isInputElement(e.target)) return
+      if (e.isPrimary && (pointer === null || e.pointerId === pointer)) point(ev.move, e)
+    })
+    listen(surface, 'pointerup', onPointerUp)
+    listen(surface, 'pointerleave', () => { if (pointer === null) send(ev.move, 0, -16, -16) })""",
+        """    let pendingMove = null, moveRaf = 0, lastMoveNow = 0
+    const cancelMove = () => {
+      if (moveRaf) { cancelAnimationFrame(moveRaf); moveRaf = 0 }
+      pendingMove = null
+    }
+    const flushMove = () => {
+      if (moveRaf) { cancelAnimationFrame(moveRaf); moveRaf = 0 }
+      if (!pendingMove || tornDown || ui.dead) { pendingMove = null; return }
+      const pt = pendingMove
+      pendingMove = null
+      lastMoveNow = performance.now()
+      send(ev.move, 0, pt[0], pt[1])
+    }
+    cleanups.push(cancelMove)
+    listen(surface, 'pointerdown', flushMove, { capture: true })
+    listen(surface, 'pointerup', flushMove, { capture: true })
+    listen(surface, 'wheel', flushMove, { capture: true, passive: true })
+    listen(surface, 'pointermove', e => {
+      const pt = readPoint(e)
+      if (!pt) return
+      lastPointerLx = pt[0] / 16
+      lastPointerLy = pt[1] / 16
+      if (isInputElement(e.target)) { cancelMove(); updateCursor(lastFrame); return }
+      if (e.isPrimary && (pointer === null || e.pointerId === pointer)) {
+        const now = performance.now()
+        if (!moveRaf && now - lastMoveNow >= 15) {
+          lastMoveNow = now
+          send(ev.move, 0, pt[0], pt[1])
+        } else {
+          pendingMove = pt
+          if (!moveRaf) moveRaf = requestAnimationFrame(flushMove)
+        }
+      } else {
+        updateCursor(lastFrame)
+      }
+    })
+    listen(surface, 'pointerup', onPointerUp)
+    listen(surface, 'pointerleave', () => {
+      cancelMove()
+      lastPointerLx = lastPointerLy = null
+      if (appliedCursor) { appliedCursor = ''; surface.style.cursor = '' }
+      if (pointer === null) send(ev.move, 0, -16, -16)
+    })""",
+    )
+    src = replace(
+        src,
+        """    listen(surface, 'wheel', e => {
+      if (tornDown || ui.dead || e.defaultPrevented || e.ctrlKey || e.metaKey) return
+      if (!Number.isFinite(e.deltaX) || !Number.isFinite(e.deltaY)) return
+      const mult = e.deltaMode === 1 ? 24 : e.deltaMode === 2 ? (height || 600) : 1
+      // EV_SCROLL uses content-motion sign (+a content right, +b content down); DOM wheel is viewport-offset.
+      const dx = -e.deltaX * mult
+      const dy = -e.deltaY * mult
+      if (!Number.isFinite(dx) || !Number.isFinite(dy)) return
+      const sx = clampI32(dx * 16)
+      const sy = clampI32(dy * 16)
+      if ((dx === 0 && dy === 0) || (sx === 0 && sy === 0)) return
+      if (dispatchScroll(readPoint(e), sx, sy)) e.preventDefault()
+    }, { passive: false })""",
+        """    let wheelRemX = 0, wheelRemY = 0, wheelFracX = 0, wheelFracY = 0
+    let wheelRaf = 0, wheelLastNow = 0, lastWheelTs = 0, wheelPt = [0, 0]
+    const stopWheelSmooth = () => {
+      if (wheelRaf) { cancelAnimationFrame(wheelRaf); wheelRaf = 0 }
+      wheelRemX = wheelRemY = wheelFracX = wheelFracY = 0
+    }
+    cleanups.push(stopWheelSmooth)
+    const tickWheelSmooth = now => {
+      wheelRaf = 0
+      if (tornDown || ui.dead) { stopWheelSmooth(); return }
+      const dt = Math.min(32, Math.max(1, wheelLastNow ? now - wheelLastNow : 16.6667))
+      wheelLastNow = now
+      const alpha = 1 - Math.exp(-dt / 55)
+      const stepX = Math.abs(wheelRemX) < 0.35 ? wheelRemX : wheelRemX * alpha
+      const stepY = Math.abs(wheelRemY) < 0.35 ? wheelRemY : wheelRemY * alpha
+      const rawSx = stepX * 16 + wheelFracX
+      const rawSy = stepY * 16 + wheelFracY
+      const sx = clampI32(Math.trunc(rawSx))
+      const sy = clampI32(Math.trunc(rawSy))
+      wheelFracX = rawSx - sx
+      wheelFracY = rawSy - sy
+      wheelRemX -= sx / 16
+      wheelRemY -= sy / 16
+      if (sx !== 0 || sy !== 0) {
+        if (!dispatchScroll(wheelPt, sx, sy)) { stopWheelSmooth(); return }
+      }
+      if (Math.abs(wheelRemX) >= 0.06 || Math.abs(wheelRemY) >= 0.06) {
+        wheelRaf = requestAnimationFrame(tickWheelSmooth)
+      } else {
+        stopWheelSmooth()
+      }
+    }
+    listen(surface, 'pointerdown', stopWheelSmooth, { capture: true })
+    listen(surface, 'wheel', e => {
+      if (tornDown || ui.dead || e.defaultPrevented || e.ctrlKey || e.metaKey) return
+      if (!Number.isFinite(e.deltaX) || !Number.isFinite(e.deltaY)) return
+      const mult = e.deltaMode === 1 ? 24 : e.deltaMode === 2 ? (height || 600) : 1
+      // EV_SCROLL uses content-motion sign (+a content right, +b content down); DOM wheel is viewport-offset.
+      const dx = -e.deltaX * mult
+      const dy = -e.deltaY * mult
+      if (!Number.isFinite(dx) || !Number.isFinite(dy)) return
+      if (dx === 0 && dy === 0) return
+      const pt = readPoint(e)
+      const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches
+      const policy = opts?.scrollBehavior ?? lastFrame?.scrollBehavior ?? 'smooth'
+      const gap = e.timeStamp - lastWheelTs
+      lastWheelTs = e.timeStamp
+      const discrete = policy !== 'instant' && !reduced && (
+        e.deltaMode !== 0 ||
+        (e.deltaX === 0 && Math.abs(e.deltaY) >= 40 && (gap > 32 || Math.abs(e.deltaY) % 40 === 0 || Math.abs(e.deltaY) % 50 === 0))
+      )
+      if (!discrete) {
+        stopWheelSmooth()
+        const sx = clampI32(dx * 16), sy = clampI32(dy * 16)
+        if ((sx !== 0 || sy !== 0) && dispatchScroll(pt, sx, sy)) e.preventDefault()
+        return
+      }
+      if (wheelRemY !== 0 && Math.sign(dy) !== Math.sign(wheelRemY)) { wheelRemY = 0; wheelFracY = 0 }
+      if (wheelRemX !== 0 && Math.sign(dx) !== Math.sign(wheelRemX)) { wheelRemX = 0; wheelFracX = 0 }
+      const firstDx = dx === 0 ? 0 : Math.sign(dx) * Math.min(Math.abs(dx), Math.max(1, Math.abs(dx) * 0.18))
+      const firstDy = dy === 0 ? 0 : Math.sign(dy) * Math.min(Math.abs(dy), Math.max(1, Math.abs(dy) * 0.18))
+      const fsx = clampI32(Math.round(firstDx * 16)), fsy = clampI32(Math.round(firstDy * 16))
+      if (!dispatchScroll(pt, fsx, fsy)) { stopWheelSmooth(); return }
+      e.preventDefault()
+      wheelPt = pt
+      wheelRemX += dx - fsx / 16
+      wheelRemY += dy - fsy / 16
+      if (!wheelRaf && (Math.abs(wheelRemX) >= 0.06 || Math.abs(wheelRemY) >= 0.06)) {
+        wheelLastNow = performance.now()
+        wheelRaf = requestAnimationFrame(tickWheelSmooth)
+      }
+    }, { passive: false })""",
     )
     src = replace(src, "    fail(err)\n", "    opts.onError?.(err)\n    fail(err)\n")
     src = replace(
@@ -259,14 +918,27 @@ const keyCode = key => Object.hasOwn(navCodes, key) ? navCodes[key] : key === 'E
     )
     src = replace(
         src,
-        "    listen(window, 'blur', () => { releasePointer(); send(ev.cancel) })",
+        "    b.style.transform = ''",
+        "    b.style.transform = ''\n    b._bx = b._by = b._bw = b._bh = NaN",
+    )
+    src = replace(
+        src,
+        """    listen(window, 'blur', () => { releasePointer(); send(ev.cancel) })""",
         """    listen(window, 'keydown', e => {
       if ((e.ctrlKey || e.metaKey) && !e.isComposing && e.key.toLowerCase() === 'k') {
+        if (opts?.globalHotkeys === false && !inSurface(document.activeElement)) return
         e.preventDefault()
         if (!e.repeat) send(ev.key, e.ctrlKey ? 8 : 1, 107)
       }
     })
-    listen(window, 'blur', () => { releasePointer(); send(ev.cancel) })""",
+    listen(window, 'blur', () => {
+      cancelMove()
+      lastPointerLx = lastPointerLy = null
+      if (appliedCursor) { appliedCursor = ''; surface.style.cursor = '' }
+      stopWheelSmooth()
+      releasePointer()
+      send(ev.cancel)
+    })""",
     )
     src = replace(
         src,
@@ -424,9 +1096,10 @@ const keyCode = key => Object.hasOwn(navCodes, key) ? navCodes[key] : key === 'E
         b.style.height = `${h}px`""",
         """        const [vx, vy] = getViewScale ? getViewScale() : [1, 1]
         const vs = Math.min(vx, vy)
-        b.style.transform = `translate3d(${x * vx}px,${y * vy}px,0)`
-        b.style.width = `${w * vx}px`
-        b.style.height = `${h * vy}px`""",
+        const sx = x * vx, sy = y * vy, sw = w * vx, sh = h * vy
+        if (b._bx !== sx || b._by !== sy) { b._bx = sx; b._by = sy; b.style.transform = `translate3d(${sx}px,${sy}px,0)` }
+        if (b._bw !== sw) { b._bw = sw; b.style.width = `${sw}px` }
+        if (b._bh !== sh) { b._bh = sh; b.style.height = `${sh}px` }""",
     )
     src = replace(
         src,
@@ -516,7 +1189,7 @@ def gpu_text(src):
     src = replace(
         src,
         "  const encodeLayers = (command, view, layers) => {",
-        "  const encodeLayers = (command, view, layers, loadOp = 'clear') => {",
+        "  const encodeLayers = (command, view, layers, loadOp = 'clear', text = null) => {",
     )
     src = replace(
         src,
@@ -528,62 +1201,114 @@ def gpu_text(src):
     )
     src = replace(
         src,
-        "    let device = null\n    let destroyed = false",
-        "    let device = null\n    let onUncapturedError = null\n    let destroyed = false",
-    )
-    src = replace(
-        src,
-        "      const format = navigator.gpu.getPreferredCanvasFormat()",
-        """      onUncapturedError = event => {
-        if (!destroyed) fail(Error('WebGPU: ' + event.error.message))
+        """export async function renderer(back, fail, overlay = null) {
+  if (typeof navigator !== 'undefined' && navigator.gpu) {
+    let device = null
+    let destroyed = false
+    try {
+      const adapter = await navigator.gpu.requestAdapter()
+      if (!adapter) throw Error('No WebGPU adapter')
+      device = await adapter.requestDevice()
+      if (!device) throw Error('No WebGPU device')
+      const format = navigator.gpu.getPreferredCanvasFormat()
+      const target = format + '-srgb'
+      const passApi = await shapePass(device, await (await load(new URL('ui.wgsl', import.meta.url))).text(), target)
+      const gpu = back.getContext('webgpu')
+      if (!gpu) throw Error('No WebGPU context')
+      gpu.configure({ device, format, viewFormats: [target], alphaMode: 'premultiplied',
+        usage: GPUTextureUsage.RENDER_ATTACHMENT | GPUTextureUsage.TEXTURE_BINDING })
+      let overlayGpu = null
+      if (overlay) {
+        overlayGpu = overlay.getContext('webgpu')
+        if (!overlayGpu) throw Error('No WebGPU overlay context')
+        overlayGpu.configure({ device, format, viewFormats: [target], alphaMode: 'premultiplied' })
       }
-      device.addEventListener('uncapturederror', onUncapturedError)
-      const format = navigator.gpu.getPreferredCanvasFormat()""",
-    )
-    src = replace(
-        src,
-        "        try { device?.destroy?.() } catch {}\n        device = null",
-        """        try { if (onUncapturedError) device?.removeEventListener?.('uncapturederror', onUncapturedError) } catch {}
-        onUncapturedError = null
-        try { device?.destroy?.() } catch {}
-        device = null""",
-    )
-    src = replace(
-        src,
-        "      destroyed = true\n      try { device?.destroy?.() } catch {}",
-        """      destroyed = true
-      try { if (onUncapturedError) device?.removeEventListener?.('uncapturederror', onUncapturedError) } catch {}
-      onUncapturedError = null
-      try { device?.destroy?.() } catch {}""",
+      device.lost?.then?.(() => {
+        if (!destroyed) fail(Error('Graphics device lost. Reload to reconnect.'))
+      })""",
+        """const MAX_GPU_CONTEXTS = (typeof navigator !== 'undefined' && /AppleWebKit/.test(navigator.userAgent) && !/Chrome|Chromium|Edg/.test(navigator.userAgent)) ? 6 : 10
+let sharedGpuPromise = null
+let activeGpuContexts = 0
+function acquireSharedGpu() {
+  if (!sharedGpuPromise) {
+    sharedGpuPromise = (async () => {
+      const adapter = await navigator.gpu.requestAdapter()
+      if (!adapter) throw Error('No WebGPU adapter')
+      const device = await adapter.requestDevice()
+      if (!device) throw Error('No WebGPU device')
+      const format = navigator.gpu.getPreferredCanvasFormat()
+      const target = format + '-srgb'
+      const wgslUrl = new URL('ui.wgsl', import.meta.url)
+      const passApi = await shapePass(device, await (await load(wgslUrl)).text(), target)
+      const listeners = new Set()
+      const notify = err => { for (const fn of [...listeners]) { try { fn(err) } catch {} } }
+      device.addEventListener('uncapturederror', event => notify(Error('WebGPU: ' + event.error.message)))
+      device.lost?.then?.(() => {
+        sharedGpuPromise = null
+        notify(Error('Graphics device lost. Reload to reconnect.'))
+      })
+      return { device, format, target, passApi, listeners }
+    })().catch(err => { sharedGpuPromise = null; throw err })
+  }
+  return sharedGpuPromise
+}
+
+export async function renderer(back, fail, overlay = null) {
+  if (typeof navigator !== 'undefined' && navigator.gpu && activeGpuContexts < MAX_GPU_CONTEXTS) {
+    let gpu = null, overlayGpu = null, text = null, shared = null, counted = false
+    let destroyed = false
+    const onError = err => { if (!destroyed) fail(err) }
+    try {
+      shared = await acquireSharedGpu()
+      if (activeGpuContexts >= MAX_GPU_CONTEXTS) throw Error('WebGPU context budget reached')
+      const { device, format, target, passApi } = shared
+      gpu = back.getContext('webgpu')
+      if (!gpu) throw Error('No WebGPU context')
+      gpu.configure({ device, format, viewFormats: [target], alphaMode: 'premultiplied',
+        usage: GPUTextureUsage.RENDER_ATTACHMENT | GPUTextureUsage.TEXTURE_BINDING })
+      activeGpuContexts++
+      counted = true
+      text = await makeTextAtlas(device, target, paintRun)
+      shared.listeners.add(onError)
+      const ensureOverlayGpu = () => {
+        if (!overlay) return null
+        if (!overlayGpu) {
+          overlayGpu = overlay.getContext('webgpu')
+          if (!overlayGpu) return null
+          overlayGpu.configure({ device, format, viewFormats: [target], alphaMode: 'premultiplied',
+            usage: GPUTextureUsage.RENDER_ATTACHMENT | GPUTextureUsage.TEXTURE_BINDING })
+        }
+        return overlayGpu
+      }""",
     )
     src = replace(
         src,
         "  const allocate = (size, usage) => device.createBuffer",
-        "  const [text, frost] = await Promise.all([makeTextAtlas(device, format, paintRun), makeFrost(device, format)])\n"
+        "  const frost = await makeFrost(device, format)\n"
         "  const allocate = (size, usage) => device.createBuffer",
     )
     src = replace(
         src,
         "    try { uniforms.destroy?.() } catch {}",
-        "    text.destroy()\n    frost.destroy()\n    try { uniforms.destroy?.() } catch {}",
+        "    frost.destroy()\n    try { uniforms.destroy?.() } catch {}",
     )
     src = replace(
         src,
         "  return { prepare, encodeLayers, submitLayers, destroy }",
-        "  return { prepare, encodeLayers, submitLayers, text, frost, destroy }",
+        "  return { prepare, encodeLayers, submitLayers, frost, destroy }",
     )
     src = replace(
         src,
         """      if (!layer.qTotal && !layer.sTotal) continue
       const max = Math.max(layer.qMax, layer.sMax)""",
-        """      const max = Math.max(layer.qMax, layer.sMax, text.plan.max[layer.plane])""",
+        """      const max = Math.max(layer.qMax, layer.sMax, text ? text.plan.max[layer.plane] : -1)""",
     )
     src = replace(
         src,
         "        if (sn > 0) queue('stroke', layer.sFirst ? layer.sFirst[b] : layer.sBase, sn)",
         """        if (sn > 0) queue('stroke', layer.sFirst ? layer.sFirst[b] : layer.sBase, sn)
         const key = layer.plane * 256 + b
-        if (text.plan.counts[key]) {
+        if (text && text.plan.counts[key]) {
           flush()
           text.draw(pass, key)
           activeKind = null
@@ -600,31 +1325,33 @@ def gpu_text(src):
     src = src[:a] + src[b:]
     a = src.index("        // When a shape in a higher band")
     b = src.index("      const destroy = () =>", a)
-    return (
+    src = (
         src[:a]
         + """        const mixed = showShapes && showLabels && !!baseInk
-        passApi.text.prepare(mixed ? frame.runs : [], back.width, back.height, scale)
+        text.prepare(mixed ? frame.runs : [], back.width, back.height, scale)
         const baseView = gpu.getCurrentTexture().createView({ format: target })
         const command = device.createCommandEncoder()
-        // Blend on the linear render target. A second canvas is required
+        // Blend on the linear render target. Configure the overlay swapchain lazily
         // only when HTML editors or embedded surfaces live between layers.
-        const hasOv = ovLayer.qTotal + ovLayer.sTotal > 0 || passApi.text.plan.max[1] >= 0
-        const split = overlayGpu && hasOv && (
+        const hasOv = ovLayer.qTotal + ovLayer.sTotal > 0 || text.plan.max[1] >= 0
+        const wantSplit = !!overlay && hasOv && (
           frame.controls.some(c => c.role === ROLE.textField && !c.overlay) ||
           frame.surfaces.some(s => s.visible && !s.overlay))
+        const activeOvGpu = wantSplit ? ensureOverlayGpu() : overlayGpu
+        const split = !!(wantSplit && activeOvGpu)
         const strength = !split && ovLayer.qTotal ? frostOpacity(frame, w, h, decodeHalf) : 0
         if (strength) {
-          passApi.encodeLayers(command, baseView, [baseLayer])
+          passApi.encodeLayers(command, baseView, [baseLayer], 'clear', text)
           passApi.frost.encode(command, baseView, w, h, strength, scale)
-          passApi.encodeLayers(command, baseView, [ovLayer], 'load')
+          passApi.encodeLayers(command, baseView, [ovLayer], 'load', text)
         } else if (split) {
-          passApi.encodeLayers(command, baseView, [baseLayer])
+          passApi.encodeLayers(command, baseView, [baseLayer], 'clear', text)
         } else {
-          passApi.encodeLayers(command, baseView, [baseLayer, ovLayer])
+          passApi.encodeLayers(command, baseView, [baseLayer, ovLayer], 'clear', text)
         }
-        if (split || overlayDirty) {
-          const ovView = overlayGpu.getCurrentTexture().createView({ format: target })
-          passApi.encodeLayers(command, ovView, split ? [ovLayer] : [])
+        if ((split || overlayDirty) && activeOvGpu) {
+          const ovView = activeOvGpu.getCurrentTexture().createView({ format: target })
+          passApi.encodeLayers(command, ovView, split ? [ovLayer] : [], 'clear', text)
         }
         overlayDirty = !!split
         device.queue.submit([command.finish()])
@@ -632,7 +1359,7 @@ def gpu_text(src):
         // The labels-only inspector still uses Blood's original Canvas painter.
         if (!mixed || inkDirty) {
           const runs = mixed ? [] : frame.runs
-          if (baseInk) labels(baseInk, runs, w, h, scale, overlayGpu ? 'base' : 'all', true)
+          if (baseInk) labels(baseInk, runs, w, h, scale, split ? 'base' : 'all', true)
           if (overlayInk) labels(overlayInk, runs, w, h, scale, 'overlay', true)
           inkDirty = !mixed
         }
@@ -641,6 +1368,44 @@ def gpu_text(src):
 """
         + src[b:]
     )
+    src = replace(
+        src,
+        """      const destroy = () => {
+        if (destroyed) return
+        destroyed = true
+        try { overlayGpu?.unconfigure?.() } catch {}
+        try { gpu.unconfigure?.() } catch {}
+        try { passApi.destroy?.() } catch {}
+        try { device?.destroy?.() } catch {}
+        device = null
+      }
+      return ['WebGPU', draw, destroy]
+    } catch (err) {
+      destroyed = true
+      try { device?.destroy?.() } catch {}
+      console.warn('Using Canvas 2D:', err.message)
+    }""",
+        """      const destroy = () => {
+        if (destroyed) return
+        destroyed = true
+        shared?.listeners?.delete?.(onError)
+        try { overlayGpu?.unconfigure?.() } catch {}
+        try { gpu?.unconfigure?.() } catch {}
+        try { text?.destroy?.() } catch {}
+        if (counted) { counted = false; activeGpuContexts = Math.max(0, activeGpuContexts - 1) }
+      }
+      return ['WebGPU', draw, destroy]
+    } catch (err) {
+      destroyed = true
+      shared?.listeners?.delete?.(onError)
+      try { overlayGpu?.unconfigure?.() } catch {}
+      try { gpu?.unconfigure?.() } catch {}
+      try { text?.destroy?.() } catch {}
+      if (counted) { counted = false; activeGpuContexts = Math.max(0, activeGpuContexts - 1) }
+      console.warn('Using Canvas 2D:', err.message)
+    }""",
+    )
+    return src
 
 
 def adapt_render(src):

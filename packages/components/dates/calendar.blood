@@ -245,9 +245,11 @@ priv fn calendar_page<Msg>(mut v: ui.View<Msg>, key: str, forward: bool, nav: he
             v.row("action", ui.Box { w: .Fill, h: .Fill, align: .Center, justify: .Center, style: v.style(style) }) { mut _v => () }
             if !hidden { v.describe(ui.DISABLED, label) } else { v.decorative() }
         }
-        v.row("mark", ui.Box { h: .Fill, align: .Center, justify: .Center }) { mut v =>
-            v.decorative()
-            hero_icon(mut v, "icon", icon, 16.0, t.soft_foreground(.Accent), "")
+        if !hidden {
+            v.row("mark", ui.Box { h: .Fill, align: .Center, justify: .Center, style: v.style(ui.Style { opacity: alpha }) }) { mut v =>
+                v.decorative()
+                hero_icon(mut v, "icon", icon, 16.0, t.soft_foreground(.Accent), "")
+            }
         }
     }
 }
@@ -728,8 +730,9 @@ priv fn calendar_grid_with_year_picker<Msg: std.Storable>(
                 year_grid_view(mut v, "years", effective_years, .Some(day.year), trigger_id, width, body_h, t, effective_year_spec, send_year)
             } else {
                 let fade = v.style(ui.Style { fade_enter: true, fade_exit: true, transition: .Curve(ui.motion.SWIFT.enter) })
+                let days_root = root.child("body").child("days")
                 v.col("days", ui.Box { w: .Fixed(width), h: .Fixed(body_h), gap: 0.0, style: fade }) { mut v =>
-                    calendar_days_body(mut v, nav, committed, anchor, range_mode, t, spec, pitch, weeks, rtl, root, send_day)
+                    calendar_days_body(mut v, nav, committed, anchor, range_mode, t, spec, pitch, weeks, rtl, days_root, send_day)
                 }
             }
         }

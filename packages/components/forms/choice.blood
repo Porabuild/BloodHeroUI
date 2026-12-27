@@ -142,9 +142,11 @@ pub fn checkbox<Msg>(mut v: ui.View<Msg>, key: str, label: str, checked: bool, t
 /// A single-selection group with wrapping arrow navigation and a controlled active index.
 pub fn radio_group<Msg: std.Storable>(mut v: ui.View<Msg>, key: str, items: [Item], selected: u64, t: hero.theme.Theme, spec: Choice, send: (Navigation) -> Msg) {
     let (w, _) = choice_size(.Radio, spec.size)
+    let indent_pad = if v.rtl() { ui.Insets { right: w + 12.0 } } else { ui.Insets { left: w + 12.0 } }
     v.col(key, ui.Box { gap: 12.0 }) { mut v =>
         let parent = v.scope_id()
         let secondary = v.style(label_style(t.muted, t.font_xs, ui.FACE_REGULAR))
+        let secondary_disabled = v.style(ui.Style { opacity: opacity(t, true), ..label_style(t.muted, t.font_xs, ui.FACE_REGULAR) })
         for i in 0..items.len() {
             let item = items[i]
             let disabled = spec.disabled || item.disabled
@@ -153,7 +155,8 @@ pub fn radio_group<Msg: std.Storable>(mut v: ui.View<Msg>, key: str, items: [Ite
                     if !disabled { rove(mut v, parent, items, i, true, send) }
                 }
                 if !item.detail.is_empty() {
-                    v.row("indent", ui.Box { pad: ui.Insets { left: w + 12.0 } }) { mut v => v.text("detail", item.detail, secondary) }
+                    let detail_st = if disabled { secondary_disabled } else { secondary }
+                    v.row("indent", ui.Box { pad: indent_pad }) { mut v => v.text("detail", item.detail, detail_st) }
                 }
             }
         }
@@ -163,14 +166,18 @@ pub fn radio_group<Msg: std.Storable>(mut v: ui.View<Msg>, key: str, items: [Ite
 /// Multi-select checkboxes using stable-key membership, including disabled options.
 pub fn checkbox_group<Msg>(mut v: ui.View<Msg>, key: str, items: [Item], selected: hero.core.SelectedKeys, t: hero.theme.Theme, spec: Choice, send: (u64) -> Msg) {
     let (w, _) = choice_size(.Checkbox, spec.size)
+    let indent_pad = if v.rtl() { ui.Insets { right: w + 12.0 } } else { ui.Insets { left: w + 12.0 } }
     v.col(key, ui.Box { gap: 12.0 }) { mut v =>
         let secondary = v.style(label_style(t.muted, t.font_xs, ui.FACE_REGULAR))
+        let secondary_disabled = v.style(ui.Style { opacity: opacity(t, true), ..label_style(t.muted, t.font_xs, ui.FACE_REGULAR) })
         for i in 0..items.len() {
             let item = items[i]
+            let disabled = spec.disabled || item.disabled
             v.col_ix(i, ui.Box { gap: 2.0 }) { mut v =>
-                checkbox(mut v, "control", item.label, selected.contains(item.key), t, Choice { disabled: spec.disabled || item.disabled, ..spec }, send(i))
+                checkbox(mut v, "control", item.label, selected.contains(item.key), t, Choice { disabled, ..spec }, send(i))
                 if !item.detail.is_empty() {
-                    v.row("indent", ui.Box { pad: ui.Insets { left: w + 12.0 } }) { mut v => v.text("detail", item.detail, secondary) }
+                    let detail_st = if disabled { secondary_disabled } else { secondary }
+                    v.row("indent", ui.Box { pad: indent_pad }) { mut v => v.text("detail", item.detail, detail_st) }
                 }
             }
         }
@@ -209,6 +216,7 @@ pub fn switch_group<Msg>(mut v: ui.View<Msg>, key: str, items: [Item], selected:
         }
         let secondary = v.style(label_style(t.muted, t.font_xs, ui.FACE_REGULAR))
         let secondary_disabled = v.style(ui.Style { opacity: opacity(t, true), ..label_style(t.muted, t.font_xs, ui.FACE_REGULAR) })
+        let indent_pad = if v.rtl() { ui.Insets { right: w + 12.0 } } else { ui.Insets { left: w + 12.0 } }
         axis(mut v, "items", vertical, ui.Box { gap: 16.0 }) { mut v =>
             for i in 0..items.len() {
                 let item = items[i]
@@ -217,7 +225,7 @@ pub fn switch_group<Msg>(mut v: ui.View<Msg>, key: str, items: [Item], selected:
                     switch(mut v, "control", item.label, selected.contains(item.key), t, Choice { disabled, invalid, ..spec.choice }, send(i))
                     if !item.detail.is_empty() {
                         let detail_st = if disabled { secondary_disabled } else { secondary }
-                        v.row("indent", ui.Box { pad: ui.Insets { left: w + 12.0 } }) { mut v => v.text("detail", item.detail, detail_st) }
+                        v.row("indent", ui.Box { pad: indent_pad }) { mut v => v.text("detail", item.detail, detail_st) }
                     }
                 }
             }

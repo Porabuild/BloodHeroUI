@@ -171,7 +171,8 @@ priv fn dialog_layer<Msg: std.Clone + std.Storable>(
             let w: ui.Sizing = if wide { .Fill } else { .Fixed(width) }
             let max_h = std.f32.max(1.0, vh - top_pad - (if top_pad > 0.0 { 16.0 } else { 0.0 }))
             let panel_pad = ui.Insets {
-                left: spec.padding, right: spec.padding, top: spec.padding
+                left: spec.padding, right: spec.padding
+                top: if side == .Some(.Bottom) { 8.0 } else { spec.padding }
                 bottom: if side == .Some(.Top) { 8.0 } else { spec.padding }
             }
             v.col("panel", ui.Box { w, h, max_h, pad: panel_pad, gap: spec.gap, style: v.style(panel) }) { mut v =>

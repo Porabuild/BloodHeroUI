@@ -9,6 +9,34 @@ pub enum Appearance { Light, Dark }
 @derive(Copy, Eq, Hash, Show, std.Json, std.Name)
 pub enum Preset { Default, Emerald, Rose, Amber, Violet, Cyan, BloodRed }
 
+/// Global pointer cursor policy for interactive controls.
+/// Auto uses system Default (arrow) on native desktop and Pointer on Web/Wasm.
+@derive(Copy, Eq, Hash, Show, std.Json, std.Name)
+pub enum CursorPolicy { Auto, Default, Pointer }
+
+/// Read a cursor policy ID from a gallery command or URL. Unknown names return None.
+pub fn CursorPolicy.parse(value: str) -> Option<CursorPolicy> {
+    match value {
+        "auto" => .Some(.Auto)
+        "default" => .Some(.Default)
+        "pointer" => .Some(.Pointer)
+        _ => .None
+    }
+}
+
+/// Global scroll interpolation policy for discrete wheel ticks and keyboard jumps.
+@derive(Copy, Eq, Hash, Show, std.Json, std.Name)
+pub enum ScrollBehavior { Smooth, Instant }
+
+/// Read a scroll behavior ID from a gallery command or URL. Unknown names return None.
+pub fn ScrollBehavior.parse(value: str) -> Option<ScrollBehavior> {
+    match value {
+        "smooth" => .Some(.Smooth)
+        "instant" => .Some(.Instant)
+        _ => .None
+    }
+}
+
 /// Read a preset ID from a gallery command or website URL. Unknown names return None.
 pub fn Preset.parse(value: str) -> Option<Preset> {
     match value {
@@ -211,6 +239,12 @@ pub fn ThemeBuilder.accent(mut b: ThemeBuilder, value: hero.core.RgbaColor) { b.
 
 /// Set the base corner unit. Field corners follow at 1.5 times the base.
 pub fn ThemeBuilder.radius(mut b: ThemeBuilder, points: f32) { b.document.radius = .Some(points) }
+
+/// Set the global pointer cursor policy (Auto = desktop Default arrow, web Pointer).
+pub fn ThemeBuilder.cursor_policy(mut b: ThemeBuilder, policy: CursorPolicy) { b.document.cursor_policy = policy }
+
+/// Set the global scroll interpolation policy (Smooth or Instant).
+pub fn ThemeBuilder.scroll_behavior(mut b: ThemeBuilder, behavior: ScrollBehavior) { b.document.scroll_behavior = behavior }
 
 /// Resolve the current document. The builder remains usable for subsequent edits.
 pub fn ThemeBuilder.build(b: ThemeBuilder) -> Theme { b.document.resolve() }

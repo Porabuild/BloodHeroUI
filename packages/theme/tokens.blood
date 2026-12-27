@@ -10,6 +10,10 @@ pub struct Theme {
     pub preset: Preset
     /// Higher chroma soft labels, default false.
     pub vibrant: bool
+    /// Global pointer cursor policy, default .Auto.
+    pub cursor_policy: CursorPolicy
+    /// Global scroll interpolation, default .Smooth.
+    pub scroll_behavior: ScrollBehavior
     /// Page background.
     pub background: hero.core.RgbaColor
     /// Primary text.
@@ -137,6 +141,10 @@ pub struct ThemeDocument {
     pub preset: Preset = .Default
     /// Higher chroma soft labels, default false.
     pub vibrant: bool = false
+    /// Global pointer cursor policy, default .Auto.
+    pub cursor_policy: CursorPolicy = .Auto
+    /// Global scroll interpolation, default .Smooth.
+    pub scroll_behavior: ScrollBehavior = .Smooth
     /// Page background. Absent by default.
     @std.Json(omit_empty: true) pub background: Option<hero.core.RgbaColor> = .None
     /// Primary text. Absent by default.
@@ -321,6 +329,7 @@ pub fn ThemeDocument.resolve(d: ThemeDocument) -> Theme {
     let hover_fade_ms: u64 = std.num.min(d.hover_fade_ms ?? 100, 60000)
     Theme {
         appearance: d.appearance, preset: d.preset, vibrant: d.vibrant
+        cursor_policy: d.cursor_policy, scroll_behavior: d.scroll_behavior
         background, foreground, muted, scrollbar
         surface, surface_foreground, surface_secondary, surface_tertiary
         overlay, overlay_foreground, overlay_hairline, segment
@@ -341,7 +350,7 @@ pub fn ThemeDocument.resolve(d: ThemeDocument) -> Theme {
 
 /// Capture differences against a skin, excluding dependent defaults.
 pub fn ThemeDocument.from_theme(t: Theme) -> ThemeDocument {
-    let d = ThemeDocument { appearance: t.appearance, preset: t.preset, vibrant: t.vibrant }
+    let d = ThemeDocument { appearance: t.appearance, preset: t.preset, vibrant: t.vibrant, cursor_policy: t.cursor_policy, scroll_behavior: t.scroll_behavior }
     let dark = t.is_dark()
     let white = hero.core.RgbaColor { r: 1.0, g: 1.0, b: 1.0 }
     let snow = hero.core.oklch(0.9911, 0.0, 0.0)

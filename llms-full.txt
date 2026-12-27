@@ -26,9 +26,9 @@ Package {
     deps: [
         Dep { name: "ui", source: .Blood, allow_ffi: true, allow_callbacks: ["blood_ui_live_relayout_cb"] }
         Dep { name: "ui.app", source: .Blood, allow_ffi: true }
-        Dep { name: "hero.core", source: .Git { url: "https://github.com/Porabuild/BloodHeroUI.git", tag: "v0.1.5", path: "packages/core" } }
-        Dep { name: "hero.theme", source: .Git { url: "https://github.com/Porabuild/BloodHeroUI.git", tag: "v0.1.5", path: "packages/theme" } }
-        Dep { name: "hero", source: .Git { url: "https://github.com/Porabuild/BloodHeroUI.git", tag: "v0.1.5", path: "packages/components" } }
+        Dep { name: "hero.core", source: .Git { url: "https://github.com/Porabuild/BloodHeroUI.git", tag: "v0.1.6", path: "packages/core" } }
+        Dep { name: "hero.theme", source: .Git { url: "https://github.com/Porabuild/BloodHeroUI.git", tag: "v0.1.6", path: "packages/theme" } }
+        Dep { name: "hero", source: .Git { url: "https://github.com/Porabuild/BloodHeroUI.git", tag: "v0.1.6", path: "packages/components" } }
     ]
 }
 ```
@@ -3326,6 +3326,8 @@ pub struct ColorArea {
     pub width: f32 = 224.0
     /// Height in logical points, default 224.
     pub height: f32 = 224.0
+    /// Optional corner radius override in points. Defaults to `t.capped(t.radius * 2.0)`.
+    pub radius: Option<f32> = .None
     /// Disable drag and keyboard actions, off by default.
     pub disabled: bool = false
 }
@@ -3790,7 +3792,7 @@ pub enum ListEvent {
     /// Rove focus to a row, bringing its rectangle into the viewport.
     Navigate { index: u64, target: ui.Id, offset: f32, follow: bool = false }
     /// Update the scroll position in points.
-    Scroll { offset: f32 }
+    Scroll { offset: f32, smooth: bool = false }
     /// Toggle sorting on a column.
     Sort { column: u64 }
 }
@@ -6442,6 +6444,14 @@ Rasterize the original SVG with pkg/svg for export or a cached window texture.
 pub fn raster_icon(name: hero.theme.IconName, side_px: u64, tint: hero.core.RgbaColor) -> svg.Surface fails { svg.Error }
 ```
 
+### hero.resolve_cursor
+
+Resolve the native desktop pointer cursor for the scene's currently hovered control according to `t.cursor_policy`.
+
+```text
+pub fn resolve_cursor<Msg>(scene: ui.Scene<Msg>, t: hero.theme.Theme) -> ui.PointerCursor
+```
+
 ### hero.scene.Harness
 
 Own a model, its full scene and the headless renderer for repeatable input tests.
@@ -6713,6 +6723,22 @@ Contrast polarity for the page and its foregrounds.
 
 ```text
 pub enum Appearance { Light, Dark }
+```
+
+### hero.theme.CursorPolicy
+
+Global pointer cursor policy for interactive controls.
+
+```text
+pub enum CursorPolicy { Auto, Default, Pointer }
+```
+
+### hero.theme.CursorPolicy.parse
+
+Read a cursor policy ID from a gallery command or URL.
+
+```text
+pub fn CursorPolicy.parse(value: str) -> Option<CursorPolicy>
 ```
 
 ### hero.theme.Elevation
@@ -7340,6 +7366,22 @@ pub struct RoleColor {
 }
 ```
 
+### hero.theme.ScrollBehavior
+
+Global scroll interpolation policy for discrete wheel ticks and keyboard jumps.
+
+```text
+pub enum ScrollBehavior { Smooth, Instant }
+```
+
+### hero.theme.ScrollBehavior.parse
+
+Read a scroll behavior ID from a gallery command or URL.
+
+```text
+pub fn ScrollBehavior.parse(value: str) -> Option<ScrollBehavior>
+```
+
 ### hero.theme.Theme
 
 Resolved theme tokens, borrowed by every component.
@@ -7352,6 +7394,10 @@ pub struct Theme {
     pub preset: Preset
     /// Higher chroma soft labels, default false.
     pub vibrant: bool
+    /// Global pointer cursor policy, default .Auto.
+    pub cursor_policy: CursorPolicy
+    /// Global scroll interpolation, default .Smooth.
+    pub scroll_behavior: ScrollBehavior
     /// Page background.
     pub background: hero.core.RgbaColor
     /// Primary text.
@@ -7674,6 +7720,14 @@ Resolve the current document.
 pub fn ThemeBuilder.build(b: ThemeBuilder) -> Theme
 ```
 
+### hero.theme.ThemeBuilder.cursor_policy
+
+Set the global pointer cursor policy (Auto = desktop Default arrow, web Pointer).
+
+```text
+pub fn ThemeBuilder.cursor_policy(mut b: ThemeBuilder, policy: CursorPolicy)
+```
+
 ### hero.theme.ThemeBuilder.new
 
 Start from an appearance and accent family.
@@ -7690,6 +7744,14 @@ Set the base corner unit.
 pub fn ThemeBuilder.radius(mut b: ThemeBuilder, points: f32)
 ```
 
+### hero.theme.ThemeBuilder.scroll_behavior
+
+Set the global scroll interpolation policy (Smooth or Instant).
+
+```text
+pub fn ThemeBuilder.scroll_behavior(mut b: ThemeBuilder, behavior: ScrollBehavior)
+```
+
 ### hero.theme.ThemeDocument
 
 Sparse JSON source.
@@ -7702,6 +7764,10 @@ pub struct ThemeDocument {
     pub preset: Preset = .Default
     /// Higher chroma soft labels, default false.
     pub vibrant: bool = false
+    /// Global pointer cursor policy, default .Auto.
+    pub cursor_policy: CursorPolicy = .Auto
+    /// Global scroll interpolation, default .Smooth.
+    pub scroll_behavior: ScrollBehavior = .Smooth
     /// Page background. Absent by default.
     @std.Json(omit_empty: true) pub background: Option<hero.core.RgbaColor> = .None
     /// Primary text. Absent by default.

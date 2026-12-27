@@ -176,6 +176,8 @@ def generate():
             ("appearance", "Appearance", ".Light", "Color scheme"),
             ("preset", "Preset", ".Default", "Accent family"),
             ("vibrant", "bool", "false", "Higher chroma soft labels"),
+            ("cursor_policy", "CursorPolicy", ".Auto", "Global pointer cursor policy"),
+            ("scroll_behavior", "ScrollBehavior", ".Smooth", "Global scroll interpolation"),
         ]:
             lines += [
                 f"    /// {desc}, default {default}.",
@@ -204,6 +206,7 @@ def generate():
     lines += [
         "    Theme {",
         "        appearance: d.appearance, preset: d.preset, vibrant: d.vibrant",
+        "        cursor_policy: d.cursor_policy, scroll_behavior: d.scroll_behavior",
     ]
     for i in range(0, len(fields), 4):
         lines.append("        " + ", ".join(a[0] for a in fields[i : i + 4]))
@@ -211,7 +214,7 @@ def generate():
     lines += [
         "/// Capture differences against a skin, excluding dependent defaults.",
         "pub fn ThemeDocument.from_theme(t: Theme) -> ThemeDocument {",
-        "    let d = ThemeDocument { appearance: t.appearance, preset: t.preset, vibrant: t.vibrant }",
+        "    let d = ThemeDocument { appearance: t.appearance, preset: t.preset, vibrant: t.vibrant, cursor_policy: t.cursor_policy, scroll_behavior: t.scroll_behavior }",
         "    let dark = t.is_dark()",
         "    let white = hero.core.RgbaColor { r: 1.0, g: 1.0, b: 1.0 }",
         "    let snow = hero.core.oklch(0.9911, 0.0, 0.0)",

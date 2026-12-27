@@ -8,6 +8,8 @@ pub struct ColorArea {
     pub width: f32 = 224.0
     /// Height in logical points, default 224.
     pub height: f32 = 224.0
+    /// Optional corner radius override in points. Defaults to `t.capped(t.radius * 2.0)`.
+    pub radius: Option<f32> = .None
     /// Disable drag and keyboard actions, off by default.
     pub disabled: bool = false
 }
@@ -48,21 +50,12 @@ priv fn at_xy(p: hero.core.PickerColor, x: f32, y: f32) -> hero.core.PickerColor
     hero.core.PickerColor.hsb(c.hue, hero.core.unit(x), hero.core.unit(1.0 - y)).with_alpha(c.alpha)
 }
 
-// Two-layer GPU gradient plane: 5 contiguous horizontal saturation bands stop above the
-// bottom rounded corners (`y_split`), while the bottom strip uses pre-darkened vertical
-// gradients to pure black so SDF corner antialiasing never bleeds bright white/hue fringes.
-priv fn color_plane<Msg>(mut v: ui.View<Msg>, hue: f32, w: f32, h: f32, corner_r: f32, rtl: bool) {
+// Two-layer GPU gradient plane: 5 contiguous horizontal saturation bands underneath
+// 5 contiguous vertical brightness alpha bands covering the full inset plane with zero seam.
+priv fn color_plane<Msg>(mut v: ui.View<Msg>, hue: f32, w: f32, h: f32, rtl: bool) {
     let s_knots: [f32; 6] = [0.0, 0.25, 0.5, 0.75, 0.9, 1.0]
-    let y_split = std.f32.clamp(std.f32.min(std.f32.round(h * 0.90), std.f32.floor(h - corner_r - 2.0)), h * 0.5, std.f32.max(1.0, h - 1.0))
-    let y_stops: [f32; 6] = [
-        0.0
-        std.f32.round(y_split * (0.25 / 0.90))
-        std.f32.round(y_split * (0.50 / 0.90))
-        std.f32.round(y_split * (0.75 / 0.90))
-        y_split
-        h
-    ]
-    v.stack("saturation", ui.Box { w: .Fill, h: .Fixed(y_split) }) { mut v =>
+    let v_knots: [f32; 6] = [0.0, 0.25, 0.5, 0.75, 0.9, 1.0]
+    v.stack("saturation", ui.Box { w: .Fill, h: .Fill }) { mut v =>
         for i in 0..5u64 {
             let x0 = if i == 0 { 0.0 } else { std.f32.round(w * s_knots[i]) }
             let x1 = if i == 4 { w } else { std.f32.round(w * s_knots[i + 1]) }
@@ -73,31 +66,13 @@ priv fn color_plane<Msg>(mut v: ui.View<Msg>, hue: f32, w: f32, h: f32, corner_r
             band_rect(mut v, i, x0, x1, from, to)
         }
     }
-    let v_split = 1.0 - y_split / h
-    let bot_h = h - y_split
-    v.col("bottom", ui.Box { w: .Fill, h: .Fill, pad: ui.Insets { top: y_split } }) { mut v =>
-        v.stack("cols", ui.Box { w: .Fill, h: .Fixed(bot_h) }) { mut v =>
-            let cols: u64 = 12
-            let black = hero.core.RgbaColor {}
-            for k in 0..cols {
-                let x0 = if k == 0 { 0.0 } else { std.f32.round(w * k.to_f32() / cols.to_f32()) }
-                let x1 = if k + 1 == cols { w } else { std.f32.round(w * (k + 1).to_f32() / cols.to_f32()) }
-                let mid = (x0 + x1) * 0.5 / w
-                let sat = if rtl { 1.0 - mid } else { mid }
-                let top_c = hero.core.PickerColor.hsb(hue, sat, v_split).linear()
-                v.col_ix(k, ui.Box { w: .Fixed(x1), h: .Fill, pad: ui.Insets { left: x0 } }) { mut v =>
-                    v.rect("g", ui.Box { w: .Fill, h: .Fill, style: v.style(gradient(top_c, black, true)) })
-                }
-            }
-        }
-    }
     v.col("brightness", ui.Box { h: .Fill, gap: 0.0 }) { mut v =>
         for i in 0..5u64 {
-            let y0 = y_stops[i]
-            let y1 = y_stops[i + 1]
+            let y0 = if i == 0 { 0.0 } else { std.f32.round(h * v_knots[i]) }
+            let y1 = if i == 4 { h } else { std.f32.round(h * v_knots[i + 1]) }
             let v_top = 1.0 - y0 / h
             let v_bot = 1.0 - y1 / h
-            let a_top = if i == 0 || i == 4 { 0.0 } else { 1.0 - hero.core.PickerColor.hsb(0.0, 0.0, v_top).linear().r }
+            let a_top = if i == 0 { 0.0 } else { 1.0 - hero.core.PickerColor.hsb(0.0, 0.0, v_top).linear().r }
             let a_bot = if i == 4 { 1.0 } else { 1.0 - hero.core.PickerColor.hsb(0.0, 0.0, v_bot).linear().r }
             let from = hero.core.RgbaColor { a: a_top }
             let to = hero.core.RgbaColor { a: a_bot }
@@ -142,15 +117,30 @@ pub fn color_area<Msg>(mut v: ui.View<Msg>, key: str, p: hero.core.PickerColor, 
             v.on_key(.Home, ui.Mods {}, send(at_xy(p, 0.0, y)))
             v.on_key(.End, ui.Mods {}, send(at_xy(p, 1.0, y)))
         }
-        let corner_r = t.capped(t.radius * 2.0)
-        let base = ui.Style {
-            direction: .LeftToRight, radius: corner_r, clip_children: true, focus_for: target
-            border: .Some(ink(for_blend(t.surface_ring(), t.surface))), border_w: t.border_width
+        let corner_r = t.capped(spec.radius ?? (t.radius * 2.0))
+        let rim_w = std.f32.max(0.0, t.border_width)
+        let inset = if rim_w > 0.0 { std.f32.min(0.5, rim_w * 0.5) } else { 0.0 }
+        let inner_w = std.f32.max(1.0, w - inset * 2.0)
+        let inner_h = std.f32.max(1.0, h - inset * 2.0)
+        let clip_style = ui.Style {
+            direction: .LeftToRight, radius: std.f32.max(0.0, corner_r - inset), clip_children: true
         }
-        v.stack("plane", ui.Box { h: .Fill, style: v.style(base) }) { mut v =>
+        // Inset the clipped gradient plane by 0.5pt and paint an opaque top rim border so all 4
+        // edges and corners stay crisp with zero dual-pass white/hue AA bleed on any side.
+        v.col("frame", ui.Box { h: .Fill, pad: ui.Insets.all(inset) }) { mut v =>
             v.decorative()
-            color_plane(mut v, c.hue, w, h, corner_r, rtl)
+            v.stack("plane", ui.Box { h: .Fill, style: v.style(clip_style) }) { mut v =>
+                v.decorative()
+                color_plane(mut v, c.hue, inner_w, inner_h, rtl)
+            }
         }
+        let rim_style = ui.Style {
+            radius: corner_r, focus_for: target
+            border: if rim_w > 0.0 { .Some(opaque_over(t.surface_ring(), t.surface)) } else { .None }
+            border_w: rim_w
+        }
+        v.rect("rim", ui.Box { h: .Fill, style: v.style(rim_style) })
+        v.decorative()
         let marker_x = (if rtl { 1.0 - x } else { x }) * w
         v.canvas_static("cursor", ui.Size { w, h }) { mut ctx => marker(mut ctx, marker_x, y * h, p.with_alpha(1.0).linear()) }
         v.decorative()
@@ -178,21 +168,25 @@ priv fn band_rect<Msg>(mut v: ui.View<Msg>, ix: u64, x0: f32, x1: f32, from: her
     }
 }
 
-priv fn color_track<Msg>(mut v: ui.View<Msg>, p: hero.core.PickerColor, spec: ColorSlider, w: f32) {
+priv fn color_track<Msg>(mut v: ui.View<Msg>, p: hero.core.PickerColor, spec: ColorSlider, w: f32, rtl: bool) {
     if spec.channel == .Hue {
         // Use exact snapped contiguous boundaries with matching endpoint hues so stops never shift or seam.
         let count: u64 = 24
         for i in 0..count {
             let x0 = if i == 0 { 0.0 } else { std.f32.round(w * i.to_f32() / count.to_f32()) }
             let x1 = if i + 1 == count { w } else { std.f32.round(w * (i + 1).to_f32() / count.to_f32()) }
-            let from = hero.core.PickerColor.hsb(360.0 * x0 / w, 1.0, 1.0).linear()
-            let to = hero.core.PickerColor.hsb(360.0 * x1 / w, 1.0, 1.0).linear()
+            let h0 = if rtl { 360.0 * (1.0 - x0 / w) } else { 360.0 * x0 / w }
+            let h1 = if rtl { 360.0 * (1.0 - x1 / w) } else { 360.0 * x1 / w }
+            let from = hero.core.PickerColor.hsb(h0, 1.0, 1.0).linear()
+            let to = hero.core.PickerColor.hsb(h1, 1.0, 1.0).linear()
             band_rect(mut v, i, x0, x1, from, to)
         }
     } else {
         let sample = if spec.channel == .Alpha { p } else { p.with_alpha(1.0) }
-        let start = sample.with_channel(spec.channel, spec.space, 0.0).linear()
-        let end = sample.with_channel(spec.channel, spec.space, spec.channel.maximum()).linear()
+        let lo = sample.with_channel(spec.channel, spec.space, 0.0).linear()
+        let hi = sample.with_channel(spec.channel, spec.space, spec.channel.maximum()).linear()
+        let start = if rtl { hi } else { lo }
+        let end = if rtl { lo } else { hi }
         if spec.channel == .Lightness {
             let mid_x = std.f32.round(w * 0.5)
             let middle = sample.with_channel(.Lightness, .Hsl, mid_x / w).linear()
@@ -205,12 +199,17 @@ priv fn color_track<Msg>(mut v: ui.View<Msg>, p: hero.core.PickerColor, spec: Co
 /// Keyboard and drag editing of a single color channel.
 pub fn color_slider<Msg: std.Storable>(mut v: ui.View<Msg>, key: str, label: str, p: hero.core.PickerColor, t: hero.theme.Theme, spec: ColorSlider, send: (hero.core.PickerColor) -> Msg) {
     let width = std.f32.max(spec.width, 40.0)
+    let rtl = v.rtl()
     let amount = p.channel(spec.channel, spec.space)
     let maximum = spec.channel.maximum()
     let display = hero.core.format_channel_value(p, spec.channel, spec.space)
     let range = ui.kit.SliderSpec { min: 0.0, max: maximum, step: if maximum == 1.0 { 0.01 } else { 1.0 }, width, disabled: spec.disabled }
     let is_alpha = spec.channel == .Alpha
     let thumb_r: f32 = 10.0
+    let rim_w = std.f32.max(0.0, t.border_width)
+    let inset = if rim_w > 0.0 { std.f32.min(0.5, rim_w * 0.5) } else { 0.0 }
+    let inner_w = std.f32.max(1.0, width - inset * 2.0)
+    let inner_h = std.f32.max(1.0, 20.0 - inset * 2.0)
     v.col(key, ui.Box { w: .Fixed(width), gap: 6.0, style: v.style(ui.Style { opacity: opacity(t, spec.disabled) }) }) { mut v =>
         if spec.show_label { value_header(mut v, label, display, t) }
         v.stack("slider", ui.Box { h: .Fixed(24.0) }) { mut v =>
@@ -218,17 +217,28 @@ pub fn color_slider<Msg: std.Storable>(mut v: ui.View<Msg>, key: str, label: str
             track_action(mut v, label, display, amount, range, thumb_r * 2.0) { next => send(p.with_channel(spec.channel, spec.space, next)) }
             v.row("center", ui.Box { h: .Fill, align: .Center }) { mut v =>
                 v.decorative()
-                let base = ui.Style {
-                    corners: .Capsule, clip_children: true, focus_for: target
+                let clip_base = ui.Style {
+                    corners: .Capsule, clip_children: true
                     bg: if is_alpha { .Some(ink(hero.core.rgba32(0xf7f7f7ff))) } else { .None }
-                    border: .Some(ink(for_blend(t.surface_ring(), t.surface))), border_w: t.border_width
                 }
-                v.stack("gradient", ui.Box { h: .Fixed(20.0), style: v.style(base) }) { mut v =>
-                    if is_alpha { checkerboard(mut v, "checker", width, 20.0) }
-                    v.stack("track", ui.Box { h: .Fill, style: v.style(ui.Style { direction: .LeftToRight }) }) { mut v => color_track(mut v, p, spec, width) }
+                let rim_style = ui.Style {
+                    corners: .Capsule, focus_for: target
+                    border: if rim_w > 0.0 { .Some(opaque_over(t.surface_ring(), t.surface)) } else { .None }
+                    border_w: rim_w
+                }
+                v.stack("capsule", ui.Box { h: .Fixed(20.0) }) { mut v =>
+                    v.col("frame", ui.Box { h: .Fill, pad: ui.Insets.all(inset) }) { mut v =>
+                        v.stack("gradient", ui.Box { h: .Fill, style: v.style(clip_base) }) { mut v =>
+                            if is_alpha { checkerboard(mut v, "checker", inner_w, inner_h) }
+                            v.stack("track", ui.Box { h: .Fill, style: v.style(ui.Style { direction: .LeftToRight }) }) { mut v => color_track(mut v, p, spec, inner_w, rtl) }
+                        }
+                    }
+                    v.rect("rim", ui.Box { h: .Fill, style: v.style(rim_style) })
                 }
             }
-            let at = thumb_r + hero.core.unit(v.spring("amount", amount / maximum, ui.motion.SNAP)) * (width - thumb_r * 2.0)
+            let frac = hero.core.unit(v.spring("amount", amount / maximum, ui.motion.SNAP))
+            let pos = if rtl { 1.0 - frac } else { frac }
+            let at = thumb_r + pos * (width - thumb_r * 2.0)
             let thumb = if is_alpha { p.linear() } else { p.with_alpha(1.0).linear() }
             v.canvas_static("cursor", ui.Size { w: width, h: 24.0 }) { mut ctx => marker(mut ctx, at, 12.0, thumb) }
             v.decorative()
