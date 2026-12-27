@@ -70,7 +70,7 @@ try {
         let visible=0;
         const byBand=new Map();
         for(const [i,r] of f.runs.entries()) {
-          const offset=i*6;
+          const offset=i*7;
           if(!r.alpha)assert.equal(atlas.boxes[offset+2],0,"Transparent text in atlas "+scene);
           if(!atlas.boxes[offset+2]) continue;
           const [x,y,bw,bh,tx,ty]=atlas.boxes.slice(offset,offset+6);
@@ -79,9 +79,10 @@ try {
           const key=(r.overlay?256:0)+r.band;
           assert.ok(atlas.counts[key]>0 && atlas.first[key]+atlas.counts[key]<=atlas.size,scene);
           const index=(byBand.get(key)??0);
-          const start=(atlas.first[key]+index)*6;
+          const start=(atlas.first[key]+index)*7;
           assert.equal(atlas.instances[start+4],tx-x,scene);
           assert.equal(atlas.instances[start+5],ty-y,scene);
+          assert.equal(atlas.instances[start+6],r.pol??0,scene);
           byBand.set(key,index+1);
           visible++;
         }
@@ -113,6 +114,14 @@ try {
   assert.equal(lines.length,2);
   assert.equal(lines.map(g=>g[0]).join(" "),sample.text);
   assert.ok(lines[0][2]<lines[1][2]);
+  // Explicit newlines always split into separate paragraphs, even when narrower than w or centered.
+  for (const align of [0, 1]) {
+    const nlLines=[];
+    const nlInk={measureText:s=>({width:s.length*6}),fillText:(s,x,y)=>nlLines.push([s,x,y])};
+    paintLines(nlInk,{text:"• Name is required\n• Email address is invalid",w:400,h:48,size:13,align},0,24,2);
+    assert.deepEqual(nlLines.map(g=>g[0]),["• Name is required","• Email address is invalid"]);
+    assert.ok(nlLines[0][2]<nlLines[1][2]);
+  }
   const clipped=panel.quads.slice();
   const data=new DataView(clipped.buffer,clipped.byteOffset,clipped.byteLength);
   for(let i=0;i<panel.count;i++) {
@@ -126,7 +135,7 @@ try {
   assert.equal(cache.layout(wrap,1200,800,2),true);
   assert.equal(cache.layout(structuredClone(wrap),1200,800,2),false);
   for (const change of [{ink:"rgba(0,0,0,1)"},{text:"Edited"},{overlay:false},
-    {band:211},{radii:[1,2,3,4]},{bounds:[0,0,1,1]},{x:-0.125},{alpha:0}]) {
+    {band:211},{radii:[1,2,3,4]},{bounds:[0,0,1,1]},{x:-0.125},{alpha:0},{pol:2},{trimCap:!wrap[0].trimCap}]) {
     assert.equal(cache.layout([{...wrap[0],...change}],1200,800,2),true);
     assert.equal(cache.layout(wrap,1200,800,2),true);
   }
@@ -215,6 +224,23 @@ try {
   assert.deepEqual(radio.map(c=>c.flags),[16,21,16]);
   assert.ok(radio.every(c=>c.value==="Radio option"));
   let f=settle(show("focused:button"));
+  assert.ok(f.runs.some(r=>r.trimCap===true),"expected UI_RUN_TRIM_CAP run on focused:button");
+  assert.ok(f.runs.some(r=>r.trimCap===false),"expected untrimmed run on focused:button");
+  // Switching scenes on the same handle must leave zero exiting ghosts from the prior scene.
+  for (const reduced of [false, true]) {
+    assert.ok(win.configure({reduced}));
+    show("focused:calendaryearpicker", true);
+    const df = show("focused:datefield", true);
+    assert.equal(df.runs.some(r => r.text === "5"), false, "stale year-picker run leaked into datefield");
+    show("example:colorfield:states", true);
+    const cp = show("example:colorpicker:basic", true);
+    assert.equal(cp.runs.some(r => r.text.includes("Enter a valid color value.")), false, "stale colorfield error leaked into colorpicker");
+    show("example:disclosuregroup:surface", true);
+    const dg = show("example:disclosuregroup:multiple", true);
+    assert.equal(dg.runs.some(r => r.text.includes("DisclosureGroup collapses the previous panel")), false, "stale disclosuregroup copy leaked");
+  }
+  assert.ok(win.configure({reduced:false}));
+  f=settle(show("focused:button"));
   let primary=f.controls.find(c=>c.name==="Primary");
   assert.ok(primary);
   const [x,y,w,h]=primary.rect;

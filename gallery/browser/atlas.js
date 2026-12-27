@@ -3,33 +3,44 @@
 // the system-font runs into one transparent source and draw them in the same
 // pass as the shapes. No GPU readback, per-band texture or per-glyph submit.
 const BANDS = 256
-const LANES = 6
+const LANES = 7
 
 // ui.web emits the whole paragraph in one run, even when Blood has reserved
 // multiple lines. Use the actual face for break positions. A single-line
 // control remains inside its original layout and clip.
 export function paintLines(ink, run, x, center, scale) {
   const { text, w, h, size } = run
+  const hasNewline = text.includes('\n')
   const lineHeight = size * (16 / 13)
   const capacity = Math.floor((h + 0.001) / lineHeight)
-  if (capacity < 2 || run.align !== 0 || !text.includes(' ') ||
-      ink.measureText(text).width <= w) {
+  if (!hasNewline && (capacity < 2 || run.align !== 0 || !text.includes(' ') ||
+      ink.measureText(text).width <= w)) {
     ink.fillText(text, x, center, w)
     return
   }
-  const words = text.split(' ')
+  const paragraphs = hasNewline ? text.split('\n') : [text]
   const lines = []
-  let line = words[0]
-  for (let i = 1; i < words.length; i++) {
-    const candidate = line + ' ' + words[i]
-    if (lines.length + 1 < capacity && ink.measureText(candidate).width > w) {
-      lines.push(line)
-      line = words[i]
-    } else {
-      line = candidate
+  const maxLines = Math.max(1, capacity)
+  for (let p = 0; p < paragraphs.length; p++) {
+    const para = paragraphs[p]
+    if (!para || lines.length + 1 >= maxLines || run.align !== 0 ||
+        !para.includes(' ') || ink.measureText(para).width <= w) {
+      lines.push(para)
+      continue
     }
+    const words = para.split(' ')
+    let line = words[0]
+    for (let i = 1; i < words.length; i++) {
+      const candidate = line + ' ' + words[i]
+      if (lines.length + 1 < maxLines && ink.measureText(candidate).width > w) {
+        lines.push(line)
+        line = words[i]
+      } else {
+        line = candidate
+      }
+    }
+    lines.push(line)
   }
-  lines.push(line)
   const first = center - (lines.length - 1) * lineHeight / 2
   for (let i = 0; i < lines.length; i++) {
     const y = Math.round((first + i * lineHeight) * scale) / scale
@@ -49,7 +60,8 @@ function unchanged(a, b) {
   for (let i = 0; i < a.length; i++) {
     const p = a[i], q = b[i]
     if (p.text !== q.text || p.ink !== q.ink || p.alpha !== q.alpha || p.face !== q.face ||
-        p.size !== q.size || p.scaleY !== q.scaleY || p.align !== q.align ||
+        p.size !== q.size || p.scaleY !== q.scaleY || p.align !== q.align || p.pol !== q.pol ||
+        p.trimCap !== q.trimCap ||
         p.x !== q.x || p.y !== q.y || p.w !== q.w || p.h !== q.h ||
         p.overlay !== q.overlay || p.band !== q.band ||
         !sameFour(p.bounds, q.bounds) || !sameFour(p.radii, q.radii)) return false
@@ -145,6 +157,7 @@ export class TextLayout {
       data[k + 3] = -h * 2 / height
       data[k + 4] = tx - x
       data[k + 5] = ty - y
+      data[k + 6] = runs[i].pol ?? 0
       tx += w
       used = Math.max(used, tx)
       row = Math.max(row, h)
@@ -160,22 +173,57 @@ const shader = `
 struct TextVarying {
   @builtin(position) position: vec4f,
   @location(0) @interpolate(flat) offset: vec2f,
+  @location(1) @interpolate(flat) pol: f32,
 }
 @group(0) @binding(0) var ink: texture_2d<f32>;
 
 @vertex fn text_vs(@builtin(vertex_index) vertex: u32,
-                   @location(0) rect: vec4f, @location(1) shift: vec2f) -> TextVarying {
+                   @location(0) rect: vec4f, @location(1) shift: vec2f,
+                   @location(2) pol: f32) -> TextVarying {
   let corner = array<vec2f, 6>(vec2f(0,0), vec2f(1,0), vec2f(0,1),
                                vec2f(0,1), vec2f(1,0), vec2f(1,1));
   var result: TextVarying;
   result.position = vec4f(rect.xy + corner[vertex] * rect.zw, 0, 1);
   result.offset = shift;
+  result.pol = pol;
   return result;
+}
+
+fn txb_srgb_encode(l: f32) -> f32 {
+  return select(1.055 * pow(max(l, 0.0031308), 1.0 / 2.4) - 0.055, l * 12.92, l <= 0.0031308);
+}
+
+fn txb_srgb_decode(c: f32) -> f32 {
+  return select(pow(max(c + 0.055, 0.09545) / 1.055, 2.4), c / 12.92, c <= 0.04045);
+}
+
+fn txb_srgb_cov(a: f32, ink_lin: f32, ink_srgb: f32, bg_srgb: f32) -> f32 {
+  let bg_lin = txb_srgb_decode(bg_srgb);
+  let denom = ink_lin - bg_lin;
+  if (abs(denom) < 0.02) { return a; }
+  let target_lin = txb_srgb_decode(mix(bg_srgb, ink_srgb, a));
+  return clamp((target_lin - bg_lin) / denom, 0.0, 1.0);
+}
+
+// Match Blood's Metal linear-light *_sRGB coverage transfer so WebGPU text stem
+// weight and brightness align with macOS CoreGraphics on dark and light backdrops.
+fn txb_text_coverage(cov: f32, luminance: f32, pol: u32) -> f32 {
+  let a = clamp(cov, 0.0, 1.0);
+  let ink_lin = clamp(luminance, 0.0, 1.0);
+  let ink_srgb = txb_srgb_encode(ink_lin);
+  if (pol == 1u) { return txb_srgb_cov(a, ink_lin, ink_srgb, 0.94); }
+  if (pol == 2u) { return txb_srgb_cov(a, ink_lin, ink_srgb, 0.06); }
+  let t = smoothstep(0.35, 0.65, ink_srgb);
+  return mix(txb_srgb_cov(a, ink_lin, ink_srgb, 0.94), txb_srgb_cov(a, ink_lin, ink_srgb, 0.06), t);
 }
 
 @fragment fn text_fs(in: TextVarying) -> @location(0) vec4f {
   let pixel = textureLoad(ink, vec2i(in.position.xy + in.offset), 0);
-  return vec4f(pixel.rgb * pixel.a, pixel.a);
+  if (pixel.a <= 0.002) { discard; }
+  let luminance = clamp(dot(pixel.rgb, vec3f(0.2126, 0.7152, 0.0722)), 0.0, 1.0);
+  let cov = txb_text_coverage(pixel.a, luminance, u32(in.pol + 0.5));
+  if (cov <= 0.002) { discard; }
+  return vec4f(pixel.rgb * cov, cov);
 }
 `
 
@@ -192,11 +240,17 @@ export async function makeTextAtlas(device, format, paintRun) {
       attributes: [
         { shaderLocation: 0, offset: 0, format: 'float32x4' },
         { shaderLocation: 1, offset: 16, format: 'float32x2' },
+        { shaderLocation: 2, offset: 24, format: 'float32' },
       ],
     }] },
     fragment: { module, entryPoint: 'text_fs', targets: [{ format, blend: { color: over, alpha: over } }] },
   })
   const canvas = document.createElement('canvas')
+  if (typeof document !== 'undefined' && document.body) {
+    canvas.style.display = 'none'
+    canvas.setAttribute('aria-hidden', 'true')
+    document.body.appendChild(canvas)
+  }
   const ink = canvas.getContext('2d')
   if (!ink) throw Error('System text canvas unavailable')
   const plan = new TextLayout()
@@ -231,7 +285,7 @@ export async function makeTextAtlas(device, format, paintRun) {
     }
     ink.setTransform(1, 0, 0, 1, 0, 0)
     ink.clearRect(0, 0, w, h)
-    ink.textBaseline = 'middle'
+    ink.textBaseline = 'alphabetic'
     for (let i = 0; i < runs.length; i++) {
       const at = i * LANES, box = plan.boxes
       if (!box[at + 2]) continue
@@ -253,6 +307,7 @@ export async function makeTextAtlas(device, format, paintRun) {
     texture?.destroy()
     buffer?.destroy()
     canvas.width = canvas.height = 0
+    canvas.remove?.()
     plan.previous = null
   }
   return { plan, prepare, draw, destroy }

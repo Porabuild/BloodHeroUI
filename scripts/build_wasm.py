@@ -102,6 +102,11 @@ def adapt_window(src):
 
 
 def adapt_host(src):
+    src = replace(
+        src,
+        "import { load, renderer } from './render.js'",
+        "import { load, renderer, create2d } from './render.js'",
+    )
     src = replace(src, "font: 13px system-ui;", "font: 14px BloodInter,system-ui,sans-serif;")
     # Keep Blood's public ABI, clock, pointer queue, text and IME algorithms.
     src = replace(
@@ -174,6 +179,50 @@ def adapt_host(src):
     teardown.configure = options => {
       if (tornDown || ui.dead || !ui.configure(options)) return false
       return !!send()
+    }
+    // Keep one dedicated offscreen handle for 2x example captures so live WebGPU state is never disturbed.
+    let capUi = null, capCanvas = null, capDraw = null, capNow = 0
+    const CAP_W = 726, CAP_H = 420, CAP_SCALE = 2
+    const closeCapture = () => {
+      try { capUi?.close() } catch {}
+      capUi = null
+      capDraw?.destroy?.()
+      capDraw = null
+      if (capCanvas) { capCanvas.width = capCanvas.height = 0; capCanvas.remove?.(); capCanvas = null }
+    }
+    cleanups.push(closeCapture)
+    const ensureCapture = async () => {
+      if (tornDown) return null
+      if (!capUi || capUi.dead) {
+        capUi = await openWindow(bytes, CAP_W, CAP_H, true)
+        if (tornDown) { closeCapture(); return null }
+        capCanvas = document.createElement('canvas')
+        if (typeof document !== 'undefined' && document.body) {
+          capCanvas.style.display = 'none'
+          capCanvas.setAttribute('aria-hidden', 'true')
+          document.body.appendChild(capCanvas)
+        }
+        capCanvas.width = CAP_W * CAP_SCALE
+        capCanvas.height = CAP_H * CAP_SCALE
+        capDraw = create2d(capCanvas)
+      }
+      return true
+    }
+    teardown.captureBatch = async (scenes, { dark, accent, shouldCancel, onScene }) => {
+      if (shouldCancel?.() || !(await ensureCapture())) return
+      for (const scene of scenes) {
+        if (tornDown || shouldCancel?.()) return
+        if (!capUi.configure({ scene, dark, accent, reduced: true })) continue
+        capNow += 16.66667
+        let frame = capUi.step(capNow, ev.resize, 0, CAP_W * 16, CAP_H * 16)
+        for (let i = 0; i < 24 && frame.wakeup.kind === 'now'; i++) {
+          capNow += 16.66667
+          frame = capUi.step(capNow, 0, 0, 0, 0)
+        }
+        capDraw(frame, CAP_W, CAP_H, CAP_SCALE)
+        onScene?.(scene, capCanvas.toDataURL('image/png'))
+        await new Promise(resolve => setTimeout(resolve, 0))
+      }
     }
     if (opts.initial && !ui.configure(opts.initial)) throw Error('Unsupported gallery configuration')""",
     )
@@ -690,8 +739,14 @@ def adapt_render(src):
     )
     src = replace(
         src,
-        "  let baseDirty = false\n  const draw = (frame, w, h, scale, targets = null) => {",
-        """  let baseDirty = false, previousFrost = 0
+        "  let overlayDirty = false\n  let baseDirty = false\n  const draw = (frame, w, h, scale, targets = null) => {",
+        """  const draw = make2dDraw(ctx, ovCtx)
+  return ['Canvas 2D', draw, () => {}]
+}
+
+function make2dDraw(ctx, ovCtx = null) {
+  let overlayDirty = false
+  let baseDirty = false, previousFrost = 0
   const draw = (frame, w, h, scale, targets = null) => {
     const strength = ovCtx ? frostOpacity(frame, w, h, decodeHalf) : 0
     if (strength !== previousFrost) {
@@ -699,6 +754,36 @@ def adapt_render(src):
       ovCtx.canvas.style.backdropFilter = style
       previousFrost = strength
     }""",
+    )
+    src = replace(
+        src,
+        "    return baseInterleave || ovInterleave || crossLayer\n  }\n  return ['Canvas 2D', draw, () => {}]\n}",
+        """    return baseInterleave || ovInterleave || crossLayer
+  }
+  return draw
+}
+
+export function create2d(canvas) {
+  const ctx = canvas.getContext('2d')
+  const inkCanvas = document.createElement('canvas')
+  if (typeof document !== 'undefined' && document.body) {
+    inkCanvas.style.display = 'none'
+    inkCanvas.setAttribute('aria-hidden', 'true')
+    document.body.appendChild(inkCanvas)
+  }
+  const inkCtx = inkCanvas.getContext('2d')
+  const draw = make2dDraw(ctx, null)
+  const paint = (frame, w, h, scale) => {
+    const bw = Math.max(1, Math.round(w * scale)), bh = Math.max(1, Math.round(h * scale))
+    if (canvas.width !== bw || canvas.height !== bh) { canvas.width = bw; canvas.height = bh }
+    if (inkCanvas.width !== bw || inkCanvas.height !== bh) { inkCanvas.width = bw; inkCanvas.height = bh }
+    draw(frame, w, h, scale, { baseInk: inkCtx, showShapes: true, showLabels: true })
+    ctx.setTransform(1, 0, 0, 1, 0, 0)
+    ctx.drawImage(inkCanvas, 0, 0)
+  }
+  paint.destroy = () => { inkCanvas.width = inkCanvas.height = 0; inkCanvas.remove?.() }
+  return paint
+}""",
     )
     src = replace(
         src,
@@ -718,11 +803,48 @@ def adapt_render(src):
     src = replace(
         src, "      ink.fillText(text, tx, 0)", "      ink.fillText(text, tx, 0, w)"
     )
-    return replace(
+    src = replace(
         src,
-        "      ink.fillText(text, tx, cy)",
-        "      paintLines(ink, r, tx, cy, scale)",
+        "      align: rawAlign & 3,",
+        "      align: rawAlign & 3,\n      trimCap: (rawAlign & 4) !== 0,\n      pol: (rawAlign & 16) ? 1 : ((rawAlign & 32) ? 2 : 0),",
     )
+    src = replace(
+        src,
+        """    ink.textAlign = ['left', 'center', 'right'][align] ?? 'left'
+    ink.fillStyle = fill
+    const tx = x + (align & 3) * w / 2
+    const cy = Math.round((y + h / 2) * scale) / scale
+    if (scaleY !== 1) {
+      ink.translate(0, cy)
+      ink.scale(1, scaleY)
+      ink.fillText(text, tx, 0, w)
+    } else {
+      ink.fillText(text, tx, cy)
+    }""",
+        """    ink.textBaseline = 'alphabetic'
+    ink.textAlign = ['left', 'center', 'right'][align] ?? 'left'
+    ink.fillStyle = fill
+    const tx = x + (align & 3) * w / 2
+    const cap = ink.measureText('H').actualBoundingBoxAscent || size * 0.7
+    const mFont = ink.measureText('Hg')
+    const asc = Number.isFinite(mFont.fontBoundingBoxAscent) && mFont.fontBoundingBoxAscent > 0
+      ? mFont.fontBoundingBoxAscent : size
+    const desc = Number.isFinite(mFont.fontBoundingBoxDescent) && mFont.fontBoundingBoxDescent >= 0
+      ? mFont.fontBoundingBoxDescent : size * 0.2
+    const rawBy = (r.trimCap && cap > 0) ? y + (h + cap) / 2 : y + (h + asc - desc) / 2
+    const by = Math.round(rawBy * scale) / scale
+    if (scaleY !== 1) {
+      ink.translate(0, by)
+      ink.scale(1, scaleY)
+      ink.fillText(text, tx, 0, w)
+    } else {
+      paintLines(ink, r, tx, by, scale)
+    }""",
+    )
+    if src.count("ink.textBaseline = 'middle'") != 2:
+        raise ValueError("Expected two ink.textBaseline = 'middle' sites in render.js")
+    src = src.replace("ink.textBaseline = 'middle'", "ink.textBaseline = 'alphabetic'")
+    return src
 
 
 def build(out, module=None):
