@@ -31,7 +31,7 @@ COLORS = {
     "overlay_foreground": ("Floating surface text", "foreground"),
     "overlay_hairline": (
         "Dark panel inset hairline",
-        "hero.core.with_alpha(white, if dark { 0.3 } else { 0.0 })",
+        "hero.core.with_alpha(white, if dark { 0.10 } else { 0.0 })",
     ),
     "segment": (
         "Selected tab background",
