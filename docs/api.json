@@ -10195,7 +10195,7 @@
         {
           "id": "responsive",
           "title": "Responsive panels",
-          "description": "Charts fill their grid cell and get shorter as it narrows. The grid drops to one column on a phone.",
+          "description": "Charts fill their grid cell and get shorter as it narrows. The grid drops to one column in a narrow window.",
           "scene": "example:linechart:responsive",
           "code": "let tracks: [ui.GridTrack; 2] = [ui.GridTrack.fr(1.0); 2]\nlet columns: u64 = if hero.available_width(mut v) < 560.0 { 1 } else { 2 }\nlet spec = hero.Chart { stretch: true, aspect: .Some(1.5) }\nv.grid(\"panels\", ui.Box { gap: 24.0 }, tracks[0..columns]) { mut v =>\n    hero.line_chart(mut v, \"visits\", \"Visits by source\", s.visits, s.reading, t, spec) { event => .Chart(event) }\n    hero.area_chart(mut v, \"revenue\", \"Revenue by product\", s.revenue, s.reading, t, spec) { event => .Chart(event) }\n}"
         }
