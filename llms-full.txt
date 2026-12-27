@@ -3445,10 +3445,14 @@ Shared options for line, area and bar charts.
 
 ```text
 pub struct Chart {
-    /// Overall width in points, default 560.
+    /// Overall width in points, default 560. Narrower containers shrink it. See [[available_width]].
     pub width: f32 = 560.0
+    /// Grow to the container's full width instead of stopping at width, off by default.
+    pub stretch: bool = false
     /// Plot height in points without the legend, default 260.
     pub height: f32 = 260.0
+    /// Width divided by height. When set, a narrow chart also gets shorter, and height is the most it takes.
+    pub aspect: Option<f32> = .None
     /// Path between points, default Smooth. Bars ignore it.
     pub curve: hero.core.ChartCurve = .Smooth
     /// Stack area series, off by default. Bars use [[BarLayout]].
@@ -3465,6 +3469,14 @@ pub struct Chart {
     pub tooltip: bool = true
     /// Start the value axis at zero, on by default. Bars and areas always do.
     pub from_zero: bool = true
+    /// About how many gridline steps to aim for, from 1 to 20. None picks 5, or 3 on a short plot.
+    pub ticks: Option<u8> = .None
+    /// Line thickness in points, default 2.
+    pub line_width: f32 = 2.0
+    /// Widest a bar gets in points, default 24. Bars always leave a gap between categories.
+    pub bar_width: f32 = 24.0
+    /// Corner radius at the free end of a bar, default 4.
+    pub bar_radius: f32 = 4.0
     /// Play the entrance and glide between data updates, on by default. Reduced motion skips both.
     pub animate: bool = true
     /// Color behind the chart, used for rings and gaps. Defaults to the theme's surface.
@@ -3523,12 +3535,36 @@ Number of series.
 pub fn ChartData.series(d: ChartData) -> u64
 ```
 
+### hero.ChartData.set_range
+
+Change the fixed ends.
+
+```text
+pub fn ChartData.set_range(mut d: ChartData, min: Option<f64>, max: Option<f64>)
+```
+
+### hero.ChartData.set_targets
+
+Replace the reference lines.
+
+```text
+pub fn ChartData.set_targets(mut d: ChartData, move targets: Vec<ChartTarget>)
+```
+
 ### hero.ChartData.summary
 
 Plain-language description of every series: its range, where the extremes fall and the latest value.
 
 ```text
 pub fn ChartData.summary(d: ChartData) -> view str
+```
+
+### hero.ChartData.text
+
+Spell a value with this chart's format and unit.
+
+```text
+pub fn ChartData.text(d: ChartData, value: f64) -> str
 ```
 
 ### hero.ChartData.update
@@ -3545,6 +3581,38 @@ Target value, or NaN when missing or out of range.
 
 ```text
 pub fn ChartData.value(d: ChartData, series: u64, index: u64) -> f64
+```
+
+### hero.ChartData.with_range
+
+Fix one or both ends of the value axis: `with_range(.Some(0.0), .Some(100.0))`.
+
+```text
+pub fn ChartData.with_range(move d: ChartData, min: Option<f64>, max: Option<f64>) -> ChartData
+```
+
+### hero.ChartData.with_targets
+
+Draw reference lines on a line, area or bar chart.
+
+```text
+pub fn ChartData.with_targets(move d: ChartData, move targets: Vec<ChartTarget>) -> ChartData
+```
+
+### hero.ChartData.with_titles
+
+Name the axes of a line, area or bar chart.
+
+```text
+pub fn ChartData.with_titles(move d: ChartData, value: str, category: str) -> ChartData
+```
+
+### hero.ChartData.with_unit
+
+Put a unit around every number: `with_unit("€", "")` or `with_unit("", " ms")`.
+
+```text
+pub fn ChartData.with_unit(move d: ChartData, prefix: str, suffix: str) -> ChartData
 ```
 
 ### hero.ChartEvent
@@ -3610,6 +3678,21 @@ Nothing inspected and every series switched on.
 
 ```text
 pub fn ChartState.new() -> ChartState
+```
+
+### hero.ChartTarget
+
+A line across the plot at one value, such as a goal or a limit.
+
+```text
+pub struct ChartTarget {
+    /// Where the line sits on the value axis.
+    pub value: f64
+    /// Short name beside the line, also spoken in the summary.
+    pub label: str
+    /// Line color. None by default, which follows the theme's text.
+    pub color: Option<hero.core.RgbaColor> = .None
+}
 ```
 
 ### hero.Chip
@@ -4480,7 +4563,7 @@ Pie and donut options.
 
 ```text
 pub struct Pie {
-    /// Diameter in points, default 220.
+    /// Diameter in points, default 220. Narrower containers shrink it.
     pub size: f32 = 220.0
     /// Ring thickness for a donut as a share of the radius, default 0.36.
     pub thickness: f32 = 0.36
@@ -4639,8 +4722,10 @@ Sparkline options.
 
 ```text
 pub struct Sparkline {
-    /// Width in points, default 120.
+    /// Width in points, default 120. Narrower containers shrink it.
     pub width: f32 = 120.0
+    /// Grow to the container's full width instead of stopping at width, off by default.
+    pub stretch: bool = false
     /// Height in points, default 32.
     pub height: f32 = 32.0
     /// Path between points, default Smooth.
@@ -4980,6 +5065,14 @@ Search suggestions using a once-folded Unicode pattern.
 
 ```text
 pub fn autocomplete<Msg: std.Clone + std.Storable>(mut v: ui.View<Msg>, key: str, label: str, s: PickerState, t: hero.theme.Theme, spec: Picker, send: (move PickerEvent) -> Msg)
+```
+
+### hero.available_width
+
+Points a child declared here can be wide, worked out from the open containers around it.
+
+```text
+pub fn available_width<Msg>(mut v: ui.View<Msg>) -> f32
 ```
 
 ### hero.avatar
@@ -5461,6 +5554,8 @@ pub enum ChartFormat {
     Percent
     /// Compact US dollars.
     Currency
+    /// Grouped thousands with exactly this many decimals, up to six: 1,204.50.
+    Fixed { places: u8 }
 }
 ```
 
@@ -5470,6 +5565,14 @@ Spell a value in at most 23 bytes, which Blood keeps inline, so a warm label nev
 
 ```text
 pub fn ChartFormat.text(f: ChartFormat, value: f64) -> str
+```
+
+### hero.core.ChartFormat.text_with
+
+Spell a value between a prefix and a suffix, such as a currency sign or a unit.
+
+```text
+pub fn ChartFormat.text_with(f: ChartFormat, value: f64, prefix: str, suffix: str) -> str
 ```
 
 ### hero.core.ChartScale
@@ -5513,10 +5616,18 @@ pub fn ChartScale.tick(s: ChartScale, index: u64) -> f64
 
 ### hero.core.ChartScale.ticks
 
-Number of gridlines, both ends included.
+Number of gridlines inside the axis, counting an end that falls on one.
 
 ```text
 pub fn ChartScale.ticks(s: ChartScale) -> u64
+```
+
+### hero.core.ChartScale.within
+
+Keep the gridlines but end the axis exactly at min or max.
+
+```text
+pub fn ChartScale.within(s: ChartScale, min: Option<f64>, max: Option<f64>) -> ChartScale
 ```
 
 ### hero.core.Color

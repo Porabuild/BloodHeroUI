@@ -23,6 +23,22 @@
       "scene": "example:linechart:update",
       "fn": "ex_linechart_update",
       "code": "s.visits.update(categories, series)\nhero.line_chart(mut v, \"visits\", \"Visits by source\", s.visits, s.reading, t, hero.Chart { points: s.points }) { event => .Chart(event) }"
+    },
+    {
+      "id": "target",
+      "title": "Goal line, units and axis titles",
+      "description": "A dashed limit, a unit on every number and named axes. The spoken summary includes all three.",
+      "scene": "example:linechart:target",
+      "fn": "ex_linechart_target",
+      "code": "s.response = hero.ChartData.new(weeks, series, .Decimal)\n    .with_unit(\"\", \" ms\")\n    .with_titles(\"Response time\", \"Week\")\n    .with_targets([hero.ChartTarget { value: 300.0, label: \"Limit\" }])\nhero.line_chart(mut v, \"response\", \"Response time by week\", s.response, s.reading, t, hero.Chart { height: 300.0 }) { event => .Chart(event) }"
+    },
+    {
+      "id": "responsive",
+      "title": "Responsive panels",
+      "description": "Charts fill their grid cell and get shorter as it narrows. The grid drops to one column on a phone.",
+      "scene": "example:linechart:responsive",
+      "fn": "ex_linechart_responsive",
+      "code": "let tracks: [ui.GridTrack; 2] = [ui.GridTrack.fr(1.0); 2]\nlet columns: u64 = if hero.available_width(mut v) < 560.0 { 1 } else { 2 }\nlet spec = hero.Chart { stretch: true, aspect: .Some(1.5) }\nv.grid(\"panels\", ui.Box { gap: 24.0 }, tracks[0..columns]) { mut v =>\n    hero.line_chart(mut v, \"visits\", \"Visits by source\", s.visits, s.reading, t, spec) { event => .Chart(event) }\n    hero.area_chart(mut v, \"revenue\", \"Revenue by product\", s.revenue, s.reading, t, spec) { event => .Chart(event) }\n}"
     }
   ],
   "areachart": [
@@ -49,6 +65,14 @@
       "scene": "example:areachart:plain",
       "fn": "ex_areachart_plain",
       "code": "hero.area_chart(mut v, \"revenue\", \"Revenue by product\", s.revenue, s.reading, t, hero.Chart { grid: false, axes: false, legend: false, height: 200.0 }) { event => .Chart(event) }"
+    },
+    {
+      "id": "range",
+      "title": "Fixed range",
+      "description": "An axis that always ends at 100%, with fewer gridlines and a thicker line.",
+      "scene": "example:areachart:range",
+      "fn": "ex_areachart_range",
+      "code": "s.load = hero.ChartData.new(hours, series, .Decimal)\n    .with_unit(\"\", \"%\")\n    .with_range(.Some(0.0), .Some(100.0))\nhero.area_chart(mut v, \"load\", \"Processor load by hour\", s.load, s.reading, t, hero.Chart { ticks: .Some(4), line_width: 3.0 }) { event => .Chart(event) }"
     }
   ],
   "barchart": [
@@ -67,6 +91,14 @@
       "scene": "example:barchart:stacked",
       "fn": "ex_barchart_stacked",
       "code": "hero.bar_chart(mut v, \"orders\", \"Orders by channel\", s.orders, s.reading, t, .Stacked, hero.Chart {}) { event => .Chart(event) }"
+    },
+    {
+      "id": "styled",
+      "title": "Wide, rounded bars",
+      "description": "Bar width and corner radius, with one decimal and a unit on every value.",
+      "scene": "example:barchart:styled",
+      "fn": "ex_barchart_styled",
+      "code": "s.energy = hero.ChartData.new(quarters, series, .Fixed { places: 1 }).with_unit(\"\", \" MWh\")\nhero.bar_chart(mut v, \"energy\", \"Energy by source\", s.energy, s.reading, t, .Grouped, hero.Chart { bar_width: 44.0, bar_radius: 10.0 }) { event => .Chart(event) }"
     }
   ],
   "piechart": [

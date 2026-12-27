@@ -12,6 +12,8 @@ pub enum ChartFormat {
     Percent
     /// Compact US dollars.
     Currency
+    /// Grouped thousands with exactly this many decimals, up to six: 1,204.50.
+    Fixed { places: u8 }
 }
 
 /// Path between neighboring points.
@@ -86,16 +88,35 @@ pub fn ChartScale.nice(lo: f64, hi: f64, count: u64) -> ChartScale {
     ChartScale { lo: start, hi: if end > start { end } else { start + step }, step }
 }
 
-/// Number of gridlines, both ends included.
+/// Keep the gridlines but end the axis exactly at min or max. Bounds that leave no room, or are not
+/// finite, are ignored.
+pub fn ChartScale.within(s: ChartScale, min: Option<f64>, max: Option<f64>) -> ChartScale {
+    let lo = if min is .Some(x) && x.is_finite() { x } else { s.lo }
+    let hi = if max is .Some(x) && x.is_finite() { x } else { s.hi }
+    if lo < hi && (hi - lo).is_finite() { ChartScale { lo, hi, step: s.step } } else { s }
+}
+
+// Steps from zero to the first gridline inside the axis. A quotient within rounding noise of a whole
+// step is that step.
+priv fn ChartScale.first(s: ChartScale) -> f64 {
+    let q = s.lo / s.step
+    let whole = std.f64.round(q)
+    if (q - whole).abs() <= std.f64.max(1.0e-6, q.abs() * 4.0e-16) { whole } else { std.f64.ceil(q) }
+}
+
+/// Number of gridlines inside the axis, counting an end that falls on one.
 pub fn ChartScale.ticks(s: ChartScale) -> u64 {
-    let n = (s.hi - s.lo) / s.step
-    if !(n > 0.0) || n > 64.0 { return 2 }
-    std.f64.round(n).to_u64() + 1
+    let q = s.hi / s.step
+    let whole = std.f64.round(q)
+    let last = if (q - whole).abs() <= std.f64.max(1.0e-6, q.abs() * 4.0e-16) { whole } else { std.f64.floor(q) }
+    let n = last - s.first()
+    if !(n >= 0.0) || n > 64.0 { return 0 }
+    n.to_u64() + 1
 }
 
 /// Value of one gridline, counted from the bottom. Zero is exact.
 pub fn ChartScale.tick(s: ChartScale, index: u64) -> f64 {
-    let x = std.f64.round(s.lo / s.step) + index.to_f64()
+    let x = s.first() + index.to_f64()
     if x == 0.0 { 0.0 } else { x * s.step }
 }
 
@@ -233,18 +254,28 @@ priv fn push_compact(mut out: str, value: f64) {
     match tier { 1 => out.push_byte('K'), 2 => out.push_byte('M'), 3 => out.push_byte('B'), 4 => out.push_byte('T'), _ => () }
 }
 
-/// Spell a value in at most 23 bytes, which Blood keeps inline, so a warm label never allocates.
-/// A missing value reads as an en dash.
-pub fn ChartFormat.text(f: ChartFormat, value: f64) -> str {
-    let out = ""
-    if !value.is_finite() {
-        out.push("–")
-        return move out
+// Exactly `places` decimals, or compact once the digits no longer fit a label.
+priv fn push_exact(mut out: str, value: f64, places: u8) {
+    let count = std.num.min(6, places.to_u64())
+    let scale = power_of_ten(count.to_i64())
+    if value * scale >= 1.0e15 {
+        push_compact(mut out, value)
+        return
     }
-    // Clamp the shifted value, since a finite fraction can exceed the range as a percentage.
-    let x = if f == .Percent { std.f64.clamp(value * 100.0, -1.0e308, 1.0e308) } else { value }
-    let size = x.abs()
-    if x < 0.0 && size >= 1.0e-12 { out.push_byte('-') }
+    let n = std.f64.round(value * scale).to_u64()
+    let unit = scale.to_u64()
+    push_whole(mut out, n / unit, true)
+    if count == 0 { return }
+    out.push_byte('.')
+    let place = unit / 10
+    while place > 0 {
+        push_numeral(mut out, n / place)
+        place /= 10
+    }
+}
+
+// `size` is never negative. The sign goes in front of any prefix.
+priv fn ChartFormat.push(f: ChartFormat, mut out: str, size: f64) {
     match f {
         .Compact => push_compact(mut out, size)
         .Currency => {
@@ -256,6 +287,39 @@ pub fn ChartFormat.text(f: ChartFormat, value: f64) -> str {
             if size >= 1.0e6 || (size > 0.0 && size < 0.05) { push_compact(mut out, size) } else { push_places(mut out, size, 1, true) }
             out.push_byte('%')
         }
+        .Fixed { places } => push_exact(mut out, size, places)
     }
+}
+
+// Blood keeps this many bytes inline.
+priv const LABEL_BYTES: u64 = 23
+
+/// Spell a value in at most 23 bytes, which Blood keeps inline, so a warm label never allocates.
+/// A missing value reads as an en dash.
+pub fn ChartFormat.text(f: ChartFormat, value: f64) -> str { f.text_with(value, "", "") }
+
+/// Spell a value between a prefix and a suffix, such as a currency sign or a unit. A minus sign goes
+/// first. A number too long to share 23 bytes with its unit turns compact.
+pub fn ChartFormat.text_with(f: ChartFormat, value: f64, prefix: str, suffix: str) -> str {
+    let out = ""
+    if !value.is_finite() {
+        out.push("–")
+        return move out
+    }
+    // Clamp the shifted value, since a finite fraction can exceed the range as a percentage.
+    let x = if f == .Percent { std.f64.clamp(value * 100.0, -1.0e308, 1.0e308) } else { value }
+    let size = x.abs()
+    let minus = x < 0.0 && size >= 1.0e-12
+    let number = ""
+    f.push(mut number, size)
+    let room = LABEL_BYTES - (if minus { 1 } else { 0 })
+    if prefix.len() + number.len() + suffix.len() > room && (f == .Decimal || f is .Fixed { .. }) {
+        number = ""
+        push_compact(mut number, size)
+    }
+    if minus { out.push_byte('-') }
+    out.push(prefix)
+    out.push(number)
+    out.push(suffix)
     move out
 }

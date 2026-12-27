@@ -13,6 +13,7 @@ priv struct ChartTest {
     state: ChartState = ChartState {}
     spec: Chart = Chart {}
     pie: Pie = Pie {}
+    spark: Sparkline = Sparkline {}
     rtl: bool = false
     mounted: bool = true
     events: u64 = 0
@@ -32,7 +33,7 @@ impl ui.App<ChartEvent> for ChartTest {
                 .StackedBars => bar_chart(mut v, "chart", "Revenue", s.data, s.state, t, .Stacked, s.spec) { e => e }
                 .Pie => pie_chart(mut v, "chart", "Revenue", s.data, s.state, t, s.pie) { e => e }
                 .Donut => donut_chart(mut v, "chart", "Revenue", s.data, s.state, t, s.pie) { e => e }
-                .Spark => sparkline(mut v, "chart", "Revenue", s.data, t, Sparkline {})
+                .Spark => sparkline(mut v, "chart", "Revenue", s.data, t, s.spark)
             }
         }
     }
@@ -466,4 +467,103 @@ test "a morph takes the same time whatever the size of the values" {
     }
     assert took[0] >= 12 && took[0] <= 60
     for n in took { assert n + 4 >= took[1] && n <= took[1] + 4 }
+}
+
+test "charts shrink to a narrow window, stretch when asked and keep an aspect ratio" {
+    for kind in ALL_CHARTS {
+        for (width, stretch) in [(200.0f32, false), (200.0, true), (900.0, false), (900.0, true)] {
+            let model = ChartTest { kind, data: ChartData.new(months(), sales(), .Compact), spec: Chart { stretch }, spark: Sparkline { stretch } }
+            let h = hero.scene.Harness.open<ChartTest, ChartEvent>(move model, width, 480.0, false)
+            h.redraw()
+            assert h.settle(480)
+            let .Some(box) = h.find("root/chart") else { assert false; return }
+            let natural: f32 = match kind { .Spark => 120.0, .Pie => 260.0, .Donut => 260.0, _ => 560.0 }
+            let grows = stretch && kind != .Pie && kind != .Donut
+            assert box.w == (if grows { width } else { std.f32.min(width, natural) })
+            for node in h.scene.slab.v.decl.id {
+                if h.scene.rect_of(node) is .Some(r) { assert r.x >= -0.5 && r.x + r.w <= width + 0.5 }
+            }
+        }
+    }
+    let h = chart_test(.Line)
+    for (width, height) in [(560.0f32, 260.0f32), (300.0, 150.0), (120.0, 96.0)] {
+        h.model.spec = Chart { width, aspect: .Some(2.0) }
+        h.redraw()
+        assert h.settle(480)
+        assert plot_rect(h).h == height
+    }
+}
+
+test "units, titles and targets reach the axis, the tooltip and the summary" {
+    let h = chart_test(.Line)
+    h.model.data = ChartData.new(["W1", "W2"], one(90.0), .Decimal).with_unit("", " ms").with_titles("Response time", "Week")
+        .with_targets([ChartTarget { value: 300.0, label: "Limit" }, ChartTarget { value: std.f64.NAN, label: "Broken" }])
+    h.redraw()
+    assert h.settle(480)
+    let plot = "root/chart/plot/action"
+    assert h.speak(plot).contains("latest 90 ms. Limit: 300 ms. Vertical axis: Response time. Horizontal axis: Week.")
+    assert !h.speak(plot).contains("Broken")
+    // The axis grew to hold the target, and its name sits inside the plot.
+    let .Some(name) = h.find("root/chart/plot/marks/targets/name/#0/text") else { assert false; return }
+    let box = plot_rect(h)
+    assert name.y >= box.y && name.y + name.h <= box.y + box.h && name.x >= box.x
+    assert h.find("root/chart/plot/marks/targets/name/#1/text").is_none()
+    h.model.state.apply(.Inspect { index: 1 })
+    h.redraw()
+    assert h.speak(plot).contains("W2: A 90 ms")
+    h.model.data.set_targets([])
+    h.redraw()
+    assert !h.speak(plot).contains("Limit") && h.find("root/chart/plot/marks/targets/name/#0/text").is_none()
+    h.model.data.set_range(.Some(std.f64.NAN), .Some(-std.f64.INFINITY))
+    // Bad numbers in the options never reach the renderer.
+    for kind in CARTESIAN {
+        let bad = std.f32.NAN
+        h.model.kind = kind
+        h.model.spec = Chart { aspect: .Some(bad), line_width: bad, bar_width: bad, bar_radius: bad, ticks: .Some(0) }
+        h.redraw()
+        assert h.settle(480) && dropped(h) == 0
+    }
+}
+
+test "a fixed axis cuts marks off at its ends, and bars keep zero" {
+    let h = chart_test(.Bars)
+    h.model.data.set_range(.Some(500.0), .Some(1000.0))
+    h.redraw()
+    assert h.settle(480)
+    let box = plot_rect(h)
+    // 3,100 stops at the top of the plot. 300 still has a height, because zero stays in view.
+    let .Some(tall) = h.find("root/chart/plot/marks/bars/#0/bar/#5/fill") else { assert false; return }
+    let .Some(short) = h.find("root/chart/plot/marks/bars/#2/bar/#0/fill") else { assert false; return }
+    assert tall.y >= box.y + 7.5 && short.h > 10.0 && short.h < tall.h * 0.35
+    for kind in [ChartCase.Line, .Area] {
+        h.model.kind = kind
+        h.redraw()
+        assert h.settle(480)
+        let clipped: u64 = 0
+        for r in h.scene.slab.v.decl.canvas_clip { if r.h > 0.0 && r.h < box.h { clipped += 1 } }
+        assert clipped > 0
+    }
+}
+
+test "a hundred thousand points redraw without allocating or rescanning per stroke" {
+    let count: u64 = 100000
+    for kind in [ChartCase.Line, .StackedArea, .Bars, .Spark] {
+        let h = chart_test(kind)
+        h.scene.prefer(.Instant)
+        let series: Vec<ChartSeries> = []
+        for s in 0..3 { series.push(ChartSeries { label: "S$s", values: [std.f64.sin(i.to_f64() * 0.01 + s.to_f64()) * 40.0 + (if i == 77777 { 900.0 } else { 60.0 }) for i in 0..count] }) }
+        h.model.data = ChartData.new(["$i" for i in 0..count], move series, .Compact)
+        h.redraw()
+        assert h.settle(480) && dropped(h) == 0
+        h.redraw()
+        let before = std.perf.heap_allocs()
+        for _ in 0..3 { paint_chart(mut h, 16666667) }
+        assert std.perf.heap_allocs() == before
+    }
+    // The single tall point survives thinning.
+    let d = ChartData.new(["$i" for i in 0..count], [ChartSeries { label: "A", values: [if i == 77777 { 900.0 } else { 1.0 } for i in 0..count] }], .Compact)
+    let path = plot_path(Plot { w: 600.0, h: 200.0, iw: 560.0, ih: 180.0, count, ground: hero.theme.Theme.light().surface }, d, 0)
+    let kept = false
+    for k in 0..path.len { if path_point(path, k) == 77777 { kept = true } }
+    assert kept && path.len == 560
 }

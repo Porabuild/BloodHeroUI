@@ -22,6 +22,10 @@ priv struct Plot {
     // Fixed floor for fills, overriding zero.
     floor: Option<f32> = .None
     smooth: bool = false
+    // The axis has a fixed end, so marks can run past it and must be cut off there.
+    cut: bool = false
+    bar_width: f32 = 24.0
+    bar_radius: f32 = 4.0
     phase: f32 = 0.0
     ground: hero.core.RgbaColor
     // How present each series is, from 0 (hidden) to 1.
@@ -41,6 +45,9 @@ priv fn plot_y(g: Plot, value: f64) -> f32 {
     let r = std.f64.clamp((value - g.lo) / span, -1.0, 2.0).to_f32()
     g.top + g.ih * (1.0 - r)
 }
+
+// Whether a mark centered here belongs on the plot.
+priv fn plot_holds(g: Plot, y: f32) -> bool { !g.cut || (y >= g.top - 0.5 && y <= g.top + g.ih + 0.5) }
 
 priv fn plot_baseline(g: Plot) -> f32 {
     if g.floor is .Some(y) { return y }
@@ -144,38 +151,54 @@ priv fn plot_level(g: Plot, data: ChartData, series: u64, index: u64) -> f64 {
     sum
 }
 
-// How many points a path visits. Past one point per pixel, keep each column's lowest and highest.
-priv fn Plot.path_len(g: Plot) -> u64 {
-    if plot_dense(g) { 2 * g.columns() } else { g.count }
+// Two points per column, and one column per two points of width up to 4096.
+priv const PATH_LIMIT: u64 = 4096
+
+/// The points one series' path visits, chosen once per frame. Past one point per pixel, each column
+/// keeps its lowest and highest, so peaks survive and later passes never look at the full data.
+priv struct Path {
+    len: u64
+    dense: bool = false
+    at: [u32; 4096] = [0u32; 4096]
 }
 
-priv fn Plot.columns(g: Plot) -> u64 { std.f32.max(16.0, g.iw * 0.5).to_u64() }
+priv fn Plot.columns(g: Plot) -> u64 { std.num.min(PATH_LIMIT / 2, std.f32.max(16.0, g.iw * 0.5).to_u64()) }
 
 priv fn plot_dense(g: Plot) -> bool { g.count > 2 * g.columns() }
 
-priv fn Plot.path_index(g: Plot, data: ChartData, series: u64, k: u64) -> u64 {
-    if !plot_dense(g) { return k }
+@inline
+priv fn path_point(p: Path, k: u64) -> u64 { if p.dense { p.at[k].to_u64() } else { k } }
+
+priv fn plot_path(g: Plot, data: ChartData, series: u64) -> Path {
+    if !plot_dense(g) { return Path { len: g.count } }
+    let columns = g.columns()
+    let path = Path { len: 2 * columns, dense: true }
     // Stacked bands share edges, so every series must visit the same categories.
     let probe = if g.stacked { data.series() - 1 } else { series }
-    let columns = g.columns()
-    let from = k / 2 * g.count / columns
-    let to = std.num.max(from + 1, (k / 2 + 1) * g.count / columns)
-    let low = from
-    let high = from
-    let low_value = std.f64.INFINITY
-    let high_value = -std.f64.INFINITY
-    for i in from..to {
-        let x = plot_level(g, data, probe, i)
-        if x < low_value {
-            low = i
-            low_value = x
+    // Settled values need no blending, and this loop sees every point.
+    let plain = !g.stacked && g.phase >= 0.0
+    for c in 0..columns {
+        let from = c * g.count / columns
+        let to = std.num.max(from + 1, (c + 1) * g.count / columns)
+        let low = from
+        let high = from
+        let low_value = std.f64.INFINITY
+        let high_value = -std.f64.INFINITY
+        for i in from..to {
+            let x = if plain { data.columns[series].now[i] } else { plot_level(g, data, probe, i) }
+            if x < low_value {
+                low = i
+                low_value = x
+            }
+            if x > high_value {
+                high = i
+                high_value = x
+            }
         }
-        if x > high_value {
-            high = i
-            high_value = x
-        }
+        path.at[2 * c] = std.num.min(low, high).to_u32()
+        path.at[2 * c + 1] = std.num.max(low, high).to_u32()
     }
-    if k % 2 == 0 { std.num.min(low, high) } else { std.num.max(low, high) }
+    move path
 }
 
 @derive(Copy)
@@ -197,9 +220,9 @@ priv fn plot_edge(g: Plot, data: ChartData, series: u64, index: u64, floor: bool
     if x.is_finite() { plot_y(g, x) } else { std.f32.NAN }
 }
 
-priv fn Plot.segment(g: Plot, data: ChartData, series: u64, k: u64, floor: bool) -> Segment {
-    let a = g.path_index(data, series, k)
-    let b = g.path_index(data, series, k + 1)
+priv fn Plot.segment(g: Plot, data: ChartData, path: Path, series: u64, k: u64, floor: bool) -> Segment {
+    let a = path_point(path, k)
+    let b = path_point(path, k + 1)
     let y0 = plot_edge(g, data, series, a, floor)
     let y1 = plot_edge(g, data, series, b, floor)
     if !y0.is_finite() || !y1.is_finite() { return Segment {} }
@@ -208,7 +231,7 @@ priv fn Plot.segment(g: Plot, data: ChartData, series: u64, k: u64, floor: bool)
     let dx = x1 - x0
     if dx == 0.0 { return Segment { x0, y0, x1, y1, straight: true, drawn: true } }
     let slope = (y1 - y0) / dx
-    if !g.smooth || plot_dense(g) { return Segment { x0, y0, m0: slope, x1, y1, m1: slope, straight: true, drawn: true } }
+    if !g.smooth || path.dense { return Segment { x0, y0, m0: slope, x1, y1, m1: slope, straight: true, drawn: true } }
     let before = if a > 0 { plot_edge(g, data, series, a - 1, floor) } else { std.f32.NAN }
     let after = if b + 1 < g.count { plot_edge(g, data, series, b + 1, floor) } else { std.f32.NAN }
     let starts = !before.is_finite()
@@ -254,18 +277,20 @@ priv fn stroke_segment(mut ctx: ui.canvas.Ctx, s: Segment, style: ui.canvas.Stro
     }
 }
 
-priv fn clip_reveal(mut ctx: ui.canvas.Ctx, g: Plot, reveal: f32) {
-    if reveal >= 1.0 { return }
+// `bleed` is how far a mark may reach past a fixed end of the axis.
+priv fn clip_reveal(mut ctx: ui.canvas.Ctx, g: Plot, reveal: f32, bleed: f32) {
+    if reveal >= 1.0 && !g.cut { return }
     // Leave room for the round cap at the leading edge.
     let w = g.iw + 8.0
     let x = if g.rtl { g.left + g.iw + 4.0 - w * reveal } else { g.left - 4.0 }
-    ctx.set_clip(ui.Rect.new(x, 0.0, w * reveal, g.h))
+    let (y, h) = if g.cut { (g.top - bleed, g.ih + bleed * 2.0) } else { (0.0f32, g.h) }
+    ctx.set_clip(ui.Rect.new(x, y, w * reveal, h))
 }
 
 /// Stroke one series. Paint stays opaque and fades toward the ground, so overlapping round joints
 /// never show. A canvas holds 256 strokes, so long paths continue in the next one.
-priv fn paint_line<Msg>(mut v: ui.View<Msg>, data: ChartData, g: Plot, series: u64, color: hero.core.RgbaColor, width: f32, reveal: f32) {
-    let len = g.path_len()
+priv fn paint_line<Msg>(mut v: ui.View<Msg>, data: ChartData, g: Plot, path: Path, series: u64, color: hero.core.RgbaColor, width: f32, reveal: f32) {
+    let len = path.len
     let style = ui.canvas.StrokeStyle { width, ink: ink(hero.core.mix_oklab(g.ground, color, g.vis[series])), caps: ui.CAP_ROUND }
     let from: u64 = 0
     let part: u64 = 0
@@ -273,7 +298,7 @@ priv fn paint_line<Msg>(mut v: ui.View<Msg>, data: ChartData, g: Plot, series: u
         let to = from
         let used: u64 = 0
         while to < len {
-            let next = if to + 1 < len { g.segment(data, series, to, false).pieces() } else { 0 }
+            let next = if to + 1 < len { g.segment(data, path, series, to, false).pieces() } else { 0 }
             // One spare stroke covers the dot of a point with gaps on both sides.
             if used + next + 1 > ui.canvas.CTX_STROKES { break }
             used += next + 1
@@ -282,16 +307,16 @@ priv fn paint_line<Msg>(mut v: ui.View<Msg>, data: ChartData, g: Plot, series: u
         let first = from
         let last = to
         v.canvas_static("line$series-$part", ui.Size { w: g.w, h: g.h }) { mut ctx =>
-            clip_reveal(mut ctx, g, reveal)
+            clip_reveal(mut ctx, g, reveal, width)
             for k in first..last {
-                let segment = if k + 1 < len { g.segment(data, series, k, false) } else { Segment {} }
+                let segment = if k + 1 < len { g.segment(data, path, series, k, false) } else { Segment {} }
                 if segment.drawn {
                     stroke_segment(mut ctx, segment, style)
                     continue
                 }
-                let i = g.path_index(data, series, k)
+                let i = path_point(path, k)
                 let y = plot_edge(g, data, series, i, false)
-                let joined = k > 0 && g.segment(data, series, k - 1, false).drawn
+                let joined = k > 0 && g.segment(data, path, series, k - 1, false).drawn
                 if y.is_finite() && !joined {
                     let at = ui.canvas.Pt.new(plot_x(g, i), y)
                     ctx.line(at, at, ui.canvas.StrokeStyle { width: width * 2.0, ..style })
@@ -341,8 +366,8 @@ priv fn paint_slice(mut ctx: ui.canvas.Ctx, x0: f32, x1: f32, top0: f32, top1: f
 }
 
 /// Fill between a series and its floor with GPU triangles.
-priv fn paint_area<Msg>(mut v: ui.View<Msg>, data: ChartData, g: Plot, series: u64, color: hero.core.RgbaColor, wash: Wash, reveal: f32) {
-    let len = g.path_len()
+priv fn paint_area<Msg>(mut v: ui.View<Msg>, data: ChartData, g: Plot, path: Path, series: u64, color: hero.core.RgbaColor, wash: Wash, reveal: f32) {
+    let len = path.len
     let shown = g.vis[series]
     if len < 2 || shown <= 0.0 { return }
     let paint = Wash { near: wash.near * shown, far: wash.far * shown, ..wash }
@@ -352,7 +377,7 @@ priv fn paint_area<Msg>(mut v: ui.View<Msg>, data: ChartData, g: Plot, series: u
         let to = from
         let used: u64 = 0
         while to + 1 < len {
-            let cost = 2 * std.num.max(g.segment(data, series, to, false).slices(), g.segment(data, series, to, true).slices())
+            let cost = 2 * std.num.max(g.segment(data, path, series, to, false).slices(), g.segment(data, path, series, to, true).slices())
             if used + cost > ui.canvas.CTX_TRIS { break }
             used += cost
             to += 1
@@ -360,10 +385,10 @@ priv fn paint_area<Msg>(mut v: ui.View<Msg>, data: ChartData, g: Plot, series: u
         let first = from
         let last = to
         v.canvas_static("fill$series-$part", ui.Size { w: g.w, h: g.h }) { mut ctx =>
-            clip_reveal(mut ctx, g, reveal)
+            clip_reveal(mut ctx, g, reveal, 0.0)
             for k in first..last {
-                let top = g.segment(data, series, k, false)
-                let low = g.segment(data, series, k, true)
+                let top = g.segment(data, path, series, k, false)
+                let low = g.segment(data, path, series, k, true)
                 if !top.drawn || !low.drawn { continue }
                 let slices = std.num.max(top.slices(), low.slices())
                 for j in 0..slices {

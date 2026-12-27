@@ -1,7 +1,7 @@
 // Generated from docs/examples/*.json by scripts/component_examples.py.
 namespace gallery
 
-priv const EXAMPLE_SCENES: [str; 301] = [
+priv const EXAMPLE_SCENES: [str; 305] = [
     "example:alert:statuses",
     "example:alert:with-action",
     "example:alert:dismissible",
@@ -292,11 +292,15 @@ priv const EXAMPLE_SCENES: [str; 301] = [
     "example:linechart:multiple",
     "example:linechart:points",
     "example:linechart:update",
+    "example:linechart:target",
+    "example:linechart:responsive",
     "example:areachart:stacked",
     "example:areachart:overlaid",
     "example:areachart:plain",
+    "example:areachart:range",
     "example:barchart:grouped",
     "example:barchart:stacked",
+    "example:barchart:styled",
     "example:piechart:share",
     "example:piechart:update",
     "example:donutchart:readout",
@@ -602,11 +606,15 @@ priv fn draw_example(s: Model, mut v: ui.View<Msg>, scene: str) {
         "example:linechart:multiple" => ex_linechart_multiple(s, mut v)
         "example:linechart:points" => ex_linechart_points(s, mut v)
         "example:linechart:update" => ex_linechart_update(s, mut v)
+        "example:linechart:target" => ex_linechart_target(s, mut v)
+        "example:linechart:responsive" => ex_linechart_responsive(s, mut v)
         "example:areachart:stacked" => ex_areachart_stacked(s, mut v)
         "example:areachart:overlaid" => ex_areachart_overlaid(s, mut v)
         "example:areachart:plain" => ex_areachart_plain(s, mut v)
+        "example:areachart:range" => ex_areachart_range(s, mut v)
         "example:barchart:grouped" => ex_barchart_grouped(s, mut v)
         "example:barchart:stacked" => ex_barchart_stacked(s, mut v)
+        "example:barchart:styled" => ex_barchart_styled(s, mut v)
         "example:piechart:share" => ex_piechart_share(s, mut v)
         "example:piechart:update" => ex_piechart_update(s, mut v)
         "example:donutchart:readout" => ex_donutchart_readout(s, mut v)

@@ -4,7 +4,7 @@ namespace hero
 /// Pie and donut options.
 @derive(Copy)
 pub struct Pie {
-    /// Diameter in points, default 220.
+    /// Diameter in points, default 220. Narrower containers shrink it.
     pub size: f32 = 220.0
     /// Ring thickness for a donut as a share of the radius, default 0.36.
     pub thickness: f32 = 0.36
@@ -105,7 +105,7 @@ priv fn paint_ring(mut ctx: ui.canvas.Ctx, r: Ring, data: ChartData, enter: f32,
 priv fn ring_center<Msg>(mut v: ui.View<Msg>, data: ChartData, r: Ring, at: Option<u64>, total: f64, title: str, t: hero.theme.Theme) {
     let room = r.inner * 1.6
     let label = if at is .Some(i) { data.labels[i] } else { title }
-    let value = data.format.text(if at is .Some(i) { data.columns[0].now[i] } else { total })
+    let value = data.text(if at is .Some(i) { data.columns[0].now[i] } else { total })
     let big = std.f32.clamp(r.inner * 0.42, 14.0, 34.0)
     v.col("center", ui.Box { h: .Fill, align: .Center, justify: .Center, gap: 2.0 }) { mut v =>
         v.decorative()
@@ -124,7 +124,7 @@ priv fn describe_slice<Msg>(mut v: ui.View<Msg>, data: ChartData, index: u64, to
     let at: u64 = 0
     let size = slice_size(data, index, 0.0)
     let whole = push_clipped(mut out, mut at, data.labels[index]) && push_clipped(mut out, mut at, ": ")
-        && push_clipped(mut out, mut at, data.format.text(size)) && push_clipped(mut out, mut at, ", ")
+        && push_clipped(mut out, mut at, data.text(size)) && push_clipped(mut out, mut at, ", ")
         && push_clipped(mut out, mut at, hero.core.ChartFormat.Percent.text(if total > 0.0 { size / total } else { 0.0 }))
     if whole { v.describe_bytes(0, out[0..at]) } else { v.describe(0, data.labels[index]) }
 }
@@ -133,8 +133,8 @@ priv fn round_chart<Msg>(
     mut v: ui.View<Msg>, key: str, title: str, data: ChartData, state: ChartState, t: hero.theme.Theme,
     spec: Pie, hole: f32, send: (ChartEvent) -> Msg
 ) {
-    let size = sane(spec.size, 220.0, 32.0)
-    let width = std.f32.max(size, sane(spec.width, 260.0, 32.0))
+    let size = chart_width(mut v, spec.size, false, 220.0, 32.0)
+    let width = std.f32.max(size, chart_width(mut v, spec.width, false, 260.0, 32.0))
     let rtl = v.rtl()
     let count = if data.series() == 0 { 0 } else { std.num.min(CHART_LIMIT, data.len()) }
     let total: f64 = 0.0

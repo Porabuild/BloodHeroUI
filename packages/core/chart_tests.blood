@@ -90,8 +90,9 @@ test "compact labels round across suffix boundaries" {
 priv fn label_lengths(values: [f64]) -> u64 {
     let longest: u64 = 0
     for value in values {
-        for f in [ChartFormat.Compact, ChartFormat.Decimal, ChartFormat.Percent, ChartFormat.Currency] {
+        for f in [ChartFormat.Compact, .Decimal, .Percent, .Currency, .Fixed { places: 0 }, .Fixed { places: 2 }, .Fixed { places: 6 }] {
             longest = std.num.max(longest, f.text(value).len())
+            if value.abs() >= 1.0e-6 { longest = std.num.max(longest, f.text_with(value, "", " orders").len()) }
         }
     }
     longest
@@ -106,4 +107,31 @@ test "every label fits inline and never allocates" (seed: u64) {
     values[2] = 999999999999.99
     values[3] = -5.0e-324
     assert label_lengths(values) <= 23
+}
+
+test "fixed decimals keep their zeros and units go around the number" {
+    let two = ChartFormat.Fixed { places: 2 }
+    assert two.text(1204.5) == "1,204.50" && two.text(0.0) == "0.00" && two.text(-0.125) == "-0.13" && two.text(9.999) == "10.00"
+    assert ChartFormat.Fixed { places: 0 }.text(1204.5) == "1,205"
+    assert ChartFormat.Fixed { places: 200 }.text(1.5) == "1.500000"
+    assert two.text(4.2e18) == "4.2e18"
+    assert two.text_with(-1204.5, "€", "") == "-€1,204.50"
+    assert ChartFormat.Decimal.text_with(97.5, "", " ms") == "97.5 ms"
+    // Too long beside its unit, so the number shortens and the unit stays.
+    assert ChartFormat.Decimal.text_with(123456789012.34, "", " visitors") == "123B visitors"
+    assert ChartFormat.Compact.text_with(std.f64.NAN, "€", " ms") == "–"
+}
+
+test "a fixed axis ends exactly where it is told and keeps round gridlines" {
+    let s = ChartScale.nice(12.0, 95.0, 5).within(.Some(12.0), .Some(95.0))
+    assert s == ChartScale { lo: 12.0, hi: 95.0, step: 20.0 }
+    assert s.ticks() == 4 && s.tick(0) == 20.0 && s.tick(3) == 80.0
+    let top = ChartScale.nice(0.0, 83.0, 5).within(.None, .Some(100.0))
+    assert top.ticks() == 6 && top.tick(5) == 100.0
+    // Bounds that leave no axis change nothing.
+    let plain = ChartScale.nice(0.0, 10.0, 5)
+    for (min, max) in [(10.0f64, 10.0f64), (20.0, 5.0), (std.f64.NAN, std.f64.INFINITY)] { assert plain.within(.Some(min), .Some(max)) == plain }
+    // Far from zero, a gridline on the end still counts.
+    let far = ChartScale.nice(1.0e9, 1.0e9 + 10.0, 5)
+    assert far.ticks() == 6 && far.tick(0) == 1.0e9
 }

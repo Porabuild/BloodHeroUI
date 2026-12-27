@@ -104,7 +104,7 @@ priv fn chart_tip<Msg>(
         if rows == TIP_ROWS { continue }
         rows += 1
         let label = if slices { data.labels[index] } else { data.columns[s].label }
-        let value = data.format.text(data.columns[s].now[index])
+        let value = data.text(data.columns[s].now[index])
         inner = std.f32.max(inner, 12.0 + 8.0 + 24.0 + measure_ui_text(mut v, label, small) + measure_ui_text(mut v, value, strong))
     }
     let more = total - rows
@@ -136,7 +136,7 @@ priv fn chart_tip<Msg>(
                 shown += 1
                 let label = if slices { data.labels[index] } else { data.columns[s].label }
                 let color = if slices { t.chart(index) } else { series_color(data, t, s) }
-                tip_row(mut v, s, label, data.format.text(data.columns[s].now[index]), mark, color, t)
+                tip_row(mut v, s, label, data.text(data.columns[s].now[index]), mark, color, t)
             }
             if more > 0 {
                 v.row("more", ui.Box { h: .Fixed(TIP_LINE), align: .Center }) { mut v =>
@@ -165,7 +165,7 @@ priv fn describe_point<Msg>(mut v: ui.View<Msg>, data: ChartData, state: ChartSt
         if !state.is_visible(s) { continue }
         let mark = at
         let x = data.columns[s].now[index]
-        let value = if x.is_finite() { data.format.text(x) } else { "no data" }
+        let value = if x.is_finite() { data.text(x) } else { "no data" }
         let whole = push_clipped(mut out, mut at, separator) && push_clipped(mut out, mut at, data.columns[s].label)
             && push_clipped(mut out, mut at, " ") && push_clipped(mut out, mut at, value)
         if !whole {

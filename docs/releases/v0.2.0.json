@@ -14,7 +14,7 @@
         "hero.bar_chart",
         "hero.line_chart"
       ],
-      "text": "Added `line_chart`, `area_chart` and `bar_chart` (`.Grouped` or `.Stacked`) with smooth or straight curves, optional points, grid, axes and legend, a hover crosshair and a tooltip."
+      "text": "Added `line_chart`, `area_chart` and `bar_chart` (`.Grouped` or `.Stacked`) with smooth or straight curves, optional points, grid, axes and legend, a hover crosshair and a tooltip. Charts shrink to their container, `stretch` fills it, and `aspect` lets the height follow. Line thickness, bar width, corner radius and gridline count are options."
     },
     {
       "scope": "hero.donut_chart",
@@ -34,6 +34,13 @@
       "text": "Added `sparkline`, a small trend line for rows and stat cards with an optional area and endpoint."
     },
     {
+      "scope": "hero.available_width",
+      "symbols": [
+        "hero.available_width"
+      ],
+      "text": "Added `available_width`, which tells a view how wide a child can be before layout runs. Use it to size canvases or to switch between a row and a column."
+    },
+    {
       "scope": "hero.ChartData",
       "symbols": [
         "hero.ChartData",
@@ -42,12 +49,20 @@
         "hero.ChartData.name",
         "hero.ChartData.new",
         "hero.ChartData.series",
+        "hero.ChartData.set_range",
+        "hero.ChartData.set_targets",
         "hero.ChartData.summary",
+        "hero.ChartData.text",
         "hero.ChartData.update",
         "hero.ChartData.value",
-        "hero.ChartSeries"
+        "hero.ChartData.with_range",
+        "hero.ChartData.with_targets",
+        "hero.ChartData.with_titles",
+        "hero.ChartData.with_unit",
+        "hero.ChartSeries",
+        "hero.ChartTarget"
       ],
-      "text": "Added `ChartData`, which prepares labels, totals and a spoken summary once so redraws allocate nothing. `ChartData.update` glides to new values, and `NaN` marks a missing point."
+      "text": "Added `ChartData`, which prepares labels, totals and a spoken summary once so redraws allocate nothing. `ChartData.update` glides to new values, and `NaN` marks a missing point. `with_unit`, `with_titles`, `with_range` and `with_targets` add units, axis titles, a fixed range and reference lines."
     },
     {
       "scope": "hero.ChartState",
@@ -76,11 +91,13 @@
         "hero.core.ChartCurve",
         "hero.core.ChartFormat",
         "hero.core.ChartFormat.text",
+        "hero.core.ChartFormat.text_with",
         "hero.core.ChartScale",
         "hero.core.ChartScale.nice",
         "hero.core.ChartScale.ratio",
         "hero.core.ChartScale.tick",
         "hero.core.ChartScale.ticks",
+        "hero.core.ChartScale.within",
         "hero.core.chart_band",
         "hero.core.chart_end_tangent",
         "hero.core.chart_hermite",
@@ -100,7 +117,7 @@
     {
       "scope": "gallery/demos/charts.blood",
       "symbols": [],
-      "text": "Added a Charts category with six live demos, 14 examples and two state scenes. The gallery now has 80 components and 207 scenes."
+      "text": "Added a Charts category with six live demos, 18 examples and two state scenes. The gallery now has 80 components and 207 scenes."
     },
     {
       "scope": "scripts/audit_states_motion.mjs",

@@ -14,6 +14,16 @@ pub struct ChartSeries {
     pub color: Option<hero.core.RgbaColor> = .None
 }
 
+/// A line across the plot at one value, such as a goal or a limit. The axis widens to include it.
+pub struct ChartTarget {
+    /// Where the line sits on the value axis.
+    pub value: f64
+    /// Short name beside the line, also spoken in the summary.
+    pub label: str
+    /// Line color. None by default, which follows the theme's text.
+    pub color: Option<hero.core.RgbaColor> = .None
+}
+
 priv struct ChartColumn {
     label: str
     color: Option<hero.core.RgbaColor>
@@ -29,6 +39,13 @@ pub struct ChartData {
     priv labels: Vec<str>
     priv columns: Vec<ChartColumn>
     priv format: hero.core.ChartFormat
+    priv prefix: str = ""
+    priv suffix: str = ""
+    priv value_title: str = ""
+    priv category_title: str = ""
+    priv targets: Vec<ChartTarget> = []
+    priv min: Option<f64> = .None
+    priv max: Option<f64> = .None
     priv generation: u64 = 0
     priv summary: str = ""
 }
@@ -54,6 +71,51 @@ pub fn ChartData.new(move categories: Vec<str>, move series: Vec<ChartSeries>, f
     d.summarize()
     move d
 }
+
+/// Put a unit around every number: `with_unit("€", "")` or `with_unit("", " ms")`. Keep both within
+/// 12 bytes together so labels never allocate.
+pub fn ChartData.with_unit(move d: ChartData, prefix: str, suffix: str) -> ChartData {
+    d.prefix = prefix.clone()
+    d.suffix = suffix.clone()
+    d.summarize()
+    move d
+}
+
+/// Name the axes of a line, area or bar chart. An empty title takes no room.
+pub fn ChartData.with_titles(move d: ChartData, value: str, category: str) -> ChartData {
+    d.value_title = value.clone()
+    d.category_title = category.clone()
+    d.summarize()
+    move d
+}
+
+/// Draw reference lines on a line, area or bar chart.
+pub fn ChartData.with_targets(move d: ChartData, move targets: Vec<ChartTarget>) -> ChartData {
+    d.set_targets(move targets)
+    move d
+}
+
+/// Replace the reference lines. The axis glides if they change its range.
+pub fn ChartData.set_targets(mut d: ChartData, move targets: Vec<ChartTarget>) {
+    d.targets = move targets
+    d.summarize()
+}
+
+/// Fix one or both ends of the value axis: `with_range(.Some(0.0), .Some(100.0))`. None follows the
+/// data. Marks past a fixed end are cut off there, and bars and areas always keep zero in view.
+pub fn ChartData.with_range(move d: ChartData, min: Option<f64>, max: Option<f64>) -> ChartData {
+    d.set_range(min, max)
+    move d
+}
+
+/// Change the fixed ends. The axis glides to the new range.
+pub fn ChartData.set_range(mut d: ChartData, min: Option<f64>, max: Option<f64>) {
+    d.min = min
+    d.max = max
+}
+
+/// Spell a value with this chart's format and unit.
+pub fn ChartData.text(d: ChartData, value: f64) -> str { d.format.text_with(value, d.prefix, d.suffix) }
 
 priv fn carry(old: [f64], target: [f64]) -> Vec<f64> {
     [if i < old.len() { old[i] } else { target[i] } for i in 0..target.len()]
@@ -119,9 +181,12 @@ priv fn ChartData.summarize(mut d: ChartData) {
             last = .Some(i)
         }
         if low is .Some(a) && high is .Some(b) && last is .Some(z) {
-            out.push(" ${c.label}: low ${d.format.text(c.now[a])} at ${d.labels[a]}, high ${d.format.text(c.now[b])} at ${d.labels[b]}, latest ${d.format.text(c.now[z])}.")
+            out.push(" ${c.label}: low ${d.text(c.now[a])} at ${d.labels[a]}, high ${d.text(c.now[b])} at ${d.labels[b]}, latest ${d.text(c.now[z])}.")
         } else { out.push(" ${c.label}: no data.") }
     }
+    for x in d.targets { if x.value.is_finite() { out.push(" ${x.label}: ${d.text(x.value)}.") } }
+    if !d.value_title.is_empty() { out.push(" Vertical axis: ${d.value_title}.") }
+    if !d.category_title.is_empty() { out.push(" Horizontal axis: ${d.category_title}.") }
     d.summary = move out
 }
 

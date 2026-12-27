@@ -9962,11 +9962,32 @@
               "doc": "Number of series."
             },
             {
+              "name": "hero.ChartData.set_range",
+              "kind": "fn",
+              "file": "packages/components/charts/data.blood",
+              "sig": "pub fn ChartData.set_range(mut d: ChartData, min: Option<f64>, max: Option<f64>)",
+              "doc": "Change the fixed ends."
+            },
+            {
+              "name": "hero.ChartData.set_targets",
+              "kind": "fn",
+              "file": "packages/components/charts/data.blood",
+              "sig": "pub fn ChartData.set_targets(mut d: ChartData, move targets: Vec<ChartTarget>)",
+              "doc": "Replace the reference lines."
+            },
+            {
               "name": "hero.ChartData.summary",
               "kind": "fn",
               "file": "packages/components/charts/data.blood",
               "sig": "pub fn ChartData.summary(d: ChartData) -> view str",
               "doc": "Plain-language description of every series: its range, where the extremes fall and the latest value."
+            },
+            {
+              "name": "hero.ChartData.text",
+              "kind": "fn",
+              "file": "packages/components/charts/data.blood",
+              "sig": "pub fn ChartData.text(d: ChartData, value: f64) -> str",
+              "doc": "Spell a value with this chart's format and unit."
             },
             {
               "name": "hero.ChartData.update",
@@ -9981,6 +10002,34 @@
               "file": "packages/components/charts/data.blood",
               "sig": "pub fn ChartData.value(d: ChartData, series: u64, index: u64) -> f64",
               "doc": "Target value, or NaN when missing or out of range."
+            },
+            {
+              "name": "hero.ChartData.with_range",
+              "kind": "fn",
+              "file": "packages/components/charts/data.blood",
+              "sig": "pub fn ChartData.with_range(move d: ChartData, min: Option<f64>, max: Option<f64>) -> ChartData",
+              "doc": "Fix one or both ends of the value axis: `with_range(.Some(0.0), .Some(100.0))`."
+            },
+            {
+              "name": "hero.ChartData.with_targets",
+              "kind": "fn",
+              "file": "packages/components/charts/data.blood",
+              "sig": "pub fn ChartData.with_targets(move d: ChartData, move targets: Vec<ChartTarget>) -> ChartData",
+              "doc": "Draw reference lines on a line, area or bar chart."
+            },
+            {
+              "name": "hero.ChartData.with_titles",
+              "kind": "fn",
+              "file": "packages/components/charts/data.blood",
+              "sig": "pub fn ChartData.with_titles(move d: ChartData, value: str, category: str) -> ChartData",
+              "doc": "Name the axes of a line, area or bar chart."
+            },
+            {
+              "name": "hero.ChartData.with_unit",
+              "kind": "fn",
+              "file": "packages/components/charts/data.blood",
+              "sig": "pub fn ChartData.with_unit(move d: ChartData, prefix: str, suffix: str) -> ChartData",
+              "doc": "Put a unit around every number: `with_unit(\"€\", \"\")` or `with_unit(\"\", \" ms\")`."
             }
           ]
         },
@@ -10021,7 +10070,7 @@
           "file": "packages/components/charts/cartesian.blood",
           "sig": "pub struct Chart",
           "doc": "Shared options for line, area and bar charts.",
-          "declaration": "pub struct Chart {\n    /// Overall width in points, default 560.\n    pub width: f32 = 560.0\n    /// Plot height in points without the legend, default 260.\n    pub height: f32 = 260.0\n    /// Path between points, default Smooth. Bars ignore it.\n    pub curve: hero.core.ChartCurve = .Smooth\n    /// Stack area series, off by default. Bars use [[BarLayout]].\n    pub stacked: bool = false\n    /// Mark every data point on a line, off by default.\n    pub points: bool = false\n    /// Horizontal hairlines, on by default.\n    pub grid: bool = true\n    /// Value and category labels, on by default.\n    pub axes: bool = true\n    /// Legend switches, on by default. A single series never needs one.\n    pub legend: bool = true\n    /// Readout beside the inspected point, on by default.\n    pub tooltip: bool = true\n    /// Start the value axis at zero, on by default. Bars and areas always do.\n    pub from_zero: bool = true\n    /// Play the entrance and glide between data updates, on by default. Reduced motion skips both.\n    pub animate: bool = true\n    /// Color behind the chart, used for rings and gaps. Defaults to the theme's surface.\n    pub ground: Option<hero.core.RgbaColor> = .None\n    /// Dim the chart and ignore input, off by default.\n    pub disabled: bool = false\n}",
+          "declaration": "pub struct Chart {\n    /// Overall width in points, default 560. Narrower containers shrink it. See [[available_width]].\n    pub width: f32 = 560.0\n    /// Grow to the container's full width instead of stopping at width, off by default.\n    pub stretch: bool = false\n    /// Plot height in points without the legend, default 260.\n    pub height: f32 = 260.0\n    /// Width divided by height. When set, a narrow chart also gets shorter, and height is the most it takes.\n    pub aspect: Option<f32> = .None\n    /// Path between points, default Smooth. Bars ignore it.\n    pub curve: hero.core.ChartCurve = .Smooth\n    /// Stack area series, off by default. Bars use [[BarLayout]].\n    pub stacked: bool = false\n    /// Mark every data point on a line, off by default.\n    pub points: bool = false\n    /// Horizontal hairlines, on by default.\n    pub grid: bool = true\n    /// Value and category labels, on by default.\n    pub axes: bool = true\n    /// Legend switches, on by default. A single series never needs one.\n    pub legend: bool = true\n    /// Readout beside the inspected point, on by default.\n    pub tooltip: bool = true\n    /// Start the value axis at zero, on by default. Bars and areas always do.\n    pub from_zero: bool = true\n    /// About how many gridline steps to aim for, from 1 to 20. None picks 5, or 3 on a short plot.\n    pub ticks: Option<u8> = .None\n    /// Line thickness in points, default 2.\n    pub line_width: f32 = 2.0\n    /// Widest a bar gets in points, default 24. Bars always leave a gap between categories.\n    pub bar_width: f32 = 24.0\n    /// Corner radius at the free end of a bar, default 4.\n    pub bar_radius: f32 = 4.0\n    /// Play the entrance and glide between data updates, on by default. Reduced motion skips both.\n    pub animate: bool = true\n    /// Color behind the chart, used for rings and gaps. Defaults to the theme's surface.\n    pub ground: Option<hero.core.RgbaColor> = .None\n    /// Dim the chart and ignore input, off by default.\n    pub disabled: bool = false\n}",
           "methods": []
         },
         {
@@ -10048,7 +10097,7 @@
           "file": "packages/core/chart.blood",
           "sig": "pub enum ChartFormat",
           "doc": "How chart axes, tooltips and summaries spell a value.",
-          "declaration": "pub enum ChartFormat {\n    /// Up to three significant digits with K, M, B and T suffixes.\n    Compact\n    /// Grouped thousands with up to two decimals.\n    Decimal\n    /// A fraction shown as a percentage: 0.42 reads 42%.\n    Percent\n    /// Compact US dollars.\n    Currency\n}",
+          "declaration": "pub enum ChartFormat {\n    /// Up to three significant digits with K, M, B and T suffixes.\n    Compact\n    /// Grouped thousands with up to two decimals.\n    Decimal\n    /// A fraction shown as a percentage: 0.42 reads 42%.\n    Percent\n    /// Compact US dollars.\n    Currency\n    /// Grouped thousands with exactly this many decimals, up to six: 1,204.50.\n    Fixed { places: u8 }\n}",
           "methods": [
             {
               "name": "hero.core.ChartFormat.text",
@@ -10056,6 +10105,13 @@
               "file": "packages/core/chart.blood",
               "sig": "pub fn ChartFormat.text(f: ChartFormat, value: f64) -> str",
               "doc": "Spell a value in at most 23 bytes, which Blood keeps inline, so a warm label never allocates."
+            },
+            {
+              "name": "hero.core.ChartFormat.text_with",
+              "kind": "fn",
+              "file": "packages/core/chart.blood",
+              "sig": "pub fn ChartFormat.text_with(f: ChartFormat, value: f64, prefix: str, suffix: str) -> str",
+              "doc": "Spell a value between a prefix and a suffix, such as a currency sign or a unit."
             }
           ]
         },
@@ -10128,6 +10184,20 @@
           "description": "Replacing the data glides every line and the axis to the new values.",
           "scene": "example:linechart:update",
           "code": "s.visits.update(categories, series)\nhero.line_chart(mut v, \"visits\", \"Visits by source\", s.visits, s.reading, t, hero.Chart { points: s.points }) { event => .Chart(event) }"
+        },
+        {
+          "id": "target",
+          "title": "Goal line, units and axis titles",
+          "description": "A dashed limit, a unit on every number and named axes. The spoken summary includes all three.",
+          "scene": "example:linechart:target",
+          "code": "s.response = hero.ChartData.new(weeks, series, .Decimal)\n    .with_unit(\"\", \" ms\")\n    .with_titles(\"Response time\", \"Week\")\n    .with_targets([hero.ChartTarget { value: 300.0, label: \"Limit\" }])\nhero.line_chart(mut v, \"response\", \"Response time by week\", s.response, s.reading, t, hero.Chart { height: 300.0 }) { event => .Chart(event) }"
+        },
+        {
+          "id": "responsive",
+          "title": "Responsive panels",
+          "description": "Charts fill their grid cell and get shorter as it narrows. The grid drops to one column on a phone.",
+          "scene": "example:linechart:responsive",
+          "code": "let tracks: [ui.GridTrack; 2] = [ui.GridTrack.fr(1.0); 2]\nlet columns: u64 = if hero.available_width(mut v) < 560.0 { 1 } else { 2 }\nlet spec = hero.Chart { stretch: true, aspect: .Some(1.5) }\nv.grid(\"panels\", ui.Box { gap: 24.0 }, tracks[0..columns]) { mut v =>\n    hero.line_chart(mut v, \"visits\", \"Visits by source\", s.visits, s.reading, t, spec) { event => .Chart(event) }\n    hero.area_chart(mut v, \"revenue\", \"Revenue by product\", s.revenue, s.reading, t, spec) { event => .Chart(event) }\n}"
         }
       ]
     },
@@ -10196,11 +10266,32 @@
               "doc": "Number of series."
             },
             {
+              "name": "hero.ChartData.set_range",
+              "kind": "fn",
+              "file": "packages/components/charts/data.blood",
+              "sig": "pub fn ChartData.set_range(mut d: ChartData, min: Option<f64>, max: Option<f64>)",
+              "doc": "Change the fixed ends."
+            },
+            {
+              "name": "hero.ChartData.set_targets",
+              "kind": "fn",
+              "file": "packages/components/charts/data.blood",
+              "sig": "pub fn ChartData.set_targets(mut d: ChartData, move targets: Vec<ChartTarget>)",
+              "doc": "Replace the reference lines."
+            },
+            {
               "name": "hero.ChartData.summary",
               "kind": "fn",
               "file": "packages/components/charts/data.blood",
               "sig": "pub fn ChartData.summary(d: ChartData) -> view str",
               "doc": "Plain-language description of every series: its range, where the extremes fall and the latest value."
+            },
+            {
+              "name": "hero.ChartData.text",
+              "kind": "fn",
+              "file": "packages/components/charts/data.blood",
+              "sig": "pub fn ChartData.text(d: ChartData, value: f64) -> str",
+              "doc": "Spell a value with this chart's format and unit."
             },
             {
               "name": "hero.ChartData.update",
@@ -10215,6 +10306,34 @@
               "file": "packages/components/charts/data.blood",
               "sig": "pub fn ChartData.value(d: ChartData, series: u64, index: u64) -> f64",
               "doc": "Target value, or NaN when missing or out of range."
+            },
+            {
+              "name": "hero.ChartData.with_range",
+              "kind": "fn",
+              "file": "packages/components/charts/data.blood",
+              "sig": "pub fn ChartData.with_range(move d: ChartData, min: Option<f64>, max: Option<f64>) -> ChartData",
+              "doc": "Fix one or both ends of the value axis: `with_range(.Some(0.0), .Some(100.0))`."
+            },
+            {
+              "name": "hero.ChartData.with_targets",
+              "kind": "fn",
+              "file": "packages/components/charts/data.blood",
+              "sig": "pub fn ChartData.with_targets(move d: ChartData, move targets: Vec<ChartTarget>) -> ChartData",
+              "doc": "Draw reference lines on a line, area or bar chart."
+            },
+            {
+              "name": "hero.ChartData.with_titles",
+              "kind": "fn",
+              "file": "packages/components/charts/data.blood",
+              "sig": "pub fn ChartData.with_titles(move d: ChartData, value: str, category: str) -> ChartData",
+              "doc": "Name the axes of a line, area or bar chart."
+            },
+            {
+              "name": "hero.ChartData.with_unit",
+              "kind": "fn",
+              "file": "packages/components/charts/data.blood",
+              "sig": "pub fn ChartData.with_unit(move d: ChartData, prefix: str, suffix: str) -> ChartData",
+              "doc": "Put a unit around every number: `with_unit(\"€\", \"\")` or `with_unit(\"\", \" ms\")`."
             }
           ]
         },
@@ -10255,7 +10374,7 @@
           "file": "packages/components/charts/cartesian.blood",
           "sig": "pub struct Chart",
           "doc": "Shared options for line, area and bar charts.",
-          "declaration": "pub struct Chart {\n    /// Overall width in points, default 560.\n    pub width: f32 = 560.0\n    /// Plot height in points without the legend, default 260.\n    pub height: f32 = 260.0\n    /// Path between points, default Smooth. Bars ignore it.\n    pub curve: hero.core.ChartCurve = .Smooth\n    /// Stack area series, off by default. Bars use [[BarLayout]].\n    pub stacked: bool = false\n    /// Mark every data point on a line, off by default.\n    pub points: bool = false\n    /// Horizontal hairlines, on by default.\n    pub grid: bool = true\n    /// Value and category labels, on by default.\n    pub axes: bool = true\n    /// Legend switches, on by default. A single series never needs one.\n    pub legend: bool = true\n    /// Readout beside the inspected point, on by default.\n    pub tooltip: bool = true\n    /// Start the value axis at zero, on by default. Bars and areas always do.\n    pub from_zero: bool = true\n    /// Play the entrance and glide between data updates, on by default. Reduced motion skips both.\n    pub animate: bool = true\n    /// Color behind the chart, used for rings and gaps. Defaults to the theme's surface.\n    pub ground: Option<hero.core.RgbaColor> = .None\n    /// Dim the chart and ignore input, off by default.\n    pub disabled: bool = false\n}",
+          "declaration": "pub struct Chart {\n    /// Overall width in points, default 560. Narrower containers shrink it. See [[available_width]].\n    pub width: f32 = 560.0\n    /// Grow to the container's full width instead of stopping at width, off by default.\n    pub stretch: bool = false\n    /// Plot height in points without the legend, default 260.\n    pub height: f32 = 260.0\n    /// Width divided by height. When set, a narrow chart also gets shorter, and height is the most it takes.\n    pub aspect: Option<f32> = .None\n    /// Path between points, default Smooth. Bars ignore it.\n    pub curve: hero.core.ChartCurve = .Smooth\n    /// Stack area series, off by default. Bars use [[BarLayout]].\n    pub stacked: bool = false\n    /// Mark every data point on a line, off by default.\n    pub points: bool = false\n    /// Horizontal hairlines, on by default.\n    pub grid: bool = true\n    /// Value and category labels, on by default.\n    pub axes: bool = true\n    /// Legend switches, on by default. A single series never needs one.\n    pub legend: bool = true\n    /// Readout beside the inspected point, on by default.\n    pub tooltip: bool = true\n    /// Start the value axis at zero, on by default. Bars and areas always do.\n    pub from_zero: bool = true\n    /// About how many gridline steps to aim for, from 1 to 20. None picks 5, or 3 on a short plot.\n    pub ticks: Option<u8> = .None\n    /// Line thickness in points, default 2.\n    pub line_width: f32 = 2.0\n    /// Widest a bar gets in points, default 24. Bars always leave a gap between categories.\n    pub bar_width: f32 = 24.0\n    /// Corner radius at the free end of a bar, default 4.\n    pub bar_radius: f32 = 4.0\n    /// Play the entrance and glide between data updates, on by default. Reduced motion skips both.\n    pub animate: bool = true\n    /// Color behind the chart, used for rings and gaps. Defaults to the theme's surface.\n    pub ground: Option<hero.core.RgbaColor> = .None\n    /// Dim the chart and ignore input, off by default.\n    pub disabled: bool = false\n}",
           "methods": []
         },
         {
@@ -10282,7 +10401,7 @@
           "file": "packages/core/chart.blood",
           "sig": "pub enum ChartFormat",
           "doc": "How chart axes, tooltips and summaries spell a value.",
-          "declaration": "pub enum ChartFormat {\n    /// Up to three significant digits with K, M, B and T suffixes.\n    Compact\n    /// Grouped thousands with up to two decimals.\n    Decimal\n    /// A fraction shown as a percentage: 0.42 reads 42%.\n    Percent\n    /// Compact US dollars.\n    Currency\n}",
+          "declaration": "pub enum ChartFormat {\n    /// Up to three significant digits with K, M, B and T suffixes.\n    Compact\n    /// Grouped thousands with up to two decimals.\n    Decimal\n    /// A fraction shown as a percentage: 0.42 reads 42%.\n    Percent\n    /// Compact US dollars.\n    Currency\n    /// Grouped thousands with exactly this many decimals, up to six: 1,204.50.\n    Fixed { places: u8 }\n}",
           "methods": [
             {
               "name": "hero.core.ChartFormat.text",
@@ -10290,6 +10409,13 @@
               "file": "packages/core/chart.blood",
               "sig": "pub fn ChartFormat.text(f: ChartFormat, value: f64) -> str",
               "doc": "Spell a value in at most 23 bytes, which Blood keeps inline, so a warm label never allocates."
+            },
+            {
+              "name": "hero.core.ChartFormat.text_with",
+              "kind": "fn",
+              "file": "packages/core/chart.blood",
+              "sig": "pub fn ChartFormat.text_with(f: ChartFormat, value: f64, prefix: str, suffix: str) -> str",
+              "doc": "Spell a value between a prefix and a suffix, such as a currency sign or a unit."
             }
           ]
         },
@@ -10362,6 +10488,13 @@
           "description": "Hide the grid, axes and legend for a compact card. The spoken summary stays.",
           "scene": "example:areachart:plain",
           "code": "hero.area_chart(mut v, \"revenue\", \"Revenue by product\", s.revenue, s.reading, t, hero.Chart { grid: false, axes: false, legend: false, height: 200.0 }) { event => .Chart(event) }"
+        },
+        {
+          "id": "range",
+          "title": "Fixed range",
+          "description": "An axis that always ends at 100%, with fewer gridlines and a thicker line.",
+          "scene": "example:areachart:range",
+          "code": "s.load = hero.ChartData.new(hours, series, .Decimal)\n    .with_unit(\"\", \"%\")\n    .with_range(.Some(0.0), .Some(100.0))\nhero.area_chart(mut v, \"load\", \"Processor load by hour\", s.load, s.reading, t, hero.Chart { ticks: .Some(4), line_width: 3.0 }) { event => .Chart(event) }"
         }
       ]
     },
@@ -10431,11 +10564,32 @@
               "doc": "Number of series."
             },
             {
+              "name": "hero.ChartData.set_range",
+              "kind": "fn",
+              "file": "packages/components/charts/data.blood",
+              "sig": "pub fn ChartData.set_range(mut d: ChartData, min: Option<f64>, max: Option<f64>)",
+              "doc": "Change the fixed ends."
+            },
+            {
+              "name": "hero.ChartData.set_targets",
+              "kind": "fn",
+              "file": "packages/components/charts/data.blood",
+              "sig": "pub fn ChartData.set_targets(mut d: ChartData, move targets: Vec<ChartTarget>)",
+              "doc": "Replace the reference lines."
+            },
+            {
               "name": "hero.ChartData.summary",
               "kind": "fn",
               "file": "packages/components/charts/data.blood",
               "sig": "pub fn ChartData.summary(d: ChartData) -> view str",
               "doc": "Plain-language description of every series: its range, where the extremes fall and the latest value."
+            },
+            {
+              "name": "hero.ChartData.text",
+              "kind": "fn",
+              "file": "packages/components/charts/data.blood",
+              "sig": "pub fn ChartData.text(d: ChartData, value: f64) -> str",
+              "doc": "Spell a value with this chart's format and unit."
             },
             {
               "name": "hero.ChartData.update",
@@ -10450,6 +10604,34 @@
               "file": "packages/components/charts/data.blood",
               "sig": "pub fn ChartData.value(d: ChartData, series: u64, index: u64) -> f64",
               "doc": "Target value, or NaN when missing or out of range."
+            },
+            {
+              "name": "hero.ChartData.with_range",
+              "kind": "fn",
+              "file": "packages/components/charts/data.blood",
+              "sig": "pub fn ChartData.with_range(move d: ChartData, min: Option<f64>, max: Option<f64>) -> ChartData",
+              "doc": "Fix one or both ends of the value axis: `with_range(.Some(0.0), .Some(100.0))`."
+            },
+            {
+              "name": "hero.ChartData.with_targets",
+              "kind": "fn",
+              "file": "packages/components/charts/data.blood",
+              "sig": "pub fn ChartData.with_targets(move d: ChartData, move targets: Vec<ChartTarget>) -> ChartData",
+              "doc": "Draw reference lines on a line, area or bar chart."
+            },
+            {
+              "name": "hero.ChartData.with_titles",
+              "kind": "fn",
+              "file": "packages/components/charts/data.blood",
+              "sig": "pub fn ChartData.with_titles(move d: ChartData, value: str, category: str) -> ChartData",
+              "doc": "Name the axes of a line, area or bar chart."
+            },
+            {
+              "name": "hero.ChartData.with_unit",
+              "kind": "fn",
+              "file": "packages/components/charts/data.blood",
+              "sig": "pub fn ChartData.with_unit(move d: ChartData, prefix: str, suffix: str) -> ChartData",
+              "doc": "Put a unit around every number: `with_unit(\"€\", \"\")` or `with_unit(\"\", \" ms\")`."
             }
           ]
         },
@@ -10499,7 +10681,7 @@
           "file": "packages/components/charts/cartesian.blood",
           "sig": "pub struct Chart",
           "doc": "Shared options for line, area and bar charts.",
-          "declaration": "pub struct Chart {\n    /// Overall width in points, default 560.\n    pub width: f32 = 560.0\n    /// Plot height in points without the legend, default 260.\n    pub height: f32 = 260.0\n    /// Path between points, default Smooth. Bars ignore it.\n    pub curve: hero.core.ChartCurve = .Smooth\n    /// Stack area series, off by default. Bars use [[BarLayout]].\n    pub stacked: bool = false\n    /// Mark every data point on a line, off by default.\n    pub points: bool = false\n    /// Horizontal hairlines, on by default.\n    pub grid: bool = true\n    /// Value and category labels, on by default.\n    pub axes: bool = true\n    /// Legend switches, on by default. A single series never needs one.\n    pub legend: bool = true\n    /// Readout beside the inspected point, on by default.\n    pub tooltip: bool = true\n    /// Start the value axis at zero, on by default. Bars and areas always do.\n    pub from_zero: bool = true\n    /// Play the entrance and glide between data updates, on by default. Reduced motion skips both.\n    pub animate: bool = true\n    /// Color behind the chart, used for rings and gaps. Defaults to the theme's surface.\n    pub ground: Option<hero.core.RgbaColor> = .None\n    /// Dim the chart and ignore input, off by default.\n    pub disabled: bool = false\n}",
+          "declaration": "pub struct Chart {\n    /// Overall width in points, default 560. Narrower containers shrink it. See [[available_width]].\n    pub width: f32 = 560.0\n    /// Grow to the container's full width instead of stopping at width, off by default.\n    pub stretch: bool = false\n    /// Plot height in points without the legend, default 260.\n    pub height: f32 = 260.0\n    /// Width divided by height. When set, a narrow chart also gets shorter, and height is the most it takes.\n    pub aspect: Option<f32> = .None\n    /// Path between points, default Smooth. Bars ignore it.\n    pub curve: hero.core.ChartCurve = .Smooth\n    /// Stack area series, off by default. Bars use [[BarLayout]].\n    pub stacked: bool = false\n    /// Mark every data point on a line, off by default.\n    pub points: bool = false\n    /// Horizontal hairlines, on by default.\n    pub grid: bool = true\n    /// Value and category labels, on by default.\n    pub axes: bool = true\n    /// Legend switches, on by default. A single series never needs one.\n    pub legend: bool = true\n    /// Readout beside the inspected point, on by default.\n    pub tooltip: bool = true\n    /// Start the value axis at zero, on by default. Bars and areas always do.\n    pub from_zero: bool = true\n    /// About how many gridline steps to aim for, from 1 to 20. None picks 5, or 3 on a short plot.\n    pub ticks: Option<u8> = .None\n    /// Line thickness in points, default 2.\n    pub line_width: f32 = 2.0\n    /// Widest a bar gets in points, default 24. Bars always leave a gap between categories.\n    pub bar_width: f32 = 24.0\n    /// Corner radius at the free end of a bar, default 4.\n    pub bar_radius: f32 = 4.0\n    /// Play the entrance and glide between data updates, on by default. Reduced motion skips both.\n    pub animate: bool = true\n    /// Color behind the chart, used for rings and gaps. Defaults to the theme's surface.\n    pub ground: Option<hero.core.RgbaColor> = .None\n    /// Dim the chart and ignore input, off by default.\n    pub disabled: bool = false\n}",
           "methods": []
         },
         {
@@ -10526,7 +10708,7 @@
           "file": "packages/core/chart.blood",
           "sig": "pub enum ChartFormat",
           "doc": "How chart axes, tooltips and summaries spell a value.",
-          "declaration": "pub enum ChartFormat {\n    /// Up to three significant digits with K, M, B and T suffixes.\n    Compact\n    /// Grouped thousands with up to two decimals.\n    Decimal\n    /// A fraction shown as a percentage: 0.42 reads 42%.\n    Percent\n    /// Compact US dollars.\n    Currency\n}",
+          "declaration": "pub enum ChartFormat {\n    /// Up to three significant digits with K, M, B and T suffixes.\n    Compact\n    /// Grouped thousands with up to two decimals.\n    Decimal\n    /// A fraction shown as a percentage: 0.42 reads 42%.\n    Percent\n    /// Compact US dollars.\n    Currency\n    /// Grouped thousands with exactly this many decimals, up to six: 1,204.50.\n    Fixed { places: u8 }\n}",
           "methods": [
             {
               "name": "hero.core.ChartFormat.text",
@@ -10534,6 +10716,13 @@
               "file": "packages/core/chart.blood",
               "sig": "pub fn ChartFormat.text(f: ChartFormat, value: f64) -> str",
               "doc": "Spell a value in at most 23 bytes, which Blood keeps inline, so a warm label never allocates."
+            },
+            {
+              "name": "hero.core.ChartFormat.text_with",
+              "kind": "fn",
+              "file": "packages/core/chart.blood",
+              "sig": "pub fn ChartFormat.text_with(f: ChartFormat, value: f64, prefix: str, suffix: str) -> str",
+              "doc": "Spell a value between a prefix and a suffix, such as a currency sign or a unit."
             }
           ]
         },
@@ -10599,6 +10788,13 @@
           "description": "Bars add up to compare totals across categories.",
           "scene": "example:barchart:stacked",
           "code": "hero.bar_chart(mut v, \"orders\", \"Orders by channel\", s.orders, s.reading, t, .Stacked, hero.Chart {}) { event => .Chart(event) }"
+        },
+        {
+          "id": "styled",
+          "title": "Wide, rounded bars",
+          "description": "Bar width and corner radius, with one decimal and a unit on every value.",
+          "scene": "example:barchart:styled",
+          "code": "s.energy = hero.ChartData.new(quarters, series, .Fixed { places: 1 }).with_unit(\"\", \" MWh\")\nhero.bar_chart(mut v, \"energy\", \"Energy by source\", s.energy, s.reading, t, .Grouped, hero.Chart { bar_width: 44.0, bar_radius: 10.0 }) { event => .Chart(event) }"
         }
       ]
     },
@@ -10667,11 +10863,32 @@
               "doc": "Number of series."
             },
             {
+              "name": "hero.ChartData.set_range",
+              "kind": "fn",
+              "file": "packages/components/charts/data.blood",
+              "sig": "pub fn ChartData.set_range(mut d: ChartData, min: Option<f64>, max: Option<f64>)",
+              "doc": "Change the fixed ends."
+            },
+            {
+              "name": "hero.ChartData.set_targets",
+              "kind": "fn",
+              "file": "packages/components/charts/data.blood",
+              "sig": "pub fn ChartData.set_targets(mut d: ChartData, move targets: Vec<ChartTarget>)",
+              "doc": "Replace the reference lines."
+            },
+            {
               "name": "hero.ChartData.summary",
               "kind": "fn",
               "file": "packages/components/charts/data.blood",
               "sig": "pub fn ChartData.summary(d: ChartData) -> view str",
               "doc": "Plain-language description of every series: its range, where the extremes fall and the latest value."
+            },
+            {
+              "name": "hero.ChartData.text",
+              "kind": "fn",
+              "file": "packages/components/charts/data.blood",
+              "sig": "pub fn ChartData.text(d: ChartData, value: f64) -> str",
+              "doc": "Spell a value with this chart's format and unit."
             },
             {
               "name": "hero.ChartData.update",
@@ -10686,6 +10903,34 @@
               "file": "packages/components/charts/data.blood",
               "sig": "pub fn ChartData.value(d: ChartData, series: u64, index: u64) -> f64",
               "doc": "Target value, or NaN when missing or out of range."
+            },
+            {
+              "name": "hero.ChartData.with_range",
+              "kind": "fn",
+              "file": "packages/components/charts/data.blood",
+              "sig": "pub fn ChartData.with_range(move d: ChartData, min: Option<f64>, max: Option<f64>) -> ChartData",
+              "doc": "Fix one or both ends of the value axis: `with_range(.Some(0.0), .Some(100.0))`."
+            },
+            {
+              "name": "hero.ChartData.with_targets",
+              "kind": "fn",
+              "file": "packages/components/charts/data.blood",
+              "sig": "pub fn ChartData.with_targets(move d: ChartData, move targets: Vec<ChartTarget>) -> ChartData",
+              "doc": "Draw reference lines on a line, area or bar chart."
+            },
+            {
+              "name": "hero.ChartData.with_titles",
+              "kind": "fn",
+              "file": "packages/components/charts/data.blood",
+              "sig": "pub fn ChartData.with_titles(move d: ChartData, value: str, category: str) -> ChartData",
+              "doc": "Name the axes of a line, area or bar chart."
+            },
+            {
+              "name": "hero.ChartData.with_unit",
+              "kind": "fn",
+              "file": "packages/components/charts/data.blood",
+              "sig": "pub fn ChartData.with_unit(move d: ChartData, prefix: str, suffix: str) -> ChartData",
+              "doc": "Put a unit around every number: `with_unit(\"€\", \"\")` or `with_unit(\"\", \" ms\")`."
             }
           ]
         },
@@ -10726,7 +10971,7 @@
           "file": "packages/components/charts/pie.blood",
           "sig": "pub struct Pie",
           "doc": "Pie and donut options.",
-          "declaration": "pub struct Pie {\n    /// Diameter in points, default 220.\n    pub size: f32 = 220.0\n    /// Ring thickness for a donut as a share of the radius, default 0.36.\n    pub thickness: f32 = 0.36\n    /// Width available to the legend, default 260.\n    pub width: f32 = 260.0\n    /// Legend switches, on by default.\n    pub legend: bool = true\n    /// Readout beside the inspected slice, on by default. A donut reads out in its center instead.\n    pub tooltip: bool = true\n    /// Sweep in once and glide between data updates, on by default. Reduced motion skips both.\n    pub animate: bool = true\n    /// Color behind the chart, used for the gaps. Defaults to the theme's surface.\n    pub ground: Option<hero.core.RgbaColor> = .None\n    /// Dim the chart and ignore input, off by default.\n    pub disabled: bool = false\n}",
+          "declaration": "pub struct Pie {\n    /// Diameter in points, default 220. Narrower containers shrink it.\n    pub size: f32 = 220.0\n    /// Ring thickness for a donut as a share of the radius, default 0.36.\n    pub thickness: f32 = 0.36\n    /// Width available to the legend, default 260.\n    pub width: f32 = 260.0\n    /// Legend switches, on by default.\n    pub legend: bool = true\n    /// Readout beside the inspected slice, on by default. A donut reads out in its center instead.\n    pub tooltip: bool = true\n    /// Sweep in once and glide between data updates, on by default. Reduced motion skips both.\n    pub animate: bool = true\n    /// Color behind the chart, used for the gaps. Defaults to the theme's surface.\n    pub ground: Option<hero.core.RgbaColor> = .None\n    /// Dim the chart and ignore input, off by default.\n    pub disabled: bool = false\n}",
           "methods": []
         },
         {
@@ -10753,7 +10998,7 @@
           "file": "packages/core/chart.blood",
           "sig": "pub enum ChartFormat",
           "doc": "How chart axes, tooltips and summaries spell a value.",
-          "declaration": "pub enum ChartFormat {\n    /// Up to three significant digits with K, M, B and T suffixes.\n    Compact\n    /// Grouped thousands with up to two decimals.\n    Decimal\n    /// A fraction shown as a percentage: 0.42 reads 42%.\n    Percent\n    /// Compact US dollars.\n    Currency\n}",
+          "declaration": "pub enum ChartFormat {\n    /// Up to three significant digits with K, M, B and T suffixes.\n    Compact\n    /// Grouped thousands with up to two decimals.\n    Decimal\n    /// A fraction shown as a percentage: 0.42 reads 42%.\n    Percent\n    /// Compact US dollars.\n    Currency\n    /// Grouped thousands with exactly this many decimals, up to six: 1,204.50.\n    Fixed { places: u8 }\n}",
           "methods": [
             {
               "name": "hero.core.ChartFormat.text",
@@ -10761,6 +11006,13 @@
               "file": "packages/core/chart.blood",
               "sig": "pub fn ChartFormat.text(f: ChartFormat, value: f64) -> str",
               "doc": "Spell a value in at most 23 bytes, which Blood keeps inline, so a warm label never allocates."
+            },
+            {
+              "name": "hero.core.ChartFormat.text_with",
+              "kind": "fn",
+              "file": "packages/core/chart.blood",
+              "sig": "pub fn ChartFormat.text_with(f: ChartFormat, value: f64, prefix: str, suffix: str) -> str",
+              "doc": "Spell a value between a prefix and a suffix, such as a currency sign or a unit."
             }
           ]
         },
@@ -10885,11 +11137,32 @@
               "doc": "Number of series."
             },
             {
+              "name": "hero.ChartData.set_range",
+              "kind": "fn",
+              "file": "packages/components/charts/data.blood",
+              "sig": "pub fn ChartData.set_range(mut d: ChartData, min: Option<f64>, max: Option<f64>)",
+              "doc": "Change the fixed ends."
+            },
+            {
+              "name": "hero.ChartData.set_targets",
+              "kind": "fn",
+              "file": "packages/components/charts/data.blood",
+              "sig": "pub fn ChartData.set_targets(mut d: ChartData, move targets: Vec<ChartTarget>)",
+              "doc": "Replace the reference lines."
+            },
+            {
               "name": "hero.ChartData.summary",
               "kind": "fn",
               "file": "packages/components/charts/data.blood",
               "sig": "pub fn ChartData.summary(d: ChartData) -> view str",
               "doc": "Plain-language description of every series: its range, where the extremes fall and the latest value."
+            },
+            {
+              "name": "hero.ChartData.text",
+              "kind": "fn",
+              "file": "packages/components/charts/data.blood",
+              "sig": "pub fn ChartData.text(d: ChartData, value: f64) -> str",
+              "doc": "Spell a value with this chart's format and unit."
             },
             {
               "name": "hero.ChartData.update",
@@ -10904,6 +11177,34 @@
               "file": "packages/components/charts/data.blood",
               "sig": "pub fn ChartData.value(d: ChartData, series: u64, index: u64) -> f64",
               "doc": "Target value, or NaN when missing or out of range."
+            },
+            {
+              "name": "hero.ChartData.with_range",
+              "kind": "fn",
+              "file": "packages/components/charts/data.blood",
+              "sig": "pub fn ChartData.with_range(move d: ChartData, min: Option<f64>, max: Option<f64>) -> ChartData",
+              "doc": "Fix one or both ends of the value axis: `with_range(.Some(0.0), .Some(100.0))`."
+            },
+            {
+              "name": "hero.ChartData.with_targets",
+              "kind": "fn",
+              "file": "packages/components/charts/data.blood",
+              "sig": "pub fn ChartData.with_targets(move d: ChartData, move targets: Vec<ChartTarget>) -> ChartData",
+              "doc": "Draw reference lines on a line, area or bar chart."
+            },
+            {
+              "name": "hero.ChartData.with_titles",
+              "kind": "fn",
+              "file": "packages/components/charts/data.blood",
+              "sig": "pub fn ChartData.with_titles(move d: ChartData, value: str, category: str) -> ChartData",
+              "doc": "Name the axes of a line, area or bar chart."
+            },
+            {
+              "name": "hero.ChartData.with_unit",
+              "kind": "fn",
+              "file": "packages/components/charts/data.blood",
+              "sig": "pub fn ChartData.with_unit(move d: ChartData, prefix: str, suffix: str) -> ChartData",
+              "doc": "Put a unit around every number: `with_unit(\"€\", \"\")` or `with_unit(\"\", \" ms\")`."
             }
           ]
         },
@@ -10944,7 +11245,7 @@
           "file": "packages/components/charts/pie.blood",
           "sig": "pub struct Pie",
           "doc": "Pie and donut options.",
-          "declaration": "pub struct Pie {\n    /// Diameter in points, default 220.\n    pub size: f32 = 220.0\n    /// Ring thickness for a donut as a share of the radius, default 0.36.\n    pub thickness: f32 = 0.36\n    /// Width available to the legend, default 260.\n    pub width: f32 = 260.0\n    /// Legend switches, on by default.\n    pub legend: bool = true\n    /// Readout beside the inspected slice, on by default. A donut reads out in its center instead.\n    pub tooltip: bool = true\n    /// Sweep in once and glide between data updates, on by default. Reduced motion skips both.\n    pub animate: bool = true\n    /// Color behind the chart, used for the gaps. Defaults to the theme's surface.\n    pub ground: Option<hero.core.RgbaColor> = .None\n    /// Dim the chart and ignore input, off by default.\n    pub disabled: bool = false\n}",
+          "declaration": "pub struct Pie {\n    /// Diameter in points, default 220. Narrower containers shrink it.\n    pub size: f32 = 220.0\n    /// Ring thickness for a donut as a share of the radius, default 0.36.\n    pub thickness: f32 = 0.36\n    /// Width available to the legend, default 260.\n    pub width: f32 = 260.0\n    /// Legend switches, on by default.\n    pub legend: bool = true\n    /// Readout beside the inspected slice, on by default. A donut reads out in its center instead.\n    pub tooltip: bool = true\n    /// Sweep in once and glide between data updates, on by default. Reduced motion skips both.\n    pub animate: bool = true\n    /// Color behind the chart, used for the gaps. Defaults to the theme's surface.\n    pub ground: Option<hero.core.RgbaColor> = .None\n    /// Dim the chart and ignore input, off by default.\n    pub disabled: bool = false\n}",
           "methods": []
         },
         {
@@ -10971,7 +11272,7 @@
           "file": "packages/core/chart.blood",
           "sig": "pub enum ChartFormat",
           "doc": "How chart axes, tooltips and summaries spell a value.",
-          "declaration": "pub enum ChartFormat {\n    /// Up to three significant digits with K, M, B and T suffixes.\n    Compact\n    /// Grouped thousands with up to two decimals.\n    Decimal\n    /// A fraction shown as a percentage: 0.42 reads 42%.\n    Percent\n    /// Compact US dollars.\n    Currency\n}",
+          "declaration": "pub enum ChartFormat {\n    /// Up to three significant digits with K, M, B and T suffixes.\n    Compact\n    /// Grouped thousands with up to two decimals.\n    Decimal\n    /// A fraction shown as a percentage: 0.42 reads 42%.\n    Percent\n    /// Compact US dollars.\n    Currency\n    /// Grouped thousands with exactly this many decimals, up to six: 1,204.50.\n    Fixed { places: u8 }\n}",
           "methods": [
             {
               "name": "hero.core.ChartFormat.text",
@@ -10979,6 +11280,13 @@
               "file": "packages/core/chart.blood",
               "sig": "pub fn ChartFormat.text(f: ChartFormat, value: f64) -> str",
               "doc": "Spell a value in at most 23 bytes, which Blood keeps inline, so a warm label never allocates."
+            },
+            {
+              "name": "hero.core.ChartFormat.text_with",
+              "kind": "fn",
+              "file": "packages/core/chart.blood",
+              "sig": "pub fn ChartFormat.text_with(f: ChartFormat, value: f64, prefix: str, suffix: str) -> str",
+              "doc": "Spell a value between a prefix and a suffix, such as a currency sign or a unit."
             }
           ]
         },
@@ -11101,11 +11409,32 @@
               "doc": "Number of series."
             },
             {
+              "name": "hero.ChartData.set_range",
+              "kind": "fn",
+              "file": "packages/components/charts/data.blood",
+              "sig": "pub fn ChartData.set_range(mut d: ChartData, min: Option<f64>, max: Option<f64>)",
+              "doc": "Change the fixed ends."
+            },
+            {
+              "name": "hero.ChartData.set_targets",
+              "kind": "fn",
+              "file": "packages/components/charts/data.blood",
+              "sig": "pub fn ChartData.set_targets(mut d: ChartData, move targets: Vec<ChartTarget>)",
+              "doc": "Replace the reference lines."
+            },
+            {
               "name": "hero.ChartData.summary",
               "kind": "fn",
               "file": "packages/components/charts/data.blood",
               "sig": "pub fn ChartData.summary(d: ChartData) -> view str",
               "doc": "Plain-language description of every series: its range, where the extremes fall and the latest value."
+            },
+            {
+              "name": "hero.ChartData.text",
+              "kind": "fn",
+              "file": "packages/components/charts/data.blood",
+              "sig": "pub fn ChartData.text(d: ChartData, value: f64) -> str",
+              "doc": "Spell a value with this chart's format and unit."
             },
             {
               "name": "hero.ChartData.update",
@@ -11120,6 +11449,34 @@
               "file": "packages/components/charts/data.blood",
               "sig": "pub fn ChartData.value(d: ChartData, series: u64, index: u64) -> f64",
               "doc": "Target value, or NaN when missing or out of range."
+            },
+            {
+              "name": "hero.ChartData.with_range",
+              "kind": "fn",
+              "file": "packages/components/charts/data.blood",
+              "sig": "pub fn ChartData.with_range(move d: ChartData, min: Option<f64>, max: Option<f64>) -> ChartData",
+              "doc": "Fix one or both ends of the value axis: `with_range(.Some(0.0), .Some(100.0))`."
+            },
+            {
+              "name": "hero.ChartData.with_targets",
+              "kind": "fn",
+              "file": "packages/components/charts/data.blood",
+              "sig": "pub fn ChartData.with_targets(move d: ChartData, move targets: Vec<ChartTarget>) -> ChartData",
+              "doc": "Draw reference lines on a line, area or bar chart."
+            },
+            {
+              "name": "hero.ChartData.with_titles",
+              "kind": "fn",
+              "file": "packages/components/charts/data.blood",
+              "sig": "pub fn ChartData.with_titles(move d: ChartData, value: str, category: str) -> ChartData",
+              "doc": "Name the axes of a line, area or bar chart."
+            },
+            {
+              "name": "hero.ChartData.with_unit",
+              "kind": "fn",
+              "file": "packages/components/charts/data.blood",
+              "sig": "pub fn ChartData.with_unit(move d: ChartData, prefix: str, suffix: str) -> ChartData",
+              "doc": "Put a unit around every number: `with_unit(\"€\", \"\")` or `with_unit(\"\", \" ms\")`."
             }
           ]
         },
@@ -11129,7 +11486,7 @@
           "file": "packages/components/charts/sparkline.blood",
           "sig": "pub struct Sparkline",
           "doc": "Sparkline options.",
-          "declaration": "pub struct Sparkline {\n    /// Width in points, default 120.\n    pub width: f32 = 120.0\n    /// Height in points, default 32.\n    pub height: f32 = 32.0\n    /// Path between points, default Smooth.\n    pub curve: hero.core.ChartCurve = .Smooth\n    /// Semantic color. None by default, which follows the theme's first chart color.\n    pub color: Option<hero.core.Color> = .None\n    /// Wash the area under the line, on by default.\n    pub fill: bool = true\n    /// Mark the latest value, on by default.\n    pub endpoint: bool = true\n    /// Draw in once and glide between data updates, on by default. Reduced motion skips both.\n    pub animate: bool = true\n    /// Color behind the sparkline, used for the endpoint's ring. Defaults to the theme's surface.\n    pub ground: Option<hero.core.RgbaColor> = .None\n}",
+          "declaration": "pub struct Sparkline {\n    /// Width in points, default 120. Narrower containers shrink it.\n    pub width: f32 = 120.0\n    /// Grow to the container's full width instead of stopping at width, off by default.\n    pub stretch: bool = false\n    /// Height in points, default 32.\n    pub height: f32 = 32.0\n    /// Path between points, default Smooth.\n    pub curve: hero.core.ChartCurve = .Smooth\n    /// Semantic color. None by default, which follows the theme's first chart color.\n    pub color: Option<hero.core.Color> = .None\n    /// Wash the area under the line, on by default.\n    pub fill: bool = true\n    /// Mark the latest value, on by default.\n    pub endpoint: bool = true\n    /// Draw in once and glide between data updates, on by default. Reduced motion skips both.\n    pub animate: bool = true\n    /// Color behind the sparkline, used for the endpoint's ring. Defaults to the theme's surface.\n    pub ground: Option<hero.core.RgbaColor> = .None\n}",
           "methods": []
         },
         {
@@ -11147,7 +11504,7 @@
           "file": "packages/core/chart.blood",
           "sig": "pub enum ChartFormat",
           "doc": "How chart axes, tooltips and summaries spell a value.",
-          "declaration": "pub enum ChartFormat {\n    /// Up to three significant digits with K, M, B and T suffixes.\n    Compact\n    /// Grouped thousands with up to two decimals.\n    Decimal\n    /// A fraction shown as a percentage: 0.42 reads 42%.\n    Percent\n    /// Compact US dollars.\n    Currency\n}",
+          "declaration": "pub enum ChartFormat {\n    /// Up to three significant digits with K, M, B and T suffixes.\n    Compact\n    /// Grouped thousands with up to two decimals.\n    Decimal\n    /// A fraction shown as a percentage: 0.42 reads 42%.\n    Percent\n    /// Compact US dollars.\n    Currency\n    /// Grouped thousands with exactly this many decimals, up to six: 1,204.50.\n    Fixed { places: u8 }\n}",
           "methods": [
             {
               "name": "hero.core.ChartFormat.text",
@@ -11155,6 +11512,13 @@
               "file": "packages/core/chart.blood",
               "sig": "pub fn ChartFormat.text(f: ChartFormat, value: f64) -> str",
               "doc": "Spell a value in at most 23 bytes, which Blood keeps inline, so a warm label never allocates."
+            },
+            {
+              "name": "hero.core.ChartFormat.text_with",
+              "kind": "fn",
+              "file": "packages/core/chart.blood",
+              "sig": "pub fn ChartFormat.text_with(f: ChartFormat, value: f64, prefix: str, suffix: str) -> str",
+              "doc": "Spell a value between a prefix and a suffix, such as a currency sign or a unit."
             }
           ]
         },

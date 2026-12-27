@@ -1,0 +1,45 @@
+namespace hero
+
+@derive(Copy)
+priv struct SpaceTest {}
+
+// Declares a child as wide as the answer beside one that fills, so layout itself is the reference.
+priv fn probe<Msg>(mut v: ui.View<Msg>) {
+    let w = available_width(mut v)
+    v.rect("probe", ui.Box { w: .Fixed(w), h: .Fixed(2.0) })
+    v.rect("fill", ui.Box { h: .Fixed(2.0) })
+}
+
+impl ui.App<u8> for SpaceTest {
+    fn draw(_s: SpaceTest, mut v: ui.View<u8>) {
+        let t = hero.theme.Theme.light()
+        v.col("root", ui.Box { h: .Fill, pad: ui.Insets { left: 7.0, right: 11.0 } }) { mut v =>
+            v.col("plain", ui.Box {}) { mut v => probe(mut v) }
+            v.col("fixed", ui.Box { w: .Fixed(200.0), pad: ui.Insets.all(10.0) }) { mut v => probe(mut v) }
+            card(mut v, "card", t, Card { padding: 18.0 }) { mut v => probe(mut v) }
+            v.scroll("scroll", ui.Box { h: .Fixed(40.0), pad: ui.Insets.all(6.0) }) { mut v => probe(mut v) }
+            v.row("row", ui.Box { gap: 5.0 }) { mut v =>
+                v.rect("side", ui.Box { w: .Fixed(62.0), h: .Fixed(2.0) })
+                v.rect("edge", ui.Box { w: .Fixed(1.0), h: .Fixed(2.0) })
+                v.col("main", ui.Box {}) { mut v => probe(mut v) }
+            }
+            let tracks: [ui.GridTrack; 3] = [ui.GridTrack.fr(1.0), ui.GridTrack.fixed(80.0), ui.GridTrack.fr(3.0)]
+            v.grid("grid", ui.Box { gap: 12.0 }, tracks) { mut v =>
+                for i in 0..6 { v.col_ix(i, ui.Box {}) { mut v => probe(mut v) } }
+            }
+        }
+    }
+    fn on(mut _s: SpaceTest, _msg: u8, mut _cmds: ui.Cmds<u8>) {}
+}
+
+test "available width matches what layout gives a filling child" {
+    for width in [320.0f32, 390.0, 768.0, 1440.0] {
+        let h = hero.scene.Harness.open<SpaceTest, u8>(SpaceTest {}, width, 700.0, false)
+        h.redraw()
+        for path in ["plain", "fixed", "card", "scroll", "row/main", "grid/#0", "grid/#1", "grid/#2", "grid/#3", "grid/#4", "grid/#5"] {
+            let .Some(probe) = h.find("root/$path/probe") else { assert false; return }
+            let .Some(fill) = h.find("root/$path/fill") else { assert false; return }
+            assert (probe.w - fill.w).abs() < 0.01 && probe.w > 0.0
+        }
+    }
+}

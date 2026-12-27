@@ -33,7 +33,10 @@ Use a scoped `v.spring` for shared numerical state or `v.spring_size()` on a fix
 - **Input**: the plot is one tab stop. ArrowLeft, ArrowRight, Home, End, Page Up and Page Down move the crosshair, Escape clears it, and arrows follow the reading direction in RTL. Every legend entry is a switch in its own tab stop. Hiding a series keeps the colors of the others.
 - **Accessibility**: the plot is a labelled control described by `ChartData.summary`. While a category is inspected, its description becomes that category with every visible value. Color is never the only cue, because the legend, tooltip and summary carry the names.
 - **Color**: `Theme.chart(index)` returns eight colors derived from the preset's accent. Blood Red and Rose use a warm order. `packages/theme/chart_tests.blood` pins the values. After changing them, check neighboring colors for color-blind separation as well as contrast.
-- **Limits**: 64 series per chart. `NaN` or infinity marks a missing point and leaves a gap. Negative bars and lines work. Pies skip values that are not positive. Give a chart a definite `width` when its parent has none.
+- **Limits**: 64 series per chart. `NaN` or infinity marks a missing point and leaves a gap. Negative bars and lines work. Pies skip values that are not positive.
+- **Size**: a chart is `width` points wide or as wide as its container, whichever is smaller. `stretch: true` fills the container, and `aspect` shortens the plot as it narrows. Containers come from `hero.available_width`, which is exact in columns, stacks, cards, scroll areas and grids. A row lays out its later children afterwards, so put side-by-side charts in a grid with `fr` tracks, or give each a `width`. Blood 0.0.23 never reports a laid-out size to a view.
+- **Axes**: `ChartData.with_unit`, `with_titles`, `with_range` and `with_targets` name, bound and annotate the axes, and the spoken summary follows them. `ChartFormat.Fixed` keeps a set number of decimals. A unit of up to 12 bytes keeps labels allocation-free.
+- **Large data**: each frame scans a series once and keeps the lowest and highest point of every column, so 100,000 points redraw without heap traffic. Aggregate beyond that, and call `update` only when the data changes, because it rebuilds the summary.
 
 ## Upstream Blood 0.0.23 engine limits (`U1–U8`)
 

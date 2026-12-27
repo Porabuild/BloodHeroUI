@@ -4,8 +4,10 @@ namespace hero
 /// Sparkline options.
 @derive(Copy)
 pub struct Sparkline {
-    /// Width in points, default 120.
+    /// Width in points, default 120. Narrower containers shrink it.
     pub width: f32 = 120.0
+    /// Grow to the container's full width instead of stopping at width, off by default.
+    pub stretch: bool = false
     /// Height in points, default 32.
     pub height: f32 = 32.0
     /// Path between points, default Smooth.
@@ -25,7 +27,7 @@ pub struct Sparkline {
 /// The first series as a read-only trend scaled to its own range. Assistive technology hears the
 /// label and a summary, so pair it with the number it explains.
 pub fn sparkline<Msg>(mut v: ui.View<Msg>, key: str, label: str, data: ChartData, t: hero.theme.Theme, spec: Sparkline) {
-    let w = sane(spec.width, 120.0, 16.0)
+    let w = chart_width(mut v, spec.width, spec.stretch, 120.0, 16.0)
     let h = sane(spec.height, 32.0, 8.0)
     let rtl = v.rtl()
     v.stack(key, ui.Box { w: .Fixed(w), h: .Fixed(h), style: v.style(ui.Style { direction: .LeftToRight }) }) { mut v =>
@@ -41,10 +43,11 @@ pub fn sparkline<Msg>(mut v: ui.View<Msg>, key: str, label: str, data: ChartData
         let enter = entrance(mut v, "enter", spec.animate, ui.motion.DRIFT)
         if range.is_some() {
             let c = if spec.color is .Some(role) { range_fill(t, role) } else { series_color(data, t, 0) }
+            let path = plot_path(g, data, 0)
             if spec.fill {
-                paint_area(mut v, data, g, 0, t.chart_wash(c), Wash { near: 0.0, far: if t.is_dark() { 0.2 } else { 0.28 }, zero: h - pad, reach: g.ih }, enter)
+                paint_area(mut v, data, g, path, 0, t.chart_wash(c), Wash { near: 0.0, far: if t.is_dark() { 0.2 } else { 0.28 }, zero: h - pad, reach: g.ih }, enter)
             }
-            paint_line(mut v, data, g, 0, c, 1.75, enter)
+            paint_line(mut v, data, g, path, 0, c, 1.75, enter)
             if spec.endpoint { paint_endpoint(mut v, data, g, c, enter) }
         }
     }

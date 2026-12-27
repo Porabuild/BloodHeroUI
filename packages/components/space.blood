@@ -1,0 +1,64 @@
+/// Width that a view can know before layout runs.
+namespace hero
+
+/// Points a child declared here can be wide, worked out from the open containers around it. Use it to
+/// size something that must know its width, such as a canvas, or to choose between a row and a column.
+///
+/// Columns, stacks, cards, scroll areas and grids with fixed or fractional tracks are exact. A row
+/// declares its later children after this one, so there the answer only leaves out the fixed ones
+/// before it. Put side-by-side panels in a grid, or divide the row's own width.
+@budget(max_heap_allocs: 0)
+pub fn available_width<Msg>(mut v: ui.View<Msg>) -> f32 {
+    let room = v.width()
+    for k in 0..v.open.len() {
+        let i = v.open[k].to_u64()
+        let width = match v.decl.w[i] { .Fixed { pt } => pt, _ => room }
+        if v.decl.max_w[i] > 0.0 { width = std.f32.min(width, v.decl.max_w[i]) }
+        width = std.f32.max(width, v.decl.min_w[i])
+        let pad = v.decl.pad_of(i)
+        let inner = std.f32.max(0.0, width - std.f32.max(0.0, pad.left) - std.f32.max(0.0, pad.right))
+        let next = if k + 1 < v.open.len() { v.open[k + 1].to_u64() } else { v.decl.len() }
+        room = match v.decl.kind[i] {
+            .Row { .. } => row_room(v.decl, i, next, inner)
+            .Grid { at, cols } => track_room(v.decl, i, next, inner, at.to_u64(), cols.to_u64())
+            _ => inner
+        }
+    }
+    room
+}
+
+priv fn row_room(d: ui.engine.Decl, row: u64, next: u64, inner: f32) -> f32 {
+    let room = inner
+    let j = row + 1
+    while j < next {
+        room -= std.f32.max(0.0, d.gap[row])
+        if d.w[j] is .Fixed { pt } { room -= std.f32.max(0.0, pt) }
+        j = d.end[j].to_u64()
+    }
+    std.f32.max(0.0, room)
+}
+
+priv fn track_room(d: ui.engine.Decl, grid: u64, next: u64, inner: f32, at: u64, cols: u64) -> f32 {
+    if cols == 0 { return inner }
+    let cell: u64 = 0
+    let j = grid + 1
+    while j < next {
+        cell += 1
+        j = d.end[j].to_u64()
+    }
+    let left = inner - std.f32.max(0.0, d.gap[grid]) * (cols - 1).to_f32()
+    let shares: f32 = 0.0
+    for c in 0..cols {
+        match d.tracks[at + c] {
+            .Fixed { pt } => left -= std.f32.max(0.0, pt)
+            .Fr { n } => shares += std.f32.max(0.0, n)
+            .Auto => ()
+        }
+    }
+    left = std.f32.max(0.0, left)
+    match d.tracks[at + cell % cols] {
+        .Fixed { pt } => std.f32.max(0.0, pt)
+        .Fr { n } => if shares > 0.0 { left * std.f32.max(0.0, n) / shares } else { 0.0 }
+        .Auto => left
+    }
+}
