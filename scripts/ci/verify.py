@@ -125,6 +125,8 @@ def main():
         script("build_wasm.py", "--out", web)
         run("node", "scripts/check_wasm.mjs", web)
         run("node", "scripts/audit_states_motion.mjs", web)
+        run("node", "scripts/browser/compare_live.mjs", web)
+        run("node", "scripts/browser/compare_live.mjs", "--must-fail")
         print("Web archive", archive(web, release / "wasm32-web.tar.gz"))
         return
     triples = {

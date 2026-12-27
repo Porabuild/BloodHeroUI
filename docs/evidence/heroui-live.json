@@ -1,0 +1,31 @@
+{
+  "source": "https://heroui.com/en/docs/react/components",
+  "version": "3.2.9",
+  "facts": {
+    "accordion.hover_inset": 0,
+    "toolbar.rest_cover": 1,
+    "calendar.sweep_dropouts": 0,
+    "listbox.selected_rows": 3,
+    "listbox.row_gap": 4,
+    "tabs.track_height": 40,
+    "focus.button.mouse_ring": 0,
+    "focus.button.key_ring": 1,
+    "focus.accordion.mouse_ring": 0,
+    "focus.accordion.key_ring": 1,
+    "focus.tabs.mouse_ring": 0,
+    "focus.tabs.key_ring": 1,
+    "focus.listbox.mouse_ring": 0,
+    "focus.listbox.key_ring": 1,
+    "focus.accordion.inset": 0,
+    "pagination.label_slide": 0,
+    "progress.label_drift": 0,
+    "toast.push_jump": 0.19,
+    "toast.dismiss_jump": 0.19,
+    "toast.dismiss_overlap": 0,
+    "dropdown.scrim": 0,
+    "dropdown.anchor_offset": 0,
+    "search.radius_ratio": 0.33,
+    "colorarea.rim_leak": 5,
+    "navigation.size_delta": 0
+  }
+}

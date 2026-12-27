@@ -294,6 +294,10 @@ class Regressions(unittest.TestCase):
         pipeline = (ROOT / ".github/workflows/ci.yml").read_text()
         self.assertIn("name: release-wasm", pipeline)
         self.assertIn("node check_webgpu.mjs", pipeline)
+        for gate in ('compare_live.mjs", web)', 'compare_live.mjs", "--must-fail")'):
+            self.assertIn(gate, steps)
+        for gate in ("compare_live.mjs web --pages", "compare_live.mjs --must-fail --pages"):
+            self.assertIn(gate, pipeline)
         ci_cfg = yaml.safe_load(pipeline)
         self.assertEqual(ci_cfg["jobs"]["browser"]["needs"], "wasm")
         self.assertIn("github.event_name == 'pull_request' && '--pr'", pipeline)
