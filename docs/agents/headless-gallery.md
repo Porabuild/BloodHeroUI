@@ -27,7 +27,7 @@ Use `--trace-pixels` with `--trace` to include a digest of every full RGBA readb
 
 For icons, build `checks.main` and use `python3 scripts/verify_icons.py --bin ./icon-check --out artifacts/icons`. Each sheet contains all 245 symbols with no font dependencies. The focused HeroIcon demo also exposes the complete list by name.
 
-Use `python3 scripts/check_focus.py --bin ./gallery-app --out artifacts/keyboard` to verify all four sides of a rendered ring after actual Tab, ArrowDown and End inputs at 1× and 2×. The JSON trace includes `keyboard_focus` and `ring` in logical coordinates and excludes the text users enter. Screenshots still contain visible text, so keep private content out of fixtures.
+Use `python3 scripts/check_focus.py --bin ./gallery-app --out artifacts/keyboard` to verify all four sides of a rendered ring after actual Tab, ArrowDown and End inputs at 1× and 2×. Editable text fields (`focused:input`) are intentionally excluded because BloodHeroUI omits `focus_for` on them to avoid upstream Blood 0.0.23 **U2** (see [components](components.md#upstream-blood-0023-engine-limits-u1u6)). The JSON trace includes `keyboard_focus` and `ring` in logical coordinates and excludes the text users enter. Screenshots still contain visible text, so keep private content out of fixtures.
 
 For applications that switch themes at runtime, use `hero.capture.command_themed` with a callback returning `.Some(model.theme.is_dark())`. Use `hero.scene.reserve_motion(mut scene)` once when building a custom host to reserve the same spring capacity used by the gallery.
 
