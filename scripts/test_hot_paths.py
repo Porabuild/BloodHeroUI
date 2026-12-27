@@ -1,11 +1,14 @@
 #!/usr/bin/env python3
 """Reject per-row work that scales with the source, selection or query on a redraw."""
 
+import argparse
+import copy
 import re
 import unittest
 from pathlib import Path
 from unittest.mock import patch
 
+import docs
 import yaml
 from frame_bench import host_samples
 from measure import windows_hardware
@@ -83,6 +86,57 @@ def problems(text):
                 if fn in funcs and fn not in seen:
                     todo.append(funcs[fn])
                     seen.add(fn)
+    return errors
+
+
+# Full-tier jobs may skip pull requests and nothing else.
+FULL_TIER = "github.event_name != 'pull_request'"
+
+
+def split_problems(ci):
+    """Work the Linux job hands off with --split must run elsewhere, completely."""
+    jobs = ci["jobs"]
+    steps = [step.get("run", "") for step in jobs["verify"]["steps"]]
+    if not any("--split" in run for run in steps):
+        return []
+    rows = []
+    for job in jobs.values():
+        if any("verify.py ${{ matrix.run }}" in s.get("run", "") for s in job["steps"]):
+            rows += [row["run"] for row in job["strategy"]["matrix"]["include"]]
+    errors = []
+    if rows.count("consumer") != 1:
+        errors.append("consumer install is not covered once")
+    shards = [
+        tuple(map(int, row.rsplit(" ", 1)[1].split("/")))
+        for row in rows
+        if row.startswith("docs-link --shard ")
+    ]
+    totals = {total for _, total in shards}
+    if len(totals) != 1 or sorted(i for i, _ in shards) != list(
+        range(1, max(totals, default=0) + 1)
+    ):
+        errors.append(f"sample shards are incomplete: {sorted(shards)}")
+    return errors
+
+
+def release_problems(ci, release):
+    """Publishing must wait for every CI job, with none skipped or tolerated."""
+    errors = []
+    for name, job in ci["jobs"].items():
+        if job.get("if", FULL_TIER) != FULL_TIER:
+            errors.append(f"{name} can be skipped in a release")
+        if any("continue-on-error" in part for part in (job, *job["steps"])):
+            errors.append(f"{name} tolerates failures")
+    if release["jobs"]["build"].get("uses") != "./.github/workflows/ci.yml":
+        errors.append("the release does not call the CI workflow")
+    if "pull_request" in release.get("on", release.get(True, {})):
+        errors.append("a release could run the pull-request tier")
+    publish = release["jobs"]["publish"]
+    if (
+        "build" not in publish["needs"]
+        or publish["if"] != "!cancelled() && needs.build.result == 'success'"
+    ):
+        errors.append("publish does not require a successful build")
     return errors
 
 
@@ -243,6 +297,9 @@ class Regressions(unittest.TestCase):
         ci_cfg = yaml.safe_load(pipeline)
         self.assertEqual(ci_cfg["jobs"]["browser"]["needs"], "wasm")
         self.assertIn("github.event_name == 'pull_request' && '--pr'", pipeline)
+        self.assertEqual(split_problems(ci_cfg), [])
+        release = yaml.safe_load((ROOT / ".github/workflows/release.yml").read_text())
+        self.assertEqual(release_problems(ci_cfg, release), [])
         workflows = sorted((ROOT / ".github/workflows").glob("*.y*ml"))
         self.assertIn("ci.yml", [file.name for file in workflows])
         for file in workflows:
@@ -269,6 +326,32 @@ class Regressions(unittest.TestCase):
                 'v.style(bg)\nfor i in range { v.text("v.style(bg) }") // selected.items()\n }'
             )
         )
+        ci = yaml.safe_load((ROOT / ".github/workflows/ci.yml").read_text())
+        release = yaml.safe_load((ROOT / ".github/workflows/release.yml").read_text())
+        for index in range(5):
+            broken = copy.deepcopy(ci)
+            del broken["jobs"]["samples"]["strategy"]["matrix"]["include"][index]
+            self.assertTrue(split_problems(broken))
+        broken = copy.deepcopy(ci)
+        del broken["jobs"]["samples"]
+        self.assertEqual(len(split_problems(broken)), 2)
+        for key, value in (("if", "false"), ("continue-on-error", True)):
+            broken = copy.deepcopy(ci)
+            broken["jobs"]["samples"][key] = value
+            self.assertTrue(release_problems(broken, release))
+        broken = copy.deepcopy(release)
+        broken["jobs"]["publish"]["if"] = "always()"
+        self.assertTrue(release_problems(ci, broken))
+        names = [f"sample_{i:02}" for i in range(74)]
+        for total in (1, 4, 7):
+            parts = [
+                docs.shard_programs(dict.fromkeys(names), (i, total))
+                for i in range(1, total + 1)
+            ]
+            self.assertEqual(sorted(n for part in parts for n in part), names)
+        for bad in ("0/4", "5/4", "1", "1/0", "a/b"):
+            with self.assertRaises(argparse.ArgumentTypeError):
+                docs.parse_shard(bad)
         for gate in ("", "github.event_name == 'pull_request'", GATE + " || always()"):
             step = {"uses": "actions/cache/save@v6", "if": gate}
             self.assertTrue(cache_problems({"jobs": {"build": {"steps": [step]}}}))
