@@ -369,7 +369,7 @@ pub fn breadcrumbs<Msg: std.Storable>(mut v: ui.View<Msg>, key: str, items: [Ite
 
 /// A labelled toolbar region for related commands.
 pub fn toolbar<Msg>(mut v: ui.View<Msg>, key: str, name: str, t: hero.theme.Theme, body: (mut ui.View<Msg>) -> ()) {
-    v.row(key, ui.Box { w: .Hug, gap: 4.0, align: .Center, pad: ui.Insets.all(4.0), style: v.style(elevated(t, t.surface, t.capped(t.radius * 3.0), true)) }) { mut v => body(mut v) }
+    v.row(key, ui.Box { w: .Hug, gap: 6.0, align: .Center, pad: ui.Insets.all(4.0), style: v.style(elevated(t, t.surface, t.capped(t.radius * 3.0), true)) }) { mut v => body(mut v) }
     v.describe(0, name)
 }
 
@@ -437,8 +437,8 @@ pub fn pagination<Msg: std.Storable>(mut v: ui.View<Msg>, key: str, page: u64, t
     v.row(key, ui.Box { w: .Hug, gap: 4.0, align: .Center }) { mut v =>
         let nav = Button { variant: .Ghost, icon_only: true, size: .Sm }
         button(mut v, "prev", "Previous page", t, Button { disabled: current == 1, icon: .Some(if rtl { .ChevronRight } else { .ChevronLeft }), ..nav }, send(lo))
-        let plain = ui.Style { bg: .Some(ui.Color.clear()), hover_bg: .Some(ink(hover_fill)), pressed_bg: .Some(ink(hover_fill)), color: .Some(ink(t.foreground)), corners: .Circle, text_trim: .Cap, text_align: .Some(.Center), pad: ui.Insets.xy(8.0, 0.0), font: page_face, transition: .Curve(ui.motion.SWIFT.enter) }
-        let chosen = ui.Style { bg: .Some(ink(default_fill)), hover_bg: .Some(ink(hover_fill)), pressed_bg: .Some(ink(hover_fill)), color: .Some(ink(t.foreground)), corners: .Circle, text_trim: .Cap, text_align: .Some(.Center), pad: ui.Insets.xy(8.0, 0.0), font: page_face, transition: .Curve(ui.motion.SWIFT.enter) }
+        let plain = ui.Style { bg: .Some(ui.Color.clear()), hover_bg: .Some(ink(hover_fill)), pressed_bg: .Some(ink(hover_fill)), color: .Some(ink(t.foreground)), corners: .Circle, text_trim: .Cap, text_align: .Some(.Center), pad: ui.Insets.xy(8.0, 0.0), font: page_face }
+        let chosen = ui.Style { bg: .Some(ink(default_fill)), hover_bg: .Some(ink(hover_fill)), pressed_bg: .Some(ink(hover_fill)), color: .Some(ink(t.foreground)), corners: .Circle, text_trim: .Cap, text_align: .Some(.Center), pad: ui.Insets.xy(8.0, 0.0), font: page_face }
         let muted = v.style(label_style(t.muted, t.font_sm, ui.FACE_REGULAR))
         let pages = [1u64, lo, current, hi, total]
         let prev: u64 = 0
@@ -450,7 +450,11 @@ pub fn pagination<Msg: std.Storable>(mut v: ui.View<Msg>, key: str, page: u64, t
             let label = "$n"
             let w = std.f32.max(32.0, std.f32.ceil(measure_ui_text(mut v, label, page_face)) + 16.0)
             v.row_ix(n, ui.Box { w: .Hug, align: .Center, gap: 4.0 }) { mut v =>
-                if ellipsis { v.text("more", "…", muted) }
+                if ellipsis {
+                    v.row("more", ui.Box { w: .Fixed(24.0), h: .Fixed(32.0), align: .Center, justify: .Center }) { mut v =>
+                        v.text("dots", "…", muted)
+                    }
+                }
                 let shape = if n == current { chosen } else { plain }
                 let page_style = v.style(shape.with_focus_for(v.scope_id().child("action")))
                 v.button_box("action", label, .Fixed(w), .Fixed(32.0), page_style, send(n))

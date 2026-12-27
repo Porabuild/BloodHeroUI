@@ -16,7 +16,9 @@ pub struct Toast {
 /// Emit one notification, reserving a labelled close action.
 pub fn toast<Msg>(mut v: ui.View<Msg>, notice: Toast, t: hero.theme.Theme, move dismiss: Msg) {
     let tint = t.soft_foreground(notice.color)
-    let style = with_layer_motion(elevated(t, t.surface, t.capped(t.radius * 3.0), true), ui.motion.GLIDE, 10.0)
+    let base = elevated(t, t.surface, t.capped(t.radius * 3.0), true)
+    // Enter smoothly without fade_exit ghosts, which otherwise linger in vacated stack slots and lack canvas icons.
+    let style = ui.Style { fade_enter: true, enter_dy: 8.0, transition: .Curve(ui.motion.SWIFT.enter), ..base }
     v.row(notice.key, ui.Box { gap: 10.0, pad: ui.Insets.xy(16.0, 12.0), align: .Start, style: v.style(style) }) { mut v =>
         v.row("icon", ui.Box { w: .Hug, pad: ui.Insets { top: 2.0 } }) { mut v =>
             v.decorative()

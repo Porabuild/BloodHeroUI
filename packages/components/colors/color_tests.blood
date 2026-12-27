@@ -76,6 +76,7 @@ priv fn warm_area_draw(mut h: hero.scene.Harness<ColorAreaApp, hero.core.PickerC
 test "color area renders smooth contiguous saturation and brightness gradients with zero corner bleed and zero warm allocations" {
     let t = hero.theme.Theme.skin(.Dark, .BloodRed)
     let bw = t.border_width
+    let corner_r = t.capped(t.radius * 2.0)
     let app = ColorAreaApp { color: hero.core.PickerColor.from_linear(t.accent), theme: t }
     let h = hero.scene.Harness.open<ColorAreaApp, hero.core.PickerColor>(move app, 320.0, 320.0, true)
     h.redraw()
@@ -120,7 +121,11 @@ test "color area renders smooth contiguous saturation and brightness gradients w
     let .Some(v4) = h.find("root/area/plane/brightness/#4/g") else { assert false
         return }
     assert s0.x <= plane.x + bw && s4.x + s4.w >= plane.x + plane.w - bw
+    assert s0.y + s0.h <= plane.y + plane.h - corner_r + 0.5
     assert v0.y <= plane.y + bw && v4.y + v4.h >= plane.y + plane.h - bw
+    let .Some(b0) = h.find("root/area/plane/bottom/cols/#0/g") else { assert false
+        return }
+    assert (b0.y - (s0.y + s0.h)).abs() < 0.5 && b0.y + b0.h >= plane.y + plane.h - bw
     let .Some(v4_ix) = h.scene.slab.shown.find(hero.scene.id("root/area/plane/brightness/#4/g")) else { assert false
         return }
     let .Some(vg) = h.scene.slab.shown.style[v4_ix].gradient else { assert false

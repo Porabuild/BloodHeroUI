@@ -45,7 +45,7 @@ priv fn row_styles<Msg>(mut v: ui.View<Msg>, t: hero.theme.Theme, surface: bool)
     let ground = if surface { t.surface } else { t.overlay }
     let base = ui.Style {
         radius: t.radius * 1.25, bg: .Some(ui.Color.clear()), hover_bg: .Some(ink(t.default))
-        pressed_bg: .Some(ink(t.hover(.Default))), transition: .Curve(ui.motion.SNAP.enter)
+        pressed_bg: .Some(ink(t.hover(.Default))), inherit_hover: true, transition: .Curve(ui.motion.SNAP.enter)
     }
     let danger_bg = for_blend(t.soft(.Danger, false), ground)
     let danger_hover = for_blend(t.soft(.Danger, true), ground)
@@ -68,8 +68,8 @@ priv fn row_styles<Msg>(mut v: ui.View<Msg>, t: hero.theme.Theme, surface: bool)
     }
 }
 
-priv fn inset_focus_ring<Msg>(mut v: ui.View<Msg>, ring: ui.StyleId) {
-    v.row("inset", ui.Box { h: .Fill, pad: ui.Insets.all(4.0) }) { mut v =>
+priv fn inset_focus_ring<Msg>(mut v: ui.View<Msg>, ring: ui.StyleId, inset: ui.Insets) {
+    v.row("inset", ui.Box { h: .Fill, pad: inset }) { mut v =>
         v.decorative()
         v.rect("focus", ui.Box { h: .Fill, style: ring })
     }
@@ -160,11 +160,13 @@ priv fn row_window<Msg>(
         } else { ui.StyleId.none() }
         let is_table = columns.len() > 0
         let line = ui.Box {
-            h: .Fixed(p.stride)
+            h: if is_table { .Fixed(p.stride) } else { .Fill }
             pad: if is_table { ui.Insets.all(0.0) } else { ui.Insets.xy(10.0, 0.0) }
             align: .Center
             gap: if is_table { t.border_width } else { 8.0 }
         }
+        let row_gap = ui.Insets.xy(0.0, 2.0)
+        let focus_inset = if is_table { ui.Insets.all(4.0) } else { ui.Insets.xy(4.0, 2.0) }
         for i in p.at.first..p.at.end {
             let source = c.visible[i]
             let row = c.items[source]
@@ -184,20 +186,27 @@ priv fn row_window<Msg>(
                 else if row.danger { styles.danger_normal }
                 else { styles.normal }
             let layout = ui.Box { style, ..line }
-            if !disabled && c.focus_row == .Some(source) {
+            let focused = !disabled && c.focus_row == .Some(source)
+            if !is_table {
+                // Keep constant-height stride for virtualization while giving items HeroUI's 4pt gap (2pt top + 2pt bottom).
+                v.stack_ix(source, ui.Box { h: .Fixed(p.stride), pad: row_gap }) { mut v =>
+                    v.row("line", layout) { mut v =>
+                        row_content(mut v, row, styles, t, picked, spec.checkmarks)
+                    }
+                    if focused { inset_focus_ring(mut v, ring, focus_inset) }
+                }
+            } else if focused {
                 // Blood expands its native ring by 3.5 pt. An inset guide keeps each edge
                 // inside the viewport, including the first and last visible rows.
                 v.stack_ix(source, ui.Box { h: .Fixed(p.stride) }) { mut v =>
                     v.row("line", layout) { mut v =>
-                        if columns.len() == 0 { row_content(mut v, row, styles, t, picked, spec.checkmarks) }
-                        else { table_cells(mut v, row, styles, columns, badges, picked) }
+                        table_cells(mut v, row, styles, columns, badges, picked)
                     }
-                    inset_focus_ring(mut v, ring)
+                    inset_focus_ring(mut v, ring, focus_inset)
                 }
             } else {
                 v.row_ix(source, layout) { mut v =>
-                    if columns.len() == 0 { row_content(mut v, row, styles, t, picked, spec.checkmarks) }
-                    else { table_cells(mut v, row, styles, columns, badges, picked) }
+                    table_cells(mut v, row, styles, columns, badges, picked)
                 }
             }
             if !disabled && c.mode != .None { v.on_click(send(.Pick(source))) }

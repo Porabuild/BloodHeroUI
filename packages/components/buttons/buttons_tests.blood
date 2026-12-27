@@ -59,6 +59,7 @@ impl ui.App<ButtonsTestMsg> for ButtonsTestApp {
             chip(mut v, "chip", "default", t, Chip {})
             tabs(mut v, "tabs_dis", s.dg_items.view_of(), s.tab_active, t, Tabs { disabled: true }) { _ => .Noop }
             tabs(mut v, "tabs_live", s.dg_items.view_of(), s.tab_active, t, Tabs {}) { _ => .Noop }
+            tabs(mut v, "tabs_underline", s.dg_items.view_of(), s.tab_active, t, Tabs { secondary: true }) { _ => .Noop }
             toggle_button_group(mut v, "tg", s.tg_items.view_of(), s.tg_keys, t, s.tg_spec) { e => .Group { event: e } }
             disclosure_group(mut v, "dg", s.dg_items.view_of(), s.dg_keys, t, s.dg_spec) { e => .DGroup { event: e } }
             let crumbs: [Item; 3] = [
@@ -131,7 +132,13 @@ test "standalone disclosure uses capsule pill trigger while accordion rows stay 
     let expanded_y = canvas_apex_y(h, "root/disc/header/arrow/glyph") ?? -1.0
     assert expanded_y > 0.0 && expanded_y < 8.0
 
-    // Accordion rows stay borderless/transparent (clear bg, not pill).
+    // Accordion rows span full surface card width (edge-to-edge hover with card corners) and stay transparent at rest.
+    let .Some(acc_box) = h.find("root/acc") else { assert false
+        return }
+    let .Some(trig_box) = h.find("root/acc/#0/section/header/trigger") else { assert false
+        return }
+    assert (trig_box.w - acc_box.w).abs() < 0.5 && (trig_box.x - acc_box.x).abs() < 0.5
+    if style_at(h, "root/acc") is .Some(ac) { assert ac.clip_children } else { assert false }
     if style_at(h, "root/acc/#0/section/header/trigger") is .Some(st) {
         assert st.corners == .Rounded
         assert st.bg == .Some(ui.Color.clear())
@@ -313,6 +320,12 @@ test "vertical outline button_group equalizes width and collapses doubled seam; 
     if style_at(h, "root/tabs_dis/items/#1") is .Some(ts) {
         assert ts.opacity == 1.0
     } else { assert false }
+    // Horizontal pill and underline tabs share the exact same outer height so switching variants never jumps layout.
+    let .Some(r_pill) = h.find("root/tabs_live") else { assert false
+        return }
+    let .Some(r_line) = h.find("root/tabs_underline") else { assert false
+        return }
+    assert (r_pill.h - r_line.h).abs() < 0.01
 
     // Accordion_with_focus roves Down/Up/Home/End skipping disabled #1.
     h.input(.Focus(hero.scene.id("root/accf/#0/section/header/trigger")))

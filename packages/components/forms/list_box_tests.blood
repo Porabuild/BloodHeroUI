@@ -110,7 +110,8 @@ test "danger items keep destructive styling after selection" {
     h.redraw()
     assert h.find("list/rows/#1").is_some()
     assert h.click("list/rows/#1")
-    h.redraw()
+    h.input(.Move { x: 0.0, y: 0.0 })
+    assert h.settle(240)
     assert h.model.data.selected.contains("delete")
     let row_path = if h.find("list/rows/#1/line").is_some() { "list/rows/#1/line" } else { "list/rows/#1" }
     let label_path = if h.find("list/rows/#1/line/body/label").is_some() { "list/rows/#1/line/body/label" } else { "list/rows/#1/body/label" }
@@ -269,9 +270,15 @@ test "light-mode selected list and table rows strengthen secondary copy contrast
     if lh.scene.slab.shown.find(hero.scene.id(detail_path)) is .Some(i) {
         assert lh.scene.slab.shown.style[i].color == .Some(ink(want_detail))
     } else { assert false }
-    if lh.scene.slab.shown.find(hero.scene.id("list/rows/#1/body/detail")) is .Some(i) {
+    if lh.scene.slab.shown.find(hero.scene.id("list/rows/#1/line/body/detail")) is .Some(i) {
         assert lh.scene.slab.shown.style[i].color == .Some(ink(t.muted))
     } else { assert false }
+    // Adjacent list_box rows leave HeroUI's 4pt vertical gap between painted pill backgrounds.
+    let .Some(r0) = lh.find("list/rows/#0/line") else { assert false
+        return }
+    let .Some(r1) = lh.find("list/rows/#1/line") else { assert false
+        return }
+    assert ((r1.y - (r0.y + r0.h)) - 4.0).abs() < 0.5
 
     let trows: Vec<Item> = [
         Item { key: "tony", label: "Tony Reichert", cells: ["CEO", "Active"], status: .Some(.Success) }
