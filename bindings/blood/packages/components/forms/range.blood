@@ -116,6 +116,271 @@ pub fn slider<Msg>(mut v: ui.View<Msg>, key: str, label: str, value: f32, t: por
     }
 }
 
+/// Ordered lower and upper thumb values for a dual-thumb range slider.
+@derive(Copy, Eq, Show)
+pub struct RangeValue {
+    /// Lower thumb value in application units, default 0.
+    pub start: f32 = 0.0
+    /// Upper thumb value in application units, default 100.
+    pub end: f32 = 100.0
+}
+
+/// Dual-thumb horizontal range slider behavior and geometry, in application units.
+@derive(Copy)
+pub struct RangeSlider {
+    /// Optional visual preview, default Rest uses native interaction.
+    pub preview: poraui.core.Interaction = .Rest
+    /// Minimum bound, default 0.
+    pub min: f32 = 0.0
+    /// Maximum bound, default 100.
+    pub max: f32 = 100.0
+    /// Increment from the minimum. Zero enables continuous motion.
+    pub step: f32 = 1.0
+    /// Minimum separation between lower and upper thumbs, default 0.
+    pub min_distance: f32 = 0.0
+    /// Logical width, default 256 points.
+    pub width: f32 = 256.0
+    /// Active fill between thumbs, default Accent.
+    pub color: poraui.core.Color = .Accent
+    /// Disable drag and keyboard actions, off by default.
+    pub disabled: bool = false
+    /// Show label and formatted range above the track, enabled by default.
+    pub show_label: bool = true
+}
+
+priv fn normalized_range_bounds(spec: RangeSlider) -> (ui.kit.SliderSpec, f32) {
+    let raw_lo = if spec.min.is_finite() { spec.min } else { 0.0 }
+    let raw_hi = if spec.max.is_finite() { spec.max } else { 100.0 }
+    let lo = std.f32.min(raw_lo, raw_hi)
+    let hi = std.f32.max(raw_lo, raw_hi)
+    let gap = std.f32.clamp(if spec.min_distance.is_finite() { spec.min_distance } else { 0.0 }, 0.0, hi - lo)
+    let step = if spec.step.is_finite() && spec.step > 0.0 { spec.step } else { 0.0 }
+    (ui.kit.SliderSpec { min: lo, max: hi, step, width: spec.width, disabled: spec.disabled }, gap)
+}
+
+/// Clamp, snap and order a range value against the slider bounds, step and minimum distance.
+pub fn RangeValue.clamped(value: RangeValue, spec: RangeSlider) -> RangeValue {
+    let (range, gap) = normalized_range_bounds(spec)
+    let lo = range.min
+    let hi = range.max
+    let raw_start = if value.start.is_finite() { value.start } else { lo }
+    let raw_end = if value.end.is_finite() { value.end } else { hi }
+    let s0 = ui.kit.slider_snap(raw_start, range)
+    let e0 = ui.kit.slider_snap(raw_end, range)
+    let a = std.f32.min(s0, e0)
+    let b = std.f32.max(s0, e0)
+    if b - a < gap {
+        let next_b = ui.kit.slider_snap(std.f32.min(hi, a + gap), range)
+        if next_b - a < gap && range.step > 0.0 {
+            let bumped = ui.kit.slider_step_by(next_b, 1, range)
+            if bumped <= hi && bumped - a >= gap { next_b = bumped }
+        }
+        b = next_b
+        if b - a < gap {
+            let next_a = ui.kit.slider_snap(std.f32.max(lo, b - gap), range)
+            if b - next_a < gap && range.step > 0.0 {
+                let lowered = ui.kit.slider_step_by(next_a, -1, range)
+                if lowered >= lo && b - lowered >= gap { next_a = lowered }
+            }
+            a = next_a
+        }
+    }
+    let start = std.f32.clamp(a, lo, hi)
+    let end = std.f32.clamp(std.f32.max(start, b), lo, hi)
+    RangeValue { start, end }
+}
+
+priv fn clamp_range_start(candidate: f32, end_val: f32, range: ui.kit.SliderSpec, gap: f32) -> RangeValue {
+    let e = ui.kit.slider_snap(end_val, range)
+    let limit = std.f32.max(range.min, e - gap)
+    let raw = if candidate.is_finite() { candidate } else { range.min }
+    let s = ui.kit.slider_snap(std.f32.min(raw, limit), range)
+    if s > limit && range.step > 0.0 {
+        let prev = ui.kit.slider_step_by(s, -1, range)
+        if prev >= range.min { s = prev }
+    }
+    RangeValue { start: std.f32.clamp(std.f32.min(s, e), range.min, range.max), end: e }
+}
+
+priv fn clamp_range_end(start_val: f32, candidate: f32, range: ui.kit.SliderSpec, gap: f32) -> RangeValue {
+    let s = ui.kit.slider_snap(start_val, range)
+    let limit = std.f32.min(range.max, s + gap)
+    let raw = if candidate.is_finite() { candidate } else { range.max }
+    let e = ui.kit.slider_snap(std.f32.max(raw, limit), range)
+    if e < limit && range.step > 0.0 {
+        let next = ui.kit.slider_step_by(e, 1, range)
+        if next <= range.max { e = next }
+    }
+    RangeValue { start: s, end: std.f32.clamp(std.f32.max(e, s), range.min, range.max) }
+}
+
+priv fn range_drag_ratio(x: f32, track_left: f32, track_width: f32, thumb: f32, rtl: bool) -> f32 {
+    let raw = poraui.core.unit((x - track_left - thumb * 0.5) / std.f32.max(1.0, track_width - thumb))
+    if rtl { 1.0 - raw } else { raw }
+}
+
+priv fn pick_nearest_range(cur: RangeValue, picked: f32, range: ui.kit.SliderSpec, gap: f32) -> RangeValue {
+    let d_start = (picked - cur.start).abs()
+    let d_end = (picked - cur.end).abs()
+    let move_start = if picked < cur.start { true }
+        else if picked > cur.end { false }
+        else if cur.start == cur.end { cur.end >= range.max }
+        else if d_start < d_end { true }
+        else if d_end < d_start { false }
+        else { cur.end >= range.max }
+    if move_start { clamp_range_start(picked, cur.end, range, gap) }
+    else { clamp_range_end(cur.start, picked, range, gap) }
+}
+
+priv fn range_thumb_keys<Msg>(
+    mut v: ui.View<Msg>,
+    cur: RangeValue,
+    is_start: bool,
+    range: ui.kit.SliderSpec,
+    gap: f32,
+    send: (RangeValue) -> Msg,
+) {
+    let rtl = v.rtl()
+    let active = if is_start { cur.start } else { cur.end }
+    let down = ui.kit.slider_step_by(active, -1, range)
+    let up = ui.kit.slider_step_by(active, 1, range)
+    let page_down = ui.kit.slider_step_by(active, -10, range)
+    let page_up = ui.kit.slider_step_by(active, 10, range)
+    let min_val = ui.kit.slider_from_ratio(0.0, range)
+    let max_val = ui.kit.slider_from_ratio(1.0, range)
+    let next_down = if is_start { clamp_range_start(down, cur.end, range, gap) } else { clamp_range_end(cur.start, down, range, gap) }
+    let next_up = if is_start { clamp_range_start(up, cur.end, range, gap) } else { clamp_range_end(cur.start, up, range, gap) }
+    let next_pd = if is_start { clamp_range_start(page_down, cur.end, range, gap) } else { clamp_range_end(cur.start, page_down, range, gap) }
+    let next_pu = if is_start { clamp_range_start(page_up, cur.end, range, gap) } else { clamp_range_end(cur.start, page_up, range, gap) }
+    let next_home = if is_start { clamp_range_start(min_val, cur.end, range, gap) } else { clamp_range_end(cur.start, min_val, range, gap) }
+    let next_end = if is_start { clamp_range_start(max_val, cur.end, range, gap) } else { clamp_range_end(cur.start, max_val, range, gap) }
+    v.on_key(if rtl { .Right } else { .Left }, ui.Mods {}, send(next_down))
+    v.on_key(.Down, ui.Mods {}, send(next_down))
+    v.on_key(if rtl { .Left } else { .Right }, ui.Mods {}, send(next_up))
+    v.on_key(.Up, ui.Mods {}, send(next_up))
+    v.on_key(.PageDown, ui.Mods {}, send(next_pd))
+    v.on_key(.PageUp, ui.Mods {}, send(next_pu))
+    v.on_key(.Home, ui.Mods {}, send(next_home))
+    v.on_key(.End, ui.Mods {}, send(next_end))
+}
+
+priv fn range_thumb<Msg>(
+    mut v: ui.View<Msg>,
+    key: str,
+    name: str,
+    is_start: bool,
+    cur: RangeValue,
+    x: f32,
+    w: f32,
+    travel: f32,
+    thumb_w: f32,
+    color: poraui.core.RgbaColor,
+    spec: RangeSlider,
+    range: ui.kit.SliderSpec,
+    gap: f32,
+    send: (RangeValue) -> Msg,
+) {
+    let active = if is_start { cur.start } else { cur.end }
+    let display = decimal_label(active)
+    let rtl = v.rtl()
+    let step_next = ui.kit.slider_step_by(active, 1, range)
+    let pressed_msg = if is_start { clamp_range_start(step_next, cur.end, range, gap) }
+        else { clamp_range_end(cur.start, step_next, range, gap) }
+    let hidden = ui.Style { color: .Some(ui.Color.clear()), bg: .Some(ui.Color.clear()), pad: ui.Insets.all(0.0), text_trim: .Cap }
+    let white = poraui.core.rgba32(0xffffffff)
+    v.row(key, ui.Box { h: .Fill, align: .Center }) { mut v =>
+        let owner = v.scope_id().child("hit").child("action")
+        let hovered = !spec.disabled && v.is_hovered(owner)
+        let target_scale: f32 = if spec.disabled || !continuous(v) { 1.0 }
+            else if spec.preview == .Pressed && is_start { 0.90 }
+            else if (spec.preview == .Hover && is_start) || hovered { 1.05 }
+            else { 1.0 }
+        let scale = v.spring("thumb_scale", target_scale, motion.SNAP)
+        let edge = if spec.preview == .Pressed && is_start && !spec.disabled { poraui.core.mix_oklab(color, poraui.core.RgbaColor {}, 0.24) }
+            else if !spec.disabled && ((spec.preview == .Hover && is_start) || hovered) { poraui.core.mix_oklab(color, white, 0.14) }
+            else { color }
+        let visual = ui.Style {
+            focus_for: owner, corners: .Capsule, bg: .Some(ink(white)), scale
+            shadow_alpha: 0.16, shadow_dy: 1.0, shadow_blur: 3.0
+            border: .Some(ink(edge)), border_w: 2.0
+        }
+        v.spacer("offset", .Fixed(x), .Hug)
+        v.stack("hit", ui.Box { w: .Fixed(thumb_w), h: .Fill, align: .Center, justify: .Center }) { mut v =>
+            v.rect("thumb", ui.Box { w: .Fixed(thumb_w), h: .Fixed(16.0), style: v.style(visual) })
+            v.button_box("action", name, .Fill, .Fill, v.style(hidden), send(pressed_msg))
+            v.describe(disabled_flag(spec.disabled), display)
+            if !spec.disabled {
+                v.on_drag { ev =>
+                    if ev.kind == .Cancel { return .None }
+                    let local_offset = if rtl { travel - x } else { x }
+                    let track_left = ev.rect.x - local_offset
+                    let ratio = range_drag_ratio(ev.x, track_left, w, thumb_w, rtl)
+                    let picked = ui.kit.slider_from_ratio(ratio, range)
+                    let next = if is_start { clamp_range_start(picked, cur.end, range, gap) }
+                        else { clamp_range_end(cur.start, picked, range, gap) }
+                    if next == cur { .None } else { .Some(send(next)) }
+                }
+                range_thumb_keys(mut v, cur, is_start, range, gap, send)
+            }
+        }
+    }
+}
+
+/// Controlled dual-thumb range slider with non-crossing bounds, nearest-thumb track drag, Home, End, page steps, spring animations and RTL-aware arrow keys.
+pub fn range_slider<Msg>(mut v: ui.View<Msg>, key: str, label: str, value: RangeValue, t: poraui.theme.Theme, spec: RangeSlider, send: (RangeValue) -> Msg) {
+    let w = std.f32.max(64.0, spec.width)
+    let thumb_w: f32 = 24.0
+    let travel = std.f32.max(1.0, w - thumb_w)
+    let (range, gap) = normalized_range_bounds(spec)
+    let cur = value.clamped(spec)
+    let color = range_fill(t, spec.color)
+    v.col(key, ui.Box { w: .Fixed(w), gap: 6.0, style: v.style(ui.Style { opacity: opacity(t, spec.disabled) }) }) { mut v =>
+        if spec.show_label {
+            value_header(mut v, label, "${decimal_label(cur.start)} – ${decimal_label(cur.end)}", t)
+        }
+        let x0 = poraui.core.unit(v.spring("start", ui.kit.slider_ratio(cur.start, range), motion.SETTLE)) * travel
+        let x1 = poraui.core.unit(v.spring("end", ui.kit.slider_ratio(cur.end, range), motion.SETTLE)) * travel
+        let lo_x = std.f32.min(x0, x1)
+        let hi_x = std.f32.max(x0, x1)
+        let start_first = !(cur.start == cur.end && cur.end >= range.max)
+        v.stack("slider", ui.Box { h: .Fixed(24.0) }) { mut v =>
+            let rtl = v.rtl()
+            v.row("rail", ui.Box { h: .Fill, align: .Center }) { mut v =>
+                v.decorative()
+                v.row("track", ui.Box { h: .Fixed(16.0), style: v.style(rounded(poraui.core.mix_oklab(t.default, t.foreground, 0.06))) }) { mut v =>
+                    v.spacer("lead", .Fixed(lo_x + thumb_w * 0.5), .Hug)
+                    v.rect("fill", ui.Box { w: .Fixed(std.f32.max(0.0, hi_x - lo_x)), h: .Fill, style: v.style(rounded(color)) })
+                }
+            }
+            if !spec.disabled {
+                v.rect("track_hit", ui.Box { w: .Fill, h: .Fill })
+                v.on_drag { ev =>
+                    if ev.kind == .Cancel { return .None }
+                    let ratio = range_drag_ratio(ev.x, ev.rect.x, ev.rect.w, thumb_w, rtl)
+                    let picked = ui.kit.slider_from_ratio(ratio, range)
+                    let next = pick_nearest_range(cur, picked, range, gap)
+                    if next == cur { .None } else { .Some(send(next)) }
+                }
+            }
+            if start_first {
+                range_thumb(mut v, "start_thumb", "${label} minimum", true, cur, x0, w, travel, thumb_w, color, spec, range, gap, send)
+                range_thumb(mut v, "end_thumb", "${label} maximum", false, cur, x1, w, travel, thumb_w, color, spec, range, gap, send)
+            } else {
+                range_thumb(mut v, "end_thumb", "${label} maximum", false, cur, x1, w, travel, thumb_w, color, spec, range, gap, send)
+                range_thumb(mut v, "start_thumb", "${label} minimum", true, cur, x0, w, travel, thumb_w, color, spec, range, gap, send)
+            }
+            if spec.preview == .Focus {
+                v.row("ring", ui.Box { h: .Fill, align: .Center }) { mut v =>
+                    v.decorative()
+                    v.spacer("lead", .Fixed(std.f32.max(0.0, x0 - 3.0)), .Hug)
+                    let ring = ui.Style { corners: .Capsule, border: .Some(ink(t.focus)), border_w: 1.5 }
+                    v.rect("outline", ui.Box { w: .Fixed(30.0), h: .Fixed(22.0), style: v.style(ring) })
+                }
+            }
+        }
+    }
+}
+
 /// Progress and meter presentation.
 @derive(Copy)
 pub struct Progress {
