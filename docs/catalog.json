@@ -1344,5 +1344,113 @@
       "numberfield",
       "textfield"
     ]
+  },
+  {
+    "name": "LineChart",
+    "slug": "linechart",
+    "group": "charts",
+    "extra": false,
+    "state": "linechart-inspect",
+    "layer": "inline",
+    "function": "line_chart",
+    "source": "packages/components/charts/cartesian.blood",
+    "states": [
+      "disabled"
+    ],
+    "related": [
+      "areachart",
+      "sparkline",
+      "barchart",
+      "tooltip"
+    ]
+  },
+  {
+    "name": "AreaChart",
+    "slug": "areachart",
+    "group": "charts",
+    "extra": false,
+    "layer": "inline",
+    "function": "area_chart",
+    "source": "packages/components/charts/cartesian.blood",
+    "states": [
+      "disabled"
+    ],
+    "related": [
+      "linechart",
+      "barchart",
+      "sparkline",
+      "tooltip"
+    ]
+  },
+  {
+    "name": "BarChart",
+    "slug": "barchart",
+    "group": "charts",
+    "extra": false,
+    "state": "barchart-layouts",
+    "layer": "inline",
+    "function": "bar_chart",
+    "source": "packages/components/charts/cartesian.blood",
+    "states": [
+      "disabled"
+    ],
+    "related": [
+      "linechart",
+      "areachart",
+      "meter",
+      "tooltip"
+    ]
+  },
+  {
+    "name": "PieChart",
+    "slug": "piechart",
+    "group": "charts",
+    "extra": false,
+    "layer": "inline",
+    "function": "pie_chart",
+    "source": "packages/components/charts/pie.blood",
+    "states": [
+      "disabled"
+    ],
+    "related": [
+      "donutchart",
+      "barchart",
+      "progresscircle",
+      "tooltip"
+    ]
+  },
+  {
+    "name": "DonutChart",
+    "slug": "donutchart",
+    "group": "charts",
+    "extra": false,
+    "layer": "inline",
+    "function": "donut_chart",
+    "source": "packages/components/charts/pie.blood",
+    "states": [
+      "disabled"
+    ],
+    "related": [
+      "piechart",
+      "progresscircle",
+      "barchart",
+      "tooltip"
+    ]
+  },
+  {
+    "name": "Sparkline",
+    "slug": "sparkline",
+    "group": "charts",
+    "extra": false,
+    "layer": "inline",
+    "function": "sparkline",
+    "source": "packages/components/charts/sparkline.blood",
+    "states": [],
+    "related": [
+      "linechart",
+      "areachart",
+      "meter",
+      "progressbar"
+    ]
   }
 ]

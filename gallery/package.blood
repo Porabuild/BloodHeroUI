@@ -1,6 +1,6 @@
 Package {
     name: "gallery"
-    version: "0.1.6"
+    version: "0.2.0"
     entry: "gallery.main"
     ffi: Ffi {
         symbols: ["open_surface", "close_surface", "step_surface", "edit_surface", "read_surface_*", "bloodhero_configure", "bloodhero_theme", "bloodhero_interaction", "bloodhero_studio"]

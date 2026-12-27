@@ -1,9 +1,9 @@
 /// Desktop and resizable browser gallery chrome.
 namespace gallery
 
-priv const CATEGORIES: [str; 10] = ["overview", "buttons", "surfaces", "forms", "navigation", "colors", "dates", "overlays", "states", "rune-kit-interop"]
-priv const NAMES: [str; 10] = ["Overview", "Buttons", "Surfaces", "Forms", "Navigation", "Colors", "Dates", "Overlays", "States", "Interop"]
-priv const SYMBOLS: [hero.theme.IconName; 10] = [.LayoutDashboard, .MousePointer, .Layers, .SlidersHorizontal, .Compass, .Palette, .Calendar, .Expand, .Eye, .Puzzle]
+priv const CATEGORIES: [str; 11] = ["overview", "buttons", "surfaces", "forms", "navigation", "colors", "dates", "charts", "overlays", "states", "rune-kit-interop"]
+priv const NAMES: [str; 11] = ["Overview", "Buttons", "Surfaces", "Forms", "Navigation", "Colors", "Dates", "Charts", "Overlays", "States", "Interop"]
+priv const SYMBOLS: [hero.theme.IconName; 11] = [.LayoutDashboard, .MousePointer, .Layers, .SlidersHorizontal, .Compass, .Palette, .Calendar, .ChartColumn, .Expand, .Eye, .Puzzle]
 priv const SKINS: [hero.theme.Preset; 5] = [.BloodRed, .Default, .Emerald, .Rose, .Amber]
 
 priv fn preset_name(p: hero.theme.Preset) -> str {
@@ -19,7 +19,7 @@ priv fn preset_name(p: hero.theme.Preset) -> str {
 }
 
 priv fn section(s: Model) -> u64 {
-    for i in 0..10 {
+    for i in 0..11 {
         if s.category.starts_with(CATEGORIES[i]) { return i }
     }
     0
@@ -33,9 +33,10 @@ priv fn subtitle(i: u64) -> str {
         4 => "Move through tabs, disclosures, links and pages."
         5 => "Edit a color in the plane, with sliders or by typing its hex value."
         6 => "Pick dates, select ranges and step individual date and time segments."
-        7 => "Open a panel, then press Escape to return to its trigger."
-        8 => "Inspect interaction, validation and pending states."
-        9 => "Share one model between BloodHeroUI and ui.kit."
+        7 => "Hover or use the arrow keys to read values, and switch series off in the legend."
+        8 => "Open a panel, then press Escape to return to its trigger."
+        9 => "Inspect interaction, validation and pending states."
+        10 => "Share one model between BloodHeroUI and ui.kit."
         _ => "Try the components and interactions."
     }
 }
@@ -112,7 +113,7 @@ priv fn sidebar(s: Model, mut v: ui.View<Msg>) {
         let inactive = v.style(ui.Style { color: .Some(hero.ink(t.muted)), font: ui.Font { size_pt: t.font_sm, face: ui.FACE_MEDIUM } })
         let chosen = v.style(ui.Style { color: .Some(hero.ink(highlight)), font: ui.Font { size_pt: t.font_sm, face: ui.FACE_SEMIBOLD } })
         v.scroll("navigation", ui.Box { h: .Fill, gap: 4.0 }) { mut v =>
-            for i in 0..10 {
+            for i in 0..11 {
                 let current = active == i
                 let shape = if current { selected } else { normal }
                 let style = v.style(shape.with_focus_for(v.scope_id().child(CATEGORIES[i])))
@@ -129,7 +130,7 @@ priv fn sidebar(s: Model, mut v: ui.View<Msg>) {
             let mode_name = if t.is_dark() { "Dark" } else { "Light" }
             v.col("footer", ui.Box { gap: 2.0, pad: ui.Insets { top: 4.0 } }) { mut v =>
                 hero.text(mut v, "theme", "${preset_name(t.preset)} · $mode_name", t, hero.Text { face: ui.FACE_SEMIBOLD, size: 12.0, line_height: 16.0 })
-                hero.text(mut v, "version", "v0.1.6 · Blood 0.0.23", t, hero.Text { muted: true, size: 11.0, line_height: 15.0 })
+                hero.text(mut v, "version", "v0.2.0 · Blood 0.0.23", t, hero.Text { muted: true, size: 11.0, line_height: 15.0 })
             }
         }
     }

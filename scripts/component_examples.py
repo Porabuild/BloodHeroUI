@@ -146,7 +146,7 @@ def render_registry(examples: dict[str, list[dict[str, str]]]) -> str:
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--check", action="store_true", help="Fail if gallery/examples_registry.blood is out of date")
-    parser.add_argument("--allow-partial", action="store_true", help="Allow a subset of the 74 catalog components")
+    parser.add_argument("--allow-partial", action="store_true", help="Allow a subset of the catalog components")
     args = parser.parse_args()
     examples = load_examples(allow_partial=args.allow_partial)
     body = render_registry(examples)

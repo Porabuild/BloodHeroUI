@@ -63,6 +63,7 @@ priv enum Msg {
     ResetAddress
     Submit
     Reset
+    Chart { msg: ChartMsg }
     App { event: AppMsg }
 }
 
@@ -145,6 +146,7 @@ priv struct Model {
     date: hero.DatePickerState
     dates: hero.DatePickerState
     time: hero.core.TimeFieldState
+    charts: ChartSamples
     app: AppExamplesState
 }
 
@@ -209,7 +211,7 @@ priv fn inbox(tile: bool) -> hero.Collection {
     } else {
         [detail("inbox", "hero.core", "Color math, dates, selection and validation"),
          detail("theme", "hero.theme", "OKLCH tokens, presets and Lucide icons"),
-         detail("components", "hero", "74 components across six modules"),
+         detail("components", "hero", "80 components across seven families"),
          detail("capture", "hero.capture", "Input replay and native GPU capture")]
     }
     let c = hero.Collection.new(move data, .Multiple)
@@ -250,7 +252,7 @@ priv fn group_questions(tile: bool) -> Vec<hero.Item> {
 priv fn notice(mut s: Model, color: hero.core.Color) {
     s.notice_count += 1
     let title = match color { .Success => "Changes saved", .Warning => "Contrast warning", .Danger => "Could not save", _ => "Workspace updated" }
-    let body = match color { .Success => "Synced 74 components to the workspace.", .Warning => "Review light mode secondary accent.", .Danger => "Your edits are still available.", _ => "The theme is ready to preview." }
+    let body = match color { .Success => "Synced 80 components to the workspace.", .Warning => "Review light mode secondary accent.", .Danger => "Your edits are still available.", _ => "The theme is ready to preview." }
     s.notices.push(hero.Toast { key: "toast-${s.notice_count}", title: move title, detail: move body, color })
     if s.notices.len() > 3 { let _ = s.notices.try_remove(0) }
 }
@@ -314,7 +316,7 @@ priv fn initialize_skin(name: str, dark: bool, preset: hero.theme.Preset) -> Mod
             detail("pro", "Pro", if tile { "Includes 200 messages per month" } else { "Monthly release builds" }),
             detail("enterprise", "Enterprise", if tile { "Unlimited messages and priority support" } else { "Custom SLAs and dedicated support" })]
         modules: if tile { [detail("email", "Email", "Product news and offers"), detail("text", "SMS", "Time-sensitive alerts"), detail("push", "Push", "Instant desktop notifications")] }
-            else { [detail("email", "hero.core", "Color math, dates, selection and validation"), detail("text", "hero.theme", "OKLCH tokens, presets and Lucide icons"), detail("push", "hero", "74 accessible native UI components")] }
+            else { [detail("email", "hero.core", "Color math, dates, selection and validation"), detail("text", "hero.theme", "OKLCH tokens, presets and Lucide icons"), detail("push", "hero", "80 accessible native UI components")] }
         switches: [detail("alerts", "Email alerts", "Release notes and summaries"), detail("security", "Security notices", "Sign-in and key changes"), detail("digest", "Weekly digest", "One recap every Monday")]
         toggle_items: [hero.Item { key: "bold", label: "Bold", icon: .Some(.Bold) }, hero.Item { key: "italic", label: "Italic", icon: .Some(.Italic) }, hero.Item { key: "underline", label: "Underline", icon: .Some(.Underline) }]
         crumbs: if tile { [hero.Item { key: "home", label: "Home", icon: .Some(.House) }, row("components", "Components"), row("current", "Breadcrumbs")] }
@@ -347,6 +349,7 @@ priv fn initialize_skin(name: str, dark: bool, preset: hero.theme.Preset) -> Mod
         color: hero.ColorPickerState { value: start_color() }, nav: hero.core.CalendarNavState { focused: start, first: .Sun }, today: start
         date: hero.DatePickerState.single(selected), dates: hero.DatePickerState.between(span)
         time: hero.core.TimeFieldState { value: hero.core.TimeValue { hour: 9, minute: 30 }, segment: .Hour }
+        charts: chart_samples()
         app: init_app_examples(name, preset)
     }
     seed_color(mut result)
@@ -371,6 +374,7 @@ priv fn initialize_skin(name: str, dark: bool, preset: hero.theme.Preset) -> Mod
     result.date.overlay.open = name == "state:datepicker-open"
     result.dates.overlay.open = name == "state:daterangepicker-open"
     result.color.overlay.open = name == "state:colorpicker-open"
+    if name == "state:linechart-inspect" { result.charts.line.apply(.Inspect { index: 7 }) }
     if name == "toast-open" || name == "state:toast-open" {
         notice(mut result, .Success)
         if state { notice(mut result, .Warning) }

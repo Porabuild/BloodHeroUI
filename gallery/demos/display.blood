@@ -14,7 +14,7 @@ priv fn demo_alert(s: Model, mut v: ui.View<Msg>) {
                 if !s.flags[16] {
                     hero.alert(mut v, "default", t, hero.Alert { title: "Default Alert", description: "Use the close action to dismiss this notice." }, .Some(.Flag(16)))
                 } else { hero.button(mut v, "reset", "Restore alert", t, hero.Button { variant: .Secondary }, .Flag(16)) }
-                hero.alert_with_action(mut v, "accent", t, hero.Alert { title: "Update available", description: "BloodHeroUI v0.1.6 is ready.", color: .Accent }, .None) { mut v =>
+                hero.alert_with_action(mut v, "accent", t, hero.Alert { title: "Update available", description: "BloodHeroUI v0.2.0 is ready.", color: .Accent }, .None) { mut v =>
                     v.row("actions", ui.Box { w: .Hug, pad: ui.Insets { top: 4.0 } }) { mut v =>
                         hero.button(mut v, "upgrade", "Review changes", t, hero.Button { size: .Sm, variant: .Secondary }, .Click("Review changes"))
                     }

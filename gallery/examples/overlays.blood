@@ -350,7 +350,7 @@ priv fn ex_toast_variants(s: Model, mut v: ui.View<Msg>) {
 priv fn ex_toast_simple(s: Model, mut v: ui.View<Msg>) {
     let t = s.theme
     v.col("ex-toast-box", stack(380.0, 12.0)) { mut v =>
-        hero.toast(mut v, hero.Toast { key: "ex-preview", title: "Changes saved", detail: "Synced 74 components to the workspace.", color: .Success }, t, .Click("Dismissed"))
+        hero.toast(mut v, hero.Toast { key: "ex-preview", title: "Changes saved", detail: "Synced 80 components to the workspace.", color: .Success }, t, .Click("Dismissed"))
     }
     hero.button(mut v, "ex-toast-fire", "Show live toast", t, hero.Button { variant: .Secondary }, .Toast(.Success))
 }

@@ -195,6 +195,20 @@ priv fn overlays_page(s: Model, mut v: ui.View<Msg>) {
     example(mut v, "notices", "Toasts", t) { mut v => demo_toast(s, mut v) }
 }
 
+priv fn charts_page(s: Model, mut v: ui.View<Msg>) {
+    let t = s.theme
+    example(mut v, "trend", "Line chart", t) { mut v => demo_line_chart(s, mut v) }
+    example(mut v, "volume", "Area chart", t) { mut v => demo_area_chart(s, mut v) }
+    example(mut v, "magnitude", "Bar chart", t) { mut v => demo_bar_chart(s, mut v) }
+    example(mut v, "parts", "Pie and donut charts", t) { mut v =>
+        v.row("rounds", line(32.0)) { mut v =>
+            demo_pie_chart(s, mut v)
+            demo_donut_chart(s, mut v)
+        }
+    }
+    example(mut v, "inline", "Sparklines", t) { mut v => demo_sparkline(s, mut v) }
+}
+
 priv fn states_page(s: Model, mut v: ui.View<Msg>) {
     let t = s.theme
     example(mut v, "actions", "Button states", t) { mut v => state_scene(s, mut v, "state:button-variants") }
@@ -229,7 +243,7 @@ priv fn category(s: Model, mut v: ui.View<Msg>, index: u64) {
         1 => buttons_page(s, mut v), 2 => surfaces_page(s, mut v)
         3 => forms_page(s, mut v), 4 => navigation_page(s, mut v)
         5 => colors_page(s, mut v), 6 => dates_page(s, mut v)
-        7 => overlays_page(s, mut v), 8 => states_page(s, mut v)
-        9 => interop_page(s, mut v), _ => overview(s, mut v)
+        7 => charts_page(s, mut v), 8 => overlays_page(s, mut v)
+        9 => states_page(s, mut v), 10 => interop_page(s, mut v), _ => overview(s, mut v)
     }
 }

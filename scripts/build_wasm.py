@@ -11,6 +11,8 @@ import subprocess
 import tempfile
 from pathlib import Path
 
+from wasm_triangles import adapt_triangles
+
 ROOT = Path(__file__).resolve().parents[1]
 CACHE = Path(
     os.environ.get(
@@ -1612,7 +1614,7 @@ export function create2d(canvas) {
     if src.count("ink.textBaseline = 'middle'") != 2:
         raise ValueError("Expected two ink.textBaseline = 'middle' sites in render.js")
     src = src.replace("ink.textBaseline = 'middle'", "ink.textBaseline = 'alphabetic'")
-    return src
+    return adapt_triangles(src)
 
 
 def build(out, module=None):
