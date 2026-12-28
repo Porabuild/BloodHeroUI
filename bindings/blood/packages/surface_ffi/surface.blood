@@ -227,9 +227,8 @@ impl ui.App<Msg> for Model {
             .DynPick { node_id, node_kind, action_id, event } => {
                 if find_picker_idx(s.dyn_pickers, make_slot_key(node_kind, action_id)) is .Some(p_idx) {
                     if s.dyn_pickers[p_idx].state.apply(event.clone(), mut cmds) is .Some(idx) {
-                        if idx < s.dyn_pickers[p_idx].keys.len() {
-                            let key = s.dyn_pickers[p_idx].keys[idx]
-                            push_action_event(mut s.action_queue, mut s.action_payload, node_id, action_id, ACTION_SELECT_CHANGE, idx.to_i32(), key)
+                        if s.dyn_pickers[p_idx].state.data.item(idx) is .Some(item) {
+                            push_action_event(mut s.action_queue, mut s.action_payload, node_id, action_id, ACTION_SELECT_CHANGE, idx.to_i32(), item.key.clone())
                         }
                     }
                 }
@@ -1230,6 +1229,164 @@ test "Controlled re-commit preserves in-progress color draft and calendar naviga
     assert st3.model.dyn_colors[0u64].state.draft == .None
     assert st3.model.dyn_dates[0u64].state.nav.focused == expected_new
     std.hot.box_put<SurfaceState>(h, move st3)
+
+    assert poraui_surface_close(h)
+}
+
+test "Stable kind+action_id widget keys preserve focus and uncontrolled Tabs key across sibling insertion" {
+    let h = poraui_surface_open(640.0, 400.0, SCENE_DYNAMIC, 0u32, 0u32)
+    assert h != 0u64
+    let empty: [u8; 0] = []
+    let counts = [0u32; 14]
+    let act_u = [0u32; 18]
+    let act_p = [0u8; 64]
+
+    // Initial commit: Button (action_id=101, node_id=2) and Tabs (action_id=501)
+    assert poraui_tree_begin(h)
+    let col = poraui_tree_push_node(h, NODE_COL, 0u32, 1u32, 0u32, 0u32, 12.0, 16.0, 0.0, 0.0, empty)
+    let b_txt = str_bytes("Trigger")
+    let btn1 = poraui_tree_push_node(h, NODE_BUTTON, col, 0u32, 0x0100u32, 101u32, 0.0, 0.0, 0.0, 0.0, b_txt.view_of())
+    assert btn1 == 2u32
+    let tabs = poraui_tree_push_node(h, NODE_TABS, col, 0u32, 0x01000000u32, 501u32, 0.0, 0.0, 0.0, 0.0, empty)
+    let ta = str_bytes("alpha\0Alpha")
+    let tb = str_bytes("beta\0Beta")
+    assert poraui_tree_push_node(h, NODE_SELECT_OPTION, tabs, 0u32, 0u32, 0u32, 0.0, 0.0, 0.0, 0.0, ta.view_of()) > 0u32
+    assert poraui_tree_push_node(h, NODE_SELECT_OPTION, tabs, 0u32, 0u32, 0u32, 0.0, 0.0, 0.0, 0.0, tb.view_of()) > 0u32
+    assert poraui_tree_commit(h)
+    assert poraui_surface_step(h, 1000000u64, 0u32, 0u32, 0, 0, mut counts) == 1u32
+
+    // Select tab "beta" (index 1) first, then click Button 101 so Button 101 holds keyboard focus.
+    let af = [0.0f32; 64]
+    let au = [0u32; 96]
+    let na = poraui_surface_read_a11y(h, mut af, mut au)
+    assert na >= 3u32
+    // a11y[0] = Trigger button, a11y[1] = Alpha tab, a11y[2] = Beta tab
+    let bx = ((af[0u64] + af[2u64] * 0.5) * 16.0).to_i32()
+    let by = ((af[1u64] + af[3u64] * 0.5) * 16.0).to_i32()
+    let tbx = ((af[8u64] + af[10u64] * 0.5) * 16.0).to_i32()
+    let tby = ((af[9u64] + af[11u64] * 0.5) * 16.0).to_i32()
+    assert poraui_surface_step(h, 2000000u64, ui.engine.EV_MOVE, 0u32, tbx, tby, mut counts) == 1u32
+    assert poraui_surface_step(h, 3000000u64, ui.engine.EV_DOWN, 0u32, tbx, tby, mut counts) == 1u32
+    assert poraui_surface_step(h, 4000000u64, ui.engine.EV_UP, 0u32, tbx, tby, mut counts) == 1u32
+    assert poraui_surface_step(h, 5000000u64, ui.engine.EV_MOVE, 0u32, bx, by, mut counts) == 1u32
+    assert poraui_surface_step(h, 6000000u64, ui.engine.EV_DOWN, 0u32, bx, by, mut counts) == 1u32
+    assert poraui_surface_step(h, 7000000u64, ui.engine.EV_UP, 0u32, bx, by, mut counts) == 1u32
+    let _ = poraui_surface_drain_actions(h, mut act_u, mut act_p)
+
+    // Re-commit with a new Text sibling inserted BEFORE Button 101 (shifting its node_id 2 -> 3)
+    // AND a new "intro" tab prepended before "alpha"/"beta" (shifting "beta" index 1 -> 2).
+    assert poraui_tree_begin(h)
+    let col2 = poraui_tree_push_node(h, NODE_COL, 0u32, 1u32, 0u32, 0u32, 12.0, 16.0, 0.0, 0.0, empty)
+    let banner = str_bytes("Inserted banner")
+    assert poraui_tree_push_node(h, NODE_TEXT, col2, 0u32, 0u32, 0u32, 0.0, 0.0, 0.0, 0.0, banner.view_of()) == 2u32
+    let btn2 = poraui_tree_push_node(h, NODE_BUTTON, col2, 0u32, 0x0100u32, 101u32, 0.0, 0.0, 0.0, 0.0, b_txt.view_of())
+    assert btn2 == 3u32
+    let tabs2 = poraui_tree_push_node(h, NODE_TABS, col2, 0u32, 0x01000000u32, 501u32, 0.0, 0.0, 0.0, 0.0, empty)
+    let ti = str_bytes("intro\0Intro")
+    assert poraui_tree_push_node(h, NODE_SELECT_OPTION, tabs2, 0u32, 0u32, 0u32, 0.0, 0.0, 0.0, 0.0, ti.view_of()) > 0u32
+    assert poraui_tree_push_node(h, NODE_SELECT_OPTION, tabs2, 0u32, 0u32, 0u32, 0.0, 0.0, 0.0, 0.0, ta.view_of()) > 0u32
+    assert poraui_tree_push_node(h, NODE_SELECT_OPTION, tabs2, 0u32, 0u32, 0u32, 0.0, 0.0, 0.0, 0.0, tb.view_of()) > 0u32
+    assert poraui_tree_commit(h)
+    assert poraui_surface_step(h, 8000000u64, 0u32, 0u32, 0, 0, mut counts) == 1u32
+
+    // Keyboard Enter MUST still activate Button 101 (focus survived sibling insertion via stable key)!
+    assert poraui_surface_step(h, 9000000u64, ui.engine.EV_KEY, 0u32, 13, 0, mut counts) == 1u32
+    assert poraui_surface_drain_actions(h, mut act_u, mut act_p) == 1u32
+    assert act_u[0u64] == btn2 && act_u[1u64] == 101u32 && act_u[2u64] == ACTION_BUTTON_PRESS
+
+    // Uncontrolled Tabs active state MUST have followed key "beta" to index 2!
+    let .Some(st) = std.hot.try_box_take<SurfaceState>(h) else { assert false; return }
+    assert st.model.dyn_tabs.len() == 1u64
+    assert st.model.dyn_tabs[0u64].active == 2u64
+    assert st.model.dyn_tabs[0u64].keys[2u64] == "beta"
+    std.hot.box_put<SurfaceState>(h, move st)
+
+    assert poraui_surface_close(h)
+}
+
+test "Duplicate option keys in Select and Tabs stay synced with Collection deduplication" {
+    let h = poraui_surface_open(520.0, 360.0, SCENE_DYNAMIC, 0u32, 0u32)
+    assert h != 0u64
+    let empty: [u8; 0] = []
+    let counts = [0u32; 14]
+
+    assert poraui_tree_begin(h)
+    let stage = poraui_tree_push_node(h, NODE_STACK, 0u32, 3u32, 0u32, 0u32, 0.0, 0.0, 0.0, 0.0, empty)
+    let sel_lbl = str_bytes("Target")
+    let sel = poraui_tree_push_node(h, NODE_SELECT, stage, 1u32, 4u32, 303u32, 240.0, 36.0, 16.0, 20.0, sel_lbl.view_of())
+    let o1 = str_bytes("dup\0First Dup")
+    let o2 = str_bytes("dup\0Second Dup")
+    let o3 = str_bytes("real\0Real Target")
+    assert poraui_tree_push_node(h, NODE_SELECT_OPTION, sel, 1u32, 0u32, 0u32, 0.0, 0.0, 0.0, 0.0, o1.view_of()) > 0u32
+    assert poraui_tree_push_node(h, NODE_SELECT_OPTION, sel, 0u32, 0u32, 0u32, 0.0, 0.0, 0.0, 0.0, o2.view_of()) > 0u32
+    assert poraui_tree_push_node(h, NODE_SELECT_OPTION, sel, 0u32, 0u32, 0u32, 0.0, 0.0, 0.0, 0.0, o3.view_of()) > 0u32
+    assert poraui_tree_commit(h)
+    assert poraui_surface_step(h, 1000000u64, 0u32, 0u32, 0, 0, mut counts) == 1u32
+
+    // Verify picker keys deduplicated to ["dup", "real"] in sync with Collection.total() == 2!
+    let .Some(st) = std.hot.try_box_take<SurfaceState>(h) else { assert false; return }
+    assert st.model.dyn_pickers.len() == 1u64
+    assert st.model.dyn_pickers[0u64].keys.len() == 2u64
+    assert st.model.dyn_pickers[0u64].keys[0u64] == "dup"
+    assert st.model.dyn_pickers[0u64].keys[1u64] == "real"
+    assert st.model.dyn_pickers[0u64].state.data.total() == 2u64
+    std.hot.box_put<SurfaceState>(h, move st)
+
+    // Open Select via trigger click, tick popup layout, then click "Real Target" (index 1 -> key "real")!
+    let af = [0.0f32; 32]
+    let au = [0u32; 48]
+    assert poraui_surface_read_a11y(h, mut af, mut au) >= 1u32
+    let sx = ((af[0u64] + af[2u64] * 0.5) * 16.0).to_i32()
+    let sy = ((af[1u64] + af[3u64] * 0.5) * 16.0).to_i32()
+    assert poraui_surface_step(h, 2000000u64, ui.engine.EV_MOVE, 0u32, sx, sy, mut counts) == 1u32
+    assert poraui_surface_step(h, 3000000u64, ui.engine.EV_DOWN, 0u32, sx, sy, mut counts) == 1u32
+    assert poraui_surface_step(h, 4000000u64, ui.engine.EV_UP, 0u32, sx, sy, mut counts) == 1u32
+    assert poraui_surface_step(h, 200000000u64, 0u32, 0u32, 0, 0, mut counts) == 1u32
+
+    // Find "Real Target" run ("Real Target" has len 11 and starts with 'R'=82, 'e'=101, 'a'=97, 'l'=108)
+    let rf = [0.0f32; 352]
+    let ru = [0u32; 128]
+    let tb = [0u8; 512]
+    let nr = poraui_surface_read_runs(h, mut rf, mut ru)
+    let nt = poraui_surface_read_text(h, mut tb)
+    assert nr >= 2u32 && nt > 0u32
+    let found = false
+    let rx: i32 = 0
+    let ry: i32 = 0
+    let ri: u64 = 0u64
+    while ri < nr.to_u64() {
+        let uo = ri * RUN_STRIDE_U32
+        let off = ru[uo + 0u64].to_u64()
+        let rlen = ru[uo + 1u64].to_u64()
+        if rlen == 11u64 && off + 4u64 <= nt.to_u64()
+            && tb[off + 0u64] == 82u8 && tb[off + 1u64] == 101u8
+            && tb[off + 2u64] == 97u8 && tb[off + 3u64] == 108u8
+        {
+            let fo = ri * RUN_STRIDE_F32
+            rx = ((rf[fo + 0u64] + rf[fo + 2u64] * 0.5) * 16.0).to_i32()
+            ry = ((rf[fo + 1u64] + rf[fo + 3u64] * 0.5) * 16.0).to_i32()
+            found = true
+            break
+        }
+        ri += 1u64
+    }
+    assert found
+    assert poraui_surface_step(h, 210000000u64, ui.engine.EV_MOVE, 0u32, rx, ry, mut counts) == 1u32
+    assert poraui_surface_step(h, 215000000u64, ui.engine.EV_DOWN, 0u32, rx, ry, mut counts) == 1u32
+    assert poraui_surface_step(h, 220000000u64, ui.engine.EV_UP, 0u32, rx, ry, mut counts) == 1u32
+
+    let act_u = [0u32; 12]
+    let act_p = [0u8; 64]
+    let drained = poraui_surface_drain_actions(h, mut act_u, mut act_p)
+    assert drained >= 1u32
+    assert act_u[1u64] == 303u32 && act_u[2u64] == ACTION_SELECT_CHANGE && act_u[5u64] == 1u32
+    let poff = act_u[3u64].to_u64()
+    let plen = act_u[4u64].to_u64()
+    assert plen == 4u64
+    assert act_p[poff + 0u64] == 114u8 // 'r'
+    assert act_p[poff + 1u64] == 101u8 // 'e'
+    assert act_p[poff + 2u64] == 97u8  // 'a'
+    assert act_p[poff + 3u64] == 108u8 // 'l'
 
     assert poraui_surface_close(h)
 }

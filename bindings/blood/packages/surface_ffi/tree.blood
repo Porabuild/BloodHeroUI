@@ -646,6 +646,23 @@ priv fn vec_contains_u64(xs: Vec<u64>, target: u64) -> bool {
     false
 }
 
+priv fn find_str_idx(xs: Vec<str>, target: str) -> Option<u64> {
+    let i: u64 = 0u64
+    while i < xs.len() {
+        if xs[i] == target { return .Some(i) }
+        i += 1u64
+    }
+    .None
+}
+
+priv fn vec_contains_str(xs: Vec<str>, target: str) -> bool {
+    find_str_idx(xs, target) is .Some(_)
+}
+
+priv fn widget_key(prefix: str, node_id: u32, action_id: u32) -> str {
+    if action_id != 0u32 { "${prefix}-a${action_id}" } else { "${prefix}-n${node_id}" }
+}
+
 priv fn is_chart_node_kind(kind: u32) -> bool {
     kind == NODE_BAR_CHART
         || kind == NODE_LINE_CHART
@@ -694,14 +711,16 @@ priv fn reconcile_tree_state(mut m: Model) {
                     let (k, lbl, has_sep) = split_pair(cn.text, 0u8)
                     let item_key = if has_sep { k } else { cn.text.clone() }
                     let item_label = if has_sep { lbl } else { cn.text.clone() }
-                    let disabled = (cn.flags & 2u32) != 0u32
-                    let dis_bit = if disabled { "1" } else { "0" }
-                    keys.push(item_key.clone())
-                    items.push(poraui.Item { key: item_key.clone(), label: item_label.clone(), disabled })
-                    if (cn.flags & 1u32) != 0u32 {
-                        selected_keys.push(item_key.clone())
+                    if !vec_contains_str(keys, item_key) {
+                        let disabled = (cn.flags & 2u32) != 0u32
+                        let dis_bit = if disabled { "1" } else { "0" }
+                        keys.push(item_key.clone())
+                        items.push(poraui.Item { key: item_key.clone(), label: item_label.clone(), disabled })
+                        if (cn.flags & 1u32) != 0u32 {
+                            selected_keys.push(item_key.clone())
+                        }
+                        sig = "${sig}${item_key.len()}:${item_key};${item_label.len()}:${item_label};${dis_bit};"
                     }
-                    sig = "${sig}${item_key.len()}:${item_key};${item_label.len()}:${item_label};${dis_bit};"
                 }
                 c = cn.next_sibling
             }
@@ -730,7 +749,7 @@ priv fn reconcile_tree_state(mut m: Model) {
                 m.dyn_pickers.push(DynPickerSlot { slot_key: pkey, signature: sig, keys: move keys, state: move st })
             }
         } else if is_chart_node_kind(n.kind) {
-            let slot_id = if n.kind == NODE_SPARKLINE { (i + 1u64).to_u32() } else { n.aux_b }
+            let slot_id = if n.kind == NODE_SPARKLINE && n.aux_b == 0u32 { (i + 1u64).to_u32() } else { n.aux_b }
             let ckey = make_slot_key(n.kind, slot_id)
             seen_charts.push(ckey)
             let (title, cats_raw, has_cats) = split_pair(n.text, 0u8)
@@ -839,9 +858,11 @@ priv fn reconcile_tree_state(mut m: Model) {
                     let (k, lbl, has_sep) = split_pair(cn.text, 0u8)
                     let item_key = if has_sep { k } else { cn.text.clone() }
                     let item_label = if has_sep { lbl } else { cn.text.clone() }
-                    let disabled = (cn.flags & 2u32) != 0u32
-                    keys.push(item_key.clone())
-                    items.push(poraui.Item { key: move item_key, label: move item_label, disabled })
+                    if !vec_contains_str(keys, item_key) {
+                        let disabled = (cn.flags & 2u32) != 0u32
+                        keys.push(item_key.clone())
+                        items.push(poraui.Item { key: move item_key, label: move item_label, disabled })
+                    }
                 }
                 c = cn.next_sibling
             }
@@ -852,10 +873,20 @@ priv fn reconcile_tree_state(mut m: Model) {
             let init_active = std.num.min((n.aux_a & 0xffffu32).to_u64(), items.len() - 1u64)
             let controlled = (n.flags & 4u32) != 0u32
             if find_tabs_idx(m.dyn_tabs, n.aux_b) is .Some(t_idx) {
-                let clamped = std.num.min(m.dyn_tabs[t_idx].active, items.len() - 1u64)
+                let prev_active = m.dyn_tabs[t_idx].active
+                let preserved = if prev_active < m.dyn_tabs[t_idx].keys.len() {
+                    let prev_key = m.dyn_tabs[t_idx].keys[prev_active]
+                    if find_str_idx(keys, prev_key) is .Some(found_idx) {
+                        found_idx
+                    } else {
+                        std.num.min(prev_active, items.len() - 1u64)
+                    }
+                } else {
+                    std.num.min(prev_active, items.len() - 1u64)
+                }
                 m.dyn_tabs[t_idx].items = move items
                 m.dyn_tabs[t_idx].keys = move keys
-                m.dyn_tabs[t_idx].active = if controlled { init_active } else { clamped }
+                m.dyn_tabs[t_idx].active = if controlled { init_active } else { preserved }
             } else {
                 m.dyn_tabs.push(DynTabsSlot {
                     action_id: n.aux_b,
@@ -1026,6 +1057,7 @@ priv fn reconcile_tree_state(mut m: Model) {
             let mode: poraui.core.SelectionMode = if multi { .Multiple } else { .Single }
             let columns: Vec<poraui.TableColumn> = []
             let items: Vec<poraui.Item> = []
+            let seen_row_keys: Vec<str> = []
             let selected_keys: Vec<str> = []
             let sig = if multi { "M;" } else { "S;" }
             let c = n.first_child
@@ -1039,29 +1071,32 @@ priv fn reconcile_tree_state(mut m: Model) {
                     columns.push(poraui.TableColumn { title: cn.text.clone(), width: col_w, sortable })
                 } else if cn.kind == NODE_TABLE_ROW {
                     let (row_key, cells_raw, has_cells) = split_pair(cn.text, 0u8)
-                    let parts: Vec<str> = if has_cells { split_parts(cells_raw, 9u8) } else { [row_key.clone()] }
-                    let lead = if !parts.is_empty() { parts[0u64].clone() } else { row_key.clone() }
-                    let extra: Vec<str> = []
-                    let k: u64 = 1u64
-                    while k < parts.len() {
-                        extra.push(parts[k].clone())
-                        k += 1u64
+                    if !vec_contains_str(seen_row_keys, row_key) {
+                        seen_row_keys.push(row_key.clone())
+                        let parts: Vec<str> = if has_cells { split_parts(cells_raw, 9u8) } else { [row_key.clone()] }
+                        let lead = if !parts.is_empty() { parts[0u64].clone() } else { row_key.clone() }
+                        let extra: Vec<str> = []
+                        let k: u64 = 1u64
+                        while k < parts.len() {
+                            extra.push(parts[k].clone())
+                            k += 1u64
+                        }
+                        let sel = (cn.flags & 1u32) != 0u32
+                        let disabled = (cn.flags & 2u32) != 0u32
+                        let danger = (cn.flags & 4u32) != 0u32
+                        let status: Option<poraui.core.Color> = if cn.aux_a == 0xffu32 { .None } else { .Some(semantic_color_from_u32(cn.aux_a)) }
+                        if sel { selected_keys.push(row_key.clone()) }
+                        let non_sel_flags = cn.flags & 6u32
+                        sig = "${sig}R:${row_key.len()}:${row_key}:${cells_raw.len()}:${cells_raw}:${non_sel_flags}:${cn.aux_a};"
+                        items.push(poraui.Item {
+                            key: move row_key,
+                            label: move lead,
+                            cells: move extra,
+                            status,
+                            disabled,
+                            danger,
+                        })
                     }
-                    let sel = (cn.flags & 1u32) != 0u32
-                    let disabled = (cn.flags & 2u32) != 0u32
-                    let danger = (cn.flags & 4u32) != 0u32
-                    let status: Option<poraui.core.Color> = if cn.aux_a == 0xffu32 { .None } else { .Some(semantic_color_from_u32(cn.aux_a)) }
-                    if sel { selected_keys.push(row_key.clone()) }
-                    let non_sel_flags = cn.flags & 6u32
-                    sig = "${sig}R:${row_key.len()}:${row_key}:${cells_raw.len()}:${cells_raw}:${non_sel_flags}:${cn.aux_a};"
-                    items.push(poraui.Item {
-                        key: move row_key,
-                        label: move lead,
-                        cells: move extra,
-                        status,
-                        disabled,
-                        danger,
-                    })
                 }
                 c = cn.next_sibling
             }
@@ -1255,7 +1290,7 @@ priv fn draw_tree_node(s: Model, mut v: ui.View<Msg>, node_id: u32, depth: u32) 
                 full_width: (n.flags & 4u32) != 0u32
             }
             let aid = n.aux_b
-            poraui.button(mut v, "dyn-btn-${node_id}-${aid}", n.text, t, spec, .DynButton { node_id, action_id: aid })
+            poraui.button(mut v, widget_key("dyn-btn", node_id, aid), n.text, t, spec, .DynButton { node_id, action_id: aid })
         }
         5u32 => {
             // NODE_SELECT
@@ -1263,7 +1298,7 @@ priv fn draw_tree_node(s: Model, mut v: ui.View<Msg>, node_id: u32, depth: u32) 
             let pkey = make_slot_key(NODE_SELECT, aid)
             if find_picker_idx(s.dyn_pickers, pkey) is .Some(p_idx) {
                 let spec = picker_spec_from_node(n)
-                poraui.select(mut v, "dyn-sel-${node_id}-${aid}", n.text, s.dyn_pickers[p_idx].state, t, spec) { move e =>
+                poraui.select(mut v, widget_key("dyn-sel", node_id, aid), n.text, s.dyn_pickers[p_idx].state, t, spec) { move e =>
                     .DynPick { node_id, node_kind: NODE_SELECT, action_id: aid, event: move e }
                 }
             }
@@ -1276,7 +1311,7 @@ priv fn draw_tree_node(s: Model, mut v: ui.View<Msg>, node_id: u32, depth: u32) 
                 let cw = clamp_pos_f32(n.f0, std.f32.max(220.0, v.width() - 32.0))
                 let ch = clamp_pos_f32(n.f1, 200.0)
                 let spec = poraui.Chart { width: cw, height: ch, ground: .Some(t.background) }
-                poraui.bar_chart(mut v, "dyn-chart-${node_id}-${aid}", s.dyn_charts[c_idx].title, s.dyn_charts[c_idx].data, s.dyn_charts[c_idx].state, t, spec) { event =>
+                poraui.bar_chart(mut v, widget_key("dyn-chart", node_id, aid), s.dyn_charts[c_idx].title, s.dyn_charts[c_idx].data, s.dyn_charts[c_idx].state, t, spec) { event =>
                     .DynChart { node_id, node_kind: NODE_BAR_CHART, action_id: aid, event }
                 }
             }
@@ -1287,14 +1322,14 @@ priv fn draw_tree_node(s: Model, mut v: ui.View<Msg>, node_id: u32, depth: u32) 
             let skey = make_slot_key(NODE_SWITCH, aid)
             let checked = if find_switch_idx(s.dyn_switches, skey) is .Some(sw_idx) { s.dyn_switches[sw_idx].checked } else { (n.flags & 1u32) != 0u32 }
             let spec = poraui.Choice { disabled: (n.flags & 2u32) != 0u32 }
-            poraui.switch(mut v, "dyn-sw-${node_id}-${aid}", n.text, checked, t, spec, .DynSwitch { node_id, node_kind: NODE_SWITCH, action_id: aid })
+            poraui.switch(mut v, widget_key("dyn-sw", node_id, aid), n.text, checked, t, spec, .DynSwitch { node_id, node_kind: NODE_SWITCH, action_id: aid })
         }
         10u32 => {
             // NODE_NATIVE_SLOT
             let slot_id = n.aux_b
             let w = sizing_from_spec(n.f0, (n.flags & 1u32) != 0u32)
             let h = sizing_from_spec(n.f1, (n.flags & 2u32) != 0u32)
-            v.surface("dyn-slot-${node_id}-${slot_id}", slot_id, w, h)
+            v.surface(widget_key("dyn-slot", node_id, slot_id), slot_id, w, h)
         }
         11u32 => {
             // NODE_TEXT / Heading
@@ -1321,7 +1356,7 @@ priv fn draw_tree_node(s: Model, mut v: ui.View<Msg>, node_id: u32, depth: u32) 
         14u32 => {
             // NODE_LINK
             let aid = n.aux_b
-            poraui.link(mut v, "dyn-link-${node_id}-${aid}", n.text, semantic_color_from_u32(n.aux_a), (n.flags & 1u32) != 0u32, t, .DynButton { node_id, action_id: aid })
+            poraui.link(mut v, widget_key("dyn-link", node_id, aid), n.text, semantic_color_from_u32(n.aux_a), (n.flags & 1u32) != 0u32, t, .DynButton { node_id, action_id: aid })
         }
         15u32 => {
             // NODE_TOGGLE_BUTTON
@@ -1333,7 +1368,7 @@ priv fn draw_tree_node(s: Model, mut v: ui.View<Msg>, node_id: u32, depth: u32) 
                 size: control_size_from_u32((n.aux_a >> 8u32) & 0xffu32)
                 disabled: (n.flags & 2u32) != 0u32
             }
-            poraui.toggle_button(mut v, "dyn-tbtn-${node_id}-${aid}", n.text, selected, t, spec, .DynSwitch { node_id, node_kind: NODE_TOGGLE_BUTTON, action_id: aid })
+            poraui.toggle_button(mut v, widget_key("dyn-tbtn", node_id, aid), n.text, selected, t, spec, .DynSwitch { node_id, node_kind: NODE_TOGGLE_BUTTON, action_id: aid })
         }
         16u32 => {
             // NODE_TABS
@@ -1346,7 +1381,7 @@ priv fn draw_tree_node(s: Model, mut v: ui.View<Msg>, node_id: u32, depth: u32) 
                     disabled: (n.flags & 2u32) != 0u32
                     item_width: clamp_nonneg_f32(n.f0)
                 }
-                poraui.tabs(mut v, "dyn-tabs-${node_id}-${aid}", s.dyn_tabs[t_idx].items.view_of(), s.dyn_tabs[t_idx].active, t, spec) { nav =>
+                poraui.tabs(mut v, widget_key("dyn-tabs", node_id, aid), s.dyn_tabs[t_idx].items.view_of(), s.dyn_tabs[t_idx].active, t, spec) { nav =>
                     .DynTab { node_id, action_id: aid, nav }
                 }
             }
@@ -1363,7 +1398,7 @@ priv fn draw_tree_node(s: Model, mut v: ui.View<Msg>, node_id: u32, depth: u32) 
                 plain: (n.flags & 4u32) != 0u32
             }
             let fc = n.first_child
-            poraui.disclosure(mut v, "dyn-disc-${node_id}-${aid}", n.text, expanded, t, spec, .DynDisclosure { node_id, action_id: aid }) { mut v =>
+            poraui.disclosure(mut v, widget_key("dyn-disc", node_id, aid), n.text, expanded, t, spec, .DynDisclosure { node_id, action_id: aid }) { mut v =>
                 draw_tree_children(s, mut v, fc, depth + 1u32)
             }
         }
@@ -1378,7 +1413,7 @@ priv fn draw_tree_node(s: Model, mut v: ui.View<Msg>, node_id: u32, depth: u32) 
                 disabled: (n.flags & 2u32) != 0u32
                 invalid: (n.flags & 8u32) != 0u32
             }
-            poraui.checkbox(mut v, "dyn-chk-${node_id}-${aid}", n.text, checked, t, spec, .DynSwitch { node_id, node_kind: NODE_CHECKBOX, action_id: aid })
+            poraui.checkbox(mut v, widget_key("dyn-chk", node_id, aid), n.text, checked, t, spec, .DynSwitch { node_id, node_kind: NODE_CHECKBOX, action_id: aid })
         }
         19u32 => {
             // NODE_INPUT
@@ -1390,7 +1425,7 @@ priv fn draw_tree_node(s: Model, mut v: ui.View<Msg>, node_id: u32, depth: u32) 
                     disabled: (n.flags & 1u32) != 0u32
                     invalid: (n.flags & 2u32) != 0u32
                 }
-                poraui.input(mut v, "dyn-in-${node_id}-${aid}", s.dyn_inputs[in_idx].hint, s.dyn_inputs[in_idx].value, t, spec) { move raw =>
+                poraui.input(mut v, widget_key("dyn-in", node_id, aid), s.dyn_inputs[in_idx].hint, s.dyn_inputs[in_idx].value, t, spec) { move raw =>
                     .DynInput { node_id, action_id: aid, value: move raw }
                 }
             }
@@ -1405,7 +1440,7 @@ priv fn draw_tree_node(s: Model, mut v: ui.View<Msg>, node_id: u32, depth: u32) 
             let stp = clamp_nonneg_f32(n.f3)
             let w = if n.aux_a == 0u32 { 256.0 } else { clamp_pos_f32(n.aux_a.to_f32(), 256.0) }
             let spec = poraui.Slider { min: lo, max: hi, step: stp, width: w }
-            poraui.slider(mut v, "dyn-sld-${node_id}-${aid}", n.text, cur_val, t, spec) { val =>
+            poraui.slider(mut v, widget_key("dyn-sld", node_id, aid), n.text, cur_val, t, spec) { val =>
                 .DynSlider { node_id, action_id: aid, value: val }
             }
         }
@@ -1460,7 +1495,7 @@ priv fn draw_tree_node(s: Model, mut v: ui.View<Msg>, node_id: u32, depth: u32) 
             } else {
                 .None
             }
-            poraui.alert(mut v, "dyn-alert-${node_id}", t, spec, move dismiss_msg)
+            poraui.alert(mut v, widget_key("dyn-alert", node_id, n.aux_b), t, spec, move dismiss_msg)
         }
         25u32 => {
             // NODE_AVATAR
@@ -1494,7 +1529,7 @@ priv fn draw_tree_node(s: Model, mut v: ui.View<Msg>, node_id: u32, depth: u32) 
             let pkey = make_slot_key(NODE_DROPDOWN, aid)
             if find_picker_idx(s.dyn_pickers, pkey) is .Some(p_idx) {
                 let spec = picker_spec_from_node(n)
-                poraui.dropdown(mut v, "dyn-dd-${node_id}-${aid}", n.text, s.dyn_pickers[p_idx].state, t, spec) { move e =>
+                poraui.dropdown(mut v, widget_key("dyn-dd", node_id, aid), n.text, s.dyn_pickers[p_idx].state, t, spec) { move e =>
                     .DynPick { node_id, node_kind: NODE_DROPDOWN, action_id: aid, event: move e }
                 }
             }
@@ -1512,7 +1547,7 @@ priv fn draw_tree_node(s: Model, mut v: ui.View<Msg>, node_id: u32, depth: u32) 
                 dismiss_outside: (n.flags & 2u32) != 0u32
             }
             let fc = n.first_child
-            poraui.modal(mut v, "dyn-modal-${node_id}-${aid}", n.text, t, spec, .DynDismiss { node_id, action_id: aid }) { mut v =>
+            poraui.modal(mut v, widget_key("dyn-modal", node_id, aid), n.text, t, spec, .DynDismiss { node_id, action_id: aid }) { mut v =>
                 draw_tree_children(s, mut v, fc, depth + 1u32)
             }
         }
@@ -1521,7 +1556,7 @@ priv fn draw_tree_node(s: Model, mut v: ui.View<Msg>, node_id: u32, depth: u32) 
             let aid = n.aux_b
             let (title, detail, _) = split_pair(n.text, 0u8)
             let notice = poraui.Toast {
-                key: "dyn-toast-${node_id}-${aid}"
+                key: widget_key("dyn-toast", node_id, aid)
                 title: move title
                 detail: move detail
                 color: semantic_color_from_u32(n.aux_a)
@@ -1536,7 +1571,7 @@ priv fn draw_tree_node(s: Model, mut v: ui.View<Msg>, node_id: u32, depth: u32) 
                 let cw = clamp_pos_f32(n.f0, std.f32.max(220.0, v.width() - 32.0))
                 let ch = clamp_pos_f32(n.f1, 200.0)
                 let spec = poraui.Chart { width: cw, height: ch, ground: .Some(t.background) }
-                poraui.line_chart(mut v, "dyn-lchart-${node_id}-${aid}", s.dyn_charts[c_idx].title, s.dyn_charts[c_idx].data, s.dyn_charts[c_idx].state, t, spec) { event =>
+                poraui.line_chart(mut v, widget_key("dyn-lchart", node_id, aid), s.dyn_charts[c_idx].title, s.dyn_charts[c_idx].data, s.dyn_charts[c_idx].state, t, spec) { event =>
                     .DynChart { node_id, node_kind: NODE_LINE_CHART, action_id: aid, event }
                 }
             }
@@ -1549,7 +1584,7 @@ priv fn draw_tree_node(s: Model, mut v: ui.View<Msg>, node_id: u32, depth: u32) 
                 let cw = clamp_pos_f32(n.f0, std.f32.max(220.0, v.width() - 32.0))
                 let ch = clamp_pos_f32(n.f1, 200.0)
                 let spec = poraui.Chart { width: cw, height: ch, ground: .Some(t.background) }
-                poraui.area_chart(mut v, "dyn-achart-${node_id}-${aid}", s.dyn_charts[c_idx].title, s.dyn_charts[c_idx].data, s.dyn_charts[c_idx].state, t, spec) { event =>
+                poraui.area_chart(mut v, widget_key("dyn-achart", node_id, aid), s.dyn_charts[c_idx].title, s.dyn_charts[c_idx].data, s.dyn_charts[c_idx].state, t, spec) { event =>
                     .DynChart { node_id, node_kind: NODE_AREA_CHART, action_id: aid, event }
                 }
             }
@@ -1569,14 +1604,15 @@ priv fn draw_tree_node(s: Model, mut v: ui.View<Msg>, node_id: u32, depth: u32) 
                     labels: (n.flags & 1u32) != 0u32
                     legend: (n.flags & 2u32) == 0u32
                 }
-                poraui.donut_chart(mut v, "dyn-dchart-${node_id}-${aid}", s.dyn_charts[c_idx].title, s.dyn_charts[c_idx].data, s.dyn_charts[c_idx].state, t, spec) { event =>
+                poraui.donut_chart(mut v, widget_key("dyn-dchart", node_id, aid), s.dyn_charts[c_idx].title, s.dyn_charts[c_idx].data, s.dyn_charts[c_idx].state, t, spec) { event =>
                     .DynChart { node_id, node_kind: NODE_DONUT_CHART, action_id: aid, event }
                 }
             }
         }
         36u32 => {
             // NODE_SPARKLINE
-            let ckey = make_slot_key(NODE_SPARKLINE, node_id)
+            let slot_id = if n.aux_b != 0u32 { n.aux_b } else { node_id }
+            let ckey = make_slot_key(NODE_SPARKLINE, slot_id)
             if find_chart_idx(s.dyn_charts, ckey) is .Some(c_idx) {
                 let col_opt: Option<poraui.core.Color> = if n.aux_a == 0xffu32 { .None } else { .Some(semantic_color_from_u32(n.aux_a)) }
                 let spec = poraui.Sparkline {
@@ -1585,7 +1621,7 @@ priv fn draw_tree_node(s: Model, mut v: ui.View<Msg>, node_id: u32, depth: u32) 
                     stretch: (n.flags & 1u32) != 0u32
                     color: col_opt
                 }
-                poraui.sparkline(mut v, "dyn-spark-${node_id}", n.text, s.dyn_charts[c_idx].data, t, spec)
+                poraui.sparkline(mut v, widget_key("dyn-spark", node_id, n.aux_b), n.text, s.dyn_charts[c_idx].data, t, spec)
             }
         }
         37u32 => {
@@ -1597,7 +1633,7 @@ priv fn draw_tree_node(s: Model, mut v: ui.View<Msg>, node_id: u32, depth: u32) 
             let aid = n.aux_b
             let ckey = make_slot_key(NODE_COLOR_SWATCH_PICKER, aid)
             if find_color_idx(s.dyn_colors, ckey) is .Some(col_idx) {
-                poraui.color_swatch_picker(mut v, "dyn-cswp-${node_id}-${aid}", s.dyn_colors[col_idx].palette.view_of(), s.dyn_colors[col_idx].state.value, t) { move e =>
+                poraui.color_swatch_picker(mut v, widget_key("dyn-cswp", node_id, aid), s.dyn_colors[col_idx].palette.view_of(), s.dyn_colors[col_idx].state.value, t) { move e =>
                     .DynColor { node_id, node_kind: NODE_COLOR_SWATCH_PICKER, action_id: aid, event: move e }
                 }
             }
@@ -1612,7 +1648,7 @@ priv fn draw_tree_node(s: Model, mut v: ui.View<Msg>, node_id: u32, depth: u32) 
                     height: clamp_pos_f32(n.f1, 160.0)
                     disabled: (n.flags & 1u32) != 0u32
                 }
-                poraui.color_area(mut v, "dyn-carea-${node_id}-${aid}", s.dyn_colors[col_idx].state.value, t, spec) { value =>
+                poraui.color_area(mut v, widget_key("dyn-carea", node_id, aid), s.dyn_colors[col_idx].state.value, t, spec) { value =>
                     .DynColorVal { node_id, node_kind: NODE_COLOR_AREA, action_id: aid, value }
                 }
             }
@@ -1630,7 +1666,7 @@ priv fn draw_tree_node(s: Model, mut v: ui.View<Msg>, node_id: u32, depth: u32) 
                     show_label: (n.flags & 2u32) != 0u32
                     disabled: (n.flags & 1u32) != 0u32
                 }
-                poraui.color_slider(mut v, "dyn-csld-${node_id}-${aid}", lbl, s.dyn_colors[col_idx].state.value, t, spec) { value =>
+                poraui.color_slider(mut v, widget_key("dyn-csld", node_id, aid), lbl, s.dyn_colors[col_idx].state.value, t, spec) { value =>
                     .DynColorVal { node_id, node_kind: NODE_COLOR_SLIDER, action_id: aid, value }
                 }
             }
@@ -1647,7 +1683,7 @@ priv fn draw_tree_node(s: Model, mut v: ui.View<Msg>, node_id: u32, depth: u32) 
                     disabled: (n.flags & 1u32) != 0u32
                     invalid: (n.flags & 2u32) != 0u32
                 }
-                poraui.color_field(mut v, "dyn-cfld-${node_id}-${aid}", lbl, s.dyn_colors[col_idx].state, t, spec) { move e =>
+                poraui.color_field(mut v, widget_key("dyn-cfld", node_id, aid), lbl, s.dyn_colors[col_idx].state, t, spec) { move e =>
                     .DynColor { node_id, node_kind: NODE_COLOR_FIELD, action_id: aid, event: move e }
                 }
             }
@@ -1673,7 +1709,7 @@ priv fn draw_tree_node(s: Model, mut v: ui.View<Msg>, node_id: u32, depth: u32) 
                         disabled: (n.flags & 4u32) != 0u32
                     }
                 }
-                poraui.color_picker(mut v, "dyn-cpick-${node_id}-${aid}", lbl, s.dyn_colors[col_idx].state, t, spec) { move e =>
+                poraui.color_picker(mut v, widget_key("dyn-cpick", node_id, aid), lbl, s.dyn_colors[col_idx].state, t, spec) { move e =>
                     .DynColor { node_id, node_kind: NODE_COLOR_PICKER, action_id: aid, event: move e }
                 }
             }
@@ -1688,7 +1724,7 @@ priv fn draw_tree_node(s: Model, mut v: ui.View<Msg>, node_id: u32, depth: u32) 
                     disabled: (n.flags & 1u32) != 0u32
                     fixed_weeks: (n.flags & 2u32) != 0u32
                 }
-                poraui.calendar(mut v, "dyn-cal-${node_id}-${aid}", s.dyn_dates[d_idx].state.nav, .Some(s.dyn_dates[d_idx].state.start.value), t, spec) { e =>
+                poraui.calendar(mut v, widget_key("dyn-cal", node_id, aid), s.dyn_dates[d_idx].state.nav, .Some(s.dyn_dates[d_idx].state.start.value), t, spec) { e =>
                     .DynCalendar { node_id, node_kind: NODE_CALENDAR, action_id: aid, event: e }
                 }
             }
@@ -1703,7 +1739,7 @@ priv fn draw_tree_node(s: Model, mut v: ui.View<Msg>, node_id: u32, depth: u32) 
                     disabled: (n.flags & 1u32) != 0u32
                     fixed_weeks: (n.flags & 2u32) != 0u32
                 }
-                poraui.range_calendar(mut v, "dyn-rcal-${node_id}-${aid}", s.dyn_dates[d_idx].state.nav, s.dyn_dates[d_idx].state.range, t, spec) { e =>
+                poraui.range_calendar(mut v, widget_key("dyn-rcal", node_id, aid), s.dyn_dates[d_idx].state.nav, s.dyn_dates[d_idx].state.range, t, spec) { e =>
                     .DynCalendar { node_id, node_kind: NODE_RANGE_CALENDAR, action_id: aid, event: e }
                 }
             }
@@ -1719,7 +1755,7 @@ priv fn draw_tree_node(s: Model, mut v: ui.View<Msg>, node_id: u32, depth: u32) 
                     disabled: (n.flags & 1u32) != 0u32
                     invalid: (n.flags & 2u32) != 0u32
                 }
-                poraui.date_field(mut v, "dyn-dfld-${node_id}-${aid}", s.dyn_dates[d_idx].state.start, t, spec) { move e =>
+                poraui.date_field(mut v, widget_key("dyn-dfld", node_id, aid), s.dyn_dates[d_idx].state.start, t, spec) { move e =>
                     .DynDateSeg { node_id, node_kind: NODE_DATE_FIELD, action_id: aid, event: move e }
                 }
             }
@@ -1738,7 +1774,7 @@ priv fn draw_tree_node(s: Model, mut v: ui.View<Msg>, node_id: u32, depth: u32) 
                     disabled: (n.flags & 1u32) != 0u32
                     invalid: (n.flags & 2u32) != 0u32
                 }
-                poraui.time_field(mut v, "dyn-tfld-${node_id}-${aid}", s.dyn_times[ti_idx].state, display_mode, t, spec) { move e =>
+                poraui.time_field(mut v, widget_key("dyn-tfld", node_id, aid), s.dyn_times[ti_idx].state, display_mode, t, spec) { move e =>
                     .DynTimeSeg { node_id, action_id: aid, event: move e }
                 }
             }
@@ -1761,7 +1797,7 @@ priv fn draw_tree_node(s: Model, mut v: ui.View<Msg>, node_id: u32, depth: u32) 
                     anchor
                     calendar: poraui.Calendar { cell, disabled: (n.flags & 2u32) != 0u32 }
                 }
-                poraui.date_picker(mut v, "dyn-dpick-${node_id}-${aid}", s.dyn_dates[d_idx].state, t, spec) { move e =>
+                poraui.date_picker(mut v, widget_key("dyn-dpick", node_id, aid), s.dyn_dates[d_idx].state, t, spec) { move e =>
                     .DynDate { node_id, node_kind: NODE_DATE_PICKER, action_id: aid, event: move e }
                 }
             }
@@ -1784,7 +1820,7 @@ priv fn draw_tree_node(s: Model, mut v: ui.View<Msg>, node_id: u32, depth: u32) 
                     anchor
                     calendar: poraui.Calendar { cell, disabled: (n.flags & 2u32) != 0u32 }
                 }
-                poraui.date_range_picker(mut v, "dyn-drpick-${node_id}-${aid}", s.dyn_dates[d_idx].state, t, spec) { move e =>
+                poraui.date_range_picker(mut v, widget_key("dyn-drpick", node_id, aid), s.dyn_dates[d_idx].state, t, spec) { move e =>
                     .DynDate { node_id, node_kind: NODE_DATE_RANGE_PICKER, action_id: aid, event: move e }
                 }
             }
@@ -1802,7 +1838,7 @@ priv fn draw_tree_node(s: Model, mut v: ui.View<Msg>, node_id: u32, depth: u32) 
                     checkmarks: (n.flags & 2u32) != 0u32
                     disabled: (n.flags & 1u32) != 0u32
                 }
-                poraui.table(mut v, "dyn-tbl-${node_id}-${aid}", s.dyn_tables[tb_idx].collection, s.dyn_tables[tb_idx].columns.view_of(), t, spec) { e =>
+                poraui.table(mut v, widget_key("dyn-tbl", node_id, aid), s.dyn_tables[tb_idx].collection, s.dyn_tables[tb_idx].columns.view_of(), t, spec) { e =>
                     .DynTable { node_id, action_id: aid, event: e }
                 }
             }
