@@ -16,6 +16,11 @@ on:
 permissions:
   contents: read
 
+# A new push replaces the run of an older pull-request commit. Nothing else is cancelled.
+concurrency:
+  group: ci-${{ github.event_name == 'pull_request' && github.ref || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
   verify:
     name: ${{ matrix.label }}
@@ -32,20 +37,13 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ inputs.ref }}
-          fetch-depth: 0
           persist-credentials: false
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.13"
       - name: Install Linux headers and Mesa
         if: runner.os == 'Linux'
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y --no-install-recommends clang-19 lld-19 libwayland-dev \
-            libxcb1-dev libxcb-randr0-dev libxkbcommon-dev libharfbuzz-dev libfreetype-dev \
-            libfontconfig1-dev fonts-dejavu-core mesa-vulkan-drivers libvulkan1 vulkan-tools \
-            xvfb xauth xdotool libwayland-bin wayland-protocols dbus-x11 at-spi2-core \
-            python3-dbus gsettings-desktop-schemas
+        run: scripts/ci/apt.sh
       - name: Install verified Blood and wgpu-native builds outside the checkout
         env:
           RUNNER_ENVIRONMENT: ${{ runner.environment }}
@@ -60,13 +58,13 @@ jobs:
         run: python -m pip install --disable-pip-version-check -r scripts/ci/requirements.txt
       - name: Check packages, source, docs, guarded tests and release renders
         if: runner.os != 'Windows'
-        run: python scripts/ci/verify.py ${{ matrix.target }} ${{ github.event_name == 'pull_request' && '--pr' || '' }} --out "${{ runner.temp }}/verified"
+        run: python scripts/ci/verify.py ${{ matrix.target }} --split ${{ github.event_name == 'pull_request' && '--pr' || '' }} --out "${{ runner.temp }}/verified"
       - name: Check the Windows x64 build in the Visual Studio environment
         if: runner.os == 'Windows'
         shell: cmd
         run: |
           call scripts\ci\msvc.cmd || exit /b 1
-          python scripts\ci\verify.py windows ${{ github.event_name == 'pull_request' && '--pr' || '' }} --out "%RUNNER_TEMP%\verified"
+          python scripts\ci\verify.py windows --split ${{ github.event_name == 'pull_request' && '--pr' || '' }} --out "%RUNNER_TEMP%\verified"
           exit /b %errorlevel%
       - name: Save dependencies on pushes to main only
         if: github.event_name == 'push' && github.ref == 'refs/heads/main' && steps.packages.outputs.cache-hit != 'true'
@@ -90,6 +88,46 @@ jobs:
           if-no-files-found: error
           retention-days: 7
 
+  # Full tier only, like the checks these rows came from. Releases call this
+  # workflow with a push or dispatch event, so every row runs before publishing.
+  samples:
+    name: ${{ matrix.label }}
+    if: github.event_name != 'pull_request'
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { label: Sample links 1/4, run: docs-link --shard 1/4 }
+          - { label: Sample links 2/4, run: docs-link --shard 2/4 }
+          - { label: Sample links 3/4, run: docs-link --shard 3/4 }
+          - { label: Sample links 4/4, run: docs-link --shard 4/4 }
+          - { label: Consumer install, run: consumer }
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ inputs.ref }}
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+      - name: Install Linux headers and Mesa
+        run: scripts/ci/apt.sh
+      - name: Install verified Blood and wgpu-native builds outside the checkout
+        env:
+          RUNNER_ENVIRONMENT: ${{ runner.environment }}
+        run: python scripts/ci/setup.py
+      # Read only. The Linux x64 job owns this key and saves it on main.
+      - name: Restore dependency downloads
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ env.BLOOD_PKG_CACHE }}
+          key: blood-0.0.23-linux-${{ hashFiles('package.lock') }}
+      - name: Install verification tools
+        run: python -m pip install --disable-pip-version-check -r scripts/ci/requirements.txt
+      - name: Link the samples or install the packages in a fresh Blood store
+        run: python scripts/ci/verify.py ${{ matrix.run }}
+
   wasm:
     name: WebAssembly
     runs-on: ubuntu-24.04
@@ -107,13 +145,7 @@ jobs:
           node-version: "26"
           package-manager-cache: false
       - name: Install Linux headers and Mesa
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y --no-install-recommends clang-19 lld-19 libwayland-dev \
-            libxcb1-dev libxcb-randr0-dev libxkbcommon-dev libharfbuzz-dev libfreetype-dev \
-            libfontconfig1-dev fonts-dejavu-core mesa-vulkan-drivers libvulkan1 vulkan-tools \
-            xvfb xauth xdotool libwayland-bin wayland-protocols dbus-x11 at-spi2-core \
-            python3-dbus gsettings-desktop-schemas
+        run: scripts/ci/apt.sh
       - name: Install verified Blood and wgpu-native builds outside the checkout
         env:
           RUNNER_ENVIRONMENT: ${{ runner.environment }}
@@ -127,7 +159,7 @@ jobs:
       - name: Install verification tools
         run: python -m pip install --disable-pip-version-check -r scripts/ci/requirements.txt
       - name: Check packages, source, docs, guarded tests and Wasm archive
-        run: python scripts/ci/verify.py wasm ${{ github.event_name == 'pull_request' && '--pr' || '' }} --out "${{ runner.temp }}/verified"
+        run: python scripts/ci/verify.py wasm --split ${{ github.event_name == 'pull_request' && '--pr' || '' }} --out "${{ runner.temp }}/verified"
       - name: Save dependencies on pushes to main only
         if: github.event_name == 'push' && github.ref == 'refs/heads/main' && steps.packages.outputs.cache-hit != 'true'
         uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
@@ -169,6 +201,14 @@ jobs:
           mkdir web
           tar -xzf "$RUNNER_TEMP/packed/wasm32-web.tar.gz" -C web
           node check_webgpu.mjs web "$RUNNER_TEMP/frames" "$GITHUB_WORKSPACE/docs/api.json"
+          heroui="$GITHUB_WORKSPACE/docs/evidence/heroui-live.json"
+          node compare_live.mjs --must-fail --pages --reference "$heroui" > control.log 2>&1 &
+          control=$!
+          failed=0
+          node compare_live.mjs web --pages --reference "$heroui" --report "$RUNNER_TEMP/frames/heroui.json" || failed=1
+          wait "$control" || failed=1
+          cat control.log
+          exit "$failed"
       - name: Save WebKit renders
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

@@ -1,5 +1,10 @@
 #!/usr/bin/env python3
-"""Run the same strict gates and stage exactly the binary exercised by the rendering checks."""
+"""Run the same strict gates and stage exactly the binary exercised by the rendering checks.
+
+Without --split a target runs everything it can. CI passes --split to drop work that
+another job already does: source checks run once in the wasm job, sample links and
+consumer installs have their own jobs, and the browser job compares with HeroUI.
+"""
 
 import argparse
 import json
@@ -37,18 +42,71 @@ PR_SCENES = (
 )
 
 
+def docs_link(shard=None):
+    script("docs.py", "--check", "--link", *(["--shard", shard] if shard else []))
+
+
+def source_checks():
+    """Check files, not binaries, so the answer is the same on every platform."""
+    for tool in ("sync_lucide", "theme_tokens", "scenes"):
+        script(tool + ".py", "--check")
+    script("sync_inter.py")
+    script("test_hot_paths.py")
+    script("test_release_notes.py")
+    script("test_bump_release.py")
+    script("coverage.py", "--check")
+    script("verify_measurements.py")
+    script("release_notes.py", "--check")
+
+
+def consumer():
+    # A release tag already exists when this reusable workflow runs.
+    # Exercise its actual public URL before attaching any binaries.
+    install = ["--published"] if os.environ.get("GITHUB_REF_TYPE") == "tag" else []
+    script("check_consumer.py", *install)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
-        "target", choices=("macos", "windows", "linux", "linux-arm", "wasm")
+        "target",
+        choices=(
+            "macos",
+            "windows",
+            "linux",
+            "linux-arm",
+            "wasm",
+            "docs-link",
+            "consumer",
+        ),
     )
-    parser.add_argument("--out", type=Path, required=True)
+    parser.add_argument("--out", type=Path)
+    parser.add_argument("--shard", help="I/N slice of the samples for docs-link")
+    parser.add_argument(
+        "--split",
+        action="store_true",
+        help="Leave out what another CI job already checks",
+    )
     parser.add_argument(
         "--pr",
         action="store_true",
         help="Fast pull-request mode (skip slow exhaustive comparisons that run on main/releases/locally)",
     )
     args = parser.parse_args()
+    if args.shard and args.target != "docs-link":
+        parser.error("--shard only applies to docs-link")
+    if args.target in ("docs-link", "consumer"):
+        run("blood", "--version")
+        if args.target == "consumer":
+            consumer()
+        else:
+            run("blood", "pkg", "fetch")
+            run("blood", "load", ".")
+            docs_link(args.shard)
+        return
+    if not args.out:
+        parser.error("--out is required for a platform target")
+    exhaustive_linux = args.target == "linux" and not args.pr
     base = args.out.resolve()
     release = base / "release"
     proof = base / "evidence"
@@ -62,22 +120,22 @@ def main():
     lint = json.loads(sp.check_output(["blood", "--json", "lint"], cwd=ROOT))
     if lint["count"] != 0:
         raise RuntimeError(f"Lint reported {lint['count']} findings")
-    for tool in ("sync_lucide", "theme_tokens", "scenes"):
-        script(tool + ".py", "--check")
-    script("sync_inter.py")
-    script("test_hot_paths.py")
-    script("test_release_notes.py")
-    script("test_bump_release.py")
-    script("coverage.py", "--check")
-    script("verify_measurements.py")
-    script("docs.py", "--check", *(["--link"] if args.target == "linux" and not args.pr else []))
-    script("release_notes.py", "--check")
+    # Every tier runs the wasm job, so it owns the source checks in CI.
+    if args.target == "wasm" or not args.split:
+        source_checks()
+        if exhaustive_linux:
+            docs_link()
+        else:
+            script("docs.py", "--check")
     run("blood", "test", "--guard")
     if args.target == "wasm":
         web = base / "web"
         script("build_wasm.py", "--out", web)
         run("node", "scripts/check_wasm.mjs", web)
         run("node", "scripts/audit_states_motion.mjs", web)
+        if not args.split:
+            run("node", "scripts/browser/compare_live.mjs", web)
+            run("node", "scripts/browser/compare_live.mjs", "--must-fail")
         print("Web archive", archive(web, release / "wasm32-web.tar.gz"))
         return
     triples = {
@@ -230,14 +288,14 @@ def main():
             os.environ["BLOODHERO_ACCESSKIT_TARGET"],
         )
         run("cargo", "test", *cargo, "--", "--test-threads=3")
-        run("cargo", "clippy", *cargo, "--all-targets", "--", "-D", "warnings")
-        script("linux/notices.py", "--check")
-    if args.target == "linux" and not args.pr:
-        # A release tag already exists when this reusable workflow runs.
-        # Exercise its actual public URL before attaching any binaries.
-        install = ["--published"] if os.environ.get("GITHUB_REF_TYPE") == "tag" else []
-        script("check_consumer.py", *install)
+        # The sources have no CPU-specific code, and notices cover both CPUs.
+        if args.target == "linux" or not args.split:
+            run("cargo", "clippy", *cargo, "--all-targets", "--", "-D", "warnings")
+            script("linux/notices.py", "--check")
+    if exhaustive_linux:
         script("fuzz.py", "--cases", "512")
+    if exhaustive_linux and not args.split:
+        consumer()
         for example in ("hello", "form", "theme_switch", "workspace"):
             exe = base / example
             run("blood", "build", example + ".main", "-o", exe)

@@ -187,6 +187,16 @@ def consumer(*, published=False, build=True):
                         check=True,
                     )
                     verify_preview(png, (width, height))
+                    dark = base / (name + "-dark.png")
+                    subprocess.run(
+                        [exe, "--scene", scene, "--theme", "dark", "--snap", dark],
+                        cwd=app,
+                        env=env,
+                        check=True,
+                    )
+                    verify_preview(dark, (width, height))
+                    if dark.read_bytes() == png.read_bytes():
+                        raise RuntimeError(f"Dark theme was ignored by {name}")
                     branded = base / (name + "-red.png")
                     subprocess.run(
                         [
