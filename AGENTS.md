@@ -1,12 +1,15 @@
-# BloodHeroUI contributor guide
+# PoraUI contributor guide
 
-Use Blood 0.0.25 and the toolchain guide. Inspect `git status --short` and preserve unrelated edits. Run `blood guide ui`, `blood guide packages`, `blood guide testing`, `blood guide style` and `blood guide perf` for the installed compiler's contracts.
+PoraUI is a single consolidated repository housing three native UI bindings under one design system (Poracode default theme):
 
-- Read [workflow](docs/agents/workflow.md) for capability boundaries, verification and generated files.
-- Use [standalone installations](docs/agents/installation.md) for exact dependency manifests and runnable examples outside this workspace.
-- Read [components](docs/agents/components.md) for stable IDs, keyboard ownership, motion and selection.
-- Read [headless gallery](docs/agents/headless-gallery.md) for scripts, screenshots, Wasm and replay.
-- Read [performance](.claude/skills/performance/SKILL.md) for releases, list work and allocation budgets.
-- Use [llms.txt](llms.txt) for public call shapes and [llms-full.txt](llms-full.txt) for full examples. `blood map --sig --docs 'hero.*'` reads the compiler index.
+- `bindings/blood/` — Blood 0.0.25 packages (`poraui.core`, `poraui.theme`, `poraui`, `poraui.scene`, `poraui.capture`, `poraui.terminal`). See [`bindings/blood/docs/agents/workflow.md`](bindings/blood/docs/agents/workflow.md).
+- `bindings/rune/` — Rust 1.101 Rune crate (`poraui-rune`). See [`bindings/rune/AGENTS.md`](bindings/rune/AGENTS.md).
+- `bindings/gpui/` — Rust 1.101 GPUI workspace (`poraui-gpui-*`). See [`bindings/gpui/AGENTS.md`](bindings/gpui/AGENTS.md).
+- `baselines/` — Approved PoraUI visual screenshot baselines (`baselines/blood`, `baselines/rune`, `baselines/gpui`).
 
-Keep the store outside this checkout, avoid symlinks, and use one heavy build at a time. Run the smallest relevant test target first. The final gate is `blood check`, `blood lint` with zero findings, `blood test --guard`, the release builds and the scripts in CI. Keep assertions and budgets intact. Audit keyboard, disabled input, stale events, motion interruption, retained caches and cleanup when changing behavior. Report any remaining gaps explicitly.
+## Guardrails
+
+- Run `python3 scripts/check_no_heroui.py` before pushing; legal third-party notices belong strictly in `LICENSE`, `NOTICE`, and existing source copyright headers.
+- Run `python3 scripts/check_baselines.py` to validate committed visual baselines.
+- Cap test concurrency (`--test-threads=4` for Cargo, `BLOOD_JOBS=2 BLOOD_THREADS=2` for Blood) when running multiple suites locally.
+- Preserve existing unrelated user edits (`git status --short`).

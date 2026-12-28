@@ -85,7 +85,7 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git checkout -b "$RELEASE_BRANCH"
           git add -A
-          git commit -m "chore(release): BloodHeroUI $RELEASE_TAG"
+          git commit -m "chore(release): PoraUI $RELEASE_TAG"
           sha="$(git rev-parse HEAD)"
           git push origin "HEAD:refs/heads/$RELEASE_BRANCH"
           echo "sha=$sha" >> "$GITHUB_OUTPUT"
@@ -126,14 +126,14 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git push origin HEAD:refs/heads/main
-          git tag -a "$RELEASE_TAG" -m "BloodHeroUI $RELEASE_TAG"
+          git tag -a "$RELEASE_TAG" -m "PoraUI $RELEASE_TAG"
           git push origin "refs/tags/$RELEASE_TAG"
       - name: Publish the tested binaries and browser bundle
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh release create "$RELEASE_TAG" dist/* --verify-tag \
-            --title "BloodHeroUI $RELEASE_TAG" --notes-file docs/release.md
+            --title "PoraUI $RELEASE_TAG" --notes-file bindings/blood/docs/release.md
 
   cleanup:
     needs: [stage, build, publish]

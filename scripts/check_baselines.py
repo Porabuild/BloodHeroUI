@@ -1,0 +1,64 @@
+#!/usr/bin/env python3
+"""Validate committed PoraUI visual baselines under baselines/{blood,rune,gpui}."""
+
+from __future__ import annotations
+
+import json
+import struct
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+BASELINES = ROOT / "baselines"
+BINDINGS = ("blood", "rune", "gpui")
+PNG_SIG = b"\x89PNG\r\n\x1a\n"
+
+
+def png_dimensions(path: Path) -> tuple[int, int]:
+    data = path.read_bytes()
+    if len(data) < 24 or data[:8] != PNG_SIG or data[12:16] != b"IHDR":
+        raise ValueError(f"Invalid PNG header: {path}")
+    w, h = struct.unpack(">II", data[16:24])
+    if w <= 0 or h <= 0:
+        raise ValueError(f"Invalid PNG dimensions {w}x{h}: {path}")
+    return w, h
+
+
+def main() -> int:
+    manifest_path = BASELINES / "manifest.json"
+    if not manifest_path.is_file():
+        print(f"ERROR: missing {manifest_path}", file=sys.stderr)
+        return 1
+    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    errors: list[str] = []
+    total = 0
+    for binding in BINDINGS:
+        entries = manifest.get("bindings", {}).get(binding, [])
+        if not entries:
+            errors.append(f"No baselines recorded for binding '{binding}'")
+            continue
+        for entry in entries:
+            rel = entry["file"]
+            png = BASELINES / rel
+            if not png.is_file():
+                errors.append(f"Missing baseline PNG: baselines/{rel}")
+                continue
+            try:
+                w, h = png_dimensions(png)
+                if [w, h] != entry["size"]:
+                    errors.append(
+                        f"Dimension mismatch for baselines/{rel}: got {w}x{h}, expected {entry['size'][0]}x{entry['size'][1]}"
+                    )
+                total += 1
+            except ValueError as exc:
+                errors.append(str(exc))
+    if errors:
+        for e in errors:
+            print(f"ERROR: {e}", file=sys.stderr)
+        return 1
+    print(f"OK: verified {total} PoraUI screenshot baselines across {', '.join(BINDINGS)}.")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
