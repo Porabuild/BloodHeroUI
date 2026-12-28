@@ -224,6 +224,60 @@ priv fn web_names<Msg>(mut v: ui.View<Msg>, data: ChartData, w: Web, at: Option<
     }
 }
 
+// Share of `b` that a readout at `a` covers.
+priv fn covered(a: ui.Rect, b: ui.Rect) -> f32 {
+    let across = std.f32.min(a.x + a.w, b.x + b.w) - std.f32.max(a.x, b.x)
+    let down = std.f32.min(a.y + a.h, b.y + b.h) - std.f32.max(a.y, b.y)
+    if across <= 0.0 || down <= 0.0 { 0.0 } else { across * down / std.f32.max(1.0, b.w * b.h) }
+}
+
+/// Corner for the readout of one spoke: the place around its name that hides the least. Its own name
+/// and points matter most, then the other names and points.
+priv fn web_tip<Msg>(mut v: ui.View<Msg>, data: ChartData, state: ChartState, w: Web, index: u64, wide: f32, tall: f32, named: bool, t: hero.theme.Theme) -> (f32, f32) {
+    let rim = w.point(index, 1.0)
+    let own = if named { name_box(mut v, data, w, index, t) } else { ui.Rect.new(rim.x - 6.0, rim.y - 6.0, 12.0, 12.0) }
+    let right = rim.x >= w.w * 0.5
+    let outward = if right { rim.x + 12.0 } else { rim.x - 12.0 - wide }
+    let inward = if right { rim.x - 12.0 - wide } else { rim.x + 12.0 }
+    let (above, below) = (own.y - tall - 6.0, own.y + own.h + 6.0)
+    let (first, second) = if rim.y <= w.h * 0.5 { (above, below) } else { (below, above) }
+    let level = own.y + own.h * 0.5 - tall * 0.5
+    // Toward the middle, there is often room beside the web once past the spoke's own points.
+    let (high, low) = (own.y, own.y + own.h)
+    for s in 0..std.num.min(CHART_LIMIT, data.series()) {
+        if state.is_visible(s) && w.level(data, s, index) is .Some(level) {
+            let y = w.point(index, level).y
+            high = std.f32.min(high, y - 6.0)
+            low = std.f32.max(low, y + 6.0)
+        }
+    }
+    let past = if rim.y <= w.h * 0.5 { low + 6.0 } else { high - tall - 6.0 }
+    let (near, far) = if right != w.rtl { (own.x + own.w + 8.0, own.x - wide - 8.0) } else { (own.x - wide - 8.0, own.x + own.w + 8.0) }
+    let best = (0.0f32, 0.0f32)
+    let least = std.f32.INFINITY
+    for (x, y) in [(outward, first), (near, level), (far, level), (outward, second), (outward, past), (inward, first), (inward, second)] {
+        let box = ui.Rect.new(std.f32.clamp(x, 0.0, std.f32.max(0.0, w.w - wide)), std.f32.clamp(y, 0.0, std.f32.max(0.0, w.h - tall)), wide, tall)
+        let cost: f32 = 16.0 * covered(box, own)
+        for i in 0..w.count {
+            // On a crowded web some points always hide, so only the spoke's own count.
+            if i != index && w.count > 12 { continue }
+            for s in 0..std.num.min(CHART_LIMIT, data.series()) {
+                if !state.is_visible(s) { continue }
+                if w.level(data, s, i) is .Some(level) {
+                    let p = w.point(i, level)
+                    cost += (if i == index { 4.0 } else { 0.3 }) * covered(box, ui.Rect.new(p.x - 5.0, p.y - 5.0, 10.0, 10.0))
+                }
+            }
+        }
+        if named { for i in 0..w.count { if i != index { cost += covered(box, name_box(mut v, data, w, i, t)) } } }
+        if cost < least - 0.01 {
+            least = cost
+            best = (box.x, box.y)
+        }
+    }
+    best
+}
+
 // Numbers beside the first spoke, just inside their ring and on the side the reader starts from.
 priv fn web_scale<Msg>(mut v: ui.View<Msg>, data: ChartData, w: Web, scale: hero.core.ChartScale, t: hero.theme.Theme) {
     for k in 0..scale.ticks() {
@@ -295,8 +349,9 @@ pub fn radar_chart<Msg>(mut v: ui.View<Msg>, key: str, title: str, data: ChartDa
             if at is .Some(i) { describe_point(mut v, data, state, i, Plot { w: width, h, iw: width, ih: h, count, ground: w.ground }, 0) }
             else { v.describe(disabled_flag(off), data.summary) }
             if at is .Some(i) && spec.tooltip && found.is_some() {
-                let p = w.point(i, 1.0)
-                chart_tip(mut v, data, false, state, i, p.x, p.y, -16.0, width, h, mark, rtl, .Off, t)
+                let f = tip_frame(mut v, data, false, state, i, width, mark, .Off, t)
+                let (x, y) = web_tip(mut v, data, state, w, i, f.width, f.height, spec.axes, t)
+                chart_tip(mut v, data, false, state, i, x, y, -1.0, width, h, mark, rtl, .Off, t)
             }
         }
         if spec.legend && data.series() > 1 { let _ = chart_legend(mut v, data, false, state, width, mark, true, t, spec.disabled, send) }

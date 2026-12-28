@@ -137,12 +137,17 @@ priv fn navigate(c: Collection, p: Projection, parent: ui.Id, from: u64, key: ui
     .None
 }
 
-priv fn row_content<Msg>(mut v: ui.View<Msg>, item: Item, styles: RowStyles, t: hero.theme.Theme, picked: bool, marks: bool) {
+// Points a row needs before its second line can wrap instead of ending in an ellipsis.
+priv const WRAPPED_ROW: f32 = 60.0
+
+priv fn row_content<Msg>(mut v: ui.View<Msg>, item: Item, styles: RowStyles, t: hero.theme.Theme, picked: bool, marks: bool, stride: f32) {
     if item.icon is .Some(icon) { hero_icon(mut v, "icon", icon, 16.0, if item.danger { t.danger } else { t.muted }, "") }
     v.col("body", ui.Box { gap: 2.0 }) { mut v =>
         let title_style = if item.danger { styles.danger_title } else if picked { styles.selected } else { styles.title }
         v.text_box("label", item.label, .Fill, .Hug, title_style)
-        if !item.detail.is_empty() { v.text_box("detail", item.detail, .Fill, .Hug, if picked && !item.danger { styles.selected_detail } else { styles.detail }) }
+        // Inter's own line height, so a short detail sits where it would without a fixed box.
+        let tall: ui.Sizing = if stride < WRAPPED_ROW { .Fixed(t.font_xs * 1.21) } else { .Hug }
+        if !item.detail.is_empty() { v.text_box("detail", item.detail, .Fill, tall, if picked && !item.danger { styles.selected_detail } else { styles.detail }) }
     }
     if !item.hint.is_empty() { v.text("hint", item.hint, styles.hint) }
     if picked && marks { hero_icon(mut v, "tick", .Check, 16.0, if item.danger { t.danger } else { t.accent }, "") }
@@ -202,7 +207,7 @@ priv fn row_window<Msg>(
                 // Keep constant-height stride for virtualization while giving items HeroUI's 4pt gap (2pt top + 2pt bottom).
                 v.stack_ix(source, ui.Box { h: .Fixed(p.stride), pad: row_gap }) { mut v =>
                     v.row("line", layout) { mut v =>
-                        row_content(mut v, row, styles, t, picked, spec.checkmarks)
+                        row_content(mut v, row, styles, t, picked, spec.checkmarks, p.stride)
                     }
                     if focused { inset_focus_ring(mut v, ring, focus_inset) }
                 }

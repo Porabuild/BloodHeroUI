@@ -147,6 +147,25 @@ test "a chart fills the height its container has left, legend included" {
     }
 }
 
+test "a chart that fills its panel makes room for wrapped text and nested boxes above it" {
+    for words in ["Visits", "Visits by source over the last twelve months, in every region that reports them", "Two\nlines", "Anextremelylongwordthatneverfitsintoanarrowcolumnwhateverhappens"] {
+        for width in [180.0f32, 340.0, 720.0] {
+            let h = chart_window_test(.Line, width)
+            h.scene.prefer(.Instant)
+            h.model.words = words.clone()
+            h.model.spec = Chart { height: FILL, stretch: true }
+            h.redraw()
+            assert h.settle(480)
+            let all = h.find("root/chart") ?? ui.Rect.zero()
+            let line = h.find("root/line") ?? ui.Rect.zero()
+            assert (all.y - line.y - line.h).abs() < 0.6 && all.h > 64.0
+            // Never past the end of the panel. The headless font measures wider than it lays out, which
+            // can cost one 28 point line here.
+            assert all.y + all.h <= 480.6 && all.y + all.h >= 480.0 - 28.6
+        }
+    }
+}
+
 test "categories take their own colors in slices and rings" {
     let t = hero.theme.Theme.dark()
     let red = hero.core.rgba32(0xff0000ffu32)
@@ -182,6 +201,33 @@ test "a radar reads the nearest spoke, wraps with the arrow keys and mirrors" {
         assert press(mut h, .Down) == .Some(0)
         assert press(mut h, .Up) == .Some(5)
         assert press(mut h, .Escape).is_none()
+    }
+}
+
+test "the readout of a radar leaves its own name and points in view" {
+    for (width, size) in [(280.0f32, 240.0f32), (360.0, 280.0), (520.0, 280.0)] {
+        for count in [3u64, 5, 6, 8] {
+            for rtl in [false, true] {
+                let h = chart_test(.Radar)
+                h.scene.prefer(.Instant)
+                h.model.rtl = rtl
+                h.model.radar = Radar { width, size }
+                h.model.data = ChartData.new(["Measure ${i + 1}" for i in 0..count], [
+                    ChartSeries { label: "Model A", values: [(6 + i % 4).to_f64() for i in 0..count] }, ChartSeries { label: "Model B", values: [(9 - i % 3).to_f64() for i in 0..count] }], .Decimal)
+                h.redraw()
+                for index in 0..count {
+                    h.model.state.apply(.Inspect { index })
+                    h.redraw()
+                    assert h.settle(480)
+                    let plot = plot_rect(h)
+                    let tip = h.find("root/chart/plot/tip/panel") ?? ui.Rect.zero()
+                    let name = h.find("root/chart/plot/marks/name/#$index/text") ?? ui.Rect.zero()
+                    assert tip.w > 0.0 && name.w > 0.0
+                    assert covered(tip, name) == 0.0
+                    assert tip.x >= plot.x - 0.5 && tip.y >= plot.y - 0.5 && tip.x + tip.w <= plot.x + plot.w + 0.5 && tip.y + tip.h <= plot.y + plot.h + 0.5
+                }
+            }
+        }
     }
 }
 

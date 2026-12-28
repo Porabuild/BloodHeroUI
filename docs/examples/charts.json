@@ -165,6 +165,14 @@
       "code": "hero.bar_chart(mut v, \"tickets\", \"Support tickets by topic\", s.tickets, s.reading, t, hero.Chart { stack: .Sum, horizontal: true, values: true, height: 280.0 }) { event => .Chart(event) }"
     },
     {
+      "id": "zoom",
+      "title": "Zoom a long list",
+      "description": "Drag across a few rows to see them larger. The bar at the side moves through the list, and a double click shows everything.",
+      "scene": "example:barchart:zoom",
+      "fn": "ex_barchart_zoom",
+      "code": "hero.bar_chart(mut v, \"cities\", \"Orders by city\", s.cities, s.reading, t, hero.Chart { horizontal: true, zoom: true, values: true, height: 340.0 }) { event => .Chart(event) }"
+    },
+    {
       "id": "negative",
       "title": "Above and below zero",
       "description": "Negative values grow the other way from a shared zero line.",

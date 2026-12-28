@@ -8,12 +8,11 @@ priv fn variants(s: Model, mut v: ui.View<Msg>) {
     let names = VARIANT_NAMES
     let narrow = v.width() < 710.0 && s.mode != .State
     v.col("variants", center(8.0)) { mut v =>
-        let lines: u64 = if narrow { 2 } else { 1 }
+        let starts: [u64; 4] = if compact(s, v.width()) { [0, 3, 5, 7] } else if narrow { [0, 4, 7, 7] } else { [0, 7, 7, 7] }
+        let lines: u64 = if compact(s, v.width()) { 3 } else if narrow { 2 } else { 1 }
         for r in 0..lines {
             v.row_ix(r, line(6.0)) { mut v =>
-                let a: u64 = if r == 0 { 0 } else { 4 }
-                let b: u64 = if narrow && r == 0 { 4 } else { 7 }
-                for i in a..b {
+                for i in starts[r]..starts[r + 1] {
                     let spec = hero.Button { variant: styles[i], size: if s.mode == .State { .Sm } else { .Md }, disabled: s.disabled, pending: s.pending && i == 0 }
                     hero.pressable(mut v, names[i], names[i], s.held == .Some(i), s.theme, spec) { event => .Press { index: i, event } }
                 }
@@ -27,15 +26,30 @@ priv fn demo_button(s: Model, mut v: ui.View<Msg>) {
     if is_tile(s) { hero.button(mut v, "press", "Click me", t, button_spec(s), .Click("Click me"))
         return }
     variants(s, mut v)
-    v.row("icons", line(10.0)) { mut v =>
-        hero.button(mut v, "rocket", "Leading Icon", t, hero.Button { icon: .Some(.Rocket), ..button_spec(s) }, .Click("Launch"))
-        hero.button(mut v, "export", "Export", t, hero.Button { variant: .Secondary, icon: .Some(.Download), trailing: true, disabled: s.disabled }, .Click("Export"))
-        hero.button(mut v, "add", "Add", t, hero.Button { variant: .Outline, icon: .Some(.Plus), icon_only: true, disabled: s.disabled }, .Click("Add"))
-        hero.button(mut v, "save", "Save", t, button_spec(s), .Click("Save"))
-        hero.button(mut v, "pending", "Simulate pending", t, hero.Button { size: .Sm, variant: .Ghost }, .Flag(6))
-        hero.button(mut v, "disabled", "Disabled", t, hero.Button { disabled: true }, .Click("Unavailable"))
+    if compact(s, v.width()) {
+        v.row("icons", line(10.0)) { mut v => icon_buttons(s, mut v) }
+        v.row("more", line(10.0)) { mut v => state_buttons(s, mut v) }
+    } else {
+        v.row("icons", line(10.0)) { mut v =>
+            icon_buttons(s, mut v)
+            state_buttons(s, mut v)
+        }
     }
     feedback(s, mut v)
+}
+
+priv fn icon_buttons(s: Model, mut v: ui.View<Msg>) {
+    let t = s.theme
+    hero.button(mut v, "rocket", "Leading Icon", t, hero.Button { icon: .Some(.Rocket), ..button_spec(s) }, .Click("Launch"))
+    hero.button(mut v, "export", "Export", t, hero.Button { variant: .Secondary, icon: .Some(.Download), trailing: true, disabled: s.disabled }, .Click("Export"))
+    hero.button(mut v, "add", "Add", t, hero.Button { variant: .Outline, icon: .Some(.Plus), icon_only: true, disabled: s.disabled }, .Click("Add"))
+}
+
+priv fn state_buttons(s: Model, mut v: ui.View<Msg>) {
+    let t = s.theme
+    hero.button(mut v, "save", "Save", t, button_spec(s), .Click("Save"))
+    hero.button(mut v, "pending", "Simulate pending", t, hero.Button { size: .Sm, variant: .Ghost }, .Flag(6))
+    hero.button(mut v, "disabled", "Disabled", t, hero.Button { disabled: true }, .Click("Unavailable"))
 }
 
 priv fn demo_button_group(s: Model, mut v: ui.View<Msg>) {
@@ -247,16 +261,18 @@ priv fn demo_disclosure(s: Model, mut v: ui.View<Msg>) {
 
 priv fn demo_accordion(s: Model, mut v: ui.View<Msg>) {
     let tile = is_tile(s)
-    v.col("questions", stack(if tile { 310.0 } else { 480.0 }, 0.0)) { mut v =>
-        let spec = hero.Disclosure { plain: tile, trigger_height: if tile { 54.0 } else { 50.0 }, width: if tile { 310.0 } else { 480.0 }, disabled: s.disabled }
+    let width = if tile { 310.0 } else { within(480.0, v.width()) }
+    v.col("questions", stack(width, 0.0)) { mut v =>
+        let spec = hero.Disclosure { plain: tile, trigger_height: if tile { 54.0 } else { 50.0 }, width, disabled: s.disabled }
         hero.accordion_with_focus(mut v, "accordion", s.questions.view_of(), s.expanded, s.theme, spec) { e => .Accordion { event: e } }
     }
 }
 
 priv fn demo_disclosure_group(s: Model, mut v: ui.View<Msg>) {
     let tile = is_tile(s)
-    v.col("disclosure_group", stack(if tile { 310.0 } else { 480.0 }, 0.0)) { mut v =>
-        let spec = hero.DisclosureGroup { plain: tile, trigger_height: if tile { 44.0 } else { 48.0 }, width: if tile { 310.0 } else { 480.0 }, disabled: s.disabled }
+    let width = if tile { 310.0 } else { within(480.0, v.width()) }
+    v.col("disclosure_group", stack(width, 0.0)) { mut v =>
+        let spec = hero.DisclosureGroup { plain: tile, trigger_height: if tile { 44.0 } else { 48.0 }, width, disabled: s.disabled }
         hero.disclosure_group(mut v, "group", s.group_questions.view_of(), s.group_expanded, s.theme, spec) { e => .DisclosureGroup { event: e } }
     }
 }

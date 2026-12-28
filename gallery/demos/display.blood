@@ -9,26 +9,33 @@ priv fn demo_alert(s: Model, mut v: ui.View<Msg>) {
             hero.alert(mut v, "alert", t, alert, .None)
         }
     } else {
-        v.row("alerts", ui.Box { w: .Hug, gap: 12.0, align: .Start }) { mut v =>
-            v.col("left", stack(368.0, 10.0)) { mut v =>
-                if !s.flags[16] {
-                    hero.alert(mut v, "default", t, hero.Alert { title: "Default Alert", description: "Use the close action to dismiss this notice." }, .Some(.Flag(16)))
-                } else { hero.button(mut v, "reset", "Restore alert", t, hero.Button { variant: .Secondary }, .Flag(16)) }
-                hero.alert_with_action(mut v, "accent", t, hero.Alert { title: "Update available", description: "BloodHeroUI v0.2.0 is ready.", color: .Accent }, .None) { mut v =>
-                    v.row("actions", ui.Box { w: .Hug, pad: ui.Insets { top: 4.0 } }) { mut v =>
-                        hero.button(mut v, "upgrade", "Review changes", t, hero.Button { size: .Sm, variant: .Secondary }, .Click("Review changes"))
-                    }
-                }
-                hero.alert(mut v, "warning", t, hero.Alert { title: "Storage almost full", description: "You have used 92% of your quota.", color: .Warning }, .None)
-            }
-            v.col("right", stack(318.0, 10.0)) { mut v =>
-                if !s.flags[17] {
-                    hero.alert(mut v, "success", t, hero.Alert { title: "All changes saved", color: .Success }, .Some(.Flag(17)))
-                } else { hero.button(mut v, "restore-success", "Restore success alert", t, hero.Button { variant: .Secondary }, .Flag(17)) }
-                hero.alert(mut v, "danger", t, hero.Alert { title: "Unable to submit", description: "• Name is required\n• Email address is invalid", color: .Danger }, .None)
-                hero.alert(mut v, "loading", t, hero.Alert { title: "Syncing workspace…", description: "Applying updated theme tokens.", icon: .Some(.LoaderCircle) }, .None)
+        if compact(s, v.width()) {
+            v.col("alerts", center(10.0)) { mut v => alert_columns(s, mut v) }
+        } else {
+            v.row("alerts", ui.Box { w: .Hug, gap: 12.0, align: .Start }) { mut v => alert_columns(s, mut v) }
+        }
+    }
+}
+
+priv fn alert_columns(s: Model, mut v: ui.View<Msg>) {
+    let t = s.theme
+    v.col("left", stack(within(368.0, v.width()), 10.0)) { mut v =>
+        if !s.flags[16] {
+            hero.alert(mut v, "default", t, hero.Alert { title: "Default Alert", description: "Use the close action to dismiss this notice." }, .Some(.Flag(16)))
+        } else { hero.button(mut v, "reset", "Restore alert", t, hero.Button { variant: .Secondary }, .Flag(16)) }
+        hero.alert_with_action(mut v, "accent", t, hero.Alert { title: "Update available", description: "BloodHeroUI v0.2.0 is ready.", color: .Accent }, .None) { mut v =>
+            v.row("actions", ui.Box { w: .Hug, pad: ui.Insets { top: 4.0 } }) { mut v =>
+                hero.button(mut v, "upgrade", "Review changes", t, hero.Button { size: .Sm, variant: .Secondary }, .Click("Review changes"))
             }
         }
+        hero.alert(mut v, "warning", t, hero.Alert { title: "Storage almost full", description: "You have used 92% of your quota.", color: .Warning }, .None)
+    }
+    v.col("right", stack(if compact(s, v.width()) { within(368.0, v.width()) } else { 318.0 }, 10.0)) { mut v =>
+        if !s.flags[17] {
+            hero.alert(mut v, "success", t, hero.Alert { title: "All changes saved", color: .Success }, .Some(.Flag(17)))
+        } else { hero.button(mut v, "restore-success", "Restore success alert", t, hero.Button { variant: .Secondary }, .Flag(17)) }
+        hero.alert(mut v, "danger", t, hero.Alert { title: "Unable to submit", description: "• Name is required\n• Email address is invalid", color: .Danger }, .None)
+        hero.alert(mut v, "loading", t, hero.Alert { title: "Syncing workspace…", description: "Applying updated theme tokens.", icon: .Some(.LoaderCircle) }, .None)
     }
 }
 
@@ -229,7 +236,7 @@ priv fn demo_surface(s: Model, mut v: ui.View<Msg>) {
 }
 
 priv fn demo_table(s: Model, mut v: ui.View<Msg>) {
-    let width: f32 = if is_tile(s) { 340.0 } else { 510.0 }
+    let width: f32 = if is_tile(s) { 340.0 } else { within(510.0, v.width()) }
     hero.table(mut v, "table", s.people, s.columns.view_of(), s.theme, hero.ListBox { width: .Fixed(width), disabled: s.disabled }) { e => .Table(e) }
     if focused(s) { note(mut v, "hint", "Choose a heading to sort. Select a row with Enter.", s.theme) }
 }
@@ -240,7 +247,7 @@ priv fn demo_typography(s: Model, mut v: ui.View<Msg>) {
         hero.typography(mut v, "text", t, hero.Typography { body: "Typography sets the size, weight and line height of a run of text." })
         return
     }
-    v.col("scale", stack(520.0, 6.0)) { mut v =>
+    v.col("scale", stack(within(520.0, v.width()), 6.0)) { mut v =>
         hero.heading(mut v, "h1", "Heading H1 — display title", t, .H1)
         hero.typography(mut v, "h2", t, hero.Typography { title: "Heading H2 — type scale" })
         hero.heading(mut v, "h3", "Heading H3 — section title", t, .H3)

@@ -60,8 +60,8 @@ pub struct Chart {
     /// Write each value past the end of its bar, beside its point on a line, or the total past a stack
     /// of bars. Bars show them only when all fit, and lines leave out the ones without room. Off by default.
     pub values: bool = false
-    /// Let the reader drag across a range to zoom in, off by default. A range bar below the plot pans,
-    /// plus, minus and 0 work from the keyboard, and a double click shows everything. Horizontal bars ignore it.
+    /// Let the reader drag across a range to zoom in, off by default. A range bar beside the plot pans,
+    /// plus, minus and 0 work from the keyboard, and a double click shows everything.
     pub zoom: bool = false
 }
 
@@ -110,10 +110,14 @@ priv fn chart_categories<Msg>(mut v: ui.View<Msg>, data: ChartData, g: Plot, t: 
     let (first, last) = plot_range(g)
     let i = (first + stride - 1) / stride * stride
     while i < last {
+        if !plot_shows(g, i) {
+            i += stride
+            continue
+        }
         if g.flip {
             // At the outer edge, clear of the values that negative bars write on this side.
             axis_label(mut v, "category", i, data.labels[i], if g.rtl { g.w - g.names } else { 0.0 }, plot_middle(g, i) - TICK_HEIGHT * 0.5, g.names, if g.rtl { .Left } else { .Right }, t)
-        } else if plot_shows(g, i) {
+        } else {
             let w = std.f32.min(g.iw * 0.5, std.f32.ceil(measure_ui_text(mut v, data.labels[i], face)) + 2.0)
             let x = std.f32.clamp(plot_x(g, i) - w * 0.5, 0.0, std.f32.max(0.0, g.w - w))
             axis_label(mut v, "category", i, data.labels[i], x, g.top + g.ih + AXIS_ROW - TICK_HEIGHT - 2.0, w, .Center, t)
@@ -336,7 +340,7 @@ priv fn chart_action<Msg>(
         if zoom {
             match e.kind {
                 .Wheel { dx, dy, .. } => {
-                    let pivot = (plot_position(g, x) - g.from) / std.f32.max(1.0, g.span)
+                    let pivot = (plot_position(g, x, y) - g.from) / std.f32.max(1.0, g.span)
                     return if wheel_zoom(g, state, count, pivot, dx, dy, e.mods) is .Some(event) { .Send(send(event)) } else { .Pass }
                 }
                 .Down { button: .Left, clicks } => {
@@ -502,10 +506,11 @@ priv fn axis_titles<Msg>(mut v: ui.View<Msg>, data: ChartData, g: Plot, floor: f
     if !below.is_empty() { axis_label(mut v, "title", 1, below, g.left, floor - TICK_HEIGHT, g.iw, .Center, t) }
 }
 
-// Widest category name beside sideways bars. Long ones get up to 40% of the chart.
+// Widest category name beside sideways bars. Long ones get up to 40% of the chart. Zooming can show
+// any of them, so there the height is endless and only very long lists are sampled.
 priv fn name_gutter<Msg>(mut v: ui.View<Msg>, data: ChartData, width: f32, height: f32, t: hero.theme.Theme) -> f32 {
     let face = font(t.font_xs, ui.FACE_REGULAR)
-    let stride = std.num.max(1, std.f32.ceil(data.len().to_f32() * TICK_HEIGHT / std.f32.max(1.0, height)).to_u64())
+    let stride = std.num.max(1 + data.len() / 512, std.f32.ceil(data.len().to_f32() * TICK_HEIGHT / std.f32.max(1.0, height)).to_u64())
     let widest: f32 = 0.0
     let i: u64 = 0
     while i < data.len() {
@@ -531,14 +536,14 @@ priv struct Margins { side: f32, edge: f32, top: f32, bottom: f32, names: f32 = 
 priv fn margins<Msg>(mut v: ui.View<Msg>, data: ChartData, state: ChartState, axis: hero.core.ChartScale, spec: Chart, kind: ChartKind, w: f32, h: f32, blank: bool, t: hero.theme.Theme) -> Margins {
     let titled: (bool, bool) = if spec.horizontal { (!data.category_title.is_empty(), !data.value_title.is_empty()) } else { (!data.value_title.is_empty(), !data.category_title.is_empty()) }
     let top = TICK_HEIGHT * 0.5 + (if spec.axes && titled.0 { TITLE_ROW } else { 0.0 })
-    let bottom = (if spec.axes { AXIS_ROW } else { 6.0 }) + (if spec.axes && titled.1 { TITLE_ROW } else { 0.0 }) + (if spec.zoom { RANGE_ROW } else { 0.0 })
+    let bottom = (if spec.axes { AXIS_ROW } else { 6.0 }) + (if spec.axes && titled.1 { TITLE_ROW } else { 0.0 }) + (if spec.zoom && !spec.horizontal { RANGE_ROW } else { 0.0 })
     let share = spec.stack == .Share
     let stacked = spec.stack != .Off
     let values = spec.values && kind == .Bars && !share
     if spec.horizontal {
         let named = false
         for x in data.targets { if !x.label.is_empty() && x.value.is_finite() && !share { named = true } }
-        let names: f32 = if spec.axes && !blank { name_gutter(mut v, data, w, h, t) } else { 0.0 }
+        let names: f32 = if spec.axes && !blank { name_gutter(mut v, data, w, if spec.zoom { std.f32.INFINITY } else { h }, t) } else { 0.0 }
         let gutter: f32 = if names > 0.0 { names + 10.0 } else { 0.0 }
         let before: f32 = 0.0
         let after: f32 = 0.0
@@ -548,7 +553,7 @@ priv fn margins<Msg>(mut v: ui.View<Msg>, data: ChartData, state: ChartState, ax
             if hi > 0.0 { after = value_room(mut v, data, axis, hi, axis.hi, w * 0.4, t) }
         }
         let half = if spec.axes { std.f32.ceil(measure_ui_text(mut v, axis_text(data, share, axis.hi), font(t.font_xs, ui.FACE_REGULAR)) * 0.5) + 2.0 } else { 6.0 }
-        return Margins { side: gutter + before, edge: std.f32.max(half, after), top: top + (if named { TICK_HEIGHT } else { 0.0 }), bottom, names }
+        return Margins { side: gutter + before, edge: std.f32.max(half, after) + (if spec.zoom { RANGE_ROW } else { 0.0 }), top: top + (if named { TICK_HEIGHT } else { 0.0 }), bottom, names }
     }
     let gutter: f32 = if spec.axes && !blank { tick_gutter(mut v, data, share, axis, t) } else { -8.0 }
     let edge: f32 = if spec.axes { end_inset(mut v, data, kind, w, t) } else { 6.0 }
@@ -580,7 +585,7 @@ priv fn cartesian<Msg>(
     options: Chart, kind: ChartKind, send: (ChartEvent) -> Msg
 ) {
     let flip = options.horizontal && kind == .Bars
-    let spec = Chart { horizontal: flip, zoom: options.zoom && !flip, ..options }
+    let spec = Chart { horizontal: flip, ..options }
     let w = chart_width(mut v, spec.width, spec.stretch, 560.0, 96.0)
     let filled = spec.height == FILL
     let tall = if filled { sane(available_height(mut v), 260.0, 64.0) } else { sane(spec.height, 260.0, 64.0) }
@@ -630,7 +635,7 @@ priv fn cartesian<Msg>(
                     v.decorative()
                     if spec.zoom { paint_selection(mut v, g, state, count, t) }
                     chart_axes(mut v, data, g, axis, spec, t)
-                    if spec.axes { axis_titles(mut v, data, g, if spec.zoom { h - RANGE_ROW } else { h }, t) }
+                    if spec.axes { axis_titles(mut v, data, g, if spec.zoom && !flip { h - RANGE_ROW } else { h }, t) }
                     chart_marks(mut v, data, g, state, at, axis, kind, spec, enter, t)
                     chart_targets(mut v, data, g, enter, t)
                 }

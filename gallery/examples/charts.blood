@@ -114,6 +114,11 @@ priv fn ex_barchart_horizontal(s: Model, mut v: ui.View<Msg>) {
     hero.bar_chart(mut v, "tickets", "Support tickets by topic", s.charts.tickets, s.charts.bars, s.theme, spec) { event => .Chart(.Read { slot: .Bars, event }) }
 }
 
+priv fn ex_barchart_zoom(s: Model, mut v: ui.View<Msg>) {
+    let spec = hero.Chart { horizontal: true, zoom: true, values: true, height: 340.0, ..exh_spec(s) }
+    hero.bar_chart(mut v, "cities", "Orders by city", s.charts.cities, s.charts.bars, s.theme, spec) { event => .Chart(.Read { slot: .Bars, event }) }
+}
+
 priv fn ex_barchart_negative(s: Model, mut v: ui.View<Msg>) {
     let spec = hero.Chart { horizontal: true, values: true, ..exh_spec(s) }
     hero.bar_chart(mut v, "margin", "Margin change by category", s.charts.margin, s.charts.bars, s.theme, spec) { event => .Chart(.Read { slot: .Bars, event }) }

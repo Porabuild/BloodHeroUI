@@ -316,7 +316,7 @@ priv fn initialize_skin(name: str, dark: bool, preset: hero.theme.Preset) -> Mod
             detail("pro", "Pro", if tile { "Includes 200 messages per month" } else { "Monthly release builds" }),
             detail("enterprise", "Enterprise", if tile { "Unlimited messages and priority support" } else { "Custom SLAs and dedicated support" })]
         modules: if tile { [detail("email", "Email", "Product news and offers"), detail("text", "SMS", "Time-sensitive alerts"), detail("push", "Push", "Instant desktop notifications")] }
-            else { [detail("email", "hero.core", "Color math, dates, selection and validation"), detail("text", "hero.theme", "OKLCH tokens, presets and Lucide icons"), detail("push", "hero", "80 accessible native UI components")] }
+            else { [detail("email", "hero.core", "Color math, dates, selection and validation"), detail("text", "hero.theme", "OKLCH tokens, presets and Lucide icons"), detail("push", "hero", "82 accessible native UI components")] }
         switches: [detail("alerts", "Email alerts", "Release notes and summaries"), detail("security", "Security notices", "Sign-in and key changes"), detail("digest", "Weekly digest", "One recap every Monday")]
         toggle_items: [hero.Item { key: "bold", label: "Bold", icon: .Some(.Bold) }, hero.Item { key: "italic", label: "Italic", icon: .Some(.Italic) }, hero.Item { key: "underline", label: "Underline", icon: .Some(.Underline) }]
         crumbs: if tile { [hero.Item { key: "home", label: "Home", icon: .Some(.House) }, row("components", "Components"), row("current", "Breadcrumbs")] }

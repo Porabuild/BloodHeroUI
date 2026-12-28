@@ -20,18 +20,25 @@ priv fn demo_calendar_year_picker(s: Model, mut v: ui.View<Msg>) {
         }
         return
     }
-    v.row("pair", ui.Box { w: .Hug, gap: 28.0, align: .Start }) { mut v =>
-        v.col("grid", center(6.0)) { mut v =>
-            hero.card(mut v, "frame", t, hero.Card { width: .Hug, padding: 12.0, gap: 0.0 }) { mut v =>
-                hero.calendar_year_picker(mut v, "years", s.year_grid, .Some(s.nav.focused.date().year), t, spec) { e => .YearGrid { event: e } }
-            }
-            note(mut v, "choice", "Year ${s.nav.focused.date().year}", t)
+    if compact(s, v.width()) {
+        v.col("pair", center(24.0)) { mut v => year_pickers(s, spec, mut v) }
+    } else {
+        v.row("pair", ui.Box { w: .Hug, gap: 28.0, align: .Start }) { mut v => year_pickers(s, spec, mut v) }
+    }
+}
+
+priv fn year_pickers(s: Model, spec: hero.CalendarYearPicker, mut v: ui.View<Msg>) {
+    let t = s.theme
+    v.col("grid", center(6.0)) { mut v =>
+        hero.card(mut v, "frame", t, hero.Card { width: .Hug, padding: 12.0, gap: 0.0 }) { mut v =>
+            hero.calendar_year_picker(mut v, "years", s.year_grid, .Some(s.nav.focused.date().year), t, spec) { e => .YearGrid { event: e } }
         }
-        v.col("integrated", center(6.0)) { mut v =>
-            let cal_spec = hero.Calendar { today: .Some(s.today), disabled: s.disabled }
-            hero.calendar_with_year_picker(mut v, "calendar", s.nav, s.selected_day, s.years, t, cal_spec, spec, { e => .SelectDate(e) }, { e => .YearPicker { event: e } })
-            note(mut v, "hint", "Click month heading to pick a year", t)
-        }
+        note(mut v, "choice", "Year ${s.nav.focused.date().year}", t)
+    }
+    v.col("integrated", center(6.0)) { mut v =>
+        let cal_spec = hero.Calendar { today: .Some(s.today), disabled: s.disabled }
+        hero.calendar_with_year_picker(mut v, "calendar", s.nav, s.selected_day, s.years, t, cal_spec, spec, { e => .SelectDate(e) }, { e => .YearPicker { event: e } })
+        note(mut v, "hint", "Click month heading to pick a year", t)
     }
 }
 

@@ -3567,8 +3567,8 @@ pub struct Chart {
     /// Write each value past the end of its bar, beside its point on a line, or the total past a stack
     /// of bars. Bars show them only when all fit, and lines leave out the ones without room. Off by default.
     pub values: bool = false
-    /// Let the reader drag across a range to zoom in, off by default. A range bar below the plot pans,
-    /// plus, minus and 0 work from the keyboard, and a double click shows everything. Horizontal bars ignore it.
+    /// Let the reader drag across a range to zoom in, off by default. A range bar beside the plot pans,
+    /// plus, minus and 0 work from the keyboard, and a double click shows everything.
     pub zoom: bool = false
 }
 ```

@@ -48,11 +48,15 @@ priv fn icon_browser(s: IconBrowser, t: hero.theme.Theme, mut v: ui.View<Msg>) {
     let page = std.num.min(s.page, last)
     let lo = if page > 0 { page - 1 } else { 0 }
     let hi = std.num.min(page + 1, last)
-    v.col("icons", stack(676.0, 14.0)) { mut v =>
+    let narrow = v.width() < 480.0
+    let width = within(676.0, v.width())
+    let across: u64 = if narrow { 3 } else { 6 }
+    let down = if narrow { 6.0 } else { 3.0 }
+    v.col("icons", stack(width, 14.0)) { mut v =>
         v.row("tools", ui.Box { align: .Center, gap: 8.0 }) { mut v =>
-            hero.search_field(mut v, "query", "Find a Lucide icon", s.query, t, hero.Input { width: .Fixed(310.0) }) { move query => .FindIcon(move query) }
+            hero.search_field(mut v, "query", "Find a Lucide icon", s.query, t, hero.Input { width: .Fixed(if narrow { width - 118.0 } else { 310.0 }) }) { move query => .FindIcon(move query) }
             v.spacer("gap", .Fill, .Hug)
-            note(mut v, "total", if count == 1 { "1 icon" } else { "$count icons" }, t)
+            if !narrow { note(mut v, "total", if count == 1 { "1 icon" } else { "$count icons" }, t) }
             let control = hero.Button { variant: .Tertiary, icon_only: true, size: .Sm }
             hero.button(mut v, "previous", "Previous icons", t, hero.Button { disabled: page == 0, icon: .Some(.ChevronLeft), ..control }, .IconPage(lo))
             note(mut v, "position", "${page + 1} / ${last + 1}", t)
@@ -62,7 +66,7 @@ priv fn icon_browser(s: IconBrowser, t: hero.theme.Theme, mut v: ui.View<Msg>) {
         let active = ui.Style { border: .Some(hero.ink(t.accent)), border_w: 2.0, ..base }
         let label = v.style(ui.Style { color: .Some(hero.ink(t.muted)), font: ui.Font { size_pt: 11.0 }, text_align: .Some(.Center) })
         let tracks: [ui.GridTrack; 6] = [ui.GridTrack.fr(1.0); 6]
-        v.grid("grid", ui.Box { h: .Fixed(224.0), gap: 10.0 }, tracks) { mut v =>
+        v.grid("grid", ui.Box { h: .Fixed(down * 78.0 - 10.0), gap: 10.0 }, tracks[0..across]) { mut v =>
             for i in (page * 18)..std.num.min((page + 1) * 18, count) {
                 let icon = s.results[i]
                 let chosen = s.active == .Some(icon)

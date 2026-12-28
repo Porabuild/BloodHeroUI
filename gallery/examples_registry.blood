@@ -1,7 +1,7 @@
 // Generated from docs/examples/*.json by scripts/component_examples.py.
 namespace gallery
 
-priv const EXAMPLE_SCENES: [str; 323] = [
+priv const EXAMPLE_SCENES: [str; 324] = [
     "example:alert:statuses",
     "example:alert:with-action",
     "example:alert:dismissible",
@@ -309,6 +309,7 @@ priv const EXAMPLE_SCENES: [str; 323] = [
     "example:barchart:share",
     "example:barchart:styled",
     "example:barchart:horizontal",
+    "example:barchart:zoom",
     "example:barchart:negative",
     "example:barchart:mixed",
     "example:barchart:values",
@@ -641,6 +642,7 @@ priv fn draw_example(s: Model, mut v: ui.View<Msg>, scene: str) {
         "example:barchart:share" => ex_barchart_share(s, mut v)
         "example:barchart:styled" => ex_barchart_styled(s, mut v)
         "example:barchart:horizontal" => ex_barchart_horizontal(s, mut v)
+        "example:barchart:zoom" => ex_barchart_zoom(s, mut v)
         "example:barchart:negative" => ex_barchart_negative(s, mut v)
         "example:barchart:mixed" => ex_barchart_mixed(s, mut v)
         "example:barchart:values" => ex_barchart_values(s, mut v)

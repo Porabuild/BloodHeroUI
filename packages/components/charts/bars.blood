@@ -25,11 +25,12 @@ priv fn bar_box(g: Plot, start: f32, thickness: f32, near: f32, far: f32, seam: 
     let ahead = far > near
     let long = std.f32.max(0.0, (far - near).abs() - seam)
     let from = if ahead { far - long } else { far }
-    if g.flip { return Bar { x: from, y: start, w: long, h: thickness, ahead, tip, drawn: long > 0.0 } }
     // Zoomed categories can hang over the edge of the plot while the window glides.
-    let left = if g.zoomed { std.f32.max(start, g.left) } else { start }
-    let right = if g.zoomed { std.f32.min(start + thickness, g.left + g.iw) } else { start + thickness }
-    Bar { x: left, y: from, w: right - left, h: long, ahead, tip, drawn: long > 0.0 && right > left }
+    let edge = if g.flip { g.top } else { g.left }
+    let first = if g.zoomed { std.f32.max(start, edge) } else { start }
+    let last = if g.zoomed { std.f32.min(start + thickness, edge + plot_length(g)) } else { start + thickness }
+    let drawn = long > 0.0 && last > first
+    if g.flip { Bar { x: from, y: first, w: long, h: last - first, ahead, tip, drawn } } else { Bar { x: first, y: from, w: last - first, h: long, ahead, tip, drawn } }
 }
 
 priv fn plot_bar(g: Plot, data: ChartData, series: u64, index: u64, enter: f32) -> Bar {

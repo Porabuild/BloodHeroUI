@@ -18,6 +18,8 @@ priv struct ChartTest {
     spark: Sparkline = Sparkline {}
     // Height of a fixed row above the chart.
     head: f32 = 0.0
+    // Text above the chart, alone and in nested boxes.
+    words: str = ""
     rtl: bool = false
     mounted: bool = true
     events: u64 = 0
@@ -30,6 +32,16 @@ impl ui.App<ChartEvent> for ChartTest {
         v.col("root", ui.Box { style: v.style(dir) }) { mut v =>
             if !s.mounted { return }
             if s.head > 0.0 { v.rect("head", ui.Box { h: .Fixed(s.head) }) }
+            if !s.words.is_empty() {
+                hero.text(mut v, "words", s.words, t, Text { size: 18.0 })
+                v.row("line", ui.Box { gap: 8.0, pad: ui.Insets.all(6.0) }) { mut v =>
+                    v.rect("mark", ui.Box { w: .Fixed(20.0), h: .Fixed(12.0) })
+                    v.col("nest", ui.Box { gap: 4.0 }) { mut v =>
+                        hero.text(mut v, "a", s.words, t, Text { size: 13.0 })
+                        hero.text(mut v, "b", "Short", t, Text { size: 13.0 })
+                    }
+                }
+            }
             match s.kind {
                 .Line => line_chart(mut v, "chart", "Revenue", s.data, s.state, t, s.spec) { e => e }
                 .Area => area_chart(mut v, "chart", "Revenue", s.data, s.state, t, s.spec) { e => e }
@@ -58,9 +70,11 @@ priv fn sales() -> Vec<ChartSeries> {
         ChartSeries { label: "Partner", values: [300.0, 420.0, 380.0, 610.0, 540.0, 720.0] }]
 }
 
-priv fn chart_test(kind: ChartCase) -> hero.scene.Harness<ChartTest, ChartEvent> {
+priv fn chart_test(kind: ChartCase) -> hero.scene.Harness<ChartTest, ChartEvent> { chart_window_test(kind, 720.0) }
+
+priv fn chart_window_test(kind: ChartCase, width: f32) -> hero.scene.Harness<ChartTest, ChartEvent> {
     let model = ChartTest { kind, data: ChartData.new(months(), sales(), .Compact) }
-    let h = hero.scene.Harness.open<ChartTest, ChartEvent>(move model, 720.0, 480.0, false)
+    let h = hero.scene.Harness.open<ChartTest, ChartEvent>(move model, width, 480.0, false)
     h.redraw()
     move h
 }
@@ -632,8 +646,9 @@ test "sideways bars grow along the reading direction, keep zero and answer the p
             h.redraw()
             assert h.model.state.active == .Some(0)
             assert h.speak("root/chart/plot/action").contains(if kind == .StackedBars { "Then 30, total 70" } else { "Now 40, Then 30" })
-            // Zoom needs an upright plot, so it is ignored here.
-            assert h.find("root/chart/plot/range/#0/bar").is_none()
+            // The range bar stands at the far side of the plot.
+            let range = h.find("root/chart/plot/range/#0/bar") ?? ui.Rect.zero()
+            assert range.h > 100.0 && range.w < 20.0 && (range.x > box.x + box.w * 0.5) != rtl
         }
     }
 }
@@ -768,6 +783,62 @@ test "dragging across a range zooms to it, a double click resets and an ordinary
     }
 }
 
+test "sideways bars zoom, pan and reset along their rows" {
+    for kind in [ChartCase.Bars, .StackedBars] {
+        for rtl in [false, true] {
+            let h = year(kind, rtl)
+            h.model.spec = Chart { zoom: true, horizontal: true }
+            h.redraw()
+            assert h.settle(480)
+            let box = plot_rect(h)
+            let x = box.x + box.w * 0.5
+            // Rows sit on whole points, so measure across all of them.
+            let slot = (bar_at(h, 0, 11).y - bar_at(h, 0, 0).y) / 11.0
+            let top = bar_at(h, 0, 0).y - slot * 0.5 + bar_at(h, 0, 0).h * 0.5
+            h.input(.Move { x, y: top + slot * 3.5 })
+            h.input(.Down { x, y: top + slot * 3.5 })
+            h.input(.Move { x, y: top + slot * 7.5 })
+            h.redraw()
+            let band = h.find("root/chart/plot/marks/selection/#0/band") ?? ui.Rect.zero()
+            assert (band.h - slot * 5.0).abs() < 1.0 && band.w > box.w * 0.5
+            h.input(.Up { x, y: top + slot * 7.5 })
+            assert h.settle(480) && dropped(h) == 0
+            assert h.model.state.window(12) == (3, 8)
+            // Rows spread over the whole plot, and nothing hangs over its ends.
+            assert (bar_at(h, 0, 4).y - bar_at(h, 0, 3).y - slot * 2.4).abs() < 1.5
+            assert h.find("root/chart/plot/marks/bars/#0/bar/#2/fill").is_none() && h.find("root/chart/plot/marks/bars/#0/bar/#8/fill").is_none()
+            assert h.find("root/chart/plot/marks/category/#2/text").is_none() && h.find("root/chart/plot/marks/category/#3/text").is_some()
+            h.input(.Move { x, y: top + 1.0 })
+            h.redraw()
+            assert h.model.state.active == .Some(3)
+            // An upright wheel still scrolls the page, and a sideways one pans the same way in both directions.
+            let seen = h.model.events
+            h.input(.Wheel { x, y: top + 20.0, dy: 40.0 })
+            assert h.model.events == seen
+            h.input(.Wheel { x, y: top + 20.0, dx: slot, dy: 0.0, precise: true })
+            assert chart_window(h.model.state, 12).0 > 3.0
+            h.model.state.apply(.Zoom { from: 0.0, to: 4.0, glide: false })
+            h.redraw()
+            assert h.settle(480)
+            let bar = h.find("root/chart/plot/range/#0/bar") ?? ui.Rect.zero()
+            h.input(.Move { x: bar.x + 9.0, y: bar.y + 20.0 })
+            h.input(.Down { x: bar.x + 9.0, y: bar.y + 20.0 })
+            h.redraw()
+            h.input(.Move { x: bar.x + 9.0, y: bar.y + 20.0 + bar.h * 0.25 })
+            h.redraw()
+            assert (chart_window(h.model.state, 12).0 - 3.0).abs() < 0.05
+            h.input(.Up { x: bar.x + 9.0, y: bar.y + 20.0 + bar.h * 0.25 })
+            h.redraw()
+            for _ in 0..2 {
+                h.input(.Down { x, y: top + slot })
+                h.input(.Up { x, y: top + slot })
+            }
+            assert h.settle(480)
+            assert !h.model.state.is_zoomed(12)
+        }
+    }
+}
+
 test "zoom keys close in on the crosshair and arrows carry the window along" {
     let h = year(.Line, false)
     while h.scene.focused() != hero.scene.id("root/chart/plot/action") { h.key(.Tab) }
@@ -843,6 +914,9 @@ test "the range bar and sideways scrolling pan, and an upright wheel is left for
         h.input(.Move { x: bar.x + bar.w * 0.5, y: bar.y + 9.0 })
         assert h.model.state.window(12) == (8, 12)
     }
+    // Down the rows of sideways bars, the pointer's height is what counts.
+    let rows = Plot { w: 100.0, h: 80.0, iw: 100.0, ih: 60.0, top: 10.0, count: 12, zoomed: true, from: 4.0, span: 6.0, flip: true, rtl: true, bands: true, ground: hero.theme.Theme.light().surface }
+    assert plot_position(rows, 90.0, 40.0) == 7.0 && plot_position(rows, 5.0, -20.0) == 4.0 && plot_index(rows, 0.0, 69.0) == 9
     // Only a held modifier turns an upright wheel into a zoom around the pointer.
     let g = Plot { w: 100.0, h: 50.0, iw: 100.0, ih: 40.0, count: 10, span: 10.0, bands: true, ground: hero.theme.Theme.light().surface }
     assert wheel_zoom(g, ChartState {}, 10, 0.5, 0.0, -40.0, ui.Mods {}).is_none()

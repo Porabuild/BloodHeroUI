@@ -262,7 +262,7 @@ priv fn ex_card_horizontal(s: Model, mut v: ui.View<Msg>) {
             }
             v.col("info", ui.Box { gap: 4.0 }) { mut v =>
                 hero.card_title(mut v, "BloodHeroUI Components", t)
-                hero.card_description(mut v, "80 native GPU components with light, dark, and Blood Red themes.", t)
+                hero.card_description(mut v, "82 native GPU components with light, dark, and Blood Red themes.", t)
                 v.row("meta", exd_row(8.0)) { mut v =>
                     hero.chip(mut v, "ver", "v0.2.0", t, hero.Chip { color: .Accent, size: .Sm })
                     hero.button(mut v, "open", "Explore", t, hero.Button { size: .Sm, variant: .Secondary }, .Click("Explore"))

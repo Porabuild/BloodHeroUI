@@ -114,10 +114,8 @@ priv fn plot_baseline(g: Plot) -> f32 {
 }
 
 priv fn plot_index(g: Plot, x: f32, y: f32) -> u64 {
-    if g.flip { return hero.core.chart_band(y - g.top, g.ih, g.count) }
-    let local = if g.rtl { g.left + g.iw - x } else { x - g.left }
-    if !g.zoomed { return if g.bands { hero.core.chart_band(local, g.iw, g.count) } else { hero.core.chart_nearest(local, g.iw, g.count) } }
-    let at = plot_position(g, x)
+    if !g.zoomed { return if g.bands { hero.core.chart_band(plot_local(g, x, y), plot_length(g), g.count) } else { hero.core.chart_nearest(plot_local(g, x, y), plot_length(g), g.count) } }
+    let at = plot_position(g, x, y)
     let i = if g.bands { std.f32.floor(at) } else { std.f32.round(at) }
     // Only whole categories, so hovering a sliver at the edge never moves the window.
     let low = std.f32.ceil(g.from - WINDOW_SLACK)
@@ -125,9 +123,13 @@ priv fn plot_index(g: Plot, x: f32, y: f32) -> u64 {
     std.num.min(g.count - 1, std.f32.clamp(i, low, high).to_u64())
 }
 
+// How far along the categories a pointer is, in points from the first one.
+priv fn plot_local(g: Plot, x: f32, y: f32) -> f32 { if g.flip { y - g.top } else if g.rtl { g.left + g.iw - x } else { x - g.left } }
+
 // Fractional category under a pointer. It stays inside the window however far the pointer strays.
-priv fn plot_position(g: Plot, x: f32) -> f32 {
-    let r = if g.iw > 0.0 && x.is_finite() { hero.core.unit((if g.rtl { g.left + g.iw - x } else { x - g.left }) / g.iw) } else { 0.0 }
+priv fn plot_position(g: Plot, x: f32, y: f32) -> f32 {
+    let local = plot_local(g, x, y)
+    let r = if plot_length(g) > 0.0 && local.is_finite() { hero.core.unit(local / plot_length(g)) } else { 0.0 }
     g.from + r * (if g.bands { g.span } else { std.f32.max(1.0, g.span - 1.0) })
 }
 

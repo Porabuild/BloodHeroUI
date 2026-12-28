@@ -15,7 +15,7 @@ None.
 
 ## New
 
-- **`hero.line_chart`:** Added `line_chart`, `area_chart` and `bar_chart` with smooth, straight or stepped curves, optional points, grid, axes and legend, a hover crosshair and a tooltip. `stack` adds series up or stretches every category to 100%. Charts shrink to their container, `stretch` fills it, and `aspect` lets the height follow. Line thickness, bar width, corner radius and gridline count are options. Bars also run sideways with `horizontal` and share the plot with any series marked `line: true`. `values` writes the numbers on bars and lines, and `dashed: true` marks a forecast. `zoom` lets a reader drag a range, pan it and reset it with pointer, touch, wheel or keys.
+- **`hero.line_chart`:** Added `line_chart`, `area_chart` and `bar_chart` with smooth, straight or stepped curves, optional points, grid, axes and legend, a hover crosshair and a tooltip. `stack` adds series up or stretches every category to 100%. Charts shrink to their container, `stretch` fills it, and `aspect` lets the height follow. Line thickness, bar width, corner radius and gridline count are options. Bars also run sideways with `horizontal` and share the plot with any series marked `line: true`. `values` writes the numbers on bars and lines, and `dashed: true` marks a forecast. `zoom` lets a reader drag a range, pan it and reset it with pointer, touch, wheel or keys, sideways bars included.
 - **`hero.donut_chart`:** Added `pie_chart` and `donut_chart` with a center total, a readout with each value and share, optional labels on the slices and a legend that recomputes the shares when a slice is hidden.
 - **`hero.radar_chart`:** Added `radar_chart`, which compares a few shapes across three or more measures. The grid is straight or round, with optional numbers on its rings.
 - **`hero.radial_chart`:** Added `radial_chart` for progress rings, concentric rings and gauges. `sweep` opens the ring into a gauge or a half circle, and the center reads out the value.
@@ -30,8 +30,12 @@ None.
 
 ## Changed
 
-- **`gallery/demos/charts.blood`:** Added a Charts category with eight live demos, 36 examples and two state scenes. The gallery now has 82 components and 211 scenes.
+- **`gallery/demos/charts.blood`:** Added a Charts category with eight live demos, 37 examples and two state scenes. The gallery now has 82 components and 211 scenes.
 - **`scripts/audit_states_motion.mjs`:** Extended the Wasm motion audit to every chart entrance, legend switch and data change, and to triangle geometry.
+
+## Fixed
+
+- **`hero.command_palette`:** Fixed long descriptions in `command_palette`, `dropdown`, `select` and `list_box` running into the next row in a narrow window. They now end in an ellipsis, and still wrap when `row_height` is 60 or more.
 
 ## Public API Diff (`v0.1.6` → `v0.2.0`)
 
