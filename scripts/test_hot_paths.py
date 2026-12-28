@@ -3,11 +3,15 @@
 
 import argparse
 import copy
+import hashlib
+import importlib.util
+import io
 import re
 import struct
 import sys
 import tempfile
 import unittest
+import zipfile
 from pathlib import Path
 from unittest.mock import patch
 
@@ -524,6 +528,464 @@ class Regressions(unittest.TestCase):
             trunc.write_bytes(build_elf([(b".blood.deplibs", 1, b"xcb\x00")])[:-16])
             with self.assertRaises(ValueError):
                 elf_blood_deplibs([trunc])
+
+    def test_linux_local_setup_script(self):
+        spec = importlib.util.spec_from_file_location(
+            "bloodheroui_linux_setup", ROOT / "scripts/linux/setup.py"
+        )
+        linux_setup = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(linux_setup)
+
+        # Single source of truth for pinned Blood/wgpu-native versions, files, and digests.
+        self.assertEqual(linux_setup.BLOOD, linux_setup.CI_SETUP.BLOOD)
+        self.assertEqual(linux_setup.WGPU, linux_setup.CI_SETUP.WGPU)
+        self.assertIs(linux_setup.WGPU_FILES, linux_setup.CI_SETUP.WGPU_FILES)
+        self.assertIs(linux_setup.DIGESTS, linux_setup.CI_SETUP.DIGESTS)
+        self.assertIs(linux_setup.linux_wgpu_archive, linux_setup.CI_SETUP.linux_wgpu_archive)
+        for arch, expected in (
+            ("x86_64", "wgpu-linux-x86_64-release.zip"),
+            ("amd64", "wgpu-linux-x86_64-release.zip"),
+            ("aarch64", "wgpu-linux-aarch64-release.zip"),
+            ("arm64", "wgpu-linux-aarch64-release.zip"),
+        ):
+            self.assertEqual(linux_setup.linux_wgpu_archive(arch), expected)
+        with self.assertRaises(ValueError):
+            linux_setup.linux_wgpu_archive("riscv64")
+
+        # Version and Vulkan summary parsers.
+        self.assertEqual(
+            linux_setup.parse_clang_major("Ubuntu clang version 19.1.7 (1ubuntu1)"), 19
+        )
+        self.assertEqual(linux_setup.parse_clang_major("clang version 18.1.3"), 18)
+        self.assertIsNone(linux_setup.parse_clang_major("gcc (Ubuntu) 13.3.0"))
+        self.assertEqual(
+            linux_setup.parse_rust_version("rustc 1.89.0 (29483883e 2025-08-04)"),
+            (1, 89),
+        )
+        summary = (
+            "GPU0:\n"
+            "\tdeviceType = PHYSICAL_DEVICE_TYPE_DISCRETE_GPU\n"
+            "\tdeviceName = AMD Radeon RX 7800 XT\n"
+            "GPU1:\n"
+            "\tdeviceName = llvmpipe (LLVM 19.1.7, 256 bits)\n"
+            "\tdeviceType = PHYSICAL_DEVICE_TYPE_CPU\n"
+        )
+        self.assertEqual(
+            linux_setup.parse_vulkan_devices(summary),
+            [
+                ("AMD Radeon RX 7800 XT", "PHYSICAL_DEVICE_TYPE_DISCRETE_GPU"),
+                ("llvmpipe (LLVM 19.1.7, 256 bits)", "PHYSICAL_DEVICE_TYPE_CPU"),
+            ],
+        )
+
+        # Direct unit tests for all host check helpers.
+        with patch.object(linux_setup.shutil, "which", return_value=None):
+            self.assertEqual(linux_setup.check_blood()[0], "fail")
+        with (
+            patch.object(linux_setup.shutil, "which", return_value="/usr/bin/blood"),
+            patch.object(linux_setup, "_run_text", return_value=(0, f"blood {linux_setup.BLOOD}")),
+            patch.dict("os.environ", {"BLOOD_DB": str(ROOT / "bad-db")}),
+        ):
+            status, detail = linux_setup.check_blood()
+            self.assertEqual(status, "warn")
+            self.assertIn("inside this checkout", detail)
+        with (
+            patch.object(linux_setup.shutil, "which", return_value="/usr/bin/blood"),
+            patch.object(linux_setup, "_run_text", return_value=(0, "blood 0.0.23")),
+        ):
+            self.assertEqual(linux_setup.check_blood()[0], "warn")
+        with (
+            patch.object(linux_setup.shutil, "which", return_value="/usr/bin/blood"),
+            patch.object(linux_setup, "_run_text", return_value=(0, f"blood {linux_setup.BLOOD}")),
+            patch.dict("os.environ", {}, clear=False),
+        ):
+            with patch.dict("os.environ", {"BLOOD_DB": "/tmp/external-blood-db"}):
+                self.assertEqual(linux_setup.check_blood()[0], "ok")
+
+        # check_clang ok / warn (<19 or unconfigured clang-19) / fail (<16 or missing).
+        with (
+            patch.object(linux_setup, "_find_clang", return_value=(None, False)),
+        ):
+            self.assertEqual(linux_setup.check_clang()[0], "fail")
+        with (
+            patch.object(linux_setup, "_find_clang", return_value=("/usr/bin/clang", False)),
+            patch.object(linux_setup, "_run_text", return_value=(0, "clang version 15.0.7")),
+        ):
+            self.assertEqual(linux_setup.check_clang()[0], "fail")
+        with (
+            patch.object(linux_setup, "_find_clang", return_value=("/usr/bin/clang", False)),
+            patch.object(linux_setup, "_run_text", return_value=(0, "clang version 18.1.3")),
+        ):
+            self.assertEqual(linux_setup.check_clang()[0], "warn")
+        with (
+            patch.object(linux_setup, "_find_clang", return_value=("/usr/bin/clang-19", False)),
+            patch.object(linux_setup, "_run_text", return_value=(0, "Ubuntu clang version 19.1.7")),
+            patch.dict("os.environ", {"BLOOD_CC": ""}),
+        ):
+            status, detail = linux_setup.check_clang()
+            self.assertEqual(status, "warn")
+            self.assertIn("BLOOD_CC=clang-19", detail)
+        with (
+            patch.object(linux_setup, "_find_clang", return_value=("/usr/bin/clang-19", False)),
+            patch.object(linux_setup, "_run_text", return_value=(0, "Ubuntu clang version 19.1.7")),
+            patch.dict("os.environ", {"BLOOD_CC": "clang-19"}),
+        ):
+            self.assertEqual(linux_setup.check_clang()[0], "ok")
+
+        # check_lld: only unversioned ld.lld/lld is ok; versioned ld.lld-19 warns to add LLVM19_BIN.
+        with patch.object(
+            linux_setup.shutil,
+            "which",
+            side_effect=lambda name, **kw: "/usr/bin/ld.lld" if name == "ld.lld" else None,
+        ):
+            self.assertEqual(linux_setup.check_lld()[0], "ok")
+        with (
+            patch.object(
+                linux_setup.shutil,
+                "which",
+                side_effect=lambda name, **kw: "/usr/bin/ld.lld-19" if name == "ld.lld-19" else None,
+            ),
+            patch.object(linux_setup, "LLVM19_BIN", Path("/nonexistent-llvm-19")),
+        ):
+            status, detail = linux_setup.check_lld()
+            self.assertEqual(status, "warn")
+            self.assertIn("PATH", detail)
+        with (
+            patch.object(linux_setup.shutil, "which", return_value=None),
+            patch.object(linux_setup, "LLVM19_BIN", Path("/nonexistent-llvm-19")),
+        ):
+            self.assertEqual(linux_setup.check_lld()[0], "fail")
+
+        # check_headers: ok via pkg-config, fail when missing.
+        with (
+            patch.object(linux_setup.shutil, "which", return_value="/usr/bin/pkg-config"),
+            patch.object(linux_setup, "_run_text", return_value=(0, "")),
+        ):
+            self.assertEqual(linux_setup.check_headers()[0], "ok")
+        with (
+            patch.object(linux_setup.shutil, "which", return_value=None),
+            patch.object(linux_setup, "_header_exists", return_value=False),
+        ):
+            self.assertEqual(linux_setup.check_headers()[0], "fail")
+
+        # check_vulkan: hardware GPU, software CPU, missing adapter.
+        with (
+            patch.object(linux_setup.shutil, "which", return_value="/usr/bin/vulkaninfo"),
+            patch.object(linux_setup, "_run_text", return_value=(0, summary)),
+        ):
+            status, detail = linux_setup.check_vulkan()
+            self.assertEqual(status, "ok")
+            self.assertIn("AMD Radeon RX 7800 XT", detail)
+        with (
+            patch.object(linux_setup.shutil, "which", return_value="/usr/bin/vulkaninfo"),
+            patch.object(
+                linux_setup,
+                "_run_text",
+                return_value=(0, "GPU0:\n\tdeviceType = PHYSICAL_DEVICE_TYPE_CPU\n\tdeviceName = llvmpipe\n"),
+            ),
+        ):
+            status, detail = linux_setup.check_vulkan()
+            self.assertEqual(status, "ok")
+            self.assertIn("software Vulkan", detail)
+        with (
+            patch.object(linux_setup.shutil, "which", return_value="/usr/bin/vulkaninfo"),
+            patch.object(linux_setup, "_run_text", return_value=(1, "ERROR_INITIALIZATION_FAILED")),
+        ):
+            self.assertEqual(linux_setup.check_vulkan()[0], "fail")
+
+        # check_release_tools: ok and fail paths.
+        with tempfile.TemporaryDirectory() as rtd:
+            proto_root = Path(rtd)
+            xml = proto_root / "unstable/text-input/text-input-unstable-v3.xml"
+            xml.parent.mkdir(parents=True)
+            xml.write_text("<protocol/>", encoding="utf-8")
+            with (
+                patch.object(linux_setup.shutil, "which", side_effect=lambda n: f"/usr/bin/{n}"),
+                patch.object(linux_setup, "_run_text", return_value=(0, "rustc 1.89.0 (hash)")),
+                patch.dict("os.environ", {"WAYLAND_PROTOCOLS_DIR": str(proto_root)}),
+            ):
+                res = linux_setup.check_release_tools()
+                self.assertEqual([st for _, st, _ in res], ["ok", "ok", "ok"])
+            with (
+                patch.object(linux_setup.shutil, "which", return_value=None),
+                patch.dict("os.environ", {"WAYLAND_PROTOCOLS_DIR": str(proto_root / "missing")}),
+            ):
+                res = linux_setup.check_release_tools()
+                self.assertEqual([st for _, st, _ in res], ["fail", "fail", "fail"])
+
+        # End-to-end verified download + extract + install into a writable temp prefix.
+        buf = io.BytesIO()
+        with zipfile.ZipFile(buf, "w") as zf:
+            zf.writestr("include/webgpu/webgpu.h", "/* webgpu */\n")
+            zf.writestr("include/webgpu/wgpu.h", "/* wgpu */\n")
+            zf.writestr("lib/libwgpu_native.so", b"\x7fELFfake-wgpu")
+        archive_bytes = buf.getvalue()
+        archive_digest = hashlib.sha256(archive_bytes).hexdigest()
+        archive_name = "wgpu-linux-x86_64-release.zip"
+
+        class _FakeResponse(io.BytesIO):
+            def __enter__(self):
+                return self
+
+            def __exit__(self, *exc):
+                self.close()
+
+        with tempfile.TemporaryDirectory() as td:
+            prefix = Path(td) / "local"
+            with patch.dict(linux_setup.DIGESTS, {archive_name: archive_digest}):
+                status, _ = linux_setup.install_wgpu(
+                    prefix, dry_run=True, machine="x86_64"
+                )
+                self.assertEqual(status, "plan")
+                self.assertFalse((prefix / "lib/libwgpu_native.so").exists())
+
+                with patch.object(
+                    linux_setup.CI_SETUP,
+                    "urlopen",
+                    side_effect=lambda *a, **kw: _FakeResponse(archive_bytes),
+                ) as mock_open:
+                    status, _ = linux_setup.install_wgpu(prefix, machine="x86_64")
+                    self.assertEqual(status, "ok")
+                    self.assertEqual(mock_open.call_count, 1)
+                    self.assertEqual(
+                        (prefix / "include/webgpu/webgpu.h").read_text(),
+                        "/* webgpu */\n",
+                    )
+                    self.assertEqual(
+                        (prefix / "include/webgpu/wgpu.h").read_text(),
+                        "/* wgpu */\n",
+                    )
+                    self.assertEqual(
+                        (prefix / "lib/libwgpu_native.so").read_bytes(),
+                        b"\x7fELFfake-wgpu",
+                    )
+                    # Second call is a no-op without --force; --force re-downloads.
+                    status2, detail2 = linux_setup.install_wgpu(prefix, machine="x86_64")
+                    self.assertEqual(status2, "ok")
+                    self.assertIn("already installed", detail2)
+                    self.assertEqual(mock_open.call_count, 1)
+                    status3, _ = linux_setup.install_wgpu(
+                        prefix, force=True, machine="x86_64"
+                    )
+                    self.assertEqual(status3, "ok")
+                    self.assertEqual(mock_open.call_count, 2)
+
+                # check_wgpu on non-default prefix warns; on default prefix checks ldconfig -p.
+                self.assertEqual(linux_setup.check_wgpu(prefix)[0], "warn")
+                with (
+                    patch.object(linux_setup, "DEFAULT_PREFIX", prefix),
+                    patch.object(linux_setup, "_find_ldconfig", return_value="/sbin/ldconfig"),
+                    patch.object(linux_setup, "_ldconfig_has_wgpu", return_value=False),
+                ):
+                    st, msg = linux_setup.check_wgpu(prefix)
+                    self.assertEqual(st, "warn")
+                    self.assertIn("/etc/ld.so.conf.d", msg)
+                with (
+                    patch.object(linux_setup, "DEFAULT_PREFIX", prefix),
+                    patch.object(linux_setup, "_find_ldconfig", return_value="/sbin/ldconfig"),
+                    patch.object(linux_setup, "_ldconfig_has_wgpu", return_value=True),
+                ):
+                    self.assertEqual(linux_setup.check_wgpu(prefix)[0], "ok")
+
+                # DEFAULT_PREFIX ldconfig privilege check + Fedora/Arch ld.so.conf.d registration.
+                conf_dir = Path(td) / "ld.so.conf.d"
+                conf_dir.mkdir()
+                conf_file = conf_dir / "bloodheroui-local.conf"
+                sp_calls = []
+                with (
+                    patch.object(linux_setup, "DEFAULT_PREFIX", prefix),
+                    patch.object(linux_setup, "LD_SO_CONF_DIR", conf_dir),
+                    patch.object(linux_setup, "LD_SO_CONF_FILE", conf_file),
+                    patch.object(linux_setup, "_is_root", return_value=False),
+                    patch.object(linux_setup, "_find_ldconfig", return_value="/sbin/ldconfig"),
+                    patch.object(linux_setup, "_ldconfig_has_wgpu", return_value=False),
+                    patch.object(
+                        linux_setup.shutil,
+                        "which",
+                        side_effect=lambda name, **kw: "/usr/bin/sudo" if name == "sudo" else None,
+                    ),
+                    patch.object(
+                        linux_setup.sp,
+                        "run",
+                        side_effect=lambda cmd, **kw: sp_calls.append(cmd),
+                    ),
+                ):
+                    linux_setup._refresh_ldconfig(prefix, no_sudo=False)
+                self.assertEqual(sp_calls[0], ["sudo", "/sbin/ldconfig"])
+                self.assertEqual(sp_calls[1][:3], ["sudo", "install", "-Dm644"])
+                self.assertEqual(sp_calls[1][4], str(conf_file))
+                self.assertEqual(sp_calls[2], ["sudo", "/sbin/ldconfig"])
+
+                # Non-root with --no-sudo skips ldconfig cleanly without raising.
+                sp_calls.clear()
+                with (
+                    patch.object(linux_setup, "DEFAULT_PREFIX", prefix),
+                    patch.object(linux_setup, "_is_root", return_value=False),
+                    patch.object(linux_setup, "_find_ldconfig", return_value="/sbin/ldconfig"),
+                    patch.object(
+                        linux_setup.sp,
+                        "run",
+                        side_effect=lambda cmd, **kw: sp_calls.append(cmd),
+                    ),
+                ):
+                    linux_setup._refresh_ldconfig(prefix, no_sudo=True)
+                self.assertEqual(sp_calls, [])
+
+            # Malformed archive missing expected header fails clearly.
+            bad_zip = io.BytesIO()
+            with zipfile.ZipFile(bad_zip, "w") as zf:
+                zf.writestr("lib/libwgpu_native.so", b"\x7fELF")
+            bad_zip_bytes = bad_zip.getvalue()
+            bad_zip_digest = hashlib.sha256(bad_zip_bytes).hexdigest()
+            malformed_prefix = Path(td) / "malformed"
+            with (
+                patch.dict(linux_setup.DIGESTS, {archive_name: bad_zip_digest}),
+                patch.object(
+                    linux_setup.CI_SETUP,
+                    "urlopen",
+                    side_effect=lambda *a, **kw: _FakeResponse(bad_zip_bytes),
+                ),
+            ):
+                with self.assertRaises(RuntimeError):
+                    linux_setup.install_wgpu(malformed_prefix, machine="x86_64")
+
+            # Digest mismatch must fail before touching destination.
+            bad_prefix = Path(td) / "bad"
+            with (
+                patch.dict(linux_setup.DIGESTS, {archive_name: "0" * 64}),
+                patch.object(
+                    linux_setup.CI_SETUP,
+                    "urlopen",
+                    side_effect=lambda *a, **kw: _FakeResponse(archive_bytes),
+                ),
+            ):
+                with self.assertRaises(RuntimeError):
+                    linux_setup.install_wgpu(bad_prefix, machine="x86_64")
+                self.assertFalse((bad_prefix / "lib/libwgpu_native.so").exists())
+
+            # --no-sudo and missing sudo refuse unwritable prefixes cleanly.
+            with patch.object(linux_setup, "_needs_sudo", return_value=True):
+                with self.assertRaises(RuntimeError):
+                    linux_setup.install_wgpu(
+                        bad_prefix, no_sudo=True, machine="x86_64"
+                    )
+                with patch.object(linux_setup.shutil, "which", return_value=None):
+                    with self.assertRaises(RuntimeError):
+                        linux_setup.install_wgpu(bad_prefix, machine="x86_64")
+
+            # Non-Linux exits cleanly with SystemExit.
+            with patch.object(linux_setup.platform, "system", return_value="Windows"):
+                with self.assertRaises(SystemExit):
+                    linux_setup.main(["--check"])
+
+            # CLI --check, --dry-run, --wgpu-only, --release, and install failure paths.
+            empty_prefix = Path(td) / "empty"
+            with (
+                patch.object(linux_setup.platform, "system", return_value="Linux"),
+                patch.object(linux_setup.platform, "machine", return_value="x86_64"),
+                patch.object(linux_setup, "check_wgpu", return_value=("ok", "ok")),
+                patch.object(linux_setup, "check_blood", return_value=("ok", "blood 0.0.25")),
+                patch.object(linux_setup, "check_clang", return_value=("ok", "clang 19")),
+                patch.object(linux_setup, "check_lld", return_value=("ok", "ld.lld")),
+                patch.object(linux_setup, "check_headers", return_value=("ok", "all")),
+                patch.object(linux_setup, "check_vulkan", return_value=("ok", "GPU")),
+            ):
+                self.assertEqual(
+                    linux_setup.main(["--check", "--prefix", str(prefix)]), 0
+                )
+                # --dry-run on an uninstalled prefix exits 0 when other checks pass.
+                self.assertEqual(
+                    linux_setup.main(["--dry-run", "--prefix", str(empty_prefix)]), 0
+                )
+            with (
+                patch.object(linux_setup.platform, "system", return_value="Linux"),
+                patch.object(linux_setup.platform, "machine", return_value="x86_64"),
+                patch.object(linux_setup, "check_wgpu", return_value=("ok", "ok")),
+                patch.object(linux_setup, "check_vulkan", return_value=("ok", "GPU")),
+                patch.object(linux_setup, "check_blood", return_value=("fail", "missing")),
+            ):
+                self.assertEqual(
+                    linux_setup.main(["--check", "--wgpu-only", "--prefix", str(prefix)]),
+                    0,
+                )
+            with (
+                patch.object(linux_setup.platform, "system", return_value="Linux"),
+                patch.object(linux_setup.platform, "machine", return_value="x86_64"),
+                patch.object(linux_setup, "check_wgpu", return_value=("fail", "missing")),
+                patch.object(linux_setup, "check_blood", return_value=("ok", "blood 0.0.25")),
+                patch.object(linux_setup, "check_clang", return_value=("ok", "clang 19")),
+                patch.object(linux_setup, "check_lld", return_value=("ok", "ld.lld")),
+                patch.object(linux_setup, "check_headers", return_value=("ok", "all")),
+                patch.object(linux_setup, "check_vulkan", return_value=("ok", "GPU")),
+            ):
+                self.assertEqual(
+                    linux_setup.main(["--check", "--prefix", str(prefix)]), 1
+                )
+            with (
+                patch.object(linux_setup.platform, "system", return_value="Linux"),
+                patch.object(linux_setup.platform, "machine", return_value="x86_64"),
+                patch.object(linux_setup, "install_wgpu", side_effect=RuntimeError("boom")),
+                patch.object(linux_setup, "check_wgpu", return_value=("ok", "ok")),
+                patch.object(linux_setup, "check_blood", return_value=("ok", "blood 0.0.25")),
+                patch.object(linux_setup, "check_clang", return_value=("ok", "clang 19")),
+                patch.object(linux_setup, "check_lld", return_value=("ok", "ld.lld")),
+                patch.object(linux_setup, "check_headers", return_value=("ok", "all")),
+                patch.object(linux_setup, "check_vulkan", return_value=("ok", "GPU")),
+                patch.object(
+                    linux_setup,
+                    "check_release_tools",
+                    return_value=[("rust/cargo", "ok", "rustc 1.89.0")],
+                ) as mock_rel,
+            ):
+                self.assertEqual(
+                    linux_setup.main(["--release", "--prefix", str(prefix)]), 1
+                )
+                self.assertEqual(mock_rel.call_count, 1)
+
+        # Verify Quick Start vs. Maintainer split across macOS, Windows, and Linux docs.
+        platforms_md = (ROOT / "docs/platforms.md").read_text(encoding="utf-8")
+        for heading in (
+            "### Quick start (macOS)",
+            "### Maintainer release builds (macOS)",
+            "### Quick start (Windows)",
+            "### Maintainer release builds, benchmarks, and CI (Windows)",
+            "### Quick start (Linux)",
+            "### Maintainer release builds and CI (Linux)",
+            "## Maintainer and CI prerequisites",
+        ):
+            self.assertIn(heading, platforms_md)
+        # Maintainer/CI tooling (Python 3.13, FFmpeg, Node.js 26) belongs after Quick Starts.
+        self.assertLess(
+            platforms_md.index("## macOS on Apple Silicon"),
+            platforms_md.index("## Maintainer and CI prerequisites"),
+        )
+        for token in (
+            "[macOS](#macos-on-apple-silicon)",
+            "[Windows](#windows-x86-64)",
+            "[Linux](#linux-x86-64-and-arm64)",
+            "xcode-select --install",
+            "winget install -e --id Microsoft.VisualStudio.2022.BuildTools",
+            "--wait",
+            r"C:\Program Files\LLVM\bin",
+            "start PowerShell",
+            "Ubuntu 24.04 / Debian 13+",
+            "apt-get install",
+            "dnf install",
+            "pacman -S",
+            "python3 scripts/linux/setup.py",
+            "--wgpu-only",
+            "<details>",
+            linux_setup.DIGESTS["wgpu-linux-x86_64-release.zip"],
+            linux_setup.DIGESTS["wgpu-linux-aarch64-release.zip"],
+        ):
+            self.assertIn(token, platforms_md)
+        # Copy-paste checkout blocks must not mix bare `blood run` with `blood build gallery.main`.
+        for block in re.findall(r"```(?:sh|powershell)\n(.*?)```", platforms_md, flags=re.DOTALL):
+            if "blood build gallery.main" in block:
+                self.assertNotRegex(block, r"(?m)^\s*blood run\b")
+        readme_md = (ROOT / "README.md").read_text(encoding="utf-8")
+        self.assertIn("python3 scripts/linux/setup.py", readme_md)
+        self.assertIn("### Maintainer release builds & CI", readme_md)
 
 
 if __name__ == "__main__":
