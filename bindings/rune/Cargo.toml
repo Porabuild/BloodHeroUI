@@ -15,11 +15,13 @@ exclude = [".cargo/*", ".claude/*", ".github/*", "docs/images/*", "scripts/video
 
 [features]
 default = ["components"]
-components = ["theme", "dep:rune-headless", "dep:rune-kit"]
+components = ["theme", "blood-surface", "dep:rune-headless", "dep:rune-kit"]
 theme = ["core", "dep:rune-kit-core"]
 core = []
 serde = ["theme", "dep:serde", "dep:serde_json"]
 keys-overlay = ["rune/keys-overlay"]
+blood-surface = ["dep:poraui-surface-rs"]
+blood-surface-ffi = ["blood-surface", "poraui-surface-rs/blood-ffi"]
 
 [dependencies]
 # Pinned Rune git dependencies — every Rune crate shares this exact URL and rev.
@@ -32,6 +34,7 @@ rune-kit = { git = "https://github.com/anomalyco/rune", rev = "cd842ba4d8ebfe06e
 # Optional serialization stack for the `serde` feature (`ThemeDocument`).
 serde = { version = "1.0", features = ["derive"], optional = true }
 serde_json = { version = "1.0", optional = true }
+poraui-surface-rs = { path = "../../core/poraui-surface-rs", optional = true }
 
 [dev-dependencies]
 poraui-blood-compat = { path = "../../core/poraui-blood-compat" }

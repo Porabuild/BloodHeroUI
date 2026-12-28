@@ -88,6 +88,7 @@ name = "poraui-rune"
 version = "0.20.3"
 dependencies = [
  "poraui-blood-compat",
+ "poraui-surface-rs",
  "rune",
  "rune-headless",
  "rune-kit",
@@ -95,6 +96,14 @@ dependencies = [
  "serde",
  "serde_json",
  "wasm-bindgen",
+]
+
+[[package]]
+name = "poraui-surface-rs"
+version = "0.2.0"
+dependencies = [
+ "serde",
+ "serde_json",
 ]
 
 [[package]]

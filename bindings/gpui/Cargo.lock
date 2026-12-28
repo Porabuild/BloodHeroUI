@@ -4297,6 +4297,7 @@ dependencies = [
  "poraui-blood-compat",
  "poraui-gpui-core",
  "poraui-gpui-theme",
+ "poraui-surface-rs",
  "proptest",
  "serde_json",
  "sys-locale",
@@ -4382,6 +4383,14 @@ dependencies = [
  "serde_json",
  "wasm-bindgen",
  "web-sys",
+]
+
+[[package]]
+name = "poraui-surface-rs"
+version = "0.2.0"
+dependencies = [
+ "serde",
+ "serde_json",
 ]
 
 [[package]]

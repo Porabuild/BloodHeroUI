@@ -1,0 +1,519 @@
+/// Phase 1 Single-Source-of-Truth Blood Surface C-ABI exporter.
+///
+/// Renders Pora.UI's canonical Blood components (`poraui.button`, `poraui.select`,
+/// `poraui.bar_chart`) into Blood's headless `ui.web.Surface` and exports flat
+/// scalar POD frame planes (`Quad`, `Tri`, `Stroke`, `TextRun`, `ClipRect`,
+/// `A11yNode`, UTF-8 text & names) for direct GPU painting inside Rune, GPUI,
+/// or any native host engine.
+namespace poraui.surface_ffi
+
+pub const ABI_VERSION: u32 = 1u32
+
+pub const SCENE_BUTTON: u32 = 0u32
+pub const SCENE_SELECT: u32 = 1u32
+pub const SCENE_BARCHART: u32 = 2u32
+pub const SCENE_COMPOSITE: u32 = 3u32
+
+pub const QUAD_STRIDE_F32: u64 = 23u64
+pub const QUAD_STRIDE_U32: u64 = 1u64
+pub const TRI_STRIDE_F32: u64 = 18u64
+pub const STROKE_STRIDE_F32: u64 = 11u64
+pub const STROKE_STRIDE_U32: u64 = 2u64
+pub const RUN_STRIDE_F32: u64 = 11u64
+pub const RUN_STRIDE_U32: u64 = 4u64
+pub const CLIP_STRIDE_F32: u64 = 8u64
+pub const A11Y_STRIDE_F32: u64 = 4u64
+pub const A11Y_STRIDE_U32: u64 = 6u64
+
+priv fn clamp_dim(v: f32, fallback: f32) -> f32 {
+    if v == v && v > 1.0 && v <= 16384.0 { v } else { fallback }
+}
+
+priv enum Msg {
+    ClickPrimary
+    ClickSecondary
+    Pick { event: poraui.PickerEvent }
+    Chart { event: poraui.ChartEvent }
+}
+
+priv struct Model {
+    scene_id: u32
+    theme: poraui.theme.Theme
+    clicks: u32 = 0u32
+    menu: poraui.PickerState
+    bars_data: poraui.ChartData
+    bars_state: poraui.ChartState
+}
+
+priv fn preset_from_id(id: u32) -> poraui.theme.Preset {
+    match id {
+        0u32 => .Default
+        1u32 => .Poracode
+        2u32 => .Emerald
+        3u32 => .Rose
+        4u32 => .Amber
+        5u32 => .Violet
+        6u32 => .Cyan
+        7u32 => .BloodRed
+        _ => .Default
+    }
+}
+
+priv fn make_theme(dark: u32, preset_id: u32) -> poraui.theme.Theme {
+    let appearance: poraui.theme.Appearance = if dark != 0u32 { .Dark } else { .Light }
+    poraui.theme.Theme.skin(appearance, preset_from_id(preset_id))
+}
+
+priv fn make_model(scene_id: u32, dark: u32, preset_id: u32) -> Model {
+    let items: Vec<poraui.Item> = [
+        poraui.Item { key: "blood", label: "Blood (Canonical)" }
+        poraui.Item { key: "rune", label: "Rune Binding" }
+        poraui.Item { key: "gpui", label: "GPUI Binding" }
+        poraui.Item { key: "webgpu", label: "WebGPU / WASM" }
+    ]
+    let menu = poraui.PickerState.new(move items)
+    menu.data.selected = poraui.core.SelectedKeys.from_keys(["blood"], .Single)
+    let quarters: Vec<str> = ["Q1", "Q2", "Q3", "Q4"]
+    let series: Vec<poraui.ChartSeries> = [
+        poraui.ChartSeries { label: "Orders", values: [120.0, 185.0, 162.0, 240.0] }
+        poraui.ChartSeries { label: "Returns", values: [18.0, 24.0, 19.0, 29.0] }
+    ]
+    let bars_data = poraui.ChartData.new(move quarters, move series, .Decimal)
+    Model {
+        scene_id
+        theme: make_theme(dark, preset_id)
+        clicks: 0u32
+        menu: move menu
+        bars_data: move bars_data
+        bars_state: poraui.ChartState.new()
+    }
+}
+
+priv fn draw_buttons(s: Model, mut v: ui.View<Msg>) {
+    let t = s.theme
+    v.col("btn-col", ui.Box { gap: 12.0, pad: ui.Insets.all(16.0) }) { mut v =>
+        let label = if s.clicks == 0u32 { "Save changes" } else { "Saved (${s.clicks})" }
+        v.row("btn-row", ui.Box { gap: 10.0, align: .Center }) { mut v =>
+            poraui.button(mut v, "primary", label, t, poraui.Button { variant: .Primary, size: .Md }, .ClickPrimary)
+            poraui.button(mut v, "secondary", "Preview", t, poraui.Button { variant: .Secondary, size: .Md }, .ClickSecondary)
+            poraui.button(mut v, "danger", "Reset", t, poraui.Button { variant: .Danger, size: .Sm }, .ClickSecondary)
+        }
+    }
+}
+
+priv fn draw_select(s: Model, mut v: ui.View<Msg>) {
+    let t = s.theme
+    v.stack("select-stage", ui.Box { w: .Fill, h: .Fill }) { mut v =>
+        let spec = poraui.Picker {
+            width: 240.0
+            anchor: .Some(ui.Rect.new(16.0, 20.0, 240.0, 36.0))
+            rows: 4
+            row_height: 36.0
+        }
+        poraui.select(mut v, "engine", "Select engine", s.menu, t, spec) { move e => .Pick { event: move e } }
+    }
+}
+
+priv fn draw_barchart(s: Model, mut v: ui.View<Msg>) {
+    let t = s.theme
+    let cw = std.f32.max(220.0, v.width() - 32.0)
+    let ch = std.f32.max(160.0, v.height() - 32.0)
+    v.col("chart-wrap", ui.Box { pad: ui.Insets.all(16.0) }) { mut v =>
+        let spec = poraui.Chart { width: cw, height: ch, ground: .Some(t.background) }
+        poraui.bar_chart(mut v, "orders", "Quarterly orders", s.bars_data, s.bars_state, t, spec) { event => .Chart { event } }
+    }
+}
+
+priv fn draw_composite(s: Model, mut v: ui.View<Msg>) {
+    let t = s.theme
+    let cw = std.f32.max(260.0, v.width() - 40.0)
+    v.col("composite", ui.Box { gap: 16.0, pad: ui.Insets.all(20.0) }) { mut v =>
+        let label = if s.clicks == 0u32 { "Deploy Pora.UI" } else { "Deployed (${s.clicks})" }
+        v.row("actions", ui.Box { gap: 10.0, align: .Center }) { mut v =>
+            poraui.button(mut v, "primary", label, t, poraui.Button { variant: .Primary, size: .Md }, .ClickPrimary)
+            poraui.button(mut v, "secondary", "Cancel", t, poraui.Button { variant: .Secondary, size: .Md }, .ClickSecondary)
+        }
+        let spec = poraui.Chart { width: cw, height: 210.0, ground: .Some(t.background) }
+        poraui.bar_chart(mut v, "orders", "Quarterly orders", s.bars_data, s.bars_state, t, spec) { event => .Chart { event } }
+    }
+}
+
+impl ui.App<Msg> for Model {
+    fn draw(s: Model, mut v: ui.View<Msg>) {
+        let t = s.theme
+        poraui.page(mut v, "root", t) { mut v =>
+            match s.scene_id {
+                0u32 => draw_buttons(s, mut v)
+                1u32 => draw_select(s, mut v)
+                2u32 => draw_barchart(s, mut v)
+                _ => draw_composite(s, mut v)
+            }
+        }
+    }
+
+    fn on(mut s: Model, msg: Msg, mut cmds: ui.Cmds<Msg>) {
+        match msg {
+            .ClickPrimary => s.clicks += 1u32
+            .ClickSecondary => s.clicks = 0u32
+            .Pick { event } => {
+                let _ = s.menu.apply(event.clone(), mut cmds)
+            }
+            .Chart { event } => s.bars_state.apply(event)
+        }
+    }
+}
+
+priv struct SurfaceState {
+    model: Model
+    surface: ui.web.Surface<Msg>
+    last_wants_frame: u32 = 0u32
+}
+
+@export("poraui_surface_abi_version")
+pub fn poraui_surface_abi_version() -> u32 { ABI_VERSION }
+
+/// Open a headless Blood Pora.UI rendering surface (`scene_id`: 0=Button, 1=Select, 2=BarChart, 3=Composite).
+@export("poraui_surface_open")
+pub fn poraui_surface_open(width: f32, height: f32, scene_id: u32, dark: u32, preset_id: u32) -> u64 {
+    let w = clamp_dim(width, 400.0)
+    let h = clamp_dim(height, 300.0)
+    let surface = ui.web.Surface.open<Msg>(w, h, true)
+    poraui.scene.reserve_motion(mut surface.win)
+    let model = make_model(scene_id, dark, preset_id)
+    surface.shell.core.theme = poraui.kit(model.theme)
+    std.hot.box_new<SurfaceState>(SurfaceState {
+        model: move model
+        surface: move surface
+        last_wants_frame: 0u32
+    })
+}
+
+/// Release a surface handle.
+@export("poraui_surface_close")
+pub fn poraui_surface_close(handle: u64) -> bool {
+    std.hot.try_box_drop<SurfaceState>(handle)
+}
+
+/// Update scene, viewport size, appearance, or preset on an open Blood surface.
+@export("poraui_surface_configure")
+pub fn poraui_surface_configure(handle: u64, width: f32, height: f32, scene_id: u32, dark: u32, preset_id: u32) -> bool {
+    let .Some(s) = std.hot.try_box_take<SurfaceState>(handle) else { return false }
+    defer { std.hot.box_put<SurfaceState>(handle, move s) }
+    let w = clamp_dim(width, 400.0)
+    let h = clamp_dim(height, 300.0)
+    s.model.scene_id = scene_id
+    s.model.theme = make_theme(dark, preset_id)
+    s.surface.shell.core.theme = poraui.kit(s.model.theme)
+    let _ = s.surface.step(mut s.model, 0u64, ui.engine.EV_RESIZE, 0u32, (w * 16.0).to_i32(), (h * 16.0).to_i32())
+    s.surface.win.invalidate()
+    true
+}
+
+/// Step Blood's layout, event dispatch, and GPU frame projection.
+/// Writes 11 counts into `counts`:
+/// `[quads, tris, strokes, runs, clips, a11y, text_bytes, clicks, selected_idx, wants_frame, name_bytes]`.
+@export("poraui_surface_step")
+pub fn poraui_surface_step(
+    handle: u64, now_ns: u64, kind: u32, mods: u32, a: i32, b: i32, mut counts: [u32],
+) -> u32 {
+    if counts.len() < 11u64 { return 0u32 }
+    let .Some(s) = std.hot.try_box_take<SurfaceState>(handle) else { return 0u32 }
+    defer { std.hot.box_put<SurfaceState>(handle, move s) }
+    s.surface.shell.core.theme = poraui.kit(s.model.theme)
+    let hdr = s.surface.step(mut s.model, now_ns, kind, mods, a, b)
+    s.last_wants_frame = if hdr.wakeup is .Now { 1u32 } else { 0u32 }
+    let fb = s.surface.shell.core.fb
+    counts[0u64] = fb.quads.len().to_u32()
+    counts[1u64] = fb.tris.len().to_u32()
+    counts[2u64] = fb.strokes.len().to_u32()
+    counts[3u64] = s.surface.runs.len().to_u32()
+    counts[4u64] = fb.clips.len().to_u32()
+    counts[5u64] = s.surface.controls.len().to_u32()
+    counts[6u64] = hdr.text_bytes
+    counts[7u64] = s.model.clicks
+    counts[8u64] = if s.model.menu.data.selected.contains("blood") { 0u32 }
+        else if s.model.menu.data.selected.contains("rune") { 1u32 }
+        else if s.model.menu.data.selected.contains("gpui") { 2u32 }
+        else if s.model.menu.data.selected.contains("webgpu") { 3u32 }
+        else { 0xffffffffu32 }
+    counts[9u64] = s.last_wants_frame
+    counts[10u64] = hdr.name_bytes
+    1u32
+}
+
+/// Export all committed `QuadInst` primitives (`out_f32`: 23 floats/quad, `out_u32`: 1 flags u32/quad).
+@export("poraui_surface_read_quads")
+pub fn poraui_surface_read_quads(handle: u64, mut out_f32: [f32], mut out_u32: [u32]) -> u32 {
+    let .Some(s) = std.hot.try_box_take<SurfaceState>(handle) else { return 0u32 }
+    defer { std.hot.box_put<SurfaceState>(handle, move s) }
+    let quads = s.surface.shell.core.fb.quads
+    let max_n = std.num.min(out_f32.len() / QUAD_STRIDE_F32, out_u32.len() / QUAD_STRIDE_U32)
+    let n = std.num.min(quads.len(), max_n)
+    for i in 0..n {
+        let q = quads[i]
+        let rect = std.simd.f32x4.to_array(q.rect)
+        let clip = std.simd.f32x4.to_array(q.clip)
+        let radii = std.simd.f16x4.to_array(q.radii)
+        let border = std.simd.f16x4.to_array(q.border)
+        let fill = std.simd.f16x4.to_array(q.fill)
+        let sec = std.simd.f16x4.to_array(q.second_ink)
+        let sh = std.simd.f16x4.to_array(q.shadow)
+        let o = i * QUAD_STRIDE_F32
+        out_f32[o + 0u64] = rect[0u64]
+        out_f32[o + 1u64] = rect[1u64]
+        out_f32[o + 2u64] = rect[2u64]
+        out_f32[o + 3u64] = rect[3u64]
+        out_f32[o + 4u64] = clip[0u64]
+        out_f32[o + 5u64] = clip[1u64]
+        out_f32[o + 6u64] = clip[2u64]
+        out_f32[o + 7u64] = clip[3u64]
+        out_f32[o + 8u64] = radii[0u64].to_f32()
+        out_f32[o + 9u64] = radii[1u64].to_f32()
+        out_f32[o + 10u64] = radii[2u64].to_f32()
+        out_f32[o + 11u64] = radii[3u64].to_f32()
+        out_f32[o + 12u64] = border[0u64].to_f32()
+        out_f32[o + 13u64] = fill[0u64].to_f32()
+        out_f32[o + 14u64] = fill[1u64].to_f32()
+        out_f32[o + 15u64] = fill[2u64].to_f32()
+        out_f32[o + 16u64] = fill[3u64].to_f32()
+        out_f32[o + 17u64] = sec[0u64].to_f32()
+        out_f32[o + 18u64] = sec[1u64].to_f32()
+        out_f32[o + 19u64] = sec[2u64].to_f32()
+        out_f32[o + 20u64] = sec[3u64].to_f32()
+        out_f32[o + 21u64] = sh[0u64].to_f32()
+        out_f32[o + 22u64] = sh[1u64].to_f32()
+        out_u32[i * QUAD_STRIDE_U32] = q.flags
+    }
+    n.to_u32()
+}
+
+/// Export all committed `TriInst` primitives unpacked into scalar `f32`s (stride = 18 floats per tri).
+@export("poraui_surface_read_tris")
+pub fn poraui_surface_read_tris(handle: u64, mut out: [f32]) -> u32 {
+    let .Some(s) = std.hot.try_box_take<SurfaceState>(handle) else { return 0u32 }
+    defer { std.hot.box_put<SurfaceState>(handle, move s) }
+    let tris = s.surface.shell.core.fb.tris
+    let max_n = out.len() / TRI_STRIDE_F32
+    let n = std.num.min(tris.len(), max_n)
+    for i in 0..n {
+        let tr = tris[i]
+        let a = std.simd.f32x2.to_array(tr.a)
+        let b = std.simd.f32x2.to_array(tr.b)
+        let c = std.simd.f32x2.to_array(tr.c)
+        let ia = std.simd.f16x4.to_array(tr.ink_a)
+        let ib = std.simd.f16x4.to_array(tr.ink_b)
+        let ic = std.simd.f16x4.to_array(tr.ink_c)
+        let o = i * TRI_STRIDE_F32
+        out[o + 0u64] = a[0u64]
+        out[o + 1u64] = a[1u64]
+        out[o + 2u64] = b[0u64]
+        out[o + 3u64] = b[1u64]
+        out[o + 4u64] = c[0u64]
+        out[o + 5u64] = c[1u64]
+        out[o + 6u64] = ia[0u64].to_f32()
+        out[o + 7u64] = ia[1u64].to_f32()
+        out[o + 8u64] = ia[2u64].to_f32()
+        out[o + 9u64] = ia[3u64].to_f32()
+        out[o + 10u64] = ib[0u64].to_f32()
+        out[o + 11u64] = ib[1u64].to_f32()
+        out[o + 12u64] = ib[2u64].to_f32()
+        out[o + 13u64] = ib[3u64].to_f32()
+        out[o + 14u64] = ic[0u64].to_f32()
+        out[o + 15u64] = ic[1u64].to_f32()
+        out[o + 16u64] = ic[2u64].to_f32()
+        out[o + 17u64] = ic[3u64].to_f32()
+    }
+    n.to_u32()
+}
+
+/// Export all committed `StrokeInst` primitives (`out_f32`: 11 floats/stroke, `out_u32`: `[kind, clip_ix]`).
+@export("poraui_surface_read_strokes")
+pub fn poraui_surface_read_strokes(handle: u64, mut out_f32: [f32], mut out_u32: [u32]) -> u32 {
+    let .Some(s) = std.hot.try_box_take<SurfaceState>(handle) else { return 0u32 }
+    defer { std.hot.box_put<SurfaceState>(handle, move s) }
+    let strokes = s.surface.shell.core.fb.strokes
+    let max_n = std.num.min(out_f32.len() / STROKE_STRIDE_F32, out_u32.len() / STROKE_STRIDE_U32)
+    let n = std.num.min(strokes.len(), max_n)
+    for i in 0..n {
+        let st = strokes[i]
+        let ctrl = std.simd.f32x4.to_array(st.ctrl)
+        let end_w = std.simd.f32x4.to_array(st.end_w)
+        let ink = std.simd.f16x4.to_array(st.ink)
+        let meta = std.simd.u32x4.to_array(st.meta)
+        let o = i * STROKE_STRIDE_F32
+        out_f32[o + 0u64] = ctrl[0u64]
+        out_f32[o + 1u64] = ctrl[1u64]
+        out_f32[o + 2u64] = ctrl[2u64]
+        out_f32[o + 3u64] = ctrl[3u64]
+        out_f32[o + 4u64] = end_w[0u64]
+        out_f32[o + 5u64] = end_w[1u64]
+        out_f32[o + 6u64] = end_w[2u64]
+        out_f32[o + 7u64] = ink[0u64].to_f32()
+        out_f32[o + 8u64] = ink[1u64].to_f32()
+        out_f32[o + 9u64] = ink[2u64].to_f32()
+        out_f32[o + 10u64] = ink[3u64].to_f32()
+        let uo = i * STROKE_STRIDE_U32
+        out_u32[uo + 0u64] = meta[3u64]
+        out_u32[uo + 1u64] = meta[0u64]
+    }
+    n.to_u32()
+}
+
+/// Export all committed `ClipRect` primitives (`out_f32`: 8 floats/clip = `rect[4] + radii[4]`).
+@export("poraui_surface_read_clips")
+pub fn poraui_surface_read_clips(handle: u64, mut out_f32: [f32]) -> u32 {
+    let .Some(s) = std.hot.try_box_take<SurfaceState>(handle) else { return 0u32 }
+    defer { std.hot.box_put<SurfaceState>(handle, move s) }
+    let clips = s.surface.shell.core.fb.clips
+    let max_n = out_f32.len() / CLIP_STRIDE_F32
+    let n = std.num.min(clips.len(), max_n)
+    for i in 0..n {
+        let c = clips[i]
+        let rect = std.simd.f32x4.to_array(c.rect)
+        let radii = std.simd.f32x4.to_array(c.radii)
+        let o = i * CLIP_STRIDE_F32
+        out_f32[o + 0u64] = rect[0u64]
+        out_f32[o + 1u64] = rect[1u64]
+        out_f32[o + 2u64] = rect[2u64]
+        out_f32[o + 3u64] = rect[3u64]
+        out_f32[o + 4u64] = radii[0u64]
+        out_f32[o + 5u64] = radii[1u64]
+        out_f32[o + 6u64] = radii[2u64]
+        out_f32[o + 7u64] = radii[3u64]
+    }
+    n.to_u32()
+}
+
+/// Export committed `TextRun` entries (`out_f32`: 11 floats/run, `out_u32`: 4 u32s/run).
+@export("poraui_surface_read_runs")
+pub fn poraui_surface_read_runs(handle: u64, mut out_f32: [f32], mut out_u32: [u32]) -> u32 {
+    let .Some(s) = std.hot.try_box_take<SurfaceState>(handle) else { return 0u32 }
+    defer { std.hot.box_put<SurfaceState>(handle, move s) }
+    let runs = s.surface.runs
+    let max_n = std.num.min(out_f32.len() / RUN_STRIDE_F32, out_u32.len() / RUN_STRIDE_U32)
+    let n = std.num.min(runs.len(), max_n)
+    for i in 0..n {
+        let r = runs[i]
+        let rect = std.simd.f32x4.to_array(r.rect)
+        let clip = std.simd.f32x4.to_array(r.clip)
+        let shift = std.simd.f32x2.to_array(r.shift)
+        let fo = i * RUN_STRIDE_F32
+        out_f32[fo + 0u64] = rect[0u64]
+        out_f32[fo + 1u64] = rect[1u64]
+        out_f32[fo + 2u64] = rect[2u64]
+        out_f32[fo + 3u64] = rect[3u64]
+        out_f32[fo + 4u64] = clip[0u64]
+        out_f32[fo + 5u64] = clip[1u64]
+        out_f32[fo + 6u64] = clip[2u64]
+        out_f32[fo + 7u64] = clip[3u64]
+        out_f32[fo + 8u64] = shift[0u64]
+        out_f32[fo + 9u64] = shift[1u64]
+        out_f32[fo + 10u64] = r.size_milli.to_f32() / 16.0
+        let uo = i * RUN_STRIDE_U32
+        out_u32[uo + 0u64] = r.byte_off
+        out_u32[uo + 1u64] = r.byte_len
+        out_u32[uo + 2u64] = (r.rgba[0u64].to_u32() << 24u32) | (r.rgba[1u64].to_u32() << 16u32) | (r.rgba[2u64].to_u32() << 8u32) | r.rgba[3u64].to_u32()
+        out_u32[uo + 3u64] = (r.face.to_u32() << 8u32) | r.align.to_u32()
+    }
+    n.to_u32()
+}
+
+/// Export the UTF-8 text byte plane referenced by `TextRun`.
+@export("poraui_surface_read_text")
+pub fn poraui_surface_read_text(handle: u64, mut out: [u8]) -> u32 {
+    let .Some(s) = std.hot.try_box_take<SurfaceState>(handle) else { return 0u32 }
+    defer { std.hot.box_put<SurfaceState>(handle, move s) }
+    let len = out.len()
+    s.surface.copy_text(mut out[0u64..len])
+}
+
+/// Export the UTF-8 names byte plane referenced by `A11yNode` labels and values.
+@export("poraui_surface_read_names")
+pub fn poraui_surface_read_names(handle: u64, mut out: [u8]) -> u32 {
+    let .Some(s) = std.hot.try_box_take<SurfaceState>(handle) else { return 0u32 }
+    defer { std.hot.box_put<SurfaceState>(handle, move s) }
+    let len = out.len()
+    s.surface.copy_names(mut out[0u64..len])
+}
+
+/// Export committed `A11yNode` entries (`out_f32`: 4 floats/node, `out_u32`: 6 u32s/node).
+@export("poraui_surface_read_a11y")
+pub fn poraui_surface_read_a11y(handle: u64, mut out_f32: [f32], mut out_u32: [u32]) -> u32 {
+    let .Some(s) = std.hot.try_box_take<SurfaceState>(handle) else { return 0u32 }
+    defer { std.hot.box_put<SurfaceState>(handle, move s) }
+    let nodes = s.surface.controls
+    let max_n = std.num.min(out_f32.len() / A11Y_STRIDE_F32, out_u32.len() / A11Y_STRIDE_U32)
+    let n = std.num.min(nodes.len(), max_n)
+    for i in 0..n {
+        let a = nodes[i]
+        let fo = i * A11Y_STRIDE_F32
+        out_f32[fo + 0u64] = a.x
+        out_f32[fo + 1u64] = a.y
+        out_f32[fo + 2u64] = a.w
+        out_f32[fo + 3u64] = a.h
+        let uo = i * A11Y_STRIDE_U32
+        out_u32[uo + 0u64] = a.label_at
+        out_u32[uo + 1u64] = a.label_len
+        out_u32[uo + 2u64] = a.value_at
+        out_u32[uo + 3u64] = a.value_len
+        out_u32[uo + 4u64] = a.role.to_u32()
+        out_u32[uo + 5u64] = a.flags.to_u32()
+    }
+    n.to_u32()
+}
+
+pub fn main() -> u8 {
+    let h = poraui_surface_open(520.0, 320.0, SCENE_BUTTON, 0u32, 0u32)
+    if h == 0u64 { return 1u8 }
+    let counts = [0u32; 11]
+    let ok = poraui_surface_step(h, 1000000u64, 0u32, 0u32, 0, 0, mut counts)
+    let closed = poraui_surface_close(h)
+    if ok == 1u32 && closed && counts[0u64] > 0u32 && counts[3u64] > 0u32 { 0u8 } else { 2u8 }
+}
+
+test "Blood surface_ffi exports real POD frame planes for Button, Select, BarChart, and interactive clicks" {
+    let h = poraui_surface_open(520.0, 320.0, SCENE_BUTTON, 0u32, 0u32)
+    assert h != 0u64
+    let counts = [0u32; 11]
+    assert poraui_surface_step(h, 1000000u64, 0u32, 0u32, 0, 0, mut counts) == 1u32
+    assert counts[0u64] > 0u32 // quads
+    assert counts[3u64] > 0u32 // text runs
+    assert counts[5u64] > 0u32 // a11y controls
+    assert counts[10u64] > 0u32 // a11y names byte plane
+
+    let names = [0u8; 256]
+    assert poraui_surface_read_names(h, mut names) == counts[10u64]
+
+    // Locate first button's A11y bounds and click its center through Blood's real event router!
+    let af = [0.0f32; 64]
+    let au = [0u32; 96]
+    let na = poraui_surface_read_a11y(h, mut af, mut au)
+    assert na >= 1u32
+    let cx = ((af[0u64] + af[2u64] * 0.5) * 16.0).to_i32()
+    let cy = ((af[1u64] + af[3u64] * 0.5) * 16.0).to_i32()
+    assert poraui_surface_step(h, 2000000u64, ui.engine.EV_MOVE, 0u32, cx, cy, mut counts) == 1u32
+    assert poraui_surface_step(h, 3000000u64, ui.engine.EV_DOWN, 0u32, cx, cy, mut counts) == 1u32
+    assert poraui_surface_step(h, 4000000u64, ui.engine.EV_UP, 0u32, cx, cy, mut counts) == 1u32
+    assert counts[7u64] == 1u32 // Primary button click incremented Model.clicks in Blood!
+
+    // Switch to Select scene -> emits quads, text runs, and picker a11y controls
+    assert poraui_surface_configure(h, 480.0, 320.0, SCENE_SELECT, 0u32, 0u32)
+    assert poraui_surface_step(h, 5000000u64, 0u32, 0u32, 0, 0, mut counts) == 1u32
+    assert counts[0u64] > 0u32 && counts[3u64] > 0u32
+
+    // Switch to BarChart scene at 640x320 -> verify EV_RESIZE scaled in 1/16 pt properly!
+    assert poraui_surface_configure(h, 640.0, 320.0, SCENE_BARCHART, 1u32, 1u32)
+    assert poraui_surface_step(h, 6000000u64, 0u32, 0u32, 0, 0, mut counts) == 1u32
+    assert counts[0u64] > 0u32 && counts[3u64] > 0u32
+    let qf = [0.0f32; 23]
+    let qu = [0u32; 1]
+    assert poraui_surface_read_quads(h, mut qf, mut qu) == 1u32
+    assert qf[2u64] == 640.0 && qf[3u64] == 320.0
+
+    // Switch to Composite scene -> Button + BarChart together
+    assert poraui_surface_configure(h, 640.0, 360.0, SCENE_COMPOSITE, 0u32, 0u32)
+    assert poraui_surface_step(h, 7000000u64, 0u32, 0u32, 0, 0, mut counts) == 1u32
+    assert counts[0u64] > 0u32 && counts[3u64] > 0u32
+
+    assert poraui_surface_close(h)
+}
