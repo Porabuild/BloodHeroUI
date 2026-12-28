@@ -1,0 +1,21 @@
+[package]
+name = "poraui-blood-compat"
+version = "0.2.0"
+edition = "2024"
+rust-version = "1.101"
+license = "Apache-2.0"
+description = "Rust compatibility bridge for Pora.UI's canonical Blood core (poraui.core + poraui.theme)"
+repository = "https://github.com/Porabuild/PoraUI"
+
+[features]
+default = []
+# Link directly against Blood's compiled `poraui_core_ffi` library when
+# `PORAUI_BLOOD_CORE_LIB_DIR` points to the `blood build --emit cdylib|staticlib` output.
+blood-ffi = []
+
+[dev-dependencies]
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+
+[lints.rust]
+unsafe_code = "deny"

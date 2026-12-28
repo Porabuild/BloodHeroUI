@@ -122,6 +122,32 @@ jobs:
           if-no-files-found: error
           retention-days: 7
 
+  core-compat:
+    name: Blood Core Compat (Rust 1.101)
+    needs: [guard]
+    runs-on: ubuntu-24.04
+    defaults:
+      run:
+        working-directory: core/poraui-blood-compat
+    env:
+      CARGO_INCREMENTAL: "0"
+      CARGO_TERM_COLOR: always
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ inputs.ref }}
+          persist-credentials: false
+      - name: Install Rust 1.101.0
+        uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31 # master
+        with:
+          toolchain: "1.101.0"
+          components: rustfmt, clippy
+      - name: Format, clippy, and test Blood golden vectors
+        run: |
+          cargo fmt -- --check
+          cargo clippy --all-targets -- -D warnings
+          cargo test --locked
+
   rune:
     name: Rune (Rust 1.101)
     needs: [guard]

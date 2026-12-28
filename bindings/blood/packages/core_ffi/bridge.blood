@@ -1,0 +1,247 @@
+/// Canonical Blood C-ABI bridge for Pora.UI compatibility bindings (Rune & GPUI).
+///
+/// Every token resolution, Button geometry/color contract, Select navigation step,
+/// and DatePicker civil arithmetic runs directly through Blood's canonical
+/// `poraui.core` and `poraui.theme` packages and compiles via
+/// `blood build poraui.core_ffi --emit cdylib|staticlib --emit-header`.
+namespace poraui.core_ffi
+
+/// Monotonic ABI version for the Pora.UI Blood canonical core bridge.
+@export("poraui_core_abi_version")
+pub fn poraui_core_abi_version() -> u32 { 1u32 }
+
+priv fn preset_from_id(id: u32) -> poraui.theme.Preset {
+    match id {
+        0u32 => .Default
+        1u32 => .Poracode
+        2u32 => .Emerald
+        3u32 => .Rose
+        4u32 => .Amber
+        5u32 => .Violet
+        6u32 => .Cyan
+        7u32 => .BloodRed
+        _ => .Default
+    }
+}
+
+priv fn resolve_theme(dark: u32, preset_id: u32) -> poraui.theme.Theme {
+    let appearance: poraui.theme.Appearance = if dark != 0u32 { .Dark } else { .Light }
+    poraui.theme.Theme.skin(appearance, preset_from_id(preset_id))
+}
+
+/// Resolve a semantic theme token to packed 0xRRGGBBAA sRGB bytes.
+///
+/// Token IDs:
+///   0 = background, 1 = surface, 2 = overlay, 3 = foreground, 4 = muted,
+///   5 = accent, 6 = accent_foreground, 7 = accent_hover, 8 = accent_soft,
+///   9 = default, 10 = default_foreground, 11 = border, 12 = danger, 13 = focus
+@export("poraui_core_theme_token_rgba")
+pub fn poraui_core_theme_token_rgba(dark: u32, preset_id: u32, token_id: u32) -> u32 {
+    let t = resolve_theme(dark, preset_id)
+    match token_id {
+        0u32 => t.background.packed()
+        1u32 => t.surface.packed()
+        2u32 => t.overlay.packed()
+        3u32 => t.foreground.packed()
+        4u32 => t.muted.packed()
+        5u32 => t.accent.packed()
+        6u32 => t.accent_foreground.packed()
+        7u32 => t.hover(.Accent).packed()
+        8u32 => t.soft(.Accent, false).packed()
+        9u32 => t.default.packed()
+        10u32 => t.default_foreground.packed()
+        11u32 => t.border.packed()
+        12u32 => t.danger.packed()
+        13u32 => t.focus.packed()
+        _ => 0u32
+    }
+}
+
+/// Canonical Button height in logical pixels for Size (0 = Sm, 1 = Md, 2 = Lg), matching `poraui.control_height`.
+@export("poraui_core_button_height_px")
+pub fn poraui_core_button_height_px(size_id: u32) -> u32 {
+    match size_id {
+        0u32 => 32u32
+        2u32 => 40u32
+        _ => 36u32
+    }
+}
+
+/// Canonical Button horizontal padding in logical pixels for Size (0 = Sm, 1 = Md, 2 = Lg), matching `poraui.button`.
+@export("poraui_core_button_pad_x_px")
+pub fn poraui_core_button_pad_x_px(size_id: u32) -> u32 {
+    match size_id {
+        0u32 => 12u32
+        2u32 => 20u32
+        _ => 16u32
+    }
+}
+
+/// Canonical Button fill RGBA for Variant (0=Primary, 1=Secondary, 2=Tertiary, 3=Outline, 4=Ghost, 5=Danger, 6=DangerSoft),
+/// matching `poraui.button` (`action_colors`).
+@export("poraui_core_button_fill_rgba")
+pub fn poraui_core_button_fill_rgba(dark: u32, preset_id: u32, variant_id: u32) -> u32 {
+    let t = resolve_theme(dark, preset_id)
+    match variant_id {
+        0u32 => t.accent.packed()
+        1u32 | 2u32 => t.default.packed()
+        3u32 | 4u32 => 0u32
+        5u32 => t.danger.packed()
+        6u32 => t.soft(.Danger, false).packed()
+        _ => t.accent.packed()
+    }
+}
+
+/// Canonical Button label RGBA for Variant (0=Primary..6=DangerSoft),
+/// matching `poraui.button` (`action_colors`).
+@export("poraui_core_button_fg_rgba")
+pub fn poraui_core_button_fg_rgba(dark: u32, preset_id: u32, variant_id: u32) -> u32 {
+    let t = resolve_theme(dark, preset_id)
+    match variant_id {
+        0u32 => t.accent_foreground.packed()
+        1u32 => t.soft_foreground(.Accent).packed()
+        2u32 => t.foreground.packed()
+        3u32 | 4u32 => t.default_foreground.packed()
+        5u32 => t.danger_foreground.packed()
+        6u32 => t.soft_foreground(.Danger).packed()
+        _ => t.accent_foreground.packed()
+    }
+}
+
+priv fn is_enabled(disabled_mask: u64, idx: u32) -> bool {
+    ((disabled_mask >> idx.to_u64()) & 1u64) == 0u64
+}
+
+/// Canonical Select / ListBox keyboard navigation step over up to 64 items.
+///
+/// `disabled_mask`: bit `i` = 1 if item `i` is disabled.
+/// `current`: current index (`0xffffffff` if none; a disabled `current` is treated as none).
+/// `direction`: 0 = Next, 1 = Prev, 2 = Home, 3 = End (any other value returns `0xffffffff`).
+/// `wrap`: non-zero wraps around list boundaries.
+/// Returns the next enabled index or `0xffffffff` if no eligible item exists.
+@export("poraui_core_select_step")
+pub fn poraui_core_select_step(count: u32, disabled_mask: u64, current: u32, direction: u32, wrap: u32) -> u32 {
+    if direction > 3u32 { return 0xffffffffu32 }
+    let n = if count > 64u32 { 64u32 } else { count }
+    if n == 0u32 { return 0xffffffffu32 }
+    if direction == 2u32 {
+        for i in 0u32..n {
+            if is_enabled(disabled_mask, i) { return i }
+        }
+        return 0xffffffffu32
+    }
+    if direction == 3u32 {
+        let i = n
+        while i > 0u32 {
+            i -= 1u32
+            if is_enabled(disabled_mask, i) { return i }
+        }
+        return 0xffffffffu32
+    }
+    let forward = direction == 0u32
+    let has_cur = current < n && is_enabled(disabled_mask, current)
+    if !has_cur {
+        return poraui_core_select_step(n, disabled_mask, 0u32, if forward { 2u32 } else { 3u32 }, wrap)
+    }
+    let idx = current
+    for _step in 0u32..n {
+        if forward {
+            if idx + 1u32 < n { idx += 1u32 }
+            else if wrap != 0u32 { idx = 0u32 }
+            else { return current }
+        } else {
+            if idx > 0u32 { idx -= 1u32 }
+            else if wrap != 0u32 { idx = n - 1u32 }
+            else { return current }
+        }
+        if is_enabled(disabled_mask, idx) { return idx }
+    }
+    0xffffffffu32
+}
+
+/// Pack a `DateValue` as `(year << 16) | (month << 8) | day`, or `0` on invalid input.
+priv fn pack_date(d: poraui.core.DateValue) -> u32 {
+    let c = d.date()
+    (c.year.to_u32() << 16u32) | (c.month.to_u32() << 8u32) | c.day.to_u32()
+}
+
+priv const INVALID_ORDINAL: i64 = -9223372036854775808i64
+
+priv fn parse_date(year: i32, month: u32, day: u32) -> Option<poraui.core.DateValue> {
+    if month > 255u32 || day > 255u32 { return .None }
+    poraui.core.DateValue.new(year, month.to_u8(), day.to_u8())
+}
+
+/// Canonical DatePicker civil `add_days` via Blood's `poraui.core.add_days`.
+/// Returns packed `(year << 16) | (month << 8) | day` or `0` on invalid input/overflow.
+@export("poraui_core_date_add_days")
+pub fn poraui_core_date_add_days(year: i32, month: u32, day: u32, delta_days: i32) -> u32 {
+    let .Some(d) = parse_date(year, month, day) else { return 0u32 }
+    let .Some(next) = poraui.core.add_days(d, delta_days.to_i64()) else { return 0u32 }
+    pack_date(next)
+}
+
+/// Canonical DatePicker civil `add_months` (clamping end-of-month days) via Blood's `poraui.core.add_months`.
+@export("poraui_core_date_add_months")
+pub fn poraui_core_date_add_months(year: i32, month: u32, day: u32, delta_months: i32) -> u32 {
+    let .Some(d) = parse_date(year, month, day) else { return 0u32 }
+    let .Some(next) = poraui.core.add_months(d, delta_months.to_i64()) else { return 0u32 }
+    pack_date(next)
+}
+
+/// Canonical DatePicker day ordinal since 1970-01-01 (or `INVALID_ORDINAL` on invalid date).
+@export("poraui_core_date_ordinal")
+pub fn poraui_core_date_ordinal(year: i32, month: u32, day: u32) -> i64 {
+    let .Some(d) = parse_date(year, month, day) else { return INVALID_ORDINAL }
+    d.ordinal()
+}
+
+/// Standalone entry point for smoke checks and cdylib/staticlib emission.
+pub fn main() -> u8 {
+    let ok = poraui_core_abi_version() == 1u32
+        && poraui_core_theme_token_rgba(0u32, 0u32, 5u32) == 0xbe1835ffu32
+        && poraui_core_date_add_days(2024, 2u32, 28u32, 1) == ((2024u32 << 16u32) | (2u32 << 8u32) | 29u32)
+    if ok { 0u8 } else { 1u8 }
+}
+
+test "Blood C-ABI bridge exports exact Pora.UI theme, button, select, and date contracts" {
+    assert poraui_core_abi_version() == 1u32
+    // Theme tokens: Light default (Gallery White + Pora Crimson)
+    assert poraui_core_theme_token_rgba(0u32, 0u32, 0u32) == 0xf7f6f5ffu32
+    assert poraui_core_theme_token_rgba(0u32, 0u32, 1u32) == 0xffffffffu32
+    assert poraui_core_theme_token_rgba(0u32, 0u32, 5u32) == 0xbe1835ffu32
+    assert poraui_core_theme_token_rgba(0u32, 0u32, 6u32) == 0xffffffffu32
+    // Theme tokens: Dark default (Obsidian + Pora Crimson)
+    assert poraui_core_theme_token_rgba(1u32, 0u32, 5u32) == 0xd91e3effu32
+    assert poraui_core_theme_token_rgba(1u32, 0u32, 6u32) == 0xffffffffu32
+    // Theme tokens: Poracode preset (id=1)
+    assert poraui_core_theme_token_rgba(0u32, 1u32, 5u32) == 0x5f6cd9ffu32
+    assert poraui_core_theme_token_rgba(1u32, 1u32, 5u32) == 0x8892efffu32
+
+    // Button metrics & colors (aligned with paint.blood + button.blood)
+    assert poraui_core_button_height_px(0u32) == 32u32
+    assert poraui_core_button_height_px(1u32) == 36u32
+    assert poraui_core_button_height_px(2u32) == 40u32
+    assert poraui_core_button_pad_x_px(1u32) == 16u32
+    assert poraui_core_button_fill_rgba(0u32, 0u32, 0u32) == 0xbe1835ffu32
+    assert poraui_core_button_fg_rgba(0u32, 0u32, 0u32) == 0xffffffffu32
+    assert poraui_core_button_fill_rgba(0u32, 0u32, 1u32) == poraui_core_button_fill_rgba(0u32, 0u32, 2u32)
+
+    // Select navigation skipping disabled index 1 (mask = 0b0010), disabled current, and invalid direction
+    assert poraui_core_select_step(4u32, 2u64, 0u32, 0u32, 1u32) == 2u32
+    assert poraui_core_select_step(4u32, 2u64, 3u32, 0u32, 1u32) == 0u32
+    assert poraui_core_select_step(4u32, 2u64, 3u32, 0u32, 0u32) == 3u32
+    assert poraui_core_select_step(4u32, 2u64, 2u32, 1u32, 1u32) == 0u32
+    assert poraui_core_select_step(4u32, 15u64, 3u32, 0u32, 0u32) == 0xffffffffu32
+    assert poraui_core_select_step(4u32, 12u64, 2u32, 0u32, 0u32) == 0u32
+    assert poraui_core_select_step(4u32, 0u64, 0u32, 99u32, 0u32) == 0xffffffffu32
+
+    // DatePicker civil math (leap year, month-end clamp, invalid date rejection)
+    assert poraui_core_date_add_days(2024, 2u32, 28u32, 1) == ((2024u32 << 16u32) | (2u32 << 8u32) | 29u32)
+    assert poraui_core_date_add_days(2025, 2u32, 28u32, 1) == ((2025u32 << 16u32) | (3u32 << 8u32) | 1u32)
+    assert poraui_core_date_add_days(2025, 2u32, 29u32, 0) == 0u32
+    assert poraui_core_date_add_months(2025, 1u32, 31u32, 1) == ((2025u32 << 16u32) | (2u32 << 8u32) | 28u32)
+    assert poraui_core_date_add_months(2024, 1u32, 31u32, 1) == ((2024u32 << 16u32) | (2u32 << 8u32) | 29u32)
+    assert poraui_core_date_ordinal(1970, 1u32, 1u32) == 0i64
+    assert poraui_core_date_ordinal(2025, 2u32, 29u32) == INVALID_ORDINAL
+}
