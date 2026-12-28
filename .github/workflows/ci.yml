@@ -36,6 +36,8 @@ jobs:
         run: python scripts/check_brand_guard.py
       - name: Check PoraUI visual baselines
         run: python scripts/check_baselines.py
+      - name: Check Blood surface Rust codegen sync
+        run: python scripts/gen_surface_builders.py --check
 
   blood:
     name: Blood (${{ matrix.label }})
@@ -75,6 +77,8 @@ jobs:
           blood check
           blood lint
           blood test --guard
+      - name: Check Blood map -> Rust codegen sync
+        run: python ../../scripts/gen_surface_builders.py --blood blood --check
       - name: Build release gallery binary
         if: github.event_name == 'workflow_call'
         shell: python

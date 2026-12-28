@@ -57,8 +57,23 @@ Phase 2 replaces static scene IDs with a retained dynamic widget-tree protocol s
   - GPUI `BloodSurfaceView` (`.focus_handle`, `.on_input`, `.slot`) + `LiveBloodSurface` forwards `on_mouse_move`, `on_mouse_down`, `on_mouse_up`, `on_scroll`, and `on_key_down` (`gpui_key_to_blood`), and mounts native GPUI children at Blood's `NativeSlotRect` bounds.
   - End-to-end live DLL tests in both Rune `Runtime` and GPUI `VisualTestContext` prove dynamic `Button` click + keyboard `Enter`, `Switch` toggle, `BarChart` legend toggle, `Select` pointer+keyboard selection, tree re-commit state persistence, and native child clicks inside `NativeSlot 77`.
 
+## Phase 3: Blood Map Codegen & Five-Family Surface Coverage (`ABI_VERSION = 3`)
+
+Phase 3 eliminates hand-written Rust prop-builder drift by extracting Blood's public component catalog directly from `blood --json map --sig --docs` (`packages/components/*`) and expanding `bindings/blood/packages/surface_ffi/tree.blood` across all 5 core component families:
+
+- **Code generator (`scripts/gen_surface_builders.py`):**
+  - Reads `blood --json map --sig --docs` (and persists the filtered manifest at `core/poraui-surface-rs/schema/blood_components_map.json` for zero-Blood-SDK CI `--check` verification).
+  - Generates `core/poraui-surface-rs/src/generated.rs` containing `BLOOD_COMPONENTS` (all 106 public Blood `ui.View` entry points with source path, doc string, and Blood signature) and 30 typed fluent Rust builders covering 31 lowered Blood components (`TextBuilder` covers both `poraui.text` and `poraui.heading`) targeting `WidgetTree`.
+- **5-family Blood lowering (`bindings/blood/packages/surface_ffi/tree.blood`, 36 node kinds, 10 action kinds):**
+  - **Buttons:** `Button`, `Chip`, `Kbd`, `Link`, `ToggleButton`, `Tabs` (`ActionKind::TabChange`), `Disclosure` (`ActionKind::DisclosureToggle`).
+  - **Forms:** `Switch`, `Checkbox`, `Input` (`ActionKind::TextChange`), `Slider` (`ActionKind::SliderChange`), `ProgressBar`, `Meter`.
+  - **Display:** `Text`/`Heading`, `Card`, `Alert` (`ActionKind::OverlayDismiss`), `Avatar`, `Separator`, `Spinner`, `Skeleton`, `Code`.
+  - **Overlays:** `Select`, `Dropdown`, `Modal` (`QUAD_OVERLAY` + `OverlayDismiss`), `Toast` (`OverlayDismiss`).
+  - **Charts:** `BarChart`, `LineChart`, `AreaChart`, `DonutChart`, `Sparkline`.
+- **CI drift guards:** `.github/workflows/ci.yml` runs `python scripts/gen_surface_builders.py --check` in the `guard` job and `python ../../scripts/gen_surface_builders.py --blood blood --check` in the `blood` job on every PR.
+
 ## Next Migration Steps
 
-1. Auto-generate thin typed Rust prop builders for all 82 components directly from `blood --json map`, lowering onto `WidgetTree`.
+1. Expand Blood lowering to the remaining specialized families (`colors` and `dates`: `ColorPicker`, `DatePicker`, `Calendar`, `Table`) using the same `gen_surface_builders.py` pipeline.
 2. Add a CI matrix job on macOS/Linux verifying `--emit staticlib` and on Windows verifying `--emit cdylib` + `--features blood-ffi` / `blood-surface-ffi`.
 3. Retire duplicated Rust component implementations in `bindings/rune` and `bindings/gpui` family by family, guarded by `baselines/` pixel parity.

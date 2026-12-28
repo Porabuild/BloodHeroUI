@@ -1,5 +1,5 @@
-//! Retained dynamic widget-tree builder and semantic action types for Phase 2
-//! of Pora.UI's single-Blood-source-of-truth architecture.
+//! Retained dynamic widget-tree builder and semantic action types for Pora.UI's
+//! single-Blood-source-of-truth architecture (Phases 2 & 3).
 
 use serde::{Deserialize, Serialize};
 
@@ -22,7 +22,7 @@ impl NodeId {
     }
 }
 
-/// Wire node kinds matching `bindings/blood/packages/surface_ffi/tree.blood`.
+/// Wire node kinds matching `bindings/blood/packages/surface_ffi/tree.blood` (`1..=36`).
 #[derive(Clone, Copy, Debug, Eq, PartialEq, Serialize, Deserialize)]
 #[repr(u32)]
 pub enum NodeKind {
@@ -36,11 +36,11 @@ pub enum NodeKind {
     Button = 4,
     /// Canonical Blood `poraui.select`.
     Select = 5,
-    /// Option child of a [`Self::Select`] node.
+    /// Option child of a [`Self::Select`], [`Self::Dropdown`], or [`Self::Tabs`] node.
     SelectOption = 6,
     /// Canonical Blood `poraui.bar_chart`.
     BarChart = 7,
-    /// Data series child of a [`Self::BarChart`] node.
+    /// Data series child of a chart node.
     ChartSeries = 8,
     /// Canonical Blood `poraui.switch`.
     Switch = 9,
@@ -48,6 +48,56 @@ pub enum NodeKind {
     NativeSlot = 10,
     /// Canonical Blood `poraui.text` / `poraui.heading`.
     Text = 11,
+    /// Canonical Blood `poraui.chip`.
+    Chip = 12,
+    /// Canonical Blood `poraui.kbd`.
+    Kbd = 13,
+    /// Canonical Blood `poraui.link`.
+    Link = 14,
+    /// Canonical Blood `poraui.toggle_button`.
+    ToggleButton = 15,
+    /// Canonical Blood `poraui.tabs`.
+    Tabs = 16,
+    /// Canonical Blood `poraui.disclosure`.
+    Disclosure = 17,
+    /// Canonical Blood `poraui.checkbox`.
+    Checkbox = 18,
+    /// Canonical Blood `poraui.input`.
+    Input = 19,
+    /// Canonical Blood `poraui.slider`.
+    Slider = 20,
+    /// Canonical Blood `poraui.progress_bar`.
+    ProgressBar = 21,
+    /// Canonical Blood `poraui.meter`.
+    Meter = 22,
+    /// Canonical Blood `poraui.card`.
+    Card = 23,
+    /// Canonical Blood `poraui.alert`.
+    Alert = 24,
+    /// Canonical Blood `poraui.avatar`.
+    Avatar = 25,
+    /// Canonical Blood `poraui.separator`.
+    Separator = 26,
+    /// Canonical Blood `poraui.spinner`.
+    Spinner = 27,
+    /// Canonical Blood `poraui.skeleton`.
+    Skeleton = 28,
+    /// Canonical Blood `poraui.code`.
+    Code = 29,
+    /// Canonical Blood `poraui.dropdown`.
+    Dropdown = 30,
+    /// Canonical Blood `poraui.modal`.
+    Modal = 31,
+    /// Canonical Blood `poraui.toast`.
+    Toast = 32,
+    /// Canonical Blood `poraui.line_chart`.
+    LineChart = 33,
+    /// Canonical Blood `poraui.area_chart`.
+    AreaChart = 34,
+    /// Canonical Blood `poraui.donut_chart`.
+    DonutChart = 35,
+    /// Canonical Blood `poraui.sparkline`.
+    Sparkline = 36,
 }
 
 /// Cross-axis alignment matching Blood's `ui.Align`.
@@ -96,6 +146,60 @@ pub enum ControlSize {
     Lg = 2,
 }
 
+/// Semantic intent role matching Blood's `poraui.core.Color`.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+#[repr(u32)]
+pub enum SemanticColor {
+    /// Neutral default tone.
+    Default = 0,
+    /// Primary accent tone.
+    Accent = 1,
+    /// Positive success tone.
+    Success = 2,
+    /// Cautionary warning tone.
+    Warning = 3,
+    /// Destructive danger tone.
+    Danger = 4,
+}
+
+/// Layout orientation matching Blood's `poraui.core.Orientation`.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+#[repr(u32)]
+pub enum Orientation {
+    /// Horizontal axis.
+    Horizontal = 0,
+    /// Vertical axis.
+    Vertical = 1,
+}
+
+/// Fill treatment matching Blood's `poraui.ChipVariant`.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+#[repr(u32)]
+pub enum ChipVariant {
+    /// Solid primary tint.
+    Primary = 0,
+    /// Secondary surface fill.
+    Secondary = 1,
+    /// Subtle tertiary fill.
+    Tertiary = 2,
+    /// Translucent soft fill.
+    Soft = 3,
+}
+
+/// Card/container surface elevation matching Blood's `poraui.Surface`.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+#[repr(u32)]
+pub enum SurfaceLevel {
+    /// Default elevated surface.
+    Default = 0,
+    /// Secondary recessed surface.
+    Secondary = 1,
+    /// Tertiary nested surface.
+    Tertiary = 2,
+    /// Transparent unbacked container.
+    Transparent = 3,
+}
+
 /// Typography role for [`NodeKind::Text`] nodes.
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 #[repr(u32)]
@@ -121,13 +225,13 @@ pub struct TreeNodeSpec {
     pub aux_a: u32,
     /// Kind-specific auxiliary parameter B (typically host `action_id` or `slot_id`).
     pub aux_b: u32,
-    /// Float slot 0 (gap, width, or series value 0).
+    /// Float slot 0 (gap, width, value, or series value 0).
     pub f0: f32,
     /// Float slot 1 (padding, height, row height, or series value 1).
     pub f1: f32,
-    /// Float slot 2 (explicit width, anchor X, or series value 2).
+    /// Float slot 2 (explicit width, anchor X, max, or series value 2).
     pub f2: f32,
-    /// Float slot 3 (explicit height, anchor Y, or series value 3).
+    /// Float slot 3 (explicit height, anchor Y, step, or series value 3).
     pub f3: f32,
     /// UTF-8 label, key/label pair, or chart metadata string.
     pub text: String,
@@ -138,6 +242,24 @@ pub struct TreeNodeSpec {
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
 pub struct WidgetTree {
     nodes: Vec<TreeNodeSpec>,
+}
+
+/// Strip NUL delimiter bytes so compound wire payloads (`a\0b`) cannot be injected or truncated.
+fn sanitize_field(s: &str) -> String {
+    if s.contains('\0') {
+        s.replace('\0', "")
+    } else {
+        s.to_owned()
+    }
+}
+
+/// Strip NUL and replace TAB delimiters so chart category lists (`c1\tc2`) cannot split unexpectedly.
+fn sanitize_category(s: &str) -> String {
+    if s.contains(['\0', '\t']) {
+        s.replace('\0', "").replace('\t', " ")
+    } else {
+        s.to_owned()
+    }
 }
 
 impl WidgetTree {
@@ -307,6 +429,152 @@ impl WidgetTree {
         )
     }
 
+    /// Append a canonical Blood `poraui.chip`.
+    pub fn chip(
+        &mut self,
+        parent: NodeId,
+        label: impl Into<String>,
+        color: SemanticColor,
+        variant: ChipVariant,
+        size: ControlSize,
+        disabled: bool,
+    ) -> NodeId {
+        let aux_a = (color as u32) | ((variant as u32) << 8) | ((size as u32) << 16);
+        self.push(
+            NodeKind::Chip,
+            parent,
+            u32::from(disabled),
+            aux_a,
+            0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            label,
+        )
+    }
+
+    /// Append a canonical Blood `poraui.kbd`.
+    pub fn kbd(&mut self, parent: NodeId, chord: impl Into<String>) -> NodeId {
+        self.push(NodeKind::Kbd, parent, 0, 0, 0, 0.0, 0.0, 0.0, 0.0, chord)
+    }
+
+    /// Append a canonical Blood `poraui.link`.
+    pub fn link(
+        &mut self,
+        parent: NodeId,
+        action_id: u32,
+        label: impl Into<String>,
+        color: SemanticColor,
+        disabled: bool,
+    ) -> NodeId {
+        self.push(
+            NodeKind::Link,
+            parent,
+            u32::from(disabled),
+            color as u32,
+            action_id,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            label,
+        )
+    }
+
+    /// Append a canonical Blood `poraui.toggle_button`.
+    #[allow(clippy::too_many_arguments)]
+    pub fn toggle_button(
+        &mut self,
+        parent: NodeId,
+        action_id: u32,
+        label: impl Into<String>,
+        selected: bool,
+        variant: ButtonVariant,
+        size: ControlSize,
+        disabled: bool,
+        controlled: bool,
+    ) -> NodeId {
+        let flags = u32::from(selected) | (u32::from(disabled) << 1) | (u32::from(controlled) << 2);
+        let aux_a = (variant as u32) | ((size as u32) << 8);
+        self.push(
+            NodeKind::ToggleButton,
+            parent,
+            flags,
+            aux_a,
+            action_id,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            label,
+        )
+    }
+
+    /// Append a canonical Blood `poraui.tabs`. Push tab items via [`Self::select_option`].
+    #[allow(clippy::too_many_arguments)]
+    pub fn tabs(
+        &mut self,
+        parent: NodeId,
+        action_id: u32,
+        active: u32,
+        orientation: Orientation,
+        size: ControlSize,
+        secondary: bool,
+        disabled: bool,
+        controlled: bool,
+        item_width: f32,
+    ) -> NodeId {
+        let flags =
+            u32::from(secondary) | (u32::from(disabled) << 1) | (u32::from(controlled) << 2);
+        let aux_a = (active & 0xffff) | ((orientation as u32) << 16) | ((size as u32) << 24);
+        self.push(
+            NodeKind::Tabs,
+            parent,
+            flags,
+            aux_a,
+            action_id,
+            item_width,
+            0.0,
+            0.0,
+            0.0,
+            "",
+        )
+    }
+
+    /// Append a canonical Blood `poraui.disclosure`. Push expanded body children under the returned [`NodeId`].
+    #[allow(clippy::too_many_arguments)]
+    pub fn disclosure(
+        &mut self,
+        parent: NodeId,
+        action_id: u32,
+        title: impl Into<String>,
+        expanded: bool,
+        disabled: bool,
+        plain: bool,
+        controlled: bool,
+        content_height: f32,
+        trigger_height: f32,
+        width: f32,
+    ) -> NodeId {
+        let flags = u32::from(expanded)
+            | (u32::from(disabled) << 1)
+            | (u32::from(plain) << 2)
+            | (u32::from(controlled) << 3);
+        self.push(
+            NodeKind::Disclosure,
+            parent,
+            flags,
+            0,
+            action_id,
+            content_height,
+            trigger_height,
+            width,
+            0.0,
+            title,
+        )
+    }
+
     /// Append a canonical Blood `poraui.select` trigger & menu container.
     /// Add options as children via [`Self::select_option`].
     pub fn select(
@@ -359,19 +627,85 @@ impl WidgetTree {
         )
     }
 
-    /// Append an option child under a [`Self::select`] node.
+    /// Append a canonical Blood `poraui.select` with optional anchor and controlled-selection flag.
+    #[allow(clippy::too_many_arguments)]
+    pub fn select_with_options(
+        &mut self,
+        parent: NodeId,
+        action_id: u32,
+        placeholder: impl Into<String>,
+        width: f32,
+        row_height: f32,
+        visible_rows: u32,
+        anchor: Option<(f32, f32)>,
+        controlled: bool,
+    ) -> NodeId {
+        let (anchor_flag, ax, ay) = match anchor {
+            Some((x, y)) => (1u32, x, y),
+            None => (0u32, 0.0, 0.0),
+        };
+        let flags = anchor_flag | (u32::from(controlled) << 1);
+        self.push(
+            NodeKind::Select,
+            parent,
+            flags,
+            visible_rows,
+            action_id,
+            width,
+            row_height,
+            ax,
+            ay,
+            placeholder,
+        )
+    }
+
+    /// Append a canonical Blood `poraui.dropdown` action menu. Push items via [`Self::select_option`].
+    #[allow(clippy::too_many_arguments)]
+    pub fn dropdown(
+        &mut self,
+        parent: NodeId,
+        action_id: u32,
+        label: impl Into<String>,
+        width: f32,
+        row_height: f32,
+        visible_rows: u32,
+        anchor: Option<(f32, f32)>,
+        controlled: bool,
+    ) -> NodeId {
+        let (anchor_flag, ax, ay) = match anchor {
+            Some((x, y)) => (1u32, x, y),
+            None => (0u32, 0.0, 0.0),
+        };
+        let flags = anchor_flag | (u32::from(controlled) << 1);
+        self.push(
+            NodeKind::Dropdown,
+            parent,
+            flags,
+            visible_rows,
+            action_id,
+            width,
+            row_height,
+            ax,
+            ay,
+            label,
+        )
+    }
+
+    /// Append an option child under a [`Self::select`], [`Self::dropdown`], or [`Self::tabs`] node.
     pub fn select_option(
         &mut self,
-        select_id: NodeId,
+        parent_id: NodeId,
         key: &str,
         label: &str,
         selected: bool,
         disabled: bool,
     ) -> NodeId {
         let flags = u32::from(selected) | (u32::from(disabled) << 1);
+        let safe_key = sanitize_field(key);
+        let safe_label = sanitize_field(label);
         self.push(
             NodeKind::SelectOption,
-            select_id,
+            parent_id,
             flags,
             0,
             0,
@@ -379,12 +713,11 @@ impl WidgetTree {
             0.0,
             0.0,
             0.0,
-            format!("{key}\0{label}"),
+            format!("{safe_key}\0{safe_label}"),
         )
     }
 
-    /// Append a canonical Blood `poraui.bar_chart`.
-    /// Add data series as children via [`Self::chart_series`].
+    /// Append a canonical Blood `poraui.bar_chart`. Add data series via [`Self::chart_series`].
     pub fn bar_chart(
         &mut self,
         parent: NodeId,
@@ -394,26 +727,144 @@ impl WidgetTree {
         width: f32,
         height: f32,
     ) -> NodeId {
-        let encoded = if categories.is_empty() {
-            title.to_owned()
-        } else {
-            format!("{title}\0{}", categories.join("\t"))
-        };
-        self.push(
+        self.cartesian_chart(
             NodeKind::BarChart,
             parent,
-            0,
-            0,
             action_id,
+            title,
+            categories,
             width,
             height,
-            0.0,
+        )
+    }
+
+    /// Append a canonical Blood `poraui.line_chart`. Add data series via [`Self::chart_series`].
+    pub fn line_chart(
+        &mut self,
+        parent: NodeId,
+        action_id: u32,
+        title: &str,
+        categories: &[&str],
+        width: f32,
+        height: f32,
+    ) -> NodeId {
+        self.cartesian_chart(
+            NodeKind::LineChart,
+            parent,
+            action_id,
+            title,
+            categories,
+            width,
+            height,
+        )
+    }
+
+    /// Append a canonical Blood `poraui.area_chart`. Add data series via [`Self::chart_series`].
+    pub fn area_chart(
+        &mut self,
+        parent: NodeId,
+        action_id: u32,
+        title: &str,
+        categories: &[&str],
+        width: f32,
+        height: f32,
+    ) -> NodeId {
+        self.cartesian_chart(
+            NodeKind::AreaChart,
+            parent,
+            action_id,
+            title,
+            categories,
+            width,
+            height,
+        )
+    }
+
+    #[allow(clippy::too_many_arguments)]
+    fn cartesian_chart(
+        &mut self,
+        kind: NodeKind,
+        parent: NodeId,
+        action_id: u32,
+        title: &str,
+        categories: &[&str],
+        width: f32,
+        height: f32,
+    ) -> NodeId {
+        let safe_title = sanitize_field(title);
+        let encoded = if categories.is_empty() {
+            format!("{safe_title}\0")
+        } else {
+            let safe_cats: Vec<String> = categories.iter().map(|c| sanitize_category(c)).collect();
+            format!("{safe_title}\0{}", safe_cats.join("\t"))
+        };
+        self.push(
+            kind, parent, 0, 0, action_id, width, height, 0.0, 0.0, encoded,
+        )
+    }
+
+    /// Append a canonical Blood `poraui.donut_chart`. Add series via [`Self::chart_series`].
+    #[allow(clippy::too_many_arguments)]
+    pub fn donut_chart(
+        &mut self,
+        parent: NodeId,
+        action_id: u32,
+        title: &str,
+        categories: &[&str],
+        diameter: f32,
+        thickness: f32,
+        legend_width: f32,
+        show_labels: bool,
+        show_legend: bool,
+    ) -> NodeId {
+        let safe_title = sanitize_field(title);
+        let encoded = if categories.is_empty() {
+            format!("{safe_title}\0")
+        } else {
+            let safe_cats: Vec<String> = categories.iter().map(|c| sanitize_category(c)).collect();
+            format!("{safe_title}\0{}", safe_cats.join("\t"))
+        };
+        let flags = u32::from(show_labels) | (u32::from(!show_legend) << 1);
+        self.push(
+            NodeKind::DonutChart,
+            parent,
+            flags,
+            0,
+            action_id,
+            diameter,
+            thickness,
+            legend_width,
             0.0,
             encoded,
         )
     }
 
-    /// Append a data series child under a [`Self::bar_chart`] node.
+    /// Append a canonical Blood `poraui.sparkline`. Push one data series via [`Self::chart_series`].
+    pub fn sparkline(
+        &mut self,
+        parent: NodeId,
+        label: &str,
+        width: f32,
+        height: f32,
+        stretch: bool,
+        color: Option<SemanticColor>,
+    ) -> NodeId {
+        let aux_a = color.map_or(0xff, |c| c as u32);
+        self.push(
+            NodeKind::Sparkline,
+            parent,
+            u32::from(stretch),
+            aux_a,
+            0,
+            width,
+            height,
+            0.0,
+            0.0,
+            label,
+        )
+    }
+
+    /// Append a data series child under a chart node.
     ///
     /// At most 64 series per chart are accepted by Blood's `poraui.ChartData`.
     pub fn chart_series(&mut self, chart_id: NodeId, label: &str, values: &[f32]) -> NodeId {
@@ -422,7 +873,6 @@ impl WidgetTree {
             let f1 = values.get(1).copied().unwrap_or(0.0);
             let f2 = values.get(2).copied().unwrap_or(0.0);
             let f3 = values.get(3).copied().unwrap_or(0.0);
-            // Bit 0 (`flags = 1`) selects inline `f0..f3` so empty `&[]` yields 0 values.
             self.push(
                 NodeKind::ChartSeries,
                 chart_id,
@@ -436,6 +886,7 @@ impl WidgetTree {
                 label,
             )
         } else {
+            let safe_label = sanitize_field(label);
             let csv = values
                 .iter()
                 .map(|v| {
@@ -457,7 +908,7 @@ impl WidgetTree {
                 0.0,
                 0.0,
                 0.0,
-                format!("{label}\0{csv}"),
+                format!("{safe_label}\0{csv}"),
             )
         }
     }
@@ -474,7 +925,7 @@ impl WidgetTree {
         self.switch_with_mode(parent, action_id, label, checked, disabled, false)
     }
 
-    /// Append a canonical Blood `poraui.switch` whose checked state is forcefully synced on every commit.
+    /// Append a canonical Blood `poraui.switch` whose checked state is synced on every commit.
     pub fn switch_controlled(
         &mut self,
         parent: NodeId,
@@ -507,6 +958,358 @@ impl WidgetTree {
             0.0,
             0.0,
             label,
+        )
+    }
+
+    /// Append a canonical Blood `poraui.checkbox`.
+    #[allow(clippy::too_many_arguments)]
+    pub fn checkbox(
+        &mut self,
+        parent: NodeId,
+        action_id: u32,
+        label: impl Into<String>,
+        checked: bool,
+        color: SemanticColor,
+        size: ControlSize,
+        disabled: bool,
+        invalid: bool,
+        controlled: bool,
+    ) -> NodeId {
+        let flags = u32::from(checked)
+            | (u32::from(disabled) << 1)
+            | (u32::from(controlled) << 2)
+            | (u32::from(invalid) << 3);
+        let aux_a = (color as u32) | ((size as u32) << 8);
+        self.push(
+            NodeKind::Checkbox,
+            parent,
+            flags,
+            aux_a,
+            action_id,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            label,
+        )
+    }
+
+    /// Append a canonical Blood `poraui.input`.
+    #[allow(clippy::too_many_arguments)]
+    pub fn input(
+        &mut self,
+        parent: NodeId,
+        action_id: u32,
+        placeholder: &str,
+        value: &str,
+        size: ControlSize,
+        width: f32,
+        disabled: bool,
+        invalid: bool,
+        controlled: bool,
+    ) -> NodeId {
+        let flags = u32::from(disabled) | (u32::from(invalid) << 1) | (u32::from(controlled) << 2);
+        let safe_placeholder = sanitize_field(placeholder);
+        let safe_value = sanitize_field(value);
+        self.push(
+            NodeKind::Input,
+            parent,
+            flags,
+            size as u32,
+            action_id,
+            width,
+            0.0,
+            0.0,
+            0.0,
+            format!("{safe_placeholder}\0{safe_value}"),
+        )
+    }
+
+    /// Append a canonical Blood `poraui.slider`.
+    #[allow(clippy::too_many_arguments)]
+    pub fn slider(
+        &mut self,
+        parent: NodeId,
+        action_id: u32,
+        label: impl Into<String>,
+        value: f32,
+        min: f32,
+        max: f32,
+        step: f32,
+        width: f32,
+        controlled: bool,
+    ) -> NodeId {
+        let width_u32 = if width.is_finite() && width > 0.0 {
+            width.round().clamp(1.0, 16_384.0) as u32
+        } else {
+            0
+        };
+        self.push(
+            NodeKind::Slider,
+            parent,
+            u32::from(controlled),
+            width_u32,
+            action_id,
+            value,
+            min,
+            max,
+            step,
+            label,
+        )
+    }
+
+    /// Append a canonical Blood `poraui.progress_bar`.
+    #[allow(clippy::too_many_arguments)]
+    pub fn progress_bar(
+        &mut self,
+        parent: NodeId,
+        label: impl Into<String>,
+        value: Option<f32>,
+        color: SemanticColor,
+        width: f32,
+        height: f32,
+        show_value: bool,
+        disabled: bool,
+    ) -> NodeId {
+        let (indet, v) = match value {
+            Some(v) => (false, v),
+            None => (true, 0.0),
+        };
+        let flags = u32::from(show_value) | (u32::from(disabled) << 1) | (u32::from(indet) << 2);
+        self.push(
+            NodeKind::ProgressBar,
+            parent,
+            flags,
+            color as u32,
+            0,
+            v,
+            width,
+            height,
+            0.0,
+            label,
+        )
+    }
+
+    /// Append a canonical Blood `poraui.meter`.
+    #[allow(clippy::too_many_arguments)]
+    pub fn meter(
+        &mut self,
+        parent: NodeId,
+        label: impl Into<String>,
+        value: f32,
+        color: SemanticColor,
+        width: f32,
+        height: f32,
+        show_value: bool,
+        disabled: bool,
+    ) -> NodeId {
+        let flags = u32::from(show_value) | (u32::from(disabled) << 1);
+        self.push(
+            NodeKind::Meter,
+            parent,
+            flags,
+            color as u32,
+            0,
+            value,
+            width,
+            height,
+            0.0,
+            label,
+        )
+    }
+
+    /// Append a canonical Blood `poraui.card` container.
+    #[allow(clippy::too_many_arguments)]
+    pub fn card(
+        &mut self,
+        parent: NodeId,
+        level: SurfaceLevel,
+        gap: f32,
+        padding: f32,
+        width: f32,
+        w_fill: bool,
+        bordered: bool,
+    ) -> NodeId {
+        let flags = u32::from(bordered) | (u32::from(w_fill) << 1);
+        self.push(
+            NodeKind::Card,
+            parent,
+            flags,
+            level as u32,
+            0,
+            gap,
+            padding,
+            width,
+            0.0,
+            "",
+        )
+    }
+
+    /// Append a canonical Blood `poraui.alert`.
+    pub fn alert(
+        &mut self,
+        parent: NodeId,
+        title: &str,
+        description: &str,
+        color: SemanticColor,
+        dismiss_action_id: Option<u32>,
+    ) -> NodeId {
+        let (flags, aid) = match dismiss_action_id {
+            Some(id) => (1, id),
+            None => (0, 0),
+        };
+        let safe_title = sanitize_field(title);
+        let safe_desc = sanitize_field(description);
+        self.push(
+            NodeKind::Alert,
+            parent,
+            flags,
+            color as u32,
+            aid,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            format!("{safe_title}\0{safe_desc}"),
+        )
+    }
+
+    /// Append a canonical Blood `poraui.avatar`.
+    pub fn avatar(
+        &mut self,
+        parent: NodeId,
+        name: impl Into<String>,
+        color: SemanticColor,
+        size: f32,
+        ring: f32,
+        soft: bool,
+    ) -> NodeId {
+        self.push(
+            NodeKind::Avatar,
+            parent,
+            u32::from(soft),
+            color as u32,
+            0,
+            size,
+            ring,
+            0.0,
+            0.0,
+            name,
+        )
+    }
+
+    /// Append a canonical Blood `poraui.separator`.
+    pub fn separator(&mut self, parent: NodeId, orientation: Orientation) -> NodeId {
+        self.push(
+            NodeKind::Separator,
+            parent,
+            0,
+            orientation as u32,
+            0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            "",
+        )
+    }
+
+    /// Append a canonical Blood `poraui.spinner`.
+    pub fn spinner(
+        &mut self,
+        parent: NodeId,
+        label: impl Into<String>,
+        color: SemanticColor,
+        size: f32,
+    ) -> NodeId {
+        self.push(
+            NodeKind::Spinner,
+            parent,
+            0,
+            color as u32,
+            0,
+            size,
+            0.0,
+            0.0,
+            0.0,
+            label,
+        )
+    }
+
+    /// Append a canonical Blood `poraui.skeleton`.
+    pub fn skeleton(&mut self, parent: NodeId, width: f32, height: f32) -> NodeId {
+        self.push(
+            NodeKind::Skeleton,
+            parent,
+            0,
+            0,
+            0,
+            width,
+            height,
+            0.0,
+            0.0,
+            "",
+        )
+    }
+
+    /// Append a canonical Blood `poraui.code`.
+    pub fn code(&mut self, parent: NodeId, value: impl Into<String>) -> NodeId {
+        self.push(NodeKind::Code, parent, 0, 0, 0, 0.0, 0.0, 0.0, 0.0, value)
+    }
+
+    /// Append a canonical Blood `poraui.modal` dialog container.
+    #[allow(clippy::too_many_arguments)]
+    pub fn modal(
+        &mut self,
+        parent: NodeId,
+        action_id: u32,
+        title: impl Into<String>,
+        width: f32,
+        padding: f32,
+        gap: f32,
+        close_button: bool,
+        dismiss_outside: bool,
+        blur_backdrop: bool,
+    ) -> NodeId {
+        let flags = u32::from(close_button)
+            | (u32::from(dismiss_outside) << 1)
+            | (u32::from(blur_backdrop) << 2);
+        self.push(
+            NodeKind::Modal,
+            parent,
+            flags,
+            0,
+            action_id,
+            width,
+            padding,
+            gap,
+            0.0,
+            title,
+        )
+    }
+
+    /// Append a canonical Blood `poraui.toast`.
+    pub fn toast(
+        &mut self,
+        parent: NodeId,
+        action_id: u32,
+        title: &str,
+        detail: &str,
+        color: SemanticColor,
+    ) -> NodeId {
+        let safe_title = sanitize_field(title);
+        let safe_detail = sanitize_field(detail);
+        self.push(
+            NodeKind::Toast,
+            parent,
+            0,
+            color as u32,
+            action_id,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            format!("{safe_title}\0{safe_detail}"),
         )
     }
 
@@ -626,21 +1429,150 @@ impl WidgetTree {
         );
         tree
     }
+
+    /// Build a Phase 3 multi-family showcase purely using the generated typed Rust
+    /// builders spanning Buttons, Forms, Display, Overlays, and Charts.
+    #[must_use]
+    pub fn demo_five_families() -> Self {
+        use crate::generated::{
+            AlertBuilder, AvatarBuilder, CardBuilder, CheckboxBuilder, ChipBuilder, CodeBuilder,
+            DisclosureBuilder, DonutChartBuilder, InputBuilder, KbdBuilder, LineChartBuilder,
+            LinkBuilder, MeterBuilder, ProgressBarBuilder, SeparatorBuilder, SkeletonBuilder,
+            SliderBuilder, SparklineBuilder, SpinnerBuilder, TabsBuilder, TextBuilder,
+            ToastBuilder, ToggleButtonBuilder,
+        };
+
+        let mut tree = Self::new();
+        let root = tree.col(
+            NodeId::ROOT,
+            12.0,
+            16.0,
+            BoxAlign::Start,
+            0.0,
+            0.0,
+            true,
+            false,
+        );
+
+        // Display + Buttons header card
+        let card = CardBuilder::new()
+            .padding(14.0)
+            .gap(10.0)
+            .push(&mut tree, root);
+        let header = tree.row(card, 10.0, 0.0, BoxAlign::Center, 0.0, 0.0, false, false);
+        AvatarBuilder::new("Pora UI")
+            .color(SemanticColor::Accent)
+            .size(32.0)
+            .push(&mut tree, header);
+        TextBuilder::heading("Phase 3 Blood Component Families").push(&mut tree, header);
+        ChipBuilder::new("Canonical")
+            .color(SemanticColor::Success)
+            .push(&mut tree, header);
+        KbdBuilder::new("Cmd+K").push(&mut tree, header);
+        CodeBuilder::new("ABI v3").push(&mut tree, header);
+
+        SeparatorBuilder::horizontal().push(&mut tree, card);
+
+        // Buttons family: Tabs + ToggleButton + Link + Disclosure
+        TabsBuilder::new(501)
+            .tab("overview", "Overview")
+            .tab("metrics", "Metrics")
+            .tab("alerts", "Alerts")
+            .push(&mut tree, card);
+
+        let btn_row = tree.row(card, 10.0, 0.0, BoxAlign::Center, 0.0, 0.0, false, false);
+        ToggleButtonBuilder::new(502, "Pin panel")
+            .selected(false)
+            .push(&mut tree, btn_row);
+        LinkBuilder::new(503, "Docs").push(&mut tree, btn_row);
+        SpinnerBuilder::new("Syncing")
+            .size(18.0)
+            .push(&mut tree, btn_row);
+        SkeletonBuilder::new(64.0, 16.0).push(&mut tree, btn_row);
+
+        let disc = DisclosureBuilder::new(504, "Build diagnostics")
+            .content_height(44.0)
+            .push(&mut tree, card);
+        TextBuilder::muted("Blood surface_ffi compiled with 0 lints.").push(&mut tree, disc);
+
+        // Forms family: Checkbox + Input + Slider + ProgressBar + Meter
+        let form_row = tree.row(root, 12.0, 0.0, BoxAlign::Center, 0.0, 0.0, false, false);
+        CheckboxBuilder::new(601, "Enable cache")
+            .checked(true)
+            .push(&mut tree, form_row);
+        InputBuilder::new(602, "Filter components")
+            .width(200.0)
+            .push(&mut tree, form_row);
+        SliderBuilder::new(603, "Opacity")
+            .value(75.0)
+            .range(0.0, 100.0)
+            .width(180.0)
+            .push(&mut tree, form_row);
+
+        let prog_row = tree.row(root, 16.0, 0.0, BoxAlign::Center, 0.0, 0.0, false, false);
+        ProgressBarBuilder::new("Parity", Some(0.84))
+            .size(220.0, 8.0)
+            .push(&mut tree, prog_row);
+        MeterBuilder::new("Memory", 0.35)
+            .size(220.0, 8.0)
+            .push(&mut tree, prog_row);
+
+        // Display Alert + Overlays Toast
+        AlertBuilder::new("Blood core active")
+            .description("Single Blood source of truth rendering into Rune & GPUI.")
+            .color(SemanticColor::Accent)
+            .dismissible(701)
+            .push(&mut tree, root);
+
+        ToastBuilder::new(702, "Snapshot synced")
+            .detail("All 5 component families ready")
+            .color(SemanticColor::Success)
+            .push(&mut tree, root);
+
+        // Charts family: LineChart + DonutChart + Sparkline
+        let charts_row = tree.row(root, 16.0, 0.0, BoxAlign::Start, 0.0, 0.0, false, false);
+        LineChartBuilder::new(801, "Frame time")
+            .categories(["Mon", "Tue", "Wed", "Thu"])
+            .size(320.0, 160.0)
+            .series("Blood", &[2.4, 2.2, 2.1, 2.0])
+            .push(&mut tree, charts_row);
+        DonutChartBuilder::new(802, "Share")
+            .categories(["Blood", "Rune", "GPUI"])
+            .diameter(130.0)
+            .legend_width(150.0)
+            .series("Engines", &[60.0, 20.0, 20.0])
+            .push(&mut tree, charts_row);
+        SparklineBuilder::new("FPS", &[58.0, 60.0, 60.0, 59.0, 60.0, 60.0])
+            .size(110.0, 32.0)
+            .push(&mut tree, charts_row);
+
+        tree
+    }
 }
 
 /// Semantic action kind emitted by Blood's interactive components and drained by the host.
 #[derive(Clone, Copy, Debug, Eq, PartialEq, Serialize, Deserialize)]
 pub enum ActionKind {
-    /// A `poraui.button` was activated via pointer click or keyboard Enter/Space.
+    /// A `poraui.button` or `poraui.link` was activated via pointer click or keyboard Enter/Space.
     ButtonPress,
-    /// A `poraui.select` option was activated (`payload` = selected item key, `value` = index).
+    /// A `poraui.select` or `poraui.dropdown` option was activated (`payload` = item key, `value` = index).
     SelectChange,
-    /// A `poraui.bar_chart` category was hovered/inspected (`value` = category index, `-1` on leave).
+    /// A chart category was hovered/inspected (`value` = category index, `-1` on leave).
     ChartInspect,
-    /// A `poraui.bar_chart` series legend item was toggled (`value` = series index, `payload` = series label).
+    /// A chart series legend item was toggled (`value` = series index, `payload` = series label).
     ChartToggle,
-    /// A `poraui.switch` was toggled (`value` = `1` if checked else `0`).
+    /// A `poraui.switch`, `poraui.checkbox`, or `poraui.toggle_button` was toggled (`value` = `1` or `0`).
     SwitchToggle,
+    /// A `poraui.tabs` item was selected (`value` = tab index, `payload` = tab key).
+    TabChange,
+    /// A `poraui.disclosure` was expanded/collapsed (`value` = `1` if expanded else `0`).
+    DisclosureToggle,
+    /// A `poraui.input` text value changed (`payload` = updated text, `value` = byte length).
+    TextChange,
+    /// A `poraui.slider` value changed (`value` = milli-units `round(v * 1000)`, `payload` = formatted float).
+    SliderChange,
+    /// An `Alert`, `Modal`, or `Toast` dismiss control was activated.
+    OverlayDismiss,
     /// Forward-compatible unknown wire code.
     Unknown(u32),
 }
@@ -655,6 +1587,11 @@ impl ActionKind {
             3 => Self::ChartInspect,
             4 => Self::ChartToggle,
             5 => Self::SwitchToggle,
+            6 => Self::TabChange,
+            7 => Self::DisclosureToggle,
+            8 => Self::TextChange,
+            9 => Self::SliderChange,
+            10 => Self::OverlayDismiss,
             other => Self::Unknown(other),
         }
     }
@@ -669,8 +1606,8 @@ pub struct ActionEvent {
     pub action_id: u32,
     /// Semantic action category.
     pub kind: ActionKind,
-    /// Signed integer payload (click count, item index, checked bit, or `-1`).
+    /// Signed integer payload (click count, item index, checked bit, milli-value, or `-1`).
     pub value: i32,
-    /// Optional UTF-8 payload (e.g., selected option key or toggled series label).
+    /// Optional UTF-8 payload (e.g., selected option key, tab key, text value, or series label).
     pub payload: String,
 }

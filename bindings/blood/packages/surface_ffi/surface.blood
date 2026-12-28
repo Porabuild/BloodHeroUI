@@ -8,7 +8,7 @@
 /// and interactive event forwarding inside Rune, GPUI, or any native host engine.
 namespace poraui.surface_ffi
 
-pub const ABI_VERSION: u32 = 2u32
+pub const ABI_VERSION: u32 = 3u32
 
 pub const SCENE_BUTTON: u32 = 0u32
 pub const SCENE_SELECT: u32 = 1u32
@@ -49,9 +49,14 @@ priv enum Msg {
     Pick { event: poraui.PickerEvent }
     Chart { event: poraui.ChartEvent }
     DynButton { node_id: u32, action_id: u32 }
-    DynPick { node_id: u32, action_id: u32, event: poraui.PickerEvent }
-    DynChart { node_id: u32, action_id: u32, event: poraui.ChartEvent }
-    DynSwitch { node_id: u32, action_id: u32 }
+    DynPick { node_id: u32, node_kind: u32, action_id: u32, event: poraui.PickerEvent }
+    DynChart { node_id: u32, node_kind: u32, action_id: u32, event: poraui.ChartEvent }
+    DynSwitch { node_id: u32, node_kind: u32, action_id: u32 }
+    DynTab { node_id: u32, action_id: u32, nav: poraui.Navigation }
+    DynDisclosure { node_id: u32, action_id: u32 }
+    DynInput { node_id: u32, action_id: u32, value: str }
+    DynSlider { node_id: u32, action_id: u32, value: f32 }
+    DynDismiss { node_id: u32, action_id: u32 }
 }
 
 priv struct Model {
@@ -65,6 +70,10 @@ priv struct Model {
     dyn_pickers: Vec<DynPickerSlot> = []
     dyn_charts: Vec<DynChartSlot> = []
     dyn_switches: Vec<DynSwitchSlot> = []
+    dyn_tabs: Vec<DynTabsSlot> = []
+    dyn_disclosures: Vec<DynDisclosureSlot> = []
+    dyn_inputs: Vec<DynInputSlot> = []
+    dyn_sliders: Vec<DynSliderSlot> = []
     action_queue: Vec<ActionItem> = []
     action_payload: Vec<u8> = []
 }
@@ -203,8 +212,8 @@ impl ui.App<Msg> for Model {
                 s.clicks += 1u32
                 push_action_event(mut s.action_queue, mut s.action_payload, node_id, action_id, ACTION_BUTTON_PRESS, s.clicks.to_i32(), "")
             }
-            .DynPick { node_id, action_id, event } => {
-                if find_picker_idx(s.dyn_pickers, action_id) is .Some(p_idx) {
+            .DynPick { node_id, node_kind, action_id, event } => {
+                if find_picker_idx(s.dyn_pickers, make_slot_key(node_kind, action_id)) is .Some(p_idx) {
                     if s.dyn_pickers[p_idx].state.apply(event.clone(), mut cmds) is .Some(idx) {
                         if idx < s.dyn_pickers[p_idx].keys.len() {
                             let key = s.dyn_pickers[p_idx].keys[idx]
@@ -213,8 +222,8 @@ impl ui.App<Msg> for Model {
                     }
                 }
             }
-            .DynChart { node_id, action_id, event } => {
-                if find_chart_idx(s.dyn_charts, action_id) is .Some(c_idx) {
+            .DynChart { node_id, node_kind, action_id, event } => {
+                if find_chart_idx(s.dyn_charts, make_slot_key(node_kind, action_id)) is .Some(c_idx) {
                     s.dyn_charts[c_idx].state.apply(event)
                     match event {
                         .Inspect { index } => {
@@ -224,7 +233,11 @@ impl ui.App<Msg> for Model {
                             push_action_event(mut s.action_queue, mut s.action_payload, node_id, action_id, ACTION_CHART_INSPECT, -1, "")
                         }
                         .Toggle { index } => {
-                            let lbl = if index < s.dyn_charts[c_idx].series_labels.len() {
+                            let lbl = if s.dyn_charts[c_idx].is_slice_legend {
+                                if index < s.dyn_charts[c_idx].categories.len() {
+                                    s.dyn_charts[c_idx].categories[index]
+                                } else { "" }
+                            } else if index < s.dyn_charts[c_idx].series_labels.len() {
                                 s.dyn_charts[c_idx].series_labels[index]
                             } else { "" }
                             push_action_event(mut s.action_queue, mut s.action_payload, node_id, action_id, ACTION_CHART_TOGGLE, index.to_i32(), lbl)
@@ -233,12 +246,46 @@ impl ui.App<Msg> for Model {
                     }
                 }
             }
-            .DynSwitch { node_id, action_id } => {
-                if find_switch_idx(s.dyn_switches, action_id) is .Some(sw_idx) {
+            .DynSwitch { node_id, node_kind, action_id } => {
+                if find_switch_idx(s.dyn_switches, make_slot_key(node_kind, action_id)) is .Some(sw_idx) {
                     let next = !s.dyn_switches[sw_idx].checked
                     s.dyn_switches[sw_idx].checked = next
                     push_action_event(mut s.action_queue, mut s.action_payload, node_id, action_id, ACTION_SWITCH_TOGGLE, if next { 1 } else { 0 }, "")
                 }
+            }
+            .DynTab { node_id, action_id, nav } => {
+                if find_tabs_idx(s.dyn_tabs, action_id) is .Some(t_idx) {
+                    let idx = nav.focus(mut cmds)
+                    if idx < s.dyn_tabs[t_idx].keys.len() {
+                        s.dyn_tabs[t_idx].active = idx
+                        let key = s.dyn_tabs[t_idx].keys[idx]
+                        push_action_event(mut s.action_queue, mut s.action_payload, node_id, action_id, ACTION_TAB_CHANGE, idx.to_i32(), key)
+                    }
+                }
+            }
+            .DynDisclosure { node_id, action_id } => {
+                if find_disclosure_idx(s.dyn_disclosures, action_id) is .Some(d_idx) {
+                    let next = !s.dyn_disclosures[d_idx].expanded
+                    s.dyn_disclosures[d_idx].expanded = next
+                    push_action_event(mut s.action_queue, mut s.action_payload, node_id, action_id, ACTION_DISCLOSURE_TOGGLE, if next { 1 } else { 0 }, "")
+                }
+            }
+            .DynInput { node_id, action_id, value } => {
+                if find_input_idx(s.dyn_inputs, action_id) is .Some(in_idx) {
+                    s.dyn_inputs[in_idx].value = value.clone()
+                    push_action_event(mut s.action_queue, mut s.action_payload, node_id, action_id, ACTION_TEXT_CHANGE, value.len().to_i32(), value)
+                }
+            }
+            .DynSlider { node_id, action_id, value } => {
+                if find_slider_idx(s.dyn_sliders, action_id) is .Some(sl_idx) {
+                    s.dyn_sliders[sl_idx].value = value
+                    let scaled = if value.is_finite() { std.f32.clamp(std.f32.round(value * 1000.0), -2147483520.0, 2147483520.0) } else { 0.0 }
+                    let milli = scaled.to_i32()
+                    push_action_event(mut s.action_queue, mut s.action_payload, node_id, action_id, ACTION_SLIDER_CHANGE, milli, "${value}")
+                }
+            }
+            .DynDismiss { node_id, action_id } => {
+                push_action_event(mut s.action_queue, mut s.action_payload, node_id, action_id, ACTION_OVERLAY_DISMISS, 1, "")
             }
         }
     }
@@ -848,6 +895,106 @@ test "Phase 2 retained dynamic widget tree builds Button, Select, BarChart, Swit
     assert poraui_surface_drain_actions(h, mut one_u, mut act_p) == 1u32
     assert one_u[1u64] == 101u32 && one_u[2u64] == ACTION_BUTTON_PRESS && one_u[5u64] == 3u32
     assert poraui_surface_drain_actions(h, mut one_u, mut act_p) == 0u32
+
+    assert poraui_surface_close(h)
+}
+
+test "Phase 3 five component families lower, isolate state pools, and emit typed actions" {
+    let h = poraui_surface_open(860.0, 720.0, SCENE_DYNAMIC, 0u32, 0u32)
+    assert h != 0u64
+
+    assert poraui_tree_begin(h)
+    let empty: [u8; 0] = []
+    let col = poraui_tree_push_node(h, NODE_COL, 0u32, 1u32, 0u32, 0u32, 8.0, 12.0, 0.0, 0.0, empty)
+    let card = poraui_tree_push_node(h, NODE_CARD, col, 3u32, 0u32, 0u32, 8.0, 12.0, 0.0, 0.0, empty)
+
+    // Display + Buttons
+    let av = str_bytes("Pora UI")
+    assert poraui_tree_push_node(h, NODE_AVATAR, card, 0u32, 1u32, 0u32, 32.0, 0.0, 0.0, 0.0, av.view_of()) > 0u32
+    let chip = str_bytes("Canonical")
+    assert poraui_tree_push_node(h, NODE_CHIP, card, 0u32, 2u32, 0u32, 0.0, 0.0, 0.0, 0.0, chip.view_of()) > 0u32
+    let kbd = str_bytes("Cmd+K")
+    assert poraui_tree_push_node(h, NODE_KBD, card, 0u32, 0u32, 0u32, 0.0, 0.0, 0.0, 0.0, kbd.view_of()) > 0u32
+    let code = str_bytes("ABI v3")
+    assert poraui_tree_push_node(h, NODE_CODE, card, 0u32, 0u32, 0u32, 0.0, 0.0, 0.0, 0.0, code.view_of()) > 0u32
+    assert poraui_tree_push_node(h, NODE_SEPARATOR, card, 0u32, 0u32, 0u32, 0.0, 0.0, 0.0, 0.0, empty) > 0u32
+    let spin = str_bytes("Syncing")
+    assert poraui_tree_push_node(h, NODE_SPINNER, card, 0u32, 1u32, 0u32, 18.0, 0.0, 0.0, 0.0, spin.view_of()) > 0u32
+    assert poraui_tree_push_node(h, NODE_SKELETON, card, 0u32, 0u32, 0u32, 64.0, 16.0, 0.0, 0.0, empty) > 0u32
+
+    let tabs = poraui_tree_push_node(h, NODE_TABS, card, 0u32, 0x01000000u32, 501u32, 0.0, 0.0, 0.0, 0.0, empty)
+    let t1 = str_bytes("a\0Alpha")
+    let t2 = str_bytes("b\0Beta")
+    assert poraui_tree_push_node(h, NODE_SELECT_OPTION, tabs, 1u32, 0u32, 0u32, 0.0, 0.0, 0.0, 0.0, t1.view_of()) > 0u32
+    assert poraui_tree_push_node(h, NODE_SELECT_OPTION, tabs, 0u32, 0u32, 0u32, 0.0, 0.0, 0.0, 0.0, t2.view_of()) > 0u32
+
+    // Reuse action_id 502 on both ToggleButton and Checkbox to prove state pool isolation!
+    let tb = str_bytes("Pin")
+    assert poraui_tree_push_node(h, NODE_TOGGLE_BUTTON, card, 0u32, 0x0101u32, 502u32, 0.0, 0.0, 0.0, 0.0, tb.view_of()) > 0u32
+    let cb = str_bytes("Cache")
+    assert poraui_tree_push_node(h, NODE_CHECKBOX, card, 1u32, 0x0101u32, 502u32, 0.0, 0.0, 0.0, 0.0, cb.view_of()) > 0u32
+    let lnk = str_bytes("Docs")
+    assert poraui_tree_push_node(h, NODE_LINK, card, 0u32, 1u32, 503u32, 0.0, 0.0, 0.0, 0.0, lnk.view_of()) > 0u32
+    let disc_t = str_bytes("Details")
+    let disc = poraui_tree_push_node(h, NODE_DISCLOSURE, card, 0u32, 0u32, 504u32, 48.0, 36.0, 0.0, 0.0, disc_t.view_of())
+    let disc_b = str_bytes("Body")
+    assert poraui_tree_push_node(h, NODE_TEXT, disc, 0u32, 1u32, 0u32, 0.0, 0.0, 0.0, 0.0, disc_b.view_of()) > 0u32
+
+    // Forms: Input, Slider, ProgressBar, Meter
+    let inp = str_bytes("Filter\0")
+    assert poraui_tree_push_node(h, NODE_INPUT, col, 0u32, 1u32, 602u32, 180.0, 0.0, 0.0, 0.0, inp.view_of()) > 0u32
+    let sld = str_bytes("Gain")
+    assert poraui_tree_push_node(h, NODE_SLIDER, col, 0u32, 180u32, 603u32, 50.0, 0.0, 100.0, 1.0, sld.view_of()) > 0u32
+    let prg = str_bytes("Load")
+    assert poraui_tree_push_node(h, NODE_PROGRESS_BAR, col, 1u32, 1u32, 0u32, 0.75, 180.0, 8.0, 0.0, prg.view_of()) > 0u32
+    let mtr = str_bytes("Heap")
+    assert poraui_tree_push_node(h, NODE_METER, col, 1u32, 2u32, 0u32, 0.4, 180.0, 8.0, 0.0, mtr.view_of()) > 0u32
+
+    // Alert, Toast, Dropdown, LineChart, AreaChart, DonutChart, Sparkline
+    let alt = str_bytes("Notice\0Body")
+    assert poraui_tree_push_node(h, NODE_ALERT, col, 1u32, 1u32, 701u32, 0.0, 0.0, 0.0, 0.0, alt.view_of()) > 0u32
+    let tst = str_bytes("Saved\0Synced")
+    assert poraui_tree_push_node(h, NODE_TOAST, col, 0u32, 2u32, 702u32, 0.0, 0.0, 0.0, 0.0, tst.view_of()) > 0u32
+    let dd_t = str_bytes("Menu")
+    let dd = poraui_tree_push_node(h, NODE_DROPDOWN, col, 0u32, 3u32, 703u32, 180.0, 36.0, 0.0, 0.0, dd_t.view_of())
+    let ddo = str_bytes("copy\0Copy")
+    assert poraui_tree_push_node(h, NODE_SELECT_OPTION, dd, 0u32, 0u32, 0u32, 0.0, 0.0, 0.0, 0.0, ddo.view_of()) > 0u32
+
+    let lc_t = str_bytes("Trend\0A\tB\tC")
+    let lc = poraui_tree_push_node(h, NODE_LINE_CHART, col, 0u32, 0u32, 801u32, 240.0, 120.0, 0.0, 0.0, lc_t.view_of())
+    let lcs = str_bytes("FPS")
+    assert poraui_tree_push_node(h, NODE_CHART_SERIES, lc, 1u32, 3u32, 0u32, 58.0, 60.0, 59.0, 0.0, lcs.view_of()) > 0u32
+    let ac_t = str_bytes("Area\0A\tB\tC")
+    let ac = poraui_tree_push_node(h, NODE_AREA_CHART, col, 0u32, 0u32, 802u32, 240.0, 120.0, 0.0, 0.0, ac_t.view_of())
+    assert poraui_tree_push_node(h, NODE_CHART_SERIES, ac, 1u32, 3u32, 0u32, 10.0, 20.0, 15.0, 0.0, lcs.view_of()) > 0u32
+    let dc_t = str_bytes("Share\0Blood\tRune\tGPUI")
+    let dc = poraui_tree_push_node(h, NODE_DONUT_CHART, col, 0u32, 0u32, 803u32, 120.0, 0.36, 140.0, 0.0, dc_t.view_of())
+    assert poraui_tree_push_node(h, NODE_CHART_SERIES, dc, 1u32, 3u32, 0u32, 60.0, 20.0, 20.0, 0.0, lcs.view_of()) > 0u32
+    let sp_t = str_bytes("Spark")
+    let sp = poraui_tree_push_node(h, NODE_SPARKLINE, col, 0u32, 0xffu32, 0u32, 100.0, 28.0, 0.0, 0.0, sp_t.view_of())
+    assert poraui_tree_push_node(h, NODE_CHART_SERIES, sp, 1u32, 3u32, 0u32, 1.0, 3.0, 2.0, 0.0, sp_t.view_of()) > 0u32
+
+    assert poraui_tree_commit(h)
+    let counts = [0u32; 14]
+    assert poraui_surface_step(h, 1000000u64, 0u32, 0u32, 0, 0, mut counts) == 1u32
+    assert counts[0u64] >= 20u32 // quads
+    assert counts[2u64] > 0u32   // vector strokes (charts/controls)
+    assert counts[3u64] >= 15u32 // text runs
+
+    // Verify Modal overlay + Escape -> ACTION_OVERLAY_DISMISS
+    assert poraui_tree_begin(h)
+    let stage = poraui_tree_push_node(h, NODE_STACK, 0u32, 3u32, 0u32, 0u32, 0.0, 0.0, 0.0, 0.0, empty)
+    let m_t = str_bytes("Confirm")
+    let modal = poraui_tree_push_node(h, NODE_MODAL, stage, 3u32, 0u32, 903u32, 360.0, 20.0, 12.0, 0.0, m_t.view_of())
+    assert poraui_tree_push_node(h, NODE_TEXT, modal, 0u32, 0u32, 0u32, 0.0, 0.0, 0.0, 0.0, disc_b.view_of()) > 0u32
+    assert poraui_tree_commit(h)
+    assert poraui_surface_step(h, 2000000u64, 0u32, 0u32, 0, 0, mut counts) == 1u32
+    assert poraui_surface_step(h, 3000000u64, ui.engine.EV_KEY, 0u32, 27, 0, mut counts) == 1u32
+    assert counts[12u64] >= 1u32
+    let act_u = [0u32; 6]
+    let act_p = [0u8; 64]
+    assert poraui_surface_drain_actions(h, mut act_u, mut act_p) == 1u32
+    assert act_u[1u64] == 903u32 && act_u[2u64] == ACTION_OVERLAY_DISMISS
 
     assert poraui_surface_close(h)
 }

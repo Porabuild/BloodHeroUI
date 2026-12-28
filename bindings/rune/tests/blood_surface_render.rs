@@ -91,6 +91,30 @@ fn rune_paints_blood_canonical_button_select_barchart_composite_and_dynamic_fram
             );
         }
     }
+
+    // Also paint the Phase 3 five-family showcase fixture (Buttons, Forms, Display, Overlays, Charts).
+    let five = Frame::canonical_five_families_fixture();
+    let expected_five_runs = five
+        .runs
+        .iter()
+        .filter(|r| (r.rgba & 0xff) != 0 && !five.text_of(r).is_empty())
+        .count();
+    let rt = run_frame_in_rune(five);
+    let painted_runs = rt
+        .elements()
+        .iter()
+        .filter(|e| {
+            e.key
+                .as_deref()
+                .is_some_and(|k| k.starts_with("blood-run-"))
+        })
+        .count();
+    assert_eq!(painted_runs, expected_five_runs);
+    let a11y_json = rt.accessibility_json().to_string();
+    assert!(
+        a11y_json.contains("Pin panel") && a11y_json.contains("Enable cache"),
+        "expected Phase 3 five-family labels in Rune a11y tree: {a11y_json}"
+    );
 }
 
 #[test]
@@ -419,4 +443,155 @@ fn rune_drives_live_dynamic_blood_tree_with_pointer_keyboard_actions_and_native_
     let a11y_json = rt.accessibility_json().to_string();
     assert!(a11y_json.contains("Built (2)"), "got {a11y_json}");
     assert!(a11y_json.contains("Orders"), "got {a11y_json}");
+}
+
+#[cfg(feature = "blood-surface-ffi")]
+#[test]
+fn rune_drives_phase3_five_families_generated_builders_end_to_end() {
+    use poraui_rune::blood_surface::LiveBloodSurface;
+    use poraui_rune::blood_surface::surface::ffi::BloodSurface;
+    use poraui_rune::blood_surface::surface::{ActionEvent, ActionKind, WidgetTree};
+
+    if std::env::var_os("PORAUI_BLOOD_SURFACE_LIB_DIR").is_some() {
+        assert!(
+            BloodSurface::is_linked(),
+            "PORAUI_BLOOD_SURFACE_LIB_DIR is set but poraui_surface_ffi was not linked"
+        );
+    }
+    let Some(mut live) = LiveBloodSurface::try_open(860.0, 720.0, Scene::Dynamic, false, 0) else {
+        return;
+    };
+    live.commit_tree(&WidgetTree::demo_five_families());
+
+    struct FiveFamilyRuneApp {
+        live: LiveBloodSurface,
+        actions: Vec<ActionEvent>,
+    }
+
+    fn view(app: &FiveFamilyRuneApp, _: &mut Cx<FiveFamilyRuneApp>) -> El {
+        render_interactive_frame(
+            app.live.frame(),
+            |_| None,
+            |s: &mut FiveFamilyRuneApp, input| {
+                let drained = s.live.apply_input(input);
+                s.actions.extend(drained);
+            },
+        )
+    }
+
+    let mut rt = Runtime::new(
+        FiveFamilyRuneApp {
+            live,
+            actions: Vec::new(),
+        },
+        view,
+        (860.0, 720.0),
+        Env::new(false, 1.0),
+    );
+    rt.frame(0.0);
+    rt.settle_all();
+    rt.frame(0.0);
+
+    let click_target = |rt: &mut Runtime<FiveFamilyRuneApp>, label: &str| {
+        let rect = {
+            let f = rt.state.live.frame();
+            f.a11y
+                .iter()
+                .find(|n| {
+                    let l = f.a11y_label(n);
+                    let v = f.a11y_value(n);
+                    l == label || l.contains(label) || v == label || v.contains(label)
+                })
+                .unwrap_or_else(|| panic!("missing a11y target '{label}'"))
+                .rect
+        };
+        let x = rect[0] + rect[2] * 0.5;
+        let y = rect[1] + rect[3] * 0.5;
+        rt.pointer_move(x, y);
+        rt.pointer_down(x, y);
+        rt.pointer_up(x, y);
+        rt.frame(1.0 / 60.0);
+    };
+
+    // Buttons family: Tabs, ToggleButton, Link, Disclosure
+    click_target(&mut rt, "Metrics");
+    click_target(&mut rt, "Pin panel");
+    click_target(&mut rt, "Docs");
+    click_target(&mut rt, "Build diagnostics");
+
+    // Forms family: Checkbox, Input + keystroke, Slider
+    click_target(&mut rt, "Enable cache");
+    click_target(&mut rt, "Filter components");
+    rt.key(KeyEvent {
+        key: Key::Text("p".to_owned()),
+        mods: Mods::default(),
+    });
+    rt.frame(1.0 / 60.0);
+    click_target(&mut rt, "Opacity");
+
+    // Display & Overlays: Alert & Toast dismiss
+    click_target(&mut rt, "Dismiss alert");
+    click_target(&mut rt, "Dismiss notification");
+
+    let actions = &rt.state.actions;
+    assert!(
+        actions.iter().any(|a| a.action_id == 501
+            && a.kind == ActionKind::TabChange
+            && a.payload == "metrics"),
+        "expected TabChange('metrics'), got {actions:?}"
+    );
+    assert!(
+        actions
+            .iter()
+            .any(|a| a.action_id == 502 && a.kind == ActionKind::SwitchToggle && a.value == 1),
+        "expected ToggleButton SwitchToggle(1), got {actions:?}"
+    );
+    assert!(
+        actions
+            .iter()
+            .any(|a| a.action_id == 503 && a.kind == ActionKind::ButtonPress),
+        "expected Link ButtonPress(503), got {actions:?}"
+    );
+    assert!(
+        actions
+            .iter()
+            .any(|a| a.action_id == 504 && a.kind == ActionKind::DisclosureToggle && a.value == 1),
+        "expected DisclosureToggle(1), got {actions:?}"
+    );
+    assert!(
+        actions
+            .iter()
+            .any(|a| a.action_id == 601 && a.kind == ActionKind::SwitchToggle && a.value == 0),
+        "expected Checkbox SwitchToggle(0), got {actions:?}"
+    );
+    assert!(
+        actions
+            .iter()
+            .any(|a| a.action_id == 602 && a.kind == ActionKind::TextChange && a.payload == "p"),
+        "expected Input TextChange('p'), got {actions:?}"
+    );
+    assert!(
+        actions
+            .iter()
+            .any(|a| a.action_id == 603 && a.kind == ActionKind::SliderChange),
+        "expected SliderChange(603), got {actions:?}"
+    );
+    assert!(
+        actions
+            .iter()
+            .any(|a| a.action_id == 701 && a.kind == ActionKind::OverlayDismiss),
+        "expected Alert OverlayDismiss(701), got {actions:?}"
+    );
+    assert!(
+        actions
+            .iter()
+            .any(|a| a.action_id == 702 && a.kind == ActionKind::OverlayDismiss),
+        "expected Toast OverlayDismiss(702), got {actions:?}"
+    );
+
+    // Charts family: verify LineChart, DonutChart, and Sparkline strokes & labels painted in Rune.
+    let f = rt.state.live.frame();
+    assert!(!f.strokes.is_empty(), "expected chart vector strokes");
+    assert!(f.runs.iter().any(|r| f.text_of(r) == "Frame time"));
+    assert!(f.runs.iter().any(|r| f.text_of(r) == "Share"));
 }

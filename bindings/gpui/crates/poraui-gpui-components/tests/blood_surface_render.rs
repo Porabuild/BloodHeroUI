@@ -46,6 +46,18 @@ fn gpui_paints_blood_canonical_button_select_barchart_composite_and_dynamic_fram
         });
         visual_cx.run_until_parked();
     }
+
+    // Also paint the Phase 3 five-family showcase fixture (Buttons, Forms, Display, Overlays, Charts).
+    let five = Frame::canonical_five_families_fixture();
+    assert!(five.quads.len() >= 20);
+    assert!(!five.strokes.is_empty());
+    let (view, visual_cx) = cx.add_window_view(|_window, _cx| SurfaceHost { frame: five });
+    visual_cx.run_until_parked();
+    visual_cx.update(|window, cx| {
+        window.refresh();
+        let _ = view.read(cx);
+    });
+    visual_cx.run_until_parked();
 }
 
 #[gpui::test]
@@ -401,4 +413,158 @@ fn gpui_drives_live_dynamic_blood_tree_with_mouse_keyboard_actions_and_native_sl
             && f.runs.iter().any(|r| f.text_of(r) == "Q1")
     });
     assert!(has_chart, "expected Blood BarChart series & categories");
+}
+
+#[cfg(feature = "blood-surface-ffi")]
+#[gpui::test]
+fn gpui_drives_phase3_five_families_generated_builders_end_to_end(cx: &mut TestAppContext) {
+    use poraui_gpui_components::blood_surface::surface::ffi::BloodSurface;
+    use poraui_gpui_components::blood_surface::surface::{ActionEvent, ActionKind, WidgetTree};
+    use poraui_gpui_components::blood_surface::LiveBloodSurface;
+
+    if std::env::var_os("PORAUI_BLOOD_SURFACE_LIB_DIR").is_some() {
+        assert!(
+            BloodSurface::is_linked(),
+            "PORAUI_BLOOD_SURFACE_LIB_DIR is set but poraui_surface_ffi was not linked"
+        );
+    }
+    let Some(mut live) = LiveBloodSurface::try_open(860.0, 720.0, Scene::Dynamic, false, 0) else {
+        return;
+    };
+    live.commit_tree(&WidgetTree::demo_five_families());
+
+    cx.update(ThemeProvider::init);
+
+    struct FiveFamilyGpuiHost {
+        live: LiveBloodSurface,
+        focus: FocusHandle,
+        actions: Vec<ActionEvent>,
+    }
+
+    impl Render for FiveFamilyGpuiHost {
+        fn render(&mut self, _window: &mut Window, cx: &mut Context<'_, Self>) -> impl IntoElement {
+            let entity = cx.entity().downgrade();
+            BloodSurfaceView::new(self.live.frame().clone())
+                .focus_handle(self.focus.clone())
+                .on_input(move |input, _window, cx| {
+                    let _ = entity.update(cx, |this, cx| {
+                        let drained = this.live.apply_input(input);
+                        this.actions.extend(drained);
+                        cx.notify();
+                    });
+                })
+        }
+    }
+
+    let (view, visual_cx) = cx.add_window_view(|_window, cx| FiveFamilyGpuiHost {
+        live,
+        focus: cx.focus_handle(),
+        actions: Vec::new(),
+    });
+    visual_cx.run_until_parked();
+
+    let click_target = |visual_cx: &mut gpui::VisualTestContext, label: &str| {
+        let rect = visual_cx.update(|_w, cx| {
+            let f = view.read(cx).live.frame();
+            f.a11y
+                .iter()
+                .find(|n| {
+                    let l = f.a11y_label(n);
+                    let v = f.a11y_value(n);
+                    l == label || l.contains(label) || v == label || v.contains(label)
+                })
+                .unwrap_or_else(|| panic!("missing a11y target '{label}'"))
+                .rect
+        });
+        let pt = point(px(rect[0] + rect[2] * 0.5), px(rect[1] + rect[3] * 0.5));
+        visual_cx.simulate_mouse_move(pt, None, Modifiers::none());
+        visual_cx.run_until_parked();
+        visual_cx.simulate_click(pt, Modifiers::none());
+        visual_cx.run_until_parked();
+    };
+
+    // Buttons family: Tabs, ToggleButton, Link, Disclosure
+    click_target(visual_cx, "Metrics");
+    click_target(visual_cx, "Pin panel");
+    click_target(visual_cx, "Docs");
+    click_target(visual_cx, "Build diagnostics");
+
+    // Forms family: Checkbox, Input + keystroke, Slider
+    click_target(visual_cx, "Enable cache");
+    click_target(visual_cx, "Filter components");
+    visual_cx.simulate_keystrokes("p");
+    visual_cx.run_until_parked();
+    click_target(visual_cx, "Opacity");
+
+    // Display & Overlays: Alert & Toast dismiss
+    click_target(visual_cx, "Dismiss alert");
+    click_target(visual_cx, "Dismiss notification");
+
+    let (actions, has_strokes, has_charts) = visual_cx.update(|_w, cx| {
+        let this = view.read(cx);
+        let f = this.live.frame();
+        (
+            this.actions.clone(),
+            !f.strokes.is_empty(),
+            f.runs.iter().any(|r| f.text_of(r) == "Frame time")
+                && f.runs.iter().any(|r| f.text_of(r) == "Share"),
+        )
+    });
+
+    assert!(
+        actions.iter().any(|a| a.action_id == 501
+            && a.kind == ActionKind::TabChange
+            && a.payload == "metrics"),
+        "expected TabChange('metrics'), got {actions:?}"
+    );
+    assert!(
+        actions
+            .iter()
+            .any(|a| a.action_id == 502 && a.kind == ActionKind::SwitchToggle && a.value == 1),
+        "expected ToggleButton SwitchToggle(1), got {actions:?}"
+    );
+    assert!(
+        actions
+            .iter()
+            .any(|a| a.action_id == 503 && a.kind == ActionKind::ButtonPress),
+        "expected Link ButtonPress(503), got {actions:?}"
+    );
+    assert!(
+        actions
+            .iter()
+            .any(|a| a.action_id == 504 && a.kind == ActionKind::DisclosureToggle && a.value == 1),
+        "expected DisclosureToggle(1), got {actions:?}"
+    );
+    assert!(
+        actions
+            .iter()
+            .any(|a| a.action_id == 601 && a.kind == ActionKind::SwitchToggle && a.value == 0),
+        "expected Checkbox SwitchToggle(0), got {actions:?}"
+    );
+    assert!(
+        actions
+            .iter()
+            .any(|a| a.action_id == 602 && a.kind == ActionKind::TextChange && a.payload == "p"),
+        "expected Input TextChange('p'), got {actions:?}"
+    );
+    assert!(
+        actions
+            .iter()
+            .any(|a| a.action_id == 603 && a.kind == ActionKind::SliderChange),
+        "expected SliderChange(603), got {actions:?}"
+    );
+    assert!(
+        actions
+            .iter()
+            .any(|a| a.action_id == 701 && a.kind == ActionKind::OverlayDismiss),
+        "expected Alert OverlayDismiss(701), got {actions:?}"
+    );
+    assert!(
+        actions
+            .iter()
+            .any(|a| a.action_id == 702 && a.kind == ActionKind::OverlayDismiss),
+        "expected Toast OverlayDismiss(702), got {actions:?}"
+    );
+    assert!(has_strokes, "expected Blood chart strokes painted in GPUI");
+    assert!(has_charts, "expected LineChart + DonutChart labels in GPUI");
 }
