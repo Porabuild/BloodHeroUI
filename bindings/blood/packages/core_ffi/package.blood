@@ -1,0 +1,12 @@
+Package {
+    name: "poraui.core_ffi"
+    version: "0.2.0"
+    entry: "poraui.core_ffi.main"
+    ffi: Ffi {
+        symbols: ["poraui_core_*"]
+    }
+    deps: [
+        Dep { name: "poraui.core" }
+        Dep { name: "poraui.theme" }
+    ]
+}

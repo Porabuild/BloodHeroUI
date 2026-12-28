@@ -4267,6 +4267,10 @@ dependencies = [
 ]
 
 [[package]]
+name = "poraui-blood-compat"
+version = "0.2.0"
+
+[[package]]
 name = "poraui-gpui"
 version = "0.17.1"
 dependencies = [
@@ -4290,6 +4294,7 @@ dependencies = [
  "image",
  "jiff",
  "objc2-foundation 0.3.2",
+ "poraui-blood-compat",
  "poraui-gpui-core",
  "poraui-gpui-theme",
  "proptest",
