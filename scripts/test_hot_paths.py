@@ -949,11 +949,20 @@ class Regressions(unittest.TestCase):
             "### Maintainer release builds (macOS)",
             "### Quick start (Windows)",
             "### Maintainer release builds, benchmarks, and CI (Windows)",
-            "### Quick start (build and run apps with blood)",
-            "### Maintainer release builds and CI verification",
+            "### Quick start (Linux)",
+            "### Maintainer release builds and CI (Linux)",
+            "## Maintainer and CI prerequisites",
         ):
             self.assertIn(heading, platforms_md)
+        # Maintainer/CI tooling (Python 3.13, FFmpeg, Node.js 26) belongs after Quick Starts.
+        self.assertLess(
+            platforms_md.index("## macOS on Apple Silicon"),
+            platforms_md.index("## Maintainer and CI prerequisites"),
+        )
         for token in (
+            "[macOS](#macos-on-apple-silicon)",
+            "[Windows](#windows-x86-64)",
+            "[Linux](#linux-x86-64-and-arm64)",
             "xcode-select --install",
             "winget install -e --id Microsoft.VisualStudio.2022.BuildTools",
             "--wait",
@@ -965,6 +974,9 @@ class Regressions(unittest.TestCase):
             "pacman -S",
             "python3 scripts/linux/setup.py",
             "--wgpu-only",
+            "<details>",
+            linux_setup.DIGESTS["wgpu-linux-x86_64-release.zip"],
+            linux_setup.DIGESTS["wgpu-linux-aarch64-release.zip"],
         ):
             self.assertIn(token, platforms_md)
         # Copy-paste checkout blocks must not mix bare `blood run` with `blood build gallery.main`.

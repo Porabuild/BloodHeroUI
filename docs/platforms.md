@@ -1,25 +1,8 @@
 # Platform setup
 
-Use the [Blood 0.0.25 release](https://github.com/anomalyco/blood/releases/tag/v0.0.25) for the host. Keep the executable, `std-store` and `share` directories together. The workspace pins the compiler and `package.lock` pins the package graph. Later toolchains require a compatibility run, especially for the native compilation adapters and the browser ABI.
+Install the [Blood 0.0.25 release](https://github.com/anomalyco/blood/releases/tag/v0.0.25) for your host, keeping the executable, `std-store` and `share` directories together, and use a regular checkout without symlinks. Set `BLOOD_DB` to a directory outside the checkout for the shell session.
 
-## Shared steps
-
-Use a regular checkout without symlinks. Set `BLOOD_DB` to a persistent directory outside the checkout for the shell session. Limit compilation to available memory. For a POSIX shell, one example is
-
-```sh
-export BLOOD_DB="$(mktemp -d)/store"
-export BLOOD_JOBS=3 BLOOD_THREADS=3
-blood --version
-blood pkg fetch
-blood load .
-blood check
-blood lint
-blood test --guard
-```
-
-The stock command is `blood build gallery.main -o gallery-app`. Use an `.exe` suffix on Windows. The same binary opens a window without output flags and captures a native GPU surface when given `--snap`.
-
-The Python verification tools use Python 3.13 and the versions in [requirements.txt](../scripts/ci/requirements.txt). Install those dependencies in a virtual environment outside the checkout. FFmpeg and ffprobe are needed for MP4s. The web build uses `wasm-ld` and Node.js 26.
+Jump to: [macOS](#macos-on-apple-silicon) · [Windows](#windows-x86-64) · [Linux](#linux-x86-64-and-arm64) · [WebAssembly](#webassembly) · [Maintainer & CI prerequisites](#maintainer-and-ci-prerequisites)
 
 ## macOS on Apple Silicon
 
@@ -121,7 +104,7 @@ Use `scripts\windows\accessibility_smoke.ps1 -Binary ..\gallery-app.exe` in a Wi
 
 ## Linux x86-64 and ARM64
 
-### Quick start (build and run apps with blood)
+### Quick start (Linux)
 
 Building and running BloodHeroUI apps on Linux uses stock `blood run` / `blood build` — **no Rust, Cargo, Wayland scanner, or release builder is required**. Blood 0.0.25 emits asm-free `.blood.deplibs` records directly from `pkg/ui`, so stock Clang builds cleanly without a compiler wrapper.
 
@@ -163,7 +146,31 @@ sudo pacman -S --needed \
 python3 scripts/linux/setup.py
 ```
 
-This downloads [wgpu-native 29.0.1.1](https://github.com/gfx-rs/wgpu-native/releases/tag/v29.0.1.1) for x86-64 or ARM64, verifies its SHA-256 against the pinned hashes in [scripts/ci/setup.py](../scripts/ci/setup.py), installs `/usr/local/include/webgpu/webgpu.h`, `/usr/local/include/webgpu/wgpu.h` and `/usr/local/lib/libwgpu_native.so`, configures `ldconfig` (including `/etc/ld.so.conf.d/bloodheroui-local.conf` on Fedora/Arch), and checks Blood, Clang, `lld`, system headers and Vulkan. Pass `--check` to verify without modifying `/usr/local`, `--dry-run` to preview, or `--wgpu-only` on a runtime-only machine. Without a BloodHeroUI checkout, download `wgpu-linux-{x86_64,aarch64}-release.zip` from the v29.0.1.1 release, verify its SHA-256 from [scripts/ci/setup.py](../scripts/ci/setup.py), place `webgpu.h`/`wgpu.h` in `/usr/local/include/webgpu/` and `libwgpu_native.so` in `/usr/local/lib/`, and run `sudo ldconfig` (on Fedora/Arch, add `/usr/local/lib` to `/etc/ld.so.conf.d/bloodheroui-local.conf` first).
+This downloads [wgpu-native 29.0.1.1](https://github.com/gfx-rs/wgpu-native/releases/tag/v29.0.1.1) for x86-64 or ARM64, verifies its SHA-256 against the pinned hashes in [scripts/ci/setup.py](../scripts/ci/setup.py), installs `/usr/local/include/webgpu/webgpu.h`, `/usr/local/include/webgpu/wgpu.h` and `/usr/local/lib/libwgpu_native.so`, configures `ldconfig` (including `/etc/ld.so.conf.d/bloodheroui-local.conf` on Fedora/Arch), and checks Blood, Clang, `lld`, system headers and Vulkan. Pass `--check` to verify without modifying `/usr/local`, `--dry-run` to preview, or `--wgpu-only` on a runtime-only machine.
+
+<details>
+<summary>Installing wgpu-native 29.0.1.1 without a BloodHeroUI checkout</summary>
+
+```sh
+arch="$(uname -m)"
+[ "$arch" = "arm64" ] && arch="aarch64"
+zip="wgpu-linux-${arch}-release.zip"
+expected="95a4d90c071005a98d03eab348beaa6b07e16eb00d1dcdb9f8348f75eb97ec5a"
+[ "$arch" = "aarch64" ] && expected="015fcdf1dbae82e614a783cc38017e5399ae0927a889fe9b69c9b664bc61b47a"
+tmp="$(mktemp -d)"
+curl -fsSL "https://github.com/gfx-rs/wgpu-native/releases/download/v29.0.1.1/${zip}" -o "$tmp/$zip"
+echo "${expected}  $tmp/$zip" | sha256sum -c -
+unzip -q "$tmp/$zip" -d "$tmp/wgpu"
+sudo install -Dm644 "$(find "$tmp/wgpu" -name webgpu.h -print -quit)" /usr/local/include/webgpu/webgpu.h
+sudo install -Dm644 "$(find "$tmp/wgpu" -name wgpu.h -print -quit)" /usr/local/include/webgpu/wgpu.h
+sudo install -Dm755 "$(find "$tmp/wgpu" -name libwgpu_native.so -print -quit)" /usr/local/lib/libwgpu_native.so
+# Fedora/Arch do not index /usr/local/lib by default:
+echo "/usr/local/lib" | sudo tee /etc/ld.so.conf.d/bloodheroui-local.conf >/dev/null
+sudo ldconfig
+rm -rf "$tmp"
+```
+
+</details>
 
 **3. Build and run the gallery from this checkout:**
 
@@ -180,7 +187,7 @@ For a new standalone app directory (using the manifest in `README.md`), run `blo
 
 A downloaded prebuilt Linux binary needs only `libwgpu_native.so` (`python3 scripts/linux/setup.py --wgpu-only` from a checkout, or the manual `wgpu-native` placement above), Vulkan, and the desktop/font runtime libraries — no compiler or Rust tools. Use `vulkaninfo --summary` to confirm which adapter is active. On a headless host, Mesa’s lavapipe Vulkan ICD provides a software renderer; its timings depend heavily on available vCPUs and `LP_NUM_THREADS`.
 
-### Maintainer release builds and CI verification
+### Maintainer release builds and CI (Linux)
 
 Only needed when building the patched Linux release gallery (`scripts/build_release.py`) or running the X11 and AT-SPI smoke suites. The Blood component packages themselves have no Rust dependency.
 
@@ -246,6 +253,25 @@ cp -R scripts/browser "$test_dir/browser"
 ```
 
 The [WebKit check](../scripts/browser/check_webgpu.mjs) requires WebGPU and checks that Inter loaded. With the catalog argument above, it captures 728 frames (182 scenes × light and dark × 1× and 2×) and checks each for the expected dimensions and nonblank content. Separate pixel checks cover the overview, switching to Blue, resizing the color picker and the frosted dialog backdrop. CI runs it against the release archive.
+
+## Maintainer and CI prerequisites
+
+The workspace pins Blood 0.0.25 and `package.lock` pins the package graph; later toolchains require a compatibility run, especially for the native compilation adapters and the browser ABI. Limit compilation to available memory when running the full workspace checks:
+
+```sh
+export BLOOD_DB="$(mktemp -d)/store"
+export BLOOD_JOBS=3 BLOOD_THREADS=3
+blood --version
+blood pkg fetch
+blood load .
+blood check
+blood lint
+blood test --guard
+```
+
+The stock command is `blood build gallery.main -o ../gallery-app` (`.exe` on Windows). The same binary opens a window without output flags and captures a native GPU surface when given `--snap`.
+
+The Python verification tools use Python 3.13 and the versions in [requirements.txt](../scripts/ci/requirements.txt); install them in a virtual environment outside the checkout. FFmpeg and ffprobe are needed for MP4s. The web build uses `wasm-ld` and Node.js 26.
 
 ## Release verification
 
