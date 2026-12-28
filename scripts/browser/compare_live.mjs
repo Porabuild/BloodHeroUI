@@ -75,12 +75,14 @@ const expected = { ...CONTRACT, ...(live ?? pinned).facts };
 const cases = CASES.filter(c => flags.pages || !c.page);
 if (flags.pages) {
   const { measurePages } = await import("./live_pages.mjs");
-  const { expected_lines, ...pages } = await measurePages(web, area, { engine: flags.engine });
+  // The control also proves the navigation check: an embed left at its parked size has to fail.
+  const [{ expected_lines, ...pages }, parked] = await Promise.all([
+    measurePages(web, area, { engine: flags.engine }),
+    control && measurePages(web, area, { engine: flags.engine, stuck: true }),
+  ]);
   Object.assign(actual, pages);
   assert.equal(expected_lines, CONTRACT["emptystate.text_lines"], "The browser wraps the sample text differently");
-  if (flags["must-fail"]) {
-    // Prove the navigation check itself: an embed left at its parked size has to fail.
-    const parked = await measurePages(web, area, { engine: flags.engine, stuck: true });
+  if (parked) {
     const spec = CASES.find(c => c.id === "navigation.size_delta");
     assert.ok(!judge(spec, parked["navigation.size_delta"], expected[spec.id]), "A shrunken embed went unnoticed");
     console.log(`Control: an embed stuck at 300x150 is off by ${parked["navigation.size_delta"]}px and fails`);

@@ -198,8 +198,13 @@ jobs:
           tar -xzf "$RUNNER_TEMP/packed/wasm32-web.tar.gz" -C web
           node check_webgpu.mjs web "$RUNNER_TEMP/frames" "$GITHUB_WORKSPACE/docs/api.json"
           heroui="$GITHUB_WORKSPACE/docs/evidence/heroui-live.json"
-          node compare_live.mjs web --pages --reference "$heroui" --report "$RUNNER_TEMP/frames/heroui.json"
-          node compare_live.mjs --must-fail --pages --reference "$heroui"
+          node compare_live.mjs --must-fail --pages --reference "$heroui" > control.log 2>&1 &
+          control=$!
+          failed=0
+          node compare_live.mjs web --pages --reference "$heroui" --report "$RUNNER_TEMP/frames/heroui.json" || failed=1
+          wait "$control" || failed=1
+          cat control.log
+          exit "$failed"
       - name: Save WebKit renders
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
