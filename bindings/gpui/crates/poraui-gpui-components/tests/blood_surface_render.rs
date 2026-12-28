@@ -58,6 +58,17 @@ fn gpui_paints_blood_canonical_button_select_barchart_composite_and_dynamic_fram
         let _ = view.read(cx);
     });
     visual_cx.run_until_parked();
+
+    // Also paint the Phase 4 specialized showcase fixture (Colors, Dates, and Table).
+    let spec = Frame::canonical_specialized_families_fixture();
+    assert!(spec.quads.len() >= 40);
+    let (view, visual_cx) = cx.add_window_view(|_window, _cx| SurfaceHost { frame: spec });
+    visual_cx.run_until_parked();
+    visual_cx.update(|window, cx| {
+        window.refresh();
+        let _ = view.read(cx);
+    });
+    visual_cx.run_until_parked();
 }
 
 #[gpui::test]
@@ -567,4 +578,136 @@ fn gpui_drives_phase3_five_families_generated_builders_end_to_end(cx: &mut TestA
     );
     assert!(has_strokes, "expected Blood chart strokes painted in GPUI");
     assert!(has_charts, "expected LineChart + DonutChart labels in GPUI");
+}
+
+#[cfg(feature = "blood-surface-ffi")]
+#[gpui::test]
+fn gpui_drives_phase4_colors_dates_and_table_end_to_end(cx: &mut TestAppContext) {
+    use poraui_gpui_components::blood_surface::surface::ffi::BloodSurface;
+    use poraui_gpui_components::blood_surface::surface::{ActionEvent, ActionKind, WidgetTree};
+    use poraui_gpui_components::blood_surface::LiveBloodSurface;
+
+    if std::env::var_os("PORAUI_BLOOD_SURFACE_LIB_DIR").is_some() {
+        assert!(
+            BloodSurface::is_linked(),
+            "PORAUI_BLOOD_SURFACE_LIB_DIR is set but poraui_surface_ffi was not linked"
+        );
+    }
+    let Some(mut live) = LiveBloodSurface::try_open(920.0, 760.0, Scene::Dynamic, false, 0) else {
+        return;
+    };
+    live.commit_tree(&WidgetTree::demo_specialized_families());
+
+    cx.update(ThemeProvider::init);
+
+    struct SpecializedGpuiHost {
+        live: LiveBloodSurface,
+        focus: FocusHandle,
+        actions: Vec<ActionEvent>,
+    }
+
+    impl Render for SpecializedGpuiHost {
+        fn render(&mut self, _window: &mut Window, cx: &mut Context<'_, Self>) -> impl IntoElement {
+            let entity = cx.entity().downgrade();
+            BloodSurfaceView::new(self.live.frame().clone())
+                .focus_handle(self.focus.clone())
+                .on_input(move |input, _window, cx| {
+                    let _ = entity.update(cx, |this, cx| {
+                        let drained = this.live.apply_input(input);
+                        this.actions.extend(drained);
+                        cx.notify();
+                    });
+                })
+        }
+    }
+
+    let (view, visual_cx) = cx.add_window_view(|_window, cx| SpecializedGpuiHost {
+        live,
+        focus: cx.focus_handle(),
+        actions: Vec::new(),
+    });
+    visual_cx.run_until_parked();
+
+    let click_target = |visual_cx: &mut gpui::VisualTestContext, label: &str| {
+        let rect = visual_cx.update(|_w, cx| {
+            let f = view.read(cx).live.frame();
+            f.a11y
+                .iter()
+                .find(|n| f.a11y_label(n) == label || f.a11y_value(n) == label)
+                .or_else(|| {
+                    f.a11y.iter().find(|n| {
+                        f.a11y_label(n).contains(label) || f.a11y_value(n).contains(label)
+                    })
+                })
+                .unwrap_or_else(|| panic!("missing a11y target '{label}'"))
+                .rect
+        });
+        let pt = point(px(rect[0] + rect[2] * 0.5), px(rect[1] + rect[3] * 0.5));
+        visual_cx.simulate_mouse_move(pt, None, Modifiers::none());
+        visual_cx.run_until_parked();
+        visual_cx.simulate_click(pt, Modifiers::none());
+        visual_cx.run_until_parked();
+    };
+
+    // Colors family: ColorSwatchPicker & ColorSlider
+    click_target(visual_cx, "#2563EB");
+    click_target(visual_cx, "Hue");
+
+    // Dates family: Calendar + DateField ArrowUp + TimeField ArrowUp
+    click_target(visual_cx, "2026-12-15");
+    click_target(visual_cx, "Day");
+    visual_cx.simulate_keystrokes("up");
+    visual_cx.run_until_parked();
+    click_target(visual_cx, "Hour");
+    visual_cx.simulate_keystrokes("up");
+    visual_cx.run_until_parked();
+
+    // Table: row pick + column header sort
+    click_target(visual_cx, "Rune");
+    click_target(visual_cx, "Engine");
+
+    let actions = visual_cx.update(|_w, cx| view.read(cx).actions.clone());
+    assert!(
+        actions.iter().any(|a| a.action_id == 1001
+            && a.kind == ActionKind::ColorChange
+            && a.payload == "#2563EB"),
+        "expected ColorChange('#2563EB'), got {actions:?}"
+    );
+    assert!(
+        actions
+            .iter()
+            .any(|a| a.action_id == 1003 && a.kind == ActionKind::ColorChange),
+        "expected ColorSlider ColorChange(1003), got {actions:?}"
+    );
+    assert!(
+        actions.iter().any(|a| a.action_id == 1101
+            && a.kind == ActionKind::DateChange
+            && a.payload == "2026-12-15"),
+        "expected Calendar DateChange('2026-12-15'), got {actions:?}"
+    );
+    assert!(
+        actions.iter().any(|a| a.action_id == 1103
+            && a.kind == ActionKind::DateChange
+            && a.payload == "2026-12-29"),
+        "expected DateField DateChange('2026-12-29'), got {actions:?}"
+    );
+    assert!(
+        actions.iter().any(|a| a.action_id == 1104
+            && a.kind == ActionKind::TimeChange
+            && a.payload == "10:30"),
+        "expected TimeField TimeChange('10:30'), got {actions:?}"
+    );
+    assert!(
+        actions.iter().any(|a| a.action_id == 1201
+            && a.kind == ActionKind::SelectChange
+            && a.payload == "rune"),
+        "expected Table row SelectChange('rune'), got {actions:?}"
+    );
+    assert!(
+        actions.iter().any(|a| a.action_id == 1201
+            && a.kind == ActionKind::TableSort
+            && a.value == 0
+            && a.payload == "asc"),
+        "expected Table header TableSort(0, 'asc'), got {actions:?}"
+    );
 }

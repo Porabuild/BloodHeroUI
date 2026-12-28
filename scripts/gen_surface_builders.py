@@ -64,6 +64,7 @@ LOWERED_NODE_KINDS: dict[str, str] = {
     "poraui.spinner": "Spinner",
     "poraui.skeleton": "Skeleton",
     "poraui.code": "Code",
+    "poraui.table": "Table",
     # Overlays
     "poraui.select": "Select",
     "poraui.dropdown": "Dropdown",
@@ -75,6 +76,20 @@ LOWERED_NODE_KINDS: dict[str, str] = {
     "poraui.area_chart": "AreaChart",
     "poraui.donut_chart": "DonutChart",
     "poraui.sparkline": "Sparkline",
+    # Colors
+    "poraui.color_swatch": "ColorSwatch",
+    "poraui.color_swatch_picker": "ColorSwatchPicker",
+    "poraui.color_area": "ColorArea",
+    "poraui.color_slider": "ColorSlider",
+    "poraui.color_field": "ColorField",
+    "poraui.color_picker": "ColorPicker",
+    # Dates
+    "poraui.calendar": "Calendar",
+    "poraui.range_calendar": "RangeCalendar",
+    "poraui.date_field": "DateField",
+    "poraui.time_field": "TimeField",
+    "poraui.date_picker": "DatePicker",
+    "poraui.date_range_picker": "DateRangePicker",
 }
 
 
@@ -2070,6 +2085,1045 @@ impl SparklineBuilder {{
         id
     }}
 }}
+
+// ---------------------------------------------------------------------------
+// Colors family (`packages/components/colors`)
+// ---------------------------------------------------------------------------
+
+{doc_for("poraui.color_swatch", "Circular color swatch.")}
+#[must_use]
+#[derive(Clone, Debug)]
+pub struct ColorSwatchBuilder {{
+    hex: String,
+    size: f32,
+}}
+
+impl ColorSwatchBuilder {{
+    /// Create a new color swatch builder targeting Blood `poraui.color_swatch`.
+    pub fn new(hex: impl Into<String>) -> Self {{
+        Self {{
+            hex: hex.into(),
+            size: 32.0,
+        }}
+    }}
+
+    /// Set swatch diameter in logical points.
+    pub fn size(mut self, size: f32) -> Self {{
+        self.size = size;
+        self
+    }}
+
+    /// Lower this swatch into `tree` under `parent`.
+    pub fn push(self, tree: &mut WidgetTree, parent: NodeId) -> NodeId {{
+        tree.color_swatch(parent, self.hex, self.size)
+    }}
+}}
+
+{doc_for("poraui.color_swatch_picker", "Selectable grid of color swatches.")}
+#[must_use]
+#[derive(Clone, Debug)]
+pub struct ColorSwatchPickerBuilder {{
+    action_id: u32,
+    selected_hex: String,
+    palette: Vec<String>,
+    controlled: bool,
+}}
+
+impl ColorSwatchPickerBuilder {{
+    /// Create a new color swatch picker builder targeting Blood `poraui.color_swatch_picker`.
+    pub fn new(action_id: u32, selected_hex: impl Into<String>) -> Self {{
+        Self {{
+            action_id,
+            selected_hex: selected_hex.into(),
+            palette: Vec::new(),
+            controlled: false,
+        }}
+    }}
+
+    /// Set palette swatches as CSS hex strings (e.g. `["#BE1835", "#2563EB"]`).
+    pub fn palette<I, S>(mut self, colors: I) -> Self
+    where
+        I: IntoIterator<Item = S>,
+        S: Into<String>,
+    {{
+        self.palette = colors.into_iter().map(Into::into).collect();
+        self
+    }}
+
+    /// Force Blood to adopt [`Self::selected_hex`] on every commit.
+    pub fn controlled(mut self, controlled: bool) -> Self {{
+        self.controlled = controlled;
+        self
+    }}
+
+    /// Lower this swatch picker into `tree` under `parent`.
+    pub fn push(self, tree: &mut WidgetTree, parent: NodeId) -> NodeId {{
+        let refs: Vec<&str> = self.palette.iter().map(String::as_str).collect();
+        tree.color_swatch_picker(
+            parent,
+            self.action_id,
+            &self.selected_hex,
+            &refs,
+            self.controlled,
+        )
+    }}
+}}
+
+{doc_for("poraui.color_area", "Two-dimensional saturation/brightness color area.")}
+#[must_use]
+#[derive(Clone, Debug)]
+pub struct ColorAreaBuilder {{
+    action_id: u32,
+    hex: String,
+    width: f32,
+    height: f32,
+    disabled: bool,
+    controlled: bool,
+}}
+
+impl ColorAreaBuilder {{
+    /// Create a new color area builder targeting Blood `poraui.color_area`.
+    pub fn new(action_id: u32, hex: impl Into<String>) -> Self {{
+        Self {{
+            action_id,
+            hex: hex.into(),
+            width: 224.0,
+            height: 160.0,
+            disabled: false,
+            controlled: false,
+        }}
+    }}
+
+    /// Set plane dimensions `(width, height)` in points.
+    pub fn size(mut self, width: f32, height: f32) -> Self {{
+        self.width = width;
+        self.height = height;
+        self
+    }}
+
+    /// Disable drag and keyboard interaction.
+    pub fn disabled(mut self, disabled: bool) -> Self {{
+        self.disabled = disabled;
+        self
+    }}
+
+    /// Force Blood to adopt the initial color on every commit.
+    pub fn controlled(mut self, controlled: bool) -> Self {{
+        self.controlled = controlled;
+        self
+    }}
+
+    /// Lower this color area into `tree` under `parent`.
+    pub fn push(self, tree: &mut WidgetTree, parent: NodeId) -> NodeId {{
+        tree.color_area(
+            parent,
+            self.action_id,
+            self.hex,
+            self.width,
+            self.height,
+            self.disabled,
+            self.controlled,
+        )
+    }}
+}}
+
+{doc_for("poraui.color_slider", "Single-channel color slider.")}
+#[must_use]
+#[derive(Clone, Debug)]
+pub struct ColorSliderBuilder {{
+    action_id: u32,
+    label: String,
+    hex: String,
+    channel: ColorChannel,
+    space: ColorSpace,
+    width: f32,
+    show_label: bool,
+    disabled: bool,
+    controlled: bool,
+}}
+
+impl ColorSliderBuilder {{
+    /// Create a new color slider builder targeting Blood `poraui.color_slider`.
+    pub fn new(action_id: u32, label: impl Into<String>, hex: impl Into<String>) -> Self {{
+        Self {{
+            action_id,
+            label: label.into(),
+            hex: hex.into(),
+            channel: ColorChannel::Hue,
+            space: ColorSpace::Hsb,
+            width: 256.0,
+            show_label: true,
+            disabled: false,
+            controlled: false,
+        }}
+    }}
+
+    /// Select the edited color channel.
+    pub fn channel(mut self, channel: ColorChannel) -> Self {{
+        self.channel = channel;
+        self
+    }}
+
+    /// Select the color coordinate space.
+    pub fn space(mut self, space: ColorSpace) -> Self {{
+        self.space = space;
+        self
+    }}
+
+    /// Set slider width in logical points.
+    pub fn width(mut self, width: f32) -> Self {{
+        self.width = width;
+        self
+    }}
+
+    /// Show or hide the label and value header.
+    pub fn show_label(mut self, show: bool) -> Self {{
+        self.show_label = show;
+        self
+    }}
+
+    /// Disable interaction.
+    pub fn disabled(mut self, disabled: bool) -> Self {{
+        self.disabled = disabled;
+        self
+    }}
+
+    /// Force Blood to adopt the initial color on every commit.
+    pub fn controlled(mut self, controlled: bool) -> Self {{
+        self.controlled = controlled;
+        self
+    }}
+
+    /// Lower this color slider into `tree` under `parent`.
+    pub fn push(self, tree: &mut WidgetTree, parent: NodeId) -> NodeId {{
+        tree.color_slider(
+            parent,
+            self.action_id,
+            &self.label,
+            &self.hex,
+            self.channel,
+            self.space,
+            self.width,
+            self.show_label,
+            self.disabled,
+            self.controlled,
+        )
+    }}
+}}
+
+{doc_for("poraui.color_field", "Editable hex color input field.")}
+#[must_use]
+#[derive(Clone, Debug)]
+pub struct ColorFieldBuilder {{
+    action_id: u32,
+    label: String,
+    hex: String,
+    size: ControlSize,
+    width: f32,
+    disabled: bool,
+    invalid: bool,
+    controlled: bool,
+}}
+
+impl ColorFieldBuilder {{
+    /// Create a new color field builder targeting Blood `poraui.color_field`.
+    pub fn new(action_id: u32, label: impl Into<String>, hex: impl Into<String>) -> Self {{
+        Self {{
+            action_id,
+            label: label.into(),
+            hex: hex.into(),
+            size: ControlSize::Md,
+            width: 200.0,
+            disabled: false,
+            invalid: false,
+            controlled: false,
+        }}
+    }}
+
+    /// Set control size.
+    pub fn size(mut self, size: ControlSize) -> Self {{
+        self.size = size;
+        self
+    }}
+
+    /// Set explicit field width in logical points.
+    pub fn width(mut self, width: f32) -> Self {{
+        self.width = width;
+        self
+    }}
+
+    /// Disable text editing.
+    pub fn disabled(mut self, disabled: bool) -> Self {{
+        self.disabled = disabled;
+        self
+    }}
+
+    /// Mark validation error state.
+    pub fn invalid(mut self, invalid: bool) -> Self {{
+        self.invalid = invalid;
+        self
+    }}
+
+    /// Force Blood to adopt the initial color on every commit.
+    pub fn controlled(mut self, controlled: bool) -> Self {{
+        self.controlled = controlled;
+        self
+    }}
+
+    /// Lower this color field into `tree` under `parent`.
+    pub fn push(self, tree: &mut WidgetTree, parent: NodeId) -> NodeId {{
+        tree.color_field(
+            parent,
+            self.action_id,
+            &self.label,
+            &self.hex,
+            self.size,
+            self.width,
+            self.disabled,
+            self.invalid,
+            self.controlled,
+        )
+    }}
+}}
+
+{doc_for("poraui.color_picker", "Anchored popover color picker panel.")}
+#[must_use]
+#[derive(Clone, Debug)]
+pub struct ColorPickerBuilder {{
+    action_id: u32,
+    label: String,
+    hex: String,
+    side: f32,
+    width: f32,
+    size: ControlSize,
+    show_alpha: bool,
+    disabled: bool,
+    controlled: bool,
+    anchor: Option<(f32, f32)>,
+}}
+
+impl ColorPickerBuilder {{
+    /// Create a new color picker builder targeting Blood `poraui.color_picker`.
+    pub fn new(action_id: u32, label: impl Into<String>, hex: impl Into<String>) -> Self {{
+        Self {{
+            action_id,
+            label: label.into(),
+            hex: hex.into(),
+            side: 192.0,
+            width: 160.0,
+            size: ControlSize::Md,
+            show_alpha: true,
+            disabled: false,
+            controlled: false,
+            anchor: None,
+        }}
+    }}
+
+    /// Set saturation/brightness plane side length in points.
+    pub fn side(mut self, side: f32) -> Self {{
+        self.side = side;
+        self
+    }}
+
+    /// Set trigger width in points.
+    pub fn width(mut self, width: f32) -> Self {{
+        self.width = width;
+        self
+    }}
+
+    /// Set embedded hex field control size.
+    pub fn size(mut self, size: ControlSize) -> Self {{
+        self.size = size;
+        self
+    }}
+
+    /// Show or hide the opacity channel slider.
+    pub fn show_alpha(mut self, show: bool) -> Self {{
+        self.show_alpha = show;
+        self
+    }}
+
+    /// Disable opening and editing.
+    pub fn disabled(mut self, disabled: bool) -> Self {{
+        self.disabled = disabled;
+        self
+    }}
+
+    /// Force Blood to adopt the initial color on every commit.
+    pub fn controlled(mut self, controlled: bool) -> Self {{
+        self.controlled = controlled;
+        self
+    }}
+
+    /// Anchor inside a full-size root `Stack` for `QUAD_OVERLAY` popup layering.
+    pub fn anchor(mut self, x: f32, y: f32) -> Self {{
+        self.anchor = Some((x, y));
+        self
+    }}
+
+    /// Lower this color picker into `tree` under `parent`.
+    pub fn push(self, tree: &mut WidgetTree, parent: NodeId) -> NodeId {{
+        tree.color_picker(
+            parent,
+            self.action_id,
+            &self.label,
+            &self.hex,
+            self.side,
+            self.width,
+            self.size,
+            self.show_alpha,
+            self.disabled,
+            self.controlled,
+            self.anchor,
+        )
+    }}
+}}
+
+// ---------------------------------------------------------------------------
+// Dates family (`packages/components/dates`)
+// ---------------------------------------------------------------------------
+
+{doc_for("poraui.calendar", "Standalone single-date month calendar.")}
+#[must_use]
+#[derive(Clone, Debug)]
+pub struct CalendarBuilder {{
+    action_id: u32,
+    iso_date: String,
+    cell: f32,
+    disabled: bool,
+    fixed_weeks: bool,
+    controlled: bool,
+}}
+
+impl CalendarBuilder {{
+    /// Create a new calendar builder targeting Blood `poraui.calendar` (`iso_date` = `"YYYY-MM-DD"`).
+    pub fn new(action_id: u32, iso_date: impl Into<String>) -> Self {{
+        Self {{
+            action_id,
+            iso_date: iso_date.into(),
+            cell: 36.0,
+            disabled: false,
+            fixed_weeks: false,
+            controlled: false,
+        }}
+    }}
+
+    /// Set day cell pitch in points.
+    pub fn cell(mut self, cell: f32) -> Self {{
+        self.cell = cell;
+        self
+    }}
+
+    /// Disable day selection and month navigation.
+    pub fn disabled(mut self, disabled: bool) -> Self {{
+        self.disabled = disabled;
+        self
+    }}
+
+    /// Always display six week rows.
+    pub fn fixed_weeks(mut self, fixed: bool) -> Self {{
+        self.fixed_weeks = fixed;
+        self
+    }}
+
+    /// Force Blood to adopt the selected date on every commit.
+    pub fn controlled(mut self, controlled: bool) -> Self {{
+        self.controlled = controlled;
+        self
+    }}
+
+    /// Lower this calendar into `tree` under `parent`.
+    pub fn push(self, tree: &mut WidgetTree, parent: NodeId) -> NodeId {{
+        tree.calendar(
+            parent,
+            self.action_id,
+            self.iso_date,
+            self.cell,
+            self.disabled,
+            self.fixed_weeks,
+            self.controlled,
+        )
+    }}
+}}
+
+{doc_for("poraui.range_calendar", "Inclusive two-endpoint calendar.")}
+#[must_use]
+#[derive(Clone, Debug)]
+pub struct RangeCalendarBuilder {{
+    action_id: u32,
+    start_iso: String,
+    end_iso: String,
+    cell: f32,
+    disabled: bool,
+    fixed_weeks: bool,
+    controlled: bool,
+}}
+
+impl RangeCalendarBuilder {{
+    /// Create a new range calendar builder targeting Blood `poraui.range_calendar`.
+    pub fn new(action_id: u32, start_iso: impl Into<String>, end_iso: impl Into<String>) -> Self {{
+        Self {{
+            action_id,
+            start_iso: start_iso.into(),
+            end_iso: end_iso.into(),
+            cell: 36.0,
+            disabled: false,
+            fixed_weeks: false,
+            controlled: false,
+        }}
+    }}
+
+    /// Set day cell pitch in points.
+    pub fn cell(mut self, cell: f32) -> Self {{
+        self.cell = cell;
+        self
+    }}
+
+    /// Disable range selection and navigation.
+    pub fn disabled(mut self, disabled: bool) -> Self {{
+        self.disabled = disabled;
+        self
+    }}
+
+    /// Always display six week rows.
+    pub fn fixed_weeks(mut self, fixed: bool) -> Self {{
+        self.fixed_weeks = fixed;
+        self
+    }}
+
+    /// Force Blood to adopt the initial range on every commit.
+    pub fn controlled(mut self, controlled: bool) -> Self {{
+        self.controlled = controlled;
+        self
+    }}
+
+    /// Lower this range calendar into `tree` under `parent`.
+    pub fn push(self, tree: &mut WidgetTree, parent: NodeId) -> NodeId {{
+        tree.range_calendar(
+            parent,
+            self.action_id,
+            &self.start_iso,
+            &self.end_iso,
+            self.cell,
+            self.disabled,
+            self.fixed_weeks,
+            self.controlled,
+        )
+    }}
+}}
+
+{doc_for("poraui.date_field", "Segmented month/day/year input field.")}
+#[must_use]
+#[derive(Clone, Debug)]
+pub struct DateFieldBuilder {{
+    action_id: u32,
+    iso_date: String,
+    size: ControlSize,
+    width: f32,
+    disabled: bool,
+    invalid: bool,
+    controlled: bool,
+}}
+
+impl DateFieldBuilder {{
+    /// Create a new date field builder targeting Blood `poraui.date_field`.
+    pub fn new(action_id: u32, iso_date: impl Into<String>) -> Self {{
+        Self {{
+            action_id,
+            iso_date: iso_date.into(),
+            size: ControlSize::Md,
+            width: 180.0,
+            disabled: false,
+            invalid: false,
+            controlled: false,
+        }}
+    }}
+
+    /// Set control size.
+    pub fn size(mut self, size: ControlSize) -> Self {{
+        self.size = size;
+        self
+    }}
+
+    /// Set field width in logical points.
+    pub fn width(mut self, width: f32) -> Self {{
+        self.width = width;
+        self
+    }}
+
+    /// Disable segment editing.
+    pub fn disabled(mut self, disabled: bool) -> Self {{
+        self.disabled = disabled;
+        self
+    }}
+
+    /// Mark validation error styling.
+    pub fn invalid(mut self, invalid: bool) -> Self {{
+        self.invalid = invalid;
+        self
+    }}
+
+    /// Force Blood to adopt the initial date on every commit.
+    pub fn controlled(mut self, controlled: bool) -> Self {{
+        self.controlled = controlled;
+        self
+    }}
+
+    /// Lower this date field into `tree` under `parent`.
+    pub fn push(self, tree: &mut WidgetTree, parent: NodeId) -> NodeId {{
+        tree.date_field(
+            parent,
+            self.action_id,
+            self.iso_date,
+            self.size,
+            self.width,
+            self.disabled,
+            self.invalid,
+            self.controlled,
+        )
+    }}
+}}
+
+{doc_for("poraui.time_field", "Segmented hour/minute/second clock field.")}
+#[must_use]
+#[derive(Clone, Debug)]
+pub struct TimeFieldBuilder {{
+    action_id: u32,
+    iso_time: String,
+    size: ControlSize,
+    width: f32,
+    twelve_hour: bool,
+    seconds: bool,
+    disabled: bool,
+    invalid: bool,
+    controlled: bool,
+}}
+
+impl TimeFieldBuilder {{
+    /// Create a new time field builder targeting Blood `poraui.time_field` (`"HH:MM"` or `"HH:MM:SS"`).
+    pub fn new(action_id: u32, iso_time: impl Into<String>) -> Self {{
+        Self {{
+            action_id,
+            iso_time: iso_time.into(),
+            size: ControlSize::Md,
+            width: 150.0,
+            twelve_hour: false,
+            seconds: false,
+            disabled: false,
+            invalid: false,
+            controlled: false,
+        }}
+    }}
+
+    /// Set control size.
+    pub fn size(mut self, size: ControlSize) -> Self {{
+        self.size = size;
+        self
+    }}
+
+    /// Set field width in logical points.
+    pub fn width(mut self, width: f32) -> Self {{
+        self.width = width;
+        self
+    }}
+
+    /// Enable 12-hour AM/PM display.
+    pub fn twelve_hour(mut self, twelve_hour: bool) -> Self {{
+        self.twelve_hour = twelve_hour;
+        self
+    }}
+
+    /// Include a seconds segment.
+    pub fn seconds(mut self, seconds: bool) -> Self {{
+        self.seconds = seconds;
+        self
+    }}
+
+    /// Disable segment editing.
+    pub fn disabled(mut self, disabled: bool) -> Self {{
+        self.disabled = disabled;
+        self
+    }}
+
+    /// Mark validation error styling.
+    pub fn invalid(mut self, invalid: bool) -> Self {{
+        self.invalid = invalid;
+        self
+    }}
+
+    /// Force Blood to adopt the initial time on every commit.
+    pub fn controlled(mut self, controlled: bool) -> Self {{
+        self.controlled = controlled;
+        self
+    }}
+
+    /// Lower this time field into `tree` under `parent`.
+    pub fn push(self, tree: &mut WidgetTree, parent: NodeId) -> NodeId {{
+        tree.time_field(
+            parent,
+            self.action_id,
+            self.iso_time,
+            self.size,
+            self.width,
+            self.twelve_hour,
+            self.seconds,
+            self.disabled,
+            self.invalid,
+            self.controlled,
+        )
+    }}
+}}
+
+{doc_for("poraui.date_picker", "Editable date input with popover calendar.")}
+#[must_use]
+#[derive(Clone, Debug)]
+pub struct DatePickerBuilder {{
+    action_id: u32,
+    label: String,
+    iso_date: String,
+    width: f32,
+    cell: f32,
+    size: ControlSize,
+    disabled: bool,
+    controlled: bool,
+    anchor: Option<(f32, f32)>,
+}}
+
+impl DatePickerBuilder {{
+    /// Create a new date picker builder targeting Blood `poraui.date_picker`.
+    pub fn new(action_id: u32, label: impl Into<String>, iso_date: impl Into<String>) -> Self {{
+        Self {{
+            action_id,
+            label: label.into(),
+            iso_date: iso_date.into(),
+            width: 220.0,
+            cell: 32.0,
+            size: ControlSize::Md,
+            disabled: false,
+            controlled: false,
+            anchor: None,
+        }}
+    }}
+
+    /// Set trigger field width in points.
+    pub fn width(mut self, width: f32) -> Self {{
+        self.width = width;
+        self
+    }}
+
+    /// Set calendar day cell pitch in points.
+    pub fn cell(mut self, cell: f32) -> Self {{
+        self.cell = cell;
+        self
+    }}
+
+    /// Set input control size.
+    pub fn size(mut self, size: ControlSize) -> Self {{
+        self.size = size;
+        self
+    }}
+
+    /// Disable editing and popover opening.
+    pub fn disabled(mut self, disabled: bool) -> Self {{
+        self.disabled = disabled;
+        self
+    }}
+
+    /// Force Blood to adopt the initial date on every commit.
+    pub fn controlled(mut self, controlled: bool) -> Self {{
+        self.controlled = controlled;
+        self
+    }}
+
+    /// Anchor inside a full-size root `Stack` for `QUAD_OVERLAY` popup layering.
+    pub fn anchor(mut self, x: f32, y: f32) -> Self {{
+        self.anchor = Some((x, y));
+        self
+    }}
+
+    /// Lower this date picker into `tree` under `parent`.
+    pub fn push(self, tree: &mut WidgetTree, parent: NodeId) -> NodeId {{
+        tree.date_picker(
+            parent,
+            self.action_id,
+            &self.label,
+            &self.iso_date,
+            self.width,
+            self.cell,
+            self.size,
+            self.disabled,
+            self.controlled,
+            self.anchor,
+        )
+    }}
+}}
+
+{doc_for("poraui.date_range_picker", "Editable date range input with popover calendar.")}
+#[must_use]
+#[derive(Clone, Debug)]
+pub struct DateRangePickerBuilder {{
+    action_id: u32,
+    label: String,
+    start_iso: String,
+    end_iso: String,
+    width: f32,
+    cell: f32,
+    size: ControlSize,
+    disabled: bool,
+    controlled: bool,
+    anchor: Option<(f32, f32)>,
+}}
+
+impl DateRangePickerBuilder {{
+    /// Create a new date range picker builder targeting Blood `poraui.date_range_picker`.
+    pub fn new(
+        action_id: u32,
+        label: impl Into<String>,
+        start_iso: impl Into<String>,
+        end_iso: impl Into<String>,
+    ) -> Self {{
+        Self {{
+            action_id,
+            label: label.into(),
+            start_iso: start_iso.into(),
+            end_iso: end_iso.into(),
+            width: 280.0,
+            cell: 32.0,
+            size: ControlSize::Md,
+            disabled: false,
+            controlled: false,
+            anchor: None,
+        }}
+    }}
+
+    /// Set trigger field width in points.
+    pub fn width(mut self, width: f32) -> Self {{
+        self.width = width;
+        self
+    }}
+
+    /// Set calendar day cell pitch in points.
+    pub fn cell(mut self, cell: f32) -> Self {{
+        self.cell = cell;
+        self
+    }}
+
+    /// Set input control size.
+    pub fn size(mut self, size: ControlSize) -> Self {{
+        self.size = size;
+        self
+    }}
+
+    /// Disable editing and popover opening.
+    pub fn disabled(mut self, disabled: bool) -> Self {{
+        self.disabled = disabled;
+        self
+    }}
+
+    /// Force Blood to adopt the initial range on every commit.
+    pub fn controlled(mut self, controlled: bool) -> Self {{
+        self.controlled = controlled;
+        self
+    }}
+
+    /// Anchor inside a full-size root `Stack` for `QUAD_OVERLAY` popup layering.
+    pub fn anchor(mut self, x: f32, y: f32) -> Self {{
+        self.anchor = Some((x, y));
+        self
+    }}
+
+    /// Lower this date range picker into `tree` under `parent`.
+    pub fn push(self, tree: &mut WidgetTree, parent: NodeId) -> NodeId {{
+        tree.date_range_picker(
+            parent,
+            self.action_id,
+            &self.label,
+            &self.start_iso,
+            &self.end_iso,
+            self.width,
+            self.cell,
+            self.size,
+            self.disabled,
+            self.controlled,
+            self.anchor,
+        )
+    }}
+}}
+
+// ---------------------------------------------------------------------------
+// Table (`packages/components/display/table.blood`)
+// ---------------------------------------------------------------------------
+
+#[derive(Clone, Debug)]
+struct TableRowSpec {{
+    key: String,
+    cells: Vec<String>,
+    selected: bool,
+    disabled: bool,
+    danger: bool,
+    status: Option<SemanticColor>,
+}}
+
+{doc_for("poraui.table", "Sortable virtualized data table.")}
+#[must_use]
+#[derive(Clone, Debug)]
+pub struct TableBuilder {{
+    action_id: u32,
+    width: f32,
+    row_height: f32,
+    visible_rows: u32,
+    checkmarks: bool,
+    multi_select: bool,
+    disabled: bool,
+    controlled: bool,
+    columns: Vec<(String, f32, bool)>,
+    rows: Vec<TableRowSpec>,
+}}
+
+impl TableBuilder {{
+    /// Create a new table builder targeting Blood `poraui.table`.
+    pub fn new(action_id: u32) -> Self {{
+        Self {{
+            action_id,
+            width: 0.0,
+            row_height: 40.0,
+            visible_rows: 6,
+            checkmarks: true,
+            multi_select: false,
+            disabled: false,
+            controlled: false,
+            columns: Vec::new(),
+            rows: Vec::new(),
+        }}
+    }}
+
+    /// Set explicit table width in points (`0.0` fills parent width).
+    pub fn width(mut self, width: f32) -> Self {{
+        self.width = width;
+        self
+    }}
+
+    /// Set row height in points.
+    pub fn row_height(mut self, height: f32) -> Self {{
+        self.row_height = height;
+        self
+    }}
+
+    /// Set visible row count for virtualization.
+    pub fn visible_rows(mut self, rows: u32) -> Self {{
+        self.visible_rows = rows;
+        self
+    }}
+
+    /// Show or hide selection checkmarks.
+    pub fn checkmarks(mut self, show: bool) -> Self {{
+        self.checkmarks = show;
+        self
+    }}
+
+    /// Enable multi-row selection mode.
+    pub fn multi_select(mut self, multi: bool) -> Self {{
+        self.multi_select = multi;
+        self
+    }}
+
+    /// Disable row selection and column sorting.
+    pub fn disabled(mut self, disabled: bool) -> Self {{
+        self.disabled = disabled;
+        self
+    }}
+
+    /// Force Blood to adopt selected row keys on every commit.
+    pub fn controlled(mut self, controlled: bool) -> Self {{
+        self.controlled = controlled;
+        self
+    }}
+
+    /// Add one column (`title`, `width = 0.0` for fill, `sortable`).
+    pub fn column(mut self, title: impl Into<String>, width: f32, sortable: bool) -> Self {{
+        self.columns.push((title.into(), width, sortable));
+        self
+    }}
+
+    /// Add one selectable row (`key`, cell values, `selected`, optional trailing badge `status`).
+    pub fn row<I, S>(
+        mut self,
+        key: impl Into<String>,
+        cells: I,
+        selected: bool,
+        status: Option<SemanticColor>,
+    ) -> Self
+    where
+        I: IntoIterator<Item = S>,
+        S: Into<String>,
+    {{
+        self.rows.push(TableRowSpec {{
+            key: key.into(),
+            cells: cells.into_iter().map(Into::into).collect(),
+            selected,
+            disabled: false,
+            danger: false,
+            status,
+        }});
+        self
+    }}
+
+    /// Add one row with explicit `disabled` and `danger` flags.
+    pub fn row_with_flags<I, S>(
+        mut self,
+        key: impl Into<String>,
+        cells: I,
+        selected: bool,
+        disabled: bool,
+        danger: bool,
+        status: Option<SemanticColor>,
+    ) -> Self
+    where
+        I: IntoIterator<Item = S>,
+        S: Into<String>,
+    {{
+        self.rows.push(TableRowSpec {{
+            key: key.into(),
+            cells: cells.into_iter().map(Into::into).collect(),
+            selected,
+            disabled,
+            danger,
+            status,
+        }});
+        self
+    }}
+
+    /// Lower this table, its columns, and its rows into `tree` under `parent`.
+    pub fn push(self, tree: &mut WidgetTree, parent: NodeId) -> NodeId {{
+        let id = tree.table(
+            parent,
+            self.action_id,
+            self.width,
+            self.row_height,
+            self.visible_rows,
+            self.checkmarks,
+            self.multi_select,
+            self.disabled,
+            self.controlled,
+        );
+        for (title, w, sortable) in self.columns {{
+            tree.table_column(id, title, w, sortable);
+        }}
+        for row in self.rows {{
+            let refs: Vec<&str> = row.cells.iter().map(String::as_str).collect();
+            tree.table_row(
+                id,
+                &row.key,
+                &refs,
+                row.selected,
+                row.disabled,
+                row.danger,
+                row.status,
+            );
+        }}
+        id
+    }}
+}}
 '''
 
 
@@ -2095,11 +3149,11 @@ def render_rust(schema: dict[str, Any]) -> str:
         "// @generated by scripts/gen_surface_builders.py from `blood --json map --sig --docs`.\n"
         "// Do not edit by hand; re-run `python scripts/gen_surface_builders.py`.\n\n"
         "//! Generated Blood component catalog and typed Rust prop builders targeting\n"
-        "//! [`crate::WidgetTree`] across Pora.UI's core component families\n"
-        "//! (Buttons, Forms, Display, Overlays, Charts).\n\n"
+        "//! [`crate::WidgetTree`] across all 7 Pora.UI component families\n"
+        "//! (Buttons, Forms, Display + Table, Overlays, Charts, Colors, Dates).\n\n"
         "use crate::tree::{\n"
-        "    ButtonVariant, ChipVariant, ControlSize, NodeId, NodeKind, Orientation, SemanticColor,\n"
-        "    SurfaceLevel, TextRole, WidgetTree,\n"
+        "    ButtonVariant, ChipVariant, ColorChannel, ColorSpace, ControlSize, NodeId, NodeKind,\n"
+        "    Orientation, SemanticColor, SurfaceLevel, TextRole, WidgetTree,\n"
         "};\n\n"
         "/// Metadata for one public Blood `ui.View` component extracted from `blood --json map`.\n"
         "#[derive(Clone, Copy, Debug, Eq, PartialEq)]\n"
@@ -2185,7 +3239,7 @@ def main() -> int:
             return 1
         print(
             f"OK: {OUT_RS.relative_to(REPO_ROOT)} matches {SCHEMA_PATH.relative_to(REPO_ROOT)} "
-            f"({schema['component_count']} Blood components, {schema['lowered_count']} lowered components, 30 Rust builders)."
+            f"({schema['component_count']} Blood components, {schema['lowered_count']} lowered components, 43 Rust builders)."
         )
         return 0
 
@@ -2194,7 +3248,7 @@ def main() -> int:
     OUT_RS.write_text(rs_text, encoding="utf-8", newline="\n")
     print(
         f"Generated {SCHEMA_PATH.relative_to(REPO_ROOT)} and {OUT_RS.relative_to(REPO_ROOT)} "
-        f"({schema['component_count']} Blood components, {schema['lowered_count']} lowered components, 30 Rust builders)."
+        f"({schema['component_count']} Blood components, {schema['lowered_count']} lowered components, 43 Rust builders)."
     )
     return 0
 

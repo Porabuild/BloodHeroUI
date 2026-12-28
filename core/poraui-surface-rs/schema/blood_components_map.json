@@ -2,7 +2,7 @@
   "schema_version": 1,
   "source": "blood --json map --sig --docs (packages/components/*)",
   "component_count": 106,
-  "lowered_count": 31,
+  "lowered_count": 44,
   "components": [
     {
       "name": "poraui.accordion",
@@ -234,7 +234,7 @@
       "file": "packages/components/colors/area.blood",
       "doc": "A two-dimensional saturation/brightness control with pointer capture and one-percent arrow steps.",
       "sig": "pub fn color_area<Msg>(mut v: ui.View<Msg>, key: str, p: poraui.core.PickerColor, t: poraui.theme.Theme, spec: ColorArea, send: (poraui.core.PickerColor) -> Msg)",
-      "node_kind": null
+      "node_kind": "ColorArea"
     },
     {
       "name": "poraui.color_field",
@@ -242,7 +242,7 @@
       "file": "packages/components/colors/picker.blood",
       "doc": "Color input with a live sample and Enter/Escape draft management.",
       "sig": "pub fn color_field<Msg: std.Storable>(mut v: ui.View<Msg>, key: str, name: str, s: ColorPickerState, t: poraui.theme.Theme, spec: Input, send: (move ColorEvent) -> Msg)",
-      "node_kind": null
+      "node_kind": "ColorField"
     },
     {
       "name": "poraui.color_picker",
@@ -250,7 +250,7 @@
       "file": "packages/components/colors/picker.blood",
       "doc": "Choose a color using saturation, brightness, hue, optional opacity and a live hex field.",
       "sig": "pub fn color_picker<Msg: std.Clone + std.Storable>( mut v: ui.View<Msg>, key: str, label: str, s: ColorPickerState, t: poraui.theme.Theme, spec: ColorPicker, send: (move ColorEvent) -> Msg )",
-      "node_kind": null
+      "node_kind": "ColorPicker"
     },
     {
       "name": "poraui.color_slider",
@@ -258,7 +258,7 @@
       "file": "packages/components/colors/area.blood",
       "doc": "Keyboard and drag editing of a single color channel.",
       "sig": "pub fn color_slider<Msg: std.Storable>(mut v: ui.View<Msg>, key: str, label: str, p: poraui.core.PickerColor, t: poraui.theme.Theme, spec: ColorSlider, send: (poraui.core.PickerColor) -> Msg)",
-      "node_kind": null
+      "node_kind": "ColorSlider"
     },
     {
       "name": "poraui.color_swatch",
@@ -266,7 +266,7 @@
       "file": "packages/components/colors/picker.blood",
       "doc": "Emit a named, circular swatch with a subtle outline on pale surfaces.",
       "sig": "pub fn color_swatch<Msg>(mut v: ui.View<Msg>, key: str, p: poraui.core.PickerColor, size: f32, t: poraui.theme.Theme)",
-      "node_kind": null
+      "node_kind": "ColorSwatch"
     },
     {
       "name": "poraui.color_swatch_picker",
@@ -274,7 +274,7 @@
       "file": "packages/components/colors/picker.blood",
       "doc": "A responsive swatch grid with roving focus, a moving ring and an accessible color value.",
       "sig": "pub fn color_swatch_picker<Msg: std.Storable>( mut v: ui.View<Msg>, key: str, palette: [poraui.core.PickerColor], selected: poraui.core.PickerColor, t: poraui.theme.Theme, send: (move ColorEvent) -> Msg )",
-      "node_kind": null
+      "node_kind": "ColorSwatchPicker"
     },
     {
       "name": "poraui.calendar",
@@ -282,7 +282,7 @@
       "file": "packages/components/dates/calendar.blood",
       "doc": "Standalone single-date calendar with optional selection.",
       "sig": "pub fn calendar<Msg: std.Storable>(mut v: ui.View<Msg>, key: str, nav: poraui.core.CalendarNavState, selected: Option<poraui.core.DateValue>, t: poraui.theme.Theme, spec: Calendar, send: (CalendarEvent) -> Msg)",
-      "node_kind": null
+      "node_kind": "Calendar"
     },
     {
       "name": "poraui.calendar_with_year_picker",
@@ -306,7 +306,7 @@
       "file": "packages/components/dates/field.blood",
       "doc": "Editable month, day and year with keyboard navigation and validated paste.",
       "sig": "pub fn date_field<Msg: std.Storable>(mut v: ui.View<Msg>, key: str, state: poraui.core.DateFieldState, t: poraui.theme.Theme, spec: Input, send: (move SegmentEvent) -> Msg)",
-      "node_kind": null
+      "node_kind": "DateField"
     },
     {
       "name": "poraui.date_picker",
@@ -314,7 +314,7 @@
       "file": "packages/components/dates/picker.blood",
       "doc": "Editable date with an optional labelled anchor and keyboard calendar.",
       "sig": "pub fn date_picker<Msg: std.Storable>(mut v: ui.View<Msg>, key: str, s: DatePickerState, t: poraui.theme.Theme, spec: DatePicker, send: (move DateEvent) -> Msg)",
-      "node_kind": null
+      "node_kind": "DatePicker"
     },
     {
       "name": "poraui.date_range_picker",
@@ -322,7 +322,7 @@
       "file": "packages/components/dates/picker.blood",
       "doc": "Editable inclusive range.",
       "sig": "pub fn date_range_picker<Msg: std.Storable>(mut v: ui.View<Msg>, key: str, s: DatePickerState, t: poraui.theme.Theme, spec: DatePicker, send: (move DateEvent) -> Msg)",
-      "node_kind": null
+      "node_kind": "DateRangePicker"
     },
     {
       "name": "poraui.range_calendar",
@@ -330,7 +330,7 @@
       "file": "packages/components/dates/calendar.blood",
       "doc": "Inclusive two-endpoint calendar.",
       "sig": "pub fn range_calendar<Msg: std.Storable>(mut v: ui.View<Msg>, key: str, nav: poraui.core.CalendarNavState, state: poraui.core.DateRangePickerState, t: poraui.theme.Theme, spec: Calendar, send: (CalendarEvent) -> Msg)",
-      "node_kind": null
+      "node_kind": "RangeCalendar"
     },
     {
       "name": "poraui.range_calendar_with_year_picker",
@@ -346,7 +346,7 @@
       "file": "packages/components/dates/field.blood",
       "doc": "Hour, minute and optional seconds or meridiem control.",
       "sig": "pub fn time_field<Msg: std.Storable>(mut v: ui.View<Msg>, key: str, state: poraui.core.TimeFieldState, display_mode: TimeField, t: poraui.theme.Theme, spec: Input, send: (move SegmentEvent) -> Msg)",
-      "node_kind": null
+      "node_kind": "TimeField"
     },
     {
       "name": "poraui.alert",
@@ -530,7 +530,7 @@
       "file": "packages/components/display/table.blood",
       "doc": "Render column headers and virtualized rows.",
       "sig": "pub fn table<Msg: std.Clone>(mut v: ui.View<Msg>, key: str, c: Collection, columns: [TableColumn], t: poraui.theme.Theme, spec: ListBox, send: (ListEvent) -> Msg)",
-      "node_kind": null
+      "node_kind": "Table"
     },
     {
       "name": "poraui.text",

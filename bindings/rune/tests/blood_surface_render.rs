@@ -115,6 +115,25 @@ fn rune_paints_blood_canonical_button_select_barchart_composite_and_dynamic_fram
         a11y_json.contains("Pin panel") && a11y_json.contains("Enable cache"),
         "expected Phase 3 five-family labels in Rune a11y tree: {a11y_json}"
     );
+
+    // Also paint the Phase 4 specialized showcase fixture (Colors, Dates, and Table).
+    let spec = Frame::canonical_specialized_families_fixture();
+    let expected_spec_runs = spec
+        .runs
+        .iter()
+        .filter(|r| (r.rgba & 0xff) != 0 && !spec.text_of(r).is_empty())
+        .count();
+    let rt_spec = run_frame_in_rune(spec);
+    let painted_spec_runs = rt_spec
+        .elements()
+        .iter()
+        .filter(|e| {
+            e.key
+                .as_deref()
+                .is_some_and(|k| k.starts_with("blood-run-"))
+        })
+        .count();
+    assert_eq!(painted_spec_runs, expected_spec_runs);
 }
 
 #[test]
@@ -594,4 +613,142 @@ fn rune_drives_phase3_five_families_generated_builders_end_to_end() {
     assert!(!f.strokes.is_empty(), "expected chart vector strokes");
     assert!(f.runs.iter().any(|r| f.text_of(r) == "Frame time"));
     assert!(f.runs.iter().any(|r| f.text_of(r) == "Share"));
+}
+
+#[cfg(feature = "blood-surface-ffi")]
+#[test]
+fn rune_drives_phase4_colors_dates_and_table_end_to_end() {
+    use poraui_rune::blood_surface::LiveBloodSurface;
+    use poraui_rune::blood_surface::surface::ffi::BloodSurface;
+    use poraui_rune::blood_surface::surface::{ActionEvent, ActionKind, WidgetTree};
+
+    if std::env::var_os("PORAUI_BLOOD_SURFACE_LIB_DIR").is_some() {
+        assert!(
+            BloodSurface::is_linked(),
+            "PORAUI_BLOOD_SURFACE_LIB_DIR is set but poraui_surface_ffi was not linked"
+        );
+    }
+    let Some(mut live) = LiveBloodSurface::try_open(920.0, 760.0, Scene::Dynamic, false, 0) else {
+        return;
+    };
+    live.commit_tree(&WidgetTree::demo_specialized_families());
+
+    struct SpecializedRuneApp {
+        live: LiveBloodSurface,
+        actions: Vec<ActionEvent>,
+    }
+
+    fn view(app: &SpecializedRuneApp, _: &mut Cx<SpecializedRuneApp>) -> El {
+        render_interactive_frame(
+            app.live.frame(),
+            |_| None,
+            |s: &mut SpecializedRuneApp, input| {
+                let drained = s.live.apply_input(input);
+                s.actions.extend(drained);
+            },
+        )
+    }
+
+    let mut rt = Runtime::new(
+        SpecializedRuneApp {
+            live,
+            actions: Vec::new(),
+        },
+        view,
+        (920.0, 760.0),
+        Env::new(false, 1.0),
+    );
+    rt.frame(0.0);
+    rt.settle_all();
+    rt.frame(0.0);
+
+    let click_target = |rt: &mut Runtime<SpecializedRuneApp>, label: &str| {
+        let rect = {
+            let f = rt.state.live.frame();
+            f.a11y
+                .iter()
+                .find(|n| f.a11y_label(n) == label || f.a11y_value(n) == label)
+                .or_else(|| {
+                    f.a11y.iter().find(|n| {
+                        f.a11y_label(n).contains(label) || f.a11y_value(n).contains(label)
+                    })
+                })
+                .unwrap_or_else(|| panic!("missing a11y target '{label}'"))
+                .rect
+        };
+        let x = rect[0] + rect[2] * 0.5;
+        let y = rect[1] + rect[3] * 0.5;
+        rt.pointer_move(x, y);
+        rt.pointer_down(x, y);
+        rt.pointer_up(x, y);
+        rt.frame(1.0 / 60.0);
+    };
+
+    // Colors family: ColorSwatchPicker & ColorSlider
+    click_target(&mut rt, "#2563EB");
+    click_target(&mut rt, "Hue");
+
+    // Dates family: Calendar + DateField ArrowUp + TimeField ArrowUp
+    click_target(&mut rt, "2026-12-15");
+    click_target(&mut rt, "Day");
+    rt.key(KeyEvent {
+        key: Key::Up,
+        mods: Mods::default(),
+    });
+    rt.frame(1.0 / 60.0);
+    click_target(&mut rt, "Hour");
+    rt.key(KeyEvent {
+        key: Key::Up,
+        mods: Mods::default(),
+    });
+    rt.frame(1.0 / 60.0);
+
+    // Table: row pick + column header sort
+    click_target(&mut rt, "Rune");
+    click_target(&mut rt, "Engine");
+
+    let actions = &rt.state.actions;
+    assert!(
+        actions.iter().any(|a| a.action_id == 1001
+            && a.kind == ActionKind::ColorChange
+            && a.payload == "#2563EB"),
+        "expected ColorChange('#2563EB'), got {actions:?}"
+    );
+    assert!(
+        actions
+            .iter()
+            .any(|a| a.action_id == 1003 && a.kind == ActionKind::ColorChange),
+        "expected ColorSlider ColorChange(1003), got {actions:?}"
+    );
+    assert!(
+        actions.iter().any(|a| a.action_id == 1101
+            && a.kind == ActionKind::DateChange
+            && a.payload == "2026-12-15"),
+        "expected Calendar DateChange('2026-12-15'), got {actions:?}"
+    );
+    assert!(
+        actions.iter().any(|a| a.action_id == 1103
+            && a.kind == ActionKind::DateChange
+            && a.payload == "2026-12-29"),
+        "expected DateField DateChange('2026-12-29'), got {actions:?}"
+    );
+    assert!(
+        actions.iter().any(|a| a.action_id == 1104
+            && a.kind == ActionKind::TimeChange
+            && a.payload == "10:30"),
+        "expected TimeField TimeChange('10:30'), got {actions:?}"
+    );
+    assert!(
+        actions.iter().any(|a| a.action_id == 1201
+            && a.kind == ActionKind::SelectChange
+            && a.payload == "rune"),
+        "expected Table row SelectChange('rune'), got {actions:?}"
+    );
+    assert!(
+        actions.iter().any(|a| a.action_id == 1201
+            && a.kind == ActionKind::TableSort
+            && a.value == 0
+            && a.payload == "asc"),
+        "expected Table header TableSort(0, 'asc'), got {actions:?}"
+    );
 }

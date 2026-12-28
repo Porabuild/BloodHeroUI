@@ -68,7 +68,7 @@ pub fn rune_key_events_to_blood(ev: &KeyEvent) -> Vec<(u32, u32)> {
         Key::PageUp => vec![(keys::KEY_PAGE_UP, mods)],
         Key::PageDown => vec![(keys::KEY_PAGE_DOWN, mods)],
         Key::ContextMenu => vec![(keys::KEY_MENU, mods)],
-        Key::Function(n) if (1..=35).contains(n) => vec![(keys::KEY_F1 + u32::from(*n - 1), mods)],
+        Key::Function(n) if (1..=12).contains(n) => vec![(keys::KEY_F1 + u32::from(*n - 1), mods)],
         Key::Text(s) => s.chars().map(|ch| (ch as u32, mods)).collect(),
         Key::Command(c) => {
             let cmd_mods = if mods == 0 {

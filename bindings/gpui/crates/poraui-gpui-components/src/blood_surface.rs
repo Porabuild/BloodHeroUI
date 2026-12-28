@@ -70,7 +70,7 @@ pub fn gpui_key_to_blood(ev: &KeyDownEvent) -> Option<(u32, u32)> {
         _ => {
             if let Some(rest) = key.strip_prefix('f') {
                 if let Ok(n) = rest.parse::<u32>() {
-                    if (1..=35).contains(&n) {
+                    if (1..=12).contains(&n) {
                         return Some((keys::KEY_F1 + (n - 1), gpui_mods_to_blood(mods)));
                     }
                 }

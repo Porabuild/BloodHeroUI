@@ -1,5 +1,5 @@
 //! Retained dynamic widget-tree builder and semantic action types for Pora.UI's
-//! single-Blood-source-of-truth architecture (Phases 2 & 3).
+//! single-Blood-source-of-truth architecture (Phases 2–4).
 
 use serde::{Deserialize, Serialize};
 
@@ -22,7 +22,7 @@ impl NodeId {
     }
 }
 
-/// Wire node kinds matching `bindings/blood/packages/surface_ffi/tree.blood` (`1..=36`).
+/// Wire node kinds matching `bindings/blood/packages/surface_ffi/tree.blood` (`1..=51`).
 #[derive(Clone, Copy, Debug, Eq, PartialEq, Serialize, Deserialize)]
 #[repr(u32)]
 pub enum NodeKind {
@@ -98,6 +98,36 @@ pub enum NodeKind {
     DonutChart = 35,
     /// Canonical Blood `poraui.sparkline`.
     Sparkline = 36,
+    /// Canonical Blood `poraui.color_swatch`.
+    ColorSwatch = 37,
+    /// Canonical Blood `poraui.color_swatch_picker`.
+    ColorSwatchPicker = 38,
+    /// Canonical Blood `poraui.color_area`.
+    ColorArea = 39,
+    /// Canonical Blood `poraui.color_slider`.
+    ColorSlider = 40,
+    /// Canonical Blood `poraui.color_field`.
+    ColorField = 41,
+    /// Canonical Blood `poraui.color_picker`.
+    ColorPicker = 42,
+    /// Canonical Blood `poraui.calendar`.
+    Calendar = 43,
+    /// Canonical Blood `poraui.range_calendar`.
+    RangeCalendar = 44,
+    /// Canonical Blood `poraui.date_field`.
+    DateField = 45,
+    /// Canonical Blood `poraui.time_field`.
+    TimeField = 46,
+    /// Canonical Blood `poraui.date_picker`.
+    DatePicker = 47,
+    /// Canonical Blood `poraui.date_range_picker`.
+    DateRangePicker = 48,
+    /// Canonical Blood `poraui.table`.
+    Table = 49,
+    /// Column definition child under [`Self::Table`].
+    TableColumn = 50,
+    /// Data row child under [`Self::Table`].
+    TableRow = 51,
 }
 
 /// Cross-axis alignment matching Blood's `ui.Align`.
@@ -210,6 +240,40 @@ pub enum TextRole {
     Muted = 1,
     /// Section heading (`H4`).
     Heading = 2,
+}
+
+/// Editable color channel matching Blood's `poraui.core.ColorChannel`.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+#[repr(u32)]
+pub enum ColorChannel {
+    /// Hue (`0..360`).
+    Hue = 0,
+    /// Saturation (`0..1`).
+    Saturation = 1,
+    /// Brightness (`0..1`).
+    Brightness = 2,
+    /// Lightness (`0..1`).
+    Lightness = 3,
+    /// Alpha / Opacity (`0..1`).
+    Alpha = 4,
+    /// Red (`0..255`).
+    Red = 5,
+    /// Green (`0..255`).
+    Green = 6,
+    /// Blue (`0..255`).
+    Blue = 7,
+}
+
+/// Color coordinate model matching Blood's `poraui.core.ColorSpace`.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+#[repr(u32)]
+pub enum ColorSpace {
+    /// Hue / Saturation / Brightness.
+    Hsb = 0,
+    /// Hue / Saturation / Lightness.
+    Hsl = 1,
+    /// Encoded sRGB.
+    Rgb = 2,
 }
 
 /// One serialized node in a [`WidgetTree`] ready for `poraui_tree_push_node`.
@@ -1313,6 +1377,458 @@ impl WidgetTree {
         )
     }
 
+    /// Append a canonical Blood `poraui.color_swatch`.
+    pub fn color_swatch(&mut self, parent: NodeId, hex: impl Into<String>, size: f32) -> NodeId {
+        self.push(
+            NodeKind::ColorSwatch,
+            parent,
+            0,
+            0,
+            0,
+            size,
+            0.0,
+            0.0,
+            0.0,
+            hex,
+        )
+    }
+
+    /// Append a canonical Blood `poraui.color_swatch_picker`.
+    pub fn color_swatch_picker(
+        &mut self,
+        parent: NodeId,
+        action_id: u32,
+        selected_hex: &str,
+        palette_hex: &[&str],
+        controlled: bool,
+    ) -> NodeId {
+        let safe_sel = sanitize_field(selected_hex);
+        let safe_pal: Vec<String> = palette_hex.iter().map(|c| sanitize_category(c)).collect();
+        self.push(
+            NodeKind::ColorSwatchPicker,
+            parent,
+            u32::from(controlled),
+            0,
+            action_id,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            format!("{safe_sel}\0{}", safe_pal.join("\t")),
+        )
+    }
+
+    /// Append a canonical Blood `poraui.color_area`.
+    #[allow(clippy::too_many_arguments)]
+    pub fn color_area(
+        &mut self,
+        parent: NodeId,
+        action_id: u32,
+        hex: impl Into<String>,
+        width: f32,
+        height: f32,
+        disabled: bool,
+        controlled: bool,
+    ) -> NodeId {
+        let flags = u32::from(disabled) | (u32::from(controlled) << 1);
+        self.push(
+            NodeKind::ColorArea,
+            parent,
+            flags,
+            0,
+            action_id,
+            width,
+            height,
+            0.0,
+            0.0,
+            hex,
+        )
+    }
+
+    /// Append a canonical Blood `poraui.color_slider`.
+    #[allow(clippy::too_many_arguments)]
+    pub fn color_slider(
+        &mut self,
+        parent: NodeId,
+        action_id: u32,
+        label: &str,
+        hex: &str,
+        channel: ColorChannel,
+        space: ColorSpace,
+        width: f32,
+        show_label: bool,
+        disabled: bool,
+        controlled: bool,
+    ) -> NodeId {
+        let flags =
+            u32::from(disabled) | (u32::from(show_label) << 1) | (u32::from(controlled) << 2);
+        let aux_a = (channel as u32) | ((space as u32) << 8);
+        let safe_label = sanitize_field(label);
+        let safe_hex = sanitize_field(hex);
+        self.push(
+            NodeKind::ColorSlider,
+            parent,
+            flags,
+            aux_a,
+            action_id,
+            width,
+            0.0,
+            0.0,
+            0.0,
+            format!("{safe_label}\0{safe_hex}"),
+        )
+    }
+
+    /// Append a canonical Blood `poraui.color_field`.
+    #[allow(clippy::too_many_arguments)]
+    pub fn color_field(
+        &mut self,
+        parent: NodeId,
+        action_id: u32,
+        label: &str,
+        hex: &str,
+        size: ControlSize,
+        width: f32,
+        disabled: bool,
+        invalid: bool,
+        controlled: bool,
+    ) -> NodeId {
+        let flags = u32::from(disabled) | (u32::from(invalid) << 1) | (u32::from(controlled) << 2);
+        let safe_label = sanitize_field(label);
+        let safe_hex = sanitize_field(hex);
+        self.push(
+            NodeKind::ColorField,
+            parent,
+            flags,
+            size as u32,
+            action_id,
+            width,
+            0.0,
+            0.0,
+            0.0,
+            format!("{safe_label}\0{safe_hex}"),
+        )
+    }
+
+    /// Append a canonical Blood `poraui.color_picker`.
+    #[allow(clippy::too_many_arguments)]
+    pub fn color_picker(
+        &mut self,
+        parent: NodeId,
+        action_id: u32,
+        label: &str,
+        hex: &str,
+        side: f32,
+        width: f32,
+        size: ControlSize,
+        show_alpha: bool,
+        disabled: bool,
+        controlled: bool,
+        anchor: Option<(f32, f32)>,
+    ) -> NodeId {
+        let (aflag, ax, ay) = match anchor {
+            Some((x, y)) => (1u32, x, y),
+            None => (0u32, 0.0, 0.0),
+        };
+        let flags = aflag
+            | (u32::from(show_alpha) << 1)
+            | (u32::from(disabled) << 2)
+            | (u32::from(controlled) << 3);
+        let safe_label = sanitize_field(label);
+        let safe_hex = sanitize_field(hex);
+        self.push(
+            NodeKind::ColorPicker,
+            parent,
+            flags,
+            size as u32,
+            action_id,
+            side,
+            width,
+            ax,
+            ay,
+            format!("{safe_label}\0{safe_hex}"),
+        )
+    }
+
+    /// Append a canonical Blood `poraui.calendar`.
+    #[allow(clippy::too_many_arguments)]
+    pub fn calendar(
+        &mut self,
+        parent: NodeId,
+        action_id: u32,
+        iso_date: impl Into<String>,
+        cell: f32,
+        disabled: bool,
+        fixed_weeks: bool,
+        controlled: bool,
+    ) -> NodeId {
+        let flags =
+            u32::from(disabled) | (u32::from(fixed_weeks) << 1) | (u32::from(controlled) << 2);
+        self.push(
+            NodeKind::Calendar,
+            parent,
+            flags,
+            0,
+            action_id,
+            cell,
+            0.0,
+            0.0,
+            0.0,
+            iso_date,
+        )
+    }
+
+    /// Append a canonical Blood `poraui.range_calendar`.
+    #[allow(clippy::too_many_arguments)]
+    pub fn range_calendar(
+        &mut self,
+        parent: NodeId,
+        action_id: u32,
+        start_iso: &str,
+        end_iso: &str,
+        cell: f32,
+        disabled: bool,
+        fixed_weeks: bool,
+        controlled: bool,
+    ) -> NodeId {
+        let flags =
+            u32::from(disabled) | (u32::from(fixed_weeks) << 1) | (u32::from(controlled) << 2);
+        let s = sanitize_field(start_iso);
+        let e = sanitize_field(end_iso);
+        self.push(
+            NodeKind::RangeCalendar,
+            parent,
+            flags,
+            0,
+            action_id,
+            cell,
+            0.0,
+            0.0,
+            0.0,
+            format!("{s}\0{e}"),
+        )
+    }
+
+    /// Append a canonical Blood `poraui.date_field`.
+    #[allow(clippy::too_many_arguments)]
+    pub fn date_field(
+        &mut self,
+        parent: NodeId,
+        action_id: u32,
+        iso_date: impl Into<String>,
+        size: ControlSize,
+        width: f32,
+        disabled: bool,
+        invalid: bool,
+        controlled: bool,
+    ) -> NodeId {
+        let flags = u32::from(disabled) | (u32::from(invalid) << 1) | (u32::from(controlled) << 2);
+        self.push(
+            NodeKind::DateField,
+            parent,
+            flags,
+            size as u32,
+            action_id,
+            width,
+            0.0,
+            0.0,
+            0.0,
+            iso_date,
+        )
+    }
+
+    /// Append a canonical Blood `poraui.time_field`.
+    #[allow(clippy::too_many_arguments)]
+    pub fn time_field(
+        &mut self,
+        parent: NodeId,
+        action_id: u32,
+        iso_time: impl Into<String>,
+        size: ControlSize,
+        width: f32,
+        twelve_hour: bool,
+        seconds: bool,
+        disabled: bool,
+        invalid: bool,
+        controlled: bool,
+    ) -> NodeId {
+        let flags = u32::from(disabled)
+            | (u32::from(invalid) << 1)
+            | (u32::from(twelve_hour) << 2)
+            | (u32::from(seconds) << 3)
+            | (u32::from(controlled) << 4);
+        self.push(
+            NodeKind::TimeField,
+            parent,
+            flags,
+            size as u32,
+            action_id,
+            width,
+            0.0,
+            0.0,
+            0.0,
+            iso_time,
+        )
+    }
+
+    /// Append a canonical Blood `poraui.date_picker`.
+    #[allow(clippy::too_many_arguments)]
+    pub fn date_picker(
+        &mut self,
+        parent: NodeId,
+        action_id: u32,
+        label: &str,
+        iso_date: &str,
+        width: f32,
+        cell: f32,
+        size: ControlSize,
+        disabled: bool,
+        controlled: bool,
+        anchor: Option<(f32, f32)>,
+    ) -> NodeId {
+        let (aflag, ax, ay) = match anchor {
+            Some((x, y)) => (1u32, x, y),
+            None => (0u32, 0.0, 0.0),
+        };
+        let flags = aflag | (u32::from(disabled) << 1) | (u32::from(controlled) << 2);
+        let safe_label = sanitize_field(label);
+        let safe_date = sanitize_field(iso_date);
+        self.push(
+            NodeKind::DatePicker,
+            parent,
+            flags,
+            size as u32,
+            action_id,
+            width,
+            cell,
+            ax,
+            ay,
+            format!("{safe_label}\0{safe_date}"),
+        )
+    }
+
+    /// Append a canonical Blood `poraui.date_range_picker`.
+    #[allow(clippy::too_many_arguments)]
+    pub fn date_range_picker(
+        &mut self,
+        parent: NodeId,
+        action_id: u32,
+        label: &str,
+        start_iso: &str,
+        end_iso: &str,
+        width: f32,
+        cell: f32,
+        size: ControlSize,
+        disabled: bool,
+        controlled: bool,
+        anchor: Option<(f32, f32)>,
+    ) -> NodeId {
+        let (aflag, ax, ay) = match anchor {
+            Some((x, y)) => (1u32, x, y),
+            None => (0u32, 0.0, 0.0),
+        };
+        let flags = aflag | (u32::from(disabled) << 1) | (u32::from(controlled) << 2);
+        let safe_label = sanitize_field(label);
+        let safe_start = sanitize_field(start_iso);
+        let safe_end = sanitize_field(end_iso);
+        self.push(
+            NodeKind::DateRangePicker,
+            parent,
+            flags,
+            size as u32,
+            action_id,
+            width,
+            cell,
+            ax,
+            ay,
+            format!("{safe_label}\0{safe_start}\0{safe_end}"),
+        )
+    }
+
+    /// Append a canonical Blood `poraui.table`. Push columns via [`Self::table_column`] and rows via [`Self::table_row`].
+    #[allow(clippy::too_many_arguments)]
+    pub fn table(
+        &mut self,
+        parent: NodeId,
+        action_id: u32,
+        width: f32,
+        row_height: f32,
+        visible_rows: u32,
+        checkmarks: bool,
+        multi_select: bool,
+        disabled: bool,
+        controlled: bool,
+    ) -> NodeId {
+        let flags = u32::from(disabled)
+            | (u32::from(checkmarks) << 1)
+            | (u32::from(multi_select) << 2)
+            | (u32::from(controlled) << 3);
+        self.push(
+            NodeKind::Table,
+            parent,
+            flags,
+            visible_rows,
+            action_id,
+            width,
+            row_height,
+            0.0,
+            0.0,
+            "",
+        )
+    }
+
+    /// Append a column header definition child under a [`Self::table`] node (`width = 0.0` fills available width).
+    pub fn table_column(
+        &mut self,
+        table_id: NodeId,
+        title: impl Into<String>,
+        width: f32,
+        sortable: bool,
+    ) -> NodeId {
+        self.push(
+            NodeKind::TableColumn,
+            table_id,
+            u32::from(sortable),
+            0,
+            0,
+            width,
+            0.0,
+            0.0,
+            0.0,
+            title,
+        )
+    }
+
+    /// Append a data row child under a [`Self::table`] node.
+    #[allow(clippy::too_many_arguments)]
+    pub fn table_row(
+        &mut self,
+        table_id: NodeId,
+        key: &str,
+        cells: &[&str],
+        selected: bool,
+        disabled: bool,
+        danger: bool,
+        status: Option<SemanticColor>,
+    ) -> NodeId {
+        let flags = u32::from(selected) | (u32::from(disabled) << 1) | (u32::from(danger) << 2);
+        let aux_a = status.map_or(0xff, |c| c as u32);
+        let safe_key = sanitize_field(key);
+        let safe_cells: Vec<String> = cells.iter().map(|c| sanitize_category(c)).collect();
+        self.push(
+            NodeKind::TableRow,
+            table_id,
+            flags,
+            aux_a,
+            0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            format!("{safe_key}\0{}", safe_cells.join("\t")),
+        )
+    }
+
     /// Append a host-owned native child embed slot (`v.surface`), returning its laid-out
     /// clip rect via [`crate::Frame::slots`].
     pub fn native_slot(
@@ -1548,6 +2064,98 @@ impl WidgetTree {
 
         tree
     }
+
+    /// Build a Phase 4 specialized showcase purely using the generated typed Rust
+    /// builders spanning Colors, Dates, and Table.
+    #[must_use]
+    pub fn demo_specialized_families() -> Self {
+        use crate::generated::{
+            CalendarBuilder, ColorAreaBuilder, ColorFieldBuilder, ColorPickerBuilder,
+            ColorSliderBuilder, ColorSwatchBuilder, ColorSwatchPickerBuilder, DateFieldBuilder,
+            DatePickerBuilder, TableBuilder, TextBuilder, TimeFieldBuilder,
+        };
+
+        let mut tree = Self::new();
+        let stage = tree.stack(NodeId::ROOT, true, true);
+        let root = tree.col(stage, 12.0, 16.0, BoxAlign::Start, 0.0, 0.0, true, false);
+
+        TextBuilder::heading("Phase 4 Colors, Dates & Table").push(&mut tree, root);
+
+        // Colors row: Swatch + SwatchPicker + ColorArea + ColorSlider + ColorField
+        let color_row = tree.row(root, 12.0, 0.0, BoxAlign::Center, 0.0, 0.0, false, false);
+        ColorSwatchBuilder::new("#BE1835")
+            .size(28.0)
+            .push(&mut tree, color_row);
+        ColorSwatchPickerBuilder::new(1001, "#BE1835")
+            .palette(["#BE1835", "#2563EB", "#16A34A", "#D97706"])
+            .push(&mut tree, color_row);
+        ColorAreaBuilder::new(1002, "#BE1835")
+            .size(140.0, 88.0)
+            .push(&mut tree, color_row);
+        let color_col = tree.col(color_row, 8.0, 0.0, BoxAlign::Start, 0.0, 0.0, false, false);
+        ColorSliderBuilder::new(1003, "Hue", "#BE1835")
+            .channel(ColorChannel::Hue)
+            .width(180.0)
+            .push(&mut tree, color_col);
+        ColorFieldBuilder::new(1004, "Brand hex", "#BE1835")
+            .width(180.0)
+            .push(&mut tree, color_col);
+
+        // Dates row: Calendar + DateField + TimeField
+        let date_row = tree.row(root, 14.0, 0.0, BoxAlign::Start, 0.0, 0.0, false, false);
+        CalendarBuilder::new(1101, "2026-12-28")
+            .cell(28.0)
+            .push(&mut tree, date_row);
+        let fields_col = tree.col(date_row, 10.0, 0.0, BoxAlign::Start, 0.0, 0.0, false, false);
+        DateFieldBuilder::new(1103, "2026-12-28")
+            .width(160.0)
+            .push(&mut tree, fields_col);
+        TimeFieldBuilder::new(1104, "09:30")
+            .width(140.0)
+            .push(&mut tree, fields_col);
+
+        // Table: sortable columns + selectable status rows
+        TableBuilder::new(1201)
+            .width(560.0)
+            .row_height(36.0)
+            .visible_rows(4)
+            .column("Engine", 0.0, true)
+            .column("Pipeline", 0.0, true)
+            .column("Status", 120.0, false)
+            .row(
+                "blood",
+                ["Blood", "Canonical", "Ready"],
+                true,
+                Some(SemanticColor::Success),
+            )
+            .row(
+                "rune",
+                ["Rune", "POD FFI", "Active"],
+                false,
+                Some(SemanticColor::Accent),
+            )
+            .row(
+                "gpui",
+                ["GPUI", "POD FFI", "Active"],
+                false,
+                Some(SemanticColor::Accent),
+            )
+            .push(&mut tree, root);
+
+        // Root-anchored ColorPicker + DatePicker overlays
+        ColorPickerBuilder::new(1005, "Accent", "#BE1835")
+            .side(160.0)
+            .width(150.0)
+            .anchor(680.0, 56.0)
+            .push(&mut tree, stage);
+        DatePickerBuilder::new(1105, "Release", "2026-12-28")
+            .width(210.0)
+            .cell(28.0)
+            .anchor(660.0, 170.0)
+            .push(&mut tree, stage);
+
+        tree
+    }
 }
 
 /// Semantic action kind emitted by Blood's interactive components and drained by the host.
@@ -1555,11 +2163,11 @@ impl WidgetTree {
 pub enum ActionKind {
     /// A `poraui.button` or `poraui.link` was activated via pointer click or keyboard Enter/Space.
     ButtonPress,
-    /// A `poraui.select` or `poraui.dropdown` option was activated (`payload` = item key, `value` = index).
+    /// A `poraui.select`, `poraui.dropdown`, or `poraui.table` row was activated (`payload` = item key, `value` = index).
     SelectChange,
     /// A chart category was hovered/inspected (`value` = category index, `-1` on leave).
     ChartInspect,
-    /// A chart series legend item was toggled (`value` = series index, `payload` = series label).
+    /// A chart series or slice legend item was toggled (`value` = index, `payload` = series/slice label).
     ChartToggle,
     /// A `poraui.switch`, `poraui.checkbox`, or `poraui.toggle_button` was toggled (`value` = `1` or `0`).
     SwitchToggle,
@@ -1573,6 +2181,14 @@ pub enum ActionKind {
     SliderChange,
     /// An `Alert`, `Modal`, or `Toast` dismiss control was activated.
     OverlayDismiss,
+    /// A color control (`ColorSwatchPicker`, `ColorArea`, `ColorSlider`, `ColorField`, `ColorPicker`) changed (`value` = packed RGBA, `payload` = `#RRGGBB[AA]`).
+    ColorChange,
+    /// A calendar or date control changed (`value` = day ordinal, `payload` = `YYYY-MM-DD` or `YYYY-MM-DD..YYYY-MM-DD`).
+    DateChange,
+    /// A `TimeField` value changed (`value` = seconds since midnight, `payload` = `HH:MM[:SS]`).
+    TimeChange,
+    /// A `Table` sortable column header was activated (`value` = column index, `payload` = `"asc"` or `"desc"`).
+    TableSort,
     /// Forward-compatible unknown wire code.
     Unknown(u32),
 }
@@ -1592,6 +2208,10 @@ impl ActionKind {
             8 => Self::TextChange,
             9 => Self::SliderChange,
             10 => Self::OverlayDismiss,
+            11 => Self::ColorChange,
+            12 => Self::DateChange,
+            13 => Self::TimeChange,
+            14 => Self::TableSort,
             other => Self::Unknown(other),
         }
     }

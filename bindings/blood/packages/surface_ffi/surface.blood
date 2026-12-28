@@ -8,7 +8,7 @@
 /// and interactive event forwarding inside Rune, GPUI, or any native host engine.
 namespace poraui.surface_ffi
 
-pub const ABI_VERSION: u32 = 3u32
+pub const ABI_VERSION: u32 = 4u32
 
 pub const SCENE_BUTTON: u32 = 0u32
 pub const SCENE_SELECT: u32 = 1u32
@@ -57,6 +57,13 @@ priv enum Msg {
     DynInput { node_id: u32, action_id: u32, value: str }
     DynSlider { node_id: u32, action_id: u32, value: f32 }
     DynDismiss { node_id: u32, action_id: u32 }
+    DynColor { node_id: u32, node_kind: u32, action_id: u32, event: poraui.ColorEvent }
+    DynColorVal { node_id: u32, node_kind: u32, action_id: u32, value: poraui.core.PickerColor }
+    DynDate { node_id: u32, node_kind: u32, action_id: u32, event: poraui.DateEvent }
+    DynCalendar { node_id: u32, node_kind: u32, action_id: u32, event: poraui.CalendarEvent }
+    DynDateSeg { node_id: u32, node_kind: u32, action_id: u32, event: poraui.SegmentEvent }
+    DynTimeSeg { node_id: u32, action_id: u32, event: poraui.SegmentEvent }
+    DynTable { node_id: u32, action_id: u32, event: poraui.ListEvent }
 }
 
 priv struct Model {
@@ -74,6 +81,10 @@ priv struct Model {
     dyn_disclosures: Vec<DynDisclosureSlot> = []
     dyn_inputs: Vec<DynInputSlot> = []
     dyn_sliders: Vec<DynSliderSlot> = []
+    dyn_colors: Vec<DynColorSlot> = []
+    dyn_dates: Vec<DynDateSlot> = []
+    dyn_times: Vec<DynTimeSlot> = []
+    dyn_tables: Vec<DynTableSlot> = []
     action_queue: Vec<ActionItem> = []
     action_payload: Vec<u8> = []
 }
@@ -286,6 +297,113 @@ impl ui.App<Msg> for Model {
             }
             .DynDismiss { node_id, action_id } => {
                 push_action_event(mut s.action_queue, mut s.action_payload, node_id, action_id, ACTION_OVERLAY_DISMISS, 1, "")
+            }
+            .DynColor { node_id, node_kind, action_id, event } => {
+                if find_color_idx(s.dyn_colors, make_slot_key(node_kind, action_id)) is .Some(col_idx) {
+                    let prev_hex = s.dyn_colors[col_idx].state.value.to_hex()
+                    let is_explicit = match event {
+                        .Choose { .. } | .Set { .. } => true
+                        _ => false
+                    }
+                    s.dyn_colors[col_idx].state.apply(event.clone(), mut cmds)
+                    let cur = s.dyn_colors[col_idx].state.value
+                    let next_hex = cur.to_hex()
+                    if is_explicit || next_hex != prev_hex {
+                        push_action_event(mut s.action_queue, mut s.action_payload, node_id, action_id, ACTION_COLOR_CHANGE, color_packed_i32(cur), next_hex)
+                    }
+                }
+            }
+            .DynColorVal { node_id, node_kind, action_id, value } => {
+                if find_color_idx(s.dyn_colors, make_slot_key(node_kind, action_id)) is .Some(col_idx) {
+                    s.dyn_colors[col_idx].state.value = value
+                    s.dyn_colors[col_idx].state.draft = .None
+                    s.dyn_colors[col_idx].state.invalid = false
+                    push_action_event(mut s.action_queue, mut s.action_payload, node_id, action_id, ACTION_COLOR_CHANGE, color_packed_i32(value), value.to_hex())
+                }
+            }
+            .DynCalendar { node_id, node_kind, action_id, event } => {
+                if find_date_idx(s.dyn_dates, make_slot_key(node_kind, action_id)) is .Some(d_idx) {
+                    let nav = s.dyn_dates[d_idx].state.nav
+                    let picked = poraui.calendar_change(mut nav, event, mut cmds)
+                    s.dyn_dates[d_idx].state.nav = nav
+                    if picked is .Some(d) {
+                        if s.dyn_dates[d_idx].is_range {
+                            let rng = s.dyn_dates[d_idx].state.range
+                            let completed = rng.pick(d)
+                            s.dyn_dates[d_idx].state.range = rng
+                            if completed {
+                                if rng.value is .Some(span) {
+                                    s.dyn_dates[d_idx].state.start.value = span.start()
+                                    s.dyn_dates[d_idx].state.end = .Some(poraui.core.DateFieldState { value: span.end(), segment: .Month })
+                                    push_action_event(mut s.action_queue, mut s.action_payload, node_id, action_id, ACTION_DATE_CHANGE, span.start().ordinal().to_i32(), "${span.start().format()}..${span.end().format()}")
+                                }
+                            }
+                        } else {
+                            s.dyn_dates[d_idx].state.start.value = d
+                            push_action_event(mut s.action_queue, mut s.action_payload, node_id, action_id, ACTION_DATE_CHANGE, d.ordinal().to_i32(), d.format())
+                        }
+                    }
+                }
+            }
+            .DynDate { node_id, node_kind, action_id, event } => {
+                if find_date_idx(s.dyn_dates, make_slot_key(node_kind, action_id)) is .Some(d_idx) {
+                    let prev_start = s.dyn_dates[d_idx].state.start.value
+                    let prev_range = s.dyn_dates[d_idx].state.range.value
+                    s.dyn_dates[d_idx].state.apply(event.clone(), mut cmds)
+                    if s.dyn_dates[d_idx].is_range {
+                        if s.dyn_dates[d_idx].state.range.value != prev_range {
+                            if s.dyn_dates[d_idx].state.range.value is .Some(span) {
+                                push_action_event(mut s.action_queue, mut s.action_payload, node_id, action_id, ACTION_DATE_CHANGE, span.start().ordinal().to_i32(), "${span.start().format()}..${span.end().format()}")
+                            }
+                        }
+                    } else if s.dyn_dates[d_idx].state.start.value != prev_start {
+                        let d = s.dyn_dates[d_idx].state.start.value
+                        push_action_event(mut s.action_queue, mut s.action_payload, node_id, action_id, ACTION_DATE_CHANGE, d.ordinal().to_i32(), d.format())
+                    }
+                }
+            }
+            .DynDateSeg { node_id, node_kind, action_id, event } => {
+                if find_date_idx(s.dyn_dates, make_slot_key(node_kind, action_id)) is .Some(d_idx) {
+                    let df = s.dyn_dates[d_idx].state.start
+                    let prev = df.value
+                    poraui.edit_date(mut df, event, mut cmds)
+                    s.dyn_dates[d_idx].state.start = df
+                    if df.value != prev {
+                        s.dyn_dates[d_idx].state.nav.focused = df.value
+                        push_action_event(mut s.action_queue, mut s.action_payload, node_id, action_id, ACTION_DATE_CHANGE, df.value.ordinal().to_i32(), df.value.format())
+                    }
+                }
+            }
+            .DynTimeSeg { node_id, action_id, event } => {
+                if find_time_idx(s.dyn_times, action_id) is .Some(ti_idx) {
+                    let tf = s.dyn_times[ti_idx].state
+                    let prev = tf.value
+                    poraui.edit_time(mut tf, event, mut cmds)
+                    s.dyn_times[ti_idx].state = tf
+                    if tf.value != prev {
+                        let fmt = tf.value.format(s.dyn_times[ti_idx].seconds)
+                        push_action_event(mut s.action_queue, mut s.action_payload, node_id, action_id, ACTION_TIME_CHANGE, time_seconds_i32(tf.value), fmt)
+                    }
+                }
+            }
+            .DynTable { node_id, action_id, event } => {
+                if find_table_idx(s.dyn_tables, action_id) is .Some(tb_idx) {
+                    let _ = s.dyn_tables[tb_idx].collection.apply(event, mut cmds)
+                    match event {
+                        .Pick { index } => {
+                            if s.dyn_tables[tb_idx].collection.item(index) is .Some(item) {
+                                push_action_event(mut s.action_queue, mut s.action_payload, node_id, action_id, ACTION_SELECT_CHANGE, index.to_i32(), item.key.clone())
+                            }
+                        }
+                        .Sort { .. } => {
+                            if s.dyn_tables[tb_idx].collection.sort() is .Some(order) {
+                                let dir = if order.descending { "desc" } else { "asc" }
+                                push_action_event(mut s.action_queue, mut s.action_payload, node_id, action_id, ACTION_TABLE_SORT, order.column.to_i32(), dir)
+                            }
+                        }
+                        _ => ()
+                    }
+                }
             }
         }
     }
@@ -996,5 +1114,60 @@ test "Phase 3 five component families lower, isolate state pools, and emit typed
     assert poraui_surface_drain_actions(h, mut act_u, mut act_p) == 1u32
     assert act_u[1u64] == 903u32 && act_u[2u64] == ACTION_OVERLAY_DISMISS
 
+    assert poraui_surface_close(h)
+}
+
+test "Phase 4 colors, dates, and Table lower and emit typed actions" {
+    let h = poraui_surface_open(920.0, 820.0, SCENE_DYNAMIC, 0u32, 0u32)
+    assert h != 0u64
+
+    assert poraui_tree_begin(h)
+    let empty: [u8; 0] = []
+    let col = poraui_tree_push_node(h, NODE_COL, 0u32, 1u32, 0u32, 0u32, 10.0, 12.0, 0.0, 0.0, empty)
+
+    // Colors family: ColorSwatch, ColorSwatchPicker, ColorArea, ColorSlider, ColorField, ColorPicker
+    let sw_hex = str_bytes("#BE1835")
+    assert poraui_tree_push_node(h, NODE_COLOR_SWATCH, col, 0u32, 0u32, 0u32, 28.0, 0.0, 0.0, 0.0, sw_hex.view_of()) > 0u32
+    let pal = str_bytes("#BE1835\0#BE1835\t#2563EB\t#16A34A")
+    assert poraui_tree_push_node(h, NODE_COLOR_SWATCH_PICKER, col, 0u32, 0u32, 1001u32, 0.0, 0.0, 0.0, 0.0, pal.view_of()) > 0u32
+    assert poraui_tree_push_node(h, NODE_COLOR_AREA, col, 0u32, 0u32, 1002u32, 160.0, 100.0, 0.0, 0.0, sw_hex.view_of()) > 0u32
+    let csld = str_bytes("Hue\0#BE1835")
+    assert poraui_tree_push_node(h, NODE_COLOR_SLIDER, col, 2u32, 0u32, 1003u32, 180.0, 0.0, 0.0, 0.0, csld.view_of()) > 0u32
+    let cfld = str_bytes("Accent hex\0#BE1835")
+    assert poraui_tree_push_node(h, NODE_COLOR_FIELD, col, 0u32, 1u32, 1004u32, 180.0, 0.0, 0.0, 0.0, cfld.view_of()) > 0u32
+    let cpick = str_bytes("Brand\0#BE1835")
+    assert poraui_tree_push_node(h, NODE_COLOR_PICKER, col, 2u32, 1u32, 1005u32, 180.0, 160.0, 0.0, 0.0, cpick.view_of()) > 0u32
+
+    // Dates family: Calendar, RangeCalendar, DateField, TimeField, DatePicker, DateRangePicker
+    let d1 = str_bytes("2026-12-28")
+    assert poraui_tree_push_node(h, NODE_CALENDAR, col, 0u32, 0u32, 1101u32, 28.0, 0.0, 0.0, 0.0, d1.view_of()) > 0u32
+    let dr = str_bytes("2026-12-20\02026-12-28")
+    assert poraui_tree_push_node(h, NODE_RANGE_CALENDAR, col, 0u32, 0u32, 1102u32, 28.0, 0.0, 0.0, 0.0, dr.view_of()) > 0u32
+    assert poraui_tree_push_node(h, NODE_DATE_FIELD, col, 0u32, 1u32, 1103u32, 160.0, 0.0, 0.0, 0.0, d1.view_of()) > 0u32
+    let t1 = str_bytes("09:30")
+    assert poraui_tree_push_node(h, NODE_TIME_FIELD, col, 0u32, 1u32, 1104u32, 140.0, 0.0, 0.0, 0.0, t1.view_of()) > 0u32
+    let dp = str_bytes("Release\02026-12-28")
+    assert poraui_tree_push_node(h, NODE_DATE_PICKER, col, 0u32, 1u32, 1105u32, 220.0, 28.0, 0.0, 0.0, dp.view_of()) > 0u32
+    let drp = str_bytes("Sprint\02026-12-20\02026-12-28")
+    assert poraui_tree_push_node(h, NODE_DATE_RANGE_PICKER, col, 0u32, 1u32, 1106u32, 260.0, 28.0, 0.0, 0.0, drp.view_of()) > 0u32
+
+    // Table with 3 columns + 2 rows
+    let tbl = poraui_tree_push_node(h, NODE_TABLE, col, 2u32, 4u32, 1201u32, 480.0, 36.0, 0.0, 0.0, empty)
+    let c0 = str_bytes("Engine")
+    let c1 = str_bytes("Mode")
+    let c2 = str_bytes("Status")
+    assert poraui_tree_push_node(h, NODE_TABLE_COLUMN, tbl, 1u32, 0u32, 0u32, 0.0, 0.0, 0.0, 0.0, c0.view_of()) > 0u32
+    assert poraui_tree_push_node(h, NODE_TABLE_COLUMN, tbl, 1u32, 0u32, 0u32, 0.0, 0.0, 0.0, 0.0, c1.view_of()) > 0u32
+    assert poraui_tree_push_node(h, NODE_TABLE_COLUMN, tbl, 0u32, 0u32, 0u32, 120.0, 0.0, 0.0, 0.0, c2.view_of()) > 0u32
+    let r0 = str_bytes("blood\0Blood\tCanonical\tReady")
+    let r1 = str_bytes("rune\0Rune\tPOD FFI\tReady")
+    assert poraui_tree_push_node(h, NODE_TABLE_ROW, tbl, 1u32, 2u32, 0u32, 0.0, 0.0, 0.0, 0.0, r0.view_of()) > 0u32
+    assert poraui_tree_push_node(h, NODE_TABLE_ROW, tbl, 0u32, 2u32, 0u32, 0.0, 0.0, 0.0, 0.0, r1.view_of()) > 0u32
+
+    assert poraui_tree_commit(h)
+    let counts = [0u32; 14]
+    assert poraui_surface_step(h, 1000000u64, 0u32, 0u32, 0, 0, mut counts) == 1u32
+    assert counts[0u64] >= 40u32
+    assert counts[3u64] >= 30u32
     assert poraui_surface_close(h)
 }

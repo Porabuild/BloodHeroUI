@@ -1,15 +1,17 @@
 /// Retained dynamic widget-tree builder, persistent widget state reconciliation,
 /// action queue, and `NativeSlot` layout projection for `poraui.surface_ffi`.
 ///
-/// Covers all 5 core Pora.UI component families:
+/// Covers all 7 Pora.UI component families plus virtualized Table:
 /// - Buttons (`Button`, `Chip`, `Kbd`, `Link`, `ToggleButton`, `Tabs`, `Disclosure`)
 /// - Forms (`Switch`, `Checkbox`, `Input`, `Slider`, `ProgressBar`, `Meter`)
-/// - Display (`Text`/`Heading`, `Card`, `Alert`, `Avatar`, `Separator`, `Spinner`, `Skeleton`, `Code`)
+/// - Display (`Text`/`Heading`, `Card`, `Alert`, `Avatar`, `Separator`, `Spinner`, `Skeleton`, `Code`, `Table`)
 /// - Overlays (`Select`, `Dropdown`, `Modal`, `Toast`)
 /// - Charts (`BarChart`, `LineChart`, `AreaChart`, `DonutChart`, `Sparkline`)
+/// - Colors (`ColorSwatch`, `ColorSwatchPicker`, `ColorArea`, `ColorSlider`, `ColorField`, `ColorPicker`)
+/// - Dates (`Calendar`, `RangeCalendar`, `DateField`, `TimeField`, `DatePicker`, `DateRangePicker`)
 namespace poraui.surface_ffi
 
-// Dynamic widget node kinds accepted by `poraui_tree_push_node` (1..=36).
+// Dynamic widget node kinds accepted by `poraui_tree_push_node` (1..=51).
 pub const NODE_COL: u32 = 1u32
 pub const NODE_ROW: u32 = 2u32
 pub const NODE_STACK: u32 = 3u32
@@ -51,8 +53,26 @@ pub const NODE_LINE_CHART: u32 = 33u32
 pub const NODE_AREA_CHART: u32 = 34u32
 pub const NODE_DONUT_CHART: u32 = 35u32
 pub const NODE_SPARKLINE: u32 = 36u32
+// Colors family extensions
+pub const NODE_COLOR_SWATCH: u32 = 37u32
+pub const NODE_COLOR_SWATCH_PICKER: u32 = 38u32
+pub const NODE_COLOR_AREA: u32 = 39u32
+pub const NODE_COLOR_SLIDER: u32 = 40u32
+pub const NODE_COLOR_FIELD: u32 = 41u32
+pub const NODE_COLOR_PICKER: u32 = 42u32
+// Dates family extensions
+pub const NODE_CALENDAR: u32 = 43u32
+pub const NODE_RANGE_CALENDAR: u32 = 44u32
+pub const NODE_DATE_FIELD: u32 = 45u32
+pub const NODE_TIME_FIELD: u32 = 46u32
+pub const NODE_DATE_PICKER: u32 = 47u32
+pub const NODE_DATE_RANGE_PICKER: u32 = 48u32
+// Table (Display / Collection)
+pub const NODE_TABLE: u32 = 49u32
+pub const NODE_TABLE_COLUMN: u32 = 50u32
+pub const NODE_TABLE_ROW: u32 = 51u32
 
-// Action event kinds emitted by `poraui_surface_drain_actions` (1..=10).
+// Action event kinds emitted by `poraui_surface_drain_actions` (1..=14).
 pub const ACTION_BUTTON_PRESS: u32 = 1u32
 pub const ACTION_SELECT_CHANGE: u32 = 2u32
 pub const ACTION_CHART_INSPECT: u32 = 3u32
@@ -63,6 +83,10 @@ pub const ACTION_DISCLOSURE_TOGGLE: u32 = 7u32
 pub const ACTION_TEXT_CHANGE: u32 = 8u32
 pub const ACTION_SLIDER_CHANGE: u32 = 9u32
 pub const ACTION_OVERLAY_DISMISS: u32 = 10u32
+pub const ACTION_COLOR_CHANGE: u32 = 11u32
+pub const ACTION_DATE_CHANGE: u32 = 12u32
+pub const ACTION_TIME_CHANGE: u32 = 13u32
+pub const ACTION_TABLE_SORT: u32 = 14u32
 
 pub const ACTION_STRIDE_U32: u64 = 6u64
 pub const SLOT_STRIDE_F32: u64 = 12u64
@@ -143,6 +167,32 @@ priv struct DynSliderSlot {
     value: f32
 }
 
+priv struct DynColorSlot {
+    slot_key: u64
+    state: poraui.ColorPickerState
+    palette: Vec<poraui.core.PickerColor>
+}
+
+priv struct DynDateSlot {
+    slot_key: u64
+    is_range: bool
+    state: poraui.DatePickerState
+}
+
+@derive(Copy)
+priv struct DynTimeSlot {
+    action_id: u32
+    seconds: bool
+    state: poraui.core.TimeFieldState
+}
+
+priv struct DynTableSlot {
+    action_id: u32
+    signature: str
+    columns: Vec<poraui.TableColumn>
+    collection: poraui.Collection
+}
+
 @derive(Copy)
 priv struct ActionItem {
     node_id: u32
@@ -172,7 +222,7 @@ priv fn tree_doc_push(
     f3: f32,
     move text: str,
 ) -> u32 {
-    if kind < NODE_COL || kind > NODE_SPARKLINE { return 0u32 }
+    if kind < NODE_COL || kind > NODE_TABLE_ROW { return 0u32 }
     if doc.nodes.len() >= MAX_TREE_NODES { return 0u32 }
     if parent_id.to_u64() > doc.nodes.len() { return 0u32 }
     let id = (doc.nodes.len() + 1u64).to_u32()
@@ -397,6 +447,47 @@ priv fn box_align_from_u32(v: u32) -> ui.Align {
     }
 }
 
+priv fn color_channel_from_u32(v: u32) -> poraui.core.ColorChannel {
+    match v {
+        1u32 => .Saturation
+        2u32 => .Brightness
+        3u32 => .Lightness
+        4u32 => .Alpha
+        5u32 => .Red
+        6u32 => .Green
+        7u32 => .Blue
+        _ => .Hue
+    }
+}
+
+priv fn color_space_from_u32(v: u32) -> poraui.core.ColorSpace {
+    match v {
+        1u32 => .Hsl
+        2u32 => .Rgb
+        _ => .Hsb
+    }
+}
+
+priv fn parse_picker_color(hex: str) -> poraui.core.PickerColor {
+    poraui.core.PickerColor.from_hex(hex) ?? poraui.core.PickerColor.hsb(348.0, 0.87, 0.75)
+}
+
+priv fn parse_date_or_default(s: str) -> poraui.core.DateValue {
+    poraui.core.DateValue.parse(s) ?? (poraui.core.DateValue.new(2026, 12u8, 28u8) ?? poraui.core.DateValue.epoch())
+}
+
+priv fn parse_time_or_default(s: str) -> poraui.core.TimeValue {
+    poraui.core.TimeValue.parse(s) ?? (poraui.core.TimeValue.new(9u8, 30u8, 0u8) ?? poraui.core.TimeValue {})
+}
+
+priv fn time_seconds_i32(t: poraui.core.TimeValue) -> i32 {
+    t.hour.to_i32() * 3600 + t.minute.to_i32() * 60 + t.second.to_i32()
+}
+
+priv fn color_packed_i32(p: poraui.core.PickerColor) -> i32 {
+    p.linear().packed().to_i32()
+}
+
 priv fn sizing_from_spec(pt: f32, fill: bool) -> ui.Sizing {
     if pt == pt && pt > 0.0 && pt <= 16384.0 {
         .Fixed { pt }
@@ -482,6 +573,58 @@ priv fn find_slider_idx(sliders: Vec<DynSliderSlot>, action_id: u32) -> Option<u
     .None
 }
 
+priv fn find_color_idx(colors: Vec<DynColorSlot>, key: u64) -> Option<u64> {
+    let i: u64 = 0u64
+    while i < colors.len() {
+        if colors[i].slot_key == key { return .Some(i) }
+        i += 1u64
+    }
+    .None
+}
+
+priv fn find_date_idx(dates: Vec<DynDateSlot>, key: u64) -> Option<u64> {
+    let i: u64 = 0u64
+    while i < dates.len() {
+        if dates[i].slot_key == key { return .Some(i) }
+        i += 1u64
+    }
+    .None
+}
+
+priv fn find_time_idx(times: Vec<DynTimeSlot>, action_id: u32) -> Option<u64> {
+    let i: u64 = 0u64
+    while i < times.len() {
+        if times[i].action_id == action_id { return .Some(i) }
+        i += 1u64
+    }
+    .None
+}
+
+priv fn find_table_idx(tables: Vec<DynTableSlot>, action_id: u32) -> Option<u64> {
+    let i: u64 = 0u64
+    while i < tables.len() {
+        if tables[i].action_id == action_id { return .Some(i) }
+        i += 1u64
+    }
+    .None
+}
+
+priv fn is_color_state_kind(kind: u32) -> bool {
+    kind == NODE_COLOR_SWATCH_PICKER
+        || kind == NODE_COLOR_AREA
+        || kind == NODE_COLOR_SLIDER
+        || kind == NODE_COLOR_FIELD
+        || kind == NODE_COLOR_PICKER
+}
+
+priv fn is_date_state_kind(kind: u32) -> bool {
+    kind == NODE_CALENDAR
+        || kind == NODE_RANGE_CALENDAR
+        || kind == NODE_DATE_FIELD
+        || kind == NODE_DATE_PICKER
+        || kind == NODE_DATE_RANGE_PICKER
+}
+
 priv fn vec_contains_u32(xs: Vec<u32>, target: u32) -> bool {
     let i: u64 = 0u64
     while i < xs.len() {
@@ -525,6 +668,10 @@ priv fn reconcile_tree_state(mut m: Model) {
     let seen_disclosures: Vec<u32> = []
     let seen_inputs: Vec<u32> = []
     let seen_sliders: Vec<u32> = []
+    let seen_colors: Vec<u64> = []
+    let seen_dates: Vec<u64> = []
+    let seen_times: Vec<u32> = []
+    let seen_tables: Vec<u32> = []
 
     let i: u64 = 0u64
     while i < nodes.len() {
@@ -749,6 +896,189 @@ priv fn reconcile_tree_state(mut m: Model) {
             } else {
                 m.dyn_sliders.push(DynSliderSlot { action_id: n.aux_b, value: init_val })
             }
+        } else if is_color_state_kind(n.kind) {
+            let ckey = make_slot_key(n.kind, n.aux_b)
+            seen_colors.push(ckey)
+            let controlled = match n.kind {
+                38u32 => (n.flags & 1u32) != 0u32
+                39u32 => (n.flags & 2u32) != 0u32
+                42u32 => (n.flags & 8u32) != 0u32
+                _ => (n.flags & 4u32) != 0u32
+            }
+            let init_hex = if n.kind == NODE_COLOR_AREA {
+                n.text.clone()
+            } else if n.kind == NODE_COLOR_SWATCH_PICKER {
+                let (h, _, _) = split_pair(n.text, 0u8)
+                move h
+            } else {
+                let (_, h, has_sep) = split_pair(n.text, 0u8)
+                if has_sep { move h } else { n.text.clone() }
+            }
+            let init_color = parse_picker_color(init_hex)
+            let palette: Vec<poraui.core.PickerColor> = []
+            if n.kind == NODE_COLOR_SWATCH_PICKER {
+                let (_, pal_raw, has_pal) = split_pair(n.text, 0u8)
+                if has_pal && !pal_raw.is_empty() {
+                    let parts = split_parts(pal_raw, 9u8)
+                    let j: u64 = 0u64
+                    while j < parts.len() {
+                        palette.push(parse_picker_color(parts[j]))
+                        j += 1u64
+                    }
+                }
+                if palette.is_empty() {
+                    palette.push(init_color)
+                }
+            }
+            if find_color_idx(m.dyn_colors, ckey) is .Some(col_idx) {
+                if n.kind == NODE_COLOR_SWATCH_PICKER {
+                    m.dyn_colors[col_idx].palette = move palette
+                }
+                if controlled {
+                    m.dyn_colors[col_idx].state.value = init_color
+                    m.dyn_colors[col_idx].state.draft = .None
+                    m.dyn_colors[col_idx].state.invalid = false
+                }
+            } else {
+                m.dyn_colors.push(DynColorSlot {
+                    slot_key: ckey,
+                    state: poraui.ColorPickerState { value: init_color },
+                    palette: move palette,
+                })
+            }
+        } else if is_date_state_kind(n.kind) {
+            let dkey = make_slot_key(n.kind, n.aux_b)
+            seen_dates.push(dkey)
+            let is_range = n.kind == NODE_RANGE_CALENDAR || n.kind == NODE_DATE_RANGE_PICKER
+            let controlled = (n.flags & 4u32) != 0u32
+            let body = if n.kind == NODE_DATE_PICKER || n.kind == NODE_DATE_RANGE_PICKER {
+                let (_, rest, has_sep) = split_pair(n.text, 0u8)
+                if has_sep { move rest } else { n.text.clone() }
+            } else {
+                n.text.clone()
+            }
+            let (s_raw, e_raw, has_end) = split_pair(body, 0u8)
+            let start_d = parse_date_or_default(s_raw)
+            let end_d = if has_end && !e_raw.is_empty() {
+                parse_date_or_default(e_raw)
+            } else {
+                poraui.core.add_days(start_d, 4) ?? start_d
+            }
+            if find_date_idx(m.dyn_dates, dkey) is .Some(d_idx) {
+                if controlled {
+                    let cur_seg = m.dyn_dates[d_idx].state.start.segment
+                    m.dyn_dates[d_idx].is_range = is_range
+                    if is_range {
+                        let span = poraui.core.DateRange.between(start_d, end_d)
+                        m.dyn_dates[d_idx].state.start = poraui.core.DateFieldState { value: span.start(), segment: cur_seg }
+                        m.dyn_dates[d_idx].state.end = .Some(poraui.core.DateFieldState { value: span.end(), segment: .Month })
+                        m.dyn_dates[d_idx].state.range = poraui.core.DateRangePickerState { value: .Some(span) }
+                        m.dyn_dates[d_idx].state.nav.focused = span.start()
+                    } else {
+                        m.dyn_dates[d_idx].state.start = poraui.core.DateFieldState { value: start_d, segment: cur_seg }
+                        m.dyn_dates[d_idx].state.range = poraui.core.DateRangePickerState {}
+                        m.dyn_dates[d_idx].state.nav.focused = start_d
+                    }
+                }
+            } else {
+                let st = if is_range {
+                    poraui.DatePickerState.between(poraui.core.DateRange.between(start_d, end_d))
+                } else {
+                    poraui.DatePickerState.single(start_d)
+                }
+                m.dyn_dates.push(DynDateSlot { slot_key: dkey, is_range, state: move st })
+            }
+        } else if n.kind == NODE_TIME_FIELD {
+            seen_times.push(n.aux_b)
+            let init_t = parse_time_or_default(n.text)
+            let seconds = (n.flags & 8u32) != 0u32
+            let controlled = (n.flags & 16u32) != 0u32
+            if find_time_idx(m.dyn_times, n.aux_b) is .Some(ti_idx) {
+                m.dyn_times[ti_idx].seconds = seconds
+                if controlled {
+                    let seg = m.dyn_times[ti_idx].state.segment
+                    m.dyn_times[ti_idx].state = poraui.core.TimeFieldState { value: init_t, segment: seg }
+                }
+            } else {
+                m.dyn_times.push(DynTimeSlot {
+                    action_id: n.aux_b,
+                    seconds,
+                    state: poraui.core.TimeFieldState { value: init_t, segment: .Hour },
+                })
+            }
+        } else if n.kind == NODE_TABLE {
+            seen_tables.push(n.aux_b)
+            let multi = (n.flags & 4u32) != 0u32
+            let controlled = (n.flags & 8u32) != 0u32
+            let mode: poraui.core.SelectionMode = if multi { .Multiple } else { .Single }
+            let columns: Vec<poraui.TableColumn> = []
+            let items: Vec<poraui.Item> = []
+            let selected_keys: Vec<str> = []
+            let sig = if multi { "M;" } else { "S;" }
+            let c = n.first_child
+            while c != 0u32 {
+                let cn = nodes[(c - 1u32).to_u64()]
+                if cn.kind == NODE_TABLE_COLUMN {
+                    let col_w: ui.Sizing = if cn.f0.is_finite() && cn.f0 > 0.0 && cn.f0 <= 16384.0 { .Fixed { pt: cn.f0 } } else { .Fill }
+                    let sortable = (cn.flags & 1u32) != 0u32
+                    let sbit = if sortable { "1" } else { "0" }
+                    sig = "${sig}C:${cn.text.len()}:${cn.text}:${sbit};"
+                    columns.push(poraui.TableColumn { title: cn.text.clone(), width: col_w, sortable })
+                } else if cn.kind == NODE_TABLE_ROW {
+                    let (row_key, cells_raw, has_cells) = split_pair(cn.text, 0u8)
+                    let parts: Vec<str> = if has_cells { split_parts(cells_raw, 9u8) } else { [row_key.clone()] }
+                    let lead = if !parts.is_empty() { parts[0u64].clone() } else { row_key.clone() }
+                    let extra: Vec<str> = []
+                    let k: u64 = 1u64
+                    while k < parts.len() {
+                        extra.push(parts[k].clone())
+                        k += 1u64
+                    }
+                    let sel = (cn.flags & 1u32) != 0u32
+                    let disabled = (cn.flags & 2u32) != 0u32
+                    let danger = (cn.flags & 4u32) != 0u32
+                    let status: Option<poraui.core.Color> = if cn.aux_a == 0xffu32 { .None } else { .Some(semantic_color_from_u32(cn.aux_a)) }
+                    if sel { selected_keys.push(row_key.clone()) }
+                    let non_sel_flags = cn.flags & 6u32
+                    sig = "${sig}R:${row_key.len()}:${row_key}:${cells_raw.len()}:${cells_raw}:${non_sel_flags}:${cn.aux_a};"
+                    items.push(poraui.Item {
+                        key: move row_key,
+                        label: move lead,
+                        cells: move extra,
+                        status,
+                        disabled,
+                        danger,
+                    })
+                }
+                c = cn.next_sibling
+            }
+            if columns.is_empty() {
+                columns.push(poraui.TableColumn { title: "Name" })
+            }
+            if find_table_idx(m.dyn_tables, n.aux_b) is .Some(tb_idx) {
+                m.dyn_tables[tb_idx].columns = move columns
+                if m.dyn_tables[tb_idx].signature != sig {
+                    m.dyn_tables[tb_idx].signature = sig
+                    m.dyn_tables[tb_idx].collection.mode = mode
+                    m.dyn_tables[tb_idx].collection.replace(move items)
+                    if controlled || !selected_keys.is_empty() {
+                        m.dyn_tables[tb_idx].collection.selected = poraui.core.SelectedKeys.from_keys(selected_keys.view_of(), mode)
+                    }
+                } else if controlled {
+                    m.dyn_tables[tb_idx].collection.selected = poraui.core.SelectedKeys.from_keys(selected_keys.view_of(), mode)
+                }
+            } else {
+                let col_model = poraui.Collection.new(move items, mode)
+                if !selected_keys.is_empty() {
+                    col_model.selected = poraui.core.SelectedKeys.from_keys(selected_keys.view_of(), mode)
+                }
+                m.dyn_tables.push(DynTableSlot {
+                    action_id: n.aux_b,
+                    signature: sig,
+                    columns: move columns,
+                    collection: move col_model,
+                })
+            }
         }
         i += 1u64
     }
@@ -802,6 +1132,34 @@ priv fn reconcile_tree_state(mut m: Model) {
         if vec_contains_u32(seen_sliders, slot.action_id) { kept_sliders.push(slot) }
     }
     m.dyn_sliders = move kept_sliders
+
+    let kept_colors: Vec<DynColorSlot> = []
+    let old_colors = move m.dyn_colors
+    for slot in move old_colors {
+        if vec_contains_u64(seen_colors, slot.slot_key) { kept_colors.push(move slot) }
+    }
+    m.dyn_colors = move kept_colors
+
+    let kept_dates: Vec<DynDateSlot> = []
+    let old_dates = move m.dyn_dates
+    for slot in move old_dates {
+        if vec_contains_u64(seen_dates, slot.slot_key) { kept_dates.push(move slot) }
+    }
+    m.dyn_dates = move kept_dates
+
+    let kept_times: Vec<DynTimeSlot> = []
+    let old_times = move m.dyn_times
+    for slot in move old_times {
+        if vec_contains_u32(seen_times, slot.action_id) { kept_times.push(slot) }
+    }
+    m.dyn_times = move kept_times
+
+    let kept_tables: Vec<DynTableSlot> = []
+    let old_tables = move m.dyn_tables
+    for slot in move old_tables {
+        if vec_contains_u32(seen_tables, slot.action_id) { kept_tables.push(move slot) }
+    }
+    m.dyn_tables = move kept_tables
 }
 
 priv fn draw_tree_children(s: Model, mut v: ui.View<Msg>, first_child: u32, depth: u32) {
@@ -1215,6 +1573,225 @@ priv fn draw_tree_node(s: Model, mut v: ui.View<Msg>, node_id: u32, depth: u32) 
                     color: col_opt
                 }
                 poraui.sparkline(mut v, "dyn-spark-${node_id}", n.text, s.dyn_charts[c_idx].data, t, spec)
+            }
+        }
+        37u32 => {
+            // NODE_COLOR_SWATCH
+            poraui.color_swatch(mut v, "dyn-csw-${node_id}", parse_picker_color(n.text), clamp_pos_f32(n.f0, 32.0), t)
+        }
+        38u32 => {
+            // NODE_COLOR_SWATCH_PICKER
+            let aid = n.aux_b
+            let ckey = make_slot_key(NODE_COLOR_SWATCH_PICKER, aid)
+            if find_color_idx(s.dyn_colors, ckey) is .Some(col_idx) {
+                poraui.color_swatch_picker(mut v, "dyn-cswp-${node_id}-${aid}", s.dyn_colors[col_idx].palette.view_of(), s.dyn_colors[col_idx].state.value, t) { move e =>
+                    .DynColor { node_id, node_kind: NODE_COLOR_SWATCH_PICKER, action_id: aid, event: move e }
+                }
+            }
+        }
+        39u32 => {
+            // NODE_COLOR_AREA
+            let aid = n.aux_b
+            let ckey = make_slot_key(NODE_COLOR_AREA, aid)
+            if find_color_idx(s.dyn_colors, ckey) is .Some(col_idx) {
+                let spec = poraui.ColorArea {
+                    width: clamp_pos_f32(n.f0, 224.0)
+                    height: clamp_pos_f32(n.f1, 160.0)
+                    disabled: (n.flags & 1u32) != 0u32
+                }
+                poraui.color_area(mut v, "dyn-carea-${node_id}-${aid}", s.dyn_colors[col_idx].state.value, t, spec) { value =>
+                    .DynColorVal { node_id, node_kind: NODE_COLOR_AREA, action_id: aid, value }
+                }
+            }
+        }
+        40u32 => {
+            // NODE_COLOR_SLIDER
+            let aid = n.aux_b
+            let ckey = make_slot_key(NODE_COLOR_SLIDER, aid)
+            if find_color_idx(s.dyn_colors, ckey) is .Some(col_idx) {
+                let (lbl, _, _) = split_pair(n.text, 0u8)
+                let spec = poraui.ColorSlider {
+                    channel: color_channel_from_u32(n.aux_a & 0xffu32)
+                    space: color_space_from_u32((n.aux_a >> 8u32) & 0xffu32)
+                    width: clamp_pos_f32(n.f0, 256.0)
+                    show_label: (n.flags & 2u32) != 0u32
+                    disabled: (n.flags & 1u32) != 0u32
+                }
+                poraui.color_slider(mut v, "dyn-csld-${node_id}-${aid}", lbl, s.dyn_colors[col_idx].state.value, t, spec) { value =>
+                    .DynColorVal { node_id, node_kind: NODE_COLOR_SLIDER, action_id: aid, value }
+                }
+            }
+        }
+        41u32 => {
+            // NODE_COLOR_FIELD
+            let aid = n.aux_b
+            let ckey = make_slot_key(NODE_COLOR_FIELD, aid)
+            if find_color_idx(s.dyn_colors, ckey) is .Some(col_idx) {
+                let (lbl, _, _) = split_pair(n.text, 0u8)
+                let spec = poraui.Input {
+                    width: sizing_from_spec(n.f0, true)
+                    size: control_size_from_u32(n.aux_a & 0xffu32)
+                    disabled: (n.flags & 1u32) != 0u32
+                    invalid: (n.flags & 2u32) != 0u32
+                }
+                poraui.color_field(mut v, "dyn-cfld-${node_id}-${aid}", lbl, s.dyn_colors[col_idx].state, t, spec) { move e =>
+                    .DynColor { node_id, node_kind: NODE_COLOR_FIELD, action_id: aid, event: move e }
+                }
+            }
+        }
+        42u32 => {
+            // NODE_COLOR_PICKER
+            let aid = n.aux_b
+            let ckey = make_slot_key(NODE_COLOR_PICKER, aid)
+            if find_color_idx(s.dyn_colors, ckey) is .Some(col_idx) {
+                let (lbl, _, _) = split_pair(n.text, 0u8)
+                let side = clamp_pos_f32(n.f0, 192.0)
+                let w = clamp_pos_f32(n.f1, 160.0)
+                let anchor: Option<ui.Rect> = if (n.flags & 1u32) != 0u32 {
+                    .Some(ui.Rect.new(clamp_nonneg_f32(n.f2), clamp_nonneg_f32(n.f3), w, 48.0))
+                } else { .None }
+                let spec = poraui.ColorPicker {
+                    anchor
+                    show_alpha: (n.flags & 2u32) != 0u32
+                    side
+                    field: poraui.Input {
+                        width: .Fixed { pt: w }
+                        size: control_size_from_u32(n.aux_a & 0xffu32)
+                        disabled: (n.flags & 4u32) != 0u32
+                    }
+                }
+                poraui.color_picker(mut v, "dyn-cpick-${node_id}-${aid}", lbl, s.dyn_colors[col_idx].state, t, spec) { move e =>
+                    .DynColor { node_id, node_kind: NODE_COLOR_PICKER, action_id: aid, event: move e }
+                }
+            }
+        }
+        43u32 => {
+            // NODE_CALENDAR
+            let aid = n.aux_b
+            let dkey = make_slot_key(NODE_CALENDAR, aid)
+            if find_date_idx(s.dyn_dates, dkey) is .Some(d_idx) {
+                let spec = poraui.Calendar {
+                    cell: clamp_pos_f32(n.f0, 32.0)
+                    disabled: (n.flags & 1u32) != 0u32
+                    fixed_weeks: (n.flags & 2u32) != 0u32
+                }
+                poraui.calendar(mut v, "dyn-cal-${node_id}-${aid}", s.dyn_dates[d_idx].state.nav, .Some(s.dyn_dates[d_idx].state.start.value), t, spec) { e =>
+                    .DynCalendar { node_id, node_kind: NODE_CALENDAR, action_id: aid, event: e }
+                }
+            }
+        }
+        44u32 => {
+            // NODE_RANGE_CALENDAR
+            let aid = n.aux_b
+            let dkey = make_slot_key(NODE_RANGE_CALENDAR, aid)
+            if find_date_idx(s.dyn_dates, dkey) is .Some(d_idx) {
+                let spec = poraui.Calendar {
+                    cell: clamp_pos_f32(n.f0, 32.0)
+                    disabled: (n.flags & 1u32) != 0u32
+                    fixed_weeks: (n.flags & 2u32) != 0u32
+                }
+                poraui.range_calendar(mut v, "dyn-rcal-${node_id}-${aid}", s.dyn_dates[d_idx].state.nav, s.dyn_dates[d_idx].state.range, t, spec) { e =>
+                    .DynCalendar { node_id, node_kind: NODE_RANGE_CALENDAR, action_id: aid, event: e }
+                }
+            }
+        }
+        45u32 => {
+            // NODE_DATE_FIELD
+            let aid = n.aux_b
+            let dkey = make_slot_key(NODE_DATE_FIELD, aid)
+            if find_date_idx(s.dyn_dates, dkey) is .Some(d_idx) {
+                let spec = poraui.Input {
+                    width: sizing_from_spec(n.f0, false)
+                    size: control_size_from_u32(n.aux_a & 0xffu32)
+                    disabled: (n.flags & 1u32) != 0u32
+                    invalid: (n.flags & 2u32) != 0u32
+                }
+                poraui.date_field(mut v, "dyn-dfld-${node_id}-${aid}", s.dyn_dates[d_idx].state.start, t, spec) { move e =>
+                    .DynDateSeg { node_id, node_kind: NODE_DATE_FIELD, action_id: aid, event: move e }
+                }
+            }
+        }
+        46u32 => {
+            // NODE_TIME_FIELD
+            let aid = n.aux_b
+            if find_time_idx(s.dyn_times, aid) is .Some(ti_idx) {
+                let display_mode = poraui.TimeField {
+                    twelve_hour: (n.flags & 4u32) != 0u32
+                    seconds: (n.flags & 8u32) != 0u32
+                }
+                let spec = poraui.Input {
+                    width: sizing_from_spec(n.f0, false)
+                    size: control_size_from_u32(n.aux_a & 0xffu32)
+                    disabled: (n.flags & 1u32) != 0u32
+                    invalid: (n.flags & 2u32) != 0u32
+                }
+                poraui.time_field(mut v, "dyn-tfld-${node_id}-${aid}", s.dyn_times[ti_idx].state, display_mode, t, spec) { move e =>
+                    .DynTimeSeg { node_id, action_id: aid, event: move e }
+                }
+            }
+        }
+        47u32 => {
+            // NODE_DATE_PICKER
+            let aid = n.aux_b
+            let dkey = make_slot_key(NODE_DATE_PICKER, aid)
+            if find_date_idx(s.dyn_dates, dkey) is .Some(d_idx) {
+                let (lbl, _, _) = split_pair(n.text, 0u8)
+                let w = clamp_pos_f32(n.f0, 220.0)
+                let cell = clamp_pos_f32(n.f1, 32.0)
+                let sz = control_size_from_u32(n.aux_a & 0xffu32)
+                let anchor: Option<ui.Rect> = if (n.flags & 1u32) != 0u32 {
+                    .Some(ui.Rect.new(clamp_nonneg_f32(n.f2), clamp_nonneg_f32(n.f3), w, 36.0))
+                } else { .None }
+                let spec = poraui.DatePicker {
+                    label: move lbl
+                    field: poraui.Input { width: .Fixed { pt: w }, size: sz, disabled: (n.flags & 2u32) != 0u32 }
+                    anchor
+                    calendar: poraui.Calendar { cell, disabled: (n.flags & 2u32) != 0u32 }
+                }
+                poraui.date_picker(mut v, "dyn-dpick-${node_id}-${aid}", s.dyn_dates[d_idx].state, t, spec) { move e =>
+                    .DynDate { node_id, node_kind: NODE_DATE_PICKER, action_id: aid, event: move e }
+                }
+            }
+        }
+        48u32 => {
+            // NODE_DATE_RANGE_PICKER
+            let aid = n.aux_b
+            let dkey = make_slot_key(NODE_DATE_RANGE_PICKER, aid)
+            if find_date_idx(s.dyn_dates, dkey) is .Some(d_idx) {
+                let (lbl, _, _) = split_pair(n.text, 0u8)
+                let w = clamp_pos_f32(n.f0, 280.0)
+                let cell = clamp_pos_f32(n.f1, 32.0)
+                let sz = control_size_from_u32(n.aux_a & 0xffu32)
+                let anchor: Option<ui.Rect> = if (n.flags & 1u32) != 0u32 {
+                    .Some(ui.Rect.new(clamp_nonneg_f32(n.f2), clamp_nonneg_f32(n.f3), w, 36.0))
+                } else { .None }
+                let spec = poraui.DatePicker {
+                    label: move lbl
+                    field: poraui.Input { width: .Fixed { pt: w }, size: sz, disabled: (n.flags & 2u32) != 0u32 }
+                    anchor
+                    calendar: poraui.Calendar { cell, disabled: (n.flags & 2u32) != 0u32 }
+                }
+                poraui.date_range_picker(mut v, "dyn-drpick-${node_id}-${aid}", s.dyn_dates[d_idx].state, t, spec) { move e =>
+                    .DynDate { node_id, node_kind: NODE_DATE_RANGE_PICKER, action_id: aid, event: move e }
+                }
+            }
+        }
+        49u32 => {
+            // NODE_TABLE
+            let aid = n.aux_b
+            if find_table_idx(s.dyn_tables, aid) is .Some(tb_idx) {
+                let raw_rows = if n.aux_a == 0u32 { 6u64 } else { n.aux_a.to_u64() }
+                let rows = std.num.min(64u64, std.num.max(1u64, raw_rows))
+                let spec = poraui.ListBox {
+                    width: sizing_from_spec(n.f0, true)
+                    row_height: clamp_pos_f32(n.f1, 40.0)
+                    rows
+                    checkmarks: (n.flags & 2u32) != 0u32
+                    disabled: (n.flags & 1u32) != 0u32
+                }
+                poraui.table(mut v, "dyn-tbl-${node_id}-${aid}", s.dyn_tables[tb_idx].collection, s.dyn_tables[tb_idx].columns.view_of(), t, spec) { e =>
+                    .DynTable { node_id, action_id: aid, event: e }
+                }
             }
         }
         _ => ()
