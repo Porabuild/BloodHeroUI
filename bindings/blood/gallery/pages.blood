@@ -1,9 +1,9 @@
 /// Resizable, vertically scrollable category pages.
 namespace gallery
 
-priv fn example(mut v: ui.View<Msg>, key: str, title: str, t: hero.theme.Theme, body: (mut ui.View<Msg>) -> ()) {
-    hero.card(mut v, key, t, hero.Card { gap: 16.0, padding: 18.0 }) { mut v =>
-        hero.card_title(mut v, title, t)
+priv fn example(mut v: ui.View<Msg>, key: str, title: str, t: poraui.theme.Theme, body: (mut ui.View<Msg>) -> ()) {
+    poraui.card(mut v, key, t, poraui.Card { gap: 16.0, padding: 18.0 }) { mut v =>
+        poraui.card_title(mut v, title, t)
         v.col("example", ui.Box { gap: 14.0, align: .Center }) { mut v => body(mut v) }
     }
 }
@@ -46,7 +46,7 @@ priv fn surfaces_page(s: Model, mut v: ui.View<Msg>) {
         }
         demo_separator(s, mut v)
     }
-    example(mut v, "lucide", "Lucide icons", t) { mut v => demo_hero_icon(s, mut v) }
+    example(mut v, "lucide", "Lucide icons", t) { mut v => demo_pora_icon(s, mut v) }
     example(mut v, "avatar", "People", t) { mut v => demo_avatar(s, mut v) }
     example(mut v, "alerts", "Alerts", t) { mut v => demo_alert(s, mut v) }
     example(mut v, "empty", "Empty state", t) { mut v => demo_empty_state(s, mut v) }
@@ -100,15 +100,15 @@ priv fn navigation_page(s: Model, mut v: ui.View<Msg>) {
         example(mut v, "tabs", "Tabs", s.theme) { mut v => demo_tabs(s, mut v) }
         example(mut v, "expand", "Accordion and disclosure", s.theme) { mut v =>
             v.col("accordion-section", stack(480.0, 8.0)) { mut v =>
-                hero.text(mut v, "label", "Accordion", s.theme, hero.Text { muted: true, size: s.theme.font_xs, face: ui.FACE_SEMIBOLD })
+                poraui.text(mut v, "label", "Accordion", s.theme, poraui.Text { muted: true, size: s.theme.font_xs, face: ui.FACE_SEMIBOLD })
                 demo_accordion(s, mut v)
             }
             v.col("group-section", stack(480.0, 8.0)) { mut v =>
-                hero.text(mut v, "label", "DisclosureGroup", s.theme, hero.Text { muted: true, size: s.theme.font_xs, face: ui.FACE_SEMIBOLD })
+                poraui.text(mut v, "label", "DisclosureGroup", s.theme, poraui.Text { muted: true, size: s.theme.font_xs, face: ui.FACE_SEMIBOLD })
                 demo_disclosure_group(s, mut v)
             }
             v.col("single-section", stack(420.0, 8.0)) { mut v =>
-                hero.text(mut v, "label", "Standalone Disclosure", s.theme, hero.Text { muted: true, size: s.theme.font_xs, face: ui.FACE_SEMIBOLD })
+                poraui.text(mut v, "label", "Standalone Disclosure", s.theme, poraui.Text { muted: true, size: s.theme.font_xs, face: ui.FACE_SEMIBOLD })
                 demo_disclosure(s, mut v)
             }
         }
@@ -161,10 +161,10 @@ priv fn overlays_page(s: Model, mut v: ui.View<Msg>) {
     let t = s.theme
     example(mut v, "panels", "Dialogs and drawers", t) { mut v =>
         v.row("actions", line(8.0)) { mut v =>
-            trigger(mut v, "modal", "Open Modal", .Modal, t, hero.Button {})
-            trigger(mut v, "alert", "Alert Dialog", .Alert, t, hero.Button { variant: .DangerSoft })
-            trigger(mut v, "drawer", "Open Drawer", .Drawer, t, hero.Button { variant: .Secondary })
-            trigger(mut v, "command", "Command Palette", .Palette, t, hero.Button { variant: .Outline })
+            trigger(mut v, "modal", "Open Modal", .Modal, t, poraui.Button {})
+            trigger(mut v, "alert", "Alert Dialog", .Alert, t, poraui.Button { variant: .DangerSoft })
+            trigger(mut v, "drawer", "Open Drawer", .Drawer, t, poraui.Button { variant: .Secondary })
+            trigger(mut v, "command", "Command Palette", .Palette, t, poraui.Button { variant: .Outline })
         }
         note(mut v, "note", "Use Tab to move through a panel and Escape to close it.", t)
     }
@@ -182,7 +182,7 @@ priv fn overlays_page(s: Model, mut v: ui.View<Msg>) {
             let last_rect = s.hover_rect
             for i in 0..4 {
                 let trigger = v.scope_id().child(ids[i]).child("action")
-                hero.button_with_target(mut v, ids[i], titles[i], t, hero.Button { icon: .Some(.ChevronDown), trailing: true, variant: .Secondary }, .ShowPicker { name: ids[i].clone(), trigger }) { mut v =>
+                poraui.button_with_target(mut v, ids[i], titles[i], t, poraui.Button { icon: .Some(.ChevronDown), trailing: true, variant: .Secondary }, .ShowPicker { name: ids[i].clone(), trigger }) { mut v =>
                     v.on_input { move e =>
                         if e.kind is .Move { .. } && last_rect != .Some(e.rect) { return .Send(.AnchorPicker(e.rect)) }
                         .Pass
@@ -201,13 +201,13 @@ priv fn charts_page(s: Model, mut v: ui.View<Msg>) {
     example(mut v, "volume", "Area chart", t) { mut v => demo_area_chart(s, mut v) }
     example(mut v, "magnitude", "Bar chart", t) { mut v => demo_bar_chart(s, mut v) }
     example(mut v, "parts", "Pie and donut charts", t) { mut v =>
-        chart_pair(mut v, "rounds", hero.available_width(mut v) >= 872.0, 32.0) { mut v =>
+        chart_pair(mut v, "rounds", poraui.available_width(mut v) >= 872.0, 32.0) { mut v =>
             demo_pie_chart(s, mut v)
             demo_donut_chart(s, mut v)
         }
     }
     example(mut v, "shapes", "Radar and radial charts", t) { mut v =>
-        chart_pair(mut v, "rounds", hero.available_width(mut v) >= 872.0, 32.0) { mut v =>
+        chart_pair(mut v, "rounds", poraui.available_width(mut v) >= 872.0, 32.0) { mut v =>
             demo_radar_chart(s, mut v)
             demo_radial_chart(s, mut v)
         }
@@ -231,15 +231,15 @@ priv fn interop_page(s: Model, mut v: ui.View<Msg>) {
     let t = s.theme
     example(mut v, "native", "One setting, two controls", t) { mut v =>
         v.col("shared", stack(420.0, 14.0)) { mut v =>
-            hero.switch(mut v, "hero", "BloodHeroUI notifications", s.flags[0], t, hero.Choice {}, .Flag(0))
-            ui.kit.switch(mut v, "native", "Native ui.kit notifications", s.flags[0], Msg.Flag(0), hero.kit(t))
-            hero.separator(mut v, "divider", .Horizontal, t)
-            hero.code(mut v, "sample", "hero.kit(theme)", t)
-            hero.text(mut v, "explain", "The page palette also projects to ui.tokens and an optional ui.terminal adapter.", t, hero.Text { width: .Fill, muted: true })
+            poraui.switch(mut v, "hero", "PoraUI notifications", s.flags[0], t, poraui.Choice {}, .Flag(0))
+            ui.kit.switch(mut v, "native", "Native ui.kit notifications", s.flags[0], Msg.Flag(0), poraui.kit(t))
+            poraui.separator(mut v, "divider", .Horizontal, t)
+            poraui.code(mut v, "sample", "poraui.kit(theme)", t)
+            poraui.text(mut v, "explain", "The page palette also projects to ui.tokens and an optional ui.terminal adapter.", t, poraui.Text { width: .Fill, muted: true })
         }
     }
     example(mut v, "theme", "Shared appearance", t) { mut v =>
-        hero.button(mut v, "toggle", "Switch appearance", t, hero.Button { icon: .Some(.SunMoon) }, .Theme)
+        poraui.button(mut v, "toggle", "Switch appearance", t, poraui.Button { icon: .Some(.SunMoon) }, .Theme)
         skin_picker(s, mut v)
     }
 }

@@ -3,8 +3,8 @@ namespace gallery
 
 priv fn dialog_actions(s: Model, mut v: ui.View<Msg>, submit: str) {
     v.row("buttons", ui.Box { gap: 8.0, justify: .End }) { mut v =>
-        hero.button(mut v, "cancel", "Cancel", s.theme, hero.Button { variant: .Tertiary }, .Close)
-        hero.button(mut v, "confirm", submit, s.theme, button_spec(s), .Confirm)
+        poraui.button(mut v, "cancel", "Cancel", s.theme, poraui.Button { variant: .Tertiary }, .Close)
+        poraui.button(mut v, "confirm", submit, s.theme, button_spec(s), .Confirm)
     }
 }
 
@@ -25,60 +25,60 @@ priv fn draw_layer(s: Model, mut v: ui.View<Msg>) {
     let x = v.width() * 0.5
     let y = v.height() * 0.5
     let anchor = s.hover_rect ?? if s.mode == .Shell { shell_anchor(s.popup, v.width(), v.height()) } else { ui.Rect.new(x - 60.0, y - 18.0, 120.0, 36.0) }
-    let backdrop: hero.Backdrop = if s.mode == .Shell { .Blur } else { .Opaque }
+    let backdrop: poraui.Backdrop = if s.mode == .Shell { .Blur } else { .Opaque }
     match s.popup {
         .None => ()
         .Modal => {
             let tile = is_tile(s)
-            let panel = hero.Panel { width: 448.0, padding: 24.0, gap: 16.0, backdrop, header_icon: if tile { .Some(.Mail) } else { .None } }
-            hero.modal(mut v, "dialog", if tile { "" } else { "Edit workspace settings" }, t, panel, .Close) { mut v =>
+            let panel = poraui.Panel { width: 448.0, padding: 24.0, gap: 16.0, backdrop, header_icon: if tile { .Some(.Mail) } else { .None } }
+            poraui.modal(mut v, "dialog", if tile { "" } else { "Edit workspace settings" }, t, panel, .Close) { mut v =>
                 if tile {
-                    hero.card_title(mut v, "Create account", t)
-                    hero.text(mut v, "intro", "Sign up to get started with BloodHeroUI.", t, hero.Text { muted: true, width: .Fill })
+                    poraui.card_title(mut v, "Create account", t)
+                    poraui.text(mut v, "intro", "Sign up to get started with PoraUI.", t, poraui.Text { muted: true, width: .Fill })
                 } else {
-                    hero.text(mut v, "intro", "Choose a name for your workspace. Press Escape or click outside to cancel.", t, hero.Text { muted: true, width: .Fill })
-                    hero.field(mut v, "workspace", "Workspace name", false, t) { mut v =>
-                        hero.input(mut v, "name", "Workspace name", s.modal_name, t, hero.Input { secondary: true }) { move value => .ModalName(move value) }
+                    poraui.text(mut v, "intro", "Choose a name for your workspace. Press Escape or click outside to cancel.", t, poraui.Text { muted: true, width: .Fill })
+                    poraui.field(mut v, "workspace", "Workspace name", false, t) { mut v =>
+                        poraui.input(mut v, "name", "Workspace name", s.modal_name, t, poraui.Input { secondary: true }) { move value => .ModalName(move value) }
                     }
                 }
                 dialog_actions(s, mut v, if tile { "Sign up" } else { "Save changes" })
             }
         }
         .Alert => {
-            let alert = hero.AlertDialog { backdrop, title: "Delete this project?", detail: "This removes the project and every deployment. This action cannot be undone." }
-            hero.alert_dialog(mut v, "dialog", t, alert, .Close, .Confirm)
+            let alert = poraui.AlertDialog { backdrop, title: "Delete this project?", detail: "This removes the project and every deployment. This action cannot be undone." }
+            poraui.alert_dialog(mut v, "dialog", t, alert, .Close, .Confirm)
         }
         .Drawer => {
-            hero.drawer(mut v, "dialog", "Settings", s.side, t, hero.Panel { width: 384.0, backdrop }, .Close) { mut v =>
-                hero.text(mut v, "intro", if is_tile(s) { "Panel content goes here." } else { "Workspace preferences" }, t, hero.Text { muted: true })
-                if !is_tile(s) { hero.switch(mut v, "switch", "Notifications", s.flags[0], t, hero.Choice {}, .Flag(0)) }
+            poraui.drawer(mut v, "dialog", "Settings", s.side, t, poraui.Panel { width: 384.0, backdrop }, .Close) { mut v =>
+                poraui.text(mut v, "intro", if is_tile(s) { "Panel content goes here." } else { "Workspace preferences" }, t, poraui.Text { muted: true })
+                if !is_tile(s) { poraui.switch(mut v, "switch", "Notifications", s.flags[0], t, poraui.Choice {}, .Flag(0)) }
                 v.spacer("space", .Hug, .Fill)
-                v.row("footer", ui.Box { justify: .End }) { mut v => hero.button(mut v, "done", "Done", t, hero.Button {}, .Close) }
+                v.row("footer", ui.Box { justify: .End }) { mut v => poraui.button(mut v, "done", "Done", t, poraui.Button {}, .Close) }
             }
         }
         .Popover => {
-            let spec = hero.Popover { anchor, placement: .Bottom, width: 270.0, height: 120.0 }
-            hero.popover(mut v, "popover", t, spec, .Close) { mut v =>
-                hero.card_title(mut v, "Quick note", t)
-                hero.card_description(mut v, "Popovers are anchored to their trigger.", t)
+            let spec = poraui.Popover { anchor, placement: .Bottom, width: 270.0, height: 120.0 }
+            poraui.popover(mut v, "popover", t, spec, .Close) { mut v =>
+                poraui.card_title(mut v, "Quick note", t)
+                poraui.card_description(mut v, "Popovers are anchored to their trigger.", t)
             }
         }
         .Hover => {
-            let spec = hero.Popover { anchor, placement: .Bottom, width: 280.0, height: 100.0 }
-            hero.hover_card_controlled(mut v, "hover-card", s.hover_card, t, spec, { e => .HoverCard { event: e } }) { mut v =>
+            let spec = poraui.Popover { anchor, placement: .Bottom, width: 280.0, height: 100.0 }
+            poraui.hover_card_controlled(mut v, "hover-card", s.hover_card, t, spec, { e => .HoverCard { event: e } }) { mut v =>
                 v.row("identity", line(10.0)) { mut v =>
-                    hero.avatar(mut v, "avatar", "Ada Lovelace", t, hero.Avatar { color: .Accent })
+                    poraui.avatar(mut v, "avatar", "Ada Lovelace", t, poraui.Avatar { color: .Accent })
                     v.col("info", ui.Box { gap: 4.0 }) { mut v =>
-                        hero.card_title(mut v, "Ada Lovelace", t)
+                        poraui.card_title(mut v, "Ada Lovelace", t)
                         note(mut v, "name", "Analytical Engine · @ada", t)
                     }
                 }
             }
         }
-        .Tooltip => hero.tooltip(mut v, "tooltip", "Press ⌘K anywhere to search", t, hero.Popover { anchor, placement: .Top }, .Close)
+        .Tooltip => poraui.tooltip(mut v, "tooltip", "Press ⌘K anywhere to search", t, poraui.Popover { anchor, placement: .Top }, .Close)
         .Palette => {
-            let opts = hero.Picker { backdrop, width: if is_tile(s) { 460.0 } else { 560.0 }, rows: if is_tile(s) { 4 } else if focused(s) { 6 } else { 13 }, row_height: if is_tile(s) { 43.0 } else { 40.0 } }
-            hero.command_palette(mut v, "commands", s.command, t, opts) { move event => .Command(move event) }
+            let opts = poraui.Picker { backdrop, width: if is_tile(s) { 460.0 } else { 560.0 }, rows: if is_tile(s) { 4 } else if focused(s) { 6 } else { 13 }, row_height: if is_tile(s) { 43.0 } else { 40.0 } }
+            poraui.command_palette(mut v, "commands", s.command, t, opts) { move event => .Command(move event) }
         }
         .Menu => {
             match s.part {
@@ -89,5 +89,5 @@ priv fn draw_layer(s: Model, mut v: ui.View<Msg>) {
             }
         }
     }
-    hero.toast_region(mut v, "toasts", s.notices.view_of(), t) { key => .Dismiss(key.clone()) }
+    poraui.toast_region(mut v, "toasts", s.notices.view_of(), t) { key => .Dismiss(key.clone()) }
 }

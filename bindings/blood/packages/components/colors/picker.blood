@@ -1,15 +1,15 @@
 /// Color sample, editable hex field and complete picker panel.
-namespace hero
+namespace poraui
 
 /// Emit a named, circular swatch with a subtle outline on pale surfaces.
-pub fn color_swatch<Msg>(mut v: ui.View<Msg>, key: str, p: hero.core.PickerColor, size: f32, t: hero.theme.Theme) {
+pub fn color_swatch<Msg>(mut v: ui.View<Msg>, key: str, p: poraui.core.PickerColor, size: f32, t: poraui.theme.Theme) {
     let paint = p.linear()
-    let edge = hero.core.soft_mix(t.foreground, 0.12)
+    let edge = poraui.core.soft_mix(t.foreground, 0.12)
     let focus_id = v.scope_id().child(key)
     if paint.a < 1.0 {
         let inset: f32 = 0.5
         let inner = std.f32.max(1.0, size - inset * 2.0)
-        let clip_style = ui.Style { bg: .Some(ink(hero.core.rgba32(0xf7f7f7ff))), corners: .Capsule, clip_children: true }
+        let clip_style = ui.Style { bg: .Some(ink(poraui.core.rgba32(0xf7f7f7ff))), corners: .Capsule, clip_children: true }
         let rim_style = ui.Style { corners: .Capsule, border: .Some(opaque_over(edge, t.surface)), border_w: 1.0, focus_for: focus_id }
         v.stack(key, square(size, ui.StyleId.none())) { mut v =>
             v.col("frame", ui.Box { h: .Fill, pad: ui.Insets.all(inset) }) { mut v =>
@@ -44,8 +44,8 @@ priv fn swatch_index(i: u64, n: u64, columns: u64, key: ui.KeyIn, rtl: bool) -> 
 
 /// A responsive swatch grid with roving focus, a moving ring and an accessible color value.
 pub fn color_swatch_picker<Msg: std.Storable>(
-    mut v: ui.View<Msg>, key: str, palette: [hero.core.PickerColor], selected: hero.core.PickerColor,
-    t: hero.theme.Theme, send: (move ColorEvent) -> Msg
+    mut v: ui.View<Msg>, key: str, palette: [poraui.core.PickerColor], selected: poraui.core.PickerColor,
+    t: poraui.theme.Theme, send: (move ColorEvent) -> Msg
 ) {
     if palette.is_empty() { return }
     let current = selected.linear().packed()
@@ -74,7 +74,7 @@ pub fn color_swatch_picker<Msg: std.Storable>(
                     color_swatch(mut v, "color", p, if active { 32.0 * 0.77 } else { 32.0 }, t)
                 }
                 if active {
-                    let opaque = hero.core.with_alpha(paint, 1.0)
+                    let opaque = poraui.core.with_alpha(paint, 1.0)
                     let ring = ui.Style {
                         corners: .Circle, border: .Some(ink(opaque)), border_w: 2.0
                         shadow_blur: drop.blur, shadow_dy: drop.y, shadow_alpha: drop.opacity
@@ -85,9 +85,9 @@ pub fn color_swatch_picker<Msg: std.Storable>(
                     v.decorative()
                     v.row("check", ui.Box { h: .Fill, align: .Center, justify: .Center }) { mut v =>
                         v.decorative()
-                        let shown = if paint.a < 1.0 { hero.core.mix(hero.core.rgba32(0xf3f3f3ff), opaque, paint.a) } else { paint }
-                        let fg = if srgb_light(shown) { hero.core.RgbaColor {} } else { hero.core.rgba32(0xffffffff) }
-                        hero_icon(mut v, "mark", .Check, 14.0, fg, "")
+                        let shown = if paint.a < 1.0 { poraui.core.mix(poraui.core.rgba32(0xf3f3f3ff), opaque, paint.a) } else { paint }
+                        let fg = if srgb_light(shown) { poraui.core.RgbaColor {} } else { poraui.core.rgba32(0xffffffff) }
+                        pora_icon(mut v, "mark", .Check, 14.0, fg, "")
                     }
                 }
             }
@@ -118,15 +118,15 @@ pub enum ColorEvent {
     /// Restore the previous valid spelling.
     Cancel
     /// Choose a particular swatch, moving keyboard focus only when initiated from the keyboard.
-    Choose { value: hero.core.PickerColor, target: ui.Id, from_key: bool = false }
+    Choose { value: poraui.core.PickerColor, target: ui.Id, from_key: bool = false }
     /// Change the color directly.
-    Set { value: hero.core.PickerColor }
+    Set { value: poraui.core.PickerColor }
 }
 
 /// Color editor draft and overlay state. Partial strings never replace the last valid swatch.
 pub struct ColorPickerState {
     /// Current valid color.
-    pub value: hero.core.PickerColor
+    pub value: poraui.core.PickerColor
     /// User-entered spelling before normalization, absent by default.
     pub draft: Option<str> = .None
     /// Incomplete or invalid draft. Default false.
@@ -155,7 +155,7 @@ pub fn ColorPickerState.apply<Msg>(mut state: ColorPickerState, event: ColorEven
         }
         .Edit(raw) => {
             state.draft = .Some(raw.clone())
-            if hero.core.parse_color_input(state.value, .None, .Rgb, raw) is .Some(next) {
+            if poraui.core.parse_color_input(state.value, .None, .Rgb, raw) is .Some(next) {
                 state.value = next
                 state.invalid = false
             } else { state.invalid = true }
@@ -175,7 +175,7 @@ pub fn ColorPickerState.apply<Msg>(mut state: ColorPickerState, event: ColorEven
 }
 
 /// Color input with a live sample and Enter/Escape draft management.
-pub fn color_field<Msg: std.Storable>(mut v: ui.View<Msg>, key: str, name: str, s: ColorPickerState, t: hero.theme.Theme, spec: Input, send: (move ColorEvent) -> Msg) {
+pub fn color_field<Msg: std.Storable>(mut v: ui.View<Msg>, key: str, name: str, s: ColorPickerState, t: poraui.theme.Theme, spec: Input, send: (move ColorEvent) -> Msg) {
     let config = Input { invalid: s.invalid || spec.invalid, ..spec }
     let display = if s.draft is .Some(raw) { raw.clone() } else { s.value.to_hex() }
     let style = ui.Style { pad: ui.Insets { left: 36.0, right: 12.0 }, ..input_style(t, config) }
@@ -201,7 +201,7 @@ pub struct ColorPicker {
     /// Trigger rectangle in a viewport-sized stack. With no anchor the panel opens inline.
     pub anchor: Option<ui.Rect> = .None
     /// First choice for the panel position, default BottomStart.
-    pub placement: hero.core.Placement = .BottomStart
+    pub placement: poraui.core.Placement = .BottomStart
     /// Include the opacity editor, enabled by default.
     pub show_alpha: bool = true
     /// Requested plane size, default 224 points.
@@ -211,7 +211,7 @@ pub struct ColorPicker {
 }
 
 priv fn color_trigger<Msg>(
-    mut v: ui.View<Msg>, label: str, s: ColorPickerState, t: hero.theme.Theme, spec: Input, first: ui.Id,
+    mut v: ui.View<Msg>, label: str, s: ColorPickerState, t: poraui.theme.Theme, spec: Input, first: ui.Id,
     send: (move ColorEvent) -> Msg
 ) {
     let trigger = v.scope_id().child("trigger")
@@ -252,7 +252,7 @@ priv fn color_trigger<Msg>(
 
 /// Choose a color using saturation, brightness, hue, optional opacity and a live hex field.
 pub fn color_picker<Msg: std.Clone + std.Storable>(
-    mut v: ui.View<Msg>, key: str, label: str, s: ColorPickerState, t: hero.theme.Theme, spec: ColorPicker,
+    mut v: ui.View<Msg>, key: str, label: str, s: ColorPickerState, t: poraui.theme.Theme, spec: ColorPicker,
     send: (move ColorEvent) -> Msg
 ) {
     let open = s.overlay.open && !spec.field.disabled

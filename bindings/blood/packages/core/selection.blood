@@ -1,5 +1,5 @@
 /// Stable selection and ordered, field-specific validation.
-namespace hero.core
+namespace poraui.core
 
 /// Activation behavior in multiple-selection mode.
 @derive(Copy, Eq, Show)

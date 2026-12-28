@@ -1,5 +1,5 @@
 /// Deterministic English number formatting shared by inputs, meters and tables.
-namespace hero.core
+namespace poraui.core
 
 /// Numeric interpretation and suffix.
 @derive(Copy, Eq)

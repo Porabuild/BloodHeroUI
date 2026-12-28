@@ -1,4 +1,4 @@
-/// Curated interactive HeroUI-matched examples for display components (13 components, 47 examples).
+/// Curated interactive PoraUI-matched examples for display components (13 components, 47 examples).
 namespace gallery
 
 priv fn exd_stack(width: f32, gap: f32) -> ui.Box { ui.Box { w: .Fixed(width), gap } }
@@ -7,8 +7,8 @@ priv fn exd_row(gap: f32) -> ui.Box { ui.Box { w: .Hug, gap, align: .Center } }
 
 priv fn exd_col(gap: f32) -> ui.Box { ui.Box { w: .Hug, gap, align: .Center, justify: .Center } }
 
-priv fn exd_muted(mut v: ui.View<Msg>, key: str, msg: str, t: hero.theme.Theme) {
-    hero.text(mut v, key, msg, t, hero.Text { muted: true, size: 12.0 })
+priv fn exd_muted(mut v: ui.View<Msg>, key: str, msg: str, t: poraui.theme.Theme) {
+    poraui.text(mut v, key, msg, t, poraui.Text { muted: true, size: 12.0 })
 }
 
 priv fn exd_feedback(s: Model, mut v: ui.View<Msg>) {
@@ -22,10 +22,10 @@ priv fn exd_feedback(s: Model, mut v: ui.View<Msg>) {
 priv fn exd_volume_controls(s: Model, mut v: ui.View<Msg>) {
     let t = s.theme
     v.row("controls", exd_row(8.0)) { mut v =>
-        let spec = hero.Button { variant: .Secondary, size: .Sm }
-        hero.button(mut v, "down", "−10%", t, spec, .Value(s.volume - 10.0))
-        hero.button(mut v, "up", "+10%", t, spec, .Value(s.volume + 10.0))
-        hero.button(mut v, "reset", "Reset 60%", t, hero.Button { variant: .Ghost, size: .Sm }, .Value(60.0))
+        let spec = poraui.Button { variant: .Secondary, size: .Sm }
+        poraui.button(mut v, "down", "−10%", t, spec, .Value(s.volume - 10.0))
+        poraui.button(mut v, "up", "+10%", t, spec, .Value(s.volume + 10.0))
+        poraui.button(mut v, "reset", "Reset 60%", t, poraui.Button { variant: .Ghost, size: .Sm }, .Value(60.0))
     }
 }
 
@@ -33,7 +33,7 @@ priv fn exd_volume_controls(s: Model, mut v: ui.View<Msg>) {
 
 priv fn ex_alert_statuses(s: Model, mut v: ui.View<Msg>) {
     let t = s.theme
-    let roles = [hero.core.Color.Default, .Accent, .Success, .Warning, .Danger]
+    let roles = [poraui.core.Color.Default, .Accent, .Success, .Warning, .Danger]
     let titles: [str; 5] = [
         "New features available",
         "Update available",
@@ -55,7 +55,7 @@ priv fn ex_alert_statuses(s: Model, mut v: ui.View<Msg>) {
                     let i = r * 2 + c
                     if i < 5 {
                         v.col_ix(c, exd_stack(310.0, 0.0)) { mut v =>
-                            hero.alert(mut v, "alert", t, hero.Alert { title: titles[i].clone(), description: bodies[i].clone(), color: roles[i] }, .None)
+                            poraui.alert(mut v, "alert", t, poraui.Alert { title: titles[i].clone(), description: bodies[i].clone(), color: roles[i] }, .None)
                         }
                     }
                 }
@@ -68,23 +68,23 @@ priv fn ex_alert_with_action(s: Model, mut v: ui.View<Msg>) {
     let t = s.theme
     v.col("alerts", exd_stack(480.0, 12.0)) { mut v =>
         v.col("update", exd_stack(480.0, 6.0)) { mut v =>
-            hero.alert(mut v, "alert", t, hero.Alert {
+            poraui.alert(mut v, "alert", t, poraui.Alert {
                 title: "Update available"
                 description: "A new version of the workspace is ready. Refresh to apply updates."
                 color: .Accent
             }, .None)
             v.row("actions", ui.Box { justify: .End, gap: 8.0 }) { mut v =>
-                hero.button(mut v, "refresh", "Refresh", t, hero.Button { size: .Sm }, .Click("Refresh"))
+                poraui.button(mut v, "refresh", "Refresh", t, poraui.Button { size: .Sm }, .Click("Refresh"))
             }
         }
         v.col("error", exd_stack(480.0, 6.0)) { mut v =>
-            hero.alert(mut v, "alert", t, hero.Alert {
+            poraui.alert(mut v, "alert", t, poraui.Alert {
                 title: "Sync paused"
                 description: "Unable to reach the remote catalog service."
                 color: .Danger
             }, .None)
             v.row("actions", ui.Box { justify: .End, gap: 8.0 }) { mut v =>
-                hero.button(mut v, "retry", "Retry", t, hero.Button { size: .Sm, variant: .Danger }, .Click("Retry"))
+                poraui.button(mut v, "retry", "Retry", t, poraui.Button { size: .Sm, variant: .Danger }, .Click("Retry"))
             }
         }
         exd_feedback(s, mut v)
@@ -95,30 +95,30 @@ priv fn ex_alert_dismissible(s: Model, mut v: ui.View<Msg>) {
     let t = s.theme
     v.col("dismissible", exd_stack(460.0, 12.0)) { mut v =>
         if !s.flags[16] {
-            hero.alert(mut v, "info", t, hero.Alert {
+            poraui.alert(mut v, "info", t, poraui.Alert {
                 title: "Default Alert"
                 description: "Use the close button to dismiss this notice."
             }, .Some(.Flag(16)))
         } else {
-            hero.button(mut v, "restore-info", "Restore default alert", t, hero.Button { variant: .Secondary, size: .Sm }, .Flag(16))
+            poraui.button(mut v, "restore-info", "Restore default alert", t, poraui.Button { variant: .Secondary, size: .Sm }, .Flag(16))
         }
         if !s.flags[17] {
-            hero.alert(mut v, "success", t, hero.Alert {
+            poraui.alert(mut v, "success", t, poraui.Alert {
                 title: "Profile updated"
                 description: "Your changes are live across every device."
                 color: .Success
             }, .Some(.Flag(17)))
         } else {
-            hero.button(mut v, "restore-success", "Restore success alert", t, hero.Button { variant: .Secondary, size: .Sm }, .Flag(17))
+            poraui.button(mut v, "restore-success", "Restore success alert", t, poraui.Button { variant: .Secondary, size: .Sm }, .Flag(17))
         }
         if !s.flags[18] {
-            hero.alert(mut v, "warning", t, hero.Alert {
+            poraui.alert(mut v, "warning", t, poraui.Alert {
                 title: "Review contrast settings"
                 description: "Secondary text falls slightly below AA on custom presets."
                 color: .Warning
             }, .Some(.Flag(18)))
         } else {
-            hero.button(mut v, "restore-warning", "Restore warning alert", t, hero.Button { variant: .Secondary, size: .Sm }, .Flag(18))
+            poraui.button(mut v, "restore-warning", "Restore warning alert", t, poraui.Button { variant: .Secondary, size: .Sm }, .Flag(18))
         }
     }
 }
@@ -126,14 +126,14 @@ priv fn ex_alert_dismissible(s: Model, mut v: ui.View<Msg>) {
 priv fn ex_alert_with_list(s: Model, mut v: ui.View<Msg>) {
     let t = s.theme
     v.col("error", exd_stack(480.0, 10.0)) { mut v =>
-        hero.alert(mut v, "alert", t, hero.Alert {
+        poraui.alert(mut v, "alert", t, poraui.Alert {
             title: "Unable to connect to server"
             description: "Please try the following:\n• Check your internet connection\n• Refresh the page\n• Clear your local cache"
             color: .Danger
         }, .None)
         v.row("actions", ui.Box { justify: .End, gap: 8.0 }) { mut v =>
-            hero.button(mut v, "support", "Diagnostics", t, hero.Button { size: .Sm, variant: .Secondary }, .Click("Diagnostics"))
-            hero.button(mut v, "retry", "Retry", t, hero.Button { size: .Sm, variant: .Danger }, .Click("Retry"))
+            poraui.button(mut v, "support", "Diagnostics", t, poraui.Button { size: .Sm, variant: .Secondary }, .Click("Diagnostics"))
+            poraui.button(mut v, "retry", "Retry", t, poraui.Button { size: .Sm, variant: .Danger }, .Click("Retry"))
         }
         exd_feedback(s, mut v)
     }
@@ -148,7 +148,7 @@ priv fn ex_avatar_sizes(s: Model, mut v: ui.View<Msg>) {
     v.row("sizes", exd_row(20.0)) { mut v =>
         for i in 0..4 {
             v.col_ix(i, exd_col(8.0)) { mut v =>
-                hero.avatar(mut v, "avatar", s.names[i], t, hero.Avatar { size: sizes[i], color: .Accent })
+                poraui.avatar(mut v, "avatar", s.names[i], t, poraui.Avatar { size: sizes[i], color: .Accent })
                 exd_muted(mut v, "label", labels[i], t)
             }
         }
@@ -157,11 +157,11 @@ priv fn ex_avatar_sizes(s: Model, mut v: ui.View<Msg>) {
 
 priv fn ex_avatar_colors(s: Model, mut v: ui.View<Msg>) {
     let t = s.theme
-    let roles = [hero.core.Color.Default, .Accent, .Success, .Warning, .Danger]
+    let roles = [poraui.core.Color.Default, .Accent, .Success, .Warning, .Danger]
     v.row("colors", exd_row(18.0)) { mut v =>
         for i in 0..5 {
             v.col_ix(i, exd_col(8.0)) { mut v =>
-                hero.avatar(mut v, "avatar", s.names[i], t, hero.Avatar { size: 44.0, color: roles[i] })
+                poraui.avatar(mut v, "avatar", s.names[i], t, poraui.Avatar { size: 44.0, color: roles[i] })
                 exd_muted(mut v, "label", roles[i].name(), t)
             }
         }
@@ -170,18 +170,18 @@ priv fn ex_avatar_colors(s: Model, mut v: ui.View<Msg>) {
 
 priv fn ex_avatar_variants(s: Model, mut v: ui.View<Msg>) {
     let t = s.theme
-    let roles = [hero.core.Color.Default, .Accent, .Success, .Warning, .Danger]
+    let roles = [poraui.core.Color.Default, .Accent, .Success, .Warning, .Danger]
     v.col("variants", exd_col(16.0)) { mut v =>
         v.row("solid", exd_row(14.0)) { mut v =>
-            hero.text(mut v, "label", "Solid", t, hero.Text { width: .Fixed(56.0), muted: true })
+            poraui.text(mut v, "label", "Solid", t, poraui.Text { width: .Fixed(56.0), muted: true })
             for i in 0..5 {
-                hero.avatar(mut v, "a-$i", s.names[i], t, hero.Avatar { size: 40.0, color: roles[i], soft: false })
+                poraui.avatar(mut v, "a-$i", s.names[i], t, poraui.Avatar { size: 40.0, color: roles[i], soft: false })
             }
         }
         v.row("soft", exd_row(14.0)) { mut v =>
-            hero.text(mut v, "label", "Soft", t, hero.Text { width: .Fixed(56.0), muted: true })
+            poraui.text(mut v, "label", "Soft", t, poraui.Text { width: .Fixed(56.0), muted: true })
             for i in 0..5 {
-                hero.avatar(mut v, "b-$i", s.names[i], t, hero.Avatar { size: 40.0, color: roles[i], soft: true })
+                poraui.avatar(mut v, "b-$i", s.names[i], t, poraui.Avatar { size: 40.0, color: roles[i], soft: true })
             }
         }
     }
@@ -191,19 +191,19 @@ priv fn ex_avatar_fallbacks(s: Model, mut v: ui.View<Msg>) {
     let t = s.theme
     v.row("fallbacks", exd_row(24.0)) { mut v =>
         v.col("pair", exd_col(8.0)) { mut v =>
-            hero.avatar(mut v, "avatar", "Jane Doe", t, hero.Avatar { size: 44.0, color: .Accent })
+            poraui.avatar(mut v, "avatar", "Jane Doe", t, poraui.Avatar { size: 44.0, color: .Accent })
             exd_muted(mut v, "label", "Two initials", t)
         }
         v.col("single", exd_col(8.0)) { mut v =>
-            hero.avatar(mut v, "avatar", "Ada", t, hero.Avatar { size: 44.0, color: .Success, soft: true })
+            poraui.avatar(mut v, "avatar", "Ada", t, poraui.Avatar { size: 44.0, color: .Success, soft: true })
             exd_muted(mut v, "label", "Single name", t)
         }
         v.col("icon", exd_col(8.0)) { mut v =>
-            hero.avatar(mut v, "avatar", "", t, hero.Avatar { size: 44.0, color: .Default })
+            poraui.avatar(mut v, "avatar", "", t, poraui.Avatar { size: 44.0, color: .Default })
             exd_muted(mut v, "label", "User icon", t)
         }
         v.col("plus", exd_col(8.0)) { mut v =>
-            hero.avatar(mut v, "avatar", "+12", t, hero.Avatar { size: 44.0, color: .Warning, soft: true })
+            poraui.avatar(mut v, "avatar", "+12", t, poraui.Avatar { size: 44.0, color: .Warning, soft: true })
             exd_muted(mut v, "label", "Overflow count", t)
         }
     }
@@ -213,12 +213,12 @@ priv fn ex_avatar_group(s: Model, mut v: ui.View<Msg>) {
     let t = s.theme
     v.col("groups", exd_col(18.0)) { mut v =>
         v.col("default", exd_col(8.0)) { mut v =>
-            hero.avatar_group(mut v, "group", s.names.view_of(), 4, t, 40.0)
+            poraui.avatar_group(mut v, "group", s.names.view_of(), 4, t, 40.0)
             exd_muted(mut v, "caption", "4 visible of ${s.names.len()} collaborators", t)
         }
         v.row("sizes", exd_row(24.0)) { mut v =>
-            hero.avatar_group(mut v, "sm", s.names.view_of(), 3, t, 32.0)
-            hero.avatar_group(mut v, "lg", s.names.view_of(), 5, t, 48.0)
+            poraui.avatar_group(mut v, "sm", s.names.view_of(), 3, t, 32.0)
+            poraui.avatar_group(mut v, "lg", s.names.view_of(), 5, t, 48.0)
         }
     }
 }
@@ -227,7 +227,7 @@ priv fn ex_avatar_group(s: Model, mut v: ui.View<Msg>) {
 
 priv fn ex_card_variants(s: Model, mut v: ui.View<Msg>) {
     let t = s.theme
-    let levels = [hero.Surface.Transparent, .Default, .Secondary, .Tertiary]
+    let levels = [poraui.Surface.Transparent, .Default, .Secondary, .Tertiary]
     let labels = ["Transparent", "Default", "Secondary", "Tertiary"]
     let copy = [
         "No surface fill; hairline outline only.",
@@ -240,10 +240,10 @@ priv fn ex_card_variants(s: Model, mut v: ui.View<Msg>) {
             v.row_ix(r, exd_row(12.0)) { mut v =>
                 for c in 0..2 {
                     let i = r * 2 + c
-                    hero.card(mut v, labels[i], t, hero.Card { level: levels[i], width: .Fixed(260.0), padding: 14.0, gap: 6.0 }) { mut v =>
-                        hero.card_header(mut v) { mut v =>
-                            hero.card_title(mut v, labels[i], t)
-                            hero.card_description(mut v, copy[i], t)
+                    poraui.card(mut v, labels[i], t, poraui.Card { level: levels[i], width: .Fixed(260.0), padding: 14.0, gap: 6.0 }) { mut v =>
+                        poraui.card_header(mut v) { mut v =>
+                            poraui.card_title(mut v, labels[i], t)
+                            poraui.card_description(mut v, copy[i], t)
                         }
                     }
                 }
@@ -254,18 +254,18 @@ priv fn ex_card_variants(s: Model, mut v: ui.View<Msg>) {
 
 priv fn ex_card_horizontal(s: Model, mut v: ui.View<Msg>) {
     let t = s.theme
-    hero.card(mut v, "card", t, hero.Card { width: .Fixed(500.0), padding: 16.0 }) { mut v =>
+    poraui.card(mut v, "card", t, poraui.Card { width: .Fixed(500.0), padding: 16.0 }) { mut v =>
         v.row("layout", ui.Box { gap: 16.0, align: .Center }) { mut v =>
             let thumb = ui.Box { w: .Fixed(76.0), h: .Fixed(76.0), align: .Center, justify: .Center }
-            hero.surface(mut v, "thumb", t, .Secondary, thumb) { mut v =>
-                hero.hero_icon(mut v, "icon", .Layers, 28.0, t.accent, "Component bundle")
+            poraui.surface(mut v, "thumb", t, .Secondary, thumb) { mut v =>
+                poraui.pora_icon(mut v, "icon", .Layers, 28.0, t.accent, "Component bundle")
             }
             v.col("info", ui.Box { gap: 4.0 }) { mut v =>
-                hero.card_title(mut v, "BloodHeroUI Components", t)
-                hero.card_description(mut v, "82 native GPU components with light, dark, and Blood Red themes.", t)
+                poraui.card_title(mut v, "PoraUI Components", t)
+                poraui.card_description(mut v, "82 native GPU components with light, dark, and Blood Red themes.", t)
                 v.row("meta", exd_row(8.0)) { mut v =>
-                    hero.chip(mut v, "ver", "v0.2.0", t, hero.Chip { color: .Accent, size: .Sm })
-                    hero.button(mut v, "open", "Explore", t, hero.Button { size: .Sm, variant: .Secondary }, .Click("Explore"))
+                    poraui.chip(mut v, "ver", "v0.2.0", t, poraui.Chip { color: .Accent, size: .Sm })
+                    poraui.button(mut v, "open", "Explore", t, poraui.Button { size: .Sm, variant: .Secondary }, .Click("Explore"))
                 }
             }
         }
@@ -275,22 +275,22 @@ priv fn ex_card_horizontal(s: Model, mut v: ui.View<Msg>) {
 priv fn ex_card_with_avatar(s: Model, mut v: ui.View<Msg>) {
     let t = s.theme
     let following = s.flags[19]
-    hero.card(mut v, "profile", t, hero.Card { width: .Fixed(400.0), padding: 16.0, gap: 12.0 }) { mut v =>
+    poraui.card(mut v, "profile", t, poraui.Card { width: .Fixed(400.0), padding: 16.0, gap: 12.0 }) { mut v =>
         v.row("top", ui.Box { justify: .SpaceBetween, align: .Center }) { mut v =>
             v.row("person", exd_row(12.0)) { mut v =>
-                hero.avatar(mut v, "avatar", "Jane Doe", t, hero.Avatar { size: 44.0, color: .Accent })
+                poraui.avatar(mut v, "avatar", "Jane Doe", t, poraui.Avatar { size: 44.0, color: .Accent })
                 v.col("meta", ui.Box { gap: 2.0 }) { mut v =>
-                    hero.card_title(mut v, "Jane Doe", t)
+                    poraui.card_title(mut v, "Jane Doe", t)
                     exd_muted(mut v, "handle", "@janedoe · Principal Designer", t)
                 }
             }
-            let variant: hero.core.Variant = if following { .Secondary } else { .Primary }
-            hero.button(mut v, "follow", if following { "Following" } else { "Follow" }, t, hero.Button { size: .Sm, variant }, .Flag(19))
+            let variant: poraui.core.Variant = if following { .Secondary } else { .Primary }
+            poraui.button(mut v, "follow", if following { "Following" } else { "Follow" }, t, poraui.Button { size: .Sm, variant }, .Flag(19))
         }
-        hero.card_content(mut v) { mut v =>
-            hero.card_description(mut v, "Building accessible design systems with OKLCH color tokens and crisp native typography.", t)
+        poraui.card_content(mut v) { mut v =>
+            poraui.card_description(mut v, "Building accessible design systems with OKLCH color tokens and crisp native typography.", t)
         }
-        hero.card_footer(mut v) { mut v =>
+        poraui.card_footer(mut v) { mut v =>
             exd_muted(mut v, "following", "124 Following", t)
             exd_muted(mut v, "dot", "·", t)
             exd_muted(mut v, "followers", if following { "97.2K Followers" } else { "97.1K Followers" }, t)
@@ -300,19 +300,19 @@ priv fn ex_card_with_avatar(s: Model, mut v: ui.View<Msg>) {
 
 priv fn ex_card_with_form(s: Model, mut v: ui.View<Msg>) {
     let t = s.theme
-    hero.card(mut v, "login", t, hero.Card { width: .Fixed(380.0), padding: 18.0, gap: 12.0 }) { mut v =>
-        hero.card_header(mut v) { mut v =>
-            hero.card_title(mut v, "Workspace Sign In", t)
-            hero.card_description(mut v, "Enter your details to preview the form card.", t)
+    poraui.card(mut v, "login", t, poraui.Card { width: .Fixed(380.0), padding: 18.0, gap: 12.0 }) { mut v =>
+        poraui.card_header(mut v) { mut v =>
+            poraui.card_title(mut v, "Workspace Sign In", t)
+            poraui.card_description(mut v, "Enter your details to preview the form card.", t)
         }
-        hero.card_content(mut v) { mut v =>
+        poraui.card_content(mut v) { mut v =>
             v.col("fields", ui.Box { gap: 10.0 }) { mut v =>
-                hero.input(mut v, "name", "Full name", s.name, t, hero.Input { secondary: true }) { move val => .Edit { field: .Name, value: move val } }
-                hero.input(mut v, "email", "Email address", s.email, t, hero.Input { secondary: true }) { move val => .Edit { field: .Email, value: move val } }
+                poraui.input(mut v, "name", "Full name", s.name, t, poraui.Input { secondary: true }) { move val => .Edit { field: .Name, value: move val } }
+                poraui.input(mut v, "email", "Email address", s.email, t, poraui.Input { secondary: true }) { move val => .Edit { field: .Email, value: move val } }
             }
         }
-        hero.card_footer(mut v) { mut v =>
-            hero.button(mut v, "submit", "Continue", t, hero.Button { full_width: true }, .Submit)
+        poraui.card_footer(mut v) { mut v =>
+            poraui.button(mut v, "submit", "Continue", t, poraui.Button { full_width: true }, .Submit)
         }
         if s.submitted {
             exd_muted(mut v, "status", "Validated ${s.email}", t)
@@ -325,17 +325,17 @@ priv fn ex_card_with_form(s: Model, mut v: ui.View<Msg>) {
 priv fn ex_card_interactive(s: Model, mut v: ui.View<Msg>) {
     let t = s.theme
     v.col("wrap", exd_col(10.0)) { mut v =>
-        hero.card(mut v, "snapshot", t, hero.Card { width: .Fixed(400.0), padding: 16.0, gap: 12.0 }) { mut v =>
-            hero.card_header(mut v) { mut v =>
-                hero.card_title(mut v, "Workspace Snapshot", t)
-                hero.card_description(mut v, "Consistent inner padding, border hairline, and composable slots.", t)
+        poraui.card(mut v, "snapshot", t, poraui.Card { width: .Fixed(400.0), padding: 16.0, gap: 12.0 }) { mut v =>
+            poraui.card_header(mut v) { mut v =>
+                poraui.card_title(mut v, "Workspace Snapshot", t)
+                poraui.card_description(mut v, "Consistent inner padding, border hairline, and composable slots.", t)
             }
-            hero.card_content(mut v) { mut v =>
-                hero.text(mut v, "count", "Card action count · ${s.presses}", t, hero.Text {})
+            poraui.card_content(mut v) { mut v =>
+                poraui.text(mut v, "count", "Card action count · ${s.presses}", t, poraui.Text {})
             }
-            hero.card_footer(mut v) { mut v =>
-                hero.button(mut v, "act", "Trigger action", t, button_spec(s), .Click("Card action"))
-                hero.button(mut v, "busy", if s.pending { "Stop pending" } else { "Pending" }, t, hero.Button { variant: .Secondary, size: .Sm }, .Flag(6))
+            poraui.card_footer(mut v) { mut v =>
+                poraui.button(mut v, "act", "Trigger action", t, button_spec(s), .Click("Card action"))
+                poraui.button(mut v, "busy", if s.pending { "Stop pending" } else { "Pending" }, t, poraui.Button { variant: .Secondary, size: .Sm }, .Flag(6))
             }
         }
     }
@@ -346,12 +346,12 @@ priv fn ex_card_interactive(s: Model, mut v: ui.View<Msg>) {
 priv fn ex_emptystate_basic(s: Model, mut v: ui.View<Msg>) {
     let t = s.theme
     v.col("wrap", exd_stack(380.0, 10.0)) { mut v =>
-        hero.empty_state(mut v, "empty", t, hero.EmptyState {
+        poraui.empty_state(mut v, "empty", t, poraui.EmptyState {
             title: "No results found"
             description: "Try adjusting your search or filter criteria."
             icon: .Some(.Inbox)
         }) { mut v =>
-            hero.button(mut v, "clear", "Clear filters", t, hero.Button { variant: .Secondary, size: .Sm }, .Click("Clear filters"))
+            poraui.button(mut v, "clear", "Clear filters", t, poraui.Button { variant: .Secondary, size: .Sm }, .Click("Clear filters"))
         }
         exd_feedback(s, mut v)
     }
@@ -360,14 +360,14 @@ priv fn ex_emptystate_basic(s: Model, mut v: ui.View<Msg>) {
 priv fn ex_emptystate_with_surface(s: Model, mut v: ui.View<Msg>) {
     let t = s.theme
     v.col("wrap", exd_stack(440.0, 10.0)) { mut v =>
-        hero.empty_state(mut v, "empty", t, hero.EmptyState {
+        poraui.empty_state(mut v, "empty", t, poraui.EmptyState {
             title: "No projects yet"
-            description: "Create your first BloodHeroUI workspace to start tracking components and themes."
+            description: "Create your first PoraUI workspace to start tracking components and themes."
             icon: .Some(.FolderOpen)
             surface: .Secondary
         }) { mut v =>
-            hero.button(mut v, "create", "Create project", t, hero.Button { icon: .Some(.Plus), size: .Sm }, .Click("Create project"))
-            hero.button(mut v, "docs", "Browse docs", t, hero.Button { variant: .Tertiary, size: .Sm }, .Click("Browse docs"))
+            poraui.button(mut v, "create", "Create project", t, poraui.Button { icon: .Some(.Plus), size: .Sm }, .Click("Create project"))
+            poraui.button(mut v, "docs", "Browse docs", t, poraui.Button { variant: .Tertiary, size: .Sm }, .Click("Browse docs"))
         }
         exd_feedback(s, mut v)
     }
@@ -377,25 +377,25 @@ priv fn ex_emptystate_search(s: Model, mut v: ui.View<Msg>) {
     let t = s.theme
     let query = s.search.trim_view()
     v.col("wrap", exd_stack(420.0, 14.0)) { mut v =>
-        hero.search_field(mut v, "search", "Filter deployments", s.search, t, hero.Input { width: .Fill }) { move val => .Edit { field: .Search, value: move val } }
+        poraui.search_field(mut v, "search", "Filter deployments", s.search, t, poraui.Input { width: .Fill }) { move val => .Edit { field: .Search, value: move val } }
         let msg = if query.is_empty() { "No matching deployments yet." } else { "No deployments match \"$query\"." }
-        hero.empty_state(mut v, "empty", t, hero.EmptyState {
+        poraui.empty_state(mut v, "empty", t, poraui.EmptyState {
             title: "Nothing found"
             description: msg
             icon: .Some(.Search)
             surface: .Default
         }) { mut v =>
-            hero.button(mut v, "reset", "Clear query", t, hero.Button { variant: .Secondary, size: .Sm }, .Edit { field: .Search, value: "" })
+            poraui.button(mut v, "reset", "Clear query", t, poraui.Button { variant: .Secondary, size: .Sm }, .Edit { field: .Search, value: "" })
         }
     }
 }
 
-// ── HeroIcon (4) ────────────────────────────────────────────────────────────
+// ── PoraIcon (4) ────────────────────────────────────────────────────────────
 
-priv fn ex_heroicon_gallery(s: Model, mut v: ui.View<Msg>) {
+priv fn ex_poraicon_gallery(s: Model, mut v: ui.View<Msg>) {
     let t = s.theme
     let icons = [
-        hero.theme.IconName.Sparkles, .Rocket, .ShieldCheck, .Palette,
+        poraui.theme.IconName.Sparkles, .Rocket, .ShieldCheck, .Palette,
         .Layers, .Search, .Settings, .Terminal,
         .Calendar, .GitBranch, .Zap, .Globe
     ]
@@ -406,13 +406,13 @@ priv fn ex_heroicon_gallery(s: Model, mut v: ui.View<Msg>) {
                     let icon = icons[r * 4 + c]
                     let active = s.last == icon.name()
                     let box_st = ui.Style {
-                        bg: .Some(hero.ink(if active { t.soft(.Accent, false) } else { t.surface_secondary }))
+                        bg: .Some(poraui.ink(if active { t.soft(.Accent, false) } else { t.surface_secondary }))
                         radius: t.radius * 1.5
-                        border: .Some(hero.ink(if active { t.accent } else { hero.core.RgbaColor { r: 0.0, g: 0.0, b: 0.0, a: 0.0 } }))
+                        border: .Some(poraui.ink(if active { t.accent } else { poraui.core.RgbaColor { r: 0.0, g: 0.0, b: 0.0, a: 0.0 } }))
                         border_w: if active { 1.5 } else { 0.0 }
                     }
                     v.col_ix(c, ui.Box { w: .Fixed(118.0), h: .Fixed(64.0), gap: 6.0, align: .Center, justify: .Center, style: v.style(box_st) }) { mut v =>
-                        hero.hero_icon(mut v, "glyph", icon, 20.0, if active { t.soft_foreground(.Accent) } else { t.accent }, "")
+                        poraui.pora_icon(mut v, "glyph", icon, 20.0, if active { t.soft_foreground(.Accent) } else { t.accent }, "")
                         exd_muted(mut v, "name", icon.name(), t)
                     }
                     v.on_click(.Click(icon.name()))
@@ -424,46 +424,46 @@ priv fn ex_heroicon_gallery(s: Model, mut v: ui.View<Msg>) {
     }
 }
 
-priv fn ex_heroicon_sizes(s: Model, mut v: ui.View<Msg>) {
+priv fn ex_poraicon_sizes(s: Model, mut v: ui.View<Msg>) {
     let t = s.theme
     let sizes: [f32; 5] = [14.0, 18.0, 24.0, 32.0, 40.0]
     let labels = ["14pt", "18pt", "24pt", "32pt", "40pt"]
     v.row("sizes", exd_row(26.0)) { mut v =>
         for i in 0..5 {
             v.col_ix(i, exd_col(8.0)) { mut v =>
-                hero.hero_icon(mut v, "icon", .Sparkles, sizes[i], t.accent, "Sparkles ${labels[i]}")
+                poraui.pora_icon(mut v, "icon", .Sparkles, sizes[i], t.accent, "Sparkles ${labels[i]}")
                 exd_muted(mut v, "label", labels[i], t)
             }
         }
     }
 }
 
-priv fn ex_heroicon_colors(s: Model, mut v: ui.View<Msg>) {
+priv fn ex_poraicon_colors(s: Model, mut v: ui.View<Msg>) {
     let t = s.theme
     let tints = [
         t.foreground, t.muted, t.accent,
         t.soft_foreground(.Success), t.soft_foreground(.Warning), t.soft_foreground(.Danger)
     ]
     let labels = ["Foreground", "Muted", "Accent", "Success", "Warning", "Danger"]
-    let icons = [hero.theme.IconName.Layers, .Info, .Palette, .CircleCheck, .TriangleAlert, .CircleAlert]
+    let icons = [poraui.theme.IconName.Layers, .Info, .Palette, .CircleCheck, .TriangleAlert, .CircleAlert]
     v.row("colors", exd_row(22.0)) { mut v =>
         for i in 0..6 {
             v.col_ix(i, exd_col(8.0)) { mut v =>
-                hero.hero_icon(mut v, "icon", icons[i], 24.0, tints[i], labels[i])
+                poraui.pora_icon(mut v, "icon", icons[i], 24.0, tints[i], labels[i])
                 exd_muted(mut v, "label", labels[i], t)
             }
         }
     }
 }
 
-priv fn ex_heroicon_rotation(s: Model, mut v: ui.View<Msg>) {
+priv fn ex_poraicon_rotation(s: Model, mut v: ui.View<Msg>) {
     let t = s.theme
     let angles: [f32; 5] = [0.0, 45.0, 90.0, 180.0, 270.0]
     let labels = ["0°", "45°", "90°", "180°", "270°"]
     v.row("angles", exd_row(28.0)) { mut v =>
         for i in 0..5 {
             v.col_ix(i, exd_col(8.0)) { mut v =>
-                hero.hero_icon_rotated(mut v, "icon", .ChevronRight, 26.0, t.accent, angles[i], "Chevron ${labels[i]}")
+                poraui.pora_icon_rotated(mut v, "icon", .ChevronRight, 26.0, t.accent, angles[i], "Chevron ${labels[i]}")
                 exd_muted(mut v, "label", labels[i], t)
             }
         }
@@ -480,7 +480,7 @@ priv fn ex_progresscircle_sizes(s: Model, mut v: ui.View<Msg>) {
         v.row("rings", exd_row(24.0)) { mut v =>
             for i in 0..4 {
                 v.col_ix(i, exd_col(8.0)) { mut v =>
-                    hero.progress_circle(mut v, "ring", "Progress ${labels[i]}", s.volume / 100.0, t, hero.ProgressCircle { size: sizes[i], thickness: 3.0 + i.to_f32() })
+                    poraui.progress_circle(mut v, "ring", "Progress ${labels[i]}", s.volume / 100.0, t, poraui.ProgressCircle { size: sizes[i], thickness: 3.0 + i.to_f32() })
                     exd_muted(mut v, "label", labels[i], t)
                 }
             }
@@ -491,12 +491,12 @@ priv fn ex_progresscircle_sizes(s: Model, mut v: ui.View<Msg>) {
 
 priv fn ex_progresscircle_colors(s: Model, mut v: ui.View<Msg>) {
     let t = s.theme
-    let roles = [hero.core.Color.Default, .Accent, .Success, .Warning, .Danger]
+    let roles = [poraui.core.Color.Default, .Accent, .Success, .Warning, .Danger]
     v.col("wrap", exd_col(18.0)) { mut v =>
         v.row("rings", exd_row(22.0)) { mut v =>
             for i in 0..5 {
                 v.col_ix(i, exd_col(8.0)) { mut v =>
-                    hero.progress_circle(mut v, "ring", roles[i].name(), s.volume / 100.0, t, hero.ProgressCircle { size: 52.0, color: roles[i] })
+                    poraui.progress_circle(mut v, "ring", roles[i].name(), s.volume / 100.0, t, poraui.ProgressCircle { size: 52.0, color: roles[i] })
                     exd_muted(mut v, "label", roles[i].name(), t)
                 }
             }
@@ -509,9 +509,9 @@ priv fn ex_progresscircle_with_label(s: Model, mut v: ui.View<Msg>) {
     let t = s.theme
     v.col("wrap", exd_col(18.0)) { mut v =>
         v.row("rings", exd_row(28.0)) { mut v =>
-            hero.progress_circle(mut v, "accent", "Uploading", s.volume / 100.0, t, hero.ProgressCircle { size: 64.0, thickness: 5.0, show_value: true })
-            hero.progress_circle(mut v, "success", "Verification", std.f32.min(1.0, (s.volume + 20.0) / 100.0), t, hero.ProgressCircle { size: 64.0, thickness: 5.0, color: .Success, show_value: true })
-            hero.progress_circle(mut v, "warn", "Quota used", std.f32.max(0.0, (s.volume - 15.0) / 100.0), t, hero.ProgressCircle { size: 64.0, thickness: 5.0, color: .Warning, show_value: true })
+            poraui.progress_circle(mut v, "accent", "Uploading", s.volume / 100.0, t, poraui.ProgressCircle { size: 64.0, thickness: 5.0, show_value: true })
+            poraui.progress_circle(mut v, "success", "Verification", std.f32.min(1.0, (s.volume + 20.0) / 100.0), t, poraui.ProgressCircle { size: 64.0, thickness: 5.0, color: .Success, show_value: true })
+            poraui.progress_circle(mut v, "warn", "Quota used", std.f32.max(0.0, (s.volume - 15.0) / 100.0), t, poraui.ProgressCircle { size: 64.0, thickness: 5.0, color: .Warning, show_value: true })
         }
         exd_volume_controls(s, mut v)
     }
@@ -519,12 +519,12 @@ priv fn ex_progresscircle_with_label(s: Model, mut v: ui.View<Msg>) {
 
 priv fn ex_progresscircle_indeterminate(s: Model, mut v: ui.View<Msg>) {
     let t = s.theme
-    let roles = [hero.core.Color.Accent, .Success, .Warning]
+    let roles = [poraui.core.Color.Accent, .Success, .Warning]
     let labels = ["Syncing", "Compiling", "Validating"]
     v.row("rings", exd_row(30.0)) { mut v =>
         for i in 0..3 {
             v.col_ix(i, exd_col(8.0)) { mut v =>
-                hero.progress_circle(mut v, "ring", labels[i], 0.0, t, hero.ProgressCircle { size: 48.0, thickness: 4.5, color: roles[i], indeterminate: true })
+                poraui.progress_circle(mut v, "ring", labels[i], 0.0, t, poraui.ProgressCircle { size: 48.0, thickness: 4.5, color: roles[i], indeterminate: true })
                 exd_muted(mut v, "label", labels[i], t)
             }
         }
@@ -536,8 +536,8 @@ priv fn ex_progresscircle_indeterminate(s: Model, mut v: ui.View<Msg>) {
 priv fn ex_scrollshadow_bottom_fade(s: Model, mut v: ui.View<Msg>) {
     let t = s.theme
     v.col("wrap", exd_col(8.0)) { mut v =>
-        hero.scroll_shadow_on(mut v, "shadow", ui.Size { w: 360.0, h: 210.0 }, 42.0, t.background, .Bottom) { mut v =>
-            let st = v.style(ui.Style { text_trim: .Cap, color: .Some(hero.ink(t.foreground)), font: ui.Font { size_pt: 14.0 } })
+        poraui.scroll_shadow_on(mut v, "shadow", ui.Size { w: 360.0, h: 210.0 }, 42.0, t.background, .Bottom) { mut v =>
+            let st = v.style(ui.Style { text_trim: .Cap, color: .Some(poraui.ink(t.foreground)), font: ui.Font { size_pt: 14.0 } })
             for i in 1..=12 {
                 v.text_box("$i", "Scrollable entry #$i", .Fill, .Fixed(36.0), st)
             }
@@ -549,8 +549,8 @@ priv fn ex_scrollshadow_bottom_fade(s: Model, mut v: ui.View<Msg>) {
 priv fn ex_scrollshadow_both_edges(s: Model, mut v: ui.View<Msg>) {
     let t = s.theme
     v.col("wrap", exd_col(8.0)) { mut v =>
-        hero.scroll_shadow_on(mut v, "shadow", ui.Size { w: 360.0, h: 220.0 }, 36.0, t.background, .Both) { mut v =>
-            let st = v.style(ui.Style { text_trim: .Cap, color: .Some(hero.ink(t.foreground)), font: ui.Font { size_pt: 14.0 } })
+        poraui.scroll_shadow_on(mut v, "shadow", ui.Size { w: 360.0, h: 220.0 }, 36.0, t.background, .Both) { mut v =>
+            let st = v.style(ui.Style { text_trim: .Cap, color: .Some(poraui.ink(t.foreground)), font: ui.Font { size_pt: 14.0 } })
             for i in 1..=16 {
                 v.text_box("$i", "Changelog entry #$i", .Fill, .Fixed(36.0), st)
             }
@@ -561,13 +561,13 @@ priv fn ex_scrollshadow_both_edges(s: Model, mut v: ui.View<Msg>) {
 
 priv fn ex_scrollshadow_with_card(s: Model, mut v: ui.View<Msg>) {
     let t = s.theme
-    hero.card(mut v, "card", t, hero.Card { width: .Fixed(380.0), padding: 16.0, gap: 10.0 }) { mut v =>
-        hero.card_header(mut v) { mut v =>
-            hero.card_title(mut v, "Recent Activity", t)
-            hero.card_description(mut v, "Fade ground matches the card surface.", t)
+    poraui.card(mut v, "card", t, poraui.Card { width: .Fixed(380.0), padding: 16.0, gap: 10.0 }) { mut v =>
+        poraui.card_header(mut v) { mut v =>
+            poraui.card_title(mut v, "Recent Activity", t)
+            poraui.card_description(mut v, "Fade ground matches the card surface.", t)
         }
-        hero.scroll_shadow_on(mut v, "shadow", ui.Size { w: 348.0, h: 160.0 }, 36.0, t.surface, .Bottom) { mut v =>
-            let st = v.style(ui.Style { text_trim: .Cap, color: .Some(hero.ink(t.foreground)), font: ui.Font { size_pt: 13.0 } })
+        poraui.scroll_shadow_on(mut v, "shadow", ui.Size { w: 348.0, h: 160.0 }, 36.0, t.surface, .Bottom) { mut v =>
+            let st = v.style(ui.Style { text_trim: .Cap, color: .Some(poraui.ink(t.foreground)), font: ui.Font { size_pt: 13.0 } })
             for i in 1..=10 {
                 v.text_box("$i", "Component update #$i synced", .Fill, .Fixed(34.0), st)
             }
@@ -581,16 +581,16 @@ priv fn ex_separator_basic(s: Model, mut v: ui.View<Msg>) {
     let t = s.theme
     v.col("lines", exd_stack(300.0, 12.0)) { mut v =>
         v.col("head", ui.Box { gap: 4.0 }) { mut v =>
-            hero.text(mut v, "title", "BloodHeroUI Components", t, hero.Text { face: ui.FACE_MEDIUM, size: t.font_md })
+            poraui.text(mut v, "title", "PoraUI Components", t, poraui.Text { face: ui.FACE_MEDIUM, size: t.font_md })
             exd_muted(mut v, "sub", "Native GPU components for Blood.", t)
         }
-        hero.separator(mut v, "rule", .Horizontal, t)
+        poraui.separator(mut v, "rule", .Horizontal, t)
         v.row("links", ui.Box { h: .Fixed(20.0), gap: 12.0, align: .Center }) { mut v =>
-            hero.text(mut v, "a", "Docs", t, hero.Text { size: t.font_sm })
-            hero.separator(mut v, "x", .Vertical, t)
-            hero.text(mut v, "b", "Source", t, hero.Text { size: t.font_sm })
-            hero.separator(mut v, "y", .Vertical, t)
-            hero.text(mut v, "c", "Themes", t, hero.Text { size: t.font_sm })
+            poraui.text(mut v, "a", "Docs", t, poraui.Text { size: t.font_sm })
+            poraui.separator(mut v, "x", .Vertical, t)
+            poraui.text(mut v, "b", "Source", t, poraui.Text { size: t.font_sm })
+            poraui.separator(mut v, "y", .Vertical, t)
+            poraui.text(mut v, "c", "Themes", t, poraui.Text { size: t.font_sm })
         }
     }
 }
@@ -598,24 +598,24 @@ priv fn ex_separator_basic(s: Model, mut v: ui.View<Msg>) {
 priv fn ex_separator_vertical(s: Model, mut v: ui.View<Msg>) {
     let t = s.theme
     v.row("bar", ui.Box { w: .Hug, h: .Fixed(28.0), gap: 16.0, align: .Center }) { mut v =>
-        hero.text(mut v, "left", "Overview", t, hero.Text { face: ui.FACE_MEDIUM })
-        hero.separator(mut v, "s1", .Vertical, t)
-        hero.text(mut v, "mid", "Components", t, hero.Text {})
-        hero.separator(mut v, "s2", .Vertical, t)
-        hero.text(mut v, "right", "Changelog", t, hero.Text { muted: true })
+        poraui.text(mut v, "left", "Overview", t, poraui.Text { face: ui.FACE_MEDIUM })
+        poraui.separator(mut v, "s1", .Vertical, t)
+        poraui.text(mut v, "mid", "Components", t, poraui.Text {})
+        poraui.separator(mut v, "s2", .Vertical, t)
+        poraui.text(mut v, "right", "Changelog", t, poraui.Text { muted: true })
     }
 }
 
 priv fn ex_separator_with_surface(s: Model, mut v: ui.View<Msg>) {
     let t = s.theme
-    hero.surface(mut v, "panel", t, .Secondary, ui.Box { w: .Fixed(360.0), gap: 10.0, pad: ui.Insets.all(16.0) }) { mut v =>
-        hero.text(mut v, "a", "Appearance", t, hero.Text { face: ui.FACE_MEDIUM })
+    poraui.surface(mut v, "panel", t, .Secondary, ui.Box { w: .Fixed(360.0), gap: 10.0, pad: ui.Insets.all(16.0) }) { mut v =>
+        poraui.text(mut v, "a", "Appearance", t, poraui.Text { face: ui.FACE_MEDIUM })
         exd_muted(mut v, "ad", "Switch between Light and Dark presets.", t)
-        hero.separator(mut v, "s1", .Horizontal, t)
-        hero.text(mut v, "b", "Accessibility", t, hero.Text { face: ui.FACE_MEDIUM })
+        poraui.separator(mut v, "s1", .Horizontal, t)
+        poraui.text(mut v, "b", "Accessibility", t, poraui.Text { face: ui.FACE_MEDIUM })
         exd_muted(mut v, "bd", "Reduced motion preserves focus semantics.", t)
-        hero.separator(mut v, "s2", .Horizontal, t)
-        hero.text(mut v, "c", "Keyboard", t, hero.Text { face: ui.FACE_MEDIUM })
+        poraui.separator(mut v, "s2", .Horizontal, t)
+        poraui.text(mut v, "c", "Keyboard", t, poraui.Text { face: ui.FACE_MEDIUM })
         exd_muted(mut v, "cd", "Roving focus across groups and tabs.", t)
     }
 }
@@ -623,13 +623,13 @@ priv fn ex_separator_with_surface(s: Model, mut v: ui.View<Msg>) {
 priv fn ex_separator_with_content(s: Model, mut v: ui.View<Msg>) {
     let t = s.theme
     v.col("wrap", exd_stack(420.0, 14.0)) { mut v =>
-        hero.button(mut v, "sso", "Continue with workspace SSO", t, hero.Button { variant: .Secondary, full_width: true }, .Click("SSO"))
+        poraui.button(mut v, "sso", "Continue with workspace SSO", t, poraui.Button { variant: .Secondary, full_width: true }, .Click("SSO"))
         v.row("or", ui.Box { gap: 12.0, align: .Center }) { mut v =>
-            v.row("l", ui.Box { w: .Fill }) { mut v => hero.separator(mut v, "line", .Horizontal, t) }
+            v.row("l", ui.Box { w: .Fill }) { mut v => poraui.separator(mut v, "line", .Horizontal, t) }
             exd_muted(mut v, "label", "OR", t)
-            v.row("r", ui.Box { w: .Fill }) { mut v => hero.separator(mut v, "line", .Horizontal, t) }
+            v.row("r", ui.Box { w: .Fill }) { mut v => poraui.separator(mut v, "line", .Horizontal, t) }
         }
-        hero.button(mut v, "email", "Continue with email", t, hero.Button { variant: .Outline, full_width: true }, .Click("Email"))
+        poraui.button(mut v, "email", "Continue with email", t, poraui.Button { variant: .Outline, full_width: true }, .Click("Email"))
     }
 }
 
@@ -638,21 +638,21 @@ priv fn ex_separator_with_content(s: Model, mut v: ui.View<Msg>) {
 priv fn ex_skeleton_text_content(s: Model, mut v: ui.View<Msg>) {
     let t = s.theme
     v.col("text", exd_stack(360.0, 10.0)) { mut v =>
-        hero.skeleton(mut v, "heading", t, 200.0, 18.0)
-        hero.skeleton(mut v, "line1", t, 360.0, 12.0)
-        hero.skeleton(mut v, "line2", t, 320.0, 12.0)
-        hero.skeleton(mut v, "line3", t, 240.0, 12.0)
+        poraui.skeleton(mut v, "heading", t, 200.0, 18.0)
+        poraui.skeleton(mut v, "line1", t, 360.0, 12.0)
+        poraui.skeleton(mut v, "line2", t, 320.0, 12.0)
+        poraui.skeleton(mut v, "line3", t, 240.0, 12.0)
     }
 }
 
 priv fn ex_skeleton_user_profile(s: Model, mut v: ui.View<Msg>) {
     let t = s.theme
-    hero.card(mut v, "profile", t, hero.Card { width: .Fixed(320.0), padding: 16.0 }) { mut v =>
+    poraui.card(mut v, "profile", t, poraui.Card { width: .Fixed(320.0), padding: 16.0 }) { mut v =>
         v.row("row", exd_row(12.0)) { mut v =>
-            hero.skeleton(mut v, "avatar", t, 44.0, 44.0)
+            poraui.skeleton(mut v, "avatar", t, 44.0, 44.0)
             v.col("lines", ui.Box { gap: 8.0 }) { mut v =>
-                hero.skeleton(mut v, "name", t, 148.0, 14.0)
-                hero.skeleton(mut v, "role", t, 104.0, 10.0)
+                poraui.skeleton(mut v, "name", t, 148.0, 14.0)
+                poraui.skeleton(mut v, "role", t, 104.0, 10.0)
             }
         }
     }
@@ -660,13 +660,13 @@ priv fn ex_skeleton_user_profile(s: Model, mut v: ui.View<Msg>) {
 
 priv fn ex_skeleton_list_items(s: Model, mut v: ui.View<Msg>) {
     let t = s.theme
-    hero.card(mut v, "list", t, hero.Card { width: .Fixed(360.0), padding: 16.0, gap: 14.0 }) { mut v =>
+    poraui.card(mut v, "list", t, poraui.Card { width: .Fixed(360.0), padding: 16.0, gap: 14.0 }) { mut v =>
         for i in 0..3 {
             v.row_ix(i, exd_row(12.0)) { mut v =>
-                hero.skeleton(mut v, "thumb", t, 36.0, 36.0)
+                poraui.skeleton(mut v, "thumb", t, 36.0, 36.0)
                 v.col("body", ui.Box { gap: 6.0 }) { mut v =>
-                    hero.skeleton(mut v, "title", t, if i == 1 { 210.0 } else { 180.0 }, 12.0)
-                    hero.skeleton(mut v, "sub", t, 120.0, 10.0)
+                    poraui.skeleton(mut v, "title", t, if i == 1 { 210.0 } else { 180.0 }, 12.0)
+                    poraui.skeleton(mut v, "sub", t, 120.0, 10.0)
                 }
             }
         }
@@ -676,11 +676,11 @@ priv fn ex_skeleton_list_items(s: Model, mut v: ui.View<Msg>) {
 priv fn ex_skeleton_card_placeholder(s: Model, mut v: ui.View<Msg>) {
     let t = s.theme
     v.col("skeletons", exd_stack(260.0, 16.0)) { mut v =>
-        hero.skeleton(mut v, "cover", t, 260.0, 130.0)
+        poraui.skeleton(mut v, "cover", t, 260.0, 130.0)
         v.col("body", ui.Box { gap: 10.0 }) { mut v =>
-            hero.skeleton(mut v, "a", t, 140.0, 12.0)
-            hero.skeleton(mut v, "b", t, 220.0, 12.0)
-            hero.skeleton(mut v, "c", t, 100.0, 12.0)
+            poraui.skeleton(mut v, "a", t, 140.0, 12.0)
+            poraui.skeleton(mut v, "b", t, 220.0, 12.0)
+            poraui.skeleton(mut v, "c", t, 100.0, 12.0)
         }
     }
 }
@@ -689,11 +689,11 @@ priv fn ex_skeleton_card_placeholder(s: Model, mut v: ui.View<Msg>) {
 
 priv fn ex_spinner_colors(s: Model, mut v: ui.View<Msg>) {
     let t = s.theme
-    let roles = [hero.core.Color.Default, .Accent, .Success, .Warning, .Danger]
+    let roles = [poraui.core.Color.Default, .Accent, .Success, .Warning, .Danger]
     v.row("colors", exd_row(26.0)) { mut v =>
         for i in 0..5 {
             v.col_ix(i, exd_col(8.0)) { mut v =>
-                hero.spinner(mut v, "spin", roles[i].name(), t, roles[i], 28.0)
+                poraui.spinner(mut v, "spin", roles[i].name(), t, roles[i], 28.0)
                 exd_muted(mut v, "label", roles[i].name(), t)
             }
         }
@@ -707,7 +707,7 @@ priv fn ex_spinner_sizes(s: Model, mut v: ui.View<Msg>) {
     v.row("sizes", exd_row(28.0)) { mut v =>
         for i in 0..4 {
             v.col_ix(i, exd_col(8.0)) { mut v =>
-                hero.spinner(mut v, "spin", "Loading ${labels[i]}", t, .Accent, sizes[i])
+                poraui.spinner(mut v, "spin", "Loading ${labels[i]}", t, .Accent, sizes[i])
                 exd_muted(mut v, "label", labels[i], t)
             }
         }
@@ -718,12 +718,12 @@ priv fn ex_spinner_with_label(s: Model, mut v: ui.View<Msg>) {
     let t = s.theme
     v.col("wrap", exd_col(16.0)) { mut v =>
         v.row("inline", exd_row(10.0)) { mut v =>
-            hero.spinner(mut v, "spin", "Loading workspace", t, .Accent, 20.0)
-            hero.text(mut v, "label", "Syncing components…", t, hero.Text {})
+            poraui.spinner(mut v, "spin", "Loading workspace", t, .Accent, 20.0)
+            poraui.text(mut v, "label", "Syncing components…", t, poraui.Text {})
         }
         v.row("buttons", exd_row(10.0)) { mut v =>
-            hero.button(mut v, "saving", "Saving…", t, hero.Button { pending: true }, .Click("Saving"))
-            hero.button(mut v, "check", "Checking…", t, hero.Button { variant: .Secondary, pending: true }, .Click("Checking"))
+            poraui.button(mut v, "saving", "Saving…", t, poraui.Button { pending: true }, .Click("Saving"))
+            poraui.button(mut v, "check", "Checking…", t, poraui.Button { variant: .Secondary, pending: true }, .Click("Checking"))
         }
     }
 }
@@ -732,10 +732,10 @@ priv fn ex_spinner_with_label(s: Model, mut v: ui.View<Msg>) {
 
 priv fn ex_surface_variants(s: Model, mut v: ui.View<Msg>) {
     let t = s.theme
-    let levels = [hero.Surface.Transparent, .Default, .Secondary, .Tertiary]
+    let levels = [poraui.Surface.Transparent, .Default, .Secondary, .Tertiary]
     let labels = ["Transparent", "Default", "Secondary", "Tertiary"]
-    let border = v.style(ui.Style { border: .Some(hero.ink(t.border)), border_w: t.border_width })
-    let tray = v.style(ui.Style { bg: .Some(hero.ink(t.background)), radius: t.capped(t.radius * 3.0) })
+    let border = v.style(ui.Style { border: .Some(poraui.ink(t.border)), border_w: t.border_width })
+    let tray = v.style(ui.Style { bg: .Some(poraui.ink(t.background)), radius: t.capped(t.radius * 3.0) })
     v.col("levels", ui.Box { w: .Hug, gap: 12.0, pad: ui.Insets.all(14.0), style: tray }) { mut v =>
         for r in 0..2 {
             v.row_ix(r, exd_row(12.0)) { mut v =>
@@ -743,9 +743,9 @@ priv fn ex_surface_variants(s: Model, mut v: ui.View<Msg>) {
                     let i = r * 2 + c
                     let style = if i == 0 { border } else { ui.StyleId.none() }
                     let layout = ui.Box { w: .Fixed(220.0), gap: 4.0, pad: ui.Insets.all(16.0), style }
-                    hero.surface(mut v, labels[i], t, levels[i], layout) { mut v =>
-                        hero.text(mut v, "title", labels[i], t, hero.Text { face: ui.FACE_SEMIBOLD })
-                        hero.text(mut v, "token", "Surface.${labels[i]}", t, hero.Text { muted: true, face: ui.FACE_MONO, size: 12.0 })
+                    poraui.surface(mut v, labels[i], t, levels[i], layout) { mut v =>
+                        poraui.text(mut v, "title", labels[i], t, poraui.Text { face: ui.FACE_SEMIBOLD })
+                        poraui.text(mut v, "token", "Surface.${labels[i]}", t, poraui.Text { muted: true, face: ui.FACE_MONO, size: 12.0 })
                     }
                 }
             }
@@ -755,12 +755,12 @@ priv fn ex_surface_variants(s: Model, mut v: ui.View<Msg>) {
 
 priv fn ex_surface_with_controls(s: Model, mut v: ui.View<Msg>) {
     let t = s.theme
-    hero.surface(mut v, "panel", t, .Secondary, ui.Box { w: .Fixed(380.0), gap: 12.0, pad: ui.Insets.all(18.0) }) { mut v =>
-        hero.heading(mut v, "title", "Notification Preferences", t, .H5)
-        hero.input(mut v, "email", "Alert email", s.email, t, hero.Input { secondary: false }) { move val => .Edit { field: .Email, value: move val } }
-        hero.switch(mut v, "digest", "Weekly summary email", s.flags[0], t, hero.Choice {}, .Flag(0))
+    poraui.surface(mut v, "panel", t, .Secondary, ui.Box { w: .Fixed(380.0), gap: 12.0, pad: ui.Insets.all(18.0) }) { mut v =>
+        poraui.heading(mut v, "title", "Notification Preferences", t, .H5)
+        poraui.input(mut v, "email", "Alert email", s.email, t, poraui.Input { secondary: false }) { move val => .Edit { field: .Email, value: move val } }
+        poraui.switch(mut v, "digest", "Weekly summary email", s.flags[0], t, poraui.Choice {}, .Flag(0))
         v.row("actions", ui.Box { justify: .End, gap: 8.0 }) { mut v =>
-            hero.button(mut v, "save", "Save changes", t, hero.Button { size: .Sm }, .Click("Saved preferences"))
+            poraui.button(mut v, "save", "Save changes", t, poraui.Button { size: .Sm }, .Click("Saved preferences"))
         }
     }
 }
@@ -768,13 +768,13 @@ priv fn ex_surface_with_controls(s: Model, mut v: ui.View<Msg>) {
 // ── Table (3) ───────────────────────────────────────────────────────────────
 
 priv fn ex_table_basic(s: Model, mut v: ui.View<Msg>) {
-    hero.table(mut v, "table", s.people, s.columns.view_of(), s.theme, hero.ListBox { width: .Fixed(510.0) }) { e => .Table(e) }
+    poraui.table(mut v, "table", s.people, s.columns.view_of(), s.theme, poraui.ListBox { width: .Fixed(510.0) }) { e => .Table(e) }
 }
 
 priv fn ex_table_selection(s: Model, mut v: ui.View<Msg>) {
     let t = s.theme
     v.col("wrap", exd_col(10.0)) { mut v =>
-        hero.table(mut v, "table", s.people, s.columns.view_of(), t, hero.ListBox { width: .Fixed(510.0) }) { e => .Table(e) }
+        poraui.table(mut v, "table", s.people, s.columns.view_of(), t, poraui.ListBox { width: .Fixed(510.0) }) { e => .Table(e) }
         let selected_label = if s.people.selected.contains("tony") { "Tony Reichert" }
             else if s.people.selected.contains("zoey") { "Zoey Lang" }
             else if s.people.selected.contains("jane") { "Jane Fisher" }
@@ -786,7 +786,7 @@ priv fn ex_table_selection(s: Model, mut v: ui.View<Msg>) {
 priv fn ex_table_disabled(s: Model, mut v: ui.View<Msg>) {
     let t = s.theme
     v.col("wrap", exd_col(10.0)) { mut v =>
-        hero.table(mut v, "table", s.people, s.columns.view_of(), t, hero.ListBox { width: .Fixed(510.0), disabled: true }) { e => .Table(e) }
+        poraui.table(mut v, "table", s.people, s.columns.view_of(), t, poraui.ListBox { width: .Fixed(510.0), disabled: true }) { e => .Table(e) }
         exd_muted(mut v, "hint", "Sorting and selection are disabled.", t)
     }
 }
@@ -796,24 +796,24 @@ priv fn ex_table_disabled(s: Model, mut v: ui.View<Msg>) {
 priv fn ex_typography_scale(s: Model, mut v: ui.View<Msg>) {
     let t = s.theme
     v.col("scale", exd_stack(520.0, 6.0)) { mut v =>
-        hero.heading(mut v, "h1", "Heading H1 — display title", t, .H1)
-        hero.heading(mut v, "h2", "Heading H2 — page section", t, .H2)
-        hero.heading(mut v, "h3", "Heading H3 — subsection", t, .H3)
-        hero.heading(mut v, "h4", "Heading H4 — card header", t, .H4)
-        hero.text(mut v, "body", "Base text — Designed for readable desktop prose.", t, hero.Text { width: .Fill, size: 16.0, line_height: 26.0 })
-        hero.text(mut v, "small", "Small muted text — Secondary descriptions and metadata.", t, hero.Text { muted: true })
+        poraui.heading(mut v, "h1", "Heading H1 — display title", t, .H1)
+        poraui.heading(mut v, "h2", "Heading H2 — page section", t, .H2)
+        poraui.heading(mut v, "h3", "Heading H3 — subsection", t, .H3)
+        poraui.heading(mut v, "h4", "Heading H4 — card header", t, .H4)
+        poraui.text(mut v, "body", "Base text — Designed for readable desktop prose.", t, poraui.Text { width: .Fill, size: 16.0, line_height: 26.0 })
+        poraui.text(mut v, "small", "Small muted text — Secondary descriptions and metadata.", t, poraui.Text { muted: true })
     }
 }
 
 priv fn ex_typography_prose(s: Model, mut v: ui.View<Msg>) {
     let t = s.theme
-    hero.surface(mut v, "article", t, .Secondary, ui.Box { w: .Fixed(480.0), gap: 10.0, pad: ui.Insets.all(20.0) }) { mut v =>
-        hero.heading(mut v, "title", "Semantic Tokens in Practice", t, .H3)
-        hero.text(mut v, "lead", "BloodHeroUI derives light, dark, and custom accent surfaces from a single OKLCH theme document.", t, hero.Text { width: .Fill, size: t.font_md })
-        hero.text(mut v, "detail", "Every control reads typography, corner radius, and foreground ink from the active theme.", t, hero.Text { muted: true, width: .Fill })
+    poraui.surface(mut v, "article", t, .Secondary, ui.Box { w: .Fixed(480.0), gap: 10.0, pad: ui.Insets.all(20.0) }) { mut v =>
+        poraui.heading(mut v, "title", "Semantic Tokens in Practice", t, .H3)
+        poraui.text(mut v, "lead", "PoraUI derives light, dark, and custom accent surfaces from a single OKLCH theme document.", t, poraui.Text { width: .Fill, size: t.font_md })
+        poraui.text(mut v, "detail", "Every control reads typography, corner radius, and foreground ink from the active theme.", t, poraui.Text { muted: true, width: .Fill })
         v.row("cmd", exd_row(8.0)) { mut v =>
             exd_muted(mut v, "label", "Run checks:", t)
-            hero.code(mut v, "command", "blood test --guard", t)
+            poraui.code(mut v, "command", "blood test --guard", t)
         }
     }
 }
@@ -821,17 +821,17 @@ priv fn ex_typography_prose(s: Model, mut v: ui.View<Msg>) {
 priv fn ex_typography_primitives(s: Model, mut v: ui.View<Msg>) {
     let t = s.theme
     v.col("wrap", exd_stack(460.0, 12.0)) { mut v =>
-        hero.typography(mut v, "group", t, hero.Typography {
+        poraui.typography(mut v, "group", t, poraui.Typography {
             title: "Composed Typography Block"
             level: .H3
             body: "Empty slots collapse cleanly so every combination shares the same vertical rhythm."
             detail: "Supports Heading levels H1–H6, muted captions, and inline monospace expressions."
-            expression: "hero.theme.Theme.skin(.Dark, .BloodRed)"
+            expression: "poraui.theme.Theme.skin(.Dark, .BloodRed)"
         })
         v.row("roles", exd_row(12.0)) { mut v =>
-            hero.text(mut v, "accent", "Accent ink", t, hero.Text { color: .Some(t.soft_foreground(.Accent)), face: ui.FACE_SEMIBOLD, size: t.font_xs })
-            hero.text(mut v, "success", "Success ink", t, hero.Text { color: .Some(t.soft_foreground(.Success)), face: ui.FACE_SEMIBOLD, size: t.font_xs })
-            hero.text(mut v, "danger", "Danger ink", t, hero.Text { color: .Some(t.soft_foreground(.Danger)), face: ui.FACE_SEMIBOLD, size: t.font_xs })
+            poraui.text(mut v, "accent", "Accent ink", t, poraui.Text { color: .Some(t.soft_foreground(.Accent)), face: ui.FACE_SEMIBOLD, size: t.font_xs })
+            poraui.text(mut v, "success", "Success ink", t, poraui.Text { color: .Some(t.soft_foreground(.Success)), face: ui.FACE_SEMIBOLD, size: t.font_xs })
+            poraui.text(mut v, "danger", "Danger ink", t, poraui.Text { color: .Some(t.soft_foreground(.Danger)), face: ui.FACE_SEMIBOLD, size: t.font_xs })
         }
     }
 }

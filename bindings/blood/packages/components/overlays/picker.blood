@@ -1,5 +1,5 @@
 /// Searchable menus. Selection, projection and keyboard traversal are shared with ListBox.
-namespace hero
+namespace poraui
 
 /// Events from a select, command palette, dropdown or editable picker.
 pub enum PickerEvent {
@@ -152,7 +152,7 @@ priv fn picker_keys<Msg>(mut v: ui.View<Msg>, s: PickerState, target: ui.Id, row
 }
 
 priv fn picker_field<Msg: std.Storable>(
-    mut v: ui.View<Msg>, label: str, kind: PickerKind, s: PickerState, t: hero.theme.Theme, spec: Picker, anchor_h: f32, rows: ui.Id, send: (move PickerEvent) -> Msg
+    mut v: ui.View<Msg>, label: str, kind: PickerKind, s: PickerState, t: poraui.theme.Theme, spec: Picker, anchor_h: f32, rows: ui.Id, send: (move PickerEvent) -> Msg
 ) {
     let root = v.scope_id()
     let trigger = root.child("action")
@@ -264,28 +264,28 @@ priv fn picker_field<Msg: std.Storable>(
                 }
                 v.row("glyph_wrap", ui.Box { h: .Fill, justify: .Center, align: .Center, style: v.style(ui.Style { opacity: icon_opacity }) }) { mut v =>
                     v.decorative()
-                    hero_icon_rotated(mut v, "glyph", .ChevronDown, 16.0, t.muted, spin, "")
+                    pora_icon_rotated(mut v, "glyph", .ChevronDown, 16.0, t.muted, spin, "")
                 }
             }
         }
     } else if kind == .Autocomplete {
         v.row("icon", ui.Box { h: .Fill, justify: .Start, align: .Center, pad: ui.Insets.xy(10.0, 0.0), style: v.style(ui.Style { opacity: icon_opacity }) }) { mut v =>
             v.decorative()
-            hero_icon(mut v, "mark", .Search, 16.0, t.field_placeholder, "")
+            pora_icon(mut v, "mark", .Search, 16.0, t.field_placeholder, "")
         }
     } else {
         v.row("icon", ui.Box { h: .Fill, justify: .End, align: .Center, pad: ui.Insets.xy(10.0, 0.0), style: v.style(ui.Style { opacity: icon_opacity }) }) { mut v =>
             v.decorative()
             let spin = v.spring("chevron", if expanded { 180.0 } else { 0.0 }, motion.SWIFT)
             v.row("mark", ui.Box { w: .Fixed(16.0), h: .Fixed(16.0), justify: .Center, align: .Center }) { mut v =>
-                hero_icon_rotated(mut v, "glyph", .ChevronDown, 16.0, t.muted, spin, "")
+                pora_icon_rotated(mut v, "glyph", .ChevronDown, 16.0, t.muted, spin, "")
             }
         }
     }
 }
 
 priv fn picker_control<Msg: std.Clone + std.Storable>(
-    mut v: ui.View<Msg>, key: str, label: str, kind: PickerKind, state: PickerState, t: hero.theme.Theme, spec: Picker, send: (move PickerEvent) -> Msg
+    mut v: ui.View<Msg>, key: str, label: str, kind: PickerKind, state: PickerState, t: poraui.theme.Theme, spec: Picker, send: (move PickerEvent) -> Msg
 ) {
     let open = state.overlay.open && !spec.disabled
     let root = spec.anchor.is_some()
@@ -323,22 +323,22 @@ priv fn picker_control<Msg: std.Clone + std.Storable>(
 }
 
 /// Single or multiple select using the persistent collection and a controlled disclosure.
-pub fn select<Msg: std.Clone + std.Storable>(mut v: ui.View<Msg>, key: str, label: str, s: PickerState, t: hero.theme.Theme, spec: Picker, send: (move PickerEvent) -> Msg) {
+pub fn select<Msg: std.Clone + std.Storable>(mut v: ui.View<Msg>, key: str, label: str, s: PickerState, t: poraui.theme.Theme, spec: Picker, send: (move PickerEvent) -> Msg) {
     picker_control(mut v, key, label, .Select, s, t, spec, send)
 }
 
 /// Action menu. Activation leaves the trigger label unchanged.
-pub fn dropdown<Msg: std.Clone + std.Storable>(mut v: ui.View<Msg>, key: str, label: str, s: PickerState, t: hero.theme.Theme, spec: Picker, send: (move PickerEvent) -> Msg) {
+pub fn dropdown<Msg: std.Clone + std.Storable>(mut v: ui.View<Msg>, key: str, label: str, s: PickerState, t: poraui.theme.Theme, spec: Picker, send: (move PickerEvent) -> Msg) {
     picker_control(mut v, key, label, .Dropdown, s, t, spec, send)
 }
 
 /// Editable select with a persistent query, selection and native keyboard routing.
-pub fn combo_box<Msg: std.Clone + std.Storable>(mut v: ui.View<Msg>, key: str, label: str, s: PickerState, t: hero.theme.Theme, spec: Picker, send: (move PickerEvent) -> Msg) {
+pub fn combo_box<Msg: std.Clone + std.Storable>(mut v: ui.View<Msg>, key: str, label: str, s: PickerState, t: poraui.theme.Theme, spec: Picker, send: (move PickerEvent) -> Msg) {
     picker_control(mut v, key, label, .Combo, s, t, spec, send)
 }
 
 /// Search suggestions using a once-folded Unicode pattern.
-pub fn autocomplete<Msg: std.Clone + std.Storable>(mut v: ui.View<Msg>, key: str, label: str, s: PickerState, t: hero.theme.Theme, spec: Picker, send: (move PickerEvent) -> Msg) {
+pub fn autocomplete<Msg: std.Clone + std.Storable>(mut v: ui.View<Msg>, key: str, label: str, s: PickerState, t: poraui.theme.Theme, spec: Picker, send: (move PickerEvent) -> Msg) {
     picker_control(mut v, key, label, .Autocomplete, s, t, spec, send)
 }
 
@@ -348,7 +348,7 @@ pub fn command_query_id(palette: ui.Id) -> ui.Id {
 }
 
 /// Modal command search with an editable query, section headings and roving result focus.
-pub fn command_palette<Msg: std.Clone + std.Storable>(mut v: ui.View<Msg>, key: str, s: PickerState, t: hero.theme.Theme, spec: Picker, send: (move PickerEvent) -> Msg) {
+pub fn command_palette<Msg: std.Clone + std.Storable>(mut v: ui.View<Msg>, key: str, s: PickerState, t: poraui.theme.Theme, spec: Picker, send: (move PickerEvent) -> Msg) {
     if !s.overlay.open || spec.disabled { return }
     let panel = Panel { backdrop: spec.backdrop, width: spec.width, padding: 8.0, gap: 0.0, close_button: false }
     let top_inset = std.f32.min(72.0, std.f32.max(0.0, v.height() - 120.0))
@@ -369,7 +369,7 @@ pub fn command_palette<Msg: std.Clone + std.Storable>(mut v: ui.View<Msg>, key: 
             transition: .Curve(motion.SNAP.enter)
         }
         v.row("search", ui.Box { h: .Fixed(40.0), gap: 10.0, pad: ui.Insets { left: 12.0, right: 8.0 }, align: .Center, style: v.style(search_style) }) { mut v =>
-            hero_icon(mut v, "icon", .Search, 16.0, t.muted, "")
+            pora_icon(mut v, "icon", .Search, 16.0, t.muted, "")
             let style = ui.Style { color: .Some(ink(t.foreground)), caret_ink: .Some(ink(t.accent)), bg: .Some(ui.Color.clear()), font: font(t.font_md, ui.FACE_REGULAR), pad: ui.Insets.all(0.0) }
             field_leaf_ex(mut v, "query", "Type a command or search…", s.data.query(), style, Input {}, ui.Id.none(), ink(t.field_placeholder)) { move raw => send(.Query { value: move raw, trigger: field }) }
             picker_keys(mut v, s, field, root.child("results").child("rows"), project(s.data, list), send)

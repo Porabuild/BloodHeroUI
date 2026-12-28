@@ -3864,7 +3864,7 @@
     "kind": "tile"
   },
   {
-    "file": "tile-heroicon-dark.png",
+    "file": "tile-poraicon-dark.png",
     "bounds": [
       116,
       127,
@@ -3885,7 +3885,7 @@
     "kind": "tile"
   },
   {
-    "file": "tile-heroicon-light.png",
+    "file": "tile-poraicon-light.png",
     "bounds": [
       116,
       127,
@@ -6006,7 +6006,7 @@
     "kind": "focused"
   },
   {
-    "file": "focused-heroicon-dark.png",
+    "file": "focused-poraicon-dark.png",
     "bounds": [
       50,
       108,
@@ -6027,7 +6027,7 @@
     "kind": "focused"
   },
   {
-    "file": "focused-heroicon-light.png",
+    "file": "focused-poraicon-light.png",
     "bounds": [
       50,
       109,

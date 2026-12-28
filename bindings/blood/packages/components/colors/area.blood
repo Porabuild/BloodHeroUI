@@ -1,5 +1,5 @@
 /// Color surfaces use GPU gradient fills and vector markers on every backend.
-namespace hero
+namespace poraui
 
 /// Saturation and brightness plane geometry.
 @derive(Copy)
@@ -14,12 +14,12 @@ pub struct ColorArea {
     pub disabled: bool = false
 }
 
-priv fn gradient(a: hero.core.RgbaColor, b: hero.core.RgbaColor, vertical: bool) -> ui.Style {
+priv fn gradient(a: poraui.core.RgbaColor, b: poraui.core.RgbaColor, vertical: bool) -> ui.Style {
     ui.Style { gradient: .Some(ui.Gradient { from: ink(a), to: ink(b), vertical }) }
 }
 
 priv fn checkerboard<Msg>(mut v: ui.View<Msg>, key: str, w: f32, h: f32) {
-    let dark_sq = hero.core.rgba32(0xefefefff)
+    let dark_sq = poraui.core.rgba32(0xefefefff)
     v.canvas_static(key, ui.Size { w, h }) { mut ctx =>
         let tile = std.f32.max(8.0, std.f32.ceil(std.f32.sqrt(w * h / 240.0)))
         let cols = std.f32.ceil(w / tile).to_u64()
@@ -37,17 +37,17 @@ priv fn checkerboard<Msg>(mut v: ui.View<Msg>, key: str, w: f32, h: f32) {
     }
 }
 
-priv fn marker(mut ctx: ui.canvas.Ctx, x: f32, y: f32, tint: hero.core.RgbaColor) {
+priv fn marker(mut ctx: ui.canvas.Ctx, x: f32, y: f32, tint: poraui.core.RgbaColor) {
     let center = ui.canvas.Pt.new(x, y)
-    ctx.arc(ui.canvas.Pt.new(x, y + 1.0), 7.2, 0.0, std.f32.TAU, ui.canvas.StrokeStyle { width: 4.5, ink: ink(hero.core.rgba32(0x00000024)) })
-    ctx.arc(center, 7.0, 0.0, std.f32.TAU, ui.canvas.StrokeStyle { width: 3.5, ink: ink(hero.core.rgba32(0x00000038)) })
+    ctx.arc(ui.canvas.Pt.new(x, y + 1.0), 7.2, 0.0, std.f32.TAU, ui.canvas.StrokeStyle { width: 4.5, ink: ink(poraui.core.rgba32(0x00000024)) })
+    ctx.arc(center, 7.0, 0.0, std.f32.TAU, ui.canvas.StrokeStyle { width: 3.5, ink: ink(poraui.core.rgba32(0x00000038)) })
     ctx.arc(center, 3.4, 0.0, std.f32.TAU, ui.canvas.StrokeStyle { width: 6.8, ink: ink(tint) })
-    ctx.arc(center, 7.0, 0.0, std.f32.TAU, ui.canvas.StrokeStyle { width: 2.5, ink: ink(hero.core.rgba32(0xffffffff)) })
+    ctx.arc(center, 7.0, 0.0, std.f32.TAU, ui.canvas.StrokeStyle { width: 2.5, ink: ink(poraui.core.rgba32(0xffffffff)) })
 }
 
-priv fn at_xy(p: hero.core.PickerColor, x: f32, y: f32) -> hero.core.PickerColor {
+priv fn at_xy(p: poraui.core.PickerColor, x: f32, y: f32) -> poraui.core.PickerColor {
     let c = p.coordinates()
-    hero.core.PickerColor.hsb(c.hue, hero.core.unit(x), hero.core.unit(1.0 - y)).with_alpha(c.alpha)
+    poraui.core.PickerColor.hsb(c.hue, poraui.core.unit(x), poraui.core.unit(1.0 - y)).with_alpha(c.alpha)
 }
 
 // Two-layer GPU gradient plane: 5 contiguous horizontal saturation bands underneath
@@ -61,8 +61,8 @@ priv fn color_plane<Msg>(mut v: ui.View<Msg>, hue: f32, w: f32, h: f32, rtl: boo
             let x1 = if i == 4 { w } else { std.f32.round(w * s_knots[i + 1]) }
             let s0 = if rtl { 1.0 - x0 / w } else { x0 / w }
             let s1 = if rtl { 1.0 - x1 / w } else { x1 / w }
-            let from = hero.core.PickerColor.hsb(hue, s0, 1.0).linear()
-            let to = hero.core.PickerColor.hsb(hue, s1, 1.0).linear()
+            let from = poraui.core.PickerColor.hsb(hue, s0, 1.0).linear()
+            let to = poraui.core.PickerColor.hsb(hue, s1, 1.0).linear()
             band_rect(mut v, i, x0, x1, from, to)
         }
     }
@@ -72,10 +72,10 @@ priv fn color_plane<Msg>(mut v: ui.View<Msg>, hue: f32, w: f32, h: f32, rtl: boo
             let y1 = if i == 4 { h } else { std.f32.round(h * v_knots[i + 1]) }
             let v_top = 1.0 - y0 / h
             let v_bot = 1.0 - y1 / h
-            let a_top = if i == 0 { 0.0 } else { 1.0 - hero.core.PickerColor.hsb(0.0, 0.0, v_top).linear().r }
-            let a_bot = if i == 4 { 1.0 } else { 1.0 - hero.core.PickerColor.hsb(0.0, 0.0, v_bot).linear().r }
-            let from = hero.core.RgbaColor { a: a_top }
-            let to = hero.core.RgbaColor { a: a_bot }
+            let a_top = if i == 0 { 0.0 } else { 1.0 - poraui.core.PickerColor.hsb(0.0, 0.0, v_top).linear().r }
+            let a_bot = if i == 4 { 1.0 } else { 1.0 - poraui.core.PickerColor.hsb(0.0, 0.0, v_bot).linear().r }
+            let from = poraui.core.RgbaColor { a: a_top }
+            let to = poraui.core.RgbaColor { a: a_bot }
             v.col_ix(i, ui.Box { w: .Fill, h: .Fixed(y1 - y0) }) { mut v =>
                 v.rect("g", ui.Box { w: .Fill, h: .Fill, style: v.style(gradient(from, to, true)) })
             }
@@ -84,7 +84,7 @@ priv fn color_plane<Msg>(mut v: ui.View<Msg>, hue: f32, w: f32, h: f32, rtl: boo
 }
 
 /// A two-dimensional saturation/brightness control with pointer capture and one-percent arrow steps.
-pub fn color_area<Msg>(mut v: ui.View<Msg>, key: str, p: hero.core.PickerColor, t: hero.theme.Theme, spec: ColorArea, send: (hero.core.PickerColor) -> Msg) {
+pub fn color_area<Msg>(mut v: ui.View<Msg>, key: str, p: poraui.core.PickerColor, t: poraui.theme.Theme, spec: ColorArea, send: (poraui.core.PickerColor) -> Msg) {
     let w = std.f32.max(24.0, spec.width)
     let h = std.f32.max(24.0, spec.height)
     let c = p.coordinates()
@@ -151,9 +151,9 @@ pub fn color_area<Msg>(mut v: ui.View<Msg>, key: str, p: hero.core.PickerColor, 
 @derive(Copy)
 pub struct ColorSlider {
     /// Edited channel, default Hue.
-    pub channel: hero.core.ColorChannel = .Hue
+    pub channel: poraui.core.ColorChannel = .Hue
     /// Color model, default Hsb.
-    pub space: hero.core.ColorSpace = .Hsb
+    pub space: poraui.core.ColorSpace = .Hsb
     /// Width, default 256 points.
     pub width: f32 = 256.0
     /// Visible label and value, enabled by default.
@@ -162,13 +162,13 @@ pub struct ColorSlider {
     pub disabled: bool = false
 }
 
-priv fn band_rect<Msg>(mut v: ui.View<Msg>, ix: u64, x0: f32, x1: f32, from: hero.core.RgbaColor, to: hero.core.RgbaColor) {
+priv fn band_rect<Msg>(mut v: ui.View<Msg>, ix: u64, x0: f32, x1: f32, from: poraui.core.RgbaColor, to: poraui.core.RgbaColor) {
     v.col_ix(ix, ui.Box { w: .Fixed(x1), h: .Fill, pad: ui.Insets { left: x0 } }) { mut v =>
         v.rect("g", ui.Box { w: .Fill, h: .Fill, style: v.style(gradient(from, to, false)) })
     }
 }
 
-priv fn color_track<Msg>(mut v: ui.View<Msg>, p: hero.core.PickerColor, spec: ColorSlider, w: f32, rtl: bool) {
+priv fn color_track<Msg>(mut v: ui.View<Msg>, p: poraui.core.PickerColor, spec: ColorSlider, w: f32, rtl: bool) {
     if spec.channel == .Hue {
         // Use exact snapped contiguous boundaries with matching endpoint hues so stops never shift or seam.
         let count: u64 = 24
@@ -177,8 +177,8 @@ priv fn color_track<Msg>(mut v: ui.View<Msg>, p: hero.core.PickerColor, spec: Co
             let x1 = if i + 1 == count { w } else { std.f32.round(w * (i + 1).to_f32() / count.to_f32()) }
             let h0 = if rtl { 360.0 * (1.0 - x0 / w) } else { 360.0 * x0 / w }
             let h1 = if rtl { 360.0 * (1.0 - x1 / w) } else { 360.0 * x1 / w }
-            let from = hero.core.PickerColor.hsb(h0, 1.0, 1.0).linear()
-            let to = hero.core.PickerColor.hsb(h1, 1.0, 1.0).linear()
+            let from = poraui.core.PickerColor.hsb(h0, 1.0, 1.0).linear()
+            let to = poraui.core.PickerColor.hsb(h1, 1.0, 1.0).linear()
             band_rect(mut v, i, x0, x1, from, to)
         }
     } else {
@@ -197,12 +197,12 @@ priv fn color_track<Msg>(mut v: ui.View<Msg>, p: hero.core.PickerColor, spec: Co
 }
 
 /// Keyboard and drag editing of a single color channel.
-pub fn color_slider<Msg: std.Storable>(mut v: ui.View<Msg>, key: str, label: str, p: hero.core.PickerColor, t: hero.theme.Theme, spec: ColorSlider, send: (hero.core.PickerColor) -> Msg) {
+pub fn color_slider<Msg: std.Storable>(mut v: ui.View<Msg>, key: str, label: str, p: poraui.core.PickerColor, t: poraui.theme.Theme, spec: ColorSlider, send: (poraui.core.PickerColor) -> Msg) {
     let width = std.f32.max(spec.width, 40.0)
     let rtl = v.rtl()
     let amount = p.channel(spec.channel, spec.space)
     let maximum = spec.channel.maximum()
-    let display = hero.core.format_channel_value(p, spec.channel, spec.space)
+    let display = poraui.core.format_channel_value(p, spec.channel, spec.space)
     let range = ui.kit.SliderSpec { min: 0.0, max: maximum, step: if maximum == 1.0 { 0.01 } else { 1.0 }, width, disabled: spec.disabled }
     let is_alpha = spec.channel == .Alpha
     let thumb_r: f32 = 10.0
@@ -219,7 +219,7 @@ pub fn color_slider<Msg: std.Storable>(mut v: ui.View<Msg>, key: str, label: str
                 v.decorative()
                 let clip_base = ui.Style {
                     corners: .Capsule, clip_children: true
-                    bg: if is_alpha { .Some(ink(hero.core.rgba32(0xf7f7f7ff))) } else { .None }
+                    bg: if is_alpha { .Some(ink(poraui.core.rgba32(0xf7f7f7ff))) } else { .None }
                 }
                 let rim_style = ui.Style {
                     corners: .Capsule, focus_for: target
@@ -236,7 +236,7 @@ pub fn color_slider<Msg: std.Storable>(mut v: ui.View<Msg>, key: str, label: str
                     v.rect("rim", ui.Box { h: .Fill, style: v.style(rim_style) })
                 }
             }
-            let frac = hero.core.unit(v.spring("amount", amount / maximum, motion.SNAP))
+            let frac = poraui.core.unit(v.spring("amount", amount / maximum, motion.SNAP))
             let pos = if rtl { 1.0 - frac } else { frac }
             let at = thumb_r + pos * (width - thumb_r * 2.0)
             let thumb = if is_alpha { p.linear() } else { p.with_alpha(1.0).linear() }

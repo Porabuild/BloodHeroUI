@@ -3,7 +3,7 @@ namespace gallery
 priv const CHART_STAGES: [str; 7] = ["focused:linechart", "focused:areachart", "focused:barchart", "focused:piechart", "focused:donutchart", "focused:radarchart", "focused:radialchart"]
 priv const CHART_PATHS: [str; 7] = ["root/stage/line/visits", "root/stage/area/revenue", "root/stage/bars/orders", "root/stage/pie/share", "root/stage/donut/storage", "root/stage/radar/scores", "root/stage/radial/goals"]
 
-priv fn chart_reading(s: Model, i: u64) -> hero.ChartState {
+priv fn chart_reading(s: Model, i: u64) -> poraui.ChartState {
     match i { 0 => s.charts.line, 1 => s.charts.area, 2 => s.charts.bars, 3 => s.charts.pie, 4 => s.charts.donut, 5 => s.charts.radar, _ => s.charts.radial }
 }
 
@@ -69,13 +69,13 @@ test "charts fit the page and their stages on a phone, a tablet and a desktop" {
         "parts/example/rounds/pie/share", "parts/example/rounds/donut/storage", "shapes/example/rounds/radar/scores", "shapes/example/rounds/radial/goals", "inline/example/sparks/latency", "inline/example/sparks/latency/trend"]
     for width in [360.0f32, 390.0, 640.0, 739.0, 740.0, 820.0, 949.0, 950.0, 1280.0] {
         for scene in ["focused:linechart", "focused:piechart", "focused:sparkline", "example:barchart:grouped", "example:donutchart:thin", "focused:radarchart", "focused:radialchart", "example:linechart:fill", "example:areachart:share", "example:radialchart:half", "state:barchart-layouts"] {
-            let h = hero.scene.Harness.open<Model, Msg>(initialize(scene, false), width, 844.0, false)
+            let h = poraui.scene.Harness.open<Model, Msg>(initialize(scene, false), width, 844.0, false)
             assert h.settle(480)
             for node in h.scene.slab.v.decl.id {
                 if h.scene.rect_of(node) is .Some(rect) { assert rect.x >= -0.5 && rect.x + rect.w <= width + 0.5 }
             }
         }
-        let page = hero.scene.Harness.open<Model, Msg>(initialize("charts", false), width, 844.0, false)
+        let page = poraui.scene.Harness.open<Model, Msg>(initialize("charts", false), width, 844.0, false)
         assert page.settle(480)
         let inset: f32 = if width < 740.0 { 32.0 } else { 42.0 }
         for card in cards {

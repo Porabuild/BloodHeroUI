@@ -1,4 +1,4 @@
-namespace hero
+namespace poraui
 
 @derive(Copy)
 priv enum ButtonsTestMsg {
@@ -10,12 +10,12 @@ priv enum ButtonsTestMsg {
 }
 
 priv struct ButtonsTestApp {
-    theme: hero.theme.Theme
+    theme: poraui.theme.Theme
     rtl: bool = false
     disc_open: bool = false
     disc_plain: bool = false
-    acc_keys: hero.core.SelectedKeys = hero.core.SelectedKeys.new()
-    accf_keys: hero.core.SelectedKeys = hero.core.SelectedKeys.new()
+    acc_keys: poraui.core.SelectedKeys = poraui.core.SelectedKeys.new()
+    accf_keys: poraui.core.SelectedKeys = poraui.core.SelectedKeys.new()
     tab_active: u64 = 0
     tg_spec: ToggleButtonGroup = ToggleButtonGroup {}
     tg_items: Vec<Item> = [
@@ -23,14 +23,14 @@ priv struct ButtonsTestApp {
         Item { key: "italic", label: "Italic", disabled: true, icon: .Some(.Italic) }
         Item { key: "under", label: "Underline", icon: .Some(.Underline) }
     ]
-    tg_keys: hero.core.SelectedKeys = hero.core.SelectedKeys.new()
+    tg_keys: poraui.core.SelectedKeys = poraui.core.SelectedKeys.new()
     dg_spec: DisclosureGroup = DisclosureGroup {}
     dg_items: Vec<Item> = [
         Item { key: "a", label: "Alpha", detail: "First section body." }
         Item { key: "b", label: "Beta", disabled: true, detail: "Disabled body." }
         Item { key: "c", label: "Gamma", detail: "Third section body." }
     ]
-    dg_keys: hero.core.SelectedKeys = hero.core.SelectedKeys.new()
+    dg_keys: poraui.core.SelectedKeys = poraui.core.SelectedKeys.new()
 }
 
 impl ui.App<ButtonsTestMsg> for ButtonsTestApp {
@@ -91,15 +91,15 @@ impl ui.App<ButtonsTestMsg> for ButtonsTestApp {
     }
 }
 
-priv fn style_at<A, M>(h: hero.scene.Harness<A, M>, path: str) -> Option<ui.Style> {
-    if h.scene.slab.shown.find(hero.scene.id(path)) is .Some(i) {
+priv fn style_at<A, M>(h: poraui.scene.Harness<A, M>, path: str) -> Option<ui.Style> {
+    if h.scene.slab.shown.find(poraui.scene.id(path)) is .Some(i) {
         return .Some(h.scene.slab.shown.style[i])
     }
     .None
 }
 
-priv fn canvas_apex_y(h: hero.scene.Harness<ButtonsTestApp, ButtonsTestMsg>, path: str) -> Option<f32> {
-    let target = hero.scene.id(path)
+priv fn canvas_apex_y(h: poraui.scene.Harness<ButtonsTestApp, ButtonsTestMsg>, path: str) -> Option<f32> {
+    let target = poraui.scene.id(path)
     let .Some(node) = h.scene.slab.shown.find(target) else { return .None }
     for rec in h.scene.slab.shown.lives {
         if rec.node.to_u64() == node && rec.to > rec.from {
@@ -109,19 +109,19 @@ priv fn canvas_apex_y(h: hero.scene.Harness<ButtonsTestApp, ButtonsTestMsg>, pat
     .None
 }
 
-priv fn open_buttons(move app: ButtonsTestApp) -> hero.scene.Harness<ButtonsTestApp, ButtonsTestMsg> {
-    let h = hero.scene.Harness.open<ButtonsTestApp, ButtonsTestMsg>(move app, 420.0, 900.0, false)
+priv fn open_buttons(move app: ButtonsTestApp) -> poraui.scene.Harness<ButtonsTestApp, ButtonsTestMsg> {
+    let h = poraui.scene.Harness.open<ButtonsTestApp, ButtonsTestMsg>(move app, 420.0, 900.0, false)
     h.redraw()
     move h
 }
 
 @budget(max_heap_allocs: 0)
-priv fn step_motion(mut h: hero.scene.Harness<ButtonsTestApp, ButtonsTestMsg>) -> ui.engine.FrameKind {
+priv fn step_motion(mut h: poraui.scene.Harness<ButtonsTestApp, ButtonsTestMsg>) -> ui.engine.FrameKind {
     h.frame(8333333)
 }
 
 test "standalone disclosure uses capsule pill trigger while accordion rows stay transparent and rotate chevron" {
-    let t = hero.theme.Theme.light()
+    let t = poraui.theme.Theme.light()
     let h = open_buttons(ButtonsTestApp { theme: t.clone(), disc_open: true })
     if style_at(h, "root/disc/header/trigger") is .Some(st) {
         assert st.corners == .Capsule
@@ -161,7 +161,7 @@ test "standalone disclosure uses capsule pill trigger while accordion rows stay 
 }
 
 test "toggle button group supports single/multiple, attached/detached, disabled, RTL and roving keyboard" {
-    let t = hero.theme.Theme.light()
+    let t = poraui.theme.Theme.light()
     let h = open_buttons(ButtonsTestApp { theme: t.clone() })
     // Attached horizontal: First has left radii, Middle none, Last right radii; separators on #1 and #2.
     let rad: f32 = 18.0
@@ -172,10 +172,10 @@ test "toggle button group supports single/multiple, attached/detached, disabled,
     assert ((h.flags("root/tg/#1/action") ?? 0) & ui.DISABLED) != 0
 
     // Keyboard roving skips disabled #1 on Right, toggles with Space, Home/End work.
-    h.input(.Focus(hero.scene.id("root/tg/#0/action")))
+    h.input(.Focus(poraui.scene.id("root/tg/#0/action")))
     h.key(.Right)
     let _ = h.frame(8333333)
-    assert h.scene.focused() == hero.scene.id("root/tg/#2/action")
+    assert h.scene.focused() == poraui.scene.id("root/tg/#2/action")
     h.key(.Space)
     assert h.settle(240)
     assert h.model.tg_keys.contains("under")
@@ -191,7 +191,7 @@ test "toggle button group supports single/multiple, attached/detached, disabled,
 
     // Single + required mode prevents deselecting last active item.
     h.model.tg_spec = ToggleButtonGroup { selection_mode: .Single, required: true, detached: true, icon_only: true }
-    h.model.tg_keys = hero.core.SelectedKeys.from_keys(["bold"], .Single)
+    h.model.tg_keys = poraui.core.SelectedKeys.from_keys(["bold"], .Single)
     h.redraw()
     assert h.find("root/tg/#1/sep/line").is_none()
     if style_at(h, "root/tg/#0/action") is .Some(s0) { assert s0.radii.is_none() } else { assert false }
@@ -210,10 +210,10 @@ test "toggle button group supports single/multiple, attached/detached, disabled,
     assert v2.y > v0.y && (v2.w - v0.w).abs() < 0.01
     if style_at(h, "root/tg/#0/action") is .Some(s0) { assert s0.radii == .Some(ui.CornerRadii { tl: rad, tr: rad }) } else { assert false }
     if style_at(h, "root/tg/#2/action") is .Some(s2) { assert s2.radii == .Some(ui.CornerRadii { bl: rad, br: rad }) } else { assert false }
-    h.input(.Focus(hero.scene.id("root/tg/#0/action")))
+    h.input(.Focus(poraui.scene.id("root/tg/#0/action")))
     h.key(.Down)
     let _ = h.frame(8333333)
-    assert h.scene.focused() == hero.scene.id("root/tg/#2/action")
+    assert h.scene.focused() == poraui.scene.id("root/tg/#2/action")
 
     // RTL reverses horizontal corner radii and arrow direction.
     h.model.rtl = true
@@ -221,10 +221,10 @@ test "toggle button group supports single/multiple, attached/detached, disabled,
     h.redraw()
     if style_at(h, "root/tg/#0/action") is .Some(s0) { assert s0.radii == .Some(ui.CornerRadii { tr: rad, br: rad }) } else { assert false }
     if style_at(h, "root/tg/#2/action") is .Some(s2) { assert s2.radii == .Some(ui.CornerRadii { tl: rad, bl: rad }) } else { assert false }
-    h.input(.Focus(hero.scene.id("root/tg/#0/action")))
+    h.input(.Focus(poraui.scene.id("root/tg/#0/action")))
     h.key(.Left)
     let _ = h.frame(8333333)
-    assert h.scene.focused() == hero.scene.id("root/tg/#2/action")
+    assert h.scene.focused() == poraui.scene.id("root/tg/#2/action")
     // RTL button leading icon places icon on right, mirrors leaf pad via directed_slot, and flips .First edge radius.
     if style_at(h, "root/lead/action") is .Some(lb) {
         assert lb.radii == .Some(ui.CornerRadii { tr: rad, br: rad })
@@ -247,10 +247,10 @@ test "toggle button group supports single/multiple, attached/detached, disabled,
 }
 
 test "disclosure group coordinates single/multiple expansion, keyboard roving and disabled state" {
-    let t = hero.theme.Theme.light()
+    let t = poraui.theme.Theme.light()
     let h = open_buttons(ButtonsTestApp { theme: t.clone() })
     // Single expansion: passing two keys only displays the first open.
-    h.model.dg_keys = hero.core.SelectedKeys.from_keys(["a", "c"], .Multiple)
+    h.model.dg_keys = poraui.core.SelectedKeys.from_keys(["a", "c"], .Multiple)
     h.redraw()
     assert ((h.flags("root/dg/#0/section/header/trigger") ?? 0) & ui.EXPANDED) != 0
     assert ((h.flags("root/dg/#2/section/header/trigger") ?? 0) & ui.EXPANDED) == 0
@@ -264,14 +264,14 @@ test "disclosure group coordinates single/multiple expansion, keyboard roving an
     assert ((h.flags("root/dg/#2/section/header/trigger") ?? 0) & ui.EXPANDED) != 0
 
     // Down arrow moves from #2 wrapping past disabled #1 to #0.
-    h.input(.Focus(hero.scene.id("root/dg/#2/section/header/trigger")))
+    h.input(.Focus(poraui.scene.id("root/dg/#2/section/header/trigger")))
     h.key(.Down)
     let _ = h.frame(8333333)
-    assert h.scene.focused() == hero.scene.id("root/dg/#0/section/header/trigger")
+    assert h.scene.focused() == poraui.scene.id("root/dg/#0/section/header/trigger")
     // Up arrow wraps backwards past disabled #1 to #2.
     h.key(.Up)
     let _ = h.frame(8333333)
-    assert h.scene.focused() == hero.scene.id("root/dg/#2/section/header/trigger")
+    assert h.scene.focused() == poraui.scene.id("root/dg/#2/section/header/trigger")
 
     // Multiple mode permits both #0 and #2 expanded simultaneously.
     h.model.dg_spec = DisclosureGroup { allows_multiple_expanded: true }
@@ -286,7 +286,7 @@ test "disclosure group coordinates single/multiple expansion, keyboard roving an
 }
 
 test "vertical outline button_group equalizes width and collapses doubled seam; accordion_with_focus roves; dark tabs, chip and Navigation.focus" {
-    let dt = hero.theme.Theme.dark()
+    let dt = poraui.theme.Theme.dark()
     let h = open_buttons(ButtonsTestApp { theme: dt.clone() })
 
     // Vertical Outline ButtonGroup: equal widths, single outer 1px border, zero inner button borders, 1px separator on #2.
@@ -328,22 +328,22 @@ test "vertical outline button_group equalizes width and collapses doubled seam; 
     assert (r_pill.h - r_line.h).abs() < 0.01
 
     // Accordion_with_focus roves Down/Up/Home/End skipping disabled #1.
-    h.input(.Focus(hero.scene.id("root/accf/#0/section/header/trigger")))
+    h.input(.Focus(poraui.scene.id("root/accf/#0/section/header/trigger")))
     h.key(.Down)
     let _ = h.frame(8333333)
-    assert h.scene.focused() == hero.scene.id("root/accf/#2/section/header/trigger")
+    assert h.scene.focused() == poraui.scene.id("root/accf/#2/section/header/trigger")
     h.key(.Up)
     let _ = h.frame(8333333)
-    assert h.scene.focused() == hero.scene.id("root/accf/#0/section/header/trigger")
+    assert h.scene.focused() == poraui.scene.id("root/accf/#0/section/header/trigger")
     h.key(.End)
     let _ = h.frame(8333333)
-    assert h.scene.focused() == hero.scene.id("root/accf/#2/section/header/trigger")
+    assert h.scene.focused() == poraui.scene.id("root/accf/#2/section/header/trigger")
     h.key(.Home)
     let _ = h.frame(8333333)
-    assert h.scene.focused() == hero.scene.id("root/accf/#0/section/header/trigger")
+    assert h.scene.focused() == poraui.scene.id("root/accf/#0/section/header/trigger")
 
     // Navigation.focus respects from_key: false so pointer clicks never trigger U1 keyboard focus rings.
-    let target = hero.scene.id("root/tabs_live/items/#2")
+    let target = poraui.scene.id("root/tabs_live/items/#2")
     let cmds_click = ui.Cmds.new<ButtonsTestMsg>()
     assert (Navigation { index: 2, target, from_key: false }).focus(mut cmds_click) == 2
     assert cmds_click.len() == 0
@@ -353,7 +353,7 @@ test "vertical outline button_group equalizes width and collapses doubled seam; 
 }
 
 test "solid button_group and toggle_button_group merge contiguous runs behind one continuous backing quad" {
-    let dt = hero.theme.Theme.dark()
+    let dt = poraui.theme.Theme.dark()
     let h = open_buttons(ButtonsTestApp {
         theme: dt.clone()
         tg_items: [
@@ -361,7 +361,7 @@ test "solid button_group and toggle_button_group merge contiguous runs behind on
             Item { key: "italic", label: "Italic", icon: .Some(.Italic) }
             Item { key: "under", label: "Underline", icon: .Some(.Underline) }
         ]
-        tg_keys: hero.core.SelectedKeys.from_keys(["bold"], .Multiple)
+        tg_keys: poraui.core.SelectedKeys.from_keys(["bold"], .Multiple)
     })
 
     // Solid Secondary and Primary button groups paint one continuous opaque backing on the group node.
@@ -398,14 +398,14 @@ test "solid button_group and toggle_button_group merge contiguous runs behind on
 }
 
 priv struct DisabledButtonsApp {
-    theme: hero.theme.Theme
+    theme: poraui.theme.Theme
 }
 
 impl ui.App<u64> for DisabledButtonsApp {
     fn draw(s: DisabledButtonsApp, mut v: ui.View<u64>) {
         let t = s.theme
         let variants = [
-            hero.core.Variant.Primary, .Secondary, .Tertiary,
+            poraui.core.Variant.Primary, .Secondary, .Tertiary,
             .Outline, .Ghost, .Danger, .DangerSoft
         ]
         v.row("row", ui.Box { w: .Fixed(720.0), gap: 8.0 }) { mut v =>
@@ -415,15 +415,15 @@ impl ui.App<u64> for DisabledButtonsApp {
             toggle_button_group(mut v, "full_tg", [
                 Item { key: "bold", label: "Bold", icon: .Some(.Bold) }
                 Item { key: "italic", label: "Italic", icon: .Some(.Italic) }
-            ], hero.core.SelectedKeys.new(), t, ToggleButtonGroup { full_width: true }) { _ => 0 }
+            ], poraui.core.SelectedKeys.new(), t, ToggleButtonGroup { full_width: true }) { _ => 0 }
         }
     }
     fn on(mut _s: DisabledButtonsApp, _m: u64, mut _cmds: ui.Cmds<u64>) {}
 }
 
-priv fn composite_rgba(fg: ui.Color, bg: hero.core.RgbaColor, alpha: f32) -> hero.core.RgbaColor {
-    let a = hero.core.unit(alpha)
-    hero.core.RgbaColor {
+priv fn composite_rgba(fg: ui.Color, bg: poraui.core.RgbaColor, alpha: f32) -> poraui.core.RgbaColor {
+    let a = poraui.core.unit(alpha)
+    poraui.core.RgbaColor {
         r: fg.r * a + bg.r * (1.0 - a)
         g: fg.g * a + bg.g * (1.0 - a)
         b: fg.b * a + bg.b * (1.0 - a)
@@ -433,11 +433,11 @@ priv fn composite_rgba(fg: ui.Color, bg: hero.core.RgbaColor, alpha: f32) -> her
 
 test "disabled buttons remain legible across all 7 variants and presets in Light mode while keeping Dark opacity" {
     let presets = [
-        hero.theme.Preset.Default, .Emerald, .Rose, .Amber, .Violet, .Cyan, .BloodRed
+        poraui.theme.Preset.Default, .Emerald, .Rose, .Amber, .Violet, .Cyan, .BloodRed
     ]
     for preset in presets {
-        let lt = hero.theme.Theme.skin(.Light, preset)
-        let h = hero.scene.Harness.open<DisabledButtonsApp, u64>(DisabledButtonsApp { theme: lt.clone() }, 800.0, 120.0, false)
+        let lt = poraui.theme.Theme.skin(.Light, preset)
+        let h = poraui.scene.Harness.open<DisabledButtonsApp, u64>(DisabledButtonsApp { theme: lt.clone() }, 800.0, 120.0, false)
         h.redraw()
         for i in 0..7u64 {
             let .Some(st) = style_at(h, "row/b$i/action") else { assert false
@@ -451,12 +451,12 @@ test "disabled buttons remain legible across all 7 variants and presets in Light
             if bg_c.a > 0.01 {
                 let eff_bg = composite_rgba(bg_c, lt.background, bg_c.a)
                 let eff_fg = composite_rgba(fg_c, eff_bg, fg_c.a)
-                assert hero.core.contrast(eff_fg, eff_bg) >= 3.0
+                assert poraui.core.contrast(eff_fg, eff_bg) >= 3.0
             } else {
                 let fg_on_bg = composite_rgba(fg_c, lt.background, fg_c.a)
                 let fg_on_surf = composite_rgba(fg_c, lt.surface, fg_c.a)
-                assert hero.core.contrast(fg_on_bg, lt.background) >= 3.0
-                assert hero.core.contrast(fg_on_surf, lt.surface) >= 3.0
+                assert poraui.core.contrast(fg_on_bg, lt.background) >= 3.0
+                assert poraui.core.contrast(fg_on_surf, lt.surface) >= 3.0
             }
         }
         // Full-width toggle button group centers icon + label pair together in a single mark row.
@@ -468,8 +468,8 @@ test "disabled buttons remain legible across all 7 variants and presets in Light
     }
 
     // Dark mode remains untouched at theme.disabled_opacity.
-    let dt = hero.theme.Theme.skin(.Dark, .Default)
-    let dh = hero.scene.Harness.open<DisabledButtonsApp, u64>(DisabledButtonsApp { theme: dt.clone() }, 800.0, 120.0, true)
+    let dt = poraui.theme.Theme.skin(.Dark, .Default)
+    let dh = poraui.scene.Harness.open<DisabledButtonsApp, u64>(DisabledButtonsApp { theme: dt.clone() }, 800.0, 120.0, true)
     dh.redraw()
     for i in 0..7u64 {
         let .Some(st) = style_at(dh, "row/b$i/action") else { assert false
@@ -480,9 +480,9 @@ test "disabled buttons remain legible across all 7 variants and presets in Light
 }
 
 priv struct DisclosureAuditApp {
-    theme: hero.theme.Theme
-    acc_keys: hero.core.SelectedKeys
-    dg_keys: hero.core.SelectedKeys
+    theme: poraui.theme.Theme
+    acc_keys: poraui.core.SelectedKeys
+    dg_keys: poraui.core.SelectedKeys
 }
 
 impl ui.App<DisclosureGroupEvent> for DisclosureAuditApp {
@@ -510,13 +510,13 @@ impl ui.App<DisclosureGroupEvent> for DisclosureAuditApp {
 }
 
 test "accordion and disclosure_group dividers align flush with triggers, disclosure_group expand never jumps, and light outline group collapses with disabled item" {
-    let lt = hero.theme.Theme.skin(.Light, .BloodRed)
+    let lt = poraui.theme.Theme.skin(.Light, .BloodRed)
     let app = DisclosureAuditApp {
         theme: lt.clone()
-        acc_keys: hero.core.SelectedKeys.new()
-        dg_keys: hero.core.SelectedKeys.new()
+        acc_keys: poraui.core.SelectedKeys.new()
+        dg_keys: poraui.core.SelectedKeys.new()
     }
-    let h = hero.scene.Harness.open<DisclosureAuditApp, DisclosureGroupEvent>(move app, 420.0, 420.0, false)
+    let h = poraui.scene.Harness.open<DisclosureAuditApp, DisclosureGroupEvent>(move app, 420.0, 420.0, false)
     h.redraw()
 
     // Accordion divider spans the exact trigger width (0pt notch mismatch).

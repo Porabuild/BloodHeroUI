@@ -21,7 +21,7 @@ def stage(folder):
         raise SystemExit("Tag and documented library version must match")
     verify_current(VERSION)
     expected = {
-        f"blood-heroui-gallery-{VERSION}-{triple}"
+        f"poraui-blood-gallery-{VERSION}-{triple}"
         for triple in (
             "aarch64-apple-darwin",
             "x86_64-pc-windows-msvc.exe",

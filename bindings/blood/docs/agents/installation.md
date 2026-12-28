@@ -1,6 +1,6 @@
 # Standalone packages
 
-Use one example per directory outside the library workspace. Save its manifest as `package.blood` and its implementation as `main.blood`. Install Blood 0.0.25, keep `BLOOD_DB` outside the directory, run `blood pkg lock` and commit the resulting `package.lock`. Then run `blood load .`, `blood check`, `blood lint` and `blood run`. For Linux host setup see [platforms](https://github.com/Porabuild/BloodHeroUI/blob/main/docs/platforms.md).
+Use one example per directory outside the library workspace. Save its manifest as `package.blood` and its implementation as `main.blood`. Install Blood 0.0.25, keep `BLOOD_DB` outside the directory, run `blood pkg lock` and commit the resulting `package.lock`. Then run `blood load .`, `blood check`, `blood lint` and `blood run`. For Linux host setup see [platforms](https://github.com/Porabuild/PoraUI/blob/main/docs/platforms.md).
 
 The core and theme manifests have no OS capabilities or FFI. The hostless scene harness needs the official UI library and its relayout callback, with an empty OS capability set. The optional CLI uses a host window, reads arguments and scripts, writes images and runs FFmpeg for videos. Its Git dependency must declare the delegated window and system effects. Adding those flags to ordinary controls is unnecessary.
 
@@ -14,7 +14,7 @@ Package {
     entry: "civil.main"
     caps: []
     deps: [
-        Dep { name: "hero.core", source: .Git { url: "https://github.com/Porabuild/BloodHeroUI.git", tag: "v0.2.0", path: "packages/core" } }
+        Dep { name: "poraui.core", source: .Git { url: "https://github.com/Porabuild/PoraUI.git", tag: "v0.2.0", path: "packages/core" } }
     ]
 }
 ```
@@ -24,7 +24,7 @@ namespace civil
 
 /// Return zero when the installed package behaves as expected.
 pub fn main() -> u8 {
-    if hero.core.DateValue.parse("2000-02-29").is_some() && hero.core.DateValue.parse("1900-02-29").is_none() { 0 } else { 1 }
+    if poraui.core.DateValue.parse("2000-02-29").is_some() && poraui.core.DateValue.parse("1900-02-29").is_none() { 0 } else { 1 }
 }
 ```
 
@@ -36,8 +36,8 @@ Package {
     entry: "colors.main"
     caps: []
     deps: [
-        Dep { name: "hero.core", source: .Git { url: "https://github.com/Porabuild/BloodHeroUI.git", tag: "v0.2.0", path: "packages/core" } }
-        Dep { name: "hero.theme", source: .Git { url: "https://github.com/Porabuild/BloodHeroUI.git", tag: "v0.2.0", path: "packages/theme" } }
+        Dep { name: "poraui.core", source: .Git { url: "https://github.com/Porabuild/PoraUI.git", tag: "v0.2.0", path: "packages/core" } }
+        Dep { name: "poraui.theme", source: .Git { url: "https://github.com/Porabuild/PoraUI.git", tag: "v0.2.0", path: "packages/theme" } }
     ]
 }
 ```
@@ -47,7 +47,7 @@ namespace colors
 
 /// Return zero when the installed package behaves as expected.
 pub fn main() -> u8 {
-    if hero.theme.Theme.dark().is_dark() && !hero.theme.Theme.light().is_dark() { 0 } else { 1 }
+    if poraui.theme.Theme.dark().is_dark() && !poraui.theme.Theme.light().is_dark() { 0 } else { 1 }
 }
 ```
 
@@ -60,7 +60,7 @@ Package {
     caps: []
     deps: [
         Dep { name: "ui", source: .Blood, allow_ffi: true, allow_callbacks: ["blood_ui_live_relayout_cb"] }
-        Dep { name: "hero.scene", source: .Git { url: "https://github.com/Porabuild/BloodHeroUI.git", tag: "v0.2.0", path: "packages/scene" } }
+        Dep { name: "poraui.scene", source: .Git { url: "https://github.com/Porabuild/PoraUI.git", tag: "v0.2.0", path: "packages/scene" } }
     ]
 }
 ```
@@ -85,7 +85,7 @@ impl ui.App<Msg> for Model {
 
 /// Check hit testing and semantics without a filesystem or a native window.
 pub fn main() -> u8 {
-    let h = hero.scene.Harness.open<Model, Msg>(Model {}, 240.0, 100.0, false)
+    let h = poraui.scene.Harness.open<Model, Msg>(Model {}, 240.0, 100.0, false)
     h.redraw()
     if !h.speak("tap").contains("Activate") { return 1 }
     if !h.click("tap") || !h.model.clicked { return 2 }
@@ -101,10 +101,10 @@ Package {
     entry: "shellcolors.main"
     deps: [
         Dep { name: "ui", source: .Blood, allow_ffi: true, allow_callbacks: ["blood_ui_live_relayout_cb"] }
-        Dep { name: "hero.core", source: .Git { url: "https://github.com/Porabuild/BloodHeroUI.git", tag: "v0.2.0", path: "packages/core" } }
-        Dep { name: "hero.theme", source: .Git { url: "https://github.com/Porabuild/BloodHeroUI.git", tag: "v0.2.0", path: "packages/theme" } }
+        Dep { name: "poraui.core", source: .Git { url: "https://github.com/Porabuild/PoraUI.git", tag: "v0.2.0", path: "packages/core" } }
+        Dep { name: "poraui.theme", source: .Git { url: "https://github.com/Porabuild/PoraUI.git", tag: "v0.2.0", path: "packages/theme" } }
         Dep { name: "ui.terminal", source: .Blood, allow_ffi: true, caps: [.Clock, .Fs, .Net, .Process, .Random, .Scheduler] }
-        Dep { name: "hero.terminal", source: .Git { url: "https://github.com/Porabuild/BloodHeroUI.git", tag: "v0.2.0", path: "adapters/terminal" }, caps: [.Clock, .Fs, .Net, .Process, .Random, .Scheduler] }
+        Dep { name: "poraui.terminal", source: .Git { url: "https://github.com/Porabuild/PoraUI.git", tag: "v0.2.0", path: "adapters/terminal" }, caps: [.Clock, .Fs, .Net, .Process, .Random, .Scheduler] }
     ]
     grants: [
         Grant { via: ["ui.terminal", "http"], caps: [.Clock, .Fs, .Net, .Process, .Random, .Scheduler] }
@@ -121,7 +121,7 @@ namespace shellcolors
 
 /// Return zero when the installed package behaves as expected.
 pub fn main() -> u8 {
-    if hero.terminal.palette(hero.theme.Theme.dark()).bg != hero.terminal.palette(hero.theme.Theme.light()).bg { 0 } else { 1 }
+    if poraui.terminal.palette(poraui.theme.Theme.dark()).bg != poraui.terminal.palette(poraui.theme.Theme.light()).bg { 0 } else { 1 }
 }
 ```
 
@@ -133,16 +133,16 @@ Package {
     entry: "hello.main"
     deps: [
         Dep { name: "ui", source: .Blood, allow_ffi: true, allow_callbacks: ["blood_ui_live_relayout_cb"] }
-        Dep { name: "hero.core", source: .Git { url: "https://github.com/Porabuild/BloodHeroUI.git", tag: "v0.2.0", path: "packages/core" } }
-        Dep { name: "hero.theme", source: .Git { url: "https://github.com/Porabuild/BloodHeroUI.git", tag: "v0.2.0", path: "packages/theme" } }
-        Dep { name: "hero", source: .Git { url: "https://github.com/Porabuild/BloodHeroUI.git", tag: "v0.2.0", path: "packages/components" } }
-        Dep { name: "hero.scene", source: .Git { url: "https://github.com/Porabuild/BloodHeroUI.git", tag: "v0.2.0", path: "packages/scene" } }
-        Dep { name: "hero.capture", source: .Git { url: "https://github.com/Porabuild/BloodHeroUI.git", tag: "v0.2.0", path: "packages/headless" }, allow_ffi: true, caps: [.Env, .Fs, .Process, .Stdio] }
+        Dep { name: "poraui.core", source: .Git { url: "https://github.com/Porabuild/PoraUI.git", tag: "v0.2.0", path: "packages/core" } }
+        Dep { name: "poraui.theme", source: .Git { url: "https://github.com/Porabuild/PoraUI.git", tag: "v0.2.0", path: "packages/theme" } }
+        Dep { name: "poraui", source: .Git { url: "https://github.com/Porabuild/PoraUI.git", tag: "v0.2.0", path: "packages/components" } }
+        Dep { name: "poraui.scene", source: .Git { url: "https://github.com/Porabuild/PoraUI.git", tag: "v0.2.0", path: "packages/scene" } }
+        Dep { name: "poraui.capture", source: .Git { url: "https://github.com/Porabuild/PoraUI.git", tag: "v0.2.0", path: "packages/headless" }, allow_ffi: true, caps: [.Env, .Fs, .Process, .Stdio] }
     ]
 }
 ```
 
-Save [the program](https://porabuild.com/bloodheroui/agent-files/hello.blood) as `main.blood`. Run `blood run hello.main -- --scene on --theme light --accent blood-red --snap hello.png`.
+Save [the program](https://porabuild.com/poraui/blood/agent-files/hello.blood) as `main.blood`. Run `blood run hello.main -- --scene on --theme light --accent blood-red --snap hello.png`.
 
 ## Capture the form example
 
@@ -152,16 +152,16 @@ Package {
     entry: "form.main"
     deps: [
         Dep { name: "ui", source: .Blood, allow_ffi: true, allow_callbacks: ["blood_ui_live_relayout_cb"] }
-        Dep { name: "hero.core", source: .Git { url: "https://github.com/Porabuild/BloodHeroUI.git", tag: "v0.2.0", path: "packages/core" } }
-        Dep { name: "hero.theme", source: .Git { url: "https://github.com/Porabuild/BloodHeroUI.git", tag: "v0.2.0", path: "packages/theme" } }
-        Dep { name: "hero", source: .Git { url: "https://github.com/Porabuild/BloodHeroUI.git", tag: "v0.2.0", path: "packages/components" } }
-        Dep { name: "hero.scene", source: .Git { url: "https://github.com/Porabuild/BloodHeroUI.git", tag: "v0.2.0", path: "packages/scene" } }
-        Dep { name: "hero.capture", source: .Git { url: "https://github.com/Porabuild/BloodHeroUI.git", tag: "v0.2.0", path: "packages/headless" }, allow_ffi: true, caps: [.Env, .Fs, .Process, .Stdio] }
+        Dep { name: "poraui.core", source: .Git { url: "https://github.com/Porabuild/PoraUI.git", tag: "v0.2.0", path: "packages/core" } }
+        Dep { name: "poraui.theme", source: .Git { url: "https://github.com/Porabuild/PoraUI.git", tag: "v0.2.0", path: "packages/theme" } }
+        Dep { name: "poraui", source: .Git { url: "https://github.com/Porabuild/PoraUI.git", tag: "v0.2.0", path: "packages/components" } }
+        Dep { name: "poraui.scene", source: .Git { url: "https://github.com/Porabuild/PoraUI.git", tag: "v0.2.0", path: "packages/scene" } }
+        Dep { name: "poraui.capture", source: .Git { url: "https://github.com/Porabuild/PoraUI.git", tag: "v0.2.0", path: "packages/headless" }, allow_ffi: true, caps: [.Env, .Fs, .Process, .Stdio] }
     ]
 }
 ```
 
-Save [the program](https://porabuild.com/bloodheroui/agent-files/form.blood) as `main.blood`. Run `blood run form.main -- --scene filled --theme light --accent blood-red --snap form.png`.
+Save [the program](https://porabuild.com/poraui/blood/agent-files/form.blood) as `main.blood`. Run `blood run form.main -- --scene filled --theme light --accent blood-red --snap form.png`.
 
 ## Capture the theme_switch example
 
@@ -171,16 +171,16 @@ Package {
     entry: "theme_switch.main"
     deps: [
         Dep { name: "ui", source: .Blood, allow_ffi: true, allow_callbacks: ["blood_ui_live_relayout_cb"] }
-        Dep { name: "hero.core", source: .Git { url: "https://github.com/Porabuild/BloodHeroUI.git", tag: "v0.2.0", path: "packages/core" } }
-        Dep { name: "hero.theme", source: .Git { url: "https://github.com/Porabuild/BloodHeroUI.git", tag: "v0.2.0", path: "packages/theme" } }
-        Dep { name: "hero", source: .Git { url: "https://github.com/Porabuild/BloodHeroUI.git", tag: "v0.2.0", path: "packages/components" } }
-        Dep { name: "hero.scene", source: .Git { url: "https://github.com/Porabuild/BloodHeroUI.git", tag: "v0.2.0", path: "packages/scene" } }
-        Dep { name: "hero.capture", source: .Git { url: "https://github.com/Porabuild/BloodHeroUI.git", tag: "v0.2.0", path: "packages/headless" }, allow_ffi: true, caps: [.Env, .Fs, .Process, .Stdio] }
+        Dep { name: "poraui.core", source: .Git { url: "https://github.com/Porabuild/PoraUI.git", tag: "v0.2.0", path: "packages/core" } }
+        Dep { name: "poraui.theme", source: .Git { url: "https://github.com/Porabuild/PoraUI.git", tag: "v0.2.0", path: "packages/theme" } }
+        Dep { name: "poraui", source: .Git { url: "https://github.com/Porabuild/PoraUI.git", tag: "v0.2.0", path: "packages/components" } }
+        Dep { name: "poraui.scene", source: .Git { url: "https://github.com/Porabuild/PoraUI.git", tag: "v0.2.0", path: "packages/scene" } }
+        Dep { name: "poraui.capture", source: .Git { url: "https://github.com/Porabuild/PoraUI.git", tag: "v0.2.0", path: "packages/headless" }, allow_ffi: true, caps: [.Env, .Fs, .Process, .Stdio] }
     ]
 }
 ```
 
-Save [the program](https://porabuild.com/bloodheroui/agent-files/theme_switch.blood) as `main.blood`. Run `blood run theme_switch.main -- --scene default --theme light --accent blood-red --snap theme_switch.png`.
+Save [the program](https://porabuild.com/poraui/blood/agent-files/theme_switch.blood) as `main.blood`. Run `blood run theme_switch.main -- --scene default --theme light --accent blood-red --snap theme_switch.png`.
 
 ## Capture the workspace example
 
@@ -190,13 +190,13 @@ Package {
     entry: "workspace.main"
     deps: [
         Dep { name: "ui", source: .Blood, allow_ffi: true, allow_callbacks: ["blood_ui_live_relayout_cb"] }
-        Dep { name: "hero.core", source: .Git { url: "https://github.com/Porabuild/BloodHeroUI.git", tag: "v0.2.0", path: "packages/core" } }
-        Dep { name: "hero.theme", source: .Git { url: "https://github.com/Porabuild/BloodHeroUI.git", tag: "v0.2.0", path: "packages/theme" } }
-        Dep { name: "hero", source: .Git { url: "https://github.com/Porabuild/BloodHeroUI.git", tag: "v0.2.0", path: "packages/components" } }
-        Dep { name: "hero.scene", source: .Git { url: "https://github.com/Porabuild/BloodHeroUI.git", tag: "v0.2.0", path: "packages/scene" } }
-        Dep { name: "hero.capture", source: .Git { url: "https://github.com/Porabuild/BloodHeroUI.git", tag: "v0.2.0", path: "packages/headless" }, allow_ffi: true, caps: [.Env, .Fs, .Process, .Stdio] }
+        Dep { name: "poraui.core", source: .Git { url: "https://github.com/Porabuild/PoraUI.git", tag: "v0.2.0", path: "packages/core" } }
+        Dep { name: "poraui.theme", source: .Git { url: "https://github.com/Porabuild/PoraUI.git", tag: "v0.2.0", path: "packages/theme" } }
+        Dep { name: "poraui", source: .Git { url: "https://github.com/Porabuild/PoraUI.git", tag: "v0.2.0", path: "packages/components" } }
+        Dep { name: "poraui.scene", source: .Git { url: "https://github.com/Porabuild/PoraUI.git", tag: "v0.2.0", path: "packages/scene" } }
+        Dep { name: "poraui.capture", source: .Git { url: "https://github.com/Porabuild/PoraUI.git", tag: "v0.2.0", path: "packages/headless" }, allow_ffi: true, caps: [.Env, .Fs, .Process, .Stdio] }
     ]
 }
 ```
 
-Save [the program](https://porabuild.com/bloodheroui/agent-files/workspace.blood) as `main.blood`. Run `blood run workspace.main -- --scene projects --theme light --accent blood-red --snap workspace.png`.
+Save [the program](https://porabuild.com/poraui/blood/agent-files/workspace.blood) as `main.blood`. Run `blood run workspace.main -- --scene projects --theme light --accent blood-red --snap workspace.png`.

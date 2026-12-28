@@ -1,5 +1,5 @@
 /// Form composition and native single-line editing.
-namespace hero
+namespace poraui
 
 /// Field validation mark on the semantic node. This unused Blood 0.0.25 bit keeps the editor value intact.
 pub const INVALID: u8 = 64u8
@@ -12,11 +12,11 @@ priv fn field_flags(disabled: bool, invalid: bool) -> u8 {
 @derive(Copy)
 pub struct Input {
     /// Optional visual preview, default Rest uses native interaction.
-    pub preview: hero.core.Interaction = .Rest
+    pub preview: poraui.core.Interaction = .Rest
     /// Width, default fill parent.
     pub width: ui.Sizing = .Fill
     /// Density, default Md.
-    pub size: hero.core.Size = .Md
+    pub size: poraui.core.Size = .Md
     /// Disable all editing and input. Default false.
     pub disabled: bool = false
     /// Show a danger outline and announce invalidity. Default false.
@@ -24,13 +24,13 @@ pub struct Input {
     /// Use a neutral fill for surfaces, disabled by default.
     pub secondary: bool = false
     /// Optional leading glyph, absent by default.
-    pub icon: Option<hero.theme.IconName> = .None
+    pub icon: Option<poraui.theme.IconName> = .None
     /// Reserve room for a trailing clear action, off by default.
     pub clearable: bool = false
 }
 
 /// Emit the field label and a visible required marker.
-pub fn label<Msg>(mut v: ui.View<Msg>, key: str, value: str, required: bool, t: hero.theme.Theme) {
+pub fn label<Msg>(mut v: ui.View<Msg>, key: str, value: str, required: bool, t: poraui.theme.Theme) {
     v.row(key, ui.Box { w: .Hug, align: .Center, gap: 2.0 }) { mut v =>
         caption(mut v, "text", value, t.foreground, t.font_sm, ui.FACE_MEDIUM)
         if required { caption(mut v, "required", "*", t.danger, t.font_sm, ui.FACE_MEDIUM) }
@@ -38,12 +38,12 @@ pub fn label<Msg>(mut v: ui.View<Msg>, key: str, value: str, required: bool, t: 
 }
 
 /// A wrapping field description using muted ink.
-pub fn description<Msg>(mut v: ui.View<Msg>, key: str, value: str, t: hero.theme.Theme) {
+pub fn description<Msg>(mut v: ui.View<Msg>, key: str, value: str, t: poraui.theme.Theme) {
     text(mut v, key, value, t, Text { muted: true, size: t.font_xs, width: .Fill })
 }
 
 /// Display a validation error. An empty message leaves no layout space.
-pub fn field_error<Msg>(mut v: ui.View<Msg>, key: str, message: str, t: hero.theme.Theme) {
+pub fn field_error<Msg>(mut v: ui.View<Msg>, key: str, message: str, t: poraui.theme.Theme) {
     if !message.is_empty() {
         let size = t.font_xs
         let face = ui.Font { line_height: size * t.line_height, trim_line_height: true, ..font(size, ui.FACE_REGULAR) }
@@ -54,7 +54,7 @@ pub fn field_error<Msg>(mut v: ui.View<Msg>, key: str, message: str, t: hero.the
 }
 
 /// Wrap a field with its name, required state and a scoped control body.
-pub fn field<Msg>(mut v: ui.View<Msg>, key: str, title: str, required: bool, t: hero.theme.Theme, body: (mut ui.View<Msg>) -> ()) {
+pub fn field<Msg>(mut v: ui.View<Msg>, key: str, title: str, required: bool, t: poraui.theme.Theme, body: (mut ui.View<Msg>) -> ()) {
     v.col(key, ui.Box { gap: 4.0 }) { mut v =>
         if !title.is_empty() { label(mut v, "label", title, required, t) }
         body(mut v)
@@ -62,7 +62,7 @@ pub fn field<Msg>(mut v: ui.View<Msg>, key: str, title: str, required: bool, t: 
 }
 
 /// Compose a labelled region of related fields.
-pub fn fieldset<Msg>(mut v: ui.View<Msg>, key: str, legend: str, t: hero.theme.Theme, body: (mut ui.View<Msg>) -> ()) {
+pub fn fieldset<Msg>(mut v: ui.View<Msg>, key: str, legend: str, t: poraui.theme.Theme, body: (mut ui.View<Msg>) -> ()) {
     v.col(key, ui.Box { gap: 20.0 }) { mut v =>
         heading(mut v, "legend", legend, t, .H5)
         body(mut v)
@@ -71,7 +71,7 @@ pub fn fieldset<Msg>(mut v: ui.View<Msg>, key: str, legend: str, t: hero.theme.T
 }
 
 /// A named form with a local submit action. Enter and Space activate the focused button.
-pub fn form<Msg>(mut v: ui.View<Msg>, key: str, name: str, t: hero.theme.Theme, move submit: Msg, body: (mut ui.View<Msg>) -> ()) {
+pub fn form<Msg>(mut v: ui.View<Msg>, key: str, name: str, t: poraui.theme.Theme, move submit: Msg, body: (mut ui.View<Msg>) -> ()) {
     v.col(key, ui.Box { gap: 14.0 }) { mut v =>
         body(mut v)
         button(mut v, "submit", "Submit", t, Button {}, move submit)
@@ -79,7 +79,7 @@ pub fn form<Msg>(mut v: ui.View<Msg>, key: str, name: str, t: hero.theme.Theme, 
     v.describe(0, name)
 }
 
-priv fn input_style(t: hero.theme.Theme, spec: Input) -> ui.Style {
+priv fn input_style(t: poraui.theme.Theme, spec: Input) -> ui.Style {
     let rest_bg = if spec.secondary { for_blend(t.fill, t.surface) } else { t.field }
     let hover_bg = if spec.secondary { for_blend(t.fill_hover, t.surface) } else { t.field_hover() }
     let hover_edge = for_blend(t.field_edge(false), rest_bg)
@@ -95,7 +95,7 @@ priv fn input_style(t: hero.theme.Theme, spec: Input) -> ui.Style {
         else if t.field_border.a == 0.0 { t.border_width }
         else { t.field_border_width }
     let base = if spec.preview == .Hover && !spec.disabled { hover_bg } else { rest_bg }
-    let drop = if spec.secondary { hero.theme.Elevation {} } else { t.elevation(false)[0] }
+    let drop = if spec.secondary { poraui.theme.Elevation {} } else { t.elevation(false)[0] }
     ui.Style {
         font: font(control_font(t, spec.size), ui.FACE_REGULAR)
         color: .Some(ink(t.field_foreground)), caret_ink: .Some(ink(t.accent))
@@ -127,7 +127,7 @@ priv fn field_leaf<Msg>(mut v: ui.View<Msg>, key: str, hint: str, value: str, st
     field_leaf_ex(mut v, key, hint, value, style, spec, v.scope_id().child(key), tinted_placeholder(style), send)
 }
 
-priv fn field_clear_button<Msg>(mut v: ui.View<Msg>, key: str, t: hero.theme.Theme, move press: Msg) {
+priv fn field_clear_button<Msg>(mut v: ui.View<Msg>, key: str, t: poraui.theme.Theme, move press: Msg) {
     let action = v.scope_id().child(key).child("action")
     let bg = for_blend(t.default, t.field)
     let hover = for_blend(t.hover(.Default), t.field)
@@ -141,7 +141,7 @@ priv fn field_clear_button<Msg>(mut v: ui.View<Msg>, key: str, t: hero.theme.The
 }
 
 /// Native text input with IME, undo, selection and clipboard support from ui.View.field.
-pub fn input<Msg>(mut v: ui.View<Msg>, key: str, hint: str, value: str, t: hero.theme.Theme, spec: Input, send: (move str) -> Msg) {
+pub fn input<Msg>(mut v: ui.View<Msg>, key: str, hint: str, value: str, t: poraui.theme.Theme, spec: Input, send: (move str) -> Msg) {
     let h = control_height(spec.size)
     let show_clear = spec.clearable && !spec.disabled && !value.is_empty()
     let base = input_style(t, spec)
@@ -158,8 +158,8 @@ pub fn input<Msg>(mut v: ui.View<Msg>, key: str, hint: str, value: str, t: hero.
             if spec.icon is .Some(icon) {
                 v.row("leading", ui.Box { w: .Fixed(36.0), h: .Fill, align: .Center, justify: .Center }) { mut v =>
                     v.decorative()
-                    let icon_ink = hero.core.soft_mix(if icon == .Search { t.field_placeholder } else { t.muted }, tint)
-                    hero_icon(mut v, "icon", icon, 16.0, icon_ink, "")
+                    let icon_ink = poraui.core.soft_mix(if icon == .Search { t.field_placeholder } else { t.muted }, tint)
+                    pora_icon(mut v, "icon", icon, 16.0, icon_ink, "")
                 }
             }
             field_leaf_ex(mut v, "edit", hint, value, edit_style, Input { width: .Fill, ..spec }, ui.Id.none(), ink(t.field_placeholder), send)
@@ -177,15 +177,15 @@ pub fn input<Msg>(mut v: ui.View<Msg>, key: str, hint: str, value: str, t: hero.
             let lead_pad = if v.rtl() { ui.Insets { right: 10.0 } } else { ui.Insets { left: 10.0 } }
             v.row("leading", ui.Box { h: .Fill, pad: lead_pad, align: .Center, justify: .Start }) { mut v =>
                 v.decorative()
-                let icon_ink = hero.core.soft_mix(if icon == .Search { t.field_placeholder } else { t.muted }, tint)
-                hero_icon(mut v, "icon", icon, 16.0, icon_ink, "")
+                let icon_ink = poraui.core.soft_mix(if icon == .Search { t.field_placeholder } else { t.muted }, tint)
+                pora_icon(mut v, "icon", icon, 16.0, icon_ink, "")
             }
         }
     }
 }
 
 /// Search affordance with Lucide icon, Escape clearing, and a named clear action.
-pub fn search_field<Msg>(mut v: ui.View<Msg>, key: str, hint: str, value: str, t: hero.theme.Theme, spec: Input, send: (move str) -> Msg) {
+pub fn search_field<Msg>(mut v: ui.View<Msg>, key: str, hint: str, value: str, t: poraui.theme.Theme, spec: Input, send: (move str) -> Msg) {
     input(mut v, key, hint, value, t, Input { icon: .Some(.Search), clearable: true, ..spec }, send)
 }
 
@@ -198,7 +198,7 @@ pub struct Affixes {
 }
 
 /// Prefix and suffix are distinct from the user-controlled text and its undo history.
-pub fn input_group<Msg>(mut v: ui.View<Msg>, key: str, hint: str, value: str, affixes: Affixes, t: hero.theme.Theme, spec: Input, send: (move str) -> Msg) {
+pub fn input_group<Msg>(mut v: ui.View<Msg>, key: str, hint: str, value: str, affixes: Affixes, t: poraui.theme.Theme, spec: Input, send: (move str) -> Msg) {
     let base = input_style(t, spec)
     let frame = ui.Style { pad: ui.Insets.all(0.0), ..base }
     v.row(key, ui.Box { w: spec.width, h: .Fixed(control_height(spec.size)), align: .Center, pad: ui.Insets.xy(12.0, 0.0), gap: 4.0, style: v.style(frame) }) { mut v =>
@@ -209,8 +209,8 @@ pub fn input_group<Msg>(mut v: ui.View<Msg>, key: str, hint: str, value: str, af
     }
 }
 
-/// A code entry with optional group separators matching HeroUI 3.2.9 (`0` disables separators).
-pub fn input_otp_grouped<Msg>(mut v: ui.View<Msg>, key: str, value: str, digits: u64, group_size: u64, t: hero.theme.Theme, spec: Input, send: (move str) -> Msg) {
+/// A code entry with optional group separators matching PoraUI (`0` disables separators).
+pub fn input_otp_grouped<Msg>(mut v: ui.View<Msg>, key: str, value: str, digits: u64, group_size: u64, t: poraui.theme.Theme, spec: Input, send: (move str) -> Msg) {
     let count = std.num.clamp(digits, 1u64, 12u64)
     let step = if group_size > 0 && group_size < count { group_size } else { 0u64 }
     let seps = if step > 0 { (count - 1) / step } else { 0u64 }
@@ -260,6 +260,6 @@ pub fn input_otp_grouped<Msg>(mut v: ui.View<Msg>, key: str, value: str, digits:
 
 /// A code entry backed by one real text field for paste, selection and keyboard focus.
 /// Six-digit codes default to two groups of three separated by a dash (`000 - 000`).
-pub fn input_otp<Msg>(mut v: ui.View<Msg>, key: str, value: str, digits: u64, t: hero.theme.Theme, spec: Input, send: (move str) -> Msg) {
+pub fn input_otp<Msg>(mut v: ui.View<Msg>, key: str, value: str, digits: u64, t: poraui.theme.Theme, spec: Input, send: (move str) -> Msg) {
     input_otp_grouped(mut v, key, value, digits, if digits == 6 { 3u64 } else { 0u64 }, t, spec, send)
 }

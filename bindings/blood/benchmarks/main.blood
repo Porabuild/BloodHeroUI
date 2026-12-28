@@ -5,21 +5,21 @@ priv const NAMES: [str; 6] = ["listbox", "table", "select", "autocomplete", "com
 
 priv struct Case {
     name: str
-    picker: hero.PickerState
-    columns: Vec<hero.TableColumn>
-    theme: hero.theme.Theme
+    picker: poraui.PickerState
+    columns: Vec<poraui.TableColumn>
+    theme: poraui.theme.Theme
     revision: Option<u64> = .None
 }
 
 priv fn fixture(name: str, count: u64, dark: bool) -> Case {
-    let rows = Vec.with_capacity<hero.Item>(count)
+    let rows = Vec.with_capacity<poraui.Item>(count)
     for i in 0..count {
-        rows.push(hero.Item {
+        rows.push(poraui.Item {
             key: "row-$i", label: "Café workspace $i", detail: "Review • team ${i % 5}"
             cells: ["Team ${i % 5}", if i % 4 == 0 { "Review" } else { "Active" }]
         })
     }
-    let picker = hero.PickerState.new(move rows)
+    let picker = poraui.PickerState.new(move rows)
     picker.overlay.open = true
     picker.data.mode = .Multiple
     picker.data.behavior = .Toggle
@@ -27,42 +27,42 @@ priv fn fixture(name: str, count: u64, dark: bool) -> Case {
         let _ = picker.data.selected.activate("row-$i", .Multiple, .Toggle, false)
     }
     if name == "autocomplete" || name == "combobox" || name == "commandpalette" { picker.data.search("cafe") }
-    Case { name: name.clone(), picker: move picker, theme: if dark { hero.theme.Theme.dark() } else { hero.theme.Theme.light() },
-        columns: [hero.TableColumn { title: "Workspace" }, hero.TableColumn { title: "Team" }, hero.TableColumn { title: "Status" }] }
+    Case { name: name.clone(), picker: move picker, theme: if dark { poraui.theme.Theme.dark() } else { poraui.theme.Theme.light() },
+        columns: [poraui.TableColumn { title: "Workspace" }, poraui.TableColumn { title: "Team" }, poraui.TableColumn { title: "Status" }] }
 }
 
-impl ui.App<hero.PickerEvent> for Case {
-    fn draw(s: Case, mut v: ui.View<hero.PickerEvent>) {
+impl ui.App<poraui.PickerEvent> for Case {
+    fn draw(s: Case, mut v: ui.View<poraui.PickerEvent>) {
         let p = s.picker
         let t = s.theme
-        let list = hero.ListBox { width: .Fixed(600.0), rows: 10, row_height: 48.0, revision: s.revision }
-        let menu = hero.Picker { width: 540.0, rows: 10, row_height: 48.0, anchor: .Some(ui.Rect.new(93.0, 40.0, 540.0, 36.0)), revision: s.revision }
-        let bg = ui.Style { bg: .Some(hero.ink(t.background)) }
+        let list = poraui.ListBox { width: .Fixed(600.0), rows: 10, row_height: 48.0, revision: s.revision }
+        let menu = poraui.Picker { width: 540.0, rows: 10, row_height: 48.0, anchor: .Some(ui.Rect.new(93.0, 40.0, 540.0, 36.0)), revision: s.revision }
+        let bg = ui.Style { bg: .Some(poraui.ink(t.background)) }
         v.stack("root", ui.Box { h: .Fill, style: v.style(bg) }) { mut v =>
             match s.name {
-                "listbox" => hero.page(mut v, "page", t) { mut v =>
-                    hero.list_box(mut v, "list", p.data, t, list) { e => .List(e) }
+                "listbox" => poraui.page(mut v, "page", t) { mut v =>
+                    poraui.list_box(mut v, "list", p.data, t, list) { e => .List(e) }
                 }
-                "table" => hero.page(mut v, "page", t) { mut v =>
-                    hero.table(mut v, "table", p.data, s.columns.view_of(), t, list) { e => .List(e) }
+                "table" => poraui.page(mut v, "page", t) { mut v =>
+                    poraui.table(mut v, "table", p.data, s.columns.view_of(), t, list) { e => .List(e) }
                 }
-                "select" => hero.select(mut v, "picker", "Select workspace", p, t, menu) { move e => move e }
-                "combobox" => hero.combo_box(mut v, "picker", "Workspace", p, t, menu) { move e => move e }
-                "autocomplete" => hero.autocomplete(mut v, "picker", "Workspace", p, t, menu) { move e => move e }
-                _ => hero.command_palette(mut v, "command", p, t, menu) { move e => move e }
+                "select" => poraui.select(mut v, "picker", "Select workspace", p, t, menu) { move e => move e }
+                "combobox" => poraui.combo_box(mut v, "picker", "Workspace", p, t, menu) { move e => move e }
+                "autocomplete" => poraui.autocomplete(mut v, "picker", "Workspace", p, t, menu) { move e => move e }
+                _ => poraui.command_palette(mut v, "command", p, t, menu) { move e => move e }
             }
         }
     }
 
-    fn on(mut s: Case, msg: hero.PickerEvent, mut cmds: ui.Cmds<hero.PickerEvent>) {
+    fn on(mut s: Case, msg: poraui.PickerEvent, mut cmds: ui.Cmds<poraui.PickerEvent>) {
         let _ = s.picker.apply(msg, mut cmds)
     }
 }
 
-priv fn warm(name: str, count: u64, memo: bool) -> hero.scene.Harness<Case, hero.PickerEvent> {
+priv fn warm(name: str, count: u64, memo: bool) -> poraui.scene.Harness<Case, poraui.PickerEvent> {
     let model = fixture(name, count, false)
     if memo { model.revision = .Some(1) }
-    let h = hero.scene.Harness.open<Case, hero.PickerEvent>(move model, 726.0, 600.0, false)
+    let h = poraui.scene.Harness.open<Case, poraui.PickerEvent>(move model, 726.0, 600.0, false)
     h.redraw()
     h.redraw()
     move h
@@ -128,9 +128,9 @@ pub fn main() -> u8 {
             if !known || rows == 0 || rows > 100000 { return 2 }
             return measure(args[1], rows, args.len() == 3 || args[3] != "direct", args[0] == "--profile")
         }
-        hero.capture.command<Case, hero.PickerEvent>("BloodHeroUI · Benchmarks", hero.capture.Size { width: 726, height: 600 }, NAMES) { o =>
+        poraui.capture.command<Case, poraui.PickerEvent>("PoraUI · Benchmarks", poraui.capture.Size { width: 726, height: 600 }, NAMES) { o =>
             let model = fixture(o.scene, 1000, o.dark)
-            model.theme = hero.theme.Theme.skin(model.theme.appearance, o.accent)
+            model.theme = poraui.theme.Theme.skin(model.theme.appearance, o.accent)
             move model
         }
     }

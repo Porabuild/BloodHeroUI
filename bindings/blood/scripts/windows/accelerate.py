@@ -93,7 +93,7 @@ def adapt(source, work):
         values = ",".join(f"0x{x:02x}" for x in data)
         header += f"\nstatic const uint8_t hero_dxil_{entry}[] = {{\n{values}\n}};\n"
     header = (
-        "// BloodHeroUI fast interiors, built with the Windows SDK.\n"
+        "// PoraUI fast interiors, built with the Windows SDK.\n"
         + header[header.index("#pragma once") :]
     )
     dxil.write_text(header)
@@ -284,7 +284,7 @@ def adapt(source, work):
         code,
         "    g->fence_ev = CreateEventW(NULL, FALSE, FALSE, NULL);",
         """
-    if (g->headless && env_is_one("BLOODHERO_TRACE_GPU")) g->hero_timings=calloc(1,sizeof(HeroTimings));
+    if (g->headless && env_is_one("PORAUI_TRACE_GPU")) g->hero_timings=calloc(1,sizeof(HeroTimings));
     g->fence_ev = CreateEventW(NULL, FALSE, FALSE, NULL);""",
     )
     code = replace(

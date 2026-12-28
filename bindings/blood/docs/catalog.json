@@ -29,7 +29,7 @@
       "badge",
       "chip",
       "hovercard",
-      "heroicon"
+      "poraicon"
     ]
   },
   {
@@ -68,12 +68,12 @@
     ]
   },
   {
-    "name": "HeroIcon",
-    "slug": "heroicon",
+    "name": "PoraIcon",
+    "slug": "poraicon",
     "group": "display",
     "extra": true,
     "layer": "inline",
-    "function": "hero_icon",
+    "function": "pora_icon",
     "source": "packages/components/display/icon.blood",
     "states": [],
     "related": [
@@ -246,7 +246,7 @@
     "related": [
       "avatar",
       "chip",
-      "heroicon",
+      "poraicon",
       "alert"
     ]
   },
@@ -1104,7 +1104,7 @@
       "hovercard",
       "popover",
       "kbd",
-      "heroicon"
+      "poraicon"
     ]
   },
   {

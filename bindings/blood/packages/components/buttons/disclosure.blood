@@ -1,5 +1,5 @@
 /// Collapsible content with explicit size springs and clipped exit ghosts.
-namespace hero
+namespace poraui
 
 /// Configuration for an independently controlled disclosure.
 @derive(Copy)
@@ -27,7 +27,7 @@ pub struct DisclosureGroup {
     pub disabled: bool = false
     /// Render separators between adjacent rows. Default true.
     pub separators: bool = true
-    /// Use a transparent container matching HeroUI DisclosureGroup, or false for a raised surface card. Default true.
+    /// Use a transparent container matching PoraUI DisclosureGroup, or false for a raised surface card. Default true.
     pub plain: bool = true
     /// Trigger height in points, default 44.0.
     pub trigger_height: f32 = 44.0
@@ -52,7 +52,7 @@ pub enum DisclosureGroupEvent {
 pub fn DisclosureGroup.apply<Msg>(
     g: DisclosureGroup,
     items: [Item],
-    mut expanded: hero.core.SelectedKeys,
+    mut expanded: poraui.core.SelectedKeys,
     event: DisclosureGroupEvent,
     mut cmds: ui.Cmds<Msg>,
 ) -> bool {
@@ -94,13 +94,13 @@ priv fn disclosure_inner<Msg>(
     mut v: ui.View<Msg>,
     key: str,
     title: str,
-    lead_icon: Option<hero.theme.IconName>,
+    lead_icon: Option<poraui.theme.IconName>,
     expanded: bool,
     suppress_expanded_hover: bool,
     pill: bool,
     surface_row: bool,
     radii: Option<ui.CornerRadii>,
-    t: hero.theme.Theme,
+    t: poraui.theme.Theme,
     spec: Disclosure,
     move toggle: Msg,
     bind_keys: (mut ui.View<Msg>) -> (),
@@ -116,7 +116,7 @@ priv fn disclosure_inner<Msg>(
         let rest_ink: ui.Color = if pill { ink(for_blend(t.default, t.surface)) } else { ui.Color.clear() }
         let hover_fill = if pill { for_blend(t.hover(.Default), t.surface) }
             else if surface_row { for_blend(t.default, t.surface) }
-            else { for_blend(hero.core.soft_mix(t.foreground, 0.03), t.background) }
+            else { for_blend(poraui.core.soft_mix(t.foreground, 0.03), t.background) }
         let down_fill = if pill { for_blend(t.pressed(.Default), t.surface) } else { hover_fill }
         let text_pad: f32 = if pill || surface_row { 16.0 } else { 4.0 }
         let lead_space: f32 = if has_icon { 28.0 } else { 0.0 }
@@ -144,13 +144,13 @@ priv fn disclosure_inner<Msg>(
             if lead_icon is .Some(ic) {
                 v.row("lead", ui.Box { h: .Fill, align: .Center, justify: .Start, pad: ui.Insets.xy(text_pad, 0.0) }) { mut v =>
                     v.decorative()
-                    hero_icon(mut v, "icon", ic, 16.0, hero.core.soft_mix(t.muted, opacity(t, spec.disabled)), "")
+                    pora_icon(mut v, "icon", ic, 16.0, poraui.core.soft_mix(t.muted, opacity(t, spec.disabled)), "")
                 }
             }
             let angle = v.spring("chevron", if expanded { -180.0 } else { 0.0 }, motion.SNAP)
             v.row("arrow", ui.Box { h: .Fill, align: .Center, justify: .End, pad: ui.Insets.xy(arrow_inset, 0.0) }) { mut v =>
                 v.decorative()
-                hero_icon_rotated(mut v, "glyph", .ChevronDown, 16.0, hero.core.soft_mix(t.muted, opacity(t, spec.disabled)), angle, "")
+                pora_icon_rotated(mut v, "glyph", .ChevronDown, 16.0, poraui.core.soft_mix(t.muted, opacity(t, spec.disabled)), angle, "")
             }
         }
         let height = if expanded { std.f32.max(0.0, spec.height) } else { 0.0 }
@@ -169,9 +169,9 @@ priv fn disclosure_inner<Msg>(
     }
 }
 
-/// Toggle an accessible body with a pill trigger matching HeroUI 3.2.9 and a spring-sized viewport.
+/// Toggle an accessible body with a pill trigger matching PoraUI and a spring-sized viewport.
 /// Set plain: true in spec to opt out of the capsule trigger fill. Closed children have no live routes.
-pub fn disclosure<Msg>(mut v: ui.View<Msg>, key: str, title: str, expanded: bool, t: hero.theme.Theme, spec: Disclosure, move toggle: Msg, body: (mut ui.View<Msg>) -> ()) {
+pub fn disclosure<Msg>(mut v: ui.View<Msg>, key: str, title: str, expanded: bool, t: poraui.theme.Theme, spec: Disclosure, move toggle: Msg, body: (mut ui.View<Msg>) -> ()) {
     disclosure_inner(mut v, key, title, .None, expanded, false, !spec.plain, false, .None, t, spec, move toggle, { mut _v => () }, body)
 }
 
@@ -179,8 +179,8 @@ priv fn accordion_inner<Msg: std.Storable>(
     mut v: ui.View<Msg>,
     key: str,
     items: [Item],
-    expanded: hero.core.SelectedKeys,
-    t: hero.theme.Theme,
+    expanded: poraui.core.SelectedKeys,
+    t: poraui.theme.Theme,
     spec: Disclosure,
     allow_focus: bool,
     send: (DisclosureGroupEvent) -> Msg,
@@ -195,7 +195,7 @@ priv fn accordion_inner<Msg: std.Storable>(
     let container = if spec.plain { ui.Style {} }
         else if t.is_dark() { ui.Style { clip_children: true, ..solid(t.surface, card_radius) } }
         else { ui.Style { clip_children: true, ..elevated(t, t.surface, card_radius, false) } }
-    let sep_color = if spec.plain { t.separator } else { for_blend(hero.core.soft_mix(t.surface_foreground, 0.06), t.surface) }
+    let sep_color = if spec.plain { t.separator } else { for_blend(poraui.core.soft_mix(t.surface_foreground, 0.06), t.surface) }
     v.col(key, ui.Box { pad: ui.Insets.all(0.0), style: v.style(container) }) { mut v =>
         let parent = v.scope_id()
         let border = v.style(solid(sep_color, 0.0))
@@ -227,7 +227,7 @@ priv fn accordion_inner<Msg: std.Storable>(
 }
 
 /// A set of disclosures. The supplied selection supports single or multiple expansion.
-pub fn accordion<Msg: std.Storable>(mut v: ui.View<Msg>, key: str, items: [Item], expanded: hero.core.SelectedKeys, t: hero.theme.Theme, spec: Disclosure, send: (u64) -> Msg) {
+pub fn accordion<Msg: std.Storable>(mut v: ui.View<Msg>, key: str, items: [Item], expanded: poraui.core.SelectedKeys, t: poraui.theme.Theme, spec: Disclosure, send: (u64) -> Msg) {
     accordion_inner(mut v, key, items, expanded, t, spec, false) { event =>
         match event {
             .Toggle { index } => send(index)
@@ -241,22 +241,22 @@ pub fn accordion_with_focus<Msg: std.Storable>(
     mut v: ui.View<Msg>,
     key: str,
     items: [Item],
-    expanded: hero.core.SelectedKeys,
-    t: hero.theme.Theme,
+    expanded: poraui.core.SelectedKeys,
+    t: poraui.theme.Theme,
     spec: Disclosure,
     send: (DisclosureGroupEvent) -> Msg,
 ) {
     accordion_inner(mut v, key, items, expanded, t, spec, true, send)
 }
 
-/// Coordinated group of disclosures matching HeroUI 3.2.9 DisclosureGroup.
+/// Coordinated group of disclosures matching PoraUI DisclosureGroup.
 /// Supports single or multiple expansion, Up/Down/Home/End roving focus, RTL, animated height and chevron rotation.
 pub fn disclosure_group<Msg: std.Storable>(
     mut v: ui.View<Msg>,
     key: str,
     items: [Item],
-    expanded: hero.core.SelectedKeys,
-    t: hero.theme.Theme,
+    expanded: poraui.core.SelectedKeys,
+    t: poraui.theme.Theme,
     spec: DisclosureGroup,
     send: (DisclosureGroupEvent) -> Msg,
 ) {
@@ -270,7 +270,7 @@ pub fn disclosure_group<Msg: std.Storable>(
     let container = if spec.plain { ui.Style {} }
         else if t.is_dark() { ui.Style { clip_children: true, ..solid(t.surface, card_radius) } }
         else { ui.Style { clip_children: true, ..elevated(t, t.surface, card_radius, false) } }
-    let sep_color = if spec.plain { t.separator } else { for_blend(hero.core.soft_mix(t.surface_foreground, 0.06), t.surface) }
+    let sep_color = if spec.plain { t.separator } else { for_blend(poraui.core.soft_mix(t.surface_foreground, 0.06), t.surface) }
     v.col(key, ui.Box { pad: ui.Insets.all(0.0), style: v.style(container) }) { mut v =>
         let parent = v.scope_id()
         let border = v.style(solid(sep_color, 0.0))

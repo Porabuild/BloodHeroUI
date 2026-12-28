@@ -102,7 +102,7 @@ export async function openWindow(bytes, width, height, reduced) {
         src,
         "        lastFocusRev = focusRev\n        return {\n          abi,",
         """        lastFocusRev = focusRev
-        const theme = e.bloodhero_theme(handle) >>> 0
+        const theme = e.poraui_theme(handle) >>> 0
         const cursorPolicy = (inter & 3) === 1 ? 'default' : (inter & 3) === 2 ? 'pointer' : 'auto'
         const scrollBehavior = ((inter >>> 2) & 3) === 1 ? 'instant' : 'smooth'
         lastFrameSeq = frameSeq
@@ -130,7 +130,7 @@ export async function openWindow(bytes, width, height, reduced) {
       return guard(() => {
         ensurePlane(planes.input, 8192)
         const {ptr} = planes.input
-        const n = e.bloodhero_studio(handle, ptr, 8192) >>> 0
+        const n = e.poraui_studio(handle, ptr, 8192) >>> 0
         if (!n || n > 8192) throw Error('Invalid theme response')
         return JSON.parse(decoder.decode(new Uint8Array(e.memory.buffer, ptr, n)))
       })
@@ -141,7 +141,7 @@ export async function openWindow(bytes, width, height, reduced) {
       return guard(() => {
         ensurePlane(planes.input, Math.max(payload.length, 1))
         new Uint8Array(e.memory.buffer, planes.input.ptr, payload.length).set(payload)
-        const ok = !!e.bloodhero_configure(handle, planes.input.ptr, payload.length)
+        const ok = !!e.poraui_configure(handle, planes.input.ptr, payload.length)
         if (ok) { lastFrameSeq = -1; lastFrameObj = null }
         return ok
       })
@@ -155,7 +155,7 @@ export async function openWindow(bytes, width, height, reduced) {
     return replace(
         src,
         "        const wantQuads = hv.getUint32(HEADER.quads, true)",
-        """        const inter = typeof e.bloodhero_interaction === 'function' ? (e.bloodhero_interaction(handle) >>> 0) : 0
+        """        const inter = typeof e.poraui_interaction === 'function' ? (e.poraui_interaction(handle) >>> 0) : 0
         const frameSeq = inter >>> 4
         if (!(flags & FLAG_QUIT) && lastFrameObj && frameSeq === lastFrameSeq && e.memory.buffer === lastMemBuf) {
           const focus = hv.getBigUint64(HEADER.focus, true)
@@ -316,7 +316,7 @@ function resolveCursor(frame, lx, ly, w, h, policy) {
 let tileUi = null, tileQueue = Promise.resolve(), tileNow = 0
 const TILE_CAP_SIZES = { 'app:hello': [460, 340], 'app:form': [580, 760], 'app:theme-switch': [640, 600], 'app:workspace': [1040, 720] }
 const tileSizeFor = scene => TILE_CAP_SIZES[scene] ?? ((scene.startsWith('tile:') || scene.startsWith('state:')) ? [624, 361] : [726, 420])
-export function paintTile(canvas, { scene, dark = true, accent = 'blood-red', scale = 2, wasmUrl } = {}) {
+export function paintTile(canvas, { scene, dark = true, accent = 'default-blue', scale = 2, wasmUrl } = {}) {
   const run = async () => {
     if (!canvas || !canvas.isConnected) return false
     const mod = await compileSurfaceModule(wasmUrl ?? new URL('surface.wasm', import.meta.url).href)
@@ -1677,8 +1677,11 @@ def build(out, module=None):
                 shutil.copyfile(path, stage / path.name)
         fonts = ROOT / "assets" / "inter"
         shutil.copyfile(fonts / "inter-latin.woff2", stage / "inter-latin.woff2")
+        notice_path = ROOT / "NOTICE"
+        if not notice_path.is_file():
+            notice_path = ROOT.parents[1] / "NOTICE"
         (stage / "NOTICE.txt").write_bytes(
-            (ROOT / "NOTICE").read_bytes() + b"\n\n" + (fonts / "OFL.txt").read_bytes()
+            notice_path.read_bytes() + b"\n\n" + (fonts / "OFL.txt").read_bytes()
         )
         digest = hashlib.sha256()
         for file in sorted(stage.iterdir()):

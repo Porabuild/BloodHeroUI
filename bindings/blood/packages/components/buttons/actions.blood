@@ -1,15 +1,15 @@
 /// Named inline actions and compact navigation controls.
-namespace hero
+namespace poraui
 
 /// Selection mode and layout for a coordinated group of toggle buttons.
 @derive(Copy)
 pub struct ToggleButtonGroup {
     /// Single or multiple selection cardinality. Default Multiple.
-    pub selection_mode: hero.core.SelectionMode = .Multiple
+    pub selection_mode: poraui.core.SelectionMode = .Multiple
     /// Require at least one selected button when true. Default false.
     pub required: bool = false
     /// Axis along which buttons are arranged. Default Horizontal.
-    pub orientation: hero.core.Orientation = .Horizontal
+    pub orientation: poraui.core.Orientation = .Horizontal
     /// Separate buttons with gaps and full radii instead of attaching them. Default false.
     pub detached: bool = false
     /// Show subtle dividers between adjacent attached buttons. Default true.
@@ -17,13 +17,13 @@ pub struct ToggleButtonGroup {
     /// Stretch the group to fill its container, giving each button equal width. Default false.
     pub full_width: bool = false
     /// Button surface variant (.Tertiary or .Ghost). Default Tertiary.
-    pub variant: hero.core.Variant = .Tertiary
+    pub variant: poraui.core.Variant = .Tertiary
     /// Semantic tint for selected buttons. Default Accent.
-    pub color: hero.core.Color = .Accent
+    pub color: poraui.core.Color = .Accent
     /// Control density, default Md.
-    pub size: hero.core.Size = .Md
+    pub size: poraui.core.Size = .Md
     /// Corner treatment for outer or detached edges, default Full.
-    pub radius: hero.core.Radius = .Full
+    pub radius: poraui.core.Radius = .Full
     /// Disable every button in the group. Default false.
     pub disabled: bool = false
     /// Render square icon-only buttons using each item's label as its accessible name. Default false.
@@ -43,7 +43,7 @@ pub enum ToggleGroupEvent {
 pub fn ToggleButtonGroup.apply<Msg>(
     g: ToggleButtonGroup,
     items: [Item],
-    mut selected: hero.core.SelectedKeys,
+    mut selected: poraui.core.SelectedKeys,
     event: ToggleGroupEvent,
     mut cmds: ui.Cmds<Msg>,
 ) -> bool {
@@ -64,7 +64,7 @@ priv fn toggle_group_target(parent: ui.Id, index: u64) -> ui.Id {
 }
 
 priv fn toggle_style(
-    t: hero.theme.Theme,
+    t: poraui.theme.Theme,
     spec: Button,
     selected: bool,
     owner: ui.Id,
@@ -105,7 +105,7 @@ priv fn toggle_style(
 }
 
 /// Pressable state with native selection semantics and a semantic tint.
-pub fn toggle_button<Msg>(mut v: ui.View<Msg>, key: str, label: str, selected: bool, t: hero.theme.Theme, spec: Button, move toggle: Msg) {
+pub fn toggle_button<Msg>(mut v: ui.View<Msg>, key: str, label: str, selected: bool, t: poraui.theme.Theme, spec: Button, move toggle: Msg) {
     let h = control_height(spec.size)
     let face = font(control_font(t, spec.size), ui.FACE_MEDIUM)
     let px: f32 = match spec.size { .Sm => 12.0, .Md => 16.0, .Lg => 20.0 }
@@ -135,19 +135,19 @@ pub fn toggle_button<Msg>(mut v: ui.View<Msg>, key: str, label: str, selected: b
         v.row("mark", ui.Box { h: .Fill, align: .Center, justify, pad: ui.Insets.xy(if only { 0.0 } else { px }, 0.0) }) { mut v =>
             v.decorative()
             if spec.pending { spinner_ink(mut v, "busy", side, fg) }
-            else if spec.icon is .Some(ic) { hero_icon(mut v, "icon", ic, side, hero.core.soft_mix(fg, tint), "") }
+            else if spec.icon is .Some(ic) { pora_icon(mut v, "icon", ic, side, poraui.core.soft_mix(fg, tint), "") }
         }
     }
 }
 
-/// Coordinated single- or multiple-selection toggle button group matching HeroUI 3.2.9 ToggleButtonGroup.
+/// Coordinated single- or multiple-selection toggle button group matching PoraUI ToggleButtonGroup.
 /// Supports attached/detached modes, horizontal/vertical orientation, RTL arrow reversal, roving focus, and dividers.
 pub fn toggle_button_group<Msg: std.Storable>(
     mut v: ui.View<Msg>,
     key: str,
     items: [Item],
-    selected: hero.core.SelectedKeys,
-    t: hero.theme.Theme,
+    selected: poraui.core.SelectedKeys,
+    t: poraui.theme.Theme,
     spec: ToggleButtonGroup,
     send: (ToggleGroupEvent) -> Msg,
 ) {
@@ -175,7 +175,7 @@ pub fn toggle_button_group<Msg: std.Storable>(
     let radius = if spec.radius == .Full { h * 0.5 } else { t.corner(spec.radius) }
     let default_bg = for_blend(t.default, t.surface)
     let use_run_backing = !spec.detached && spec.variant != .Ghost && !spec.disabled && count >= 2 && (!spec.full_width || vertical)
-    let sep_ink = for_blend(hero.core.soft_mix(t.foreground, 0.15), t.surface)
+    let sep_ink = for_blend(poraui.core.soft_mix(t.foreground, 0.15), t.surface)
     let sep_hidden = ui.Style { bg: .Some(ink(sep_ink)), opacity: 0.0, transition: .Curve(motion.SWIFT.exit) }
     let sep_shown = ui.Style { bg: .Some(ink(sep_ink)), opacity: 1.0, transition: .Curve(motion.SWIFT.exit) }
     axis(mut v, key, vertical, ui.Box { w: group_w, gap, align: if vertical { .Start } else { .Center } }) { mut v =>
@@ -262,11 +262,11 @@ pub fn toggle_button_group<Msg: std.Storable>(
                 }
                 if item.icon is .Some(ic) {
                     let fg = if is_selected { t.soft_foreground(spec.color) } else { t.foreground }
-                    let tinted_fg = hero.core.soft_mix(fg, opacity(t, blocked))
+                    let tinted_fg = poraui.core.soft_mix(fg, opacity(t, blocked))
                     let justify: ui.Justify = if only || center_pair { .Center } else { .Start }
                     v.row("mark", ui.Box { h: .Fill, align: .Center, justify, gap: if center_pair { 8.0 } else { 0.0 }, pad: ui.Insets.xy(if only || center_pair { 0.0 } else { px }, 0.0) }) { mut v =>
                         v.decorative()
-                        hero_icon(mut v, "icon", ic, side, tinted_fg, "")
+                        pora_icon(mut v, "icon", ic, side, tinted_fg, "")
                         if center_pair {
                             v.text("label", item.label, v.style(cap_label_style(tinted_fg, control_font(t, spec.size), ui.FACE_MEDIUM)))
                         }
@@ -290,7 +290,7 @@ pub fn toggle_button_group<Msg: std.Storable>(
     }
 }
 
-priv fn link_item<Msg>(mut v: ui.View<Msg>, key: str, label: str, icon: Option<hero.theme.IconName>, rest_color: hero.core.RgbaColor, hover_color: hero.core.RgbaColor, dim_hover: bool, disabled: bool, description: str, t: hero.theme.Theme, move open: Msg) {
+priv fn link_item<Msg>(mut v: ui.View<Msg>, key: str, label: str, icon: Option<poraui.theme.IconName>, rest_color: poraui.core.RgbaColor, hover_color: poraui.core.RgbaColor, dim_hover: bool, disabled: bool, description: str, t: poraui.theme.Theme, move open: Msg) {
     let owner = v.scope_id().child(key).child("action")
     let over = !disabled && v.is_hovered(owner)
     let fg = if over { hover_color } else { rest_color }
@@ -314,7 +314,7 @@ priv fn link_item<Msg>(mut v: ui.View<Msg>, key: str, label: str, icon: Option<h
         if icon is .Some(ic) {
             v.row("lead", ui.Box { h: .Fill, align: .Center, justify: .Start }) { mut v =>
                 v.decorative()
-                hero_icon(mut v, "icon", ic, 12.0, hero.core.soft_mix(fg, opacity(t, disabled)), "")
+                pora_icon(mut v, "icon", ic, 12.0, poraui.core.soft_mix(fg, opacity(t, disabled)), "")
             }
         }
         if over {
@@ -328,13 +328,13 @@ priv fn link_item<Msg>(mut v: ui.View<Msg>, key: str, label: str, icon: Option<h
 }
 
 /// Inline link. The application owns URL policy and effects.
-pub fn link<Msg>(mut v: ui.View<Msg>, key: str, label: str, color: hero.core.Color, disabled: bool, t: hero.theme.Theme, move open: Msg) {
+pub fn link<Msg>(mut v: ui.View<Msg>, key: str, label: str, color: poraui.core.Color, disabled: bool, t: poraui.theme.Theme, move open: Msg) {
     let tint = if color == .Default { t.link } else { t.soft_foreground(color) }
     link_item(mut v, key, label, .None, tint, tint, true, disabled, "Link", t, move open)
 }
 
 /// Current breadcrumb is inert. Other entries dispatch their original index.
-pub fn breadcrumbs<Msg: std.Storable>(mut v: ui.View<Msg>, key: str, items: [Item], t: hero.theme.Theme, send: (u64) -> Msg) {
+pub fn breadcrumbs<Msg: std.Storable>(mut v: ui.View<Msg>, key: str, items: [Item], t: poraui.theme.Theme, send: (u64) -> Msg) {
     let rtl = v.rtl()
     let sep_angle: f32 = if rtl { 180.0 } else { 0.0 }
     v.row(key, ui.Box { w: .Hug, gap: 6.0, align: .Center }) { mut v =>
@@ -345,13 +345,13 @@ pub fn breadcrumbs<Msg: std.Storable>(mut v: ui.View<Msg>, key: str, items: [Ite
                 if i > 0 {
                     v.row("separator", ui.Box { w: .Fixed(12.0), h: .Fixed(12.0), align: .Center, justify: .Center }) { mut v =>
                         v.decorative()
-                        hero_icon_rotated(mut v, "glyph", .ChevronRight, 12.0, t.muted, sep_angle, "")
+                        pora_icon_rotated(mut v, "glyph", .ChevronRight, 12.0, t.muted, sep_angle, "")
                     }
                 }
                 if i + 1 == items.len() {
                     if item.icon is .Some(ic) {
                         v.row("current", ui.Box { w: .Hug, h: .Fixed(24.0), gap: 4.0, align: .Center }) { mut v =>
-                            hero_icon(mut v, "icon", ic, 12.0, t.link, "")
+                            pora_icon(mut v, "icon", ic, 12.0, t.link, "")
                             v.text("label", item.label, current)
                             v.describe(ui.READ_ONLY, "Current page")
                         }
@@ -368,13 +368,13 @@ pub fn breadcrumbs<Msg: std.Storable>(mut v: ui.View<Msg>, key: str, items: [Ite
 }
 
 /// A labelled toolbar region for related commands.
-pub fn toolbar<Msg>(mut v: ui.View<Msg>, key: str, name: str, t: hero.theme.Theme, body: (mut ui.View<Msg>) -> ()) {
+pub fn toolbar<Msg>(mut v: ui.View<Msg>, key: str, name: str, t: poraui.theme.Theme, body: (mut ui.View<Msg>) -> ()) {
     v.row(key, ui.Box { w: .Hug, gap: 6.0, align: .Center, pad: ui.Insets.all(4.0), style: v.style(elevated(t, t.surface, t.capped(t.radius * 3.0), true)) }) { mut v => body(mut v) }
     v.describe(0, name)
 }
 
 /// A compact keyboard shortcut, with one accessible label for the whole chord.
-pub fn kbd<Msg>(mut v: ui.View<Msg>, key: str, chord: str, t: hero.theme.Theme) {
+pub fn kbd<Msg>(mut v: ui.View<Msg>, key: str, chord: str, t: poraui.theme.Theme) {
     let base = solid(t.default, t.radius)
     let text_style = v.style(cap_label_style(t.muted, t.font_sm, ui.FACE_MEDIUM))
     v.row(key, ui.Box { w: .Hug, min_w: 24.0, h: .Fixed(24.0), align: .Center, justify: .Center, pad: ui.Insets.xy(8.0, 0.0), style: v.style(base) }) { mut v =>
@@ -384,7 +384,7 @@ pub fn kbd<Msg>(mut v: ui.View<Msg>, key: str, chord: str, t: hero.theme.Theme) 
 }
 
 /// A row of selectable tags keyed by stable item IDs.
-pub fn tag_group<Msg: std.Storable>(mut v: ui.View<Msg>, key: str, items: [Item], selected: hero.core.SelectedKeys, t: hero.theme.Theme, send: (u64) -> Msg) {
+pub fn tag_group<Msg: std.Storable>(mut v: ui.View<Msg>, key: str, items: [Item], selected: poraui.core.SelectedKeys, t: poraui.theme.Theme, send: (u64) -> Msg) {
     let face = font(t.font_xs, ui.FACE_MEDIUM)
     let rest_on = for_blend(t.soft(.Accent, false), t.surface)
     let rest_off = for_blend(t.default, t.surface)
@@ -416,7 +416,7 @@ pub fn tag_group<Msg: std.Storable>(mut v: ui.View<Msg>, key: str, items: [Item]
                 if item.icon is .Some(ic) {
                     v.row("lead", ui.Box { h: .Fill, align: .Center, justify: .Start, pad: ui.Insets.xy(8.0, 0.0) }) { mut v =>
                         v.decorative()
-                        hero_icon(mut v, "icon", ic, 12.0, hero.core.soft_mix(fg, opacity(t, item.disabled)), "")
+                        pora_icon(mut v, "icon", ic, 12.0, poraui.core.soft_mix(fg, opacity(t, item.disabled)), "")
                     }
                 }
             }
@@ -425,7 +425,7 @@ pub fn tag_group<Msg: std.Storable>(mut v: ui.View<Msg>, key: str, items: [Item]
 }
 
 /// Compact bounded pagination. Work stays constant even for very large page counts.
-pub fn pagination<Msg: std.Storable>(mut v: ui.View<Msg>, key: str, page: u64, total: u64, t: hero.theme.Theme, send: (u64) -> Msg) {
+pub fn pagination<Msg: std.Storable>(mut v: ui.View<Msg>, key: str, page: u64, total: u64, t: poraui.theme.Theme, send: (u64) -> Msg) {
     if total == 0 { return }
     let current = std.num.clamp(page, 1u64, total)
     let lo = if current > 1 { current - 1 } else { 1 }

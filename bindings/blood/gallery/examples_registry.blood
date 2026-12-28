@@ -19,10 +19,10 @@ priv const EXAMPLE_SCENES: [str; 324] = [
     "example:emptystate:basic",
     "example:emptystate:with-surface",
     "example:emptystate:search",
-    "example:heroicon:gallery",
-    "example:heroicon:sizes",
-    "example:heroicon:colors",
-    "example:heroicon:rotation",
+    "example:poraicon:gallery",
+    "example:poraicon:sizes",
+    "example:poraicon:colors",
+    "example:poraicon:rotation",
     "example:progresscircle:sizes",
     "example:progresscircle:colors",
     "example:progresscircle:with-label",
@@ -352,10 +352,10 @@ priv fn draw_example(s: Model, mut v: ui.View<Msg>, scene: str) {
         "example:emptystate:basic" => ex_emptystate_basic(s, mut v)
         "example:emptystate:with-surface" => ex_emptystate_with_surface(s, mut v)
         "example:emptystate:search" => ex_emptystate_search(s, mut v)
-        "example:heroicon:gallery" => ex_heroicon_gallery(s, mut v)
-        "example:heroicon:sizes" => ex_heroicon_sizes(s, mut v)
-        "example:heroicon:colors" => ex_heroicon_colors(s, mut v)
-        "example:heroicon:rotation" => ex_heroicon_rotation(s, mut v)
+        "example:poraicon:gallery" => ex_poraicon_gallery(s, mut v)
+        "example:poraicon:sizes" => ex_poraicon_sizes(s, mut v)
+        "example:poraicon:colors" => ex_poraicon_colors(s, mut v)
+        "example:poraicon:rotation" => ex_poraicon_rotation(s, mut v)
         "example:progresscircle:sizes" => ex_progresscircle_sizes(s, mut v)
         "example:progresscircle:colors" => ex_progresscircle_colors(s, mut v)
         "example:progresscircle:with-label" => ex_progresscircle_with_label(s, mut v)

@@ -1,5 +1,5 @@
 /// Numeric editing retains intermediate spellings and commits a valid value on blur.
-namespace hero
+namespace poraui
 
 /// Numeric editing intent.
 pub enum NumberEvent {
@@ -55,8 +55,8 @@ priv fn decimal_label(value: f32) -> str {
 }
 
 priv fn number_stepper<Msg>(
-    mut v: ui.View<Msg>, key: str, label: str, icon: hero.theme.IconName, width: f32, height: f32,
-    radii: ui.CornerRadii, ground: hero.core.RgbaColor, disabled: bool, t: hero.theme.Theme, move press: Msg
+    mut v: ui.View<Msg>, key: str, label: str, icon: poraui.theme.IconName, width: f32, height: f32,
+    radii: ui.CornerRadii, ground: poraui.core.RgbaColor, disabled: bool, t: poraui.theme.Theme, move press: Msg
 ) {
     let rest_bg = ui.Color.clear()
     let hover_bg = ink(for_blend(t.default, ground))
@@ -80,7 +80,7 @@ priv fn number_stepper<Msg>(
 }
 
 /// Editable number with step buttons, Up and Down, Enter to commit and Escape to revert.
-pub fn number_field<Msg>(mut v: ui.View<Msg>, key: str, name: str, s: NumberFieldState, t: hero.theme.Theme, spec: Input, send: (move NumberEvent) -> Msg) {
+pub fn number_field<Msg>(mut v: ui.View<Msg>, key: str, name: str, s: NumberFieldState, t: poraui.theme.Theme, spec: Input, send: (move NumberEvent) -> Msg) {
     let h = control_height(spec.size)
     let step_w: f32 = if spec.size == .Sm { 36.0 } else { 40.0 }
     let r = t.field_radius
@@ -94,7 +94,7 @@ pub fn number_field<Msg>(mut v: ui.View<Msg>, key: str, name: str, s: NumberFiel
     let base = input_style(t, spec)
     let group_style = ui.Style { pad: ui.Insets.all(0.0), clip_children: true, ..base }
     v.row(key, ui.Box { w: spec.width, h: .Fixed(h), align: .Center, style: v.style(group_style) }) { mut v =>
-        let divider = v.style(ui.Style { bg: .Some(ink(for_blend(hero.core.soft_mix(t.field_placeholder, 0.18), ground))) })
+        let divider = v.style(ui.Style { bg: .Some(ink(for_blend(poraui.core.soft_mix(t.field_placeholder, 0.18), ground))) })
         number_stepper(mut v, "decrement", "Decrease", .Minus, step_w, h, dec_radii, ground, spec.disabled || s.value <= s.min + eps, t, send(.Step(-1)))
         v.rect("div_start", ui.Box { w: .Fixed(1.0), h: .Fill, style: divider })
         let style = ui.Style { color: .Some(ink(t.field_foreground)), caret_ink: base.caret_ink, bg: .Some(ui.Color.clear()), text_align: .Some(.Center), font: base.font, pad: ui.Insets.all(0.0) }

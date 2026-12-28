@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Bump BloodHeroUI version across all manifests/docs and generate delta release notes."""
+"""Bump PoraUI version across all manifests/docs and generate delta release notes."""
 
 from __future__ import annotations
 
@@ -91,7 +91,7 @@ def bump_version_files(old_version: str, new_version: str, root: Path = ROOT) ->
     )
     if count != 3:
         raise RuntimeError(
-            f"Expected 3 BloodHeroUI Git tag pins for v{old_version} in README.md, found {count}"
+            f"Expected 3 PoraUI Git tag pins for v{old_version} in README.md, found {count}"
         )
     readme.write_text(
         parts[0] + "```blood\n" + updated_block + "\n```" + tail,

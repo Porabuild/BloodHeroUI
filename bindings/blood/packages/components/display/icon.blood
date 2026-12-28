@@ -1,5 +1,5 @@
 /// Device-independent Lucide strokes. The read-only table lives in the pure theme package.
-namespace hero
+namespace poraui
 
 priv fn coordinate(data: str, i: u64, scale: f32) -> f32 {
     let n = (data.byte(i).to_u32() - 48) * 64 + (data.byte(i + 1).to_u32() - 48)
@@ -60,7 +60,7 @@ priv fn emit_path_rotated(mut ctx: ui.canvas.Ctx, stream: str, scale: f32, cente
 }
 
 /// Draw Lucide rotated clockwise around its center in canvas coordinates without heap allocations.
-pub fn paint_icon_rotated(mut ctx: ui.canvas.Ctx, name: hero.theme.IconName, size: f32, tint: hero.core.RgbaColor, degrees: f32) {
+pub fn paint_icon_rotated(mut ctx: ui.canvas.Ctx, name: poraui.theme.IconName, size: f32, tint: poraui.core.RgbaColor, degrees: f32) {
     let scale = size / 24.0
     let center = size * 0.5
     let (sin_a, cos_a) = rot_sincos(degrees)
@@ -69,12 +69,12 @@ pub fn paint_icon_rotated(mut ctx: ui.canvas.Ctx, name: hero.theme.IconName, siz
 }
 
 /// Draw Lucide into an existing canvas without a texture, a font or a per-frame SVG parser.
-pub fn paint_icon(mut ctx: ui.canvas.Ctx, name: hero.theme.IconName, size: f32, tint: hero.core.RgbaColor) {
+pub fn paint_icon(mut ctx: ui.canvas.Ctx, name: poraui.theme.IconName, size: f32, tint: poraui.core.RgbaColor) {
     paint_icon_rotated(mut ctx, name, size, tint, 0.0)
 }
 
 /// Emit a square Lucide glyph. Pass an empty label only for a decorative glyph in a named control.
-pub fn hero_icon<Msg>(mut v: ui.View<Msg>, key: str, name: hero.theme.IconName, size: f32, tint: hero.core.RgbaColor, label: str) {
+pub fn pora_icon<Msg>(mut v: ui.View<Msg>, key: str, name: poraui.theme.IconName, size: f32, tint: poraui.core.RgbaColor, label: str) {
     let side = if size.is_finite() { std.f32.clamp(size, 1.0, 2048.0) } else { 16.0 }
     if label.is_empty() {
         v.canvas_static(key, ui.Size { w: side, h: side }) { mut ctx => paint_icon(mut ctx, name, side, tint) }
@@ -90,7 +90,7 @@ pub fn hero_icon<Msg>(mut v: ui.View<Msg>, key: str, name: hero.theme.IconName, 
 /// Emit a square Lucide glyph rotated clockwise by degrees around its center.
 /// Use this instead of ui.Style.rotation so rotation renders identically on GPU backends that disable node rotation.
 /// Pass an empty label only for a decorative glyph in a named control.
-pub fn hero_icon_rotated<Msg>(mut v: ui.View<Msg>, key: str, name: hero.theme.IconName, size: f32, tint: hero.core.RgbaColor, degrees: f32, label: str) {
+pub fn pora_icon_rotated<Msg>(mut v: ui.View<Msg>, key: str, name: poraui.theme.IconName, size: f32, tint: poraui.core.RgbaColor, degrees: f32, label: str) {
     let side = if size.is_finite() { std.f32.clamp(size, 1.0, 2048.0) } else { 16.0 }
     if label.is_empty() {
         v.canvas_static(key, ui.Size { w: side, h: side }) { mut ctx => paint_icon_rotated(mut ctx, name, side, tint, degrees) }
@@ -103,11 +103,11 @@ pub fn hero_icon_rotated<Msg>(mut v: ui.View<Msg>, key: str, name: hero.theme.Ic
 }
 
 /// Rasterize the original SVG with pkg/svg for export or a cached window texture.
-pub fn raster_icon(name: hero.theme.IconName, side_px: u64, tint: hero.core.RgbaColor) -> svg.Surface fails { svg.Error } {
+pub fn raster_icon(name: poraui.theme.IconName, side_px: u64, tint: poraui.core.RgbaColor) -> svg.Surface fails { svg.Error } {
     let source = name.svg().replace("currentColor", "#${std.text.fmt_hex_u64((tint.packed() >> 8).to_u64(), 6)}")
     let surface = svg.render(source, side_px, side_px)?
     if tint.a < 1.0 {
-        let alpha = hero.core.unit(tint.a)
+        let alpha = poraui.core.unit(tint.a)
         for i in 0..surface.pixels.len() / 4 {
             let at = i * 4 + 3
             surface.pixels[at] = std.f32.round(surface.pixels[at].to_f32() * alpha).to_u8()

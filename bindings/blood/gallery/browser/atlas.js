@@ -233,7 +233,7 @@ export async function makeTextAtlas(device, format, paintRun) {
   const over = { operation: 'add', srcFactor: 'one', dstFactor: 'one-minus-src-alpha' }
   const stride = LANES * Float32Array.BYTES_PER_ELEMENT
   const pipeline = await device.createRenderPipelineAsync({
-    label: 'BloodHeroUI system text',
+    label: 'PoraUI system text',
     layout: 'auto',
     vertex: { module, entryPoint: 'text_vs', buffers: [{
       arrayStride: stride, stepMode: 'instance',
@@ -271,7 +271,7 @@ export async function makeTextAtlas(device, format, paintRun) {
       canvas.height = Math.min(limit, Math.ceil(h / 128) * 128)
       texture?.destroy()
       texture = device.createTexture({
-        label: 'BloodHeroUI system text', size: [canvas.width, canvas.height],
+        label: 'PoraUI system text', size: [canvas.width, canvas.height],
         format: 'rgba8unorm-srgb',
         usage: GPUTextureUsage.COPY_DST | GPUTextureUsage.TEXTURE_BINDING | GPUTextureUsage.RENDER_ATTACHMENT,
       })

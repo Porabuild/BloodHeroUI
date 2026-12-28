@@ -319,7 +319,7 @@ try {
     ["tile:inputgroup", "Website", 0, [0, 0, 0, 0], false],
     ["tile:input", "Enter your name", 0, [0, 12, 0, 12], false],
     ["tile:searchfield", "Type to search", 0, [0, 32, 0, 36], false],
-    ["focused:heroicon", "Find a Lucide icon", 0, [0, 32, 0, 36], false],
+    ["focused:poraicon", "Find a Lucide icon", 0, [0, 32, 0, 36], false],
     ["tile:colorfield", "Color", 0, [0, 12, 0, 36], false],
     ["tile:inputotp", "One-time code", 0, [0, 0, 0, 0], true],
     ["focused:combobox", "Filter options", 0, [0, 4, 0, 12], false],
@@ -367,7 +367,7 @@ try {
   const glyphs=new Set((await files.readdir(new URL("../assets/lucide/",import.meta.url)))
       .filter(n=>n.endsWith(".svg")).map(n=>n.slice(0,-4)));
   assert.equal(glyphs.size,245);
-  f=settle(show("focused:heroicon"));
+  f=settle(show("focused:poraicon"));
   for (let page=0;page<14;page++) {
     for(const c of f.controls) {
       if(c.flags & 16) glyphs.delete(c.value);
@@ -473,7 +473,7 @@ try {
     measureText: s => ({ width: s.length * 7 }),
     fillText: (text, x, y) => drawn.push({ text, x, y }),
   };
-  paintLines(fakeInk, { text: "Create your first BloodHeroUI workspace to start tracking components and themes.", w: 300, h: 40, size: 13, align: 1, trimCap: false }, 150, 20, 2);
+  paintLines(fakeInk, { text: "Create your first PoraUI workspace to start tracking components and themes.", w: 300, h: 40, size: 13, align: 1, trimCap: false }, 150, 20, 2);
   assert.ok(drawn.length >= 2, `centered multiline text must wrap onto >=2 lines, got ${drawn.length}`);
   const btnDrawn = [];
   paintLines({

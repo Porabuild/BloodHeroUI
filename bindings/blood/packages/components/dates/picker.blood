@@ -1,5 +1,5 @@
 /// Single and range date editors sharing one anchored calendar and selection state.
-namespace hero
+namespace poraui
 
 /// Date popover event.
 pub enum DateEvent {
@@ -24,7 +24,7 @@ pub struct DatePicker {
     /// Field rectangle in a viewport stack. Omit for an in-flow editor.
     pub anchor: Option<ui.Rect> = .None
     /// Preferred calendar position when anchored. Defaults to bottom center.
-    pub placement: hero.core.Placement = .Bottom
+    pub placement: poraui.core.Placement = .Bottom
     /// Calendar cell size, today marker and week layout. Uses Calendar defaults.
     pub calendar: Calendar = Calendar {}
 }
@@ -32,31 +32,31 @@ pub struct DatePicker {
 /// State for an editable calendar picker. A missing end field selects single-date mode.
 pub struct DatePickerState {
     /// First endpoint or the single selected day.
-    pub start: hero.core.DateFieldState
+    pub start: poraui.core.DateFieldState
     /// Last endpoint, absent for a single-date control.
-    pub end: Option<hero.core.DateFieldState> = .None
+    pub end: Option<poraui.core.DateFieldState> = .None
     /// Keyboard focus, week origin and optional bounds.
-    pub nav: hero.core.CalendarNavState
+    pub nav: poraui.core.CalendarNavState
     /// In-progress and committed ranges, initially empty.
-    pub range: hero.core.DateRangePickerState = hero.core.DateRangePickerState {}
+    pub range: poraui.core.DateRangePickerState = poraui.core.DateRangePickerState {}
     /// Focus owner and visibility, initially closed.
     pub overlay: OverlayState = OverlayState {}
     priv active_end: bool = false
 }
 
 /// Initialize a picker from a valid date, using Sunday as the first day of the week.
-pub fn DatePickerState.single(day: hero.core.DateValue) -> DatePickerState {
+pub fn DatePickerState.single(day: poraui.core.DateValue) -> DatePickerState {
     DatePickerState {
-        start: hero.core.DateFieldState { value: day, segment: .Month }
-        nav: hero.core.CalendarNavState { focused: day, first: .Sun }
+        start: poraui.core.DateFieldState { value: day, segment: .Month }
+        nav: poraui.core.CalendarNavState { focused: day, first: .Sun }
     }
 }
 
 /// Initialize a two-endpoint picker from an inclusive range.
-pub fn DatePickerState.between(span: hero.core.DateRange) -> DatePickerState {
+pub fn DatePickerState.between(span: poraui.core.DateRange) -> DatePickerState {
     DatePickerState {
-        end: .Some(hero.core.DateFieldState { value: span.end(), segment: .Month })
-        range: hero.core.DateRangePickerState { value: .Some(span) }
+        end: .Some(poraui.core.DateFieldState { value: span.end(), segment: .Month })
+        range: poraui.core.DateRangePickerState { value: .Some(span) }
         ..DatePickerState.single(span.start())
     }
 }
@@ -97,8 +97,8 @@ pub fn DatePickerState.apply<Msg>(mut s: DatePickerState, event: DateEvent, mut 
                     close_date(mut s, mut cmds)
                 } else if s.range.pick(d) {
                     if s.range.value is .Some(span) {
-                        s.start = hero.core.DateFieldState { value: span.start(), segment: .Month }
-                        s.end = .Some(hero.core.DateFieldState { value: span.end(), segment: .Month })
+                        s.start = poraui.core.DateFieldState { value: span.start(), segment: .Month }
+                        s.end = .Some(poraui.core.DateFieldState { value: span.end(), segment: .Month })
                     }
                     close_date(mut s, mut cmds)
                 }
@@ -117,10 +117,10 @@ pub fn DatePickerState.apply<Msg>(mut s: DatePickerState, event: DateEvent, mut 
             if s.end is .Some(last) {
                 if s.start.value > last.value {
                     if end { s.start.value = last.value }
-                    else { s.end = .Some(hero.core.DateFieldState { value: s.start.value, ..last }) }
+                    else { s.end = .Some(poraui.core.DateFieldState { value: s.start.value, ..last }) }
                 }
                 let corrected = s.end ?? s.start
-                s.range.value = .Some(hero.core.DateRange.between(s.start.value, corrected.value))
+                s.range.value = .Some(poraui.core.DateRange.between(s.start.value, corrected.value))
             }
             if field.value != prev {
                 s.range.cancel()
@@ -131,7 +131,7 @@ pub fn DatePickerState.apply<Msg>(mut s: DatePickerState, event: DateEvent, mut 
 }
 
 priv fn date_editor<Msg: std.Storable>(
-    mut v: ui.View<Msg>, s: DatePickerState, range: bool, t: hero.theme.Theme, spec: DatePicker, grid: ui.Id,
+    mut v: ui.View<Msg>, s: DatePickerState, range: bool, t: poraui.theme.Theme, spec: DatePicker, grid: ui.Id,
     a: ui.Rect, caption: f32, send: (move DateEvent) -> Msg
 ) {
     let field = spec.field
@@ -173,7 +173,7 @@ priv fn date_editor<Msg: std.Storable>(
 }
 
 priv fn date_control<Msg: std.Storable>(
-    mut v: ui.View<Msg>, key: str, s: DatePickerState, range: bool, t: hero.theme.Theme, spec: DatePicker, send: (move DateEvent) -> Msg
+    mut v: ui.View<Msg>, key: str, s: DatePickerState, range: bool, t: poraui.theme.Theme, spec: DatePicker, send: (move DateEvent) -> Msg
 ) {
     let field = spec.field
     let blocked = field.disabled || spec.calendar.disabled
@@ -217,11 +217,11 @@ priv fn date_control<Msg: std.Storable>(
 }
 
 /// Editable date with an optional labelled anchor and keyboard calendar.
-pub fn date_picker<Msg: std.Storable>(mut v: ui.View<Msg>, key: str, s: DatePickerState, t: hero.theme.Theme, spec: DatePicker, send: (move DateEvent) -> Msg) {
+pub fn date_picker<Msg: std.Storable>(mut v: ui.View<Msg>, key: str, s: DatePickerState, t: poraui.theme.Theme, spec: DatePicker, send: (move DateEvent) -> Msg) {
     date_control(mut v, key, s, false, t, spec, send)
 }
 
 /// Editable inclusive range. Construct the state with DatePickerState.between.
-pub fn date_range_picker<Msg: std.Storable>(mut v: ui.View<Msg>, key: str, s: DatePickerState, t: hero.theme.Theme, spec: DatePicker, send: (move DateEvent) -> Msg) {
+pub fn date_range_picker<Msg: std.Storable>(mut v: ui.View<Msg>, key: str, s: DatePickerState, t: poraui.theme.Theme, spec: DatePicker, send: (move DateEvent) -> Msg) {
     date_control(mut v, key, s, true, t, spec, send)
 }

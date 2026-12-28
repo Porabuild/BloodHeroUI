@@ -1,4 +1,4 @@
-/// Curated interactive HeroUI-matched examples for action, navigation and disclosure components (17 components, 66 examples).
+/// Curated interactive PoraUI-matched examples for action, navigation and disclosure components (17 components, 66 examples).
 namespace gallery
 
 priv fn exb_stack(width: f32, gap: f32) -> ui.Box { ui.Box { w: .Fixed(width), gap } }
@@ -7,8 +7,8 @@ priv fn exb_row(gap: f32) -> ui.Box { ui.Box { w: .Hug, gap, align: .Center } }
 
 priv fn exb_col(gap: f32) -> ui.Box { ui.Box { w: .Hug, gap, align: .Center, justify: .Center } }
 
-priv fn exb_muted(mut v: ui.View<Msg>, key: str, msg: str, t: hero.theme.Theme) {
-    hero.text(mut v, key, msg, t, hero.Text { muted: true, size: 12.0 })
+priv fn exb_muted(mut v: ui.View<Msg>, key: str, msg: str, t: poraui.theme.Theme) {
+    poraui.text(mut v, key, msg, t, poraui.Text { muted: true, size: 12.0 })
 }
 
 priv fn exb_feedback(s: Model, mut v: ui.View<Msg>) {
@@ -19,8 +19,8 @@ priv fn exb_feedback(s: Model, mut v: ui.View<Msg>) {
     }
 }
 
-priv fn exb_multi_expanded(s: Model, items: [hero.Item]) -> hero.core.SelectedKeys {
-    let sel = hero.core.SelectedKeys.new()
+priv fn exb_multi_expanded(s: Model, items: [poraui.Item]) -> poraui.core.SelectedKeys {
+    let sel = poraui.core.SelectedKeys.new()
     for i in 0..items.len() {
         if i < 3 && s.flags[16 + i] {
             let _ = sel.activate(items[i].key, .Multiple, .Toggle, false)
@@ -29,21 +29,21 @@ priv fn exb_multi_expanded(s: Model, items: [hero.Item]) -> hero.core.SelectedKe
     move sel
 }
 
-priv fn exb_faq_items() -> Vec<hero.Item> {
+priv fn exb_faq_items() -> Vec<poraui.Item> {
     [
-        hero.Item {
+        poraui.Item {
             key: "order"
             label: "How do I place an order?"
             detail: "Browse components, add items to your workspace, and confirm settings to ship."
             icon: .Some(.ShoppingBag)
         }
-        hero.Item {
+        poraui.Item {
             key: "payment"
             label: "What payment methods are accepted?"
             detail: "All major cards and workspace invoicing plans are supported."
             icon: .Some(.CreditCard)
         }
-        hero.Item {
+        poraui.Item {
             key: "shipping"
             label: "Where do updates ship?"
             detail: "Releases publish simultaneously for macOS, Linux, Windows, and WebAssembly."
@@ -56,15 +56,15 @@ priv fn exb_faq_items() -> Vec<hero.Item> {
 
 priv fn ex_accordion_basic(s: Model, mut v: ui.View<Msg>) {
     v.col("wrap", exb_stack(460.0, 0.0)) { mut v =>
-        let spec = hero.Disclosure { trigger_height: 48.0, width: 460.0 }
-        hero.accordion_with_focus(mut v, "accordion", s.questions.view_of(), s.expanded, s.theme, spec) { e => .Accordion { event: e } }
+        let spec = poraui.Disclosure { trigger_height: 48.0, width: 460.0 }
+        poraui.accordion_with_focus(mut v, "accordion", s.questions.view_of(), s.expanded, s.theme, spec) { e => .Accordion { event: e } }
     }
 }
 
 priv fn ex_accordion_plain(s: Model, mut v: ui.View<Msg>) {
     v.col("wrap", exb_stack(460.0, 0.0)) { mut v =>
-        let spec = hero.Disclosure { plain: true, trigger_height: 48.0, width: 460.0 }
-        hero.accordion_with_focus(mut v, "accordion", s.questions.view_of(), s.expanded, s.theme, spec) { e => .Accordion { event: e } }
+        let spec = poraui.Disclosure { plain: true, trigger_height: 48.0, width: 460.0 }
+        poraui.accordion_with_focus(mut v, "accordion", s.questions.view_of(), s.expanded, s.theme, spec) { e => .Accordion { event: e } }
     }
 }
 
@@ -73,8 +73,8 @@ priv fn ex_accordion_multiple(s: Model, mut v: ui.View<Msg>) {
     let items = exb_faq_items()
     let expanded = exb_multi_expanded(s, items.view_of())
     v.col("wrap", exb_stack(460.0, 8.0)) { mut v =>
-        let spec = hero.Disclosure { trigger_height: 46.0, width: 460.0 }
-        hero.accordion_with_focus(mut v, "accordion", items.view_of(), expanded, t, spec) { e =>
+        let spec = poraui.Disclosure { trigger_height: 46.0, width: 460.0 }
+        poraui.accordion_with_focus(mut v, "accordion", items.view_of(), expanded, t, spec) { e =>
             match e {
                 .Toggle { index } => .Flag(16 + index)
                 .Focus { nav } => .VerticalTab(nav)
@@ -86,8 +86,8 @@ priv fn ex_accordion_multiple(s: Model, mut v: ui.View<Msg>) {
 
 priv fn ex_accordion_disabled(s: Model, mut v: ui.View<Msg>) {
     v.col("wrap", exb_stack(460.0, 0.0)) { mut v =>
-        let spec = hero.Disclosure { trigger_height: 48.0, width: 460.0, disabled: true }
-        hero.accordion_with_focus(mut v, "accordion", s.questions.view_of(), s.expanded, s.theme, spec) { e => .Accordion { event: e } }
+        let spec = poraui.Disclosure { trigger_height: 48.0, width: 460.0, disabled: true }
+        poraui.accordion_with_focus(mut v, "accordion", s.questions.view_of(), s.expanded, s.theme, spec) { e => .Accordion { event: e } }
     }
 }
 
@@ -96,8 +96,8 @@ priv fn ex_accordion_with_icons(s: Model, mut v: ui.View<Msg>) {
     let items = exb_faq_items()
     let expanded = exb_multi_expanded(s, items.view_of())
     v.col("wrap", exb_stack(460.0, 0.0)) { mut v =>
-        let spec = hero.Disclosure { plain: false, trigger_height: 50.0, width: 460.0 }
-        hero.accordion_with_focus(mut v, "accordion", items.view_of(), expanded, t, spec) { e =>
+        let spec = poraui.Disclosure { plain: false, trigger_height: 50.0, width: 460.0 }
+        poraui.accordion_with_focus(mut v, "accordion", items.view_of(), expanded, t, spec) { e =>
             match e {
                 .Toggle { index } => .Flag(16 + index)
                 .Focus { nav } => .VerticalTab(nav)
@@ -110,12 +110,12 @@ priv fn ex_accordion_with_icons(s: Model, mut v: ui.View<Msg>) {
 
 priv fn ex_badge_colors(s: Model, mut v: ui.View<Msg>) {
     let t = s.theme
-    let roles = [hero.core.Color.Default, .Accent, .Success, .Warning, .Danger]
+    let roles = [poraui.core.Color.Default, .Accent, .Success, .Warning, .Danger]
     v.row("colors", exb_row(20.0)) { mut v =>
         for i in 0..5 {
             v.col_ix(i, exb_col(8.0)) { mut v =>
-                hero.badge(mut v, "badge", "5", t, roles[i]) { mut v =>
-                    hero.avatar(mut v, "avatar", s.names[i], t, hero.Avatar { size: 42.0, color: .Default, soft: true })
+                poraui.badge(mut v, "badge", "5", t, roles[i]) { mut v =>
+                    poraui.avatar(mut v, "avatar", s.names[i], t, poraui.Avatar { size: 42.0, color: .Default, soft: true })
                 }
                 exb_muted(mut v, "label", roles[i].name(), t)
             }
@@ -127,20 +127,20 @@ priv fn ex_badge_dot(s: Model, mut v: ui.View<Msg>) {
     let t = s.theme
     v.row("dots", exb_row(28.0)) { mut v =>
         v.col("online", exb_col(8.0)) { mut v =>
-            hero.badge(mut v, "b", "", t, .Success) { mut v =>
-                hero.avatar(mut v, "a", "Jane Doe", t, hero.Avatar { size: 44.0, color: .Accent })
+            poraui.badge(mut v, "b", "", t, .Success) { mut v =>
+                poraui.avatar(mut v, "a", "Jane Doe", t, poraui.Avatar { size: 44.0, color: .Accent })
             }
             exb_muted(mut v, "l", "Online", t)
         }
         v.col("away", exb_col(8.0)) { mut v =>
-            hero.badge(mut v, "b", "", t, .Warning) { mut v =>
-                hero.avatar(mut v, "a", "Alan Turing", t, hero.Avatar { size: 44.0, color: .Default })
+            poraui.badge(mut v, "b", "", t, .Warning) { mut v =>
+                poraui.avatar(mut v, "a", "Alan Turing", t, poraui.Avatar { size: 44.0, color: .Default })
             }
             exb_muted(mut v, "l", "Away", t)
         }
         v.col("unread", exb_col(8.0)) { mut v =>
-            hero.badge(mut v, "b", "", t, .Danger) { mut v =>
-                hero.hero_icon(mut v, "bell", .Bell, 28.0, t.foreground, "Notifications")
+            poraui.badge(mut v, "b", "", t, .Danger) { mut v =>
+                poraui.pora_icon(mut v, "bell", .Bell, 28.0, t.foreground, "Notifications")
             }
             exb_muted(mut v, "l", "Alert", t)
         }
@@ -150,17 +150,17 @@ priv fn ex_badge_dot(s: Model, mut v: ui.View<Msg>) {
 priv fn ex_badge_with_content(s: Model, mut v: ui.View<Msg>) {
     let t = s.theme
     v.row("badges", exb_row(24.0)) { mut v =>
-        hero.badge(mut v, "messages", "9+", t, .Danger) { mut v =>
-            hero.avatar(mut v, "person", "Jane Doe", t, hero.Avatar { color: .Accent })
+        poraui.badge(mut v, "messages", "9+", t, .Danger) { mut v =>
+            poraui.avatar(mut v, "person", "Jane Doe", t, poraui.Avatar { color: .Accent })
         }
-        hero.badge(mut v, "fresh", "New", t, .Accent) { mut v =>
-            hero.avatar(mut v, "person", "Grace Hopper", t, hero.Avatar { color: .Success })
+        poraui.badge(mut v, "fresh", "New", t, .Accent) { mut v =>
+            poraui.avatar(mut v, "person", "Grace Hopper", t, poraui.Avatar { color: .Success })
         }
-        hero.badge(mut v, "inbox", "3", t, .Accent) { mut v =>
-            hero.hero_icon(mut v, "mail", .Mail, 28.0, t.foreground, "Inbox")
+        poraui.badge(mut v, "inbox", "3", t, .Accent) { mut v =>
+            poraui.pora_icon(mut v, "mail", .Mail, 28.0, t.foreground, "Inbox")
         }
-        hero.badge(mut v, "beta", "Beta", t, .Warning) { mut v =>
-            hero.button(mut v, "studio", "Studio", t, hero.Button { variant: .Secondary }, .Click("Studio"))
+        poraui.badge(mut v, "beta", "Beta", t, .Warning) { mut v =>
+            poraui.button(mut v, "studio", "Studio", t, poraui.Button { variant: .Secondary }, .Click("Studio"))
         }
     }
 }
@@ -170,8 +170,8 @@ priv fn ex_badge_interactive(s: Model, mut v: ui.View<Msg>) {
     let count = s.presses + 1
     let label = if count > 9 { "9+" } else { "$count" }
     v.col("wrap", exb_col(14.0)) { mut v =>
-        hero.badge(mut v, "notify", label, t, .Danger) { mut v =>
-            hero.button(mut v, "send", "Add notification", t, hero.Button { variant: .Secondary, icon: .Some(.Bell) }, .Click("Notification"))
+        poraui.badge(mut v, "notify", label, t, .Danger) { mut v =>
+            poraui.button(mut v, "send", "Add notification", t, poraui.Button { variant: .Secondary, icon: .Some(.Bell) }, .Click("Notification"))
         }
         exb_muted(mut v, "hint", "Click to increment the anchored badge count ($count).", t)
     }
@@ -180,34 +180,34 @@ priv fn ex_badge_interactive(s: Model, mut v: ui.View<Msg>) {
 // ── Breadcrumbs (3) ─────────────────────────────────────────────────────────
 
 priv fn ex_breadcrumbs_basic(s: Model, mut v: ui.View<Msg>) {
-    let items: [hero.Item; 4] = [
-        hero.Item { key: "home", label: "Home" }
-        hero.Item { key: "docs", label: "Docs" }
-        hero.Item { key: "components", label: "Components" }
-        hero.Item { key: "current", label: "Breadcrumbs" }
+    let items: [poraui.Item; 4] = [
+        poraui.Item { key: "home", label: "Home" }
+        poraui.Item { key: "docs", label: "Docs" }
+        poraui.Item { key: "components", label: "Components" }
+        poraui.Item { key: "current", label: "Breadcrumbs" }
     ]
     v.col("wrap", exb_col(12.0)) { mut v =>
-        hero.breadcrumbs(mut v, "crumbs", items, s.theme) { i => .Click(items[i].label.clone()) }
+        poraui.breadcrumbs(mut v, "crumbs", items, s.theme) { i => .Click(items[i].label.clone()) }
         exb_feedback(s, mut v)
     }
 }
 
 priv fn ex_breadcrumbs_with_icons(s: Model, mut v: ui.View<Msg>) {
     v.col("wrap", exb_col(12.0)) { mut v =>
-        hero.breadcrumbs(mut v, "crumbs", s.crumbs.view_of(), s.theme) { i => .Click(s.crumbs[i].label.clone()) }
+        poraui.breadcrumbs(mut v, "crumbs", s.crumbs.view_of(), s.theme) { i => .Click(s.crumbs[i].label.clone()) }
         exb_feedback(s, mut v)
     }
 }
 
 priv fn ex_breadcrumbs_disabled(s: Model, mut v: ui.View<Msg>) {
-    let items: [hero.Item; 4] = [
-        hero.Item { key: "home", label: "Home", icon: .Some(.House) }
-        hero.Item { key: "archive", label: "Archive", disabled: true }
-        hero.Item { key: "releases", label: "Releases" }
-        hero.Item { key: "v020", label: "v0.2.0" }
+    let items: [poraui.Item; 4] = [
+        poraui.Item { key: "home", label: "Home", icon: .Some(.House) }
+        poraui.Item { key: "archive", label: "Archive", disabled: true }
+        poraui.Item { key: "releases", label: "Releases" }
+        poraui.Item { key: "v020", label: "v0.2.0" }
     ]
     v.col("wrap", exb_col(12.0)) { mut v =>
-        hero.breadcrumbs(mut v, "crumbs", items, s.theme) { i => .Click(items[i].label.clone()) }
+        poraui.breadcrumbs(mut v, "crumbs", items, s.theme) { i => .Click(items[i].label.clone()) }
         exb_muted(mut v, "hint", "Archive is disabled; the current page is inert.", s.theme)
     }
 }
@@ -216,12 +216,12 @@ priv fn ex_breadcrumbs_disabled(s: Model, mut v: ui.View<Msg>) {
 
 priv fn ex_button_variants(s: Model, mut v: ui.View<Msg>) {
     let t = s.theme
-    let styles = [hero.core.Variant.Primary, .Secondary, .Tertiary, .Outline, .Ghost, .Danger, .DangerSoft]
+    let styles = [poraui.core.Variant.Primary, .Secondary, .Tertiary, .Outline, .Ghost, .Danger, .DangerSoft]
     let names = VARIANT_NAMES
     v.col("wrap", exb_col(12.0)) { mut v =>
         v.row("row", exb_row(8.0)) { mut v =>
             for i in 0..7 {
-                hero.pressable(mut v, names[i], names[i], s.held == .Some(i), t, hero.Button { variant: styles[i] }) { e => .Press { index: i, event: e } }
+                poraui.pressable(mut v, names[i], names[i], s.held == .Some(i), t, poraui.Button { variant: styles[i] }) { e => .Press { index: i, event: e } }
             }
         }
         exb_feedback(s, mut v)
@@ -232,9 +232,9 @@ priv fn ex_button_sizes(s: Model, mut v: ui.View<Msg>) {
     let t = s.theme
     v.col("wrap", exb_col(12.0)) { mut v =>
         v.row("sizes", exb_row(12.0)) { mut v =>
-            hero.button(mut v, "sm", "Small", t, hero.Button { size: .Sm }, .Click("Small"))
-            hero.button(mut v, "md", "Medium", t, hero.Button { size: .Md }, .Click("Medium"))
-            hero.button(mut v, "lg", "Large", t, hero.Button { size: .Lg }, .Click("Large"))
+            poraui.button(mut v, "sm", "Small", t, poraui.Button { size: .Sm }, .Click("Small"))
+            poraui.button(mut v, "md", "Medium", t, poraui.Button { size: .Md }, .Click("Medium"))
+            poraui.button(mut v, "lg", "Large", t, poraui.Button { size: .Lg }, .Click("Large"))
         }
         exb_feedback(s, mut v)
     }
@@ -244,11 +244,11 @@ priv fn ex_button_with_icons(s: Model, mut v: ui.View<Msg>) {
     let t = s.theme
     v.col("wrap", exb_col(12.0)) { mut v =>
         v.row("buttons", exb_row(10.0)) { mut v =>
-            hero.button(mut v, "search", "Search", t, hero.Button { icon: .Some(.Globe) }, .Click("Search"))
-            hero.button(mut v, "add", "Add Member", t, hero.Button { variant: .Secondary, icon: .Some(.Plus) }, .Click("Add Member"))
-            hero.button(mut v, "email", "Email", t, hero.Button { variant: .Tertiary, icon: .Some(.Mail) }, .Click("Email"))
-            hero.button(mut v, "export", "Export", t, hero.Button { variant: .Outline, icon: .Some(.Download), trailing: true }, .Click("Export"))
-            hero.button(mut v, "delete", "Delete", t, hero.Button { variant: .Danger, icon: .Some(.Trash2) }, .Click("Delete"))
+            poraui.button(mut v, "search", "Search", t, poraui.Button { icon: .Some(.Globe) }, .Click("Search"))
+            poraui.button(mut v, "add", "Add Member", t, poraui.Button { variant: .Secondary, icon: .Some(.Plus) }, .Click("Add Member"))
+            poraui.button(mut v, "email", "Email", t, poraui.Button { variant: .Tertiary, icon: .Some(.Mail) }, .Click("Email"))
+            poraui.button(mut v, "export", "Export", t, poraui.Button { variant: .Outline, icon: .Some(.Download), trailing: true }, .Click("Export"))
+            poraui.button(mut v, "delete", "Delete", t, poraui.Button { variant: .Danger, icon: .Some(.Trash2) }, .Click("Delete"))
         }
         exb_feedback(s, mut v)
     }
@@ -258,11 +258,11 @@ priv fn ex_button_icon_only(s: Model, mut v: ui.View<Msg>) {
     let t = s.theme
     v.col("wrap", exb_col(12.0)) { mut v =>
         v.row("icons", exb_row(10.0)) { mut v =>
-            hero.button(mut v, "more", "More options", t, hero.Button { variant: .Primary, icon: .Some(.Ellipsis), icon_only: true }, .Click("More"))
-            hero.button(mut v, "settings", "Settings", t, hero.Button { variant: .Secondary, icon: .Some(.Settings), icon_only: true }, .Click("Settings"))
-            hero.button(mut v, "plus", "Create", t, hero.Button { variant: .Outline, icon: .Some(.Plus), icon_only: true }, .Click("Create"))
-            hero.button(mut v, "share", "Share", t, hero.Button { variant: .Ghost, icon: .Some(.Share2), icon_only: true }, .Click("Share"))
-            hero.button(mut v, "delete", "Delete", t, hero.Button { variant: .DangerSoft, icon: .Some(.Trash2), icon_only: true }, .Click("Delete"))
+            poraui.button(mut v, "more", "More options", t, poraui.Button { variant: .Primary, icon: .Some(.Ellipsis), icon_only: true }, .Click("More"))
+            poraui.button(mut v, "settings", "Settings", t, poraui.Button { variant: .Secondary, icon: .Some(.Settings), icon_only: true }, .Click("Settings"))
+            poraui.button(mut v, "plus", "Create", t, poraui.Button { variant: .Outline, icon: .Some(.Plus), icon_only: true }, .Click("Create"))
+            poraui.button(mut v, "share", "Share", t, poraui.Button { variant: .Ghost, icon: .Some(.Share2), icon_only: true }, .Click("Share"))
+            poraui.button(mut v, "delete", "Delete", t, poraui.Button { variant: .DangerSoft, icon: .Some(.Trash2), icon_only: true }, .Click("Delete"))
         }
         exb_feedback(s, mut v)
     }
@@ -273,8 +273,8 @@ priv fn ex_button_loading(s: Model, mut v: ui.View<Msg>) {
     let busy = !s.flags[16]
     v.col("wrap", exb_col(12.0)) { mut v =>
         v.row("buttons", exb_row(10.0)) { mut v =>
-            hero.button(mut v, "upload", if busy { "Uploading…" } else { "Upload" }, t, hero.Button { pending: busy }, .Click("Upload"))
-            hero.button(mut v, "toggle", if busy { "Stop loading" } else { "Resume loading" }, t, hero.Button { variant: .Ghost, size: .Sm }, .Flag(16))
+            poraui.button(mut v, "upload", if busy { "Uploading…" } else { "Upload" }, t, poraui.Button { pending: busy }, .Click("Upload"))
+            poraui.button(mut v, "toggle", if busy { "Stop loading" } else { "Resume loading" }, t, poraui.Button { variant: .Ghost, size: .Sm }, .Flag(16))
         }
         exb_muted(mut v, "hint", if busy { "Pending blocks duplicate submissions." } else { "Resume loading to preview the busy spinner." }, t)
     }
@@ -283,9 +283,9 @@ priv fn ex_button_loading(s: Model, mut v: ui.View<Msg>) {
 priv fn ex_button_full_width(s: Model, mut v: ui.View<Msg>) {
     let t = s.theme
     v.col("stack", ui.Box { w: .Fixed(360.0), gap: 10.0, align: .Center }) { mut v =>
-        hero.button(mut v, "primary", "Create workspace", t, hero.Button { full_width: true }, .Click("Create workspace"))
-        hero.button(mut v, "secondary", "Import existing project", t, hero.Button { variant: .Secondary, full_width: true }, .Click("Import project"))
-        hero.button(mut v, "outline", "Cancel", t, hero.Button { variant: .Outline, full_width: true }, .Click("Cancel"))
+        poraui.button(mut v, "primary", "Create workspace", t, poraui.Button { full_width: true }, .Click("Create workspace"))
+        poraui.button(mut v, "secondary", "Import existing project", t, poraui.Button { variant: .Secondary, full_width: true }, .Click("Import project"))
+        poraui.button(mut v, "outline", "Cancel", t, poraui.Button { variant: .Outline, full_width: true }, .Click("Cancel"))
         exb_feedback(s, mut v)
     }
 }
@@ -293,12 +293,12 @@ priv fn ex_button_full_width(s: Model, mut v: ui.View<Msg>) {
 priv fn ex_button_disabled(s: Model, mut v: ui.View<Msg>) {
     let t = s.theme
     v.row("disabled", exb_row(10.0)) { mut v =>
-        hero.button(mut v, "primary", "Primary", t, hero.Button { disabled: true }, .Click("Primary"))
-        hero.button(mut v, "secondary", "Secondary", t, hero.Button { variant: .Secondary, disabled: true }, .Click("Secondary"))
-        hero.button(mut v, "tertiary", "Tertiary", t, hero.Button { variant: .Tertiary, disabled: true }, .Click("Tertiary"))
-        hero.button(mut v, "outline", "Outline", t, hero.Button { variant: .Outline, disabled: true }, .Click("Outline"))
-        hero.button(mut v, "ghost", "Ghost", t, hero.Button { variant: .Ghost, disabled: true }, .Click("Ghost"))
-        hero.button(mut v, "danger", "Danger", t, hero.Button { variant: .Danger, disabled: true }, .Click("Danger"))
+        poraui.button(mut v, "primary", "Primary", t, poraui.Button { disabled: true }, .Click("Primary"))
+        poraui.button(mut v, "secondary", "Secondary", t, poraui.Button { variant: .Secondary, disabled: true }, .Click("Secondary"))
+        poraui.button(mut v, "tertiary", "Tertiary", t, poraui.Button { variant: .Tertiary, disabled: true }, .Click("Tertiary"))
+        poraui.button(mut v, "outline", "Outline", t, poraui.Button { variant: .Outline, disabled: true }, .Click("Outline"))
+        poraui.button(mut v, "ghost", "Ghost", t, poraui.Button { variant: .Ghost, disabled: true }, .Click("Ghost"))
+        poraui.button(mut v, "danger", "Danger", t, poraui.Button { variant: .Danger, disabled: true }, .Click("Danger"))
     }
 }
 
@@ -307,9 +307,9 @@ priv fn ex_button_disabled(s: Model, mut v: ui.View<Msg>) {
 priv fn ex_buttongroup_basic(s: Model, mut v: ui.View<Msg>) {
     let t = s.theme
     v.col("wrap", exb_col(10.0)) { mut v =>
-        hero.button_group(mut v, "merge-group", .Horizontal) { mut v =>
-            hero.button(mut v, "merge", "Merge pull request", t, hero.Button { edge: .First }, .Click("Merge pull request"))
-            hero.button(mut v, "options", "Merge options", t, hero.Button { icon_only: true, icon: .Some(.ChevronDown), edge: .Last }, .Flag(16))
+        poraui.button_group(mut v, "merge-group", .Horizontal) { mut v =>
+            poraui.button(mut v, "merge", "Merge pull request", t, poraui.Button { edge: .First }, .Click("Merge pull request"))
+            poraui.button(mut v, "options", "Merge options", t, poraui.Button { icon_only: true, icon: .Some(.ChevronDown), edge: .Last }, .Flag(16))
         }
         if s.flags[16] {
             exb_muted(mut v, "mode", "Selected strategy: Squash and merge", t)
@@ -321,7 +321,7 @@ priv fn ex_buttongroup_basic(s: Model, mut v: ui.View<Msg>) {
 
 priv fn ex_buttongroup_variants(s: Model, mut v: ui.View<Msg>) {
     let t = s.theme
-    let variants = [hero.core.Variant.Primary, .Secondary, .Outline, .DangerSoft]
+    let variants = [poraui.core.Variant.Primary, .Secondary, .Outline, .DangerSoft]
     let labels = ["Primary", "Secondary", "Outline", "Danger Soft"]
     v.col("grid", exb_col(12.0)) { mut v =>
         for r in 0..2 {
@@ -331,10 +331,10 @@ priv fn ex_buttongroup_variants(s: Model, mut v: ui.View<Msg>) {
                     let vnt = variants[i]
                     v.col_ix(c, exb_col(6.0)) { mut v =>
                         exb_muted(mut v, "label", labels[i], t)
-                        hero.button_group(mut v, "group", .Horizontal) { mut v =>
-                            hero.button(mut v, "a", "First", t, hero.Button { variant: vnt, size: .Sm, edge: .First }, .Click("${labels[i]} First"))
-                            hero.button(mut v, "b", "Second", t, hero.Button { variant: vnt, size: .Sm, edge: .Middle }, .Click("${labels[i]} Second"))
-                            hero.button(mut v, "c", "Third", t, hero.Button { variant: vnt, size: .Sm, edge: .Last }, .Click("${labels[i]} Third"))
+                        poraui.button_group(mut v, "group", .Horizontal) { mut v =>
+                            poraui.button(mut v, "a", "First", t, poraui.Button { variant: vnt, size: .Sm, edge: .First }, .Click("${labels[i]} First"))
+                            poraui.button(mut v, "b", "Second", t, poraui.Button { variant: vnt, size: .Sm, edge: .Middle }, .Click("${labels[i]} Second"))
+                            poraui.button(mut v, "c", "Third", t, poraui.Button { variant: vnt, size: .Sm, edge: .Last }, .Click("${labels[i]} Third"))
                         }
                     }
                 }
@@ -345,16 +345,16 @@ priv fn ex_buttongroup_variants(s: Model, mut v: ui.View<Msg>) {
 
 priv fn ex_buttongroup_sizes(s: Model, mut v: ui.View<Msg>) {
     let t = s.theme
-    let sizes = [hero.core.Size.Sm, .Md, .Lg]
+    let sizes = [poraui.core.Size.Sm, .Md, .Lg]
     let labels = ["Small", "Medium", "Large"]
     v.col("sizes", exb_col(14.0)) { mut v =>
         for i in 0..3 {
             v.row_ix(i, exb_row(14.0)) { mut v =>
-                hero.text(mut v, "label", labels[i], t, hero.Text { width: .Fixed(64.0), muted: true })
-                hero.button_group(mut v, "group", .Horizontal) { mut v =>
-                    hero.button(mut v, "a", "Day", t, hero.Button { variant: .Secondary, size: sizes[i], edge: .First }, .Click("Day"))
-                    hero.button(mut v, "b", "Week", t, hero.Button { variant: .Secondary, size: sizes[i], edge: .Middle }, .Click("Week"))
-                    hero.button(mut v, "c", "Month", t, hero.Button { variant: .Secondary, size: sizes[i], edge: .Last }, .Click("Month"))
+                poraui.text(mut v, "label", labels[i], t, poraui.Text { width: .Fixed(64.0), muted: true })
+                poraui.button_group(mut v, "group", .Horizontal) { mut v =>
+                    poraui.button(mut v, "a", "Day", t, poraui.Button { variant: .Secondary, size: sizes[i], edge: .First }, .Click("Day"))
+                    poraui.button(mut v, "b", "Week", t, poraui.Button { variant: .Secondary, size: sizes[i], edge: .Middle }, .Click("Week"))
+                    poraui.button(mut v, "c", "Month", t, poraui.Button { variant: .Secondary, size: sizes[i], edge: .Last }, .Click("Month"))
                 }
             }
         }
@@ -366,17 +366,17 @@ priv fn ex_buttongroup_orientation(s: Model, mut v: ui.View<Msg>) {
     v.row("axes", exb_row(28.0)) { mut v =>
         v.col("horizontal", exb_col(8.0)) { mut v =>
             exb_muted(mut v, "label", "Horizontal", t)
-            hero.button_group(mut v, "align", .Horizontal) { mut v =>
-                hero.button(mut v, "left", "Left", t, hero.Button { variant: .Secondary, icon: .Some(.TextAlignStart), edge: .First }, .Click("Left"))
-                hero.button(mut v, "center", "Center", t, hero.Button { variant: .Secondary, icon: .Some(.TextAlignCenter), edge: .Middle }, .Click("Center"))
-                hero.button(mut v, "right", "Right", t, hero.Button { variant: .Secondary, icon: .Some(.TextAlignEnd), edge: .Last }, .Click("Right"))
+            poraui.button_group(mut v, "align", .Horizontal) { mut v =>
+                poraui.button(mut v, "left", "Left", t, poraui.Button { variant: .Secondary, icon: .Some(.TextAlignStart), edge: .First }, .Click("Left"))
+                poraui.button(mut v, "center", "Center", t, poraui.Button { variant: .Secondary, icon: .Some(.TextAlignCenter), edge: .Middle }, .Click("Center"))
+                poraui.button(mut v, "right", "Right", t, poraui.Button { variant: .Secondary, icon: .Some(.TextAlignEnd), edge: .Last }, .Click("Right"))
             }
         }
         v.col("vertical", exb_col(8.0)) { mut v =>
             exb_muted(mut v, "label", "Vertical", t)
-            hero.button_group(mut v, "zoom", .Vertical) { mut v =>
-                hero.button(mut v, "in", "Zoom In", t, hero.Button { variant: .Outline, icon: .Some(.ZoomIn), edge: .Top }, .Click("Zoom In"))
-                hero.button(mut v, "out", "Zoom Out", t, hero.Button { variant: .Outline, icon: .Some(.ZoomOut), edge: .Bottom }, .Click("Zoom Out"))
+            poraui.button_group(mut v, "zoom", .Vertical) { mut v =>
+                poraui.button(mut v, "in", "Zoom In", t, poraui.Button { variant: .Outline, icon: .Some(.ZoomIn), edge: .Top }, .Click("Zoom In"))
+                poraui.button(mut v, "out", "Zoom Out", t, poraui.Button { variant: .Outline, icon: .Some(.ZoomOut), edge: .Bottom }, .Click("Zoom Out"))
             }
         }
     }
@@ -385,14 +385,14 @@ priv fn ex_buttongroup_orientation(s: Model, mut v: ui.View<Msg>) {
 priv fn ex_buttongroup_disabled(s: Model, mut v: ui.View<Msg>) {
     let t = s.theme
     v.row("disabled", exb_row(24.0)) { mut v =>
-        hero.button_group(mut v, "primary", .Horizontal) { mut v =>
-            hero.button(mut v, "merge", "Merge", t, hero.Button { edge: .First, disabled: true }, .Click("Merge"))
-            hero.button(mut v, "more", "Options", t, hero.Button { icon_only: true, icon: .Some(.ChevronDown), edge: .Last, disabled: true }, .Click("Options"))
+        poraui.button_group(mut v, "primary", .Horizontal) { mut v =>
+            poraui.button(mut v, "merge", "Merge", t, poraui.Button { edge: .First, disabled: true }, .Click("Merge"))
+            poraui.button(mut v, "more", "Options", t, poraui.Button { icon_only: true, icon: .Some(.ChevronDown), edge: .Last, disabled: true }, .Click("Options"))
         }
-        hero.button_group(mut v, "outline", .Horizontal) { mut v =>
-            hero.button(mut v, "a", "Left", t, hero.Button { variant: .Outline, edge: .First, disabled: true }, .Click("Left"))
-            hero.button(mut v, "b", "Center", t, hero.Button { variant: .Outline, edge: .Middle, disabled: true }, .Click("Center"))
-            hero.button(mut v, "c", "Right", t, hero.Button { variant: .Outline, edge: .Last, disabled: true }, .Click("Right"))
+        poraui.button_group(mut v, "outline", .Horizontal) { mut v =>
+            poraui.button(mut v, "a", "Left", t, poraui.Button { variant: .Outline, edge: .First, disabled: true }, .Click("Left"))
+            poraui.button(mut v, "b", "Center", t, poraui.Button { variant: .Outline, edge: .Middle, disabled: true }, .Click("Center"))
+            poraui.button(mut v, "c", "Right", t, poraui.Button { variant: .Outline, edge: .Last, disabled: true }, .Click("Right"))
         }
     }
 }
@@ -401,14 +401,14 @@ priv fn ex_buttongroup_disabled(s: Model, mut v: ui.View<Msg>) {
 
 priv fn ex_chip_variants(s: Model, mut v: ui.View<Msg>) {
     let t = s.theme
-    let roles = [hero.core.Color.Default, .Accent, .Success, .Warning, .Danger]
-    let variants = [hero.ChipVariant.Primary, .Secondary, .Tertiary, .Soft]
+    let roles = [poraui.core.Color.Default, .Accent, .Success, .Warning, .Danger]
+    let variants = [poraui.ChipVariant.Primary, .Secondary, .Tertiary, .Soft]
     v.col("chips", exb_col(12.0)) { mut v =>
         for r in 0..4 {
             v.row_ix(r, exb_row(8.0)) { mut v =>
-                hero.text(mut v, "label", variants[r].name(), t, hero.Text { width: .Fixed(82.0), muted: true })
+                poraui.text(mut v, "label", variants[r].name(), t, poraui.Text { width: .Fixed(82.0), muted: true })
                 for c in 0..5 {
-                    hero.chip(mut v, roles[c].name(), roles[c].name(), t, hero.Chip { color: roles[c], variant: variants[r] })
+                    poraui.chip(mut v, roles[c].name(), roles[c].name(), t, poraui.Chip { color: roles[c], variant: variants[r] })
                 }
             }
         }
@@ -417,22 +417,22 @@ priv fn ex_chip_variants(s: Model, mut v: ui.View<Msg>) {
 
 priv fn ex_chip_sizes(s: Model, mut v: ui.View<Msg>) {
     let t = s.theme
-    let sizes = [hero.core.Size.Sm, .Md, .Lg]
+    let sizes = [poraui.core.Size.Sm, .Md, .Lg]
     let labels = ["Small", "Medium", "Large"]
     v.row("sizes", exb_row(14.0)) { mut v =>
         for i in 0..3 {
-            hero.chip(mut v, labels[i], labels[i], t, hero.Chip { color: .Accent, variant: .Soft, size: sizes[i] })
+            poraui.chip(mut v, labels[i], labels[i], t, poraui.Chip { color: .Accent, variant: .Soft, size: sizes[i] })
         }
     }
 }
 
 priv fn ex_chip_statuses(s: Model, mut v: ui.View<Msg>) {
     let t = s.theme
-    let roles = [hero.core.Color.Default, .Accent, .Success, .Warning, .Danger]
+    let roles = [poraui.core.Color.Default, .Accent, .Success, .Warning, .Danger]
     let labels = ["Draft", "Active", "Passed", "Paused", "Failed"]
     v.row("statuses", exb_row(10.0)) { mut v =>
         for i in 0..5 {
-            hero.chip(mut v, labels[i], labels[i], t, hero.Chip { color: roles[i], variant: .Soft })
+            poraui.chip(mut v, labels[i], labels[i], t, poraui.Chip { color: roles[i], variant: .Soft })
         }
     }
 }
@@ -440,10 +440,10 @@ priv fn ex_chip_statuses(s: Model, mut v: ui.View<Msg>) {
 priv fn ex_chip_with_icons(s: Model, mut v: ui.View<Msg>) {
     let t = s.theme
     v.row("chips", exb_row(10.0)) { mut v =>
-        hero.chip(mut v, "native", "Native", t, hero.Chip { icon: .Some(.Layers), color: .Success })
-        hero.chip(mut v, "cli", "Accessible", t, hero.Chip { icon: .Some(.Terminal), color: .Accent })
-        hero.chip(mut v, "oklch", "OKLCH", t, hero.Chip { icon: .Some(.Palette), color: .Warning })
-        hero.chip(mut v, "alert", "Error", t, hero.Chip { icon: .Some(.CircleAlert), color: .Danger })
+        poraui.chip(mut v, "native", "Native", t, poraui.Chip { icon: .Some(.Layers), color: .Success })
+        poraui.chip(mut v, "cli", "Accessible", t, poraui.Chip { icon: .Some(.Terminal), color: .Accent })
+        poraui.chip(mut v, "oklch", "OKLCH", t, poraui.Chip { icon: .Some(.Palette), color: .Warning })
+        poraui.chip(mut v, "alert", "Error", t, poraui.Chip { icon: .Some(.CircleAlert), color: .Danger })
     }
 }
 
@@ -452,7 +452,7 @@ priv fn ex_chip_with_icons(s: Model, mut v: ui.View<Msg>) {
 priv fn ex_closebutton_basic(s: Model, mut v: ui.View<Msg>) {
     let t = s.theme
     v.col("wrap", exb_col(12.0)) { mut v =>
-        hero.close_button(mut v, "close", "Dismiss panel", t, .Click("Dismissed"))
+        poraui.close_button(mut v, "close", "Dismiss panel", t, .Click("Dismissed"))
         exb_feedback(s, mut v)
     }
 }
@@ -462,13 +462,13 @@ priv fn ex_closebutton_in_context(s: Model, mut v: ui.View<Msg>) {
     if s.flags[16] {
         v.col("restored", exb_col(10.0)) { mut v =>
             exb_muted(mut v, "msg", "Banner dismissed.", t)
-            hero.button(mut v, "restore", "Show banner", t, hero.Button { variant: .Secondary, size: .Sm }, .Flag(16))
+            poraui.button(mut v, "restore", "Show banner", t, poraui.Button { variant: .Secondary, size: .Sm }, .Flag(16))
         }
     } else {
-        hero.surface(mut v, "banner", t, .Secondary, ui.Box { w: .Fixed(400.0), pad: ui.Insets.all(14.0) }) { mut v =>
+        poraui.surface(mut v, "banner", t, .Secondary, ui.Box { w: .Fixed(400.0), pad: ui.Insets.all(14.0) }) { mut v =>
             v.row("header", ui.Box { justify: .SpaceBetween, align: .Center }) { mut v =>
-                hero.text(mut v, "title", "Release v0.2.0 notes ready", t, hero.Text { face: ui.FACE_MEDIUM })
-                hero.close_button(mut v, "close", "Dismiss release banner", t, .Flag(16))
+                poraui.text(mut v, "title", "Release v0.2.0 notes ready", t, poraui.Text { face: ui.FACE_MEDIUM })
+                poraui.close_button(mut v, "close", "Dismiss release banner", t, .Flag(16))
             }
         }
     }
@@ -479,8 +479,8 @@ priv fn ex_closebutton_in_context(s: Model, mut v: ui.View<Msg>) {
 priv fn ex_disclosure_basic(s: Model, mut v: ui.View<Msg>) {
     let t = s.theme
     v.col("wrap", exb_stack(420.0, 0.0)) { mut v =>
-        hero.disclosure(mut v, "d", "Show runtime notes", s.flags[16], t, hero.Disclosure { height: 68.0 }, .Flag(16)) { mut v =>
-            hero.text(mut v, "body", "The retained scene can change height smoothly without emitting a fresh tree on every frame.", t, hero.Text { width: .Fill, muted: true })
+        poraui.disclosure(mut v, "d", "Show runtime notes", s.flags[16], t, poraui.Disclosure { height: 68.0 }, .Flag(16)) { mut v =>
+            poraui.text(mut v, "body", "The retained scene can change height smoothly without emitting a fresh tree on every frame.", t, poraui.Text { width: .Fill, muted: true })
         }
     }
 }
@@ -488,8 +488,8 @@ priv fn ex_disclosure_basic(s: Model, mut v: ui.View<Msg>) {
 priv fn ex_disclosure_plain(s: Model, mut v: ui.View<Msg>) {
     let t = s.theme
     v.col("wrap", exb_stack(420.0, 0.0)) { mut v =>
-        hero.disclosure(mut v, "d", "Shipping details", s.flags[16], t, hero.Disclosure { plain: true, height: 56.0 }, .Flag(16)) { mut v =>
-            hero.text(mut v, "body", "Standard orders ship in 2–4 business days with live tracking links.", t, hero.Text { width: .Fill, muted: true })
+        poraui.disclosure(mut v, "d", "Shipping details", s.flags[16], t, poraui.Disclosure { plain: true, height: 56.0 }, .Flag(16)) { mut v =>
+            poraui.text(mut v, "body", "Standard orders ship in 2–4 business days with live tracking links.", t, poraui.Text { width: .Fill, muted: true })
         }
     }
 }
@@ -497,8 +497,8 @@ priv fn ex_disclosure_plain(s: Model, mut v: ui.View<Msg>) {
 priv fn ex_disclosure_disabled(s: Model, mut v: ui.View<Msg>) {
     let t = s.theme
     v.col("wrap", exb_stack(420.0, 0.0)) { mut v =>
-        hero.disclosure(mut v, "d", "Archived section (disabled)", false, t, hero.Disclosure { disabled: true }, .Flag(16)) { mut v =>
-            hero.text(mut v, "body", "Disabled disclosures cannot expand.", t, hero.Text { width: .Fill, muted: true })
+        poraui.disclosure(mut v, "d", "Archived section (disabled)", false, t, poraui.Disclosure { disabled: true }, .Flag(16)) { mut v =>
+            poraui.text(mut v, "body", "Disabled disclosures cannot expand.", t, poraui.Text { width: .Fill, muted: true })
         }
     }
 }
@@ -507,15 +507,15 @@ priv fn ex_disclosure_disabled(s: Model, mut v: ui.View<Msg>) {
 
 priv fn ex_disclosuregroup_basic(s: Model, mut v: ui.View<Msg>) {
     v.col("wrap", exb_stack(480.0, 0.0)) { mut v =>
-        let spec = hero.DisclosureGroup { plain: true, trigger_height: 46.0, width: 480.0 }
-        hero.disclosure_group(mut v, "group", s.group_questions.view_of(), s.group_expanded, s.theme, spec) { e => .DisclosureGroup { event: e } }
+        let spec = poraui.DisclosureGroup { plain: true, trigger_height: 46.0, width: 480.0 }
+        poraui.disclosure_group(mut v, "group", s.group_questions.view_of(), s.group_expanded, s.theme, spec) { e => .DisclosureGroup { event: e } }
     }
 }
 
 priv fn ex_disclosuregroup_surface(s: Model, mut v: ui.View<Msg>) {
     v.col("wrap", exb_stack(480.0, 0.0)) { mut v =>
-        let spec = hero.DisclosureGroup { plain: false, trigger_height: 48.0, width: 480.0 }
-        hero.disclosure_group(mut v, "group", s.group_questions.view_of(), s.group_expanded, s.theme, spec) { e => .DisclosureGroup { event: e } }
+        let spec = poraui.DisclosureGroup { plain: false, trigger_height: 48.0, width: 480.0 }
+        poraui.disclosure_group(mut v, "group", s.group_questions.view_of(), s.group_expanded, s.theme, spec) { e => .DisclosureGroup { event: e } }
     }
 }
 
@@ -524,8 +524,8 @@ priv fn ex_disclosuregroup_multiple(s: Model, mut v: ui.View<Msg>) {
     let items = exb_faq_items()
     let expanded = exb_multi_expanded(s, items.view_of())
     v.col("wrap", exb_stack(480.0, 8.0)) { mut v =>
-        let spec = hero.DisclosureGroup { allows_multiple_expanded: true, plain: true, trigger_height: 44.0, width: 480.0 }
-        hero.disclosure_group(mut v, "group", items.view_of(), expanded, t, spec) { e =>
+        let spec = poraui.DisclosureGroup { allows_multiple_expanded: true, plain: true, trigger_height: 44.0, width: 480.0 }
+        poraui.disclosure_group(mut v, "group", items.view_of(), expanded, t, spec) { e =>
             match e {
                 .Toggle { index } => .Flag(16 + index)
                 .Focus { nav } => .VerticalTab(nav)
@@ -541,16 +541,16 @@ priv fn ex_kbd_navigation(s: Model, mut v: ui.View<Msg>) {
     let t = s.theme
     v.row("nav", exb_row(18.0)) { mut v =>
         v.row("arrows", exb_row(6.0)) { mut v =>
-            hero.kbd(mut v, "up", "↑", t)
-            hero.kbd(mut v, "down", "↓", t)
-            hero.kbd(mut v, "left", "←", t)
-            hero.kbd(mut v, "right", "→", t)
+            poraui.kbd(mut v, "up", "↑", t)
+            poraui.kbd(mut v, "down", "↓", t)
+            poraui.kbd(mut v, "left", "←", t)
+            poraui.kbd(mut v, "right", "→", t)
         }
         v.row("bounds", exb_row(6.0)) { mut v =>
-            hero.kbd(mut v, "home", "Home", t)
-            hero.kbd(mut v, "end", "End", t)
-            hero.kbd(mut v, "pgup", "PgUp", t)
-            hero.kbd(mut v, "pgdn", "PgDn", t)
+            poraui.kbd(mut v, "home", "Home", t)
+            poraui.kbd(mut v, "end", "End", t)
+            poraui.kbd(mut v, "pgup", "PgUp", t)
+            poraui.kbd(mut v, "pgdn", "PgDn", t)
         }
     }
 }
@@ -559,17 +559,17 @@ priv fn ex_kbd_inline(s: Model, mut v: ui.View<Msg>) {
     let t = s.theme
     v.col("inline", exb_col(12.0)) { mut v =>
         v.row("palette", exb_row(6.0)) { mut v =>
-            hero.text(mut v, "a", "Press", t, hero.Text {})
-            hero.kbd(mut v, "cmd", "⌘", t)
-            hero.kbd(mut v, "k", "K", t)
-            hero.text(mut v, "b", "to open the command palette.", t, hero.Text {})
+            poraui.text(mut v, "a", "Press", t, poraui.Text {})
+            poraui.kbd(mut v, "cmd", "⌘", t)
+            poraui.kbd(mut v, "k", "K", t)
+            poraui.text(mut v, "b", "to open the command palette.", t, poraui.Text {})
         }
         v.row("save", exb_row(6.0)) { mut v =>
-            hero.text(mut v, "a", "Use", t, hero.Text {})
-            hero.kbd(mut v, "save", "⌘ S", t)
-            hero.text(mut v, "b", "to save or", t, hero.Text {})
-            hero.kbd(mut v, "esc", "Esc", t)
-            hero.text(mut v, "c", "to cancel.", t, hero.Text {})
+            poraui.text(mut v, "a", "Use", t, poraui.Text {})
+            poraui.kbd(mut v, "save", "⌘ S", t)
+            poraui.text(mut v, "b", "to save or", t, poraui.Text {})
+            poraui.kbd(mut v, "esc", "Esc", t)
+            poraui.text(mut v, "c", "to cancel.", t, poraui.Text {})
         }
     }
 }
@@ -578,11 +578,11 @@ priv fn ex_kbd_shortcuts(s: Model, mut v: ui.View<Msg>) {
     let t = s.theme
     let labels = ["Command palette", "Quick switch", "Cancel task", "Toggle theme"]
     let chords = ["⌘ K", "⇧ P", "⌃ C", "⌥ D"]
-    hero.surface(mut v, "list", t, .Secondary, ui.Box { w: .Fixed(300.0), gap: 10.0, pad: ui.Insets.all(16.0) }) { mut v =>
+    poraui.surface(mut v, "list", t, .Secondary, ui.Box { w: .Fixed(300.0), gap: 10.0, pad: ui.Insets.all(16.0) }) { mut v =>
         for i in 0..4 {
             v.row_ix(i, ui.Box { justify: .SpaceBetween, align: .Center }) { mut v =>
-                hero.text(mut v, "label", labels[i], t, hero.Text {})
-                hero.kbd(mut v, "key", chords[i], t)
+                poraui.text(mut v, "label", labels[i], t, poraui.Text {})
+                poraui.kbd(mut v, "key", chords[i], t)
             }
         }
     }
@@ -591,11 +591,11 @@ priv fn ex_kbd_shortcuts(s: Model, mut v: ui.View<Msg>) {
 priv fn ex_kbd_special_keys(s: Model, mut v: ui.View<Msg>) {
     let t = s.theme
     v.row("special", exb_row(10.0)) { mut v =>
-        hero.kbd(mut v, "cmd", "⌘ ⇧ P", t)
-        hero.kbd(mut v, "ctrl", "Ctrl Enter", t)
-        hero.kbd(mut v, "opt", "⌥ Tab", t)
-        hero.kbd(mut v, "del", "⌫", t)
-        hero.kbd(mut v, "esc", "Esc", t)
+        poraui.kbd(mut v, "cmd", "⌘ ⇧ P", t)
+        poraui.kbd(mut v, "ctrl", "Ctrl Enter", t)
+        poraui.kbd(mut v, "opt", "⌥ Tab", t)
+        poraui.kbd(mut v, "del", "⌫", t)
+        poraui.kbd(mut v, "esc", "Esc", t)
     }
 }
 
@@ -605,10 +605,10 @@ priv fn ex_link_colors(s: Model, mut v: ui.View<Msg>) {
     let t = s.theme
     v.col("wrap", exb_col(12.0)) { mut v =>
         v.row("links", exb_row(22.0)) { mut v =>
-            hero.link(mut v, "default", "Default Link", .Default, false, t, .Click("Default"))
-            hero.link(mut v, "accent", "Accent Link", .Accent, false, t, .Click("Accent"))
-            hero.link(mut v, "success", "Success Link", .Success, false, t, .Click("Success"))
-            hero.link(mut v, "danger", "Danger Link", .Danger, false, t, .Click("Danger"))
+            poraui.link(mut v, "default", "Default Link", .Default, false, t, .Click("Default"))
+            poraui.link(mut v, "accent", "Accent Link", .Accent, false, t, .Click("Accent"))
+            poraui.link(mut v, "success", "Success Link", .Success, false, t, .Click("Success"))
+            poraui.link(mut v, "danger", "Danger Link", .Danger, false, t, .Click("Danger"))
         }
         exb_feedback(s, mut v)
     }
@@ -618,12 +618,12 @@ priv fn ex_link_with_icon(s: Model, mut v: ui.View<Msg>) {
     let t = s.theme
     v.col("wrap", exb_col(12.0)) { mut v =>
         v.row("end", exb_row(4.0)) { mut v =>
-            hero.link(mut v, "docs", "Read documentation", .Default, false, t, .Click("Documentation"))
-            hero.hero_icon(mut v, "open", .ExternalLink, 14.0, t.link, "")
+            poraui.link(mut v, "docs", "Read documentation", .Default, false, t, .Click("Documentation"))
+            poraui.pora_icon(mut v, "open", .ExternalLink, 14.0, t.link, "")
         }
         v.row("start", exb_row(4.0)) { mut v =>
-            hero.hero_icon(mut v, "back", .ArrowLeft, 14.0, t.link, "")
-            hero.link(mut v, "home", "Back to overview", .Accent, false, t, .Click("Overview"))
+            poraui.pora_icon(mut v, "back", .ArrowLeft, 14.0, t.link, "")
+            poraui.link(mut v, "home", "Back to overview", .Accent, false, t, .Click("Overview"))
         }
     }
 }
@@ -631,15 +631,15 @@ priv fn ex_link_with_icon(s: Model, mut v: ui.View<Msg>) {
 priv fn ex_link_disabled(s: Model, mut v: ui.View<Msg>) {
     let t = s.theme
     v.row("links", exb_row(22.0)) { mut v =>
-        hero.link(mut v, "active", "Enabled link", .Default, false, t, .Click("Enabled"))
-        hero.link(mut v, "disabled", "Disabled link", .Default, true, t, .Click("Disabled"))
+        poraui.link(mut v, "active", "Enabled link", .Default, false, t, .Click("Enabled"))
+        poraui.link(mut v, "disabled", "Disabled link", .Default, true, t, .Click("Disabled"))
     }
 }
 
 // ── Pagination (3) ──────────────────────────────────────────────────────────
 
 priv fn ex_pagination_basic(s: Model, mut v: ui.View<Msg>) {
-    hero.pagination(mut v, "pagination", s.page, 12, s.theme) { page => .Page(page) }
+    poraui.pagination(mut v, "pagination", s.page, 12, s.theme) { page => .Page(page) }
 }
 
 priv fn ex_pagination_with_summary(s: Model, mut v: ui.View<Msg>) {
@@ -649,7 +649,7 @@ priv fn ex_pagination_with_summary(s: Model, mut v: ui.View<Msg>) {
     let end = current * 10
     v.col("wrap", exb_col(12.0)) { mut v =>
         exb_muted(mut v, "summary", "Showing $start–$end of 120 components (page $current of 12)", t)
-        hero.pagination(mut v, "pagination", current, 12, t) { page => .Page(page) }
+        poraui.pagination(mut v, "pagination", current, 12, t) { page => .Page(page) }
     }
 }
 
@@ -657,7 +657,7 @@ priv fn ex_pagination_compact(s: Model, mut v: ui.View<Msg>) {
     let t = s.theme
     let current = std.num.clamp(s.page, 1u64, 3u64)
     v.col("wrap", exb_col(10.0)) { mut v =>
-        hero.pagination(mut v, "pagination", current, 3, t) { page => .Page(page) }
+        poraui.pagination(mut v, "pagination", current, 3, t) { page => .Page(page) }
         exb_muted(mut v, "hint", "Page $current of 3", t)
     }
 }
@@ -666,10 +666,10 @@ priv fn ex_pagination_compact(s: Model, mut v: ui.View<Msg>) {
 
 priv fn ex_tabs_basic(s: Model, mut v: ui.View<Msg>) {
     let t = s.theme
-    let items: [hero.Item; 3] = [
-        hero.Item { key: "overview", label: "Overview" }
-        hero.Item { key: "metrics", label: "Metrics" }
-        hero.Item { key: "settings", label: "Settings" }
+    let items: [poraui.Item; 3] = [
+        poraui.Item { key: "overview", label: "Overview" }
+        poraui.Item { key: "metrics", label: "Metrics" }
+        poraui.Item { key: "settings", label: "Settings" }
     ]
     let copy = [
         "A shared spring track keeps the active pill moving smoothly.",
@@ -677,17 +677,17 @@ priv fn ex_tabs_basic(s: Model, mut v: ui.View<Msg>) {
         "Configure appearance, accent preset, and motion."
     ]
     v.col("wrap", exb_col(14.0)) { mut v =>
-        hero.tabs(mut v, "tabs", items, s.tab, t, hero.Tabs { item_width: 112.0 }) { nav => .Tab(nav) }
+        poraui.tabs(mut v, "tabs", items, s.tab, t, poraui.Tabs { item_width: 112.0 }) { nav => .Tab(nav) }
         exb_muted(mut v, "panel", copy[s.tab % 3], t)
     }
 }
 
 priv fn ex_tabs_secondary(s: Model, mut v: ui.View<Msg>) {
     let t = s.theme
-    let items: [hero.Item; 3] = [
-        hero.Item { key: "tokens", label: "Tokens" }
-        hero.Item { key: "layout", label: "Layout" }
-        hero.Item { key: "motion", label: "Motion" }
+    let items: [poraui.Item; 3] = [
+        poraui.Item { key: "tokens", label: "Tokens" }
+        poraui.Item { key: "layout", label: "Layout" }
+        poraui.Item { key: "motion", label: "Motion" }
     ]
     let copy = [
         "Underline tabs place an accent rule directly on the baseline.",
@@ -695,48 +695,48 @@ priv fn ex_tabs_secondary(s: Model, mut v: ui.View<Msg>) {
         "Interruption-safe springs retarget without snapping."
     ]
     v.col("wrap", exb_col(14.0)) { mut v =>
-        hero.tabs(mut v, "tabs", items, s.tab, t, hero.Tabs { secondary: true, item_width: 112.0 }) { nav => .Tab(nav) }
+        poraui.tabs(mut v, "tabs", items, s.tab, t, poraui.Tabs { secondary: true, item_width: 112.0 }) { nav => .Tab(nav) }
         exb_muted(mut v, "panel", copy[s.tab % 3], t)
     }
 }
 
 priv fn ex_tabs_vertical(s: Model, mut v: ui.View<Msg>) {
     let t = s.theme
-    let items: [hero.Item; 3] = [
-        hero.Item { key: "general", label: "General" }
-        hero.Item { key: "themes", label: "Themes" }
-        hero.Item { key: "keys", label: "Shortcuts" }
+    let items: [poraui.Item; 3] = [
+        poraui.Item { key: "general", label: "General" }
+        poraui.Item { key: "themes", label: "Themes" }
+        poraui.Item { key: "keys", label: "Shortcuts" }
     ]
     let copy = ["Workspace defaults and language.", "Light, dark, and custom OKLCH presets.", "Keyboard bindings and roving focus."]
     v.row("rails", exb_row(32.0)) { mut v =>
         v.row("seg", ui.Box { gap: 14.0, align: .Center }) { mut v =>
-            hero.tabs(mut v, "vtabs", items, s.vertical, t, hero.Tabs { orientation: .Vertical, item_width: 116.0 }) { nav => .VerticalTab(nav) }
-            hero.text(mut v, "body", copy[s.vertical % 3], t, hero.Text { width: .Fixed(150.0), muted: true })
+            poraui.tabs(mut v, "vtabs", items, s.vertical, t, poraui.Tabs { orientation: .Vertical, item_width: 116.0 }) { nav => .VerticalTab(nav) }
+            poraui.text(mut v, "body", copy[s.vertical % 3], t, poraui.Text { width: .Fixed(150.0), muted: true })
         }
-        hero.tabs(mut v, "vsec", items, s.vertical, t, hero.Tabs { orientation: .Vertical, secondary: true, item_width: 116.0 }) { nav => .VerticalTab(nav) }
+        poraui.tabs(mut v, "vsec", items, s.vertical, t, poraui.Tabs { orientation: .Vertical, secondary: true, item_width: 116.0 }) { nav => .VerticalTab(nav) }
     }
 }
 
 priv fn ex_tabs_sizes(s: Model, mut v: ui.View<Msg>) {
     let t = s.theme
-    let sizes = [hero.core.Size.Sm, .Md, .Lg]
+    let sizes = [poraui.core.Size.Sm, .Md, .Lg]
     v.col("sizes", exb_col(14.0)) { mut v =>
         for i in 0..3 {
-            hero.tabs(mut v, "tabs-$i", s.tabs.view_of(), s.tab, t, hero.Tabs { size: sizes[i], item_width: 100.0 }) { nav => .Tab(nav) }
+            poraui.tabs(mut v, "tabs-$i", s.tabs.view_of(), s.tab, t, poraui.Tabs { size: sizes[i], item_width: 100.0 }) { nav => .Tab(nav) }
         }
     }
 }
 
 priv fn ex_tabs_disabled(s: Model, mut v: ui.View<Msg>) {
     let t = s.theme
-    let items: [hero.Item; 4] = [
-        hero.Item { key: "overview", label: "Overview" }
-        hero.Item { key: "billing", label: "Billing", disabled: true }
-        hero.Item { key: "members", label: "Members" }
-        hero.Item { key: "audit", label: "Audit" }
+    let items: [poraui.Item; 4] = [
+        poraui.Item { key: "overview", label: "Overview" }
+        poraui.Item { key: "billing", label: "Billing", disabled: true }
+        poraui.Item { key: "members", label: "Members" }
+        poraui.Item { key: "audit", label: "Audit" }
     ]
     v.col("wrap", exb_col(12.0)) { mut v =>
-        hero.tabs(mut v, "tabs", items, s.tab, t, hero.Tabs { item_width: 104.0 }) { nav => .Tab(nav) }
+        poraui.tabs(mut v, "tabs", items, s.tab, t, poraui.Tabs { item_width: 104.0 }) { nav => .Tab(nav) }
         exb_muted(mut v, "hint", "Arrow keys skip the disabled Billing tab.", t)
     }
 }
@@ -746,44 +746,44 @@ priv fn ex_tabs_disabled(s: Model, mut v: ui.View<Msg>) {
 priv fn ex_taggroup_basic(s: Model, mut v: ui.View<Msg>) {
     let t = s.theme
     v.col("wrap", ui.Box { w: .Hug, gap: 8.0 }) { mut v =>
-        hero.label(mut v, "heading", "Categories", false, t)
-        hero.tag_group(mut v, "tags", s.tags.view_of(), s.tagged, t) { i => .Tag(i) }
+        poraui.label(mut v, "heading", "Categories", false, t)
+        poraui.tag_group(mut v, "tags", s.tags.view_of(), s.tagged, t) { i => .Tag(i) }
         exb_muted(mut v, "count", "${s.tagged.len()} selected", t)
     }
 }
 
 priv fn ex_taggroup_selection(s: Model, mut v: ui.View<Msg>) {
     let t = s.theme
-    let items: [hero.Item; 4] = [
-        hero.Item { key: "ui", label: "UI", icon: .Some(.Layers) }
-        hero.Item { key: "wasm", label: "WebAssembly", icon: .Some(.Globe) }
-        hero.Item { key: "gpu", label: "GPU", icon: .Some(.Zap) }
-        hero.Item { key: "a11y", label: "A11y", icon: .Some(.ShieldCheck) }
+    let items: [poraui.Item; 4] = [
+        poraui.Item { key: "ui", label: "UI", icon: .Some(.Layers) }
+        poraui.Item { key: "wasm", label: "WebAssembly", icon: .Some(.Globe) }
+        poraui.Item { key: "gpu", label: "GPU", icon: .Some(.Zap) }
+        poraui.Item { key: "a11y", label: "A11y", icon: .Some(.ShieldCheck) }
     ]
-    let sel = hero.core.SelectedKeys.new()
+    let sel = poraui.core.SelectedKeys.new()
     for i in 0..4 {
         if s.flags[16 + i] {
             let _ = sel.activate(items[i].key, .Multiple, .Toggle, false)
         }
     }
     v.col("wrap", ui.Box { w: .Hug, gap: 8.0 }) { mut v =>
-        hero.label(mut v, "heading", "Filter topics (multiple)", false, t)
-        hero.tag_group(mut v, "tags", items, sel, t) { i => .Flag(16 + i) }
+        poraui.label(mut v, "heading", "Filter topics (multiple)", false, t)
+        poraui.tag_group(mut v, "tags", items, sel, t) { i => .Flag(16 + i) }
         exb_muted(mut v, "count", "${sel.len()} active filters", t)
     }
 }
 
 priv fn ex_taggroup_disabled(s: Model, mut v: ui.View<Msg>) {
     let t = s.theme
-    let items: [hero.Item; 4] = [
-        hero.Item { key: "news", label: "News", icon: .Some(.Rss) }
-        hero.Item { key: "travel", label: "Travel", icon: .Some(.Compass), disabled: true }
-        hero.Item { key: "gaming", label: "Gaming", icon: .Some(.Zap) }
-        hero.Item { key: "shop", label: "Shopping", icon: .Some(.ShoppingBag), disabled: true }
+    let items: [poraui.Item; 4] = [
+        poraui.Item { key: "news", label: "News", icon: .Some(.Rss) }
+        poraui.Item { key: "travel", label: "Travel", icon: .Some(.Compass), disabled: true }
+        poraui.Item { key: "gaming", label: "Gaming", icon: .Some(.Zap) }
+        poraui.Item { key: "shop", label: "Shopping", icon: .Some(.ShoppingBag), disabled: true }
     ]
     v.col("wrap", ui.Box { w: .Hug, gap: 8.0 }) { mut v =>
-        hero.label(mut v, "heading", "Available tags", false, t)
-        hero.tag_group(mut v, "tags", items, s.tagged, t) { i => .Tag(i) }
+        poraui.label(mut v, "heading", "Available tags", false, t)
+        poraui.tag_group(mut v, "tags", items, s.tagged, t) { i => .Tag(i) }
         exb_muted(mut v, "hint", "Travel and Shopping are disabled.", t)
     }
 }
@@ -793,35 +793,35 @@ priv fn ex_taggroup_disabled(s: Model, mut v: ui.View<Msg>) {
 priv fn ex_togglebutton_basic(s: Model, mut v: ui.View<Msg>) {
     let t = s.theme
     v.row("tools", exb_row(10.0)) { mut v =>
-        hero.toggle_button(mut v, "bold", "Bold", s.flags[16], t, hero.Button { icon: .Some(.Bold) }, .Flag(16))
-        hero.toggle_button(mut v, "italic", "Italic", s.flags[17], t, hero.Button { icon: .Some(.Italic) }, .Flag(17))
-        hero.toggle_button(mut v, "underline", "Underline", s.flags[18], t, hero.Button { icon: .Some(.Underline) }, .Flag(18))
+        poraui.toggle_button(mut v, "bold", "Bold", s.flags[16], t, poraui.Button { icon: .Some(.Bold) }, .Flag(16))
+        poraui.toggle_button(mut v, "italic", "Italic", s.flags[17], t, poraui.Button { icon: .Some(.Italic) }, .Flag(17))
+        poraui.toggle_button(mut v, "underline", "Underline", s.flags[18], t, poraui.Button { icon: .Some(.Underline) }, .Flag(18))
     }
 }
 
 priv fn ex_togglebutton_sizes(s: Model, mut v: ui.View<Msg>) {
     let t = s.theme
     v.row("sizes", exb_row(12.0)) { mut v =>
-        hero.toggle_button(mut v, "sm", "Small", s.flags[16], t, hero.Button { size: .Sm, icon: .Some(.Star) }, .Flag(16))
-        hero.toggle_button(mut v, "md", "Medium", s.flags[17], t, hero.Button { size: .Md, icon: .Some(.Star) }, .Flag(17))
-        hero.toggle_button(mut v, "lg", "Large", s.flags[18], t, hero.Button { size: .Lg, icon: .Some(.Star) }, .Flag(18))
+        poraui.toggle_button(mut v, "sm", "Small", s.flags[16], t, poraui.Button { size: .Sm, icon: .Some(.Star) }, .Flag(16))
+        poraui.toggle_button(mut v, "md", "Medium", s.flags[17], t, poraui.Button { size: .Md, icon: .Some(.Star) }, .Flag(17))
+        poraui.toggle_button(mut v, "lg", "Large", s.flags[18], t, poraui.Button { size: .Lg, icon: .Some(.Star) }, .Flag(18))
     }
 }
 
 priv fn ex_togglebutton_icon_only(s: Model, mut v: ui.View<Msg>) {
     let t = s.theme
     v.row("icons", exb_row(10.0)) { mut v =>
-        hero.toggle_button(mut v, "like", "Like", s.flags[16], t, hero.Button { icon: .Some(.Heart), icon_only: true }, .Flag(16))
-        hero.toggle_button(mut v, "bookmark", "Bookmark", s.flags[17], t, hero.Button { icon: .Some(.Bookmark), icon_only: true }, .Flag(17))
-        hero.toggle_button(mut v, "pin", "Pin", s.flags[18], t, hero.Button { icon: .Some(.Pin), icon_only: true }, .Flag(18))
+        poraui.toggle_button(mut v, "like", "Like", s.flags[16], t, poraui.Button { icon: .Some(.Heart), icon_only: true }, .Flag(16))
+        poraui.toggle_button(mut v, "bookmark", "Bookmark", s.flags[17], t, poraui.Button { icon: .Some(.Bookmark), icon_only: true }, .Flag(17))
+        poraui.toggle_button(mut v, "pin", "Pin", s.flags[18], t, poraui.Button { icon: .Some(.Pin), icon_only: true }, .Flag(18))
     }
 }
 
 priv fn ex_togglebutton_disabled(s: Model, mut v: ui.View<Msg>) {
     let t = s.theme
     v.row("disabled", exb_row(12.0)) { mut v =>
-        hero.toggle_button(mut v, "off", "Released", false, t, hero.Button { disabled: true }, .Flag(16))
-        hero.toggle_button(mut v, "on", "Selected", true, t, hero.Button { disabled: true, icon: .Some(.Check) }, .Flag(17))
+        poraui.toggle_button(mut v, "off", "Released", false, t, poraui.Button { disabled: true }, .Flag(16))
+        poraui.toggle_button(mut v, "on", "Selected", true, t, poraui.Button { disabled: true, icon: .Some(.Check) }, .Flag(17))
     }
 }
 
@@ -830,15 +830,15 @@ priv fn ex_togglebutton_disabled(s: Model, mut v: ui.View<Msg>) {
 priv fn ex_togglebuttongroup_basic(s: Model, mut v: ui.View<Msg>) {
     let t = s.theme
     v.col("wrap", exb_col(10.0)) { mut v =>
-        hero.toggle_button_group(mut v, "format", s.toggle_items.view_of(), s.toggled, t, hero.ToggleButtonGroup {}) { e => .ToggleGroup { event: e } }
+        poraui.toggle_button_group(mut v, "format", s.toggle_items.view_of(), s.toggled, t, poraui.ToggleButtonGroup {}) { e => .ToggleGroup { event: e } }
         exb_muted(mut v, "count", "${s.toggled.len()} active", t)
     }
 }
 
 priv fn ex_togglebuttongroup_detached(s: Model, mut v: ui.View<Msg>) {
     let t = s.theme
-    let spec = hero.ToggleButtonGroup { detached: true, icon_only: true }
-    hero.toggle_button_group(mut v, "icons", s.toggle_items.view_of(), s.toggled, t, spec) { e => .ToggleGroup { event: e } }
+    let spec = poraui.ToggleButtonGroup { detached: true, icon_only: true }
+    poraui.toggle_button_group(mut v, "icons", s.toggle_items.view_of(), s.toggled, t, spec) { e => .ToggleGroup { event: e } }
 }
 
 priv fn ex_togglebuttongroup_orientation(s: Model, mut v: ui.View<Msg>) {
@@ -846,30 +846,30 @@ priv fn ex_togglebuttongroup_orientation(s: Model, mut v: ui.View<Msg>) {
     v.row("axes", exb_row(28.0)) { mut v =>
         v.col("horiz", exb_col(8.0)) { mut v =>
             exb_muted(mut v, "label", "Horizontal", t)
-            hero.toggle_button_group(mut v, "h", s.toggle_items.view_of(), s.toggled, t, hero.ToggleButtonGroup {}) { e => .ToggleGroup { event: e } }
+            poraui.toggle_button_group(mut v, "h", s.toggle_items.view_of(), s.toggled, t, poraui.ToggleButtonGroup {}) { e => .ToggleGroup { event: e } }
         }
         v.col("vert", exb_col(8.0)) { mut v =>
             exb_muted(mut v, "label", "Vertical", t)
-            hero.toggle_button_group(mut v, "v", s.toggle_items.view_of(), s.toggled, t, hero.ToggleButtonGroup { orientation: .Vertical }) { e => .ToggleGroup { event: e } }
+            poraui.toggle_button_group(mut v, "v", s.toggle_items.view_of(), s.toggled, t, poraui.ToggleButtonGroup { orientation: .Vertical }) { e => .ToggleGroup { event: e } }
         }
     }
 }
 
 priv fn ex_togglebuttongroup_selection_mode(s: Model, mut v: ui.View<Msg>) {
     let t = s.theme
-    let items: [hero.Item; 3] = [
-        hero.Item { key: "left", label: "Left", icon: .Some(.TextAlignStart) }
-        hero.Item { key: "center", label: "Center", icon: .Some(.TextAlignCenter) }
-        hero.Item { key: "right", label: "Right", icon: .Some(.TextAlignEnd) }
+    let items: [poraui.Item; 3] = [
+        poraui.Item { key: "left", label: "Left", icon: .Some(.TextAlignStart) }
+        poraui.Item { key: "center", label: "Center", icon: .Some(.TextAlignCenter) }
+        poraui.Item { key: "right", label: "Right", icon: .Some(.TextAlignEnd) }
     ]
     let idx = s.radio % 3
-    let sel = hero.core.SelectedKeys.new()
+    let sel = poraui.core.SelectedKeys.new()
     let _ = sel.activate(items[idx].key, .Single, .Replace, true)
-    let spec = hero.ToggleButtonGroup { selection_mode: .Single, required: true }
+    let spec = poraui.ToggleButtonGroup { selection_mode: .Single, required: true }
     v.col("wrap", exb_col(10.0)) { mut v =>
-        hero.toggle_button_group(mut v, "align", items, sel, t, spec) { e =>
+        poraui.toggle_button_group(mut v, "align", items, sel, t, spec) { e =>
             match e {
-                .Toggle { index } => .Radio(hero.Navigation { index, target: ui.Id.none(), from_key: false })
+                .Toggle { index } => .Radio(poraui.Navigation { index, target: ui.Id.none(), from_key: false })
                 .Focus { nav } => .Radio(nav)
             }
         }
@@ -880,8 +880,8 @@ priv fn ex_togglebuttongroup_selection_mode(s: Model, mut v: ui.View<Msg>) {
 priv fn ex_togglebuttongroup_full_width(s: Model, mut v: ui.View<Msg>) {
     let t = s.theme
     v.col("wrap", exb_stack(420.0, 14.0)) { mut v =>
-        hero.toggle_button_group(mut v, "full", s.toggle_items.view_of(), s.toggled, t, hero.ToggleButtonGroup { full_width: true }) { e => .ToggleGroup { event: e } }
-        hero.toggle_button_group(mut v, "disabled", s.toggle_items.view_of(), s.toggled, t, hero.ToggleButtonGroup { full_width: true, disabled: true }) { e => .ToggleGroup { event: e } }
+        poraui.toggle_button_group(mut v, "full", s.toggle_items.view_of(), s.toggled, t, poraui.ToggleButtonGroup { full_width: true }) { e => .ToggleGroup { event: e } }
+        poraui.toggle_button_group(mut v, "disabled", s.toggle_items.view_of(), s.toggled, t, poraui.ToggleButtonGroup { full_width: true, disabled: true }) { e => .ToggleGroup { event: e } }
     }
 }
 
@@ -890,13 +890,13 @@ priv fn ex_togglebuttongroup_full_width(s: Model, mut v: ui.View<Msg>) {
 priv fn ex_toolbar_basic(s: Model, mut v: ui.View<Msg>) {
     let t = s.theme
     v.col("wrap", exb_col(12.0)) { mut v =>
-        hero.toolbar(mut v, "toolbar", "Formatting and clipboard", t) { mut v =>
-            let fmt = hero.ToggleButtonGroup { icon_only: true, size: .Sm }
-            hero.toggle_button_group(mut v, "format", s.toggle_items.view_of(), s.toggled, t, fmt) { e => .ToggleGroup { event: e } }
-            v.row("div", ui.Box { w: .Fixed(1.0), h: .Fixed(20.0) }) { mut v => hero.separator(mut v, "line", .Vertical, t) }
-            hero.button_group(mut v, "clipboard", .Horizontal) { mut v =>
-                hero.button(mut v, "copy", "Copy", t, hero.Button { variant: .Tertiary, size: .Sm, icon: .Some(.Copy), icon_only: true, edge: .First }, .Click("Copy"))
-                hero.button(mut v, "cut", "Cut", t, hero.Button { variant: .Tertiary, size: .Sm, icon: .Some(.Scissors), icon_only: true, edge: .Last }, .Click("Cut"))
+        poraui.toolbar(mut v, "toolbar", "Formatting and clipboard", t) { mut v =>
+            let fmt = poraui.ToggleButtonGroup { icon_only: true, size: .Sm }
+            poraui.toggle_button_group(mut v, "format", s.toggle_items.view_of(), s.toggled, t, fmt) { e => .ToggleGroup { event: e } }
+            v.row("div", ui.Box { w: .Fixed(1.0), h: .Fixed(20.0) }) { mut v => poraui.separator(mut v, "line", .Vertical, t) }
+            poraui.button_group(mut v, "clipboard", .Horizontal) { mut v =>
+                poraui.button(mut v, "copy", "Copy", t, poraui.Button { variant: .Tertiary, size: .Sm, icon: .Some(.Copy), icon_only: true, edge: .First }, .Click("Copy"))
+                poraui.button(mut v, "cut", "Cut", t, poraui.Button { variant: .Tertiary, size: .Sm, icon: .Some(.Scissors), icon_only: true, edge: .Last }, .Click("Cut"))
             }
         }
         exb_feedback(s, mut v)
@@ -906,14 +906,14 @@ priv fn ex_toolbar_basic(s: Model, mut v: ui.View<Msg>) {
 priv fn ex_toolbar_with_button_group(s: Model, mut v: ui.View<Msg>) {
     let t = s.theme
     v.col("wrap", exb_col(12.0)) { mut v =>
-        hero.toolbar(mut v, "toolbar", "Editor actions", t) { mut v =>
-            hero.button_group(mut v, "align", .Horizontal) { mut v =>
-                hero.button(mut v, "left", "Align left", t, hero.Button { variant: .Secondary, size: .Sm, icon: .Some(.TextAlignStart), icon_only: true, edge: .First }, .Click("Align left"))
-                hero.button(mut v, "center", "Align center", t, hero.Button { variant: .Secondary, size: .Sm, icon: .Some(.TextAlignCenter), icon_only: true, edge: .Middle }, .Click("Align center"))
-                hero.button(mut v, "right", "Align right", t, hero.Button { variant: .Secondary, size: .Sm, icon: .Some(.TextAlignEnd), icon_only: true, edge: .Last }, .Click("Align right"))
+        poraui.toolbar(mut v, "toolbar", "Editor actions", t) { mut v =>
+            poraui.button_group(mut v, "align", .Horizontal) { mut v =>
+                poraui.button(mut v, "left", "Align left", t, poraui.Button { variant: .Secondary, size: .Sm, icon: .Some(.TextAlignStart), icon_only: true, edge: .First }, .Click("Align left"))
+                poraui.button(mut v, "center", "Align center", t, poraui.Button { variant: .Secondary, size: .Sm, icon: .Some(.TextAlignCenter), icon_only: true, edge: .Middle }, .Click("Align center"))
+                poraui.button(mut v, "right", "Align right", t, poraui.Button { variant: .Secondary, size: .Sm, icon: .Some(.TextAlignEnd), icon_only: true, edge: .Last }, .Click("Align right"))
             }
-            v.row("div", ui.Box { w: .Fixed(1.0), h: .Fixed(20.0) }) { mut v => hero.separator(mut v, "line", .Vertical, t) }
-            hero.button(mut v, "save", "Save", t, hero.Button { size: .Sm, icon: .Some(.Save) }, .Click("Save"))
+            v.row("div", ui.Box { w: .Fixed(1.0), h: .Fixed(20.0) }) { mut v => poraui.separator(mut v, "line", .Vertical, t) }
+            poraui.button(mut v, "save", "Save", t, poraui.Button { size: .Sm, icon: .Some(.Save) }, .Click("Save"))
         }
         exb_feedback(s, mut v)
     }
@@ -921,13 +921,13 @@ priv fn ex_toolbar_with_button_group(s: Model, mut v: ui.View<Msg>) {
 
 priv fn ex_toolbar_disabled(s: Model, mut v: ui.View<Msg>) {
     let t = s.theme
-    hero.toolbar(mut v, "toolbar", "Disabled formatting toolbar", t) { mut v =>
-        let fmt = hero.ToggleButtonGroup { icon_only: true, size: .Sm, disabled: true }
-        hero.toggle_button_group(mut v, "format", s.toggle_items.view_of(), s.toggled, t, fmt) { e => .ToggleGroup { event: e } }
-        v.row("div", ui.Box { w: .Fixed(1.0), h: .Fixed(20.0) }) { mut v => hero.separator(mut v, "line", .Vertical, t) }
-        hero.button_group(mut v, "clipboard", .Horizontal) { mut v =>
-            hero.button(mut v, "copy", "Copy", t, hero.Button { variant: .Tertiary, size: .Sm, icon: .Some(.Copy), icon_only: true, edge: .First, disabled: true }, .Click("Copy"))
-            hero.button(mut v, "cut", "Cut", t, hero.Button { variant: .Tertiary, size: .Sm, icon: .Some(.Scissors), icon_only: true, edge: .Last, disabled: true }, .Click("Cut"))
+    poraui.toolbar(mut v, "toolbar", "Disabled formatting toolbar", t) { mut v =>
+        let fmt = poraui.ToggleButtonGroup { icon_only: true, size: .Sm, disabled: true }
+        poraui.toggle_button_group(mut v, "format", s.toggle_items.view_of(), s.toggled, t, fmt) { e => .ToggleGroup { event: e } }
+        v.row("div", ui.Box { w: .Fixed(1.0), h: .Fixed(20.0) }) { mut v => poraui.separator(mut v, "line", .Vertical, t) }
+        poraui.button_group(mut v, "clipboard", .Horizontal) { mut v =>
+            poraui.button(mut v, "copy", "Copy", t, poraui.Button { variant: .Tertiary, size: .Sm, icon: .Some(.Copy), icon_only: true, edge: .First, disabled: true }, .Click("Copy"))
+            poraui.button(mut v, "cut", "Cut", t, poraui.Button { variant: .Tertiary, size: .Sm, icon: .Some(.Scissors), icon_only: true, edge: .Last, disabled: true }, .Click("Cut"))
         }
     }
 }

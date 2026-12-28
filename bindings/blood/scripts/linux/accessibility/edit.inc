@@ -2,7 +2,7 @@
 // An AT-SPI callback never receives the shell pointer or targets another process.
 // Decline stale focus, an outstanding composition, a busy input queue and values
 // that cannot be represented atomically by this version of Blood.
-void bloodhero_access_replace(uint64_t host, uint64_t owner, const uint8_t *data, size_t length) {
+void poraui_access_replace(uint64_t host, uint64_t owner, const uint8_t *data, size_t length) {
 #if !UI_LINUX_HAS_TEXT_INPUT
 #error The release host must provide the Wayland text-input-v3 bindings
 #endif

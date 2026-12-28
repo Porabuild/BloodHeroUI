@@ -1,17 +1,17 @@
-namespace hero
+namespace poraui
 
 @budget(max_heap_allocs: 0)
-priv fn vector_frame(mut ctx: ui.canvas.Ctx, name: hero.theme.IconName, size: f32) {
+priv fn vector_frame(mut ctx: ui.canvas.Ctx, name: poraui.theme.IconName, size: f32) {
     ctx.begin()
-    paint_icon(mut ctx, name, size, hero.core.rgba32(0x2828ffff))
+    paint_icon(mut ctx, name, size, poraui.core.rgba32(0x2828ffff))
 }
 
 test "all Lucide paths emit bounded nonempty strokes at 1x and 2x with no heap allocations" {
     let ctx = ui.canvas.Ctx.new(ui.Rect.new(0.0, 0.0, 48.0, 48.0), 0)
-    for i in 0..hero.theme.ICON_COUNT {
-        let .Some(icon) = hero.theme.IconName.at(i) else { assert false
+    for i in 0..poraui.theme.ICON_COUNT {
+        let .Some(icon) = poraui.theme.IconName.at(i) else { assert false
             return }
-        assert hero.theme.IconName.parse(icon.name()) == .Some(icon)
+        assert poraui.theme.IconName.parse(icon.name()) == .Some(icon)
         assert !icon.symbol().is_empty() && icon.index() == i
         for scale in 1..=2 {
             let before = std.perf.heap_allocs()
@@ -21,14 +21,14 @@ test "all Lucide paths emit bounded nonempty strokes at 1x and 2x with no heap a
             assert ctx.dropped() == 0
         }
     }
-    assert hero.theme.IconName.at(hero.theme.ICON_COUNT).is_none()
-    assert hero.theme.IconName.parse("missing").is_none()
+    assert poraui.theme.IconName.at(poraui.theme.ICON_COUNT).is_none()
+    assert poraui.theme.IconName.parse("missing").is_none()
 }
 
 @budget(max_heap_allocs: 0)
-priv fn vector_frame_rotated(mut ctx: ui.canvas.Ctx, name: hero.theme.IconName, size: f32, degrees: f32) {
+priv fn vector_frame_rotated(mut ctx: ui.canvas.Ctx, name: poraui.theme.IconName, size: f32, degrees: f32) {
     ctx.begin()
-    paint_icon_rotated(mut ctx, name, size, hero.core.rgba32(0x2828ffff), degrees)
+    paint_icon_rotated(mut ctx, name, size, poraui.core.rgba32(0x2828ffff), degrees)
 }
 
 priv struct RotatedIconApp {
@@ -38,12 +38,12 @@ priv struct RotatedIconApp {
 
 impl ui.App<u64> for RotatedIconApp {
     fn draw(s: RotatedIconApp, mut v: ui.View<u64>) {
-        hero_icon_rotated(mut v, "glyph", .ChevronDown, 24.0, hero.core.rgba32(0x2828ffff), s.degrees, s.label)
+        pora_icon_rotated(mut v, "glyph", .ChevronDown, 24.0, poraui.core.rgba32(0x2828ffff), s.degrees, s.label)
     }
     fn on(mut _s: RotatedIconApp, _m: u64, mut _cmds: ui.Cmds<u64>) {}
 }
 
-priv fn stroke_bounds(h: hero.scene.Harness<RotatedIconApp, u64>) -> (f32, f32, f32, f32) {
+priv fn stroke_bounds(h: poraui.scene.Harness<RotatedIconApp, u64>) -> (f32, f32, f32, f32) {
     let min_x: f32 = 9999.0
     let max_x: f32 = -9999.0
     let min_y: f32 = 9999.0
@@ -72,7 +72,7 @@ test "rotated vector icons preserve exact cardinal geometry, bounds and zero hea
         assert std.perf.heap_allocs() == before
         assert ctx.len() > 0 && ctx.dropped() == 0
     }
-    let h = hero.scene.Harness.open<RotatedIconApp, u64>(RotatedIconApp { degrees: 0.0 }, 48.0, 48.0, false)
+    let h = poraui.scene.Harness.open<RotatedIconApp, u64>(RotatedIconApp { degrees: 0.0 }, 48.0, 48.0, false)
     h.redraw()
     let (x0, y0, x1, y1) = stroke_bounds(h)
     assert close(x0, 6.0) && close(y0, 9.0) && close(x1, 18.0) && close(y1, 15.0)
@@ -113,10 +113,10 @@ test "rotated vector icons preserve exact cardinal geometry, bounds and zero hea
 }
 
 test "all original Lucide SVGs rasterize nonempty masks" {
-    for i in 0..hero.theme.ICON_COUNT {
-        let .Some(icon) = hero.theme.IconName.at(i) else { assert false
+    for i in 0..poraui.theme.ICON_COUNT {
+        let .Some(icon) = poraui.theme.IconName.at(i) else { assert false
             return }
-        let surface = raster_icon(icon, 24, hero.core.rgba32(0x0080ffff))?
+        let surface = raster_icon(icon, 24, poraui.core.rgba32(0x0080ffff))?
         assert surface.pixels.len() == 24 * 24 * 4
         let hit = false
         for j in 0..576 {

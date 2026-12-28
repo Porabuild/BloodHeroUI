@@ -1,4 +1,4 @@
-namespace hero.capture
+namespace poraui.capture
 
 test "the branded web preset is an explicit capture option" {
     assert Options.parse([], "overview")?.accent == .Default

@@ -29,7 +29,7 @@ const REPLACE: u64 = 3;
 
 extern "C" {
     fn blood_ui_post_event(host: u64, kind: u64, mods: u64, a: i64, b: i64) -> u64;
-    fn bloodhero_access_replace(host: u64, owner: u64, data: *const u8, len: usize);
+    fn poraui_access_replace(host: u64, owner: u64, data: *const u8, len: usize);
 }
 
 /// Wire layout of Blood 0.0.25's A11yNode. Text spans belong to this update only.
@@ -270,7 +270,7 @@ impl Model {
         root.set_label(self.title.as_str());
         root.set_bounds(Rect::new(0.0, 0.0, self.width, self.height));
         let mut info = TreeInfo::new(WINDOW);
-        info.toolkit_name = Some("BloodHeroUI".into());
+        info.toolkit_name = Some("PoraUI".into());
         info.toolkit_version = Some(env!("CARGO_PKG_VERSION").into());
         let mut nodes = Vec::with_capacity(self.entries.len() + 2);
         let mut by_parent: HashMap<u64, Vec<&Entry>> = HashMap::new();
@@ -406,7 +406,7 @@ impl ActionHandler for Actions {
         unsafe {
             if action == REPLACE {
                 if let Some(ActionData::Value(value)) = request.data {
-                    bloodhero_access_replace(self.host, id, value.as_ptr(), value.len());
+                    poraui_access_replace(self.host, id, value.as_ptr(), value.len());
                 }
                 return;
             }
@@ -451,7 +451,7 @@ fn protected<T: Default>(f: impl FnOnce() -> T) -> T {
 /// # Safety
 /// The title points to a valid NUL-terminated string for this call.
 #[no_mangle]
-pub unsafe extern "C" fn bloodhero_access_open(
+pub unsafe extern "C" fn poraui_access_open(
     title: *const c_char,
     host: u64,
     focused: bool,
@@ -493,7 +493,7 @@ unsafe fn borrowed<'a, T>(ptr: *const T, len: u64) -> Option<&'a [T]> {
 /// # Safety
 /// The bridge is live and exclusively owned, and each pointer is readable for its element count.
 #[no_mangle]
-pub unsafe extern "C" fn bloodhero_access_update(
+pub unsafe extern "C" fn poraui_access_update(
     ptr: *mut Bridge,
     rows: *const Wire,
     count: u64,
@@ -536,7 +536,7 @@ pub unsafe extern "C" fn bloodhero_access_update(
 /// # Safety
 /// The pointer must be null or refer to a live, exclusively borrowed bridge.
 #[no_mangle]
-pub unsafe extern "C" fn bloodhero_access_bounds(
+pub unsafe extern "C" fn poraui_access_bounds(
     ptr: *mut Bridge,
     x: f32,
     y: f32,
@@ -562,7 +562,7 @@ pub unsafe extern "C" fn bloodhero_access_bounds(
 /// # Safety
 /// The pointer must be null or refer to a live, exclusively borrowed bridge.
 #[no_mangle]
-pub unsafe extern "C" fn bloodhero_access_focus(ptr: *mut Bridge, on: bool) {
+pub unsafe extern "C" fn poraui_access_focus(ptr: *mut Bridge, on: bool) {
     protected(|| {
         if let Some(b) = ptr.as_mut() {
             b.adapter.update_window_focus_state(on);
@@ -575,7 +575,7 @@ pub unsafe extern "C" fn bloodhero_access_focus(ptr: *mut Bridge, on: bool) {
 /// # Safety
 /// The bridge must be live and exclusively owned, and the byte slice must remain readable for this call.
 #[no_mangle]
-pub unsafe extern "C" fn bloodhero_access_announce(
+pub unsafe extern "C" fn poraui_access_announce(
     ptr: *mut Bridge,
     text: *const u8,
     len: u64,
@@ -609,9 +609,9 @@ pub unsafe extern "C" fn bloodhero_access_announce(
 /// Retire one adapter, invalidate its actions and clear its owned semantic strings.
 ///
 /// # Safety
-/// A non-null pointer must come from bloodhero_access_open and be closed exactly once.
+/// A non-null pointer must come from poraui_access_open and be closed exactly once.
 #[no_mangle]
-pub unsafe extern "C" fn bloodhero_access_close(ptr: *mut Bridge) {
+pub unsafe extern "C" fn poraui_access_close(ptr: *mut Bridge) {
     protected(|| {
         if !ptr.is_null() {
             let bridge = Box::from_raw(ptr);

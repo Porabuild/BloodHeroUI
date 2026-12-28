@@ -1,5 +1,5 @@
 /// Scoped native overlay containers. Mount after the page inside the same full-size stack.
-namespace hero
+namespace poraui
 
 /// Shared overlay state. Focus restoration is per instance, including nested dialogs.
 @derive(Copy, Eq)
@@ -47,7 +47,7 @@ pub struct Panel {
     /// Background dimming, default Opaque.
     pub backdrop: Backdrop = .Opaque
     /// Optional icon on the title row. None by default.
-    pub header_icon: Option<hero.theme.IconName> = .None
+    pub header_icon: Option<poraui.theme.IconName> = .None
     /// Panel width, default 448 points (modals); drawers commonly pass 384 points.
     pub width: f32 = 448.0
     /// Drawer height, default 280 points.
@@ -75,28 +75,28 @@ priv fn anchor_enter_dy(panel: ui.Rect, anchor: ui.Rect) -> f32 {
     else { 0.0 }
 }
 
-priv fn dialog_header_icon<Msg>(mut v: ui.View<Msg>, icon: hero.theme.IconName, bg: hero.core.RgbaColor, fg: hero.core.RgbaColor) {
+priv fn dialog_header_icon<Msg>(mut v: ui.View<Msg>, icon: poraui.theme.IconName, bg: poraui.core.RgbaColor, fg: poraui.core.RgbaColor) {
     let style = v.style(rounded(bg))
     v.row("icon", ui.Box { w: .Fixed(40.0), h: .Fixed(40.0), justify: .Center, align: .Center, style }) { mut v =>
-        hero_icon(mut v, "glyph", icon, 20.0, fg, "")
+        pora_icon(mut v, "glyph", icon, 20.0, fg, "")
     }
 }
 
-priv fn dialog_header_title<Msg>(mut v: ui.View<Msg>, title: str, t: hero.theme.Theme) {
+priv fn dialog_header_title<Msg>(mut v: ui.View<Msg>, title: str, t: poraui.theme.Theme) {
     if !title.is_empty() {
         caption(mut v, "text", title, t.foreground, t.font_md, ui.FACE_MEDIUM)
         v.describe_heading()
     }
 }
 
-priv fn floating(t: hero.theme.Theme, radius: f32, token: motion.Token, blocks: bool) -> ui.Style {
+priv fn floating(t: poraui.theme.Theme, radius: f32, token: motion.Token, blocks: bool) -> ui.Style {
     ui.Style {
         overlay: true, blocks_input: blocks
         transition: .Curve(token.enter), ..elevated(t, t.overlay, radius, true)
     }
 }
 
-priv fn drawer_grabber<Msg>(mut v: ui.View<Msg>, t: hero.theme.Theme) {
+priv fn drawer_grabber<Msg>(mut v: ui.View<Msg>, t: poraui.theme.Theme) {
     v.row("grabber", ui.Box { justify: .Center, align: .Center }) { mut v =>
         v.decorative()
         v.rect("pill", ui.Box { w: .Fixed(36.0), h: .Fixed(4.0), style: v.style(rounded(t.separator)) })
@@ -119,8 +119,8 @@ priv fn swallow_escape<Msg>(mut v: ui.View<Msg>) {
 }
 
 priv fn dialog_layer<Msg: std.Clone + std.Storable>(
-    mut v: ui.View<Msg>, key: str, title: str, t: hero.theme.Theme, spec: Panel, side: Option<DrawerSide>,
-    header_role: Option<hero.core.Color>, allow_escape: bool, top_inset: f32,
+    mut v: ui.View<Msg>, key: str, title: str, t: poraui.theme.Theme, spec: Panel, side: Option<DrawerSide>,
+    header_role: Option<poraui.core.Color>, allow_escape: bool, top_inset: f32,
     move dismiss: Msg, body: (mut ui.View<Msg>) -> ()
 ) {
     let vw = std.f32.max(1.0, v.width())
@@ -138,7 +138,7 @@ priv fn dialog_layer<Msg: std.Clone + std.Storable>(
         _ => if top_pad > 0.0 { .Start } else { .Center }
     }
     let paint = match spec.backdrop {
-        .Blur => hero.core.soft_mix(t.backdrop, 0.6)
+        .Blur => poraui.core.soft_mix(t.backdrop, 0.6)
         .Transparent => clear()
         .Opaque => t.backdrop
     }
@@ -212,12 +212,12 @@ priv fn dialog_layer<Msg: std.Clone + std.Storable>(
 }
 
 /// Center a keyboard-isolated dialog over a viewport-sized page.
-pub fn modal<Msg: std.Clone + std.Storable>(mut v: ui.View<Msg>, key: str, title: str, t: hero.theme.Theme, spec: Panel, move dismiss: Msg, body: (mut ui.View<Msg>) -> ()) {
+pub fn modal<Msg: std.Clone + std.Storable>(mut v: ui.View<Msg>, key: str, title: str, t: poraui.theme.Theme, spec: Panel, move dismiss: Msg, body: (mut ui.View<Msg>) -> ()) {
     dialog_layer(mut v, key, title, t, spec, .None, .None, true, 0.0, move dismiss, body)
 }
 
 /// Present a side sheet. Its primary dimension is limited to the viewport.
-pub fn drawer<Msg: std.Clone + std.Storable>(mut v: ui.View<Msg>, key: str, title: str, side: DrawerSide, t: hero.theme.Theme, spec: Panel, move dismiss: Msg, body: (mut ui.View<Msg>) -> ()) {
+pub fn drawer<Msg: std.Clone + std.Storable>(mut v: ui.View<Msg>, key: str, title: str, side: DrawerSide, t: poraui.theme.Theme, spec: Panel, move dismiss: Msg, body: (mut ui.View<Msg>) -> ()) {
     dialog_layer(mut v, key, title, t, spec, .Some(side), .None, true, 0.0, move dismiss, body)
 }
 
@@ -240,9 +240,9 @@ pub struct AlertDialog {
 }
 
 /// Confirmation dialog. Outside clicks never confirm or discard a decision.
-pub fn alert_dialog<Msg: std.Clone + std.Storable>(mut v: ui.View<Msg>, key: str, t: hero.theme.Theme, spec: AlertDialog, move dismiss: Msg, move confirm: Msg) {
-    let role: hero.core.Color = if spec.destructive { .Danger } else { .Accent }
-    let icon: hero.theme.IconName = if spec.destructive { .TriangleAlert } else { .Info }
+pub fn alert_dialog<Msg: std.Clone + std.Storable>(mut v: ui.View<Msg>, key: str, t: poraui.theme.Theme, spec: AlertDialog, move dismiss: Msg, move confirm: Msg) {
+    let role: poraui.core.Color = if spec.destructive { .Danger } else { .Accent }
+    let icon: poraui.theme.IconName = if spec.destructive { .TriangleAlert } else { .Info }
     let panel = Panel { backdrop: spec.backdrop, header_icon: .Some(icon), width: 448.0, padding: 24.0, dismiss_outside: false, close_button: false }
     dialog_layer(mut v, key, spec.title, t, panel, .None, .Some(role), !spec.keyboard_dismiss_disabled, 0.0, dismiss.clone()) { mut v =>
         text(mut v, "detail", spec.detail, t, Text { muted: true, width: .Fill })

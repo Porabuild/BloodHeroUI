@@ -1,5 +1,5 @@
 /// Line, area and bar charts on one value axis.
-namespace hero
+namespace poraui
 
 /// How the series of one category share the plot.
 @derive(Copy, Eq, Hash, Show, std.Name)
@@ -26,7 +26,7 @@ pub struct Chart {
     /// Width divided by height. When set, a narrow chart also gets shorter, and height is the most it takes.
     pub aspect: Option<f32> = .None
     /// Path between points, default Smooth. Bars ignore it.
-    pub curve: hero.core.ChartCurve = .Smooth
+    pub curve: poraui.core.ChartCurve = .Smooth
     /// Stack the bars or areas of a category, off by default. Lines ignore it.
     pub stack: Stacking = .Off
     /// Mark every data point on a line, off by default.
@@ -52,7 +52,7 @@ pub struct Chart {
     /// Play the entrance and glide between data updates, on by default. Reduced motion skips both.
     pub animate: bool = true
     /// Color behind the chart, used for rings and gaps. Defaults to the theme's surface.
-    pub ground: Option<hero.core.RgbaColor> = .None
+    pub ground: Option<poraui.core.RgbaColor> = .None
     /// Dim the chart and ignore input, off by default.
     pub disabled: bool = false
     /// Run bars sideways, with long category names beside them. Off by default. Bar charts only.
@@ -80,7 +80,7 @@ priv fn chart_width<Msg>(mut v: ui.View<Msg>, wanted: f32, stretch: bool, fallba
     std.f32.max(floor, if stretch { sane(room, fallback, floor) } else { std.f32.min(room, sane(wanted, fallback, floor)) })
 }
 
-priv fn axis_label<Msg>(mut v: ui.View<Msg>, name: str, index: u64, label: str, x: f32, y: f32, width: f32, align: ui.TextAlign, t: hero.theme.Theme) {
+priv fn axis_label<Msg>(mut v: ui.View<Msg>, name: str, index: u64, label: str, x: f32, y: f32, width: f32, align: ui.TextAlign, t: poraui.theme.Theme) {
     place(mut v, name, index, x, y) { mut v =>
         let style = ui.Style { text_align: .Some(align), ..label_style(t.muted, t.font_xs, ui.FACE_REGULAR) }
         v.text_box("text", label, .Fixed(width), .Fixed(TICK_HEIGHT), v.style(style))
@@ -104,7 +104,7 @@ priv fn label_stride<Msg>(mut v: ui.View<Msg>, data: ChartData, g: Plot, face: u
     std.num.max(stride, std.f32.ceil((std.f32.min(widest, g.iw * 0.5) + 12.0) / pitch).to_u64())
 }
 
-priv fn chart_categories<Msg>(mut v: ui.View<Msg>, data: ChartData, g: Plot, t: hero.theme.Theme) {
+priv fn chart_categories<Msg>(mut v: ui.View<Msg>, data: ChartData, g: Plot, t: poraui.theme.Theme) {
     let face = font(t.font_xs, ui.FACE_REGULAR)
     let stride = std.num.max(1, label_stride(mut v, data, g, face))
     let (first, last) = plot_range(g)
@@ -127,10 +127,10 @@ priv fn chart_categories<Msg>(mut v: ui.View<Msg>, data: ChartData, g: Plot, t: 
 }
 
 // An axis of shares runs from 0 to 1 whatever the values are.
-priv fn axis_text(data: ChartData, share: bool, value: f64) -> str { if share { hero.core.ChartFormat.Percent.text(value) } else { data.text(value) } }
+priv fn axis_text(data: ChartData, share: bool, value: f64) -> str { if share { poraui.core.ChartFormat.Percent.text(value) } else { data.text(value) } }
 
 // Upright gridlines with the values below them, for bars that run sideways.
-priv fn value_columns<Msg>(mut v: ui.View<Msg>, data: ChartData, g: Plot, scale: hero.core.ChartScale, spec: Chart, t: hero.theme.Theme) {
+priv fn value_columns<Msg>(mut v: ui.View<Msg>, data: ChartData, g: Plot, scale: poraui.core.ChartScale, spec: Chart, t: poraui.theme.Theme) {
     let face = font(t.font_xs, ui.FACE_REGULAR)
     let pitch = std.f32.max(1.0, (plot_value(g, scale.step) - plot_value(g, 0.0)).abs())
     let every = std.num.max(1, std.f32.ceil((tick_gutter(mut v, data, g.share, scale, t) + 8.0) / pitch).to_u64())
@@ -153,7 +153,7 @@ priv fn value_columns<Msg>(mut v: ui.View<Msg>, data: ChartData, g: Plot, scale:
     }
 }
 
-priv fn chart_axes<Msg>(mut v: ui.View<Msg>, data: ChartData, g: Plot, scale: hero.core.ChartScale, spec: Chart, t: hero.theme.Theme) {
+priv fn chart_axes<Msg>(mut v: ui.View<Msg>, data: ChartData, g: Plot, scale: poraui.core.ChartScale, spec: Chart, t: poraui.theme.Theme) {
     if spec.axes { chart_categories(mut v, data, g, t) }
     if g.flip {
         value_columns(mut v, data, g, scale, spec, t)
@@ -179,13 +179,13 @@ priv fn chart_axes<Msg>(mut v: ui.View<Msg>, data: ChartData, g: Plot, scale: he
 }
 
 // Discs from zero-length round strokes: a ring in the ground color, then the point itself.
-priv fn dot(mut ctx: ui.canvas.Ctx, g: Plot, along: f32, across: f32, size: f32, c: hero.core.RgbaColor) {
+priv fn dot(mut ctx: ui.canvas.Ctx, g: Plot, along: f32, across: f32, size: f32, c: poraui.core.RgbaColor) {
     let at = plot_point(g, along, across)
     ctx.line(at, at, ui.canvas.StrokeStyle { width: size + 4.0, ink: ink(g.ground), caps: ui.CAP_ROUND })
     ctx.line(at, at, ui.canvas.StrokeStyle { width: size, ink: ink(c), caps: ui.CAP_ROUND })
 }
 
-priv fn paint_points<Msg>(mut v: ui.View<Msg>, data: ChartData, g: Plot, series: u64, color: hero.core.RgbaColor, reveal: f32) {
+priv fn paint_points<Msg>(mut v: ui.View<Msg>, data: ChartData, g: Plot, series: u64, color: poraui.core.RgbaColor, reveal: f32) {
     let (first, last) = plot_range(g)
     if (last - first).to_f32() * 12.0 > plot_length(g) || g.vis[series] < 0.5 { return }
     v.canvas_static("points$series", ui.Size { w: g.w, h: g.h }) { mut ctx =>
@@ -198,7 +198,7 @@ priv fn paint_points<Msg>(mut v: ui.View<Msg>, data: ChartData, g: Plot, series:
     }
 }
 
-priv fn paint_cursor<Msg>(mut v: ui.View<Msg>, data: ChartData, g: Plot, state: ChartState, index: u64, t: hero.theme.Theme) {
+priv fn paint_cursor<Msg>(mut v: ui.View<Msg>, data: ChartData, g: Plot, state: ChartState, index: u64, t: poraui.theme.Theme) {
     v.canvas_static("cursor", ui.Size { w: g.w, h: g.h }) { mut ctx =>
         let x = plot_middle(g, index)
         if !g.bands {
@@ -217,7 +217,7 @@ priv fn paint_cursor<Msg>(mut v: ui.View<Msg>, data: ChartData, g: Plot, state: 
 
 // Where the label of a point goes: above it, below it, or nowhere when other lines are in the way.
 // Two labels fit between lines that far apart, so an upper and a lower one never meet.
-priv fn label_side(data: ChartData, g: Plot, state: ChartState, axis: hero.core.ChartScale, series: u64, index: u64) -> Option<bool> {
+priv fn label_side(data: ChartData, g: Plot, state: ChartState, axis: poraui.core.ChartScale, series: u64, index: u64) -> Option<bool> {
     let own = axis.ratio(data.columns[series].now[index]) * g.ih
     let up = std.f32.INFINITY
     let down = std.f32.INFINITY
@@ -234,7 +234,7 @@ priv fn label_side(data: ChartData, g: Plot, state: ChartState, axis: hero.core.
 
 /// Write each value beside its point, and leave out the ones without room. `axis` is where the scale
 /// will settle, so labels do not hop while it moves.
-priv fn paint_point_values<Msg>(mut v: ui.View<Msg>, data: ChartData, g: Plot, state: ChartState, axis: hero.core.ChartScale, enter: f32, t: hero.theme.Theme) {
+priv fn paint_point_values<Msg>(mut v: ui.View<Msg>, data: ChartData, g: Plot, state: ChartState, axis: poraui.core.ChartScale, enter: f32, t: poraui.theme.Theme) {
     let (first, last) = plot_range(g)
     if g.stacked || last <= first || last - first > CHART_LIMIT { return }
     let face = font(t.font_xs, ui.FACE_MEDIUM)
@@ -273,7 +273,7 @@ priv fn paint_point_values<Msg>(mut v: ui.View<Msg>, data: ChartData, g: Plot, s
     }
 }
 
-priv fn point_value<Msg>(mut v: ui.View<Msg>, data: ChartData, g: Plot, state: ChartState, axis: hero.core.ChartScale, series: u64, index: u64, slack: f32, face: ui.Font, t: hero.theme.Theme) {
+priv fn point_value<Msg>(mut v: ui.View<Msg>, data: ChartData, g: Plot, state: ChartState, axis: poraui.core.ChartScale, series: u64, index: u64, slack: f32, face: ui.Font, t: poraui.theme.Theme) {
     let y = plot_edge(g, data, series, index, false)
     if !y.is_finite() || !plot_shows(g, index) || !plot_holds(g, y) || !data.columns[series].now[index].is_finite() { return }
     let .Some(above) = label_side(data, g, state, axis, series, index) else { return }
@@ -365,14 +365,14 @@ priv fn chart_action<Msg>(
     }
 }
 
-priv fn chart_notice<Msg>(mut v: ui.View<Msg>, message: str, t: hero.theme.Theme) {
+priv fn chart_notice<Msg>(mut v: ui.View<Msg>, message: str, t: poraui.theme.Theme) {
     v.row("notice", ui.Box { h: .Fill, align: .Center, justify: .Center }) { mut v =>
         v.decorative()
         caption(mut v, "text", message, t.muted, t.font_sm, ui.FACE_REGULAR)
     }
 }
 
-priv fn axis_scale(data: ChartData, state: ChartState, spec: Chart, kind: ChartKind, short: bool) -> Option<hero.core.ChartScale> {
+priv fn axis_scale(data: ChartData, state: ChartState, spec: Chart, kind: ChartKind, short: bool) -> Option<poraui.core.ChartScale> {
     let share = spec.stack == .Share
     let stacked = spec.stack != .Off
     let over = overlay_bits(data, share)
@@ -389,7 +389,7 @@ priv fn axis_scale(data: ChartData, state: ChartState, spec: Chart, kind: ChartK
         // Halves and quarters read more easily than thirds.
         let low: f64 = if lo < 0.0 { -1.0 } else { 0.0 }
         let high: f64 = if hi > 0.0 || low == 0.0 { 1.0 } else { 0.0 }
-        return .Some(hero.core.ChartScale.nice(low, high, if short { 2 } else { steps }))
+        return .Some(poraui.core.ChartScale.nice(low, high, if short { 2 } else { steps }))
     }
     if spec.from_zero || kind != .Line {
         lo = std.f64.min(0.0, lo)
@@ -402,7 +402,7 @@ priv fn axis_scale(data: ChartData, state: ChartState, spec: Chart, kind: ChartK
     }
     let (min, max) = axis_bounds(data, kind)
     // Round the gridlines for the range on show, not for data beyond a fixed end.
-    let nice = hero.core.ChartScale.nice(min ?? lo, max ?? hi, steps)
+    let nice = poraui.core.ChartScale.nice(min ?? lo, max ?? hi, steps)
     .Some(nice.within(min, max))
 }
 
@@ -414,7 +414,7 @@ priv fn axis_bounds(data: ChartData, kind: ChartKind) -> (Option<f64>, Option<f6
     (min, max)
 }
 
-priv fn tick_gutter<Msg>(mut v: ui.View<Msg>, data: ChartData, share: bool, scale: hero.core.ChartScale, t: hero.theme.Theme) -> f32 {
+priv fn tick_gutter<Msg>(mut v: ui.View<Msg>, data: ChartData, share: bool, scale: poraui.core.ChartScale, t: poraui.theme.Theme) -> f32 {
     let face = font(t.font_xs, ui.FACE_REGULAR)
     let widest: f32 = 0.0
     for i in 0..scale.ticks() { widest = std.f32.max(widest, measure_ui_text(mut v, axis_text(data, share, scale.tick(i)), face)) }
@@ -422,16 +422,16 @@ priv fn tick_gutter<Msg>(mut v: ui.View<Msg>, data: ChartData, share: bool, scal
 }
 
 // Lines end on the last category, so leave room for the outer half of its label.
-priv fn end_inset<Msg>(mut v: ui.View<Msg>, data: ChartData, kind: ChartKind, width: f32, t: hero.theme.Theme) -> f32 {
+priv fn end_inset<Msg>(mut v: ui.View<Msg>, data: ChartData, kind: ChartKind, width: f32, t: poraui.theme.Theme) -> f32 {
     if kind == .Bars || data.len() == 0 { return 8.0 }
     let half = std.f32.ceil(measure_ui_text(mut v, data.labels[data.len() - 1], font(t.font_xs, ui.FACE_REGULAR)) * 0.5) + 1.0
     std.f32.clamp(half, 8.0, std.f32.max(8.0, width * 0.1))
 }
 
-priv fn chart_marks<Msg>(mut v: ui.View<Msg>, data: ChartData, g: Plot, state: ChartState, at: Option<u64>, axis: hero.core.ChartScale, kind: ChartKind, spec: Chart, enter: f32, t: hero.theme.Theme) {
+priv fn chart_marks<Msg>(mut v: ui.View<Msg>, data: ChartData, g: Plot, state: ChartState, at: Option<u64>, axis: poraui.core.ChartScale, kind: ChartKind, spec: Chart, enter: f32, t: poraui.theme.Theme) {
     let count = std.num.min(CHART_LIMIT, data.series())
     if kind == .Bars {
-        let dim = hero.core.unit(v.spring("dim", if at.is_some() { 1.0 } else { 0.0 }, motion.SNAP))
+        let dim = poraui.core.unit(v.spring("dim", if at.is_some() { 1.0 } else { 0.0 }, motion.SNAP))
         let path = bar_path(g, data)
         for s in 0..count { if g.vis[s] > 0.001 && !is_overlay(g, s) { paint_bars(mut v, data, g, path, s, series_color(data, t, s), enter, at, dim) } }
         if spec.values { paint_values(mut v, data, g, path, state, enter, t) }
@@ -471,14 +471,14 @@ priv fn chart_marks<Msg>(mut v: ui.View<Msg>, data: ChartData, g: Plot, state: C
 }
 
 // Dashed so it never reads as data, with the name at the start, where the newest values are not.
-priv fn chart_targets<Msg>(mut v: ui.View<Msg>, data: ChartData, g: Plot, enter: f32, t: hero.theme.Theme) {
+priv fn chart_targets<Msg>(mut v: ui.View<Msg>, data: ChartData, g: Plot, enter: f32, t: poraui.theme.Theme) {
     if data.targets.is_empty() || g.share { return }
     v.stack("targets", ui.Box { h: .Fill, style: v.style(ui.Style { opacity: enter }) }) { mut v =>
         for i in 0..data.targets.len() {
             let at = plot_value(g, data.targets[i].value)
             let (low, high) = if g.flip { (g.left, g.left + g.iw) } else { (g.top, g.top + g.ih) }
             if !data.targets[i].value.is_finite() || at < low - 1.0 || at > high + 1.0 { continue }
-            let c = data.targets[i].color ?? hero.core.mix_oklab(t.muted, t.foreground, 0.4)
+            let c = data.targets[i].color ?? poraui.core.mix_oklab(t.muted, t.foreground, 0.4)
             v.canvas_static("target$i", ui.Size { w: g.w, h: g.h }) { mut ctx =>
                 let line = ui.canvas.StrokeStyle { width: 1.5, ink: ink(c), caps: ui.CAP_DASH, dash_period: 7.0, dash_duty: 0.6 }
                 if g.flip { ctx.line(ui.canvas.Pt.new(at, g.top), ui.canvas.Pt.new(at, g.top + g.ih), line) }
@@ -491,7 +491,7 @@ priv fn chart_targets<Msg>(mut v: ui.View<Msg>, data: ChartData, g: Plot, enter:
             // Sideways bars leave a row above the plot for the names.
             let x = if g.flip { std.f32.clamp(at - w * 0.5, 0.0, std.f32.max(0.0, g.w - w)) } else if g.rtl { g.left + g.iw - w } else { g.left }
             place(mut v, "name", i, x, if g.flip { g.top - TICK_HEIGHT - 2.0 } else if above >= 0.0 { above } else { at + 3.0 }) { mut v =>
-                let back = ui.Style { text_align: .Some(.Center), bg: .Some(ink(hero.core.with_alpha(g.ground, 0.85))), radius: 4.0, ..label_style(t.foreground, t.font_xs, ui.FACE_MEDIUM) }
+                let back = ui.Style { text_align: .Some(.Center), bg: .Some(ink(poraui.core.with_alpha(g.ground, 0.85))), radius: 4.0, ..label_style(t.foreground, t.font_xs, ui.FACE_MEDIUM) }
                 v.text_box("text", label, .Fixed(w), .Fixed(TICK_HEIGHT), v.style(back))
             }
         }
@@ -499,7 +499,7 @@ priv fn chart_targets<Msg>(mut v: ui.View<Msg>, data: ChartData, g: Plot, enter:
 }
 
 // The upright axis is named above its labels, and the other one below the plot.
-priv fn axis_titles<Msg>(mut v: ui.View<Msg>, data: ChartData, g: Plot, floor: f32, t: hero.theme.Theme) {
+priv fn axis_titles<Msg>(mut v: ui.View<Msg>, data: ChartData, g: Plot, floor: f32, t: poraui.theme.Theme) {
     let side = if g.flip { data.category_title } else { data.value_title }
     let below = if g.flip { data.value_title } else { data.category_title }
     if !side.is_empty() { axis_label(mut v, "title", 0, side, 0.0, 0.0, g.w, if g.rtl { .Right } else { .Left }, t) }
@@ -508,7 +508,7 @@ priv fn axis_titles<Msg>(mut v: ui.View<Msg>, data: ChartData, g: Plot, floor: f
 
 // Widest category name beside sideways bars. Long ones get up to 40% of the chart. Zooming can show
 // any of them, so there the height is endless and only very long lists are sampled.
-priv fn name_gutter<Msg>(mut v: ui.View<Msg>, data: ChartData, width: f32, height: f32, t: hero.theme.Theme) -> f32 {
+priv fn name_gutter<Msg>(mut v: ui.View<Msg>, data: ChartData, width: f32, height: f32, t: poraui.theme.Theme) -> f32 {
     let face = font(t.font_xs, ui.FACE_REGULAR)
     let stride = std.num.max(1 + data.len() / 512, std.f32.ceil(data.len().to_f32() * TICK_HEIGHT / std.f32.max(1.0, height)).to_u64())
     let widest: f32 = 0.0
@@ -522,7 +522,7 @@ priv fn name_gutter<Msg>(mut v: ui.View<Msg>, data: ChartData, width: f32, heigh
 
 // How far a value past the longest sideways bar would reach outside the plot. Most of it usually
 // fits between the bar and the end of the axis.
-priv fn value_room<Msg>(mut v: ui.View<Msg>, data: ChartData, axis: hero.core.ChartScale, far: f64, end: f64, across: f32, t: hero.theme.Theme) -> f32 {
+priv fn value_room<Msg>(mut v: ui.View<Msg>, data: ChartData, axis: poraui.core.ChartScale, far: f64, end: f64, across: f32, t: poraui.theme.Theme) -> f32 {
     // A shorter bar can carry a wider number, such as 199.5 beside 200.
     let label = measure_ui_text(mut v, data.text(far), font(t.font_xs, ui.FACE_MEDIUM)) * 1.3 + 12.0
     let slack = ((far - end).abs() / std.f64.max(1.0e-300, axis.hi - axis.lo)).to_f32() * across
@@ -533,7 +533,7 @@ priv fn value_room<Msg>(mut v: ui.View<Msg>, data: ChartData, axis: hero.core.Ch
 @derive(Copy)
 priv struct Margins { side: f32, edge: f32, top: f32, bottom: f32, names: f32 = 0.0 }
 
-priv fn margins<Msg>(mut v: ui.View<Msg>, data: ChartData, state: ChartState, axis: hero.core.ChartScale, spec: Chart, kind: ChartKind, w: f32, h: f32, blank: bool, t: hero.theme.Theme) -> Margins {
+priv fn margins<Msg>(mut v: ui.View<Msg>, data: ChartData, state: ChartState, axis: poraui.core.ChartScale, spec: Chart, kind: ChartKind, w: f32, h: f32, blank: bool, t: poraui.theme.Theme) -> Margins {
     let titled: (bool, bool) = if spec.horizontal { (!data.category_title.is_empty(), !data.value_title.is_empty()) } else { (!data.value_title.is_empty(), !data.category_title.is_empty()) }
     let top = TICK_HEIGHT * 0.5 + (if spec.axes && titled.0 { TITLE_ROW } else { 0.0 })
     let bottom = (if spec.axes { AXIS_ROW } else { 6.0 }) + (if spec.axes && titled.1 { TITLE_ROW } else { 0.0 }) + (if spec.zoom && !spec.horizontal { RANGE_ROW } else { 0.0 })
@@ -581,7 +581,7 @@ priv fn tip_anchor(g: Plot, data: ChartData, state: ChartState, index: u64) -> (
 }
 
 priv fn cartesian<Msg>(
-    mut v: ui.View<Msg>, key: str, title: str, data: ChartData, state: ChartState, t: hero.theme.Theme,
+    mut v: ui.View<Msg>, key: str, title: str, data: ChartData, state: ChartState, t: poraui.theme.Theme,
     options: Chart, kind: ChartKind, send: (ChartEvent) -> Msg
 ) {
     let flip = options.horizontal && kind == .Bars
@@ -602,7 +602,7 @@ priv fn cartesian<Msg>(
         v.stack("plot", ui.Box { h: .Fixed(h), style: v.style(ui.Style { direction: .LeftToRight }) }) { mut v =>
             let count = data.len()
             let scale = axis_scale(data, state, spec, kind, if flip { w < 320.0 } else { h < 160.0 })
-            let axis = scale ?? hero.core.ChartScale {}
+            let axis = scale ?? poraui.core.ChartScale {}
             let m = margins(mut v, data, state, axis, spec, kind, w, h, scale.is_none(), t)
             let side = v.spring("gutter", m.side, motion.REFLOW)
             let edge = if spec.axes { v.spring("edge", m.edge, motion.REFLOW) } else { m.edge }
@@ -655,18 +655,18 @@ priv fn cartesian<Msg>(
 ///
 /// The plot is one tab stop. Arrow keys, Home, End, Page Up and Page Down move a crosshair that
 /// reads out every visible series, and each legend entry is a switch.
-pub fn line_chart<Msg>(mut v: ui.View<Msg>, key: str, title: str, data: ChartData, state: ChartState, t: hero.theme.Theme, spec: Chart, send: (ChartEvent) -> Msg) {
+pub fn line_chart<Msg>(mut v: ui.View<Msg>, key: str, title: str, data: ChartData, state: ChartState, t: poraui.theme.Theme, spec: Chart, send: (ChartEvent) -> Msg) {
     cartesian(mut v, key, title, data, state, t, Chart { stack: .Off, ..spec }, .Line, send)
 }
 
 /// Volume under one or more series: overlaid, stacked, or stretched to 100%.
-pub fn area_chart<Msg>(mut v: ui.View<Msg>, key: str, title: str, data: ChartData, state: ChartState, t: hero.theme.Theme, spec: Chart, send: (ChartEvent) -> Msg) {
+pub fn area_chart<Msg>(mut v: ui.View<Msg>, key: str, title: str, data: ChartData, state: ChartState, t: poraui.theme.Theme, spec: Chart, send: (ChartEvent) -> Msg) {
     cartesian(mut v, key, title, data, state, t, spec, .Area, send)
 }
 
 /// Magnitude per category, upright or sideways. The value axis always includes zero.
 ///
 /// Series sit side by side unless `stack` puts them on top of each other. A series with `line: true` is drawn over the bars on the same axis, for a target or a trend.
-pub fn bar_chart<Msg>(mut v: ui.View<Msg>, key: str, title: str, data: ChartData, state: ChartState, t: hero.theme.Theme, spec: Chart, send: (ChartEvent) -> Msg) {
+pub fn bar_chart<Msg>(mut v: ui.View<Msg>, key: str, title: str, data: ChartData, state: ChartState, t: poraui.theme.Theme, spec: Chart, send: (ChartEvent) -> Msg) {
     cartesian(mut v, key, title, data, state, t, spec, .Bars, send)
 }

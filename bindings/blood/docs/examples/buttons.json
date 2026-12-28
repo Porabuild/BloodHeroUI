@@ -6,7 +6,7 @@
       "description": "Single-expansion FAQ accordion on a raised surface card with keyboard roving focus.",
       "scene": "example:accordion:basic",
       "fn": "ex_accordion_basic",
-      "code": "hero.accordion_with_focus(mut v, \"accordion\", s.questions.view_of(), s.expanded, t, hero.Disclosure { width: 460.0 }) { e => .Accordion(e) }"
+      "code": "poraui.accordion_with_focus(mut v, \"accordion\", s.questions.view_of(), s.expanded, t, poraui.Disclosure { width: 460.0 }) { e => .Accordion(e) }"
     },
     {
       "id": "plain",
@@ -14,7 +14,7 @@
       "description": "Transparent borderless accordion sitting directly on the page background with dividers.",
       "scene": "example:accordion:plain",
       "fn": "ex_accordion_plain",
-      "code": "hero.accordion_with_focus(mut v, \"accordion\", s.questions.view_of(), s.expanded, t, hero.Disclosure { plain: true, width: 460.0 }) { e => .Accordion(e) }"
+      "code": "poraui.accordion_with_focus(mut v, \"accordion\", s.questions.view_of(), s.expanded, t, poraui.Disclosure { plain: true, width: 460.0 }) { e => .Accordion(e) }"
     },
     {
       "id": "multiple",
@@ -22,7 +22,7 @@
       "description": "Independent panel toggling allowing multiple FAQ items to stay open simultaneously.",
       "scene": "example:accordion:multiple",
       "fn": "ex_accordion_multiple",
-      "code": "hero.accordion_with_focus(mut v, \"accordion\", items.view_of(), expanded, t, hero.Disclosure { width: 460.0 }) { e => .Accordion(e) }"
+      "code": "poraui.accordion_with_focus(mut v, \"accordion\", items.view_of(), expanded, t, poraui.Disclosure { width: 460.0 }) { e => .Accordion(e) }"
     },
     {
       "id": "disabled",
@@ -30,7 +30,7 @@
       "description": "Accordion disabling every disclosure trigger against pointer and keyboard activation.",
       "scene": "example:accordion:disabled",
       "fn": "ex_accordion_disabled",
-      "code": "hero.accordion_with_focus(mut v, \"accordion\", s.questions.view_of(), s.expanded, t, hero.Disclosure { width: 460.0, disabled: true }) { e => .Accordion(e) }"
+      "code": "poraui.accordion_with_focus(mut v, \"accordion\", s.questions.view_of(), s.expanded, t, poraui.Disclosure { width: 460.0, disabled: true }) { e => .Accordion(e) }"
     },
     {
       "id": "with-icons",
@@ -38,7 +38,7 @@
       "description": "Accordion items pairing Lucide leading icons with collapsible detail copy.",
       "scene": "example:accordion:with-icons",
       "fn": "ex_accordion_with_icons",
-      "code": "hero.accordion_with_focus(mut v, \"accordion\", items.view_of(), expanded, t, hero.Disclosure { width: 460.0, trigger_height: 50.0 }) { e => .Accordion(e) }"
+      "code": "poraui.accordion_with_focus(mut v, \"accordion\", items.view_of(), expanded, t, poraui.Disclosure { width: 460.0, trigger_height: 50.0 }) { e => .Accordion(e) }"
     }
   ],
   "badge": [
@@ -48,7 +48,7 @@
       "description": "Count badges anchored over avatars across Default, Accent, Success, Warning, and Danger.",
       "scene": "example:badge:colors",
       "fn": "ex_badge_colors",
-      "code": "hero.badge(mut v, \"badge\", \"5\", t, hero.core.Color.Danger) { mut v =>\n    hero.avatar(mut v, \"avatar\", \"Jane Doe\", t, hero.Avatar { size: 42.0 })\n}"
+      "code": "poraui.badge(mut v, \"badge\", \"5\", t, poraui.core.Color.Danger) { mut v =>\n    poraui.avatar(mut v, \"avatar\", \"Jane Doe\", t, poraui.Avatar { size: 42.0 })\n}"
     },
     {
       "id": "dot",
@@ -56,7 +56,7 @@
       "description": "Compact status dots rendered when the badge value string is empty.",
       "scene": "example:badge:dot",
       "fn": "ex_badge_dot",
-      "code": "hero.badge(mut v, \"status\", \"\", t, hero.core.Color.Success) { mut v =>\n    hero.avatar(mut v, \"a\", \"Jane Doe\", t, hero.Avatar { size: 44.0 })\n}"
+      "code": "poraui.badge(mut v, \"status\", \"\", t, poraui.core.Color.Success) { mut v =>\n    poraui.avatar(mut v, \"a\", \"Jane Doe\", t, poraui.Avatar { size: 44.0 })\n}"
     },
     {
       "id": "with-content",
@@ -64,7 +64,7 @@
       "description": "Numeric and text badges attached to avatars, icons, and a secondary button.",
       "scene": "example:badge:with-content",
       "fn": "ex_badge_with_content",
-      "code": "hero.badge(mut v, \"inbox\", \"3\", t, hero.core.Color.Accent) { mut v =>\n    hero.hero_icon(mut v, \"mail\", hero.theme.IconName.Mail, 28.0, t.foreground, \"Inbox\")\n}"
+      "code": "poraui.badge(mut v, \"inbox\", \"3\", t, poraui.core.Color.Accent) { mut v =>\n    poraui.pora_icon(mut v, \"mail\", poraui.theme.IconName.Mail, 28.0, t.foreground, \"Inbox\")\n}"
     },
     {
       "id": "interactive",
@@ -72,7 +72,7 @@
       "description": "Press the anchored button to increment the live notification badge count.",
       "scene": "example:badge:interactive",
       "fn": "ex_badge_interactive",
-      "code": "hero.badge(mut v, \"notify\", label, t, hero.core.Color.Danger) { mut v =>\n    hero.button(mut v, \"send\", \"Add notification\", t, hero.Button { variant: hero.core.Variant.Secondary }, .Click)\n}"
+      "code": "poraui.badge(mut v, \"notify\", label, t, poraui.core.Color.Danger) { mut v =>\n    poraui.button(mut v, \"send\", \"Add notification\", t, poraui.Button { variant: poraui.core.Variant.Secondary }, .Click)\n}"
     }
   ],
   "breadcrumbs": [
@@ -82,7 +82,7 @@
       "description": "Hierarchical breadcrumb path where parent items emit clicks and the current page is inert.",
       "scene": "example:breadcrumbs:basic",
       "fn": "ex_breadcrumbs_basic",
-      "code": "hero.breadcrumbs(mut v, \"crumbs\", items, t) { i => .Click(i) }"
+      "code": "poraui.breadcrumbs(mut v, \"crumbs\", items, t) { i => .Click(i) }"
     },
     {
       "id": "with-icons",
@@ -90,7 +90,7 @@
       "description": "Breadcrumb trail pairing a leading Home icon with clickable ancestor links.",
       "scene": "example:breadcrumbs:with-icons",
       "fn": "ex_breadcrumbs_with_icons",
-      "code": "hero.breadcrumbs(mut v, \"crumbs\", s.crumbs.view_of(), t) { i => .Click(i) }"
+      "code": "poraui.breadcrumbs(mut v, \"crumbs\", s.crumbs.view_of(), t) { i => .Click(i) }"
     },
     {
       "id": "disabled",
@@ -98,7 +98,7 @@
       "description": "Trail containing a disabled intermediate item skipped by interaction.",
       "scene": "example:breadcrumbs:disabled",
       "fn": "ex_breadcrumbs_disabled",
-      "code": "hero.breadcrumbs(mut v, \"crumbs\", [hero.Item { key: \"a\", label: \"Archive\", disabled: true }], t) { i => .Click(i) }"
+      "code": "poraui.breadcrumbs(mut v, \"crumbs\", [poraui.Item { key: \"a\", label: \"Archive\", disabled: true }], t) { i => .Click(i) }"
     }
   ],
   "button": [
@@ -108,7 +108,7 @@
       "description": "Primary, Secondary, Tertiary, Outline, Ghost, Danger, and Danger Soft actions.",
       "scene": "example:button:variants",
       "fn": "ex_button_variants",
-      "code": "hero.button(mut v, \"primary\", \"Primary\", t, hero.Button { variant: hero.core.Variant.Primary }, .Click)"
+      "code": "poraui.button(mut v, \"primary\", \"Primary\", t, poraui.Button { variant: poraui.core.Variant.Primary }, .Click)"
     },
     {
       "id": "sizes",
@@ -116,7 +116,7 @@
       "description": "Small, Medium, and Large button control heights.",
       "scene": "example:button:sizes",
       "fn": "ex_button_sizes",
-      "code": "hero.button(mut v, \"sm\", \"Small\", t, hero.Button { size: hero.core.Size.Sm }, .Click)\nhero.button(mut v, \"md\", \"Medium\", t, hero.Button { size: hero.core.Size.Md }, .Click)\nhero.button(mut v, \"lg\", \"Large\", t, hero.Button { size: hero.core.Size.Lg }, .Click)"
+      "code": "poraui.button(mut v, \"sm\", \"Small\", t, poraui.Button { size: poraui.core.Size.Sm }, .Click)\nhero.button(mut v, \"md\", \"Medium\", t, poraui.Button { size: poraui.core.Size.Md }, .Click)\nhero.button(mut v, \"lg\", \"Large\", t, poraui.Button { size: poraui.core.Size.Lg }, .Click)"
     },
     {
       "id": "with-icons",
@@ -124,7 +124,7 @@
       "description": "Buttons pairing leading or trailing Lucide icons across semantic variants.",
       "scene": "example:button:with-icons",
       "fn": "ex_button_with_icons",
-      "code": "hero.button(mut v, \"add\", \"Add Member\", t, hero.Button { variant: hero.core.Variant.Secondary, icon: .Some(hero.theme.IconName.Plus) }, .Click)"
+      "code": "poraui.button(mut v, \"add\", \"Add Member\", t, poraui.Button { variant: poraui.core.Variant.Secondary, icon: .Some(poraui.theme.IconName.Plus) }, .Click)"
     },
     {
       "id": "icon-only",
@@ -132,7 +132,7 @@
       "description": "Square icon-only triggers retaining accessible labels across variants.",
       "scene": "example:button:icon-only",
       "fn": "ex_button_icon_only",
-      "code": "hero.button(mut v, \"settings\", \"Settings\", t, hero.Button { icon: .Some(hero.theme.IconName.Settings), icon_only: true }, .Click)"
+      "code": "poraui.button(mut v, \"settings\", \"Settings\", t, poraui.Button { icon: .Some(poraui.theme.IconName.Settings), icon_only: true }, .Click)"
     },
     {
       "id": "loading",
@@ -140,7 +140,7 @@
       "description": "Active pending button displaying a spinning progress arc while blocking duplicate submissions, with a toggle control.",
       "scene": "example:button:loading",
       "fn": "ex_button_loading",
-      "code": "hero.button(mut v, \"upload\", if busy { \"Uploading…\" } else { \"Upload\" }, t, hero.Button { pending: busy }, .Click)\nhero.button(mut v, \"toggle\", if busy { \"Stop loading\" } else { \"Resume loading\" }, t, hero.Button { variant: hero.core.Variant.Ghost, size: hero.core.Size.Sm }, .Toggle)"
+      "code": "poraui.button(mut v, \"upload\", if busy { \"Uploading…\" } else { \"Upload\" }, t, poraui.Button { pending: busy }, .Click)\nhero.button(mut v, \"toggle\", if busy { \"Stop loading\" } else { \"Resume loading\" }, t, poraui.Button { variant: poraui.core.Variant.Ghost, size: poraui.core.Size.Sm }, .Toggle)"
     },
     {
       "id": "full-width",
@@ -148,7 +148,7 @@
       "description": "Stacked full-width actions filling their parent container width.",
       "scene": "example:button:full-width",
       "fn": "ex_button_full_width",
-      "code": "hero.button(mut v, \"primary\", \"Create workspace\", t, hero.Button { full_width: true }, .Click)"
+      "code": "poraui.button(mut v, \"primary\", \"Create workspace\", t, poraui.Button { full_width: true }, .Click)"
     },
     {
       "id": "disabled",
@@ -156,7 +156,7 @@
       "description": "Disabled buttons dimmed and blocked across Primary, Secondary, Tertiary, Outline, Ghost, and Danger.",
       "scene": "example:button:disabled",
       "fn": "ex_button_disabled",
-      "code": "hero.button(mut v, \"primary\", \"Primary\", t, hero.Button { disabled: true }, .Click)\nhero.button(mut v, \"secondary\", \"Secondary\", t, hero.Button { variant: hero.core.Variant.Secondary, disabled: true }, .Click)\nhero.button(mut v, \"tertiary\", \"Tertiary\", t, hero.Button { variant: hero.core.Variant.Tertiary, disabled: true }, .Click)\nhero.button(mut v, \"outline\", \"Outline\", t, hero.Button { variant: hero.core.Variant.Outline, disabled: true }, .Click)\nhero.button(mut v, \"ghost\", \"Ghost\", t, hero.Button { variant: hero.core.Variant.Ghost, disabled: true }, .Click)\nhero.button(mut v, \"danger\", \"Danger\", t, hero.Button { variant: hero.core.Variant.Danger, disabled: true }, .Click)"
+      "code": "poraui.button(mut v, \"primary\", \"Primary\", t, poraui.Button { disabled: true }, .Click)\nhero.button(mut v, \"secondary\", \"Secondary\", t, poraui.Button { variant: poraui.core.Variant.Secondary, disabled: true }, .Click)\nhero.button(mut v, \"tertiary\", \"Tertiary\", t, poraui.Button { variant: poraui.core.Variant.Tertiary, disabled: true }, .Click)\nhero.button(mut v, \"outline\", \"Outline\", t, poraui.Button { variant: poraui.core.Variant.Outline, disabled: true }, .Click)\nhero.button(mut v, \"ghost\", \"Ghost\", t, poraui.Button { variant: poraui.core.Variant.Ghost, disabled: true }, .Click)\nhero.button(mut v, \"danger\", \"Danger\", t, poraui.Button { variant: poraui.core.Variant.Danger, disabled: true }, .Click)"
     }
   ],
   "buttongroup": [
@@ -166,7 +166,7 @@
       "description": "Joined split action pairing Merge pull request with a chevron options toggle.",
       "scene": "example:buttongroup:basic",
       "fn": "ex_buttongroup_basic",
-      "code": "hero.button_group(mut v, \"merge\", hero.core.Orientation.Horizontal) { mut v =>\n    hero.button(mut v, \"act\", \"Merge pull request\", t, hero.Button { edge: hero.ButtonEdge.First }, .Click)\n    hero.button(mut v, \"opt\", \"Options\", t, hero.Button { icon_only: true, icon: .Some(hero.theme.IconName.ChevronDown), edge: hero.ButtonEdge.Last }, .Toggle)\n}"
+      "code": "poraui.button_group(mut v, \"merge\", poraui.core.Orientation.Horizontal) { mut v =>\n    poraui.button(mut v, \"act\", \"Merge pull request\", t, poraui.Button { edge: poraui.ButtonEdge.First }, .Click)\n    poraui.button(mut v, \"opt\", \"Options\", t, poraui.Button { icon_only: true, icon: .Some(poraui.theme.IconName.ChevronDown), edge: poraui.ButtonEdge.Last }, .Toggle)\n}"
     },
     {
       "id": "variants",
@@ -174,7 +174,7 @@
       "description": "Primary, Secondary, Outline, and Danger Soft horizontal button groups.",
       "scene": "example:buttongroup:variants",
       "fn": "ex_buttongroup_variants",
-      "code": "hero.button_group(mut v, \"group\", hero.core.Orientation.Horizontal) { mut v =>\n    hero.button(mut v, \"a\", \"First\", t, hero.Button { variant: hero.core.Variant.Outline, edge: hero.ButtonEdge.First }, .Click)\n    hero.button(mut v, \"b\", \"Second\", t, hero.Button { variant: hero.core.Variant.Outline, edge: hero.ButtonEdge.Last }, .Click)\n}"
+      "code": "poraui.button_group(mut v, \"group\", poraui.core.Orientation.Horizontal) { mut v =>\n    poraui.button(mut v, \"a\", \"First\", t, poraui.Button { variant: poraui.core.Variant.Outline, edge: poraui.ButtonEdge.First }, .Click)\n    poraui.button(mut v, \"b\", \"Second\", t, poraui.Button { variant: poraui.core.Variant.Outline, edge: poraui.ButtonEdge.Last }, .Click)\n}"
     },
     {
       "id": "sizes",
@@ -182,7 +182,7 @@
       "description": "Small, Medium, and Large horizontal button groups.",
       "scene": "example:buttongroup:sizes",
       "fn": "ex_buttongroup_sizes",
-      "code": "hero.button_group(mut v, \"group\", hero.core.Orientation.Horizontal) { mut v =>\n    hero.button(mut v, \"a\", \"Day\", t, hero.Button { variant: hero.core.Variant.Secondary, size: hero.core.Size.Sm, edge: hero.ButtonEdge.First }, .Click)\n    hero.button(mut v, \"b\", \"Week\", t, hero.Button { variant: hero.core.Variant.Secondary, size: hero.core.Size.Sm, edge: hero.ButtonEdge.Last }, .Click)\n}"
+      "code": "poraui.button_group(mut v, \"group\", poraui.core.Orientation.Horizontal) { mut v =>\n    poraui.button(mut v, \"a\", \"Day\", t, poraui.Button { variant: poraui.core.Variant.Secondary, size: poraui.core.Size.Sm, edge: poraui.ButtonEdge.First }, .Click)\n    poraui.button(mut v, \"b\", \"Week\", t, poraui.Button { variant: poraui.core.Variant.Secondary, size: poraui.core.Size.Sm, edge: poraui.ButtonEdge.Last }, .Click)\n}"
     },
     {
       "id": "orientation",
@@ -190,7 +190,7 @@
       "description": "Horizontal alignment group alongside a vertical Zoom In / Zoom Out outline stack.",
       "scene": "example:buttongroup:orientation",
       "fn": "ex_buttongroup_orientation",
-      "code": "hero.button_group(mut v, \"zoom\", hero.core.Orientation.Vertical) { mut v =>\n    hero.button(mut v, \"in\", \"Zoom In\", t, hero.Button { variant: hero.core.Variant.Outline, edge: hero.ButtonEdge.Top }, .Click)\n    hero.button(mut v, \"out\", \"Zoom Out\", t, hero.Button { variant: hero.core.Variant.Outline, edge: hero.ButtonEdge.Bottom }, .Click)\n}"
+      "code": "poraui.button_group(mut v, \"zoom\", poraui.core.Orientation.Vertical) { mut v =>\n    poraui.button(mut v, \"in\", \"Zoom In\", t, poraui.Button { variant: poraui.core.Variant.Outline, edge: poraui.ButtonEdge.Top }, .Click)\n    poraui.button(mut v, \"out\", \"Zoom Out\", t, poraui.Button { variant: poraui.core.Variant.Outline, edge: poraui.ButtonEdge.Bottom }, .Click)\n}"
     },
     {
       "id": "disabled",
@@ -198,7 +198,7 @@
       "description": "Joined primary and outline button groups with interaction disabled.",
       "scene": "example:buttongroup:disabled",
       "fn": "ex_buttongroup_disabled",
-      "code": "hero.button_group(mut v, \"group\", hero.core.Orientation.Horizontal) { mut v =>\n    hero.button(mut v, \"a\", \"Merge\", t, hero.Button { edge: hero.ButtonEdge.First, disabled: true }, .Click)\n    hero.button(mut v, \"b\", \"Options\", t, hero.Button { icon_only: true, icon: .Some(hero.theme.IconName.ChevronDown), edge: hero.ButtonEdge.Last, disabled: true }, .Click)\n}"
+      "code": "poraui.button_group(mut v, \"group\", poraui.core.Orientation.Horizontal) { mut v =>\n    poraui.button(mut v, \"a\", \"Merge\", t, poraui.Button { edge: poraui.ButtonEdge.First, disabled: true }, .Click)\n    poraui.button(mut v, \"b\", \"Options\", t, poraui.Button { icon_only: true, icon: .Some(poraui.theme.IconName.ChevronDown), edge: poraui.ButtonEdge.Last, disabled: true }, .Click)\n}"
     }
   ],
   "chip": [
@@ -208,7 +208,7 @@
       "description": "Primary, Secondary, Tertiary, and Soft chips across all semantic colors.",
       "scene": "example:chip:variants",
       "fn": "ex_chip_variants",
-      "code": "hero.chip(mut v, \"accent\", \"Accent\", t, hero.Chip { color: hero.core.Color.Accent, variant: hero.ChipVariant.Soft })"
+      "code": "poraui.chip(mut v, \"accent\", \"Accent\", t, poraui.Chip { color: poraui.core.Color.Accent, variant: poraui.ChipVariant.Soft })"
     },
     {
       "id": "sizes",
@@ -216,7 +216,7 @@
       "description": "Small, Medium, and Large chip heights and label sizes.",
       "scene": "example:chip:sizes",
       "fn": "ex_chip_sizes",
-      "code": "hero.chip(mut v, \"lg\", \"Large\", t, hero.Chip { color: hero.core.Color.Accent, size: hero.core.Size.Lg })"
+      "code": "poraui.chip(mut v, \"lg\", \"Large\", t, poraui.Chip { color: poraui.core.Color.Accent, size: poraui.core.Size.Lg })"
     },
     {
       "id": "statuses",
@@ -224,7 +224,7 @@
       "description": "Compact status lozenges for Draft, Active, Passed, Paused, and Failed states.",
       "scene": "example:chip:statuses",
       "fn": "ex_chip_statuses",
-      "code": "hero.chip(mut v, \"passed\", \"Passed\", t, hero.Chip { color: hero.core.Color.Success, variant: hero.ChipVariant.Soft })"
+      "code": "poraui.chip(mut v, \"passed\", \"Passed\", t, poraui.Chip { color: poraui.core.Color.Success, variant: poraui.ChipVariant.Soft })"
     },
     {
       "id": "with-icons",
@@ -232,7 +232,7 @@
       "description": "Leading Lucide icons inside status and category chips.",
       "scene": "example:chip:with-icons",
       "fn": "ex_chip_with_icons",
-      "code": "hero.chip(mut v, \"native\", \"Native\", t, hero.Chip { icon: .Some(hero.theme.IconName.Layers), color: hero.core.Color.Success })"
+      "code": "poraui.chip(mut v, \"native\", \"Native\", t, poraui.Chip { icon: .Some(poraui.theme.IconName.Layers), color: poraui.core.Color.Success })"
     }
   ],
   "closebutton": [
@@ -242,7 +242,7 @@
       "description": "Compact 24×24 circular close trigger reporting dismissal clicks.",
       "scene": "example:closebutton:basic",
       "fn": "ex_closebutton_basic",
-      "code": "hero.close_button(mut v, \"close\", \"Dismiss panel\", t, .Click)"
+      "code": "poraui.close_button(mut v, \"close\", \"Dismiss panel\", t, .Click)"
     },
     {
       "id": "in-context",
@@ -250,7 +250,7 @@
       "description": "Dismissible banner header pairing title text with a close button and restore trigger.",
       "scene": "example:closebutton:in-context",
       "fn": "ex_closebutton_in_context",
-      "code": "hero.close_button(mut v, \"close\", \"Dismiss release banner\", t, .Dismiss)"
+      "code": "poraui.close_button(mut v, \"close\", \"Dismiss release banner\", t, .Dismiss)"
     }
   ],
   "disclosure": [
@@ -260,7 +260,7 @@
       "description": "Standalone pill-trigger disclosure with animated viewport height and chevron rotation.",
       "scene": "example:disclosure:basic",
       "fn": "ex_disclosure_basic",
-      "code": "hero.disclosure(mut v, \"d\", \"Show runtime notes\", s.open, t, hero.Disclosure { height: 68.0 }, .Toggle) { mut v =>\n    hero.text(mut v, \"body\", \"Animated content.\", t, hero.Text { width: .Fill, muted: true })\n}"
+      "code": "poraui.disclosure(mut v, \"d\", \"Show runtime notes\", s.open, t, poraui.Disclosure { height: 68.0 }, .Toggle) { mut v =>\n    poraui.text(mut v, \"body\", \"Animated content.\", t, poraui.Text { width: .Fill, muted: true })\n}"
     },
     {
       "id": "plain",
@@ -268,7 +268,7 @@
       "description": "Transparent disclosure trigger opting out of the capsule fill.",
       "scene": "example:disclosure:plain",
       "fn": "ex_disclosure_plain",
-      "code": "hero.disclosure(mut v, \"d\", \"Shipping details\", s.open, t, hero.Disclosure { plain: true }, .Toggle) { mut v =>\n    hero.text(mut v, \"body\", \"Ships in 2–4 business days.\", t, hero.Text { muted: true })\n}"
+      "code": "poraui.disclosure(mut v, \"d\", \"Shipping details\", s.open, t, poraui.Disclosure { plain: true }, .Toggle) { mut v =>\n    poraui.text(mut v, \"body\", \"Ships in 2–4 business days.\", t, poraui.Text { muted: true })\n}"
     },
     {
       "id": "disabled",
@@ -276,7 +276,7 @@
       "description": "Disabled disclosure preventing expansion while preserving its heading label.",
       "scene": "example:disclosure:disabled",
       "fn": "ex_disclosure_disabled",
-      "code": "hero.disclosure(mut v, \"d\", \"Archived section\", false, t, hero.Disclosure { disabled: true }, .Toggle) { mut _v => () }"
+      "code": "poraui.disclosure(mut v, \"d\", \"Archived section\", false, t, poraui.Disclosure { disabled: true }, .Toggle) { mut _v => () }"
     }
   ],
   "disclosuregroup": [
@@ -286,7 +286,7 @@
       "description": "Coordinated single-expansion disclosure group with hairline separators and roving arrow keys.",
       "scene": "example:disclosuregroup:basic",
       "fn": "ex_disclosuregroup_basic",
-      "code": "hero.disclosure_group(mut v, \"group\", s.group_questions.view_of(), s.group_expanded, t, hero.DisclosureGroup {}) { e => .DisclosureGroup(e) }"
+      "code": "poraui.disclosure_group(mut v, \"group\", s.group_questions.view_of(), s.group_expanded, t, poraui.DisclosureGroup {}) { e => .DisclosureGroup(e) }"
     },
     {
       "id": "surface",
@@ -294,7 +294,7 @@
       "description": "Raised surface-card disclosure group with subtle inner row dividers.",
       "scene": "example:disclosuregroup:surface",
       "fn": "ex_disclosuregroup_surface",
-      "code": "hero.disclosure_group(mut v, \"group\", s.group_questions.view_of(), s.group_expanded, t, hero.DisclosureGroup { plain: false }) { e => .DisclosureGroup(e) }"
+      "code": "poraui.disclosure_group(mut v, \"group\", s.group_questions.view_of(), s.group_expanded, t, poraui.DisclosureGroup { plain: false }) { e => .DisclosureGroup(e) }"
     },
     {
       "id": "multiple",
@@ -302,7 +302,7 @@
       "description": "Multi-expansion group allowing independent sections to stay open together.",
       "scene": "example:disclosuregroup:multiple",
       "fn": "ex_disclosuregroup_multiple",
-      "code": "hero.disclosure_group(mut v, \"group\", items.view_of(), expanded, t, hero.DisclosureGroup { allows_multiple_expanded: true }) { e => .DisclosureGroup(e) }"
+      "code": "poraui.disclosure_group(mut v, \"group\", items.view_of(), expanded, t, poraui.DisclosureGroup { allows_multiple_expanded: true }) { e => .DisclosureGroup(e) }"
     }
   ],
   "kbd": [
@@ -312,7 +312,7 @@
       "description": "Arrow and directional boundary keycaps for list and canvas navigation.",
       "scene": "example:kbd:navigation",
       "fn": "ex_kbd_navigation",
-      "code": "hero.kbd(mut v, \"up\", \"↑\", t)\nhero.kbd(mut v, \"home\", \"Home\", t)"
+      "code": "poraui.kbd(mut v, \"up\", \"↑\", t)\nhero.kbd(mut v, \"home\", \"Home\", t)"
     },
     {
       "id": "inline",
@@ -320,7 +320,7 @@
       "description": "Keyboard chords placed inline within instructional sentences.",
       "scene": "example:kbd:inline",
       "fn": "ex_kbd_inline",
-      "code": "hero.text(mut v, \"a\", \"Press\", t, hero.Text {})\nhero.kbd(mut v, \"cmd\", \"⌘\", t)\nhero.kbd(mut v, \"k\", \"K\", t)"
+      "code": "poraui.text(mut v, \"a\", \"Press\", t, poraui.Text {})\nhero.kbd(mut v, \"cmd\", \"⌘\", t)\nhero.kbd(mut v, \"k\", \"K\", t)"
     },
     {
       "id": "shortcuts",
@@ -328,7 +328,7 @@
       "description": "Command list rows pairing action labels with aligned shortcut keycaps.",
       "scene": "example:kbd:shortcuts",
       "fn": "ex_kbd_shortcuts",
-      "code": "hero.kbd(mut v, \"key\", \"⌘ K\", t)"
+      "code": "poraui.kbd(mut v, \"key\", \"⌘ K\", t)"
     },
     {
       "id": "special-keys",
@@ -336,7 +336,7 @@
       "description": "Modifier chords combining Command, Shift, Control, Option, Delete, and Escape.",
       "scene": "example:kbd:special-keys",
       "fn": "ex_kbd_special_keys",
-      "code": "hero.kbd(mut v, \"cmd\", \"⌘ ⇧ P\", t)\nhero.kbd(mut v, \"esc\", \"Esc\", t)"
+      "code": "poraui.kbd(mut v, \"cmd\", \"⌘ ⇧ P\", t)\nhero.kbd(mut v, \"esc\", \"Esc\", t)"
     }
   ],
   "link": [
@@ -346,7 +346,7 @@
       "description": "Default, Accent, Success, and Danger inline links with hover underline indicators.",
       "scene": "example:link:colors",
       "fn": "ex_link_colors",
-      "code": "hero.link(mut v, \"accent\", \"Accent Link\", hero.core.Color.Accent, false, t, .Click)"
+      "code": "poraui.link(mut v, \"accent\", \"Accent Link\", poraui.core.Color.Accent, false, t, .Click)"
     },
     {
       "id": "with-icon",
@@ -354,7 +354,7 @@
       "description": "Inline links paired with trailing external or leading back Lucide icons.",
       "scene": "example:link:with-icon",
       "fn": "ex_link_with_icon",
-      "code": "hero.link(mut v, \"docs\", \"Read documentation\", hero.core.Color.Default, false, t, .Click)\nhero.hero_icon(mut v, \"open\", hero.theme.IconName.ExternalLink, 14.0, t.link, \"\")"
+      "code": "poraui.link(mut v, \"docs\", \"Read documentation\", poraui.core.Color.Default, false, t, .Click)\nhero.pora_icon(mut v, \"open\", poraui.theme.IconName.ExternalLink, 14.0, t.link, \"\")"
     },
     {
       "id": "disabled",
@@ -362,7 +362,7 @@
       "description": "Disabled link contrasted next to an enabled interactive link.",
       "scene": "example:link:disabled",
       "fn": "ex_link_disabled",
-      "code": "hero.link(mut v, \"disabled\", \"Disabled link\", hero.core.Color.Default, true, t, .Click)"
+      "code": "poraui.link(mut v, \"disabled\", \"Disabled link\", poraui.core.Color.Default, true, t, .Click)"
     }
   ],
   "pagination": [
@@ -372,7 +372,7 @@
       "description": "Bounded page navigation across 12 pages with dynamic ellipsis indicators.",
       "scene": "example:pagination:basic",
       "fn": "ex_pagination_basic",
-      "code": "hero.pagination(mut v, \"pagination\", s.page, 12, t) { page => .Page(page) }"
+      "code": "poraui.pagination(mut v, \"pagination\", s.page, 12, t) { page => .Page(page) }"
     },
     {
       "id": "with-summary",
@@ -380,7 +380,7 @@
       "description": "Item range summary line synchronized above interactive pagination controls.",
       "scene": "example:pagination:with-summary",
       "fn": "ex_pagination_with_summary",
-      "code": "hero.pagination(mut v, \"pagination\", s.page, 12, t) { page => .Page(page) }"
+      "code": "poraui.pagination(mut v, \"pagination\", s.page, 12, t) { page => .Page(page) }"
     },
     {
       "id": "compact",
@@ -388,7 +388,7 @@
       "description": "Short 3-page navigation without ellipses highlighting disabled boundary arrows.",
       "scene": "example:pagination:compact",
       "fn": "ex_pagination_compact",
-      "code": "hero.pagination(mut v, \"pagination\", s.page, 3, t) { page => .Page(page) }"
+      "code": "poraui.pagination(mut v, \"pagination\", s.page, 3, t) { page => .Page(page) }"
     }
   ],
   "tabs": [
@@ -398,7 +398,7 @@
       "description": "Segmented horizontal tabs with a spring-animated active pill indicator.",
       "scene": "example:tabs:basic",
       "fn": "ex_tabs_basic",
-      "code": "hero.tabs(mut v, \"tabs\", items, s.tab, t, hero.Tabs { item_width: 112.0 }) { nav => .Tab(nav) }"
+      "code": "poraui.tabs(mut v, \"tabs\", items, s.tab, t, poraui.Tabs { item_width: 112.0 }) { nav => .Tab(nav) }"
     },
     {
       "id": "secondary",
@@ -406,7 +406,7 @@
       "description": "Underline tabs placing an accent indicator directly along the baseline.",
       "scene": "example:tabs:secondary",
       "fn": "ex_tabs_secondary",
-      "code": "hero.tabs(mut v, \"tabs\", items, s.tab, t, hero.Tabs { secondary: true, item_width: 112.0 }) { nav => .Tab(nav) }"
+      "code": "poraui.tabs(mut v, \"tabs\", items, s.tab, t, poraui.Tabs { secondary: true, item_width: 112.0 }) { nav => .Tab(nav) }"
     },
     {
       "id": "vertical",
@@ -414,7 +414,7 @@
       "description": "Vertical segmented and secondary underline tab rails paired with panel copy.",
       "scene": "example:tabs:vertical",
       "fn": "ex_tabs_vertical",
-      "code": "hero.tabs(mut v, \"vtabs\", items, s.vertical, t, hero.Tabs { orientation: hero.core.Orientation.Vertical }) { nav => .Tab(nav) }"
+      "code": "poraui.tabs(mut v, \"vtabs\", items, s.vertical, t, poraui.Tabs { orientation: poraui.core.Orientation.Vertical }) { nav => .Tab(nav) }"
     },
     {
       "id": "sizes",
@@ -422,7 +422,7 @@
       "description": "Small, Medium, and Large horizontal segmented tab bars.",
       "scene": "example:tabs:sizes",
       "fn": "ex_tabs_sizes",
-      "code": "hero.tabs(mut v, \"tabs\", items, s.tab, t, hero.Tabs { size: hero.core.Size.Sm }) { nav => .Tab(nav) }"
+      "code": "poraui.tabs(mut v, \"tabs\", items, s.tab, t, poraui.Tabs { size: poraui.core.Size.Sm }) { nav => .Tab(nav) }"
     },
     {
       "id": "disabled",
@@ -430,7 +430,7 @@
       "description": "Tab strip with one disabled entry automatically skipped by keyboard arrow navigation.",
       "scene": "example:tabs:disabled",
       "fn": "ex_tabs_disabled",
-      "code": "hero.tabs(mut v, \"tabs\", [hero.Item { key: \"billing\", label: \"Billing\", disabled: true }], s.tab, t, hero.Tabs {}) { nav => .Tab(nav) }"
+      "code": "poraui.tabs(mut v, \"tabs\", [poraui.Item { key: \"billing\", label: \"Billing\", disabled: true }], s.tab, t, poraui.Tabs {}) { nav => .Tab(nav) }"
     }
   ],
   "taggroup": [
@@ -440,7 +440,7 @@
       "description": "Single-select category tags with Lucide icons and live selected count.",
       "scene": "example:taggroup:basic",
       "fn": "ex_taggroup_basic",
-      "code": "hero.tag_group(mut v, \"tags\", s.tags.view_of(), s.tagged, t) { i => .Tag(i) }"
+      "code": "poraui.tag_group(mut v, \"tags\", s.tags.view_of(), s.tagged, t) { i => .Tag(i) }"
     },
     {
       "id": "selection",
@@ -448,7 +448,7 @@
       "description": "Topic filter tags supporting independent multi-item selection.",
       "scene": "example:taggroup:selection",
       "fn": "ex_taggroup_selection",
-      "code": "hero.tag_group(mut v, \"tags\", items, selected, t) { i => .Toggle(i) }"
+      "code": "poraui.tag_group(mut v, \"tags\", items, selected, t) { i => .Toggle(i) }"
     },
     {
       "id": "disabled",
@@ -456,7 +456,7 @@
       "description": "Tag row mixing interactive and disabled tag entries.",
       "scene": "example:taggroup:disabled",
       "fn": "ex_taggroup_disabled",
-      "code": "hero.tag_group(mut v, \"tags\", [hero.Item { key: \"travel\", label: \"Travel\", disabled: true }], s.tagged, t) { i => .Tag(i) }"
+      "code": "poraui.tag_group(mut v, \"tags\", [poraui.Item { key: \"travel\", label: \"Travel\", disabled: true }], s.tagged, t) { i => .Tag(i) }"
     }
   ],
   "togglebutton": [
@@ -466,7 +466,7 @@
       "description": "Formatting toggle buttons exposing native pressed/released selection semantics.",
       "scene": "example:togglebutton:basic",
       "fn": "ex_togglebutton_basic",
-      "code": "hero.toggle_button(mut v, \"bold\", \"Bold\", s.bold, t, hero.Button { icon: .Some(hero.theme.IconName.Bold) }, .Toggle)"
+      "code": "poraui.toggle_button(mut v, \"bold\", \"Bold\", s.bold, t, poraui.Button { icon: .Some(poraui.theme.IconName.Bold) }, .Toggle)"
     },
     {
       "id": "sizes",
@@ -474,7 +474,7 @@
       "description": "Small, Medium, and Large toggle button control heights.",
       "scene": "example:togglebutton:sizes",
       "fn": "ex_togglebutton_sizes",
-      "code": "hero.toggle_button(mut v, \"lg\", \"Large\", s.on, t, hero.Button { size: hero.core.Size.Lg, icon: .Some(hero.theme.IconName.Star) }, .Toggle)"
+      "code": "poraui.toggle_button(mut v, \"lg\", \"Large\", s.on, t, poraui.Button { size: poraui.core.Size.Lg, icon: .Some(poraui.theme.IconName.Star) }, .Toggle)"
     },
     {
       "id": "icon-only",
@@ -482,7 +482,7 @@
       "description": "Compact square icon-only toggle buttons with accessible names.",
       "scene": "example:togglebutton:icon-only",
       "fn": "ex_togglebutton_icon_only",
-      "code": "hero.toggle_button(mut v, \"like\", \"Like\", s.liked, t, hero.Button { icon: .Some(hero.theme.IconName.Heart), icon_only: true }, .Toggle)"
+      "code": "poraui.toggle_button(mut v, \"like\", \"Like\", s.liked, t, poraui.Button { icon: .Some(poraui.theme.IconName.Heart), icon_only: true }, .Toggle)"
     },
     {
       "id": "disabled",
@@ -490,7 +490,7 @@
       "description": "Disabled toggle buttons shown in both released and selected states.",
       "scene": "example:togglebutton:disabled",
       "fn": "ex_togglebutton_disabled",
-      "code": "hero.toggle_button(mut v, \"on\", \"Selected\", true, t, hero.Button { disabled: true, icon: .Some(hero.theme.IconName.Check) }, .Toggle)"
+      "code": "poraui.toggle_button(mut v, \"on\", \"Selected\", true, t, poraui.Button { disabled: true, icon: .Some(poraui.theme.IconName.Check) }, .Toggle)"
     }
   ],
   "togglebuttongroup": [
@@ -500,7 +500,7 @@
       "description": "Attached multi-select toggle group with seamless resting surface and smart dividers.",
       "scene": "example:togglebuttongroup:basic",
       "fn": "ex_togglebuttongroup_basic",
-      "code": "hero.toggle_button_group(mut v, \"format\", s.toggle_items.view_of(), s.toggled, t, hero.ToggleButtonGroup {}) { e => .ToggleGroup(e) }"
+      "code": "poraui.toggle_button_group(mut v, \"format\", s.toggle_items.view_of(), s.toggled, t, poraui.ToggleButtonGroup {}) { e => .ToggleGroup(e) }"
     },
     {
       "id": "detached",
@@ -508,7 +508,7 @@
       "description": "Separated icon-only toggle pills rendered with gaps and full corner radii.",
       "scene": "example:togglebuttongroup:detached",
       "fn": "ex_togglebuttongroup_detached",
-      "code": "hero.toggle_button_group(mut v, \"icons\", s.toggle_items.view_of(), s.toggled, t, hero.ToggleButtonGroup { detached: true, icon_only: true }) { e => .ToggleGroup(e) }"
+      "code": "poraui.toggle_button_group(mut v, \"icons\", s.toggle_items.view_of(), s.toggled, t, poraui.ToggleButtonGroup { detached: true, icon_only: true }) { e => .ToggleGroup(e) }"
     },
     {
       "id": "orientation",
@@ -516,7 +516,7 @@
       "description": "Horizontal and vertical attached toggle button groups with roving arrow focus.",
       "scene": "example:togglebuttongroup:orientation",
       "fn": "ex_togglebuttongroup_orientation",
-      "code": "hero.toggle_button_group(mut v, \"v\", s.toggle_items.view_of(), s.toggled, t, hero.ToggleButtonGroup { orientation: hero.core.Orientation.Vertical }) { e => .ToggleGroup(e) }"
+      "code": "poraui.toggle_button_group(mut v, \"v\", s.toggle_items.view_of(), s.toggled, t, poraui.ToggleButtonGroup { orientation: poraui.core.Orientation.Vertical }) { e => .ToggleGroup(e) }"
     },
     {
       "id": "selection-mode",
@@ -524,7 +524,7 @@
       "description": "Single required alignment selection ensuring one option always remains active.",
       "scene": "example:togglebuttongroup:selection-mode",
       "fn": "ex_togglebuttongroup_selection_mode",
-      "code": "hero.toggle_button_group(mut v, \"align\", items, selected, t, hero.ToggleButtonGroup { selection_mode: hero.core.SelectionMode.Single, required: true }) { e => .ToggleGroup(e) }"
+      "code": "poraui.toggle_button_group(mut v, \"align\", items, selected, t, poraui.ToggleButtonGroup { selection_mode: poraui.core.SelectionMode.Single, required: true }) { e => .ToggleGroup(e) }"
     },
     {
       "id": "full-width",
@@ -532,7 +532,7 @@
       "description": "Full-width toggle groups comparing enabled and disabled surfaces.",
       "scene": "example:togglebuttongroup:full-width",
       "fn": "ex_togglebuttongroup_full_width",
-      "code": "hero.toggle_button_group(mut v, \"full\", s.toggle_items.view_of(), s.toggled, t, hero.ToggleButtonGroup { full_width: true }) { e => .ToggleGroup(e) }"
+      "code": "poraui.toggle_button_group(mut v, \"full\", s.toggle_items.view_of(), s.toggled, t, poraui.ToggleButtonGroup { full_width: true }) { e => .ToggleGroup(e) }"
     }
   ],
   "toolbar": [
@@ -542,7 +542,7 @@
       "description": "Formatting toggle group, vertical separator, and clipboard actions inside a toolbar.",
       "scene": "example:toolbar:basic",
       "fn": "ex_toolbar_basic",
-      "code": "hero.toolbar(mut v, \"toolbar\", \"Formatting and clipboard\", t) { mut v =>\n    hero.toggle_button_group(mut v, \"format\", s.toggle_items.view_of(), s.toggled, t, hero.ToggleButtonGroup { icon_only: true, size: hero.core.Size.Sm }) { e => .ToggleGroup(e) }\n}"
+      "code": "poraui.toolbar(mut v, \"toolbar\", \"Formatting and clipboard\", t) { mut v =>\n    poraui.toggle_button_group(mut v, \"format\", s.toggle_items.view_of(), s.toggled, t, poraui.ToggleButtonGroup { icon_only: true, size: poraui.core.Size.Sm }) { e => .ToggleGroup(e) }\n}"
     },
     {
       "id": "with-button-group",
@@ -550,7 +550,7 @@
       "description": "Editor toolbar combining an alignment button group, vertical separator, and Save button.",
       "scene": "example:toolbar:with-button-group",
       "fn": "ex_toolbar_with_button_group",
-      "code": "hero.toolbar(mut v, \"toolbar\", \"Editor actions\", t) { mut v =>\n    hero.button_group(mut v, \"align\", hero.core.Orientation.Horizontal) { mut v =>\n        hero.button(mut v, \"left\", \"Left\", t, hero.Button { size: hero.core.Size.Sm, edge: hero.ButtonEdge.First }, .Click)\n    }\n}"
+      "code": "poraui.toolbar(mut v, \"toolbar\", \"Editor actions\", t) { mut v =>\n    poraui.button_group(mut v, \"align\", poraui.core.Orientation.Horizontal) { mut v =>\n        poraui.button(mut v, \"left\", \"Left\", t, poraui.Button { size: poraui.core.Size.Sm, edge: poraui.ButtonEdge.First }, .Click)\n    }\n}"
     },
     {
       "id": "disabled",
@@ -558,7 +558,7 @@
       "description": "Formatting toolbar with all nested toggle and clipboard controls disabled.",
       "scene": "example:toolbar:disabled",
       "fn": "ex_toolbar_disabled",
-      "code": "hero.toolbar(mut v, \"toolbar\", \"Disabled toolbar\", t) { mut v =>\n    hero.toggle_button_group(mut v, \"format\", s.toggle_items.view_of(), s.toggled, t, hero.ToggleButtonGroup { icon_only: true, disabled: true }) { e => .ToggleGroup(e) }\n}"
+      "code": "poraui.toolbar(mut v, \"toolbar\", \"Disabled toolbar\", t) { mut v =>\n    poraui.toggle_button_group(mut v, \"format\", s.toggle_items.view_of(), s.toggled, t, poraui.ToggleButtonGroup { icon_only: true, disabled: true }) { e => .ToggleGroup(e) }\n}"
     }
   ]
 }

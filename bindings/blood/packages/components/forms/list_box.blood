@@ -1,5 +1,5 @@
 /// Constant-height projection shared by list boxes, tables and searchable pickers.
-namespace hero
+namespace poraui
 
 /// Virtual list geometry and interaction options.
 @derive(Copy)
@@ -41,14 +41,14 @@ priv struct RowStyles {
     selected: ui.StyleId
 }
 
-priv fn item_corner_radius(t: hero.theme.Theme, surface: bool, is_table: bool) -> f32 {
+priv fn item_corner_radius(t: poraui.theme.Theme, surface: bool, is_table: bool) -> f32 {
     if is_table { return std.f32.max(0.0, t.capped(t.radius * 2.0) - 4.0) }
     if surface { return std.f32.max(0.0, t.capped(t.radius * 2.5) - 6.0) }
-    // Concentric with HeroUI 3.2.9 overlay popovers (24pt outer - 8pt pad = 16pt item).
+    // Concentric with PoraUI overlay popovers (24pt outer - 8pt pad = 16pt item).
     std.f32.max(0.0, t.capped(t.radius * 3.0) - 8.0)
 }
 
-priv fn row_styles<Msg>(mut v: ui.View<Msg>, t: hero.theme.Theme, surface: bool, is_table: bool) -> RowStyles {
+priv fn row_styles<Msg>(mut v: ui.View<Msg>, t: poraui.theme.Theme, surface: bool, is_table: bool) -> RowStyles {
     let ground = if surface || is_table { t.surface } else { t.overlay }
     let r = item_corner_radius(t, surface, is_table)
     let base = ui.Style {
@@ -70,7 +70,7 @@ priv fn row_styles<Msg>(mut v: ui.View<Msg>, t: hero.theme.Theme, surface: bool,
         title: v.style(cap_label_style(t.foreground, t.font_sm, ui.FACE_MEDIUM))
         danger_title: v.style(cap_label_style(t.soft_foreground(.Danger), t.font_sm, ui.FACE_MEDIUM))
         detail: v.style(label_style(t.muted, t.font_xs, ui.FACE_REGULAR))
-        selected_detail: v.style(label_style(if t.is_dark() { t.muted } else { hero.core.mix_oklab(t.muted, t.foreground, 0.35) }, t.font_xs, ui.FACE_REGULAR))
+        selected_detail: v.style(label_style(if t.is_dark() { t.muted } else { poraui.core.mix_oklab(t.muted, t.foreground, 0.35) }, t.font_xs, ui.FACE_REGULAR))
         hint: v.style(label_style(t.muted, t.font_xs, ui.FACE_MEDIUM))
         selected: v.style(cap_label_style(t.soft_foreground(.Accent), t.font_sm, ui.FACE_MEDIUM))
     }
@@ -140,8 +140,8 @@ priv fn navigate(c: Collection, p: Projection, parent: ui.Id, from: u64, key: ui
 // Points a row needs before its second line can wrap instead of being shortened.
 priv const WRAPPED_ROW: f32 = 60.0
 
-priv fn row_content<Msg>(mut v: ui.View<Msg>, item: Item, styles: RowStyles, t: hero.theme.Theme, picked: bool, marks: bool, stride: f32) {
-    if item.icon is .Some(icon) { hero_icon(mut v, "icon", icon, 16.0, if item.danger { t.danger } else { t.muted }, "") }
+priv fn row_content<Msg>(mut v: ui.View<Msg>, item: Item, styles: RowStyles, t: poraui.theme.Theme, picked: bool, marks: bool, stride: f32) {
+    if item.icon is .Some(icon) { pora_icon(mut v, "icon", icon, 16.0, if item.danger { t.danger } else { t.muted }, "") }
     v.col("body", ui.Box { gap: 2.0 }) { mut v =>
         let title_style = if item.danger { styles.danger_title } else if picked { styles.selected } else { styles.title }
         v.text_box("label", item.label, .Fill, .Hug, title_style)
@@ -150,11 +150,11 @@ priv fn row_content<Msg>(mut v: ui.View<Msg>, item: Item, styles: RowStyles, t: 
         if !item.detail.is_empty() { v.text_box("detail", item.detail, .Fill, tall, if picked && !item.danger { styles.selected_detail } else { styles.detail }) }
     }
     if !item.hint.is_empty() { v.text("hint", item.hint, styles.hint) }
-    if picked && marks { hero_icon(mut v, "tick", .Check, 16.0, if item.danger { t.danger } else { t.accent }, "") }
+    if picked && marks { pora_icon(mut v, "tick", .Check, 16.0, if item.danger { t.danger } else { t.accent }, "") }
 }
 
 priv fn row_window<Msg>(
-    mut v: ui.View<Msg>, c: Collection, t: hero.theme.Theme, spec: ListBox, p: Projection, columns: [TableColumn], send: (ListEvent) -> Msg
+    mut v: ui.View<Msg>, c: Collection, t: poraui.theme.Theme, spec: ListBox, p: Projection, columns: [TableColumn], send: (ListEvent) -> Msg
 ) {
     let is_table = columns.len() > 0
     let styles = row_styles(mut v, t, spec.surface, is_table)
@@ -204,7 +204,7 @@ priv fn row_window<Msg>(
             let layout = ui.Box { style, ..line }
             let focused = !disabled && c.focus_row == .Some(source)
             if !is_table {
-                // Keep constant-height stride for virtualization while giving items HeroUI's 4pt gap (2pt top + 2pt bottom).
+                // Keep constant-height stride for virtualization while giving items PoraUI's 4pt gap (2pt top + 2pt bottom).
                 v.stack_ix(source, ui.Box { h: .Fixed(p.stride), pad: row_gap }) { mut v =>
                     v.row("line", layout) { mut v =>
                         row_content(mut v, row, styles, t, picked, spec.checkmarks, p.stride)
@@ -261,7 +261,7 @@ priv struct ListStamp {
     cursor: Option<u64>
     ring: Option<u64>
     offset: f32
-    mode: hero.core.SelectionMode
+    mode: poraui.core.SelectionMode
     height: f32
     stride: f32
     disabled: bool
@@ -272,7 +272,7 @@ priv struct ListStamp {
 }
 
 priv fn collection_view<Msg: std.Clone>(
-    mut v: ui.View<Msg>, key: str, c: Collection, t: hero.theme.Theme, spec: ListBox, columns: [TableColumn], send: (ListEvent) -> Msg
+    mut v: ui.View<Msg>, key: str, c: Collection, t: poraui.theme.Theme, spec: ListBox, columns: [TableColumn], send: (ListEvent) -> Msg
 ) {
     let raw_p = project(c, spec)
     let smooth_active = t.scroll_behavior == .Smooth && c.smooth_scroll && continuous(v)
@@ -293,6 +293,6 @@ priv fn collection_view<Msg: std.Clone>(
 }
 
 /// Render a virtualized, selectable list. Route events to Collection.apply.
-pub fn list_box<Msg: std.Clone>(mut v: ui.View<Msg>, key: str, c: Collection, t: hero.theme.Theme, spec: ListBox, send: (ListEvent) -> Msg) {
+pub fn list_box<Msg: std.Clone>(mut v: ui.View<Msg>, key: str, c: Collection, t: poraui.theme.Theme, spec: ListBox, send: (ListEvent) -> Msg) {
     collection_view(mut v, key, c, t, spec, [], send)
 }

@@ -5,7 +5,7 @@ namespace gallery
 // own color, a partial hex draft or the selected color in an open editor.
 priv fn seed_color(mut s: Model) {
     let swatch = if s.theme.preset == .Default && s.document.accent.is_none() { start_color() }
-        else { hero.core.PickerColor.from_linear(s.theme.accent) }
+        else { poraui.core.PickerColor.from_linear(s.theme.accent) }
     s.palette[0] = swatch
     if !s.color_edited && s.color.draft.is_none() { s.color.value = swatch }
 }
@@ -25,11 +25,11 @@ priv fn activate_scene(mut s: Model, name: str) {
 
 priv fn open_panel(mut s: Model, panel: Popup, trigger: ui.Id, mut cmds: ui.Cmds<Msg>) {
     s.popup = panel
-    if panel != .Hover { s.hover_card = hero.HoverCardState.new() }
+    if panel != .Hover { s.hover_card = poraui.HoverCardState.new() }
     if panel == .Modal { s.modal_name = s.workspace_name.clone() }
     let root = ui.key("root")
     if panel == .Palette {
-        let first = hero.command_query_id(root.child("commands"))
+        let first = poraui.command_query_id(root.child("commands"))
         s.command.overlay.show(trigger, first, mut cmds)
         return
     }
@@ -55,7 +55,7 @@ priv fn close_panel(mut s: Model, mut cmds: ui.Cmds<Msg>) {
         s.layer.dismiss(mut cmds)
     }
     if s.hover_card.pinned && s.hover_card.overlay.open { s.hover_card.overlay.dismiss(mut cmds) }
-    s.hover_card = hero.HoverCardState.new()
+    s.hover_card = poraui.HoverCardState.new()
     if s.command.overlay.open { let _ = s.command.apply(.Close, mut cmds) }
     if s.menu.overlay.open { let _ = s.menu.apply(.Close, mut cmds) }
     s.popup = .None
@@ -73,8 +73,8 @@ priv fn flip_theme(mut s: Model) {
     seed_color(mut s)
 }
 
-priv fn set_accent(mut s: Model, preset: hero.theme.Preset) {
-    s.document = hero.theme.ThemeDocument { appearance: s.theme.appearance, preset, vibrant: s.document.vibrant }
+priv fn set_accent(mut s: Model, preset: poraui.theme.Preset) {
+    s.document = poraui.theme.ThemeDocument { appearance: s.theme.appearance, preset, vibrant: s.document.vibrant }
     s.theme = s.document.resolve()
     seed_color(mut s)
 }
@@ -103,7 +103,7 @@ priv fn update(mut s: Model, msg: Msg, mut cmds: ui.Cmds<Msg>) {
         }
         .InspectIcon(icon) => {
             s.icons.active = .Some(icon)
-            s.icons.source = "hero.theme.IconName.${icon.symbol()}"
+            s.icons.source = "poraui.theme.IconName.${icon.symbol()}"
         }
         .ModalName(value) => { if s.popup == .Modal { s.modal_name = value.clone() } }
         .Press { index, event } => {
@@ -135,7 +135,7 @@ priv fn update(mut s: Model, msg: Msg, mut cmds: ui.Cmds<Msg>) {
         .Hover { panel, intent } => match intent {
             .Enter(rect) => {
                 if s.popup == .None || (s.popup == .Hover && !s.hover_card.pinned) || s.popup == .Tooltip {
-                    if panel != .Hover { s.hover_card = hero.HoverCardState.new() }
+                    if panel != .Hover { s.hover_card = poraui.HoverCardState.new() }
                     s.hover_rect = .Some(rect)
                     s.popup = panel
                 }
@@ -182,15 +182,15 @@ priv fn update(mut s: Model, msg: Msg, mut cmds: ui.Cmds<Msg>) {
         .Switch(i) => { if !s.disabled && i < s.switches.len() { let _ = s.switched.activate(s.switches[i].key, .Multiple, .Toggle, false) } }
         .Expand(i) => { if i < s.questions.len() { let _ = s.expanded.activate(s.questions[i].key, .Single, .Toggle, false) } }
         .Accordion(event) => {
-            let spec = hero.DisclosureGroup { allows_multiple_expanded: false, disabled: s.disabled }
+            let spec = poraui.DisclosureGroup { allows_multiple_expanded: false, disabled: s.disabled }
             let _ = spec.apply(s.questions.view_of(), mut s.expanded, event, mut cmds)
         }
         .DisclosureGroup(event) => {
-            let spec = hero.DisclosureGroup { allows_multiple_expanded: false, disabled: s.disabled }
+            let spec = poraui.DisclosureGroup { allows_multiple_expanded: false, disabled: s.disabled }
             let _ = spec.apply(s.group_questions.view_of(), mut s.group_expanded, event, mut cmds)
         }
         .ToggleGroup(event) => {
-            let spec = hero.ToggleButtonGroup { selection_mode: .Multiple, disabled: s.disabled }
+            let spec = poraui.ToggleButtonGroup { selection_mode: .Multiple, disabled: s.disabled }
             let _ = spec.apply(s.toggle_items.view_of(), mut s.toggled, event, mut cmds)
         }
         .Value(value) => s.volume = std.f32.clamp(value, 0.0, 100.0)
@@ -222,21 +222,21 @@ priv fn update(mut s: Model, msg: Msg, mut cmds: ui.Cmds<Msg>) {
             if previous != s.color.value { s.color_edited = true }
         }
         .SelectDate(event) => {
-            if hero.calendar_change(mut s.nav, event, mut cmds) is .Some(day) { s.selected_day = .Some(day) }
+            if poraui.calendar_change(mut s.nav, event, mut cmds) is .Some(day) { s.selected_day = .Some(day) }
             s.years.focused = s.nav.focused.date().year
             s.year_grid.focused = s.nav.focused.date().year
         }
         .SelectRange(event) => {
-            if hero.calendar_change(mut s.nav, event, mut cmds) is .Some(day) { let _ = s.range.pick(day) }
+            if poraui.calendar_change(mut s.nav, event, mut cmds) is .Some(day) { let _ = s.range.pick(day) }
         }
         .YearPicker(event) => {
-            if hero.year_picker_change(mut s.years, event, mut cmds) is .Some(year) {
+            if poraui.year_picker_change(mut s.years, event, mut cmds) is .Some(year) {
                 let _ = s.nav.set_year(year)
                 s.year_grid.focused = year
             }
         }
         .YearGrid(event) => {
-            if hero.year_picker_change(mut s.year_grid, event, mut cmds) is .Some(year) {
+            if poraui.year_picker_change(mut s.year_grid, event, mut cmds) is .Some(year) {
                 let _ = s.nav.set_year(year)
                 s.years.focused = year
             }
@@ -244,8 +244,8 @@ priv fn update(mut s: Model, msg: Msg, mut cmds: ui.Cmds<Msg>) {
         }
         .Date(event) => s.date.apply(event, mut cmds)
         .DateRange(event) => s.dates.apply(event, mut cmds)
-        .Segment(event) => hero.edit_date(mut s.date.start, event, mut cmds)
-        .Clock(event) => hero.edit_time(mut s.time, event, mut cmds)
+        .Segment(event) => poraui.edit_date(mut s.date.start, event, mut cmds)
+        .Clock(event) => poraui.edit_time(mut s.time, event, mut cmds)
         .SaveAddress => {
             s.saved_street = s.street.clone()
             s.saved_city = s.city.clone()
@@ -256,7 +256,7 @@ priv fn update(mut s: Model, msg: Msg, mut cmds: ui.Cmds<Msg>) {
             s.city = s.saved_city.clone()
         }
         .Submit => {
-            s.errors = hero.core.ValidationErrors.new()
+            s.errors = poraui.core.ValidationErrors.new()
             if s.name.trim().is_empty() { s.errors.set("name", "Enter your name.") }
             if !s.email.contains("@") || s.email.starts_with("@") || s.email.ends_with("@") { s.errors.set("email", "Enter a valid email address.") }
             s.submitted = s.errors.is_empty()
@@ -265,7 +265,7 @@ priv fn update(mut s: Model, msg: Msg, mut cmds: ui.Cmds<Msg>) {
             s.name.clear()
             s.email.clear()
             s.submitted = false
-            s.errors = hero.core.ValidationErrors.new()
+            s.errors = poraui.core.ValidationErrors.new()
         }
         .Chart(event) => chart_message(mut s.charts, event)
         .App(event) => update_app(mut s, event, mut cmds)

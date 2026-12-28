@@ -1,6 +1,6 @@
 // Generated from assets/inter/inter-latin.woff2 by scripts/inter_metrics.py.
 // Measured in Playwright Chromium Canvas 2D at 13.0pt.
-namespace hero.core
+namespace poraui.core
 
 priv const INTER_ADV_REGULAR: [f32; 95] = [
     3.6563, 3.7388, 6.0557, 8.2329, 8.3408, 12.7651, 8.3726, 3.8975, 4.7417, 4.7417,

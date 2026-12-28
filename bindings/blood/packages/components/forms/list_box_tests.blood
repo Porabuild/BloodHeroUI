@@ -1,8 +1,8 @@
-namespace hero
+namespace poraui
 
 priv struct RowHeightTest {
     data: Collection
-    theme: hero.theme.Theme
+    theme: poraui.theme.Theme
     height: f32
 }
 
@@ -15,7 +15,7 @@ impl ui.App<ListEvent> for RowHeightTest {
 
 priv struct ListTest {
     data: Collection
-    theme: hero.theme.Theme
+    theme: poraui.theme.Theme
     table: bool = false
     columns: Vec<TableColumn>
     cache: Option<u64> = .None
@@ -39,31 +39,31 @@ priv fn list_model(n: u64) -> ListTest {
         rows.push(Item { key: "key-$i", label: "Item $i", detail: if i == 42 { "Réservé" } else { "" }, cells: ["Team $i"], disabled: i == 1 })
     }
     ListTest {
-        data: Collection.new(move rows, .Single), theme: hero.theme.Theme.dark()
+        data: Collection.new(move rows, .Single), theme: poraui.theme.Theme.dark()
         columns: [TableColumn { title: "Name" }, TableColumn { title: "Group" }]
     }
 }
 
 @budget(max_heap_allocs: 0)
-priv fn redraw_list(mut h: hero.scene.Harness<ListTest, ListEvent>) { h.redraw() }
+priv fn redraw_list(mut h: poraui.scene.Harness<ListTest, ListEvent>) { h.redraw() }
 
 test "virtualized list roves past disabled rows, reveals endpoints and activates by keyboard" {
-    let h = hero.scene.Harness.open<ListTest, ListEvent>(list_model(1000), 360.0, 280.0, true)
+    let h = poraui.scene.Harness.open<ListTest, ListEvent>(list_model(1000), 360.0, 280.0, true)
     h.redraw()
     assert h.scene.node_count() < 60
     assert h.find("list/rows/#0").is_some()
     assert h.find("list/rows/#999").is_none()
     h.key(.Tab)
-    assert h.scene.focused() == hero.scene.id("list/rows/#0")
+    assert h.scene.focused() == poraui.scene.id("list/rows/#0")
     h.key(.Down)
     let _ = h.frame(16666667)
     assert h.model.data.active() == .Some(2)
-    assert h.scene.focused() == hero.scene.id("list/rows/#2")
+    assert h.scene.focused() == poraui.scene.id("list/rows/#2")
     assert h.model.data.selected.contains("key-2")
     h.key(.End)
     let _ = h.frame(16666667)
     assert h.find("list/rows/#999").is_some()
-    assert h.scene.focused() == hero.scene.id("list/rows/#999")
+    assert h.scene.focused() == poraui.scene.id("list/rows/#999")
     assert h.model.data.selected.contains("key-999")
     h.key(.Enter)
     let _ = h.frame(16666667)
@@ -72,7 +72,7 @@ test "virtualized list roves past disabled rows, reveals endpoints and activates
 }
 
 test "virtualized list wheel and filtered selection survive projection changes" {
-    let h = hero.scene.Harness.open<ListTest, ListEvent>(list_model(1000), 360.0, 280.0, true)
+    let h = poraui.scene.Harness.open<ListTest, ListEvent>(list_model(1000), 360.0, 280.0, true)
     h.redraw()
     h.input(.Wheel { x: 40.0, y: 30.0, dy: 400.0 })
     let _ = h.frame(16666667)
@@ -94,7 +94,7 @@ test "virtualized list wheel and filtered selection survive projection changes" 
 }
 
 test "table and list steady frames stay allocation free with and without revision caching" {
-    let h = hero.scene.Harness.open<ListTest, ListEvent>(list_model(1000), 360.0, 280.0, true)
+    let h = poraui.scene.Harness.open<ListTest, ListEvent>(list_model(1000), 360.0, 280.0, true)
     for i in 0..4 {
         h.model.table = i >= 2
         h.model.cache = if i % 2 == 0 { .None } else { .Some(i) }
@@ -113,13 +113,13 @@ test "table and list steady frames stay allocation free with and without revisio
 }
 
 test "danger items keep destructive styling after selection" {
-    let t = hero.theme.Theme.light()
+    let t = poraui.theme.Theme.light()
     let rows: Vec<Item> = [
         Item { key: "edit", label: "Edit" }
         Item { key: "delete", label: "Delete", danger: true, icon: .Some(.Trash2) }
     ]
     let model = ListTest { data: Collection.new(move rows, .Single), theme: t.clone(), columns: [] }
-    let h = hero.scene.Harness.open<ListTest, ListEvent>(move model, 320.0, 200.0, false)
+    let h = poraui.scene.Harness.open<ListTest, ListEvent>(move model, 320.0, 200.0, false)
     h.redraw()
     assert h.find("list/rows/#1").is_some()
     assert h.click("list/rows/#1")
@@ -128,17 +128,17 @@ test "danger items keep destructive styling after selection" {
     assert h.model.data.selected.contains("delete")
     let row_path = if h.find("list/rows/#1/line").is_some() { "list/rows/#1/line" } else { "list/rows/#1" }
     let label_path = if h.find("list/rows/#1/line/body/label").is_some() { "list/rows/#1/line/body/label" } else { "list/rows/#1/body/label" }
-    if h.scene.slab.shown.find(hero.scene.id(row_path)) is .Some(i) {
+    if h.scene.slab.shown.find(poraui.scene.id(row_path)) is .Some(i) {
         assert h.scene.slab.shown.style[i].bg == .Some(ink(for_blend(t.soft(.Danger, false), t.surface)))
     } else { assert false }
-    if h.scene.slab.shown.find(hero.scene.id(label_path)) is .Some(i) {
+    if h.scene.slab.shown.find(poraui.scene.id(label_path)) is .Some(i) {
         assert h.scene.slab.shown.style[i].color == .Some(ink(t.soft_foreground(.Danger)))
     } else { assert false }
 }
 
 priv struct FixedTableTest {
     data: Collection
-    theme: hero.theme.Theme
+    theme: poraui.theme.Theme
     columns: Vec<TableColumn>
 }
 
@@ -152,7 +152,7 @@ impl ui.App<ListEvent> for FixedTableTest {
 }
 
 test "table header headings align with body cells for fill and fixed columns" {
-    let fill = hero.scene.Harness.open<ListTest, ListEvent>(ListTest { table: true, ..list_model(4) }, 510.0, 260.0, true)
+    let fill = poraui.scene.Harness.open<ListTest, ListEvent>(ListTest { table: true, ..list_model(4) }, 510.0, 260.0, true)
     fill.redraw()
     for col in 0..2 {
         let .Some(head) = fill.find("list/head/#$col/heading") else { assert false
@@ -167,8 +167,8 @@ test "table header headings align with body cells for fill and fixed columns" {
         TableColumn { title: "Team", width: .Fixed(100.0) }
         TableColumn { title: "State", width: .Fixed(100.0) }
     ]
-    let fixed = hero.scene.Harness.open<FixedTableTest, ListEvent>(
-        FixedTableTest { data: Collection.new(move rows, .Single), theme: hero.theme.Theme.dark(), columns: move cols },
+    let fixed = poraui.scene.Harness.open<FixedTableTest, ListEvent>(
+        FixedTableTest { data: Collection.new(move rows, .Single), theme: poraui.theme.Theme.dark(), columns: move cols },
         340.0, 200.0, true
     )
     fixed.redraw()
@@ -185,8 +185,8 @@ test "table header headings align with body cells for fill and fixed columns" {
         TableColumn { title: "Role" }
         TableColumn { title: "Status" }
     ]
-    let mixed = hero.scene.Harness.open<FixedTableTest, ListEvent>(
-        FixedTableTest { data: Collection.new(move mrows, .Single), theme: hero.theme.Theme.dark(), columns: move mcols },
+    let mixed = poraui.scene.Harness.open<FixedTableTest, ListEvent>(
+        FixedTableTest { data: Collection.new(move mrows, .Single), theme: poraui.theme.Theme.dark(), columns: move mcols },
         326.0, 200.0, true
     )
     mixed.redraw()
@@ -210,8 +210,8 @@ test "compact tile table columns align and leave wide-font room for the status p
         TableColumn { title: "Role", width: .Fixed(92.0) }
         TableColumn { title: "Status" }
     ]
-    let h = hero.scene.Harness.open<FixedTableTest, ListEvent>(
-        FixedTableTest { data: Collection.new(move rows, .Single), theme: hero.theme.Theme.dark(), columns: move cols },
+    let h = poraui.scene.Harness.open<FixedTableTest, ListEvent>(
+        FixedTableTest { data: Collection.new(move rows, .Single), theme: poraui.theme.Theme.dark(), columns: move cols },
         340.0, 200.0, true
     )
     h.redraw()
@@ -242,18 +242,18 @@ test "compact tile table columns align and leave wide-font room for the status p
     assert status_content >= 79.5
     assert val.w > 0.0 && pill.w <= status_content - 4.0
     assert (pill.w - (val.w + 12.0)).abs() < 0.5
-    if h.scene.slab.shown.find(hero.scene.id("list/surface/body/rows/#2/#2/status/value")) is .Some(i) {
+    if h.scene.slab.shown.find(poraui.scene.id("list/surface/body/rows/#2/#2/status/value")) is .Some(i) {
         assert h.scene.slab.shown.style[i].font.face == ui.FACE_MEDIUM
     } else { assert false }
     // Focused header and focused row keep 0pt column alignment and Status pill room.
-    h.input(.Focus(hero.scene.id("list/head/#2")))
+    h.input(.Focus(poraui.scene.id("list/head/#2")))
     let _ = h.frame(8333333)
     let .Some(fhead) = h.find("list/head/#2/cell/heading") else { assert false
         return }
     let .Some(fpill) = h.find("list/surface/body/rows/#2/#2/status") else { assert false
         return }
     assert (fhead.x - fpill.x).abs() < 0.5
-    h.input(.Focus(hero.scene.id("list/surface/body/rows/#2")))
+    h.input(.Focus(poraui.scene.id("list/surface/body/rows/#2")))
     let _ = h.frame(8333333)
     let .Some(rhead) = h.find("list/head/#2/cell/heading") else { assert false
         return }
@@ -272,8 +272,8 @@ test "a long second line stays inside its row, and wraps once the row has room f
             Item { key: "nav", label: "Navigation", detail: "Short" }
         ]
         let height: f32 = if tall { 72.0 } else { 40.0 }
-        let h = hero.scene.Harness.open<RowHeightTest, ListEvent>(
-            RowHeightTest { data: Collection.new(move rows, .Single), theme: hero.theme.Theme.dark(), height }, 260.0, 240.0, false
+        let h = poraui.scene.Harness.open<RowHeightTest, ListEvent>(
+            RowHeightTest { data: Collection.new(move rows, .Single), theme: poraui.theme.Theme.dark(), height }, 260.0, 240.0, false
         )
         h.redraw()
         let .Some(row) = h.find("list/rows/#0") else { assert false
@@ -289,13 +289,13 @@ test "a long second line stays inside its row, and wraps once the row has room f
 }
 
 test "light-mode selected list and table rows strengthen secondary copy contrast and use opaque status pills" {
-    let t = hero.theme.Theme.skin(.Light, .BloodRed)
-    let want_detail = hero.core.mix_oklab(t.muted, t.foreground, 0.35)
+    let t = poraui.theme.Theme.skin(.Light, .BloodRed)
+    let want_detail = poraui.core.mix_oklab(t.muted, t.foreground, 0.35)
     let lrows: Vec<Item> = [
-        Item { key: "core", label: "hero.core", detail: "Color math and dates" }
-        Item { key: "theme", label: "hero.theme", detail: "OKLCH tokens" }
+        Item { key: "core", label: "poraui.core", detail: "Color math and dates" }
+        Item { key: "theme", label: "poraui.theme", detail: "OKLCH tokens" }
     ]
-    let lh = hero.scene.Harness.open<ListTest, ListEvent>(
+    let lh = poraui.scene.Harness.open<ListTest, ListEvent>(
         ListTest { data: Collection.new(move lrows, .Single), theme: t.clone(), columns: [] },
         320.0, 200.0, false
     )
@@ -303,13 +303,13 @@ test "light-mode selected list and table rows strengthen secondary copy contrast
     assert lh.click("list/rows/#0")
     lh.redraw()
     let detail_path = if lh.find("list/rows/#0/line/body/detail").is_some() { "list/rows/#0/line/body/detail" } else { "list/rows/#0/body/detail" }
-    if lh.scene.slab.shown.find(hero.scene.id(detail_path)) is .Some(i) {
+    if lh.scene.slab.shown.find(poraui.scene.id(detail_path)) is .Some(i) {
         assert lh.scene.slab.shown.style[i].color == .Some(ink(want_detail))
     } else { assert false }
-    if lh.scene.slab.shown.find(hero.scene.id("list/rows/#1/line/body/detail")) is .Some(i) {
+    if lh.scene.slab.shown.find(poraui.scene.id("list/rows/#1/line/body/detail")) is .Some(i) {
         assert lh.scene.slab.shown.style[i].color == .Some(ink(t.muted))
     } else { assert false }
-    // Adjacent list_box rows leave HeroUI's 4pt vertical gap between painted pill backgrounds.
+    // Adjacent list_box rows leave PoraUI's 4pt vertical gap between painted pill backgrounds.
     let .Some(r0) = lh.find("list/rows/#0/line") else { assert false
         return }
     let .Some(r1) = lh.find("list/rows/#1/line") else { assert false
@@ -324,7 +324,7 @@ test "light-mode selected list and table rows strengthen secondary copy contrast
         TableColumn { title: "Role" }
         TableColumn { title: "Status" }
     ]
-    let th = hero.scene.Harness.open<FixedTableTest, ListEvent>(
+    let th = poraui.scene.Harness.open<FixedTableTest, ListEvent>(
         FixedTableTest { data: Collection.new(move trows, .Single), theme: t.clone(), columns: move tcols },
         360.0, 200.0, false
     )
@@ -332,11 +332,11 @@ test "light-mode selected list and table rows strengthen secondary copy contrast
     assert th.click("list/surface/body/rows/#0")
     th.redraw()
     let cell_path = if th.find("list/surface/body/rows/#0/line/#1/value").is_some() { "list/surface/body/rows/#0/line/#1/value" } else { "list/surface/body/rows/#0/#1/value" }
-    if th.scene.slab.shown.find(hero.scene.id(cell_path)) is .Some(i) {
+    if th.scene.slab.shown.find(poraui.scene.id(cell_path)) is .Some(i) {
         assert th.scene.slab.shown.style[i].color == .Some(ink(want_detail))
     } else { assert false }
     let status_path = if th.find("list/surface/body/rows/#0/line/#2/status").is_some() { "list/surface/body/rows/#0/line/#2/status" } else { "list/surface/body/rows/#0/#2/status" }
-    if th.scene.slab.shown.find(hero.scene.id(status_path)) is .Some(i) {
+    if th.scene.slab.shown.find(poraui.scene.id(status_path)) is .Some(i) {
         let bg = th.scene.slab.shown.style[i].bg ?? ui.Color.clear()
         assert (bg.a - 1.0).abs() < 0.001
     } else { assert false }

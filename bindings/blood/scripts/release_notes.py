@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate and validate delta-only, agent-readable release notes for BloodHeroUI."""
+"""Generate and validate delta-only, agent-readable release notes for PoraUI."""
 
 from __future__ import annotations
 
@@ -14,7 +14,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 RELEASES_DIR = ROOT / "docs/releases"
 OUTPUT_PATH = ROOT / "docs/release.md"
-REPO_URL = "https://github.com/Porabuild/BloodHeroUI"
+REPO_URL = "https://github.com/Porabuild/PoraUI"
 
 SEMVER_TAG = re.compile(r"^v(\d+)\.(\d+)\.(\d+)$")
 API_SECTION_HEADER = "\n## API by qualified name\n"
@@ -28,11 +28,11 @@ INLINE_CODE_RE = re.compile(r"`[^`\n]+`")
 PACKAGE_NAMESPACES = frozenset(
     {
         "hero",
-        "hero.core",
-        "hero.theme",
-        "hero.scene",
-        "hero.capture",
-        "hero.terminal",
+        "poraui.core",
+        "poraui.theme",
+        "poraui.scene",
+        "poraui.capture",
+        "poraui.terminal",
     }
 )
 
@@ -41,7 +41,7 @@ BANNED_BOILERPLATE = (
     "verify downloaded assets against",
     "the binaries are unsigned developer tools",
     "the website and browser gallery open in blood red",
-    "desktop apps retain the heroui blue by default",
+    "desktop apps retain the poraui blue by default",
     "the published timing study uses offscreen replays",
     "the primary windows results now come from",
     "replay timings measure frame budget headroom",
@@ -844,7 +844,7 @@ def render_release_notes(
 ) -> str:
     version = entry["version"]
     tag = "v" + version
-    lines = [f"# BloodHeroUI {tag}", ""]
+    lines = [f"# PoraUI {tag}", ""]
     notice = entry.get("notice")
     if isinstance(notice, str) and notice.strip():
         lines.extend([f"> {notice.strip()}", ""])
@@ -1226,9 +1226,9 @@ def _synthesize_summary(
     if fixed:
         parts.append(f"{len(fixed)} fix{'es' if len(fixed) != 1 else ''}")
     if not parts:
-        return f"Maintenance release BloodHeroUI v{version}."
+        return f"Maintenance release PoraUI v{version}."
     joined = ", ".join(parts[:-1]) + f", and {parts[-1]}" if len(parts) > 1 else parts[0]
-    return f"BloodHeroUI v{version} delivers {joined}."
+    return f"PoraUI v{version} delivers {joined}."
 
 
 def _sanitize_commit_text(
@@ -1242,7 +1242,7 @@ def _sanitize_commit_text(
         else m.group(0).split("](", 1)[0][1:],
         cleaned,
     )
-    # Strip unknown/private hero.* references from raw commit subjects so auto-releases
+    # Strip unknown/private poraui.* references from raw commit subjects so auto-releases
     # never fail symbol validation on internal refactors or renames.
     cleaned = HERO_SYMBOL_RE.sub(
         lambda m: m.group(0)
@@ -1446,7 +1446,7 @@ def _build_entry(
         else (
             normalize_ws(summary)
             if summary and summary.strip()
-            else f"TODO: concise one-sentence summary of BloodHeroUI v{version}."
+            else f"TODO: concise one-sentence summary of PoraUI v{version}."
         )
     )
     return {

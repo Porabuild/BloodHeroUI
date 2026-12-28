@@ -1,5 +1,5 @@
 /// Values as arcs around a readout: a gauge, a progress ring or several rings to compare.
-namespace hero
+namespace poraui
 
 /// Radial chart options.
 @derive(Copy)
@@ -20,7 +20,7 @@ pub struct Radial {
     /// Sweep in once and glide between data updates, on by default. Reduced motion skips both.
     pub animate: bool = true
     /// Color behind the chart. Defaults to the theme's surface.
-    pub ground: Option<hero.core.RgbaColor> = .None
+    pub ground: Option<poraui.core.RgbaColor> = .None
     /// Dim the chart and ignore input, off by default.
     pub disabled: bool = false
 }
@@ -43,7 +43,7 @@ priv struct Dial {
     band: f32 = 0.0
     gap: f32
     rtl: bool
-    ground: hero.core.RgbaColor
+    ground: poraui.core.RgbaColor
     vis: [f32; 64] = [1.0; 64]
 }
 
@@ -65,7 +65,7 @@ priv fn Dial.radius(d: Dial, index: u64) -> f32 {
 priv fn Dial.level(d: Dial, data: ChartData, index: u64) -> f32 {
     let x = chart_sample(data, 0, index, d.phase)
     if !x.is_finite() || !(d.hi > d.lo) { return 0.0 }
-    hero.core.unit(((x - d.lo) / (d.hi - d.lo)).to_f32())
+    poraui.core.unit(((x - d.lo) / (d.hi - d.lo)).to_f32())
 }
 
 /// Ring under a point, or None in the hole, between the ends of a gauge and outside.
@@ -85,7 +85,7 @@ priv fn Dial.hit(d: Dial, x: f32, y: f32) -> Option<u64> {
     .None
 }
 
-priv fn paint_dial(mut ctx: ui.canvas.Ctx, d: Dial, data: ChartData, enter: f32, dim: f32, active: Option<u64>, t: hero.theme.Theme) {
+priv fn paint_dial(mut ctx: ui.canvas.Ctx, d: Dial, data: ChartData, enter: f32, dim: f32, active: Option<u64>, t: poraui.theme.Theme) {
     let center = ui.canvas.Pt.new(d.cx, d.cy)
     let whole = d.sweep >= std.f32.TAU - 0.001
     for i in 0..d.count {
@@ -95,13 +95,13 @@ priv fn paint_dial(mut ctx: ui.canvas.Ctx, d: Dial, data: ChartData, enter: f32,
         if radius <= 0.0 { continue }
         let width = d.band * shown
         let own = slice_color(data, t, i)
-        let lit = if active == .Some(i) || dim <= 0.0 { own } else { hero.core.mix_oklab(own, d.ground, 0.55 * dim) }
-        let track = ui.canvas.StrokeStyle { width, ink: ink(hero.core.mix_oklab(d.ground, lit, 0.16 * shown)), caps: if whole { 0u32 } else { ui.CAP_ROUND } }
+        let lit = if active == .Some(i) || dim <= 0.0 { own } else { poraui.core.mix_oklab(own, d.ground, 0.55 * dim) }
+        let track = ui.canvas.StrokeStyle { width, ink: ink(poraui.core.mix_oklab(d.ground, lit, 0.16 * shown)), caps: if whole { 0u32 } else { ui.CAP_ROUND } }
         ctx.arc(center, radius, d.angle(0.0), d.angle(1.0), track)
         let level = d.level(data, i) * enter
         // A round end on an empty ring would claim a value that is not there.
         if level <= 0.0 { continue }
-        ctx.arc(center, radius, d.angle(0.0), d.angle(level), ui.canvas.StrokeStyle { width, ink: ink(hero.core.mix_oklab(d.ground, lit, shown)), caps: ui.CAP_ROUND })
+        ctx.arc(center, radius, d.angle(0.0), d.angle(level), ui.canvas.StrokeStyle { width, ink: ink(poraui.core.mix_oklab(d.ground, lit, shown)), caps: ui.CAP_ROUND })
     }
 }
 
@@ -135,7 +135,7 @@ priv fn dial_range(data: ChartData, state: ChartState, count: u64) -> Option<(f6
     }
     let high = top?
     let lo = data.min ?? 0.0
-    let hi = data.max ?? if data.format == .Percent && high <= 1.0 { 1.0 } else { hero.core.ChartScale.nice(std.f64.min(lo, high), high, 4).hi }
+    let hi = data.max ?? if data.format == .Percent && high <= 1.0 { 1.0 } else { poraui.core.ChartScale.nice(std.f64.min(lo, high), high, 4).hi }
     .Some((lo, if hi > lo { hi } else { lo + 1.0 }))
 }
 
@@ -144,7 +144,7 @@ priv fn dial_range(data: ChartData, state: ChartState, count: u64) -> Option<(f6
 ///
 /// The first series holds the values. A single ring reads its value in the center, and several show
 /// the one being inspected. Up to about six rings stay easy to compare.
-pub fn radial_chart<Msg>(mut v: ui.View<Msg>, key: str, title: str, data: ChartData, state: ChartState, t: hero.theme.Theme, spec: Radial, send: (ChartEvent) -> Msg) {
+pub fn radial_chart<Msg>(mut v: ui.View<Msg>, key: str, title: str, data: ChartData, state: ChartState, t: poraui.theme.Theme, spec: Radial, send: (ChartEvent) -> Msg) {
     let size = chart_width(mut v, spec.size, false, 220.0, 48.0)
     let width = std.f32.max(size, chart_width(mut v, spec.width, false, 260.0, 48.0))
     let rtl = v.rtl()
@@ -172,7 +172,7 @@ pub fn radial_chart<Msg>(mut v: ui.View<Msg>, key: str, title: str, data: ChartD
             let rings: f32 = 0.0
             for i in 0..count { rings += d.vis[i] }
             d.band = std.f32.clamp((outer * (1.0 - DIAL_HOLE) + d.gap) / std.f32.max(1.0, rings) - d.gap, 1.0, wide)
-            let dim = hero.core.unit(v.spring("dim", if at.is_some() { 1.0 } else { 0.0 }, motion.SNAP))
+            let dim = poraui.core.unit(v.spring("dim", if at.is_some() { 1.0 } else { 0.0 }, motion.SNAP))
             let enter = entrance(mut v, "enter", spec.animate, motion.DRIFT)
             let only: Option<u64> = .None
             let visible: u64 = 0
@@ -206,7 +206,7 @@ priv fn dial_action<Msg>(mut v: ui.View<Msg>, title: str, turn: Turn, d: Dial, s
     turn_action(mut v, title, turn, { x, y => d.hit(x, y) }, send)
 }
 
-priv fn dial_center<Msg>(mut v: ui.View<Msg>, data: ChartData, d: Dial, index: u64, rings: f32, t: hero.theme.Theme) {
+priv fn dial_center<Msg>(mut v: ui.View<Msg>, data: ChartData, d: Dial, index: u64, rings: f32, t: poraui.theme.Theme) {
     let inner = d.outer - std.f32.max(1.0, rings) * (d.band + d.gap)
     if inner < 18.0 { return }
     let room = inner * 1.7

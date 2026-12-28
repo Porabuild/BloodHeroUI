@@ -126,10 +126,10 @@ def main():
     parser.add_argument("--docs", action="store_true")
     args = parser.parse_args()
     base = args.site.resolve()
-    if not (base / "app/runeheroui").is_dir():
+    if not (base / "app/poraui-rune").is_dir():
         parser.error("Expected a Porabuild/website checkout")
-    app = base / "app/bloodheroui"
-    public = base / "public/bloodheroui"
+    app = base / "app/poraui-blood"
+    public = base / "public/poraui-blood"
     for folder in (app, public):
         folder.mkdir(parents=True, exist_ok=True)
     if args.wasm:
@@ -206,7 +206,7 @@ def main():
         oxfmt = base / "node_modules/.bin/oxfmt"
         if oxfmt.is_file():
             subprocess.run(
-                [str(oxfmt), "--write", "app/bloodheroui/catalog.json"],
+                [str(oxfmt), "--write", "app/poraui-blood/catalog.json"],
                 cwd=base,
                 check=True,
             )

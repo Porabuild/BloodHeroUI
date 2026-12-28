@@ -68,7 +68,7 @@ impl ui.engine.TextSystem for InterText {
         let n = bytes.len()
         let end = if from > n { n } else { std.num.min<u64>(n, from + len.to_u64()) }
         let w = if from < end {
-            hero.core.inter_advance_bytes(bytes.view_of()[from..end], font.face, sc, font.letter_spacing)
+            poraui.core.inter_advance_bytes(bytes.view_of()[from..end], font.face, sc, font.letter_spacing)
         } else { 0.0 }
         font_set_lines(font, ui.engine.GlyphMetrics { w, h: 16.0 * sc, base: 12.0 * sc, cap: 9.0 * sc }, 1u64)
     }
@@ -83,7 +83,7 @@ impl ui.engine.TextSystem for InterText {
         }
         let view = bytes.view_of()
         let max_w: f32 = if width.is_finite() && width > 0.0 { width } else { 1.0 }
-        let space_w = hero.core.inter_glyph_advance(32u32, font.face) * sc + font.letter_spacing
+        let space_w = poraui.core.inter_glyph_advance(32u32, font.face) * sc + font.letter_spacing
         let widest: f32 = 0.0
         let lines: u64 = 0u64
         let p = from
@@ -109,7 +109,7 @@ impl ui.engine.TextSystem for InterText {
                     let gap_w = if need_space { space_w * (i - s_start).to_f32() } else { 0.0 }
                     let w_start = i
                     while i < p_end && view[i] != 32u8 { i += 1u64 }
-                    let word_w = hero.core.inter_advance_bytes(view[w_start..i], font.face, sc, font.letter_spacing)
+                    let word_w = poraui.core.inter_advance_bytes(view[w_start..i], font.face, sc, font.letter_spacing)
                     if cur_w == 0.0 {
                         if word_w <= max_w {
                             cur_w = word_w
@@ -117,7 +117,7 @@ impl ui.engine.TextSystem for InterText {
                             let g = w_start
                             while g < i {
                                 let step = utf8_step(view, g, i)
-                                let gw = hero.core.inter_advance_bytes(view[g..g + step], font.face, sc, font.letter_spacing)
+                                let gw = poraui.core.inter_advance_bytes(view[g..g + step], font.face, sc, font.letter_spacing)
                                 if cur_w > 0.0 && cur_w + gw > max_w {
                                     widest = std.f32.max(widest, cur_w)
                                     lines += 1u64
@@ -140,7 +140,7 @@ impl ui.engine.TextSystem for InterText {
                             let g = w_start
                             while g < i {
                                 let step = utf8_step(view, g, i)
-                                let gw = hero.core.inter_advance_bytes(view[g..g + step], font.face, sc, font.letter_spacing)
+                                let gw = poraui.core.inter_advance_bytes(view[g..g + step], font.face, sc, font.letter_spacing)
                                 if cur_w > 0.0 && cur_w + gw > max_w {
                                     widest = std.f32.max(widest, cur_w)
                                     lines += 1u64
@@ -667,9 +667,9 @@ priv fn step_web_surface(
 pub fn open_surface(width: f32, height: f32, reduced: bool) -> u64 {
     let surface = ui.web.Surface.open<Msg>(width, height, reduced)
     surface.win.escape_keeps_pointer_focus = true
-    hero.scene.reserve_motion(mut surface.win)
+    poraui.scene.reserve_motion(mut surface.win)
     std.hot.box_new<State>(State {
-        model: initialize_skin("overview", false, .BloodRed)
+        model: initialize_skin("overview", false, .Default)
         surface: move surface
         reduced
         last_header: web_quit_header()
@@ -692,7 +692,7 @@ pub fn step_surface(
     // ui.web opens with a dark shell even when the model uses light tokens.
     // Blood uses the window's ink for its native focus ring and text selection.
     let dark = s.model.theme.is_dark()
-    s.surface.shell.core.theme = hero.kit(s.model.theme)
+    s.surface.shell.core.theme = poraui.kit(s.model.theme)
     let (h, changed) = step_web_surface(mut s, now_ns, kind, mods, a, b)
     let dark_changed = dark != s.model.theme.is_dark()
     if dark_changed {
@@ -994,17 +994,17 @@ priv struct Configure {
 
 priv fn configure(mut s: Model, p: Configure) -> bool {
     if !p.scene.is_empty() {
-        let known = (for name in SCENES { if name == p.scene { break true } } else { false }) || is_example_scene(p.scene) || is_app_scene(p.scene)
+        let known = (for name in SCENES { if name == p.scene { break true } } else { false }) || is_example_scene(p.scene) || is_app_scene(p.scene) || is_ambient_scene(p.scene)
         if !known { return false }
     }
     let skin = if p.accent.is_empty() { s.theme.preset } else {
-        let .Some(choice) = hero.theme.Preset.parse(p.accent) else { return false }
+        let .Some(choice) = poraui.theme.Preset.parse(p.accent) else { return false }
         choice
     }
     // Resolve a complete document before replacing the scene or its draft.
     // Malformed imports must not partially apply other values in the same request.
-    let candidate: Option<hero.theme.ThemeDocument> = if p.document is .Some(json) {
-        let doc = hero.theme.ThemeDocument.from_json(json) catch { std.json.Bad { .. } => return false }
+    let candidate: Option<poraui.theme.ThemeDocument> = if p.document is .Some(json) {
+        let doc = poraui.theme.ThemeDocument.from_json(json) catch { std.json.Bad { .. } => return false }
         .Some(move doc)
     } else { .None }
     if !p.scene.is_empty() { activate_scene(mut s, p.scene) }
@@ -1015,10 +1015,10 @@ priv fn configure(mut s: Model, p: Configure) -> bool {
     }
     if p.dark is .Some(dark) { s.document.appearance = if dark { .Dark } else { .Light } }
     if p.l.is_some() || p.c.is_some() || p.h.is_some() {
-        let l = hero.core.unit(p.l ?? 0.6204)
+        let l = poraui.core.unit(p.l ?? 0.6204)
         let c = std.f32.clamp(p.c ?? 0.195, 0.0, 0.45)
         let h = std.f32.clamp(p.h ?? 253.83, 0.0, 360.0)
-        s.document.accent = .Some(hero.core.oklch(l, c, h))
+        s.document.accent = .Some(poraui.core.oklch(l, c, h))
     }
     if p.radius.is_some() { s.document.radius = p.radius }
     if p.borderWidth.is_some() { s.document.border_width = p.borderWidth }
@@ -1027,11 +1027,11 @@ priv fn configure(mut s: Model, p: Configure) -> bool {
         s.flags[7] = vibrant
     }
     if !p.cursorPolicy.is_empty() {
-        let .Some(cp) = hero.theme.CursorPolicy.parse(p.cursorPolicy) else { return false }
+        let .Some(cp) = poraui.theme.CursorPolicy.parse(p.cursorPolicy) else { return false }
         s.document.cursor_policy = cp
     }
     if !p.scrollBehavior.is_empty() {
-        let .Some(sb) = hero.theme.ScrollBehavior.parse(p.scrollBehavior) else { return false }
+        let .Some(sb) = poraui.theme.ScrollBehavior.parse(p.scrollBehavior) else { return false }
         s.document.scroll_behavior = sb
     }
     s.disabled = p.disabled ?? s.disabled
@@ -1043,8 +1043,8 @@ priv fn configure(mut s: Model, p: Configure) -> bool {
 }
 
 /// Apply a validated bridge payload to one surface and request the next frame.
-@export("bloodhero_configure")
-pub fn bloodhero_configure(handle: u64, bytes: [u8]) -> bool {
+@export("poraui_configure")
+pub fn poraui_configure(handle: u64, bytes: [u8]) -> bool {
     if bytes.len() > 4096 { return false }
     let config = std.json.decode_bytes<Configure>(bytes) catch { std.json.Bad { .. } => return false }
     let .Some(s) = std.hot.try_box_take<State>(handle) else { return false }
@@ -1059,7 +1059,7 @@ pub fn bloodhero_configure(handle: u64, bytes: [u8]) -> bool {
         let vh = s.surface.win.slab.v.vh
         let fresh = ui.web.Surface.open<Msg>(vw, vh, s.reduced)
         fresh.win.escape_keeps_pointer_focus = true
-        hero.scene.reserve_motion(mut fresh.win)
+        poraui.scene.reserve_motion(mut fresh.win)
         s.surface = move fresh
         s.sel_override = false
         s.sel_focus = ui.Id.none()
@@ -1079,13 +1079,13 @@ pub fn bloodhero_configure(handle: u64, bytes: [u8]) -> bool {
 
 /// Read focus RGB, preset index and appearance in one non-allocating browser call.
 /// The high three bytes are sRGB. Bits 1–7 select a preset and bit 0 is dark mode.
-@export("bloodhero_theme")
-pub fn bloodhero_theme(handle: u64) -> u32 {
+@export("poraui_theme")
+pub fn poraui_theme(handle: u64) -> u32 {
     let .Some(s) = std.hot.try_box_take<State>(handle) else { return 0u32 }
     defer { std.hot.box_put<State>(handle, move s) }
     let t = s.model.theme
     let index: u32 = match t.preset {
-        .BloodRed => 0, .Default => 1, .Emerald => 2, .Rose => 3, .Amber => 4, .Violet => 5, .Cyan => 6
+        .BloodRed => 0, .Default => 1, .Poracode => 2, .Emerald => 3, .Rose => 4, .Amber => 5, .Violet => 6, .Cyan => 7
     }
     (t.focus.packed() & 0xffffff00u32) | (index << 1) | (if t.is_dark() { 1u32 } else { 0u32 })
 }
@@ -1094,8 +1094,8 @@ pub fn bloodhero_theme(handle: u64) -> u32 {
 /// Bits 0..1: cursor_policy (0 = Auto, 1 = Default, 2 = Pointer).
 /// Bits 2..3: scroll_behavior (0 = Smooth, 1 = Instant).
 /// Bits 4..31: monotonic 28-bit frame revision (unchanged on FrameKind.None no-op steps).
-@export("bloodhero_interaction")
-pub fn bloodhero_interaction(handle: u64) -> u32 {
+@export("poraui_interaction")
+pub fn poraui_interaction(handle: u64) -> u32 {
     let .Some(s) = std.hot.try_box_take<State>(handle) else { return 0u32 }
     defer { std.hot.box_put<State>(handle, move s) }
     let t = s.model.theme
@@ -1116,8 +1116,8 @@ priv struct StudioExport {
 }
 
 /// Export the native sparse document and the resolved palette for the current browser view.
-@export("bloodhero_studio")
-pub fn bloodhero_studio(handle: u64, mut out: [u8]) -> u32 {
+@export("poraui_studio")
+pub fn poraui_studio(handle: u64, mut out: [u8]) -> u32 {
     let .Some(s) = std.hot.try_box_take<State>(handle) else { return 0u32 }
     defer { std.hot.box_put<State>(handle, move s) }
     let t = s.model.theme
@@ -1125,7 +1125,7 @@ pub fn bloodhero_studio(handle: u64, mut out: [u8]) -> u32 {
         document: s.model.document.to_json()
         accent: t.accent.packed(), foreground: t.accent_foreground.packed()
         hover: t.hover(.Accent).packed(), pressed: t.pressed(.Accent).packed()
-        soft: t.soft(.Accent, false).packed(), contrast: hero.core.contrast(t.accent, t.accent_foreground)
+        soft: t.soft(.Accent, false).packed(), contrast: poraui.core.contrast(t.accent, t.accent_foreground)
     }
     let bytes = std.json.encode(report)
     if bytes.len() > out.len() { return 0u32 }

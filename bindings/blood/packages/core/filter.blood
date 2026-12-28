@@ -1,5 +1,5 @@
 /// Unicode-aware filtering with one compiled pattern per query change.
-namespace hero.core
+namespace poraui.core
 
 /// Base ignores accents and case. Accent and Case preserve only the named difference.
 @derive(Copy, Eq, Show)

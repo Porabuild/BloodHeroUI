@@ -189,7 +189,7 @@ def main():
                 log = trace.with_suffix(".gpu.log")
                 if not args.summarize:
                     env = dict(
-                        os.environ, BLOOD_UI_METAL_TRACE="2", BLOODHERO_TRACE_GPU="1"
+                        os.environ, BLOOD_UI_METAL_TRACE="2", PORAUI_TRACE_GPU="1"
                     )
                     with log.open("wb") as output:
                         sp = subprocess.run(

@@ -182,7 +182,7 @@ def main():
     ) as proc:
         try:
             window = xdo(
-                "search", "--sync", "--onlyvisible", "--name", "^BloodHeroUI Gallery$"
+                "search", "--sync", "--onlyvisible", "--name", "^PoraUI Gallery$"
             ).splitlines()[0]
             time.sleep(0.7)
             size, start = snap(window, args.out / "window-initial.png")

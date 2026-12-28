@@ -6,7 +6,7 @@
       "description": "Default, accent, success, warning, and danger alerts communicating semantic priority.",
       "scene": "example:alert:statuses",
       "fn": "ex_alert_statuses",
-      "code": "hero.alert(mut v, \"alert\", t, hero.Alert { title: \"Changes saved\", description: \"Workspace settings synced.\", color: hero.core.Color.Success }, .None)"
+      "code": "poraui.alert(mut v, \"alert\", t, poraui.Alert { title: \"Changes saved\", description: \"Workspace settings synced.\", color: poraui.core.Color.Success }, .None)"
     },
     {
       "id": "with-action",
@@ -14,7 +14,7 @@
       "description": "Accent and danger alerts paired with explicit follow-up actions.",
       "scene": "example:alert:with-action",
       "fn": "ex_alert_with_action",
-      "code": "hero.alert(mut v, \"alert\", t, hero.Alert { title: \"Update available\", description: \"Refresh to apply updates.\", color: hero.core.Color.Accent }, .None)\nhero.button(mut v, \"refresh\", \"Refresh\", t, hero.Button { size: hero.core.Size.Sm }, .Click)"
+      "code": "poraui.alert(mut v, \"alert\", t, poraui.Alert { title: \"Update available\", description: \"Refresh to apply updates.\", color: poraui.core.Color.Accent }, .None)\nhero.button(mut v, \"refresh\", \"Refresh\", t, poraui.Button { size: poraui.core.Size.Sm }, .Click)"
     },
     {
       "id": "dismissible",
@@ -22,7 +22,7 @@
       "description": "Closable alerts passing an explicit dismissal message and one-click restore trigger.",
       "scene": "example:alert:dismissible",
       "fn": "ex_alert_dismissible",
-      "code": "hero.alert(mut v, \"info\", t, hero.Alert { title: \"Default Alert\", description: \"Use the close button to dismiss.\" }, .Some(.Dismiss))"
+      "code": "poraui.alert(mut v, \"info\", t, poraui.Alert { title: \"Default Alert\", description: \"Use the close button to dismiss.\" }, .Some(.Dismiss))"
     },
     {
       "id": "with-list",
@@ -30,7 +30,7 @@
       "description": "Connection error alert formatting multi-line troubleshooting steps inside description text.",
       "scene": "example:alert:with-list",
       "fn": "ex_alert_with_list",
-      "code": "hero.alert(mut v, \"alert\", t, hero.Alert { title: \"Unable to connect to server\", description: \"• Check your internet connection\\n• Refresh the page\", color: hero.core.Color.Danger }, .None)"
+      "code": "poraui.alert(mut v, \"alert\", t, poraui.Alert { title: \"Unable to connect to server\", description: \"• Check your internet connection\\n• Refresh the page\", color: poraui.core.Color.Danger }, .None)"
     }
   ],
   "avatar": [
@@ -40,7 +40,7 @@
       "description": "Circular avatars scaled across 32pt, 40pt, 48pt, and 56pt diameters.",
       "scene": "example:avatar:sizes",
       "fn": "ex_avatar_sizes",
-      "code": "hero.avatar(mut v, \"avatar\", \"Jane Doe\", t, hero.Avatar { size: 48.0, color: hero.core.Color.Accent })"
+      "code": "poraui.avatar(mut v, \"avatar\", \"Jane Doe\", t, poraui.Avatar { size: 48.0, color: poraui.core.Color.Accent })"
     },
     {
       "id": "colors",
@@ -48,7 +48,7 @@
       "description": "Avatars tinted with Default, Accent, Success, Warning, and Danger semantic roles.",
       "scene": "example:avatar:colors",
       "fn": "ex_avatar_colors",
-      "code": "hero.avatar(mut v, \"avatar\", \"Jane Doe\", t, hero.Avatar { size: 44.0, color: hero.core.Color.Success })"
+      "code": "poraui.avatar(mut v, \"avatar\", \"Jane Doe\", t, poraui.Avatar { size: 44.0, color: poraui.core.Color.Success })"
     },
     {
       "id": "variants",
@@ -56,7 +56,7 @@
       "description": "Solid role fills contrasted with translucent soft fills and tinted initials.",
       "scene": "example:avatar:variants",
       "fn": "ex_avatar_variants",
-      "code": "hero.avatar(mut v, \"avatar\", \"Jane Doe\", t, hero.Avatar { size: 40.0, color: hero.core.Color.Accent, soft: true })"
+      "code": "poraui.avatar(mut v, \"avatar\", \"Jane Doe\", t, poraui.Avatar { size: 40.0, color: poraui.core.Color.Accent, soft: true })"
     },
     {
       "id": "fallbacks",
@@ -64,7 +64,7 @@
       "description": "Two-letter initials, single-name initial, anonymous user glyph, and overflow count badge.",
       "scene": "example:avatar:fallbacks",
       "fn": "ex_avatar_fallbacks",
-      "code": "hero.avatar(mut v, \"anon\", \"\", t, hero.Avatar { size: 44.0, color: hero.core.Color.Default })"
+      "code": "poraui.avatar(mut v, \"anon\", \"\", t, poraui.Avatar { size: 44.0, color: poraui.core.Color.Default })"
     },
     {
       "id": "group",
@@ -72,7 +72,7 @@
       "description": "Overlapping avatar stack with surface rings and automatic overflow count.",
       "scene": "example:avatar:group",
       "fn": "ex_avatar_group",
-      "code": "hero.avatar_group(mut v, \"group\", s.names.view_of(), 4, t, 40.0)"
+      "code": "poraui.avatar_group(mut v, \"group\", s.names.view_of(), 4, t, 40.0)"
     }
   ],
   "card": [
@@ -82,7 +82,7 @@
       "description": "Transparent, Default, Secondary, and Tertiary card surface hierarchy.",
       "scene": "example:card:variants",
       "fn": "ex_card_variants",
-      "code": "hero.card(mut v, \"card\", t, hero.Card { level: hero.Surface.Secondary, width: .Fixed(260.0) }) { mut v =>\n    hero.card_title(mut v, \"Secondary\", t)\n}"
+      "code": "poraui.card(mut v, \"card\", t, poraui.Card { level: poraui.Surface.Secondary, width: .Fixed(260.0) }) { mut v =>\n    poraui.card_title(mut v, \"Secondary\", t)\n}"
     },
     {
       "id": "horizontal",
@@ -90,7 +90,7 @@
       "description": "Horizontal card pairing a leading icon surface with metadata, version chip, and action.",
       "scene": "example:card:horizontal",
       "fn": "ex_card_horizontal",
-      "code": "hero.card(mut v, \"card\", t, hero.Card { width: .Fixed(500.0) }) { mut v =>\n    hero.surface(mut v, \"thumb\", t, hero.Surface.Secondary, layout) { mut v =>\n        hero.hero_icon(mut v, \"icon\", hero.theme.IconName.Layers, 28.0, t.accent, \"Bundle\")\n    }\n}"
+      "code": "poraui.card(mut v, \"card\", t, poraui.Card { width: .Fixed(500.0) }) { mut v =>\n    poraui.surface(mut v, \"thumb\", t, poraui.Surface.Secondary, layout) { mut v =>\n        poraui.pora_icon(mut v, \"icon\", poraui.theme.IconName.Layers, 28.0, t.accent, \"Bundle\")\n    }\n}"
     },
     {
       "id": "with-avatar",
@@ -98,7 +98,7 @@
       "description": "Social profile card combining an avatar, handle, interactive Follow toggle, and metrics footer.",
       "scene": "example:card:with-avatar",
       "fn": "ex_card_with_avatar",
-      "code": "hero.card(mut v, \"profile\", t, hero.Card { width: .Fixed(400.0) }) { mut v =>\n    hero.avatar(mut v, \"avatar\", \"Jane Doe\", t, hero.Avatar { size: 44.0, color: hero.core.Color.Accent })\n    hero.button(mut v, \"follow\", \"Follow\", t, hero.Button { size: hero.core.Size.Sm }, .Toggle)\n}"
+      "code": "poraui.card(mut v, \"profile\", t, poraui.Card { width: .Fixed(400.0) }) { mut v =>\n    poraui.avatar(mut v, \"avatar\", \"Jane Doe\", t, poraui.Avatar { size: 44.0, color: poraui.core.Color.Accent })\n    poraui.button(mut v, \"follow\", \"Follow\", t, poraui.Button { size: poraui.core.Size.Sm }, .Toggle)\n}"
     },
     {
       "id": "with-form",
@@ -106,7 +106,7 @@
       "description": "Interactive sign-in card embedding text inputs and validation feedback.",
       "scene": "example:card:with-form",
       "fn": "ex_card_with_form",
-      "code": "hero.card(mut v, \"login\", t, hero.Card { width: .Fixed(380.0) }) { mut v =>\n    hero.card_content(mut v) { mut v =>\n        hero.input(mut v, \"email\", \"Email\", s.email, t, hero.Input { secondary: true }) { move v => .Edit(move v) }\n    }\n    hero.card_footer(mut v) { mut v =>\n        hero.button(mut v, \"submit\", \"Continue\", t, hero.Button { full_width: true }, .Submit)\n    }\n}"
+      "code": "poraui.card(mut v, \"login\", t, poraui.Card { width: .Fixed(380.0) }) { mut v =>\n    poraui.card_content(mut v) { mut v =>\n        poraui.input(mut v, \"email\", \"Email\", s.email, t, poraui.Input { secondary: true }) { move v => .Edit(move v) }\n    }\n    poraui.card_footer(mut v) { mut v =>\n        poraui.button(mut v, \"submit\", \"Continue\", t, poraui.Button { full_width: true }, .Submit)\n    }\n}"
     },
     {
       "id": "interactive",
@@ -114,7 +114,7 @@
       "description": "Snapshot card tracking footer action clicks and toggling pending button feedback.",
       "scene": "example:card:interactive",
       "fn": "ex_card_interactive",
-      "code": "hero.card(mut v, \"snapshot\", t, hero.Card { width: .Fixed(400.0) }) { mut v =>\n    hero.card_footer(mut v) { mut v =>\n        hero.button(mut v, \"act\", \"Trigger action\", t, hero.Button { pending: s.pending }, .Click)\n    }\n}"
+      "code": "poraui.card(mut v, \"snapshot\", t, poraui.Card { width: .Fixed(400.0) }) { mut v =>\n    poraui.card_footer(mut v) { mut v =>\n        poraui.button(mut v, \"act\", \"Trigger action\", t, poraui.Button { pending: s.pending }, .Click)\n    }\n}"
     }
   ],
   "emptystate": [
@@ -124,7 +124,7 @@
       "description": "Transparent empty state with icon, centered copy, and secondary Clear filters action.",
       "scene": "example:emptystate:basic",
       "fn": "ex_emptystate_basic",
-      "code": "hero.empty_state(mut v, \"empty\", t, hero.EmptyState { title: \"No results found\", description: \"Try adjusting your filters.\", icon: .Some(hero.theme.IconName.Inbox) }) { mut v =>\n    hero.button(mut v, \"clear\", \"Clear filters\", t, hero.Button { variant: hero.core.Variant.Secondary }, .Click)\n}"
+      "code": "poraui.empty_state(mut v, \"empty\", t, poraui.EmptyState { title: \"No results found\", description: \"Try adjusting your filters.\", icon: .Some(poraui.theme.IconName.Inbox) }) { mut v =>\n    poraui.button(mut v, \"clear\", \"Clear filters\", t, poraui.Button { variant: poraui.core.Variant.Secondary }, .Click)\n}"
     },
     {
       "id": "with-surface",
@@ -132,7 +132,7 @@
       "description": "Secondary boxed empty state featuring primary and tertiary follow-up buttons.",
       "scene": "example:emptystate:with-surface",
       "fn": "ex_emptystate_with_surface",
-      "code": "hero.empty_state(mut v, \"empty\", t, hero.EmptyState { title: \"No projects yet\", icon: .Some(hero.theme.IconName.FolderOpen), surface: hero.Surface.Secondary }) { mut v =>\n    hero.button(mut v, \"create\", \"Create project\", t, hero.Button { icon: .Some(hero.theme.IconName.Plus) }, .Click)\n}"
+      "code": "poraui.empty_state(mut v, \"empty\", t, poraui.EmptyState { title: \"No projects yet\", icon: .Some(poraui.theme.IconName.FolderOpen), surface: poraui.Surface.Secondary }) { mut v =>\n    poraui.button(mut v, \"create\", \"Create project\", t, poraui.Button { icon: .Some(poraui.theme.IconName.Plus) }, .Click)\n}"
     },
     {
       "id": "search",
@@ -140,41 +140,41 @@
       "description": "Live search field connected to an empty state reflecting the current query text.",
       "scene": "example:emptystate:search",
       "fn": "ex_emptystate_search",
-      "code": "hero.search_field(mut v, \"search\", \"Filter\", s.search, t, hero.Input {}) { move q => .Search(move q) }\nhero.empty_state(mut v, \"empty\", t, hero.EmptyState { title: \"Nothing found\", icon: .Some(hero.theme.IconName.Search), surface: hero.Surface.Default }) { mut _v => () }"
+      "code": "poraui.search_field(mut v, \"search\", \"Filter\", s.search, t, poraui.Input {}) { move q => .Search(move q) }\nhero.empty_state(mut v, \"empty\", t, poraui.EmptyState { title: \"Nothing found\", icon: .Some(poraui.theme.IconName.Search), surface: poraui.Surface.Default }) { mut _v => () }"
     }
   ],
-  "heroicon": [
+  "poraicon": [
     {
       "id": "gallery",
       "title": "Icon Grid",
       "description": "Selectable Lucide vector glyphs reporting the active Blood symbol on click.",
-      "scene": "example:heroicon:gallery",
-      "fn": "ex_heroicon_gallery",
-      "code": "hero.hero_icon(mut v, \"glyph\", hero.theme.IconName.Sparkles, 20.0, t.accent, \"Sparkles\")"
+      "scene": "example:poraicon:gallery",
+      "fn": "ex_poraicon_gallery",
+      "code": "poraui.pora_icon(mut v, \"glyph\", poraui.theme.IconName.Sparkles, 20.0, t.accent, \"Sparkles\")"
     },
     {
       "id": "sizes",
       "title": "Sizes",
       "description": "Device-independent vector scaling from 14pt inline icons to 40pt emblems.",
-      "scene": "example:heroicon:sizes",
-      "fn": "ex_heroicon_sizes",
-      "code": "hero.hero_icon(mut v, \"icon\", hero.theme.IconName.Sparkles, 32.0, t.accent, \"Sparkles\")"
+      "scene": "example:poraicon:sizes",
+      "fn": "ex_poraicon_sizes",
+      "code": "poraui.pora_icon(mut v, \"icon\", poraui.theme.IconName.Sparkles, 32.0, t.accent, \"Sparkles\")"
     },
     {
       "id": "colors",
       "title": "Semantic Colors",
       "description": "Lucide strokes tinted using theme foreground, muted, accent, and status inks.",
-      "scene": "example:heroicon:colors",
-      "fn": "ex_heroicon_colors",
-      "code": "hero.hero_icon(mut v, \"ok\", hero.theme.IconName.CircleCheck, 24.0, t.soft_foreground(hero.core.Color.Success), \"Success\")"
+      "scene": "example:poraicon:colors",
+      "fn": "ex_poraicon_colors",
+      "code": "poraui.pora_icon(mut v, \"ok\", poraui.theme.IconName.CircleCheck, 24.0, t.soft_foreground(poraui.core.Color.Success), \"Success\")"
     },
     {
       "id": "rotation",
       "title": "Rotation",
       "description": "Clockwise vector rotation around icon center across every GPU backend.",
-      "scene": "example:heroicon:rotation",
-      "fn": "ex_heroicon_rotation",
-      "code": "hero.hero_icon_rotated(mut v, \"icon\", hero.theme.IconName.ChevronRight, 26.0, t.accent, 90.0, \"Down chevron\")"
+      "scene": "example:poraicon:rotation",
+      "fn": "ex_poraicon_rotation",
+      "code": "poraui.pora_icon_rotated(mut v, \"icon\", poraui.theme.IconName.ChevronRight, 26.0, t.accent, 90.0, \"Down chevron\")"
     }
   ],
   "progresscircle": [
@@ -184,7 +184,7 @@
       "description": "Circular progress arcs scaled from 28pt to 64pt with live step controls.",
       "scene": "example:progresscircle:sizes",
       "fn": "ex_progresscircle_sizes",
-      "code": "hero.progress_circle(mut v, \"ring\", \"Progress\", s.volume / 100.0, t, hero.ProgressCircle { size: 52.0, thickness: 5.0 })"
+      "code": "poraui.progress_circle(mut v, \"ring\", \"Progress\", s.volume / 100.0, t, poraui.ProgressCircle { size: 52.0, thickness: 5.0 })"
     },
     {
       "id": "colors",
@@ -192,7 +192,7 @@
       "description": "Default, Accent, Success, Warning, and Danger circular progress rings.",
       "scene": "example:progresscircle:colors",
       "fn": "ex_progresscircle_colors",
-      "code": "hero.progress_circle(mut v, \"ring\", \"Status\", s.volume / 100.0, t, hero.ProgressCircle { size: 52.0, color: hero.core.Color.Success })"
+      "code": "poraui.progress_circle(mut v, \"ring\", \"Status\", s.volume / 100.0, t, poraui.ProgressCircle { size: 52.0, color: poraui.core.Color.Success })"
     },
     {
       "id": "with-label",
@@ -200,7 +200,7 @@
       "description": "Centered percentage readout animated smoothly alongside the retargetable arc spring.",
       "scene": "example:progresscircle:with-label",
       "fn": "ex_progresscircle_with_label",
-      "code": "hero.progress_circle(mut v, \"accent\", \"Uploading\", s.volume / 100.0, t, hero.ProgressCircle { size: 64.0, show_value: true })"
+      "code": "poraui.progress_circle(mut v, \"accent\", \"Uploading\", s.volume / 100.0, t, poraui.ProgressCircle { size: 64.0, show_value: true })"
     },
     {
       "id": "indeterminate",
@@ -208,7 +208,7 @@
       "description": "Spinning indeterminate activity rings respecting full and reduced motion modes.",
       "scene": "example:progresscircle:indeterminate",
       "fn": "ex_progresscircle_indeterminate",
-      "code": "hero.progress_circle(mut v, \"ring\", \"Syncing\", 0.0, t, hero.ProgressCircle { size: 48.0, indeterminate: true })"
+      "code": "poraui.progress_circle(mut v, \"ring\", \"Syncing\", 0.0, t, poraui.ProgressCircle { size: 48.0, indeterminate: true })"
     }
   ],
   "scrollshadow": [
@@ -218,7 +218,7 @@
       "description": "Stationary bottom gradient fade matching the page background over scrollable content.",
       "scene": "example:scrollshadow:bottom-fade",
       "fn": "ex_scrollshadow_bottom_fade",
-      "code": "hero.scroll_shadow_on(mut v, \"shadow\", ui.Size { w: 360.0, h: 210.0 }, 42.0, t.background, hero.ScrollFade.Bottom) { mut v =>\n    hero.text(mut v, \"item\", \"Scrollable entry\", t, hero.Text {})\n}"
+      "code": "poraui.scroll_shadow_on(mut v, \"shadow\", ui.Size { w: 360.0, h: 210.0 }, 42.0, t.background, poraui.ScrollFade.Bottom) { mut v =>\n    poraui.text(mut v, \"item\", \"Scrollable entry\", t, poraui.Text {})\n}"
     },
     {
       "id": "both-edges",
@@ -226,7 +226,7 @@
       "description": "Dual-edge stationary gradients framing a tall scrollable feed.",
       "scene": "example:scrollshadow:both-edges",
       "fn": "ex_scrollshadow_both_edges",
-      "code": "hero.scroll_shadow_on(mut v, \"shadow\", ui.Size { w: 360.0, h: 220.0 }, 36.0, t.background, hero.ScrollFade.Both) { mut v =>\n    hero.text(mut v, \"item\", \"Changelog entry\", t, hero.Text {})\n}"
+      "code": "poraui.scroll_shadow_on(mut v, \"shadow\", ui.Size { w: 360.0, h: 220.0 }, 36.0, t.background, poraui.ScrollFade.Both) { mut v =>\n    poraui.text(mut v, \"item\", \"Changelog entry\", t, poraui.Text {})\n}"
     },
     {
       "id": "with-card",
@@ -234,7 +234,7 @@
       "description": "ScrollShadow nested inside a Card passing `t.surface` as its fade ground.",
       "scene": "example:scrollshadow:with-card",
       "fn": "ex_scrollshadow_with_card",
-      "code": "hero.scroll_shadow_on(mut v, \"shadow\", ui.Size { w: 348.0, h: 160.0 }, 36.0, t.surface, hero.ScrollFade.Bottom) { mut v =>\n    hero.text(mut v, \"item\", \"Component update\", t, hero.Text {})\n}"
+      "code": "poraui.scroll_shadow_on(mut v, \"shadow\", ui.Size { w: 348.0, h: 160.0 }, 36.0, t.surface, poraui.ScrollFade.Bottom) { mut v =>\n    poraui.text(mut v, \"item\", \"Component update\", t, poraui.Text {})\n}"
     }
   ],
   "separator": [
@@ -244,7 +244,7 @@
       "description": "Horizontal hairline dividing a heading from vertical-separated footer links.",
       "scene": "example:separator:basic",
       "fn": "ex_separator_basic",
-      "code": "hero.separator(mut v, \"rule\", hero.core.Orientation.Horizontal, t)"
+      "code": "poraui.separator(mut v, \"rule\", poraui.core.Orientation.Horizontal, t)"
     },
     {
       "id": "vertical",
@@ -252,7 +252,7 @@
       "description": "Vertical hairline dividers separating inline navigation labels.",
       "scene": "example:separator:vertical",
       "fn": "ex_separator_vertical",
-      "code": "hero.separator(mut v, \"s1\", hero.core.Orientation.Vertical, t)"
+      "code": "poraui.separator(mut v, \"s1\", poraui.core.Orientation.Vertical, t)"
     },
     {
       "id": "with-surface",
@@ -260,7 +260,7 @@
       "description": "Stacked preference rows separated by semantic hairlines inside a secondary surface.",
       "scene": "example:separator:with-surface",
       "fn": "ex_separator_with_surface",
-      "code": "hero.surface(mut v, \"panel\", t, hero.Surface.Secondary, layout) { mut v =>\n    hero.separator(mut v, \"s1\", hero.core.Orientation.Horizontal, t)\n}"
+      "code": "poraui.surface(mut v, \"panel\", t, poraui.Surface.Secondary, layout) { mut v =>\n    poraui.separator(mut v, \"s1\", poraui.core.Orientation.Horizontal, t)\n}"
     },
     {
       "id": "with-content",
@@ -268,7 +268,7 @@
       "description": "Centered divider text placed between two flexible horizontal separator segments.",
       "scene": "example:separator:with-content",
       "fn": "ex_separator_with_content",
-      "code": "hero.separator(mut v, \"line\", hero.core.Orientation.Horizontal, t)\nhero.text(mut v, \"label\", \"OR\", t, hero.Text { muted: true })"
+      "code": "poraui.separator(mut v, \"line\", poraui.core.Orientation.Horizontal, t)\nhero.text(mut v, \"label\", \"OR\", t, poraui.Text { muted: true })"
     }
   ],
   "skeleton": [
@@ -278,7 +278,7 @@
       "description": "Pulsing heading and paragraph bars matching multi-line text placeholders.",
       "scene": "example:skeleton:text-content",
       "fn": "ex_skeleton_text_content",
-      "code": "hero.skeleton(mut v, \"heading\", t, 200.0, 18.0)\nhero.skeleton(mut v, \"line1\", t, 360.0, 12.0)"
+      "code": "poraui.skeleton(mut v, \"heading\", t, 200.0, 18.0)\nhero.skeleton(mut v, \"line1\", t, 360.0, 12.0)"
     },
     {
       "id": "user-profile",
@@ -286,7 +286,7 @@
       "description": "Profile skeleton pairing a square avatar placeholder with name and role bars.",
       "scene": "example:skeleton:user-profile",
       "fn": "ex_skeleton_user_profile",
-      "code": "hero.skeleton(mut v, \"avatar\", t, 44.0, 44.0)\nhero.skeleton(mut v, \"name\", t, 148.0, 14.0)"
+      "code": "poraui.skeleton(mut v, \"avatar\", t, 44.0, 44.0)\nhero.skeleton(mut v, \"name\", t, 148.0, 14.0)"
     },
     {
       "id": "list-items",
@@ -294,7 +294,7 @@
       "description": "Repeated list item placeholders arranged inside an elevated card.",
       "scene": "example:skeleton:list-items",
       "fn": "ex_skeleton_list_items",
-      "code": "hero.skeleton(mut v, \"thumb\", t, 36.0, 36.0)\nhero.skeleton(mut v, \"title\", t, 180.0, 12.0)"
+      "code": "poraui.skeleton(mut v, \"thumb\", t, 36.0, 36.0)\nhero.skeleton(mut v, \"title\", t, 180.0, 12.0)"
     },
     {
       "id": "card-placeholder",
@@ -302,7 +302,7 @@
       "description": "Cover thumbnail block stacked above staggered loading content lines.",
       "scene": "example:skeleton:card-placeholder",
       "fn": "ex_skeleton_card_placeholder",
-      "code": "hero.skeleton(mut v, \"cover\", t, 260.0, 130.0)"
+      "code": "poraui.skeleton(mut v, \"cover\", t, 260.0, 130.0)"
     }
   ],
   "spinner": [
@@ -312,7 +312,7 @@
       "description": "Indeterminate activity arcs tinted across Default, Accent, Success, Warning, and Danger.",
       "scene": "example:spinner:colors",
       "fn": "ex_spinner_colors",
-      "code": "hero.spinner(mut v, \"spin\", \"Loading\", t, hero.core.Color.Accent, 28.0)"
+      "code": "poraui.spinner(mut v, \"spin\", \"Loading\", t, poraui.core.Color.Accent, 28.0)"
     },
     {
       "id": "sizes",
@@ -320,7 +320,7 @@
       "description": "Spinner diameter progression from 16pt compact inline to 40pt loading indicator.",
       "scene": "example:spinner:sizes",
       "fn": "ex_spinner_sizes",
-      "code": "hero.spinner(mut v, \"spin\", \"Loading\", t, hero.core.Color.Accent, 40.0)"
+      "code": "poraui.spinner(mut v, \"spin\", \"Loading\", t, poraui.core.Color.Accent, 40.0)"
     },
     {
       "id": "with-label",
@@ -328,7 +328,7 @@
       "description": "Spinners composed inline with status text and inside pending action buttons.",
       "scene": "example:spinner:with-label",
       "fn": "ex_spinner_with_label",
-      "code": "hero.spinner(mut v, \"spin\", \"Loading workspace\", t, hero.core.Color.Accent, 20.0)\nhero.button(mut v, \"saving\", \"Saving…\", t, hero.Button { pending: true }, .Click)"
+      "code": "poraui.spinner(mut v, \"spin\", \"Loading workspace\", t, poraui.core.Color.Accent, 20.0)\nhero.button(mut v, \"saving\", \"Saving…\", t, poraui.Button { pending: true }, .Click)"
     }
   ],
   "surface": [
@@ -338,7 +338,7 @@
       "description": "Transparent, Default, Secondary, and Tertiary surface fills layered over the background.",
       "scene": "example:surface:variants",
       "fn": "ex_surface_variants",
-      "code": "hero.surface(mut v, \"secondary\", t, hero.Surface.Secondary, layout) { mut v =>\n    hero.text(mut v, \"title\", \"Secondary\", t, hero.Text {})\n}"
+      "code": "poraui.surface(mut v, \"secondary\", t, poraui.Surface.Secondary, layout) { mut v =>\n    poraui.text(mut v, \"title\", \"Secondary\", t, poraui.Text {})\n}"
     },
     {
       "id": "with-controls",
@@ -346,7 +346,7 @@
       "description": "Interactive input, switch, and submit button composed inside a secondary surface.",
       "scene": "example:surface:with-controls",
       "fn": "ex_surface_with_controls",
-      "code": "hero.surface(mut v, \"panel\", t, hero.Surface.Secondary, layout) { mut v =>\n    hero.input(mut v, \"email\", \"Alert email\", s.email, t, hero.Input {}) { move v => .Edit(move v) }\n    hero.switch(mut v, \"digest\", \"Weekly summary\", s.flags[0], t, hero.Choice {}, .Toggle)\n}"
+      "code": "poraui.surface(mut v, \"panel\", t, poraui.Surface.Secondary, layout) { mut v =>\n    poraui.input(mut v, \"email\", \"Alert email\", s.email, t, poraui.Input {}) { move v => .Edit(move v) }\n    poraui.switch(mut v, \"digest\", \"Weekly summary\", s.flags[0], t, poraui.Choice {}, .Toggle)\n}"
     }
   ],
   "table": [
@@ -356,7 +356,7 @@
       "description": "Virtualized table with sortable column headings and semantic status badges.",
       "scene": "example:table:basic",
       "fn": "ex_table_basic",
-      "code": "hero.table(mut v, \"table\", s.people, s.columns.view_of(), t, hero.ListBox { width: .Fixed(510.0) }) { e => .Table(e) }"
+      "code": "poraui.table(mut v, \"table\", s.people, s.columns.view_of(), t, poraui.ListBox { width: .Fixed(510.0) }) { e => .Table(e) }"
     },
     {
       "id": "selection",
@@ -364,7 +364,7 @@
       "description": "Interactive table echoing the active row selection and supporting column header sorting.",
       "scene": "example:table:selection",
       "fn": "ex_table_selection",
-      "code": "hero.table(mut v, \"table\", s.people, s.columns.view_of(), t, hero.ListBox { width: .Fixed(510.0) }) { e => .Table(e) }"
+      "code": "poraui.table(mut v, \"table\", s.people, s.columns.view_of(), t, poraui.ListBox { width: .Fixed(510.0) }) { e => .Table(e) }"
     },
     {
       "id": "disabled",
@@ -372,7 +372,7 @@
       "description": "Disabled table suspending column sorting and row selection gestures.",
       "scene": "example:table:disabled",
       "fn": "ex_table_disabled",
-      "code": "hero.table(mut v, \"table\", s.people, s.columns.view_of(), t, hero.ListBox { width: .Fixed(510.0), disabled: true }) { e => .Table(e) }"
+      "code": "poraui.table(mut v, \"table\", s.people, s.columns.view_of(), t, poraui.ListBox { width: .Fixed(510.0), disabled: true }) { e => .Table(e) }"
     }
   ],
   "typography": [
@@ -382,7 +382,7 @@
       "description": "Semantic H1–H4 headings stacked above body and small muted copy.",
       "scene": "example:typography:scale",
       "fn": "ex_typography_scale",
-      "code": "hero.heading(mut v, \"h1\", \"Heading H1\", t, hero.Heading.H1)\nhero.text(mut v, \"body\", \"Readable desktop prose.\", t, hero.Text { width: .Fill })"
+      "code": "poraui.heading(mut v, \"h1\", \"Heading H1\", t, poraui.Heading.H1)\nhero.text(mut v, \"body\", \"Readable desktop prose.\", t, poraui.Text { width: .Fill })"
     },
     {
       "id": "prose",
@@ -390,7 +390,7 @@
       "description": "Article layout combining headings, body prose, muted notes, and inline code.",
       "scene": "example:typography:prose",
       "fn": "ex_typography_prose",
-      "code": "hero.heading(mut v, \"title\", \"Semantic Tokens\", t, hero.Heading.H3)\nhero.code(mut v, \"command\", \"blood test --guard\", t)"
+      "code": "poraui.heading(mut v, \"title\", \"Semantic Tokens\", t, poraui.Heading.H3)\nhero.code(mut v, \"command\", \"blood test --guard\", t)"
     },
     {
       "id": "primitives",
@@ -398,7 +398,7 @@
       "description": "Composed Typography block paired with semantic foreground ink swatches.",
       "scene": "example:typography:primitives",
       "fn": "ex_typography_primitives",
-      "code": "hero.typography(mut v, \"group\", t, hero.Typography { title: \"Typography\", level: hero.Heading.H3, body: \"Shared rhythm.\", expression: \"hero.theme.Theme\" })"
+      "code": "poraui.typography(mut v, \"group\", t, poraui.Typography { title: \"Typography\", level: poraui.Heading.H3, body: \"Shared rhythm.\", expression: \"poraui.theme.Theme\" })"
     }
   ]
 }

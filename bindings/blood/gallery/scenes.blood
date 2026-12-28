@@ -108,7 +108,7 @@ priv const SCENES: [str; 211] = [
     "tile:tooltip",
     "tile:typography",
     "tile:commandpalette",
-    "tile:heroicon",
+    "tile:poraicon",
     "tile:hovercard",
     "state:dropdown-open",
     "state:select-open",
@@ -167,7 +167,7 @@ priv const SCENES: [str; 211] = [
     "focused:emptystate",
     "focused:fieldset",
     "focused:form",
-    "focused:heroicon",
+    "focused:poraicon",
     "focused:hovercard",
     "focused:input",
     "focused:inputgroup",
@@ -247,7 +247,7 @@ priv fn demo(s: Model, mut v: ui.View<Msg>) {
         "avatar" => demo_avatar(s, mut v)
         "card" => demo_card(s, mut v)
         "emptystate" => demo_empty_state(s, mut v)
-        "heroicon" => demo_hero_icon(s, mut v)
+        "poraicon" => demo_pora_icon(s, mut v)
         "progresscircle" => demo_progress_circle(s, mut v)
         "scrollshadow" => demo_scroll_shadow(s, mut v)
         "separator" => demo_separator(s, mut v)

@@ -1,5 +1,5 @@
 /// Action surfaces. A single native button owns focus, keyboard, accessibility and pointer capture.
-namespace hero
+namespace poraui
 
 /// Position in a contiguous button group.
 @derive(Copy, Eq)
@@ -9,23 +9,23 @@ pub enum ButtonEdge { Alone, First, Middle, Last, Top, Bottom }
 @derive(Copy)
 pub struct Button {
     /// Optional visual preview, default Rest uses native interaction.
-    pub preview: hero.core.Interaction = .Rest
+    pub preview: poraui.core.Interaction = .Rest
     /// Adjacent sides to flatten. Defaults to a standalone button.
     pub edge: ButtonEdge = .Alone
     /// Visual hierarchy, default Primary.
-    pub variant: hero.core.Variant = .Primary
+    pub variant: poraui.core.Variant = .Primary
     /// Solid role, default Accent. Danger variants select their own role.
-    pub color: hero.core.Color = .Accent
+    pub color: poraui.core.Color = .Accent
     /// Control density, default Md.
-    pub size: hero.core.Size = .Md
+    pub size: poraui.core.Size = .Md
     /// Corner treatment, default Full.
-    pub radius: hero.core.Radius = .Full
+    pub radius: poraui.core.Radius = .Full
     /// Disable input and dim the action. Default false.
     pub disabled: bool = false
     /// Show a progress arc and block duplicate submissions. Default false.
     pub pending: bool = false
     /// Leading or trailing Lucide glyph, absent by default.
-    pub icon: Option<hero.theme.IconName> = .None
+    pub icon: Option<poraui.theme.IconName> = .None
     /// Place the icon after the label. Default false.
     pub trailing: bool = false
     /// Use the label as the accessible name only. Default false.
@@ -36,8 +36,8 @@ pub struct Button {
     pub expanded: bool = false
 }
 
-priv fn action_colors(t: hero.theme.Theme, spec: Button) -> (hero.core.RgbaColor, hero.core.RgbaColor, hero.core.RgbaColor, hero.core.RgbaColor) {
-    let c = if spec.variant == .Danger || spec.variant == .DangerSoft { hero.core.Color.Danger } else { spec.color }
+priv fn action_colors(t: poraui.theme.Theme, spec: Button) -> (poraui.core.RgbaColor, poraui.core.RgbaColor, poraui.core.RgbaColor, poraui.core.RgbaColor) {
+    let c = if spec.variant == .Danger || spec.variant == .DangerSoft { poraui.core.Color.Danger } else { spec.color }
     let r = t.role(c)
     match spec.variant {
         .Primary | .Danger => (r.color, r.foreground, t.hover(c), t.pressed(c))
@@ -50,7 +50,7 @@ priv fn action_colors(t: hero.theme.Theme, spec: Button) -> (hero.core.RgbaColor
 }
 
 /// Emit a labelled action. The stable native target is the child named action.
-pub fn button<Msg>(mut v: ui.View<Msg>, key: str, label: str, t: hero.theme.Theme, spec: Button, move press: Msg) {
+pub fn button<Msg>(mut v: ui.View<Msg>, key: str, label: str, t: poraui.theme.Theme, spec: Button, move press: Msg) {
     button_with_target(mut v, key, label, t, spec, move press) { mut _v => () }
 }
 
@@ -65,58 +65,58 @@ priv fn edge_radii(edge: ButtonEdge, radius: f32, rtl: bool) -> Option<ui.Corner
     }
 }
 
-priv fn ensure_contrast(candidate: hero.core.RgbaColor, ground: hero.core.RgbaColor, anchor: hero.core.RgbaColor, min_ratio: f32) -> hero.core.RgbaColor {
-    if hero.core.contrast(candidate, ground) >= min_ratio { return candidate }
+priv fn ensure_contrast(candidate: poraui.core.RgbaColor, ground: poraui.core.RgbaColor, anchor: poraui.core.RgbaColor, min_ratio: f32) -> poraui.core.RgbaColor {
+    if poraui.core.contrast(candidate, ground) >= min_ratio { return candidate }
     let lo: f32 = 0.0
     let hi: f32 = 1.0
     for _ in 0..8 {
         let mid = (lo + hi) * 0.5
-        if hero.core.contrast(hero.core.mix_oklab(candidate, anchor, mid), ground) >= min_ratio { hi = mid }
+        if poraui.core.contrast(poraui.core.mix_oklab(candidate, anchor, mid), ground) >= min_ratio { hi = mid }
         else { lo = mid }
     }
-    hero.core.mix_oklab(candidate, anchor, hi)
+    poraui.core.mix_oklab(candidate, anchor, hi)
 }
 
-priv fn light_disabled_colors(t: hero.theme.Theme, spec: Button) -> (hero.core.RgbaColor, hero.core.RgbaColor, hero.core.RgbaColor) {
-    let c = if spec.variant == .Danger || spec.variant == .DangerSoft { hero.core.Color.Danger } else { spec.color }
+priv fn light_disabled_colors(t: poraui.theme.Theme, spec: Button) -> (poraui.core.RgbaColor, poraui.core.RgbaColor, poraui.core.RgbaColor) {
+    let c = if spec.variant == .Danger || spec.variant == .DangerSoft { poraui.core.Color.Danger } else { spec.color }
     let r = t.role(c)
-    let dim_border = hero.core.mix_oklab(t.border, t.background, 0.45)
+    let dim_border = poraui.core.mix_oklab(t.border, t.background, 0.45)
     match spec.variant {
         .Primary => {
-            let bg = hero.core.mix_oklab(r.color, t.default, 0.68)
-            let fg = ensure_contrast(hero.core.mix_oklab(t.muted, r.color, 0.18), bg, t.foreground, 3.6)
+            let bg = poraui.core.mix_oklab(r.color, t.default, 0.68)
+            let fg = ensure_contrast(poraui.core.mix_oklab(t.muted, r.color, 0.18), bg, t.foreground, 3.6)
             (bg, fg, dim_border)
         }
         .Danger => {
-            let bg = hero.core.mix_oklab(r.color, t.default, 0.72)
-            let fg = ensure_contrast(hero.core.mix_oklab(t.muted, r.color, 0.18), bg, t.foreground, 3.6)
+            let bg = poraui.core.mix_oklab(r.color, t.default, 0.72)
+            let fg = ensure_contrast(poraui.core.mix_oklab(t.muted, r.color, 0.18), bg, t.foreground, 3.6)
             (bg, fg, dim_border)
         }
         .DangerSoft => {
-            let bg = hero.core.mix_oklab(r.color, t.background, 0.85)
-            let fg = ensure_contrast(hero.core.mix_oklab(t.muted, r.color, 0.15), bg, t.foreground, 3.6)
+            let bg = poraui.core.mix_oklab(r.color, t.background, 0.85)
+            let fg = ensure_contrast(poraui.core.mix_oklab(t.muted, r.color, 0.15), bg, t.foreground, 3.6)
             (bg, fg, dim_border)
         }
         .Secondary => {
-            let bg = hero.core.mix_oklab(t.default, t.background, 0.25)
-            let fg = ensure_contrast(hero.core.mix_oklab(t.muted, r.color, 0.12), bg, t.foreground, 3.6)
+            let bg = poraui.core.mix_oklab(t.default, t.background, 0.25)
+            let fg = ensure_contrast(poraui.core.mix_oklab(t.muted, r.color, 0.12), bg, t.foreground, 3.6)
             (bg, fg, dim_border)
         }
         .Tertiary => {
-            let bg = hero.core.mix_oklab(t.default, t.background, 0.25)
-            let fg = ensure_contrast(hero.core.mix_oklab(t.muted, t.background, 0.10), bg, t.foreground, 3.5)
+            let bg = poraui.core.mix_oklab(t.default, t.background, 0.25)
+            let fg = ensure_contrast(poraui.core.mix_oklab(t.muted, t.background, 0.10), bg, t.foreground, 3.5)
             (bg, fg, dim_border)
         }
         .Outline | .Ghost => {
-            let ref_bg = if hero.core.luminance(t.background) < hero.core.luminance(t.surface) { t.background } else { t.surface }
-            let fg = ensure_contrast(hero.core.mix_oklab(t.muted, ref_bg, 0.12), ref_bg, t.foreground, 3.5)
+            let ref_bg = if poraui.core.luminance(t.background) < poraui.core.luminance(t.surface) { t.background } else { t.surface }
+            let fg = ensure_contrast(poraui.core.mix_oklab(t.muted, ref_bg, 0.12), ref_bg, t.foreground, 3.5)
             (clear(), fg, dim_border)
         }
     }
 }
 
 /// Add scoped keyboard or hover handlers directly to the native button, preserving a single Tab stop.
-pub fn button_with_target<Msg>(mut v: ui.View<Msg>, key: str, label: str, t: hero.theme.Theme, spec: Button, move press: Msg, bind: (mut ui.View<Msg>) -> ()) {
+pub fn button_with_target<Msg>(mut v: ui.View<Msg>, key: str, label: str, t: poraui.theme.Theme, spec: Button, move press: Msg, bind: (mut ui.View<Msg>) -> ()) {
     let (raw_fill, raw_fg, hover, down) = action_colors(t, spec)
     let light_disabled = spec.disabled && !t.is_dark()
     let (fill, fg, border_color) = if light_disabled { light_disabled_colors(t, spec) } else { (raw_fill, raw_fg, t.border) }
@@ -177,7 +177,7 @@ pub fn button_with_target<Msg>(mut v: ui.View<Msg>, key: str, label: str, t: her
             v.row("mark", ui.Box { h: .Fill, align: .Center, justify, pad: ui.Insets.xy(if only { 0.0 } else { padding }, 0.0) }) { mut v =>
                 v.decorative()
                 if spec.pending { spinner_ink(mut v, "busy", side, fg) }
-                else if spec.icon is .Some(icon) { hero_icon(mut v, "icon", icon, side, hero.core.soft_mix(fg, tint), "") }
+                else if spec.icon is .Some(icon) { pora_icon(mut v, "icon", icon, side, poraui.core.soft_mix(fg, tint), "") }
             }
         }
     }
@@ -185,7 +185,7 @@ pub fn button_with_target<Msg>(mut v: ui.View<Msg>, key: str, label: str, t: her
 
 priv fn icon_action<Msg>(
     mut v: ui.View<Msg>, key: str, label: str, w: f32, h: f32, style: ui.Style,
-    icon: hero.theme.IconName, icon_size: f32, icon_tint: hero.core.RgbaColor,
+    icon: poraui.theme.IconName, icon_size: f32, icon_tint: poraui.core.RgbaColor,
     move press: Msg, bind: (mut ui.View<Msg>) -> ()
 ) {
     v.stack(key, ui.Box { w: .Fixed(w), h: .Fixed(h) }) { mut v =>
@@ -193,13 +193,13 @@ priv fn icon_action<Msg>(
         bind(mut v)
         v.row("mark", ui.Box { h: .Fill, align: .Center, justify: .Center }) { mut v =>
             v.decorative()
-            hero_icon(mut v, "icon", icon, icon_size, icon_tint, "")
+            pora_icon(mut v, "icon", icon, icon_size, icon_tint, "")
         }
     }
 }
 
 /// Named close action with a Lucide X and a compact 24x24 circular target.
-pub fn close_button<Msg>(mut v: ui.View<Msg>, key: str, label: str, t: hero.theme.Theme, move press: Msg) {
+pub fn close_button<Msg>(mut v: ui.View<Msg>, key: str, label: str, t: poraui.theme.Theme, move press: Msg) {
     let owner = v.scope_id().child(key).child("action")
     let rest_bg = for_blend(t.default, t.surface)
     let hover_fill = for_blend(t.hover(.Default), t.surface)
@@ -360,7 +360,7 @@ priv fn normalize_button_group<Msg>(mut v: ui.View<Msg>, group_node: u64, start:
 
 /// A horizontal or vertical group of related actions.
 @inline
-pub fn button_group<Msg>(mut v: ui.View<Msg>, key: str, direction: hero.core.Orientation, body: (mut ui.View<Msg>) -> ()) {
+pub fn button_group<Msg>(mut v: ui.View<Msg>, key: str, direction: poraui.core.Orientation, body: (mut ui.View<Msg>) -> ()) {
     let vertical = direction == .Vertical
     let group_node = v.decl.w.len()
     let layout = ui.Box { w: .Hug, align: .Center, gap: 0.0 }
@@ -387,7 +387,7 @@ pub enum PressEvent {
 
 /// Action exposing pointer-down state as well as activation. Set held on Down and clear it
 /// on Activate or Cancel. The native button remains the sole keyboard and screen-reader target.
-pub fn pressable<Msg: std.Storable>(mut v: ui.View<Msg>, key: str, label: str, held: bool, t: hero.theme.Theme, spec: Button, send: (PressEvent) -> Msg) {
+pub fn pressable<Msg: std.Storable>(mut v: ui.View<Msg>, key: str, label: str, held: bool, t: poraui.theme.Theme, spec: Button, send: (PressEvent) -> Msg) {
     let control = Button { preview: if held { .Pressed } else { spec.preview }, ..spec }
     button_with_target(mut v, key, label, t, control, send(.Activate)) { mut v =>
         v.on_drag { event =>

@@ -25,10 +25,10 @@ SHELL_HEADER = "386b1b461d0b2a0ce68972bc3071718518da6cdc3f34c49a839ba0f251b9fe25
 def accessibility_archive():
     default = (
         Path(os.environ.get("XDG_CACHE_HOME", Path.home() / ".cache"))
-        / "bloodheroui"
+        / "poraui-blood"
         / "accesskit"
     )
-    cache = Path(os.environ.get("BLOODHERO_ACCESSKIT_TARGET", default)).resolve()
+    cache = Path(os.environ.get("PORAUI_ACCESSKIT_TARGET", default)).resolve()
     if cache.is_relative_to(HERE.parents[1]):
         raise ValueError("Keep the native SDK cache outside the checkout")
     subprocess.run(
@@ -46,7 +46,7 @@ def accessibility_archive():
         ],
         check=True,
     )
-    return cache / "release/libbloodhero_atspi.a"
+    return cache / "release/libporaui_atspi.a"
 
 
 def accessibility_host(shell, header, x11):
@@ -85,7 +85,7 @@ def accessibility_host(shell, header, x11):
         "    s->focused = on;",
         """    s->focused = on;
     pthread_mutex_lock(&g_linux_a11y_mu);
-    if (s->a11y) bloodhero_access_focus(s->a11y, on);
+    if (s->a11y) poraui_access_focus(s->a11y, on);
     pthread_mutex_unlock(&g_linux_a11y_mu);""",
     )
     key = "UI_LINUX_INTERNAL void set_size(LinuxShell *s, uint32_t w, uint32_t h) {"
@@ -105,7 +105,7 @@ def accessibility_host(shell, header, x11):
     s->hero_access_target = 0;
     s->hero_access_focused = false;""",
     )
-    src = src.replace("ui_linux_a11y_destroy(", "bloodhero_access_close(")
+    src = src.replace("ui_linux_a11y_destroy(", "poraui_access_close(")
     src = src.replace(
         "if (!s->a11y) s->a11y = ui_linux_a11y_create(s->title);",
         "(void)hero_provider(s, host);",
@@ -119,7 +119,7 @@ def accessibility_host(shell, header, x11):
             s->hero_access_focused = s->focused;
             pthread_mutex_unlock(&s->mu);
         }
-        ok = bloodhero_access_update(""",
+        ok = poraui_access_update(""",
     )
     src = replace(
         src,
@@ -127,7 +127,7 @@ def accessibility_host(shell, header, x11):
         "focus_id, focus_changed != 0uLL, s->w_pt, s->h_pt, effective_scale(s)",
     )
     src = replace(
-        src, "ok = ui_linux_a11y_announce(", "ok = bloodhero_access_announce("
+        src, "ok = ui_linux_a11y_announce(", "ok = poraui_access_announce("
     )
     src = replace(
         src,
@@ -384,7 +384,7 @@ struct UiGpu {
         key,
         key
         + """
-    const char *trace = getenv("BLOODHERO_TRACE_GPU");
+    const char *trace = getenv("PORAUI_TRACE_GPU");
     if (g->headless && trace && strcmp(trace,"1")==0) g->hero_timings=calloc(1024,sizeof(HeroTiming));""",
     )
     key = "    return present_elapsed_us(presented, t0, t1);"

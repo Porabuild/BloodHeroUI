@@ -1,10 +1,10 @@
 Package {
-    name: "hero.terminal"
+    name: "poraui.terminal"
     version: "0.2.0"
     caps: [.Clock, .Fs, .Net, .Process, .Random, .Scheduler]
     deps: [
-        Dep { name: "hero.theme" }
-        Dep { name: "hero.core" }
+        Dep { name: "poraui.theme" }
+        Dep { name: "poraui.core" }
         Dep { name: "ui.terminal", source: .Blood, allow_ffi: true, caps: [.Clock, .Fs, .Net, .Process, .Random, .Scheduler] }
     ]
 }

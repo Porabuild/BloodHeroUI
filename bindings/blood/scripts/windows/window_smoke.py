@@ -150,7 +150,7 @@ def main():
         hwnd = None
         try:
             for _ in range(250):
-                handle = user.FindWindowW(None, "BloodHeroUI Gallery")
+                handle = user.FindWindowW(None, "PoraUI Gallery")
                 if handle:
                     candidate = w.HWND(handle)
                     pid = w.DWORD()

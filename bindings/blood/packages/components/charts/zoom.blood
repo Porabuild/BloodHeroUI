@@ -1,5 +1,5 @@
 /// Zooming into part of a chart: drag a range, scroll sideways, move the range bar or use the keys.
-namespace hero
+namespace poraui
 
 priv const RANGE_ROW: f32 = 18.0
 priv const KEY_ZOOM: f32 = 0.6
@@ -57,7 +57,7 @@ priv fn zoom_keys<Msg>(mut v: ui.View<Msg>, state: ChartState, at: Option<u64>, 
     v.on_key(.Char { ch: 48 }, ui.Mods {}, send(.Zoom { from: 0.0, to: 0.0, glide: true }))
 }
 
-priv fn paint_selection<Msg>(mut v: ui.View<Msg>, g: Plot, state: ChartState, count: u64, t: hero.theme.Theme) {
+priv fn paint_selection<Msg>(mut v: ui.View<Msg>, g: Plot, state: ChartState, count: u64, t: poraui.theme.Theme) {
     let .Some(anchor) = state.anchor else { return }
     let .Some(end) = inspected(state, count) else { return }
     let start = std.num.min(anchor.to_u64(), count - 1)
@@ -71,7 +71,7 @@ priv fn paint_selection<Msg>(mut v: ui.View<Msg>, g: Plot, state: ChartState, co
     if to <= from { return }
     let box = if g.flip { ui.Rect.new(g.left, from, g.iw, to - from) } else { ui.Rect.new(from, g.top, to - from, g.ih) }
     place(mut v, "selection", 0, box.x, box.y) { mut v =>
-        let style = ui.Style { bg: .Some(ink(hero.core.with_alpha(t.accent, if t.is_dark() { 0.05 } else { 0.1 }))), radius: 4.0 }
+        let style = ui.Style { bg: .Some(ink(poraui.core.with_alpha(t.accent, if t.is_dark() { 0.05 } else { 0.1 }))), radius: 4.0 }
         v.rect("band", ui.Box { w: .Fixed(box.w), h: .Fixed(box.h), style: v.style(style) })
     }
 }
@@ -84,13 +84,13 @@ priv fn range_position(g: Plot, count: u64, at: f32, length: f32) -> f32 {
 
 /// Where the window sits in the whole range: below the plot, or at the far side of sideways bars. It works with a finger as well as a mouse. The keys and
 /// the spoken description cover the rest, so it stays out of the tab order.
-priv fn range_bar<Msg>(mut v: ui.View<Msg>, g: Plot, state: ChartState, count: u64, disabled: bool, t: hero.theme.Theme, send: (ChartEvent) -> Msg) {
+priv fn range_bar<Msg>(mut v: ui.View<Msg>, g: Plot, state: ChartState, count: u64, disabled: bool, t: poraui.theme.Theme, send: (ChartEvent) -> Msg) {
     let n = count.to_f32()
     if count < 3 { return }
-    let share = hero.core.unit(g.span / n)
+    let share = poraui.core.unit(g.span / n)
     let length = plot_length(g)
     let long = std.f32.max(std.f32.min(24.0, length), length * share)
-    let start = if n - g.span > WINDOW_SLACK { (length - long) * hero.core.unit(g.from / (n - g.span)) } else { 0.0 }
+    let start = if n - g.span > WINDOW_SLACK { (length - long) * poraui.core.unit(g.from / (n - g.span)) } else { 0.0 }
     let at = if g.rtl && !g.flip { length - long - start } else { start }
     let flip = g.flip
     let (x, y) = if !flip { (g.left, g.h - RANGE_ROW) } else if g.rtl { (0.0f32, g.top) } else { (g.w - RANGE_ROW, g.top) }
@@ -98,8 +98,8 @@ priv fn range_bar<Msg>(mut v: ui.View<Msg>, g: Plot, state: ChartState, count: u
         v.stack("bar", ui.Box { w: .Fixed(if flip { RANGE_ROW } else { length }), h: .Fixed(if flip { length } else { RANGE_ROW }) }) { mut v =>
             v.decorative()
             let held = state.held.is_some()
-            let lit = hero.core.unit(v.spring("lit", if !disabled && (held || v.is_hovered(v.scope_id())) { 1.0 } else { 0.0 }, motion.SNAP))
-            let thumb = hero.core.mix_oklab(t.edge(true), t.muted, (if g.zoomed { 0.45 } else { 0.0 }) + 0.4 * lit)
+            let lit = poraui.core.unit(v.spring("lit", if !disabled && (held || v.is_hovered(v.scope_id())) { 1.0 } else { 0.0 }, motion.SNAP))
+            let thumb = poraui.core.mix_oklab(t.edge(true), t.muted, (if g.zoomed { 0.45 } else { 0.0 }) + 0.4 * lit)
             place(mut v, "track", 0, if flip { 7.0 } else { 0.0 }, if flip { 0.0 } else { 7.0 }) { mut v =>
                 v.rect("fill", ui.Box { w: .Fixed(if flip { 4.0 } else { length }), h: .Fixed(if flip { length } else { 4.0 }), style: v.style(solid(t.chart_grid(), 2.0)) })
             }

@@ -1,5 +1,5 @@
 /// Bar geometry and painters, upright or sideways.
-namespace hero
+namespace poraui
 
 @derive(Copy)
 priv struct Bar {
@@ -103,11 +103,11 @@ priv fn bar_path(g: Plot, data: ChartData) -> Path {
     move path
 }
 
-priv fn bar_ink(g: Plot, c: hero.core.RgbaColor, dim: f32, active: bool) -> hero.core.RgbaColor {
-    if active || dim <= 0.0 { c } else { hero.core.mix_oklab(c, g.ground, 0.55 * dim) }
+priv fn bar_ink(g: Plot, c: poraui.core.RgbaColor, dim: f32, active: bool) -> poraui.core.RgbaColor {
+    if active || dim <= 0.0 { c } else { poraui.core.mix_oklab(c, g.ground, 0.55 * dim) }
 }
 
-priv fn thin_bar(mut ctx: ui.canvas.Ctx, g: Plot, b: Bar, c: hero.core.RgbaColor) {
+priv fn thin_bar(mut ctx: ui.canvas.Ctx, g: Plot, b: Bar, c: poraui.core.RgbaColor) {
     let (a, z, width) = if g.flip {
         (ui.canvas.Pt.new(b.x, b.y + b.h * 0.5), ui.canvas.Pt.new(b.x + b.w, b.y + b.h * 0.5), b.h)
     } else {
@@ -122,7 +122,7 @@ priv fn bar_radii(g: Plot, b: Bar, r: f32) -> ui.CornerRadii {
     if b.ahead { ui.CornerRadii.new(0.0, 0.0, r, r) } else { ui.CornerRadii.new(r, r, 0.0, 0.0) }
 }
 
-priv fn paint_bars<Msg>(mut v: ui.View<Msg>, data: ChartData, g: Plot, path: Path, series: u64, color: hero.core.RgbaColor, enter: f32, active: Option<u64>, dim: f32) {
+priv fn paint_bars<Msg>(mut v: ui.View<Msg>, data: ChartData, g: Plot, path: Path, series: u64, color: poraui.core.RgbaColor, enter: f32, active: Option<u64>, dim: f32) {
     let columns = path.len
     if columns == 0 { return }
     let sample = plot_bar(g, data, series, path_point(path, columns / 2), 1.0)
@@ -182,19 +182,19 @@ priv fn stack_total(data: ChartData, g: Plot, state: ChartState, index: u64, up:
     (now, drawn)
 }
 
-priv fn value_label<Msg>(mut v: ui.View<Msg>, g: Plot, index: u64, label: str, middle: f32, end: f32, ahead: bool, t: hero.theme.Theme) {
+priv fn value_label<Msg>(mut v: ui.View<Msg>, g: Plot, index: u64, label: str, middle: f32, end: f32, ahead: bool, t: poraui.theme.Theme) {
     let w = std.f32.ceil(measure_ui_text(mut v, label, font(t.font_xs, ui.FACE_MEDIUM))) + 2.0
     let x = if !g.flip { middle - w * 0.5 } else if ahead { end + 5.0 } else { end - 5.0 - w }
     let y = if g.flip { middle - TICK_HEIGHT * 0.5 } else if ahead { end + 2.0 } else { end - TICK_HEIGHT - 2.0 }
     place(mut v, "value", index, std.f32.clamp(x, 0.0, std.f32.max(0.0, g.w - w)), y) { mut v =>
         // Keep gridlines from running through the digits.
-        let style = ui.Style { text_align: .Some(.Center), bg: .Some(ink(hero.core.with_alpha(g.ground, 0.85))), radius: 4.0, ..label_style(t.foreground, t.font_xs, ui.FACE_MEDIUM) }
+        let style = ui.Style { text_align: .Some(.Center), bg: .Some(ink(poraui.core.with_alpha(g.ground, 0.85))), radius: 4.0, ..label_style(t.foreground, t.font_xs, ui.FACE_MEDIUM) }
         v.text_box("text", label, .Fixed(w), .Fixed(TICK_HEIGHT), v.style(style))
     }
 }
 
 /// Room between the middles of two neighboring labels, and what the widest label needs.
-priv fn values_fit<Msg>(mut v: ui.View<Msg>, data: ChartData, g: Plot, path: Path, state: ChartState, t: hero.theme.Theme) -> bool {
+priv fn values_fit<Msg>(mut v: ui.View<Msg>, data: ChartData, g: Plot, path: Path, state: ChartState, t: poraui.theme.Theme) -> bool {
     // Every stack of shares ends at the same total, so there is nothing to tell apart.
     if path.dense || g.share { return false }
     let groups: f32 = 0.0
@@ -226,7 +226,7 @@ priv fn values_fit<Msg>(mut v: ui.View<Msg>, data: ChartData, g: Plot, path: Pat
 
 /// Write each bar's value past its free end, or the total past a stack. When one label would touch
 /// the next, none are drawn, so a reader never wonders which are missing.
-priv fn paint_values<Msg>(mut v: ui.View<Msg>, data: ChartData, g: Plot, path: Path, state: ChartState, enter: f32, t: hero.theme.Theme) {
+priv fn paint_values<Msg>(mut v: ui.View<Msg>, data: ChartData, g: Plot, path: Path, state: ChartState, enter: f32, t: poraui.theme.Theme) {
     if !values_fit(mut v, data, g, path, state, t) { return }
     v.stack("values", ui.Box { h: .Fill, style: v.style(ui.Style { opacity: enter }) }) { mut v =>
         if g.stacked {

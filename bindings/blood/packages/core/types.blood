@@ -1,5 +1,5 @@
-/// Value types shared by all BloodHeroUI packages.
-namespace hero.core
+/// Value types shared by all PoraUI packages.
+namespace poraui.core
 
 /// Semantic intent. Use RgbaColor for a linear, straight-alpha pixel.
 @derive(Copy, Eq, Hash, Show, std.Name)

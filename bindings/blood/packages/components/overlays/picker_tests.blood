@@ -1,8 +1,8 @@
-namespace hero
+namespace poraui
 
 priv struct PickerTest {
     state: PickerState
-    theme: hero.theme.Theme
+    theme: poraui.theme.Theme
     kind: PickerKind
     picked: Option<u64> = .None
 }
@@ -22,13 +22,13 @@ impl ui.App<PickerEvent> for PickerTest {
     }
 }
 
-priv fn picker_test(kind: PickerKind) -> hero.scene.Harness<PickerTest, PickerEvent> {
+priv fn picker_test(kind: PickerKind) -> poraui.scene.Harness<PickerTest, PickerEvent> {
     let model = PickerTest {
         state: PickerState.new([Item { key: "a", label: "Ada" }, Item { key: "b", label: "Grace", disabled: true }, Item { key: "c", label: "Zoë" }])
-        theme: hero.theme.Theme.light()
+        theme: poraui.theme.Theme.light()
         kind
     }
-    let h = hero.scene.Harness.open<PickerTest, PickerEvent>(move model, 360.0, 300.0, false)
+    let h = poraui.scene.Harness.open<PickerTest, PickerEvent>(move model, 360.0, 300.0, false)
     h.redraw()
     move h
 }
@@ -38,26 +38,26 @@ test "select and dropdown navigate past disabled items and restore focus on Ente
         let h = picker_test(kind)
         let trigger = "test/field/control/action"
         h.key(.Tab)
-        assert h.scene.focused() == hero.scene.id(trigger)
+        assert h.scene.focused() == poraui.scene.id(trigger)
         h.key(.Enter)
         assert h.model.state.overlay.open
         assert h.settle(240)
-        assert h.scene.focused() == hero.scene.id("test/place/panel/menu/rows/#0")
+        assert h.scene.focused() == poraui.scene.id("test/place/panel/menu/rows/#0")
         h.key(.Down)
         let _ = h.frame(16666667)
-        assert h.scene.focused() == hero.scene.id("test/place/panel/menu/rows/#2")
+        assert h.scene.focused() == poraui.scene.id("test/place/panel/menu/rows/#2")
         h.key(.Enter)
         assert h.settle(240)
         assert h.model.picked == .Some(2)
         assert !h.model.state.overlay.open
-        assert h.scene.focused() == hero.scene.id(trigger)
+        assert h.scene.focused() == poraui.scene.id(trigger)
         h.key(.Space)
         assert h.settle(240)
         assert h.model.state.overlay.open
         h.key(.Escape)
         assert h.settle(240)
         assert !h.model.state.overlay.open
-        assert h.scene.focused() == hero.scene.id(trigger)
+        assert h.scene.focused() == poraui.scene.id(trigger)
     }
 }
 
@@ -72,12 +72,12 @@ test "combo and autocomplete keep search in the field and clear it after picking
         assert h.model.state.data.source(0) == .Some(2)
         h.key(.Down)
         let _ = h.frame(16666667)
-        assert h.scene.focused() == hero.scene.id("test/place/panel/menu/rows/#2")
+        assert h.scene.focused() == poraui.scene.id("test/place/panel/menu/rows/#2")
         h.key(.Enter)
         assert h.settle(240)
         assert h.model.picked == .Some(2)
         assert h.model.state.data.query().is_empty()
-        assert h.scene.focused() == hero.scene.id("test/field/control/action")
+        assert h.scene.focused() == poraui.scene.id("test/field/control/action")
         assert !h.model.state.overlay.open
     }
 }
@@ -107,23 +107,23 @@ test "opening from either edge scrolls disabled runs out of the virtual window b
         h.key(.Up)
         assert h.settle(240)
         assert h.model.state.data.scroll_offset() > 35000.0
-        assert h.scene.focused() == hero.scene.id("test/place/panel/menu/rows/#949")
+        assert h.scene.focused() == poraui.scene.id("test/place/panel/menu/rows/#949")
         h.key(.Escape)
         assert h.settle(240)
-        assert h.scene.focused() == hero.scene.id("test/field/control/action")
+        assert h.scene.focused() == poraui.scene.id("test/field/control/action")
         h.key(.Down)
         assert h.settle(240)
-        assert h.scene.focused() == hero.scene.id("test/place/panel/menu/rows/#50")
+        assert h.scene.focused() == poraui.scene.id("test/place/panel/menu/rows/#50")
         h.key(.Enter)
         assert h.settle(240)
         assert h.model.picked == .Some(50)
-        assert h.scene.focused() == hero.scene.id("test/field/control/action")
+        assert h.scene.focused() == poraui.scene.id("test/field/control/action")
     }
 }
 
 test "Enter activates the current active item when set and falls back to first enabled otherwise" {
     let h = picker_test(.Combo)
-    let trigger = hero.scene.id("test/field/control/action")
+    let trigger = poraui.scene.id("test/field/control/action")
     let cmds = ui.Cmds.new<PickerEvent>()
     let _ = h.model.state.apply(.Open { trigger, first: trigger, active: .Some(2) }, mut cmds)
     h.redraw()
@@ -135,7 +135,7 @@ test "Enter activates the current active item when set and falls back to first e
     assert !h.model.state.overlay.open
 
     let fallback = picker_test(.Combo)
-    let fb_trigger = hero.scene.id("test/field/control/action")
+    let fb_trigger = poraui.scene.id("test/field/control/action")
     let fb_cmds = ui.Cmds.new<PickerEvent>()
     let _ = fallback.model.state.apply(.Open { trigger: fb_trigger, first: fb_trigger, active: .None }, mut fb_cmds)
     fallback.redraw()
@@ -150,7 +150,7 @@ test "Enter activates the current active item when set and falls back to first e
 test "picker rejects stale, disabled and filtered-out active items on Enter" {
     // Arrow -> Escape with empty query -> reopen -> Enter picks first enabled (0), not 2.
     let stale = picker_test(.Combo)
-    let st_trig = hero.scene.id("test/field/control/action")
+    let st_trig = poraui.scene.id("test/field/control/action")
     let st_cmds = ui.Cmds.new<PickerEvent>()
     let _ = stale.model.state.apply(.Open { trigger: st_trig, first: st_trig, active: .Some(2) }, mut st_cmds)
     let _ = stale.model.state.apply(.Close, mut st_cmds)
@@ -164,7 +164,7 @@ test "picker rejects stale, disabled and filtered-out active items on Enter" {
 
     // Disabled active index falls back to first enabled (0).
     let dis = picker_test(.Combo)
-    let d_trig = hero.scene.id("test/field/control/action")
+    let d_trig = poraui.scene.id("test/field/control/action")
     let d_cmds = ui.Cmds.new<PickerEvent>()
     let _ = dis.model.state.apply(.Open { trigger: d_trig, first: d_trig, active: .Some(1) }, mut d_cmds)
     dis.redraw()
@@ -176,7 +176,7 @@ test "picker rejects stale, disabled and filtered-out active items on Enter" {
 
     // Filtered-out / empty projection never activates hidden item 2.
     let filt = picker_test(.Combo)
-    let f_trig = hero.scene.id("test/field/control/action")
+    let f_trig = poraui.scene.id("test/field/control/action")
     let f_cmds = ui.Cmds.new<PickerEvent>()
     let _ = filt.model.state.apply(.Query { value: "zzz", trigger: f_trig }, mut f_cmds)
     assert filt.model.state.apply(.List(.Pick(2)), mut f_cmds).is_none()
@@ -185,7 +185,7 @@ test "picker rejects stale, disabled and filtered-out active items on Enter" {
 
 priv struct MenuWidthTest {
     state: PickerState
-    theme: hero.theme.Theme
+    theme: poraui.theme.Theme
     menu_width: f32 = 240.0
     width: f32 = 116.0
 }
@@ -204,7 +204,7 @@ test "dropdown menu_width decouples trigger from panel and rejects non-finite wi
     let items: Vec<Item> = [Item { key: "a", label: "One" }, Item { key: "b", label: "Two" }]
     let state = PickerState.new(move items)
     state.overlay.open = true
-    let h = hero.scene.Harness.open<MenuWidthTest, PickerEvent>(MenuWidthTest { state: move state, theme: hero.theme.Theme.light() }, 320.0, 260.0, false)
+    let h = poraui.scene.Harness.open<MenuWidthTest, PickerEvent>(MenuWidthTest { state: move state, theme: poraui.theme.Theme.light() }, 320.0, 260.0, false)
     h.redraw()
     let .Some(trig) = h.find("dd/field/control/action") else { assert false
         return }
@@ -233,7 +233,7 @@ priv struct OverlayTest {
     cancelled: bool = false
     confirmed: bool = false
     lock_esc: bool = true
-    theme: hero.theme.Theme
+    theme: poraui.theme.Theme
 }
 
 impl ui.App<OverlayMsg> for OverlayTest {
@@ -281,14 +281,14 @@ impl ui.App<OverlayMsg> for OverlayTest {
 test "alert dialog honors keyboard_dismiss_disabled and multiline tooltip fits text" {
     for tip_first in [false, true] {
         // Focus on Cancel button inside locked AlertDialog.
-        let h = hero.scene.Harness.open<OverlayTest, OverlayMsg>(OverlayTest { tip_first, theme: hero.theme.Theme.light() }, 400.0, 360.0, false)
+        let h = poraui.scene.Harness.open<OverlayTest, OverlayMsg>(OverlayTest { tip_first, theme: poraui.theme.Theme.light() }, 400.0, 360.0, false)
         h.redraw()
         let .Some(panel) = h.find("root/tip/place/panel") else { assert false
             return }
         let .Some(text_r) = h.find("root/tip/place/panel/text") else { assert false
             return }
         assert panel.h >= text_r.h + 15.0
-        h.input(.Focus(hero.scene.id("root/alert/place/panel/actions/cancel/action")))
+        h.input(.Focus(poraui.scene.id("root/alert/place/panel/actions/cancel/action")))
         h.key(.Escape)
         let _ = h.frame(16666667)
         assert h.model.open && h.model.tip_open && !h.model.cancelled
@@ -296,7 +296,7 @@ test "alert dialog honors keyboard_dismiss_disabled and multiline tooltip fits t
         assert h.model.confirmed && !h.model.open
 
         // Cleared focus while locked AlertDialog and Tooltip share Dismiss.
-        let cleared = hero.scene.Harness.open<OverlayTest, OverlayMsg>(OverlayTest { tip_first, theme: hero.theme.Theme.light() }, 400.0, 360.0, false)
+        let cleared = poraui.scene.Harness.open<OverlayTest, OverlayMsg>(OverlayTest { tip_first, theme: poraui.theme.Theme.light() }, 400.0, 360.0, false)
         cleared.redraw()
         cleared.input(.Focus(ui.Id.none()))
         cleared.key(.Escape)
@@ -304,7 +304,7 @@ test "alert dialog honors keyboard_dismiss_disabled and multiline tooltip fits t
         assert cleared.model.open && cleared.model.tip_open && !cleared.model.cancelled
 
         // Dynamic mount of locked AlertDialog while Tooltip is already open refuses Escape even on frame 0 (dt=0, before fade_enter ticks).
-        let dyn = hero.scene.Harness.open<OverlayTest, OverlayMsg>(OverlayTest { open: false, tip_open: true, tip_first, theme: hero.theme.Theme.light() }, 400.0, 360.0, false)
+        let dyn = poraui.scene.Harness.open<OverlayTest, OverlayMsg>(OverlayTest { open: false, tip_open: true, tip_first, theme: poraui.theme.Theme.light() }, 400.0, 360.0, false)
         dyn.redraw()
         assert dyn.click("root/page/open_alert/action")
         let _ = dyn.frame(0)
@@ -316,19 +316,19 @@ test "alert dialog honors keyboard_dismiss_disabled and multiline tooltip fits t
     }
 
     // Focused tooltip trigger dismisses on Escape when no locked dialog is open.
-    let solo = hero.scene.Harness.open<OverlayTest, OverlayMsg>(OverlayTest { open: false, tip_open: true, theme: hero.theme.Theme.light() }, 400.0, 360.0, false)
+    let solo = poraui.scene.Harness.open<OverlayTest, OverlayMsg>(OverlayTest { open: false, tip_open: true, theme: poraui.theme.Theme.light() }, 400.0, 360.0, false)
     solo.redraw()
-    solo.input(.Focus(hero.scene.id("root/page/tip_trigger/action")))
+    solo.input(.Focus(poraui.scene.id("root/page/tip_trigger/action")))
     let _ = solo.frame(16666667)
     assert solo.model.tip_open
     solo.key(.Escape)
     let _ = solo.frame(16666667)
     assert !solo.model.tip_open
-    assert solo.scene.focused() == hero.scene.id("root/page/tip_trigger/action")
+    assert solo.scene.focused() == poraui.scene.id("root/page/tip_trigger/action")
 }
 
 test "hovered-only unfocused tooltip dismisses on Escape without stealing focus" {
-    let h = hero.scene.Harness.open<OverlayTest, OverlayMsg>(OverlayTest { open: false, tip_open: false, theme: hero.theme.Theme.light() }, 400.0, 360.0, false)
+    let h = poraui.scene.Harness.open<OverlayTest, OverlayMsg>(OverlayTest { open: false, tip_open: false, theme: poraui.theme.Theme.light() }, 400.0, 360.0, false)
     h.redraw()
     assert !h.model.tip_open && h.scene.focused().is_none()
     let .Some(trig) = h.find("root/page/tip_trigger/action") else { assert false
@@ -349,7 +349,7 @@ test "hovered-only unfocused tooltip dismisses on Escape without stealing focus"
 priv enum HoverCardMsg { Card { event: HoverCardEvent }, Next }
 priv struct HoverCardTest {
     card: HoverCardState = HoverCardState {}
-    theme: hero.theme.Theme
+    theme: poraui.theme.Theme
     next_clicks: u64 = 0
 }
 
@@ -385,7 +385,7 @@ impl ui.App<HoverCardMsg> for HoverCardTest {
 }
 
 test "hover card persists across trigger bridge and panel, pins on click, and leaves Tab unblocked" {
-    let h = hero.scene.Harness.open<HoverCardTest, HoverCardMsg>(HoverCardTest { theme: hero.theme.Theme.light() }, 400.0, 320.0, false)
+    let h = poraui.scene.Harness.open<HoverCardTest, HoverCardMsg>(HoverCardTest { theme: poraui.theme.Theme.light() }, 400.0, 320.0, false)
     h.redraw()
     let .Some(trig) = h.find("root/bar/trigger/action") else { assert false
         return }
@@ -439,21 +439,21 @@ test "hover card persists across trigger bridge and panel, pins on click, and le
     h.key(.Escape)
     assert h.settle(240)
     assert !h.model.card.open && !h.model.card.pinned
-    assert h.scene.focused() == hero.scene.id("root/bar/trigger/action")
+    assert h.scene.focused() == poraui.scene.id("root/bar/trigger/action")
 
     // (c) Tab off trigger moves cleanly to Next button and closes card.
     h.key(.Tab)
     assert h.settle(240)
-    assert h.scene.focused() == hero.scene.id("root/bar/next/action")
+    assert h.scene.focused() == poraui.scene.id("root/bar/next/action")
     assert !h.model.card.open
     // Shift+Tab back onto trigger opens unpinned card; Tab forward closes again.
     h.input(.Key { key: .Tab, mods: ui.Mods { shift: true } })
     let _ = h.frame(16666667)
-    assert h.scene.focused() == hero.scene.id("root/bar/trigger/action")
+    assert h.scene.focused() == poraui.scene.id("root/bar/trigger/action")
     assert h.model.card.open && !h.model.card.pinned
     h.key(.Tab)
     assert h.settle(240)
-    assert h.scene.focused() == hero.scene.id("root/bar/next/action")
+    assert h.scene.focused() == poraui.scene.id("root/bar/next/action")
     assert !h.model.card.open
 }
 
@@ -464,8 +464,8 @@ test "combo box chevron button does not overlap editable input and toggles open 
     let .Some(toggle_r) = h.find("test/field/control/icon/mark/toggle") else { assert false
         return }
     assert field_r.x + field_r.w <= toggle_r.x + 0.01
-    if h.scene.slab.shown.find(hero.scene.id("test/field/control/icon/mark/toggle")) is .Some(i) {
-        assert h.scene.slab.shown.style[i].focus_for == hero.scene.id("test/field/control/icon/mark/toggle")
+    if h.scene.slab.shown.find(poraui.scene.id("test/field/control/icon/mark/toggle")) is .Some(i) {
+        assert h.scene.slab.shown.style[i].focus_for == poraui.scene.id("test/field/control/icon/mark/toggle")
     } else { assert false }
     assert h.click("test/field/control/icon/mark/toggle")
     assert h.settle(240)
@@ -475,7 +475,7 @@ test "combo box chevron button does not overlap editable input and toggles open 
     assert !h.model.state.overlay.open
     // Editable combo box field omits focus_for so U2 never paints an outer ring,
     // and carries SELECTABLE as its closed combobox marker without touching IME value.
-    if h.scene.slab.shown.find(hero.scene.id("test/field/control/action")) is .Some(i) {
+    if h.scene.slab.shown.find(poraui.scene.id("test/field/control/action")) is .Some(i) {
         assert h.scene.slab.shown.style[i].focus_for.is_none()
     } else { assert false }
     let closed_flags = h.flags("test/field/control/action") ?? 0u8
@@ -497,7 +497,7 @@ test "pointer-opened select and dropdown skip cmds.focus on open and dismiss" {
         assert h.click(trigger)
         assert h.settle(240)
         assert h.model.state.overlay.open
-        assert h.scene.focused() == hero.scene.id(trigger)
+        assert h.scene.focused() == poraui.scene.id(trigger)
         assert h.click(trigger)
         assert h.settle(240)
         assert !h.model.state.overlay.open
@@ -516,13 +516,13 @@ test "pointer-opened select and dropdown skip cmds.focus on open and dismiss" {
         assert h.settle(240)
         assert h.model.state.overlay.open
         assert h.model.state.opened_by_key
-        assert h.scene.focused() == hero.scene.id("test/place/panel/menu/rows/#0")
+        assert h.scene.focused() == poraui.scene.id("test/place/panel/menu/rows/#0")
     }
 }
 
 priv struct RtlAutocompleteTest {
     state: PickerState
-    theme: hero.theme.Theme
+    theme: poraui.theme.Theme
     disabled: bool = false
     palette: bool = false
 }
@@ -543,36 +543,36 @@ impl ui.App<PickerEvent> for RtlAutocompleteTest {
 }
 
 test "autocomplete uses leading search icon, RTL alignment, disabled icon opacity and palette placeholder" {
-    let t = hero.theme.Theme.dark()
+    let t = poraui.theme.Theme.dark()
     let model = RtlAutocompleteTest {
         state: PickerState.new([Item { key: "a", label: "Ada" }])
         theme: t.clone()
         disabled: true
     }
-    let h = hero.scene.Harness.open<RtlAutocompleteTest, PickerEvent>(move model, 320.0, 200.0, false)
+    let h = poraui.scene.Harness.open<RtlAutocompleteTest, PickerEvent>(move model, 320.0, 200.0, false)
     h.redraw()
-    if h.scene.slab.shown.find(hero.scene.id("rtl/auto/field/control/action")) is .Some(i) {
+    if h.scene.slab.shown.find(poraui.scene.id("rtl/auto/field/control/action")) is .Some(i) {
         let st = h.scene.slab.shown.style[i]
         assert st.pad.left == 12.0 && st.pad.right == 36.0
         assert st.text_align == .Some(.Right)
         assert st.focus_for.is_none()
         assert st.color == .Some(ink(t.field_placeholder))
     } else { assert false }
-    if h.scene.slab.shown.find(hero.scene.id("rtl/auto/field/control/icon")) is .Some(i) {
+    if h.scene.slab.shown.find(poraui.scene.id("rtl/auto/field/control/icon")) is .Some(i) {
         assert (h.scene.slab.shown.style[i].opacity - t.disabled_opacity).abs() < 0.01
     } else { assert false }
     // Command palette query uses ink(t.field_placeholder) and omits focus_for (VA-13, CE-14).
     let ps = PickerState.new([Item { key: "a", label: "Ada" }])
     ps.overlay.open = true
     let pm = RtlAutocompleteTest { state: move ps, theme: t.clone(), palette: true }
-    let ph = hero.scene.Harness.open<RtlAutocompleteTest, PickerEvent>(move pm, 400.0, 320.0, false)
+    let ph = poraui.scene.Harness.open<RtlAutocompleteTest, PickerEvent>(move pm, 400.0, 320.0, false)
     ph.redraw()
-    if ph.scene.slab.shown.find(hero.scene.id("cmd/place/panel/search")) is .Some(i) {
+    if ph.scene.slab.shown.find(poraui.scene.id("cmd/place/panel/search")) is .Some(i) {
         let st = ph.scene.slab.shown.style[i]
         assert st.bg.is_some()
         assert st.radius >= t.field_radius
     } else { assert false }
-    if ph.scene.slab.shown.find(hero.scene.id("cmd/place/panel/search/query")) is .Some(i) {
+    if ph.scene.slab.shown.find(poraui.scene.id("cmd/place/panel/search/query")) is .Some(i) {
         let st = ph.scene.slab.shown.style[i]
         assert st.focus_for.is_none()
         assert st.color == .Some(ink(t.field_placeholder))
@@ -584,7 +584,7 @@ priv enum DialogTestMsg { OpenPop, OpenModal, Close }
 priv struct DialogTestModel {
     pop: bool = false
     modal: bool = false
-    theme: hero.theme.Theme
+    theme: poraui.theme.Theme
 }
 
 impl ui.App<DialogTestMsg> for DialogTestModel {
@@ -617,7 +617,7 @@ impl ui.App<DialogTestMsg> for DialogTestModel {
 }
 
 test "popover dismisses on Escape after Tab and modal Tab cycle stays inside overlay" {
-    let pop = hero.scene.Harness.open<DialogTestModel, DialogTestMsg>(DialogTestModel { theme: hero.theme.Theme.light() }, 400.0, 300.0, false)
+    let pop = poraui.scene.Harness.open<DialogTestModel, DialogTestMsg>(DialogTestModel { theme: poraui.theme.Theme.light() }, 400.0, 300.0, false)
     pop.redraw()
     assert pop.click("root/bar/open_pop/action")
     assert pop.settle(240)
@@ -627,14 +627,14 @@ test "popover dismisses on Escape after Tab and modal Tab cycle stays inside ove
     assert pop.settle(240)
     assert !pop.model.pop
 
-    let dlg = hero.scene.Harness.open<DialogTestModel, DialogTestMsg>(DialogTestModel { theme: hero.theme.Theme.light() }, 420.0, 320.0, false)
+    let dlg = poraui.scene.Harness.open<DialogTestModel, DialogTestMsg>(DialogTestModel { theme: poraui.theme.Theme.light() }, 420.0, 320.0, false)
     dlg.redraw()
     assert dlg.click("root/bar/open_modal/action")
     assert dlg.settle(240)
-    let backdrop = hero.scene.id("root/dlg/#0/backdrop")
-    let close = hero.scene.id("root/dlg/place/panel/title/close/action")
-    let cancel = hero.scene.id("root/dlg/place/panel/cancel/action")
-    let save = hero.scene.id("root/dlg/place/panel/save/action")
+    let backdrop = poraui.scene.id("root/dlg/#0/backdrop")
+    let close = poraui.scene.id("root/dlg/place/panel/title/close/action")
+    let cancel = poraui.scene.id("root/dlg/place/panel/cancel/action")
+    let save = poraui.scene.id("root/dlg/place/panel/save/action")
     for _ in 0..8 {
         dlg.key(.Tab)
         let _ = dlg.frame(16666667)
@@ -644,7 +644,7 @@ test "popover dismisses on Escape after Tab and modal Tab cycle stays inside ove
 }
 
 priv struct ConcentricToastCursorApp {
-    theme: hero.theme.Theme
+    theme: poraui.theme.Theme
     dropdown: PickerState
     hover_closed: HoverCardState
     toasts: Vec<Toast>
@@ -668,8 +668,8 @@ impl ui.App<u64> for ConcentricToastCursorApp {
 }
 
 test "dropdown concentric radii, toast FLIP region stability, closed hover_card silence, and global cursor/scroll policies" {
-    let doc = hero.theme.ThemeDocument { appearance: .Dark, preset: .BloodRed, cursor_policy: .Pointer, scroll_behavior: .Smooth }
-    let round_doc = hero.theme.ThemeDocument.from_json(doc.to_json()) catch { std.json.Bad { .. } => { assert false
+    let doc = poraui.theme.ThemeDocument { appearance: .Dark, preset: .BloodRed, cursor_policy: .Pointer, scroll_behavior: .Smooth }
+    let round_doc = poraui.theme.ThemeDocument.from_json(doc.to_json()) catch { std.json.Bad { .. } => { assert false
         return } }
     assert round_doc.cursor_policy == .Pointer && round_doc.scroll_behavior == .Smooth
     let t = doc.resolve()
@@ -681,13 +681,13 @@ test "dropdown concentric radii, toast FLIP region stability, closed hover_card 
         hover_closed: HoverCardState.new()
         toasts: [Toast { key: "t1", title: "Saved", detail: "Synced." }, Toast { key: "t2", title: "Warn", color: .Warning }]
     }
-    let h = hero.scene.Harness.open<ConcentricToastCursorApp, u64>(move app, 480.0, 400.0, true)
+    let h = poraui.scene.Harness.open<ConcentricToastCursorApp, u64>(move app, 480.0, 400.0, true)
     h.redraw()
 
-    // Dropdown outer panel (24pt) - pad (8pt) == menu item radius (16pt) (exact HeroUI v3 concentricity).
-    let .Some(panel_ix) = h.scene.slab.shown.find(hero.scene.id("root/body/dd/place/panel")) else { assert false
+    // Dropdown outer panel (24pt) - pad (8pt) == menu item radius (16pt) (exact PoraUI concentricity).
+    let .Some(panel_ix) = h.scene.slab.shown.find(poraui.scene.id("root/body/dd/place/panel")) else { assert false
         return }
-    let .Some(item_ix) = h.scene.slab.shown.find(hero.scene.id("root/body/dd/place/panel/menu/rows/#0/line")) else { assert false
+    let .Some(item_ix) = h.scene.slab.shown.find(poraui.scene.id("root/body/dd/place/panel/menu/rows/#0/line")) else { assert false
         return }
     assert (h.scene.slab.shown.style[panel_ix].radius - 24.0).abs() < 0.01
     assert (h.scene.slab.shown.style[item_ix].radius - 16.0).abs() < 0.01
@@ -696,7 +696,7 @@ test "dropdown concentric radii, toast FLIP region stability, closed hover_card 
     assert h.find("root/hc/place/panel").is_none()
 
     // Toast stack stays mounted even when empty and enables FLIP animate on surviving rows.
-    let .Some(t1_ix) = h.scene.slab.shown.find(hero.scene.id("root/toasts/messages/t1")) else { assert false
+    let .Some(t1_ix) = h.scene.slab.shown.find(poraui.scene.id("root/toasts/messages/t1")) else { assert false
         return }
     assert h.scene.slab.shown.style[t1_ix].animate
     let .Some(t1_before) = h.find("root/toasts/messages/t1") else { assert false
@@ -728,7 +728,7 @@ test "dropdown concentric radii, toast FLIP region stability, closed hover_card 
     h.input(.Move { x: btn.x + 8.0, y: btn.y + 8.0 })
     let _ = h.frame(16666667)
     assert resolve_cursor(h.scene, t) == ui.PointerCursor.Pointer
-    let auto_t = hero.theme.Theme.skin(.Dark, .BloodRed)
+    let auto_t = poraui.theme.Theme.skin(.Dark, .BloodRed)
     assert resolve_cursor(h.scene, auto_t) == ui.PointerCursor.Default
 }
 

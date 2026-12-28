@@ -1,4 +1,4 @@
-namespace hero
+namespace poraui
 
 @derive(Copy)
 priv struct SpaceTest {}
@@ -12,7 +12,7 @@ priv fn probe<Msg>(mut v: ui.View<Msg>) {
 
 impl ui.App<u8> for SpaceTest {
     fn draw(_s: SpaceTest, mut v: ui.View<u8>) {
-        let t = hero.theme.Theme.light()
+        let t = poraui.theme.Theme.light()
         v.col("root", ui.Box { h: .Fill, pad: ui.Insets { left: 7.0, right: 11.0 } }) { mut v =>
             v.col("plain", ui.Box {}) { mut v => probe(mut v) }
             v.col("fixed", ui.Box { w: .Fixed(200.0), pad: ui.Insets.all(10.0) }) { mut v => probe(mut v) }
@@ -34,7 +34,7 @@ impl ui.App<u8> for SpaceTest {
 
 test "available width matches what layout gives a filling child" {
     for width in [320.0f32, 390.0, 768.0, 1440.0] {
-        let h = hero.scene.Harness.open<SpaceTest, u8>(SpaceTest {}, width, 700.0, false)
+        let h = poraui.scene.Harness.open<SpaceTest, u8>(SpaceTest {}, width, 700.0, false)
         h.redraw()
         for path in ["plain", "fixed", "card", "scroll", "row/main", "grid/#0", "grid/#1", "grid/#2", "grid/#3", "grid/#4", "grid/#5"] {
             let .Some(probe) = h.find("root/$path/probe") else { assert false; return }

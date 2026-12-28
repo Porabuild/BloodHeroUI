@@ -36,7 +36,7 @@ python3 scripts/build_release.py gallery.main -o gallery-app
 Use a Visual Studio x64 Native Tools prompt with MSVC, a Windows SDK, Clang 16 or newer and lld-link. The optimized release additionally uses the SDK’s `dxc.exe` to compile shader model 6 programs offline. The SDK and compilers are build dependencies. Rendering uses D3D12 and DirectWrite. Blood falls back to WARP when no hardware adapter is available.
 
 ```powershell
-$env:BLOOD_DB = Join-Path $env:TEMP "blood-heroui-store"
+$env:BLOOD_DB = Join-Path $env:TEMP "poraui-blood-store"
 $env:BLOOD_JOBS = "3"
 $env:BLOOD_THREADS = "3"
 $env:PYTHONUTF8 = "1"
@@ -73,7 +73,7 @@ Blood 0.0.25 emits asm-free `.blood.deplibs` records directly from `pkg/ui`, so 
 
 Use the release builder for the Linux gallery. Install Cargo with Rust 1.89+, `libwayland-bin` for `wayland-scanner` and `wayland-protocols`. The builder generates text-input-v3 bindings and links the locked AccessKit adapter. It also handles X11 windows destroyed during resize. The stock `blood build` path remains useful for rendering comparisons. It lacks these host fixes and cannot expose the tree to AT-SPI in Blood 0.0.25. The Blood component packages have no Rust dependency. Downloaded release binaries need no Rust tools.
 
-Set `BLOODHERO_ACCESSKIT_TARGET` outside the checkout to choose the Cargo build directory. It defaults to `$XDG_CACHE_HOME/bloodheroui/accesskit` or `~/.cache/bloodheroui/accesskit`. For a nonstandard protocol installation set `WAYLAND_PROTOCOLS_DIR` to its share directory.
+Set `PORAUI_ACCESSKIT_TARGET` outside the checkout to choose the Cargo build directory. It defaults to `$XDG_CACHE_HOME/poraui-blood/accesskit` or `~/.cache/poraui-blood/accesskit`. For a nonstandard protocol installation set `WAYLAND_PROTOCOLS_DIR` to its share directory.
 
 ```sh
 export BLOOD_CC=clang-19
@@ -93,7 +93,7 @@ The accessibility smoke runs in a private D-Bus session and Xvfb display. Instal
 
 ## WebAssembly
 
-For a web application, keep the `hero` component code in Blood and supply rendering and HTML editing through the `ui.web` host. To serve the gallery, deploy the [complete 16-file bundle](../scripts/stage_site.py) together, including `atlas.js`, `frost.js`, `inter-latin.woff2` and `NOTICE.txt`. The [font check](../scripts/sync_inter.py) verifies the pinned Inter v21 Latin variable font (100–900) and license. Desktop applications use native font families.
+For a web application, keep the `poraui` component code in Blood and supply rendering and HTML editing through the `ui.web` host. To serve the gallery, deploy the [complete 16-file bundle](../scripts/stage_site.py) together, including `atlas.js`, `frost.js`, `inter-latin.woff2` and `NOTICE.txt`. The [font check](../scripts/sync_inter.py) verifies the pinned Inter v21 Latin variable font (100–900) and license. Desktop applications use native font families.
 
 ```sh
 python3 scripts/sync_inter.py

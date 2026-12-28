@@ -1,5 +1,5 @@
 /// Width and height that a view can know before layout runs.
-namespace hero
+namespace poraui
 
 /// Points a child declared here can be wide, worked out from the open containers around it. Use it to
 /// size something that must know its width, such as a canvas, or to choose between a row and a column.

@@ -1,5 +1,5 @@
 /// Color-picker math. Channel controls operate in encoded sRGB, painting in linear RGB.
-namespace hero.core
+namespace poraui.core
 
 /// Coordinate space used by the color field and area.
 @derive(Copy, Eq, Show)

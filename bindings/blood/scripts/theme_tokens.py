@@ -9,91 +9,106 @@ OUTPUT = Path(__file__).resolve().parents[1] / "packages/theme/tokens.blood"
 COLORS = {
     "background": (
         "Page background",
-        "if dark { hero.core.oklch(0.12, 0.005, 285.823) } else { hero.core.oklch(0.9702, 0.0, 0.0) }",
+        "if dark { poraui.core.oklch(0.145, 0.004, 320.0) } else { poraui.core.oklch(0.973, 0.002, 85.0) }",
     ),
-    "foreground": ("Primary text", "if dark { snow } else { eclipse }"),
+    "foreground": (
+        "Primary text",
+        "if dark { poraui.core.oklch(0.9851, 0.0, 0.0) } else { eclipse }",
+    ),
     "muted": (
         "Secondary text",
-        "if dark { hero.core.oklch(0.705, 0.015, 286.067) } else { hero.core.oklch(0.5517, 0.0138, 285.94) }",
+        "if dark { poraui.core.oklch(0.70, 0.01, 255.0) } else { poraui.core.oklch(0.52, 0.01, 286.0) }",
     ),
-    "scrollbar": ("Scroll track thumb", "hero.core.with_alpha(foreground, 0.15)"),
-    "surface": ("Card background", "if dark { eclipse } else { white }"),
+    "scrollbar": ("Scroll track thumb", "poraui.core.with_alpha(foreground, 0.15)"),
+    "surface": (
+        "Card background",
+        "if dark { poraui.core.oklch(0.185, 0.006, 320.0) } else { white }",
+    ),
     "surface_foreground": ("Card text", "foreground"),
     "surface_secondary": (
         "Secondary surface",
-        "if dark { hero.core.oklch(0.257, 0.0037, 286.14) } else { hero.core.oklch(0.9524, 0.0013, 286.37) }",
+        "if dark { poraui.core.oklch(0.2195, 0.0077, 285.74) } else { poraui.core.oklch(0.955, 0.003, 286.0) }",
     ),
     "surface_tertiary": (
         "Tertiary surface",
-        "if dark { hero.core.oklch(0.2721, 0.0024, 247.91) } else { hero.core.oklch(0.9373, 0.0013, 286.37) }",
+        "if dark { poraui.core.oklch(0.2074, 0.0118, 285.32) } else { poraui.core.oklch(0.94, 0.003, 286.0) }",
     ),
-    "overlay": ("Floating surface", "surface"),
+    "overlay": (
+        "Floating surface",
+        "if dark { poraui.core.oklch(0.215, 0.006, 320.0) } else { poraui.core.oklch(0.99, 0.002, 286.0) }",
+    ),
     "overlay_foreground": ("Floating surface text", "foreground"),
     "overlay_hairline": (
         "Dark panel inset hairline",
-        "hero.core.with_alpha(white, if dark { 0.10 } else { 0.0 })",
+        "poraui.core.with_alpha(white, if dark { 0.10 } else { 0.0 })",
     ),
     "segment": (
         "Selected tab background",
-        "if dark { hero.core.oklch(0.3964, 0.01, 285.93) } else { white }",
+        "if dark { poraui.core.oklch(0.3057, 0.0073, 274.73) } else { poraui.core.oklch(0.975, 0.002, 286.0) }",
     ),
     "segment_foreground": ("Selected tab text", "foreground"),
     "default": (
         "Neutral fill",
-        "if dark { hero.core.oklch(0.274, 0.006, 286.033) } else { hero.core.oklch(0.94, 0.001, 286.375) }",
+        "if dark { poraui.core.oklch(0.2624, 0.0093, 285.74) } else { poraui.core.oklch(0.86, 0.004, 286.0) }",
     ),
     "default_foreground": ("Neutral text", "foreground"),
     "fill": (
         "Translucent inset fill for tab tracks and secondary fields",
-        "hero.core.with_alpha(foreground, if dark { 0.09 } else { 0.045 })",
+        "poraui.core.with_alpha(foreground, if dark { 0.065 } else { 0.075 })",
     ),
     "fill_hover": (
         "Hovered translucent inset fill",
-        "hero.core.with_alpha(foreground, if dark { 0.12 } else { 0.07 })",
+        "poraui.core.with_alpha(foreground, if dark { 0.10 } else { 0.11 })",
     ),
     "accent": ("Primary action", "d.preset.accent(dark)"),
     "accent_foreground": (
         "Primary action text",
-        "if d.accent.is_none() && d.preset == .Default { snow } else { hero.core.readable_color(accent) }",
+        "if d.accent.is_none() && (d.preset == .Default || d.preset == .BloodRed) { white } else if d.accent.is_none() && d.preset == .Poracode { if dark { poraui.core.oklch(0.1491, 0.0171, 284.13) } else { white } } else { poraui.core.readable_color(accent) }",
     ),
-    "success": ("Positive status", "hero.core.oklch(0.7329, 0.1935, 150.81)"),
+    "success": (
+        "Positive status",
+        "if dark { poraui.core.oklch(0.74, 0.15, 150.0) } else { poraui.core.oklch(0.45, 0.16, 150.0) }",
+    ),
     "success_foreground": (
         "Success text",
-        "if d.success.is_some() { hero.core.readable_color(success) } else { eclipse }",
+        "if d.success.is_some() { poraui.core.readable_color(success) } else if dark { eclipse } else { snow }",
     ),
     "warning": (
         "Caution status",
-        "if dark { hero.core.oklch(0.8203, 0.1388, 76.34) } else { hero.core.oklch(0.7819, 0.1585, 72.33) }",
+        "if dark { poraui.core.oklch(0.80, 0.13, 85.0) } else { poraui.core.oklch(0.50, 0.14, 78.0) }",
     ),
     "warning_foreground": (
         "Warning text",
-        "if d.warning.is_some() { hero.core.readable_color(warning) } else { eclipse }",
+        "if d.warning.is_some() { poraui.core.readable_color(warning) } else if dark { eclipse } else { snow }",
     ),
     "danger": (
         "Destructive status",
-        "if dark { hero.core.oklch(0.594, 0.1967, 24.63) } else { hero.core.oklch(0.6532, 0.2328, 25.74) }",
+        "if dark { poraui.core.oklch(0.64, 0.21, 30.0) } else { poraui.core.oklch(0.56, 0.22, 30.0) }",
     ),
     "danger_foreground": (
         "Destructive text",
-        "if d.danger.is_some() { hero.core.readable_color(danger) } else { snow }",
+        "if d.danger.is_some() { poraui.core.readable_color(danger) } else { snow }",
     ),
     "field": ("Text input fill", "surface"),
     "field_foreground": ("Text input ink", "foreground"),
-    "field_placeholder": ("Input placeholder", "muted"),
-    "field_border": ("Resting input outline", "hero.core.RgbaColor { a: 0.0 }"),
+    "field_placeholder": (
+        "Input placeholder",
+        "if dark { poraui.core.oklch(0.6839, 0.0043, 286.28) } else { poraui.core.oklch(0.4542, 0.0048, 286.21) }",
+    ),
+    "field_border": ("Resting input outline", "poraui.core.RgbaColor { a: 0.0 }"),
     "border": (
         "Control outline",
-        "if dark { hero.core.oklch(0.28, 0.006, 286.033) } else { hero.core.oklch(0.9, 0.004, 286.32) }",
+        "if dark { poraui.core.oklch(0.31, 0.006, 286.0) } else { poraui.core.oklch(0.8402, 0.0055, 286.28) }",
     ),
     "separator": (
         "Section divider",
-        "if dark { hero.core.oklch(0.25, 0.006, 286.033) } else { hero.core.oklch(0.92, 0.004, 286.32) }",
+        "if dark { poraui.core.oklch(0.30, 0.006, 286.0) } else { poraui.core.oklch(0.88, 0.004, 286.0) }",
     ),
     "focus": ("Keyboard focus ring", "accent"),
     "link": ("Link text", "foreground"),
     "backdrop": (
         "Modal scrim",
-        "hero.core.RgbaColor { a: if dark { 0.6 } else { 0.5 } }",
+        "poraui.core.RgbaColor { a: if dark { 0.6 } else { 0.5 } }",
     ),
 }
 SIZES = {
@@ -124,13 +139,13 @@ TIMES = {
 def generate():
     fields = []
     for name, (desc, expr) in COLORS.items():
-        fields.append((name, desc, "hero.core.RgbaColor", f"d.{name} ?? {expr}"))
+        fields.append((name, desc, "poraui.core.RgbaColor", f"d.{name} ?? {expr}"))
     for role in ["default", "accent", "success", "warning", "danger"]:
         fields.append(
             (
                 role + "_hover",
                 role.title() + " hover override",
-                "Option<hero.core.RgbaColor>",
+                "Option<poraui.core.RgbaColor>",
                 f"d.{role}_hover",
             )
         )
@@ -155,7 +170,7 @@ def generate():
         )
     lines = [
         "// Generated by scripts/theme_tokens.py. Edit the schema to update both records.",
-        "namespace hero.theme",
+        "namespace poraui.theme",
         "",
     ]
     for sparse in (False, True):
@@ -197,9 +212,9 @@ def generate():
         "/// Resolve base tokens in dependency order. Numeric overrides are bounded before layout.",
         "pub fn ThemeDocument.resolve(d: ThemeDocument) -> Theme {",
         "    let dark = d.appearance == .Dark",
-        "    let white = hero.core.RgbaColor { r: 1.0, g: 1.0, b: 1.0 }",
-        "    let snow = hero.core.oklch(0.9911, 0.0, 0.0)",
-        "    let eclipse = hero.core.oklch(0.2103, 0.0059, 285.89)",
+        "    let white = poraui.core.RgbaColor { r: 1.0, g: 1.0, b: 1.0 }",
+        "    let snow = poraui.core.oklch(0.9911, 0.0, 0.0)",
+        "    let eclipse = poraui.core.oklch(0.2103, 0.0059, 285.89)",
     ]
     for name, _, ty, expr in fields:
         lines.append(f"    let {name}: {ty} = {expr}")
@@ -216,14 +231,13 @@ def generate():
         "pub fn ThemeDocument.from_theme(t: Theme) -> ThemeDocument {",
         "    let d = ThemeDocument { appearance: t.appearance, preset: t.preset, vibrant: t.vibrant, cursor_policy: t.cursor_policy, scroll_behavior: t.scroll_behavior }",
         "    let dark = t.is_dark()",
-        "    let white = hero.core.RgbaColor { r: 1.0, g: 1.0, b: 1.0 }",
-        "    let snow = hero.core.oklch(0.9911, 0.0, 0.0)",
-        "    let eclipse = hero.core.oklch(0.2103, 0.0059, 285.89)",
+        "    let white = poraui.core.RgbaColor { r: 1.0, g: 1.0, b: 1.0 }",
+        "    let snow = poraui.core.oklch(0.9911, 0.0, 0.0)",
+        "    let eclipse = poraui.core.oklch(0.2103, 0.0059, 285.89)",
     ]
     for name in [
         "foreground",
         "surface",
-        "muted",
         "accent",
         "success",
         "danger",

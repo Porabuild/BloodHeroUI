@@ -96,12 +96,12 @@ class BumpReleaseTests(unittest.TestCase):
 
     def test_auto_entry_sanitizes_raw_commits_and_preserves_mandatory_breaking_entries(self):
         cur_api = rn.parse_llms_api(
-            "# BloodHeroUI\n\n## API by qualified name\n\n### hero.Alert\n\nAlert.\n\n```text\npub struct Alert {\n    pub radius: Option<f32> = .None\n}\n```\n"
+            "# PoraUI\n\n## API by qualified name\n\n### poraui.Alert\n\nAlert.\n\n```text\npub struct Alert {\n    pub radius: Option<f32> = .None\n}\n```\n"
         )
         api_diff = {
             "breaking": [
                 {
-                    "symbol": "hero.Alert",
+                    "symbol": "poraui.Alert",
                     "reason": "field `radius` type changed `f32 = 12.0` → `Option<f32> = .None`",
                 }
             ],
@@ -122,9 +122,9 @@ class BumpReleaseTests(unittest.TestCase):
         }
         raw_commits = "\n".join(
             [
-                "fix(   ): handle hero.private_helper rename and [doc](agents/workflow.md)",
-                "feat(TODO): add hero.Alert polish",
-                "chore(release): BloodHeroUI v0.1.6",
+                "fix(   ): handle poraui.private_helper rename and [doc](agents/workflow.md)",
+                "feat(TODO): add poraui.Alert polish",
+                "chore(release): PoraUI v0.1.6",
             ]
         )
         with (
@@ -133,7 +133,7 @@ class BumpReleaseTests(unittest.TestCase):
                 rn,
                 "extract_previous_bullet_texts",
                 return_value={
-                    "`hero.alert` field `radius` type changed `f32 = 12.0` → `option<f32> = .none`."
+                    "`poraui.alert` field `radius` type changed `f32 = 12.0` → `option<f32> = .none`."
                 },
             ),
         ):

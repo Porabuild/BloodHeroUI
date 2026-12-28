@@ -60,7 +60,7 @@ STATES = [
 ]
 TILES = sorted(
     [entry["slug"] for entry in CATALOG],
-    key=lambda s: (s in ("heroicon", "hovercard", "commandpalette"), s),
+    key=lambda s: (s in ("poraicon", "hovercard", "commandpalette"), s),
 )
 FOCUSED = sorted(TILES + ["theme-preview"])
 SCENES = (

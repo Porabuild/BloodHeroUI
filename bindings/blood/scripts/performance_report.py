@@ -205,7 +205,7 @@ def markdown(reports):
     lines = [
         "# Release performance",
         "",
-        "[Recorded samples](evidence/measurements.json.gz) · [Verification script](../scripts/verify_measurements.py) · [Interactive charts](https://porabuild.com/bloodheroui/docs/getting-started/performance)",
+        "[Recorded samples](evidence/measurements.json.gz) · [Verification script](../scripts/verify_measurements.py) · [Interactive charts](https://porabuild.com/poraui/blood/docs/getting-started/performance)",
         "",
         "Blood 0.0.23. All times are measured. Values apply to the named host, fixture and build. A virtual display does not establish a physical refresh rate.",
         "",
@@ -337,7 +337,7 @@ if __name__ == "__main__":
     )
     (ROOT / "docs/performance.json").write_text(body, encoding="utf-8", newline="\n")
     if args.site:
-        (args.site / "app/bloodheroui/performance.json").write_text(
+        (args.site / "app/poraui-blood/performance.json").write_text(
             body, encoding="utf-8", newline="\n"
         )
     print("Measured hosts", ", ".join(r["name"] for r in reports))

@@ -4,7 +4,7 @@
 #ifndef UIA_E_INVALIDOPERATION
 #define UIA_E_INVALIDOPERATION ((HRESULT)0x80131509L)
 #endif
-HRESULT bloodhero_set_value(void *ctx, HWND hwnd, LPCWSTR value) {
+HRESULT poraui_set_value(void *ctx, HWND hwnd, LPCWSTR value) {
     WinShell *s = (WinShell *)ctx;
     if (!s || !hwnd || !value) return E_INVALIDARG;
     if (GetForegroundWindow() != hwnd || !IsWindowVisible(hwnd)) return UIA_E_INVALIDOPERATION;

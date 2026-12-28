@@ -1,5 +1,5 @@
 /// Legend switches and the floating readout.
-namespace hero
+namespace poraui
 
 @derive(Copy, Eq)
 priv enum Mark {
@@ -24,7 +24,7 @@ priv fn entry_label(data: ChartData, slices: bool, index: u64) -> view str from 
     if slices { data.labels[index] } else { data.columns[index].label }
 }
 
-priv fn swatch<Msg>(mut v: ui.View<Msg>, key: str, mark: Mark, c: hero.core.RgbaColor) {
+priv fn swatch<Msg>(mut v: ui.View<Msg>, key: str, mark: Mark, c: poraui.core.RgbaColor) {
     if mark == .Dash {
         v.row(key, ui.Box { w: .Fixed(12.0), gap: 2.0, align: .Center }) { mut v =>
             for i in 0..2 { v.row_ix(i, ui.Box { w: .Fixed(5.0), h: .Fixed(3.0), style: v.style(solid(c, 1.5)) }) { mut _v => () } }
@@ -36,19 +36,19 @@ priv fn swatch<Msg>(mut v: ui.View<Msg>, key: str, mark: Mark, c: hero.core.Rgba
 }
 
 priv fn legend_item<Msg>(
-    mut v: ui.View<Msg>, index: u64, label: str, width: f32, mark: Mark, color: hero.core.RgbaColor,
-    on: bool, disabled: bool, t: hero.theme.Theme, send: (ChartEvent) -> Msg
+    mut v: ui.View<Msg>, index: u64, label: str, width: f32, mark: Mark, color: poraui.core.RgbaColor,
+    on: bool, disabled: bool, t: poraui.theme.Theme, send: (ChartEvent) -> Msg
 ) {
     v.stack_ix(index, ui.Box { w: .Fixed(width), h: .Fixed(LEGEND_HEIGHT) }) { mut v =>
         let owner = v.scope_id().child("toggle")
         let lit = v.spring("hover", if !disabled && v.is_hovered(owner) { 1.0 } else { 0.0 }, motion.SNAP)
-        let presence = hero.core.unit(v.spring("on", if on { 1.0 } else { 0.0 }, motion.SETTLE))
-        let back = ui.Style { focus_for: owner, radius: 8.0, bg: .Some(ink(hero.core.with_alpha(t.default, t.default.a * lit))) }
+        let presence = poraui.core.unit(v.spring("on", if on { 1.0 } else { 0.0 }, motion.SETTLE))
+        let back = ui.Style { focus_for: owner, radius: 8.0, bg: .Some(ink(poraui.core.with_alpha(t.default, t.default.a * lit))) }
         v.rect("back", ui.Box { h: .Fill, style: v.style(back) })
         v.row("label", ui.Box { h: .Fill, align: .Center, gap: 8.0, pad: ui.Insets { left: 8.0, right: 8.0 } }) { mut v =>
             v.decorative()
-            swatch(mut v, "swatch", mark, hero.core.mix_oklab(t.edge(true), color, presence))
-            caption(mut v, "name", label, hero.core.mix_oklab(t.muted, t.foreground, presence), t.font_xs, ui.FACE_MEDIUM)
+            swatch(mut v, "swatch", mark, poraui.core.mix_oklab(t.edge(true), color, presence))
+            caption(mut v, "name", label, poraui.core.mix_oklab(t.muted, t.foreground, presence), t.font_xs, ui.FACE_MEDIUM)
         }
         let clear_style = ui.Style { color: .Some(ui.Color.clear()), bg: .Some(ui.Color.clear()), hover_bg: .Some(ui.Color.clear()), pressed_bg: .Some(ui.Color.clear()), pad: ui.Insets.all(0.0) }
         v.button_box("toggle", label, .Fill, .Fill, v.style(clear_style), send(.Toggle { index }))
@@ -62,7 +62,7 @@ priv fn legend_item<Msg>(
 /// never recolors the rest. Returns its height.
 priv fn chart_legend<Msg>(
     mut v: ui.View<Msg>, data: ChartData, slices: bool, state: ChartState, width: f32, mark: Mark, centered: bool,
-    t: hero.theme.Theme, disabled: bool, send: (ChartEvent) -> Msg
+    t: poraui.theme.Theme, disabled: bool, send: (ChartEvent) -> Msg
 ) -> f32 {
     let rows: u64 = 0
     let count = std.num.min(CHART_LIMIT, if slices { data.len() } else { data.series() })
@@ -101,7 +101,7 @@ priv fn chart_legend<Msg>(
 priv const TIP_ROWS: u64 = 10
 priv const TIP_LINE: f32 = 20.0
 
-priv fn tip_row<Msg>(mut v: ui.View<Msg>, index: u64, label: str, value: str, mark: Mark, color: hero.core.RgbaColor, t: hero.theme.Theme) {
+priv fn tip_row<Msg>(mut v: ui.View<Msg>, index: u64, label: str, value: str, mark: Mark, color: poraui.core.RgbaColor, t: poraui.theme.Theme) {
     v.row_ix(index, ui.Box { h: .Fixed(TIP_LINE), align: .Center, gap: 8.0 }) { mut v =>
         swatch(mut v, "swatch", mark, color)
         caption(mut v, "name", label, t.muted, t.font_xs, ui.FACE_REGULAR)
@@ -110,7 +110,7 @@ priv fn tip_row<Msg>(mut v: ui.View<Msg>, index: u64, label: str, value: str, ma
     }
 }
 
-priv fn tip_total<Msg>(mut v: ui.View<Msg>, label: str, value: str, t: hero.theme.Theme) {
+priv fn tip_total<Msg>(mut v: ui.View<Msg>, label: str, value: str, t: poraui.theme.Theme) {
     v.row("total", ui.Box { h: .Fixed(TIP_LINE), align: .Center }) { mut v =>
         caption(mut v, "name", label, t.muted, t.font_xs, ui.FACE_REGULAR)
         v.spacer("gap", .Fill, .Hug)
@@ -125,7 +125,7 @@ priv fn slice_total(data: ChartData, state: ChartState) -> f64 {
 }
 
 priv fn slice_share(data: ChartData, index: u64, total: f64) -> str {
-    hero.core.ChartFormat.Percent.text(if total > 0.0 { slice_size(data, index, 0.0) / total } else { 0.0 })
+    poraui.core.ChartFormat.Percent.text(if total > 0.0 { slice_size(data, index, 0.0) / total } else { 0.0 })
 }
 
 // Sum of the stacked series in one category, and how many there are.
@@ -153,13 +153,13 @@ priv fn share_whole(data: ChartData, state: ChartState, index: u64) -> f64 {
 
 // A value as the readout spells it. With a whole to compare to, that is its share.
 priv fn value_text(data: ChartData, whole: Option<f64>, x: f64) -> str {
-    if whole is .Some(sum) && x.is_finite() { hero.core.ChartFormat.Percent.text(if sum > 0.0 { x / sum } else { 0.0 }) } else { data.text(x) }
+    if whole is .Some(sum) && x.is_finite() { poraui.core.ChartFormat.Percent.text(if sum > 0.0 { x / sum } else { 0.0 }) } else { data.text(x) }
 }
 
 /// Size of a readout and what it adds under its rows.
 priv struct TipFrame { width: f32, height: f32, more: u64, summed: bool, tail: str, whole: Option<f64> }
 
-priv fn tip_frame<Msg>(mut v: ui.View<Msg>, data: ChartData, slices: bool, state: ChartState, index: u64, w: f32, mark: Mark, stack: Stacking, t: hero.theme.Theme) -> TipFrame {
+priv fn tip_frame<Msg>(mut v: ui.View<Msg>, data: ChartData, slices: bool, state: ChartState, index: u64, w: f32, mark: Mark, stack: Stacking, t: poraui.theme.Theme) -> TipFrame {
     let whole: Option<f64> = if stack == .Share { .Some(share_whole(data, state, index)) } else { .None }
     let small = font(t.font_xs, ui.FACE_REGULAR)
     let strong = font(t.font_xs, ui.FACE_SEMIBOLD)
@@ -195,7 +195,7 @@ priv fn tip_frame<Msg>(mut v: ui.View<Msg>, data: ChartData, slices: bool, state
 /// `clear`, the corner goes exactly to `x` and `y`.
 priv fn chart_tip<Msg>(
     mut v: ui.View<Msg>, data: ChartData, slices: bool, state: ChartState, index: u64,
-    x: f32, y: f32, clear: f32, w: f32, h: f32, mark: Mark, rtl: bool, stack: Stacking, t: hero.theme.Theme
+    x: f32, y: f32, clear: f32, w: f32, h: f32, mark: Mark, rtl: bool, stack: Stacking, t: poraui.theme.Theme
 ) {
     let series: u64 = if slices { 1 } else { data.series() }
     let note = data.note(index)

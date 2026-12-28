@@ -2,19 +2,19 @@
 namespace gallery
 
 priv fn demo_calendar(s: Model, mut v: ui.View<Msg>) {
-    let spec = hero.Calendar { today: .Some(s.today), disabled: s.disabled }
-    hero.calendar(mut v, "calendar", s.nav, s.selected_day, s.theme, spec) { e => .SelectDate(e) }
+    let spec = poraui.Calendar { today: .Some(s.today), disabled: s.disabled }
+    poraui.calendar(mut v, "calendar", s.nav, s.selected_day, s.theme, spec) { e => .SelectDate(e) }
     if s.selected_day is .Some(day) { note(mut v, "choice", day.label(), s.theme) }
     else { note(mut v, "choice", "No date selected", s.theme) }
 }
 
 priv fn demo_calendar_year_picker(s: Model, mut v: ui.View<Msg>) {
     let t = s.theme
-    let spec = hero.CalendarYearPicker { current_year: .Some(s.today.date().year), disabled: s.disabled }
+    let spec = poraui.CalendarYearPicker { current_year: .Some(s.today.date().year), disabled: s.disabled }
     if is_tile(s) {
         v.col("grid", center(6.0)) { mut v =>
-            hero.card(mut v, "frame", t, hero.Card { width: .Hug, padding: 12.0, gap: 0.0 }) { mut v =>
-                hero.calendar_year_picker(mut v, "years", s.year_grid, .Some(s.nav.focused.date().year), t, spec) { e => .YearGrid { event: e } }
+            poraui.card(mut v, "frame", t, poraui.Card { width: .Hug, padding: 12.0, gap: 0.0 }) { mut v =>
+                poraui.calendar_year_picker(mut v, "years", s.year_grid, .Some(s.nav.focused.date().year), t, spec) { e => .YearGrid { event: e } }
             }
             note(mut v, "choice", "Selected year ${s.nav.focused.date().year}", t)
         }
@@ -27,23 +27,23 @@ priv fn demo_calendar_year_picker(s: Model, mut v: ui.View<Msg>) {
     }
 }
 
-priv fn year_pickers(s: Model, spec: hero.CalendarYearPicker, mut v: ui.View<Msg>) {
+priv fn year_pickers(s: Model, spec: poraui.CalendarYearPicker, mut v: ui.View<Msg>) {
     let t = s.theme
     v.col("grid", center(6.0)) { mut v =>
-        hero.card(mut v, "frame", t, hero.Card { width: .Hug, padding: 12.0, gap: 0.0 }) { mut v =>
-            hero.calendar_year_picker(mut v, "years", s.year_grid, .Some(s.nav.focused.date().year), t, spec) { e => .YearGrid { event: e } }
+        poraui.card(mut v, "frame", t, poraui.Card { width: .Hug, padding: 12.0, gap: 0.0 }) { mut v =>
+            poraui.calendar_year_picker(mut v, "years", s.year_grid, .Some(s.nav.focused.date().year), t, spec) { e => .YearGrid { event: e } }
         }
         note(mut v, "choice", "Year ${s.nav.focused.date().year}", t)
     }
     v.col("integrated", center(6.0)) { mut v =>
-        let cal_spec = hero.Calendar { today: .Some(s.today), disabled: s.disabled }
-        hero.calendar_with_year_picker(mut v, "calendar", s.nav, s.selected_day, s.years, t, cal_spec, spec, { e => .SelectDate(e) }, { e => .YearPicker { event: e } })
+        let cal_spec = poraui.Calendar { today: .Some(s.today), disabled: s.disabled }
+        poraui.calendar_with_year_picker(mut v, "calendar", s.nav, s.selected_day, s.years, t, cal_spec, spec, { e => .SelectDate(e) }, { e => .YearPicker { event: e } })
         note(mut v, "hint", "Click month heading to pick a year", t)
     }
 }
 
 priv fn demo_range_calendar(s: Model, mut v: ui.View<Msg>) {
-    hero.range_calendar(mut v, "calendar", s.nav, s.range, s.theme, hero.Calendar { today: .Some(s.today), disabled: s.disabled }) { e => .SelectRange(e) }
+    poraui.range_calendar(mut v, "calendar", s.nav, s.range, s.theme, poraui.Calendar { today: .Some(s.today), disabled: s.disabled }) { e => .SelectRange(e) }
     if !is_tile(s) {
         if s.range.anchor.is_some() { note(mut v, "hint", "Choose the last day", s.theme) }
         else if s.range.value is .Some(range) {
@@ -58,19 +58,19 @@ priv fn demo_range_calendar(s: Model, mut v: ui.View<Msg>) {
 
 priv fn demo_date_field(s: Model, mut v: ui.View<Msg>) {
     v.col("field", stack(256.0, 6.0)) { mut v =>
-        hero.label(mut v, "label", "Start date", false, s.theme)
-        hero.date_field(mut v, "input", s.date.start, s.theme, input_spec(s)) { move e => .Segment(move e) }
-        hero.description(mut v, "hint", "MM/DD/YYYY", s.theme)
+        poraui.label(mut v, "label", "Start date", false, s.theme)
+        poraui.date_field(mut v, "input", s.date.start, s.theme, input_spec(s)) { move e => .Segment(move e) }
+        poraui.description(mut v, "hint", "MM/DD/YYYY", s.theme)
         v.spacer("gap", .Hug, .Fixed(6.0))
-        hero.text(mut v, "help", "Type digits, or step a segment with the arrow keys.", s.theme, hero.Text { width: .Fill })
+        poraui.text(mut v, "help", "Type digits, or step a segment with the arrow keys.", s.theme, poraui.Text { width: .Fill })
     }
 }
 
 priv fn demo_time_field(s: Model, mut v: ui.View<Msg>) {
     v.col("field", stack(256.0, 6.0)) { mut v =>
-        hero.label(mut v, "label", if is_tile(s) { "Time" } else { "Meeting time" }, false, s.theme)
-        hero.time_field(mut v, "input", s.time, hero.TimeField { twelve_hour: true }, s.theme, input_spec(s)) { move e => .Clock(move e) }
-        if !is_tile(s) { hero.description(mut v, "detail", "Use the arrow keys to step each segment.", s.theme) }
+        poraui.label(mut v, "label", if is_tile(s) { "Time" } else { "Meeting time" }, false, s.theme)
+        poraui.time_field(mut v, "input", s.time, poraui.TimeField { twelve_hour: true }, s.theme, input_spec(s)) { move e => .Clock(move e) }
+        if !is_tile(s) { poraui.description(mut v, "detail", "Use the arrow keys to step each segment.", s.theme) }
     }
 }
 
@@ -88,9 +88,9 @@ priv fn date_demo(s: Model, mut v: ui.View<Msg>, range: bool) {
             let top = v.spring("offset", y, motion.SWIFT)
             .Some(ui.Rect.new((v.width() - w) * 0.5, top, w, 36.0))
         }
-        let spec = hero.DatePicker { label: title, anchor, field: input_spec(s) }
-        if range { hero.date_range_picker(mut v, "picker", s.dates, t, spec) { move e => .DateRange(move e) } }
-        else { hero.date_picker(mut v, "picker", s.date, t, spec) { move e => .Date(move e) } }
+        let spec = poraui.DatePicker { label: title, anchor, field: input_spec(s) }
+        if range { poraui.date_range_picker(mut v, "picker", s.dates, t, spec) { move e => .DateRange(move e) } }
+        else { poraui.date_picker(mut v, "picker", s.date, t, spec) { move e => .Date(move e) } }
     }
 }
 

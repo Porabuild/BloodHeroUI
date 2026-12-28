@@ -1,4 +1,4 @@
-namespace hero.core
+namespace poraui.core
 
 test "leap days, month ends and extreme shifts" {
     assert DateValue.parse("1900-02-29").is_none()

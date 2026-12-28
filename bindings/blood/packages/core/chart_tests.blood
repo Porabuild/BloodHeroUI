@@ -1,4 +1,4 @@
-namespace hero.core
+namespace poraui.core
 
 priv fn wide(mut t: std.Tape) -> f64 {
     let exponent = t.pick(41).to_i64() - 20

@@ -1,5 +1,5 @@
 /// Application-owned chart input and interaction state, prepared once and drawn without allocating.
-namespace hero
+namespace poraui
 
 /// Most series a cartesian chart, or slices a pie, can hold. One bit per entry tracks visibility.
 pub const CHART_LIMIT: u64 = 64
@@ -11,7 +11,7 @@ pub struct ChartSeries {
     /// One value per category. NaN marks a missing point and leaves a gap.
     pub values: Vec<f64>
     /// Replace the theme's color for this series. None by default.
-    pub color: Option<hero.core.RgbaColor> = .None
+    pub color: Option<poraui.core.RgbaColor> = .None
     /// Draw as a line over the bars or areas, on the same value axis. Off by default. Stacks leave it
     /// out, and charts of shares ignore it.
     pub line: bool = false
@@ -26,12 +26,12 @@ pub struct ChartTarget {
     /// Short name beside the line, also spoken in the summary.
     pub label: str
     /// Line color. None by default, which follows the theme's text.
-    pub color: Option<hero.core.RgbaColor> = .None
+    pub color: Option<poraui.core.RgbaColor> = .None
 }
 
 priv struct ChartColumn {
     label: str
-    color: Option<hero.core.RgbaColor>
+    color: Option<poraui.core.RgbaColor>
     line: bool
     dashed: bool
     now: Vec<f64>
@@ -45,14 +45,14 @@ priv struct ChartColumn {
 pub struct ChartData {
     priv labels: Vec<str>
     priv columns: Vec<ChartColumn>
-    priv format: hero.core.ChartFormat
+    priv format: poraui.core.ChartFormat
     priv prefix: str = ""
     priv suffix: str = ""
     priv value_title: str = ""
     priv category_title: str = ""
     priv targets: Vec<ChartTarget> = []
     priv notes: Vec<str> = []
-    priv colors: Vec<Option<hero.core.RgbaColor>> = []
+    priv colors: Vec<Option<poraui.core.RgbaColor>> = []
     priv min: Option<f64> = .None
     priv max: Option<f64> = .None
     priv generation: u64 = 0
@@ -72,7 +72,7 @@ priv fn chart_columns(move series: Vec<ChartSeries>, count: u64) -> Vec<ChartCol
 }
 
 /// Prepare a chart. Values past the last category are ignored and absent ones become gaps.
-pub fn ChartData.new(move categories: Vec<str>, move series: Vec<ChartSeries>, format: hero.core.ChartFormat) -> ChartData
+pub fn ChartData.new(move categories: Vec<str>, move series: Vec<ChartSeries>, format: poraui.core.ChartFormat) -> ChartData
     requires series.len() <= CHART_LIMIT
 {
     let count = categories.len()
@@ -125,13 +125,13 @@ pub fn ChartData.note(d: ChartData, index: u64) -> view str { if index < d.notes
 
 /// Give slices or rings colors of their own, in category order, such as a warning tone for a full disk.
 /// None, or a missing entry, follows the theme. Line, area, bar and radar charts color by series instead.
-pub fn ChartData.with_colors(move d: ChartData, move colors: Vec<Option<hero.core.RgbaColor>>) -> ChartData {
+pub fn ChartData.with_colors(move d: ChartData, move colors: Vec<Option<poraui.core.RgbaColor>>) -> ChartData {
     d.set_colors(move colors)
     move d
 }
 
 /// Replace the colors of slices or rings. [[ChartData.update]] keeps them.
-pub fn ChartData.set_colors(mut d: ChartData, move colors: Vec<Option<hero.core.RgbaColor>>) { d.colors = move colors }
+pub fn ChartData.set_colors(mut d: ChartData, move colors: Vec<Option<poraui.core.RgbaColor>>) { d.colors = move colors }
 
 /// Fix one or both ends of the value axis: `with_range(.Some(0.0), .Some(100.0))`. None follows the
 /// data. Marks past a fixed end are cut off there, and bars and areas always keep zero in view.
@@ -365,10 +365,10 @@ priv fn inspected(s: ChartState, count: u64) -> Option<u64> {
     if s.active is .Some(i) && i < count { .Some(i) } else { .None }
 }
 
-priv fn series_color(d: ChartData, t: hero.theme.Theme, series: u64) -> hero.core.RgbaColor {
+priv fn series_color(d: ChartData, t: poraui.theme.Theme, series: u64) -> poraui.core.RgbaColor {
     d.columns[series].color ?? t.chart(series)
 }
 
-priv fn slice_color(d: ChartData, t: hero.theme.Theme, index: u64) -> hero.core.RgbaColor {
+priv fn slice_color(d: ChartData, t: poraui.theme.Theme, index: u64) -> poraui.core.RgbaColor {
     if index < d.colors.len() && d.colors[index] is .Some(c) { c } else { t.chart(index) }
 }

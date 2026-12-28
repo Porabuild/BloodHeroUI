@@ -1,4 +1,4 @@
-namespace hero
+namespace poraui
 
 priv enum FormMsg {
     Name { value: str }
@@ -11,7 +11,7 @@ priv enum FormMsg {
 }
 
 priv struct Editor {
-    theme: hero.theme.Theme
+    theme: poraui.theme.Theme
     name: str = ""
     code: str = ""
     search: str = "Blood"
@@ -50,32 +50,32 @@ impl ui.App<FormMsg> for Editor {
     }
 }
 
-priv fn editor_harness() -> hero.scene.Harness<Editor, FormMsg> {
-    let model = Editor { theme: hero.theme.Theme.light(), notes: TextAreaState.new("") }
-    let h = hero.scene.Harness.open<Editor, FormMsg>(move model, 320.0, 620.0, false)
+priv fn editor_harness() -> poraui.scene.Harness<Editor, FormMsg> {
+    let model = Editor { theme: poraui.theme.Theme.light(), notes: TextAreaState.new("") }
+    let h = poraui.scene.Harness.open<Editor, FormMsg>(move model, 320.0, 620.0, false)
     h.redraw()
     move h
 }
 
 test "text input, paste, Escape, number keys and slider all route to their owners" {
     let h = editor_harness()
-    h.input(.Focus(hero.scene.id("form/name/edit")))
+    h.input(.Focus(poraui.scene.id("form/name/edit")))
     h.input(.Commit { text: "Zoë" })
     assert h.model.name == "Zoë"
     h.redraw()
-    h.input(.Focus(hero.scene.id("form/code/edit")))
+    h.input(.Focus(poraui.scene.id("form/code/edit")))
     h.input(.Commit { text: "42-98😎168" })
     assert h.model.code == "429816"
     h.redraw()
-    h.input(.Focus(hero.scene.id("form/find/edit")))
+    h.input(.Focus(poraui.scene.id("form/find/edit")))
     h.key(.Escape)
     assert h.model.search.is_empty()
     h.redraw()
-    h.input(.Focus(hero.scene.id("form/number/edit")))
+    h.input(.Focus(poraui.scene.id("form/number/edit")))
     h.key(.Up)
     assert h.model.number.value == 3.0
     h.redraw()
-    h.input(.Focus(hero.scene.id("form/volume/slider/action")))
+    h.input(.Focus(poraui.scene.id("form/volume/slider/action")))
     h.key(.End)
     assert h.model.volume == 100.0
     h.redraw()
@@ -93,11 +93,11 @@ test "search field clear button never overlaps input and stays clickable after t
     assert h.model.search.is_empty()
     h.redraw()
     // Start empty -> focus -> type -> verify focus stays on edit, clear button is non-overlapping, and clicking X clears.
-    h.input(.Focus(hero.scene.id("form/find/edit")))
+    h.input(.Focus(poraui.scene.id("form/find/edit")))
     h.input(.Commit { text: "arrow" })
     assert h.model.search == "arrow"
     h.redraw()
-    assert h.scene.focused() == hero.scene.id("form/find/edit")
+    assert h.scene.focused() == poraui.scene.id("form/find/edit")
     if h.find("form/find/edit") is .Some(e) && h.find("form/find/trailing/clear") is .Some(c) {
         assert e.x + e.w <= c.x + 0.01
     } else { assert false }
@@ -105,20 +105,20 @@ test "search field clear button never overlaps input and stays clickable after t
     assert h.model.search.is_empty()
     h.redraw()
     // Editable fields never bind outer GPU focus rings or loud focus pressed borders unless invalid.
-    let t = hero.theme.Theme.dark()
+    let t = poraui.theme.Theme.dark()
     let rest_st = input_style(t, Input {})
     assert rest_st.pressed_border == .Some(ink(for_blend(t.field_edge(true), t.field)))
     let inv_st = input_style(t, Input { invalid: true })
     assert inv_st.pressed_border == .Some(ink(t.danger))
-    assert (h.scene.slab.shown.find(hero.scene.id("form/name/edit")).map { move i => h.scene.slab.shown.style[i].focus_for } ?? ui.Id.none()) == ui.Id.none()
-    assert (h.scene.slab.shown.find(hero.scene.id("form/notes")).map { move i => h.scene.slab.shown.style[i].focus_for } ?? ui.Id.none()) == ui.Id.none()
-    assert (h.scene.slab.shown.find(hero.scene.id("form/code/slots/#0")).map { move i => h.scene.slab.shown.style[i].focus_for } ?? ui.Id.none()) == ui.Id.none()
+    assert (h.scene.slab.shown.find(poraui.scene.id("form/name/edit")).map { move i => h.scene.slab.shown.style[i].focus_for } ?? ui.Id.none()) == ui.Id.none()
+    assert (h.scene.slab.shown.find(poraui.scene.id("form/notes")).map { move i => h.scene.slab.shown.style[i].focus_for } ?? ui.Id.none()) == ui.Id.none()
+    assert (h.scene.slab.shown.find(poraui.scene.id("form/code/slots/#0")).map { move i => h.scene.slab.shown.style[i].focus_for } ?? ui.Id.none()) == ui.Id.none()
 }
 
 test "dark OTP separator, dark muted switch thumb and RTL choice alignment" {
-    let dt = hero.theme.Theme.dark()
-    let model = GroupDisplayApp { theme: dt.clone(), items: [], selected: hero.core.SelectedKeys.new(), rtl: true }
-    let h = hero.scene.Harness.open<GroupDisplayApp, GroupDisplayMsg>(move model, 480.0, 960.0, true)
+    let dt = poraui.theme.Theme.dark()
+    let model = GroupDisplayApp { theme: dt.clone(), items: [], selected: poraui.core.SelectedKeys.new(), rtl: true }
+    let h = poraui.scene.Harness.open<GroupDisplayApp, GroupDisplayMsg>(move model, 480.0, 960.0, true)
     h.redraw()
     if group_display_style(h, "stage/root/otp6/slots/#6") is .Some(ss) {
         assert ss.bg == .Some(ink(dt.muted))
@@ -133,7 +133,7 @@ test "dark OTP separator, dark muted switch thumb and RTL choice alignment" {
 
 test "multiline selection, undo, redo and stale browser revisions are isolated" {
     let h = editor_harness()
-    h.input(.Focus(hero.scene.id("form/notes")))
+    h.input(.Focus(poraui.scene.id("form/notes")))
     h.input(.Commit { text: "Hello" })
     h.redraw()
     h.key(.Enter)
@@ -162,7 +162,7 @@ test "pending buttons and disabled fields never dispatch" {
     assert h.speak("form/send/action").contains("Busy")
     assert h.speak("form/send/action").contains("dimmed")
     assert ((h.flags("form/send/action") ?? 0) & ui.DISABLED) != 0
-    h.input(.Focus(hero.scene.id("form/name/edit")))
+    h.input(.Focus(poraui.scene.id("form/name/edit")))
     h.input(.Commit { text: "blocked" })
     assert h.model.name.is_empty()
 }
@@ -183,7 +183,7 @@ test "number drafts support cancel and reject invalid input" {
 }
 
 priv struct ParityForm {
-    theme: hero.theme.Theme
+    theme: poraui.theme.Theme
     on: bool = false
     value: f32 = 50.0
     code: str = "12"
@@ -213,16 +213,16 @@ impl ui.App<FormMsg> for ParityForm {
     fn on(mut _s: ParityForm, _msg: FormMsg, mut _cmds: ui.Cmds<FormMsg>) {}
 }
 
-priv fn node_style(h: hero.scene.Harness<ParityForm, FormMsg>, path: str) -> Option<ui.Style> {
-    if h.scene.slab.shown.find(hero.scene.id(path)) is .Some(i) {
+priv fn node_style(h: poraui.scene.Harness<ParityForm, FormMsg>, path: str) -> Option<ui.Style> {
+    if h.scene.slab.shown.find(poraui.scene.id(path)) is .Some(i) {
         return .Some(h.scene.slab.shown.style[i])
     }
     .None
 }
 
 test "form focus ownership, secondary fields, clear button, OTP slots, switch geometry and default progress fill" {
-    let h = hero.scene.Harness.open<ParityForm, FormMsg>(ParityForm { theme: hero.theme.Theme.light() }, 360.0, 900.0, false)
-    let t = hero.theme.Theme.light()
+    let h = poraui.scene.Harness.open<ParityForm, FormMsg>(ParityForm { theme: poraui.theme.Theme.light() }, 360.0, 900.0, false)
+    let t = poraui.theme.Theme.light()
     h.redraw()
     let primary_st = node_style(h, "root/primary/edit")
     assert primary_st.is_some()
@@ -284,13 +284,13 @@ test "form focus ownership, secondary fields, clear button, OTP slots, switch ge
 priv enum DateTestMsg { Seg { event: SegmentEvent }, Num { event: NumberEvent }, Noop }
 
 priv struct DateFieldTestApp {
-    time: hero.core.TimeFieldState = hero.core.TimeFieldState { value: hero.core.TimeValue { hour: 9, minute: 0 }, segment: .Hour }
+    time: poraui.core.TimeFieldState = poraui.core.TimeFieldState { value: poraui.core.TimeValue { hour: 9, minute: 0 }, segment: .Hour }
     twelve: bool = true
     seconds: bool = false
     num: NumberFieldState = NumberFieldState { value: 0.0, min: 0.0, max: 0.05, step: 0.01 }
-    theme: hero.theme.Theme
+    theme: poraui.theme.Theme
     rtl: bool = false
-    preview: hero.core.Interaction = .Rest
+    preview: poraui.core.Interaction = .Rest
 }
 
 impl ui.App<DateTestMsg> for DateFieldTestApp {
@@ -313,18 +313,18 @@ impl ui.App<DateTestMsg> for DateFieldTestApp {
 }
 
 test "time field default seconds=false, 12-hour auto-advance, number bounds/RTL/flush steppers, focus preview and reduced motion" {
-    let t = hero.theme.Theme.light()
+    let t = poraui.theme.Theme.light()
     // Default SegmentEvent.Type has seconds: false, staying on Minute without focusing missing #2.
-    let tf24 = hero.core.TimeFieldState { value: hero.core.TimeValue { hour: 9, minute: 0 }, segment: .Minute }
+    let tf24 = poraui.core.TimeFieldState { value: poraui.core.TimeValue { hour: 9, minute: 0 }, segment: .Minute }
     let cmds = ui.Cmds.new<DateTestMsg>()
-    edit_time(mut tf24, SegmentEvent.Type { index: 1, value: "45", root: hero.scene.id("root/tf") }, mut cmds)
+    edit_time(mut tf24, SegmentEvent.Type { index: 1, value: "45", root: poraui.scene.id("root/tf") }, mut cmds)
     assert tf24.segment == .Minute
     assert tf24.value.minute.to_u64() == 45
 
     // 12-hour without seconds: "9","3","0","p" -> 21:30 on Meridiem.
-    let h = hero.scene.Harness.open<DateFieldTestApp, DateTestMsg>(DateFieldTestApp { theme: t.clone() }, 360.0, 320.0, false)
+    let h = poraui.scene.Harness.open<DateFieldTestApp, DateTestMsg>(DateFieldTestApp { theme: t.clone() }, 360.0, 320.0, false)
     h.redraw()
-    h.input(.Focus(hero.scene.id("root/tf/#0/value")))
+    h.input(.Focus(poraui.scene.id("root/tf/#0/value")))
     for ch in ["9", "3", "0", "p"] {
         h.input(.Commit { text: ch.clone() })
         let _ = h.frame(8333333)
@@ -332,13 +332,13 @@ test "time field default seconds=false, 12-hour auto-advance, number bounds/RTL/
     assert h.model.time.value.hour.to_u64() == 21
     assert h.model.time.value.minute.to_u64() == 30
     assert h.model.time.segment == .Meridiem
-    assert h.scene.focused() == hero.scene.id("root/tf/#3/value")
+    assert h.scene.focused() == poraui.scene.id("root/tf/#3/value")
 
     // 12-hour with seconds: "9","3","0","1","5","p" -> 21:30:15.
     h.model.seconds = true
-    h.model.time = hero.core.TimeFieldState { value: hero.core.TimeValue { hour: 9, minute: 0 }, segment: .Hour }
+    h.model.time = poraui.core.TimeFieldState { value: poraui.core.TimeValue { hour: 9, minute: 0 }, segment: .Hour }
     h.redraw()
-    h.input(.Focus(hero.scene.id("root/tf/#0/value")))
+    h.input(.Focus(poraui.scene.id("root/tf/#0/value")))
     for ch in ["9", "3", "0", "1", "5", "p"] {
         h.input(.Commit { text: ch.clone() })
         let _ = h.frame(8333333)
@@ -373,13 +373,13 @@ test "time field default seconds=false, 12-hour auto-advance, number bounds/RTL/
     h.model.rtl = true
     h.redraw()
     let r = t.field_radius
-    if h.scene.slab.shown.find(hero.scene.id("root/num/decrement/action")) is .Some(i) {
+    if h.scene.slab.shown.find(poraui.scene.id("root/num/decrement/action")) is .Some(i) {
         assert h.scene.slab.shown.style[i].radii == .Some(ui.CornerRadii { tr: r, br: r })
     } else { assert false }
-    if h.scene.slab.shown.find(hero.scene.id("root/num/increment/action")) is .Some(i) {
+    if h.scene.slab.shown.find(poraui.scene.id("root/num/increment/action")) is .Some(i) {
         assert h.scene.slab.shown.style[i].radii == .Some(ui.CornerRadii { tl: r, bl: r })
     } else { assert false }
-    if h.scene.slab.shown.find(hero.scene.id("root/num/edit")) is .Some(i) {
+    if h.scene.slab.shown.find(poraui.scene.id("root/num/edit")) is .Some(i) {
         assert h.scene.slab.shown.style[i].text_align == .Some(.Center)
         assert h.scene.slab.shown.style[i].pad == ui.Insets.all(0.0)
     } else { assert false }
@@ -395,7 +395,7 @@ test "time field default seconds=false, 12-hour auto-advance, number bounds/RTL/
     h.model.preview = .Hover
     h.redraw()
     let _ = h.settle(120)
-    if h.scene.slab.shown.find(hero.scene.id("root/sl/slider/handle/thumb")) is .Some(i) {
+    if h.scene.slab.shown.find(poraui.scene.id("root/sl/slider/handle/thumb")) is .Some(i) {
         assert h.scene.slab.shown.style[i].scale == 1.0
     } else { assert false }
     if h.find("root/sw/indicator/track/thumb") is .Some(thumb) {
@@ -411,10 +411,10 @@ priv enum GroupDisplayMsg {
 }
 
 priv struct GroupDisplayApp {
-    theme: hero.theme.Theme
+    theme: poraui.theme.Theme
     items: Vec<Item>
-    selected: hero.core.SelectedKeys
-    orientation: hero.core.Orientation = .Vertical
+    selected: poraui.core.SelectedKeys
+    orientation: poraui.core.Orientation = .Vertical
     group_disabled: bool = false
     show_error: bool = false
     rtl: bool = false
@@ -423,7 +423,7 @@ priv struct GroupDisplayApp {
     drawer_side: Option<DrawerSide> = .None
     drawer_dismissed: bool = false
     disabled_progress: bool = true
-    radio_press: hero.core.Interaction = .Rest
+    radio_press: poraui.core.Interaction = .Rest
     switch_disabled: bool = false
     switch_on: bool = false
 }
@@ -487,24 +487,24 @@ impl ui.App<GroupDisplayMsg> for GroupDisplayApp {
 }
 
 @budget(max_heap_allocs: 0)
-priv fn redraw_group_display(mut h: hero.scene.Harness<GroupDisplayApp, GroupDisplayMsg>) { h.redraw() }
+priv fn redraw_group_display(mut h: poraui.scene.Harness<GroupDisplayApp, GroupDisplayMsg>) { h.redraw() }
 
-priv fn group_display_style(h: hero.scene.Harness<GroupDisplayApp, GroupDisplayMsg>, path: str) -> Option<ui.Style> {
-    if h.scene.slab.shown.find(hero.scene.id(path)) is .Some(i) {
+priv fn group_display_style(h: poraui.scene.Harness<GroupDisplayApp, GroupDisplayMsg>, path: str) -> Option<ui.Style> {
+    if h.scene.slab.shown.find(poraui.scene.id(path)) is .Some(i) {
         return .Some(h.scene.slab.shown.style[i])
     }
     .None
 }
 
 test "input_otp separators, RTL order, focus/hover ring, number stepper width, disabled progress and switch/checkbox/radio polish" {
-    let t = hero.theme.Theme.light()
+    let t = poraui.theme.Theme.light()
     let items: Vec<Item> = [
         Item { key: "email", label: "Email", detail: "Send digests" }
         Item { key: "sms", label: "SMS", disabled: true }
         Item { key: "push", label: "Push" }
     ]
-    let model = GroupDisplayApp { theme: t.clone(), items: move items, selected: hero.core.SelectedKeys.new() }
-    let h = hero.scene.Harness.open<GroupDisplayApp, GroupDisplayMsg>(move model, 480.0, 960.0, true)
+    let model = GroupDisplayApp { theme: t.clone(), items: move items, selected: poraui.core.SelectedKeys.new() }
+    let h = poraui.scene.Harness.open<GroupDisplayApp, GroupDisplayMsg>(move model, 480.0, 960.0, true)
     h.redraw()
 
     // 6-digit OTP defaults to 000 - 000 with 6x2 separator at 282pt total width.
@@ -549,17 +549,17 @@ test "input_otp separators, RTL order, focus/hover ring, number stepper width, d
         assert (cs.radius - t.radius * 0.75).abs() < 0.01
     } else { assert false }
 
-    // Disabled switch thumb tints to HeroUI 3.2.9 values (unchecked & checked).
+    // Disabled switch thumb tints to PoraUI values (unchecked & checked).
     h.model.switch_disabled = true
     h.model.switch_on = false
     h.redraw()
     if group_display_style(h, "stage/root/sw_state/indicator/track/thumb") is .Some(ts) {
-        assert ts.bg == .Some(ink(hero.core.soft_mix(t.default_foreground, 0.20)))
+        assert ts.bg == .Some(ink(poraui.core.soft_mix(t.default_foreground, 0.20)))
     } else { assert false }
     h.model.switch_on = true
     h.redraw()
     if group_display_style(h, "stage/root/sw_state/indicator/track/thumb") is .Some(ts) {
-        assert ts.bg == .Some(ink(hero.core.soft_mix(t.role(.Accent).foreground, 0.40)))
+        assert ts.bg == .Some(ink(poraui.core.soft_mix(t.role(.Accent).foreground, 0.40)))
     } else { assert false }
 
     // Radio pressed scales track to 0.95 and grows dot to 0.5 * h (8pt).
@@ -583,7 +583,7 @@ test "input_otp separators, RTL order, focus/hover ring, number stepper width, d
 }
 
 test "switch_group, empty_state and drawer top/bottom handle spacing" {
-    let t = hero.theme.Theme.light()
+    let t = poraui.theme.Theme.light()
     let items: Vec<Item> = [
         Item { key: "email", label: "Email", detail: "Send digests" }
         Item { key: "sms", label: "SMS", disabled: true }
@@ -592,10 +592,10 @@ test "switch_group, empty_state and drawer top/bottom handle spacing" {
     let model = GroupDisplayApp {
         theme: t.clone()
         items: move items
-        selected: hero.core.SelectedKeys.new()
+        selected: poraui.core.SelectedKeys.new()
         empty_rich: true
     }
-    let h = hero.scene.Harness.open<GroupDisplayApp, GroupDisplayMsg>(move model, 480.0, 960.0, true)
+    let h = poraui.scene.Harness.open<GroupDisplayApp, GroupDisplayMsg>(move model, 480.0, 960.0, true)
     h.redraw()
 
     // SwitchGroup header, description, vertical items, detail indent, and Space toggling.
@@ -607,7 +607,7 @@ test "switch_group, empty_state and drawer top/bottom handle spacing" {
         return }
     assert sw2.y > sw0.y
     assert ((h.flags("stage/root/swg/items/#1/control/action") ?? 0) & ui.DISABLED) != 0
-    h.input(.Focus(hero.scene.id("stage/root/swg/items/#0/control/action")))
+    h.input(.Focus(poraui.scene.id("stage/root/swg/items/#0/control/action")))
     h.key(.Space)
     assert h.model.selected.contains("email")
     h.redraw()

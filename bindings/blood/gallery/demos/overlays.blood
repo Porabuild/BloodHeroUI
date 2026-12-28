@@ -14,7 +14,7 @@ priv fn demo_modal(s: Model, mut v: ui.View<Msg>) {
 }
 
 priv fn demo_alert_dialog(s: Model, mut v: ui.View<Msg>) {
-    trigger(mut v, "alert", if is_tile(s) { "Delete project" } else { "Open AlertDialog" }, .Alert, s.theme, hero.Button { variant: .Danger, ..button_spec(s) })
+    trigger(mut v, "alert", if is_tile(s) { "Delete project" } else { "Open AlertDialog" }, .Alert, s.theme, poraui.Button { variant: .Danger, ..button_spec(s) })
     if is_tile(s) && s.popup == .Alert { v.spacer("fill", .Hug, .Fixed(186.0)) }
     overlay_note(s, mut v)
 }
@@ -24,10 +24,10 @@ priv fn demo_drawer(s: Model, mut v: ui.View<Msg>) {
     trigger(mut v, "drawer", "Open Drawer", .Drawer, s.theme, button_spec(s))
     if !is_tile(s) {
         v.row("sides", line(8.0)) { mut v =>
-            let sides = [hero.DrawerSide.Left, .Right, .Top, .Bottom]
+            let sides = [poraui.DrawerSide.Left, .Right, .Top, .Bottom]
             for i in 0..4 {
                 let side = sides[i]
-                hero.toggle_button(mut v, "$i", side.name(), side == s.side, s.theme, hero.Button { size: .Sm }, .Side(side))
+                poraui.toggle_button(mut v, "$i", side.name(), side == s.side, s.theme, poraui.Button { size: .Sm }, .Side(side))
             }
         }
         overlay_note(s, mut v)
@@ -35,14 +35,14 @@ priv fn demo_drawer(s: Model, mut v: ui.View<Msg>) {
 }
 
 priv fn demo_popover(s: Model, mut v: ui.View<Msg>) {
-    trigger(mut v, "popover", "Open popover", .Popover, s.theme, hero.Button { variant: if is_tile(s) { .Secondary } else { .Outline }, ..button_spec(s) })
+    trigger(mut v, "popover", "Open popover", .Popover, s.theme, poraui.Button { variant: if is_tile(s) { .Secondary } else { .Outline }, ..button_spec(s) })
 }
 
 priv fn demo_hover_card(s: Model, mut v: ui.View<Msg>) {
     let owner = v.scope_id().child("hover").child("action")
-    let config = hero.Button { variant: .Secondary, ..button_spec(s) }
-    hero.button_with_target(mut v, "hover", if is_tile(s) { "@ada" } else { "Hover Profile Card" }, s.theme, config, .HoverCard { event: .Toggle { trigger: owner } }) { mut v =>
-        hero.hover_card_trigger(mut v, owner, s.hover_card) { e => .HoverCard { event: e } }
+    let config = poraui.Button { variant: .Secondary, ..button_spec(s) }
+    poraui.button_with_target(mut v, "hover", if is_tile(s) { "@ada" } else { "Hover Profile Card" }, s.theme, config, .HoverCard { event: .Toggle { trigger: owner } }) { mut v =>
+        poraui.hover_card_trigger(mut v, owner, s.hover_card) { e => .HoverCard { event: e } }
     }
 }
 
@@ -50,10 +50,10 @@ priv fn demo_tooltip(s: Model, mut v: ui.View<Msg>) {
     let label = if s.mode == .State { "Hover target" } else if is_tile(s) { "Top" } else { "Show Tooltip" }
     v.row("hints", line(12.0)) { mut v =>
         let owner = v.scope_id().child("top").child("action")
-        hero.button_with_target(mut v, "top", label, s.theme, hero.Button { variant: .Secondary, ..button_spec(s) }, .Popup { panel: .Tooltip, trigger: owner }) { mut v =>
-            hero.hover_target(mut v, s.popup == .Tooltip) { e => .Hover { panel: .Tooltip, intent: e } }
+        poraui.button_with_target(mut v, "top", label, s.theme, poraui.Button { variant: .Secondary, ..button_spec(s) }, .Popup { panel: .Tooltip, trigger: owner }) { mut v =>
+            poraui.hover_target(mut v, s.popup == .Tooltip) { e => .Hover { panel: .Tooltip, intent: e } }
         }
-        if is_tile(s) { trigger(mut v, "bottom", "Bottom", .Tooltip, s.theme, hero.Button { variant: .Secondary }) }
+        if is_tile(s) { trigger(mut v, "bottom", "Bottom", .Tooltip, s.theme, poraui.Button { variant: .Secondary }) }
     }
 }
 
@@ -62,11 +62,11 @@ priv fn demo_toast(s: Model, mut v: ui.View<Msg>) {
     if s.mode == .State { note(mut v, "hint", "ToastRegion · Bottom End", t)
         return }
     v.row("buttons", line(8.0)) { mut v =>
-        let ok_color: hero.core.Color = if is_tile(s) { .Accent } else { .Success }
-        hero.button(mut v, "success", if is_tile(s) { "Show a toast" } else { "Success Toast" }, t, hero.Button { variant: if is_tile(s) { .Secondary } else { .Primary }, color: ok_color, ..button_spec(s) }, .Toast(.Success))
+        let ok_color: poraui.core.Color = if is_tile(s) { .Accent } else { .Success }
+        poraui.button(mut v, "success", if is_tile(s) { "Show a toast" } else { "Success Toast" }, t, poraui.Button { variant: if is_tile(s) { .Secondary } else { .Primary }, color: ok_color, ..button_spec(s) }, .Toast(.Success))
         if !is_tile(s) {
-            hero.button(mut v, "warn", "Warning Toast", t, hero.Button { color: .Warning, ..button_spec(s) }, .Toast(.Warning))
-            hero.button(mut v, "danger", "Danger Toast", t, hero.Button { variant: .Danger, ..button_spec(s) }, .Toast(.Danger))
+            poraui.button(mut v, "warn", "Warning Toast", t, poraui.Button { color: .Warning, ..button_spec(s) }, .Toast(.Warning))
+            poraui.button(mut v, "danger", "Danger Toast", t, poraui.Button { variant: .Danger, ..button_spec(s) }, .Toast(.Danger))
         }
     }
     if focused(s) { v.spacer("toast-clearance", .Hug, .Fixed(170.0)) }
@@ -74,41 +74,41 @@ priv fn demo_toast(s: Model, mut v: ui.View<Msg>) {
 
 priv fn demo_command_palette(s: Model, mut v: ui.View<Msg>) {
     if s.popup == .Palette { return }
-    trigger(mut v, "commands", "Open CommandPalette", .Palette, s.theme, hero.Button { icon: .Some(.Command), ..button_spec(s) })
-    hero.kbd(mut v, "shortcut", "⌘ K", s.theme)
+    trigger(mut v, "commands", "Open CommandPalette", .Palette, s.theme, poraui.Button { icon: .Some(.Command), ..button_spec(s) })
+    poraui.kbd(mut v, "shortcut", "⌘ K", s.theme)
     overlay_note(s, mut v)
 }
 
-priv fn picker_box(s: Model, mut v: ui.View<Msg>, name: str) -> hero.Picker {
+priv fn picker_box(s: Model, mut v: ui.View<Msg>, name: str) -> poraui.Picker {
     let wide = s.part == "select" && (s.mode == .State || s.mode == .Shell)
     let w: f32 = if s.part == "dropdown" { 116.0 } else { 256.0 }
     let menu_w: f32 = if s.part == "dropdown" { 240.0 } else { 0.0 }
     if s.mode == .Shell && s.hover_rect is .Some(r) {
         let ax = std.f32.clamp(r.x, 16.0, std.f32.max(16.0, v.width() - std.f32.max(w, menu_w) - 16.0))
         let ay = std.f32.clamp(r.y, 16.0, std.f32.max(16.0, v.height() - r.h - 16.0))
-        return hero.Picker { width: w, menu_width: menu_w, anchor: .Some(ui.Rect.new(ax, ay, w, r.h)), rows: 5, row_height: if wide { 54.0 } else { 40.0 }, disabled: s.disabled, invalid: s.invalid }
+        return poraui.Picker { width: w, menu_width: menu_w, anchor: .Some(ui.Rect.new(ax, ay, w, r.h)), rows: 5, row_height: if wide { 54.0 } else { 40.0 }, disabled: s.disabled, invalid: s.invalid }
     }
     let x = std.f32.max(0.0, (v.width() - w) * 0.5)
     let y = if s.mode == .Shell { 490.0 } else if s.menu.overlay.open || focused(s) { if name.is_empty() { 24.0 } else { 44.0 } } else { v.height() * 0.5 - 8.0 }
     if !name.is_empty() && s.mode != .Shell {
         v.col("caption", ui.Box { h: .Fill, pad: ui.Insets { left: x, top: std.f32.max(0.0, y - 22.0) } }) { mut v =>
-            hero.label(mut v, "name", name, false, s.theme)
+            poraui.label(mut v, "name", name, false, s.theme)
         }
     }
-    hero.Picker { width: w, menu_width: menu_w, anchor: .Some(ui.Rect.new(x, y, w, 36.0)), rows: 5, row_height: if wide { 54.0 } else { 40.0 }, disabled: s.disabled, invalid: s.invalid }
+    poraui.Picker { width: w, menu_width: menu_w, anchor: .Some(ui.Rect.new(x, y, w, 36.0)), rows: 5, row_height: if wide { 54.0 } else { 40.0 }, disabled: s.disabled, invalid: s.invalid }
 }
 
 priv fn demo_select(s: Model, mut v: ui.View<Msg>) {
     v.stack("select", ui.Box { h: .Fill }) { mut v =>
         let spec = picker_box(s, mut v, if is_tile(s) { "Language" } else { "Runtime" })
-        hero.select(mut v, "picker", "Choose one", s.menu, s.theme, spec) { move e => .Pick(move e) }
+        poraui.select(mut v, "picker", "Choose one", s.menu, s.theme, spec) { move e => .Pick(move e) }
     }
 }
 
 priv fn demo_dropdown(s: Model, mut v: ui.View<Msg>) {
     v.stack("dropdown", ui.Box { h: .Fill }) { mut v =>
         let spec = picker_box(s, mut v, "")
-        hero.dropdown(mut v, "picker", "Actions", s.menu, s.theme, spec) { move e => .Pick(move e) }
+        poraui.dropdown(mut v, "picker", "Actions", s.menu, s.theme, spec) { move e => .Pick(move e) }
         if !s.menu.overlay.open {
             let y = v.height() * 0.5 + 44.0
             v.col("last", ui.Box { h: .Fill, align: .Center, pad: ui.Insets { top: y } }) { mut v =>
@@ -121,13 +121,13 @@ priv fn demo_dropdown(s: Model, mut v: ui.View<Msg>) {
 priv fn demo_combo_box(s: Model, mut v: ui.View<Msg>) {
     v.stack("combo", ui.Box { h: .Fill }) { mut v =>
         let spec = picker_box(s, mut v, if is_tile(s) { "Language" } else { "Preset" })
-        hero.combo_box(mut v, "picker", if is_tile(s) { "Search language" } else { "Filter options" }, s.menu, s.theme, spec) { move e => .Pick(move e) }
+        poraui.combo_box(mut v, "picker", if is_tile(s) { "Search language" } else { "Filter options" }, s.menu, s.theme, spec) { move e => .Pick(move e) }
     }
 }
 
 priv fn demo_autocomplete(s: Model, mut v: ui.View<Msg>) {
     v.stack("autocomplete", ui.Box { h: .Fill }) { mut v =>
         let spec = picker_box(s, mut v, "Language")
-        hero.autocomplete(mut v, "picker", "Select a language", s.menu, s.theme, spec) { move e => .Pick(move e) }
+        poraui.autocomplete(mut v, "picker", "Select a language", s.menu, s.theme, spec) { move e => .Pick(move e) }
     }
 }

@@ -3,12 +3,13 @@ namespace gallery
 
 priv const CATEGORIES: [str; 11] = ["overview", "buttons", "surfaces", "forms", "navigation", "colors", "dates", "charts", "overlays", "states", "rune-kit-interop"]
 priv const NAMES: [str; 11] = ["Overview", "Buttons", "Surfaces", "Forms", "Navigation", "Colors", "Dates", "Charts", "Overlays", "States", "Interop"]
-priv const SYMBOLS: [hero.theme.IconName; 11] = [.LayoutDashboard, .MousePointer, .Layers, .SlidersHorizontal, .Compass, .Palette, .Calendar, .ChartColumn, .Expand, .Eye, .Puzzle]
-priv const SKINS: [hero.theme.Preset; 5] = [.BloodRed, .Default, .Emerald, .Rose, .Amber]
+priv const SYMBOLS: [poraui.theme.IconName; 11] = [.LayoutDashboard, .MousePointer, .Layers, .SlidersHorizontal, .Compass, .Palette, .Calendar, .ChartColumn, .Expand, .Eye, .Puzzle]
+priv const SKINS: [poraui.theme.Preset; 6] = [.BloodRed, .Default, .Poracode, .Emerald, .Rose, .Amber]
 
-priv fn preset_name(p: hero.theme.Preset) -> str {
+priv fn preset_name(p: poraui.theme.Preset) -> str {
     match p {
-        .Default => "Default Blue"
+        .Default => "Pora Crimson"
+        .Poracode => "Poracode"
         .Emerald => "Emerald"
         .Rose => "Rose"
         .Amber => "Amber"
@@ -36,27 +37,27 @@ priv fn subtitle(i: u64) -> str {
         7 => "Hover or use the arrow keys to read values, and switch series off in the legend."
         8 => "Open a panel, then press Escape to return to its trigger."
         9 => "Inspect interaction, validation and pending states."
-        10 => "Share one model between BloodHeroUI and ui.kit."
+        10 => "Share one model between PoraUI and ui.kit."
         _ => "Try the components and interactions."
     }
 }
 
 priv fn skin_picker(s: Model, mut v: ui.View<Msg>) {
     let t = s.theme
-    let selected = ui.Style { corners: .Capsule, bg: .Some(hero.ink(t.default)) }
-    let neutral = ui.Style { corners: .Capsule, hover_bg: .Some(hero.ink(t.default)) }
+    let selected = ui.Style { corners: .Capsule, bg: .Some(poraui.ink(t.default)) }
+    let neutral = ui.Style { corners: .Capsule, hover_bg: .Some(poraui.ink(t.default)) }
     let wide = v.width() - s.leading > 1020.0
     v.row("skins", line(4.0)) { mut v =>
         let start = if s.branded { 0u64 } else { 1u64 }
         for i in 0..(SKINS.len() - start) {
             let skin = SKINS[i + start]
-            let title: view str = if s.branded && skin == .Default { "Blue" } else { preset_name(skin) }
+            let title: view str = if s.branded && skin == .Default { "Crimson" } else { preset_name(skin) }
             let active = skin == t.preset
             let shape = if active { selected } else { neutral }
             let style = v.style(shape.with_focus_for(v.scope_id().index(i)))
             v.row_ix(i, ui.Box { w: .Hug, h: .Fixed(32.0), align: .Center, gap: 6.0, pad: ui.Insets.xy(11.0, 0.0), style }) { mut v =>
-                hero.color_swatch(mut v, "dot", hero.core.PickerColor.from_linear(skin.accent(t.is_dark())), 10.0, t)
-                if wide { hero.text(mut v, "name", title, t, hero.Text { size: 12.0, face: ui.FACE_SEMIBOLD, color: .Some(if active { t.soft_foreground(.Accent) } else { t.foreground }) }) }
+                poraui.color_swatch(mut v, "dot", poraui.core.PickerColor.from_linear(skin.accent(t.is_dark())), 10.0, t)
+                if wide { poraui.text(mut v, "name", title, t, poraui.Text { size: 12.0, face: ui.FACE_SEMIBOLD, color: .Some(if active { t.soft_foreground(.Accent) } else { t.foreground }) }) }
             }
             v.on_click(.Accent(skin))
             v.describe(ui.SELECTABLE | (if active { ui.SELECTED } else { 0u8 }), title)
@@ -69,56 +70,58 @@ priv fn header(s: Model, mut v: ui.View<Msg>) {
     let usable = v.width() - s.leading
     let wide = usable > 800.0
     let compact = usable < 580.0
-    let style = ui.Style { bg: .Some(hero.ink(t.surface)) }
+    let style = ui.Style { bg: .Some(poraui.ink(t.surface)) }
     v.row("header", ui.Box { h: .Fixed(58.0), gap: 10.0, align: .Center, pad: ui.Insets { left: 16.0 + s.leading, right: 16.0 }, style: v.style(style) }) { mut v =>
-        let logo = ui.Style { radius: t.radius, bg: .Some(hero.ink(t.accent)), focus_for: v.scope_id().child("identity") }
+        let logo = ui.Style { radius: t.radius, bg: .Some(poraui.ink(t.accent)), focus_for: v.scope_id().child("identity") }
         v.row("identity", ui.Box { w: .Fixed(32.0), h: .Fixed(32.0), align: .Center, justify: .Center, style: v.style(logo) }) { mut v =>
-            hero.hero_icon(mut v, "star", .Sparkles, 18.0, t.accent_foreground, "BloodHeroUI")
+            v.canvas_static("flower", ui.Size { w: 22.0, h: 22.0 }) { mut ctx =>
+                paint_flower_mark(mut ctx, 11.0, 11.0, 9.5, poraui.ink(t.accent_foreground))
+            }
         }
         v.on_click(.Navigate("overview"))
         v.describe(0, "Home")
         if usable >= 260.0 {
             v.col("brand", ui.Box { w: .Hug, gap: 3.0 }) { mut v =>
                 v.row("name", line(8.0)) { mut v =>
-                    hero.text(mut v, "product", "BloodHeroUI", t, hero.Text { face: ui.FACE_SEMIBOLD, size: 15.0 })
-                    if wide { hero.chip(mut v, "section", NAMES[section(s)], t, hero.Chip { color: .Accent, size: .Sm }) }
+                    poraui.text(mut v, "product", "PoraUI", t, poraui.Text { face: ui.FACE_SEMIBOLD, size: 15.0 })
+                    if wide { poraui.chip(mut v, "section", NAMES[section(s)], t, poraui.Chip { color: .Accent, size: .Sm }) }
                 }
-                if wide { note(mut v, "tagline", "Native GPU components for Blood", t) }
+                if wide { note(mut v, "tagline", "Native GPU components", t) }
             }
         }
         v.spacer("flex", .Fill, .Hug)
         if !compact { skin_picker(s, mut v) }
-        let button = hero.Button { variant: .Outline, size: .Sm, icon_only: compact }
-        let theme_icon: hero.theme.IconName = if t.is_dark() { .Sun } else { .Moon }
-        hero.button(mut v, "mode", if t.is_dark() { "Light" } else { "Dark" }, t, hero.Button { icon: .Some(theme_icon), ..button }, .Theme)
-        trigger(mut v, "search", "Search", .Palette, t, hero.Button { variant: .Tertiary, icon: .Some(.Search), ..button })
-        if wide { hero.kbd(mut v, "shortcut", "⌘ K", t) }
+        let button = poraui.Button { variant: .Outline, size: .Sm, icon_only: compact }
+        let theme_icon: poraui.theme.IconName = if t.is_dark() { .Sun } else { .Moon }
+        poraui.button(mut v, "mode", if t.is_dark() { "Light" } else { "Dark" }, t, poraui.Button { icon: .Some(theme_icon), ..button }, .Theme)
+        trigger(mut v, "search", "Search", .Palette, t, poraui.Button { variant: .Tertiary, icon: .Some(.Search), ..button })
+        if wide { poraui.kbd(mut v, "shortcut", "⌘ K", t) }
     }
 }
 
 priv fn sidebar(s: Model, mut v: ui.View<Msg>) {
     let t = s.theme
     let small = v.width() < 950.0
-    let side = ui.Style { bg: .Some(hero.ink(t.surface)) }
+    let side = ui.Style { bg: .Some(poraui.ink(t.surface)) }
     let width: f32 = if small { 62.0 } else { 224.0 }
     v.col("sidebar", ui.Box { w: .Fixed(width), h: .Fill, pad: ui.Insets.all(12.0), gap: 4.0, style: v.style(side) }) { mut v =>
         if !small {
-            hero.text(mut v, "label", "CATEGORIES", t, hero.Text { muted: true, size: 11.0, face: ui.FACE_SEMIBOLD })
+            poraui.text(mut v, "label", "CATEGORIES", t, poraui.Text { muted: true, size: 11.0, face: ui.FACE_SEMIBOLD })
             v.spacer("top", .Hug, .Fixed(4.0))
         }
         let active = section(s)
-        let normal = ui.Style { hover_bg: .Some(hero.ink(t.default)), radius: t.radius }
-        let selected = ui.Style { bg: .Some(hero.ink(hero.for_blend(t.soft(.Accent, false), t.surface))), radius: t.radius }
+        let normal = ui.Style { hover_bg: .Some(poraui.ink(t.default)), radius: t.radius }
+        let selected = ui.Style { bg: .Some(poraui.ink(poraui.for_blend(t.soft(.Accent, false), t.surface))), radius: t.radius }
         let highlight = t.soft_foreground(.Accent)
-        let inactive = v.style(ui.Style { color: .Some(hero.ink(t.muted)), font: ui.Font { size_pt: t.font_sm, face: ui.FACE_MEDIUM } })
-        let chosen = v.style(ui.Style { color: .Some(hero.ink(highlight)), font: ui.Font { size_pt: t.font_sm, face: ui.FACE_SEMIBOLD } })
+        let inactive = v.style(ui.Style { color: .Some(poraui.ink(t.muted)), font: ui.Font { size_pt: t.font_sm, face: ui.FACE_MEDIUM } })
+        let chosen = v.style(ui.Style { color: .Some(poraui.ink(highlight)), font: ui.Font { size_pt: t.font_sm, face: ui.FACE_SEMIBOLD } })
         v.scroll("navigation", ui.Box { h: .Fill, gap: 4.0 }) { mut v =>
             for i in 0..11 {
                 let current = active == i
                 let shape = if current { selected } else { normal }
                 let style = v.style(shape.with_focus_for(v.scope_id().child(CATEGORIES[i])))
                 v.row(CATEGORIES[i], ui.Box { h: .Fixed(36.0), gap: 10.0, align: .Center, pad: ui.Insets.xy(10.0, 0.0), style }) { mut v =>
-                    hero.hero_icon(mut v, "icon", SYMBOLS[i], 16.0, if current { highlight } else { t.muted }, "")
+                    poraui.pora_icon(mut v, "icon", SYMBOLS[i], 16.0, if current { highlight } else { t.muted }, "")
                     if !small { v.text("label", NAMES[i], if current { chosen } else { inactive }) }
                 }
                 v.on_click(.Navigate(CATEGORIES[i].clone()))
@@ -126,11 +129,11 @@ priv fn sidebar(s: Model, mut v: ui.View<Msg>) {
             }
         }
         if !small {
-            hero.separator(mut v, "edge", .Horizontal, t)
+            poraui.separator(mut v, "edge", .Horizontal, t)
             let mode_name = if t.is_dark() { "Dark" } else { "Light" }
             v.col("footer", ui.Box { gap: 2.0, pad: ui.Insets { top: 4.0 } }) { mut v =>
-                hero.text(mut v, "theme", "${preset_name(t.preset)} · $mode_name", t, hero.Text { face: ui.FACE_SEMIBOLD, size: 12.0, line_height: 16.0 })
-                hero.text(mut v, "version", "v0.2.0 · Blood 0.0.25", t, hero.Text { muted: true, size: 11.0, line_height: 15.0 })
+                poraui.text(mut v, "theme", "${preset_name(t.preset)} · $mode_name", t, poraui.Text { face: ui.FACE_SEMIBOLD, size: 12.0, line_height: 16.0 })
+                poraui.text(mut v, "version", "v0.2.0 · Blood 0.0.25", t, poraui.Text { muted: true, size: 11.0, line_height: 15.0 })
             }
         }
     }
@@ -142,14 +145,14 @@ priv fn shell(s: Model, mut v: ui.View<Msg>) {
     let compact = v.width() < 740.0
     v.col("shell", ui.Box { h: .Fill }) { mut v =>
         header(s, mut v)
-        hero.separator(mut v, "header-line", .Horizontal, t)
+        poraui.separator(mut v, "header-line", .Horizontal, t)
         v.row("main", ui.Box { h: .Fill }) { mut v =>
             sidebar(s, mut v)
-            hero.separator(mut v, "edge", .Vertical, t)
+            poraui.separator(mut v, "edge", .Vertical, t)
             v.scroll(s.category, ui.Box { h: .Fill, gap: 18.0, pad: ui.Insets.all(if compact { 14.0 } else { 24.0 }) }) { mut v =>
                 v.col("intro", ui.Box { gap: 8.0 }) { mut v =>
-                    hero.heading(mut v, "name", NAMES[n], t, .H2)
-                    hero.text(mut v, "subtitle", subtitle(n), t, hero.Text { muted: true, width: .Fill, size: 15.0 })
+                    poraui.heading(mut v, "name", NAMES[n], t, .H2)
+                    poraui.text(mut v, "subtitle", subtitle(n), t, poraui.Text { muted: true, width: .Fill, size: 15.0 })
                 }
                 category(s, mut v, n)
             }

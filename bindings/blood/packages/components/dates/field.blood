@@ -1,5 +1,5 @@
 /// Segmented date and time entry. Navigation and typed digits are scoped to a focused part.
-namespace hero
+namespace poraui
 
 /// Segment events. The application owns the committed value, prefix and selection.
 pub enum SegmentEvent {
@@ -11,10 +11,10 @@ pub enum SegmentEvent {
     Type { index: u64, value: str, root: ui.Id, twelve_hour: bool = false, seconds: bool = false }
 }
 
-priv fn date_part(i: u64) -> hero.core.DateSegment { match i { 0 => .Month, 1 => .Day, _ => .Year } }
-priv fn time_part(i: u64) -> hero.core.TimeSegment { match i { 0 => .Hour, 1 => .Minute, 2 => .Second, _ => .Meridiem } }
+priv fn date_part(i: u64) -> poraui.core.DateSegment { match i { 0 => .Month, 1 => .Day, _ => .Year } }
+priv fn time_part(i: u64) -> poraui.core.TimeSegment { match i { 0 => .Hour, 1 => .Minute, 2 => .Second, _ => .Meridiem } }
 
-priv fn choose_date_part(mut state: hero.core.DateFieldState, i: u64) {
+priv fn choose_date_part(mut state: poraui.core.DateFieldState, i: u64) {
     if state.segment != date_part(i) {
         state.segment = date_part(i)
         state.prefix = 0
@@ -22,7 +22,7 @@ priv fn choose_date_part(mut state: hero.core.DateFieldState, i: u64) {
     }
 }
 
-priv fn choose_time_part(mut state: hero.core.TimeFieldState, i: u64) {
+priv fn choose_time_part(mut state: poraui.core.TimeFieldState, i: u64) {
     if state.segment != time_part(i) {
         state.segment = time_part(i)
         state.prefix = 0
@@ -30,7 +30,7 @@ priv fn choose_time_part(mut state: hero.core.TimeFieldState, i: u64) {
     }
 }
 
-priv fn edit_date_inner(mut state: hero.core.DateFieldState, event: SegmentEvent) -> Option<ui.Id> {
+priv fn edit_date_inner(mut state: poraui.core.DateFieldState, event: SegmentEvent) -> Option<ui.Id> {
     match event {
         .Focus { index, target } => {
             choose_date_part(mut state, index)
@@ -42,8 +42,8 @@ priv fn edit_date_inner(mut state: hero.core.DateFieldState, event: SegmentEvent
             .None
         }
         .Type { index, value, root, .. } => {
-            if hero.core.DateValue.parse(value) is .Some(d) {
-                state = hero.core.DateFieldState { value: d, segment: state.segment }
+            if poraui.core.DateValue.parse(value) is .Some(d) {
+                state = poraui.core.DateFieldState { value: d, segment: state.segment }
                 return .None
             }
             if value.len() > 4 { return .None }
@@ -64,14 +64,14 @@ priv fn edit_date_inner(mut state: hero.core.DateFieldState, event: SegmentEvent
 }
 
 /// Apply a keyboard edit to a calendar field. ISO paste is atomic.
-pub fn edit_date<Msg>(mut state: hero.core.DateFieldState, event: SegmentEvent, mut cmds: ui.Cmds<Msg>) {
+pub fn edit_date<Msg>(mut state: poraui.core.DateFieldState, event: SegmentEvent, mut cmds: ui.Cmds<Msg>) {
     if edit_date_inner(mut state, event) is .Some(target) {
         if !target.is_none() { cmds.focus(target) }
     }
 }
 
 /// Apply a clock-field edit. The optional fourth segment switches AM and PM.
-pub fn edit_time<Msg>(mut state: hero.core.TimeFieldState, event: SegmentEvent, mut cmds: ui.Cmds<Msg>) {
+pub fn edit_time<Msg>(mut state: poraui.core.TimeFieldState, event: SegmentEvent, mut cmds: ui.Cmds<Msg>) {
     match event {
         .Focus { index, target } => {
             choose_time_part(mut state, index)
@@ -82,8 +82,8 @@ pub fn edit_time<Msg>(mut state: hero.core.TimeFieldState, event: SegmentEvent, 
             state.step(amount)
         }
         .Type { index, value, root, twelve_hour, seconds } => {
-            if hero.core.TimeValue.parse(value) is .Some(time) {
-                state = hero.core.TimeFieldState { value: time, segment: state.segment }
+            if poraui.core.TimeValue.parse(value) is .Some(time) {
+                state = poraui.core.TimeFieldState { value: time, segment: state.segment }
                 return
             }
             if index == 3 {
@@ -130,7 +130,7 @@ priv struct SegmentStyle {
     invalid: bool
 }
 
-priv fn segment_styles<Msg>(mut v: ui.View<Msg>, t: hero.theme.Theme, spec: Input) -> SegmentStyle {
+priv fn segment_styles<Msg>(mut v: ui.View<Msg>, t: poraui.theme.Theme, spec: Input) -> SegmentStyle {
     let ground = if spec.secondary { for_blend(t.fill, t.surface) } else { t.field }
     let base = ui.Style {
         text_trim: .Cap, pad: ui.Insets.xy(5.0, 0.0), radius: t.radius * 0.75
@@ -182,7 +182,7 @@ priv fn segment<Msg: std.Storable>(
     }
 }
 
-priv fn date_segments<Msg: std.Storable>(mut v: ui.View<Msg>, key: str, s: hero.core.DateFieldState, styles: SegmentStyle, send: (move SegmentEvent) -> Msg) {
+priv fn date_segments<Msg: std.Storable>(mut v: ui.View<Msg>, key: str, s: poraui.core.DateFieldState, styles: SegmentStyle, send: (move SegmentEvent) -> Msg) {
     let d = s.value.date()
     v.row(key, ui.Box { w: .Hug, align: .Center, gap: 1.0 }) { mut v =>
         segment(mut v, 0, "${d.month.to_u64()}", "Month", s.segment == .Month, styles, 2, 1, false, false, send)
@@ -194,7 +194,7 @@ priv fn date_segments<Msg: std.Storable>(mut v: ui.View<Msg>, key: str, s: hero.
 }
 
 /// Editable month, day and year with keyboard navigation and validated paste.
-pub fn date_field<Msg: std.Storable>(mut v: ui.View<Msg>, key: str, state: hero.core.DateFieldState, t: hero.theme.Theme, spec: Input, send: (move SegmentEvent) -> Msg) {
+pub fn date_field<Msg: std.Storable>(mut v: ui.View<Msg>, key: str, state: poraui.core.DateFieldState, t: poraui.theme.Theme, spec: Input, send: (move SegmentEvent) -> Msg) {
     let styles = segment_styles(mut v, t, spec)
     v.row(key, ui.Box { w: spec.width, h: .Fixed(control_height(spec.size)), align: .Center, style: v.style(input_style(t, spec)) }) { mut v =>
         date_segments(mut v, "segments", state, styles, send)
@@ -211,7 +211,7 @@ pub struct TimeField {
 }
 
 /// Hour, minute and optional seconds or meridiem control.
-pub fn time_field<Msg: std.Storable>(mut v: ui.View<Msg>, key: str, state: hero.core.TimeFieldState, display_mode: TimeField, t: hero.theme.Theme, spec: Input, send: (move SegmentEvent) -> Msg) {
+pub fn time_field<Msg: std.Storable>(mut v: ui.View<Msg>, key: str, state: poraui.core.TimeFieldState, display_mode: TimeField, t: poraui.theme.Theme, spec: Input, send: (move SegmentEvent) -> Msg) {
     let styles = segment_styles(mut v, t, spec)
     let twelve_hour = display_mode.twelve_hour
     let seconds = display_mode.seconds

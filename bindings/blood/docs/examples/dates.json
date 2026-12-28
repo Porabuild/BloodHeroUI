@@ -6,7 +6,7 @@
       "description": "Single-date calendar with today highlight and selected day readout.",
       "scene": "example:calendar:basic",
       "fn": "ex_calendar_basic",
-      "code": "hero.calendar(mut v, \"calendar\", s.nav, s.selected_day, t, hero.Calendar { today: .Some(s.today) }) { e => .SelectDate(e) }"
+      "code": "poraui.calendar(mut v, \"calendar\", s.nav, s.selected_day, t, poraui.Calendar { today: .Some(s.today) }) { e => .SelectDate(e) }"
     },
     {
       "id": "year-picker",
@@ -14,7 +14,7 @@
       "description": "Calendar with toggleable month-heading year selector.",
       "scene": "example:calendar:year-picker",
       "fn": "ex_calendar_year_picker",
-      "code": "hero.calendar_with_year_picker(mut v, \"calendar\", s.nav, s.selected_day, s.years, t, hero.Calendar {}, hero.CalendarYearPicker {}, { e => .SelectDate(e) }, { e => .YearPicker { event: e } })"
+      "code": "poraui.calendar_with_year_picker(mut v, \"calendar\", s.nav, s.selected_day, s.years, t, poraui.Calendar {}, poraui.CalendarYearPicker {}, { e => .SelectDate(e) }, { e => .YearPicker { event: e } })"
     },
     {
       "id": "bounds",
@@ -22,7 +22,7 @@
       "description": "Calendar restricting selection to dates within Sep 3–25.",
       "scene": "example:calendar:bounds",
       "fn": "ex_calendar_bounds",
-      "code": "let bounded = hero.core.CalendarNavState { bounds: .Some(hero.core.DateRange.between(start, end)), ..s.nav }\nhero.calendar(mut v, \"calendar\", bounded, s.selected_day, t, hero.Calendar {}) { e => .SelectDate(e) }"
+      "code": "let bounded = poraui.core.CalendarNavState { bounds: .Some(poraui.core.DateRange.between(start, end)), ..s.nav }\nhero.calendar(mut v, \"calendar\", bounded, s.selected_day, t, poraui.Calendar {}) { e => .SelectDate(e) }"
     },
     {
       "id": "disabled",
@@ -30,7 +30,7 @@
       "description": "Read-only calendar suppressing paging and date clicks.",
       "scene": "example:calendar:disabled",
       "fn": "ex_calendar_disabled",
-      "code": "hero.calendar(mut v, \"calendar\", s.nav, s.selected_day, t, hero.Calendar { disabled: true }) { e => .SelectDate(e) }"
+      "code": "poraui.calendar(mut v, \"calendar\", s.nav, s.selected_day, t, poraui.Calendar { disabled: true }) { e => .SelectDate(e) }"
     }
   ],
   "calendaryearpicker": [
@@ -40,7 +40,7 @@
       "description": "Three-column scrollable year grid inside a card frame.",
       "scene": "example:calendaryearpicker:basic",
       "fn": "ex_calendaryearpicker_basic",
-      "code": "hero.calendar_year_picker(mut v, \"years\", s.year_grid, .Some(2026), t, hero.CalendarYearPicker { current_year: .Some(2026) }) { e => .YearGrid { event: e } }"
+      "code": "poraui.calendar_year_picker(mut v, \"years\", s.year_grid, .Some(2026), t, poraui.CalendarYearPicker { current_year: .Some(2026) }) { e => .YearGrid { event: e } }"
     },
     {
       "id": "bounded",
@@ -48,7 +48,7 @@
       "description": "Year grid clipped to an allowed 2020–2032 date span.",
       "scene": "example:calendaryearpicker:bounded",
       "fn": "ex_calendaryearpicker_bounded",
-      "code": "let years = hero.core.YearPickerState { bounds: .Some(span), ..s.year_grid }\nhero.calendar_year_picker(mut v, \"years\", years, .Some(2026), t, hero.CalendarYearPicker { clip_to_bounds: true }) { e => .YearGrid { event: e } }"
+      "code": "let years = poraui.core.YearPickerState { bounds: .Some(span), ..s.year_grid }\nhero.calendar_year_picker(mut v, \"years\", years, .Some(2026), t, poraui.CalendarYearPicker { clip_to_bounds: true }) { e => .YearGrid { event: e } }"
     },
     {
       "id": "disabled",
@@ -56,7 +56,7 @@
       "description": "Locked year grid preventing scrolling and selection changes.",
       "scene": "example:calendaryearpicker:disabled",
       "fn": "ex_calendaryearpicker_disabled",
-      "code": "hero.calendar_year_picker(mut v, \"years\", s.year_grid, .Some(2026), t, hero.CalendarYearPicker { disabled: true }) { e => .YearGrid { event: e } }"
+      "code": "poraui.calendar_year_picker(mut v, \"years\", s.year_grid, .Some(2026), t, poraui.CalendarYearPicker { disabled: true }) { e => .YearGrid { event: e } }"
     }
   ],
   "datefield": [
@@ -66,7 +66,7 @@
       "description": "Segmented month/day/year input with arrow stepping and ISO paste.",
       "scene": "example:datefield:basic",
       "fn": "ex_datefield_basic",
-      "code": "hero.date_field(mut v, \"input\", s.date.start, t, hero.Input {}) { move e => .Segment(move e) }"
+      "code": "poraui.date_field(mut v, \"input\", s.date.start, t, poraui.Input {}) { move e => .Segment(move e) }"
     },
     {
       "id": "variants",
@@ -74,7 +74,7 @@
       "description": "Primary and secondary date fields rendered inside a surface card.",
       "scene": "example:datefield:variants",
       "fn": "ex_datefield_variants",
-      "code": "hero.date_field(mut v, \"input\", s.date.start, t, hero.Input { secondary: true }) { move e => .Segment(move e) }"
+      "code": "poraui.date_field(mut v, \"input\", s.date.start, t, poraui.Input { secondary: true }) { move e => .Segment(move e) }"
     },
     {
       "id": "sizes",
@@ -82,7 +82,7 @@
       "description": "Small, medium, and large segmented date inputs.",
       "scene": "example:datefield:sizes",
       "fn": "ex_datefield_sizes",
-      "code": "hero.date_field(mut v, \"sm\", s.date.start, t, hero.Input { size: .Sm }) { move e => .Segment(move e) }\nhero.date_field(mut v, \"lg\", s.date.start, t, hero.Input { size: .Lg }) { move e => .Segment(move e) }"
+      "code": "poraui.date_field(mut v, \"sm\", s.date.start, t, poraui.Input { size: .Sm }) { move e => .Segment(move e) }\nhero.date_field(mut v, \"lg\", s.date.start, t, poraui.Input { size: .Lg }) { move e => .Segment(move e) }"
     },
     {
       "id": "states",
@@ -90,7 +90,7 @@
       "description": "Invalid date error message above a disabled date field.",
       "scene": "example:datefield:states",
       "fn": "ex_datefield_states",
-      "code": "hero.date_field(mut v, \"invalid\", s.date.start, t, hero.Input { invalid: true }) { move e => .Segment(move e) }\nhero.date_field(mut v, \"disabled\", s.date.start, t, hero.Input { disabled: true }) { move e => .Segment(move e) }"
+      "code": "poraui.date_field(mut v, \"invalid\", s.date.start, t, poraui.Input { invalid: true }) { move e => .Segment(move e) }\nhero.date_field(mut v, \"disabled\", s.date.start, t, poraui.Input { disabled: true }) { move e => .Segment(move e) }"
     }
   ],
   "datepicker": [
@@ -100,7 +100,7 @@
       "description": "Segmented date input paired with an inline popup calendar.",
       "scene": "example:datepicker:basic",
       "fn": "ex_datepicker_basic",
-      "code": "hero.date_picker(mut v, \"picker\", s.date, t, hero.DatePicker { label: \"Due date\" }) { move e => .Date(move e) }"
+      "code": "poraui.date_picker(mut v, \"picker\", s.date, t, poraui.DatePicker { label: \"Due date\" }) { move e => .Date(move e) }"
     },
     {
       "id": "with-description",
@@ -108,7 +108,7 @@
       "description": "Date picker paired with helper instructions.",
       "scene": "example:datepicker:with-description",
       "fn": "ex_datepicker_with_description",
-      "code": "hero.date_picker(mut v, \"picker\", s.date, t, hero.DatePicker { label: \"Launch date\" }) { move e => .Date(move e) }\nhero.description(mut v, \"hint\", \"Type MM/DD/YYYY or open the calendar icon.\", t)"
+      "code": "poraui.date_picker(mut v, \"picker\", s.date, t, poraui.DatePicker { label: \"Launch date\" }) { move e => .Date(move e) }\nhero.description(mut v, \"hint\", \"Type MM/DD/YYYY or open the calendar icon.\", t)"
     },
     {
       "id": "with-today",
@@ -116,7 +116,7 @@
       "description": "Marks today and locks the calendar popup to six week rows.",
       "scene": "example:datepicker:with-today",
       "fn": "ex_datepicker_with_today",
-      "code": "let cal = hero.Calendar { today: .Some(s.today), fixed_weeks: true }\nhero.date_picker(mut v, \"picker\", s.date, t, hero.DatePicker { label: \"Publish date\", calendar: cal }) { move e => .Date(move e) }"
+      "code": "let cal = poraui.Calendar { today: .Some(s.today), fixed_weeks: true }\nhero.date_picker(mut v, \"picker\", s.date, t, poraui.DatePicker { label: \"Publish date\", calendar: cal }) { move e => .Date(move e) }"
     },
     {
       "id": "states",
@@ -124,7 +124,7 @@
       "description": "Invalid date picker with error copy and disabled state.",
       "scene": "example:datepicker:states",
       "fn": "ex_datepicker_states",
-      "code": "hero.date_picker(mut v, \"invalid\", s.date, t, hero.DatePicker { label: \"Invalid\", field: hero.Input { invalid: true } }) { move e => .Date(move e) }"
+      "code": "poraui.date_picker(mut v, \"invalid\", s.date, t, poraui.DatePicker { label: \"Invalid\", field: poraui.Input { invalid: true } }) { move e => .Date(move e) }"
     }
   ],
   "daterangepicker": [
@@ -134,7 +134,7 @@
       "description": "Inclusive start and end date segments with range calendar popup.",
       "scene": "example:daterangepicker:basic",
       "fn": "ex_daterangepicker_basic",
-      "code": "hero.date_range_picker(mut v, \"picker\", s.dates, t, hero.DatePicker { label: \"Trip dates\" }) { move e => .DateRange(move e) }"
+      "code": "poraui.date_range_picker(mut v, \"picker\", s.dates, t, poraui.DatePicker { label: \"Trip dates\" }) { move e => .DateRange(move e) }"
     },
     {
       "id": "with-description",
@@ -142,7 +142,7 @@
       "description": "Range picker paired with keyboard and calendar guidance.",
       "scene": "example:daterangepicker:with-description",
       "fn": "ex_daterangepicker_with_description",
-      "code": "hero.date_range_picker(mut v, \"picker\", s.dates, t, hero.DatePicker { label: \"Booking window\" }) { move e => .DateRange(move e) }\nhero.description(mut v, \"hint\", \"Edit either endpoint or open the calendar.\", t)"
+      "code": "poraui.date_range_picker(mut v, \"picker\", s.dates, t, poraui.DatePicker { label: \"Booking window\" }) { move e => .DateRange(move e) }\nhero.description(mut v, \"hint\", \"Edit either endpoint or open the calendar.\", t)"
     },
     {
       "id": "with-today",
@@ -150,7 +150,7 @@
       "description": "Today highlight with consistent six-week popup height across months.",
       "scene": "example:daterangepicker:with-today",
       "fn": "ex_daterangepicker_with_today",
-      "code": "let cal = hero.Calendar { today: .Some(s.today), fixed_weeks: true }\nhero.date_range_picker(mut v, \"picker\", s.dates, t, hero.DatePicker { label: \"Sprint dates\", calendar: cal }) { move e => .DateRange(move e) }"
+      "code": "let cal = poraui.Calendar { today: .Some(s.today), fixed_weeks: true }\nhero.date_range_picker(mut v, \"picker\", s.dates, t, poraui.DatePicker { label: \"Sprint dates\", calendar: cal }) { move e => .DateRange(move e) }"
     },
     {
       "id": "states",
@@ -158,7 +158,7 @@
       "description": "Invalid range with error message and disabled range picker.",
       "scene": "example:daterangepicker:states",
       "fn": "ex_daterangepicker_states",
-      "code": "hero.date_range_picker(mut v, \"invalid\", s.dates, t, hero.DatePicker { label: \"Invalid\", field: hero.Input { invalid: true } }) { move e => .DateRange(move e) }"
+      "code": "poraui.date_range_picker(mut v, \"invalid\", s.dates, t, poraui.DatePicker { label: \"Invalid\", field: poraui.Input { invalid: true } }) { move e => .DateRange(move e) }"
     }
   ],
   "rangecalendar": [
@@ -168,7 +168,7 @@
       "description": "Continuous range selection band with start and end readout.",
       "scene": "example:rangecalendar:basic",
       "fn": "ex_rangecalendar_basic",
-      "code": "hero.range_calendar(mut v, \"calendar\", s.nav, s.range, t, hero.Calendar { today: .Some(s.today) }) { e => .SelectRange(e) }"
+      "code": "poraui.range_calendar(mut v, \"calendar\", s.nav, s.range, t, poraui.Calendar { today: .Some(s.today) }) { e => .SelectRange(e) }"
     },
     {
       "id": "year-picker",
@@ -176,7 +176,7 @@
       "description": "Range calendar with an embedded year selector trigger.",
       "scene": "example:rangecalendar:year-picker",
       "fn": "ex_rangecalendar_year_picker",
-      "code": "hero.range_calendar_with_year_picker(mut v, \"calendar\", s.nav, s.range, s.years, t, hero.Calendar {}, hero.CalendarYearPicker {}, { e => .SelectRange(e) }, { e => .YearPicker { event: e } })"
+      "code": "poraui.range_calendar_with_year_picker(mut v, \"calendar\", s.nav, s.range, s.years, t, poraui.Calendar {}, poraui.CalendarYearPicker {}, { e => .SelectRange(e) }, { e => .YearPicker { event: e } })"
     },
     {
       "id": "bounds",
@@ -184,7 +184,7 @@
       "description": "Range selection constrained between Sep 3 and Sep 25.",
       "scene": "example:rangecalendar:bounds",
       "fn": "ex_rangecalendar_bounds",
-      "code": "let bounded = hero.core.CalendarNavState { bounds: .Some(hero.core.DateRange.between(start, end)), ..s.nav }\nhero.range_calendar(mut v, \"calendar\", bounded, s.range, t, hero.Calendar {}) { e => .SelectRange(e) }"
+      "code": "let bounded = poraui.core.CalendarNavState { bounds: .Some(poraui.core.DateRange.between(start, end)), ..s.nav }\nhero.range_calendar(mut v, \"calendar\", bounded, s.range, t, poraui.Calendar {}) { e => .SelectRange(e) }"
     },
     {
       "id": "disabled",
@@ -192,7 +192,7 @@
       "description": "Locked range calendar ignoring pointer and keyboard input.",
       "scene": "example:rangecalendar:disabled",
       "fn": "ex_rangecalendar_disabled",
-      "code": "hero.range_calendar(mut v, \"calendar\", s.nav, s.range, t, hero.Calendar { disabled: true }) { e => .SelectRange(e) }"
+      "code": "poraui.range_calendar(mut v, \"calendar\", s.nav, s.range, t, poraui.Calendar { disabled: true }) { e => .SelectRange(e) }"
     }
   ],
   "timefield": [
@@ -202,7 +202,7 @@
       "description": "12-hour segmented time input with AM/PM toggle.",
       "scene": "example:timefield:basic",
       "fn": "ex_timefield_basic",
-      "code": "hero.time_field(mut v, \"input\", s.time, hero.TimeField { twelve_hour: true }, t, hero.Input {}) { move e => .Clock(move e) }"
+      "code": "poraui.time_field(mut v, \"input\", s.time, poraui.TimeField { twelve_hour: true }, t, poraui.Input {}) { move e => .Clock(move e) }"
     },
     {
       "id": "twenty-four-hour",
@@ -210,7 +210,7 @@
       "description": "Default 24-hour clock format without a meridiem segment.",
       "scene": "example:timefield:twenty-four-hour",
       "fn": "ex_timefield_twenty_four_hour",
-      "code": "hero.time_field(mut v, \"input\", s.time, hero.TimeField { twelve_hour: false }, t, hero.Input {}) { move e => .Clock(move e) }"
+      "code": "poraui.time_field(mut v, \"input\", s.time, poraui.TimeField { twelve_hour: false }, t, poraui.Input {}) { move e => .Clock(move e) }"
     },
     {
       "id": "with-seconds",
@@ -218,7 +218,7 @@
       "description": "Segmented time field including editable seconds.",
       "scene": "example:timefield:with-seconds",
       "fn": "ex_timefield_with_seconds",
-      "code": "hero.time_field(mut v, \"input\", s.time, hero.TimeField { twelve_hour: true, seconds: true }, t, hero.Input {}) { move e => .Clock(move e) }"
+      "code": "poraui.time_field(mut v, \"input\", s.time, poraui.TimeField { twelve_hour: true, seconds: true }, t, poraui.Input {}) { move e => .Clock(move e) }"
     },
     {
       "id": "states",
@@ -226,7 +226,7 @@
       "description": "Invalid time error state above a disabled time field.",
       "scene": "example:timefield:states",
       "fn": "ex_timefield_states",
-      "code": "hero.time_field(mut v, \"invalid\", s.time, hero.TimeField { twelve_hour: true }, t, hero.Input { invalid: true }) { move e => .Clock(move e) }\nhero.time_field(mut v, \"disabled\", s.time, hero.TimeField { twelve_hour: true }, t, hero.Input { disabled: true }) { move e => .Clock(move e) }"
+      "code": "poraui.time_field(mut v, \"invalid\", s.time, poraui.TimeField { twelve_hour: true }, t, poraui.Input { invalid: true }) { move e => .Clock(move e) }\nhero.time_field(mut v, \"disabled\", s.time, poraui.TimeField { twelve_hour: true }, t, poraui.Input { disabled: true }) { move e => .Clock(move e) }"
     }
   ]
 }

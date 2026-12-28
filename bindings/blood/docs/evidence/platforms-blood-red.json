@@ -66,7 +66,7 @@
   {
     "pair": "macos-windows",
     "scale": 1,
-    "file": "tile-heroicon-dark.png",
+    "file": "tile-poraicon-dark.png",
     "mae": 1.0184,
     "foreground": 2.34,
     "mask": 1.0
@@ -74,7 +74,7 @@
   {
     "pair": "macos-windows",
     "scale": 1,
-    "file": "tile-heroicon-light.png",
+    "file": "tile-poraicon-light.png",
     "mae": 1.3207,
     "foreground": 3.1326,
     "mask": 1.0
@@ -146,7 +146,7 @@
   {
     "pair": "macos-linux",
     "scale": 1,
-    "file": "tile-heroicon-dark.png",
+    "file": "tile-poraicon-dark.png",
     "mae": 0.7968,
     "foreground": 1.8308,
     "mask": 1.0
@@ -154,7 +154,7 @@
   {
     "pair": "macos-linux",
     "scale": 1,
-    "file": "tile-heroicon-light.png",
+    "file": "tile-poraicon-light.png",
     "mae": 0.9381,
     "foreground": 2.2249,
     "mask": 1.0
@@ -226,7 +226,7 @@
   {
     "pair": "windows-linux",
     "scale": 1,
-    "file": "tile-heroicon-dark.png",
+    "file": "tile-poraicon-dark.png",
     "mae": 1.039,
     "foreground": 2.3872,
     "mask": 1.0
@@ -234,7 +234,7 @@
   {
     "pair": "windows-linux",
     "scale": 1,
-    "file": "tile-heroicon-light.png",
+    "file": "tile-poraicon-light.png",
     "mae": 1.2032,
     "foreground": 2.8538,
     "mask": 1.0
@@ -306,7 +306,7 @@
   {
     "pair": "macos-windows",
     "scale": 2,
-    "file": "tile-heroicon-dark.png",
+    "file": "tile-poraicon-dark.png",
     "mae": 1.13,
     "foreground": 2.6328,
     "mask": 1.0
@@ -314,7 +314,7 @@
   {
     "pair": "macos-windows",
     "scale": 2,
-    "file": "tile-heroicon-light.png",
+    "file": "tile-poraicon-light.png",
     "mae": 1.428,
     "foreground": 3.3424,
     "mask": 1.0
@@ -386,7 +386,7 @@
   {
     "pair": "macos-linux",
     "scale": 2,
-    "file": "tile-heroicon-dark.png",
+    "file": "tile-poraicon-dark.png",
     "mae": 0.898,
     "foreground": 2.0922,
     "mask": 1.0
@@ -394,7 +394,7 @@
   {
     "pair": "macos-linux",
     "scale": 2,
-    "file": "tile-heroicon-light.png",
+    "file": "tile-poraicon-light.png",
     "mae": 0.9447,
     "foreground": 2.2111,
     "mask": 1.0
@@ -466,7 +466,7 @@
   {
     "pair": "windows-linux",
     "scale": 2,
-    "file": "tile-heroicon-dark.png",
+    "file": "tile-poraicon-dark.png",
     "mae": 1.2988,
     "foreground": 3.026,
     "mask": 1.0
@@ -474,7 +474,7 @@
   {
     "pair": "windows-linux",
     "scale": 2,
-    "file": "tile-heroicon-light.png",
+    "file": "tile-poraicon-light.png",
     "mae": 1.5391,
     "foreground": 3.6026,
     "mask": 1.0

@@ -1,7 +1,7 @@
 namespace gallery
 
 @budget(max_heap_allocs: 0)
-priv fn paint_motion(mut h: hero.scene.Harness<Model, Msg>, delta: u64) {
+priv fn paint_motion(mut h: poraui.scene.Harness<Model, Msg>, delta: u64) {
     h.scene.invalidate()
     let _ = h.frame(delta)
 }
@@ -76,7 +76,7 @@ test "switch tabs and range animation frames have zero warmed allocations at 60 
     }
 }
 
-priv fn marker_x(h: hero.scene.Harness<Model, Msg>, path: str) -> f32 {
+priv fn marker_x(h: poraui.scene.Harness<Model, Msg>, path: str) -> f32 {
     if h.find(path) is .Some(rect) { return rect.x }
     -10000.0
 }
@@ -153,20 +153,20 @@ test "interrupted overlays and accordion discard exit ghosts and finish with wor
 
 priv struct IndeterminateTest {
     mounted: bool = true
-    theme: hero.theme.Theme
+    theme: poraui.theme.Theme
 }
 
 impl ui.App<u8> for IndeterminateTest {
     fn draw(s: IndeterminateTest, mut v: ui.View<u8>) {
         if s.mounted {
-            hero.progress_circle(mut v, "pc", "Busy", 0.0, s.theme, hero.ProgressCircle { indeterminate: true })
+            poraui.progress_circle(mut v, "pc", "Busy", 0.0, s.theme, poraui.ProgressCircle { indeterminate: true })
         }
     }
     fn on(mut _s: IndeterminateTest, _m: u8, mut _cmds: ui.Cmds<u8>) {}
 }
 
 test "indeterminate progress circle wakes in full motion only and stops on unmount" {
-    let h = hero.scene.Harness.open<IndeterminateTest, u8>(IndeterminateTest { theme: hero.theme.Theme.dark() }, 120.0, 120.0, true)
+    let h = poraui.scene.Harness.open<IndeterminateTest, u8>(IndeterminateTest { theme: poraui.theme.Theme.dark() }, 120.0, 120.0, true)
     h.redraw()
     assert h.scene.wants_frame_now()
     for pref in [ui.MotionPref.Reduced, .Instant] {

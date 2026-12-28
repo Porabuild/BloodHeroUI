@@ -1,5 +1,5 @@
 /// Status, identity and scroll boundaries.
-namespace hero
+namespace poraui
 
 /// Semantic alert content.
 pub struct Alert {
@@ -8,24 +8,24 @@ pub struct Alert {
     /// Optional supporting information, empty by default.
     pub description: str = ""
     /// Status, default neutral.
-    pub color: hero.core.Color = .Default
+    pub color: poraui.core.Color = .Default
     /// Optional override of the status glyph.
-    pub icon: Option<hero.theme.IconName> = .None
+    pub icon: Option<poraui.theme.IconName> = .None
     /// Optional corner radius override in points. Defaults to `t.capped(t.radius * 3.0)`.
     pub radius: Option<f32> = .None
 }
 
-priv fn status_icon(role: hero.core.Color) -> hero.theme.IconName {
+priv fn status_icon(role: poraui.core.Color) -> poraui.theme.IconName {
     match role { .Success => .CircleCheck, .Warning => .TriangleAlert, .Danger => .CircleAlert, _ => .Info }
 }
 
 /// Status alert with optional dismissal and trailing action content rendered inside the card.
-pub fn alert_with_action<Msg>(mut v: ui.View<Msg>, key: str, t: hero.theme.Theme, spec: Alert, move dismiss: Option<Msg>, action: (mut ui.View<Msg>) -> ()) {
+pub fn alert_with_action<Msg>(mut v: ui.View<Msg>, key: str, t: poraui.theme.Theme, spec: Alert, move dismiss: Option<Msg>, action: (mut ui.View<Msg>) -> ()) {
     let tint = t.soft_foreground(spec.color)
     let base = elevated(t, t.surface, t.capped(spec.radius ?? (t.radius * 3.0)), false)
     v.row(key, ui.Box { gap: 16.0, pad: ui.Insets.xy(16.0, 12.0), align: .Start, style: v.style(base) }) { mut v =>
         v.row("indicator", ui.Box { w: .Fixed(24.0), h: .Fixed(20.0), align: .Center, justify: .Center }) { mut v =>
-            hero_icon(mut v, "icon", spec.icon ?? status_icon(spec.color), 16.0, tint, "")
+            pora_icon(mut v, "icon", spec.icon ?? status_icon(spec.color), 16.0, tint, "")
         }
         v.col("content", ui.Box { gap: 4.0, pad: ui.Insets { top: 2.0 } }) { mut v =>
             v.text("title", spec.title, v.style(cap_label_style(tint, t.font_sm, ui.FACE_MEDIUM)))
@@ -39,7 +39,7 @@ pub fn alert_with_action<Msg>(mut v: ui.View<Msg>, key: str, t: hero.theme.Theme
 }
 
 /// Status alert with an optional, explicitly named dismissal action.
-pub fn alert<Msg>(mut v: ui.View<Msg>, key: str, t: hero.theme.Theme, spec: Alert, move dismiss: Option<Msg>) {
+pub fn alert<Msg>(mut v: ui.View<Msg>, key: str, t: poraui.theme.Theme, spec: Alert, move dismiss: Option<Msg>) {
     alert_with_action(mut v, key, t, spec, move dismiss) { mut _v => () }
 }
 
@@ -49,7 +49,7 @@ pub struct Avatar {
     /// Diameter in points, default 40.
     pub size: f32 = 40.0
     /// Fallback color, default neutral.
-    pub color: hero.core.Color = .Default
+    pub color: poraui.core.Color = .Default
     /// Window-local texture. Absent by default.
     pub image: Option<ui.ImageId> = .None
     /// Optional surrounding ring for overlapping groups, default 0.
@@ -87,7 +87,7 @@ priv fn initials(name: str) -> str {
     move out
 }
 
-priv fn avatar_with_ring<Msg>(mut v: ui.View<Msg>, key: str, name: str, t: hero.theme.Theme, spec: Avatar, ring_color: hero.core.RgbaColor) {
+priv fn avatar_with_ring<Msg>(mut v: ui.View<Msg>, key: str, name: str, t: poraui.theme.Theme, spec: Avatar, ring_color: poraui.core.RgbaColor) {
     let size = std.f32.max(12.0, spec.size)
     let role = t.role(spec.color)
     let bg = if spec.soft { for_blend(t.soft(spec.color, false), t.surface) } else { role.color }
@@ -113,7 +113,7 @@ priv fn avatar_with_ring<Msg>(mut v: ui.View<Msg>, key: str, name: str, t: hero.
     } else {
         v.row(key, ui.Box { w: .Fixed(size), h: .Fixed(size), justify: .Center, align: .Center, style: v.style(st) }) { mut v =>
             let fallback = initials(name)
-            if fallback.is_empty() { hero_icon(mut v, "person", .User, size * 0.55, fg, "User") }
+            if fallback.is_empty() { pora_icon(mut v, "person", .User, size * 0.55, fg, "User") }
             else {
                 let init_style = ui.Style { text_align: .Some(.Center), ..cap_label_style(fg, font_size, ui.FACE_MEDIUM) }
                 v.text("initials", fallback, v.style(init_style))
@@ -124,15 +124,15 @@ priv fn avatar_with_ring<Msg>(mut v: ui.View<Msg>, key: str, name: str, t: hero.
 }
 
 /// Render an image, initials or a user glyph, retaining the full name for accessibility.
-pub fn avatar<Msg>(mut v: ui.View<Msg>, key: str, name: str, t: hero.theme.Theme, spec: Avatar) {
+pub fn avatar<Msg>(mut v: ui.View<Msg>, key: str, name: str, t: poraui.theme.Theme, spec: Avatar) {
     avatar_with_ring(mut v, key, name, t, spec, t.surface)
 }
 
 /// Overlapping avatars with a final count for identities beyond the visible limit.
-pub fn avatar_group<Msg>(mut v: ui.View<Msg>, key: str, names: [str], limit: u64, t: hero.theme.Theme, size: f32) {
+pub fn avatar_group<Msg>(mut v: ui.View<Msg>, key: str, names: [str], limit: u64, t: poraui.theme.Theme, size: f32) {
     let count = std.num.min(limit, names.len())
     let overlap = std.f32.min(8.0, size * 0.22)
-    let roles = [hero.core.Color.Accent, hero.core.Color.Success, hero.core.Color.Warning, hero.core.Color.Default]
+    let roles = [poraui.core.Color.Accent, poraui.core.Color.Success, poraui.core.Color.Warning, poraui.core.Color.Default]
     v.row(key, ui.Box { w: .Hug, align: .Center }) { mut v =>
         for i in 0..count {
             let last = i + 1 == names.len()
@@ -145,7 +145,7 @@ pub fn avatar_group<Msg>(mut v: ui.View<Msg>, key: str, names: [str], limit: u64
 }
 
 /// A horizontal or vertical hairline within the supplied parent.
-pub fn separator<Msg>(mut v: ui.View<Msg>, key: str, direction: hero.core.Orientation, t: hero.theme.Theme) {
+pub fn separator<Msg>(mut v: ui.View<Msg>, key: str, direction: poraui.core.Orientation, t: poraui.theme.Theme) {
     let horizontal = direction == .Horizontal
     v.rect(key, ui.Box {
         w: if horizontal { .Fill } else { .Fixed(t.border_width) }
@@ -177,7 +177,7 @@ priv fn scroll_fade_mask<Msg>(mut v: ui.View<Msg>, key: str, h: f32, c: ui.Color
 }
 
 /// Scrollable body with stationary, noninteractive gradient edges matched to the surrounding ground color.
-pub fn scroll_shadow_on<Msg>(mut v: ui.View<Msg>, key: str, size: ui.Size, fade: f32, ground: hero.core.RgbaColor, edges: ScrollFade, body: (mut ui.View<Msg>) -> ()) {
+pub fn scroll_shadow_on<Msg>(mut v: ui.View<Msg>, key: str, size: ui.Size, fade: f32, ground: poraui.core.RgbaColor, edges: ScrollFade, body: (mut ui.View<Msg>) -> ()) {
     let top = edges == .Top || edges == .Both
     let bottom = edges == .Bottom || edges == .Both
     let h = std.f32.min(std.f32.max(0.0, fade), size.h * 0.5)
@@ -196,7 +196,7 @@ pub fn scroll_shadow_on<Msg>(mut v: ui.View<Msg>, key: str, size: ui.Size, fade:
 }
 
 /// Scrollable body with a stationary, noninteractive bottom gradient edge.
-pub fn scroll_shadow<Msg>(mut v: ui.View<Msg>, key: str, t: hero.theme.Theme, size: ui.Size, fade: f32, body: (mut ui.View<Msg>) -> ()) {
+pub fn scroll_shadow<Msg>(mut v: ui.View<Msg>, key: str, t: poraui.theme.Theme, size: ui.Size, fade: f32, body: (mut ui.View<Msg>) -> ()) {
     scroll_shadow_on(mut v, key, size, fade, t.background, .Bottom, body)
 }
 
@@ -207,8 +207,8 @@ pub struct EmptyState {
     /// Supporting muted copy. Empty omits the description line.
     pub description: str = ""
     /// Optional Lucide glyph centered above the copy.
-    pub icon: Option<hero.theme.IconName> = .None
-    /// Optional surface container. Default Transparent matches HeroUI 3.2.9 `.empty-state`.
+    pub icon: Option<poraui.theme.IconName> = .None
+    /// Optional surface container. Default Transparent matches PoraUI `.empty-state`.
     pub surface: Surface = .Transparent
     /// Width constraint, default fill parent.
     pub width: ui.Sizing = .Fill
@@ -217,7 +217,7 @@ pub struct EmptyState {
 }
 
 /// Centered placeholder for empty lists, searches and views with optional action slots.
-pub fn empty_state<Msg>(mut v: ui.View<Msg>, key: str, t: hero.theme.Theme, spec: EmptyState, actions: (mut ui.View<Msg>) -> ()) {
+pub fn empty_state<Msg>(mut v: ui.View<Msg>, key: str, t: poraui.theme.Theme, spec: EmptyState, actions: (mut ui.View<Msg>) -> ()) {
     let boxed = spec.surface != .Transparent
     let pad = if boxed && spec.padding == 8.0 { 24.0 } else { spec.padding }
     let r = t.capped(t.radius * 3.0)
@@ -228,7 +228,7 @@ pub fn empty_state<Msg>(mut v: ui.View<Msg>, key: str, t: hero.theme.Theme, spec
     v.col(key, ui.Box { w: spec.width, pad: ui.Insets.all(pad), gap: 8.0, align: .Center, justify: .Center, style: v.style(box_style) }) { mut v =>
         if spec.icon is .Some(icon) {
             v.row("visual", ui.Box { w: .Fixed(40.0), h: .Fixed(40.0), align: .Center, justify: .Center, style: v.style(solid(t.default, t.radius * 1.5)) }) { mut v =>
-                hero_icon(mut v, "icon", icon, 20.0, t.muted, "")
+                pora_icon(mut v, "icon", icon, 20.0, t.muted, "")
             }
         }
         if !spec.title.is_empty() {

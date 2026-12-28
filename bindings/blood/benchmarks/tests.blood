@@ -1,7 +1,7 @@
 namespace benchmarks
 
 @budget(max_heap_allocs: 0)
-priv fn redraw(mut h: hero.scene.Harness<Case, hero.PickerEvent>) { h.redraw() }
+priv fn redraw(mut h: poraui.scene.Harness<Case, poraui.PickerEvent>) { h.redraw() }
 
 test "all picker sizes retain semantics, visible bounds and zero warm allocations" {
     for name in NAMES {
@@ -26,16 +26,16 @@ test "replacing selection or data with the same edit count never replays stale r
     let h = warm("listbox", 50, true)
     let first = "root/page/list/rows/#0"
     let second = "root/page/list/rows/#1"
-    h.model.picker.data.selected = hero.core.SelectedKeys.from_keys(["row-0"], .Single)
+    h.model.picker.data.selected = poraui.core.SelectedKeys.from_keys(["row-0"], .Single)
     h.redraw()
     assert h.speak(first).contains("selected")
     assert !h.speak(second).contains("selected")
-    h.model.picker.data.selected = hero.core.SelectedKeys.from_keys(["row-1"], .Single)
+    h.model.picker.data.selected = poraui.core.SelectedKeys.from_keys(["row-1"], .Single)
     h.redraw()
     assert !h.speak(first).contains("selected")
     assert h.speak(second).contains("selected")
     for label in ["Build", "Review", "Ship"] {
-        h.model.picker.data = hero.Collection.new([hero.Item { label: label.clone(), key: "row-0" }], .Single)
+        h.model.picker.data = poraui.Collection.new([poraui.Item { label: label.clone(), key: "row-0" }], .Single)
         h.redraw()
         assert h.speak(first).contains(label)
     }
@@ -49,7 +49,7 @@ test "memoized selected rows preserve real keyboard actions after sorting, filte
     h.redraw()
     assert h.model.picker.data.selected.len() == 999
     assert !h.speak(target).contains("selected")
-    h.model.theme = hero.theme.Theme.dark()
+    h.model.theme = poraui.theme.Theme.dark()
     h.model.picker.data.search("workspace 99")
     h.redraw()
     assert h.find(target).is_none()
@@ -57,9 +57,9 @@ test "memoized selected rows preserve real keyboard actions after sorting, filte
     h.key(.Tab)
     h.key(.Down)
     let _ = h.frame(8333333)
-    assert h.scene.focused() == hero.scene.id("root/page/list/rows/#990")
+    assert h.scene.focused() == poraui.scene.id("root/page/list/rows/#990")
     assert h.model.picker.data.active() == .Some(990)
-    let _ = h.model.picker.data.apply(.Sort(0), mut ui.Cmds.new<hero.PickerEvent>())
+    let _ = h.model.picker.data.apply(.Sort(0), mut ui.Cmds.new<poraui.PickerEvent>())
     h.redraw()
     assert h.speak("root/page/list/rows/#99").contains("selected")
 }

@@ -1,8 +1,8 @@
 namespace theme_switch
 
 test "the website theme preview restores its launch preset and still offers blue" {
-    let model = create(hero.capture.Options { scene: "default", accent: .BloodRed })
-    let h = hero.scene.Harness.open<Model, Msg>(move model, 640.0, 600.0, false)
+    let model = create(poraui.capture.Options { scene: "default", accent: .BloodRed })
+    let h = poraui.scene.Harness.open<Model, Msg>(move model, 640.0, 600.0, false)
     h.redraw()
     assert h.model.theme.preset == .BloodRed
     assert h.click("page/card/palette/#0/#1/skin")
@@ -14,8 +14,8 @@ test "the website theme preview restores its launch preset and still offers blue
 }
 
 test "theme and palette changes survive unrelated updates and restore preserves appearance" {
-    let model = create(hero.capture.Options { scene: "emerald" })
-    let h = hero.scene.Harness.open<Model, Msg>(move model, 640.0, 600.0, false)
+    let model = create(poraui.capture.Options { scene: "emerald" })
+    let h = poraui.scene.Harness.open<Model, Msg>(move model, 640.0, 600.0, false)
     h.redraw()
     let accent = h.model.theme.accent
     assert h.model.theme.preset == .Emerald

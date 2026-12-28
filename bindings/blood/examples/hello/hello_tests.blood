@@ -1,31 +1,31 @@
 namespace hello
 
 @budget(max_heap_allocs: 0)
-priv fn steady(mut h: hero.scene.Harness<Model, Msg>) {
+priv fn steady(mut h: poraui.scene.Harness<Model, Msg>) {
     h.redraw()
 }
 
 @budget(max_heap_allocs: 0)
-priv fn moving(mut h: hero.scene.Harness<Model, Msg>) {
+priv fn moving(mut h: poraui.scene.Harness<Model, Msg>) {
     h.scene.invalidate()
     let _ = h.frame(8333333)
 }
 
 test "hello pointer, Tab, Space and Enter share the same named action and accessible state" {
-    let h = hero.scene.Harness.open<Model, Msg>(Model { theme: hero.theme.Theme.dark() }, 460.0, 340.0, true)
+    let h = poraui.scene.Harness.open<Model, Msg>(Model { theme: poraui.theme.Theme.dark() }, 460.0, 340.0, true)
     h.redraw()
     let target = "page/card/content/lights/action"
     assert h.speak(target).contains("Studio lights")
     assert h.speak(target).contains("switch")
     h.key(.Tab)
-    assert h.scene.focused() == hero.scene.id(target)
+    assert h.scene.focused() == poraui.scene.id(target)
     assert h.scene.focus_visible()
     h.key(.Space)
     let _ = h.frame(16666667)
     assert h.model.on
     assert h.speak(target).contains("checked")
     h.key(.Tab)
-    assert h.scene.focused() == hero.scene.id("page/card/footer/toggle/action")
+    assert h.scene.focused() == poraui.scene.id("page/card/footer/toggle/action")
     h.key(.Enter)
     let _ = h.frame(16666667)
     assert !h.model.on
@@ -36,7 +36,7 @@ test "hello pointer, Tab, Space and Enter share the same named action and access
 }
 
 test "hello steady and interrupted switch frames allocate nothing after warmup" {
-    let h = hero.scene.Harness.open<Model, Msg>(Model { theme: hero.theme.Theme.light() }, 460.0, 340.0, false)
+    let h = poraui.scene.Harness.open<Model, Msg>(Model { theme: poraui.theme.Theme.light() }, 460.0, 340.0, false)
     h.redraw()
     h.redraw()
     let before = std.perf.heap_allocs()

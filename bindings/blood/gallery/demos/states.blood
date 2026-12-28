@@ -7,10 +7,10 @@ priv fn state_scene(s: Model, mut v: ui.View<Msg>, scene: str) {
         "state:button-variants" => {
             variants(s, mut v)
             v.row("extra", line(8.0)) { mut v =>
-                hero.button(mut v, "press", "Pressed", t, hero.Button { preview: .Pressed, size: .Sm }, .Click("Pressed"))
-                hero.button(mut v, "focus", "Focus", t, hero.Button { preview: .Focus, size: .Sm }, .Click("Focus"))
-                hero.button(mut v, "disabled", "Disabled", t, hero.Button { disabled: true, size: .Sm }, .Click("Disabled"))
-                hero.button(mut v, "pending", "Pending", t, hero.Button { pending: true, size: .Sm }, .Click("Pending"))
+                poraui.button(mut v, "press", "Pressed", t, poraui.Button { preview: .Pressed, size: .Sm }, .Click("Pressed"))
+                poraui.button(mut v, "focus", "Focus", t, poraui.Button { preview: .Focus, size: .Sm }, .Click("Focus"))
+                poraui.button(mut v, "disabled", "Disabled", t, poraui.Button { disabled: true, size: .Sm }, .Click("Disabled"))
+                poraui.button(mut v, "pending", "Pending", t, poraui.Button { pending: true, size: .Sm }, .Click("Pending"))
             }
         }
         "state:input-states" => {
@@ -21,9 +21,9 @@ priv fn state_scene(s: Model, mut v: ui.View<Msg>, scene: str) {
                         for x in 0..2 {
                             let i = x + y * 2
                             v.col_ix(x, stack(220.0, 6.0)) { mut v =>
-                                hero.label(mut v, "label", headings[i], false, t)
-                                let config = hero.Input { preview: if i == 1 { .Focus } else { .Rest }, invalid: i == 2, disabled: i == 3 }
-                                hero.input(mut v, "control", "Name", s.name, t, config) { move value => .Edit { field: .Name, value: move value } }
+                                poraui.label(mut v, "label", headings[i], false, t)
+                                let config = poraui.Input { preview: if i == 1 { .Focus } else { .Rest }, invalid: i == 2, disabled: i == 3 }
+                                poraui.input(mut v, "control", "Name", s.name, t, config) { move value => .Edit { field: .Name, value: move value } }
                             }
                         }
                     }
@@ -31,10 +31,10 @@ priv fn state_scene(s: Model, mut v: ui.View<Msg>, scene: str) {
             }
         }
         "state:checkbox-states" => v.row("boxes", line(16.0)) { mut v =>
-            hero.checkbox(mut v, "off", "Unchecked", s.flags[2], t, hero.Choice {}, .Flag(2))
-            hero.checkbox(mut v, "on", "Checked", s.flags[1], t, hero.Choice {}, .Flag(1))
-            hero.checkbox(mut v, "mixed", "Mixed", false, t, hero.Choice { mixed: !s.flags[3] }, .Flag(3))
-            hero.checkbox(mut v, "disabled", "Disabled", true, t, hero.Choice { disabled: true }, .Flag(4))
+            poraui.checkbox(mut v, "off", "Unchecked", s.flags[2], t, poraui.Choice {}, .Flag(2))
+            poraui.checkbox(mut v, "on", "Checked", s.flags[1], t, poraui.Choice {}, .Flag(1))
+            poraui.checkbox(mut v, "mixed", "Mixed", false, t, poraui.Choice { mixed: !s.flags[3] }, .Flag(3))
+            poraui.checkbox(mut v, "disabled", "Disabled", true, t, poraui.Choice { disabled: true }, .Flag(4))
         }
         "state:switch-states" => {
             let names = ["Off", "On", "Hover", "Pressed", "Disabled"]
@@ -42,21 +42,21 @@ priv fn state_scene(s: Model, mut v: ui.View<Msg>, scene: str) {
                 for i in 0..5 {
                     v.col_ix(i, center(8.0)) { mut v =>
                         note(mut v, "name", names[i], t)
-                        let preview: hero.core.Interaction = if i == 2 { .Hover } else if i == 3 { .Pressed } else { .Rest }
-                        hero.switch(mut v, "sync", "Sync", (i != 0) != s.flags[i + 20], t, hero.Choice { preview, disabled: i == 4 }, .Flag(i + 20))
+                        let preview: poraui.core.Interaction = if i == 2 { .Hover } else if i == 3 { .Pressed } else { .Rest }
+                        poraui.switch(mut v, "sync", "Sync", (i != 0) != s.flags[i + 20], t, poraui.Choice { preview, disabled: i == 4 }, .Flag(i + 20))
                     }
                 }
             }
         }
         "state:slider-states" => {
-            let previews = [hero.core.Interaction.Rest, .Hover, .Pressed, .Focus, .Rest]
+            let previews = [poraui.core.Interaction.Rest, .Hover, .Pressed, .Focus, .Rest]
             let labels = ["Rest", "Hover", "Pressed", "Focus", "Disabled"]
             v.col("sliders", center(8.0)) { mut v =>
                 for i in 0..5 {
                     v.row_ix(i, line(12.0)) { mut v =>
-                        hero.text(mut v, "label", labels[i], t, hero.Text { width: .Fixed(72.0), muted: true })
-                        let spec = hero.Slider { preview: previews[i], disabled: i == 4, show_label: false }
-                        hero.slider(mut v, "track", labels[i], s.volume, t, spec) { x => .Value(x) }
+                        poraui.text(mut v, "label", labels[i], t, poraui.Text { width: .Fixed(72.0), muted: true })
+                        let spec = poraui.Slider { preview: previews[i], disabled: i == 4, show_label: false }
+                        poraui.slider(mut v, "track", labels[i], s.volume, t, spec) { x => .Value(x) }
                     }
                 }
             }
@@ -65,18 +65,18 @@ priv fn state_scene(s: Model, mut v: ui.View<Msg>, scene: str) {
             let copy = ["Horizontal underline tabs", "Layout and spacing", "Spring presets"]
             let content = ["Vertical secondary panel", "Light and dark appearances", "Keyboard shortcuts"]
             v.col("axes", stack(420.0, 18.0)) { mut v =>
-                let horizontal = hero.Tabs { secondary: true, disabled: s.disabled }
-                hero.tabs(mut v, "tabs", s.tabs.view_of(), s.tab, t, horizontal) { nav => .Tab(nav) }
+                let horizontal = poraui.Tabs { secondary: true, disabled: s.disabled }
+                poraui.tabs(mut v, "tabs", s.tabs.view_of(), s.tab, t, horizontal) { nav => .Tab(nav) }
                 note(mut v, "summary", copy[s.tab], t)
                 v.row("preferences", ui.Box { gap: 16.0 }) { mut v =>
-                    let spec = hero.Tabs { orientation: .Vertical, ..horizontal }
-                    hero.tabs(mut v, "tabs", s.vertical_tabs.view_of(), s.vertical, t, spec) { nav => .VerticalTab(nav) }
+                    let spec = poraui.Tabs { orientation: .Vertical, ..horizontal }
+                    poraui.tabs(mut v, "tabs", s.vertical_tabs.view_of(), s.vertical, t, spec) { nav => .VerticalTab(nav) }
                     note(mut v, "summary", content[s.vertical], t)
                 }
             }
         }
         "state:alert-statuses" => {
-            let roles = [hero.core.Color.Default, .Accent, .Success, .Warning, .Danger]
+            let roles = [poraui.core.Color.Default, .Accent, .Success, .Warning, .Danger]
             v.col("statuses", center(8.0)) { mut v =>
                 for y in 0..3 {
                     v.row_ix(y, line(10.0)) { mut v =>
@@ -85,7 +85,7 @@ priv fn state_scene(s: Model, mut v: ui.View<Msg>, scene: str) {
                             if i < 5 {
                                 let color = roles[i]
                                 v.col_ix(x, stack(280.0, 0.0)) { mut v =>
-                                    hero.alert(mut v, "alert", t, hero.Alert { title: "${color.name()} status", description: "Color.${color.name()}", color }, .None)
+                                    poraui.alert(mut v, "alert", t, poraui.Alert { title: "${color.name()} status", description: "Color.${color.name()}", color }, .None)
                                 }
                             }
                         }
@@ -94,23 +94,23 @@ priv fn state_scene(s: Model, mut v: ui.View<Msg>, scene: str) {
             }
         }
         "state:badge-variants" => v.row("badges", line(16.0)) { mut v =>
-            hero.chip(mut v, "primary", "Primary", t, hero.Chip { color: .Accent, variant: .Primary })
-            hero.chip(mut v, "soft", "Soft", t, hero.Chip { color: .Success, variant: .Soft })
-            hero.chip(mut v, "secondary", "Secondary", t, hero.Chip { color: .Warning, variant: .Secondary })
-            hero.badge(mut v, "badge", "9+", t, .Danger) { mut v => hero.hero_icon(mut v, "mail", .Mail, 28.0, t.muted, "Mail") }
-            hero.badge(mut v, "online", "", t, .Success) { mut v => hero.hero_icon(mut v, "chat", .MessageSquare, 24.0, t.muted, "Available") }
+            poraui.chip(mut v, "primary", "Primary", t, poraui.Chip { color: .Accent, variant: .Primary })
+            poraui.chip(mut v, "soft", "Soft", t, poraui.Chip { color: .Success, variant: .Soft })
+            poraui.chip(mut v, "secondary", "Secondary", t, poraui.Chip { color: .Warning, variant: .Secondary })
+            poraui.badge(mut v, "badge", "9+", t, .Danger) { mut v => poraui.pora_icon(mut v, "mail", .Mail, 28.0, t.muted, "Mail") }
+            poraui.badge(mut v, "online", "", t, .Success) { mut v => poraui.pora_icon(mut v, "chat", .MessageSquare, 24.0, t.muted, "Available") }
         }
         "state:linechart-inspect" => {
-            let spec = hero.Chart { points: true, width: 540.0, height: 240.0, disabled: s.disabled, ground: .Some(chart_ground(s)) }
-            hero.line_chart(mut v, "visits", "Visits by source", s.charts.visits, s.charts.line, t, spec) { event => .Chart(.Read { slot: .Line, event }) }
+            let spec = poraui.Chart { points: true, width: 540.0, height: 240.0, disabled: s.disabled, ground: .Some(chart_ground(s)) }
+            poraui.line_chart(mut v, "visits", "Visits by source", s.charts.visits, s.charts.line, t, spec) { event => .Chart(.Read { slot: .Line, event }) }
         }
-        "state:barchart-layouts" => chart_pair(mut v, "layouts", hero.available_width(mut v) >= 572.0, 28.0) { mut v =>
+        "state:barchart-layouts" => chart_pair(mut v, "layouts", poraui.available_width(mut v) >= 572.0, 28.0) { mut v =>
             let names = ["Grouped", "Stacked"]
             for i in 0..2 {
                 v.col_ix(i, center(10.0)) { mut v =>
-                    let spec = hero.Chart { stack: if i == 0 { .Off } else { .Sum }, width: 272.0, height: 220.0, disabled: s.disabled, ground: .Some(chart_ground(s)) }
+                    let spec = poraui.Chart { stack: if i == 0 { .Off } else { .Sum }, width: 272.0, height: 220.0, disabled: s.disabled, ground: .Some(chart_ground(s)) }
                     note(mut v, "name", names[i], t)
-                    hero.bar_chart(mut v, "orders", names[i], s.charts.orders, s.charts.bars, t, spec) { event => .Chart(.Read { slot: .Bars, event }) }
+                    poraui.bar_chart(mut v, "orders", names[i], s.charts.orders, s.charts.bars, t, spec) { event => .Chart(.Read { slot: .Bars, event }) }
                 }
             }
         }

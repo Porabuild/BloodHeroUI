@@ -2,7 +2,7 @@
 ///
 /// Every number here is derived per frame from the retained [[ChartData]] and a handful of springs,
 /// so a morph, a legend toggle and an axis change can overlap without storing animated copies.
-namespace hero
+namespace poraui
 
 priv struct Plot {
     w: f32
@@ -40,7 +40,7 @@ priv struct Plot {
     bar_width: f32 = 24.0
     bar_radius: f32 = 4.0
     phase: f32 = 0.0
-    ground: hero.core.RgbaColor
+    ground: poraui.core.RgbaColor
     // How present each series is, from 0 (hidden) to 1.
     vis: [f32; 64] = [1.0; 64]
 }
@@ -114,7 +114,7 @@ priv fn plot_baseline(g: Plot) -> f32 {
 }
 
 priv fn plot_index(g: Plot, x: f32, y: f32) -> u64 {
-    if !g.zoomed { return if g.bands { hero.core.chart_band(plot_local(g, x, y), plot_length(g), g.count) } else { hero.core.chart_nearest(plot_local(g, x, y), plot_length(g), g.count) } }
+    if !g.zoomed { return if g.bands { poraui.core.chart_band(plot_local(g, x, y), plot_length(g), g.count) } else { poraui.core.chart_nearest(plot_local(g, x, y), plot_length(g), g.count) } }
     let at = plot_position(g, x, y)
     let i = if g.bands { std.f32.floor(at) } else { std.f32.round(at) }
     // Only whole categories, so hovering a sliver at the edge never moves the window.
@@ -129,7 +129,7 @@ priv fn plot_local(g: Plot, x: f32, y: f32) -> f32 { if g.flip { y - g.top } els
 // Fractional category under a pointer. It stays inside the window however far the pointer strays.
 priv fn plot_position(g: Plot, x: f32, y: f32) -> f32 {
     let local = plot_local(g, x, y)
-    let r = if plot_length(g) > 0.0 && local.is_finite() { hero.core.unit(local / plot_length(g)) } else { 0.0 }
+    let r = if plot_length(g) > 0.0 && local.is_finite() { poraui.core.unit(local / plot_length(g)) } else { 0.0 }
     g.from + r * (if g.bands { g.span } else { std.f32.max(1.0, g.span - 1.0) })
 }
 
@@ -143,7 +143,7 @@ priv fn entrance<Msg>(mut v: ui.View<Msg>, name: str, animate: bool, token: moti
         for s in v.springs.items { if s.id == id { known = true } }
         if !known { v.springs.items.push(ui.engine.NamedSpring { id, track: ui.motion.Track.rest(0.0) }) }
     }
-    hero.core.unit(v.spring(name, 1.0, token))
+    poraui.core.unit(v.spring(name, 1.0, token))
 }
 
 // Blood stops a spring within 0.01 of its target, which suits points and fractions. On an axis in the
@@ -177,7 +177,7 @@ priv fn axis_end<Msg>(mut v: ui.View<Msg>, name: str, target: f64) -> f64 {
 
 priv fn series_presence<Msg>(mut v: ui.View<Msg>, count: u64, state: ChartState, mut vis: [f32; 64]) {
     for i in 0..std.num.min(count, CHART_LIMIT) {
-        vis[i] = hero.core.unit(v.spring("vis$i", if state.is_visible(i) { 1.0 } else { 0.0 }, motion.REFLOW))
+        vis[i] = poraui.core.unit(v.spring("vis$i", if state.is_visible(i) { 1.0 } else { 0.0 }, motion.REFLOW))
     }
 }
 
@@ -382,10 +382,10 @@ priv fn Plot.segment(g: Plot, data: ChartData, path: Path, series: u64, k: u64, 
     let after = if b + 1 < g.count { plot_edge(g, data, series, b + 1, floor) } else { std.f32.NAN }
     let starts = !before.is_finite()
     let ends = !after.is_finite()
-    let m0 = if starts { slope } else { hero.core.chart_tangent(before, y0, y1, dx) }
-    let m1 = if ends { slope } else { hero.core.chart_tangent(y0, y1, after, dx) }
-    if starts && !ends { m0 = hero.core.chart_end_tangent(slope, m1) }
-    if ends && !starts { m1 = hero.core.chart_end_tangent(slope, m0) }
+    let m0 = if starts { slope } else { poraui.core.chart_tangent(before, y0, y1, dx) }
+    let m1 = if ends { slope } else { poraui.core.chart_tangent(y0, y1, after, dx) }
+    if starts && !ends { m0 = poraui.core.chart_end_tangent(slope, m1) }
+    if ends && !starts { m1 = poraui.core.chart_end_tangent(slope, m0) }
     Segment { x0, y0, m0, x1, y1, m1, drawn: true }
 }
 
@@ -396,9 +396,9 @@ priv fn segment_ends(s: Segment, t0: f32, t1: f32) -> (f32, f32) {
     (y, y)
 }
 
-priv fn Segment.y(s: Segment, t: f32) -> f32 { hero.core.chart_hermite(s.y0, s.m0, s.y1, s.m1, s.x1 - s.x0, t) }
+priv fn Segment.y(s: Segment, t: f32) -> f32 { poraui.core.chart_hermite(s.y0, s.m0, s.y1, s.m1, s.x1 - s.x0, t) }
 
-priv fn Segment.slope(s: Segment, t: f32) -> f32 { hero.core.chart_hermite_slope(s.y0, s.m0, s.y1, s.m1, s.x1 - s.x0, t) }
+priv fn Segment.slope(s: Segment, t: f32) -> f32 { poraui.core.chart_hermite_slope(s.y0, s.m0, s.y1, s.m1, s.x1 - s.x0, t) }
 
 // Subdivision depends on spacing alone. If it followed the shape, a morph through a curvier state
 // would need more primitives than any earlier frame and grow the renderer's buffers mid-animation.
@@ -482,9 +482,9 @@ priv fn clip_reveal(mut ctx: ui.canvas.Ctx, g: Plot, reveal: f32, bleed: f32) {
 
 /// Stroke one series. Paint stays opaque and fades toward the ground, so overlapping round joints
 /// never show. A canvas holds 256 strokes, so long paths continue in the next one.
-priv fn paint_line<Msg>(mut v: ui.View<Msg>, data: ChartData, g: Plot, path: Path, series: u64, color: hero.core.RgbaColor, width: f32, reveal: f32) {
+priv fn paint_line<Msg>(mut v: ui.View<Msg>, data: ChartData, g: Plot, path: Path, series: u64, color: poraui.core.RgbaColor, width: f32, reveal: f32) {
     let len = path.len
-    let solid = ui.canvas.StrokeStyle { width, ink: ink(hero.core.mix_oklab(g.ground, color, g.vis[series])), caps: ui.CAP_ROUND }
+    let solid = ui.canvas.StrokeStyle { width, ink: ink(poraui.core.mix_oklab(g.ground, color, g.vis[series])), caps: ui.CAP_ROUND }
     // Past one point per pixel, dashes would only be noise.
     let dashed = data.columns[series].dashed && !path.dense
     let style = if dashed { ui.canvas.StrokeStyle { caps: ui.CAP_DASH, dash_period: DASH, dash_duty: 0.6, ..solid } } else { solid }
@@ -525,17 +525,17 @@ priv fn paint_line<Msg>(mut v: ui.View<Msg>, data: ChartData, g: Plot, path: Pat
     }
 }
 
-priv fn fade(c: hero.core.RgbaColor, alpha: f32) -> ui.Color { ui.Color { r: c.r, g: c.g, b: c.b, a: alpha } }
+priv fn fade(c: poraui.core.RgbaColor, alpha: f32) -> ui.Color { ui.Color { r: c.r, g: c.g, b: c.b, a: alpha } }
 
 /// How opaque a fill is at a height: strongest at the far end of the axis, nearly gone at zero.
 @derive(Copy)
 priv struct Wash { near: f32, far: f32, zero: f32, reach: f32 }
 
 priv fn Wash.alpha(w: Wash, y: f32) -> f32 {
-    w.near + (w.far - w.near) * hero.core.unit((y - w.zero).abs() / std.f32.max(1.0, w.reach))
+    w.near + (w.far - w.near) * poraui.core.unit((y - w.zero).abs() / std.f32.max(1.0, w.reach))
 }
 
-priv fn paint_slice(mut ctx: ui.canvas.Ctx, x0: f32, x1: f32, top0: f32, top1: f32, low0: f32, low1: f32, c: hero.core.RgbaColor, wash: Wash) {
+priv fn paint_slice(mut ctx: ui.canvas.Ctx, x0: f32, x1: f32, top0: f32, top1: f32, low0: f32, low1: f32, c: poraui.core.RgbaColor, wash: Wash) {
     // Internal edges must be covered exactly once, or a translucent mesh shows its seams.
     let sharp = ui.engine.TRI_SHARP_AB | ui.engine.TRI_SHARP_BC | ui.engine.TRI_SHARP_CA
     let a = ui.canvas.Pt.new(x0, top0)
@@ -563,7 +563,7 @@ priv fn paint_slice(mut ctx: ui.canvas.Ctx, x0: f32, x1: f32, top0: f32, top1: f
 }
 
 /// Fill between a series and its floor with GPU triangles.
-priv fn paint_area<Msg>(mut v: ui.View<Msg>, data: ChartData, g: Plot, path: Path, series: u64, color: hero.core.RgbaColor, wash: Wash, reveal: f32) {
+priv fn paint_area<Msg>(mut v: ui.View<Msg>, data: ChartData, g: Plot, path: Path, series: u64, color: poraui.core.RgbaColor, wash: Wash, reveal: f32) {
     let len = path.len
     let shown = g.vis[series]
     if len < 2 || shown <= 0.0 { return }

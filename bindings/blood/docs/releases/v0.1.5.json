@@ -12,60 +12,60 @@
     {
       "scope": "gallery/browser/bridge.js",
       "symbols": [],
-      "text": "Added `bloodheroui:resize` viewport synchronization and an optional `scale` (`1..2`) parameter to `bloodheroui:capture-batch`."
+      "text": "Added `poraui-blood:resize` viewport synchronization and an optional `scale` (`1..2`) parameter to `poraui-blood:capture-batch`."
     }
   ],
   "changed": [
     {
-      "scope": "hero.list_box",
-      "symbols": ["hero.list_box", "hero.table"],
-      "text": "Added a `4pt` vertical gap (`2pt` top + `2pt` bottom) between adjacent non-table rows while preserving constant-height virtualization, zero-allocation redraws, and `0pt` `hero.table` alignment."
+      "scope": "poraui.list_box",
+      "symbols": ["poraui.list_box", "poraui.table"],
+      "text": "Added a `4pt` vertical gap (`2pt` top + `2pt` bottom) between adjacent non-table rows while preserving constant-height virtualization, zero-allocation redraws, and `0pt` `poraui.table` alignment."
     },
     {
-      "scope": "hero.tabs",
-      "symbols": ["hero.tabs"],
+      "scope": "poraui.tabs",
+      "symbols": ["poraui.tabs"],
       "text": "Matched outer height across horizontal pill and underline tab strips (`36pt` `Sm`, `40pt` `Md`, `44pt` `Lg`) so switching variants does not shift surrounding layout."
     },
     {
-      "scope": "hero.command_palette",
-      "symbols": ["hero.command_palette", "hero.command_query_id"],
-      "text": "Styled the `\"search\"` row as a concentric rounded input bar (`t.capped(t.radius * 2.0)` inside the `t.capped(t.radius * 3.0)` panel) with surface fill, hairline border, and concentric `Esc` keycap while keeping `hero.command_query_id` unchanged."
+      "scope": "poraui.command_palette",
+      "symbols": ["poraui.command_palette", "poraui.command_query_id"],
+      "text": "Styled the `\"search\"` row as a concentric rounded input bar (`t.capped(t.radius * 2.0)` inside the `t.capped(t.radius * 3.0)` panel) with surface fill, hairline border, and concentric `Esc` keycap while keeping `poraui.command_query_id` unchanged."
     },
     {
-      "scope": "hero.accordion",
-      "symbols": ["hero.accordion", "hero.disclosure_group"],
-      "text": "Removed outer container padding and the dark outer hairline border on surface cards, enabled `clip_children: true` for edge-to-edge corner hover fills, and aligned muted leading icons and `12pt` inset separators across `hero.accordion` and `hero.disclosure_group`."
+      "scope": "poraui.accordion",
+      "symbols": ["poraui.accordion", "poraui.disclosure_group"],
+      "text": "Removed outer container padding and the dark outer hairline border on surface cards, enabled `clip_children: true` for edge-to-edge corner hover fills, and aligned muted leading icons and `12pt` inset separators across `poraui.accordion` and `poraui.disclosure_group`."
     },
     {
-      "scope": "hero.progress_circle",
-      "symbols": ["hero.progress_circle"],
+      "scope": "poraui.progress_circle",
+      "symbols": ["poraui.progress_circle"],
       "text": "Kept centered percentage text steady while the progress arc springs instead of bouncing vertically."
     },
     {
-      "scope": "hero.toast",
-      "symbols": ["hero.toast"],
+      "scope": "poraui.toast",
+      "symbols": ["poraui.toast"],
       "text": "Switched notification entry to `fade_enter` / `SWIFT.enter` and dropped exit ghosts so stacked dismissals do not overlap text or leave hollow iconless slots."
     },
     {
       "scope": "Gallery toolbar demos",
-      "symbols": ["hero.toolbar"],
+      "symbols": ["poraui.toolbar"],
       "text": "Switched attached pill groups in `focused:toolbar`, `example:toolbar:basic`, and `example:toolbar:disabled` from `.Ghost` to `.Tertiary` so group edges stay visually consistent from rest to hover."
     }
   ],
   "fixed": [
     {
-      "scope": "hero.range_calendar",
-      "symbols": ["hero.range_calendar"],
+      "scope": "poraui.range_calendar",
+      "symbols": ["poraui.range_calendar"],
       "text": "Moved `2pt` top and bottom week-row padding inside each day cell hit target, eliminating the dead hover gap and range preview flicker between week rows."
     },
     {
-      "scope": "hero.pagination",
-      "symbols": ["hero.pagination"],
+      "scope": "poraui.pagination",
+      "symbols": ["poraui.pagination"],
       "text": "Removed layout-sliding `transition` on dynamically keyed page buttons and reserved a dedicated `24pt` slot for `\"…\"` so page numbers never overlap during page changes."
     },
     {
-      "scope": "hero.color_area",
-      "symbols": ["hero.color_area"],
+      "scope": "poraui.color_area",
+      "symbols": ["poraui.color_area"],
       "text": "Stopped the bright horizontal saturation layer above the bottom rounded corners (`y_split`) and rendered the bottom strip with pre-darkened vertical gradients to pure black, eliminating dual-pass SDF corner rim bleed."
     },
     {

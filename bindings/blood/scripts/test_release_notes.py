@@ -16,7 +16,7 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 def make_llms(entries: list[tuple[str, str, str]]) -> str:
-    blocks = ["# BloodHeroUI\n\n## API by qualified name\n"]
+    blocks = ["# PoraUI\n\n## API by qualified name\n"]
     for name, doc, decl in entries:
         blocks.append(f"### {name}\n\n{doc}\n\n```text\n{decl}\n```\n")
     return "\n".join(blocks)
@@ -62,7 +62,7 @@ class ReleaseNotesTests(unittest.TestCase):
             make_llms(
                 [
                     (
-                        "hero.button",
+                        "poraui.button",
                         "Old doc",
                         "pub fn button<Msg>(mut v: ui.View<Msg>, key: str)",
                     )
@@ -73,7 +73,7 @@ class ReleaseNotesTests(unittest.TestCase):
             make_llms(
                 [
                     (
-                        "hero.button",
+                        "poraui.button",
                         "Updated doc",
                         "pub fn button<Msg>(\n    mut v: ui.View<Msg>,\n    key: str,\n)",
                     )
@@ -90,7 +90,7 @@ class ReleaseNotesTests(unittest.TestCase):
             make_llms(
                 [
                     (
-                        "hero.Alert",
+                        "poraui.Alert",
                         "Alert options.",
                         """pub struct Alert {
     /// Title text.
@@ -102,17 +102,17 @@ class ReleaseNotesTests(unittest.TestCase):
 }""",
                     ),
                     (
-                        "hero.Point",
+                        "poraui.Point",
                         "Inline struct.",
                         "pub struct Point { pub x: f32, pub y: f32 }",
                     ),
                     (
-                        "hero.Harness",
+                        "poraui.Harness",
                         "Generic struct.",
                         "pub struct Harness<A, Msg> {\n    pub model: A\n}",
                     ),
                     (
-                        "hero.PickerEvent",
+                        "poraui.PickerEvent",
                         "Picker events.",
                         """pub enum PickerEvent {
     // comment inside enum
@@ -126,12 +126,12 @@ class ReleaseNotesTests(unittest.TestCase):
 }""",
                     ),
                     (
-                        "hero.core.Size",
+                        "poraui.core.Size",
                         "Sizes.",
                         "pub enum Size { Sm, Md, Lg }",
                     ),
                     (
-                        "hero.old_helper",
+                        "poraui.old_helper",
                         "Old helper.",
                         "pub fn old_helper() -> u32",
                     ),
@@ -142,7 +142,7 @@ class ReleaseNotesTests(unittest.TestCase):
             make_llms(
                 [
                     (
-                        "hero.Alert",
+                        "poraui.Alert",
                         "Alert options.",
                         """pub struct Alert {
     pub title: str // trailing inline comment
@@ -153,17 +153,17 @@ class ReleaseNotesTests(unittest.TestCase):
 }""",
                     ),
                     (
-                        "hero.Point",
+                        "poraui.Point",
                         "Inline struct.",
                         "pub struct Point { pub x: f32, pub y: f32 }",
                     ),
                     (
-                        "hero.Harness",
+                        "poraui.Harness",
                         "Generic struct.",
                         "pub struct Harness<A, Msg, Ctx> {\n    pub model: A\n}",
                     ),
                     (
-                        "hero.PickerEvent",
+                        "poraui.PickerEvent",
                         "Picker events.",
                         """pub enum PickerEvent {
     Open {
@@ -177,12 +177,12 @@ class ReleaseNotesTests(unittest.TestCase):
 }""",
                     ),
                     (
-                        "hero.core.Size",
+                        "poraui.core.Size",
                         "Sizes.",
                         "pub enum Size { Sm, Md, Lg, Xl }",
                     ),
                     (
-                        "hero.new_helper",
+                        "poraui.new_helper",
                         "New helper.",
                         "pub fn new_helper(x: i32) -> i32",
                     ),
@@ -191,48 +191,48 @@ class ReleaseNotesTests(unittest.TestCase):
         )
         diff = rn.diff_api(old, new)
         breaking_pairs = {(b["symbol"], b["reason"]) for b in diff["breaking"]}
-        self.assertIn(("hero.old_helper", "removed public `fn`"), breaking_pairs)
-        self.assertIn(("hero.Alert", "removed field `legacy`"), breaking_pairs)
+        self.assertIn(("poraui.old_helper", "removed public `fn`"), breaking_pairs)
+        self.assertIn(("poraui.Alert", "removed field `legacy`"), breaking_pairs)
         self.assertIn(
-            ("hero.Alert", "field `radius` type changed `f32 = 12.0` → `Option<f32> = .None`"),
+            ("poraui.Alert", "field `radius` type changed `f32 = 12.0` → `Option<f32> = .None`"),
             breaking_pairs,
         )
         self.assertIn(
-            ("hero.Alert", "added required field `role: str` (no default)"),
+            ("poraui.Alert", "added required field `role: str` (no default)"),
             breaking_pairs,
         )
         self.assertIn(
             (
-                "hero.Harness",
+                "poraui.Harness",
                 "declaration header changed `pub struct Harness<A, Msg>` → `pub struct Harness<A, Msg, Ctx>`",
             ),
             breaking_pairs,
         )
-        self.assertIn(("hero.PickerEvent", "removed variant `LegacyVariant`"), breaking_pairs)
+        self.assertIn(("poraui.PickerEvent", "removed variant `LegacyVariant`"), breaking_pairs)
         self.assertIn(
-            ("hero.PickerEvent", "added variant `Dismiss` (update exhaustive `match` arms)"),
+            ("poraui.PickerEvent", "added variant `Dismiss` (update exhaustive `match` arms)"),
             breaking_pairs,
         )
         self.assertIn(
-            ("hero.core.Size", "added variant `Xl` (update exhaustive `match` arms)"),
+            ("poraui.core.Size", "added variant `Xl` (update exhaustive `match` arms)"),
             breaking_pairs,
         )
-        self.assertNotIn("hero.Point", {b["symbol"] for b in diff["breaking"]})
-        self.assertIn("hero.Alert.legacy", diff["removed_symbols"])
-        self.assertIn("hero.PickerEvent.LegacyVariant", diff["removed_symbols"])
+        self.assertNotIn("poraui.Point", {b["symbol"] for b in diff["breaking"]})
+        self.assertIn("poraui.Alert.legacy", diff["removed_symbols"])
+        self.assertIn("poraui.PickerEvent.LegacyVariant", diff["removed_symbols"])
 
-        self.assertEqual([a["symbol"] for a in diff["added"]], ["hero.new_helper"])
+        self.assertEqual([a["symbol"] for a in diff["added"]], ["poraui.new_helper"])
 
         changed_pairs = {(c["symbol"], c["reason"]) for c in diff["changed"]}
-        self.assertIn(("hero.Alert", "default `padding` changed `12.0` → `16.0`"), changed_pairs)
-        self.assertIn(("hero.Alert", "added optional field `compact: bool = false`"), changed_pairs)
+        self.assertIn(("poraui.Alert", "default `padding` changed `12.0` → `16.0`"), changed_pairs)
+        self.assertIn(("poraui.Alert", "added optional field `compact: bool = false`"), changed_pairs)
         self.assertIn(
-            ("hero.PickerEvent", "variant `Open` default `offset` changed `0.0` → `4.0`"),
+            ("poraui.PickerEvent", "variant `Open` default `offset` changed `0.0` → `4.0`"),
             changed_pairs,
         )
         self.assertIn(
             (
-                "hero.PickerEvent",
+                "poraui.PickerEvent",
                 "variant `Open` added optional field `focus_target: bool = true`",
             ),
             changed_pairs,
@@ -248,14 +248,14 @@ class ReleaseNotesTests(unittest.TestCase):
             '        Grant { via: ["ui.terminal", "http"], caps: [.Clock, .Net] }\n    ]\n}\n'
         )
         old_pkg = (
-            'Package {\n    name: "hero"\n    version: "0.1.5"\n    caps: []\n'
-            '    test_deps: [Dep { name: "hero.scene" }]\n'
+            'Package {\n    name: "poraui"\n    version: "0.1.5"\n    caps: []\n'
+            '    test_deps: [Dep { name: "poraui.scene" }]\n'
             '    deps: [Dep { name: "ext", source: .Git { url: "https://x/y.git", tag: "v1" }, allow_ffi: false }]\n'
             "}\n"
         )
         new_pkg = (
-            'Package {\n    name: "hero"\n    version: "0.1.6"\n    caps: [.Fs]\n'
-            '    test_deps: [Dep { name: "hero.scene" }, Dep { name: "other" }]\n'
+            'Package {\n    name: "poraui"\n    version: "0.1.6"\n    caps: [.Fs]\n'
+            '    test_deps: [Dep { name: "poraui.scene" }, Dep { name: "other" }]\n'
             '    deps: [Dep { name: "ext", source: .Git { url: "https://x/y.git", tag: "v1" }, allow_ffi: true }]\n'
             "}\n"
         )
@@ -264,7 +264,7 @@ class ReleaseNotesTests(unittest.TestCase):
             (None, "workspace.blood"): new_ws,
             ("v0.1.5", "packages/components/package.blood"): old_pkg,
             (None, "packages/components/package.blood"): new_pkg,
-            (None, "packages/extra/package.blood"): 'Package { name: "hero.extra", caps: [], deps: [] }\n',
+            (None, "packages/extra/package.blood"): 'Package { name: "poraui.extra", caps: [], deps: [] }\n',
         }
         with (
             patch.object(
@@ -283,24 +283,24 @@ class ReleaseNotesTests(unittest.TestCase):
         self.assertTrue(mdiff["toolchain_changed"])
         self.assertEqual(mdiff["toolchain_before"], "0.0.23")
         self.assertEqual(mdiff["toolchain_after"], "0.0.24")
-        self.assertEqual(mdiff["packages_added"], ["hero.extra"])
+        self.assertEqual(mdiff["packages_added"], ["poraui.extra"])
         self.assertEqual(len(mdiff["packages_changed"]), 1)
         reasons = "; ".join(mdiff["packages_changed"][0]["reasons"])
         self.assertIn("caps", reasons)
         self.assertIn("allow_ffi: true", reasons)
-        self.assertNotIn("hero.scene", reasons)
+        self.assertNotIn("poraui.scene", reasons)
         self.assertEqual(len(mdiff["grants_added"]), 1)
         self.assertEqual(len(mdiff["grants_removed"]), 1)
         self.assertTrue(mdiff["has_breaking_changes"])
 
         # Single-line manifest with caps/deps and multiline Dep with nested caps must parse accurately.
         single = rn.parse_package_manifest(
-            'Package { name: "hero.extra", caps: [.Fs], deps: [Dep { name: "hero.core" }] }'
+            'Package { name: "poraui.extra", caps: [.Fs], deps: [Dep { name: "poraui.core" }] }'
         )
         self.assertEqual(single["caps"], [".Fs"])
-        self.assertEqual(single["deps"], ['Dep { name: "hero.core" }'])
+        self.assertEqual(single["deps"], ['Dep { name: "poraui.core" }'])
         nested_dep = rn.parse_package_manifest(
-            'Package {\n    name: "hero.demo"\n    deps: [\n        Dep {\n            name: "ui.terminal"\n            caps: [.Net]\n        }\n    ]\n}\n'
+            'Package {\n    name: "poraui.demo"\n    deps: [\n        Dep {\n            name: "ui.terminal"\n            caps: [.Net]\n        }\n    ]\n}\n'
         )
         self.assertEqual(nested_dep["caps"], [])
         self.assertEqual(len(nested_dep["deps"]), 1)
@@ -309,18 +309,18 @@ class ReleaseNotesTests(unittest.TestCase):
         cur_api = rn.parse_llms_api(
             make_llms(
                 [
-                    ("hero.Alert", "Alert.", "pub struct Alert {\n    pub radius: Option<f32> = .None\n}"),
-                    ("hero.AlertDialog", "Dialog.", "pub struct AlertDialog {\n    pub open: bool = false\n}"),
-                    ("hero.PickerEvent", "Events.", "pub enum PickerEvent {\n    Close\n}"),
+                    ("poraui.Alert", "Alert.", "pub struct Alert {\n    pub radius: Option<f32> = .None\n}"),
+                    ("poraui.AlertDialog", "Dialog.", "pub struct AlertDialog {\n    pub open: bool = false\n}"),
+                    ("poraui.PickerEvent", "Events.", "pub enum PickerEvent {\n    Close\n}"),
                 ]
             )
         )
         api_diff = make_api_diff(
             breaking=[
-                {"symbol": "hero.Alert", "reason": "removed field `legacy`"},
-                {"symbol": "hero.PickerEvent", "reason": "removed variant `Old`"},
+                {"symbol": "poraui.Alert", "reason": "removed field `legacy`"},
+                {"symbol": "poraui.PickerEvent", "reason": "removed variant `Old`"},
             ],
-            removed_symbols=["hero.Alert.legacy", "hero.PickerEvent.Old"],
+            removed_symbols=["poraui.Alert.legacy", "poraui.PickerEvent.Old"],
         )
         manifest_diff = make_manifest_diff(
             toolchain_after="0.0.24",
@@ -332,23 +332,23 @@ class ReleaseNotesTests(unittest.TestCase):
             has_breaking_changes=True,
         )
 
-        # Prefix collision: mentioning hero.AlertDialog must NOT satisfy breaking changes on hero.Alert or package `hero`.
+        # Prefix collision: mentioning poraui.AlertDialog must NOT satisfy breaking changes on poraui.Alert or package `poraui`.
         bad_entry = {
             "version": "0.2.0",
             "previous": "v0.1.5",
             "summary": "TODO: finish summary with relative [link](agents/components.md).",
             "breaking": [
                 {
-                    "scope": "hero.AlertDialog",
-                    "symbols": ["hero.AlertDialog"],
-                    "text": "Changed `hero.AlertDialog` only.",
+                    "scope": "poraui.AlertDialog",
+                    "symbols": ["poraui.AlertDialog"],
+                    "text": "Changed `poraui.AlertDialog` only.",
                     "migration": "No change.",
                 }
             ],
             "new": [
                 {
-                    "scope": "hero.nonexistent_fn",
-                    "symbols": ["hero.nonexistent_fn"],
+                    "scope": "poraui.nonexistent_fn",
+                    "symbols": ["poraui.nonexistent_fn"],
                     "text": "Verify downloaded assets against SHA256SUMS.txt.",
                 }
             ],
@@ -362,12 +362,12 @@ class ReleaseNotesTests(unittest.TestCase):
             )
         joined = "\n".join(errors)
         self.assertIn("`summary` still contains TODO", joined)
-        self.assertIn("`hero.Alert`", joined)
-        self.assertIn("`hero.PickerEvent`", joined)
-        self.assertIn("Manifest change on package `hero`", joined)
+        self.assertIn("`poraui.Alert`", joined)
+        self.assertIn("`poraui.PickerEvent`", joined)
+        self.assertIn("Manifest change on package `poraui`", joined)
         self.assertIn("Workspace `grants` changed", joined)
         self.assertIn("toolchain", joined.lower())
-        self.assertIn("hero.nonexistent_fn", joined)
+        self.assertIn("poraui.nonexistent_fn", joined)
         self.assertIn("boilerplate", joined.lower())
         self.assertIn("Relative Markdown link", joined)
 
@@ -378,16 +378,16 @@ class ReleaseNotesTests(unittest.TestCase):
             "summary": "Upgrade Blood toolchain to 0.0.24 and clean up legacy Alert/PickerEvent APIs.",
             "breaking": [
                 {
-                    "scope": "hero.Alert",
-                    "symbols": ["hero.Alert.legacy"],
-                    "text": "Removed `hero.Alert.legacy` and `hero.PickerEvent.Old`; `callbacks[0](event)` stays valid.",
-                    "migration": "Drop `legacy` from `hero.Alert` and remove `.Old` match arms on `hero.PickerEvent`.",
+                    "scope": "poraui.Alert",
+                    "symbols": ["poraui.Alert.legacy"],
+                    "text": "Removed `poraui.Alert.legacy` and `poraui.PickerEvent.Old`; `callbacks[0](event)` stays valid.",
+                    "migration": "Drop `legacy` from `poraui.Alert` and remove `.Old` match arms on `poraui.PickerEvent`.",
                 },
                 {
                     "scope": "workspace.blood",
                     "symbols": ["hero"],
-                    "text": "Blood toolchain moved to `0.0.24`, package `hero` now requires `.Fs`, and delegated `grants` changed.",
-                    "migration": "Update `workspace.blood` to `0.0.24` and refresh `hero` caps and `grants` in `package.blood`.",
+                    "text": "Blood toolchain moved to `0.0.24`, package `poraui` now requires `.Fs`, and delegated `grants` changed.",
+                    "migration": "Update `workspace.blood` to `0.0.24` and refresh `poraui` caps and `grants` in `package.blood`.",
                 },
             ],
             "new": [],
@@ -407,14 +407,14 @@ class ReleaseNotesTests(unittest.TestCase):
 
         # Code-labeled relative link must still be rejected, and non-string symbols must not crash.
         self.assertTrue(rn.validate_rendered_markdown("See [`guide`](agents/workflow.md)."))
-        self.assertTrue(rn._mentions_package("Updated capabilities for hero.", "hero"))
-        self.assertFalse(rn._mentions_package("Updated hero.Alert.", "hero"))
+        self.assertTrue(rn._mentions_package("Updated capabilities for poraui.", "hero"))
+        self.assertFalse(rn._mentions_package("Updated poraui.Alert.", "hero"))
         non_str_entry = dict(good_entry, breaking=[{"scope": "hero", "symbols": [123], "text": "x", "migration": "y"}])
         errs = rn.validate_entry(non_str_entry, "0.2.0", "v0.1.5", cur_api, make_manifest_diff(), make_api_diff())
         self.assertTrue(any("symbols must be a list of strings" in e for e in errs), errs)
 
     def test_validation_rejects_bullet_copied_from_previous_release(self):
-        cur_api = rn.parse_llms_api(make_llms([("hero.tabs", "Tabs.", "pub fn tabs()")]))
+        cur_api = rn.parse_llms_api(make_llms([("poraui.tabs", "Tabs.", "pub fn tabs()")]))
         entry = {
             "version": "0.1.6",
             "previous": "v0.1.5",
@@ -424,8 +424,8 @@ class ReleaseNotesTests(unittest.TestCase):
             "changed": [],
             "fixed": [
                 {
-                    "scope": "hero.tabs",
-                    "symbols": ["hero.tabs"],
+                    "scope": "poraui.tabs",
+                    "symbols": ["poraui.tabs"],
                     "text": "Copied verbatim from the previous release.",
                 }
             ],
@@ -456,7 +456,7 @@ class ReleaseNotesTests(unittest.TestCase):
             entry,
             None,
             make_manifest_diff(),
-            make_api_diff(added=[{"symbol": "hero.button", "kind": "fn", "signature": "pub fn button()"}]),
+            make_api_diff(added=[{"symbol": "poraui.button", "kind": "fn", "signature": "pub fn button()"}]),
         )
         self.assertIn("> **Advisory:** Upgrade to `v0.1.1`.", md)
         self.assertNotIn("(unchanged)", md)
@@ -468,21 +468,21 @@ class ReleaseNotesTests(unittest.TestCase):
         self.assertEqual(rn.classify_commit_subject("feat(alert): add action slot (#6)"), ("new", "alert", "add action slot"))
         self.assertEqual(rn.classify_commit_subject("fix(wasm): wrap text (#8)"), ("fixed", "wasm", "wrap text"))
         mdiff = make_manifest_diff(
-            packages_added=["hero.extra"],
-            packages_removed=["hero.old"],
+            packages_added=["poraui.extra"],
+            packages_removed=["poraui.old"],
             grants_added=['Grant { via: ["ui.terminal"], caps: [.Clock] }'],
             has_breaking_changes=True,
         )
         with patch.object(rn, "git_output", return_value="feat(nav): add breadcrumb\nchore(release): bump\n"):
             draft = rn.draft_entry("0.2.0", "v0.1.5", "HEAD", mdiff, make_api_diff())
-        self.assertTrue(any(i["scope"] == "hero.old" for i in draft["breaking"]))
+        self.assertTrue(any(i["scope"] == "poraui.old" for i in draft["breaking"]))
         self.assertTrue(any("grants" in i["text"] for i in draft["breaking"]))
-        self.assertTrue(any(i["scope"] == "hero.extra" for i in draft["new"]))
+        self.assertTrue(any(i["scope"] == "poraui.extra" for i in draft["new"]))
         self.assertTrue(any(i["scope"] == "nav" for i in draft["new"]))
         self.assertFalse(any("bump" in i["text"] for i in draft["changed"]))
 
     def test_malformed_entry_reports_validation_error_instead_of_keyerror(self):
-        cur_api = rn.parse_llms_api(make_llms([("hero.tabs", "Tabs.", "pub fn tabs()")]))
+        cur_api = rn.parse_llms_api(make_llms([("poraui.tabs", "Tabs.", "pub fn tabs()")]))
         bad_json = json.dumps({"version": "0.1.5", "previous": "v0.1.4", "breaking": [{"scope": "x", "text": "y"}]})
         fake_path = patch.object(Path, "is_file", return_value=True)
         fake_read = patch.object(Path, "read_text", return_value=bad_json)
@@ -513,7 +513,7 @@ class ReleaseNotesTests(unittest.TestCase):
     def test_all_backfilled_releases_and_historical_diffs_validate(self):
         for ver in ("0.1.0", "0.1.1", "0.1.2", "0.1.3", "0.1.4", "0.1.5"):
             rendered = rn.verify_current(ver, None, f"v{ver}")
-            self.assertIn(f"# BloodHeroUI v{ver}", rendered)
+            self.assertIn(f"# PoraUI v{ver}", rendered)
             self.assertIn("## Breaking Changes", rendered)
             self.assertNotIn("SHA256SUMS.txt", rendered)
 
@@ -522,11 +522,11 @@ class ReleaseNotesTests(unittest.TestCase):
         self.assertEqual(
             {b["symbol"] for b in diff_013["breaking"]},
             {
-                "hero.Alert",
-                "hero.DateEvent",
-                "hero.PickerEvent",
-                "hero.core.TimeSegment",
-                "hero.theme.Theme",
+                "poraui.Alert",
+                "poraui.DateEvent",
+                "poraui.PickerEvent",
+                "poraui.core.TimeSegment",
+                "poraui.theme.Theme",
             },
         )
         self.assertEqual(len(diff_013["added"]), 50)
@@ -538,10 +538,10 @@ class ReleaseNotesTests(unittest.TestCase):
         self.assertEqual(
             [a["symbol"] for a in diff_014["added"]],
             [
-                "hero.alert_with_action",
-                "hero.core.inter_advance_bytes",
-                "hero.core.inter_advance_str",
-                "hero.core.inter_glyph_advance",
+                "poraui.alert_with_action",
+                "poraui.core.inter_advance_bytes",
+                "poraui.core.inter_advance_str",
+                "poraui.core.inter_glyph_advance",
             ],
         )
         self.assertEqual(len(diff_014["changed"]), 3)
@@ -555,7 +555,7 @@ class ReleaseNotesTests(unittest.TestCase):
             self.assertIn(f"## Public API Diff (`{cur_prev}` → `v{cur_ver}`)", rendered)
 
     def test_shallow_clone_missing_prev_tag_gives_clear_error(self):
-        cur_api = rn.parse_llms_api(make_llms([("hero.tabs", "Tabs.", "pub fn tabs()")]))
+        cur_api = rn.parse_llms_api(make_llms([("poraui.tabs", "Tabs.", "pub fn tabs()")]))
         entry = {
             "version": "0.1.5",
             "previous": "v0.1.4",
@@ -563,7 +563,7 @@ class ReleaseNotesTests(unittest.TestCase):
             "breaking": [],
             "new": [],
             "changed": [],
-            "fixed": [{"scope": "hero.tabs", "symbols": ["hero.tabs"], "text": "Fixed tab height."}],
+            "fixed": [{"scope": "poraui.tabs", "symbols": ["poraui.tabs"], "text": "Fixed tab height."}],
         }
         rendered = rn.render_release_notes(entry, None, make_manifest_diff(), make_api_diff())
         errors = rn.validate_entry(entry, "0.1.5", None, cur_api, make_manifest_diff(), make_api_diff(), rendered)

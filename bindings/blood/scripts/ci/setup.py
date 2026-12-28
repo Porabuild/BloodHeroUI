@@ -76,7 +76,7 @@ def linux(root, arch):
         "VK_ICD_FILENAMES": str(driver),
         "XDG_RUNTIME_DIR": str(root / "runtime"),
         "LP_NUM_THREADS": "3",
-        "BLOODHERO_ACCESSKIT_TARGET": str(root / "atspi-target"),
+        "PORAUI_ACCESSKIT_TARGET": str(root / "atspi-target"),
     }
 
 
@@ -95,7 +95,7 @@ def main():
         raise SystemExit(
             "For GitHub-hosted CI only. See docs/platforms.md for local setup."
         )
-    root = Path(os.environ["RUNNER_TEMP"]) / "bloodheroui"
+    root = Path(os.environ["RUNNER_TEMP"]) / "poraui-blood"
     root.mkdir(exist_ok=True)
     tool = root / "compiler"
     system = {"Linux": "linux", "Windows": "windows", "Darwin": "macos"}[

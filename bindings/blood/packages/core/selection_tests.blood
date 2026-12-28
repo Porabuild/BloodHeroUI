@@ -1,4 +1,4 @@
-namespace hero.core
+namespace poraui.core
 
 @budget(max_heap_allocs: 0)
 priv fn search_budget(f: Filter, keys: SelectedKeys) -> bool {

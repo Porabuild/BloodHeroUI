@@ -12,10 +12,10 @@ priv enum Msg {
     ToggleMode
     Notifications
     Search { query: str }
-    List { event: hero.ListEvent }
+    List { event: poraui.ListEvent }
     Open { panel: Panel, owner: ui.Id }
     Close
-    Command { event: hero.PickerEvent }
+    Command { event: poraui.PickerEvent }
     Rename { value: str }
     Add
     Dismiss { key: str }
@@ -23,27 +23,27 @@ priv enum Msg {
 
 priv struct Model {
     control_height: f32 = 0.0
-    theme: hero.theme.Theme
+    theme: poraui.theme.Theme
     page: Page = .Projects
     panel: Panel = .None
-    layer: hero.OverlayState = hero.OverlayState {}
-    projects: hero.Collection
-    source: Vec<hero.Item>
-    columns: Vec<hero.TableColumn>
-    commands: hero.PickerState
+    layer: poraui.OverlayState = poraui.OverlayState {}
+    projects: poraui.Collection
+    source: Vec<poraui.Item>
+    columns: Vec<poraui.TableColumn>
+    commands: poraui.PickerState
     name: str = ""
     error: str = ""
-    notices: Vec<hero.Toast> = []
+    notices: Vec<poraui.Toast> = []
     notify: bool = true
     current: u64 = 0
 }
 
-priv fn project(name: str, branch: str, status: str, tone: hero.core.Color) -> hero.Item {
-    hero.Item { key: name.clone(), label: name.clone(), cells: [branch.clone(), status.clone()], status: .Some(tone) }
+priv fn project(name: str, branch: str, status: str, tone: poraui.core.Color) -> poraui.Item {
+    poraui.Item { key: name.clone(), label: name.clone(), cells: [branch.clone(), status.clone()], status: .Some(tone) }
 }
 
-priv fn create(o: hero.capture.Options) -> Model {
-    let source: Vec<hero.Item> = [
+priv fn create(o: poraui.capture.Options) -> Model {
+    let source: Vec<poraui.Item> = [
         project("Atlas", "main", "Ready", .Success),
         project("Gateway", "staging", "Building", .Warning),
         project("Foundation", "main", "Ready", .Success),
@@ -52,19 +52,19 @@ priv fn create(o: hero.capture.Options) -> Model {
     ]
     let page: Page = match o.scene { "deployments" => .Deployments, "settings" => .Settings, _ => .Projects }
     let panel: Panel = match o.scene { "drawer-open" => .Project, "modal-open" => .Create, "palette-open" => .Commands, _ => .None }
-    let commands = hero.PickerState.new([
-        hero.Item { key: "create", label: "Create project", icon: .Some(.Plus), hint: "⌘N" },
-        hero.Item { key: "deployments", label: "View deployments", icon: .Some(.Rocket) },
-        hero.Item { key: "settings", label: "Workspace settings", icon: .Some(.Settings) },
-        hero.Item { key: "mode", label: "Switch appearance", icon: .Some(.SunMoon) }
+    let commands = poraui.PickerState.new([
+        poraui.Item { key: "create", label: "Create project", icon: .Some(.Plus), hint: "⌘N" },
+        poraui.Item { key: "deployments", label: "View deployments", icon: .Some(.Rocket) },
+        poraui.Item { key: "settings", label: "Workspace settings", icon: .Some(.Settings) },
+        poraui.Item { key: "mode", label: "Switch appearance", icon: .Some(.SunMoon) }
     ])
     commands.overlay.open = panel == .Commands
     Model {
         control_height: o.control_area().h
-        theme: hero.theme.Theme.skin(if o.dark || o.scene == "dark" { .Dark } else { .Light }, o.accent)
-        page, panel, layer: hero.OverlayState { open: panel != .None }
-        projects: hero.Collection.new(source.clone(), .Single), source: move source
-        columns: [hero.TableColumn { title: "Project" }, hero.TableColumn { title: "Branch" }, hero.TableColumn { title: "Status" }]
+        theme: poraui.theme.Theme.skin(if o.dark || o.scene == "dark" { .Dark } else { .Light }, o.accent)
+        page, panel, layer: poraui.OverlayState { open: panel != .None }
+        projects: poraui.Collection.new(source.clone(), .Single), source: move source
+        columns: [poraui.TableColumn { title: "Project" }, poraui.TableColumn { title: "Branch" }, poraui.TableColumn { title: "Status" }]
         commands: move commands
     }
 }
@@ -72,23 +72,23 @@ priv fn create(o: hero.capture.Options) -> Model {
 priv fn sidebar(s: Model, mut v: ui.View<Msg>) {
     let t = s.theme
     let narrow = v.width() < 780.0
-    let spec = hero.Button { variant: .Ghost, full_width: true, radius: .Lg, icon_only: narrow }
+    let spec = poraui.Button { variant: .Ghost, full_width: true, radius: .Lg, icon_only: narrow }
     let width: f32 = if narrow { 66.0 } else { 190.0 }
-    hero.surface(mut v, "navigation", t, .Default, ui.Box { w: .Fixed(width), h: .Fill, gap: 8.0, pad: ui.Insets { top: 14.0 + s.control_height, left: 14.0, right: 14.0, bottom: 14.0 } }) { mut v =>
+    poraui.surface(mut v, "navigation", t, .Default, ui.Box { w: .Fixed(width), h: .Fill, gap: 8.0, pad: ui.Insets { top: 14.0 + s.control_height, left: 14.0, right: 14.0, bottom: 14.0 } }) { mut v =>
         v.row("identity", ui.Box { gap: 8.0, align: .Center }) { mut v =>
-            hero.avatar(mut v, "logo", "North Star", t, hero.Avatar { color: .Accent, size: 34.0 })
-            if !narrow { hero.card_title(mut v, "North Star", t) }
+            poraui.avatar(mut v, "logo", "North Star", t, poraui.Avatar { color: .Accent, size: 34.0 })
+            if !narrow { poraui.card_title(mut v, "North Star", t) }
         }
         v.spacer("top", .Hug, .Fixed(12.0))
         let names = ["Projects", "Deployments", "Settings"]
-        let icons = [hero.theme.IconName.LayoutDashboard, .Rocket, .Settings]
+        let icons = [poraui.theme.IconName.LayoutDashboard, .Rocket, .Settings]
         let pages = [Page.Projects, .Deployments, .Settings]
         for i in 0..3 {
-            let item = hero.Button { variant: if s.page == pages[i] { .Secondary } else { .Ghost }, icon: .Some(icons[i]), ..spec }
-            hero.button(mut v, names[i], names[i], t, item, .Navigate(pages[i]))
+            let item = poraui.Button { variant: if s.page == pages[i] { .Secondary } else { .Ghost }, icon: .Some(icons[i]), ..spec }
+            poraui.button(mut v, names[i], names[i], t, item, .Navigate(pages[i]))
         }
         v.spacer("space", .Fill, .Fill)
-        hero.button(mut v, "appearance", if t.is_dark() { "Light mode" } else { "Dark mode" }, t, hero.Button { icon: .Some(.SunMoon), ..spec }, .ToggleMode)
+        poraui.button(mut v, "appearance", if t.is_dark() { "Light mode" } else { "Dark mode" }, t, poraui.Button { icon: .Some(.SunMoon), ..spec }, .ToggleMode)
     }
 }
 
@@ -98,46 +98,46 @@ priv fn content(s: Model, mut v: ui.View<Msg>) {
     v.scroll("content", ui.Box { h: .Fill, gap: 20.0, pad: ui.Insets.all(if narrow { 12.0 } else { 28.0 }) }) { mut v =>
         v.row("header", ui.Box { gap: 8.0, align: .Center }) { mut v =>
             let title = match s.page { .Projects => "Projects", .Deployments => "Deployments", .Settings => "Settings" }
-            hero.heading(mut v, "title", title, t, if narrow { .H4 } else { .H1 })
+            poraui.heading(mut v, "title", title, t, if narrow { .H4 } else { .H1 })
             v.spacer("space", .Fill, .Hug)
             let parent = v.scope_id()
-            hero.button(mut v, "commands", "Commands", t, hero.Button { variant: .Outline, icon: .Some(.Command), icon_only: narrow },
+            poraui.button(mut v, "commands", "Commands", t, poraui.Button { variant: .Outline, icon: .Some(.Command), icon_only: narrow },
                 .Open { panel: .Commands, owner: parent.child("commands").child("action") })
-            hero.button(mut v, "create", "New project", t, hero.Button { icon: .Some(.Plus), icon_only: narrow },
+            poraui.button(mut v, "create", "New project", t, poraui.Button { icon: .Some(.Plus), icon_only: narrow },
                 .Open { panel: .Create, owner: parent.child("create").child("action") })
         }
         if s.page == .Settings {
-            hero.card(mut v, "settings", t, hero.Card {}) { mut v =>
-                hero.card_title(mut v, "Preferences", t)
-                hero.switch(mut v, "notifications", "Deployment notifications", s.notify, t, hero.Choice { color: .Success }, .Notifications)
-                hero.switch(mut v, "mode", "Dark appearance", t.is_dark(), t, hero.Choice {}, .ToggleMode)
-                hero.card_description(mut v, "These preferences live in this example window.", t)
+            poraui.card(mut v, "settings", t, poraui.Card {}) { mut v =>
+                poraui.card_title(mut v, "Preferences", t)
+                poraui.switch(mut v, "notifications", "Deployment notifications", s.notify, t, poraui.Choice { color: .Success }, .Notifications)
+                poraui.switch(mut v, "mode", "Dark appearance", t.is_dark(), t, poraui.Choice {}, .ToggleMode)
+                poraui.card_description(mut v, "These preferences live in this example window.", t)
             }
         } else {
             if s.page == .Deployments {
-                hero.alert(mut v, "status", t, hero.Alert { title: "Gateway is building", description: "The last production deployment is still serving traffic.", color: .Warning }, .None)
-                hero.progress_bar(mut v, "build", "Build progress", .Some(0.72), t, hero.Progress { width: 280.0 })
+                poraui.alert(mut v, "status", t, poraui.Alert { title: "Gateway is building", description: "The last production deployment is still serving traffic.", color: .Warning }, .None)
+                poraui.progress_bar(mut v, "build", "Build progress", .Some(0.72), t, poraui.Progress { width: 280.0 })
             } else {
                 v.row("summary", ui.Box { gap: 12.0 }) { mut v =>
-                    hero.card(mut v, "active", t, hero.Card {}) { mut v =>
-                        hero.card_description(mut v, "All projects", t)
-                        hero.heading(mut v, "count", "${s.source.len()}", t, .H2)
+                    poraui.card(mut v, "active", t, poraui.Card {}) { mut v =>
+                        poraui.card_description(mut v, "All projects", t)
+                        poraui.heading(mut v, "count", "${s.source.len()}", t, .H2)
                     }
-                    hero.card(mut v, "ready", t, hero.Card {}) { mut v =>
-                        hero.card_description(mut v, "In production", t)
-                        hero.heading(mut v, "ready", "3", t, .H2)
+                    poraui.card(mut v, "ready", t, poraui.Card {}) { mut v =>
+                        poraui.card_description(mut v, "In production", t)
+                        poraui.heading(mut v, "ready", "3", t, .H2)
                     }
                     if !narrow {
-                        hero.card(mut v, "review", t, hero.Card {}) { mut v =>
-                            hero.card_description(mut v, "Awaiting review", t)
-                            hero.heading(mut v, "review", "1", t, .H2)
+                        poraui.card(mut v, "review", t, poraui.Card {}) { mut v =>
+                            poraui.card_description(mut v, "Awaiting review", t)
+                            poraui.heading(mut v, "review", "1", t, .H2)
                         }
                     }
                 }
             }
-            hero.search_field(mut v, "filter", "Search projects", s.projects.query(), t, hero.Input { width: .Fixed(if narrow { 200.0 } else { 340.0 }) }) { move query => .Search(move query) }
-            hero.table(mut v, "projects", s.projects, s.columns.view_of(), t, hero.ListBox { row_height: 46.0, rows: 7, revision: .Some(1) }) { e => .List(e) }
-            hero.description(mut v, "help", "Select a project to inspect it. Use ⌘K or Ctrl K for commands.", t)
+            poraui.search_field(mut v, "filter", "Search projects", s.projects.query(), t, poraui.Input { width: .Fixed(if narrow { 200.0 } else { 340.0 }) }) { move query => .Search(move query) }
+            poraui.table(mut v, "projects", s.projects, s.columns.view_of(), t, poraui.ListBox { row_height: 46.0, rows: 7, revision: .Some(1) }) { e => .List(e) }
+            poraui.description(mut v, "help", "Select a project to inspect it. Use ⌘K or Ctrl K for commands.", t)
         }
     }
 }
@@ -147,32 +147,32 @@ priv fn layers(s: Model, mut v: ui.View<Msg>) {
     match s.panel {
         .Project => {
             if s.projects.item(s.current) is .Some(item) {
-                hero.drawer(mut v, "drawer", item.label, .Right, t, hero.Panel { width: 360.0 }, .Close) { mut v =>
-                    hero.card_description(mut v, "Current deployment", t)
-                    hero.chip(mut v, "status", item.cells[1], t, hero.Chip { color: item.status ?? .Default })
-                    hero.code(mut v, "branch", item.cells[0], t)
-                    hero.separator(mut v, "line", .Horizontal, t)
-                    hero.switch(mut v, "notifications", "Deployment notifications", s.notify, t, hero.Choice {}, .Notifications)
+                poraui.drawer(mut v, "drawer", item.label, .Right, t, poraui.Panel { width: 360.0 }, .Close) { mut v =>
+                    poraui.card_description(mut v, "Current deployment", t)
+                    poraui.chip(mut v, "status", item.cells[1], t, poraui.Chip { color: item.status ?? .Default })
+                    poraui.code(mut v, "branch", item.cells[0], t)
+                    poraui.separator(mut v, "line", .Horizontal, t)
+                    poraui.switch(mut v, "notifications", "Deployment notifications", s.notify, t, poraui.Choice {}, .Notifications)
                 }
             }
         }
         .Create => {
-            hero.modal(mut v, "create", "New project", t, hero.Panel {}, .Close) { mut v =>
-                hero.field(mut v, "name", "Project name", true, t) { mut v =>
-                    hero.input(mut v, "project", "Project name", s.name, t, hero.Input { secondary: true, invalid: !s.error.is_empty() }) { move value => .Rename(move value) }
-                    hero.field_error(mut v, "error", s.error, t)
+            poraui.modal(mut v, "create", "New project", t, poraui.Panel {}, .Close) { mut v =>
+                poraui.field(mut v, "name", "Project name", true, t) { mut v =>
+                    poraui.input(mut v, "project", "Project name", s.name, t, poraui.Input { secondary: true, invalid: !s.error.is_empty() }) { move value => .Rename(move value) }
+                    poraui.field_error(mut v, "error", s.error, t)
                 }
-                hero.card_footer(mut v) { mut v =>
+                poraui.card_footer(mut v) { mut v =>
                     v.spacer("space", .Fill, .Hug)
-                    hero.button(mut v, "cancel", "Cancel", t, hero.Button { variant: .Tertiary }, .Close)
-                    hero.button(mut v, "save", "Create", t, hero.Button {}, .Add)
+                    poraui.button(mut v, "cancel", "Cancel", t, poraui.Button { variant: .Tertiary }, .Close)
+                    poraui.button(mut v, "save", "Create", t, poraui.Button {}, .Add)
                 }
             }
         }
-        .Commands => hero.command_palette(mut v, "commands", s.commands, t, hero.Picker { width: 440.0 }) { move event => .Command(move event) }
+        .Commands => poraui.command_palette(mut v, "commands", s.commands, t, poraui.Picker { width: 440.0 }) { move event => .Command(move event) }
         .None => ()
     }
-    hero.toast_region(mut v, "notifications", s.notices.view_of(), t) { name => .Dismiss(name.clone()) }
+    poraui.toast_region(mut v, "notifications", s.notices.view_of(), t) { name => .Dismiss(name.clone()) }
 }
 
 priv fn open(mut s: Model, panel: Panel, owner: ui.Id, mut cmds: ui.Cmds<Msg>) {
@@ -181,7 +181,7 @@ priv fn open(mut s: Model, panel: Panel, owner: ui.Id, mut cmds: ui.Cmds<Msg>) {
     let drawer = root.child("drawer").child("place").child("panel").child("title").child("close").child("action")
     s.panel = panel
     if panel == .Commands {
-        let query = hero.command_query_id(root.child("commands"))
+        let query = poraui.command_query_id(root.child("commands"))
         s.commands.overlay.show(owner, query, mut cmds)
     } else { s.layer.show(owner, if panel == .Create { create } else { drawer }, mut cmds) }
 }
@@ -212,16 +212,16 @@ priv fn add_project(mut s: Model, mut cmds: ui.Cmds<Msg>) {
     s.page = .Projects
     close(mut s, mut cmds)
     s.notices.clear()
-    s.notices.push(hero.Toast { key: "created", title: "Project created", detail: "$name is ready to edit." })
+    s.notices.push(poraui.Toast { key: "created", title: "Project created", detail: "$name is ready to edit." })
 }
 
 priv fn toggle_theme(mut s: Model) {
-    s.theme = hero.theme.Theme.skin(if s.theme.is_dark() { .Light } else { .Dark }, s.theme.preset)
+    s.theme = poraui.theme.Theme.skin(if s.theme.is_dark() { .Light } else { .Dark }, s.theme.preset)
 }
 
 impl ui.App<Msg> for Model {
     fn draw(s: Model, mut v: ui.View<Msg>) {
-        let bg = ui.Style { bg: .Some(hero.ink(s.theme.background)) }
+        let bg = ui.Style { bg: .Some(poraui.ink(s.theme.background)) }
         v.stack("root", ui.Box { h: .Fill, style: v.style(bg) }) { mut v =>
             v.row("layout", ui.Box { h: .Fill }) { mut v =>
                 sidebar(s, mut v)
@@ -280,7 +280,7 @@ impl ui.App<Msg> for Model {
 pub fn main() -> u8 {
     provide { std.sys.Host, ui.WindowHost } {
         let scenes = ["projects", "deployments", "settings", "drawer-open", "modal-open", "palette-open", "dark"]
-        hero.capture.command_themed<Model, Msg>("BloodHeroUI · Workspace", scenes,
-            { _ => hero.capture.Size { width: 1040, height: 720 } }, { s => .Some(s.theme.is_dark()) }, create)
+        poraui.capture.command_themed<Model, Msg>("PoraUI · Workspace", scenes,
+            { _ => poraui.capture.Size { width: 1040, height: 720 } }, { s => .Some(s.theme.is_dark()) }, create)
     }
 }

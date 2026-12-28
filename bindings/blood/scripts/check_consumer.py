@@ -32,7 +32,7 @@ def consumer(*, published=False, build=True):
     )
     tags = set(re.findall(r'tag: "([^"]+)"', package))
     if len(tags) != 1 or UPSTREAM not in package:
-        raise ValueError("Example must pin one BloodHeroUI release")
+        raise ValueError("Example must pin one PoraUI release")
     tag = next(iter(tags))
     cases = installations(tag)
     if (ROOT / "docs/agents/installation.md").read_text(
@@ -62,7 +62,7 @@ def consumer(*, published=False, build=True):
                     [
                         "git",
                         "-c",
-                        "user.name=BloodHeroUI test",
+                        "user.name=PoraUI test",
                         "-c",
                         "user.email=test@invalid.example",
                         "-c",
@@ -123,14 +123,14 @@ def consumer(*, published=False, build=True):
 
         installed = {
             entry["name"]: entry
-            for entry in inspection("map", "--sig", "--docs", "hero.*")["sigs"]
+            for entry in inspection("map", "--sig", "--docs", "poraui.*")["sigs"]
             if entry["visibility"] == "pub"
         }
         if inspection("lint")["count"]:
             raise ValueError("Lint findings in the base application")
         reference = json.loads((ROOT / "docs/api.json").read_text(encoding="utf-8"))
         for component in reference["components"]:
-            name = "hero." + component["function"]
+            name = "poraui." + component["function"]
             entry = installed.get(name)
             if (
                 not entry
@@ -140,7 +140,7 @@ def consumer(*, published=False, build=True):
                 raise ValueError(
                     f"{name} is missing, undocumented or changed in the consumer"
                 )
-        button = inspection("show", "--docs", "hero.Button")
+        button = inspection("show", "--docs", "poraui.Button")
         members = {m["name"]: m["doc"] for m in button["member_docs"]}
         if (
             not button["doc"]

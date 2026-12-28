@@ -57,7 +57,7 @@ def gallery(binary, scene, **changes):
     with sp.Popen([binary, "--scene", scene], env={**os.environ, **changes}) as proc:
         try:
             window = xdo(
-                "search", "--sync", "--onlyvisible", "--name", "^BloodHeroUI Gallery$"
+                "search", "--sync", "--onlyvisible", "--name", "^PoraUI Gallery$"
             ).splitlines()[0]
             xdo("windowfocus", "--sync", window)
             time.sleep(0.25)
@@ -78,7 +78,7 @@ def gallery(binary, scene, **changes):
 def on_bus(binary):
     # The parent creates both the display and bus. Never change a user's settings.
     if os.environ.get("GSETTINGS_BACKEND") != "memory" or not os.environ.get(
-        "BLOODHERO_PRIVATE_ATSPI"
+        "PORAUI_PRIVATE_ATSPI"
     ):
         raise RuntimeError("Run the smoke driver directly")
     import dbus
@@ -226,7 +226,7 @@ def main():
             "XDG_RUNTIME_DIR": root,
             "XDG_CACHE_HOME": root,
             "XDG_CONFIG_HOME": root,
-            "BLOODHERO_PRIVATE_ATSPI": "1",
+            "PORAUI_PRIVATE_ATSPI": "1",
         }
         for k in ("AT_SPI_BUS_ADDRESS", "DBUS_SESSION_BUS_ADDRESS", "WAYLAND_DISPLAY"):
             env.pop(k, None)

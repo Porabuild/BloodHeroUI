@@ -1,15 +1,15 @@
 /// Boolean controls share one named native action and a paint-only indicator.
-namespace hero
+namespace poraui
 
 /// Boolean control options.
 @derive(Copy)
 pub struct Choice {
     /// Optional visual preview, default Rest uses native interaction.
-    pub preview: hero.core.Interaction = .Rest
+    pub preview: poraui.core.Interaction = .Rest
     /// Checked fill, default Accent.
-    pub color: hero.core.Color = .Accent
+    pub color: poraui.core.Color = .Accent
     /// Control density, default Md.
-    pub size: hero.core.Size = .Md
+    pub size: poraui.core.Size = .Md
     /// Keep the label accessible but suppress interaction. Default false.
     pub disabled: bool = false
     /// Announce an invalid selection. Default false.
@@ -23,7 +23,7 @@ pub struct Choice {
 @derive(Copy, Eq)
 priv enum ChoiceKind { Switch, Checkbox, Radio }
 
-priv fn choice_size(kind: ChoiceKind, size: hero.core.Size) -> (f32, f32) {
+priv fn choice_size(kind: ChoiceKind, size: poraui.core.Size) -> (f32, f32) {
     if kind == .Switch {
         return match size { .Sm => (32.0, 20.0), .Md => (40.0, 24.0), .Lg => (48.0, 28.0) }
     }
@@ -31,12 +31,12 @@ priv fn choice_size(kind: ChoiceKind, size: hero.core.Size) -> (f32, f32) {
     (side, side)
 }
 
-priv fn switch_thumb_size(size: hero.core.Size) -> (f32, f32) {
+priv fn switch_thumb_size(size: poraui.core.Size) -> (f32, f32) {
     match size { .Sm => (16.5, 12.0), .Md => (22.0, 16.0), .Lg => (27.5, 20.0) }
 }
 
-priv fn choice_indicator<Msg>(mut v: ui.View<Msg>, owner: ui.Id, hovered: bool, t: hero.theme.Theme, spec: Choice, kind: ChoiceKind, checked: bool, w: f32, h: f32) {
-    let role: hero.core.Color = if spec.invalid { .Danger } else { spec.color }
+priv fn choice_indicator<Msg>(mut v: ui.View<Msg>, owner: ui.Id, hovered: bool, t: poraui.theme.Theme, spec: Choice, kind: ChoiceKind, checked: bool, w: f32, h: f32) {
+    let role: poraui.core.Color = if spec.invalid { .Danger } else { spec.color }
     let c = t.role(role)
     let switch = kind == .Switch
     let on = checked || spec.mixed
@@ -44,7 +44,7 @@ priv fn choice_indicator<Msg>(mut v: ui.View<Msg>, owner: ui.Id, hovered: bool, 
     let active_hover = !spec.disabled && (hovered || spec.preview == .Hover)
     let active_press = !spec.disabled && spec.preview == .Pressed
     let preview = if active_press {
-        if on { t.pressed(role) } else if switch { t.pressed(.Default) } else { hero.core.mix_oklab(fill, t.foreground, 0.12) }
+        if on { t.pressed(role) } else if switch { t.pressed(.Default) } else { poraui.core.mix_oklab(fill, t.foreground, 0.12) }
     } else if active_hover {
         if on { t.hover(role) } else if switch { t.hover(.Default) } else { t.field_hover() }
     } else { fill }
@@ -65,11 +65,11 @@ priv fn choice_indicator<Msg>(mut v: ui.View<Msg>, owner: ui.Id, hovered: bool, 
             let lead_target = if checked { w - base_tw - 4.0 - stretch } else { 4.0 }
             let lead = v.spring("position", lead_target, motion.SWIFT)
             v.spacer("lead", .Fixed(std.f32.max(0.0, lead)), .Hug)
-            let thumb_fill = if spec.disabled && !checked { hero.core.soft_mix(t.default_foreground, 0.20) }
-                else if spec.disabled { hero.core.soft_mix(c.foreground, 0.40) }
+            let thumb_fill = if spec.disabled && !checked { poraui.core.soft_mix(t.default_foreground, 0.20) }
+                else if spec.disabled { poraui.core.soft_mix(c.foreground, 0.40) }
                 else if checked { c.foreground }
                 else if t.is_dark() { t.muted }
-                else { hero.core.rgba32(0xffffffff) }
+                else { poraui.core.rgba32(0xffffffff) }
             let thumb = ui.Style { corners: .Capsule, bg: .Some(ink(thumb_fill)), shadow_blur: 2.0, shadow_alpha: 0.18, shadow_dy: 1.0 }
             v.rect("thumb", ui.Box { w: .Fixed(tw), h: .Fixed(th), style: v.style(thumb) })
         } else if kind == .Radio {
@@ -84,14 +84,14 @@ priv fn choice_indicator<Msg>(mut v: ui.View<Msg>, owner: ui.Id, hovered: bool, 
             if mark_scale > 0.01 {
                 let mark_style = v.style(ui.Style { scale: mark_scale })
                 v.row("mark_wrap", ui.Box { w: .Fixed(12.0), h: .Fixed(12.0), align: .Center, justify: .Center, style: mark_style }) { mut v =>
-                    hero_icon(mut v, "mark", if spec.mixed { .Minus } else { .Check }, 12.0, c.foreground, "")
+                    pora_icon(mut v, "mark", if spec.mixed { .Minus } else { .Check }, 12.0, c.foreground, "")
                 }
             }
         }
     }
 }
 
-priv fn choice<Msg>(mut v: ui.View<Msg>, key: str, label: str, checked: bool, t: hero.theme.Theme, spec: Choice, kind: ChoiceKind, move change: Msg, bind: (mut ui.View<Msg>) -> ()) {
+priv fn choice<Msg>(mut v: ui.View<Msg>, key: str, label: str, checked: bool, t: poraui.theme.Theme, spec: Choice, kind: ChoiceKind, move change: Msg, bind: (mut ui.View<Msg>) -> ()) {
     let switch = kind == .Switch
     let (w, h) = choice_size(kind, spec.size)
     let height = std.f32.max(h, 24.0)
@@ -130,17 +130,17 @@ priv fn choice<Msg>(mut v: ui.View<Msg>, key: str, label: str, checked: bool, t:
 }
 
 /// Controlled switch. The model owns checked state, the view owns thumb velocity.
-pub fn switch<Msg>(mut v: ui.View<Msg>, key: str, label: str, checked: bool, t: hero.theme.Theme, spec: Choice, move change: Msg) {
+pub fn switch<Msg>(mut v: ui.View<Msg>, key: str, label: str, checked: bool, t: poraui.theme.Theme, spec: Choice, move change: Msg) {
     choice(mut v, key, label, checked, t, spec, .Switch, move change) { mut _v => () }
 }
 
 /// Controlled checkbox with a separately announced mixed state.
-pub fn checkbox<Msg>(mut v: ui.View<Msg>, key: str, label: str, checked: bool, t: hero.theme.Theme, spec: Choice, move change: Msg) {
+pub fn checkbox<Msg>(mut v: ui.View<Msg>, key: str, label: str, checked: bool, t: poraui.theme.Theme, spec: Choice, move change: Msg) {
     choice(mut v, key, label, checked, t, spec, .Checkbox, move change) { mut _v => () }
 }
 
 /// A single-selection group with wrapping arrow navigation and a controlled active index.
-pub fn radio_group<Msg: std.Storable>(mut v: ui.View<Msg>, key: str, items: [Item], selected: u64, t: hero.theme.Theme, spec: Choice, send: (Navigation) -> Msg) {
+pub fn radio_group<Msg: std.Storable>(mut v: ui.View<Msg>, key: str, items: [Item], selected: u64, t: poraui.theme.Theme, spec: Choice, send: (Navigation) -> Msg) {
     let (w, _) = choice_size(.Radio, spec.size)
     let indent_pad = if v.rtl() { ui.Insets { right: w + 12.0 } } else { ui.Insets { left: w + 12.0 } }
     v.col(key, ui.Box { gap: 12.0 }) { mut v =>
@@ -164,7 +164,7 @@ pub fn radio_group<Msg: std.Storable>(mut v: ui.View<Msg>, key: str, items: [Ite
 }
 
 /// Multi-select checkboxes using stable-key membership, including disabled options.
-pub fn checkbox_group<Msg>(mut v: ui.View<Msg>, key: str, items: [Item], selected: hero.core.SelectedKeys, t: hero.theme.Theme, spec: Choice, send: (u64) -> Msg) {
+pub fn checkbox_group<Msg>(mut v: ui.View<Msg>, key: str, items: [Item], selected: poraui.core.SelectedKeys, t: poraui.theme.Theme, spec: Choice, send: (u64) -> Msg) {
     let (w, _) = choice_size(.Checkbox, spec.size)
     let indent_pad = if v.rtl() { ui.Insets { right: w + 12.0 } } else { ui.Insets { left: w + 12.0 } }
     v.col(key, ui.Box { gap: 12.0 }) { mut v =>
@@ -193,13 +193,13 @@ pub struct SwitchGroup {
     /// Optional validation error message. Non-empty forces invalid state across the group.
     pub error: str = ""
     /// Axis for child switches, default Vertical.
-    pub orientation: hero.core.Orientation = .Vertical
+    pub orientation: poraui.core.Orientation = .Vertical
     /// Shared switch presentation (color, size, disabled, invalid, preview, compact).
     pub choice: Choice = Choice {}
 }
 
-/// Controlled group of switches keyed by stable item IDs, matching HeroUI 3.2.9 SwitchGroup.
-pub fn switch_group<Msg>(mut v: ui.View<Msg>, key: str, items: [Item], selected: hero.core.SelectedKeys, t: hero.theme.Theme, spec: SwitchGroup, send: (u64) -> Msg) {
+/// Controlled group of switches keyed by stable item IDs, matching PoraUI SwitchGroup.
+pub fn switch_group<Msg>(mut v: ui.View<Msg>, key: str, items: [Item], selected: poraui.core.SelectedKeys, t: poraui.theme.Theme, spec: SwitchGroup, send: (u64) -> Msg) {
     let (w, _) = choice_size(.Switch, spec.choice.size)
     let invalid = spec.choice.invalid || !spec.error.is_empty()
     let has_header = !spec.label.is_empty() || !spec.description.is_empty()

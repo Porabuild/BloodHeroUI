@@ -3,7 +3,7 @@
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-UPSTREAM = "https://github.com/Porabuild/BloodHeroUI.git"
+UPSTREAM = "https://github.com/Porabuild/PoraUI.git"
 EXAMPLES = {
     "hello": ("on", 460, 340),
     "form": ("filled", 580, 760),
@@ -30,7 +30,7 @@ impl ui.App<Msg> for Model {
 
 /// Check hit testing and semantics without a filesystem or a native window.
 pub fn main() -> u8 {
-    let h = hero.scene.Harness.open<Model, Msg>(Model {}, 240.0, 100.0, false)
+    let h = poraui.scene.Harness.open<Model, Msg>(Model {}, 240.0, 100.0, false)
     h.redraw()
     if !h.speak("tap").contains("Activate") { return 1 }
     if !h.click("tap") || !h.model.clicked { return 2 }
@@ -70,16 +70,16 @@ def installations(tag):
         )
 
     ui = 'Dep { name: "ui", source: .Blood, allow_ffi: true, allow_callbacks: ["blood_ui_live_relayout_cb"] }'
-    core = git("hero.core", "packages/core")
-    theme = git("hero.theme", "packages/theme")
-    scene = git("hero.scene", "packages/scene")
+    core = git("poraui.core", "packages/core")
+    theme = git("poraui.theme", "packages/theme")
+    scene = git("poraui.scene", "packages/scene")
     capture = git(
-        "hero.capture",
+        "poraui.capture",
         "packages/headless",
         ", allow_ffi: true, caps: [.Env, .Fs, .Process, .Stdio]",
     )
     terminal_caps = ", caps: [.Clock, .Fs, .Net, .Process, .Random, .Scheduler]"
-    terminal = git("hero.terminal", "adapters/terminal", terminal_caps)
+    terminal = git("poraui.terminal", "adapters/terminal", terminal_caps)
     native = (
         'Dep { name: "ui.terminal", source: .Blood, allow_ffi: true'
         + terminal_caps
@@ -97,7 +97,7 @@ def installations(tag):
             "manifest": manifest("civil", [core], pure=True),
             "program": program(
                 "civil",
-                'hero.core.DateValue.parse("2000-02-29").is_some() && hero.core.DateValue.parse("1900-02-29").is_none()',
+                'poraui.core.DateValue.parse("2000-02-29").is_some() && poraui.core.DateValue.parse("1900-02-29").is_none()',
             ),
         },
         "colors": {
@@ -105,7 +105,7 @@ def installations(tag):
             "manifest": manifest("colors", [core, theme], pure=True),
             "program": program(
                 "colors",
-                "hero.theme.Theme.dark().is_dark() && !hero.theme.Theme.light().is_dark()",
+                "poraui.theme.Theme.dark().is_dark() && !poraui.theme.Theme.light().is_dark()",
             ),
         },
         "controls": {
@@ -120,7 +120,7 @@ def installations(tag):
             ),
             "program": program(
                 "shellcolors",
-                "hero.terminal.palette(hero.theme.Theme.dark()).bg != hero.terminal.palette(hero.theme.Theme.light()).bg",
+                "poraui.terminal.palette(poraui.theme.Theme.dark()).bg != poraui.terminal.palette(poraui.theme.Theme.light()).bg",
             ),
         },
     }
@@ -142,7 +142,7 @@ def installation_guide(cases):
     sections = [
         """# Standalone packages
 
-Use one example per directory outside the library workspace. Save its manifest as `package.blood` and its implementation as `main.blood`. Install Blood 0.0.25, keep `BLOOD_DB` outside the directory, run `blood pkg lock` and commit the resulting `package.lock`. Then run `blood load .`, `blood check`, `blood lint` and `blood run`. For Linux host setup see [platforms](https://github.com/Porabuild/BloodHeroUI/blob/main/docs/platforms.md).
+Use one example per directory outside the library workspace. Save its manifest as `package.blood` and its implementation as `main.blood`. Install Blood 0.0.25, keep `BLOOD_DB` outside the directory, run `blood pkg lock` and commit the resulting `package.lock`. Then run `blood load .`, `blood check`, `blood lint` and `blood run`. For Linux host setup see [platforms](https://github.com/Porabuild/PoraUI/blob/main/docs/platforms.md).
 
 The core and theme manifests have no OS capabilities or FFI. The hostless scene harness needs the official UI library and its relayout callback, with an empty OS capability set. The optional CLI uses a host window, reads arguments and scripts, writes images and runs FFmpeg for videos. Its Git dependency must declare the delegated window and system effects. Adding those flags to ordinary controls is unnecessary.
 
@@ -156,7 +156,7 @@ The terminal demonstration only resolves colors. Its optional runtime has PTY an
         if name in EXAMPLES:
             scene = EXAMPLES[name][0]
             parts.append(
-                f"Save [the program](https://porabuild.com/bloodheroui/agent-files/{name}.blood) as `main.blood`. "
+                f"Save [the program](https://porabuild.com/poraui/blood/agent-files/{name}.blood) as `main.blood`. "
                 f"Run `blood run {name}.main -- --scene {scene} --theme light --accent blood-red --snap {name}.png`."
             )
         else:

@@ -3,7 +3,7 @@
 
 Without --split a target runs everything it can. CI passes --split to drop work that
 another job already does: source checks run once in the wasm job, sample links and
-consumer installs have their own jobs, and the browser job compares with HeroUI.
+consumer installs have their own jobs, and the browser job compares with PoraUI.
 """
 
 import argparse
@@ -155,7 +155,7 @@ def main():
         ("arm64", "aarch64") if triple.startswith("aarch64") else ("x86_64", "amd64")
     ):
         raise RuntimeError("Refusing to publish an artifact for a different CPU")
-    binary = release / f"blood-heroui-gallery-{VERSION}-{triple}"
+    binary = release / f"poraui-blood-gallery-{VERSION}-{triple}"
     ext = ".exe" if os.name == "nt" else ""
     icons = base / ("icons" + ext)
     if args.target == "macos":
@@ -238,7 +238,7 @@ def main():
         "--out-dir",
         proof / "retina",
         "--scene",
-        "tile:heroicon",
+        "tile:poraicon",
         "--scale",
         "2",
     )
@@ -291,7 +291,7 @@ def main():
             "--manifest-path",
             ROOT / "scripts/linux/accessibility/Cargo.toml",
             "--target-dir",
-            os.environ["BLOODHERO_ACCESSKIT_TARGET"],
+            os.environ["PORAUI_ACCESSKIT_TARGET"],
         )
         run("cargo", "test", *cargo, "--", "--test-threads=3")
         # The sources have no CPU-specific code, and notices cover both CPUs.

@@ -1,5 +1,5 @@
 /// Scale, curve and label math for charts. Everything here is pure and allocation-free when warm.
-namespace hero.core
+namespace poraui.core
 
 /// How chart axes, tooltips and summaries spell a value.
 @derive(Copy, Eq, Hash, Show, std.Name)

@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Exhaustive 82-component + child-item Hover, Pressed, Disabled, Focus-Ring & 60 FPS Animation Trajectory Audit.
-// Drives the real compiled BloodHeroUI Wasm surface at 60 FPS (16.6667 ms/frame) across every component and
+// Drives the real compiled PoraUI Wasm surface at 60 FPS (16.6667 ms/frame) across every component and
 // every opened overlay/menu/picker child item, measuring exact hover/press paint deltas, child containment,
 // disabled silence, zero mouse focus-ring leaks, and animation duration / midpoint / overshoot / settle curves.
 import assert from "node:assert/strict";
@@ -8,7 +8,7 @@ import { readFile, writeFile } from "node:fs/promises";
 import { resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 
-const wasmDir = resolve(process.argv[2] ?? "/tmp/bloodheroui-v016/wasm32-web");
+const wasmDir = resolve(process.argv[2] ?? "/tmp/poraui-blood-v016/wasm32-web");
 const reportPath = process.argv[3] ? resolve(process.argv[3]) : null;
 const accent = process.argv[4] ?? "blood-red";
 
@@ -123,7 +123,7 @@ const HOVER_OPTIONAL_SCENES = new Set([
   "focused:errormessage",
   "focused:fieldset",
   "focused:fielderror",
-  "focused:heroicon",
+  "focused:poraicon",
   "focused:kbd",
   "focused:label",
   "focused:progressbar",
@@ -352,7 +352,7 @@ try {
   }
 
   // 2. Axis 8: Dedicated 60 FPS Animation Trajectory, Duration & Position Parity Suite
-  // Verifies duration bounds (matching HeroUI v3 CSS / motion SWIFT 200/150ms, SNAP 250/200ms, GLIDE 280/230ms),
+  // Verifies duration bounds (matching PoraUI CSS / motion SWIFT 200/150ms, SNAP 250/200ms, GLIDE 280/230ms),
   // smooth intermediate frame progression (>=3 moving frames, zero 1-frame teleports), and finite settle.
   const chartPlot = cs => cs.reduce((a, c) => (c.rect[2] * c.rect[3] > (a?.rect[2] * a?.rect[3] || 0) ? c : a), null);
   const chartLegend = cs => cs.find(c => c.role === ROLE.switch && !["Points", "Stacked"].includes(c.name));

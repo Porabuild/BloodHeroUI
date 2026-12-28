@@ -1,4 +1,4 @@
-namespace hero
+namespace poraui
 
 @derive(Copy, Eq, Show)
 priv enum ChartCase { Line, Area, StackedArea, Bars, StackedBars, Pie, Donut, Radar, Radial, Spark }
@@ -27,18 +27,18 @@ priv struct ChartTest {
 
 impl ui.App<ChartEvent> for ChartTest {
     fn draw(s: ChartTest, mut v: ui.View<ChartEvent>) {
-        let t = hero.theme.Theme.light()
+        let t = poraui.theme.Theme.light()
         let dir = ui.Style { direction: if s.rtl { .RightToLeft } else { .LeftToRight } }
         v.col("root", ui.Box { style: v.style(dir) }) { mut v =>
             if !s.mounted { return }
             if s.head > 0.0 { v.rect("head", ui.Box { h: .Fixed(s.head) }) }
             if !s.words.is_empty() {
-                hero.text(mut v, "words", s.words, t, Text { size: 18.0 })
+                poraui.text(mut v, "words", s.words, t, Text { size: 18.0 })
                 v.row("line", ui.Box { gap: 8.0, pad: ui.Insets.all(6.0) }) { mut v =>
                     v.rect("mark", ui.Box { w: .Fixed(20.0), h: .Fixed(12.0) })
                     v.col("nest", ui.Box { gap: 4.0 }) { mut v =>
-                        hero.text(mut v, "a", s.words, t, Text { size: 13.0 })
-                        hero.text(mut v, "b", "Short", t, Text { size: 13.0 })
+                        poraui.text(mut v, "a", s.words, t, Text { size: 13.0 })
+                        poraui.text(mut v, "b", "Short", t, Text { size: 13.0 })
                     }
                 }
             }
@@ -70,28 +70,28 @@ priv fn sales() -> Vec<ChartSeries> {
         ChartSeries { label: "Partner", values: [300.0, 420.0, 380.0, 610.0, 540.0, 720.0] }]
 }
 
-priv fn chart_test(kind: ChartCase) -> hero.scene.Harness<ChartTest, ChartEvent> { chart_window_test(kind, 720.0) }
+priv fn chart_test(kind: ChartCase) -> poraui.scene.Harness<ChartTest, ChartEvent> { chart_window_test(kind, 720.0) }
 
-priv fn chart_window_test(kind: ChartCase, width: f32) -> hero.scene.Harness<ChartTest, ChartEvent> {
+priv fn chart_window_test(kind: ChartCase, width: f32) -> poraui.scene.Harness<ChartTest, ChartEvent> {
     let model = ChartTest { kind, data: ChartData.new(months(), sales(), .Compact) }
-    let h = hero.scene.Harness.open<ChartTest, ChartEvent>(move model, width, 480.0, false)
+    let h = poraui.scene.Harness.open<ChartTest, ChartEvent>(move model, width, 480.0, false)
     h.redraw()
     move h
 }
 
-priv fn landed(kind: ChartCase) -> hero.scene.Harness<ChartTest, ChartEvent> {
+priv fn landed(kind: ChartCase) -> poraui.scene.Harness<ChartTest, ChartEvent> {
     let h = chart_test(kind)
     assert h.settle(480)
     move h
 }
 
-priv fn dropped(h: hero.scene.Harness<ChartTest, ChartEvent>) -> u64 {
+priv fn dropped(h: poraui.scene.Harness<ChartTest, ChartEvent>) -> u64 {
     let n: u64 = 0
     for rec in h.scene.slab.shown.lives { n += rec.dropped.to_u64() }
     n
 }
 
-priv fn plot_rect(h: hero.scene.Harness<ChartTest, ChartEvent>) -> ui.Rect {
+priv fn plot_rect(h: poraui.scene.Harness<ChartTest, ChartEvent>) -> ui.Rect {
     let .Some(box) = h.find("root/chart/plot/action") else { return ui.Rect.zero() }
     box
 }
@@ -102,7 +102,7 @@ test "chart input reads out each point, follows arrow keys and leaves with the p
         let path = "root/chart/plot/action"
         assert h.speak(path).contains("6 points, Jan to Jun")
         h.key(.Tab)
-        while h.scene.focused() != hero.scene.id(path) { h.key(.Tab) }
+        while h.scene.focused() != poraui.scene.id(path) { h.key(.Tab) }
         h.key(.Right)
         h.redraw()
         assert h.model.state.active == .Some(0)
@@ -152,7 +152,7 @@ test "right-to-left charts mirror the pointer and the arrow keys" {
         h.input(.Up { x: box.x + box.w - 60.0, y: box.y + 40.0 })
         h.redraw()
         assert h.model.state.active == .Some(0)
-        assert h.scene.focused() == hero.scene.id("root/chart/plot/action")
+        assert h.scene.focused() == poraui.scene.id("root/chart/plot/action")
         h.key(.Left)
         h.redraw()
         assert h.model.state.active == .Some(1)
@@ -245,7 +245,7 @@ test "ring keys skip hidden and empty slices" {
     h.redraw()
     assert h.settle(480)
     let path = "root/chart/plot/action"
-    while h.scene.focused() != hero.scene.id(path) { h.key(.Tab) }
+    while h.scene.focused() != poraui.scene.id(path) { h.key(.Tab) }
     h.key(.Right)
     h.redraw()
     assert h.model.state.active == .Some(0)
@@ -349,7 +349,7 @@ test "entrances start empty, move every frame and land. Reduced motion skips the
         // A redraw must not replay it.
         assert !h.scene.wants_frame_now()
         for pref in [ui.MotionPref.Reduced, .Instant] {
-            let still = hero.scene.Harness.open<ChartTest, ChartEvent>(ChartTest { kind, data: ChartData.new(months(), sales(), .Compact) }, 720.0, 480.0, false)
+            let still = poraui.scene.Harness.open<ChartTest, ChartEvent>(ChartTest { kind, data: ChartData.new(months(), sales(), .Compact) }, 720.0, 480.0, false)
             still.scene.prefer(pref)
             still.redraw()
             let _ = still.frame(16666667)
@@ -362,7 +362,7 @@ test "entrances start empty, move every frame and land. Reduced motion skips the
     }
 }
 
-priv fn bar_height(h: hero.scene.Harness<ChartTest, ChartEvent>) -> f32 {
+priv fn bar_height(h: poraui.scene.Harness<ChartTest, ChartEvent>) -> f32 {
     let .Some(box) = h.find("root/chart/plot/marks/bars/#0/bar/#5/fill") else { return 0.0 }
     box.h
 }
@@ -394,12 +394,12 @@ test "bars grow from the baseline without a jump, and a reversed toggle keeps it
 }
 
 @budget(max_heap_allocs: 0)
-priv fn paint_chart(mut h: hero.scene.Harness<ChartTest, ChartEvent>, delta: u64) {
+priv fn paint_chart(mut h: poraui.scene.Harness<ChartTest, ChartEvent>, delta: u64) {
     h.scene.invalidate()
     let _ = h.frame(delta)
 }
 
-priv fn exercise(mut h: hero.scene.Harness<ChartTest, ChartEvent>, delta: u64) {
+priv fn exercise(mut h: poraui.scene.Harness<ChartTest, ChartEvent>, delta: u64) {
     // Warm every layout the measured frames use: rest, crosshair, legend fold and morph.
     for round in 0..3 {
         for i in 0..6 {
@@ -496,7 +496,7 @@ test "charts shrink to a narrow window, stretch when asked and keep an aspect ra
     for kind in ALL_CHARTS {
         for (width, stretch) in [(200.0f32, false), (200.0, true), (900.0, false), (900.0, true)] {
             let model = ChartTest { kind, data: ChartData.new(months(), sales(), .Compact), spec: Chart { stretch }, spark: Sparkline { stretch } }
-            let h = hero.scene.Harness.open<ChartTest, ChartEvent>(move model, width, 480.0, false)
+            let h = poraui.scene.Harness.open<ChartTest, ChartEvent>(move model, width, 480.0, false)
             h.redraw()
             assert h.settle(480)
             let .Some(box) = h.find("root/chart") else { assert false; return }
@@ -586,13 +586,13 @@ test "a hundred thousand points redraw without allocating or rescanning per stro
     }
     // The single tall point survives thinning.
     let d = ChartData.new(["$i" for i in 0..count], [ChartSeries { label: "A", values: [if i == 77777 { 900.0 } else { 1.0 } for i in 0..count] }], .Compact)
-    let path = plot_path(Plot { w: 600.0, h: 200.0, iw: 560.0, ih: 180.0, count, ground: hero.theme.Theme.light().surface }, d, 0)
+    let path = plot_path(Plot { w: 600.0, h: 200.0, iw: 560.0, ih: 180.0, count, ground: poraui.theme.Theme.light().surface }, d, 0)
     let kept = false
     for k in 0..path.len { if path_point(path, k) == 77777 { kept = true } }
     assert kept && path.len == 560
 }
 
-priv fn bar_at(h: hero.scene.Harness<ChartTest, ChartEvent>, series: u64, index: u64) -> ui.Rect {
+priv fn bar_at(h: poraui.scene.Harness<ChartTest, ChartEvent>, series: u64, index: u64) -> ui.Rect {
     h.find("root/chart/plot/marks/bars/#$series/bar/#$index/fill") ?? ui.Rect.zero()
 }
 
@@ -636,7 +636,7 @@ test "sideways bars grow along the reading direction, keep zero and answer the p
             }
             h.model.state.apply(.Inspect { index: 1 })
             h.redraw()
-            while h.scene.focused() != hero.scene.id("root/chart/plot/action") { h.key(.Tab) }
+            while h.scene.focused() != poraui.scene.id("root/chart/plot/action") { h.key(.Tab) }
             h.key(.Down)
             h.redraw()
             assert h.model.state.active == .Some(2)
@@ -726,7 +726,7 @@ test "notes and shares reach the tooltip and the readout, and new data drops old
     assert h.speak("root/chart/plot/action").contains("B: 3, 75%. Largest")
 }
 
-priv fn year(kind: ChartCase, rtl: bool) -> hero.scene.Harness<ChartTest, ChartEvent> {
+priv fn year(kind: ChartCase, rtl: bool) -> poraui.scene.Harness<ChartTest, ChartEvent> {
     let h = chart_test(kind)
     h.model.rtl = rtl
     h.model.spec = Chart { zoom: true }
@@ -841,7 +841,7 @@ test "sideways bars zoom, pan and reset along their rows" {
 
 test "zoom keys close in on the crosshair and arrows carry the window along" {
     let h = year(.Line, false)
-    while h.scene.focused() != hero.scene.id("root/chart/plot/action") { h.key(.Tab) }
+    while h.scene.focused() != poraui.scene.id("root/chart/plot/action") { h.key(.Tab) }
     h.model.state.apply(.Inspect { index: 6 })
     h.redraw()
     for ch in [43u32, 61] {
@@ -915,10 +915,10 @@ test "the range bar and sideways scrolling pan, and an upright wheel is left for
         assert h.model.state.window(12) == (8, 12)
     }
     // Down the rows of sideways bars, the pointer's height is what counts.
-    let rows = Plot { w: 100.0, h: 80.0, iw: 100.0, ih: 60.0, top: 10.0, count: 12, zoomed: true, from: 4.0, span: 6.0, flip: true, rtl: true, bands: true, ground: hero.theme.Theme.light().surface }
+    let rows = Plot { w: 100.0, h: 80.0, iw: 100.0, ih: 60.0, top: 10.0, count: 12, zoomed: true, from: 4.0, span: 6.0, flip: true, rtl: true, bands: true, ground: poraui.theme.Theme.light().surface }
     assert plot_position(rows, 90.0, 40.0) == 7.0 && plot_position(rows, 5.0, -20.0) == 4.0 && plot_index(rows, 0.0, 69.0) == 9
     // Only a held modifier turns an upright wheel into a zoom around the pointer.
-    let g = Plot { w: 100.0, h: 50.0, iw: 100.0, ih: 40.0, count: 10, span: 10.0, bands: true, ground: hero.theme.Theme.light().surface }
+    let g = Plot { w: 100.0, h: 50.0, iw: 100.0, ih: 40.0, count: 10, span: 10.0, bands: true, ground: poraui.theme.Theme.light().surface }
     assert wheel_zoom(g, ChartState {}, 10, 0.5, 0.0, -40.0, ui.Mods {}).is_none()
     let .Some(.Zoom { from, to, glide }) = wheel_zoom(g, ChartState {}, 10, 0.5, 0.0, -40.0, ui.Mods { ctrl: true }) else { assert false; return }
     assert from > 0.0 && (from + to - 10.0).abs() < 0.01 && !glide
@@ -948,7 +948,7 @@ test "a stale or broken window never hides the data" {
 }
 
 // Same work either way. Only the measured round runs under the zero budget.
-priv fn zoom_frame(mut h: hero.scene.Harness<ChartTest, ChartEvent>, delta: u64, round: u64) {
+priv fn zoom_frame(mut h: poraui.scene.Harness<ChartTest, ChartEvent>, delta: u64, round: u64) {
     if round == 2 { paint_chart(mut h, delta) }
     else {
         h.scene.invalidate()
@@ -991,7 +991,7 @@ test "sideways, mixed, labelled and zoomed charts redraw without touching the he
 }
 
 // Visible text boxes under the plot whose names match, at rest.
-priv fn labels_clear(h: hero.scene.Harness<ChartTest, ChartEvent>, count: u64) -> str {
+priv fn labels_clear(h: poraui.scene.Harness<ChartTest, ChartEvent>, count: u64) -> str {
     let boxes: Vec<ui.Rect> = []
     for group in ["category", "tick", "values/#0/value", "values/#1/value", "values/value"] {
         for i in 0..2 * count + 8 { if h.find("root/chart/plot/marks/$group/#$i/text") is .Some(r) { if r.w > 0.0 { boxes.push(r) } } }

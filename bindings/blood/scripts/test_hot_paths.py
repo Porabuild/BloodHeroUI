@@ -142,7 +142,7 @@ def plan(*argv, ref="branch"):
         patch.object(verify.platform, "machine", return_value=cpu),
         patch.object(Path, "mkdir"),
         patch.dict(
-            "os.environ", BLOODHERO_ACCESSKIT_TARGET="target", GITHUB_REF_TYPE=ref
+            "os.environ", PORAUI_ACCESSKIT_TARGET="target", GITHUB_REF_TYPE=ref
         ),
         patch.object(sys, "argv", ["verify.py", *argv, "--out", str(out)]),
     ):
@@ -275,7 +275,7 @@ class Regressions(unittest.TestCase):
 
     def test_static_icons_and_frame_budgets(self):
         icon = functions(code((COMPONENTS / "display/icon.blood").read_text()))[
-            "hero_icon"
+            "pora_icon"
         ]
         self.assertIn("v.canvas_static(", icon)
         for file in (
@@ -297,10 +297,10 @@ class Regressions(unittest.TestCase):
         for package in ("components", "scene"):
             manifest = (ROOT / "packages" / package / "package.blood").read_text()
             self.assertRegex(manifest, r"caps:\s*\[\s*\]")
-            self.assertNotIn("hero.capture", manifest)
+            self.assertNotIn("poraui.capture", manifest)
         recorder = (ROOT / "packages/headless/package.blood").read_text()
         self.assertIn("caps: [.Env, .Fs, .Process, .Stdio]", recorder)
-        self.assertIn('Dep { name: "hero.scene" }', recorder)
+        self.assertIn('Dep { name: "poraui.scene" }', recorder)
 
     def test_release_gates(self):
         steps = (ROOT / "scripts/ci/verify.py").read_text()
@@ -361,7 +361,7 @@ class Regressions(unittest.TestCase):
         native = [row["target"] for row in jobs["verify"]["strategy"]["matrix"]["include"]]
         targets = [*native, "wasm"]
         self.assertEqual(sorted(targets), ["linux", "linux-arm", "macos", "wasm", "windows"])
-        # The browser job compares with HeroUI. The samples job links the programs, and
+        # The browser job compares with PoraUI. The samples job links the programs, and
         # its consumer install builds and renders the same four example applications.
         browser = {"node browser/compare_live.mjs web", "node browser/compare_live.mjs --must-fail"}
         apps = ("hello", "form", "theme_switch", "workspace")

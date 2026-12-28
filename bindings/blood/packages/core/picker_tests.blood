@@ -1,4 +1,4 @@
-namespace hero.core
+namespace poraui.core
 
 test "picker channels round trip all sRGB bytes and opacity" (seed: u64) {
     let t = std.tape.fresh(seed)

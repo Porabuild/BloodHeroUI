@@ -1,5 +1,5 @@
 /// Word-sized trend without axes or input.
-namespace hero
+namespace poraui
 
 /// Sparkline options.
 @derive(Copy)
@@ -11,9 +11,9 @@ pub struct Sparkline {
     /// Height in points, default 32.
     pub height: f32 = 32.0
     /// Path between points, default Smooth.
-    pub curve: hero.core.ChartCurve = .Smooth
+    pub curve: poraui.core.ChartCurve = .Smooth
     /// Semantic color. None by default, which follows the theme's first chart color.
-    pub color: Option<hero.core.Color> = .None
+    pub color: Option<poraui.core.Color> = .None
     /// Wash the area under the line, on by default.
     pub fill: bool = true
     /// Mark the latest value, on by default.
@@ -21,12 +21,12 @@ pub struct Sparkline {
     /// Draw in once and glide between data updates, on by default. Reduced motion skips both.
     pub animate: bool = true
     /// Color behind the sparkline, used for the endpoint's ring. Defaults to the theme's surface.
-    pub ground: Option<hero.core.RgbaColor> = .None
+    pub ground: Option<poraui.core.RgbaColor> = .None
 }
 
 /// The first series as a read-only trend scaled to its own range. Assistive technology hears the
 /// label and a summary, so pair it with the number it explains.
-pub fn sparkline<Msg>(mut v: ui.View<Msg>, key: str, label: str, data: ChartData, t: hero.theme.Theme, spec: Sparkline) {
+pub fn sparkline<Msg>(mut v: ui.View<Msg>, key: str, label: str, data: ChartData, t: poraui.theme.Theme, spec: Sparkline) {
     let w = chart_width(mut v, spec.width, spec.stretch, 120.0, 16.0)
     let h = sane(spec.height, 32.0, 8.0)
     let rtl = v.rtl()
@@ -72,7 +72,7 @@ priv fn sparkline_range(data: ChartData) -> Option<(f64, f64)> {
     if lo == hi { .Some((lo - 1.0, hi + 1.0)) } else { .Some((lo, hi)) }
 }
 
-priv fn paint_endpoint<Msg>(mut v: ui.View<Msg>, data: ChartData, g: Plot, c: hero.core.RgbaColor, reveal: f32) {
+priv fn paint_endpoint<Msg>(mut v: ui.View<Msg>, data: ChartData, g: Plot, c: poraui.core.RgbaColor, reveal: f32) {
     let i = data.len()
     while i > 0 && !data.columns[0].now[i - 1].is_finite() { i -= 1 }
     if i == 0 || reveal < 0.98 { return }

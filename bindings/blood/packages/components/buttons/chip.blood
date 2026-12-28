@@ -1,5 +1,5 @@
 /// Inline tags and status lozenges.
-namespace hero
+namespace poraui
 
 /// Background treatment for a compact status label.
 @derive(Copy, Eq, Show, std.Name)
@@ -9,19 +9,19 @@ pub enum ChipVariant { Primary, Secondary, Tertiary, Soft }
 @derive(Copy)
 pub struct Chip {
     /// Semantic intent, default Default.
-    pub color: hero.core.Color = .Default
+    pub color: poraui.core.Color = .Default
     /// Background, default Soft.
     pub variant: ChipVariant = .Soft
     /// Height and type size, default Md.
-    pub size: hero.core.Size = .Md
+    pub size: poraui.core.Size = .Md
     /// Optional leading glyph, absent by default.
-    pub icon: Option<hero.theme.IconName> = .None
+    pub icon: Option<poraui.theme.IconName> = .None
     /// Mark disabled, off by default.
     pub disabled: bool = false
 }
 
 /// Emit a compact status or category label.
-pub fn chip<Msg>(mut v: ui.View<Msg>, key: str, label: str, t: hero.theme.Theme, spec: Chip) {
+pub fn chip<Msg>(mut v: ui.View<Msg>, key: str, label: str, t: poraui.theme.Theme, spec: Chip) {
     let role = t.role(spec.color)
     let soft = t.soft_foreground(spec.color)
     let (bg, fg) = match spec.variant {
@@ -35,14 +35,14 @@ pub fn chip<Msg>(mut v: ui.View<Msg>, key: str, label: str, t: hero.theme.Theme,
     let st = ui.Style { opacity: opacity(t, spec.disabled), ..rounded(for_blend(bg, t.surface)) }
     let text_style = v.style(ui.Style { text_align: .Some(.Center), ..cap_label_style(fg, font_size, ui.FACE_MEDIUM) })
     v.row(key, ui.Box { w: .Hug, h: .Fixed(height), align: .Center, justify: .Center, gap: 2.0, pad: ui.Insets.xy(pad_x, 0.0), style: v.style(st) }) { mut v =>
-        if spec.icon is .Some(icon) { hero_icon(mut v, "icon", icon, icon_side, fg, "") }
+        if spec.icon is .Some(icon) { pora_icon(mut v, "icon", icon, icon_side, fg, "") }
         v.text("label", label, text_style)
     }
     v.describe(disabled_flag(spec.disabled), label)
 }
 
 /// A count or status dot attached to the top trailing corner of a child.
-pub fn badge<Msg>(mut v: ui.View<Msg>, key: str, value: str, t: hero.theme.Theme, color: hero.core.Color, body: (mut ui.View<Msg>) -> ()) {
+pub fn badge<Msg>(mut v: ui.View<Msg>, key: str, value: str, t: poraui.theme.Theme, color: poraui.core.Color, body: (mut ui.View<Msg>) -> ()) {
     let role = t.role(color)
     let dot = value.is_empty()
     let height: f32 = if dot { 10.0 } else { 20.0 }

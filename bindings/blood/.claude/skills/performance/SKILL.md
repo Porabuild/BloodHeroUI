@@ -1,6 +1,6 @@
 ---
 name: performance
-description: Measure BloodHeroUI component frame time, heap traffic, retained layout, motion and release regressions.
+description: Measure PoraUI component frame time, heap traffic, retained layout, motion and release regressions.
 ---
 
 # Performance measurements
@@ -29,7 +29,7 @@ Use `python3 scripts/record_parity_videos.py --bin ./gallery-app --out artifacts
 
 Build stock and release applications from one checkout. Use separate output paths outside the source tree. The optimized Linux and Windows builds verify the compiler’s IR manifest and use a temporary copy of the native code. Run the following commands with the platform environment in [platform setup](../../../docs/platforms.md).
 
-On Linux, install Cargo with Rust 1.89+, `wayland-scanner` and `wayland-protocols` for the release host. Report whether `BLOODHERO_ACCESSKIT_TARGET` contained compiled dependencies before timing. A first build compiles a static AT-SPI bridge. The headless benchmark does not open D-Bus connections. Test the live host separately with `scripts/linux/accessibility_smoke.py`.
+On Linux, install Cargo with Rust 1.89+, `wayland-scanner` and `wayland-protocols` for the release host. Report whether `PORAUI_ACCESSKIT_TARGET` contained compiled dependencies before timing. A first build compiles a static AT-SPI bridge. The headless benchmark does not open D-Bus connections. Test the live host separately with `scripts/linux/accessibility_smoke.py`.
 
 ```sh
 python3 scripts/build_release.py gallery.main --stock ../stock-gallery -o ../gallery-app

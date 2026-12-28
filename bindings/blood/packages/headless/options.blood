@@ -1,5 +1,5 @@
 /// Desktop capture and replay settings.
-namespace hero.capture
+namespace poraui.capture
 
 /// Logical viewport in points before backing-scale multiplication.
 @derive(Copy, Eq)
@@ -21,7 +21,7 @@ pub struct Options {
     /// Dark appearance. Default false.
     pub dark: bool = false
     /// Requested theme preset. Native apps start on the reference blue unless explicitly overridden.
-    pub accent: hero.theme.Preset = .Default
+    pub accent: poraui.theme.Preset = .Default
     /// Override the default logical size. Absent by default.
     pub size: Option<Size> = .None
     /// Backing scale, default 1.
@@ -153,7 +153,7 @@ pub fn Options.parse(args: [str], default_scene: str) -> Options fails { Error }
         match flag {
             "--scene" => o.scene = value.clone()
             "--accent" => {
-                let .Some(skin) = hero.theme.Preset.parse(value) else { fail Error { message: "Unknown accent preset: $value" } }
+                let .Some(skin) = poraui.theme.Preset.parse(value) else { fail Error { message: "Unknown accent preset: $value" } }
                 o.accent = skin
             }
             "--theme" => {

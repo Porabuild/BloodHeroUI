@@ -1,5 +1,5 @@
 /// A single event path for native windows, repeatable offscreen replay and inspection.
-namespace hero.capture
+namespace poraui.capture
 
 @derive(Copy, std.Json)
 priv struct RingRect {
@@ -155,7 +155,7 @@ priv fn launch<A: ui.App<Msg>, Msg: std.Clone + std.Storable>(
     let scene = ui.Scene.open<Msg>(512, w, h)
     defer scene.close()
     scene.prefer(o.motion)
-    if !(o.motion is .Instant) { hero.scene.reserve_motion(mut scene) }
+    if !(o.motion is .Instant) { poraui.scene.reserve_motion(mut scene) }
     if !o.offscreen() {
         if appearance(model).is_some() { interactive(mut sh, mut scene, mut model, appearance) }
         else { sh.run_app(mut scene, mut model, 1000) }
@@ -163,7 +163,7 @@ priv fn launch<A: ui.App<Msg>, Msg: std.Clone + std.Storable>(
     }
     if !o.out.is_empty() { std.sys.Fs.make_dir_all(o.out)? }
     if !o.video.is_empty() && o.out.is_empty() {
-        let folder = std.path.join(std.sys.temp_dir(), "bloodheroui-${std.perf.now_ns()}")
+        let folder = std.path.join(std.sys.temp_dir(), "poraui-blood-${std.perf.now_ns()}")
         std.sys.Fs.create_dir_mode(folder, 448u32)?
         defer { let _ = try std.sys.Fs.remove_tree(folder) }
         frames(mut sh, mut scene, mut model, o, size, folder, appearance)?

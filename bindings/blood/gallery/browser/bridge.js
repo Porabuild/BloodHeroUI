@@ -11,7 +11,7 @@ const search = new URLSearchParams(location.search)
 const embedded = search.get("embed") === "1"
 const motion = matchMedia("(prefers-reduced-motion: reduce)")
 const standalone = window.parent === window
-const presetIds = ["blood-red","default-blue","emerald","rose","amber","violet","cyan"]
+const presetIds = ["blood-red","default","poracode","emerald","rose","amber","violet","cyan"]
 const skin = new Set(presetIds)
 const valid = value => typeof value === "string" && /^[a-z][a-z0-9-]{0,48}$/.test(value)
 const validExample = value => typeof value === "string" && /^[a-z][a-z0-9-]{0,48}:[a-z0-9][a-z0-9-]{0,48}$/.test(value)
@@ -27,15 +27,16 @@ if (!standalone && /^[a-f0-9]{32}$/.test(channel)) {
   const { port1, port2 } = new MessageChannel()
   target = port1
   port1.onmessage = event => receive(event.data)
-  parent.postMessage({ type: "bloodheroui:connect", channel }, location.origin, [port2])
+  parent.postMessage({ type: "poraui-blood:connect", channel }, location.origin, [port2])
 }
 const send = (type, options = {}) => {
   if (tornDown) return
-  const data = { type: "bloodheroui:" + type, ...options }
+  const data = { type: "poraui-blood:" + type, ...options }
   if (target) target.postMessage(data)
   else if (!standalone) parent.postMessage(data, location.origin)
 }
 const selected = data => {
+  if (data.ambient === "blood" || data.ambient === "flowers") return "ambient:" + data.ambient
   if (validExample(data.example)) return "example:" + data.example
   if (validApp(data.app)) return "app:" + data.app
   for (const [name, prefix] of [["component","focused:"],["tile","tile:"],["state","state:"],["category",""]]) {
@@ -45,7 +46,7 @@ const selected = data => {
 }
 let scene = selected(Object.fromEntries(search))
 let dark = search.get("theme") === "dark"
-let accent = skin.has(search.get("accent")) ? search.get("accent") : "blood-red"
+let accent = skin.has(search.get("accent")) ? search.get("accent") : "default"
 let focusRGB = -1
 let host
 let applying = false
@@ -89,10 +90,11 @@ function size() {
   stage.dataset.mode = view
   nav.hidden = embedded || view === "shell"
   const w = main.clientWidth || 1, h = main.clientHeight || 1
-  const [baseW,baseH] = APP_SIZES[scene] ?? ((view === "focused" || view === "example") ? [726,420] : view === "shell" ? [Math.max(embedded ? 1200 : 1080,w),Math.max(embedded ? 800 : 690,h)] : [624,361])
-  const scale = Math.min(w/baseW,h/baseH)
-  const logicalH = view === "shell" ? Math.max(baseH,h/scale) : baseH
-  const fullShell = view === "shell" && w >= baseW && h >= baseH
+  const fullAmbient = view === "ambient"
+  const [baseW,baseH] = fullAmbient ? [w, h] : (APP_SIZES[scene] ?? ((view === "focused" || view === "example") ? [726,420] : view === "shell" ? [Math.max(embedded ? 1200 : 1080,w),Math.max(embedded ? 800 : 690,h)] : [624,361]))
+  const scale = fullAmbient ? 1 : Math.min(w/baseW,h/baseH)
+  const logicalH = fullAmbient ? h : (view === "shell" ? Math.max(baseH,h/scale) : baseH)
+  const fullShell = fullAmbient || (view === "shell" && w >= baseW && h >= baseH)
   const cssW = fullShell ? w : Math.max(1, Math.round(baseW * scale))
   const cssH = fullShell ? h : Math.max(1, Math.round(logicalH * scale))
   stage.dataset.logicalWidth = String(baseW)
@@ -116,7 +118,7 @@ function showFallback(error) {
   img.src = "../snapshots/" + name + (dark ? "-dark.png" : "-light.png")
   fallback.querySelector("a").href = location.href
   send("unavailable")
-  console.warn("BloodHeroUI surface unavailable", error)
+  console.warn("PoraUI surface unavailable", error)
 }
 function apply(patch) {
   if (!host || broken) return false
@@ -164,29 +166,29 @@ async function runCaptureBatch(d) {
     if (!tornDown && token === batchToken) send("capture-done", { id: batchId })
   } catch (error) {
     if (!tornDown && token === batchToken) {
-      console.warn("BloodHeroUI capture batch failed", error)
+      console.warn("PoraUI capture batch failed", error)
       send("capture-done", { id: batchId })
     }
   }
 }
 function receive(d) {
   if (!d || typeof d !== "object") return
-  if (d.type === "bloodheroui:resize") {
+  if (d.type === "poraui-blood:resize") {
     size()
     return
   }
-  if (d.type === "bloodheroui:capture-batch") {
+  if (d.type === "poraui-blood:capture-batch") {
     if (!(typeof d.id === "number" || typeof d.id === "string") || !Array.isArray(d.scenes)) return
     void runCaptureBatch(d)
     return
   }
   const patch = {}
   switch (d.type) {
-    case "bloodheroui:set-theme":
+    case "poraui-blood:set-theme":
       if (typeof d.dark !== "boolean") return
       patch.dark = d.dark
       break
-    case "bloodheroui:set-theme-doc":
+    case "poraui-blood:set-theme-doc":
       if (skin.has(d.accent)) patch.accent = d.accent
       if (Object.hasOwn(d, "document") || Object.hasOwn(d, "doc")) {
         const input = d.document ?? d.doc
@@ -200,29 +202,29 @@ function receive(d) {
         if (Number.isFinite(d[k])) patch[k] = Math.min(max,Math.max(min,d[k]))
       }
       break
-    case "bloodheroui:set-state":
+    case "poraui-blood:set-state":
       for (const k of ["disabled","pending","invalid"]) if (typeof d[k] === "boolean") patch[k] = d[k]
       break
-    case "bloodheroui:set-accent":
+    case "poraui-blood:set-accent":
       if (!skin.has(d.accent)) return
       patch.accent = d.accent
       break
-    case "bloodheroui:set-cursor-policy":
+    case "poraui-blood:set-cursor-policy":
       if (!["auto", "default", "pointer"].includes(d.cursorPolicy)) return
       patch.cursorPolicy = d.cursorPolicy
       break
-    case "bloodheroui:set-scroll-behavior":
+    case "poraui-blood:set-scroll-behavior":
       if (!["smooth", "instant"].includes(d.scrollBehavior)) return
       patch.scrollBehavior = d.scrollBehavior
       break
-    case "bloodheroui:set-view":
+    case "poraui-blood:set-view":
       patch.scene = selected(d)
       if (d.theme === "dark" || d.theme === "light") patch.dark = d.theme === "dark"
       break
     default: return
   }
   if (!apply(patch)) return
-  if (host && !broken && d.type === "bloodheroui:set-theme-doc" && Number.isSafeInteger(d.request)) {
+  if (host && !broken && d.type === "poraui-blood:set-theme-doc" && Number.isSafeInteger(d.request)) {
     send("studio", {request:d.request, snapshot:host.studio()})
   }
 }

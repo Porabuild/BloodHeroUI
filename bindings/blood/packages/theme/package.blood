@@ -1,9 +1,9 @@
 Package {
-    name: "hero.theme"
+    name: "poraui.theme"
     version: "0.2.0"
     caps: []
     deps: [
         Dep { name: "color", source: .Blood }
-        Dep { name: "hero.core" }
+        Dep { name: "poraui.core" }
     ]
 }

@@ -1,7 +1,7 @@
 namespace form
 
 test "empty submit reports every field and reset clears errors without changing the theme" {
-    let h = hero.scene.Harness.open<Model, Msg>(create(true, "empty", .Default), 580.0, 900.0, true)
+    let h = poraui.scene.Harness.open<Model, Msg>(create(true, "empty", .Default), 580.0, 900.0, true)
     h.redraw()
     assert h.click("scroll/page/workspace/footer/submit/action")
     assert h.settle(240)
@@ -16,7 +16,7 @@ test "empty submit reports every field and reset clears errors without changing 
 }
 
 test "submission checks invalid fields and cannot be submitted twice while unchanged" {
-    let h = hero.scene.Harness.open<Model, Msg>(create(false, "filled", .Default), 580.0, 900.0, false)
+    let h = poraui.scene.Harness.open<Model, Msg>(create(false, "filled", .Default), 580.0, 900.0, false)
     h.redraw()
     assert h.click("scroll/page/workspace/footer/submit/action")
     assert h.settle(240)

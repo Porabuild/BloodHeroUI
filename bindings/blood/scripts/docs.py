@@ -18,7 +18,7 @@ from scenes import CATALOG, ROOT, SCENES
 from snippets import example
 
 VERSION = "0.2.0"
-INTRO = """# BloodHeroUI
+INTRO = """# PoraUI
 
 Use Blood 0.0.25 and qualified names in the hero namespace.
 Blood has no import statement. Desktop main provides ui.WindowHost.
@@ -33,28 +33,28 @@ docs/platforms.md for wgpu-native and host library prerequisites.
 Keep a stable key for each element. Read state in draw, emit messages to on,
 and update the model there. A local style ID expires at the next frame.
 
-For tests without OS capabilities, use hero.scene.Harness. Opt in to
-hero.capture for the native recorder and hero.terminal for terminal panes.
+For tests without OS capabilities, use poraui.scene.Harness. Opt in to
+poraui.capture for the native recorder and poraui.terminal for terminal panes.
 Copy the manifest for that tier from docs/agents/installation.md or
-https://porabuild.com/bloodheroui/agent-files/installation.md
+https://porabuild.com/poraui/blood/agent-files/installation.md
 
 """
 CONVENTIONS = """
 ## Tokens and input
 
-- Resolve hero.theme.Theme.skin(.Dark, .BloodRed) outside draw for the website palette. Native hero.theme.Theme.light() and hero.theme.Theme.dark() default to blue. For runtime overrides edit hero.theme.ThemeDocument and call resolve again.
-- hero.core.Color means Default, Accent, Success, Warning or Danger. hero.core.RgbaColor is straight linear sRGB. Use hero.ink to cross the UI boundary.
-- Use hero.hero_icon with a hero.theme.IconName variant and a descriptive label. Use an empty label only for a decoration in a named control.
-- The collection keeps original row indices when filtering and sorting. Store hero.Collection in the model, call search on edits and apply its hero.ListEvent in on.
-- Put modal surfaces last in the root stack. Save the initiating ui.Id in hero.OverlayState and call dismiss to restore focus.
-- Build with blood check, blood lint and blood test --guard. Use blood map --sig --docs 'hero.*' and blood show --docs hero.Button for offline lookup.
-- Charts read a hero.ChartData and a hero.ChartState from the model. Apply each hero.ChartEvent in on, and call update on the data to glide to new values. Series colors follow position, so keep the series order stable. Charts shrink to their container, and stretch: true fills it. Put side-by-side charts in hero.columns, not v.row. stack: .Sum or .Share stacks bars and areas, height: hero.FILL fills a panel, and a gauge is a radial_chart with sweep: 270.0. Bars take horizontal and values, a ChartSeries takes line: true to sit over bars or dashed: true for a forecast, and zoom: true lets readers drag a range.
+- Resolve poraui.theme.Theme.skin(.Dark, .BloodRed) outside draw for the website palette. Native poraui.theme.Theme.light() and poraui.theme.Theme.dark() default to blue. For runtime overrides edit poraui.theme.ThemeDocument and call resolve again.
+- poraui.core.Color means Default, Accent, Success, Warning or Danger. poraui.core.RgbaColor is straight linear sRGB. Use poraui.ink to cross the UI boundary.
+- Use poraui.pora_icon with a poraui.theme.IconName variant and a descriptive label. Use an empty label only for a decoration in a named control.
+- The collection keeps original row indices when filtering and sorting. Store poraui.Collection in the model, call search on edits and apply its poraui.ListEvent in on.
+- Put modal surfaces last in the root stack. Save the initiating ui.Id in poraui.OverlayState and call dismiss to restore focus.
+- Build with blood check, blood lint and blood test --guard. Use blood map --sig --docs 'poraui.*' and blood show --docs poraui.Button for offline lookup.
+- Charts read a poraui.ChartData and a poraui.ChartState from the model. Apply each poraui.ChartEvent in on, and call update on the data to glide to new values. Series colors follow position, so keep the series order stable. Charts shrink to their container, and stretch: true fills it. Put side-by-side charts in poraui.columns, not v.row. stack: .Sum or .Share stacks bars and areas, height: poraui.FILL fills a panel, and a gauge is a radial_chart with sweep: 270.0. Bars take horizontal and values, a ChartSeries takes line: true to sit over bars or dashed: true for a forecast, and zoom: true lets readers drag a range.
 - Native capture uses blood build gallery.main -o gallery-app, then ./gallery-app --scene focused:button --theme dark --snap button.png.
 
 ## Component functions
 
-The signatures below are compiler output inside namespace hero. Qualify
-calls with hero. and supply a stable key. The full reference contains a
+The signatures below are compiler output inside namespace poraui. Qualify
+calls with poraui. and supply a stable key. The full reference contains a
 runnable desktop app for each component.
 """
 
@@ -163,17 +163,17 @@ def studio_presets():
 
 def api_context(api, signature, show_icons):
     # Resolve relative names in the declaring package. ui.Size and
-    # hero.capture.Size are deliberately different from hero.core.Size.
-    excluded = {"hero.theme.Theme"}
+    # poraui.capture.Size are deliberately different from poraui.core.Size.
+    excluded = {"poraui.theme.Theme"}
     if not show_icons:
-        excluded.add("hero.theme.IconName")
+        excluded.add("poraui.theme.IconName")
     seen = set()
     result = []
     pending = [("hero", signature)]
     while pending:
         owner, text = pending.pop(0)
         for token in re.findall(r"(?<![.\w])(?:hero(?:\.\w+)*\.)?[A-Z]\w*\b", text):
-            qualified = token if token.startswith("hero.") else owner + "." + token
+            qualified = token if token.startswith("poraui.") else owner + "." + token
             obj = api.get(qualified)
             if (
                 not obj
@@ -219,13 +219,13 @@ def website(api):
     entries = []
     for item in CATALOG:
         fn = item["function"]
-        symbol = api["hero." + fn]
+        symbol = api["poraui." + fn]
         if symbol["file"] != item["source"]:
             raise ValueError(f"Implementation moved for {fn}")
         usage = example(fn)
-        if "hero." + fn + "(" not in usage:
+        if "poraui." + fn + "(" not in usage:
             raise ValueError(f"Example omits {fn}")
-        related = api_context(api, symbol["sig"], fn == "hero_icon")
+        related = api_context(api, symbol["sig"], fn == "pora_icon")
         links = set(item["related"])
         if (
             len(links) != 4
@@ -262,7 +262,7 @@ def outputs(api, site):
     )
     if manifest.count(f'tag: "v{VERSION}"') != 3:
         raise ValueError(
-            "The README must pin the three direct BloodHeroUI dependencies"
+            "The README must pin the three direct PoraUI dependencies"
         )
     setup = INTRO + "```blood\n" + manifest + "\n```\n\n"
     short = (
@@ -316,11 +316,11 @@ def audit_symbols(path, api, text=None):
     for token in re.findall(r"\bhero\.[a-zA-Z_]\w*(?:\.\w+)*", text):
         key = token.rsplit(".", 1)[0]
         if token in api or token in (
-            "hero.capture",
-            "hero.scene",
-            "hero.terminal",
-            "hero.core",
-            "hero.theme",
+            "poraui.capture",
+            "poraui.scene",
+            "poraui.terminal",
+            "poraui.core",
+            "poraui.theme",
         ):
             continue
         if (
@@ -345,8 +345,8 @@ def audit(sources, api):
                 if not all(
                     token in src
                     for token in (
-                        "hero.core",
-                        "hero.theme",
+                        "poraui.core",
+                        "poraui.theme",
                         "hero",
                         "ui.app",
                         "allow_callbacks",
@@ -408,7 +408,7 @@ def compile_programs(programs, link):
             r"\1",
             manifest,
         )
-        if ".Git" in pkg or "hero.capture" in pkg:
+        if ".Git" in pkg or "poraui.capture" in pkg:
             raise RuntimeError("Review the documentation install manifest")
         (docs / "package.blood").write_text(pkg)
         # Each program is a real entry point. Calling main through another
@@ -496,7 +496,7 @@ def main():
             ROOT / "llms.txt",
             ROOT / "llms-full.txt",
             ROOT / "README.md",
-            ROOT / "skills/blood-heroui/SKILL.md",
+            ROOT / "skills/poraui-blood/SKILL.md",
         ]
         for guide in [
             ROOT / "AGENTS.md",
@@ -513,14 +513,14 @@ def main():
             print(f"Shard {args.shard[0]}/{args.shard[1]}: {len(programs)} of {total} programs")
         compile_programs(programs, args.link)
     if args.site:
-        product = args.site.resolve() / "app/bloodheroui"
+        product = args.site.resolve() / "app/poraui-blood"
         target = product / "agent-files"
         target.mkdir(parents=True, exist_ok=True)
         for path in [
             "llms.txt",
             "llms-full.txt",
             "AGENTS.md",
-            "skills/blood-heroui/SKILL.md",
+            "skills/poraui-blood/SKILL.md",
             "docs/agents/workflow.md",
             "docs/agents/components.md",
             "docs/agents/installation.md",

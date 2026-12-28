@@ -1,5 +1,5 @@
-/// Straight linear sRGB and perceptual interpolation for BloodHeroUI.
-namespace hero.core
+/// Straight linear sRGB and perceptual interpolation for PoraUI.
+namespace poraui.core
 
 /// A straight, linear sRGB pixel independent of GPU and OS capabilities.
 @derive(Copy, Eq, Hash, Show, std.Json)

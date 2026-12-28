@@ -2,7 +2,7 @@
   "platform": "Windows Server 2025 x86-64 on GitHub Actions",
   "observations": [
     {
-      "action": "https://github.com/Porabuild/BloodHeroUI/actions/runs/51931580856",
+      "action": "https://github.com/Porabuild/PoraUI/actions/runs/51931580856",
       "case": "overview",
       "experiment": "shader controls",
       "launches": [
@@ -100,7 +100,7 @@
       ]
     },
     {
-      "action": "https://github.com/Porabuild/BloodHeroUI/actions/runs/51931580856",
+      "action": "https://github.com/Porabuild/PoraUI/actions/runs/51931580856",
       "case": "table",
       "experiment": "shader controls",
       "launches": [
@@ -193,7 +193,7 @@
       ]
     },
     {
-      "action": "https://github.com/Porabuild/BloodHeroUI/actions/runs/51932366075",
+      "action": "https://github.com/Porabuild/PoraUI/actions/runs/51932366075",
       "case": "overview",
       "experiment": "renderer order reversed",
       "launches": [
@@ -357,7 +357,7 @@
       ]
     },
     {
-      "action": "https://github.com/Porabuild/BloodHeroUI/actions/runs/51932366075",
+      "action": "https://github.com/Porabuild/PoraUI/actions/runs/51932366075",
       "case": "table",
       "experiment": "renderer order reversed",
       "launches": [
@@ -521,7 +521,7 @@
       ]
     },
     {
-      "action": "https://github.com/Porabuild/BloodHeroUI/actions/runs/51932930602",
+      "action": "https://github.com/Porabuild/PoraUI/actions/runs/51932930602",
       "case": "overview",
       "experiment": "factory isolation",
       "launches": [
@@ -676,7 +676,7 @@
       ]
     },
     {
-      "action": "https://github.com/Porabuild/BloodHeroUI/actions/runs/51932930602",
+      "action": "https://github.com/Porabuild/PoraUI/actions/runs/51932930602",
       "case": "table",
       "experiment": "factory isolation",
       "launches": [

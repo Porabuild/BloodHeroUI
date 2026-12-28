@@ -51,7 +51,7 @@ def main() -> None:
     if b"The Inter Project Authors" not in license_text:
         raise SystemExit("Missing original Inter copyright")
     if args.website:
-        website = args.website.resolve() / "public/bloodheroui/fonts"
+        website = args.website.resolve() / "public/poraui-blood/fonts"
         verify(website / FONT, FONT_SHA256, FONT_BYTES)
         verify(website / LICENSE, LICENSE_SHA256)
     if b"SIL Open Font License, Version 1.1" not in license_text:

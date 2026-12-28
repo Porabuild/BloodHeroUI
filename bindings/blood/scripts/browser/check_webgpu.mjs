@@ -149,7 +149,7 @@ async function catalogSweep(browser, base, scale, scenes) {
     const [width,height] = !slug ? [1200,800] : prefix === "focused" ? [726,420] : [624,361];
     if (page.viewportSize().width !== width) await page.setViewportSize({width,height});
     for (const theme of ["light", "dark"]) {
-      const state = {type:"bloodheroui:set-view",[key]:slug || scene,theme};
+      const state = {type:"poraui-blood:set-view",[key]:slug || scene,theme};
       await page.evaluate(message => window.postMessage(message, location.origin), state);
       await page.waitForFunction(({scene,theme}) => {
         const data = document.documentElement.dataset;

@@ -147,7 +147,7 @@ def run(args):
         raise ValueError(
             f"Scene order or membership mismatch: {set(actual) ^ set(SCENES)}"
         )
-    # Components added after the RuneHeroUI port have nothing to compare against.
+    # Components added after the PoraUI Rune port have nothing to compare against.
     paired = set(SCENES)
     if args.reference_bin:
         paired = set(
@@ -178,7 +178,7 @@ def run(args):
         row = dict(scene=name, theme=theme, **metrics(p, ref))
         if args.compare and ref:
             compare(
-                [("RuneHeroUI · " + theme, ref), ("BloodHeroUI · " + theme, p)],
+                [("PoraUI Rune · " + theme, ref), ("PoraUI · " + theme, p)],
                 out / "comparison" / p.name,
             )
         return row

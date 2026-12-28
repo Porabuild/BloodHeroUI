@@ -135,7 +135,7 @@ def render(data: dict[str, dict[str, list[float] | dict[str, float]]]) -> str:
     lines = [
         "// Generated from assets/inter/inter-latin.woff2 by scripts/inter_metrics.py.",
         "// Measured in Playwright Chromium Canvas 2D at 13.0pt.",
-        "namespace hero.core",
+        "namespace poraui.core",
         "",
     ]
     for key, const_name in (

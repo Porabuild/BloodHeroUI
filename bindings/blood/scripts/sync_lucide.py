@@ -208,7 +208,7 @@ def generate():
     icons = compile_icons()
     lines = [
         "// Generated from assets/lucide by scripts/sync_lucide.py. ISC and MIT notices in NOTICE.",
-        "namespace hero.theme",
+        "namespace poraui.theme",
         "",
         "/// Version of the vendored Lucide SVG originals.",
         'pub const LUCIDE_VERSION: str = "1.31.0"',

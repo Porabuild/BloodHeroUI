@@ -1,5 +1,5 @@
 /// Deterministic hostless testing without bringing up a native shell.
-namespace hero.scene
+namespace poraui.scene
 
 /// Own a model, its full scene and the headless renderer for repeatable input tests.
 pub struct Harness<A, Msg> {

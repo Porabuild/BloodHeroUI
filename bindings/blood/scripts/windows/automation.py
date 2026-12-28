@@ -108,7 +108,7 @@ def provider(code):
 #define HERO_INVALID 64u
 #define HERO_UIA_ItemStatusPropertyId 30026
 #define HERO_UIA_IsDataValidForFormPropertyId 30103
-HRESULT bloodhero_set_value(void *ctx, HWND hwnd, LPCWSTR value);
+HRESULT poraui_set_value(void *ctx, HWND hwnd, LPCWSTR value);
 static bool value_is_read_only(uint8_t flags) {
     return (flags & (UI_A11Y_FLAG_READ_ONLY | UI_A11Y_FLAG_DISABLED)) != 0u;
 }
@@ -142,7 +142,7 @@ static bool value_is_read_only(uint8_t flags) {
         """                // Keep the shared provider lock across the callback so teardown
                 // cannot free action_ctx. Only the focused, writable field can accept it.
                 hr = !value_is_read_only(n->flags) && a->has_focus && a->focus_id == n->id
-                    ? bloodhero_set_value(a->action_ctx, a->hwnd, val) : UIA_E_INVALIDOPERATION;""",
+                    ? poraui_set_value(a->action_ctx, a->hwnd, val) : UIA_E_INVALIDOPERATION;""",
     )
 
 

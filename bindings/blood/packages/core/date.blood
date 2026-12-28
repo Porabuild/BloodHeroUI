@@ -1,5 +1,5 @@
 /// Checked, time-zone-independent civil coordinates for calendars and segmented inputs.
-namespace hero.core
+namespace poraui.core
 
 /// Gregorian date, restricted to years 1 through 9999 by the checked constructors.
 @derive(Copy, Eq, Ord, Hash)
@@ -252,9 +252,9 @@ pub struct YearPickerState {
     pub open: bool = false
     /// Year targeted by keyboard navigation and roving focus.
     pub focused: i32 = 2026
-    /// Lowest displayed year (inclusive, clamped to 1..=9999). Default 1900 matches HeroUI 3.2.9.
+    /// Lowest displayed year (inclusive, clamped to 1..=9999). Default 1900 matches PoraUI.
     pub min_year: i32 = 1900
-    /// Highest displayed year (inclusive, clamped to 1..=9999). Default 2099 matches HeroUI 3.2.9.
+    /// Highest displayed year (inclusive, clamped to 1..=9999). Default 2099 matches PoraUI.
     pub max_year: i32 = 2099
     /// Optional inclusive date limits used to disable out-of-range years.
     pub bounds: Option<DateRange> = .None

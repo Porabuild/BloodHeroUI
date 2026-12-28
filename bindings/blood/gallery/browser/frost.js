@@ -83,7 +83,7 @@ export async function makeFrost(device, format) {
   const layout = device.createPipelineLayout({ bindGroupLayouts: [inputs] })
   const opacity = {srcFactor: 'constant', dstFactor: 'one-minus-constant', operation: 'add'}
   const pipeline = (entryPoint, target) => device.createRenderPipelineAsync({
-    label: 'BloodHeroUI ' + entryPoint, layout,
+    label: 'PoraUI ' + entryPoint, layout,
     vertex: { module, entryPoint: 'screen' },
     fragment: { module, entryPoint, targets: [target] },
   })

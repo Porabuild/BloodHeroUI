@@ -1,5 +1,5 @@
 /// Offscreen BGRA8 transport, PNG sequences and contact sheets.
-namespace hero.capture
+namespace poraui.capture
 
 /// In-place conversion from the native tight BGRA8 readback contract to RGBA8.
 pub fn swizzle(mut pixels: [u8]) requires pixels.len() % 4 == 0 {

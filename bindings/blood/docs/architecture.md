@@ -1,4 +1,4 @@
-# How a BloodHeroUI frame works
+# How a PoraUI frame works
 
 An application keeps a model and a message type. Its draw function borrows the model and emits into the current `ui.View<Msg>`. Scoped body closures compose slots without allocating a separate widget tree. Input returns a typed intent to the owner. The owner mutates its model, then requests effects such as focus through `ui.Cmds`.
 
@@ -8,12 +8,12 @@ Blood validates the namespace of every declaration when loading a Git dependency
 
 | Package | Owns | Permissions |
 | --- | --- | --- |
-| `hero.core` | Roles, linear color, picker math, selections, validation, search, civil date and time | Empty capability set, no FFI |
-| `hero.theme` | Presets, resolved tokens, sparse documents and Lucide paths | Empty capability set, no FFI |
-| `hero` | Direct controls, layout and native semantics | Empty host capabilities. Grants the official `ui` host and its relayout callback |
-| `hero.scene` | Hostless interaction harness, stable node paths, spring reservation | Empty host capabilities. Uses the official UI library and relayout callback |
-| `hero.capture` | Window entry, replay and pixel transport | Declares Env, Fs, Process and Stdio. An application must also grant FFI for the delegated window host |
-| `hero.terminal` | Optional terminal palette and pane update | Isolated terminal dependency graph and workspace grants |
+| `poraui.core` | Roles, linear color, picker math, selections, validation, search, civil date and time | Empty capability set, no FFI |
+| `poraui.theme` | Presets, resolved tokens, sparse documents and Lucide paths | Empty capability set, no FFI |
+| `poraui` | Direct controls, layout and native semantics | Empty host capabilities. Grants the official `ui` host and its relayout callback |
+| `poraui.scene` | Hostless interaction harness, stable node paths, spring reservation | Empty host capabilities. Uses the official UI library and relayout callback |
+| `poraui.capture` | Window entry, replay and pixel transport | Declares Env, Fs, Process and Stdio. An application must also grant FFI for the delegated window host |
+| `poraui.terminal` | Optional terminal palette and pane update | Isolated terminal dependency graph and workspace grants |
 
 `gallery`, `checks`, `benchmarks` and the four applications in `examples` provide the host layers at their entry points. The component packages contain no desktop shell, platform FFI declarations or background services.
 
@@ -21,17 +21,17 @@ The scene harness and GPU recorder are separate because Blood rechecks effect re
 
 ## Colors and theme ownership
 
-A `hero.core.Color` selects a role. A `hero.core.RgbaColor` holds linear channels with straight alpha. Convert it with `hero.ink` when emitting UI. OKLab mixes premultiply opacity, preserve endpoints and retain out-of-gamut coordinates until display conversion. The translucent paint helper `hero.for_blend` solves for a linear source over the intended surface.
+A `poraui.core.Color` selects a role. A `poraui.core.RgbaColor` holds linear channels with straight alpha. Convert it with `poraui.ink` when emitting UI. OKLab mixes premultiply opacity, preserve endpoints and retain out-of-gamut coordinates until display conversion. The translucent paint helper `poraui.for_blend` solves for a linear source over the intended surface.
 
 The website initializes the actual Blood model with `.BloodRed` before the first frame. The desktop entry keeps `.Default` until an explicit `--accent` is supplied. Both use the same seven presets. The red preset deepens on hover and press to keep its white label readable. A single packed Wasm value carries the focus RGB, appearance and preset back to the browser. Native text overlays follow the active focus color without serializing JSON on each frame. A visitor's edited picker value stays separate from the accent.
 
-Store a `hero.theme.ThemeDocument` as the editing model. It contains only overrides. Resolve a new theme when an override changes. This keeps derived hover, pressed and soft colors live across round trips. The token generator owns the definitions in both records. The seven-slot native adapter assigns subtle text an actual foreground color. Surface backgrounds come from independent tokens.
+Store a `poraui.theme.ThemeDocument` as the editing model. It contains only overrides. Resolve a new theme when an override changes. This keeps derived hover, pressed and soft colors live across round trips. The token generator owns the definitions in both records. The seven-slot native adapter assigns subtle text an actual foreground color. Surface backgrounds come from independent tokens.
 
 ## Input and focus
 
 Blood records keyboard focus independently of the shape that receives the ring. An action binds its own stable ID to `Style.focus_for`. A virtual collection receives a typed focus event, chooses one anchor outside the row loop and insets its outline by four points to keep the 3.5-point native stroke inside the clip. Selection and keyboard focus are independent. Named canvas content such as an icon or spinner has a semantic parent because a canvas on its own is a layout spacer in Blood 0.0.25.
 
-The gallery uses `hero.capture.command_themed` to keep native window chrome, selection colors and keyboard rings synchronized with the model. The same choice reaches the Wasm host when a theme document changes. The theme is local to the window.
+The gallery uses `poraui.capture.command_themed` to keep native window chrome, selection colors and keyboard rings synchronized with the model. The same choice reaches the Wasm host when a theme document changes. The theme is local to the window.
 
 On Linux, Blood 0.0.25 supplies semantics but lacks a desktop screen reader bridge. The release host forwards the visible tree to the [AccessKit Unix adapter](https://docs.rs/accesskit_unix/0.24.2/accesskit_unix/struct.Adapter.html). A window owns its adapter and retires it at shutdown. The bridge validates action ownership against the current tree. A dismissed panel cannot act on a control behind it. Whole-value text replacement is restricted to the focused editable field, without a pending input event or active composition. Oversized edits are rejected. The adapter runs outside the library and is absent from headless rendering.
 
@@ -47,7 +47,7 @@ Blood 0.0.25 supplies Windows UI Automation roles but reports every value provid
 
 ## Work per frame
 
-`hero.core.SelectedKeys` uses a set with borrowed string membership. Removing a key while preserving order can move subsequent entries. The draw path uses constant-time membership. `hero.core.Filter` compiles a KMP pattern on query changes and streams each candidate through simple case folding, base-letter normalization and common ligature expansions. It does not allocate normalized row strings.
+`poraui.core.SelectedKeys` uses a set with borrowed string membership. Removing a key while preserving order can move subsequent entries. The draw path uses constant-time membership. `poraui.core.Filter` compiles a KMP pattern on query changes and streams each candidate through simple case folding, base-letter normalization and common ligature expansions. It does not allocate normalized row strings.
 
 The list emits a bounded visible range plus overscan. The table and four searchable pickers reuse it. Supply a revision only when it covers the caller’s columns, callbacks and configuration. Theme, projection, selection, cursor and scroll state participate in the view stamp. Styles are created once per frame outside row loops. Immutable Lucide geometry uses `canvas_static` so an unchanged retained row can be replayed.
 
@@ -65,7 +65,7 @@ On a Linux CPU adapter, an opaque, pixel-aligned background can become the rende
 
 ## WebGPU text and shape order
 
-Applications use the same `hero` components and theme tokens on desktop and web. Desktop hosts use native font families. The gallery’s `ui.web` host loads [Inter v21 Latin](../assets/inter/SOURCE.md) (variable weights 100–900) before the first frame and falls back to system fonts if loading fails.
+Applications use the same `poraui` components and theme tokens on desktop and web. Desktop hosts use native font families. The gallery’s `ui.web` host loads [Inter v21 Latin](../assets/inter/SOURCE.md) (variable weights 100–900) before the first frame and falls back to system fonts if loading fails.
 
 Blood emits ordered drawing bands for the base and overlay. The [text atlas](../gallery/browser/atlas.js) packs visible runs into a reusable texture, preserving fractional text origins. Transparent dismissal labels remain accessible without occupying texture space. Each band draws quads, strokes and glyphs in order so later shapes can cover earlier text. This avoids copying the presentation canvas between bands, which could leave panels blank in WebKit.
 

@@ -1,5 +1,5 @@
 /// Several measures around one center, to compare the shape of a few subjects.
-namespace hero
+namespace poraui
 
 /// Radar chart options.
 @derive(Copy)
@@ -29,7 +29,7 @@ pub struct Radar {
     /// Grow in once and glide between data updates, on by default. Reduced motion skips both.
     pub animate: bool = true
     /// Color behind the chart, used for rings around points. Defaults to the theme's surface.
-    pub ground: Option<hero.core.RgbaColor> = .None
+    pub ground: Option<poraui.core.RgbaColor> = .None
     /// Dim the chart and ignore input, off by default.
     pub disabled: bool = false
 }
@@ -46,7 +46,7 @@ priv struct Web {
     hi: f64
     phase: f32
     rtl: bool
-    ground: hero.core.RgbaColor
+    ground: poraui.core.RgbaColor
     vis: [f32; 64] = [1.0; 64]
 }
 
@@ -65,7 +65,7 @@ priv fn Web.point(w: Web, index: u64, ratio: f32) -> ui.canvas.Pt {
 
 priv fn Web.ratio(w: Web, value: f64) -> f32 {
     if !(w.hi > w.lo) || !value.is_finite() { return 0.0 }
-    hero.core.unit(((value - w.lo) / (w.hi - w.lo)).to_f32())
+    poraui.core.unit(((value - w.lo) / (w.hi - w.lo)).to_f32())
 }
 
 // Distance of a value from the center, or None at a gap.
@@ -84,7 +84,7 @@ priv fn Web.hit(w: Web, x: f32, y: f32) -> Option<u64> {
     .Some(std.f32.round(turn * w.count.to_f32()).to_u64() % w.count)
 }
 
-priv fn web_grid<Msg>(mut v: ui.View<Msg>, w: Web, scale: hero.core.ChartScale, round: bool, t: hero.theme.Theme) {
+priv fn web_grid<Msg>(mut v: ui.View<Msg>, w: Web, scale: poraui.core.ChartScale, round: bool, t: poraui.theme.Theme) {
     let hair = ui.canvas.StrokeStyle { width: 1.0, ink: ink(t.chart_grid()) }
     let rim = ui.canvas.StrokeStyle { width: 1.0, ink: ink(t.edge(false)) }
     let center = ui.canvas.Pt.new(w.w * 0.5, w.h * 0.5)
@@ -107,7 +107,7 @@ priv fn web_grid<Msg>(mut v: ui.View<Msg>, w: Web, scale: hero.core.ChartScale, 
     }
 }
 
-priv fn paint_shape<Msg>(mut v: ui.View<Msg>, data: ChartData, w: Web, series: u64, spec: Radar, enter: f32, at: Option<u64>, t: hero.theme.Theme) {
+priv fn paint_shape<Msg>(mut v: ui.View<Msg>, data: ChartData, w: Web, series: u64, spec: Radar, enter: f32, at: Option<u64>, t: poraui.theme.Theme) {
     let shown = w.vis[series]
     if shown <= 0.001 { return }
     let color = series_color(data, t, series)
@@ -128,7 +128,7 @@ priv fn paint_shape<Msg>(mut v: ui.View<Msg>, data: ChartData, w: Web, series: u
             }
         }
     }
-    let line = ui.canvas.StrokeStyle { width: 2.0, ink: ink(hero.core.mix_oklab(w.ground, color, shown)), caps: ui.CAP_ROUND }
+    let line = ui.canvas.StrokeStyle { width: 2.0, ink: ink(poraui.core.mix_oklab(w.ground, color, shown)), caps: ui.CAP_ROUND }
     v.canvas_static("line$series", ui.Size { w: w.w, h: w.h }) { mut ctx =>
         let run: Option<f32> = if data.columns[series].dashed { .Some(0.0) } else { .None }
         for i in 0..count {
@@ -156,12 +156,12 @@ priv fn paint_shape<Msg>(mut v: ui.View<Msg>, data: ChartData, w: Web, series: u
 }
 
 // Width a name may take. Longer ones end in an ellipsis.
-priv fn spoke_name<Msg>(mut v: ui.View<Msg>, data: ChartData, index: u64, width: f32, t: hero.theme.Theme) -> f32 {
+priv fn spoke_name<Msg>(mut v: ui.View<Msg>, data: ChartData, index: u64, width: f32, t: poraui.theme.Theme) -> f32 {
     std.f32.min(width * 0.32, std.f32.ceil(measure_ui_text(mut v, data.labels[index], font(t.font_xs, ui.FACE_REGULAR))) + 2.0)
 }
 
 // The largest web that leaves every name inside the box.
-priv fn web_radius<Msg>(mut v: ui.View<Msg>, data: ChartData, count: u64, width: f32, height: f32, axes: bool, t: hero.theme.Theme) -> f32 {
+priv fn web_radius<Msg>(mut v: ui.View<Msg>, data: ChartData, count: u64, width: f32, height: f32, axes: bool, t: poraui.theme.Theme) -> f32 {
     let r = std.f32.min(width, height) * 0.5 - 6.0
     if !axes { return std.f32.max(16.0, r) }
     for i in 0..count {
@@ -176,7 +176,7 @@ priv fn web_radius<Msg>(mut v: ui.View<Msg>, data: ChartData, count: u64, width:
 }
 
 // Where a name goes: beside the rim, on the side its spoke points to.
-priv fn name_box<Msg>(mut v: ui.View<Msg>, data: ChartData, w: Web, index: u64, t: hero.theme.Theme) -> ui.Rect {
+priv fn name_box<Msg>(mut v: ui.View<Msg>, data: ChartData, w: Web, index: u64, t: poraui.theme.Theme) -> ui.Rect {
     let (x, y) = w.spoke(index)
     let wide = spoke_name(mut v, data, index, w.w, t)
     let ax = w.w * 0.5 + x * (w.r + NAME_GAP)
@@ -207,7 +207,7 @@ priv fn name_stride(boxes: [ui.Rect; 64], count: u64) -> u64 {
     stride
 }
 
-priv fn web_names<Msg>(mut v: ui.View<Msg>, data: ChartData, w: Web, at: Option<u64>, t: hero.theme.Theme) {
+priv fn web_names<Msg>(mut v: ui.View<Msg>, data: ChartData, w: Web, at: Option<u64>, t: poraui.theme.Theme) {
     let boxes: [ui.Rect; 64] = [ui.Rect.zero(); 64]
     for i in 0..w.count { boxes[i] = name_box(mut v, data, w, i, t) }
     let stride = name_stride(boxes, w.count)
@@ -233,7 +233,7 @@ priv fn covered(a: ui.Rect, b: ui.Rect) -> f32 {
 
 /// Corner for the readout of one spoke: the place around its name that hides the least. Its own name
 /// and points matter most, then the other names and points.
-priv fn web_tip<Msg>(mut v: ui.View<Msg>, data: ChartData, state: ChartState, w: Web, index: u64, wide: f32, tall: f32, named: bool, t: hero.theme.Theme) -> (f32, f32) {
+priv fn web_tip<Msg>(mut v: ui.View<Msg>, data: ChartData, state: ChartState, w: Web, index: u64, wide: f32, tall: f32, named: bool, t: poraui.theme.Theme) -> (f32, f32) {
     let rim = w.point(index, 1.0)
     let own = if named { name_box(mut v, data, w, index, t) } else { ui.Rect.new(rim.x - 6.0, rim.y - 6.0, 12.0, 12.0) }
     let right = rim.x >= w.w * 0.5
@@ -279,7 +279,7 @@ priv fn web_tip<Msg>(mut v: ui.View<Msg>, data: ChartData, state: ChartState, w:
 }
 
 // Numbers beside the first spoke, just inside their ring and on the side the reader starts from.
-priv fn web_scale<Msg>(mut v: ui.View<Msg>, data: ChartData, w: Web, scale: hero.core.ChartScale, t: hero.theme.Theme) {
+priv fn web_scale<Msg>(mut v: ui.View<Msg>, data: ChartData, w: Web, scale: poraui.core.ChartScale, t: poraui.theme.Theme) {
     for k in 0..scale.ticks() {
         let ratio = ((scale.tick(k) - w.lo) / std.f64.max(1.0e-300, w.hi - w.lo)).to_f32()
         if !(ratio > 0.01) || ratio > 1.01 { continue }
@@ -287,15 +287,15 @@ priv fn web_scale<Msg>(mut v: ui.View<Msg>, data: ChartData, w: Web, scale: hero
         let wide = std.f32.ceil(measure_ui_text(mut v, label, font(t.font_xs, ui.FACE_REGULAR))) + 6.0
         let y = w.h * 0.5 - w.r * ratio
         place(mut v, "tick", k, if w.rtl { w.w * 0.5 + 6.0 } else { w.w * 0.5 - 6.0 - wide }, y + 1.0) { mut v =>
-            let style = ui.Style { text_align: .Some(.Center), bg: .Some(ink(hero.core.with_alpha(w.ground, 0.7))), radius: 4.0, ..label_style(t.muted, t.font_xs, ui.FACE_REGULAR) }
+            let style = ui.Style { text_align: .Some(.Center), bg: .Some(ink(poraui.core.with_alpha(w.ground, 0.7))), radius: 4.0, ..label_style(t.muted, t.font_xs, ui.FACE_REGULAR) }
             v.text_box("text", label, .Fixed(wide), .Fixed(TICK_HEIGHT), v.style(style))
         }
     }
 }
 
-priv fn web_range(data: ChartData, state: ChartState, count: u64, levels: u8) -> Option<hero.core.ChartScale> {
+priv fn web_range(data: ChartData, state: ChartState, count: u64, levels: u8) -> Option<poraui.core.ChartScale> {
     let (lo, hi) = chart_extent(data, state, false, 0, 0, count)?
-    let nice = hero.core.ChartScale.nice(data.min ?? std.f64.min(0.0, lo), data.max ?? std.f64.max(0.0, hi), std.num.clamp(levels.to_u64(), 1u64, 10u64))
+    let nice = poraui.core.ChartScale.nice(data.min ?? std.f64.min(0.0, lo), data.max ?? std.f64.max(0.0, hi), std.num.clamp(levels.to_u64(), 1u64, 10u64))
     .Some(nice.within(data.min, data.max))
 }
 
@@ -307,7 +307,7 @@ priv fn web_action<Msg>(mut v: ui.View<Msg>, title: str, turn: Turn, w: Web, sen
 /// ten. Categories are the spokes and series are the shapes. Two or three shapes stay easy to tell apart.
 ///
 /// The chart is one tab stop. Arrow keys walk around the spokes and read out every shape.
-pub fn radar_chart<Msg>(mut v: ui.View<Msg>, key: str, title: str, data: ChartData, state: ChartState, t: hero.theme.Theme, spec: Radar, send: (ChartEvent) -> Msg) {
+pub fn radar_chart<Msg>(mut v: ui.View<Msg>, key: str, title: str, data: ChartData, state: ChartState, t: poraui.theme.Theme, spec: Radar, send: (ChartEvent) -> Msg) {
     let width = chart_width(mut v, spec.width, false, 360.0, 96.0)
     let h = std.f32.min(sane(spec.size, 280.0, 96.0), std.f32.max(96.0, width))
     let rtl = v.rtl()
@@ -316,8 +316,8 @@ pub fn radar_chart<Msg>(mut v: ui.View<Msg>, key: str, title: str, data: ChartDa
     v.col(key, ui.Box { w: .Fixed(width), gap: 8.0, align: .Center, style: v.style(ui.Style { opacity: opacity(t, spec.disabled) }) }) { mut v =>
         v.stack("plot", ui.Box { w: .Fixed(width), h: .Fixed(h), style: v.style(ui.Style { direction: .LeftToRight }) }) { mut v =>
             let at: Option<u64> = if spec.disabled { .None } else { inspected(state, count) }
-            let found: Option<hero.core.ChartScale> = if count == 0 { .None } else { web_range(data, state, count, spec.levels) }
-            let scale = found ?? hero.core.ChartScale {}
+            let found: Option<poraui.core.ChartScale> = if count == 0 { .None } else { web_range(data, state, count, spec.levels) }
+            let scale = found ?? poraui.core.ChartScale {}
             let w = Web {
                 w: width, h, r: web_radius(mut v, data, count, width, h, spec.axes, t), count, phase: morph_phase(mut v, data, spec.animate)
                 lo: axis_end(mut v, "lo", scale.lo), hi: axis_end(mut v, "hi", scale.hi), rtl, ground: spec.ground ?? t.surface

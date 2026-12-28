@@ -1,5 +1,5 @@
 /// Appearance and semantic theme tokens.
-namespace hero.theme
+namespace poraui.theme
 
 /// Contrast polarity for the page and its foregrounds.
 @derive(Copy, Eq, Hash, Show, std.Json, std.Name)
@@ -7,7 +7,7 @@ pub enum Appearance { Light, Dark }
 
 /// Live accent families tuned for each appearance.
 @derive(Copy, Eq, Hash, Show, std.Json, std.Name)
-pub enum Preset { Default, Emerald, Rose, Amber, Violet, Cyan, BloodRed }
+pub enum Preset { Default, Poracode, Emerald, Rose, Amber, Violet, Cyan, BloodRed }
 
 /// Global pointer cursor policy for interactive controls.
 /// Auto uses system Default (arrow) on native desktop and Pointer on Web/Wasm.
@@ -41,7 +41,8 @@ pub fn ScrollBehavior.parse(value: str) -> Option<ScrollBehavior> {
 pub fn Preset.parse(value: str) -> Option<Preset> {
     match value {
         "blood-red" => .Some(.BloodRed)
-        "default-blue" => .Some(.Default)
+        "default" | "pora-crimson" | "default-blue" => .Some(.Default)
+        "poracode" => .Some(.Poracode)
         "emerald" => .Some(.Emerald)
         "rose" => .Some(.Rose)
         "amber" => .Some(.Amber)
@@ -52,15 +53,15 @@ pub fn Preset.parse(value: str) -> Option<Preset> {
 }
 
 /// Preset accent expressed in D65 OKLCH.
-pub fn Preset.accent(p: Preset, dark: bool) -> hero.core.RgbaColor {
+pub fn Preset.accent(p: Preset, dark: bool) -> poraui.core.RgbaColor {
     match p {
-        .BloodRed => if dark { hero.core.oklch(0.57, 0.215, 20.0) } else { hero.core.oklch(0.515, 0.195, 20.0) }
-        .Default => hero.core.oklch(0.6204, 0.195, 253.83)
-        .Emerald => if dark { hero.core.oklch(0.70, 0.17, 162.0) } else { hero.core.oklch(0.52, 0.14, 160.0) }
-        .Rose => if dark { hero.core.oklch(0.69, 0.20, 12.0) } else { hero.core.oklch(0.60, 0.22, 12.0) }
-        .Amber => if dark { hero.core.oklch(0.76, 0.16, 75.0) } else { hero.core.oklch(0.68, 0.17, 70.0) }
-        .Violet => if dark { hero.core.oklch(0.72, 0.16, 296.0) } else { hero.core.oklch(0.54, 0.23, 296.0) }
-        .Cyan => if dark { hero.core.oklch(0.78, 0.12, 208.0) } else { hero.core.oklch(0.52, 0.11, 208.0) }
+        .Default | .BloodRed => if dark { poraui.core.oklch(0.57, 0.215, 20.0) } else { poraui.core.oklch(0.515, 0.195, 20.0) }
+        .Poracode => if dark { poraui.core.oklch(0.6916, 0.1365, 277.54) } else { poraui.core.oklch(0.5766, 0.1653, 274.86) }
+        .Emerald => if dark { poraui.core.oklch(0.70, 0.17, 162.0) } else { poraui.core.oklch(0.52, 0.14, 160.0) }
+        .Rose => if dark { poraui.core.oklch(0.69, 0.20, 12.0) } else { poraui.core.oklch(0.60, 0.22, 12.0) }
+        .Amber => if dark { poraui.core.oklch(0.76, 0.16, 75.0) } else { poraui.core.oklch(0.68, 0.17, 70.0) }
+        .Violet => if dark { poraui.core.oklch(0.72, 0.16, 296.0) } else { poraui.core.oklch(0.54, 0.23, 296.0) }
+        .Cyan => if dark { poraui.core.oklch(0.78, 0.12, 208.0) } else { poraui.core.oklch(0.52, 0.11, 208.0) }
     }
 }
 
@@ -68,11 +69,11 @@ pub fn Preset.accent(p: Preset, dark: bool) -> hero.core.RgbaColor {
 @derive(Copy, Eq, Hash)
 pub struct RoleColor {
     /// Opaque or translucent base fill.
-    pub color: hero.core.RgbaColor
+    pub color: poraui.core.RgbaColor
     /// Label color for the solid role.
-    pub foreground: hero.core.RgbaColor
+    pub foreground: poraui.core.RgbaColor
     /// Explicit hover, absent by default so the live mix applies.
-    pub hover: Option<hero.core.RgbaColor> = .None
+    pub hover: Option<poraui.core.RgbaColor> = .None
 }
 
 /// Begin with the default light palette.
@@ -88,7 +89,7 @@ pub fn Theme.skin(appearance: Appearance, preset: Preset) -> Theme { ThemeDocume
 pub fn Theme.is_dark(t: Theme) -> bool { t.appearance == .Dark }
 
 /// Resolve a semantic role without looking up strings or allocating.
-pub fn Theme.role(t: Theme, role: hero.core.Color) -> RoleColor {
+pub fn Theme.role(t: Theme, role: poraui.core.Color) -> RoleColor {
     match role {
         .Default => RoleColor { color: t.default, foreground: t.default_foreground, hover: t.default_hover }
         .Accent => RoleColor { color: t.accent, foreground: t.accent_foreground, hover: t.accent_hover }
@@ -98,50 +99,50 @@ pub fn Theme.role(t: Theme, role: hero.core.Color) -> RoleColor {
     }
 }
 
-// Blood Red deepens on hover and press so white labels retain contrast.
+// Pora Crimson and Blood Red deepen on hover and press so white labels retain contrast.
 // Custom accents that resolve to black text move toward white instead.
-priv fn interaction_target(t: Theme, role: hero.core.Color, r: RoleColor) -> hero.core.RgbaColor {
-    if role == .Accent && t.preset == .BloodRed {
-        let black = hero.core.RgbaColor {}
-        return if r.foreground == black { hero.core.RgbaColor { r: 1.0, g: 1.0, b: 1.0 } } else { black }
+priv fn interaction_target(t: Theme, role: poraui.core.Color, r: RoleColor) -> poraui.core.RgbaColor {
+    if role == .Accent && (t.preset == .Default || t.preset == .BloodRed) {
+        let black = poraui.core.RgbaColor {}
+        return if r.foreground == black { poraui.core.RgbaColor { r: 1.0, g: 1.0, b: 1.0 } } else { black }
     }
     r.foreground
 }
 
 /// Derive hover in OKLab, preserving bright labels on Blood Red unless overridden.
-pub fn Theme.hover(t: Theme, role: hero.core.Color) -> hero.core.RgbaColor {
+pub fn Theme.hover(t: Theme, role: poraui.core.Color) -> poraui.core.RgbaColor {
     let r = t.role(role)
-    r.hover ?? hero.core.mix_oklab(r.color, interaction_target(t, role, r), if role == .Default { 0.04 } else { 0.10 })
+    r.hover ?? poraui.core.mix_oklab(r.color, interaction_target(t, role, r), if role == .Default { 0.04 } else { 0.10 })
 }
 
 /// Pressed fill derived in OKLab, preserving foreground contrast and staying distinct from hover.
-pub fn Theme.pressed(t: Theme, role: hero.core.Color) -> hero.core.RgbaColor {
+pub fn Theme.pressed(t: Theme, role: poraui.core.Color) -> poraui.core.RgbaColor {
     let r = t.role(role)
     let h = t.hover(role)
-    if role == .Default { return hero.core.mix_oklab(h, t.default_foreground, 0.06) }
-    let shift = if hero.core.luminance(r.foreground) > 0.5 { hero.core.RgbaColor {} }
-        else { hero.core.RgbaColor { r: 1.0, g: 1.0, b: 1.0 } }
-    hero.core.mix_oklab(h, shift, 0.10)
+    if role == .Default { return poraui.core.mix_oklab(h, t.default_foreground, 0.06) }
+    let shift = if poraui.core.luminance(r.foreground) > 0.5 { poraui.core.RgbaColor {} }
+        else { poraui.core.RgbaColor { r: 1.0, g: 1.0, b: 1.0 } }
+    poraui.core.mix_oklab(h, shift, 0.10)
 }
 
 /// Translucent role with the v3 appearance-specific weights.
-pub fn Theme.soft(t: Theme, role: hero.core.Color, hovered: bool) -> hero.core.RgbaColor {
+pub fn Theme.soft(t: Theme, role: poraui.core.Color, hovered: bool) -> poraui.core.RgbaColor {
     let fraction: f32 = if role == .Default { if hovered { 0.60 } else { 0.50 } }
         else if t.is_dark() && role != .Danger { if hovered { 0.16 } else { 0.12 } }
         else if hovered { 0.20 } else { 0.15 }
-    hero.core.soft_mix(t.role(role).color, fraction)
+    poraui.core.soft_mix(t.role(role).color, fraction)
 }
 
 /// Ink for translucent controls. Recomputes against the current foreground.
-pub fn Theme.soft_foreground(t: Theme, role: hero.core.Color) -> hero.core.RgbaColor {
+pub fn Theme.soft_foreground(t: Theme, role: poraui.core.Color) -> poraui.core.RgbaColor {
     if role == .Default { return t.default_foreground }
     let base = t.role(role).color
     let fraction: f32 = if t.vibrant { 0.08 } else if t.is_dark() { 0.30 }
         else { match role { .Success => 60.0 / 140.0, .Warning => 70.0 / 150.0, .Danger => 40.0 / 110.0, _ => 0.30 } }
-    let candidate = hero.core.mix_oklab(base, t.foreground, fraction)
+    let candidate = poraui.core.mix_oklab(base, t.foreground, fraction)
     if !t.is_dark() { return candidate }
-    let soft_bg = hero.core.mix(t.surface, hero.core.with_alpha(base, 1.0), t.soft(role, false).a)
-    if hero.core.contrast(candidate, soft_bg) >= 4.5 && hero.core.contrast(candidate, t.surface) >= 4.5 && hero.core.contrast(candidate, t.default) >= 4.5 {
+    let soft_bg = poraui.core.mix(t.surface, poraui.core.with_alpha(base, 1.0), t.soft(role, false).a)
+    if poraui.core.contrast(candidate, soft_bg) >= 4.5 && poraui.core.contrast(candidate, t.surface) >= 4.5 && poraui.core.contrast(candidate, t.default) >= 4.5 {
         return candidate
     }
     // Nudge dark semantic text toward foreground only enough to satisfy WCAG AA on soft, surface and secondary fills.
@@ -149,57 +150,57 @@ pub fn Theme.soft_foreground(t: Theme, role: hero.core.Color) -> hero.core.RgbaC
     let hi: f32 = 1.0
     for _ in 0..8 {
         let mid = (lo + hi) * 0.5
-        let probe = hero.core.mix_oklab(base, t.foreground, mid)
-        if hero.core.contrast(probe, soft_bg) >= 4.5 && hero.core.contrast(probe, t.surface) >= 4.5 && hero.core.contrast(probe, t.default) >= 4.5 {
+        let probe = poraui.core.mix_oklab(base, t.foreground, mid)
+        if poraui.core.contrast(probe, soft_bg) >= 4.5 && poraui.core.contrast(probe, t.surface) >= 4.5 && poraui.core.contrast(probe, t.default) >= 4.5 {
             hi = mid
         } else { lo = mid }
     }
-    hero.core.mix_oklab(base, t.foreground, hi)
+    poraui.core.mix_oklab(base, t.foreground, hi)
 }
 
 /// Resolve a corner token to points for the current base radius.
-pub fn Theme.corner(t: Theme, radius: hero.core.Radius) -> f32 {
+pub fn Theme.corner(t: Theme, radius: poraui.core.Radius) -> f32 {
     match radius { .None => 0.0, .Sm => t.radius * 0.5, .Md => t.radius * 0.75, .Lg => t.radius, .Full => 999.0 }
 }
 
 /// Low-emphasis page background.
-pub fn Theme.background_secondary(t: Theme) -> hero.core.RgbaColor { hero.core.mix_oklab(t.background, t.foreground, 0.04) }
+pub fn Theme.background_secondary(t: Theme) -> poraui.core.RgbaColor { poraui.core.mix_oklab(t.background, t.foreground, 0.04) }
 
 /// High-emphasis page background.
-pub fn Theme.background_tertiary(t: Theme) -> hero.core.RgbaColor { hero.core.mix_oklab(t.background, t.foreground, 0.08) }
+pub fn Theme.background_tertiary(t: Theme) -> poraui.core.RgbaColor { poraui.core.mix_oklab(t.background, t.foreground, 0.08) }
 
 /// Secondary and tertiary separators, derived from the surface pair.
-pub fn Theme.divider(t: Theme, tertiary: bool) -> hero.core.RgbaColor { hero.core.mix_oklab(t.surface, t.surface_foreground, if tertiary { 0.19 } else { 0.15 }) }
+pub fn Theme.divider(t: Theme, tertiary: bool) -> poraui.core.RgbaColor { poraui.core.mix_oklab(t.surface, t.surface_foreground, if tertiary { 0.19 } else { 0.15 }) }
 
 /// Secondary and tertiary borders, derived from the surface pair.
-pub fn Theme.edge(t: Theme, tertiary: bool) -> hero.core.RgbaColor { hero.core.mix_oklab(t.surface, t.surface_foreground, if tertiary { 0.34 } else { 0.22 }) }
+pub fn Theme.edge(t: Theme, tertiary: bool) -> poraui.core.RgbaColor { poraui.core.mix_oklab(t.surface, t.surface_foreground, if tertiary { 0.34 } else { 0.22 }) }
 
-/// Cap large corner radii at HeroUI's 32-point overlay/card limit.
+/// Cap large corner radii at PoraUI's 32-point overlay/card limit.
 pub fn Theme.capped(_t: Theme, radius: f32) -> f32 { std.f32.min(32.0, radius) }
 
-/// Translucent 1-point ring approximating HeroUI 3.2.9 surface and field shadows.
-pub fn Theme.surface_ring(t: Theme) -> hero.core.RgbaColor {
-    if t.is_dark() { hero.core.RgbaColor { r: 1.0, g: 1.0, b: 1.0, a: 0.07 } }
-    else { hero.core.RgbaColor { a: 0.04 } }
+/// Translucent 1-point ring approximating PoraUI surface and field shadows.
+pub fn Theme.surface_ring(t: Theme) -> poraui.core.RgbaColor {
+    if t.is_dark() { poraui.core.RgbaColor { r: 1.0, g: 1.0, b: 1.0, a: 0.07 } }
+    else { poraui.core.RgbaColor { a: 0.04 } }
 }
 
 /// Hovered card or surface fill mixed 8% toward surface foreground.
-pub fn Theme.surface_hover(t: Theme) -> hero.core.RgbaColor {
-    hero.core.mix_oklab(t.surface, t.surface_foreground, 0.08)
+pub fn Theme.surface_hover(t: Theme) -> poraui.core.RgbaColor {
+    poraui.core.mix_oklab(t.surface, t.surface_foreground, 0.08)
 }
 
 /// Inverse page background for high-contrast surfaces and tooltips.
-pub fn Theme.background_inverse(t: Theme) -> hero.core.RgbaColor { t.foreground }
+pub fn Theme.background_inverse(t: Theme) -> poraui.core.RgbaColor { t.foreground }
 
-/// Focused input fill matching HeroUI 3.2.9.
-pub fn Theme.field_focus(t: Theme) -> hero.core.RgbaColor { t.field }
+/// Focused input fill matching PoraUI.
+pub fn Theme.field_focus(t: Theme) -> poraui.core.RgbaColor { t.field }
 
 /// Hovered input fill with normalized CSS weights.
-pub fn Theme.field_hover(t: Theme) -> hero.core.RgbaColor { hero.core.mix_oklab(t.field, t.field_foreground, 2.0 / 92.0) }
+pub fn Theme.field_hover(t: Theme) -> poraui.core.RgbaColor { poraui.core.mix_oklab(t.field, t.field_foreground, 2.0 / 92.0) }
 
 /// Field border for hover or keyboard focus.
-pub fn Theme.field_edge(t: Theme, focused: bool) -> hero.core.RgbaColor {
-    hero.core.mix_oklab(t.field_border, t.field_foreground, if focused { 22.0 / 96.0 } else { 10.0 / 98.0 })
+pub fn Theme.field_edge(t: Theme, focused: bool) -> poraui.core.RgbaColor {
+    poraui.core.mix_oklab(t.field_border, t.field_foreground, if focused { 22.0 / 96.0 } else { 10.0 / 98.0 })
 }
 
 /// A single elevation layer expressed in logical points.
@@ -213,7 +214,7 @@ pub struct Elevation {
     pub opacity: f32 = 0.0
 }
 
-/// HeroUI 3.2.9 elevation layers. Surfaces use a 1-point ring plus drop shadow in both themes; dark overlays use a hairline.
+/// PoraUI elevation layers. Surfaces use a 1-point ring plus drop shadow in both themes; dark overlays use a hairline.
 pub fn Theme.elevation(t: Theme, overlay: bool) -> [Elevation; 3] {
     if overlay {
         if t.is_dark() { return [Elevation {}, Elevation {}, Elevation {}] }
@@ -235,7 +236,7 @@ pub fn ThemeBuilder.new(appearance: Appearance, preset: Preset) -> ThemeBuilder 
 }
 
 /// Replace the accent, allowing its text and focus colors to follow unless overridden.
-pub fn ThemeBuilder.accent(mut b: ThemeBuilder, value: hero.core.RgbaColor) { b.document.accent = .Some(value) }
+pub fn ThemeBuilder.accent(mut b: ThemeBuilder, value: poraui.core.RgbaColor) { b.document.accent = .Some(value) }
 
 /// Set the base corner unit. Field corners follow at 1.5 times the base.
 pub fn ThemeBuilder.radius(mut b: ThemeBuilder, points: f32) { b.document.radius = .Some(points) }

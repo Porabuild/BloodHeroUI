@@ -2,76 +2,76 @@
 
 from textwrap import indent
 
-ITEMS = '[hero.Item { key: "photos", label: "Photos", detail: "Your library" }, hero.Item { key: "music", label: "Music", detail: "Your playlists" }]'
-DATE = "hero.core.DateValue.new(2026, 9, 5) ?? hero.core.DateValue.epoch()"
-END = "hero.core.DateValue.new(2026, 9, 12) ?? hero.core.DateValue.epoch()"
-COLOR = "hero.core.PickerColor.from_linear(hero.theme.Preset.accent(.BloodRed, true))"
-TEXT = 'hero.text(mut v, "copy", "Changes are saved locally.", t, hero.Text { muted: true })'
-BUTTON = 'hero.button(mut v, "save", "Save", t, hero.Button { icon: .Some(.Check) }, Msg.Act)'
-ACTION = 'hero.button(mut v, "action", "Continue", t, hero.Button {}, Msg.Act)'
-INPUT = 'hero.input(mut v, "name", "Name", s.value, t, hero.Input {}) { move value => .Changed(move value) }'
+ITEMS = '[poraui.Item { key: "photos", label: "Photos", detail: "Your library" }, poraui.Item { key: "music", label: "Music", detail: "Your playlists" }]'
+DATE = "poraui.core.DateValue.new(2026, 9, 5) ?? poraui.core.DateValue.epoch()"
+END = "poraui.core.DateValue.new(2026, 9, 12) ?? poraui.core.DateValue.epoch()"
+COLOR = "poraui.core.PickerColor.from_linear(poraui.theme.Preset.accent(.BloodRed, true))"
+TEXT = 'poraui.text(mut v, "copy", "Changes are saved locally.", t, poraui.Text { muted: true })'
+BUTTON = 'poraui.button(mut v, "save", "Save", t, poraui.Button { icon: .Some(.Check) }, Msg.Act)'
+ACTION = 'poraui.button(mut v, "action", "Continue", t, poraui.Button {}, Msg.Act)'
+INPUT = 'poraui.input(mut v, "name", "Name", s.value, t, poraui.Input {}) { move value => .Changed(move value) }'
 SIMPLE = {
-    "alert": 'hero.alert(mut v, "saved", t, hero.Alert { title: "Changes saved", color: .Success }, .None)',
-    "avatar": 'hero.avatar(mut v, "owner", "Ada Lovelace", t, hero.Avatar { color: .Accent })',
-    "chip": 'hero.chip(mut v, "status", "Ready", t, hero.Chip { color: .Success })',
-    "empty_state": 'hero.empty_state(mut v, "empty", t, hero.EmptyState { title: "No results", description: "Try adjusting your filters.", icon: .Some(.Inbox) }) { mut v =>\n    '
+    "alert": 'poraui.alert(mut v, "saved", t, poraui.Alert { title: "Changes saved", color: .Success }, .None)',
+    "avatar": 'poraui.avatar(mut v, "owner", "Ada Lovelace", t, poraui.Avatar { color: .Accent })',
+    "chip": 'poraui.chip(mut v, "status", "Ready", t, poraui.Chip { color: .Success })',
+    "empty_state": 'poraui.empty_state(mut v, "empty", t, poraui.EmptyState { title: "No results", description: "Try adjusting your filters.", icon: .Some(.Inbox) }) { mut v =>\n    '
     + ACTION
     + "\n}",
-    "hero_icon": 'hero.hero_icon(mut v, "rocket", .Rocket, 24.0, t.accent, "Launch")',
-    "progress_circle": 'hero.progress_circle(mut v, "progress", "Upload", 0.72, t, hero.ProgressCircle { show_value: true })',
-    "skeleton": 'hero.skeleton(mut v, "placeholder", t, 208.0, 18.0)',
-    "spinner": 'hero.spinner(mut v, "activity", "Loading projects", t, .Accent, 28.0)',
-    "surface": 'hero.surface(mut v, "panel", t, .Secondary, ui.Box { pad: ui.Insets.all(16.0) }) { mut v =>\n    '
+    "pora_icon": 'poraui.pora_icon(mut v, "rocket", .Rocket, 24.0, t.accent, "Launch")',
+    "progress_circle": 'poraui.progress_circle(mut v, "progress", "Upload", 0.72, t, poraui.ProgressCircle { show_value: true })',
+    "skeleton": 'poraui.skeleton(mut v, "placeholder", t, 208.0, 18.0)',
+    "spinner": 'poraui.spinner(mut v, "activity", "Loading projects", t, .Accent, 28.0)',
+    "surface": 'poraui.surface(mut v, "panel", t, .Secondary, ui.Box { pad: ui.Insets.all(16.0) }) { mut v =>\n    '
     + TEXT
     + "\n}",
-    "separator": 'hero.separator(mut v, "line", .Horizontal, t)',
-    "typography": 'hero.typography(mut v, "intro", t, hero.Typography { title: "Project", detail: "Configuration", expression: "hero.theme.Theme.dark()" })',
-    "scroll_shadow": """hero.scroll_shadow(mut v, "feed", t, ui.Size { w: 240.0, h: 160.0 }, 24.0) { mut v =>
-    let style = v.style(ui.Style { color: .Some(hero.ink(t.foreground)), text_trim: .Cap })
+    "separator": 'poraui.separator(mut v, "line", .Horizontal, t)',
+    "typography": 'poraui.typography(mut v, "intro", t, poraui.Typography { title: "Project", detail: "Configuration", expression: "poraui.theme.Theme.dark()" })',
+    "scroll_shadow": """poraui.scroll_shadow(mut v, "feed", t, ui.Size { w: 240.0, h: 160.0 }, 24.0) { mut v =>
+    let style = v.style(ui.Style { color: .Some(poraui.ink(t.foreground)), text_trim: .Cap })
     for i in 1..=12 { v.text_box("$i", "Activity $i", .Fill, .Fixed(32.0), style) }
 }""",
-    "badge": """hero.badge(mut v, "inbox", "3", t, .Danger) { mut v =>
-    hero.avatar(mut v, "person", "Grace Hopper", t, hero.Avatar {})
+    "badge": """poraui.badge(mut v, "inbox", "3", t, .Danger) { mut v =>
+    poraui.avatar(mut v, "person", "Grace Hopper", t, poraui.Avatar {})
 }""",
-    "kbd": 'hero.kbd(mut v, "keys", "Ctrl K", t)',
-    "label": """hero.label(mut v, "label", "Work email", true, t)
-hero.description(mut v, "hint", "Use your team account.", t)
-hero.field_error(mut v, "error", "Enter a valid email address.", t)""",
-    "meter": 'hero.meter(mut v, "quota", "Storage", 0.64, t, hero.Progress { color: .Success })',
-    "progress_bar": 'hero.progress_bar(mut v, "build", "Build", .Some(0.64), t, hero.Progress {})',
-    "color_swatch": f'hero.color_swatch(mut v, "accent", {COLOR}, 36.0, t)',
+    "kbd": 'poraui.kbd(mut v, "keys", "Ctrl K", t)',
+    "label": """poraui.label(mut v, "label", "Work email", true, t)
+poraui.description(mut v, "hint", "Use your team account.", t)
+poraui.field_error(mut v, "error", "Enter a valid email address.", t)""",
+    "meter": 'poraui.meter(mut v, "quota", "Storage", 0.64, t, poraui.Progress { color: .Success })',
+    "progress_bar": 'poraui.progress_bar(mut v, "build", "Build", .Some(0.64), t, poraui.Progress {})',
+    "color_swatch": f'poraui.color_swatch(mut v, "accent", {COLOR}, 36.0, t)',
 }
 BOOL = {
-    "button": 'hero.button(mut v, "save", if s.on { "Saved" } else { "Save" }, t, hero.Button { icon: .Some(.Check) }, Msg.Act)',
-    "card": """hero.card(mut v, "project", t, hero.Card {}) { mut v =>
-    hero.card_header(mut v) { mut v =>
-        hero.card_title(mut v, "Project settings", t)
-        hero.card_description(mut v, "Configure your workspace.", t)
+    "button": 'poraui.button(mut v, "save", if s.on { "Saved" } else { "Save" }, t, poraui.Button { icon: .Some(.Check) }, Msg.Act)',
+    "card": """poraui.card(mut v, "project", t, poraui.Card {}) { mut v =>
+    poraui.card_header(mut v) { mut v =>
+        poraui.card_title(mut v, "Project settings", t)
+        poraui.card_description(mut v, "Configure your workspace.", t)
     }
-    hero.card_content(mut v) { mut v =>
-        hero.switch(mut v, "live", "Live updates", s.on, t, hero.Choice {}, Msg.Act)
+    poraui.card_content(mut v) { mut v =>
+        poraui.switch(mut v, "live", "Live updates", s.on, t, poraui.Choice {}, Msg.Act)
     }
-    hero.card_footer(mut v) { mut v =>
-        hero.button(mut v, "save", "Toggle", t, hero.Button {}, Msg.Act)
+    poraui.card_footer(mut v) { mut v =>
+        poraui.button(mut v, "save", "Toggle", t, poraui.Button {}, Msg.Act)
     }
 }""",
-    "button_group": """hero.button_group(mut v, "actions", .Horizontal) { mut v =>
-    hero.button(mut v, "run", if s.on { "Stop" } else { "Run" }, t, hero.Button { edge: .First }, Msg.Act)
-    hero.button(mut v, "more", "Toggle run", t, hero.Button { edge: .Last, icon: .Some(.Repeat), icon_only: true }, Msg.Act)
+    "button_group": """poraui.button_group(mut v, "actions", .Horizontal) { mut v =>
+    poraui.button(mut v, "run", if s.on { "Stop" } else { "Run" }, t, poraui.Button { edge: .First }, Msg.Act)
+    poraui.button(mut v, "more", "Toggle run", t, poraui.Button { edge: .Last, icon: .Some(.Repeat), icon_only: true }, Msg.Act)
 }""",
-    "toggle_button": 'hero.toggle_button(mut v, "bold", "Bold", s.on, t, hero.Button {}, Msg.Act)',
-    "close_button": """if !s.on { hero.close_button(mut v, "close", "Dismiss message", t, Msg.Act) }
-else { hero.button(mut v, "restore", "Restore", t, hero.Button {}, Msg.Act) }""",
-    "link": 'hero.link(mut v, "details", if s.on { "Hide details" } else { "Show details" }, .Accent, false, t, Msg.Act)\nif s.on { '
+    "toggle_button": 'poraui.toggle_button(mut v, "bold", "Bold", s.on, t, poraui.Button {}, Msg.Act)',
+    "close_button": """if !s.on { poraui.close_button(mut v, "close", "Dismiss message", t, Msg.Act) }
+else { poraui.button(mut v, "restore", "Restore", t, poraui.Button {}, Msg.Act) }""",
+    "link": 'poraui.link(mut v, "details", if s.on { "Hide details" } else { "Show details" }, .Accent, false, t, Msg.Act)\nif s.on { '
     + TEXT
     + " }",
-    "toolbar": """hero.toolbar(mut v, "options", "Formatting commands", t) { mut v =>
-    hero.toggle_button(mut v, "bold", "Bold", s.on, t, hero.Button {}, Msg.Act)
-    hero.kbd(mut v, "key", "B", t)
+    "toolbar": """poraui.toolbar(mut v, "options", "Formatting commands", t) { mut v =>
+    poraui.toggle_button(mut v, "bold", "Bold", s.on, t, poraui.Button {}, Msg.Act)
+    poraui.kbd(mut v, "key", "B", t)
 }""",
-    "checkbox": 'hero.checkbox(mut v, "terms", "Accept terms", s.on, t, hero.Choice {}, Msg.Act)',
-    "switch": 'hero.switch(mut v, "lights", "Studio lights", s.on, t, hero.Choice { color: .Success }, Msg.Act)',
-    "disclosure": """hero.disclosure(mut v, "details", "Details", s.on, t, hero.Disclosure {}, Msg.Act) { mut v =>
+    "checkbox": 'poraui.checkbox(mut v, "terms", "Accept terms", s.on, t, poraui.Choice {}, Msg.Act)',
+    "switch": 'poraui.switch(mut v, "lights", "Studio lights", s.on, t, poraui.Choice { color: .Success }, Msg.Act)',
+    "disclosure": """poraui.disclosure(mut v, "details", "Details", s.on, t, poraui.Disclosure {}, Msg.Act) { mut v =>
     """
     + TEXT
     + """
@@ -79,34 +79,34 @@ else { hero.button(mut v, "restore", "Restore", t, hero.Button {}, Msg.Act) }"""
 }
 FIELDS = {
     "input": INPUT,
-    "field": 'hero.field(mut v, "profile", "Full name", true, t) { mut v =>\n    '
+    "field": 'poraui.field(mut v, "profile", "Full name", true, t) { mut v =>\n    '
     + INPUT
     + "\n}",
-    "fieldset": 'hero.fieldset(mut v, "profile", "Profile", t) { mut v =>\n    '
+    "fieldset": 'poraui.fieldset(mut v, "profile", "Profile", t) { mut v =>\n    '
     + INPUT
     + "\n}",
-    "input_group": """let parts = hero.Affixes { prefix: "https://", suffix: ".example.com" }
-hero.input_group(mut v, "address", "Workspace", s.value, parts, t, hero.Input {}) { move value => .Changed(move value) }""",
-    "input_otp": 'hero.input_otp(mut v, "otp", s.value, 6, t, hero.Input {}) { move value => .Changed(move value) }',
-    "search_field": 'hero.search_field(mut v, "query", "Search", s.value, t, hero.Input {}) { move value => .Changed(move value) }',
+    "input_group": """let parts = poraui.Affixes { prefix: "https://", suffix: ".example.com" }
+poraui.input_group(mut v, "address", "Workspace", s.value, parts, t, poraui.Input {}) { move value => .Changed(move value) }""",
+    "input_otp": 'poraui.input_otp(mut v, "otp", s.value, 6, t, poraui.Input {}) { move value => .Changed(move value) }',
+    "search_field": 'poraui.search_field(mut v, "query", "Search", s.value, t, poraui.Input {}) { move value => .Changed(move value) }',
 }
 PANELS = {
-    "modal": """hero.modal(mut v, "layer", "Create project", t, hero.Panel {}, Msg.Close) { mut v =>
-    hero.button(mut v, "cancel", "Cancel", t, hero.Button { variant: .Secondary }, Msg.Close)
+    "modal": """poraui.modal(mut v, "layer", "Create project", t, poraui.Panel {}, Msg.Close) { mut v =>
+    poraui.button(mut v, "cancel", "Cancel", t, poraui.Button { variant: .Secondary }, Msg.Close)
 }""",
-    "alert_dialog": """let alert = hero.AlertDialog { title: "Discard changes?", detail: "Local edits will be lost.", confirm: "Discard" }
-hero.alert_dialog(mut v, "layer", t, alert, Msg.Close, Msg.Accept)""",
-    "drawer": """hero.drawer(mut v, "layer", "Settings", .Right, t, hero.Panel {}, Msg.Close) { mut v =>
-    hero.button(mut v, "done", "Done", t, hero.Button {}, Msg.Close)
+    "alert_dialog": """let alert = poraui.AlertDialog { title: "Discard changes?", detail: "Local edits will be lost.", confirm: "Discard" }
+poraui.alert_dialog(mut v, "layer", t, alert, Msg.Close, Msg.Accept)""",
+    "drawer": """poraui.drawer(mut v, "layer", "Settings", .Right, t, poraui.Panel {}, Msg.Close) { mut v =>
+    poraui.button(mut v, "done", "Done", t, poraui.Button {}, Msg.Close)
 }""",
-    "popover": """hero.popover(mut v, "layer", t, placement, Msg.Close) { mut v =>
-    hero.card_title(mut v, "Quick note", t)
+    "popover": """poraui.popover(mut v, "layer", t, placement, Msg.Close) { mut v =>
+    poraui.card_title(mut v, "Quick note", t)
 }""",
-    "hover_card": """hero.hover_card(mut v, "layer", t, placement, Msg.Close) { mut v =>
-    hero.card_title(mut v, "Ada Lovelace", t)
+    "hover_card": """poraui.hover_card(mut v, "layer", t, placement, Msg.Close) { mut v =>
+    poraui.card_title(mut v, "Ada Lovelace", t)
 }""",
-    "tooltip": 'hero.tooltip(mut v, "layer", "Search the workspace", t, placement, Msg.Close)',
-    "toast": 'hero.toast(mut v, hero.Toast { key: "saved", title: "Changes saved" }, t, Msg.Close)',
+    "tooltip": 'poraui.tooltip(mut v, "layer", "Search the workspace", t, placement, Msg.Close)',
+    "toast": 'poraui.toast(mut v, poraui.Toast { key: "saved", title: "Changes saved" }, t, Msg.Close)',
 }
 
 
@@ -125,23 +125,23 @@ def app(
             else:
                 actual.append(line)
         fields = "\n".join(actual)
-    model = "    theme: hero.theme.Theme"
+    model = "    theme: poraui.theme.Theme"
     if fields:
         model += "\n" + indent(fields, "    ")
     if stack:
         view = (
-            'v.stack("root", ui.Box { h: .Fill, style: v.style(ui.Style { bg: .Some(hero.ink(t.background)) }) }) { mut v =>\n'
+            'v.stack("root", ui.Box { h: .Fill, style: v.style(ui.Style { bg: .Some(poraui.ink(t.background)) }) }) { mut v =>\n'
             + indent(body, "    ")
             + "\n}"
         )
     else:
         view = (
-            'hero.page(mut v, "page", t) { mut v =>\n    v.col("sample", ui.Box { w: .Fixed(360.0), gap: 12.0, align: .Center }) { mut v =>\n'
+            'poraui.page(mut v, "page", t) { mut v =>\n    v.col("sample", ui.Box { w: .Fixed(360.0), gap: 12.0, align: .Center }) { mut v =>\n'
             + indent(body, "        ")
             + "\n    }\n}"
         )
     argv = (
-        "Model { theme: hero.theme.Theme.skin(.Dark, .BloodRed)"
+        "Model { theme: poraui.theme.Theme.skin(.Dark, .BloodRed)"
         + (", " + init if init else "")
         + " }"
     )
@@ -154,7 +154,7 @@ def app(
         "DateEvent",
         "ColorEvent",
         "NumberEvent",
-        "hero.PickerEvent",
+        "poraui.PickerEvent",
     )
     derive = "" if any(token in msg for token in owns) else "@derive(Copy)\n"
     return f"""namespace sample_{name}
@@ -177,7 +177,7 @@ priv fn on({handler}: Model, move msg: Msg, {commands}: ui.Cmds<Msg>) {{
 pub fn main() -> u8 {{
     provide {{ ui.WindowHost }} {{
         let model = {argv}
-        ui.app.run("BloodHeroUI", 560.0, 480.0, move model, draw, on)
+        ui.app.run("PoraUI", 560.0, 480.0, move model, draw, on)
     }}
 }}"""
 
@@ -186,11 +186,11 @@ def chart_data(categories, *rows):
     """Model setup for a chart. Blood field defaults cannot build one."""
     names = ", ".join(f'"{c}"' for c in categories.split())
     series = "".join(
-        f'\n                hero.ChartSeries {{ label: "{label}", values: [{", ".join(values.split())}] }}'
+        f'\n                poraui.ChartSeries {{ label: "{label}", values: [{", ".join(values.split())}] }}'
         for label, values in rows
     )
     return (
-        f"data: hero.ChartData.new(\n            [{names}]\n            [{series}\n            ]\n"
+        f"data: poraui.ChartData.new(\n            [{names}]\n            [{series}\n            ]\n"
         "            .Decimal\n        )"
     )
 
@@ -217,11 +217,11 @@ def example(name):
     if name == "form":
         return app(
             name,
-            """hero.form(mut v, "profile", "Profile", t, Msg.Submit) { mut v =>
+            """poraui.form(mut v, "profile", "Profile", t, Msg.Submit) { mut v =>
     """
             + INPUT
             + """
-    if s.invalid { hero.field_error(mut v, "error", "Name is required.", t) }
+    if s.invalid { poraui.field_error(mut v, "error", "Name is required.", t) }
 }""",
             'value: str = ""\ninvalid: bool = false',
             "Changed { value: str }, Submit",
@@ -234,87 +234,87 @@ def example(name):
     if name == "text_area":
         return app(
             name,
-            'hero.text_area(mut v, "notes", "Notes", s.notes, 120.0, t, hero.Input {}) { move change => .Write(move change) }',
-            'notes: hero.TextAreaState = hero.TextAreaState.new("")',
+            'poraui.text_area(mut v, "notes", "Notes", s.notes, 120.0, t, poraui.Input {}) { move change => .Write(move change) }',
+            'notes: poraui.TextAreaState = poraui.TextAreaState.new("")',
             "Write { change: ui.FieldChange }",
             "match msg { .Write(change) => { let _ = s.notes.apply(change) } }",
         )
     if name == "number_field":
         return app(
             name,
-            'hero.number_field(mut v, "count", "Quantity", s.number, t, hero.Input {}) { move e => .Number(move e) }',
-            "number: hero.NumberFieldState = hero.NumberFieldState { value: 3.0, max: 10.0 }",
-            "Number { event: hero.NumberEvent }",
+            'poraui.number_field(mut v, "count", "Quantity", s.number, t, poraui.Input {}) { move e => .Number(move e) }',
+            "number: poraui.NumberFieldState = poraui.NumberFieldState { value: 3.0, max: 10.0 }",
+            "Number { event: poraui.NumberEvent }",
             "match msg { .Number(e) => s.number.apply(e) }",
         )
     if name in ("accordion", "checkbox_group", "switch_group", "tag_group"):
         extra = (
-            ", hero.Disclosure {}"
+            ", poraui.Disclosure {}"
             if name == "accordion"
-            else ", hero.Choice {}"
+            else ", poraui.Choice {}"
             if name == "checkbox_group"
-            else ", hero.SwitchGroup {}"
+            else ", poraui.SwitchGroup {}"
             if name == "switch_group"
             else ""
         )
         return app(
             name,
-            f'hero.{name}(mut v, "options", s.items.view_of(), s.selected, t{extra}) {{ i => .Pick(i) }}',
-            "items: Vec<hero.Item> = "
+            f'poraui.{name}(mut v, "options", s.items.view_of(), s.selected, t{extra}) {{ i => .Pick(i) }}',
+            "items: Vec<poraui.Item> = "
             + ITEMS
-            + "\nselected: hero.core.SelectedKeys = hero.core.SelectedKeys.new()",
+            + "\nselected: poraui.core.SelectedKeys = poraui.core.SelectedKeys.new()",
             "Pick { index: u64 }",
             "match msg { .Pick(i) => { let _ = s.selected.activate(s.items[i].key, .Multiple, .Toggle, false) } }",
         )
     if name == "toggle_button_group":
         return app(
             name,
-            'hero.toggle_button_group(mut v, "format", s.items.view_of(), s.selected, t, hero.ToggleButtonGroup {}) { e => .Toggle(e) }',
-            "items: Vec<hero.Item> = "
+            'poraui.toggle_button_group(mut v, "format", s.items.view_of(), s.selected, t, poraui.ToggleButtonGroup {}) { e => .Toggle(e) }',
+            "items: Vec<poraui.Item> = "
             + ITEMS
-            + "\nselected: hero.core.SelectedKeys = hero.core.SelectedKeys.new()",
-            "Toggle { event: hero.ToggleGroupEvent }",
-            "let group = hero.ToggleButtonGroup {}\nmatch msg { .Toggle(e) => { let _ = group.apply(s.items.view_of(), mut s.selected, e, mut cmds) } }",
+            + "\nselected: poraui.core.SelectedKeys = poraui.core.SelectedKeys.new()",
+            "Toggle { event: poraui.ToggleGroupEvent }",
+            "let group = poraui.ToggleButtonGroup {}\nmatch msg { .Toggle(e) => { let _ = group.apply(s.items.view_of(), mut s.selected, e, mut cmds) } }",
         )
     if name == "disclosure_group":
         return app(
             name,
-            'hero.disclosure_group(mut v, "options", s.items.view_of(), s.expanded, t, hero.DisclosureGroup {}) { e => .Toggle(e) }',
-            "items: Vec<hero.Item> = "
+            'poraui.disclosure_group(mut v, "options", s.items.view_of(), s.expanded, t, poraui.DisclosureGroup {}) { e => .Toggle(e) }',
+            "items: Vec<poraui.Item> = "
             + ITEMS
-            + "\nexpanded: hero.core.SelectedKeys = hero.core.SelectedKeys.new()",
-            "Toggle { event: hero.DisclosureGroupEvent }",
-            "let group = hero.DisclosureGroup {}\nmatch msg { .Toggle(e) => { let _ = group.apply(s.items.view_of(), mut s.expanded, e, mut cmds) } }",
+            + "\nexpanded: poraui.core.SelectedKeys = poraui.core.SelectedKeys.new()",
+            "Toggle { event: poraui.DisclosureGroupEvent }",
+            "let group = poraui.DisclosureGroup {}\nmatch msg { .Toggle(e) => { let _ = group.apply(s.items.view_of(), mut s.expanded, e, mut cmds) } }",
         )
     if name == "calendar_year_picker":
         return app(
             name,
-            'hero.calendar_year_picker(mut v, "years", s.years, .Some(s.selected), t, hero.CalendarYearPicker { current_year: .Some(2026) }) { e => .Year(e) }',
-            "years: hero.core.YearPickerState = hero.core.YearPickerState { open: true, focused: 2026 }\nselected: i32 = 2026",
-            "Year { event: hero.YearPickerEvent }",
+            'poraui.calendar_year_picker(mut v, "years", s.years, .Some(s.selected), t, poraui.CalendarYearPicker { current_year: .Some(2026) }) { e => .Year(e) }',
+            "years: poraui.core.YearPickerState = poraui.core.YearPickerState { open: true, focused: 2026 }\nselected: i32 = 2026",
+            "Year { event: poraui.YearPickerEvent }",
             """match msg {
     .Year(e) => {
-        if hero.year_picker_change(mut s.years, e, mut cmds) is .Some(year) { s.selected = year }
+        if poraui.year_picker_change(mut s.years, e, mut cmds) is .Some(year) { s.selected = year }
     }
 }""",
         )
     if name in ("tabs", "radio_group"):
-        spec = "hero.Tabs {}" if name == "tabs" else "hero.Choice {}"
+        spec = "poraui.Tabs {}" if name == "tabs" else "poraui.Choice {}"
         return app(
             name,
-            f'hero.{name}(mut v, "options", s.items.view_of(), s.active, t, {spec}) {{ nav => .Pick(nav) }}',
-            "items: Vec<hero.Item> = " + ITEMS + "\nactive: u64 = 0",
-            "Pick { nav: hero.Navigation }",
+            f'poraui.{name}(mut v, "options", s.items.view_of(), s.active, t, {spec}) {{ nav => .Pick(nav) }}',
+            "items: Vec<poraui.Item> = " + ITEMS + "\nactive: u64 = 0",
+            "Pick { nav: poraui.Navigation }",
             "match msg { .Pick(nav) => s.active = nav.focus(mut cmds) }",
         )
     if name in ("pagination", "breadcrumbs"):
         call = (
-            'hero.pagination(mut v, "pages", s.index, 12, t) { i => .Page(i) }'
+            'poraui.pagination(mut v, "pages", s.index, 12, t) { i => .Page(i) }'
             if name == "pagination"
-            else """hero.breadcrumbs(mut v, "trail", s.items.view_of(), t) { i => .Page(i) }
-hero.text(mut v, "page", s.items[s.index].label, t, hero.Text {})"""
+            else """poraui.breadcrumbs(mut v, "trail", s.items.view_of(), t) { i => .Page(i) }
+poraui.text(mut v, "page", s.items[s.index].label, t, poraui.Text {})"""
         )
-        setup = "" if name == "pagination" else "\nitems: Vec<hero.Item> = " + ITEMS
+        setup = "" if name == "pagination" else "\nitems: Vec<poraui.Item> = " + ITEMS
         return app(
             name,
             call,
@@ -324,20 +324,20 @@ hero.text(mut v, "page", s.items[s.index].label, t, hero.Text {})"""
         )
     if name in ("table", "list_box"):
         cols = ", s.columns.view_of()" if name == "table" else ""
-        fields = "data: hero.Collection = hero.Collection.new(" + ITEMS + ", .Single)"
+        fields = "data: poraui.Collection = poraui.Collection.new(" + ITEMS + ", .Single)"
         if name == "table":
-            fields += '\ncolumns: Vec<hero.TableColumn> = [hero.TableColumn { title: "Collection" }]'
+            fields += '\ncolumns: Vec<poraui.TableColumn> = [poraui.TableColumn { title: "Collection" }]'
         return app(
             name,
-            f'hero.{name}(mut v, "rows", s.data{cols}, t, hero.ListBox {{}}) {{ e => .List(e) }}',
+            f'poraui.{name}(mut v, "rows", s.data{cols}, t, poraui.ListBox {{}}) {{ e => .List(e) }}',
             fields,
-            "List { event: hero.ListEvent }",
+            "List { event: poraui.ListEvent }",
             "match msg { .List(e) => { let _ = s.data.apply(e, mut cmds) } }",
         )
     if name == "slider":
         return app(
             name,
-            'hero.slider(mut v, "level", "Volume", s.level, t, hero.Slider {}) { x => .Set(x) }',
+            'poraui.slider(mut v, "level", "Volume", s.level, t, poraui.Slider {}) { x => .Set(x) }',
             "level: f32 = 64.0",
             "Set { value: f32 }",
             "match msg { .Set(x) => s.level = x }",
@@ -345,19 +345,19 @@ hero.text(mut v, "page", s.items[s.index].label, t, hero.Text {})"""
     if name == "sparkline":
         return app(
             name,
-            'hero.sparkline(mut v, "trend", "Requests per hour", s.data, t, hero.Sparkline {})',
-            "data: hero.ChartData",
+            'poraui.sparkline(mut v, "trend", "Requests per hour", s.data, t, poraui.Sparkline {})',
+            "data: poraui.ChartData",
             init=chart_data("9 10 11 12 13 14", ("Requests", "18.0 24.0 21.0 32.0 30.0 41.0")),
         )
     if name in ("line_chart", "area_chart", "bar_chart", "pie_chart", "donut_chart", "radar_chart", "radial_chart"):
         # The model keeps the data and what the reader inspects. One event drives both.
         spec = {
-            "line_chart": "hero.Chart {}",
-            "area_chart": "hero.Chart { stack: .Sum }",
-            "bar_chart": "hero.Chart {}",
-            "radar_chart": "hero.Radar {}",
-            "radial_chart": "hero.Radial {}",
-        }.get(name, "hero.Pie {}")
+            "line_chart": "poraui.Chart {}",
+            "area_chart": "poraui.Chart { stack: .Sum }",
+            "bar_chart": "poraui.Chart {}",
+            "radar_chart": "poraui.Radar {}",
+            "radial_chart": "poraui.Radial {}",
+        }.get(name, "poraui.Pie {}")
         data = (
             chart_data("Desktop Mobile Tablet", ("Sessions", "58.0 34.0 8.0"))
             if name in ("pie_chart", "donut_chart", "radial_chart")
@@ -369,25 +369,25 @@ hero.text(mut v, "page", s.items[s.index].label, t, hero.Text {})"""
         )
         return app(
             name,
-            f'hero.{name}(mut v, "visits", "Visits", s.data, s.chart, t, {spec}) {{ event => .Chart(event) }}',
-            "data: hero.ChartData\nchart: hero.ChartState = hero.ChartState.new()",
-            "Chart { event: hero.ChartEvent }",
+            f'poraui.{name}(mut v, "visits", "Visits", s.data, s.chart, t, {spec}) {{ event => .Chart(event) }}',
+            "data: poraui.ChartData\nchart: poraui.ChartState = poraui.ChartState.new()",
+            "Chart { event: poraui.ChartEvent }",
             "match msg { .Chart(event) => s.chart.apply(event) }",
             init=data,
         )
     if name in ("select", "dropdown", "autocomplete", "combo_box", "command_palette"):
-        fields = "picker: hero.PickerState = hero.PickerState.new(" + ITEMS + ")"
-        msg = "Menu { event: hero.PickerEvent }"
+        fields = "picker: poraui.PickerState = poraui.PickerState.new(" + ITEMS + ")"
+        msg = "Menu { event: poraui.PickerEvent }"
         change = "match msg { .Menu(e) => { let _ = s.picker.apply(e, mut cmds) } }"
         if name == "command_palette":
             call = """let trigger = v.scope_id().child("open").child("action")
-let first = hero.command_query_id(v.scope_id().child("palette"))
-hero.button(mut v, "open", "Search", t, hero.Button {}, Msg.Menu(.Open { trigger, first }))
-hero.command_palette(mut v, "palette", s.picker, t, hero.Picker { width: 400.0 }) { move e => .Menu(move e) }"""
+let first = poraui.command_query_id(v.scope_id().child("palette"))
+poraui.button(mut v, "open", "Search", t, poraui.Button {}, Msg.Menu(.Open { trigger, first }))
+poraui.command_palette(mut v, "palette", s.picker, t, poraui.Picker { width: 400.0 }) { move e => .Menu(move e) }"""
         else:
             call = (
-                """let spec = hero.Picker { anchor: .Some(ui.Rect.new(60.0, 40.0, 256.0, 36.0)) }
-hero."""
+                """let spec = poraui.Picker { anchor: .Some(ui.Rect.new(60.0, 40.0, 256.0, 36.0)) }
+poraui."""
                 + name
                 + '(mut v, "picker", "Library", s.picker, t, spec) { move e => .Menu(move e) }'
             )
@@ -395,17 +395,17 @@ hero."""
     if name in PANELS:
         anchor = name in ("popover", "tooltip", "hover_card")
         opener = """let trigger = v.scope_id().child("open").child("action")
-hero.button(mut v, "open", "Open", t, hero.Button {}, Msg.Open(trigger))"""
+poraui.button(mut v, "open", "Open", t, poraui.Button {}, Msg.Open(trigger))"""
         if name in ("hover_card", "tooltip"):
             opener = """let trigger = v.scope_id().child("open").child("action")
-hero.button_with_target(mut v, "open", "Details", t, hero.Button {}, Msg.Open(trigger)) { mut v =>
-    hero.hover_target(mut v, s.layer.open) { event => match event {
+poraui.button_with_target(mut v, "open", "Details", t, poraui.Button {}, Msg.Open(trigger)) { mut v =>
+    poraui.hover_target(mut v, s.layer.open) { event => match event {
         .Enter(_) => .Open(trigger)
         .Leave => .Close
     } }
 }"""
         if anchor:
-            opener += "\nlet placement = hero.Popover { anchor: ui.Rect.new(0.0, 0.0, 96.0, 36.0) }"
+            opener += "\nlet placement = poraui.Popover { anchor: ui.Rect.new(0.0, 0.0, 96.0, 36.0) }"
         msg = "Open { trigger: ui.Id }, Close"
         accept = ""
         if name == "alert_dialog":
@@ -415,7 +415,7 @@ hero.button_with_target(mut v, "open", "Details", t, hero.Button {}, Msg.Open(tr
         return app(
             name,
             body,
-            "layer: hero.OverlayState = hero.OverlayState {}",
+            "layer: poraui.OverlayState = poraui.OverlayState {}",
             msg,
             """match msg {
     .Open(id) => s.layer.show(id, ui.Id.none(), mut cmds)
@@ -427,67 +427,67 @@ hero.button_with_target(mut v, "open", "Details", t, hero.Button {}, Msg.Open(tr
     if name in ("color_area", "color_slider", "color_swatch_picker"):
         extra = ""
         if name == "color_area":
-            call = 'hero.color_area(mut v, "area", s.color, t, hero.ColorArea {}) { p => .Set(p) }'
+            call = 'poraui.color_area(mut v, "area", s.color, t, poraui.ColorArea {}) { p => .Set(p) }'
         elif name == "color_slider":
-            call = 'hero.color_slider(mut v, "hue", "Hue", s.color, t, hero.ColorSlider {}) { p => .Set(p) }'
+            call = 'poraui.color_slider(mut v, "hue", "Hue", s.color, t, poraui.ColorSlider {}) { p => .Set(p) }'
         else:
-            call = 'hero.color_swatch_picker(mut v, "palette", s.palette.view_of(), s.color.value, t) { move event => .Color(move event) }'
+            call = 'poraui.color_swatch_picker(mut v, "palette", s.palette.view_of(), s.color.value, t) { move event => .Color(move event) }'
             extra = (
-                "\npalette: Vec<hero.core.PickerColor> = ["
+                "\npalette: Vec<poraui.core.PickerColor> = ["
                 + COLOR
-                + ", hero.core.PickerColor.hsb(145.0, 0.7, 0.8)]"
+                + ", poraui.core.PickerColor.hsb(145.0, 0.7, 0.8)]"
             )
             return app(
                 name,
                 call,
-                "color: hero.ColorPickerState = hero.ColorPickerState { value: "
+                "color: poraui.ColorPickerState = poraui.ColorPickerState { value: "
                 + COLOR
                 + " }"
                 + extra,
-                "Color { event: hero.ColorEvent }",
+                "Color { event: poraui.ColorEvent }",
                 "match msg { .Color(e) => s.color.apply(e, mut cmds) }",
             )
         return app(
             name,
             call,
-            "color: hero.core.PickerColor = " + COLOR + extra,
-            "Set { color: hero.core.PickerColor }",
+            "color: poraui.core.PickerColor = " + COLOR + extra,
+            "Set { color: poraui.core.PickerColor }",
             "match msg { .Set(p) => s.color = p }",
         )
     if name in ("color_field", "color_picker"):
-        call = f'hero.{name}(mut v, "color", "Accent", s.color, t, hero.Input {{}}) {{ move e => .Color(move e) }}'
+        call = f'poraui.{name}(mut v, "color", "Accent", s.color, t, poraui.Input {{}}) {{ move e => .Color(move e) }}'
         if name == "color_picker":
-            call = 'let opts = hero.ColorPicker { anchor: .Some(ui.Rect.new(60.0, 20.0, 128.0, 48.0)) }\nhero.color_picker(mut v, "color", "Accent", s.color, t, opts) { move e => .Color(move e) }'
+            call = 'let opts = poraui.ColorPicker { anchor: .Some(ui.Rect.new(60.0, 20.0, 128.0, 48.0)) }\nhero.color_picker(mut v, "color", "Accent", s.color, t, opts) { move e => .Color(move e) }'
         return app(
             name,
             call,
-            "color: hero.ColorPickerState = hero.ColorPickerState { value: "
+            "color: poraui.ColorPickerState = poraui.ColorPickerState { value: "
             + COLOR
             + " }",
-            "Color { event: hero.ColorEvent }",
+            "Color { event: poraui.ColorEvent }",
             "match msg { .Color(e) => s.color.apply(e, mut cmds) }",
             stack=name == "color_picker",
         )
     if name in ("calendar", "range_calendar"):
         single = name == "calendar"
         field = (
-            "day: Option<hero.core.DateValue> = .None"
+            "day: Option<poraui.core.DateValue> = .None"
             if single
-            else "range: hero.core.DateRangePickerState = hero.core.DateRangePickerState {}"
+            else "range: poraui.core.DateRangePickerState = poraui.core.DateRangePickerState {}"
         )
         selected = "s.day" if single else "s.range"
         pick = "s.day = .Some(day)" if single else "let _ = s.range.pick(day)"
         return app(
             name,
-            f'hero.{name}(mut v, "month", s.nav, {selected}, t, hero.Calendar {{}}) {{ e => .Calendar(e) }}',
-            "nav: hero.core.CalendarNavState = hero.core.CalendarNavState { focused: "
+            f'poraui.{name}(mut v, "month", s.nav, {selected}, t, poraui.Calendar {{}}) {{ e => .Calendar(e) }}',
+            "nav: poraui.core.CalendarNavState = poraui.core.CalendarNavState { focused: "
             + DATE
             + " }\n"
             + field,
-            "Calendar { event: hero.CalendarEvent }",
+            "Calendar { event: poraui.CalendarEvent }",
             """match msg {
     .Calendar(e) => {
-        if hero.calendar_change(mut s.nav, e, mut cmds) is .Some(day) { """
+        if poraui.calendar_change(mut s.nav, e, mut cmds) is .Some(day) { """
             + pick
             + """ }
     }
@@ -495,27 +495,27 @@ hero.button_with_target(mut v, "open", "Details", t, hero.Button {}, Msg.Open(tr
         )
     if name in ("date_field", "time_field"):
         fields = (
-            "field: hero.core.DateFieldState = hero.core.DateFieldState { value: "
+            "field: poraui.core.DateFieldState = poraui.core.DateFieldState { value: "
             + DATE
             + " }"
             if name == "date_field"
-            else "field: hero.core.TimeFieldState = hero.core.TimeFieldState {}"
+            else "field: poraui.core.TimeFieldState = poraui.core.TimeFieldState {}"
         )
-        arg = ", hero.TimeField {}" if name == "time_field" else ""
+        arg = ", poraui.TimeField {}" if name == "time_field" else ""
         return app(
             name,
-            f'hero.{name}(mut v, "field", s.field{arg}, t, hero.Input {{}}) {{ move e => .Edit(move e) }}',
+            f'poraui.{name}(mut v, "field", s.field{arg}, t, poraui.Input {{}}) {{ move e => .Edit(move e) }}',
             fields,
-            "Edit { event: hero.SegmentEvent }",
-            "match msg { .Edit(e) => hero.edit_"
+            "Edit { event: poraui.SegmentEvent }",
+            "match msg { .Edit(e) => poraui.edit_"
             + name.split("_")[0]
             + "(mut s.field, e, mut cmds) }",
         )
     if name in ("date_picker", "date_range_picker"):
         init = (
-            "hero.DatePickerState.single(" + DATE + ")"
+            "poraui.DatePickerState.single(" + DATE + ")"
             if name == "date_picker"
-            else "hero.DatePickerState.between(hero.core.DateRange.between("
+            else "poraui.DatePickerState.between(poraui.core.DateRange.between("
             + DATE
             + ", "
             + END
@@ -523,9 +523,9 @@ hero.button_with_target(mut v, "open", "Details", t, hero.Button {}, Msg.Open(tr
         )
         return app(
             name,
-            f'hero.{name}(mut v, "picker", s.picker, t, hero.DatePicker {{ label: "Schedule" }}) {{ move e => .Date(move e) }}',
-            "picker: hero.DatePickerState = " + init,
-            "Date { event: hero.DateEvent }",
+            f'poraui.{name}(mut v, "picker", s.picker, t, poraui.DatePicker {{ label: "Schedule" }}) {{ move e => .Date(move e) }}',
+            "picker: poraui.DatePickerState = " + init,
+            "Date { event: poraui.DateEvent }",
             "match msg { .Date(e) => s.picker.apply(e, mut cmds) }",
         )
     raise ValueError(f"No runnable app for {name}")

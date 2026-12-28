@@ -1,4 +1,4 @@
-namespace hero.core
+namespace poraui.core
 
 test "CSS primaries and straight alpha agree with pkg color" {
     assert oklch(0.627955, 0.257683, 29.233885).packed() == 0xff0000ff
