@@ -1,0 +1,58 @@
+# Keep the working tree's line endings stable so `cargo fmt` never produces a
+# whole-file diff. rustfmt.toml pins `newline_style = "Unix"`; this makes git
+# check the same files out that way.
+* text=auto
+.gitattributes text eol=lf
+*.rs text eol=lf
+*.toml text eol=lf
+*.py text eol=lf
+*.sh text eol=lf
+*.md text eol=lf
+*.lock text eol=lf
+*.html text eol=lf
+*.txt text eol=lf
+*.svg text eol=lf
+*.yaml text eol=lf
+# Hashed by the wasm key (ci.yml) and the interaction inventory (ax_dump.swift):
+# LF on every OS so Windows and CI compute the same digests.
+*.yml text eol=lf
+*.swift text eol=lf
+*.json text eol=lf
+# The git hooks have no extension, so `* text=auto` above would check them out
+# with the platform's native endings -- CRLF on Windows, where Git Bash then
+# refuses the `#!/bin/sh\r` shebang and git reports the hook as failing. They
+# also need the executable bit in the index (mode 100755); git silently ignores
+# a hook it cannot execute.
+.githooks/* text eol=lf
+# The retired GPUI fork patches (docs/upstream/retired-patches/) are kept for
+# the upstream-PR effort; LF keeps them applicable from any checkout.
+*.patch text eol=lf
+# Oxfmt checks LF endings, including on Windows checkouts.
+web/**/*.ts text eol=lf
+web/**/*.tsx text eol=lf
+web/**/*.mjs text eol=lf
+.shots/reference/*.mjs text eol=lf
+.shots/reference/supplemental/**/*.tsx text eol=lf
+web/**/*.json text eol=lf
+web/**/*.css text eol=lf
+# The pinned HeroUI demo-source archive is a build input for the parity job.
+# `* text=auto` must not rewrite it on Windows the way it would a text file.
+.shots/heroui-demos-v3.2.7.tar.gz binary
+# Hash-pinned files: checked out byte-identical so SHA-256 pins match on
+# every OS. `* text=auto` would convert these to CRLF on Windows.
+web/public/gallery/*.js -text
+web/public/gallery/*.wasm binary
+web/public/gallery/index.html text eol=lf
+# PowerShell is happier with CRLF on Windows.
+*.ps1 text eol=crlf
+# The embedded Lucide icons are byte-identical copies of the lucide-static
+# release (`tests/icon.rs` checks their header); keep them LF everywhere.
+crates/herogpui-components/assets/lucide/* text eol=lf
+# The site's copy of that license stays byte-identical to it.
+web/public/LICENSE-lucide.txt text eol=lf
+# Licence texts are packaged verbatim into crates.io tarballs and release assets;
+# LF everywhere keeps a Windows-built `cargo package` byte-identical to CI's.
+# (.shots/package_audit.py also tolerates CRLF, so this is reproducibility, not a gate.)
+NOTICE text eol=lf
+LICENSE text eol=lf
+LICENSE-* text eol=lf

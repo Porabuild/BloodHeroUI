@@ -1,0 +1,12 @@
+{
+  "schema_version": 1,
+  "note": "Ratchet baseline for .shots/source_pin_audit.py: counts may only fall. Rewrite with `python .shots/source_pin_audit.py --write-baseline`.",
+  "files": {},
+  "audits": {
+    ".shots/a11y_audit.py": 9,
+    ".shots/anim_audit.py": 101,
+    ".shots/behaviour_audit.py": 279,
+    ".shots/design_audit.py": 865,
+    ".shots/state_audit.py": 28
+  }
+}
