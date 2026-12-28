@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """Run the same strict gates and stage exactly the binary exercised by the rendering checks.
 
-A plain `verify.py linux` runs everything. CI passes --split and runs the slow
-sample links and the consumer installs as separate docs-link and consumer jobs.
+Without --split a target runs everything it can. CI passes --split to drop work that
+another job already does: source checks run once in the wasm job, sample links and
+consumer installs have their own jobs, and the browser job compares with HeroUI.
 """
 
 import argparse
@@ -45,6 +46,19 @@ def docs_link(shard=None):
     script("docs.py", "--check", "--link", *(["--shard", shard] if shard else []))
 
 
+def source_checks():
+    """Check files, not binaries, so the answer is the same on every platform."""
+    for tool in ("sync_lucide", "theme_tokens", "scenes"):
+        script(tool + ".py", "--check")
+    script("sync_inter.py")
+    script("test_hot_paths.py")
+    script("test_release_notes.py")
+    script("test_bump_release.py")
+    script("coverage.py", "--check")
+    script("verify_measurements.py")
+    script("release_notes.py", "--check")
+
+
 def consumer():
     # A release tag already exists when this reusable workflow runs.
     # Exercise its actual public URL before attaching any binaries.
@@ -71,7 +85,7 @@ def main():
     parser.add_argument(
         "--split",
         action="store_true",
-        help="Leave docs-link and consumer to their own CI jobs",
+        help="Leave out what another CI job already checks",
     )
     parser.add_argument(
         "--pr",
@@ -106,27 +120,22 @@ def main():
     lint = json.loads(sp.check_output(["blood", "--json", "lint"], cwd=ROOT))
     if lint["count"] != 0:
         raise RuntimeError(f"Lint reported {lint['count']} findings")
-    for tool in ("sync_lucide", "theme_tokens", "scenes"):
-        script(tool + ".py", "--check")
-    script("sync_inter.py")
-    script("test_hot_paths.py")
-    script("test_release_notes.py")
-    script("test_bump_release.py")
-    script("coverage.py", "--check")
-    script("verify_measurements.py")
-    if exhaustive_linux and not args.split:
-        docs_link()
-    else:
-        script("docs.py", "--check")
-    script("release_notes.py", "--check")
+    # Every tier runs the wasm job, so it owns the source checks in CI.
+    if args.target == "wasm" or not args.split:
+        source_checks()
+        if exhaustive_linux:
+            docs_link()
+        else:
+            script("docs.py", "--check")
     run("blood", "test", "--guard")
     if args.target == "wasm":
         web = base / "web"
         script("build_wasm.py", "--out", web)
         run("node", "scripts/check_wasm.mjs", web)
         run("node", "scripts/audit_states_motion.mjs", web)
-        run("node", "scripts/browser/compare_live.mjs", web)
-        run("node", "scripts/browser/compare_live.mjs", "--must-fail")
+        if not args.split:
+            run("node", "scripts/browser/compare_live.mjs", web)
+            run("node", "scripts/browser/compare_live.mjs", "--must-fail")
         print("Web archive", archive(web, release / "wasm32-web.tar.gz"))
         return
     triples = {
@@ -279,12 +288,14 @@ def main():
             os.environ["BLOODHERO_ACCESSKIT_TARGET"],
         )
         run("cargo", "test", *cargo, "--", "--test-threads=3")
-        run("cargo", "clippy", *cargo, "--all-targets", "--", "-D", "warnings")
-        script("linux/notices.py", "--check")
+        # The sources have no CPU-specific code, and notices cover both CPUs.
+        if args.target == "linux" or not args.split:
+            run("cargo", "clippy", *cargo, "--all-targets", "--", "-D", "warnings")
+            script("linux/notices.py", "--check")
     if exhaustive_linux:
-        if not args.split:
-            consumer()
         script("fuzz.py", "--cases", "512")
+    if exhaustive_linux and not args.split:
+        consumer()
         for example in ("hello", "form", "theme_switch", "workspace"):
             exe = base / example
             run("blood", "build", example + ".main", "-o", exe)

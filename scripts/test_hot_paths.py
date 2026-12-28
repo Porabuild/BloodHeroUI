@@ -4,6 +4,7 @@
 import argparse
 import copy
 import re
+import sys
 import unittest
 from pathlib import Path
 from unittest.mock import patch
@@ -15,6 +16,9 @@ from measure import windows_hardware
 from performance_report import windows_backend
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "scripts/ci"))
+import verify
+
 COMPONENTS = ROOT / "packages/components"
 SOURCES = (
     "collection.blood",
@@ -91,16 +95,15 @@ def problems(text):
 
 # Full-tier jobs may skip pull requests and nothing else.
 FULL_TIER = "github.event_name != 'pull_request'"
+# Steps that run checks may only choose between the two host shells.
+CHECK = re.compile(r"verify\.py|check_webgpu\.mjs|compare_live\.mjs")
+HOSTS = ("", "runner.os != 'Windows'", "runner.os == 'Windows'")
 
 
 def split_problems(ci):
     """Work the Linux job hands off with --split must run elsewhere, completely."""
-    jobs = ci["jobs"]
-    steps = [step.get("run", "") for step in jobs["verify"]["steps"]]
-    if not any("--split" in run for run in steps):
-        return []
     rows = []
-    for job in jobs.values():
+    for job in ci["jobs"].values():
         if any("verify.py ${{ matrix.run }}" in s.get("run", "") for s in job["steps"]):
             rows += [row["run"] for row in job["strategy"]["matrix"]["include"]]
     errors = []
@@ -119,6 +122,31 @@ def split_problems(ci):
     return errors
 
 
+def plan(*argv, ref="branch"):
+    """List the commands verify.py would run, without running them."""
+    commands, out = set(), ROOT / "unused"
+    cpu = "x86_64" if argv[0] in ("windows", "linux") else "arm64"
+
+    def record(*cmd):
+        text = " ".join(map(str, cmd)).replace(sys.executable, "python")
+        text = text.replace("\\", "/").replace(f"{out.as_posix()}/", "")
+        commands.add(text.replace(f"{ROOT.as_posix()}/scripts/", ""))
+
+    with (
+        patch.object(verify, "run", record),
+        patch.object(verify, "archive", return_value=""),
+        patch.object(verify.sp, "check_output", return_value='{"count": 0}'),
+        patch.object(verify.platform, "machine", return_value=cpu),
+        patch.object(Path, "mkdir"),
+        patch.dict(
+            "os.environ", BLOODHERO_ACCESSKIT_TARGET="target", GITHUB_REF_TYPE=ref
+        ),
+        patch.object(sys, "argv", ["verify.py", *argv, "--out", str(out)]),
+    ):
+        verify.main()
+    return commands
+
+
 def release_problems(ci, release):
     """Publishing must wait for every CI job, with none skipped or tolerated."""
     errors = []
@@ -127,6 +155,9 @@ def release_problems(ci, release):
             errors.append(f"{name} can be skipped in a release")
         if any("continue-on-error" in part for part in (job, *job["steps"])):
             errors.append(f"{name} tolerates failures")
+        for step in job["steps"]:
+            if CHECK.search(step.get("run", "")) and step.get("if", "") not in HOSTS:
+                errors.append(f"{name} can skip its checks")
     if release["jobs"]["build"].get("uses") != "./.github/workflows/ci.yml":
         errors.append("the release does not call the CI workflow")
     if "pull_request" in release.get("on", release.get(True, {})):
@@ -294,8 +325,6 @@ class Regressions(unittest.TestCase):
         pipeline = (ROOT / ".github/workflows/ci.yml").read_text()
         self.assertIn("name: release-wasm", pipeline)
         self.assertIn("node check_webgpu.mjs", pipeline)
-        for gate in ('compare_live.mjs", web)', 'compare_live.mjs", "--must-fail")'):
-            self.assertIn(gate, steps)
         for gate in ("compare_live.mjs web --pages", "compare_live.mjs --must-fail --pages"):
             self.assertIn(gate, pipeline)
         ci_cfg = yaml.safe_load(pipeline)
@@ -314,6 +343,45 @@ class Regressions(unittest.TestCase):
             self.assertEqual(
                 cache_problems(yaml.safe_load(file.read_text())), [], str(file)
             )
+
+    def test_ci_split_loses_nothing(self):
+        jobs = yaml.safe_load((ROOT / ".github/workflows/ci.yml").read_text())["jobs"]
+        self.assertNotIn("if", jobs["wasm"])
+        for name, count in (("verify", 2), ("wasm", 1)):
+            calls = [
+                step["run"]
+                for step in jobs[name]["steps"]
+                if "verify.py" in step.get("run", "").replace("\\", "/")
+            ]
+            self.assertEqual(len(calls), count)
+            self.assertTrue(all("--split" in call for call in calls))
+        native = [row["target"] for row in jobs["verify"]["strategy"]["matrix"]["include"]]
+        targets = [*native, "wasm"]
+        self.assertEqual(sorted(targets), ["linux", "linux-arm", "macos", "wasm", "windows"])
+        # The browser job compares with HeroUI. The samples job links the programs, and
+        # its consumer install builds and renders the same four example applications.
+        browser = {"node browser/compare_live.mjs web", "node browser/compare_live.mjs --must-fail"}
+        apps = ("hello", "form", "theme_switch", "workspace")
+        samples = {"python docs.py --check --link", "python check_consumer.py"}
+        samples |= {f"blood build {app}.main -o {app}" for app in apps}
+        samples |= {f"{app} --theme dark --snap evidence/{app}.png" for app in apps}
+        for tier, elsewhere in ((["--pr"], browser), ([], browser | samples)):
+            full = {t: plan(t, *tier) for t in targets}
+            split = {t: plan(t, *tier, "--split") for t in targets}
+            missing = set().union(*full.values()) - set().union(*split.values())
+            self.assertEqual({re.sub(r"^node scripts/", "node ", m) for m in missing}, elsewhere)
+            # Builds, guarded tests and rendering stay on every platform.
+            shared = split["wasm"] | elsewhere
+            for target in native:
+                dropped = full[target] - split[target]
+                if target == "linux-arm":
+                    dropped -= split["linux"]
+                self.assertEqual(dropped - shared, set(), target)
+                self.assertIn("blood test --guard", split[target])
+
+    def test_tag_installs_the_published_package(self):
+        self.assertIn("python check_consumer.py --published", plan("consumer", ref="tag"))
+        self.assertIn("python check_consumer.py", plan("consumer"))
 
     def test_detector_negative_cases(self):
         for operation, kind in [
@@ -347,6 +415,12 @@ class Regressions(unittest.TestCase):
             broken = copy.deepcopy(ci)
             broken["jobs"]["samples"][key] = value
             self.assertTrue(release_problems(broken, release))
+        for job in ci["jobs"]:
+            broken = copy.deepcopy(ci)
+            for step in broken["jobs"][job]["steps"]:
+                if CHECK.search(step.get("run", "")):
+                    step["if"] = "github.event_name == 'pull_request'"
+            self.assertTrue(release_problems(broken, release), job)
         broken = copy.deepcopy(release)
         broken["jobs"]["publish"]["if"] = "always()"
         self.assertTrue(release_problems(ci, broken))

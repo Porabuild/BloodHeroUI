@@ -19,7 +19,7 @@ download() {
     download "${packages[@]}"
 }
 
-if ! download timeout --kill-after=10 "${APT_LIMIT:-90}"; then
+if ! download timeout --kill-after=10 90; then
   # Runner images for ARM have no mirror list, so they retry the same host.
   if [ -f "$mirrors" ] && [ "$(grep -c . "$mirrors")" -gt 1 ]; then
     echo "::warning::Slow or broken package mirror, dropping $(head -n 1 "$mirrors")"
