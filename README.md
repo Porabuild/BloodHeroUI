@@ -30,7 +30,7 @@ Package {
 }
 ```
 
-Save this as `main.blood`. Run `blood pkg lock`, `blood load .`, `blood check`, `blood lint` and `blood run`.
+Save this as `main.blood`. Run `blood pkg lock`, `blood load .`, `blood check`, `blood lint` and `blood run`. For first-time host prerequisites (Xcode Command Line Tools on macOS, Visual Studio Build Tools + LLVM on Windows, or distro packages + `wgpu-native 29.0.1.1` on Linux), see the [platform quick starts](docs/platforms.md).
 
 ```blood
 namespace sample_button
@@ -72,7 +72,7 @@ For a pure library, a scene test, a capture-enabled app or a terminal pane, copy
 
 ## Run the gallery
 
-Use the matching Blood release and Clang 16 or newer. Keep the compiler store and package cache outside this directory. On Linux, follow [the platform setup](docs/platforms.md#linux-x86-64-and-arm64) first. Use the release builder there for the AT-SPI accessibility bridge and the X11 window lifetime fixes. It requires Clang 19+, wgpu-native 29, Wayland tooling, Cargo and Rust 1.89+.
+Use the matching Blood 0.0.25 release and Clang 16 or newer (Clang 19+ recommended on Linux). Keep the compiler store and package cache outside this directory. On Linux, run the [Quick Start setup](docs/platforms.md#linux-x86-64-and-arm64) once to install distro GUI/font/Vulkan packages and `wgpu-native 29.0.1.1` (`python3 scripts/linux/setup.py`) — stock `blood build` / `blood run` needs no Rust or release tooling.
 
 ```sh
 export BLOOD_DB="$(mktemp -d)/store"
@@ -86,7 +86,9 @@ blood build gallery.main -o blood-heroui-gallery
 
 Use `blood build hello.main`, `blood build form.main`, `blood build theme_switch.main` or `blood build workspace.main` for a standalone app. All accept the [same capture arguments](docs/agents/headless-gallery.md).
 
-For the optimized native release, use `python3 scripts/build_release.py gallery.main -o gallery-app`. The [platform instructions](docs/platforms.md) cover the D3D12 and Vulkan build dependencies. See the [rendering architecture](docs/architecture.md) and [frame timing results](docs/performance.md).
+### Maintainer release builds & CI
+
+For the optimized native release (which on Linux adds the AccessKit AT-SPI accessibility bridge, Wayland `text-input-v3` bindings and X11 window lifetime fixes via Clang 19+, `wayland-protocols`, Cargo and Rust 1.89+), run `python3 scripts/build_release.py gallery.main -o gallery-app`. See the [platform instructions](docs/platforms.md) for maintainer release and CI dependencies across Linux, Windows D3D12 and macOS, the [rendering architecture](docs/architecture.md), and the [frame timing results](docs/performance.md).
 
 ## Packages
 

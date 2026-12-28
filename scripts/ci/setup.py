@@ -15,6 +15,11 @@ from urllib.request import urlopen
 
 BLOOD = "0.0.25"
 WGPU = "29.0.1.1"
+WGPU_FILES = (
+    ("webgpu.h", "include/webgpu/webgpu.h", 0o644),
+    ("wgpu.h", "include/webgpu/wgpu.h", 0o644),
+    ("libwgpu_native.so", "lib/libwgpu_native.so", 0o755),
+)
 DIGESTS = {
     "blood-0.0.25-linux-arm64.tar.gz": "68a0dd09f4386ee8a39c4120857e015fc94afa1830ca98341bb7a0fb294b2249",
     "blood-0.0.25-linux-x86_64.tar.gz": "0c5e90877eda2a174500dbe02f37b35b0c5e771a7e60919b3eb42cb517fd7e84",
@@ -50,23 +55,34 @@ def download(root, repo, version, name, dest):
     print(f"{name} verified")
 
 
+def linux_wgpu_archive(machine=None):
+    raw = (machine if machine is not None else platform.machine()).lower()
+    arch_map = {
+        "x86_64": "x86_64",
+        "amd64": "x86_64",
+        "aarch64": "aarch64",
+        "arm64": "aarch64",
+    }
+    if raw not in arch_map:
+        raise ValueError(
+            f"Unsupported Linux CPU architecture {raw!r}; expected x86_64 or aarch64"
+        )
+    name = f"wgpu-linux-{arch_map[raw]}-release.zip"
+    if name not in DIGESTS:
+        raise ValueError(f"Missing pinned SHA-256 digest for {name}")
+    return name
+
+
 def linux(root, arch):
     gpu = root / "wgpu"
-    platform_name = "aarch64" if arch == "arm64" else arch
-    download(
-        root, "gfx-rs/wgpu-native", WGPU, f"wgpu-linux-{platform_name}-release.zip", gpu
-    )
-    for name in ["webgpu.h", "wgpu.h"]:
+    archive_name = linux_wgpu_archive(arch)
+    download(root, "gfx-rs/wgpu-native", WGPU, archive_name, gpu)
+    for name, rel_dest, mode in WGPU_FILES:
         (source,) = gpu.rglob(name)
         sp.run(
-            ["sudo", "install", "-Dm644", source, "/usr/local/include/webgpu/" + name],
+            ["sudo", "install", f"-Dm{mode:o}", source, f"/usr/local/{rel_dest}"],
             check=True,
         )
-    (library,) = gpu.rglob("libwgpu_native.so")
-    sp.run(
-        ["sudo", "install", "-Dm755", library, "/usr/local/lib/libwgpu_native.so"],
-        check=True,
-    )
     sp.run(["sudo", "ldconfig"], check=True)
     (root / "runtime").mkdir(exist_ok=True, mode=0o700)
     driver = next(Path("/usr/share/vulkan/icd.d").glob("*lvp*.json"))
@@ -93,7 +109,7 @@ def main():
         or os.environ.get("RUNNER_ENVIRONMENT") != "github-hosted"
     ):
         raise SystemExit(
-            "For GitHub-hosted CI only. See docs/platforms.md for local setup."
+            "For GitHub-hosted CI only. Run python3 scripts/linux/setup.py or see docs/platforms.md for local setup."
         )
     root = Path(os.environ["RUNNER_TEMP"]) / "bloodheroui"
     root.mkdir(exist_ok=True)
