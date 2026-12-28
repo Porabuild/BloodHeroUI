@@ -25,7 +25,7 @@ export const CASES = [
   { id: "dropdown.scrim", axis: "overlay", tol: 0, unit: "layers", caught: "dropdown opens over a blurred backdrop" },
   { id: "dropdown.anchor_offset", axis: "overlay", tol: 1, unit: "px", caught: "dropdown panel opens in the wrong place" },
   { id: "search.radius_ratio", axis: "overlay", tol: 0.2, unit: "r/h", caught: "gallery search field is square" },
-  { id: "colorarea.rim_leak", axis: "pixels", tol: 12, max: true, page: true, unit: "luma", caught: "color area leaks along its border" },
+  { id: "colorarea.rim_leak", axis: "pixels", tol: 12, max: true, page: true, unit: "chroma", caught: "color area leaks along its border" },
   { id: "emptystate.text_lines", axis: "pixels", tol: 0, page: true, unit: "lines", source: "contract", caught: "empty state text is squeezed" },
   { id: "navigation.size_delta", axis: "navigation", tol: 1, page: true, unit: "px" },
   { id: "navigation.pixel_delta", axis: "navigation", tol: 0, page: true, unit: "px", source: "contract" },
@@ -34,7 +34,7 @@ export const CASES = [
 
 // Requirements of this library. HeroUI has no public page or an equivalent fact.
 export const CONTRACT = {
-  "emptystate.text_lines": 2, // filled in from DOM text layout of the same string
+  "emptystate.text_lines": 2, // compare_live.mjs asserts this against the DOM layout of the same string
   "navigation.pixel_delta": 0,
   "navigation.live_apps": 4,
 };
@@ -48,6 +48,7 @@ export function judge(spec, actual, reference) {
 // Largest single-frame move as a share of the whole path, at 60 frames per second.
 // A smooth glide stays near 0.2. A teleport is 1.
 export function jump(samples) {
+  if (!samples?.length) return NaN; // Something that never appeared is not smooth.
   let worst = 0;
   const ys = samples.map(([, y]) => y);
   const travel = Math.max(...ys) - Math.min(...ys);
@@ -60,3 +61,6 @@ export function jump(samples) {
 }
 
 export const round = value => Math.round(value * 100) / 100;
+
+// The larger horizontal gap between a box and what it contains.
+export const inset = ([x, , w], [a, , c]) => round(Math.max(Math.abs(a - x), Math.abs(x + w - (a + c))));

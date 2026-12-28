@@ -6,14 +6,16 @@
 //   node compare_live.mjs --record              refresh the recorded HeroUI facts
 //   node compare_live.mjs --must-fail           the published v0.1.4 bundle has to be caught
 //
-// --pages, --live and --record need Playwright. Run them from a copy of this directory.
+// --pages, --live and --record need Playwright. Run them from a copy of this directory
+// and add --reference <repository>/docs/evidence/heroui-live.json.
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { rmSync } from "node:fs";
-import { mkdir, mkdtemp, readFile, writeFile } from "node:fs/promises";
+import { access, mkdir, mkdtemp, readFile, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
 import { measureBlood } from "./live_blood.mjs";
 import { CASES, CONTRACT, judge } from "./live_cases.mjs";
@@ -57,11 +59,13 @@ assert.ok(!(bundle && flags["must-fail"]), "--must-fail uses the pinned v0.1.4 b
 const control = flags["must-fail"] ? await fetchControl() : null;
 process.on("exit", () => control && rmSync(control, { recursive: true, force: true }));
 const web = control ? join(control, "web") : bundle;
-const recorded = flags.reference ? resolve(flags.reference) : new URL("../../docs/evidence/heroui-live.json", import.meta.url);
+const recorded = resolve(flags.reference ?? fileURLToPath(new URL("../../docs/evidence/heroui-live.json", import.meta.url)));
+await access(flags.record ? dirname(recorded) : recorded);
 const live = flags.live || flags.record ? await (await import("./live_heroui.mjs")).measureHeroui() : null;
 if (flags.record) {
   const missing = CASES.filter(c => c.source !== "contract" && !Number.isFinite(live.facts[c.id])).map(c => c.id);
   assert.deepEqual(missing, [], "Unmeasured HeroUI facts");
+  assert.ok(live.version, "No HeroUI version on any page");
   const facts = Object.fromEntries(CASES.filter(c => c.source !== "contract").map(c => [c.id, live.facts[c.id]]));
   const data = { source: "https://heroui.com/en/docs/react/components", version: live.version, facts };
   await writeFile(recorded, JSON.stringify(data, null, 2) + "\n");
@@ -75,18 +79,13 @@ const expected = { ...CONTRACT, ...(live ?? pinned).facts };
 const cases = CASES.filter(c => flags.pages || !c.page);
 if (flags.pages) {
   const { measurePages } = await import("./live_pages.mjs");
-  // The control also proves the navigation check: an embed left at its parked size has to fail.
-  const [{ expected_lines, ...pages }, parked] = await Promise.all([
-    measurePages(web, area, { engine: flags.engine }),
-    control && measurePages(web, area, { engine: flags.engine, stuck: true }),
-  ]);
+  const { expected_lines, parked, ...pages } = await measurePages(web, area, flags.engine);
   Object.assign(actual, pages);
   assert.equal(expected_lines, CONTRACT["emptystate.text_lines"], "The browser wraps the sample text differently");
-  if (parked) {
-    const spec = CASES.find(c => c.id === "navigation.size_delta");
-    assert.ok(!judge(spec, parked["navigation.size_delta"], expected[spec.id]), "A shrunken embed went unnoticed");
-    console.log(`Control: an embed stuck at 300x150 is off by ${parked["navigation.size_delta"]}px and fails`);
-  }
+  // Prove the navigation check on every run: an embed left at its parked size has to fail.
+  const spec = CASES.find(c => c.id === "navigation.size_delta");
+  assert.ok(!judge(spec, parked, expected[spec.id]), "A shrunken embed went unnoticed");
+  console.log(`Control: an embed stuck at 300x150 is off by ${parked}px and fails`);
 }
 const rows = cases.map(c => ({
   id: c.id, axis: c.axis, blood: actual[c.id], heroui: expected[c.id], unit: c.unit,

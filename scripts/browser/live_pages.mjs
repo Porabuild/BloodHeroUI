@@ -1,43 +1,28 @@
 // Measure what only a real browser can show: painted pixels and in-app navigation.
 import assert from "node:assert/strict";
-import { readFile } from "node:fs/promises";
-import { createServer } from "node:http";
-import { extname, join, resolve } from "node:path";
 import { PNG } from "pngjs";
 import { round } from "./live_cases.mjs";
 import { pixelDelta, rimLeak, textLines } from "./live_pixels.mjs";
+import { serve } from "./serve.mjs";
 
-const TYPES = {
-  ".html": "text/html", ".css": "text/css", ".wasm": "application/wasm",
-  ".js": "text/javascript", ".wgsl": "text/plain", ".woff2": "font/woff2",
-};
 const SCALE = 2;
 const DESCRIPTION = "Create your first BloodHeroUI workspace to start tracking components and themes.";
 const TEXT_BOX = [167, 193.6, 392, 41.2];
 // An application shell that keeps one embedded gallery alive between its pages.
 const SHELL = `<!doctype html><meta charset="utf-8"><style>
-@font-face{font-family:BloodInter;src:url(/web/inter-latin.woff2);font-weight:100 900}
+@font-face{font-family:BloodInter;src:url(/inter-latin.woff2);font-weight:100 900}
 body{margin:0;background:#060607}iframe{border:0;display:block}</style><iframe title="Gallery"></iframe>`;
 
-// `stuck` leaves the embed at its parked size and measures only navigation.size_delta.
-export async function measurePages(dir, area, { engine = "webkit", stuck = false } = {}) {
-  const root = resolve(dir);
-  const server = createServer(async (request, response) => {
-    const path = new URL(request.url, "http://127.0.0.1").pathname;
-    const send = (type, body) => response.writeHead(200, { "Content-Type": type, "Cache-Control": "no-store" }).end(body);
-    if (path === "/shell.html") return send("text/html", SHELL);
-    const name = path.match(/^\/web\/([a-zA-Z0-9-]+[.][a-z0-9]+)$/)?.[1];
-    const body = name && TYPES[extname(name)] && await readFile(join(root, name)).catch(() => null);
-    return body ? send(TYPES[extname(name)], body) : response.writeHead(404).end();
-  });
-  await new Promise(done => server.listen(0, "127.0.0.1", done));
-  const base = `http://127.0.0.1:${server.address().port}`;
+export async function measurePages(dir, area, engine) {
+  const { base, close } = await serve(dir, { "shell.html": SHELL });
   const browser = await (await import("playwright"))[engine].launch();
   const facts = {}, errors = [];
   try {
     const open = async (width, height) => {
       const page = await browser.newPage({ viewport: { width, height }, deviceScaleFactor: SCALE, reducedMotion: "reduce" });
       page.on("pageerror", e => errors.push(e.message));
+      page.on("console", m => { if (m.type() === "error") errors.push(m.text()); });
+      page.on("response", r => { if (r.status() >= 400) errors.push(r.status() + " " + r.url()); });
       return page;
     };
     const rest = async (frame, scene, timeout = 15_000) => {
@@ -51,7 +36,7 @@ export async function measurePages(dir, area, { engine = "webkit", stuck = false
     const shot = async page => PNG.sync.read(await page.screenshot({ scale: "device" }));
     const still = async component => {
       const page = await open(726, 420);
-      await page.goto(`${base}/web/index.html?embed=1&theme=dark&component=${component}`);
+      await page.goto(`${base}/index.html?embed=1&theme=dark&component=${component}`);
       await rest(page.mainFrame(), "focused:" + component);
       return { page, image: await shot(page) };
     };
@@ -59,7 +44,7 @@ export async function measurePages(dir, area, { engine = "webkit", stuck = false
     const surfaces = [
       async () => {
         const { image, page } = await still("colorarea");
-        facts["colorarea.rim_leak"] = rimLeak(image, area, SCALE);
+        facts["colorarea.rim_leak"] = rimLeak(image, area, SCALE, true);
         await page.close();
       },
       async () => {
@@ -91,8 +76,8 @@ export async function measurePages(dir, area, { engine = "webkit", stuck = false
           const frame = document.querySelector("iframe");
           frame.onload = done;
           frame.src = url;
-        }), `${base}/web/index.html?embed=1&theme=dark&${query}`);
-        return page.frames().find(frame => frame.url().startsWith(base + "/web/"));
+        }), `${base}/index.html?embed=1&theme=dark&${query}`);
+        return page.frames().find(frame => frame.url().startsWith(base + "/index.html"));
       };
       const go = message => page.evaluate(view => {
         document.querySelector("iframe").contentWindow.postMessage(
@@ -103,6 +88,7 @@ export async function measurePages(dir, area, { engine = "webkit", stuck = false
         const canvas = document.querySelector("#back");
         return [width, height, canvas.width / devicePixelRatio, canvas.height / devicePixelRatio];
       });
+      const off = (size, target) => round(Math.max(...size.map((value, k) => Math.abs(value - target.size[k]))));
       const targets = [
         [{ component: "heroicon" }, "focused:heroicon", 726, 420],
         [{ state: "dropdown-open" }, "state:dropdown-open", 624, 361],
@@ -119,22 +105,20 @@ export async function measurePages(dir, area, { engine = "webkit", stuck = false
       await place(300, 150);
       const frame = await load("category=overview");
       await rest(frame, "overview");
+      facts.parked = off(await stage(frame), cold[0]);
       facts["navigation.size_delta"] = 0;
       facts["navigation.pixel_delta"] = 0;
       for (const round_ of [0, 1]) for (const [i, [view, scene, width, height]] of targets.entries()) {
-        if (!stuck) await place(width, height);
+        await place(width, height);
         await go(view);
         await rest(frame, scene);
-        const size = await stage(frame);
-        const delta = Math.max(...size.map((value, k) => Math.abs(value - cold[i].size[k])));
-        facts["navigation.size_delta"] = Math.max(facts["navigation.size_delta"], round(delta));
+        facts["navigation.size_delta"] = Math.max(facts["navigation.size_delta"], off(await stage(frame), cold[i]));
         facts["navigation.pixel_delta"] = Math.max(facts["navigation.pixel_delta"], pixelDelta(await shot(page), cold[i].image));
         if (!round_) {
           await go({ category: "overlays" });
           await rest(frame, "overlays");
         }
       }
-      if (stuck) return;
       facts["navigation.live_apps"] = 0;
       for (const app of ["hello", "form", "theme-switch", "workspace"]) {
         await go({ app });
@@ -144,12 +128,14 @@ export async function measurePages(dir, area, { engine = "webkit", stuck = false
       }
       await page.close();
     };
-    await Promise.all([navigation(), ...(stuck ? [] : surfaces.map(measure => measure()))]);
+    await Promise.all([navigation(), ...surfaces.map(measure => measure())]);
     assert.deepEqual(errors, []);
-    return stuck ? { "navigation.size_delta": facts["navigation.size_delta"] } : facts;
+    return facts;
+  } catch (error) {
+    if (errors.length) error.message += "\nPage errors: " + errors.join("\n");
+    throw error;
   } finally {
     await browser.close();
-    server.closeAllConnections();
-    server.close();
+    close();
   }
 }

@@ -1,4 +1,5 @@
 // Pixel measurements shared by the HeroUI and Blood captures.
+import assert from "node:assert/strict";
 import { round } from "./live_cases.mjs";
 
 const luma = ({ width, data }, x, y) => {
@@ -12,10 +13,14 @@ const chroma = ({ width, data }, x, y) => {
 
 // How much colour shows along the bottom edge that is in neither neighbour. A neutral
 // border has no chroma, so only the gradient bleeding past its own edge counts.
-export function rimLeak(image, [x, y, w, h], scale) {
+// `dark` is for our sample, which fades to black. HeroUI's demo stays colourful.
+export function rimLeak(image, [x, y, w, h], scale, dark = false) {
   // Skip the rounded corners, where a neighbour can fall outside the area.
   const left = Math.round((x + 18) * scale), right = Math.round((x + w - 18) * scale);
   const bottom = Math.round((y + h) * scale);
+  // Without a painted gradient there is nothing to leak.
+  assert.ok(chroma(image, right, Math.round((y + h / 2) * scale)) > 40, "The color area is blank");
+  if (dark) assert.ok(chroma(image, right, bottom - 6 * scale) < 40, "The color area has no dark layer");
   let worst = 0;
   for (let px = left; px < right; px += 2) {
     const inside = chroma(image, px, bottom - 6 * scale);

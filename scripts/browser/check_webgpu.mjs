@@ -2,30 +2,13 @@
 // inside a Blood checkout. The input is the exact unpacked release archive.
 import assert from "node:assert/strict";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
-import { createServer } from "node:http";
-import { extname, join, resolve } from "node:path";
+import { join, resolve } from "node:path";
 import { webkit } from "playwright";
 import { PNG } from "pngjs";
+import { serve } from "./serve.mjs";
 
-const root = resolve(process.argv[2]);
 const evidence = resolve(process.argv[3]);
 await mkdir(evidence, { recursive: true });
-const types = {
-  ".html": "text/html", ".css": "text/css", ".wasm": "application/wasm",
-  ".js": "text/javascript", ".wgsl": "text/plain", ".woff2":"font/woff2",
-};
-const server = createServer(async (req, res) => {
-  const name = new URL(req.url, "http://127.0.0.1").pathname.slice(1);
-  const type = types[extname(name)];
-  if (type && /^[a-zA-Z0-9-]+[.][a-z0-9]+$/.test(name)) {
-    const data = await readFile(join(root, name)).catch(() => null);
-    if (data) {
-      res.writeHead(200, {"Content-Type": type, "Cache-Control":"no-store"}).end(data);
-      return;
-    }
-  }
-  res.writeHead(404).end();
-});
 
 const results = [];
 const errors = [];
@@ -186,10 +169,10 @@ async function catalogSweep(browser, base, scale, scenes) {
   console.log(scale+"x",captures,"visible browser frames across all scenes");
 }
 
-await new Promise(resolve => server.listen(0,"127.0.0.1",resolve));
+const server = await serve(process.argv[2]);
 let browser;
 try {
-  const base = "http://127.0.0.1:" + server.address().port + "/index.html";
+  const base = server.base + "/index.html";
   browser = await webkit.launch();
   for (const scale of [1,2]) await verify(browser,base,scale);
   if (process.argv[4]) {
@@ -203,6 +186,5 @@ try {
   console.log("WebKit WebGPU content, state changes, overlay and resize verified at both backing scales");
 } finally {
   await browser?.close();
-  server.closeAllConnections();
   server.close();
 }

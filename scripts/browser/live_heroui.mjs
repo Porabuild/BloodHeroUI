@@ -1,7 +1,7 @@
 // Measure the same facts on the public HeroUI documentation, in real Chromium.
 import assert from "node:assert/strict";
 import { PNG } from "pngjs";
-import { jump, round } from "./live_cases.mjs";
+import { inset, jump, round } from "./live_cases.mjs";
 import { rimLeak } from "./live_pixels.mjs";
 
 const DOCS = "https://heroui.com/en/docs/react/components/";
@@ -11,7 +11,6 @@ const box = locator => locator.evaluate(e => {
   const { x, y, width, height } = e.getBoundingClientRect();
   return [x, y, width, height];
 });
-const inset = ([x, , w], [a, , c]) => round(Math.max(Math.abs(a - x), Math.abs(x + w - (a + c))));
 const opaque = color => color !== "rgba(0, 0, 0, 0)" && color !== "transparent";
 const background = locator => locator.evaluate(e => getComputedStyle(e).backgroundColor);
 
@@ -276,7 +275,8 @@ export async function measureHeroui() {
             const response = await page.goto(DOCS + slug.replace("#navigation", ""), { waitUntil: "load", timeout: 30_000 });
             assert.equal(response.status(), 200, slug);
             await page.evaluate(() => document.fonts.ready);
-            version ??= await page.evaluate(() => document.body.innerText.match(/\bv?(3\.\d+\.\d+)\b/)?.[1] ?? null);
+            const found = await page.evaluate(() => document.body.innerText.match(/\bv?(3\.\d+\.\d+)\b/)?.[1] ?? null);
+            version ??= found; // Read after the await, because four pages race here.
             Object.assign(facts, await run(page));
             break;
           } catch (error) {

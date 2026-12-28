@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { resolve } from "node:path";
 import { pathToFileURL } from "node:url";
-import { jump, round } from "./live_cases.mjs";
+import { inset, jump, round } from "./live_cases.mjs";
 
 const FRAME = 1000 / 60;
 const TAB = 9, DOWN = 63233, RIGHT = 63235;
@@ -52,7 +52,6 @@ export async function measureBlood(dir) {
   };
   const near = (a, b, tol = 1) => Math.abs(a - b) <= tol;
   const contains = ([x, y, w, h], [a, b, c, d]) => x <= a + 1 && y <= b + 1 && x + w >= a + c - 1 && y + h >= b + d - 1;
-  const inset = ([x, , w], [a, , c]) => round(Math.max(Math.abs(a - x), Math.abs(x + w - (a + c))));
   const facts = {};
   try {
     // Hover: the row fill must reach the card edges.
@@ -85,6 +84,8 @@ export async function measureBlood(dir) {
       if (days < held) facts["calendar.sweep_dropouts"]++;
       held = Math.max(held, days);
     }
+    // The scene opens with 8 selected days, so a dead preview would hold that number.
+    assert.ok(held > 8, "The range never grew");
 
     // Multi-select: three adjacent rows, measured on their painted fills.
     frame = open("focused:listbox");
@@ -118,29 +119,34 @@ export async function measureBlood(dir) {
       }
     }
 
-    // Motion: a label may appear or disappear, never travel.
-    const travel = (first, match) => {
+    // Motion: a label may appear or disappear, never travel. A readout keeps its place
+    // while its text changes, so follow its centre from the resting frame on.
+    const travel = (control, match, readout = false) => {
       const seen = new Map();
-      let current = first;
+      const labels = f => f.runs.filter(match);
+      const texts = f => labels(f).map(run => run.text).join(" ");
+      const follow = f => labels(f).forEach((run, index) => {
+        const key = readout ? index : run.text;
+        const at = seen.get(key) ?? seen.set(key, { x: [], y: [] }).get(key);
+        at.x.push(readout ? run.x + run.w / 2 : run.x);
+        at.y.push(run.y);
+      });
+      const before = texts(frame);
+      if (readout) follow(frame);
+      let current = tap(control);
       for (let i = 0; i < 40; i++) {
-        current.runs.filter(match).forEach((run, index) => {
-          const key = run.text + (match.multiple ? index : "");
-          const at = seen.get(key) ?? seen.set(key, { x: [], y: [] }).get(key);
-          at.x.push(run.x);
-          at.y.push(run.y);
-        });
+        follow(current);
         current = step();
       }
+      assert.ok(before && texts(current), "No label to follow");
+      assert.notEqual(texts(current), before, "The labels never changed");
       const span = list => Math.max(...list) - Math.min(...list);
-      assert.ok(seen.size, "No label to follow");
       return round(Math.max(...[...seen.values()].flatMap(({ x, y }) => [span(x), span(y)])));
     };
     frame = open("focused:pagination");
-    facts["pagination.label_slide"] = travel(tap(find(frame, "12")), run => /^(\d+|…)$/.test(run.text));
+    facts["pagination.label_slide"] = travel(find(frame, "12"), run => /^(\d+|…)$/.test(run.text));
     frame = open("focused:progresscircle");
-    const readout = run => /^\d+%$/.test(run.text);
-    readout.multiple = true;
-    facts["progress.label_drift"] = travel(tap(find(frame, "+10%")), readout);
+    facts["progress.label_drift"] = travel(find(frame, "+10%"), run => /^\d+%$/.test(run.text), true);
 
     // Motion: follow every toast title through two more pushes and one dismissal.
     frame = open("focused:toast");
@@ -158,20 +164,25 @@ export async function measureBlood(dir) {
       return { paths, overlap, frame: settle(current) };
     };
     // Start each path from its resting place, so a jump on the first frame counts.
-    const act = control => {
+    // Every toast has to survive, except the one being dismissed, which may leave at once.
+    const act = (control, dismissed) => {
       const resting = toastTitles(frame).map(r => [r.text, r.y]);
       const result = follow(tap(control));
       for (const [text, y] of resting) result.paths.get(text)?.unshift([-FRAME, y]);
       frame = result.frame;
-      return { ...result, worst: Math.max(0, ...resting.map(([text]) => jump(result.paths.get(text) ?? []))) };
+      const left = toastTitles(frame).map(r => r.text);
+      const lost = resting.map(([text]) => text).filter(text => text !== dismissed && !left.includes(text));
+      assert.deepEqual(lost, [], "Toasts disappeared");
+      assert.ok(!left.includes(dismissed), "The toast was not dismissed");
+      const moved = resting.filter(([text]) => text !== dismissed || result.paths.has(text));
+      return { ...result, worst: Math.max(0, ...moved.map(([text]) => jump(result.paths.get(text)))) };
     };
     frame = follow(tap(find(frame, "Success Toast"))).frame;
     facts["toast.push_jump"] = Math.max(act(find(frame, "Warning Toast")).worst, act(find(frame, "Danger Toast")).worst);
     const middle = toastTitles(frame).sort((a, b) => a.y - b.y)[1];
     const close = frame.controls.find(c => c.name === "Dismiss notification" && Math.abs(c.rect[1] - middle.y) < 12);
     assert.ok(close, "The middle toast cannot be dismissed");
-    const dismissed = act(close);
-    // The dismissed toast itself may leave at once. Its neighbours have to glide.
+    const dismissed = act(close, middle.text);
     facts["toast.dismiss_jump"] = dismissed.worst;
     facts["toast.dismiss_overlap"] = dismissed.overlap;
 
