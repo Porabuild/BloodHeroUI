@@ -9,11 +9,13 @@
 pub use poraui_surface_rs as surface;
 
 use gpui::{
-    bounds, canvas, point, prelude::*, px, size, App, BorderStyle, Bounds, ContentMask, Corners,
-    Edges, FontWeight, Hsla, IntoElement, PathBuilder, Pixels, RenderOnce, Rgba, TextAlign,
-    TextRun as GpuiRun, Window,
+    bounds, canvas, div, linear_color_stop, linear_gradient, point, prelude::*, px, size, App,
+    Background, BorderStyle, Bounds, ContentMask, Corners, Edges, FontWeight, Hsla, IntoElement,
+    PathBuilder, Pixels, RenderOnce, Rgba, SharedString, TextAlign, TextRun as GpuiRun, Window,
 };
 use poraui_surface_rs::{Frame, Quad, Stroke, TextRun, Tri};
+
+use crate::a11y::{ControlA11y, ControlState, Role, Toggled};
 
 fn srgb_to_hsla(rgba: [f32; 4]) -> Hsla {
     Rgba {
@@ -36,13 +38,6 @@ fn paint_quad(origin: gpui::Point<Pixels>, q: &Quad, window: &mut Window) {
     if q.rect[2] <= 0.0 || q.rect[3] <= 0.0 {
         return;
     }
-    let fill_rgba = q.fill_srgb();
-    let border_rgba = q.border_srgb();
-    let has_fill = fill_rgba[3] > 0.001;
-    let has_border = q.border_w > 0.0 && border_rgba[3] > 0.001;
-    if !has_fill && !has_border {
-        return;
-    }
 
     let b = rect_to_bounds(origin, q.rect);
     let corners = Corners {
@@ -51,6 +46,46 @@ fn paint_quad(origin: gpui::Point<Pixels>, q: &Quad, window: &mut Window) {
         bottom_right: px(q.radii[2]),
         bottom_left: px(q.radii[3]),
     };
+
+    if let Some((start_srgb, end_srgb, vertical)) = q.gradient_stops_srgb() {
+        if start_srgb[3] <= 0.001 && end_srgb[3] <= 0.001 {
+            return;
+        }
+        let angle = if vertical { 180.0 } else { 90.0 };
+        let bg: Background = linear_gradient(
+            angle,
+            linear_color_stop(srgb_to_hsla(start_srgb), 0.0),
+            linear_color_stop(srgb_to_hsla(end_srgb), 1.0),
+        );
+        let draw = |window: &mut Window| {
+            window.paint_quad(gpui::quad(
+                b,
+                corners,
+                bg,
+                Edges::default(),
+                gpui::transparent_black(),
+                BorderStyle::Solid,
+            ));
+        };
+        if q.has_clip() {
+            let mask = ContentMask {
+                bounds: rect_to_bounds(origin, q.clip),
+            };
+            window.with_content_mask(Some(mask), draw);
+        } else {
+            draw(window);
+        }
+        return;
+    }
+
+    let fill_rgba = q.fill_srgb();
+    let border_rgba = q.border_srgb();
+    let has_fill = fill_rgba[3] > 0.001;
+    let has_border = q.border_w > 0.0 && border_rgba[3] > 0.001;
+    if !has_fill && !has_border {
+        return;
+    }
+
     let border_widths = if has_border {
         Edges::all(px(q.border_w))
     } else {
@@ -108,14 +143,25 @@ fn paint_stroke(origin: gpui::Point<Pixels>, frame: &Frame, st: &Stroke, window:
         return;
     }
     let mut builder = PathBuilder::stroke(px(st.width()));
-    let p0 = point(origin.x + px(st.p0[0]), origin.y + px(st.p0[1]));
-    let ctrl = point(origin.x + px(st.ctrl[0]), origin.y + px(st.ctrl[1]));
-    let p1 = point(origin.x + px(st.p1[0]), origin.y + px(st.p1[1]));
-    builder.move_to(p0);
-    if st.kind == 1 || st.kind == 2 {
-        builder.curve_to(p1, ctrl);
+    if st.kind == 2 {
+        let pts = st.sample_polyline(1.5);
+        if pts.len() < 2 {
+            return;
+        }
+        builder.move_to(point(origin.x + px(pts[0][0]), origin.y + px(pts[0][1])));
+        for pt in &pts[1..] {
+            builder.line_to(point(origin.x + px(pt[0]), origin.y + px(pt[1])));
+        }
     } else {
-        builder.line_to(p1);
+        let p0 = point(origin.x + px(st.p0[0]), origin.y + px(st.p0[1]));
+        let ctrl = point(origin.x + px(st.ctrl[0]), origin.y + px(st.ctrl[1]));
+        let p1 = point(origin.x + px(st.p1[0]), origin.y + px(st.p1[1]));
+        builder.move_to(p0);
+        if st.kind == 1 {
+            builder.curve_to(p1, ctrl);
+        } else {
+            builder.line_to(p1);
+        }
     }
     let Ok(path) = builder.build() else {
         return;
@@ -188,8 +234,26 @@ fn paint_text_run(
     }
 }
 
+fn gpui_a11y_role(role: u32) -> Role {
+    match role {
+        1 => Role::Grid,
+        2 => Role::Region,
+        3 => Role::List,
+        4 => Role::ListItem,
+        5 => Role::Heading,
+        6 => Role::Label,
+        7 => Role::Button,
+        8 => Role::TextInput,
+        9 => Role::Switch,
+        10 => Role::Dialog,
+        12 => Role::RadioButton,
+        13 => Role::Image,
+        _ => Role::Group,
+    }
+}
+
 /// GPUI component that paints a complete Blood-canonical [`Frame`] directly on
-/// GPUI's native GPU pipeline.
+/// GPUI's native GPU pipeline and publishes Blood's accessibility nodes.
 #[derive(IntoElement)]
 pub struct BloodSurfaceView {
     frame: Frame,
@@ -207,8 +271,23 @@ impl RenderOnce for BloodSurfaceView {
     fn render(self, _window: &mut Window, _cx: &mut App) -> impl IntoElement {
         let w = px(self.frame.width.max(1.0));
         let h = px(self.frame.height.max(1.0));
+        let a11y_nodes: Vec<_> = self
+            .frame
+            .a11y
+            .iter()
+            .enumerate()
+            .filter_map(|(i, node)| {
+                let [x, y, nw, nh] = node.rect;
+                if nw <= 0.0 || nh <= 0.0 {
+                    return None;
+                }
+                let name = self.frame.a11y_accessible_name(node).to_owned();
+                let value = self.frame.a11y_value(node).to_owned();
+                Some((i, [x, y, nw, nh], node.role, node.flags, name, value))
+            })
+            .collect();
         let frame = self.frame;
-        canvas(
+        let paint_layer = canvas(
             move |b, _, _| b,
             move |b, _, window, cx| {
                 let origin = b.origin;
@@ -227,6 +306,44 @@ impl RenderOnce for BloodSurfaceView {
             },
         )
         .w(w)
-        .h(h)
+        .h(h);
+
+        let mut root = div().relative().w(w).h(h).child(paint_layer);
+        for (i, [x, y, nw, nh], role, flags, name, value) in a11y_nodes {
+            let mut node_el = div()
+                .id(("blood-a11y", i))
+                .absolute()
+                .left(px(x))
+                .top(px(y))
+                .w(px(nw))
+                .h(px(nh))
+                .role(gpui_a11y_role(role));
+            if !name.is_empty() {
+                node_el = node_el.aria_label(SharedString::from(name.clone()));
+            }
+            if !value.is_empty() && value != name {
+                node_el = node_el.aria_value(SharedString::from(value));
+            }
+            let disabled = (flags & poraui_surface_rs::A11Y_FLAG_DISABLED) != 0;
+            let read_only = (flags & poraui_surface_rs::A11Y_FLAG_READ_ONLY) != 0;
+            if disabled || read_only {
+                node_el = node_el.a11y_state(ControlState {
+                    disabled,
+                    read_only,
+                    ..ControlState::default()
+                });
+            }
+            if (flags & poraui_surface_rs::A11Y_FLAG_CHECKED) != 0 {
+                node_el = node_el.aria_toggled(Toggled::True);
+            }
+            if (flags & poraui_surface_rs::A11Y_FLAG_EXPANDED) != 0 {
+                node_el = node_el.aria_expanded(true);
+            }
+            if (flags & poraui_surface_rs::A11Y_FLAG_SELECTED) != 0 {
+                node_el = node_el.aria_selected(true);
+            }
+            root = root.child(node_el);
+        }
+        root
     }
 }

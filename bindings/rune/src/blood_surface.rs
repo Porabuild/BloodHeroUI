@@ -7,8 +7,10 @@
 
 pub use poraui_surface_rs as surface;
 
-use poraui_surface_rs::{Frame, Quad, Stroke, TextRun};
-use rune::{Color, El, TextStyle, el, text};
+use std::f32::consts::{FRAC_PI_2, PI};
+
+use poraui_surface_rs::{Frame, Quad, TextRun, unpremul_linear};
+use rune::{Align, Color, El, Shape, TextStyle, canvas, el, text};
 
 fn linear_color(rgba: [f32; 4]) -> Color {
     Color {
@@ -23,6 +25,25 @@ fn paint_quad(index: usize, q: &Quad) -> Option<El> {
     let [x, y, w, h] = q.rect;
     if w <= 0.0 || h <= 0.0 {
         return None;
+    }
+    if let Some((start, end, vertical)) = q.gradient_stops_linear() {
+        if start[3] <= 0.001 && end[3] <= 0.001 {
+            return None;
+        }
+        let angle = if vertical { PI } else { FRAC_PI_2 };
+        let mut node = el()
+            .key(format!("blood-quad-{index}"))
+            .size(w, h)
+            .absolute(x, y)
+            .linear_gradient(
+                angle,
+                [(0.0, linear_color(start)), (1.0, linear_color(end))],
+            )
+            .a11y_hidden();
+        if q.radii.iter().any(|&r| r > 0.0) {
+            node = node.corners(q.radii);
+        }
+        return Some(node);
     }
     let fill = q.fill_linear();
     let border = q.border_linear();
@@ -48,78 +69,56 @@ fn paint_quad(index: usize, q: &Quad) -> Option<El> {
     Some(node)
 }
 
-fn paint_stroke(index: usize, st: &Stroke) -> Option<El> {
-    let ink = st.ink_linear();
-    if ink[3] <= 0.001 {
+fn build_vector_layer(frame: &Frame, key: &str) -> Option<El> {
+    let mut shape = Shape::new();
+    let mut tri_pts = Vec::with_capacity(frame.tris.len() * 3);
+    let mut tri_colors = Vec::with_capacity(frame.tris.len());
+    for tri in &frame.tris {
+        let max_alpha = tri.ink_a[3].max(tri.ink_b[3]).max(tri.ink_c[3]);
+        if max_alpha <= 0.001 {
+            continue;
+        }
+        let avg = [
+            (tri.ink_a[0] + tri.ink_b[0] + tri.ink_c[0]) / 3.0,
+            (tri.ink_a[1] + tri.ink_b[1] + tri.ink_c[1]) / 3.0,
+            (tri.ink_a[2] + tri.ink_b[2] + tri.ink_c[2]) / 3.0,
+            (tri.ink_a[3] + tri.ink_b[3] + tri.ink_c[3]) / 3.0,
+        ];
+        // Convert linear-premultiplied to straight linear for Rune's linear Color.
+        let linear = unpremul_linear(avg);
+        if linear[3] <= 0.001 {
+            continue;
+        }
+        tri_pts.push(tri.a);
+        tri_pts.push(tri.b);
+        tri_pts.push(tri.c);
+        tri_colors.push(linear_color(linear));
+    }
+    if !tri_colors.is_empty() {
+        shape = shape.triangles(tri_pts, tri_colors);
+    }
+
+    for st in &frame.strokes {
+        let ink = st.ink_linear();
+        if ink[3] <= 0.001 {
+            continue;
+        }
+        let pts = st.sample_polyline(1.5);
+        if pts.len() >= 2 {
+            shape = shape.stroke(pts, st.width(), linear_color(ink));
+        }
+    }
+
+    if shape.is_empty() {
         return None;
     }
-    let color = linear_color(ink);
-    let thickness = st.width();
-    let half = thickness * 0.5;
-    let dx = st.p1[0] - st.p0[0];
-    let dy = st.p1[1] - st.p0[1];
-
-    // Fast path for axis-aligned straight lines (dividers, gridlines, axes).
-    if st.kind == 0 && (dx.abs() < 0.5 || dy.abs() < 0.5) {
-        let min_x = st.p0[0].min(st.p1[0]);
-        let max_x = st.p0[0].max(st.p1[0]);
-        let min_y = st.p0[1].min(st.p1[1]);
-        let max_y = st.p0[1].max(st.p1[1]);
-        let (x, y, w, h) = if dy.abs() < 0.5 {
-            (
-                min_x,
-                min_y - half,
-                (max_x - min_x).max(thickness),
-                thickness,
-            )
-        } else {
-            (
-                min_x - half,
-                min_y,
-                thickness,
-                (max_y - min_y).max(thickness),
-            )
-        };
-        return Some(
-            el().key(format!("blood-stroke-{index}"))
-                .size(w, h)
-                .absolute(x, y)
-                .fill(color)
-                .radius(half)
-                .a11y_hidden(),
-        );
-    }
-
-    // Sample diagonal lines and quadratic/arc curves along the stroke path so
-    // chevrons and icons render as crisp strokes rather than filled AABBs.
-    let chord = dx.hypot(dy);
-    let steps = ((chord / (thickness * 0.6).max(0.75)).ceil() as usize).clamp(3, 32);
-    let mut group = el()
-        .key(format!("blood-stroke-{index}"))
-        .size(0.0, 0.0)
-        .absolute(0.0, 0.0)
-        .a11y_hidden();
-    for s in 0..=steps {
-        let t = s as f32 / steps as f32;
-        let (px, py) = if st.kind == 0 {
-            (st.p0[0] + dx * t, st.p0[1] + dy * t)
-        } else {
-            let u = 1.0 - t;
-            (
-                u * u * st.p0[0] + 2.0 * u * t * st.ctrl[0] + t * t * st.p1[0],
-                u * u * st.p0[1] + 2.0 * u * t * st.ctrl[1] + t * t * st.p1[1],
-            )
-        };
-        group = group.child(
-            el().key(format!("blood-stroke-{index}-{s}"))
-                .size(thickness, thickness)
-                .absolute(px - half, py - half)
-                .fill(color)
-                .radius(half)
-                .a11y_hidden(),
-        );
-    }
-    Some(group)
+    Some(
+        canvas(shape)
+            .key(key)
+            .size(frame.width.max(1.0), frame.height.max(1.0))
+            .absolute(0.0, 0.0)
+            .a11y_hidden(),
+    )
 }
 
 fn paint_text_run(index: usize, frame: &Frame, run: &TextRun) -> Option<El> {
@@ -138,12 +137,17 @@ fn paint_text_run(index: usize, frame: &Frame, run: &TextRun) -> Option<El> {
         _ => 400.0,
     };
     let style = TextStyle::new(run.size_pt.max(1.0), weight);
+    let align = match run.align() {
+        1 => Align::Center,
+        2 => Align::End,
+        _ => Align::Start,
+    };
     Some(
         el().key(format!("blood-run-{index}"))
             .size(run.rect[2].max(1.0), run.rect[3].max(1.0))
             .absolute(run.x(), run.y())
             .a11y_hidden()
-            .child(text(slice).font(style).color(color)),
+            .child(text(slice).w_full().font(style).color(color).align(align)),
     )
 }
 
@@ -179,10 +183,8 @@ pub fn render_frame(frame: &Frame) -> El {
         }
     }
 
-    for (i, st) in frame.strokes.iter().enumerate() {
-        if let Some(node) = paint_stroke(i, st) {
-            root = root.child(node);
-        }
+    if let Some(vectors) = build_vector_layer(frame, "blood-vectors") {
+        root = root.child(vectors);
     }
 
     for (i, run) in frame.runs.iter().enumerate() {
@@ -196,14 +198,27 @@ pub fn render_frame(frame: &Frame) -> El {
         if w <= 0.0 || h <= 0.0 {
             continue;
         }
-        let label = frame.a11y_label(a11y);
+        let name = frame.a11y_accessible_name(a11y);
+        let value = frame.a11y_value(a11y);
         let mut target = el()
             .key(format!("blood-a11y-{i}"))
             .size(w, h)
             .absolute(x, y)
             .role(a11y_role_name(a11y.role));
-        if !label.is_empty() {
-            target = target.label(label);
+        if !name.is_empty() {
+            target = target.label(name);
+        }
+        if !value.is_empty() && value != name {
+            target = target.a11y_value(value);
+        }
+        if a11y.is_disabled() {
+            target = target.disabled(true);
+        }
+        if a11y.is_checked() {
+            target = target.checked(true);
+        }
+        if a11y.is_expanded() {
+            target = target.expanded(true);
         }
         root = root.child(target);
     }

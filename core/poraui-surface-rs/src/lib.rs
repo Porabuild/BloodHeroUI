@@ -43,6 +43,28 @@ pub const A11Y_STRIDE_F32: usize = 4;
 /// Scalar `u32` stride per exported [`A11yNode`].
 pub const A11Y_STRIDE_U32: usize = 6;
 
+/// Sentinel clip index meaning "unclipped" (`ui.engine.NO_CLIP`).
+pub const NO_CLIP: u32 = u32::MAX;
+/// `Quad::flags` bit elevating a quad onto Blood's overlay layer (`ui.engine.QUAD_OVERLAY`).
+pub const QUAD_OVERLAY: u32 = 1 << 2;
+/// `Quad::flags` bit marking a 2-stop linear gradient quad (`ui.engine.QUAD_GRADIENT`).
+pub const QUAD_GRADIENT: u32 = 1 << 5;
+/// `TextRun::face_align` bit elevating a text run onto Blood's overlay layer (`ui.engine.TextRun.align` bit 7).
+pub const RUN_OVERLAY: u32 = 1 << 7;
+
+/// `A11yNode::flags` bit for checked / pressed controls (`ui.CHECKED`).
+pub const A11Y_FLAG_CHECKED: u32 = 1;
+/// `A11yNode::flags` bit for expanded controls (`ui.EXPANDED`).
+pub const A11Y_FLAG_EXPANDED: u32 = 2;
+/// `A11yNode::flags` bit for selected options/tabs/rows (`ui.SELECTED`).
+pub const A11Y_FLAG_SELECTED: u32 = 4;
+/// `A11yNode::flags` bit for disabled controls (`ui.DISABLED`).
+pub const A11Y_FLAG_DISABLED: u32 = 8;
+/// `A11yNode::flags` bit for selectable items (`ui.SELECTABLE`).
+pub const A11Y_FLAG_SELECTABLE: u32 = 16;
+/// `A11yNode::flags` bit for read-only fields (`ui.READ_ONLY`).
+pub const A11Y_FLAG_READ_ONLY: u32 = 32;
+
 /// Canonical Blood component scenes exported by `poraui.surface_ffi`.
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 #[repr(u32)]
@@ -208,6 +230,51 @@ impl Quad {
     pub fn has_clip(&self) -> bool {
         self.clip[2] > 0.0 && self.clip[3] > 0.0
     }
+
+    /// Whether Blood placed this quad on the overlay layer (popups, select menus, modals).
+    #[must_use]
+    pub const fn is_overlay(&self) -> bool {
+        (self.flags & QUAD_OVERLAY) != 0
+    }
+
+    /// Whether this quad is a 2-stop linear gradient (`fill` -> `border_color`).
+    #[must_use]
+    pub const fn is_gradient(&self) -> bool {
+        (self.flags & QUAD_GRADIENT) != 0
+    }
+
+    /// For a [`Self::is_gradient`] quad, `true` means top-to-bottom (vertical) and `false`
+    /// means left-to-right (horizontal), matching Blood's `shadow.x > 0.5` convention.
+    #[must_use]
+    pub fn gradient_vertical(&self) -> bool {
+        self.shadow_blur > 0.5
+    }
+
+    /// Decode a 2-stop linear gradient as `(start_linear, end_linear, vertical)` for Rune.
+    #[must_use]
+    pub fn gradient_stops_linear(&self) -> Option<([f32; 4], [f32; 4], bool)> {
+        if !self.is_gradient() {
+            return None;
+        }
+        Some((
+            self.fill_linear(),
+            self.border_linear(),
+            self.gradient_vertical(),
+        ))
+    }
+
+    /// Decode a 2-stop linear gradient as `(start_srgb, end_srgb, vertical)` for GPUI.
+    #[must_use]
+    pub fn gradient_stops_srgb(&self) -> Option<([f32; 4], [f32; 4], bool)> {
+        if !self.is_gradient() {
+            return None;
+        }
+        Some((
+            self.fill_srgb(),
+            self.border_srgb(),
+            self.gradient_vertical(),
+        ))
+    }
 }
 
 /// One Gouraud-shaded triangle emitted by Blood (charts, icons, decorative flowers).
@@ -242,9 +309,26 @@ pub struct Stroke {
     pub ink: [f32; 4],
     /// `0` = line, `1` = quadratic Bézier, `2` = circular arc.
     pub kind: u32,
-    /// 1-based index into [`Frame::clips`] (`0` = unclipped).
-    #[serde(default)]
+    /// 0-based index into [`Frame::clips`] (`NO_CLIP` / `u32::MAX` = unclipped).
+    #[serde(default = "no_clip_default")]
     pub clip_ix: u32,
+}
+
+const fn no_clip_default() -> u32 {
+    NO_CLIP
+}
+
+/// Decoded circular arc geometry for Blood's `STROKE_ARC` (`kind == 2`).
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct ArcSpec {
+    /// Circle center `[cx, cy]` in logical points.
+    pub center: [f32; 2],
+    /// Circle radius in logical points.
+    pub radius: f32,
+    /// Starting angle in radians (`0` = +X axis, increasing clockwise in screen space).
+    pub start_rad: f32,
+    /// Ending angle in radians (sweeping monotonically from `start_rad` to `end_rad`).
+    pub end_rad: f32,
 }
 
 impl Stroke {
@@ -264,6 +348,69 @@ impl Stroke {
     #[must_use]
     pub fn ink_srgb(&self) -> [f32; 4] {
         premul_linear_to_srgb(self.ink)
+    }
+
+    /// Decode Blood's `STROKE_ARC` (`kind == 2`) encoding (`p0 = center`, `ctrl = [a0, a1]`,
+    /// `p1 = [radius, 0]`).
+    #[must_use]
+    pub fn arc(&self) -> Option<ArcSpec> {
+        if self.kind != 2 {
+            return None;
+        }
+        let radius = self.p1[0];
+        if !radius.is_finite() || radius <= 0.0 {
+            return None;
+        }
+        let start_rad = self.ctrl[0];
+        let end_rad = self.ctrl[1];
+        if !start_rad.is_finite() || !end_rad.is_finite() {
+            return None;
+        }
+        Some(ArcSpec {
+            center: self.p0,
+            radius,
+            start_rad,
+            end_rad,
+        })
+    }
+
+    /// Sample this stroke (straight line, quadratic Bézier, or circular arc) into a polyline
+    /// suitable for direct GPU vector stroke submission in Rune or GPUI.
+    #[must_use]
+    pub fn sample_polyline(&self, max_step_px: f32) -> Vec<[f32; 2]> {
+        let step_px = max_step_px.max(0.5);
+        if let Some(arc) = self.arc() {
+            let sweep = arc.end_rad - arc.start_rad;
+            let arc_len = (arc.radius * sweep.abs()).max(1.0);
+            let steps = ((arc_len / step_px).ceil() as usize).clamp(8, 96);
+            let mut pts = Vec::with_capacity(steps + 1);
+            for i in 0..=steps {
+                let t = i as f32 / steps as f32;
+                let a = arc.start_rad + sweep * t;
+                pts.push([
+                    arc.center[0] + arc.radius * a.cos(),
+                    arc.center[1] + arc.radius * a.sin(),
+                ]);
+            }
+            return pts;
+        }
+        if self.kind == 1 {
+            let l0 = (self.ctrl[0] - self.p0[0]).hypot(self.ctrl[1] - self.p0[1]);
+            let l1 = (self.p1[0] - self.ctrl[0]).hypot(self.p1[1] - self.ctrl[1]);
+            let approx_len = (l0 + l1).max(1.0);
+            let steps = ((approx_len / step_px).ceil() as usize).clamp(4, 48);
+            let mut pts = Vec::with_capacity(steps + 1);
+            for i in 0..=steps {
+                let t = i as f32 / steps as f32;
+                let u = 1.0 - t;
+                pts.push([
+                    u * u * self.p0[0] + 2.0 * u * t * self.ctrl[0] + t * t * self.p1[0],
+                    u * u * self.p0[1] + 2.0 * u * t * self.ctrl[1] + t * t * self.p1[1],
+                ]);
+            }
+            return pts;
+        }
+        vec![self.p0, self.p1]
     }
 }
 
@@ -322,6 +469,12 @@ impl TextRun {
         (self.face_align & 0x3) as u8
     }
 
+    /// Whether Blood placed this text run on the overlay layer (`ui.engine.TextRun.align` bit 7).
+    #[must_use]
+    pub const fn is_overlay(&self) -> bool {
+        (self.face_align & RUN_OVERLAY) != 0
+    }
+
     /// Whether `self.clip` carries a positive clip area.
     #[must_use]
     pub fn has_clip(&self) -> bool {
@@ -358,6 +511,44 @@ pub struct A11yNode {
     pub role: u32,
     /// Blood accessibility state flags.
     pub flags: u32,
+}
+
+impl A11yNode {
+    /// Whether this node has the `CHECKED` / pressed bit set (`ui.CHECKED`).
+    #[must_use]
+    pub const fn is_checked(&self) -> bool {
+        (self.flags & A11Y_FLAG_CHECKED) != 0
+    }
+
+    /// Whether this node has the `EXPANDED` bit set (`ui.EXPANDED`).
+    #[must_use]
+    pub const fn is_expanded(&self) -> bool {
+        (self.flags & A11Y_FLAG_EXPANDED) != 0
+    }
+
+    /// Whether this node has the `SELECTED` bit set (`ui.SELECTED`).
+    #[must_use]
+    pub const fn is_selected(&self) -> bool {
+        (self.flags & A11Y_FLAG_SELECTED) != 0
+    }
+
+    /// Whether this node has the `DISABLED` bit set (`ui.DISABLED`).
+    #[must_use]
+    pub const fn is_disabled(&self) -> bool {
+        (self.flags & A11Y_FLAG_DISABLED) != 0
+    }
+
+    /// Whether this node has the `SELECTABLE` bit set (`ui.SELECTABLE`).
+    #[must_use]
+    pub const fn is_selectable(&self) -> bool {
+        (self.flags & A11Y_FLAG_SELECTABLE) != 0
+    }
+
+    /// Whether this node has the `READ_ONLY` bit set (`ui.READ_ONLY`).
+    #[must_use]
+    pub const fn is_read_only(&self) -> bool {
+        (self.flags & A11Y_FLAG_READ_ONLY) != 0
+    }
 }
 
 /// Complete engine-agnostic display-list frame emitted by Blood's canonical UI runtime.
@@ -423,11 +614,25 @@ impl Frame {
         self.names.get(start..end).unwrap_or("")
     }
 
-    /// Resolve a 1-based clip index (`0` = unclipped) into a [`ClipRect`].
+    /// Resolve the best non-empty accessible name for an [`A11yNode`] (prefers label, falls
+    /// back to value for controls such as tabs and calendar cells that carry their name in value).
+    #[must_use]
+    pub fn a11y_accessible_name(&self, node: &A11yNode) -> &str {
+        let label = self.a11y_label(node);
+        if !label.is_empty() {
+            label
+        } else {
+            self.a11y_value(node)
+        }
+    }
+
+    /// Resolve a 0-based clip index (`NO_CLIP` / `u32::MAX` = unclipped) into a [`ClipRect`].
     #[must_use]
     pub fn clip_rect(&self, clip_ix: u32) -> Option<&ClipRect> {
-        let idx = clip_ix.checked_sub(1)? as usize;
-        self.clips.get(idx)
+        if clip_ix == NO_CLIP {
+            return None;
+        }
+        self.clips.get(clip_ix as usize)
     }
 
     /// Load a canonical Blood-exported POD frame fixture (zero-toolchain mode).
@@ -610,6 +815,13 @@ pub mod ffi {
                 dark: bool,
                 preset_id: u32,
             ) -> Self {
+                let got_abi = abi_version();
+                assert_eq!(
+                    got_abi,
+                    super::super::ABI_VERSION,
+                    "poraui_surface_ffi ABI mismatch (library={got_abi}, rust={})",
+                    super::super::ABI_VERSION
+                );
                 let w = clamp_dim(width, 400.0);
                 let h = clamp_dim(height, 300.0);
                 let handle =
@@ -1018,10 +1230,14 @@ pub mod ffi {
     }
 
     /// Live RAII Blood headless UI surface (`!Send + !Sync`).
+    ///
+    /// Field order is load-bearing: Rust drops struct fields in declaration order, so `inner`
+    /// MUST be declared before `_guard` to guarantee `poraui_surface_close` executes while the
+    /// thread is still registered with Blood's runtime (`blood_thread_leave` runs last).
     pub struct BloodSurface {
-        _guard: BloodThreadGuard,
         #[cfg(poraui_blood_surface_linked)]
         inner: native::InnerSurface,
+        _guard: BloodThreadGuard,
     }
 
     impl BloodSurface {
@@ -1045,8 +1261,8 @@ pub mod ffi {
                 let guard = BloodThreadGuard::try_enter()?;
                 let inner = native::InnerSurface::open(width, height, scene, dark, preset_id);
                 Some(Self {
-                    _guard: guard,
                     inner,
+                    _guard: guard,
                 })
             }
             #[cfg(not(poraui_blood_surface_linked))]
@@ -1169,6 +1385,106 @@ mod tests {
         assert!((srgb[1] - 0x18 as f32 / 255.0).abs() < 0.01);
         assert!((srgb[2] - 0x35 as f32 / 255.0).abs() < 0.01);
         assert!((srgb[3] - 1.0).abs() < 1e-6);
+    }
+
+    #[test]
+    fn clip_arc_gradient_and_overlay_decoders_match_blood_engine_contract() {
+        let mut frame = Frame::canonical_fixture(Scene::Button);
+        frame.clips = vec![
+            ClipRect {
+                rect: [10.0, 20.0, 100.0, 40.0],
+                radii: [4.0; 4],
+            },
+            ClipRect {
+                rect: [5.0, 5.0, 50.0, 50.0],
+                radii: [0.0; 4],
+            },
+        ];
+        assert_eq!(frame.clip_rect(0), Some(&frame.clips[0]));
+        assert_eq!(frame.clip_rect(1), Some(&frame.clips[1]));
+        assert_eq!(frame.clip_rect(NO_CLIP), None);
+        assert_eq!(frame.clip_rect(2), None);
+
+        let arc_stroke = Stroke {
+            p0: [100.0, 100.0],
+            ctrl: [0.0, std::f32::consts::FRAC_PI_2],
+            p1: [20.0, 0.0],
+            half_width: 2.0,
+            ink: [1.0, 0.0, 0.0, 1.0],
+            kind: 2,
+            clip_ix: NO_CLIP,
+        };
+        let arc = arc_stroke.arc().expect("valid circular arc");
+        assert_eq!(arc.center, [100.0, 100.0]);
+        assert!((arc.radius - 20.0).abs() < 1e-6);
+        let pts = arc_stroke.sample_polyline(2.0);
+        assert!(pts.len() >= 9);
+        assert!((pts[0][0] - 120.0).abs() < 1e-3 && (pts[0][1] - 100.0).abs() < 1e-3);
+        let last = *pts.last().expect("arc endpoint");
+        assert!((last[0] - 100.0).abs() < 1e-3 && (last[1] - 120.0).abs() < 1e-3);
+
+        let grad_quad = Quad {
+            rect: [0.0, 0.0, 100.0, 20.0],
+            clip: [0.0; 4],
+            radii: [0.0; 4],
+            border_w: 0.0,
+            fill: [0.0, 0.0, 0.0, 0.0],
+            border_color: [1.0, 0.0, 0.0, 1.0],
+            shadow_blur: 1.0,
+            shadow_dy: 0.0,
+            flags: QUAD_GRADIENT,
+        };
+        let (c0, c1, vertical) = grad_quad
+            .gradient_stops_linear()
+            .expect("gradient stops decoded even with transparent start");
+        assert!(vertical);
+        assert_eq!(c0[3], 0.0);
+        assert_eq!(c1[3], 1.0);
+
+        let overlay_run = TextRun {
+            rect: [0.0, 0.0, 80.0, 20.0],
+            clip: [0.0; 4],
+            shift: [0.0; 2],
+            size_pt: 14.0,
+            byte_off: 0,
+            byte_len: 0,
+            rgba: 0xffff_ffff,
+            face_align: RUN_OVERLAY | 1,
+        };
+        assert!(overlay_run.is_overlay());
+        assert_eq!(overlay_run.align(), 1);
+    }
+
+    #[test]
+    fn surface_drop_order_closes_inner_before_leaving_thread() {
+        use std::cell::RefCell;
+        use std::rc::Rc;
+
+        struct Inner(Rc<RefCell<Vec<&'static str>>>);
+        impl Drop for Inner {
+            fn drop(&mut self) {
+                self.0.borrow_mut().push("inner_close");
+            }
+        }
+        struct Guard(Rc<RefCell<Vec<&'static str>>>);
+        impl Drop for Guard {
+            fn drop(&mut self) {
+                self.0.borrow_mut().push("thread_leave");
+            }
+        }
+        struct MirrorSurface {
+            _inner: Inner,
+            _guard: Guard,
+        }
+
+        let log = Rc::new(RefCell::new(Vec::new()));
+        {
+            let _s = MirrorSurface {
+                _inner: Inner(Rc::clone(&log)),
+                _guard: Guard(Rc::clone(&log)),
+            };
+        }
+        assert_eq!(*log.borrow(), vec!["inner_close", "thread_leave"]);
     }
 
     #[cfg(feature = "blood-ffi")]
