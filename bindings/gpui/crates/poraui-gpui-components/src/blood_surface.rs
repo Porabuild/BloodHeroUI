@@ -7,8 +7,10 @@
 //! native GPU painter (`Window::paint_quad`, `Window::paint_path`,
 //! `Window::text_system().shape_line`, and `Window::with_content_mask`) with
 //! proper base/overlay Z-ordering, mounts host-owned native GPUI children into
-//! Blood-computed `NativeSlot` clip bounds with isolated input, and forwards
-//! real GPUI mouse, wheel, and keyboard events into Blood.
+//! Blood-computed `NativeSlot` clip bounds with isolated input, blocks clicks
+//! beneath Blood overlay popups, publishes Blood accessibility nodes, and
+//! forwards real GPUI mouse, wheel, and keyboard events into Blood with
+//! persistent window-level pointer capture.
 
 pub use poraui_surface_rs as surface;
 #[cfg(feature = "blood-surface-ffi")]
@@ -19,12 +21,15 @@ use std::cell::Cell;
 use std::rc::Rc;
 
 use gpui::{
-    bounds, canvas, div, point, prelude::*, px, size, AnyElement, App, BorderStyle, Bounds,
-    ContentMask, Corners, Edges, FocusHandle, FontWeight, Hsla, IntoElement, KeyDownEvent,
-    Modifiers, MouseButton, PathBuilder, Pixels, Point, RenderOnce, Rgba, TextAlign,
-    TextRun as GpuiRun, Window,
+    bounds, canvas, div, linear_color_stop, linear_gradient, point, prelude::*, px, size,
+    AnyElement, App, Background, BorderStyle, Bounds, ContentMask, Corners, DispatchPhase, Edges,
+    ElementId, FocusHandle, FontWeight, Hsla, IntoElement, KeyDownEvent, Modifiers, MouseButton,
+    MouseMoveEvent, MouseUpEvent, PathBuilder, Pixels, Point, RenderOnce, Rgba, SharedString,
+    TextAlign, TextRun as GpuiRun, Window,
 };
 use poraui_surface_rs::{keys, Frame, NativeSlotRect, Quad, Stroke, TextRun, Tri};
+
+use crate::a11y::{ControlA11y, ControlState, Role, Toggled};
 
 /// Convert GPUI [`Modifiers`] into Blood's `ui.tokens.MOD_*` wire bitmask.
 #[must_use]
@@ -117,13 +122,6 @@ fn paint_quad(origin: Point<Pixels>, q: &Quad, window: &mut Window) {
     if q.rect[2] <= 0.0 || q.rect[3] <= 0.0 {
         return;
     }
-    let fill_rgba = q.fill_srgb();
-    let border_rgba = q.border_srgb();
-    let has_fill = fill_rgba[3] > 0.001;
-    let has_border = q.border_w > 0.0 && border_rgba[3] > 0.001;
-    if !has_fill && !has_border {
-        return;
-    }
 
     let b = rect_to_bounds(origin, q.rect);
     let corners = Corners {
@@ -132,6 +130,46 @@ fn paint_quad(origin: Point<Pixels>, q: &Quad, window: &mut Window) {
         bottom_right: px(q.radii[2]),
         bottom_left: px(q.radii[3]),
     };
+
+    if let Some((start_srgb, end_srgb, vertical)) = q.gradient_stops_srgb() {
+        if start_srgb[3] <= 0.001 && end_srgb[3] <= 0.001 {
+            return;
+        }
+        let angle = if vertical { 180.0 } else { 90.0 };
+        let bg: Background = linear_gradient(
+            angle,
+            linear_color_stop(srgb_to_hsla(start_srgb), 0.0),
+            linear_color_stop(srgb_to_hsla(end_srgb), 1.0),
+        );
+        let draw = |window: &mut Window| {
+            window.paint_quad(gpui::quad(
+                b,
+                corners,
+                bg,
+                Edges::default(),
+                gpui::transparent_black(),
+                BorderStyle::Solid,
+            ));
+        };
+        if q.has_clip() {
+            let mask = ContentMask {
+                bounds: rect_to_bounds(origin, q.clip),
+            };
+            window.with_content_mask(Some(mask), draw);
+        } else {
+            draw(window);
+        }
+        return;
+    }
+
+    let fill_rgba = q.fill_srgb();
+    let border_rgba = q.border_srgb();
+    let has_fill = fill_rgba[3] > 0.001;
+    let has_border = q.border_w > 0.0 && border_rgba[3] > 0.001;
+    if !has_fill && !has_border {
+        return;
+    }
+
     let border_widths = if has_border {
         Edges::all(px(q.border_w))
     } else {
@@ -189,14 +227,25 @@ fn paint_stroke(origin: Point<Pixels>, frame: &Frame, st: &Stroke, window: &mut 
         return;
     }
     let mut builder = PathBuilder::stroke(px(st.width()));
-    let p0 = point(origin.x + px(st.p0[0]), origin.y + px(st.p0[1]));
-    let ctrl = point(origin.x + px(st.ctrl[0]), origin.y + px(st.ctrl[1]));
-    let p1 = point(origin.x + px(st.p1[0]), origin.y + px(st.p1[1]));
-    builder.move_to(p0);
-    if st.kind == 1 || st.kind == 2 {
-        builder.curve_to(p1, ctrl);
+    if st.kind == 2 {
+        let pts = st.sample_polyline(1.5);
+        if pts.len() < 2 {
+            return;
+        }
+        builder.move_to(point(origin.x + px(pts[0][0]), origin.y + px(pts[0][1])));
+        for pt in &pts[1..] {
+            builder.line_to(point(origin.x + px(pt[0]), origin.y + px(pt[1])));
+        }
     } else {
-        builder.line_to(p1);
+        let p0 = point(origin.x + px(st.p0[0]), origin.y + px(st.p0[1]));
+        let ctrl = point(origin.x + px(st.ctrl[0]), origin.y + px(st.ctrl[1]));
+        let p1 = point(origin.x + px(st.p1[0]), origin.y + px(st.p1[1]));
+        builder.move_to(p0);
+        if st.kind == 1 {
+            builder.curve_to(p1, ctrl);
+        } else {
+            builder.line_to(p1);
+        }
     }
     let Ok(path) = builder.build() else {
         return;
@@ -269,6 +318,24 @@ fn paint_text_run(
     }
 }
 
+fn gpui_a11y_role(role: u32) -> Role {
+    match role {
+        1 => Role::Grid,
+        2 => Role::Region,
+        3 => Role::List,
+        4 => Role::ListItem,
+        5 => Role::Heading,
+        6 => Role::Label,
+        7 => Role::Button,
+        8 => Role::TextInput,
+        9 => Role::Switch,
+        10 => Role::Dialog,
+        12 => Role::RadioButton,
+        13 => Role::Image,
+        _ => Role::Group,
+    }
+}
+
 fn mount_native_slot(slot: &NativeSlotRect, child: AnyElement) -> Option<AnyElement> {
     let [cx, cy, cw, ch] = slot.clipped_bounds()?;
     let [x, y, w, h] = slot.rect;
@@ -316,7 +383,8 @@ type InputCallback = Rc<dyn Fn(BloodInput, &mut Window, &mut App)>;
 
 /// GPUI component that paints a complete Blood-canonical [`Frame`] directly on
 /// GPUI's native GPU pipeline, mounts native GPUI children into Blood-computed
-/// [`NativeSlotRect`] bounds, and forwards pointer, wheel, and keyboard input.
+/// [`NativeSlotRect`] bounds, publishes Blood accessibility nodes, and forwards
+/// pointer, wheel, and keyboard input with persistent capture.
 #[must_use]
 #[derive(IntoElement)]
 pub struct BloodSurfaceView {
@@ -363,16 +431,46 @@ impl BloodSurfaceView {
 }
 
 impl RenderOnce for BloodSurfaceView {
-    fn render(self, _window: &mut Window, _cx: &mut App) -> impl IntoElement {
+    fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
         let w = px(self.frame.width.max(1.0));
         let h = px(self.frame.height.max(1.0));
+        let pressed_id = if let Some(ref handle) = self.focus_handle {
+            ElementId::from((ElementId::from(handle), "blood-surface-pressed"))
+        } else {
+            ElementId::Name(SharedString::from(format!(
+                "blood-surface-pressed-{}",
+                self.frame.name
+            )))
+        };
+        let pressed_state =
+            poraui_gpui_core::element_id::own_state(window, cx, &pressed_id, |_window, _cx| false);
         let origin_cell = Rc::new(Cell::new(point(px(0.0), px(0.0))));
         let paint_origin = Rc::clone(&origin_cell);
-        let has_overlay_primitives = self.frame.quads.iter().any(Quad::is_overlay);
+        let has_overlay_primitives = self.frame.quads.iter().any(Quad::is_overlay)
+            || self.frame.runs.iter().any(TextRun::is_overlay);
+        let a11y_nodes: Vec<_> = self
+            .frame
+            .a11y
+            .iter()
+            .enumerate()
+            .filter_map(|(i, node)| {
+                let [x, y, nw, nh] = node.rect;
+                if nw <= 0.0 || nh <= 0.0 {
+                    return None;
+                }
+                let name = self.frame.a11y_accessible_name(node).to_owned();
+                let value = self.frame.a11y_value(node).to_owned();
+                Some((i, [x, y, nw, nh], node.role, node.flags, name, value))
+            })
+            .collect();
         let frame_rc = Rc::new(self.frame);
         let base_frame = Rc::clone(&frame_rc);
+        let capture_cb = self.on_input.clone();
+        let capture_pressed = pressed_state.clone();
+        let capture_origin = Rc::clone(&origin_cell);
 
-        // 1. Base Blood paint layer (non-overlay quads, tris, strokes, base text runs).
+        // 1. Base Blood paint layer + window-level pointer capture for drag/release
+        // so PointerUp & outer PointerMove always reach Blood across repaints and slots.
         let base_layer = canvas(
             move |b, _, _| {
                 paint_origin.set(b.origin);
@@ -396,6 +494,47 @@ impl RenderOnce for BloodSurfaceView {
                         paint_text_run(origin, &base_frame, run, window, cx);
                     }
                 }
+
+                if let Some(ref cb) = capture_cb {
+                    let move_cb = Rc::clone(cb);
+                    let move_pressed = capture_pressed.clone();
+                    let move_origin = Rc::clone(&capture_origin);
+                    window.on_mouse_event(move |ev: &MouseMoveEvent, phase, window, cx| {
+                        if phase == DispatchPhase::Capture && *move_pressed.read(cx) {
+                            let o = move_origin.get();
+                            move_cb(
+                                BloodInput::PointerMove {
+                                    x: f32::from(ev.position.x - o.x),
+                                    y: f32::from(ev.position.y - o.y),
+                                },
+                                window,
+                                cx,
+                            );
+                        }
+                    });
+
+                    let up_cb = Rc::clone(cb);
+                    let up_pressed = capture_pressed.clone();
+                    let up_origin = Rc::clone(&capture_origin);
+                    window.on_mouse_event(move |ev: &MouseUpEvent, phase, window, cx| {
+                        if phase == DispatchPhase::Capture
+                            && ev.button == MouseButton::Left
+                            && *up_pressed.read(cx)
+                        {
+                            up_pressed.update(cx, |is_down, _| *is_down = false);
+                            let o = up_origin.get();
+                            up_cb(
+                                BloodInput::PointerUp {
+                                    x: f32::from(ev.position.x - o.x),
+                                    y: f32::from(ev.position.y - o.y),
+                                    mods: gpui_mods_to_blood(ev.modifiers),
+                                },
+                                window,
+                                cx,
+                            );
+                        }
+                    });
+                }
             },
         )
         .w(w)
@@ -408,30 +547,65 @@ impl RenderOnce for BloodSurfaceView {
             .overflow_hidden()
             .child(base_layer);
 
+        // Publish Blood's semantic accessibility nodes without blocking pointer delivery.
+        for (i, [x, y, nw, nh], role, flags, name, value) in a11y_nodes {
+            let mut node_el = div()
+                .id(("blood-a11y", i))
+                .absolute()
+                .left(px(x))
+                .top(px(y))
+                .w(px(nw))
+                .h(px(nh))
+                .role(gpui_a11y_role(role));
+            if !name.is_empty() {
+                node_el = node_el.aria_label(SharedString::from(name.clone()));
+            }
+            if !value.is_empty() && value != name {
+                node_el = node_el.aria_value(SharedString::from(value));
+            }
+            let disabled = (flags & poraui_surface_rs::A11Y_FLAG_DISABLED) != 0;
+            let read_only = (flags & poraui_surface_rs::A11Y_FLAG_READ_ONLY) != 0;
+            if disabled || read_only {
+                node_el = node_el.a11y_state(ControlState {
+                    disabled,
+                    read_only,
+                    ..ControlState::default()
+                });
+            }
+            if (flags & poraui_surface_rs::A11Y_FLAG_CHECKED) != 0 {
+                node_el = node_el.aria_toggled(Toggled::True);
+            }
+            if (flags & poraui_surface_rs::A11Y_FLAG_EXPANDED) != 0 {
+                node_el = node_el.aria_expanded(true);
+            }
+            if (flags & poraui_surface_rs::A11Y_FLAG_SELECTED) != 0 {
+                node_el = node_el.aria_selected(true);
+            }
+            root = root.child(node_el);
+        }
+
         if let Some(ref handle) = self.focus_handle {
             root = root.track_focus(handle);
         }
 
-        if let Some(cb) = self.on_input {
-            let pressed = Rc::new(Cell::new(false));
-            let move_cb = Rc::clone(&cb);
+        if let Some(ref cb) = self.on_input {
+            let move_cb = Rc::clone(cb);
             let move_origin = Rc::clone(&origin_cell);
-            let down_cb = Rc::clone(&cb);
+            let move_pressed = pressed_state.clone();
+            let down_cb = Rc::clone(cb);
             let down_origin = Rc::clone(&origin_cell);
             let down_focus = self.focus_handle.clone();
-            let down_pressed = Rc::clone(&pressed);
-            let up_cb = Rc::clone(&cb);
-            let up_origin = Rc::clone(&origin_cell);
-            let up_pressed = Rc::clone(&pressed);
-            let up_out_cb = Rc::clone(&cb);
-            let up_out_origin = Rc::clone(&origin_cell);
-            let up_out_pressed = pressed;
-            let scroll_cb = Rc::clone(&cb);
-            let key_cb = cb;
+            let down_pressed = pressed_state.clone();
+            let scroll_cb = Rc::clone(cb);
+            let key_cb = Rc::clone(cb);
             let key_focus = self.focus_handle.clone();
 
             root = root
                 .on_mouse_move(move |ev, window, cx| {
+                    // When pressed, window-level Capture handler already forwarded this move.
+                    if *move_pressed.read(cx) {
+                        return;
+                    }
                     let o = move_origin.get();
                     move_cb(
                         BloodInput::PointerMove {
@@ -448,7 +622,7 @@ impl RenderOnce for BloodSurfaceView {
                             window.focus(handle, cx);
                         }
                     }
-                    down_pressed.set(true);
+                    down_pressed.update(cx, |is_down, _| *is_down = true);
                     let o = down_origin.get();
                     down_cb(
                         BloodInput::PointerDown {
@@ -459,33 +633,6 @@ impl RenderOnce for BloodSurfaceView {
                         window,
                         cx,
                     );
-                })
-                .on_mouse_up(MouseButton::Left, move |ev, window, cx| {
-                    up_pressed.set(false);
-                    let o = up_origin.get();
-                    up_cb(
-                        BloodInput::PointerUp {
-                            x: f32::from(ev.position.x - o.x),
-                            y: f32::from(ev.position.y - o.y),
-                            mods: gpui_mods_to_blood(ev.modifiers),
-                        },
-                        window,
-                        cx,
-                    );
-                })
-                .on_mouse_up_out(MouseButton::Left, move |ev, window, cx| {
-                    if up_out_pressed.replace(false) {
-                        let o = up_out_origin.get();
-                        up_out_cb(
-                            BloodInput::PointerUp {
-                                x: f32::from(ev.position.x - o.x),
-                                y: f32::from(ev.position.y - o.y),
-                                mods: gpui_mods_to_blood(ev.modifiers),
-                            },
-                            window,
-                            cx,
-                        );
-                    }
                 })
                 .on_scroll(move |ev, window, cx| {
                     let delta = ev.delta.pixel_delta(px(20.0));
@@ -512,7 +659,7 @@ impl RenderOnce for BloodSurfaceView {
                 });
         }
 
-        // Partition host NativeSlot children into base vs overlay layers.
+        // 2. Partition host NativeSlot children into base vs overlay layers.
         let mut overlay_slots = Vec::new();
         for (slot_id, child) in self.slots {
             if let Some(slot_rect) = frame_rc.slots.iter().find(|s| s.slot_id == slot_id) {
@@ -524,8 +671,80 @@ impl RenderOnce for BloodSurfaceView {
             }
         }
 
-        // 3. Overlay Blood paint layer (sits above non-overlay NativeSlots!).
+        // 3. Overlay Blood paint layer + hit blockers (sit above non-overlay NativeSlots
+        // so popups/modals intercept clicks instead of letting them fall through to slots).
         if has_overlay_primitives {
+            if let Some(ref cb) = self.on_input {
+                for q in frame_rc.quads.iter().filter(|q| q.is_overlay()) {
+                    let [qx, qy, qw, qh] = q.rect;
+                    if qw <= 0.0 || qh <= 0.0 {
+                        continue;
+                    }
+                    let o_down = Rc::clone(cb);
+                    let o_down_origin = Rc::clone(&origin_cell);
+                    let o_down_pressed = pressed_state.clone();
+                    let o_down_focus = self.focus_handle.clone();
+                    let o_move = Rc::clone(cb);
+                    let o_move_origin = Rc::clone(&origin_cell);
+                    let o_move_pressed = pressed_state.clone();
+                    let o_scroll = Rc::clone(cb);
+
+                    root = root.child(
+                        div()
+                            .absolute()
+                            .left(px(qx))
+                            .top(px(qy))
+                            .w(px(qw))
+                            .h(px(qh))
+                            .on_mouse_down(MouseButton::Left, move |ev, window, cx| {
+                                cx.stop_propagation();
+                                if let Some(ref handle) = o_down_focus {
+                                    window.focus(handle, cx);
+                                }
+                                o_down_pressed.update(cx, |is_down, _| *is_down = true);
+                                let o = o_down_origin.get();
+                                o_down(
+                                    BloodInput::PointerDown {
+                                        x: f32::from(ev.position.x - o.x),
+                                        y: f32::from(ev.position.y - o.y),
+                                        mods: gpui_mods_to_blood(ev.modifiers),
+                                    },
+                                    window,
+                                    cx,
+                                );
+                            })
+                            .on_mouse_move(move |ev, window, cx| {
+                                cx.stop_propagation();
+                                if *o_move_pressed.read(cx) {
+                                    return;
+                                }
+                                let o = o_move_origin.get();
+                                o_move(
+                                    BloodInput::PointerMove {
+                                        x: f32::from(ev.position.x - o.x),
+                                        y: f32::from(ev.position.y - o.y),
+                                    },
+                                    window,
+                                    cx,
+                                );
+                            })
+                            .on_scroll(move |ev, window, cx| {
+                                cx.stop_propagation();
+                                let delta = ev.delta.pixel_delta(px(20.0));
+                                o_scroll(
+                                    BloodInput::Scroll {
+                                        dx: -f32::from(delta.x),
+                                        dy: -f32::from(delta.y),
+                                        mods: gpui_mods_to_blood(ev.modifiers),
+                                    },
+                                    window,
+                                    cx,
+                                );
+                            }),
+                    );
+                }
+            }
+
             let overlay_frame = Rc::clone(&frame_rc);
             let overlay_layer = canvas(
                 move |b, _, _| b,

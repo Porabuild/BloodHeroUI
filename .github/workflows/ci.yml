@@ -12,6 +12,11 @@ on:
         required: false
         type: string
         default: ""
+      build_release_artifacts:
+        description: Build and upload release gallery binaries and WASM bundle
+        required: false
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -76,7 +81,7 @@ jobs:
           blood lint
           blood test --guard
       - name: Build release gallery binary
-        if: github.event_name == 'workflow_call'
+        if: inputs.build_release_artifacts
         shell: python
         run: |
           import os, subprocess, sys
@@ -88,7 +93,7 @@ jobs:
           out_bin = out_dir / f"poraui-blood-gallery-{VERSION}-${{ matrix.triple }}"
           subprocess.run(["blood", "build", "gallery.main", "--release", "-o", str(out_bin)], check=True)
       - name: Upload release gallery artifact
-        if: github.event_name == 'workflow_call'
+        if: inputs.build_release_artifacts
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: release-${{ matrix.target }}
@@ -96,7 +101,7 @@ jobs:
           if-no-files-found: error
           retention-days: 7
       - name: Build release WebAssembly bundle
-        if: github.event_name == 'workflow_call' && matrix.target == 'linux'
+        if: inputs.build_release_artifacts && matrix.target == 'linux'
         shell: python
         run: |
           import os, subprocess, sys
@@ -109,7 +114,7 @@ jobs:
           subprocess.run([sys.executable, "scripts/build_wasm.py", "--out", str(web_dir)], check=True)
           archive(web_dir, wasm_dir / "wasm32-web.tar.gz")
       - name: Upload release WebAssembly artifact
-        if: github.event_name == 'workflow_call' && matrix.target == 'linux'
+        if: inputs.build_release_artifacts && matrix.target == 'linux'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: release-wasm

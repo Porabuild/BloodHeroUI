@@ -1231,6 +1231,6 @@ their own fixed dimensions can keep their size as the panel grows.
 
 ## License
 
-Apache-2.0. This port is derived from PoraUI, Copyright 2025 NextUI Inc.
-The embedded Lucide icons are ISC (Lucide Icons and Contributors), with the
-Feather-derived ones MIT (Cole Bemis). See `LICENSE` and `NOTICE`.
+Apache-2.0. The embedded Lucide icons are ISC (Lucide Icons and Contributors), with the
+Feather-derived ones MIT (Cole Bemis). See `LICENSE` and `NOTICE` for full third-party
+attribution and license notices.

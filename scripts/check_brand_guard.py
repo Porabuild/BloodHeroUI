@@ -56,22 +56,22 @@ BINARY_EXTS = {
 }
 
 FORBIDDEN_PATH_RE = re.compile(
-    r"(heroui|hero-?gpui)",
+    r"(hero[\s_-]?ui|hero[\s_-]?gpui|nextui)",
     re.IGNORECASE,
 )
 
 FORBIDDEN_TEXT_RE = re.compile(
-    r"(heroui|bloodheroui|runeheroui|herogpui|bloodhero|"
+    r"(hero[\s_-]?ui|bloodheroui|runeheroui|herogpui|hero[\s_-]?gpui|bloodhero|"
     r"blood-heroui|rune-heroui|rune_heroui|@heroui/|"
-    r"heroui\.com|\bheroicon\b|\bhero_icon\b|"
-    r"\bhero\.(?:core|theme|scene|capture|terminal)\b|"
+    r"heroui\.com|\bnextui\b|\bheroicon\b|\bhero_icon\b|"
+    r"\bhero\.[a-zA-Z_][a-zA-Z0-9_]*\b|"
     r"BLOODHERO_|HEROGPUI_)",
     re.IGNORECASE,
 )
 
 # Existing source copyright/attribution header lines allowed under Apache 2.0.
 LEGAL_LINE_RE = re.compile(
-    r"(Copyright\b.*NextUI|Copyright\b.*HeroUI|NextUI Inc\.)",
+    r"^\s*(?:///?|\*|#|<!--|;)?\s*Copyright\b.*(?:NextUI|HeroUI)",
     re.IGNORECASE,
 )
 
