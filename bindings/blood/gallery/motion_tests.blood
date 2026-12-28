@@ -1,0 +1,185 @@
+namespace gallery
+
+@budget(max_heap_allocs: 0)
+priv fn paint_motion(mut h: poraui.scene.Harness<Model, Msg>, delta: u64) {
+    h.scene.invalidate()
+    let _ = h.frame(delta)
+}
+
+test "motion tokens retain analytic velocity on interruption and land exactly" {
+    let tokens = [motion.SNAP, motion.SWIFT, motion.POP, motion.GLIDE, motion.MORPH, motion.REFLOW,
+        motion.SETTLE, motion.LEAD, motion.TRAIL, motion.DRIFT, motion.CAMERA, motion.INSTANT]
+    for token in tokens {
+        for fps in [60u64, 120] {
+            let dt = 1.0 / fps.to_f32()
+            let m = motion.Value { x: 0.0, v: 0.0, to: 1.0 }
+            let _ = motion.advance(mut m, token.enter, dt, 0.0001)
+            assert motion.moving(m)
+            let x = m.x
+            let velocity = m.v
+            motion.retarget(mut m, 0.0)
+            assert m.x == x
+            assert m.v == velocity
+            for _ in 0..(fps * 5) {
+                if !motion.advance(mut m, token.exit, dt, 0.0001) { break }
+            }
+            assert !motion.moving(m)
+            assert m.x == 0.0 && m.v == 0.0
+        }
+    }
+}
+
+test "all scenes honor reduced and instant motion preferences without idle wakeups" {
+    for name in SCENES {
+        let h = stage(name, false)
+        for preference in [ui.MotionPref.Reduced, .Instant] {
+            h.scene.prefer(preference)
+            h.redraw()
+            assert h.settle(240)
+            assert !h.scene.wants_frame()
+            assert h.frame(1000000000) is .Idle
+        }
+    }
+}
+
+test "spinner and skeleton stop requesting paint as soon as unmounted" {
+    for name in ["tile:spinner", "tile:skeleton", "focused:progressbar"] {
+        let h = stage(name, false)
+        assert h.scene.wants_frame_now()
+        let _ = h.frame(8333333)
+        activate_scene(mut h.model, "tile:button")
+        h.redraw()
+        assert !h.scene.wants_frame_now()
+        assert h.frame(16666667) is .Idle
+    }
+}
+
+test "switch tabs and range animation frames have zero warmed allocations at 60 and 120 Hz" {
+    for fps in [60u64, 120] {
+        let delta = 1000000000 / fps
+        for scene in ["focused:switch", "focused:tabs", "focused:slider", "focused:progresscircle", "tile:spinner", "tile:skeleton"] {
+            let h = stage(scene, false)
+            h.redraw()
+            for step in 0..4 {
+                h.model.flags[0] = !h.model.flags[0]
+                h.model.tab = (h.model.tab + 1) % 3
+                h.model.volume = if step % 2 == 0 { 14.0 } else { 83.0 }
+                h.redraw()
+                let _ = h.frame(delta)
+            }
+            assert h.scene.wants_frame_now()
+            let before = std.perf.heap_allocs()
+            for _ in 0..6 { paint_motion(mut h, delta) }
+            assert std.perf.heap_allocs() == before
+            if !continuous_scene(h.model) { assert h.settle(240) }
+        }
+    }
+}
+
+priv fn marker_x(h: poraui.scene.Harness<Model, Msg>, path: str) -> f32 {
+    if h.find(path) is .Some(rect) { return rect.x }
+    -10000.0
+}
+
+test "switch and tab retargets preserve position under rapid reversals" {
+    for scene in ["focused:switch", "focused:tabs"] {
+        let h = stage(scene, false)
+        let path = if scene == "focused:switch" { "root/stage/switches/notifications/indicator/track/thumb" } else { "root/stage/tabs/indicator/marker" }
+        let start = marker_x(h, path)
+        assert start > 0.0
+        h.model.flags[0] = false
+        h.model.tab = 2
+        h.redraw()
+        for _ in 0..5 { let _ = h.frame(8333333) }
+        let midway = marker_x(h, path)
+        assert (start - midway).abs() > 1.0
+        h.model.flags[0] = true
+        h.model.tab = 0
+        h.redraw()
+        assert (marker_x(h, path) - midway).abs() < 0.5
+        assert h.settle(240)
+        assert (marker_x(h, path) - start).abs() < 0.5
+    }
+}
+
+test "modal drawer and disclosure reflow draw moving frames without warmed heap activity" {
+    for hz in [60u64, 120] {
+        let delta = 1000000000 / hz
+        for name in ["focused:modal", "focused:drawer", "focused:accordion", "focused:disclosure", "focused:disclosuregroup", "focused:popover"] {
+            let h = stage(name, false)
+            let panel = name != "focused:accordion" && name != "focused:disclosure" && name != "focused:disclosuregroup"
+            h.key(.Tab)
+            let target = h.scene.focused()
+            assert !target.is_none()
+            for _ in 0..2 {
+                h.input(.Activate(target))
+                assert h.settle(240)
+                if panel { h.key(.Escape) } else { h.input(.Activate(target)) }
+                assert h.settle(240)
+            }
+            h.input(.Activate(target))
+            let _ = h.frame(delta)
+            let _ = h.frame(delta)
+            assert h.scene.wants_frame_now()
+            let before = std.perf.heap_allocs()
+            for _ in 0..6 { paint_motion(mut h, delta) }
+            assert std.perf.heap_allocs() == before
+            assert h.settle(240)
+        }
+    }
+}
+
+test "interrupted overlays and accordion discard exit ghosts and finish with working controls" {
+    for scene in ["focused:modal", "focused:drawer", "focused:accordion", "focused:disclosure"] {
+        let h = stage(scene, true)
+        h.key(.Tab)
+        let trigger = h.scene.focused()
+        let panel = scene == "focused:modal" || scene == "focused:drawer"
+        for _ in 0..5 {
+            h.input(.Activate(trigger))
+            for _ in 0..3 { let _ = h.frame(8333333) }
+            if panel {
+                assert h.model.layer.open
+                h.key(.Escape)
+            } else { h.input(.Activate(trigger)) }
+            let _ = h.frame(8333333)
+        }
+        assert h.settle(240)
+        assert !h.model.layer.open
+        assert h.scene.control(trigger).is_some()
+        assert !h.scene.wants_frame()
+    }
+}
+
+priv struct IndeterminateTest {
+    mounted: bool = true
+    theme: poraui.theme.Theme
+}
+
+impl ui.App<u8> for IndeterminateTest {
+    fn draw(s: IndeterminateTest, mut v: ui.View<u8>) {
+        if s.mounted {
+            poraui.progress_circle(mut v, "pc", "Busy", 0.0, s.theme, poraui.ProgressCircle { indeterminate: true })
+        }
+    }
+    fn on(mut _s: IndeterminateTest, _m: u8, mut _cmds: ui.Cmds<u8>) {}
+}
+
+test "indeterminate progress circle wakes in full motion only and stops on unmount" {
+    let h = poraui.scene.Harness.open<IndeterminateTest, u8>(IndeterminateTest { theme: poraui.theme.Theme.dark() }, 120.0, 120.0, true)
+    h.redraw()
+    assert h.scene.wants_frame_now()
+    for pref in [ui.MotionPref.Reduced, .Instant] {
+        h.scene.prefer(pref)
+        h.redraw()
+        assert h.settle(240)
+        assert !h.scene.wants_frame()
+    }
+    h.scene.prefer(.Full)
+    h.redraw()
+    assert h.scene.wants_frame_now()
+    h.model.mounted = false
+    h.redraw()
+    assert !h.scene.wants_frame_now()
+    assert h.frame(16666667) is .Idle
+}

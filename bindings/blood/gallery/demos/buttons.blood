@@ -1,0 +1,278 @@
+/// Live action, navigation and disclosure examples.
+namespace gallery
+
+priv const VARIANT_NAMES: [str; 7] = ["Primary", "Secondary", "Tertiary", "Outline", "Ghost", "Danger", "Danger Soft"]
+
+priv fn variants(s: Model, mut v: ui.View<Msg>) {
+    let styles = [poraui.core.Variant.Primary, .Secondary, .Tertiary, .Outline, .Ghost, .Danger, .DangerSoft]
+    let names = VARIANT_NAMES
+    let narrow = v.width() < 710.0 && s.mode != .State
+    v.col("variants", center(8.0)) { mut v =>
+        let starts: [u64; 4] = if compact(s, v.width()) { [0, 3, 5, 7] } else if narrow { [0, 4, 7, 7] } else { [0, 7, 7, 7] }
+        let lines: u64 = if compact(s, v.width()) { 3 } else if narrow { 2 } else { 1 }
+        for r in 0..lines {
+            v.row_ix(r, line(6.0)) { mut v =>
+                for i in starts[r]..starts[r + 1] {
+                    let spec = poraui.Button { variant: styles[i], size: if s.mode == .State { .Sm } else { .Md }, disabled: s.disabled, pending: s.pending && i == 0 }
+                    poraui.pressable(mut v, names[i], names[i], s.held == .Some(i), s.theme, spec) { event => .Press { index: i, event } }
+                }
+            }
+        }
+    }
+}
+
+priv fn demo_button(s: Model, mut v: ui.View<Msg>) {
+    let t = s.theme
+    if is_tile(s) { poraui.button(mut v, "press", "Click me", t, button_spec(s), .Click("Click me"))
+        return }
+    variants(s, mut v)
+    if compact(s, v.width()) {
+        v.row("icons", line(10.0)) { mut v => icon_buttons(s, mut v) }
+        v.row("more", line(10.0)) { mut v => state_buttons(s, mut v) }
+    } else {
+        v.row("icons", line(10.0)) { mut v =>
+            icon_buttons(s, mut v)
+            state_buttons(s, mut v)
+        }
+    }
+    feedback(s, mut v)
+}
+
+priv fn icon_buttons(s: Model, mut v: ui.View<Msg>) {
+    let t = s.theme
+    poraui.button(mut v, "rocket", "Leading Icon", t, poraui.Button { icon: .Some(.Rocket), ..button_spec(s) }, .Click("Launch"))
+    poraui.button(mut v, "export", "Export", t, poraui.Button { variant: .Secondary, icon: .Some(.Download), trailing: true, disabled: s.disabled }, .Click("Export"))
+    poraui.button(mut v, "add", "Add", t, poraui.Button { variant: .Outline, icon: .Some(.Plus), icon_only: true, disabled: s.disabled }, .Click("Add"))
+}
+
+priv fn state_buttons(s: Model, mut v: ui.View<Msg>) {
+    let t = s.theme
+    poraui.button(mut v, "save", "Save", t, button_spec(s), .Click("Save"))
+    poraui.button(mut v, "pending", "Simulate pending", t, poraui.Button { size: .Sm, variant: .Ghost }, .Flag(6))
+    poraui.button(mut v, "disabled", "Disabled", t, poraui.Button { disabled: true }, .Click("Unavailable"))
+}
+
+priv fn demo_button_group(s: Model, mut v: ui.View<Msg>) {
+    let t = s.theme
+    poraui.button_group(mut v, "group", .Horizontal) { mut v =>
+        if is_tile(s) {
+            poraui.button(mut v, "merge", "Merge pull request", t, poraui.Button { edge: .First }, .Click("Merge"))
+            poraui.button(mut v, "options", "Merge options", t, poraui.Button { icon_only: true, icon: .Some(.ChevronDown), edge: .Last }, .Flag(9))
+        } else {
+            poraui.button(mut v, "left", "Left", t, poraui.Button { icon: .Some(.TextAlignStart), edge: .First, variant: .Secondary }, .Click("Left"))
+            poraui.button(mut v, "center", "Center", t, poraui.Button { icon: .Some(.TextAlignCenter), edge: .Middle, variant: .Secondary }, .Click("Center"))
+            poraui.button(mut v, "right", "Right", t, poraui.Button { icon: .Some(.TextAlignEnd), edge: .Last, variant: .Secondary }, .Click("Right"))
+        }
+    }
+    if s.flags[9] { note(mut v, "merge-type", "Squash and merge", t) }
+    if !is_tile(s) {
+        poraui.button_group(mut v, "zoom", .Vertical) { mut v =>
+            poraui.button(mut v, "in", "Zoom In", t, poraui.Button { variant: .Outline, icon: .Some(.ZoomIn), edge: .Top }, .Click("Zoom in"))
+            poraui.button(mut v, "out", "Zoom Out", t, poraui.Button { variant: .Outline, icon: .Some(.ZoomOut), edge: .Bottom }, .Click("Zoom out"))
+        }
+        if focused(s) { feedback(s, mut v) }
+    }
+}
+
+priv fn demo_toggle_button(s: Model, mut v: ui.View<Msg>) {
+    v.row("tools", line(8.0)) { mut v =>
+        if is_tile(s) {
+            poraui.toggle_button(mut v, "like", "Like", s.flags[10], s.theme, poraui.Button { icon: .Some(.Heart), ..button_spec(s) }, .Flag(10))
+        } else {
+            poraui.toggle_button(mut v, "bold", "Bold", s.flags[10], s.theme, button_spec(s), .Flag(10))
+            poraui.toggle_button(mut v, "italic", "Italic", s.flags[11], s.theme, button_spec(s), .Flag(11))
+        }
+    }
+}
+
+priv fn demo_toggle_button_group(s: Model, mut v: ui.View<Msg>) {
+    let t = s.theme
+    if is_tile(s) {
+        let spec = poraui.ToggleButtonGroup { icon_only: true, disabled: s.disabled }
+        poraui.toggle_button_group(mut v, "format", s.toggle_items.view_of(), s.toggled, t, spec) { e => .ToggleGroup { event: e } }
+        return
+    }
+    v.col("groups", center(14.0)) { mut v =>
+        poraui.toggle_button_group(mut v, "format", s.toggle_items.view_of(), s.toggled, t, poraui.ToggleButtonGroup { disabled: s.disabled }) { e => .ToggleGroup { event: e } }
+        poraui.toggle_button_group(mut v, "icons", s.toggle_items.view_of(), s.toggled, t, poraui.ToggleButtonGroup { detached: true, icon_only: true, disabled: s.disabled }) { e => .ToggleGroup { event: e } }
+        if focused(s) { note(mut v, "count", "${s.toggled.len()} active", t) }
+    }
+}
+
+priv fn demo_toolbar(s: Model, mut v: ui.View<Msg>) {
+    let t = s.theme
+    poraui.toolbar(mut v, "toolbar", "Formatting and clipboard", t) { mut v =>
+        let fmt = poraui.ToggleButtonGroup { icon_only: true, size: .Sm, disabled: s.disabled }
+        poraui.toggle_button_group(mut v, "format", s.toggle_items.view_of(), s.toggled, t, fmt) { e => .ToggleGroup { event: e } }
+        v.row("divider", ui.Box { w: .Fixed(1.0), h: .Fixed(20.0) }) { mut v =>
+            poraui.separator(mut v, "line", .Vertical, t)
+        }
+        poraui.button_group(mut v, "clipboard", .Horizontal) { mut v =>
+            poraui.button(mut v, "copy", "Copy", t, poraui.Button { variant: .Tertiary, size: .Sm, icon: .Some(.Copy), icon_only: true, edge: .First, disabled: s.disabled }, .Click("Copy"))
+            poraui.button(mut v, "cut", "Cut", t, poraui.Button { variant: .Tertiary, size: .Sm, icon: .Some(.Scissors), icon_only: true, edge: .Last, disabled: s.disabled }, .Click("Cut"))
+        }
+    }
+    if !is_tile(s) { feedback(s, mut v) }
+}
+
+priv fn demo_close_button(s: Model, mut v: ui.View<Msg>) {
+    poraui.close_button(mut v, "close", "Dismiss panel", s.theme, .Click("Closed"))
+    if !is_tile(s) { feedback(s, mut v) }
+}
+
+priv fn demo_link(s: Model, mut v: ui.View<Msg>) {
+    let t = s.theme
+    v.row("links", line(18.0)) { mut v =>
+        if is_tile(s) {
+            v.row("cta", line(4.0)) { mut v =>
+                poraui.link(mut v, "default", "Call to action", .Default, s.disabled, t, .Click("Call to action"))
+                poraui.pora_icon(mut v, "icon", .ExternalLink, 14.0, t.link, "")
+            }
+        } else {
+            poraui.link(mut v, "default", "Default Link", .Default, s.disabled, t, .Click("Default link"))
+            poraui.link(mut v, "docs", "External Docs", .Accent, s.disabled, t, .Click("Documentation"))
+            poraui.link(mut v, "danger", "Danger Action", .Danger, s.disabled, t, .Click("Danger action"))
+            poraui.link(mut v, "disabled", "Disabled Link", .Default, true, t, .Click("Unavailable"))
+        }
+    }
+    if focused(s) { feedback(s, mut v) }
+}
+
+priv fn demo_kbd(s: Model, mut v: ui.View<Msg>) {
+    let t = s.theme
+    if is_tile(s) {
+        v.col("combos", stack(210.0, 8.0)) { mut v =>
+            let labels = ["Command palette", "Quick switch", "Cancel task", "Toggle theme"]
+            let chords = ["⌘ K", "⇧ P", "⌃ C", "⌥ D"]
+            for i in 0..4 {
+                v.row_ix(i, ui.Box { justify: .SpaceBetween, align: .Center }) { mut v =>
+                    note(mut v, "label", labels[i], t)
+                    poraui.kbd(mut v, "key", chords[i], t)
+                }
+            }
+        }
+        return
+    }
+    v.row("keys", line(7.0)) { mut v =>
+        poraui.text(mut v, "press", "Press", t, poraui.Text {})
+        poraui.kbd(mut v, "command", "⌘", t)
+        poraui.kbd(mut v, "k", "K", t)
+        poraui.text(mut v, "hint", "to open the command palette.", t, poraui.Text {})
+    }
+    v.row("more", line(10.0)) { mut v =>
+        poraui.kbd(mut v, "palette", "⌘ ⇧ P", t)
+        poraui.kbd(mut v, "submit", "Ctrl Enter", t)
+        poraui.kbd(mut v, "escape", "Esc", t)
+        note(mut v, "hint", "Dismiss a panel", t)
+    }
+}
+
+priv fn demo_chip(s: Model, mut v: ui.View<Msg>) {
+    let roles = [poraui.core.Color.Default, .Accent, .Success, .Warning, .Danger]
+    if is_tile(s) {
+        v.row("chips", line(6.0)) { mut v =>
+            for i in 0..5 {
+                let role = roles[i]
+                poraui.chip(mut v, role.name(), role.name(), s.theme, poraui.Chip { color: role, variant: .Soft, disabled: s.disabled })
+            }
+        }
+        return
+    }
+    let variants = [poraui.ChipVariant.Primary, .Secondary, .Tertiary, .Soft]
+    v.col("chips", center(12.0)) { mut v =>
+        for r in 0..4 {
+            v.row_ix(r, line(8.0)) { mut v =>
+                if s.mode != .State { poraui.text(mut v, "variant", variants[r].name(), s.theme, poraui.Text { width: .Fixed(90.0), muted: true }) }
+                for i in 0..5 {
+                    let role = roles[i]
+                    poraui.chip(mut v, role.name(), role.name(), s.theme, poraui.Chip { color: role, variant: variants[r], size: if s.mode == .State { .Sm } else { .Md }, disabled: s.disabled })
+                }
+            }
+        }
+        if focused(s) {
+            v.row("extra", line(8.0)) { mut v =>
+                poraui.chip(mut v, "version", "Accessible", s.theme, poraui.Chip { icon: .Some(.Terminal), color: .Accent })
+                poraui.chip(mut v, "ui", "Native", s.theme, poraui.Chip { icon: .Some(.Layers), color: .Success })
+                poraui.chip(mut v, "oklch", "OKLCH", s.theme, poraui.Chip { icon: .Some(.Palette), color: .Warning })
+            }
+        }
+    }
+}
+
+priv fn demo_badge(s: Model, mut v: ui.View<Msg>) {
+    let t = s.theme
+    v.row("badges", line(12.0)) { mut v =>
+        poraui.badge(mut v, "messages", if is_tile(s) { "5" } else { "9+" }, t, .Danger) { mut v =>
+            poraui.avatar(mut v, "person", "Jane Doe", t, poraui.Avatar { color: if is_tile(s) { .Default } else { .Accent } })
+        }
+        poraui.badge(mut v, "fresh", "New", t, .Accent) { mut v =>
+            poraui.avatar(mut v, "person", "Amelia Brown", t, poraui.Avatar { color: if is_tile(s) { .Default } else { .Success } })
+        }
+        poraui.badge(mut v, "online", "", t, .Success) { mut v =>
+            poraui.avatar(mut v, "person", "Charles Davis", t, poraui.Avatar { color: if is_tile(s) { .Default } else { .Warning } })
+        }
+        if !is_tile(s) {
+            poraui.badge(mut v, "preview", "Beta", t, .Warning) { mut v =>
+                poraui.button(mut v, "button", "Studio", t, poraui.Button { variant: .Secondary }, .Click("Studio"))
+            }
+        }
+    }
+}
+
+priv fn demo_tabs(s: Model, mut v: ui.View<Msg>) {
+    let spec = poraui.Tabs { secondary: s.mode == .State || s.flags[15], disabled: s.disabled, item_width: if is_tile(s) { 77.0 } else { 110.0 } }
+    poraui.tabs(mut v, "tabs", s.tabs.view_of(), s.tab, s.theme, spec) { nav => .Tab(nav) }
+    let labels = if is_tile(s) { ["Your photo library.", "Your saved music.", "Your video library."] }
+        else { ["A shared track keeps the active tab visible.", "Follow frame time and heap allocations.", "Choose an appearance and accent."] }
+    poraui.text(mut v, "content", labels[s.tab % 3], s.theme, poraui.Text { muted: true })
+    if !is_tile(s) { poraui.switch(mut v, "secondary", "Underline tabs", spec.secondary, s.theme, poraui.Choice {}, .Flag(15)) }
+}
+
+priv fn demo_tag_group(s: Model, mut v: ui.View<Msg>) {
+    let t = s.theme
+    v.col("skills", ui.Box { w: .Hug, gap: 6.0 }) { mut v =>
+        poraui.label(mut v, "heading", "Categories", false, t)
+        poraui.tag_group(mut v, "tags", s.tags.view_of(), s.tagged, t) { i => .Tag(i) }
+    }
+    if focused(s) { note(mut v, "count", "${s.tagged.len()} selected", t) }
+}
+
+priv fn demo_pagination(s: Model, mut v: ui.View<Msg>) {
+    let total: u64 = if is_tile(s) { 10 } else { 12 }
+    if !is_tile(s) { poraui.heading(mut v, "page", "Page ${s.page} of $total", s.theme, .H5) }
+    poraui.pagination(mut v, "pagination", s.page, total, s.theme) { page => .Page(page) }
+}
+
+priv fn demo_breadcrumbs(s: Model, mut v: ui.View<Msg>) {
+    poraui.breadcrumbs(mut v, "crumbs", s.crumbs.view_of(), s.theme) { i => .Click(s.crumbs[i].label.clone()) }
+    if is_tile(s) && s.presses == 0 { note(mut v, "last", "The current page is Breadcrumbs. Tab skips it. Choose a previous page.", s.theme) }
+    else { feedback(s, mut v) }
+}
+
+priv fn demo_disclosure(s: Model, mut v: ui.View<Msg>) {
+    let tile = is_tile(s)
+    v.col("wrap", stack(if tile { 182.0 } else { 420.0 }, 0.0)) { mut v =>
+        let title = if tile { "Shipping details" } else { "Show runtime notes" }
+        poraui.disclosure(mut v, "disclosure", title, s.flags[12], s.theme, poraui.Disclosure { disabled: s.disabled }, .Flag(12)) { mut v =>
+            poraui.text(mut v, "body", if tile { "Ships in 2–4 business days." } else { "The retained scene can change height without emitting a fresh tree on every frame." }, s.theme, poraui.Text { width: .Fill, muted: true })
+        }
+    }
+}
+
+priv fn demo_accordion(s: Model, mut v: ui.View<Msg>) {
+    let tile = is_tile(s)
+    let width = if tile { 310.0 } else { within(480.0, v.width()) }
+    v.col("questions", stack(width, 0.0)) { mut v =>
+        let spec = poraui.Disclosure { plain: tile, trigger_height: if tile { 54.0 } else { 50.0 }, width, disabled: s.disabled }
+        poraui.accordion_with_focus(mut v, "accordion", s.questions.view_of(), s.expanded, s.theme, spec) { e => .Accordion { event: e } }
+    }
+}
+
+priv fn demo_disclosure_group(s: Model, mut v: ui.View<Msg>) {
+    let tile = is_tile(s)
+    let width = if tile { 310.0 } else { within(480.0, v.width()) }
+    v.col("disclosure_group", stack(width, 0.0)) { mut v =>
+        let spec = poraui.DisclosureGroup { plain: tile, trigger_height: if tile { 44.0 } else { 48.0 }, width, disabled: s.disabled }
+        poraui.disclosure_group(mut v, "group", s.group_questions.view_of(), s.group_expanded, s.theme, spec) { e => .DisclosureGroup { event: e } }
+    }
+}

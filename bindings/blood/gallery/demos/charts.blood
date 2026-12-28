@@ -1,0 +1,351 @@
+/// Chart stages over fixed, clearly labelled sample data.
+namespace gallery
+
+@derive(Copy, Eq)
+priv enum ChartSlot { Line, Area, Bars, Pie, Donut, Spark, Radar, Radial }
+
+@derive(Copy)
+priv enum ChartMsg {
+    Read { slot: ChartSlot, event: poraui.ChartEvent }
+    // Swap one sample set, so its mounted chart glides to the new values.
+    Refresh { slot: ChartSlot }
+    Points
+    Stack { slot: ChartSlot }
+}
+
+priv struct ChartSamples {
+    visits: poraui.ChartData
+    revenue: poraui.ChartData
+    orders: poraui.ChartData
+    share: poraui.ChartData
+    storage: poraui.ChartData
+    latency: poraui.ChartData
+    errors: poraui.ChartData
+    uptime: poraui.ChartData
+    response: poraui.ChartData
+    load: poraui.ChartData
+    energy: poraui.ChartData
+    tickets: poraui.ChartData
+    cities: poraui.ChartData
+    margin: poraui.ChartData
+    sales: poraui.ChartData
+    daily: poraui.ChartData
+    scores: poraui.ChartData
+    goals: poraui.ChartData
+    storage_used: poraui.ChartData
+    forecast: poraui.ChartData
+    price: poraui.ChartData
+    line: poraui.ChartState = poraui.ChartState.new()
+    area: poraui.ChartState = poraui.ChartState.new()
+    bars: poraui.ChartState = poraui.ChartState.new()
+    pie: poraui.ChartState = poraui.ChartState.new()
+    donut: poraui.ChartState = poraui.ChartState.new()
+    radar: poraui.ChartState = poraui.ChartState.new()
+    radial: poraui.ChartState = poraui.ChartState.new()
+    points: bool = false
+    stacked: [bool; 2] = [true; 2]
+    alternate: [bool; 8] = [false; 8]
+}
+
+priv fn chart_months() -> Vec<str> { ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"] }
+
+priv fn chart_quarters() -> Vec<str> { ["Q1", "Q2", "Q3", "Q4"] }
+
+priv fn chart_regions() -> Vec<str> { ["Desktop", "Mobile", "Tablet", "Other"] }
+
+priv fn chart_media() -> Vec<str> { ["Photos", "Video", "Documents", "Backups", "Other"] }
+
+priv fn chart_run() -> Vec<str> { ["${i + 1}" for i in 0..16] }
+
+priv fn sample(label: str, move values: Vec<f64>) -> poraui.ChartSeries { poraui.ChartSeries { label: label.clone(), values: move values } }
+
+priv fn visit_series(alternate: bool) -> Vec<poraui.ChartSeries> {
+    if alternate {
+        [sample("Search", [5200.0, 5900.0, 5400.0, 6800.0, 7600.0, 7100.0, 8300.0, 9200.0, 8800.0, 9900.0, 10400.0, 11800.0])
+            sample("Direct", [4100.0, 3800.0, 4400.0, 4200.0, 5100.0, 5600.0, 5200.0, 5900.0, 6400.0, 6100.0, 6900.0, 7200.0])
+            sample("Referral", [1200.0, 1500.0, 1900.0, 1700.0, 2300.0, 2100.0, 2800.0, 2600.0, 3100.0, 3500.0, 3300.0, 3900.0])]
+    } else {
+        [sample("Search", [3200.0, 4100.0, 3900.0, 5200.0, 6100.0, 5800.0, 7200.0, 7900.0, 7400.0, 8600.0, 9100.0, 9800.0])
+            sample("Direct", [2800.0, 2600.0, 3300.0, 3100.0, 3900.0, 4400.0, 4100.0, 4600.0, 5200.0, 4900.0, 5500.0, 6000.0])
+            sample("Referral", [900.0, 1100.0, 1000.0, 1600.0, 1400.0, 1900.0, 2200.0, 2000.0, 2600.0, 2400.0, 2900.0, 3100.0])]
+    }
+}
+
+priv fn revenue_series(alternate: bool) -> Vec<poraui.ChartSeries> {
+    if alternate {
+        [sample("Plans", [31000.0, 33000.0, 38000.0, 36000.0, 41000.0, 46000.0, 44000.0, 52000.0, 57000.0, 55000.0, 61000.0, 68000.0])
+            sample("Add-ons", [12000.0, 11000.0, 14000.0, 17000.0, 15000.0, 19000.0, 22000.0, 20000.0, 24000.0, 27000.0, 25000.0, 29000.0])]
+    } else {
+        [sample("Plans", [18000.0, 21000.0, 20000.0, 26000.0, 29000.0, 27000.0, 34000.0, 38000.0, 36000.0, 43000.0, 47000.0, 52000.0])
+            sample("Add-ons", [7000.0, 8000.0, 11000.0, 9000.0, 13000.0, 15000.0, 14000.0, 18000.0, 17000.0, 21000.0, 20000.0, 24000.0])]
+    }
+}
+
+priv fn order_series(alternate: bool) -> Vec<poraui.ChartSeries> {
+    if alternate {
+        [sample("Online", [540.0, 610.0, 580.0, 720.0]), sample("Retail", [310.0, 280.0, 360.0, 330.0]), sample("Partner", [120.0, 190.0, 160.0, 240.0])]
+    } else {
+        [sample("Online", [420.0, 480.0, 560.0, 640.0]), sample("Retail", [380.0, 340.0, 310.0, 390.0]), sample("Partner", [160.0, 140.0, 210.0, 190.0])]
+    }
+}
+
+priv fn share_series(alternate: bool) -> Vec<poraui.ChartSeries> {
+    [sample("Sessions", if alternate { [3900.0, 4600.0, 900.0, 600.0] } else { [5200.0, 3100.0, 1100.0, 600.0] })]
+}
+
+priv fn storage_series(alternate: bool) -> Vec<poraui.ChartSeries> {
+    [sample("Used", if alternate { [22.0, 41.0, 17.0, 9.0, 11.0] } else { [38.0, 27.0, 16.0, 12.0, 7.0] })]
+}
+
+priv fn spark_series(label: str, slot: u64, alternate: bool) -> Vec<poraui.ChartSeries> {
+    let shift = if alternate { 5u64 } else { 0u64 }
+    let base: [f64; 16] = match slot {
+        0 => [142.0, 138.0, 145.0, 131.0, 128.0, 134.0, 122.0, 118.0, 125.0, 114.0, 109.0, 116.0, 104.0, 98.0, 101.0, 92.0]
+        1 => [0.4, 0.5, 0.3, 0.6, 0.9, 0.7, 0.5, 0.8, 1.2, 1.0, 1.4, 1.1, 1.3, 1.7, 1.5, 1.8]
+        _ => [99.2, 99.4, 99.3, 99.6, 99.5, 99.7, 99.6, 99.8, 99.7, 99.9, 99.8, 99.9, 99.8, 99.9, 99.9, 99.9]
+    }
+    [sample(label, [base[(i + shift) % 16] for i in 0..16])]
+}
+
+priv fn response_series() -> Vec<poraui.ChartSeries> {
+    [sample("Median", [92.0, 98.0, 95.0, 104.0, 112.0, 108.0, 101.0, 96.0]), sample("Slowest 5%", [214.0, 228.0, 221.0, 262.0, 318.0, 287.0, 241.0, 225.0])]
+}
+
+priv fn load_series() -> Vec<poraui.ChartSeries> {
+    [sample("Load", [22.0, 18.0, 15.0, 21.0, 38.0, 57.0, 71.0, 83.0, 78.0, 64.0, 49.0, 33.0])]
+}
+
+priv fn energy_series() -> Vec<poraui.ChartSeries> {
+    [sample("Solar", [18.5, 41.2, 46.8, 22.4]), sample("Wind", [38.6, 27.9, 21.3, 35.7])]
+}
+
+priv fn ticket_series() -> Vec<poraui.ChartSeries> {
+    [sample("Solved", [184.0, 152.0, 131.0, 96.0, 58.0]), sample("Open", [42.0, 61.0, 24.0, 33.0, 17.0])]
+}
+
+priv fn margin_series() -> Vec<poraui.ChartSeries> {
+    [sample("Change", [12.4, 8.1, 3.6, -2.2, -6.8])]
+}
+
+priv fn sales_series() -> Vec<poraui.ChartSeries> {
+    [sample("Subscriptions", [31000.0, 34000.0, 33000.0, 39000.0, 44000.0, 47000.0])
+        sample("Services", [14000.0, 12000.0, 17000.0, 16000.0, 19000.0, 23000.0])
+        poraui.ChartSeries { label: "Goal", values: [42000.0, 46000.0, 50000.0, 54000.0, 60000.0, 66000.0], line: true }]
+}
+
+// Ninety days with a weekly rhythm, so zooming in reveals something.
+priv fn daily_series() -> Vec<poraui.ChartSeries> {
+    let orders = [std.f64.round(420.0 + i.to_f64() * 2.6 + std.f64.sin(i.to_f64() * 0.8976) * 90.0 + std.f64.sin(i.to_f64() * 2.31) * 28.0) for i in 0..90]
+    let returns = [std.f64.round(70.0 + i.to_f64() * 0.3 + std.f64.cos(i.to_f64() * 0.8976) * 22.0) for i in 0..90]
+    [sample("Orders", move orders), sample("Returns", move returns)]
+}
+
+priv fn daily_labels() -> Vec<str> {
+    let names = ["Jan", "Feb", "Mar"]
+    [if i < 31 { "${names[0]} ${i + 1}" } else if i < 59 { "${names[1]} ${i - 30}" } else { "${names[2]} ${i - 58}" } for i in 0..90]
+}
+
+priv fn chart_measures() -> Vec<str> { ["Speed", "Battery", "Camera", "Display", "Audio", "Weight"] }
+
+priv fn chart_goals() -> Vec<str> { ["Move", "Exercise", "Stand"] }
+
+priv fn score_series(alternate: bool) -> Vec<poraui.ChartSeries> {
+    if alternate {
+        [sample("Model A", [7.4, 8.8, 7.9, 8.6, 6.8, 7.2]), sample("Model B", [8.9, 6.6, 9.1, 7.4, 8.2, 8.0])]
+    } else {
+        [sample("Model A", [8.6, 6.9, 9.2, 8.1, 7.4, 6.2]), sample("Model B", [6.8, 8.7, 7.1, 7.0, 8.3, 9.0])]
+    }
+}
+
+priv fn goal_series(alternate: bool) -> Vec<poraui.ChartSeries> {
+    [sample("Done", if alternate { [0.54, 0.93, 0.71] } else { [0.82, 0.64, 0.91] })]
+}
+
+// The forecast starts at the last known month, so the two lines meet.
+priv fn forecast_series() -> Vec<poraui.ChartSeries> {
+    let gap = std.f64.NAN
+    [sample("Revenue", [42000.0, 45000.0, 43000.0, 51000.0, 56000.0, 54000.0, 62000.0, 67000.0])
+        poraui.ChartSeries { label: "Forecast", values: [gap, gap, gap, gap, gap, gap, gap, 67000.0, 71000.0, 74000.0, 79000.0, 85000.0], dashed: true }]
+}
+
+priv fn chart_samples() -> ChartSamples {
+    ChartSamples {
+        visits: poraui.ChartData.new(chart_months(), visit_series(false), .Compact)
+        revenue: poraui.ChartData.new(chart_months(), revenue_series(false), .Currency)
+        orders: poraui.ChartData.new(chart_quarters(), order_series(false), .Decimal)
+        share: poraui.ChartData.new(chart_regions(), share_series(false), .Compact)
+        storage: poraui.ChartData.new(chart_media(), storage_series(false), .Decimal)
+        latency: poraui.ChartData.new(chart_run(), spark_series("Latency", 0, false), .Decimal)
+        errors: poraui.ChartData.new(chart_run(), spark_series("Error rate", 1, false), .Decimal)
+        uptime: poraui.ChartData.new(chart_run(), spark_series("Uptime", 2, false), .Decimal)
+        response: poraui.ChartData.new(["W${i + 1}" for i in 0..8], response_series(), .Decimal).with_unit("", " ms")
+            .with_titles("Response time", "Week").with_targets([poraui.ChartTarget { value: 300.0, label: "Limit" }])
+        load: poraui.ChartData.new(["${i * 2}:00" for i in 0..12], load_series(), .Decimal).with_unit("", "%").with_range(.Some(0.0), .Some(100.0))
+        energy: poraui.ChartData.new(chart_quarters(), energy_series(), .Fixed { places: 1 }).with_unit("", " MWh")
+        cities: poraui.ChartData.new(["Amsterdam", "Athens", "Barcelona", "Berlin", "Brussels", "Budapest", "Copenhagen", "Dublin", "Hamburg", "Helsinki", "Krakow", "Lisbon", "London", "Lyon", "Madrid", "Milan", "Munich", "Oslo", "Paris", "Prague", "Rome", "Stockholm", "Vienna", "Warsaw"], [
+            poraui.ChartSeries { label: "Orders", values: [412.0, 236.0, 498.0, 731.0, 287.0, 264.0, 318.0, 352.0, 401.0, 198.0, 243.0, 376.0, 884.0, 221.0, 542.0, 467.0, 436.0, 205.0, 812.0, 329.0, 451.0, 344.0, 398.0, 417.0] }], .Decimal)
+        tickets: poraui.ChartData.new(["Billing and invoices", "Account access", "Mobile app", "Shipping and returns", "Other"], ticket_series(), .Decimal)
+        margin: poraui.ChartData.new(["Accessories", "Home and garden", "Outdoor", "Toys", "Books and music"], margin_series(), .Decimal).with_unit("", "%")
+        sales: poraui.ChartData.new(["Jan", "Feb", "Mar", "Apr", "May", "Jun"], sales_series(), .Currency)
+            .with_notes(["", "", "New pricing from March 1", "", "Partner launch"])
+        daily: poraui.ChartData.new(daily_labels(), daily_series(), .Decimal)
+        scores: poraui.ChartData.new(chart_measures(), score_series(false), .Fixed { places: 1 }).with_range(.Some(0.0), .Some(10.0))
+        goals: poraui.ChartData.new(chart_goals(), goal_series(false), .Percent)
+        storage_used: poraui.ChartData.new(["Used"], [sample("Storage", [384.0])], .Decimal).with_unit("", " GB").with_range(.Some(0.0), .Some(512.0))
+        forecast: poraui.ChartData.new(chart_months(), forecast_series(), .Currency)
+        price: poraui.ChartData.new(chart_months(), [sample("Plan price", [12.0, 12.0, 12.0, 15.0, 15.0, 15.0, 15.0, 18.0, 18.0, 16.0, 16.0, 16.0])], .Currency)
+    }
+}
+
+priv fn ChartSlot.index(s: ChartSlot) -> u64 {
+    match s { .Line => 0, .Area => 1, .Bars => 2, .Pie => 3, .Donut => 4, .Spark => 5, .Radar => 6, .Radial => 7 }
+}
+
+priv fn refresh_chart(mut s: ChartSamples, slot: ChartSlot) {
+    let on = !s.alternate[slot.index()]
+    s.alternate[slot.index()] = on
+    match slot {
+        .Line => s.visits.update(chart_months(), visit_series(on))
+        .Area => s.revenue.update(chart_months(), revenue_series(on))
+        .Bars => s.orders.update(chart_quarters(), order_series(on))
+        .Pie => s.share.update(chart_regions(), share_series(on))
+        .Donut => s.storage.update(chart_media(), storage_series(on))
+        .Radar => s.scores.update(chart_measures(), score_series(on))
+        .Radial => s.goals.update(chart_goals(), goal_series(on))
+        .Spark => {
+            s.latency.update(chart_run(), spark_series("Latency", 0, on))
+            s.errors.update(chart_run(), spark_series("Error rate", 1, on))
+            s.uptime.update(chart_run(), spark_series("Uptime", 2, on))
+        }
+    }
+}
+
+priv fn chart_message(mut s: ChartSamples, msg: ChartMsg) {
+    match msg {
+        .Read { slot, event } => match slot {
+            .Line => s.line.apply(event)
+            .Area => s.area.apply(event)
+            .Bars => s.bars.apply(event)
+            .Pie => s.pie.apply(event)
+            .Donut => s.donut.apply(event)
+            .Radar => s.radar.apply(event)
+            .Radial => s.radial.apply(event)
+            .Spark => ()
+        }
+        .Refresh { slot } => refresh_chart(mut s, slot)
+        .Points => s.points = !s.points
+        .Stack { slot } => { let i: u64 = if slot == .Area { 0 } else { 1 }
+            s.stacked[i] = !s.stacked[i] }
+    }
+}
+
+// Stages sit on the page background and gallery cards on the surface.
+priv fn chart_ground(s: Model) -> poraui.core.RgbaColor { if s.mode == .Shell { s.theme.surface } else { s.theme.background } }
+
+priv fn chart_spec(s: Model) -> poraui.Chart {
+    let small = is_tile(s)
+    poraui.Chart { width: if small { 500.0 } else { 620.0 }, height: if small { 220.0 } else { 260.0 }, disabled: s.disabled, ground: .Some(chart_ground(s)) }
+}
+
+priv fn pie_spec(s: Model) -> poraui.Pie {
+    poraui.Pie { size: if is_tile(s) { 200.0 } else { 230.0 }, width: 420.0, disabled: s.disabled, ground: .Some(chart_ground(s)) }
+}
+
+// Two charts side by side, or stacked once the pair no longer fits.
+priv fn chart_pair(mut v: ui.View<Msg>, key: str, fits: bool, gap: f32, body: (mut ui.View<Msg>) -> ()) {
+    if fits { v.row(key, line(gap)) { mut v => body(mut v) } }
+    else { v.col(key, center(gap)) { mut v => body(mut v) } }
+}
+
+priv fn chart_actions(s: Model, mut v: ui.View<Msg>, slot: ChartSlot, body: (mut ui.View<Msg>) -> ()) {
+    if is_tile(s) { return }
+    v.row("options", line(16.0)) { mut v =>
+        poraui.button(mut v, "refresh", "New data", s.theme, poraui.Button { variant: .Secondary, size: .Sm, icon: .Some(.RefreshCw), disabled: s.disabled }, .Chart(.Refresh { slot }))
+        body(mut v)
+    }
+}
+
+priv fn demo_line_chart(s: Model, mut v: ui.View<Msg>) {
+    v.col("line", center(16.0)) { mut v =>
+        let spec = poraui.Chart { points: s.charts.points, ..chart_spec(s) }
+        poraui.line_chart(mut v, "visits", "Visits by source", s.charts.visits, s.charts.line, s.theme, spec) { event => .Chart(.Read { slot: .Line, event }) }
+        chart_actions(s, mut v, .Line) { mut v =>
+            poraui.switch(mut v, "points", "Points", s.charts.points, s.theme, poraui.Choice { disabled: s.disabled }, .Chart(.Points))
+        }
+    }
+}
+
+priv fn demo_area_chart(s: Model, mut v: ui.View<Msg>) {
+    v.col("area", center(16.0)) { mut v =>
+        let spec = poraui.Chart { stack: if s.charts.stacked[0] && !is_tile(s) { .Sum } else { .Off }, ..chart_spec(s) }
+        poraui.area_chart(mut v, "revenue", "Revenue by product", s.charts.revenue, s.charts.area, s.theme, spec) { event => .Chart(.Read { slot: .Area, event }) }
+        chart_actions(s, mut v, .Area) { mut v =>
+            poraui.switch(mut v, "stacked", "Stacked", s.charts.stacked[0], s.theme, poraui.Choice { disabled: s.disabled }, .Chart(.Stack { slot: .Area }))
+        }
+    }
+}
+
+priv fn demo_bar_chart(s: Model, mut v: ui.View<Msg>) {
+    v.col("bars", center(16.0)) { mut v =>
+        let spec = poraui.Chart { stack: if s.charts.stacked[1] && !is_tile(s) { .Sum } else { .Off }, ..chart_spec(s) }
+        poraui.bar_chart(mut v, "orders", "Orders by channel", s.charts.orders, s.charts.bars, s.theme, spec) { event => .Chart(.Read { slot: .Bars, event }) }
+        chart_actions(s, mut v, .Bars) { mut v =>
+            poraui.switch(mut v, "stacked", "Stacked", s.charts.stacked[1], s.theme, poraui.Choice { disabled: s.disabled }, .Chart(.Stack { slot: .Bars }))
+        }
+    }
+}
+
+priv fn demo_pie_chart(s: Model, mut v: ui.View<Msg>) {
+    v.col("pie", center(16.0)) { mut v =>
+        poraui.pie_chart(mut v, "share", "Sessions by device", s.charts.share, s.charts.pie, s.theme, pie_spec(s)) { event => .Chart(.Read { slot: .Pie, event }) }
+        chart_actions(s, mut v, .Pie) { mut _v => () }
+    }
+}
+
+priv fn demo_donut_chart(s: Model, mut v: ui.View<Msg>) {
+    v.col("donut", center(16.0)) { mut v =>
+        poraui.donut_chart(mut v, "storage", "Storage by type", s.charts.storage, s.charts.donut, s.theme, pie_spec(s)) { event => .Chart(.Read { slot: .Donut, event }) }
+        chart_actions(s, mut v, .Donut) { mut _v => () }
+    }
+}
+
+priv fn demo_radar_chart(s: Model, mut v: ui.View<Msg>) {
+    v.col("radar", center(16.0)) { mut v =>
+        let spec = poraui.Radar { size: if is_tile(s) { 230.0 } else { 290.0 }, width: 420.0, disabled: s.disabled, ground: .Some(chart_ground(s)) }
+        poraui.radar_chart(mut v, "scores", "Review scores by phone", s.charts.scores, s.charts.radar, s.theme, spec) { event => .Chart(.Read { slot: .Radar, event }) }
+        chart_actions(s, mut v, .Radar) { mut _v => () }
+    }
+}
+
+priv fn demo_radial_chart(s: Model, mut v: ui.View<Msg>) {
+    v.col("radial", center(16.0)) { mut v =>
+        let spec = poraui.Radial { size: if is_tile(s) { 200.0 } else { 230.0 }, width: 420.0, disabled: s.disabled, ground: .Some(chart_ground(s)) }
+        poraui.radial_chart(mut v, "goals", "Daily goals", s.charts.goals, s.charts.radial, s.theme, spec) { event => .Chart(.Read { slot: .Radial, event }) }
+        chart_actions(s, mut v, .Radial) { mut _v => () }
+    }
+}
+
+priv fn spark_row(s: Model, mut v: ui.View<Msg>, key: str, title: str, unit: str, data: poraui.ChartData, color: poraui.core.Color) {
+    let t = s.theme
+    let width = std.f32.min(poraui.available_width(mut v), if is_tile(s) { 380.0 } else { 460.0 })
+    v.row(key, ui.Box { w: .Fixed(width), gap: 16.0, align: .Center }) { mut v =>
+        poraui.text(mut v, "title", title, t, poraui.Text { face: ui.FACE_MEDIUM, size: 14.0 })
+        v.spacer("flex", .Fill, .Hug)
+        let spec = poraui.Sparkline { width: std.f32.min(width - 180.0, if is_tile(s) { 140.0 } else { 200.0 }), height: 36.0, color: .Some(color), ground: .Some(chart_ground(s)) }
+        poraui.sparkline(mut v, "trend", title, data, t, spec)
+        v.row("reading", ui.Box { w: .Fixed(72.0), justify: .End }) { mut v =>
+            poraui.text(mut v, "value", "${poraui.core.ChartFormat.text(.Decimal, data.value(0, data.len() - 1))}$unit", t, poraui.Text { face: ui.FACE_SEMIBOLD, size: 14.0 })
+        }
+    }
+}
+
+priv fn demo_sparkline(s: Model, mut v: ui.View<Msg>) {
+    v.col("sparks", center(20.0)) { mut v =>
+        spark_row(s, mut v, "latency", "Latency", " ms", s.charts.latency, .Accent)
+        poraui.separator(mut v, "first", .Horizontal, s.theme)
+        spark_row(s, mut v, "errors", "Error rate", "%", s.charts.errors, .Warning)
+        poraui.separator(mut v, "second", .Horizontal, s.theme)
+        spark_row(s, mut v, "uptime", "Uptime", "%", s.charts.uptime, .Success)
+        chart_actions(s, mut v, .Spark) { mut _v => () }
+    }
+}

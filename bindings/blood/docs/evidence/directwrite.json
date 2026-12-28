@@ -1,0 +1,829 @@
+{
+  "platform": "Windows Server 2025 x86-64 on GitHub Actions",
+  "observations": [
+    {
+      "action": "https://github.com/Porabuild/PoraUI/actions/runs/51931580856",
+      "case": "overview",
+      "experiment": "shader controls",
+      "launches": [
+        {
+          "mode": "stock",
+          "digest": "8275ac3f06c776ba3c077c0c6cfe1b0d52069a8eb809e319ceb275f33bdf52e9",
+          "pixels_changed_from_first": 0,
+          "bounds": null,
+          "max_delta": 0
+        },
+        {
+          "mode": "default",
+          "digest": "ba4751300b7fcc68fdfa0d9ddafcb19dae7832d4581c59ccd39e4b411a4656c8",
+          "pixels_changed_from_first": 2,
+          "bounds": [
+            396,
+            293,
+            401,
+            296
+          ],
+          "max_delta": 9
+        },
+        {
+          "mode": "without-panel",
+          "digest": "ba4751300b7fcc68fdfa0d9ddafcb19dae7832d4581c59ccd39e4b411a4656c8",
+          "pixels_changed_from_first": 2,
+          "bounds": [
+            396,
+            293,
+            401,
+            296
+          ],
+          "max_delta": 9
+        },
+        {
+          "mode": "without-flat",
+          "digest": "ba4751300b7fcc68fdfa0d9ddafcb19dae7832d4581c59ccd39e4b411a4656c8",
+          "pixels_changed_from_first": 2,
+          "bounds": [
+            396,
+            293,
+            401,
+            296
+          ],
+          "max_delta": 9
+        },
+        {
+          "mode": "stock-quads",
+          "digest": "ba4751300b7fcc68fdfa0d9ddafcb19dae7832d4581c59ccd39e4b411a4656c8",
+          "pixels_changed_from_first": 2,
+          "bounds": [
+            396,
+            293,
+            401,
+            296
+          ],
+          "max_delta": 9
+        },
+        {
+          "mode": "stock-quads-and-panels",
+          "digest": "ba4751300b7fcc68fdfa0d9ddafcb19dae7832d4581c59ccd39e4b411a4656c8",
+          "pixels_changed_from_first": 2,
+          "bounds": [
+            396,
+            293,
+            401,
+            296
+          ],
+          "max_delta": 9
+        },
+        {
+          "mode": "all-stock-psos",
+          "digest": "ba4751300b7fcc68fdfa0d9ddafcb19dae7832d4581c59ccd39e4b411a4656c8",
+          "pixels_changed_from_first": 2,
+          "bounds": [
+            396,
+            293,
+            401,
+            296
+          ],
+          "max_delta": 9
+        },
+        {
+          "mode": "no-reuse",
+          "digest": "ba4751300b7fcc68fdfa0d9ddafcb19dae7832d4581c59ccd39e4b411a4656c8",
+          "pixels_changed_from_first": 2,
+          "bounds": [
+            396,
+            293,
+            401,
+            296
+          ],
+          "max_delta": 9
+        }
+      ]
+    },
+    {
+      "action": "https://github.com/Porabuild/PoraUI/actions/runs/51931580856",
+      "case": "table",
+      "experiment": "shader controls",
+      "launches": [
+        {
+          "mode": "stock",
+          "digest": "476cc22f8f31eb31bc4499cebde723672aa74676ab6a24e82d544265d64e8da4",
+          "pixels_changed_from_first": 0,
+          "bounds": null,
+          "max_delta": 0
+        },
+        {
+          "mode": "default",
+          "digest": "476cc22f8f31eb31bc4499cebde723672aa74676ab6a24e82d544265d64e8da4",
+          "pixels_changed_from_first": 0,
+          "bounds": null,
+          "max_delta": 0
+        },
+        {
+          "mode": "without-panel",
+          "digest": "d4ae7f240f84354bec288f26df3ea3625c8054f16484936fb20f2757a9c7be99",
+          "pixels_changed_from_first": 7,
+          "bounds": [
+            468,
+            137,
+            469,
+            522
+          ],
+          "max_delta": 8
+        },
+        {
+          "mode": "without-flat",
+          "digest": "d4ae7f240f84354bec288f26df3ea3625c8054f16484936fb20f2757a9c7be99",
+          "pixels_changed_from_first": 7,
+          "bounds": [
+            468,
+            137,
+            469,
+            522
+          ],
+          "max_delta": 8
+        },
+        {
+          "mode": "stock-quads",
+          "digest": "d4ae7f240f84354bec288f26df3ea3625c8054f16484936fb20f2757a9c7be99",
+          "pixels_changed_from_first": 7,
+          "bounds": [
+            468,
+            137,
+            469,
+            522
+          ],
+          "max_delta": 8
+        },
+        {
+          "mode": "stock-quads-and-panels",
+          "digest": "d4ae7f240f84354bec288f26df3ea3625c8054f16484936fb20f2757a9c7be99",
+          "pixels_changed_from_first": 7,
+          "bounds": [
+            468,
+            137,
+            469,
+            522
+          ],
+          "max_delta": 8
+        },
+        {
+          "mode": "all-stock-psos",
+          "digest": "d4ae7f240f84354bec288f26df3ea3625c8054f16484936fb20f2757a9c7be99",
+          "pixels_changed_from_first": 7,
+          "bounds": [
+            468,
+            137,
+            469,
+            522
+          ],
+          "max_delta": 8
+        },
+        {
+          "mode": "no-reuse",
+          "digest": "d4ae7f240f84354bec288f26df3ea3625c8054f16484936fb20f2757a9c7be99",
+          "pixels_changed_from_first": 7,
+          "bounds": [
+            468,
+            137,
+            469,
+            522
+          ],
+          "max_delta": 8
+        }
+      ]
+    },
+    {
+      "action": "https://github.com/Porabuild/PoraUI/actions/runs/51932366075",
+      "case": "overview",
+      "experiment": "renderer order reversed",
+      "launches": [
+        {
+          "mode": "test-0",
+          "digest": "8275ac3f06c776ba3c077c0c6cfe1b0d52069a8eb809e319ceb275f33bdf52e9",
+          "pixels_changed_from_first": 0,
+          "bounds": null,
+          "max_delta": 0,
+          "glyph_count": 479,
+          "directwrite_alpha": "glyph  246 face1 em64 g36 s0 11x11 5cd8d14d",
+          "other_glyph_records_sha256": "e5b363e5e5f0c3218df3410f67e83216356a2783d862d56b2060c284e0887ad4"
+        },
+        {
+          "mode": "stock-1",
+          "digest": "ba4751300b7fcc68fdfa0d9ddafcb19dae7832d4581c59ccd39e4b411a4656c8",
+          "pixels_changed_from_first": 2,
+          "bounds": [
+            396,
+            293,
+            401,
+            296
+          ],
+          "max_delta": 9
+        },
+        {
+          "mode": "test-2",
+          "digest": "ba4751300b7fcc68fdfa0d9ddafcb19dae7832d4581c59ccd39e4b411a4656c8",
+          "pixels_changed_from_first": 2,
+          "bounds": [
+            396,
+            293,
+            401,
+            296
+          ],
+          "max_delta": 9,
+          "glyph_count": 479,
+          "directwrite_alpha": "glyph  246 face1 em64 g36 s0 11x11 61b9f96d",
+          "other_glyph_records_sha256": "e5b363e5e5f0c3218df3410f67e83216356a2783d862d56b2060c284e0887ad4"
+        },
+        {
+          "mode": "test-3",
+          "digest": "ba4751300b7fcc68fdfa0d9ddafcb19dae7832d4581c59ccd39e4b411a4656c8",
+          "pixels_changed_from_first": 2,
+          "bounds": [
+            396,
+            293,
+            401,
+            296
+          ],
+          "max_delta": 9,
+          "glyph_count": 479,
+          "directwrite_alpha": "glyph  246 face1 em64 g36 s0 11x11 61b9f96d",
+          "other_glyph_records_sha256": "e5b363e5e5f0c3218df3410f67e83216356a2783d862d56b2060c284e0887ad4"
+        },
+        {
+          "mode": "stock-4",
+          "digest": "ba4751300b7fcc68fdfa0d9ddafcb19dae7832d4581c59ccd39e4b411a4656c8",
+          "pixels_changed_from_first": 2,
+          "bounds": [
+            396,
+            293,
+            401,
+            296
+          ],
+          "max_delta": 9
+        },
+        {
+          "mode": "stock-5",
+          "digest": "ba4751300b7fcc68fdfa0d9ddafcb19dae7832d4581c59ccd39e4b411a4656c8",
+          "pixels_changed_from_first": 2,
+          "bounds": [
+            396,
+            293,
+            401,
+            296
+          ],
+          "max_delta": 9
+        },
+        {
+          "mode": "test-6",
+          "digest": "ba4751300b7fcc68fdfa0d9ddafcb19dae7832d4581c59ccd39e4b411a4656c8",
+          "pixels_changed_from_first": 2,
+          "bounds": [
+            396,
+            293,
+            401,
+            296
+          ],
+          "max_delta": 9,
+          "glyph_count": 479,
+          "directwrite_alpha": "glyph  246 face1 em64 g36 s0 11x11 61b9f96d",
+          "other_glyph_records_sha256": "e5b363e5e5f0c3218df3410f67e83216356a2783d862d56b2060c284e0887ad4"
+        },
+        {
+          "mode": "stock-7",
+          "digest": "ba4751300b7fcc68fdfa0d9ddafcb19dae7832d4581c59ccd39e4b411a4656c8",
+          "pixels_changed_from_first": 2,
+          "bounds": [
+            396,
+            293,
+            401,
+            296
+          ],
+          "max_delta": 9
+        },
+        {
+          "mode": "test-8",
+          "digest": "ba4751300b7fcc68fdfa0d9ddafcb19dae7832d4581c59ccd39e4b411a4656c8",
+          "pixels_changed_from_first": 2,
+          "bounds": [
+            396,
+            293,
+            401,
+            296
+          ],
+          "max_delta": 9,
+          "glyph_count": 479,
+          "directwrite_alpha": "glyph  246 face1 em64 g36 s0 11x11 61b9f96d",
+          "other_glyph_records_sha256": "e5b363e5e5f0c3218df3410f67e83216356a2783d862d56b2060c284e0887ad4"
+        },
+        {
+          "mode": "stock-9",
+          "digest": "ba4751300b7fcc68fdfa0d9ddafcb19dae7832d4581c59ccd39e4b411a4656c8",
+          "pixels_changed_from_first": 2,
+          "bounds": [
+            396,
+            293,
+            401,
+            296
+          ],
+          "max_delta": 9
+        },
+        {
+          "mode": "test-10",
+          "digest": "ba4751300b7fcc68fdfa0d9ddafcb19dae7832d4581c59ccd39e4b411a4656c8",
+          "pixels_changed_from_first": 2,
+          "bounds": [
+            396,
+            293,
+            401,
+            296
+          ],
+          "max_delta": 9,
+          "glyph_count": 479,
+          "directwrite_alpha": "glyph  246 face1 em64 g36 s0 11x11 61b9f96d",
+          "other_glyph_records_sha256": "e5b363e5e5f0c3218df3410f67e83216356a2783d862d56b2060c284e0887ad4"
+        },
+        {
+          "mode": "stock-11",
+          "digest": "ba4751300b7fcc68fdfa0d9ddafcb19dae7832d4581c59ccd39e4b411a4656c8",
+          "pixels_changed_from_first": 2,
+          "bounds": [
+            396,
+            293,
+            401,
+            296
+          ],
+          "max_delta": 9
+        }
+      ]
+    },
+    {
+      "action": "https://github.com/Porabuild/PoraUI/actions/runs/51932366075",
+      "case": "table",
+      "experiment": "renderer order reversed",
+      "launches": [
+        {
+          "mode": "test-0",
+          "digest": "476cc22f8f31eb31bc4499cebde723672aa74676ab6a24e82d544265d64e8da4",
+          "pixels_changed_from_first": 0,
+          "bounds": null,
+          "max_delta": 0,
+          "glyph_count": 62,
+          "directwrite_alpha": "glyph   44 face1 em48 g36 s1 8x9 d950ed2f",
+          "other_glyph_records_sha256": "783dbc764f7528e0a2b570946ae1f8cf5cd1a493dad4375123f90cf56f42b7fd"
+        },
+        {
+          "mode": "stock-1",
+          "digest": "d4ae7f240f84354bec288f26df3ea3625c8054f16484936fb20f2757a9c7be99",
+          "pixels_changed_from_first": 7,
+          "bounds": [
+            468,
+            137,
+            469,
+            522
+          ],
+          "max_delta": 8
+        },
+        {
+          "mode": "test-2",
+          "digest": "d4ae7f240f84354bec288f26df3ea3625c8054f16484936fb20f2757a9c7be99",
+          "pixels_changed_from_first": 7,
+          "bounds": [
+            468,
+            137,
+            469,
+            522
+          ],
+          "max_delta": 8,
+          "glyph_count": 62,
+          "directwrite_alpha": "glyph   44 face1 em48 g36 s1 8x9 94b9db3f",
+          "other_glyph_records_sha256": "783dbc764f7528e0a2b570946ae1f8cf5cd1a493dad4375123f90cf56f42b7fd"
+        },
+        {
+          "mode": "test-3",
+          "digest": "d4ae7f240f84354bec288f26df3ea3625c8054f16484936fb20f2757a9c7be99",
+          "pixels_changed_from_first": 7,
+          "bounds": [
+            468,
+            137,
+            469,
+            522
+          ],
+          "max_delta": 8,
+          "glyph_count": 62,
+          "directwrite_alpha": "glyph   44 face1 em48 g36 s1 8x9 94b9db3f",
+          "other_glyph_records_sha256": "783dbc764f7528e0a2b570946ae1f8cf5cd1a493dad4375123f90cf56f42b7fd"
+        },
+        {
+          "mode": "stock-4",
+          "digest": "d4ae7f240f84354bec288f26df3ea3625c8054f16484936fb20f2757a9c7be99",
+          "pixels_changed_from_first": 7,
+          "bounds": [
+            468,
+            137,
+            469,
+            522
+          ],
+          "max_delta": 8
+        },
+        {
+          "mode": "stock-5",
+          "digest": "d4ae7f240f84354bec288f26df3ea3625c8054f16484936fb20f2757a9c7be99",
+          "pixels_changed_from_first": 7,
+          "bounds": [
+            468,
+            137,
+            469,
+            522
+          ],
+          "max_delta": 8
+        },
+        {
+          "mode": "test-6",
+          "digest": "d4ae7f240f84354bec288f26df3ea3625c8054f16484936fb20f2757a9c7be99",
+          "pixels_changed_from_first": 7,
+          "bounds": [
+            468,
+            137,
+            469,
+            522
+          ],
+          "max_delta": 8,
+          "glyph_count": 62,
+          "directwrite_alpha": "glyph   44 face1 em48 g36 s1 8x9 94b9db3f",
+          "other_glyph_records_sha256": "783dbc764f7528e0a2b570946ae1f8cf5cd1a493dad4375123f90cf56f42b7fd"
+        },
+        {
+          "mode": "stock-7",
+          "digest": "d4ae7f240f84354bec288f26df3ea3625c8054f16484936fb20f2757a9c7be99",
+          "pixels_changed_from_first": 7,
+          "bounds": [
+            468,
+            137,
+            469,
+            522
+          ],
+          "max_delta": 8
+        },
+        {
+          "mode": "test-8",
+          "digest": "d4ae7f240f84354bec288f26df3ea3625c8054f16484936fb20f2757a9c7be99",
+          "pixels_changed_from_first": 7,
+          "bounds": [
+            468,
+            137,
+            469,
+            522
+          ],
+          "max_delta": 8,
+          "glyph_count": 62,
+          "directwrite_alpha": "glyph   44 face1 em48 g36 s1 8x9 94b9db3f",
+          "other_glyph_records_sha256": "783dbc764f7528e0a2b570946ae1f8cf5cd1a493dad4375123f90cf56f42b7fd"
+        },
+        {
+          "mode": "stock-9",
+          "digest": "d4ae7f240f84354bec288f26df3ea3625c8054f16484936fb20f2757a9c7be99",
+          "pixels_changed_from_first": 7,
+          "bounds": [
+            468,
+            137,
+            469,
+            522
+          ],
+          "max_delta": 8
+        },
+        {
+          "mode": "test-10",
+          "digest": "d4ae7f240f84354bec288f26df3ea3625c8054f16484936fb20f2757a9c7be99",
+          "pixels_changed_from_first": 7,
+          "bounds": [
+            468,
+            137,
+            469,
+            522
+          ],
+          "max_delta": 8,
+          "glyph_count": 62,
+          "directwrite_alpha": "glyph   44 face1 em48 g36 s1 8x9 94b9db3f",
+          "other_glyph_records_sha256": "783dbc764f7528e0a2b570946ae1f8cf5cd1a493dad4375123f90cf56f42b7fd"
+        },
+        {
+          "mode": "stock-11",
+          "digest": "d4ae7f240f84354bec288f26df3ea3625c8054f16484936fb20f2757a9c7be99",
+          "pixels_changed_from_first": 7,
+          "bounds": [
+            468,
+            137,
+            469,
+            522
+          ],
+          "max_delta": 8
+        }
+      ]
+    },
+    {
+      "action": "https://github.com/Porabuild/PoraUI/actions/runs/51932930602",
+      "case": "overview",
+      "experiment": "factory isolation",
+      "launches": [
+        {
+          "mode": "isolate-0",
+          "digest": "8275ac3f06c776ba3c077c0c6cfe1b0d52069a8eb809e319ceb275f33bdf52e9",
+          "pixels_changed_from_first": 0,
+          "bounds": null,
+          "max_delta": 0,
+          "glyph_count": 479,
+          "directwrite_alpha": "glyph  246 face1 em64 g36 s0 11x11 5cd8d14d",
+          "other_glyph_records_sha256": "e5b363e5e5f0c3218df3410f67e83216356a2783d862d56b2060c284e0887ad4"
+        },
+        {
+          "mode": "isolate-1",
+          "digest": "8275ac3f06c776ba3c077c0c6cfe1b0d52069a8eb809e319ceb275f33bdf52e9",
+          "pixels_changed_from_first": 0,
+          "bounds": null,
+          "max_delta": 0,
+          "glyph_count": 479,
+          "directwrite_alpha": "glyph  246 face1 em64 g36 s0 11x11 5cd8d14d",
+          "other_glyph_records_sha256": "e5b363e5e5f0c3218df3410f67e83216356a2783d862d56b2060c284e0887ad4"
+        },
+        {
+          "mode": "isolate-2",
+          "digest": "8275ac3f06c776ba3c077c0c6cfe1b0d52069a8eb809e319ceb275f33bdf52e9",
+          "pixels_changed_from_first": 0,
+          "bounds": null,
+          "max_delta": 0,
+          "glyph_count": 479,
+          "directwrite_alpha": "glyph  246 face1 em64 g36 s0 11x11 5cd8d14d",
+          "other_glyph_records_sha256": "e5b363e5e5f0c3218df3410f67e83216356a2783d862d56b2060c284e0887ad4"
+        },
+        {
+          "mode": "stock-3",
+          "digest": "8275ac3f06c776ba3c077c0c6cfe1b0d52069a8eb809e319ceb275f33bdf52e9",
+          "pixels_changed_from_first": 0,
+          "bounds": null,
+          "max_delta": 0
+        },
+        {
+          "mode": "stock-4",
+          "digest": "ba4751300b7fcc68fdfa0d9ddafcb19dae7832d4581c59ccd39e4b411a4656c8",
+          "pixels_changed_from_first": 2,
+          "bounds": [
+            396,
+            293,
+            401,
+            296
+          ],
+          "max_delta": 9
+        },
+        {
+          "mode": "test-5",
+          "digest": "ba4751300b7fcc68fdfa0d9ddafcb19dae7832d4581c59ccd39e4b411a4656c8",
+          "pixels_changed_from_first": 2,
+          "bounds": [
+            396,
+            293,
+            401,
+            296
+          ],
+          "max_delta": 9,
+          "glyph_count": 479,
+          "directwrite_alpha": "glyph  246 face1 em64 g36 s0 11x11 61b9f96d",
+          "other_glyph_records_sha256": "e5b363e5e5f0c3218df3410f67e83216356a2783d862d56b2060c284e0887ad4"
+        },
+        {
+          "mode": "isolate-6",
+          "digest": "ba4751300b7fcc68fdfa0d9ddafcb19dae7832d4581c59ccd39e4b411a4656c8",
+          "pixels_changed_from_first": 2,
+          "bounds": [
+            396,
+            293,
+            401,
+            296
+          ],
+          "max_delta": 9,
+          "glyph_count": 479,
+          "directwrite_alpha": "glyph  246 face1 em64 g36 s0 11x11 61b9f96d",
+          "other_glyph_records_sha256": "e5b363e5e5f0c3218df3410f67e83216356a2783d862d56b2060c284e0887ad4"
+        },
+        {
+          "mode": "stock-7",
+          "digest": "ba4751300b7fcc68fdfa0d9ddafcb19dae7832d4581c59ccd39e4b411a4656c8",
+          "pixels_changed_from_first": 2,
+          "bounds": [
+            396,
+            293,
+            401,
+            296
+          ],
+          "max_delta": 9
+        },
+        {
+          "mode": "test-8",
+          "digest": "ba4751300b7fcc68fdfa0d9ddafcb19dae7832d4581c59ccd39e4b411a4656c8",
+          "pixels_changed_from_first": 2,
+          "bounds": [
+            396,
+            293,
+            401,
+            296
+          ],
+          "max_delta": 9,
+          "glyph_count": 479,
+          "directwrite_alpha": "glyph  246 face1 em64 g36 s0 11x11 61b9f96d",
+          "other_glyph_records_sha256": "e5b363e5e5f0c3218df3410f67e83216356a2783d862d56b2060c284e0887ad4"
+        },
+        {
+          "mode": "isolate-9",
+          "digest": "ba4751300b7fcc68fdfa0d9ddafcb19dae7832d4581c59ccd39e4b411a4656c8",
+          "pixels_changed_from_first": 2,
+          "bounds": [
+            396,
+            293,
+            401,
+            296
+          ],
+          "max_delta": 9,
+          "glyph_count": 479,
+          "directwrite_alpha": "glyph  246 face1 em64 g36 s0 11x11 61b9f96d",
+          "other_glyph_records_sha256": "e5b363e5e5f0c3218df3410f67e83216356a2783d862d56b2060c284e0887ad4"
+        },
+        {
+          "mode": "stock-10",
+          "digest": "ba4751300b7fcc68fdfa0d9ddafcb19dae7832d4581c59ccd39e4b411a4656c8",
+          "pixels_changed_from_first": 2,
+          "bounds": [
+            396,
+            293,
+            401,
+            296
+          ],
+          "max_delta": 9
+        },
+        {
+          "mode": "isolate-11",
+          "digest": "ba4751300b7fcc68fdfa0d9ddafcb19dae7832d4581c59ccd39e4b411a4656c8",
+          "pixels_changed_from_first": 2,
+          "bounds": [
+            396,
+            293,
+            401,
+            296
+          ],
+          "max_delta": 9,
+          "glyph_count": 479,
+          "directwrite_alpha": "glyph  246 face1 em64 g36 s0 11x11 61b9f96d",
+          "other_glyph_records_sha256": "e5b363e5e5f0c3218df3410f67e83216356a2783d862d56b2060c284e0887ad4"
+        }
+      ]
+    },
+    {
+      "action": "https://github.com/Porabuild/PoraUI/actions/runs/51932930602",
+      "case": "table",
+      "experiment": "factory isolation",
+      "launches": [
+        {
+          "mode": "isolate-0",
+          "digest": "476cc22f8f31eb31bc4499cebde723672aa74676ab6a24e82d544265d64e8da4",
+          "pixels_changed_from_first": 0,
+          "bounds": null,
+          "max_delta": 0,
+          "glyph_count": 62,
+          "directwrite_alpha": "glyph   44 face1 em48 g36 s1 8x9 d950ed2f",
+          "other_glyph_records_sha256": "783dbc764f7528e0a2b570946ae1f8cf5cd1a493dad4375123f90cf56f42b7fd"
+        },
+        {
+          "mode": "isolate-1",
+          "digest": "476cc22f8f31eb31bc4499cebde723672aa74676ab6a24e82d544265d64e8da4",
+          "pixels_changed_from_first": 0,
+          "bounds": null,
+          "max_delta": 0,
+          "glyph_count": 62,
+          "directwrite_alpha": "glyph   44 face1 em48 g36 s1 8x9 d950ed2f",
+          "other_glyph_records_sha256": "783dbc764f7528e0a2b570946ae1f8cf5cd1a493dad4375123f90cf56f42b7fd"
+        },
+        {
+          "mode": "isolate-2",
+          "digest": "476cc22f8f31eb31bc4499cebde723672aa74676ab6a24e82d544265d64e8da4",
+          "pixels_changed_from_first": 0,
+          "bounds": null,
+          "max_delta": 0,
+          "glyph_count": 62,
+          "directwrite_alpha": "glyph   44 face1 em48 g36 s1 8x9 d950ed2f",
+          "other_glyph_records_sha256": "783dbc764f7528e0a2b570946ae1f8cf5cd1a493dad4375123f90cf56f42b7fd"
+        },
+        {
+          "mode": "stock-3",
+          "digest": "476cc22f8f31eb31bc4499cebde723672aa74676ab6a24e82d544265d64e8da4",
+          "pixels_changed_from_first": 0,
+          "bounds": null,
+          "max_delta": 0
+        },
+        {
+          "mode": "stock-4",
+          "digest": "476cc22f8f31eb31bc4499cebde723672aa74676ab6a24e82d544265d64e8da4",
+          "pixels_changed_from_first": 0,
+          "bounds": null,
+          "max_delta": 0
+        },
+        {
+          "mode": "test-5",
+          "digest": "d4ae7f240f84354bec288f26df3ea3625c8054f16484936fb20f2757a9c7be99",
+          "pixels_changed_from_first": 7,
+          "bounds": [
+            468,
+            137,
+            469,
+            522
+          ],
+          "max_delta": 8,
+          "glyph_count": 62,
+          "directwrite_alpha": "glyph   44 face1 em48 g36 s1 8x9 94b9db3f",
+          "other_glyph_records_sha256": "783dbc764f7528e0a2b570946ae1f8cf5cd1a493dad4375123f90cf56f42b7fd"
+        },
+        {
+          "mode": "isolate-6",
+          "digest": "d4ae7f240f84354bec288f26df3ea3625c8054f16484936fb20f2757a9c7be99",
+          "pixels_changed_from_first": 7,
+          "bounds": [
+            468,
+            137,
+            469,
+            522
+          ],
+          "max_delta": 8,
+          "glyph_count": 62,
+          "directwrite_alpha": "glyph   44 face1 em48 g36 s1 8x9 94b9db3f",
+          "other_glyph_records_sha256": "783dbc764f7528e0a2b570946ae1f8cf5cd1a493dad4375123f90cf56f42b7fd"
+        },
+        {
+          "mode": "stock-7",
+          "digest": "d4ae7f240f84354bec288f26df3ea3625c8054f16484936fb20f2757a9c7be99",
+          "pixels_changed_from_first": 7,
+          "bounds": [
+            468,
+            137,
+            469,
+            522
+          ],
+          "max_delta": 8
+        },
+        {
+          "mode": "test-8",
+          "digest": "d4ae7f240f84354bec288f26df3ea3625c8054f16484936fb20f2757a9c7be99",
+          "pixels_changed_from_first": 7,
+          "bounds": [
+            468,
+            137,
+            469,
+            522
+          ],
+          "max_delta": 8,
+          "glyph_count": 62,
+          "directwrite_alpha": "glyph   44 face1 em48 g36 s1 8x9 94b9db3f",
+          "other_glyph_records_sha256": "783dbc764f7528e0a2b570946ae1f8cf5cd1a493dad4375123f90cf56f42b7fd"
+        },
+        {
+          "mode": "isolate-9",
+          "digest": "d4ae7f240f84354bec288f26df3ea3625c8054f16484936fb20f2757a9c7be99",
+          "pixels_changed_from_first": 7,
+          "bounds": [
+            468,
+            137,
+            469,
+            522
+          ],
+          "max_delta": 8,
+          "glyph_count": 62,
+          "directwrite_alpha": "glyph   44 face1 em48 g36 s1 8x9 94b9db3f",
+          "other_glyph_records_sha256": "783dbc764f7528e0a2b570946ae1f8cf5cd1a493dad4375123f90cf56f42b7fd"
+        },
+        {
+          "mode": "stock-10",
+          "digest": "d4ae7f240f84354bec288f26df3ea3625c8054f16484936fb20f2757a9c7be99",
+          "pixels_changed_from_first": 7,
+          "bounds": [
+            468,
+            137,
+            469,
+            522
+          ],
+          "max_delta": 8
+        },
+        {
+          "mode": "isolate-11",
+          "digest": "d4ae7f240f84354bec288f26df3ea3625c8054f16484936fb20f2757a9c7be99",
+          "pixels_changed_from_first": 7,
+          "bounds": [
+            468,
+            137,
+            469,
+            522
+          ],
+          "max_delta": 8,
+          "glyph_count": 62,
+          "directwrite_alpha": "glyph   44 face1 em48 g36 s1 8x9 94b9db3f",
+          "other_glyph_records_sha256": "783dbc764f7528e0a2b570946ae1f8cf5cd1a493dad4375123f90cf56f42b7fd"
+        }
+      ]
+    }
+  ]
+}

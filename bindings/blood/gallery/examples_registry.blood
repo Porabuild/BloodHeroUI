@@ -1,0 +1,664 @@
+// Generated from docs/examples/*.json by scripts/component_examples.py.
+namespace gallery
+
+priv const EXAMPLE_SCENES: [str; 324] = [
+    "example:alert:statuses",
+    "example:alert:with-action",
+    "example:alert:dismissible",
+    "example:alert:with-list",
+    "example:avatar:sizes",
+    "example:avatar:colors",
+    "example:avatar:variants",
+    "example:avatar:fallbacks",
+    "example:avatar:group",
+    "example:card:variants",
+    "example:card:horizontal",
+    "example:card:with-avatar",
+    "example:card:with-form",
+    "example:card:interactive",
+    "example:emptystate:basic",
+    "example:emptystate:with-surface",
+    "example:emptystate:search",
+    "example:poraicon:gallery",
+    "example:poraicon:sizes",
+    "example:poraicon:colors",
+    "example:poraicon:rotation",
+    "example:progresscircle:sizes",
+    "example:progresscircle:colors",
+    "example:progresscircle:with-label",
+    "example:progresscircle:indeterminate",
+    "example:scrollshadow:bottom-fade",
+    "example:scrollshadow:both-edges",
+    "example:scrollshadow:with-card",
+    "example:separator:basic",
+    "example:separator:vertical",
+    "example:separator:with-surface",
+    "example:separator:with-content",
+    "example:skeleton:text-content",
+    "example:skeleton:user-profile",
+    "example:skeleton:list-items",
+    "example:skeleton:card-placeholder",
+    "example:spinner:colors",
+    "example:spinner:sizes",
+    "example:spinner:with-label",
+    "example:surface:variants",
+    "example:surface:with-controls",
+    "example:table:basic",
+    "example:table:selection",
+    "example:table:disabled",
+    "example:typography:scale",
+    "example:typography:prose",
+    "example:typography:primitives",
+    "example:accordion:basic",
+    "example:accordion:plain",
+    "example:accordion:multiple",
+    "example:accordion:disabled",
+    "example:accordion:with-icons",
+    "example:badge:colors",
+    "example:badge:dot",
+    "example:badge:with-content",
+    "example:badge:interactive",
+    "example:breadcrumbs:basic",
+    "example:breadcrumbs:with-icons",
+    "example:breadcrumbs:disabled",
+    "example:button:variants",
+    "example:button:sizes",
+    "example:button:with-icons",
+    "example:button:icon-only",
+    "example:button:loading",
+    "example:button:full-width",
+    "example:button:disabled",
+    "example:buttongroup:basic",
+    "example:buttongroup:variants",
+    "example:buttongroup:sizes",
+    "example:buttongroup:orientation",
+    "example:buttongroup:disabled",
+    "example:chip:variants",
+    "example:chip:sizes",
+    "example:chip:statuses",
+    "example:chip:with-icons",
+    "example:closebutton:basic",
+    "example:closebutton:in-context",
+    "example:disclosure:basic",
+    "example:disclosure:plain",
+    "example:disclosure:disabled",
+    "example:disclosuregroup:basic",
+    "example:disclosuregroup:surface",
+    "example:disclosuregroup:multiple",
+    "example:kbd:navigation",
+    "example:kbd:inline",
+    "example:kbd:shortcuts",
+    "example:kbd:special-keys",
+    "example:link:colors",
+    "example:link:with-icon",
+    "example:link:disabled",
+    "example:pagination:basic",
+    "example:pagination:with-summary",
+    "example:pagination:compact",
+    "example:tabs:basic",
+    "example:tabs:secondary",
+    "example:tabs:vertical",
+    "example:tabs:sizes",
+    "example:tabs:disabled",
+    "example:taggroup:basic",
+    "example:taggroup:selection",
+    "example:taggroup:disabled",
+    "example:togglebutton:basic",
+    "example:togglebutton:sizes",
+    "example:togglebutton:icon-only",
+    "example:togglebutton:disabled",
+    "example:togglebuttongroup:basic",
+    "example:togglebuttongroup:detached",
+    "example:togglebuttongroup:orientation",
+    "example:togglebuttongroup:selection-mode",
+    "example:togglebuttongroup:full-width",
+    "example:toolbar:basic",
+    "example:toolbar:with-button-group",
+    "example:toolbar:disabled",
+    "example:checkbox:basic",
+    "example:checkbox:default-selected",
+    "example:checkbox:with-description",
+    "example:checkbox:indeterminate",
+    "example:checkbox:variants",
+    "example:checkboxgroup:basic",
+    "example:checkboxgroup:with-description",
+    "example:checkboxgroup:invalid",
+    "example:checkboxgroup:disabled",
+    "example:textfield:basic",
+    "example:textfield:with-description",
+    "example:textfield:required",
+    "example:textfield:invalid",
+    "example:textfield:disabled",
+    "example:fieldset:basic",
+    "example:fieldset:in-surface",
+    "example:fieldset:with-description",
+    "example:form:basic",
+    "example:form:with-validation",
+    "example:form:disabled",
+    "example:input:basic",
+    "example:input:variants",
+    "example:input:sizes",
+    "example:input:with-icons",
+    "example:input:states",
+    "example:inputgroup:text-prefix",
+    "example:inputgroup:text-suffix",
+    "example:inputgroup:prefix-and-suffix",
+    "example:inputgroup:variants",
+    "example:inputotp:basic",
+    "example:inputotp:four-digits",
+    "example:inputotp:grouped",
+    "example:inputotp:states",
+    "example:label-messages:basic",
+    "example:label-messages:required",
+    "example:label-messages:error-message",
+    "example:label-messages:disabled",
+    "example:listbox:basic",
+    "example:listbox:without-surface",
+    "example:listbox:without-checkmarks",
+    "example:listbox:disabled",
+    "example:meter:basic",
+    "example:meter:colors",
+    "example:meter:sizes",
+    "example:meter:without-label",
+    "example:numberfield:basic",
+    "example:numberfield:sizes",
+    "example:numberfield:variants",
+    "example:numberfield:states",
+    "example:progressbar:basic",
+    "example:progressbar:colors",
+    "example:progressbar:sizes",
+    "example:progressbar:indeterminate",
+    "example:progressbar:without-label",
+    "example:radiogroup:basic",
+    "example:radiogroup:sizes",
+    "example:radiogroup:invalid",
+    "example:radiogroup:disabled",
+    "example:searchfield:basic",
+    "example:searchfield:variants",
+    "example:searchfield:sizes",
+    "example:searchfield:states",
+    "example:slider:basic",
+    "example:slider:steps",
+    "example:slider:colors",
+    "example:slider:without-label",
+    "example:slider:states",
+    "example:switch:basic",
+    "example:switch:sizes",
+    "example:switch:colors",
+    "example:switch:with-description",
+    "example:switch:disabled",
+    "example:switchgroup:basic",
+    "example:switchgroup:horizontal",
+    "example:switchgroup:invalid",
+    "example:switchgroup:disabled",
+    "example:textarea:basic",
+    "example:textarea:variants",
+    "example:textarea:with-label",
+    "example:textarea:states",
+    "example:alertdialog:basic",
+    "example:alertdialog:statuses",
+    "example:alertdialog:dismiss-disabled",
+    "example:alertdialog:with-feedback",
+    "example:autocomplete:basic",
+    "example:autocomplete:with-description",
+    "example:autocomplete:full-width",
+    "example:autocomplete:states",
+    "example:combobox:basic",
+    "example:combobox:with-description",
+    "example:combobox:full-width",
+    "example:combobox:states",
+    "example:commandpalette:basic",
+    "example:commandpalette:custom-trigger",
+    "example:commandpalette:with-feedback",
+    "example:drawer:basic",
+    "example:drawer:placements",
+    "example:drawer:sizes",
+    "example:drawer:with-feedback",
+    "example:dropdown:basic",
+    "example:dropdown:wide-menu",
+    "example:dropdown:with-description",
+    "example:dropdown:disabled",
+    "example:hovercard:basic",
+    "example:hovercard:profile-trigger",
+    "example:hovercard:controlled",
+    "example:modal:basic",
+    "example:modal:sizes",
+    "example:modal:with-form",
+    "example:modal:dismiss-disabled",
+    "example:popover:basic",
+    "example:popover:custom-trigger",
+    "example:popover:with-feedback",
+    "example:select:basic",
+    "example:select:with-description",
+    "example:select:full-width",
+    "example:select:states",
+    "example:toast:variants",
+    "example:toast:simple",
+    "example:toast:dismissible",
+    "example:toast:queue",
+    "example:tooltip:basic",
+    "example:tooltip:custom-triggers",
+    "example:tooltip:placements",
+    "example:colorarea:basic",
+    "example:colorarea:sizes",
+    "example:colorarea:with-slider",
+    "example:colorarea:disabled",
+    "example:colorfield:basic",
+    "example:colorfield:variants",
+    "example:colorfield:sizes",
+    "example:colorfield:states",
+    "example:colorpicker:basic",
+    "example:colorpicker:with-alpha",
+    "example:colorpicker:with-swatches",
+    "example:colorpicker:disabled",
+    "example:colorslider:basic",
+    "example:colorslider:hsl-channels",
+    "example:colorslider:rgb-channels",
+    "example:colorslider:alpha-and-disabled",
+    "example:colorswatch:basic",
+    "example:colorswatch:sizes",
+    "example:colorswatch:transparency",
+    "example:colorswatch:selected",
+    "example:colorswatchpicker:basic",
+    "example:colorswatchpicker:with-preview",
+    "example:colorswatchpicker:extended",
+    "example:calendar:basic",
+    "example:calendar:year-picker",
+    "example:calendar:bounds",
+    "example:calendar:disabled",
+    "example:calendaryearpicker:basic",
+    "example:calendaryearpicker:bounded",
+    "example:calendaryearpicker:disabled",
+    "example:datefield:basic",
+    "example:datefield:variants",
+    "example:datefield:sizes",
+    "example:datefield:states",
+    "example:datepicker:basic",
+    "example:datepicker:with-description",
+    "example:datepicker:with-today",
+    "example:datepicker:states",
+    "example:daterangepicker:basic",
+    "example:daterangepicker:with-description",
+    "example:daterangepicker:with-today",
+    "example:daterangepicker:states",
+    "example:rangecalendar:basic",
+    "example:rangecalendar:year-picker",
+    "example:rangecalendar:bounds",
+    "example:rangecalendar:disabled",
+    "example:timefield:basic",
+    "example:timefield:twenty-four-hour",
+    "example:timefield:with-seconds",
+    "example:timefield:states",
+    "example:linechart:multiple",
+    "example:linechart:points",
+    "example:linechart:update",
+    "example:linechart:target",
+    "example:linechart:responsive",
+    "example:linechart:zoom",
+    "example:linechart:step",
+    "example:linechart:forecast",
+    "example:linechart:values",
+    "example:linechart:fill",
+    "example:areachart:stacked",
+    "example:areachart:share",
+    "example:areachart:overlaid",
+    "example:areachart:plain",
+    "example:areachart:range",
+    "example:barchart:grouped",
+    "example:barchart:stacked",
+    "example:barchart:share",
+    "example:barchart:styled",
+    "example:barchart:horizontal",
+    "example:barchart:zoom",
+    "example:barchart:negative",
+    "example:barchart:mixed",
+    "example:barchart:values",
+    "example:piechart:share",
+    "example:piechart:labels",
+    "example:piechart:update",
+    "example:donutchart:readout",
+    "example:donutchart:thin",
+    "example:radarchart:compare",
+    "example:radarchart:scale",
+    "example:radarchart:lines",
+    "example:radialchart:rings",
+    "example:radialchart:gauge",
+    "example:radialchart:half",
+    "example:sparkline:metrics",
+    "example:sparkline:styles",
+]
+
+priv fn is_example_scene(scene: str) -> bool {
+    for name in EXAMPLE_SCENES { if name == scene { return true } }
+    false
+}
+
+priv fn draw_example(s: Model, mut v: ui.View<Msg>, scene: str) {
+    match scene {
+        "example:alert:statuses" => ex_alert_statuses(s, mut v)
+        "example:alert:with-action" => ex_alert_with_action(s, mut v)
+        "example:alert:dismissible" => ex_alert_dismissible(s, mut v)
+        "example:alert:with-list" => ex_alert_with_list(s, mut v)
+        "example:avatar:sizes" => ex_avatar_sizes(s, mut v)
+        "example:avatar:colors" => ex_avatar_colors(s, mut v)
+        "example:avatar:variants" => ex_avatar_variants(s, mut v)
+        "example:avatar:fallbacks" => ex_avatar_fallbacks(s, mut v)
+        "example:avatar:group" => ex_avatar_group(s, mut v)
+        "example:card:variants" => ex_card_variants(s, mut v)
+        "example:card:horizontal" => ex_card_horizontal(s, mut v)
+        "example:card:with-avatar" => ex_card_with_avatar(s, mut v)
+        "example:card:with-form" => ex_card_with_form(s, mut v)
+        "example:card:interactive" => ex_card_interactive(s, mut v)
+        "example:emptystate:basic" => ex_emptystate_basic(s, mut v)
+        "example:emptystate:with-surface" => ex_emptystate_with_surface(s, mut v)
+        "example:emptystate:search" => ex_emptystate_search(s, mut v)
+        "example:poraicon:gallery" => ex_poraicon_gallery(s, mut v)
+        "example:poraicon:sizes" => ex_poraicon_sizes(s, mut v)
+        "example:poraicon:colors" => ex_poraicon_colors(s, mut v)
+        "example:poraicon:rotation" => ex_poraicon_rotation(s, mut v)
+        "example:progresscircle:sizes" => ex_progresscircle_sizes(s, mut v)
+        "example:progresscircle:colors" => ex_progresscircle_colors(s, mut v)
+        "example:progresscircle:with-label" => ex_progresscircle_with_label(s, mut v)
+        "example:progresscircle:indeterminate" => ex_progresscircle_indeterminate(s, mut v)
+        "example:scrollshadow:bottom-fade" => ex_scrollshadow_bottom_fade(s, mut v)
+        "example:scrollshadow:both-edges" => ex_scrollshadow_both_edges(s, mut v)
+        "example:scrollshadow:with-card" => ex_scrollshadow_with_card(s, mut v)
+        "example:separator:basic" => ex_separator_basic(s, mut v)
+        "example:separator:vertical" => ex_separator_vertical(s, mut v)
+        "example:separator:with-surface" => ex_separator_with_surface(s, mut v)
+        "example:separator:with-content" => ex_separator_with_content(s, mut v)
+        "example:skeleton:text-content" => ex_skeleton_text_content(s, mut v)
+        "example:skeleton:user-profile" => ex_skeleton_user_profile(s, mut v)
+        "example:skeleton:list-items" => ex_skeleton_list_items(s, mut v)
+        "example:skeleton:card-placeholder" => ex_skeleton_card_placeholder(s, mut v)
+        "example:spinner:colors" => ex_spinner_colors(s, mut v)
+        "example:spinner:sizes" => ex_spinner_sizes(s, mut v)
+        "example:spinner:with-label" => ex_spinner_with_label(s, mut v)
+        "example:surface:variants" => ex_surface_variants(s, mut v)
+        "example:surface:with-controls" => ex_surface_with_controls(s, mut v)
+        "example:table:basic" => ex_table_basic(s, mut v)
+        "example:table:selection" => ex_table_selection(s, mut v)
+        "example:table:disabled" => ex_table_disabled(s, mut v)
+        "example:typography:scale" => ex_typography_scale(s, mut v)
+        "example:typography:prose" => ex_typography_prose(s, mut v)
+        "example:typography:primitives" => ex_typography_primitives(s, mut v)
+        "example:accordion:basic" => ex_accordion_basic(s, mut v)
+        "example:accordion:plain" => ex_accordion_plain(s, mut v)
+        "example:accordion:multiple" => ex_accordion_multiple(s, mut v)
+        "example:accordion:disabled" => ex_accordion_disabled(s, mut v)
+        "example:accordion:with-icons" => ex_accordion_with_icons(s, mut v)
+        "example:badge:colors" => ex_badge_colors(s, mut v)
+        "example:badge:dot" => ex_badge_dot(s, mut v)
+        "example:badge:with-content" => ex_badge_with_content(s, mut v)
+        "example:badge:interactive" => ex_badge_interactive(s, mut v)
+        "example:breadcrumbs:basic" => ex_breadcrumbs_basic(s, mut v)
+        "example:breadcrumbs:with-icons" => ex_breadcrumbs_with_icons(s, mut v)
+        "example:breadcrumbs:disabled" => ex_breadcrumbs_disabled(s, mut v)
+        "example:button:variants" => ex_button_variants(s, mut v)
+        "example:button:sizes" => ex_button_sizes(s, mut v)
+        "example:button:with-icons" => ex_button_with_icons(s, mut v)
+        "example:button:icon-only" => ex_button_icon_only(s, mut v)
+        "example:button:loading" => ex_button_loading(s, mut v)
+        "example:button:full-width" => ex_button_full_width(s, mut v)
+        "example:button:disabled" => ex_button_disabled(s, mut v)
+        "example:buttongroup:basic" => ex_buttongroup_basic(s, mut v)
+        "example:buttongroup:variants" => ex_buttongroup_variants(s, mut v)
+        "example:buttongroup:sizes" => ex_buttongroup_sizes(s, mut v)
+        "example:buttongroup:orientation" => ex_buttongroup_orientation(s, mut v)
+        "example:buttongroup:disabled" => ex_buttongroup_disabled(s, mut v)
+        "example:chip:variants" => ex_chip_variants(s, mut v)
+        "example:chip:sizes" => ex_chip_sizes(s, mut v)
+        "example:chip:statuses" => ex_chip_statuses(s, mut v)
+        "example:chip:with-icons" => ex_chip_with_icons(s, mut v)
+        "example:closebutton:basic" => ex_closebutton_basic(s, mut v)
+        "example:closebutton:in-context" => ex_closebutton_in_context(s, mut v)
+        "example:disclosure:basic" => ex_disclosure_basic(s, mut v)
+        "example:disclosure:plain" => ex_disclosure_plain(s, mut v)
+        "example:disclosure:disabled" => ex_disclosure_disabled(s, mut v)
+        "example:disclosuregroup:basic" => ex_disclosuregroup_basic(s, mut v)
+        "example:disclosuregroup:surface" => ex_disclosuregroup_surface(s, mut v)
+        "example:disclosuregroup:multiple" => ex_disclosuregroup_multiple(s, mut v)
+        "example:kbd:navigation" => ex_kbd_navigation(s, mut v)
+        "example:kbd:inline" => ex_kbd_inline(s, mut v)
+        "example:kbd:shortcuts" => ex_kbd_shortcuts(s, mut v)
+        "example:kbd:special-keys" => ex_kbd_special_keys(s, mut v)
+        "example:link:colors" => ex_link_colors(s, mut v)
+        "example:link:with-icon" => ex_link_with_icon(s, mut v)
+        "example:link:disabled" => ex_link_disabled(s, mut v)
+        "example:pagination:basic" => ex_pagination_basic(s, mut v)
+        "example:pagination:with-summary" => ex_pagination_with_summary(s, mut v)
+        "example:pagination:compact" => ex_pagination_compact(s, mut v)
+        "example:tabs:basic" => ex_tabs_basic(s, mut v)
+        "example:tabs:secondary" => ex_tabs_secondary(s, mut v)
+        "example:tabs:vertical" => ex_tabs_vertical(s, mut v)
+        "example:tabs:sizes" => ex_tabs_sizes(s, mut v)
+        "example:tabs:disabled" => ex_tabs_disabled(s, mut v)
+        "example:taggroup:basic" => ex_taggroup_basic(s, mut v)
+        "example:taggroup:selection" => ex_taggroup_selection(s, mut v)
+        "example:taggroup:disabled" => ex_taggroup_disabled(s, mut v)
+        "example:togglebutton:basic" => ex_togglebutton_basic(s, mut v)
+        "example:togglebutton:sizes" => ex_togglebutton_sizes(s, mut v)
+        "example:togglebutton:icon-only" => ex_togglebutton_icon_only(s, mut v)
+        "example:togglebutton:disabled" => ex_togglebutton_disabled(s, mut v)
+        "example:togglebuttongroup:basic" => ex_togglebuttongroup_basic(s, mut v)
+        "example:togglebuttongroup:detached" => ex_togglebuttongroup_detached(s, mut v)
+        "example:togglebuttongroup:orientation" => ex_togglebuttongroup_orientation(s, mut v)
+        "example:togglebuttongroup:selection-mode" => ex_togglebuttongroup_selection_mode(s, mut v)
+        "example:togglebuttongroup:full-width" => ex_togglebuttongroup_full_width(s, mut v)
+        "example:toolbar:basic" => ex_toolbar_basic(s, mut v)
+        "example:toolbar:with-button-group" => ex_toolbar_with_button_group(s, mut v)
+        "example:toolbar:disabled" => ex_toolbar_disabled(s, mut v)
+        "example:checkbox:basic" => ex_checkbox_basic(s, mut v)
+        "example:checkbox:default-selected" => ex_checkbox_default_selected(s, mut v)
+        "example:checkbox:with-description" => ex_checkbox_with_description(s, mut v)
+        "example:checkbox:indeterminate" => ex_checkbox_indeterminate(s, mut v)
+        "example:checkbox:variants" => ex_checkbox_variants(s, mut v)
+        "example:checkboxgroup:basic" => ex_checkboxgroup_basic(s, mut v)
+        "example:checkboxgroup:with-description" => ex_checkboxgroup_with_description(s, mut v)
+        "example:checkboxgroup:invalid" => ex_checkboxgroup_invalid(s, mut v)
+        "example:checkboxgroup:disabled" => ex_checkboxgroup_disabled(s, mut v)
+        "example:textfield:basic" => ex_textfield_basic(s, mut v)
+        "example:textfield:with-description" => ex_textfield_with_description(s, mut v)
+        "example:textfield:required" => ex_textfield_required(s, mut v)
+        "example:textfield:invalid" => ex_textfield_invalid(s, mut v)
+        "example:textfield:disabled" => ex_textfield_disabled(s, mut v)
+        "example:fieldset:basic" => ex_fieldset_basic(s, mut v)
+        "example:fieldset:in-surface" => ex_fieldset_in_surface(s, mut v)
+        "example:fieldset:with-description" => ex_fieldset_with_description(s, mut v)
+        "example:form:basic" => ex_form_basic(s, mut v)
+        "example:form:with-validation" => ex_form_with_validation(s, mut v)
+        "example:form:disabled" => ex_form_disabled(s, mut v)
+        "example:input:basic" => ex_input_basic(s, mut v)
+        "example:input:variants" => ex_input_variants(s, mut v)
+        "example:input:sizes" => ex_input_sizes(s, mut v)
+        "example:input:with-icons" => ex_input_with_icons(s, mut v)
+        "example:input:states" => ex_input_states(s, mut v)
+        "example:inputgroup:text-prefix" => ex_inputgroup_text_prefix(s, mut v)
+        "example:inputgroup:text-suffix" => ex_inputgroup_text_suffix(s, mut v)
+        "example:inputgroup:prefix-and-suffix" => ex_inputgroup_prefix_and_suffix(s, mut v)
+        "example:inputgroup:variants" => ex_inputgroup_variants(s, mut v)
+        "example:inputotp:basic" => ex_inputotp_basic(s, mut v)
+        "example:inputotp:four-digits" => ex_inputotp_four_digits(s, mut v)
+        "example:inputotp:grouped" => ex_inputotp_grouped(s, mut v)
+        "example:inputotp:states" => ex_inputotp_states(s, mut v)
+        "example:label-messages:basic" => ex_label_messages_basic(s, mut v)
+        "example:label-messages:required" => ex_label_messages_required(s, mut v)
+        "example:label-messages:error-message" => ex_label_messages_error_message(s, mut v)
+        "example:label-messages:disabled" => ex_label_messages_disabled(s, mut v)
+        "example:listbox:basic" => ex_listbox_basic(s, mut v)
+        "example:listbox:without-surface" => ex_listbox_without_surface(s, mut v)
+        "example:listbox:without-checkmarks" => ex_listbox_without_checkmarks(s, mut v)
+        "example:listbox:disabled" => ex_listbox_disabled(s, mut v)
+        "example:meter:basic" => ex_meter_basic(s, mut v)
+        "example:meter:colors" => ex_meter_colors(s, mut v)
+        "example:meter:sizes" => ex_meter_sizes(s, mut v)
+        "example:meter:without-label" => ex_meter_without_label(s, mut v)
+        "example:numberfield:basic" => ex_numberfield_basic(s, mut v)
+        "example:numberfield:sizes" => ex_numberfield_sizes(s, mut v)
+        "example:numberfield:variants" => ex_numberfield_variants(s, mut v)
+        "example:numberfield:states" => ex_numberfield_states(s, mut v)
+        "example:progressbar:basic" => ex_progressbar_basic(s, mut v)
+        "example:progressbar:colors" => ex_progressbar_colors(s, mut v)
+        "example:progressbar:sizes" => ex_progressbar_sizes(s, mut v)
+        "example:progressbar:indeterminate" => ex_progressbar_indeterminate(s, mut v)
+        "example:progressbar:without-label" => ex_progressbar_without_label(s, mut v)
+        "example:radiogroup:basic" => ex_radiogroup_basic(s, mut v)
+        "example:radiogroup:sizes" => ex_radiogroup_sizes(s, mut v)
+        "example:radiogroup:invalid" => ex_radiogroup_invalid(s, mut v)
+        "example:radiogroup:disabled" => ex_radiogroup_disabled(s, mut v)
+        "example:searchfield:basic" => ex_searchfield_basic(s, mut v)
+        "example:searchfield:variants" => ex_searchfield_variants(s, mut v)
+        "example:searchfield:sizes" => ex_searchfield_sizes(s, mut v)
+        "example:searchfield:states" => ex_searchfield_states(s, mut v)
+        "example:slider:basic" => ex_slider_basic(s, mut v)
+        "example:slider:steps" => ex_slider_steps(s, mut v)
+        "example:slider:colors" => ex_slider_colors(s, mut v)
+        "example:slider:without-label" => ex_slider_without_label(s, mut v)
+        "example:slider:states" => ex_slider_states(s, mut v)
+        "example:switch:basic" => ex_switch_basic(s, mut v)
+        "example:switch:sizes" => ex_switch_sizes(s, mut v)
+        "example:switch:colors" => ex_switch_colors(s, mut v)
+        "example:switch:with-description" => ex_switch_with_description(s, mut v)
+        "example:switch:disabled" => ex_switch_disabled(s, mut v)
+        "example:switchgroup:basic" => ex_switchgroup_basic(s, mut v)
+        "example:switchgroup:horizontal" => ex_switchgroup_horizontal(s, mut v)
+        "example:switchgroup:invalid" => ex_switchgroup_invalid(s, mut v)
+        "example:switchgroup:disabled" => ex_switchgroup_disabled(s, mut v)
+        "example:textarea:basic" => ex_textarea_basic(s, mut v)
+        "example:textarea:variants" => ex_textarea_variants(s, mut v)
+        "example:textarea:with-label" => ex_textarea_with_label(s, mut v)
+        "example:textarea:states" => ex_textarea_states(s, mut v)
+        "example:alertdialog:basic" => ex_alertdialog_basic(s, mut v)
+        "example:alertdialog:statuses" => ex_alertdialog_statuses(s, mut v)
+        "example:alertdialog:dismiss-disabled" => ex_alertdialog_dismiss_disabled(s, mut v)
+        "example:alertdialog:with-feedback" => ex_alertdialog_with_feedback(s, mut v)
+        "example:autocomplete:basic" => ex_autocomplete_basic(s, mut v)
+        "example:autocomplete:with-description" => ex_autocomplete_with_description(s, mut v)
+        "example:autocomplete:full-width" => ex_autocomplete_full_width(s, mut v)
+        "example:autocomplete:states" => ex_autocomplete_states(s, mut v)
+        "example:combobox:basic" => ex_combobox_basic(s, mut v)
+        "example:combobox:with-description" => ex_combobox_with_description(s, mut v)
+        "example:combobox:full-width" => ex_combobox_full_width(s, mut v)
+        "example:combobox:states" => ex_combobox_states(s, mut v)
+        "example:commandpalette:basic" => ex_commandpalette_basic(s, mut v)
+        "example:commandpalette:custom-trigger" => ex_commandpalette_custom_trigger(s, mut v)
+        "example:commandpalette:with-feedback" => ex_commandpalette_with_feedback(s, mut v)
+        "example:drawer:basic" => ex_drawer_basic(s, mut v)
+        "example:drawer:placements" => ex_drawer_placements(s, mut v)
+        "example:drawer:sizes" => ex_drawer_sizes(s, mut v)
+        "example:drawer:with-feedback" => ex_drawer_with_feedback(s, mut v)
+        "example:dropdown:basic" => ex_dropdown_basic(s, mut v)
+        "example:dropdown:wide-menu" => ex_dropdown_wide_menu(s, mut v)
+        "example:dropdown:with-description" => ex_dropdown_with_description(s, mut v)
+        "example:dropdown:disabled" => ex_dropdown_disabled(s, mut v)
+        "example:hovercard:basic" => ex_hovercard_basic(s, mut v)
+        "example:hovercard:profile-trigger" => ex_hovercard_profile_trigger(s, mut v)
+        "example:hovercard:controlled" => ex_hovercard_controlled(s, mut v)
+        "example:modal:basic" => ex_modal_basic(s, mut v)
+        "example:modal:sizes" => ex_modal_sizes(s, mut v)
+        "example:modal:with-form" => ex_modal_with_form(s, mut v)
+        "example:modal:dismiss-disabled" => ex_modal_dismiss_disabled(s, mut v)
+        "example:popover:basic" => ex_popover_basic(s, mut v)
+        "example:popover:custom-trigger" => ex_popover_custom_trigger(s, mut v)
+        "example:popover:with-feedback" => ex_popover_with_feedback(s, mut v)
+        "example:select:basic" => ex_select_basic(s, mut v)
+        "example:select:with-description" => ex_select_with_description(s, mut v)
+        "example:select:full-width" => ex_select_full_width(s, mut v)
+        "example:select:states" => ex_select_states(s, mut v)
+        "example:toast:variants" => ex_toast_variants(s, mut v)
+        "example:toast:simple" => ex_toast_simple(s, mut v)
+        "example:toast:dismissible" => ex_toast_dismissible(s, mut v)
+        "example:toast:queue" => ex_toast_queue(s, mut v)
+        "example:tooltip:basic" => ex_tooltip_basic(s, mut v)
+        "example:tooltip:custom-triggers" => ex_tooltip_custom_triggers(s, mut v)
+        "example:tooltip:placements" => ex_tooltip_placements(s, mut v)
+        "example:colorarea:basic" => ex_colorarea_basic(s, mut v)
+        "example:colorarea:sizes" => ex_colorarea_sizes(s, mut v)
+        "example:colorarea:with-slider" => ex_colorarea_with_slider(s, mut v)
+        "example:colorarea:disabled" => ex_colorarea_disabled(s, mut v)
+        "example:colorfield:basic" => ex_colorfield_basic(s, mut v)
+        "example:colorfield:variants" => ex_colorfield_variants(s, mut v)
+        "example:colorfield:sizes" => ex_colorfield_sizes(s, mut v)
+        "example:colorfield:states" => ex_colorfield_states(s, mut v)
+        "example:colorpicker:basic" => ex_colorpicker_basic(s, mut v)
+        "example:colorpicker:with-alpha" => ex_colorpicker_with_alpha(s, mut v)
+        "example:colorpicker:with-swatches" => ex_colorpicker_with_swatches(s, mut v)
+        "example:colorpicker:disabled" => ex_colorpicker_disabled(s, mut v)
+        "example:colorslider:basic" => ex_colorslider_basic(s, mut v)
+        "example:colorslider:hsl-channels" => ex_colorslider_hsl_channels(s, mut v)
+        "example:colorslider:rgb-channels" => ex_colorslider_rgb_channels(s, mut v)
+        "example:colorslider:alpha-and-disabled" => ex_colorslider_alpha_and_disabled(s, mut v)
+        "example:colorswatch:basic" => ex_colorswatch_basic(s, mut v)
+        "example:colorswatch:sizes" => ex_colorswatch_sizes(s, mut v)
+        "example:colorswatch:transparency" => ex_colorswatch_transparency(s, mut v)
+        "example:colorswatch:selected" => ex_colorswatch_selected(s, mut v)
+        "example:colorswatchpicker:basic" => ex_colorswatchpicker_basic(s, mut v)
+        "example:colorswatchpicker:with-preview" => ex_colorswatchpicker_with_preview(s, mut v)
+        "example:colorswatchpicker:extended" => ex_colorswatchpicker_extended(s, mut v)
+        "example:calendar:basic" => ex_calendar_basic(s, mut v)
+        "example:calendar:year-picker" => ex_calendar_year_picker(s, mut v)
+        "example:calendar:bounds" => ex_calendar_bounds(s, mut v)
+        "example:calendar:disabled" => ex_calendar_disabled(s, mut v)
+        "example:calendaryearpicker:basic" => ex_calendaryearpicker_basic(s, mut v)
+        "example:calendaryearpicker:bounded" => ex_calendaryearpicker_bounded(s, mut v)
+        "example:calendaryearpicker:disabled" => ex_calendaryearpicker_disabled(s, mut v)
+        "example:datefield:basic" => ex_datefield_basic(s, mut v)
+        "example:datefield:variants" => ex_datefield_variants(s, mut v)
+        "example:datefield:sizes" => ex_datefield_sizes(s, mut v)
+        "example:datefield:states" => ex_datefield_states(s, mut v)
+        "example:datepicker:basic" => ex_datepicker_basic(s, mut v)
+        "example:datepicker:with-description" => ex_datepicker_with_description(s, mut v)
+        "example:datepicker:with-today" => ex_datepicker_with_today(s, mut v)
+        "example:datepicker:states" => ex_datepicker_states(s, mut v)
+        "example:daterangepicker:basic" => ex_daterangepicker_basic(s, mut v)
+        "example:daterangepicker:with-description" => ex_daterangepicker_with_description(s, mut v)
+        "example:daterangepicker:with-today" => ex_daterangepicker_with_today(s, mut v)
+        "example:daterangepicker:states" => ex_daterangepicker_states(s, mut v)
+        "example:rangecalendar:basic" => ex_rangecalendar_basic(s, mut v)
+        "example:rangecalendar:year-picker" => ex_rangecalendar_year_picker(s, mut v)
+        "example:rangecalendar:bounds" => ex_rangecalendar_bounds(s, mut v)
+        "example:rangecalendar:disabled" => ex_rangecalendar_disabled(s, mut v)
+        "example:timefield:basic" => ex_timefield_basic(s, mut v)
+        "example:timefield:twenty-four-hour" => ex_timefield_twenty_four_hour(s, mut v)
+        "example:timefield:with-seconds" => ex_timefield_with_seconds(s, mut v)
+        "example:timefield:states" => ex_timefield_states(s, mut v)
+        "example:linechart:multiple" => ex_linechart_multiple(s, mut v)
+        "example:linechart:points" => ex_linechart_points(s, mut v)
+        "example:linechart:update" => ex_linechart_update(s, mut v)
+        "example:linechart:target" => ex_linechart_target(s, mut v)
+        "example:linechart:responsive" => ex_linechart_responsive(s, mut v)
+        "example:linechart:zoom" => ex_linechart_zoom(s, mut v)
+        "example:linechart:step" => ex_linechart_step(s, mut v)
+        "example:linechart:forecast" => ex_linechart_forecast(s, mut v)
+        "example:linechart:values" => ex_linechart_values(s, mut v)
+        "example:linechart:fill" => ex_linechart_fill(s, mut v)
+        "example:areachart:stacked" => ex_areachart_stacked(s, mut v)
+        "example:areachart:share" => ex_areachart_share(s, mut v)
+        "example:areachart:overlaid" => ex_areachart_overlaid(s, mut v)
+        "example:areachart:plain" => ex_areachart_plain(s, mut v)
+        "example:areachart:range" => ex_areachart_range(s, mut v)
+        "example:barchart:grouped" => ex_barchart_grouped(s, mut v)
+        "example:barchart:stacked" => ex_barchart_stacked(s, mut v)
+        "example:barchart:share" => ex_barchart_share(s, mut v)
+        "example:barchart:styled" => ex_barchart_styled(s, mut v)
+        "example:barchart:horizontal" => ex_barchart_horizontal(s, mut v)
+        "example:barchart:zoom" => ex_barchart_zoom(s, mut v)
+        "example:barchart:negative" => ex_barchart_negative(s, mut v)
+        "example:barchart:mixed" => ex_barchart_mixed(s, mut v)
+        "example:barchart:values" => ex_barchart_values(s, mut v)
+        "example:piechart:share" => ex_piechart_share(s, mut v)
+        "example:piechart:labels" => ex_piechart_labels(s, mut v)
+        "example:piechart:update" => ex_piechart_update(s, mut v)
+        "example:donutchart:readout" => ex_donutchart_readout(s, mut v)
+        "example:donutchart:thin" => ex_donutchart_thin(s, mut v)
+        "example:radarchart:compare" => ex_radarchart_compare(s, mut v)
+        "example:radarchart:scale" => ex_radarchart_scale(s, mut v)
+        "example:radarchart:lines" => ex_radarchart_lines(s, mut v)
+        "example:radialchart:rings" => ex_radialchart_rings(s, mut v)
+        "example:radialchart:gauge" => ex_radialchart_gauge(s, mut v)
+        "example:radialchart:half" => ex_radialchart_half(s, mut v)
+        "example:sparkline:metrics" => ex_sparkline_metrics(s, mut v)
+        "example:sparkline:styles" => ex_sparkline_styles(s, mut v)
+        _ => demo(s, mut v)
+    }
+}

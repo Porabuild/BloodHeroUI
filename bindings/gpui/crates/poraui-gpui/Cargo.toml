@@ -1,0 +1,78 @@
+[package]
+name = "poraui-gpui"
+description = "Beautiful, fast and modern cross-platform Rust GPUI UI library — PoraUI for GPUI"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+readme.workspace = true
+repository.workspace = true
+keywords.workspace = true
+categories.workspace = true
+
+# The facade's whole purpose: a consumer writes one `poraui-gpui` dependency
+# (git, until crates.io) and gets GPUI too. `gpui` and `gpui_platform` are
+# therefore unconditional -- gating
+# them would put the consumer back to naming a second dependency for the one
+# thing every GPUI application must do, open a platform.
+[features]
+default = ["components"]
+
+# PoraUI's components -- `poraui-gpui::components`, and the crate root glob.
+# Pulls the token layer, and through it the shared vocabulary, because a
+# component reads `cx.colors()`. This is what `init` initializes.
+components = ["theme", "dep:poraui-gpui-components"]
+# The token layer alone -- `poraui-gpui::theme`. Enough to build an application's
+# own widgets on PoraUI's OKLCH tokens without any of PoraUI's components.
+theme = ["core", "dep:poraui-gpui-theme"]
+# The shared v3 vocabularies and colour math alone -- `poraui-gpui::core`. No GPUI
+# state, so it also compiles into non-rendering code (a settings crate, a test).
+core = ["dep:poraui-gpui-core"]
+# GPUI's test harness and its headless native platform, forwarded for
+# `poraui-gpui::test`; crates invoking `#[gpui::test]` directly also add
+# `gpui = "=0.3.0"` in `[dev-dependencies]` because `gpui-macros` expands to `::gpui::...`.
+test-support = ["gpui/test-support", "gpui_platform/test-support", "poraui-gpui-components?/test-support"]
+# Frame-event instrumentation stays opt-in for performance builds.
+profiler = ["gpui/profiler"]
+# Sparse theme documents (`ThemeDocument`) applied through `ThemeBuilder`.
+# Off by default so a consumer that never serializes a theme does not grow
+# a JSON stack.
+serde = ["theme", "poraui-gpui-theme/serde"]
+# Theme hot reload (`watch_themes_dir`), on top of `serde`: polls a theme
+# directory and re-registers changed files. For a native development
+# workflow; off by default and meant to stay off on wasm32.
+watch = ["serde", "poraui-gpui-theme/watch"]
+# GPUI's multi-threaded web platform (wasm32 only): `poraui-gpui::application()`
+# / `web::application_with_web_backend` then run its web workers over shared
+# wasm memory. That needs a nightly toolchain (`wasm_thread` opens with
+# `#![feature]`, with atomics/bulk-memory target features under build-std)
+# and a cross-origin-isolated page; inert on native. Off by default —
+# `poraui-gpui-web` starts `single_threaded_web()`.
+multithreaded = ["gpui_platform/multithreaded"]
+
+[dependencies]
+gpui.workspace = true
+gpui_platform.workspace = true
+poraui-gpui-core = { workspace = true, optional = true }
+poraui-gpui-theme = { workspace = true, optional = true }
+poraui-gpui-components = { workspace = true, optional = true }
+
+# llms.txt shows `ThemeDocument`, which exists only under `serde`; the self
+# dependency turns the feature on for this crate's own doctests so the
+# `LlmsTxtSnippets` examples compile under a plain `cargo test -p poraui-gpui`.
+[dev-dependencies]
+poraui-gpui = { path = ".", features = ["serde"] }
+
+[lints]
+workspace = true
+
+# docs.rs builds every crate with only its default features unless told
+# otherwise; `all-features` keeps this crate's docs.rs page in step with
+# poraui-gpui-components' (which does gate items behind a feature) rather than
+# leaving that one crate the only one documented completely. `--cfg docsrs`
+# matches the flag CI's own rustdoc job now sets (see
+# .github/workflows/ci.yml), so a `#[cfg(docsrs)]` doc-only annotation
+# behaves identically in both places.
+[package.metadata.docs.rs]
+all-features = true
+rustdoc-args = ["--cfg", "docsrs"]

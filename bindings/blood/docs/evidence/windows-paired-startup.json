@@ -1,0 +1,175 @@
+{
+  "run": "https://github.com/Porabuild/PoraUI/actions/runs/51935240452",
+  "source": "211814c77e9ac3c3c514acac88ced92002bb9b4c",
+  "platform": "Windows Server 2025 x86-64",
+  "checks": [
+    {
+      "workload": "buttons",
+      "initial_png_sha256": {
+        "startup": {
+          "stock": "c3162dbf0f0ca33f15f1f30b4871c9f699dc3f6b67223d67abbb866379a59501",
+          "release": "c3162dbf0f0ca33f15f1f30b4871c9f699dc3f6b67223d67abbb866379a59501"
+        },
+        "ready": {
+          "stock": "c3162dbf0f0ca33f15f1f30b4871c9f699dc3f6b67223d67abbb866379a59501",
+          "release": "c3162dbf0f0ca33f15f1f30b4871c9f699dc3f6b67223d67abbb866379a59501"
+        }
+      },
+      "cold_vs_warm_stock_changed_frames": 0,
+      "first_frame_rgba_digests": {
+        "first_stock": "9ce2df5ed5cd966909e6d8421e8f6103ba14050d8735a4c0da2787f6e5b63da9",
+        "warm_stock": "9ce2df5ed5cd966909e6d8421e8f6103ba14050d8735a4c0da2787f6e5b63da9",
+        "release": "9ce2df5ed5cd966909e6d8421e8f6103ba14050d8735a4c0da2787f6e5b63da9"
+      },
+      "frames": 180,
+      "different": []
+    },
+    {
+      "workload": "switch",
+      "initial_png_sha256": {
+        "startup": {
+          "stock": "b2df0e7f40eeb58e964d1a2a9310d04c8efd55ef9965c0208872440bfa2bc0b7",
+          "release": "b2df0e7f40eeb58e964d1a2a9310d04c8efd55ef9965c0208872440bfa2bc0b7"
+        },
+        "ready": {
+          "stock": "b2df0e7f40eeb58e964d1a2a9310d04c8efd55ef9965c0208872440bfa2bc0b7",
+          "release": "b2df0e7f40eeb58e964d1a2a9310d04c8efd55ef9965c0208872440bfa2bc0b7"
+        }
+      },
+      "cold_vs_warm_stock_changed_frames": 0,
+      "first_frame_rgba_digests": {
+        "first_stock": "aeb706047aae3516506806a5325bb2958f47d8b9b5d869fbf2a462aecd9ba582",
+        "warm_stock": "aeb706047aae3516506806a5325bb2958f47d8b9b5d869fbf2a462aecd9ba582",
+        "release": "aeb706047aae3516506806a5325bb2958f47d8b9b5d869fbf2a462aecd9ba582"
+      },
+      "frames": 180,
+      "different": []
+    },
+    {
+      "workload": "tabs",
+      "initial_png_sha256": {
+        "startup": {
+          "stock": "489113b059e32154144bc8dbc896f836c3af91e1cf60d63617fcef67019c0d8a",
+          "release": "489113b059e32154144bc8dbc896f836c3af91e1cf60d63617fcef67019c0d8a"
+        },
+        "ready": {
+          "stock": "489113b059e32154144bc8dbc896f836c3af91e1cf60d63617fcef67019c0d8a",
+          "release": "489113b059e32154144bc8dbc896f836c3af91e1cf60d63617fcef67019c0d8a"
+        }
+      },
+      "cold_vs_warm_stock_changed_frames": 0,
+      "first_frame_rgba_digests": {
+        "first_stock": "b5238a5827536ccb2aa7364d5b5f8294b1cca5c003633530106de467ccbd860c",
+        "warm_stock": "b5238a5827536ccb2aa7364d5b5f8294b1cca5c003633530106de467ccbd860c",
+        "release": "b5238a5827536ccb2aa7364d5b5f8294b1cca5c003633530106de467ccbd860c"
+      },
+      "frames": 180,
+      "different": []
+    },
+    {
+      "workload": "overlays",
+      "initial_png_sha256": {
+        "startup": {
+          "stock": "86383be03dbf226b0bfbbbd42f9fad7ae95492164f8ea4889fc07460f3c524f7",
+          "release": "86383be03dbf226b0bfbbbd42f9fad7ae95492164f8ea4889fc07460f3c524f7"
+        },
+        "ready": {
+          "stock": "86383be03dbf226b0bfbbbd42f9fad7ae95492164f8ea4889fc07460f3c524f7",
+          "release": "86383be03dbf226b0bfbbbd42f9fad7ae95492164f8ea4889fc07460f3c524f7"
+        }
+      },
+      "cold_vs_warm_stock_changed_frames": 0,
+      "first_frame_rgba_digests": {
+        "first_stock": "83ed1f9538662e8e6c461720db87e514e02f936fd5095a1a557fb979bebc8663",
+        "warm_stock": "83ed1f9538662e8e6c461720db87e514e02f936fd5095a1a557fb979bebc8663",
+        "release": "83ed1f9538662e8e6c461720db87e514e02f936fd5095a1a557fb979bebc8663"
+      },
+      "frames": 180,
+      "different": []
+    },
+    {
+      "workload": "accordion",
+      "initial_png_sha256": {
+        "startup": {
+          "stock": "032550626de0badeb6a4a8f9c788b4d47fbe2e17373b3f10d07720dd15db8510",
+          "release": "032550626de0badeb6a4a8f9c788b4d47fbe2e17373b3f10d07720dd15db8510"
+        },
+        "ready": {
+          "stock": "032550626de0badeb6a4a8f9c788b4d47fbe2e17373b3f10d07720dd15db8510",
+          "release": "032550626de0badeb6a4a8f9c788b4d47fbe2e17373b3f10d07720dd15db8510"
+        }
+      },
+      "cold_vs_warm_stock_changed_frames": 0,
+      "first_frame_rgba_digests": {
+        "first_stock": "bbb6a3ab615890cff3ee23663574d8d0dec544d9ef7f5e62b4cdb9e8612016bc",
+        "warm_stock": "bbb6a3ab615890cff3ee23663574d8d0dec544d9ef7f5e62b4cdb9e8612016bc",
+        "release": "bbb6a3ab615890cff3ee23663574d8d0dec544d9ef7f5e62b4cdb9e8612016bc"
+      },
+      "frames": 180,
+      "different": []
+    },
+    {
+      "workload": "listbox",
+      "initial_png_sha256": {
+        "startup": {
+          "stock": "b89446b1632b18cdad27ca3660d9fad2448c3dcbf7e531b390662dafdf191bcf",
+          "release": "b89446b1632b18cdad27ca3660d9fad2448c3dcbf7e531b390662dafdf191bcf"
+        },
+        "ready": {
+          "stock": "b89446b1632b18cdad27ca3660d9fad2448c3dcbf7e531b390662dafdf191bcf",
+          "release": "b89446b1632b18cdad27ca3660d9fad2448c3dcbf7e531b390662dafdf191bcf"
+        }
+      },
+      "cold_vs_warm_stock_changed_frames": 0,
+      "first_frame_rgba_digests": {
+        "first_stock": "b5362d6f284c72d304c1a826b336e4686710a45d293449e916368b78cc671cf6",
+        "warm_stock": "b5362d6f284c72d304c1a826b336e4686710a45d293449e916368b78cc671cf6",
+        "release": "b5362d6f284c72d304c1a826b336e4686710a45d293449e916368b78cc671cf6"
+      },
+      "frames": 180,
+      "different": []
+    },
+    {
+      "workload": "table",
+      "initial_png_sha256": {
+        "startup": {
+          "stock": "f1282452db965047cfd62255a84dc108caa291c38220a05a89333fe66f5ce1fd",
+          "release": "f1282452db965047cfd62255a84dc108caa291c38220a05a89333fe66f5ce1fd"
+        },
+        "ready": {
+          "stock": "84b998d1968ef142776335de200eed69c36e192f3c55a3655b9543cd86e1c33f",
+          "release": "84b998d1968ef142776335de200eed69c36e192f3c55a3655b9543cd86e1c33f"
+        }
+      },
+      "cold_vs_warm_stock_changed_frames": 180,
+      "first_frame_rgba_digests": {
+        "first_stock": "476cc22f8f31eb31bc4499cebde723672aa74676ab6a24e82d544265d64e8da4",
+        "warm_stock": "d4ae7f240f84354bec288f26df3ea3625c8054f16484936fb20f2757a9c7be99",
+        "release": "d4ae7f240f84354bec288f26df3ea3625c8054f16484936fb20f2757a9c7be99"
+      },
+      "frames": 180,
+      "different": []
+    },
+    {
+      "workload": "theme",
+      "initial_png_sha256": {
+        "startup": {
+          "stock": "02c264de6d8486be340a8513f43e5a51d7be61e9c9838bb0e464c5e5d7ab5a65",
+          "release": "a1f77fd12ec1adffbdf824858ed0f0c8744e4d9f3bfb92a7767055dcbdf3e430"
+        },
+        "ready": {
+          "stock": "a1f77fd12ec1adffbdf824858ed0f0c8744e4d9f3bfb92a7767055dcbdf3e430",
+          "release": "a1f77fd12ec1adffbdf824858ed0f0c8744e4d9f3bfb92a7767055dcbdf3e430"
+        }
+      },
+      "cold_vs_warm_stock_changed_frames": 0,
+      "first_frame_rgba_digests": {
+        "first_stock": "ba4751300b7fcc68fdfa0d9ddafcb19dae7832d4581c59ccd39e4b411a4656c8",
+        "warm_stock": "ba4751300b7fcc68fdfa0d9ddafcb19dae7832d4581c59ccd39e4b411a4656c8",
+        "release": "ba4751300b7fcc68fdfa0d9ddafcb19dae7832d4581c59ccd39e4b411a4656c8"
+      },
+      "frames": 180,
+      "different": []
+    }
+  ]
+}

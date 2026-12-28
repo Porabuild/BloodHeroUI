@@ -1,0 +1,51 @@
+{
+  "version": "0.1.4",
+  "previous": "v0.1.3",
+  "summary": "287 curated PoraUI-matched interactive component examples, zero-seam attached controls, proportional Inter Wasm typography, and clean scene switching for persistent browser embeds.",
+  "breaking": [],
+  "new": [
+    {
+      "scope": "poraui.alert_with_action",
+      "symbols": ["poraui.alert_with_action", "poraui.Alert"],
+      "text": "Added `poraui.alert_with_action` for an inline right-aligned action slot inside `poraui.Alert` cards."
+    },
+    {
+      "scope": "Proportional Inter metrics",
+      "symbols": [
+        "poraui.core.inter_advance_bytes",
+        "poraui.core.inter_advance_str",
+        "poraui.core.inter_glyph_advance"
+      ],
+      "text": "Added zero-allocation proportional Inter glyph advance tables (`poraui.core.inter_advance_bytes`, `poraui.core.inter_advance_str`, `poraui.core.inter_glyph_advance`) for Wasm `InterText` and `NoHostText` fallbacks."
+    },
+    {
+      "scope": "Curated component examples and capture protocol",
+      "symbols": [],
+      "text": "Added 287 PoraUI-matched interactive example scenes (`example:<slug>:<id>`) across all 74 components plus an offscreen `2x` `poraui-blood:capture-batch` browser host protocol."
+    }
+  ],
+  "changed": [
+    {
+      "scope": "poraui.CalendarYearPicker",
+      "symbols": ["poraui.CalendarYearPicker.height", "poraui.YearPickerEvent"],
+      "text": "Increased default `poraui.CalendarYearPicker.height` and `poraui.YearPickerEvent` `viewport_height` from `208.0` to `224.0` so all 6 year rows (`2020–2037`) fit unclipped."
+    },
+    {
+      "scope": "Color and scroll controls",
+      "symbols": ["poraui.color_area", "poraui.color_slider", "poraui.scroll_shadow", "poraui.button"],
+      "text": "Replaced `poraui.color_area` stripes with `5+5` contiguous GPU gradient bands, `poraui.color_slider` Hue seams with 24 snapped bands, upgraded `poraui.scroll_shadow` to a 3-band perceptual fade, and tuned light-mode disabled `poraui.button` contrast (`>= 3.5:1` across all 7x7 combinations)."
+    }
+  ],
+  "fixed": [
+    {
+      "scope": "Attached control seams",
+      "symbols": ["poraui.button_group", "poraui.toggle_button_group", "poraui.range_calendar"],
+      "text": "Painted unified backing quads behind solid `poraui.button_group`, contiguous unselected `poraui.toggle_button_group` runs, and `poraui.range_calendar` week-row bands to eliminate fractional-zoom 1px SDF anti-aliasing seams."
+    },
+    {
+      "scope": "gallery/web.blood",
+      "symbols": [],
+      "text": "Reset `s.surface` cleanly on Wasm scene switches (eliminating 3,819 leaked ghost text runs while keeping the Wasm instance and WebGPU device alive) and aligned Canvas 2D/WebGPU text baseline, `txb_text_coverage` polarity, and explicit `\\n` handling with macOS CoreText."
+    }
+  ]
+}

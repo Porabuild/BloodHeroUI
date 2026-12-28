@@ -1,4 +1,6 @@
 .blood/
+.poracode/
+target/
 tmp/
 .tmp/
 *.exe

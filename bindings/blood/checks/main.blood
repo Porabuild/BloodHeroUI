@@ -1,0 +1,43 @@
+/// A text-free diagnostic sheet isolates coverage and channel order from font differences.
+namespace checks
+
+@derive(Copy)
+priv enum Msg { None }
+
+@derive(Copy)
+priv struct Sheet {
+    dark: bool
+}
+
+impl ui.App<Msg> for Sheet {
+    fn draw(s: Sheet, mut v: ui.View<Msg>) {
+        let paper = poraui.core.rgba32(if s.dark { 0x141417ff } else { 0xffffffff })
+        let tint = poraui.core.rgba32(if s.dark { 0x76bdffff } else { 0x0071e3ff })
+        let style = v.style(ui.Style { bg: .Some(poraui.ink(paper)) })
+        let cell = ui.Box { w: .Fixed(32.0), h: .Fixed(32.0), align: .Center, justify: .Center }
+        v.col("sheet", ui.Box { h: .Fill, style }) { mut v =>
+            for y in 0..7 {
+                v.row_ix(y, ui.Box { h: .Fixed(32.0) }) { mut v =>
+                    for x in 0..35 {
+                        if poraui.theme.IconName.at(y * 35 + x) is .Some(icon) {
+                            v.col_ix(x, cell) { mut v =>
+                                poraui.pora_icon(mut v, "icon", icon, 24.0, tint, icon.name())
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    fn on(mut _s: Sheet, _msg: Msg, mut _cmds: ui.Cmds<Msg>) {}
+}
+
+/// Render all 245 symbols through the actual native UI host at either backing scale.
+pub fn main() -> u8 {
+    provide { std.sys.Host, ui.WindowHost } {
+        poraui.capture.command<Sheet, Msg>("PoraUI · Icon verification", poraui.capture.Size { width: 1120, height: 224 }, ["icons"]) { opts =>
+            Sheet { dark: opts.dark }
+        }
+    }
+}

@@ -1,0 +1,24 @@
+/// Optional ui.terminal adapter. Only terminal clients need to grant terminal capabilities.
+namespace poraui.terminal
+
+priv fn srgb(c: poraui.core.RgbaColor) -> ui.terminal.Srgb {
+    let n = c.packed()
+    ui.terminal.Srgb { r: (n >> 24).to_u8(), g: ((n >> 16) & 255).to_u8(), b: ((n >> 8) & 255).to_u8() }
+}
+
+/// Project the page palette while retaining the platform's indexed ANSI colors.
+pub fn palette(t: poraui.theme.Theme) -> ui.terminal.Theme {
+    let base = if t.is_dark() { ui.terminal.Theme.dark() } else { ui.terminal.Theme.light() }
+    ui.terminal.Theme {
+        fg: srgb(t.foreground), bg: srgb(t.background)
+        cursor: srgb(t.accent), cursor_text: srgb(t.accent_foreground)
+        selection_bg: srgb(t.accent), selection_alpha: 0.32
+        match_bg: srgb(t.warning), active_match_bg: srgb(t.success)
+        link_color: srgb(t.accent), ansi: base.ansi
+    }
+}
+
+/// Update an existing terminal pane in the same model transaction as the surrounding UI.
+pub fn apply(mut state: ui.terminal.PaneState, t: poraui.theme.Theme) {
+    state.set_custom_theme(palette(t), if t.is_dark() { .Dark } else { .Light })
+}

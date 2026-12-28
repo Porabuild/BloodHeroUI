@@ -1,0 +1,269 @@
+{
+  "dxgi": {
+    "adapter": "NVIDIA GeForce RTX 5080",
+    "vendor": "10de",
+    "device": "2c02",
+    "flags": 0,
+    "luid": "00000000:0001bf78"
+  },
+  "applications": {
+    "stock.exe": {
+      "sha256": "33ad24e418d26d2076083ea696b3d2a4899b918976acf3c9f6e1cbf887eb1de5",
+      "engine_luid": "00000000:0001bf78"
+    },
+    "poraui-blood-gallery-0.1.1-x86_64-pc-windows-msvc.exe": {
+      "sha256": "dc4322c12a4b987b5819d40a216c1641fa4d135f2c7a9d59e5c24a61d5e21707",
+      "engine_luid": "00000000:0001bf78"
+    },
+    "stock-bench.exe": {
+      "sha256": "db94044c8e580fbad070e0824082b0b1de91d3a49c70134d64cf41082a555d85",
+      "engine_luid": "00000000:0001bf78"
+    },
+    "bench.exe": {
+      "sha256": "3fe490d3129829dc400e436942d125fe37f1c2e390d7d0b8aa925ff48ee36770",
+      "engine_luid": "00000000:0001bf78"
+    }
+  },
+  "buttons_before": {
+    "startup": {
+      "stock": "636505ae5a4ba3ee1d79d4b0dbe0c9199a1e49e6d5680dde5ffb5eeb6abed730",
+      "release": "aec4774656080845bdb06bb5c15b6f3804a5aace20cab3243d20d364bbc70f5d"
+    },
+    "ready": {
+      "stock": "636505ae5a4ba3ee1d79d4b0dbe0c9199a1e49e6d5680dde5ffb5eeb6abed730",
+      "release": "aec4774656080845bdb06bb5c15b6f3804a5aace20cab3243d20d364bbc70f5d"
+    }
+  },
+  "buttons_after": {
+    "startup": {
+      "stock": "636505ae5a4ba3ee1d79d4b0dbe0c9199a1e49e6d5680dde5ffb5eeb6abed730",
+      "release": "636505ae5a4ba3ee1d79d4b0dbe0c9199a1e49e6d5680dde5ffb5eeb6abed730"
+    },
+    "ready": {
+      "stock": "636505ae5a4ba3ee1d79d4b0dbe0c9199a1e49e6d5680dde5ffb5eeb6abed730",
+      "release": "636505ae5a4ba3ee1d79d4b0dbe0c9199a1e49e6d5680dde5ffb5eeb6abed730"
+    }
+  },
+  "comparisons": {
+    "1x": [
+      {
+        "workload": "buttons",
+        "hz": 60,
+        "frames": 180,
+        "different": []
+      },
+      {
+        "workload": "switch",
+        "hz": 60,
+        "frames": 180,
+        "different": []
+      },
+      {
+        "workload": "tabs",
+        "hz": 60,
+        "frames": 180,
+        "different": []
+      },
+      {
+        "workload": "overlays",
+        "hz": 60,
+        "frames": 180,
+        "different": []
+      },
+      {
+        "workload": "accordion",
+        "hz": 60,
+        "frames": 180,
+        "different": []
+      },
+      {
+        "workload": "listbox",
+        "hz": 60,
+        "frames": 180,
+        "different": []
+      },
+      {
+        "workload": "table",
+        "hz": 60,
+        "frames": 180,
+        "different": []
+      },
+      {
+        "workload": "theme",
+        "hz": 60,
+        "frames": 180,
+        "different": []
+      },
+      {
+        "workload": "buttons",
+        "hz": 120,
+        "frames": 360,
+        "different": []
+      },
+      {
+        "workload": "switch",
+        "hz": 120,
+        "frames": 360,
+        "different": []
+      },
+      {
+        "workload": "tabs",
+        "hz": 120,
+        "frames": 360,
+        "different": []
+      },
+      {
+        "workload": "overlays",
+        "hz": 120,
+        "frames": 360,
+        "different": []
+      },
+      {
+        "workload": "accordion",
+        "hz": 120,
+        "frames": 360,
+        "different": []
+      },
+      {
+        "workload": "listbox",
+        "hz": 120,
+        "frames": 360,
+        "different": []
+      },
+      {
+        "workload": "table",
+        "hz": 120,
+        "frames": 360,
+        "different": []
+      },
+      {
+        "workload": "theme",
+        "hz": 120,
+        "frames": 360,
+        "different": []
+      },
+      {
+        "workload": "gallery",
+        "frames": 364,
+        "different": []
+      }
+    ],
+    "2x": [
+      {
+        "workload": "buttons",
+        "hz": 60,
+        "frames": 180,
+        "different": []
+      },
+      {
+        "workload": "switch",
+        "hz": 60,
+        "frames": 180,
+        "different": []
+      },
+      {
+        "workload": "tabs",
+        "hz": 60,
+        "frames": 180,
+        "different": []
+      },
+      {
+        "workload": "overlays",
+        "hz": 60,
+        "frames": 180,
+        "different": []
+      },
+      {
+        "workload": "accordion",
+        "hz": 60,
+        "frames": 180,
+        "different": []
+      },
+      {
+        "workload": "listbox",
+        "hz": 60,
+        "frames": 180,
+        "different": []
+      },
+      {
+        "workload": "table",
+        "hz": 60,
+        "frames": 180,
+        "different": []
+      },
+      {
+        "workload": "theme",
+        "hz": 60,
+        "frames": 180,
+        "different": []
+      },
+      {
+        "workload": "gallery",
+        "frames": 364,
+        "different": []
+      }
+    ]
+  },
+  "focus": {
+    "default-blue": {
+      "cases": 36,
+      "minimum_edge_contrast": 55
+    },
+    "blood-red": {
+      "cases": 36,
+      "minimum_edge_contrast": 55
+    }
+  },
+  "window": {
+    "initial": {
+      "client": [
+        1200,
+        800
+      ],
+      "sha256": "6712b1df7467c4e64376ff50180e92c81a743f8c438f85150c9bd3b9d1e01819"
+    },
+    "click": {
+      "client": [
+        1200,
+        800
+      ],
+      "sha256": "9ad3971cce2d3374e54afec4da83d235d0d756b598a43281183e9e8d204982a3"
+    },
+    "dark": {
+      "client": [
+        1200,
+        800
+      ],
+      "sha256": "8ed1a2cbac1561b10e28dc9523c35e3f9909ab4a0af44dd852fd9c1d1798322b"
+    },
+    "light": {
+      "client": [
+        1200,
+        800
+      ],
+      "sha256": "9ad3971cce2d3374e54afec4da83d235d0d756b598a43281183e9e8d204982a3"
+    },
+    "resized": {
+      "client": [
+        1000,
+        630
+      ],
+      "sha256": "32f2652f7205e96cff0783d48a4c321ceac0b00fc754c3ca7b9b1acb603bfdd4"
+    }
+  },
+  "keyboard_and_automation": [
+    "UIA role, bounds, mixed, disabled, checked, focus and toggle passed",
+    "UIA Unicode replacement, erase, data/status isolation and rejected edits passed",
+    "UIA invalid state and disabled inputs passed",
+    "UIA modal isolation, invocation and restored focus passed",
+    "UIA busy state passed",
+    "Live Space toggled and Tab moved to Checked",
+    "Live Enter opened and Escape closed modal, restored focus"
+  ],
+  "idle": {
+    "os": "win32",
+    "duration_seconds": 20.00051,
+    "cpu_seconds": 0.015625,
+    "percent_one_core": 0.07812
+  }
+}

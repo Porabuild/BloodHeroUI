@@ -1,0 +1,26 @@
+{
+  "version": "0.1.0",
+  "previous": null,
+  "notice": "**WebKit compatibility:** The `v0.1.0` browser bundle can display an incomplete gallery on WebKit when text and shapes overlap. Upgrade to `v0.1.1` or later for WebKit deployments; native renderers are unaffected.",
+  "summary": "Initial PoraUI release bringing the PoraUI component set, semantic themes, Lucide icons, headless testing/capture packages, and cross-platform native and WebAssembly gallery builds to Blood 0.0.23.",
+  "breaking": [],
+  "new": [
+    {
+      "scope": "Core, theme, and component packages",
+      "symbols": ["poraui.core", "poraui.theme", "hero"],
+      "text": "Shipped `poraui.core`, `poraui.theme`, and `poraui` with 69 typed components, 245 Lucide icons, and 7 semantic color presets (native default blue; web Blood Red via `poraui.theme.Theme.skin`)."
+    },
+    {
+      "scope": "Testing, capture, and terminal packages",
+      "symbols": ["poraui.scene", "poraui.capture", "poraui.terminal"],
+      "text": "Shipped capability-isolated `poraui.scene` for hostless interaction tests, `poraui.capture` for headless PNG/video recording, and optional `poraui.terminal` palette adaptation."
+    },
+    {
+      "scope": "Cross-platform gallery and examples",
+      "symbols": [],
+      "text": "Shipped 182 gallery scenes, four standalone example apps (`hello`, `form`, `theme_switch`, `workspace`), a zero-import WebAssembly bundle, Windows UI Automation editing, and Linux AT-SPI / Wayland / X11 host support."
+    }
+  ],
+  "changed": [],
+  "fixed": []
+}

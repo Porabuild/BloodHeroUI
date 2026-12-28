@@ -1,0 +1,57 @@
+/// PoraUI gallery and deterministic capture entry point.
+namespace gallery
+
+priv fn dimensions(name: str) -> poraui.capture.Size {
+    if name == "app:hello" { poraui.capture.Size { width: 460, height: 340 } }
+    else if name == "app:form" { poraui.capture.Size { width: 580, height: 760 } }
+    else if name == "app:theme-switch" { poraui.capture.Size { width: 640, height: 600 } }
+    else if name == "app:workspace" { poraui.capture.Size { width: 1040, height: 720 } }
+    else if name.starts_with("focused:") || name.starts_with("example:") { poraui.capture.Size { width: 726, height: 420 } }
+    else if name.starts_with("state:") || name.starts_with("tile:") { poraui.capture.Size { width: 624, height: 361 } }
+    else { poraui.capture.Size {} }
+}
+
+priv fn draw(s: Model, mut v: ui.View<Msg>) {
+    if s.mode == .Ambient {
+        draw_ambient(s, mut v)
+        return
+    }
+    let background = ui.Style { bg: .Some(poraui.ink(s.theme.background)) }
+    v.stack("root", ui.Box { h: .Fill, style: v.style(background) }) { mut v =>
+        if s.mode == .Shell { shell(s, mut v) }
+        else if s.mode == .App { draw_app(s, mut v) }
+        else {
+            // Charts take the width they are given, so keep them off the edge of a narrow window.
+            let side: f32 = if s.scene.contains("chart") || s.scene.contains("sparkline") { 16.0 } else { 0.0 }
+            v.col("stage", ui.Box { h: .Fill, gap: 14.0, align: .Center, justify: .Center, pad: ui.Insets { left: side, right: side } }) { mut v =>
+                if s.mode == .State { state_scene(s, mut v, s.scene) }
+                else if s.mode == .Example { draw_example(s, mut v, s.scene) }
+                else { demo(s, mut v) }
+            }
+        }
+        draw_layer(s, mut v)
+        if s.mode == .Shell && (s.popup == .None || s.popup == .Palette) &&
+            !s.date.overlay.open && !s.dates.overlay.open && !s.color.overlay.open && !s.menu.overlay.open {
+            let trigger = v.scope_id().child("shell").child("header").child("search").child("action")
+            let shortcut = Msg.Popup { panel: .Palette, trigger }
+            v.key(.Char(107), ui.Mods { cmd: true }, shortcut.clone())
+            v.key(.Char(107), ui.Mods { ctrl: true }, move shortcut)
+        }
+    }
+}
+
+impl ui.App<Msg> for Model {
+    fn draw(s: Model, mut v: ui.View<Msg>) { draw(s, mut v) }
+    fn on(mut s: Model, msg: Msg, mut cmds: ui.Cmds<Msg>) { update(mut s, msg, mut cmds) }
+}
+
+/// Run the application or replay the requested scene through the offscreen host.
+pub fn main() -> u8 {
+    provide { std.sys.Host, ui.WindowHost } {
+        poraui.capture.command_themed<Model, Msg>("PoraUI Gallery", SCENES, dimensions, { s => .Some(s.theme.is_dark()) }) { o =>
+            let model = initialize_skin(o.scene, o.dark, o.accent)
+            model.leading = o.control_area().w
+            move model
+        }
+    }
+}

@@ -1,0 +1,9 @@
+{
+  "name": "poraui-blood-render-check",
+  "private": true,
+  "type": "module",
+  "devDependencies": {
+    "playwright": "1.66.0",
+    "pngjs": "7.0.0"
+  }
+}

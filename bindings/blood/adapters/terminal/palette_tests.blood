@@ -1,0 +1,10 @@
+namespace poraui.terminal
+
+test "terminal consumes accent and appearance without replacing ANSI color indices" {
+    let t = poraui.theme.Theme.skin(.Dark, .Rose)
+    let p = palette(t)
+    assert p.bg == srgb(t.background)
+    assert p.cursor == srgb(t.accent)
+    assert p.ansi == ui.terminal.Theme.dark().ansi
+    assert p.bg != palette(poraui.theme.Theme.light()).bg
+}

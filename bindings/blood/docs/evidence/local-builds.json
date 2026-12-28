@@ -1,0 +1,157 @@
+{
+  "description": "Local 0.1.1 release builds with verified packages and a warm compiler store. The downloads use the tagged Actions runners and have separate SHA256SUMS.txt.",
+  "toolchain": "0.0.23",
+  "reference": "f2dd6fbb04daffd95c651795b37bae60c92f09c0",
+  "hosts": {
+    "macos": {
+      "builds": [
+        {
+          "entry": "benchmarks.main",
+          "binary": "bench",
+          "bytes": 2551602,
+          "seconds": 5.6591,
+          "peak_rss_bytes": 1220853760,
+          "arch": "arm64",
+          "os": "Darwin"
+        },
+        {
+          "entry": "checks.main",
+          "binary": "checks",
+          "bytes": 2303203,
+          "seconds": 4.6843,
+          "peak_rss_bytes": 1184563200,
+          "arch": "arm64",
+          "os": "Darwin"
+        },
+        {
+          "entry": "gallery.main",
+          "binary": "poraui-blood-gallery",
+          "bytes": 2932465,
+          "seconds": 2.3241,
+          "peak_rss_bytes": 1063256064,
+          "arch": "arm64",
+          "os": "Darwin"
+        }
+      ],
+      "release": {
+        "seconds": 2.3241,
+        "bytes": 2932465,
+        "sha256": "e58c20c32d1006f7b499af21b0196ca8cce544ce76ca19483e60287cc7429f0d"
+      }
+    },
+    "windows": {
+      "builds": [
+        {
+          "entry": "benchmarks.main",
+          "binary": "stock-bench.exe",
+          "bytes": 2384384,
+          "seconds": 9.188,
+          "peak_rss_bytes": 929779712,
+          "arch": "AMD64",
+          "os": "Windows"
+        },
+        {
+          "entry": "gallery.main",
+          "binary": "stock.exe",
+          "bytes": 2841600,
+          "seconds": 11.034,
+          "peak_rss_bytes": 1102831616,
+          "arch": "AMD64",
+          "os": "Windows"
+        },
+        {
+          "entry": "checks.main",
+          "binary": "stock-icons.exe",
+          "bytes": 2066432,
+          "seconds": 7.8837,
+          "peak_rss_bytes": 917151744,
+          "arch": "AMD64",
+          "os": "Windows"
+        }
+      ],
+      "release": {
+        "seconds": 15.485,
+        "bytes": 2681856,
+        "sha256": "dc4322c12a4b987b5819d40a216c1641fa4d135f2c7a9d59e5c24a61d5e21707"
+      }
+    },
+    "linux": {
+      "builds": [
+        {
+          "entry": "benchmarks.main",
+          "binary": "stock-bench",
+          "bytes": 2561600,
+          "seconds": 5.5081,
+          "peak_rss_bytes": 973336576,
+          "arch": "aarch64",
+          "os": "Linux"
+        },
+        {
+          "entry": "gallery.main",
+          "binary": "stock-gallery",
+          "bytes": 2954816,
+          "seconds": 7.3442,
+          "peak_rss_bytes": 1028673536,
+          "arch": "aarch64",
+          "os": "Linux"
+        },
+        {
+          "entry": "checks.main",
+          "binary": "stock-icons",
+          "bytes": 2299456,
+          "seconds": 4.3356,
+          "peak_rss_bytes": 935956480,
+          "arch": "aarch64",
+          "os": "Linux"
+        }
+      ],
+      "release": {
+        "seconds": 13.955,
+        "bytes": 11285424,
+        "sha256": "7ec73f333ab1179497548e1641e9bc2bba20d1e18ddfa03145b874cacae883af"
+      }
+    },
+    "wasm": {
+      "seconds": 1.95,
+      "bytes": 1922269,
+      "sha256": "11abf29510afa99fbea6f17c8372ded582f38e2737cefd5149554558b2a387af",
+      "peak_rss_bytes": 909344768
+    },
+    "windows-vm": {
+      "builds": [
+        {
+          "entry": "benchmarks.main",
+          "binary": "stock-bench.exe",
+          "bytes": 2384384,
+          "seconds": 14.1701,
+          "peak_rss_bytes": 966184960,
+          "arch": "AMD64",
+          "os": "Windows"
+        },
+        {
+          "entry": "gallery.main",
+          "binary": "stock-gallery.exe",
+          "bytes": 2841600,
+          "seconds": 16.1162,
+          "peak_rss_bytes": 1021112320,
+          "arch": "AMD64",
+          "os": "Windows"
+        },
+        {
+          "entry": "checks.main",
+          "binary": "stock-icons.exe",
+          "bytes": 2066432,
+          "seconds": 12.7128,
+          "peak_rss_bytes": 944586752,
+          "arch": "AMD64",
+          "os": "Windows"
+        }
+      ],
+      "release": {
+        "seconds": 17.678,
+        "bytes": 2662400,
+        "sha256": "a1dede4f953a1de5eb27385b99949126825f4773dd7aef3211da1be60f56072b"
+      }
+    }
+  }
+}

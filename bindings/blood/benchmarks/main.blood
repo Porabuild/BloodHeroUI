@@ -1,0 +1,137 @@
+/// Real view construction, keyboard routes, filtering, retained layout and drawing.
+namespace benchmarks
+
+priv const NAMES: [str; 6] = ["listbox", "table", "select", "autocomplete", "combobox", "commandpalette"]
+
+priv struct Case {
+    name: str
+    picker: poraui.PickerState
+    columns: Vec<poraui.TableColumn>
+    theme: poraui.theme.Theme
+    revision: Option<u64> = .None
+}
+
+priv fn fixture(name: str, count: u64, dark: bool) -> Case {
+    let rows = Vec.with_capacity<poraui.Item>(count)
+    for i in 0..count {
+        rows.push(poraui.Item {
+            key: "row-$i", label: "Café workspace $i", detail: "Review • team ${i % 5}"
+            cells: ["Team ${i % 5}", if i % 4 == 0 { "Review" } else { "Active" }]
+        })
+    }
+    let picker = poraui.PickerState.new(move rows)
+    picker.overlay.open = true
+    picker.data.mode = .Multiple
+    picker.data.behavior = .Toggle
+    for i in 0..count {
+        let _ = picker.data.selected.activate("row-$i", .Multiple, .Toggle, false)
+    }
+    if name == "autocomplete" || name == "combobox" || name == "commandpalette" { picker.data.search("cafe") }
+    Case { name: name.clone(), picker: move picker, theme: if dark { poraui.theme.Theme.dark() } else { poraui.theme.Theme.light() },
+        columns: [poraui.TableColumn { title: "Workspace" }, poraui.TableColumn { title: "Team" }, poraui.TableColumn { title: "Status" }] }
+}
+
+impl ui.App<poraui.PickerEvent> for Case {
+    fn draw(s: Case, mut v: ui.View<poraui.PickerEvent>) {
+        let p = s.picker
+        let t = s.theme
+        let list = poraui.ListBox { width: .Fixed(600.0), rows: 10, row_height: 48.0, revision: s.revision }
+        let menu = poraui.Picker { width: 540.0, rows: 10, row_height: 48.0, anchor: .Some(ui.Rect.new(93.0, 40.0, 540.0, 36.0)), revision: s.revision }
+        let bg = ui.Style { bg: .Some(poraui.ink(t.background)) }
+        v.stack("root", ui.Box { h: .Fill, style: v.style(bg) }) { mut v =>
+            match s.name {
+                "listbox" => poraui.page(mut v, "page", t) { mut v =>
+                    poraui.list_box(mut v, "list", p.data, t, list) { e => .List(e) }
+                }
+                "table" => poraui.page(mut v, "page", t) { mut v =>
+                    poraui.table(mut v, "table", p.data, s.columns.view_of(), t, list) { e => .List(e) }
+                }
+                "select" => poraui.select(mut v, "picker", "Select workspace", p, t, menu) { move e => move e }
+                "combobox" => poraui.combo_box(mut v, "picker", "Workspace", p, t, menu) { move e => move e }
+                "autocomplete" => poraui.autocomplete(mut v, "picker", "Workspace", p, t, menu) { move e => move e }
+                _ => poraui.command_palette(mut v, "command", p, t, menu) { move e => move e }
+            }
+        }
+    }
+
+    fn on(mut s: Case, msg: poraui.PickerEvent, mut cmds: ui.Cmds<poraui.PickerEvent>) {
+        let _ = s.picker.apply(msg, mut cmds)
+    }
+}
+
+priv fn warm(name: str, count: u64, memo: bool) -> poraui.scene.Harness<Case, poraui.PickerEvent> {
+    let model = fixture(name, count, false)
+    if memo { model.revision = .Some(1) }
+    let h = poraui.scene.Harness.open<Case, poraui.PickerEvent>(move model, 726.0, 600.0, false)
+    h.redraw()
+    h.redraw()
+    move h
+}
+
+priv fn bench_case(mut b: std.perf.Bencher, name: str, rows: u64) -> u64 {
+    let h = warm(name, rows, true)
+    let digest: u64 = 0
+    while b.step() {
+        h.redraw()
+        digest = digest.wrapping_add(h.scene.node_count().black_box())
+    }
+    digest
+}
+
+@derive(std.Json)
+priv struct Reading {
+    name: str
+    rows: u64
+    memo: bool
+    iterations: u64
+    elapsed_ns: u64
+    allocations: u64
+    allocated_bytes: u64
+    peak_rss_bytes: Option<u64>
+    nodes: u64
+    semantics: u64
+    digest: u64
+}
+
+priv fn measure(name: str, count: u64, memo: bool, profile: bool) -> u8 needs { std.sys.Stdio } {
+    let h = warm(name, count, memo)
+    if h.model.picker.data.len() != count || h.model.picker.data.selected.len() != count { return 3 }
+    let iterations: u64 = 200
+    let digest: u64 = 0
+    let allocs = std.perf.heap_allocs()
+    let bytes = std.perf.heap_bytes()
+    let start = std.perf.now_ns()
+    for _ in 0..iterations {
+        h.redraw()
+        digest = digest.wrapping_add(h.scene.node_count().black_box())
+    }
+    let elapsed = std.perf.now_ns() - start
+    let reading = Reading {
+        name: name.clone(), rows: count, memo, iterations, elapsed_ns: elapsed
+        allocations: std.perf.heap_allocs() - allocs, allocated_bytes: std.perf.heap_bytes() - bytes
+        peak_rss_bytes: std.perf.peak_rss_bytes(), nodes: h.scene.node_count(), semantics: h.scene.a11y_count(), digest
+    }
+    let output = if profile { "$digest\n" } else { "${std.json.encode(reading)}\n" }
+    std.sys.Stdio.write_out(output) catch { std.sys.IoError { .. } => return 2 }
+    if reading.allocations == 0 { 0 } else { 4 }
+}
+
+/// Use --measure KIND ROWS [direct] or --profile KIND ROWS for a stable checksum.
+/// The capture flags exercise GPU submission and wheel input on 1,000-row collections.
+pub fn main() -> u8 {
+    provide { std.sys.Host, ui.WindowHost } {
+        let args = std.os.args()
+        if args.len() > 0 && (args[0] == "--measure" || args[0] == "--profile") {
+            if args.len() < 3 || args.len() > 4 { return 2 }
+            let rows = std.num.parse_u64(args[2]) ?? 0
+            let known = for name in NAMES { if name == args[1] { break true } } else { false }
+            if !known || rows == 0 || rows > 100000 { return 2 }
+            return measure(args[1], rows, args.len() == 3 || args[3] != "direct", args[0] == "--profile")
+        }
+        poraui.capture.command<Case, poraui.PickerEvent>("PoraUI · Benchmarks", poraui.capture.Size { width: 726, height: 600 }, NAMES) { o =>
+            let model = fixture(o.scene, 1000, o.dark)
+            model.theme = poraui.theme.Theme.skin(model.theme.appearance, o.accent)
+            move model
+        }
+    }
+}

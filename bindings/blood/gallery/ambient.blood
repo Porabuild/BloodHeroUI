@@ -1,0 +1,301 @@
+/// Ambient WebGPU/WASM hero background animation rendered directly in Blood:
+/// white gallery canvas with animated 8-pointed PoraUI crimson star-flowers,
+/// diamond-dot ornaments, and subtle stepped architectural accents.
+namespace gallery
+
+priv fn is_ambient_scene(name: str) -> bool { name == "ambient:flowers" || name == "ambient:blood" }
+
+/// Shared 8-pointed PoraUI star-flower kite geometry (16 triangles).
+priv fn paint_flower_petals(
+    mut ctx: ui.canvas.Ctx,
+    cx: f32,
+    cy: f32,
+    radius: f32,
+    rot: f32,
+    inner_ink: ui.Color,
+    tip_ink: ui.Color,
+) {
+    let r_in = radius * 0.14
+    let r_mid = radius * 0.44
+    let half_w: f32 = 0.235
+    let step = std.f32.TAU / 8.0
+    for i in 0..8u64 {
+        let a = rot + i.to_f32() * step
+        let a_l = a - half_w
+        let a_r = a + half_w
+        let p_in = ui.canvas.Pt.new(cx + std.f32.cos(a) * r_in, cy + std.f32.sin(a) * r_in)
+        let p_out = ui.canvas.Pt.new(cx + std.f32.cos(a) * radius, cy + std.f32.sin(a) * radius)
+        let p_l = ui.canvas.Pt.new(cx + std.f32.cos(a_l) * r_mid, cy + std.f32.sin(a_l) * r_mid)
+        let p_r = ui.canvas.Pt.new(cx + std.f32.cos(a_r) * r_mid, cy + std.f32.sin(a_r) * r_mid)
+        ctx.tri(p_in, p_l, p_out, inner_ink, inner_ink, tip_ink, 0u32)
+        ctx.tri(p_in, p_out, p_r, inner_ink, tip_ink, inner_ink, 0u32)
+    }
+}
+
+/// Paints a crisp 8-pointed PoraUI star-flower mark (used in the gallery header logo).
+priv fn paint_flower_mark(mut ctx: ui.canvas.Ctx, cx: f32, cy: f32, radius: f32, ink: ui.Color) {
+    paint_flower_petals(mut ctx, cx, cy, radius, 0.0, ink, ink)
+}
+
+priv fn ambient_ink(hex: u32, alpha: f32) -> ui.Color {
+    let base = poraui.core.rgba32(hex)
+    poraui.ink(poraui.core.RgbaColor { a: std.f32.clamp(alpha, 0.0, 1.0), ..base })
+}
+
+/// Paints an 8-pointed PoraUI star-flower (16 Gouraud-shaded kite triangles)
+/// plus a delicate rotating star halo stroke.
+priv fn paint_flower(
+    mut ctx: ui.canvas.Ctx,
+    cx: f32,
+    cy: f32,
+    radius: f32,
+    rot: f32,
+    inner_ink: ui.Color,
+    tip_ink: ui.Color,
+    halo_ink: ui.Color,
+    spin_rad_s: f32,
+    animated: bool,
+) {
+    paint_flower_petals(mut ctx, cx, cy, radius, rot, inner_ink, tip_ink)
+    let drift: ui.canvas.Drift = if animated { .Spin { rad_per_s: spin_rad_s } } else { .Still }
+    let center = ui.canvas.Pt.new(cx, cy)
+    ctx.arc(center, radius * 1.18, 0.0, 1.55, ui.canvas.StrokeStyle {
+        width: std.f32.max(1.0, radius * 0.032), ink: halo_ink, tail_feather_px: radius * 1.1, caps: ui.CAP_ROUND, drift
+    })
+    ctx.arc(center, radius * 1.18, 3.14, 4.69, ui.canvas.StrokeStyle {
+        width: std.f32.max(1.0, radius * 0.032), ink: halo_ink, tail_feather_px: radius * 1.1, caps: ui.CAP_ROUND, drift
+    })
+}
+
+/// Paints a small vertical diamond-dot ornament (· ◆ ·) matching the PoraUI ribbon.
+priv fn paint_diamond_dot(mut ctx: ui.canvas.Ctx, cx: f32, cy: f32, r: f32, ink: ui.Color) {
+    let top = ui.canvas.Pt.new(cx, cy - r)
+    let right = ui.canvas.Pt.new(cx + r * 0.78, cy)
+    let bot = ui.canvas.Pt.new(cx, cy + r)
+    let left = ui.canvas.Pt.new(cx - r * 0.78, cy)
+    ctx.tri_solid(top, right, bot, ink, 0u32)
+    ctx.tri_solid(top, bot, left, ink, 0u32)
+}
+
+priv fn paint_separator_triad(mut ctx: ui.canvas.Ctx, cx: f32, cy: f32, scale: f32, ink: ui.Color, animated: bool) {
+    paint_diamond_dot(mut ctx, cx, cy, scale * 4.2, ink)
+    let drift: ui.canvas.Drift = if animated { .Breathe { period_ns: 6400000000u64, low: 0.35 } } else { .Still }
+    let dot_style = ui.canvas.StrokeStyle { width: scale * 2.6, ink, caps: ui.CAP_ROUND, drift }
+    let top = ui.canvas.Pt.new(cx, cy - scale * 11.0)
+    let bot = ui.canvas.Pt.new(cx, cy + scale * 11.0)
+    ctx.line(top, top, dot_style)
+    ctx.line(bot, bot, dot_style)
+}
+
+priv fn paint_stepped_bars(mut ctx: ui.canvas.Ctx, w: f32, h: f32, dark: bool, animated: bool) {
+    let crimson_deep = ambient_ink(if dark { 0x9b112affu32 } else { 0xa80828ffu32 }, if dark { 0.42 } else { 0.20 })
+    let crimson_mid = ambient_ink(0xd91e3effu32, if dark { 0.34 } else { 0.16 })
+    let gold_warm = ambient_ink(if dark { 0xf2c572ffu32 } else { 0xf0be62ffu32 }, if dark { 0.28 } else { 0.26 })
+    let band_h = std.f32.max(24.0, h / 14.0)
+    let widths: [f32; 12] = [0.032, 0.068, 0.115, 0.036, 0.078, 0.105, 0.042, 0.072, 0.118, 0.038, 0.082, 0.108]
+    for i in 0..12u64 {
+        let y = (i.to_f32() + 0.8) * band_h
+        if y > h + band_h { break }
+        let bw = w * widths[i]
+        let x0 = w - bw
+        let color = if i % 3u64 == 2u64 { gold_warm } else if i % 3u64 == 1u64 { crimson_mid } else { crimson_deep }
+        let drift: ui.canvas.Drift = if animated {
+            .Breathe { period_ns: 7200000000u64 + i * 700000000u64, low: 0.55 }
+        } else { .Still }
+        ctx.line(
+            ui.canvas.Pt.new(x0, y),
+            ui.canvas.Pt.new(w + 8.0, y),
+            ui.canvas.StrokeStyle { width: band_h * 0.68, ink: color, drift },
+        )
+    }
+}
+
+priv fn paint_glow_fan(
+    mut ctx: ui.canvas.Ctx,
+    cx: f32,
+    cy: f32,
+    rx: f32,
+    ry: f32,
+    center_ink: ui.Color,
+    edge_ink: ui.Color,
+    steps: u64,
+) {
+    let center = ui.canvas.Pt.new(cx, cy)
+    let step = std.f32.TAU / steps.to_f32()
+    for i in 0..steps {
+        let a0 = i.to_f32() * step
+        let a1 = (i + 1u64).to_f32() * step
+        let p0 = ui.canvas.Pt.new(cx + std.f32.cos(a0) * rx, cy + std.f32.sin(a0) * ry)
+        let p1 = ui.canvas.Pt.new(cx + std.f32.cos(a1) * rx, cy + std.f32.sin(a1) * ry)
+        ctx.tri(center, p0, p1, center_ink, edge_ink, edge_ink, 0u32)
+    }
+}
+
+priv fn paint_vein(
+    mut ctx: ui.canvas.Ctx,
+    p0: ui.canvas.Pt,
+    ctrl: ui.canvas.Pt,
+    p1: ui.canvas.Pt,
+    width: f32,
+    base_ink: ui.Color,
+    pulse_ink: ui.Color,
+    spark_ink: ui.Color,
+    pulse_ns: u64,
+    spark_ns: u64,
+    breathe_ns: u64,
+    animated: bool,
+) {
+    let base_drift: ui.canvas.Drift = if animated { .Breathe { period_ns: breathe_ns, low: 0.38 } } else { .Still }
+    let pulse_drift: ui.canvas.Drift = if animated { .Slide { period_ns: pulse_ns } } else { .Still }
+    let spark_drift: ui.canvas.Drift = if animated { .Slide { period_ns: spark_ns } } else { .Still }
+    ctx.quad_bezier(p0, ctrl, p1, ui.canvas.StrokeStyle {
+        width: width * 0.85, ink: base_ink, caps: ui.CAP_ROUND, drift: base_drift
+    })
+    ctx.quad_bezier(p0, ctrl, p1, ui.canvas.StrokeStyle {
+        width: width * 1.9, ink: pulse_ink, s0: 0.0, s1: 0.34,
+        tail_feather_px: 150.0, caps: ui.CAP_ROUND, drift: pulse_drift
+    })
+    ctx.quad_bezier(p0, ctrl, p1, ui.canvas.StrokeStyle {
+        width: width * 0.9, ink: spark_ink, s0: 0.52, s1: 0.72,
+        tail_feather_px: 92.0, caps: ui.CAP_ROUND, drift: spark_drift
+    })
+}
+
+priv fn draw_ambient_blood(s: Model, mut v: ui.View<Msg>) {
+    let dark = s.theme.is_dark()
+    let animated = v.springs.pref == .Full
+    let w = std.f32.max(320.0, v.width())
+    let h = std.f32.max(240.0, v.height())
+    let ground_hex: u32 = if dark { 0x0b0709ffu32 } else { 0xfbf7f8ffu32 }
+    let bg = ui.Style { bg: .Some(poraui.ink(poraui.core.rgba32(ground_hex))) }
+    v.stack("ambient-blood", ui.Box { w: .Fill, h: .Fill, style: v.style(bg) }) { mut v =>
+        v.canvas("blood-currents", ui.Size { w, h }) { mut ctx, _ =>
+            let clear_ground = ambient_ink(ground_hex, 0.0)
+            let primary_glow = ambient_ink(if dark { 0xd91e3effu32 } else { 0xbe1835ffu32 }, if dark { 0.20 } else { 0.095 })
+            let secondary_glow = ambient_ink(if dark { 0x99122affu32 } else { 0xd91e3effu32 }, if dark { 0.14 } else { 0.06 })
+            paint_glow_fan(mut ctx, w * 0.74, h * 0.28, w * 0.46, h * 0.58, primary_glow, clear_ground, 20u64)
+            paint_glow_fan(mut ctx, w * 0.18, h * 0.80, w * 0.42, h * 0.50, secondary_glow, clear_ground, 18u64)
+
+            let vein_base = ambient_ink(if dark { 0xd91e3effu32 } else { 0xbe1835ffu32 }, if dark { 0.14 } else { 0.095 })
+            let vein_deep = ambient_ink(if dark { 0x99122affu32 } else { 0x9f1239ffu32 }, if dark { 0.17 } else { 0.085 })
+            let pulse_bright = ambient_ink(if dark { 0xe6294affu32 } else { 0xbe1835ffu32 }, if dark { 0.46 } else { 0.28 })
+            let pulse_mid = ambient_ink(if dark { 0xc81b39ffu32 } else { 0xb51733ffu32 }, if dark { 0.36 } else { 0.22 })
+            let spark_rose = ambient_ink(if dark { 0xff708bffu32 } else { 0xe11d48ffu32 }, if dark { 0.54 } else { 0.30 })
+
+            paint_vein(mut ctx, ui.canvas.Pt.new(-w * 0.08, h * 0.78), ui.canvas.Pt.new(w * 0.36, h * 0.16), ui.canvas.Pt.new(w * 1.08, h * 0.32), 1.5, vein_base, pulse_bright, spark_rose, 8200000000u64, 5900000000u64, 11000000000u64, animated)
+            paint_vein(mut ctx, ui.canvas.Pt.new(-w * 0.05, h * 0.92), ui.canvas.Pt.new(w * 0.46, h * 0.42), ui.canvas.Pt.new(w * 1.06, h * 0.14), 1.25, vein_deep, pulse_mid, spark_rose, 10400000000u64, 7100000000u64, 13000000000u64, animated)
+            paint_vein(mut ctx, ui.canvas.Pt.new(-w * 0.06, h * 0.46), ui.canvas.Pt.new(w * 0.42, h * 0.72), ui.canvas.Pt.new(w * 1.08, h * 0.54), 1.4, vein_base, pulse_bright, spark_rose, 9100000000u64, 6400000000u64, 10200000000u64, animated)
+            paint_vein(mut ctx, ui.canvas.Pt.new(w * 0.12, -h * 0.08), ui.canvas.Pt.new(w * 0.58, h * 0.48), ui.canvas.Pt.new(w * 1.08, h * 0.88), 1.2, vein_deep, pulse_mid, spark_rose, 11600000000u64, 7700000000u64, 14000000000u64, animated)
+            paint_vein(mut ctx, ui.canvas.Pt.new(w * 0.24, h * 1.08), ui.canvas.Pt.new(w * 0.68, h * 0.52), ui.canvas.Pt.new(w * 1.08, h * 0.04), 1.45, vein_base, pulse_bright, spark_rose, 7600000000u64, 5300000000u64, 9600000000u64, animated)
+
+            let orbit = ui.canvas.Pt.new(w * 0.72, h * 0.38)
+            let span = std.f32.min(w, h)
+            let ring_subtle = ambient_ink(if dark { 0xd91e3effu32 } else { 0xbe1835ffu32 }, if dark { 0.15 } else { 0.095 })
+            let ring_bright = ambient_ink(if dark { 0xff5978ffu32 } else { 0xd91e3effu32 }, if dark { 0.36 } else { 0.22 })
+            ctx.arc(orbit, span * 0.26, 0.0, std.f32.TAU, ui.canvas.StrokeStyle {
+                width: 1.0, ink: ring_subtle, dash_period: 10.0, dash_duty: 0.32, caps: ui.CAP_DASH
+                drift: if animated { .Breathe { period_ns: 9500000000u64, low: 0.4 } } else { .Still }
+            })
+            ctx.arc(orbit, span * 0.26, -0.4, 1.35, ui.canvas.StrokeStyle {
+                width: 2.2, ink: ring_bright, tail_feather_px: 84.0, caps: ui.CAP_ROUND
+                drift: if animated { .Spin { rad_per_s: 0.095 } } else { .Still }
+            })
+            ctx.arc(orbit, span * 0.40, 1.2, 3.1, ui.canvas.StrokeStyle {
+                width: 1.8, ink: pulse_bright, tail_feather_px: 112.0, caps: ui.CAP_ROUND
+                drift: if animated { .Spin { rad_per_s: -0.062 } } else { .Still }
+            })
+            ctx.arc(orbit, span * 0.56, 2.5, 4.3, ui.canvas.StrokeStyle {
+                width: 1.4, ink: pulse_mid, tail_feather_px: 128.0, caps: ui.CAP_ROUND
+                drift: if animated { .Spin { rad_per_s: 0.044 } } else { .Still }
+            })
+        }
+    }
+}
+
+priv fn draw_ambient(s: Model, mut v: ui.View<Msg>) {
+    if s.scene == "ambient:blood" {
+        draw_ambient_blood(s, mut v)
+        return
+    }
+    let dark = s.theme.is_dark()
+    let animated = v.springs.pref == .Full
+    let w = std.f32.max(320.0, v.width())
+    let h = std.f32.max(240.0, v.height())
+    let ground_hex: u32 = if dark { 0x0b0a0cffu32 } else { 0xf7f6f4ffu32 }
+    let bg = ui.Style { bg: .Some(poraui.ink(poraui.core.rgba32(ground_hex))) }
+    v.stack("ambient", ui.Box { w: .Fill, h: .Fill, style: v.style(bg) }) { mut v =>
+        // Layer 1: Hero blooming 8-pointed star-flowers + rotating halos (max 128 tris per canvas).
+        v.canvas("flowers-hero", ui.Size { w, h }) { mut ctx, _ =>
+            let petal_core = ambient_ink(if dark { 0xd91e3effu32 } else { 0xa80828ffu32 }, if dark { 0.15 } else { 0.10 })
+            let petal_tip = ambient_ink(if dark { 0xff4d6dffu32 } else { 0xbe1835ffu32 }, if dark { 0.08 } else { 0.055 })
+            let petal_soft = ambient_ink(if dark { 0xb51733ffu32 } else { 0xbe1835ffu32 }, if dark { 0.10 } else { 0.065 })
+            let halo = ambient_ink(if dark { 0xe6294affu32 } else { 0xbe1835ffu32 }, if dark { 0.24 } else { 0.16 })
+            let span = std.f32.min(w, h)
+
+            // Large decorative blossoms framing the hero without crowding typography.
+            paint_flower(mut ctx, w * 0.84, h * 0.22, span * 0.18, 0.22, petal_core, petal_tip, halo, 0.075, animated)
+            paint_flower(mut ctx, w * 0.08, h * 0.16, span * 0.11, 0.0, petal_core, petal_tip, halo, -0.058, animated)
+            paint_flower(mut ctx, w * 0.14, h * 0.84, span * 0.15, 0.39, petal_soft, petal_tip, halo, 0.048, animated)
+            paint_flower(mut ctx, w * 0.72, h * 0.86, span * 0.13, 0.15, petal_soft, petal_tip, halo, -0.064, animated)
+            paint_flower(mut ctx, w * 0.46, h * 0.11, span * 0.065, 0.31, petal_soft, petal_tip, halo, 0.095, animated)
+            paint_flower(mut ctx, w * 0.56, h * 0.90, span * 0.058, 0.12, petal_soft, petal_tip, halo, -0.082, animated)
+
+            // Sweeping crimson thread connecting the hero flowers with feathered pulse drift.
+            let thread_base = ambient_ink(if dark { 0xd91e3effu32 } else { 0xbe1835ffu32 }, if dark { 0.12 } else { 0.085 })
+            let thread_pulse = ambient_ink(if dark { 0xff5c7cffu32 } else { 0xbe1835ffu32 }, if dark { 0.36 } else { 0.22 })
+            let slide1: ui.canvas.Drift = if animated { .Slide { period_ns: 9200000000u64 } } else { .Still }
+            let slide2: ui.canvas.Drift = if animated { .Slide { period_ns: 11800000000u64 } } else { .Still }
+            let p0 = ui.canvas.Pt.new(-w * 0.05, h * 0.82)
+            let c0 = ui.canvas.Pt.new(w * 0.42, h * 0.26)
+            let p1 = ui.canvas.Pt.new(w * 1.05, h * 0.20)
+            ctx.quad_bezier(p0, c0, p1, ui.canvas.StrokeStyle { width: 1.0, ink: thread_base, caps: ui.CAP_ROUND })
+            ctx.quad_bezier(p0, c0, p1, ui.canvas.StrokeStyle {
+                width: 2.2, ink: thread_pulse, s0: 0.0, s1: 0.26, tail_feather_px: 140.0, caps: ui.CAP_ROUND, drift: slide1
+            })
+            let q0 = ui.canvas.Pt.new(-w * 0.04, h * 0.24)
+            let qc = ui.canvas.Pt.new(w * 0.50, h * 0.78)
+            let q1 = ui.canvas.Pt.new(w * 1.04, h * 0.86)
+            ctx.quad_bezier(q0, qc, q1, ui.canvas.StrokeStyle { width: 1.0, ink: thread_base, caps: ui.CAP_ROUND })
+            ctx.quad_bezier(q0, qc, q1, ui.canvas.StrokeStyle {
+                width: 2.0, ink: thread_pulse, s0: 0.35, s1: 0.60, tail_feather_px: 130.0, caps: ui.CAP_ROUND, drift: slide2
+            })
+
+            // Right-edge stepped crimson & warm gold architectural rhythm bars.
+            paint_stepped_bars(mut ctx, w, h, dark, animated)
+        }
+
+        // Layer 2: Rhythmic bottom ornament frieze (scaling flowers + diamond-dot separators).
+        v.canvas("flowers-frieze", ui.Size { w, h }) { mut ctx, _ =>
+            let frieze_y = h - 30.0
+            let frieze_core = ambient_ink(if dark { 0xd91e3effu32 } else { 0xa80828ffu32 }, if dark { 0.34 } else { 0.26 })
+            let frieze_tip = ambient_ink(if dark { 0xff4d6dffu32 } else { 0xbe1835ffu32 }, if dark { 0.24 } else { 0.18 })
+            let frieze_halo = ambient_ink(if dark { 0xe6294affu32 } else { 0xbe1835ffu32 }, if dark { 0.18 } else { 0.12 })
+            let diamond_ink = ambient_ink(if dark { 0xe6294affu32 } else { 0xa80828ffu32 }, if dark { 0.32 } else { 0.24 })
+
+            // 7 flowers in a rhythmic size wave (big -> small -> big) = 112 tris (< 128 budget).
+            let scales: [f32; 7] = [1.0, 0.78, 0.56, 0.78, 1.0, 0.78, 0.56]
+            let step_x = w / 7.0
+            for i in 0..7u64 {
+                let fx = step_x * (i.to_f32() + 0.5)
+                let r = 13.5 * scales[i]
+                let spin = if i % 2u64 == 0u64 { 0.11 } else { -0.09 }
+                paint_flower(mut ctx, fx, frieze_y, r, 0.0, frieze_core, frieze_tip, frieze_halo, spin, animated)
+                if i + 1u64 < 7u64 {
+                    paint_separator_triad(mut ctx, fx + step_x * 0.5, frieze_y, 0.75, diamond_ink, animated)
+                }
+            }
+        }
+    }
+}
+
+test "ambient flower and blood scenes render cleanly in light and dark modes" {
+    for scene in ["ambient:flowers", "ambient:blood"] {
+        for dark in [false, true] {
+            let app = initialize_skin(scene, dark, .Default)
+            let h = poraui.scene.Harness.open<Model, Msg>(move app, 1440.0, 760.0, dark)
+            h.redraw()
+            assert h.model.mode == .Ambient
+            assert h.scene.slab.v.decl.len() > 0u64
+        }
+    }
+}

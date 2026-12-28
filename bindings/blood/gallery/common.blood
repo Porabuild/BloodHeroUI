@@ -1,0 +1,50 @@
+/// Gallery composition helpers keep typography and controls on the live theme.
+namespace gallery
+
+priv fn stack(width: f32, gap: f32) -> ui.Box { ui.Box { w: .Fixed(width), gap } }
+
+priv fn line(gap: f32) -> ui.Box { ui.Box { w: .Hug, gap, align: .Center } }
+
+/// A focused demo in a phone-sized window, which stacks what a desktop shows side by side.
+priv fn compact(s: Model, window: f32) -> bool { focused(s) && window < 480.0 }
+
+/// `width`, or as much of it as the window has.
+priv fn within(width: f32, window: f32) -> f32 { std.f32.min(width, window - 24.0) }
+
+priv fn center(gap: f32) -> ui.Box { ui.Box { w: .Hug, gap, align: .Center, justify: .Center } }
+
+priv fn note(mut v: ui.View<Msg>, key: str, message: str, t: poraui.theme.Theme) {
+    poraui.text(mut v, key, message, t, poraui.Text { muted: true, size: 12.0 })
+}
+
+priv fn action(mut v: ui.View<Msg>, key: str, title: str, t: poraui.theme.Theme, variant: poraui.core.Variant) {
+    poraui.button(mut v, key, title, t, poraui.Button { variant }, .Click(title.clone()))
+}
+
+priv fn trigger(mut v: ui.View<Msg>, key: str, title: str, panel: Popup, t: poraui.theme.Theme, config: poraui.Button) {
+    let owner = v.scope_id().child(key).child("action")
+    poraui.button(mut v, key, title, t, config, .Popup { panel, trigger: owner })
+}
+
+priv fn feedback(s: Model, mut v: ui.View<Msg>) {
+    v.row("feedback", line(8.0)) { mut v =>
+        note(mut v, "count", "Presses ${s.presses}", s.theme)
+        note(mut v, "separator", "·", s.theme)
+        note(mut v, "action", s.last, s.theme)
+    }
+}
+
+priv fn input_spec(s: Model) -> poraui.Input { poraui.Input { disabled: s.disabled, invalid: s.invalid } }
+
+priv fn choice_spec(s: Model) -> poraui.Choice { poraui.Choice { disabled: s.disabled, invalid: s.invalid } }
+
+priv fn button_spec(s: Model) -> poraui.Button { poraui.Button { disabled: s.disabled, pending: s.pending } }
+
+priv fn adjustments(s: Model, mut v: ui.View<Msg>, step: f32) {
+    v.row("adjust", line(8.0)) { mut v =>
+        let spec = poraui.Button { variant: .Secondary, size: .Sm, disabled: s.disabled }
+        let n = step.to_u64()
+        poraui.button(mut v, "less", "−$n%", s.theme, spec, .Value(s.volume - step))
+        poraui.button(mut v, "more", "+$n%", s.theme, spec, .Value(s.volume + step))
+    }
+}

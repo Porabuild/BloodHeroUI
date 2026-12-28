@@ -1,0 +1,87 @@
+{
+  "version": "0.1.5",
+  "previous": "v0.1.4",
+  "summary": "Live Wasm app examples, smooth hover and layout geometry across calendars, lists, tabs, accordions, and toolbars, rounded CommandPalette search chrome, centered multiline Wasm text wrapping, and resize-safe browser embeds.",
+  "breaking": [],
+  "new": [
+    {
+      "scope": "gallery/examples/apps.blood",
+      "symbols": [],
+      "text": "Embedded the four standalone applications (`app:hello`, `app:form`, `app:theme-switch`, `app:workspace`) directly into the gallery WebAssembly bundle."
+    },
+    {
+      "scope": "gallery/browser/bridge.js",
+      "symbols": [],
+      "text": "Added `poraui-blood:resize` viewport synchronization and an optional `scale` (`1..2`) parameter to `poraui-blood:capture-batch`."
+    }
+  ],
+  "changed": [
+    {
+      "scope": "poraui.list_box",
+      "symbols": ["poraui.list_box", "poraui.table"],
+      "text": "Added a `4pt` vertical gap (`2pt` top + `2pt` bottom) between adjacent non-table rows while preserving constant-height virtualization, zero-allocation redraws, and `0pt` `poraui.table` alignment."
+    },
+    {
+      "scope": "poraui.tabs",
+      "symbols": ["poraui.tabs"],
+      "text": "Matched outer height across horizontal pill and underline tab strips (`36pt` `Sm`, `40pt` `Md`, `44pt` `Lg`) so switching variants does not shift surrounding layout."
+    },
+    {
+      "scope": "poraui.command_palette",
+      "symbols": ["poraui.command_palette", "poraui.command_query_id"],
+      "text": "Styled the `\"search\"` row as a concentric rounded input bar (`t.capped(t.radius * 2.0)` inside the `t.capped(t.radius * 3.0)` panel) with surface fill, hairline border, and concentric `Esc` keycap while keeping `poraui.command_query_id` unchanged."
+    },
+    {
+      "scope": "poraui.accordion",
+      "symbols": ["poraui.accordion", "poraui.disclosure_group"],
+      "text": "Removed outer container padding and the dark outer hairline border on surface cards, enabled `clip_children: true` for edge-to-edge corner hover fills, and aligned muted leading icons and `12pt` inset separators across `poraui.accordion` and `poraui.disclosure_group`."
+    },
+    {
+      "scope": "poraui.progress_circle",
+      "symbols": ["poraui.progress_circle"],
+      "text": "Kept centered percentage text steady while the progress arc springs instead of bouncing vertically."
+    },
+    {
+      "scope": "poraui.toast",
+      "symbols": ["poraui.toast"],
+      "text": "Switched notification entry to `fade_enter` / `SWIFT.enter` and dropped exit ghosts so stacked dismissals do not overlap text or leave hollow iconless slots."
+    },
+    {
+      "scope": "Gallery toolbar demos",
+      "symbols": ["poraui.toolbar"],
+      "text": "Switched attached pill groups in `focused:toolbar`, `example:toolbar:basic`, and `example:toolbar:disabled` from `.Ghost` to `.Tertiary` so group edges stay visually consistent from rest to hover."
+    }
+  ],
+  "fixed": [
+    {
+      "scope": "poraui.range_calendar",
+      "symbols": ["poraui.range_calendar"],
+      "text": "Moved `2pt` top and bottom week-row padding inside each day cell hit target, eliminating the dead hover gap and range preview flicker between week rows."
+    },
+    {
+      "scope": "poraui.pagination",
+      "symbols": ["poraui.pagination"],
+      "text": "Removed layout-sliding `transition` on dynamically keyed page buttons and reserved a dedicated `24pt` slot for `\"…\"` so page numbers never overlap during page changes."
+    },
+    {
+      "scope": "poraui.color_area",
+      "symbols": ["poraui.color_area"],
+      "text": "Stopped the bright horizontal saturation layer above the bottom rounded corners (`y_split`) and rendered the bottom strip with pre-darkened vertical gradients to pure black, eliminating dual-pass SDF corner rim bleed."
+    },
+    {
+      "scope": "gallery/layers.blood",
+      "symbols": [],
+      "text": "Removed the unintended modal blur scrim and misaligned `tray/frame` rectangle behind `Dropdown`, `Select`, `ComboBox`, and `Autocomplete` in the gallery `Overlays` view."
+    },
+    {
+      "scope": "gallery/browser/bridge.js",
+      "symbols": [],
+      "text": "Ordered viewport `size()` before `host.configure()` so persistent browser embeds keep their full viewport size without shrinking on navigation."
+    },
+    {
+      "scope": "gallery/browser/atlas.js",
+      "symbols": [],
+      "text": "Wrapped centered and RTL multiline text runs in `paintLines` instead of squishing them onto one line, while keeping `trimCap` single-line button labels on a single line."
+    }
+  ]
+}

@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <link rel="icon" href="data:,">
+  <title>PoraUI · Interactive gallery</title>
+  <link rel="preload" href="./inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="./gallery.css">
+</head>
+<body>
+  <nav hidden aria-label="Gallery controls">
+    <strong>PoraUI</strong>
+    <a href="./index.html">Full gallery</a>
+    <button id="theme" type="button">Dark</button>
+  </nav>
+  <main>
+    <div id="semantics"></div>
+    <div id="surface" role="group" aria-label="Interactive PoraUI gallery" tabindex="-1">
+      <canvas id="back" aria-hidden="true"></canvas>
+      <canvas id="labels" aria-hidden="true"></canvas>
+      <div id="access"></div>
+    </div>
+    <div id="loading" role="status">Loading PoraUI…</div>
+    <div id="fallback" hidden>
+      <img alt="Native PoraUI preview" hidden>
+      <p>Interactive preview unavailable. <a href="./index.html">Retry</a></p>
+    </div>
+  </main>
+  <script type="module" src="./bridge.js"></script>
+</body>
+</html>

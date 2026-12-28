@@ -1,0 +1,7646 @@
+[
+  {
+    "file": "overview-dark.png",
+    "bounds": [
+      0,
+      9,
+      1200,
+      800
+    ],
+    "foreground": 421703,
+    "reference_bounds": [
+      0,
+      9,
+      1200,
+      800
+    ],
+    "mae": 6.5206,
+    "foreground_mae": 13.8345,
+    "mask_iou": 0.8719,
+    "identical": false,
+    "kind": "shell"
+  },
+  {
+    "file": "overview-light.png",
+    "bounds": [
+      0,
+      9,
+      1200,
+      800
+    ],
+    "foreground": 423695,
+    "reference_bounds": [
+      0,
+      9,
+      1200,
+      800
+    ],
+    "mae": 6.3402,
+    "foreground_mae": 13.4136,
+    "mask_iou": 0.8757,
+    "identical": false,
+    "kind": "shell"
+  },
+  {
+    "file": "buttons-dark.png",
+    "bounds": [
+      0,
+      9,
+      1200,
+      800
+    ],
+    "foreground": 260452,
+    "reference_bounds": [
+      0,
+      9,
+      1200,
+      800
+    ],
+    "mae": 4.7248,
+    "foreground_mae": 16.1133,
+    "mask_iou": 0.8352,
+    "identical": false,
+    "kind": "shell"
+  },
+  {
+    "file": "buttons-light.png",
+    "bounds": [
+      0,
+      9,
+      1200,
+      800
+    ],
+    "foreground": 259642,
+    "reference_bounds": [
+      0,
+      9,
+      1200,
+      800
+    ],
+    "mae": 4.5831,
+    "foreground_mae": 15.6752,
+    "mask_iou": 0.8489,
+    "identical": false,
+    "kind": "shell"
+  },
+  {
+    "file": "buttons-extras-dark.png",
+    "bounds": [
+      0,
+      9,
+      1200,
+      800
+    ],
+    "foreground": 327850,
+    "reference_bounds": [
+      0,
+      9,
+      1200,
+      800
+    ],
+    "mae": 4.3581,
+    "foreground_mae": 12.1687,
+    "mask_iou": 0.9059,
+    "identical": false,
+    "kind": "shell"
+  },
+  {
+    "file": "buttons-extras-light.png",
+    "bounds": [
+      0,
+      9,
+      1200,
+      800
+    ],
+    "foreground": 326593,
+    "reference_bounds": [
+      0,
+      9,
+      1200,
+      800
+    ],
+    "mae": 4.0167,
+    "foreground_mae": 11.2028,
+    "mask_iou": 0.9096,
+    "identical": false,
+    "kind": "shell"
+  },
+  {
+    "file": "surfaces-dark.png",
+    "bounds": [
+      0,
+      9,
+      1200,
+      800
+    ],
+    "foreground": 258935,
+    "reference_bounds": [
+      0,
+      9,
+      1200,
+      800
+    ],
+    "mae": 6.6988,
+    "foreground_mae": 21.6437,
+    "mask_iou": 0.733,
+    "identical": false,
+    "kind": "shell"
+  },
+  {
+    "file": "surfaces-light.png",
+    "bounds": [
+      0,
+      9,
+      1200,
+      800
+    ],
+    "foreground": 257039,
+    "reference_bounds": [
+      0,
+      9,
+      1200,
+      800
+    ],
+    "mae": 6.1992,
+    "foreground_mae": 20.0606,
+    "mask_iou": 0.7418,
+    "identical": false,
+    "kind": "shell"
+  },
+  {
+    "file": "surfaces-extras-dark.png",
+    "bounds": [
+      0,
+      9,
+      1200,
+      800
+    ],
+    "foreground": 294111,
+    "reference_bounds": [
+      0,
+      9,
+      1200,
+      800
+    ],
+    "mae": 3.315,
+    "foreground_mae": 10.2655,
+    "mask_iou": 0.8951,
+    "identical": false,
+    "kind": "shell"
+  },
+  {
+    "file": "surfaces-extras-light.png",
+    "bounds": [
+      0,
+      9,
+      1200,
+      800
+    ],
+    "foreground": 294318,
+    "reference_bounds": [
+      0,
+      9,
+      1200,
+      800
+    ],
+    "mae": 3.2553,
+    "foreground_mae": 10.0515,
+    "mask_iou": 0.8986,
+    "identical": false,
+    "kind": "shell"
+  },
+  {
+    "file": "forms-dark.png",
+    "bounds": [
+      0,
+      9,
+      1200,
+      800
+    ],
+    "foreground": 219620,
+    "reference_bounds": [
+      0,
+      9,
+      1200,
+      800
+    ],
+    "mae": 5.5235,
+    "foreground_mae": 22.0824,
+    "mask_iou": 0.8103,
+    "identical": false,
+    "kind": "shell"
+  },
+  {
+    "file": "forms-light.png",
+    "bounds": [
+      0,
+      9,
+      1200,
+      800
+    ],
+    "foreground": 216500,
+    "reference_bounds": [
+      0,
+      9,
+      1200,
+      800
+    ],
+    "mae": 5.1304,
+    "foreground_mae": 20.6436,
+    "mask_iou": 0.8186,
+    "identical": false,
+    "kind": "shell"
+  },
+  {
+    "file": "forms-inputs-dark.png",
+    "bounds": [
+      0,
+      9,
+      1200,
+      800
+    ],
+    "foreground": 218583,
+    "reference_bounds": [
+      0,
+      9,
+      1200,
+      800
+    ],
+    "mae": 4.2193,
+    "foreground_mae": 17.4202,
+    "mask_iou": 0.86,
+    "identical": false,
+    "kind": "shell"
+  },
+  {
+    "file": "forms-inputs-light.png",
+    "bounds": [
+      0,
+      9,
+      1200,
+      800
+    ],
+    "foreground": 216727,
+    "reference_bounds": [
+      0,
+      9,
+      1200,
+      800
+    ],
+    "mae": 3.946,
+    "foreground_mae": 16.228,
+    "mask_iou": 0.8668,
+    "identical": false,
+    "kind": "shell"
+  },
+  {
+    "file": "navigation-dark.png",
+    "bounds": [
+      0,
+      9,
+      1200,
+      800
+    ],
+    "foreground": 230873,
+    "reference_bounds": [
+      0,
+      9,
+      1200,
+      800
+    ],
+    "mae": 4.8729,
+    "foreground_mae": 18.8057,
+    "mask_iou": 0.8402,
+    "identical": false,
+    "kind": "shell"
+  },
+  {
+    "file": "navigation-light.png",
+    "bounds": [
+      0,
+      9,
+      1200,
+      800
+    ],
+    "foreground": 226493,
+    "reference_bounds": [
+      0,
+      9,
+      1200,
+      800
+    ],
+    "mae": 4.2513,
+    "foreground_mae": 16.6594,
+    "mask_iou": 0.848,
+    "identical": false,
+    "kind": "shell"
+  },
+  {
+    "file": "navigation-extras-dark.png",
+    "bounds": [
+      0,
+      9,
+      1200,
+      800
+    ],
+    "foreground": 506017,
+    "reference_bounds": [
+      0,
+      9,
+      1200,
+      800
+    ],
+    "mae": 2.9996,
+    "foreground_mae": 5.5862,
+    "mask_iou": 0.963,
+    "identical": false,
+    "kind": "shell"
+  },
+  {
+    "file": "navigation-extras-light.png",
+    "bounds": [
+      0,
+      9,
+      1200,
+      800
+    ],
+    "foreground": 505091,
+    "reference_bounds": [
+      0,
+      9,
+      1200,
+      800
+    ],
+    "mae": 2.6514,
+    "foreground_mae": 4.9432,
+    "mask_iou": 0.9666,
+    "identical": false,
+    "kind": "shell"
+  },
+  {
+    "file": "colors-dark.png",
+    "bounds": [
+      0,
+      9,
+      1200,
+      800
+    ],
+    "foreground": 287033,
+    "reference_bounds": [
+      0,
+      9,
+      1200,
+      800
+    ],
+    "mae": 4.8482,
+    "foreground_mae": 15.1294,
+    "mask_iou": 0.8612,
+    "identical": false,
+    "kind": "shell"
+  },
+  {
+    "file": "colors-light.png",
+    "bounds": [
+      0,
+      9,
+      1200,
+      800
+    ],
+    "foreground": 290321,
+    "reference_bounds": [
+      0,
+      9,
+      1200,
+      800
+    ],
+    "mae": 4.436,
+    "foreground_mae": 13.6921,
+    "mask_iou": 0.8647,
+    "identical": false,
+    "kind": "shell"
+  },
+  {
+    "file": "dates-dark.png",
+    "bounds": [
+      0,
+      9,
+      1200,
+      800
+    ],
+    "foreground": 231828,
+    "reference_bounds": [
+      0,
+      9,
+      1200,
+      800
+    ],
+    "mae": 4.8639,
+    "foreground_mae": 18.669,
+    "mask_iou": 0.8286,
+    "identical": false,
+    "kind": "shell"
+  },
+  {
+    "file": "dates-light.png",
+    "bounds": [
+      0,
+      9,
+      1200,
+      800
+    ],
+    "foreground": 228923,
+    "reference_bounds": [
+      0,
+      9,
+      1200,
+      800
+    ],
+    "mae": 4.2445,
+    "foreground_mae": 16.3783,
+    "mask_iou": 0.8436,
+    "identical": false,
+    "kind": "shell"
+  },
+  {
+    "file": "overlays-dark.png",
+    "bounds": [
+      0,
+      9,
+      1200,
+      800
+    ],
+    "foreground": 368259,
+    "reference_bounds": [
+      0,
+      9,
+      1200,
+      800
+    ],
+    "mae": 5.0941,
+    "foreground_mae": 12.3377,
+    "mask_iou": 0.8589,
+    "identical": false,
+    "kind": "shell"
+  },
+  {
+    "file": "overlays-light.png",
+    "bounds": [
+      0,
+      9,
+      1200,
+      800
+    ],
+    "foreground": 368438,
+    "reference_bounds": [
+      0,
+      9,
+      1200,
+      800
+    ],
+    "mae": 4.9649,
+    "foreground_mae": 11.9627,
+    "mask_iou": 0.8638,
+    "identical": false,
+    "kind": "shell"
+  },
+  {
+    "file": "states-dark.png",
+    "bounds": [
+      0,
+      9,
+      1200,
+      800
+    ],
+    "foreground": 262972,
+    "reference_bounds": [
+      0,
+      9,
+      1200,
+      800
+    ],
+    "mae": 5.4392,
+    "foreground_mae": 18.0692,
+    "mask_iou": 0.8106,
+    "identical": false,
+    "kind": "shell"
+  },
+  {
+    "file": "states-light.png",
+    "bounds": [
+      0,
+      9,
+      1200,
+      800
+    ],
+    "foreground": 262057,
+    "reference_bounds": [
+      0,
+      9,
+      1200,
+      800
+    ],
+    "mae": 5.1812,
+    "foreground_mae": 17.1501,
+    "mask_iou": 0.8165,
+    "identical": false,
+    "kind": "shell"
+  },
+  {
+    "file": "rune-kit-interop-dark.png",
+    "bounds": [
+      0,
+      9,
+      1200,
+      800
+    ],
+    "foreground": 398171,
+    "reference_bounds": [
+      0,
+      9,
+      1200,
+      800
+    ],
+    "mae": 3.6465,
+    "foreground_mae": 8.4658,
+    "mask_iou": 0.9259,
+    "identical": false,
+    "kind": "shell"
+  },
+  {
+    "file": "rune-kit-interop-light.png",
+    "bounds": [
+      0,
+      9,
+      1200,
+      800
+    ],
+    "foreground": 398224,
+    "reference_bounds": [
+      0,
+      9,
+      1200,
+      800
+    ],
+    "mae": 3.4654,
+    "foreground_mae": 8.0231,
+    "mask_iou": 0.9277,
+    "identical": false,
+    "kind": "shell"
+  },
+  {
+    "file": "modal-open-dark.png",
+    "bounds": [
+      0,
+      0,
+      1200,
+      800
+    ],
+    "foreground": 959222,
+    "reference_bounds": [
+      0,
+      0,
+      1200,
+      800
+    ],
+    "mae": 2.9118,
+    "foreground_mae": 2.9117,
+    "mask_iou": 0.9987,
+    "identical": false,
+    "kind": "shell"
+  },
+  {
+    "file": "modal-open-light.png",
+    "bounds": [
+      2,
+      0,
+      1200,
+      800
+    ],
+    "foreground": 372217,
+    "reference_bounds": [
+      2,
+      0,
+      1200,
+      800
+    ],
+    "mae": 1.0543,
+    "foreground_mae": 2.3884,
+    "mask_iou": 0.9473,
+    "identical": false,
+    "kind": "shell"
+  },
+  {
+    "file": "alert-dialog-open-dark.png",
+    "bounds": [
+      0,
+      0,
+      1200,
+      800
+    ],
+    "foreground": 959405,
+    "reference_bounds": [
+      0,
+      0,
+      1200,
+      800
+    ],
+    "mae": 2.8667,
+    "foreground_mae": 2.8666,
+    "mask_iou": 0.9989,
+    "identical": false,
+    "kind": "shell"
+  },
+  {
+    "file": "alert-dialog-open-light.png",
+    "bounds": [
+      2,
+      0,
+      1200,
+      800
+    ],
+    "foreground": 356631,
+    "reference_bounds": [
+      2,
+      0,
+      1200,
+      800
+    ],
+    "mae": 0.9202,
+    "foreground_mae": 2.122,
+    "mask_iou": 0.9425,
+    "identical": false,
+    "kind": "shell"
+  },
+  {
+    "file": "drawer-open-dark.png",
+    "bounds": [
+      0,
+      0,
+      1200,
+      800
+    ],
+    "foreground": 959411,
+    "reference_bounds": [
+      0,
+      0,
+      1200,
+      800
+    ],
+    "mae": 2.2709,
+    "foreground_mae": 2.2707,
+    "mask_iou": 0.9989,
+    "identical": false,
+    "kind": "shell"
+  },
+  {
+    "file": "drawer-open-light.png",
+    "bounds": [
+      2,
+      0,
+      1200,
+      800
+    ],
+    "foreground": 524947,
+    "reference_bounds": [
+      2,
+      0,
+      1200,
+      800
+    ],
+    "mae": 0.5184,
+    "foreground_mae": 0.7783,
+    "mask_iou": 0.9647,
+    "identical": false,
+    "kind": "shell"
+  },
+  {
+    "file": "popover-open-dark.png",
+    "bounds": [
+      0,
+      9,
+      1200,
+      800
+    ],
+    "foreground": 360955,
+    "reference_bounds": [
+      0,
+      9,
+      1200,
+      800
+    ],
+    "mae": 5.2098,
+    "foreground_mae": 12.8644,
+    "mask_iou": 0.8566,
+    "identical": false,
+    "kind": "shell"
+  },
+  {
+    "file": "popover-open-light.png",
+    "bounds": [
+      0,
+      9,
+      1200,
+      800
+    ],
+    "foreground": 359976,
+    "reference_bounds": [
+      0,
+      9,
+      1200,
+      800
+    ],
+    "mae": 4.9862,
+    "foreground_mae": 12.2714,
+    "mask_iou": 0.8613,
+    "identical": false,
+    "kind": "shell"
+  },
+  {
+    "file": "tooltip-open-dark.png",
+    "bounds": [
+      0,
+      9,
+      1200,
+      800
+    ],
+    "foreground": 370069,
+    "reference_bounds": [
+      0,
+      9,
+      1200,
+      800
+    ],
+    "mae": 5.3247,
+    "foreground_mae": 12.8348,
+    "mask_iou": 0.8575,
+    "identical": false,
+    "kind": "shell"
+  },
+  {
+    "file": "tooltip-open-light.png",
+    "bounds": [
+      0,
+      9,
+      1200,
+      800
+    ],
+    "foreground": 370426,
+    "reference_bounds": [
+      0,
+      9,
+      1200,
+      800
+    ],
+    "mae": 5.1127,
+    "foreground_mae": 12.2401,
+    "mask_iou": 0.863,
+    "identical": false,
+    "kind": "shell"
+  },
+  {
+    "file": "hover-card-open-dark.png",
+    "bounds": [
+      0,
+      9,
+      1200,
+      800
+    ],
+    "foreground": 366120,
+    "reference_bounds": [
+      0,
+      9,
+      1200,
+      800
+    ],
+    "mae": 5.1825,
+    "foreground_mae": 12.6151,
+    "mask_iou": 0.8588,
+    "identical": false,
+    "kind": "shell"
+  },
+  {
+    "file": "hover-card-open-light.png",
+    "bounds": [
+      0,
+      9,
+      1200,
+      800
+    ],
+    "foreground": 367431,
+    "reference_bounds": [
+      0,
+      9,
+      1200,
+      800
+    ],
+    "mae": 5.0506,
+    "foreground_mae": 12.2165,
+    "mask_iou": 0.8658,
+    "identical": false,
+    "kind": "shell"
+  },
+  {
+    "file": "dropdown-open-dark.png",
+    "bounds": [
+      0,
+      9,
+      1200,
+      800
+    ],
+    "foreground": 361637,
+    "reference_bounds": [
+      0,
+      9,
+      1200,
+      800
+    ],
+    "mae": 4.7682,
+    "foreground_mae": 11.8619,
+    "mask_iou": 0.8725,
+    "identical": false,
+    "kind": "shell"
+  },
+  {
+    "file": "dropdown-open-light.png",
+    "bounds": [
+      0,
+      9,
+      1200,
+      800
+    ],
+    "foreground": 360953,
+    "reference_bounds": [
+      0,
+      9,
+      1200,
+      800
+    ],
+    "mae": 4.5821,
+    "foreground_mae": 11.3796,
+    "mask_iou": 0.8783,
+    "identical": false,
+    "kind": "shell"
+  },
+  {
+    "file": "select-open-dark.png",
+    "bounds": [
+      0,
+      9,
+      1200,
+      800
+    ],
+    "foreground": 365852,
+    "reference_bounds": [
+      0,
+      9,
+      1200,
+      800
+    ],
+    "mae": 4.9038,
+    "foreground_mae": 12.0642,
+    "mask_iou": 0.8724,
+    "identical": false,
+    "kind": "shell"
+  },
+  {
+    "file": "select-open-light.png",
+    "bounds": [
+      0,
+      9,
+      1200,
+      800
+    ],
+    "foreground": 365004,
+    "reference_bounds": [
+      0,
+      9,
+      1200,
+      800
+    ],
+    "mae": 4.7124,
+    "foreground_mae": 11.5752,
+    "mask_iou": 0.8781,
+    "identical": false,
+    "kind": "shell"
+  },
+  {
+    "file": "combobox-open-dark.png",
+    "bounds": [
+      0,
+      9,
+      1200,
+      800
+    ],
+    "foreground": 352419,
+    "reference_bounds": [
+      0,
+      9,
+      1200,
+      800
+    ],
+    "mae": 4.7326,
+    "foreground_mae": 12.062,
+    "mask_iou": 0.8693,
+    "identical": false,
+    "kind": "shell"
+  },
+  {
+    "file": "combobox-open-light.png",
+    "bounds": [
+      0,
+      9,
+      1200,
+      800
+    ],
+    "foreground": 351728,
+    "reference_bounds": [
+      0,
+      9,
+      1200,
+      800
+    ],
+    "mae": 4.5412,
+    "foreground_mae": 11.5545,
+    "mask_iou": 0.8754,
+    "identical": false,
+    "kind": "shell"
+  },
+  {
+    "file": "toast-open-dark.png",
+    "bounds": [
+      0,
+      9,
+      1200,
+      800
+    ],
+    "foreground": 351940,
+    "reference_bounds": [
+      0,
+      9,
+      1200,
+      800
+    ],
+    "mae": 5.403,
+    "foreground_mae": 13.614,
+    "mask_iou": 0.8485,
+    "identical": false,
+    "kind": "shell"
+  },
+  {
+    "file": "toast-open-light.png",
+    "bounds": [
+      0,
+      9,
+      1200,
+      800
+    ],
+    "foreground": 351016,
+    "reference_bounds": [
+      0,
+      9,
+      1200,
+      800
+    ],
+    "mae": 5.1414,
+    "foreground_mae": 12.9231,
+    "mask_iou": 0.8541,
+    "identical": false,
+    "kind": "shell"
+  },
+  {
+    "file": "command-palette-open-dark.png",
+    "bounds": [
+      0,
+      0,
+      1200,
+      800
+    ],
+    "foreground": 959411,
+    "reference_bounds": [
+      0,
+      0,
+      1200,
+      800
+    ],
+    "mae": 2.7036,
+    "foreground_mae": 2.7035,
+    "mask_iou": 0.9989,
+    "identical": false,
+    "kind": "shell"
+  },
+  {
+    "file": "command-palette-open-light.png",
+    "bounds": [
+      2,
+      0,
+      1200,
+      800
+    ],
+    "foreground": 479183,
+    "reference_bounds": [
+      2,
+      0,
+      1200,
+      800
+    ],
+    "mae": 1.163,
+    "foreground_mae": 2.1591,
+    "mask_iou": 0.9736,
+    "identical": false,
+    "kind": "shell"
+  },
+  {
+    "file": "tile-accordion-dark.png",
+    "bounds": [
+      169,
+      87,
+      455,
+      274
+    ],
+    "foreground": 6440,
+    "reference_bounds": [
+      169,
+      87,
+      455,
+      273
+    ],
+    "mae": 2.523,
+    "foreground_mae": 76.9597,
+    "mask_iou": 0.536,
+    "identical": false,
+    "kind": "tile"
+  },
+  {
+    "file": "tile-accordion-light.png",
+    "bounds": [
+      169,
+      88,
+      455,
+      274
+    ],
+    "foreground": 5752,
+    "reference_bounds": [
+      169,
+      87,
+      455,
+      273
+    ],
+    "mae": 1.8249,
+    "foreground_mae": 58.9019,
+    "mask_iou": 0.5187,
+    "identical": false,
+    "kind": "tile"
+  },
+  {
+    "file": "tile-alert-dark.png",
+    "bounds": [
+      32,
+      136,
+      592,
+      225
+    ],
+    "foreground": 49336,
+    "reference_bounds": [
+      32,
+      137,
+      592,
+      224
+    ],
+    "mae": 2.6056,
+    "foreground_mae": 11.8967,
+    "mask_iou": 0.9778,
+    "identical": false,
+    "kind": "tile"
+  },
+  {
+    "file": "tile-alert-light.png",
+    "bounds": [
+      32,
+      137,
+      592,
+      224
+    ],
+    "foreground": 47800,
+    "reference_bounds": [
+      32,
+      137,
+      592,
+      224
+    ],
+    "mae": 2.3022,
+    "foreground_mae": 10.6375,
+    "mask_iou": 0.9818,
+    "identical": false,
+    "kind": "tile"
+  },
+  {
+    "file": "tile-alertdialog-dark.png",
+    "bounds": [
+      88,
+      62,
+      536,
+      272
+    ],
+    "foreground": 85358,
+    "reference_bounds": [
+      88,
+      62,
+      536,
+      272
+    ],
+    "mae": 3.3968,
+    "foreground_mae": 8.9643,
+    "mask_iou": 0.996,
+    "identical": false,
+    "kind": "tile"
+  },
+  {
+    "file": "tile-alertdialog-light.png",
+    "bounds": [
+      88,
+      62,
+      536,
+      272
+    ],
+    "foreground": 84942,
+    "reference_bounds": [
+      88,
+      62,
+      536,
+      272
+    ],
+    "mae": 2.9915,
+    "foreground_mae": 7.8905,
+    "mask_iou": 0.9894,
+    "identical": false,
+    "kind": "tile"
+  },
+  {
+    "file": "tile-autocomplete-dark.png",
+    "bounds": [
+      184,
+      153,
+      440,
+      209
+    ],
+    "foreground": 9824,
+    "reference_bounds": [
+      184,
+      154,
+      440,
+      209
+    ],
+    "mae": 0.5589,
+    "foreground_mae": 12.6927,
+    "mask_iou": 0.9727,
+    "identical": false,
+    "kind": "tile"
+  },
+  {
+    "file": "tile-autocomplete-light.png",
+    "bounds": [
+      184,
+      153,
+      440,
+      208
+    ],
+    "foreground": 9164,
+    "reference_bounds": [
+      184,
+      154,
+      440,
+      208
+    ],
+    "mae": 0.4369,
+    "foreground_mae": 10.5199,
+    "mask_iou": 0.9606,
+    "identical": false,
+    "kind": "tile"
+  },
+  {
+    "file": "tile-avatar-dark.png",
+    "bounds": [
+      292,
+      160,
+      332,
+      201
+    ],
+    "foreground": 1312,
+    "reference_bounds": [
+      292,
+      160,
+      332,
+      201
+    ],
+    "mae": 0.0803,
+    "foreground_mae": 13.7942,
+    "mask_iou": 1.0,
+    "identical": false,
+    "kind": "tile"
+  },
+  {
+    "file": "tile-avatar-light.png",
+    "bounds": [
+      292,
+      161,
+      332,
+      200
+    ],
+    "foreground": 1248,
+    "reference_bounds": [
+      292,
+      161,
+      332,
+      200
+    ],
+    "mae": 0.0677,
+    "foreground_mae": 12.2179,
+    "mask_iou": 1.0,
+    "identical": false,
+    "kind": "tile"
+  },
+  {
+    "file": "tile-badge-dark.png",
+    "bounds": [
+      231,
+      159,
+      391,
+      204
+    ],
+    "foreground": 4300,
+    "reference_bounds": [
+      231,
+      159,
+      391,
+      204
+    ],
+    "mae": 0.3877,
+    "foreground_mae": 20.1091,
+    "mask_iou": 0.9846,
+    "identical": false,
+    "kind": "tile"
+  },
+  {
+    "file": "tile-badge-light.png",
+    "bounds": [
+      231,
+      159,
+      391,
+      203
+    ],
+    "foreground": 4099,
+    "reference_bounds": [
+      231,
+      159,
+      391,
+      203
+    ],
+    "mae": 0.3631,
+    "foreground_mae": 19.6627,
+    "mask_iou": 0.9743,
+    "identical": false,
+    "kind": "tile"
+  },
+  {
+    "file": "tile-breadcrumbs-dark.png",
+    "bounds": [
+      86,
+      160,
+      494,
+      207
+    ],
+    "foreground": 3748,
+    "reference_bounds": [
+      109,
+      160,
+      514,
+      207
+    ],
+    "mae": 2.1406,
+    "foreground_mae": 97.7156,
+    "mask_iou": 0.3922,
+    "identical": false,
+    "kind": "tile"
+  },
+  {
+    "file": "tile-breadcrumbs-light.png",
+    "bounds": [
+      86,
+      160,
+      494,
+      207
+    ],
+    "foreground": 3226,
+    "reference_bounds": [
+      109,
+      161,
+      514,
+      207
+    ],
+    "mae": 1.5349,
+    "foreground_mae": 75.7366,
+    "mask_iou": 0.3668,
+    "identical": false,
+    "kind": "tile"
+  },
+  {
+    "file": "tile-button-dark.png",
+    "bounds": [
+      265,
+      162,
+      359,
+      199
+    ],
+    "foreground": 3154,
+    "reference_bounds": [
+      267,
+      162,
+      357,
+      199
+    ],
+    "mae": 0.165,
+    "foreground_mae": 11.7821,
+    "mask_iou": 0.9607,
+    "identical": false,
+    "kind": "tile"
+  },
+  {
+    "file": "tile-button-light.png",
+    "bounds": [
+      265,
+      162,
+      359,
+      199
+    ],
+    "foreground": 3124,
+    "reference_bounds": [
+      267,
+      162,
+      357,
+      199
+    ],
+    "mae": 0.2084,
+    "foreground_mae": 14.9042,
+    "mask_iou": 0.9451,
+    "identical": false,
+    "kind": "tile"
+  },
+  {
+    "file": "tile-buttongroup-dark.png",
+    "bounds": [
+      209,
+      162,
+      415,
+      199
+    ],
+    "foreground": 7322,
+    "reference_bounds": [
+      215,
+      162,
+      409,
+      199
+    ],
+    "mae": 0.4976,
+    "foreground_mae": 15.3096,
+    "mask_iou": 0.9415,
+    "identical": false,
+    "kind": "tile"
+  },
+  {
+    "file": "tile-buttongroup-light.png",
+    "bounds": [
+      209,
+      162,
+      415,
+      199
+    ],
+    "foreground": 7256,
+    "reference_bounds": [
+      215,
+      162,
+      409,
+      199
+    ],
+    "mae": 0.6786,
+    "foreground_mae": 20.9109,
+    "mask_iou": 0.9323,
+    "identical": false,
+    "kind": "tile"
+  },
+  {
+    "file": "tile-calendar-dark.png",
+    "bounds": [
+      193,
+      56,
+      438,
+      316
+    ],
+    "foreground": 6789,
+    "reference_bounds": [
+      193,
+      57,
+      438,
+      316
+    ],
+    "mae": 3.2523,
+    "foreground_mae": 91.0934,
+    "mask_iou": 0.566,
+    "identical": false,
+    "kind": "tile"
+  },
+  {
+    "file": "tile-calendar-light.png",
+    "bounds": [
+      193,
+      56,
+      438,
+      316
+    ],
+    "foreground": 5915,
+    "reference_bounds": [
+      193,
+      57,
+      438,
+      316
+    ],
+    "mae": 2.3221,
+    "foreground_mae": 69.7164,
+    "mask_iou": 0.5495,
+    "identical": false,
+    "kind": "tile"
+  },
+  {
+    "file": "tile-card-dark.png",
+    "bounds": [
+      112,
+      87,
+      512,
+      274
+    ],
+    "foreground": 74364,
+    "reference_bounds": [
+      112,
+      98,
+      512,
+      263
+    ],
+    "mae": 5.4747,
+    "foreground_mae": 16.5837,
+    "mask_iou": 0.8813,
+    "identical": false,
+    "kind": "tile"
+  },
+  {
+    "file": "tile-card-light.png",
+    "bounds": [
+      112,
+      87,
+      512,
+      274
+    ],
+    "foreground": 73796,
+    "reference_bounds": [
+      112,
+      98,
+      512,
+      263
+    ],
+    "mae": 4.4454,
+    "foreground_mae": 13.4291,
+    "mask_iou": 0.8592,
+    "identical": false,
+    "kind": "tile"
+  },
+  {
+    "file": "tile-checkbox-dark.png",
+    "bounds": [
+      214,
+      155,
+      383,
+      206
+    ],
+    "foreground": 2445,
+    "reference_bounds": [
+      227,
+      155,
+      395,
+      206
+    ],
+    "mae": 1.6483,
+    "foreground_mae": 108.0274,
+    "mask_iou": 0.3218,
+    "identical": false,
+    "kind": "tile"
+  },
+  {
+    "file": "tile-checkbox-light.png",
+    "bounds": [
+      214,
+      155,
+      383,
+      206
+    ],
+    "foreground": 2154,
+    "reference_bounds": [
+      227,
+      155,
+      395,
+      206
+    ],
+    "mae": 1.2963,
+    "foreground_mae": 89.6076,
+    "mask_iou": 0.294,
+    "identical": false,
+    "kind": "tile"
+  },
+  {
+    "file": "tile-checkboxgroup-dark.png",
+    "bounds": [
+      222,
+      116,
+      389,
+      244
+    ],
+    "foreground": 3123,
+    "reference_bounds": [
+      222,
+      118,
+      388,
+      243
+    ],
+    "mae": 0.9115,
+    "foreground_mae": 60.5063,
+    "mask_iou": 0.7274,
+    "identical": false,
+    "kind": "tile"
+  },
+  {
+    "file": "tile-checkboxgroup-light.png",
+    "bounds": [
+      222,
+      117,
+      389,
+      244
+    ],
+    "foreground": 2771,
+    "reference_bounds": [
+      222,
+      118,
+      388,
+      243
+    ],
+    "mae": 0.6173,
+    "foreground_mae": 44.2411,
+    "mask_iou": 0.7204,
+    "identical": false,
+    "kind": "tile"
+  },
+  {
+    "file": "tile-chip-dark.png",
+    "bounds": [
+      288,
+      168,
+      336,
+      193
+    ],
+    "foreground": 1036,
+    "reference_bounds": [
+      288,
+      168,
+      336,
+      193
+    ],
+    "mae": 0.1047,
+    "foreground_mae": 22.4761,
+    "mask_iou": 0.9885,
+    "identical": false,
+    "kind": "tile"
+  },
+  {
+    "file": "tile-chip-light.png",
+    "bounds": [
+      289,
+      169,
+      335,
+      192
+    ],
+    "foreground": 958,
+    "reference_bounds": [
+      289,
+      169,
+      335,
+      192
+    ],
+    "mae": 0.0672,
+    "foreground_mae": 15.6868,
+    "mask_iou": 0.9958,
+    "identical": false,
+    "kind": "tile"
+  },
+  {
+    "file": "tile-closebutton-dark.png",
+    "bounds": [
+      296,
+      164,
+      328,
+      197
+    ],
+    "foreground": 848,
+    "reference_bounds": [
+      296,
+      164,
+      328,
+      197
+    ],
+    "mae": 0.0,
+    "foreground_mae": 0.0,
+    "mask_iou": 1.0,
+    "identical": true,
+    "kind": "tile"
+  },
+  {
+    "file": "tile-closebutton-light.png",
+    "bounds": [
+      296,
+      165,
+      328,
+      196
+    ],
+    "foreground": 796,
+    "reference_bounds": [
+      296,
+      165,
+      328,
+      196
+    ],
+    "mae": 0.0,
+    "foreground_mae": 0.0,
+    "mask_iou": 1.0,
+    "identical": true,
+    "kind": "tile"
+  },
+  {
+    "file": "tile-colorarea-dark.png",
+    "bounds": [
+      200,
+      68,
+      424,
+      293
+    ],
+    "foreground": 48910,
+    "reference_bounds": [
+      200,
+      68,
+      424,
+      292
+    ],
+    "mae": 0.5749,
+    "foreground_mae": 2.6337,
+    "mask_iou": 0.9905,
+    "identical": false,
+    "kind": "tile"
+  },
+  {
+    "file": "tile-colorarea-light.png",
+    "bounds": [
+      200,
+      68,
+      424,
+      293
+    ],
+    "foreground": 50223,
+    "reference_bounds": [
+      200,
+      68,
+      424,
+      292
+    ],
+    "mae": 0.5703,
+    "foreground_mae": 2.5581,
+    "mask_iou": 0.9959,
+    "identical": false,
+    "kind": "tile"
+  },
+  {
+    "file": "tile-colorfield-dark.png",
+    "bounds": [
+      184,
+      153,
+      440,
+      210
+    ],
+    "foreground": 9379,
+    "reference_bounds": [
+      184,
+      154,
+      440,
+      210
+    ],
+    "mae": 0.4504,
+    "foreground_mae": 10.4363,
+    "mask_iou": 0.9607,
+    "identical": false,
+    "kind": "tile"
+  },
+  {
+    "file": "tile-colorfield-light.png",
+    "bounds": [
+      184,
+      153,
+      440,
+      210
+    ],
+    "foreground": 9276,
+    "reference_bounds": [
+      184,
+      154,
+      440,
+      210
+    ],
+    "mae": 0.4137,
+    "foreground_mae": 9.8186,
+    "mask_iou": 0.981,
+    "identical": false,
+    "kind": "tile"
+  },
+  {
+    "file": "tile-colorpicker-dark.png",
+    "bounds": [
+      264,
+      159,
+      350,
+      204
+    ],
+    "foreground": 1277,
+    "reference_bounds": [
+      264,
+      160,
+      358,
+      203
+    ],
+    "mae": 0.5189,
+    "foreground_mae": 80.5523,
+    "mask_iou": 0.6713,
+    "identical": false,
+    "kind": "tile"
+  },
+  {
+    "file": "tile-colorpicker-light.png",
+    "bounds": [
+      264,
+      159,
+      350,
+      204
+    ],
+    "foreground": 1164,
+    "reference_bounds": [
+      264,
+      160,
+      357,
+      203
+    ],
+    "mae": 0.3748,
+    "foreground_mae": 61.1494,
+    "mask_iou": 0.6657,
+    "identical": false,
+    "kind": "tile"
+  },
+  {
+    "file": "tile-colorslider-dark.png",
+    "bounds": [
+      192,
+      159,
+      432,
+      201
+    ],
+    "foreground": 3973,
+    "reference_bounds": [
+      192,
+      160,
+      432,
+      200
+    ],
+    "mae": 0.3228,
+    "foreground_mae": 16.782,
+    "mask_iou": 0.8213,
+    "identical": false,
+    "kind": "tile"
+  },
+  {
+    "file": "tile-colorslider-light.png",
+    "bounds": [
+      192,
+      159,
+      432,
+      201
+    ],
+    "foreground": 3708,
+    "reference_bounds": [
+      192,
+      161,
+      432,
+      201
+    ],
+    "mae": 0.2899,
+    "foreground_mae": 16.6309,
+    "mask_iou": 0.9138,
+    "identical": false,
+    "kind": "tile"
+  },
+  {
+    "file": "tile-colorswatch-dark.png",
+    "bounds": [
+      296,
+      164,
+      328,
+      197
+    ],
+    "foreground": 848,
+    "reference_bounds": [
+      296,
+      164,
+      328,
+      197
+    ],
+    "mae": 0.0,
+    "foreground_mae": 0.0,
+    "mask_iou": 1.0,
+    "identical": true,
+    "kind": "tile"
+  },
+  {
+    "file": "tile-colorswatch-light.png",
+    "bounds": [
+      296,
+      164,
+      328,
+      197
+    ],
+    "foreground": 848,
+    "reference_bounds": [
+      296,
+      164,
+      328,
+      197
+    ],
+    "mae": 0.0,
+    "foreground_mae": 0.0,
+    "mask_iou": 1.0,
+    "identical": true,
+    "kind": "tile"
+  },
+  {
+    "file": "tile-colorswatchpicker-dark.png",
+    "bounds": [
+      184,
+      123,
+      437,
+      234
+    ],
+    "foreground": 6957,
+    "reference_bounds": [
+      184,
+      124,
+      437,
+      235
+    ],
+    "mae": 0.8295,
+    "foreground_mae": 25.4022,
+    "mask_iou": 0.8668,
+    "identical": false,
+    "kind": "tile"
+  },
+  {
+    "file": "tile-colorswatchpicker-light.png",
+    "bounds": [
+      184,
+      123,
+      437,
+      234
+    ],
+    "foreground": 6751,
+    "reference_bounds": [
+      184,
+      124,
+      437,
+      235
+    ],
+    "mae": 0.6293,
+    "foreground_mae": 19.6293,
+    "mask_iou": 0.8739,
+    "identical": false,
+    "kind": "tile"
+  },
+  {
+    "file": "tile-combobox-dark.png",
+    "bounds": [
+      184,
+      153,
+      440,
+      209
+    ],
+    "foreground": 9824,
+    "reference_bounds": [
+      184,
+      154,
+      440,
+      209
+    ],
+    "mae": 0.5644,
+    "foreground_mae": 12.8179,
+    "mask_iou": 0.9727,
+    "identical": false,
+    "kind": "tile"
+  },
+  {
+    "file": "tile-combobox-light.png",
+    "bounds": [
+      184,
+      153,
+      440,
+      208
+    ],
+    "foreground": 9195,
+    "reference_bounds": [
+      184,
+      154,
+      440,
+      208
+    ],
+    "mae": 0.4386,
+    "foreground_mae": 10.5458,
+    "mask_iou": 0.9625,
+    "identical": false,
+    "kind": "tile"
+  },
+  {
+    "file": "tile-datefield-dark.png",
+    "bounds": [
+      184,
+      115,
+      440,
+      246
+    ],
+    "foreground": 12461,
+    "reference_bounds": [
+      184,
+      116,
+      440,
+      244
+    ],
+    "mae": 2.5477,
+    "foreground_mae": 42.9637,
+    "mask_iou": 0.7982,
+    "identical": false,
+    "kind": "tile"
+  },
+  {
+    "file": "tile-datefield-light.png",
+    "bounds": [
+      184,
+      115,
+      440,
+      246
+    ],
+    "foreground": 11360,
+    "reference_bounds": [
+      184,
+      116,
+      440,
+      244
+    ],
+    "mae": 1.7706,
+    "foreground_mae": 31.0961,
+    "mask_iou": 0.7855,
+    "identical": false,
+    "kind": "tile"
+  },
+  {
+    "file": "tile-datepicker-dark.png",
+    "bounds": [
+      184,
+      154,
+      440,
+      211
+    ],
+    "foreground": 9812,
+    "reference_bounds": [
+      184,
+      154,
+      440,
+      211
+    ],
+    "mae": 0.462,
+    "foreground_mae": 10.6066,
+    "mask_iou": 0.9893,
+    "identical": false,
+    "kind": "tile"
+  },
+  {
+    "file": "tile-datepicker-light.png",
+    "bounds": [
+      184,
+      154,
+      440,
+      210
+    ],
+    "foreground": 9191,
+    "reference_bounds": [
+      184,
+      154,
+      440,
+      210
+    ],
+    "mae": 0.327,
+    "foreground_mae": 7.9627,
+    "mask_iou": 0.9859,
+    "identical": false,
+    "kind": "tile"
+  },
+  {
+    "file": "tile-daterangepicker-dark.png",
+    "bounds": [
+      152,
+      153,
+      472,
+      211
+    ],
+    "foreground": 12217,
+    "reference_bounds": [
+      152,
+      154,
+      472,
+      211
+    ],
+    "mae": 0.7976,
+    "foreground_mae": 14.7069,
+    "mask_iou": 0.9922,
+    "identical": false,
+    "kind": "tile"
+  },
+  {
+    "file": "tile-daterangepicker-light.png",
+    "bounds": [
+      152,
+      154,
+      472,
+      210
+    ],
+    "foreground": 11429,
+    "reference_bounds": [
+      152,
+      154,
+      472,
+      210
+    ],
+    "mae": 0.6539,
+    "foreground_mae": 12.7745,
+    "mask_iou": 0.9818,
+    "identical": false,
+    "kind": "tile"
+  },
+  {
+    "file": "tile-disclosure-dark.png",
+    "bounds": [
+      225,
+      174,
+      396,
+      190
+    ],
+    "foreground": 915,
+    "reference_bounds": [
+      225,
+      174,
+      396,
+      188
+    ],
+    "mae": 0.3891,
+    "foreground_mae": 89.1675,
+    "mask_iou": 0.6806,
+    "identical": false,
+    "kind": "tile"
+  },
+  {
+    "file": "tile-disclosure-light.png",
+    "bounds": [
+      225,
+      175,
+      396,
+      189
+    ],
+    "foreground": 779,
+    "reference_bounds": [
+      225,
+      174,
+      396,
+      188
+    ],
+    "mae": 0.2869,
+    "foreground_mae": 71.1286,
+    "mask_iou": 0.6648,
+    "identical": false,
+    "kind": "tile"
+  },
+  {
+    "file": "tile-drawer-dark.png",
+    "bounds": [
+      244,
+      0,
+      624,
+      361
+    ],
+    "foreground": 137004,
+    "reference_bounds": [
+      244,
+      0,
+      624,
+      361
+    ],
+    "mae": 0.8771,
+    "foreground_mae": 1.4422,
+    "mask_iou": 1.0,
+    "identical": false,
+    "kind": "tile"
+  },
+  {
+    "file": "tile-drawer-light.png",
+    "bounds": [
+      244,
+      0,
+      624,
+      361
+    ],
+    "foreground": 136955,
+    "reference_bounds": [
+      244,
+      0,
+      624,
+      361
+    ],
+    "mae": 0.8496,
+    "foreground_mae": 1.397,
+    "mask_iou": 0.9994,
+    "identical": false,
+    "kind": "tile"
+  },
+  {
+    "file": "tile-dropdown-dark.png",
+    "bounds": [
+      251,
+      172,
+      373,
+      237
+    ],
+    "foreground": 4908,
+    "reference_bounds": [
+      251,
+      172,
+      373,
+      237
+    ],
+    "mae": 0.4207,
+    "foreground_mae": 18.6556,
+    "mask_iou": 0.9161,
+    "identical": false,
+    "kind": "tile"
+  },
+  {
+    "file": "tile-dropdown-light.png",
+    "bounds": [
+      251,
+      172,
+      373,
+      237
+    ],
+    "foreground": 4790,
+    "reference_bounds": [
+      251,
+      172,
+      373,
+      237
+    ],
+    "mae": 0.3096,
+    "foreground_mae": 13.9975,
+    "mask_iou": 0.9152,
+    "identical": false,
+    "kind": "tile"
+  },
+  {
+    "file": "tile-fieldset-dark.png",
+    "bounds": [
+      184,
+      66,
+      440,
+      300
+    ],
+    "foreground": 25310,
+    "reference_bounds": [
+      184,
+      69,
+      440,
+      299
+    ],
+    "mae": 2.0456,
+    "foreground_mae": 17.792,
+    "mask_iou": 0.9299,
+    "identical": false,
+    "kind": "tile"
+  },
+  {
+    "file": "tile-fieldset-light.png",
+    "bounds": [
+      184,
+      67,
+      440,
+      300
+    ],
+    "foreground": 24055,
+    "reference_bounds": [
+      184,
+      69,
+      440,
+      299
+    ],
+    "mae": 1.6576,
+    "foreground_mae": 14.8254,
+    "mask_iou": 0.9117,
+    "identical": false,
+    "kind": "tile"
+  },
+  {
+    "file": "tile-form-dark.png",
+    "bounds": [
+      197,
+      65,
+      427,
+      293
+    ],
+    "foreground": 21489,
+    "reference_bounds": [
+      197,
+      67,
+      427,
+      292
+    ],
+    "mae": 1.4458,
+    "foreground_mae": 14.7212,
+    "mask_iou": 0.93,
+    "identical": false,
+    "kind": "tile"
+  },
+  {
+    "file": "tile-form-light.png",
+    "bounds": [
+      197,
+      65,
+      427,
+      293
+    ],
+    "foreground": 20823,
+    "reference_bounds": [
+      197,
+      67,
+      427,
+      292
+    ],
+    "mae": 1.2006,
+    "foreground_mae": 12.5097,
+    "mask_iou": 0.9317,
+    "identical": false,
+    "kind": "tile"
+  },
+  {
+    "file": "tile-input-dark.png",
+    "bounds": [
+      184,
+      153,
+      440,
+      210
+    ],
+    "foreground": 9374,
+    "reference_bounds": [
+      184,
+      155,
+      440,
+      210
+    ],
+    "mae": 0.4539,
+    "foreground_mae": 10.4783,
+    "mask_iou": 0.9557,
+    "identical": false,
+    "kind": "tile"
+  },
+  {
+    "file": "tile-input-light.png",
+    "bounds": [
+      184,
+      153,
+      440,
+      210
+    ],
+    "foreground": 9255,
+    "reference_bounds": [
+      184,
+      155,
+      440,
+      210
+    ],
+    "mae": 0.3513,
+    "foreground_mae": 8.2806,
+    "mask_iou": 0.9692,
+    "identical": false,
+    "kind": "tile"
+  },
+  {
+    "file": "tile-inputgroup-dark.png",
+    "bounds": [
+      184,
+      152,
+      440,
+      210
+    ],
+    "foreground": 9553,
+    "reference_bounds": [
+      184,
+      154,
+      440,
+      210
+    ],
+    "mae": 0.6975,
+    "foreground_mae": 15.8928,
+    "mask_iou": 0.9565,
+    "identical": false,
+    "kind": "tile"
+  },
+  {
+    "file": "tile-inputgroup-light.png",
+    "bounds": [
+      184,
+      153,
+      440,
+      210
+    ],
+    "foreground": 9393,
+    "reference_bounds": [
+      184,
+      154,
+      440,
+      210
+    ],
+    "mae": 0.5952,
+    "foreground_mae": 13.9332,
+    "mask_iou": 0.9669,
+    "identical": false,
+    "kind": "tile"
+  },
+  {
+    "file": "tile-inputotp-dark.png",
+    "bounds": [
+      164,
+      116,
+      410,
+      244
+    ],
+    "foreground": 11887,
+    "reference_bounds": [
+      164,
+      118,
+      410,
+      243
+    ],
+    "mae": 1.4649,
+    "foreground_mae": 26.2083,
+    "mask_iou": 0.8379,
+    "identical": false,
+    "kind": "tile"
+  },
+  {
+    "file": "tile-inputotp-light.png",
+    "bounds": [
+      164,
+      117,
+      410,
+      244
+    ],
+    "foreground": 11202,
+    "reference_bounds": [
+      164,
+      118,
+      410,
+      243
+    ],
+    "mae": 1.1167,
+    "foreground_mae": 20.8656,
+    "mask_iou": 0.8394,
+    "identical": false,
+    "kind": "tile"
+  },
+  {
+    "file": "tile-kbd-dark.png",
+    "bounds": [
+      147,
+      168,
+      463,
+      193
+    ],
+    "foreground": 3015,
+    "reference_bounds": [
+      155,
+      168,
+      469,
+      193
+    ],
+    "mae": 1.4463,
+    "foreground_mae": 84.2923,
+    "mask_iou": 0.5032,
+    "identical": false,
+    "kind": "tile"
+  },
+  {
+    "file": "tile-kbd-light.png",
+    "bounds": [
+      147,
+      169,
+      463,
+      192
+    ],
+    "foreground": 2606,
+    "reference_bounds": [
+      155,
+      169,
+      469,
+      192
+    ],
+    "mae": 0.952,
+    "foreground_mae": 59.9966,
+    "mask_iou": 0.4624,
+    "identical": false,
+    "kind": "tile"
+  },
+  {
+    "file": "tile-label-messages-dark.png",
+    "bounds": [
+      207,
+      142,
+      398,
+      219
+    ],
+    "foreground": 2259,
+    "reference_bounds": [
+      207,
+      153,
+      395,
+      209
+    ],
+    "mae": 1.2492,
+    "foreground_mae": 81.9189,
+    "mask_iou": 0.1924,
+    "identical": false,
+    "kind": "tile"
+  },
+  {
+    "file": "tile-label-messages-light.png",
+    "bounds": [
+      207,
+      143,
+      398,
+      219
+    ],
+    "foreground": 2011,
+    "reference_bounds": [
+      207,
+      153,
+      395,
+      209
+    ],
+    "mae": 0.9592,
+    "foreground_mae": 68.6026,
+    "mask_iou": 0.1891,
+    "identical": false,
+    "kind": "tile"
+  },
+  {
+    "file": "tile-link-dark.png",
+    "bounds": [
+      214,
+      174,
+      390,
+      187
+    ],
+    "foreground": 1180,
+    "reference_bounds": [
+      225,
+      174,
+      399,
+      186
+    ],
+    "mae": 0.9527,
+    "foreground_mae": 138.6309,
+    "mask_iou": 0.365,
+    "identical": false,
+    "kind": "tile"
+  },
+  {
+    "file": "tile-link-light.png",
+    "bounds": [
+      215,
+      175,
+      390,
+      187
+    ],
+    "foreground": 984,
+    "reference_bounds": [
+      225,
+      174,
+      399,
+      186
+    ],
+    "mae": 0.6889,
+    "foreground_mae": 107.1246,
+    "mask_iou": 0.3186,
+    "identical": false,
+    "kind": "tile"
+  },
+  {
+    "file": "tile-listbox-dark.png",
+    "bounds": [
+      200,
+      114,
+      424,
+      247
+    ],
+    "foreground": 29572,
+    "reference_bounds": [
+      200,
+      114,
+      424,
+      247
+    ],
+    "mae": 0.3276,
+    "foreground_mae": 2.4955,
+    "mask_iou": 1.0,
+    "identical": false,
+    "kind": "tile"
+  },
+  {
+    "file": "tile-listbox-light.png",
+    "bounds": [
+      200,
+      115,
+      424,
+      246
+    ],
+    "foreground": 29078,
+    "reference_bounds": [
+      200,
+      115,
+      424,
+      246
+    ],
+    "mae": 0.2703,
+    "foreground_mae": 2.0902,
+    "mask_iou": 0.9976,
+    "identical": false,
+    "kind": "tile"
+  },
+  {
+    "file": "tile-meter-dark.png",
+    "bounds": [
+      184,
+      165,
+      440,
+      198
+    ],
+    "foreground": 3034,
+    "reference_bounds": [
+      184,
+      167,
+      440,
+      197
+    ],
+    "mae": 0.4622,
+    "foreground_mae": 30.1154,
+    "mask_iou": 0.7214,
+    "identical": false,
+    "kind": "tile"
+  },
+  {
+    "file": "tile-meter-light.png",
+    "bounds": [
+      184,
+      166,
+      440,
+      197
+    ],
+    "foreground": 2668,
+    "reference_bounds": [
+      184,
+      167,
+      440,
+      197
+    ],
+    "mae": 0.4106,
+    "foreground_mae": 31.6231,
+    "mask_iou": 0.8392,
+    "identical": false,
+    "kind": "tile"
+  },
+  {
+    "file": "tile-modal-dark.png",
+    "bounds": [
+      88,
+      40,
+      536,
+      285
+    ],
+    "foreground": 97096,
+    "reference_bounds": [
+      88,
+      40,
+      536,
+      285
+    ],
+    "mae": 2.7211,
+    "foreground_mae": 6.303,
+    "mask_iou": 0.9979,
+    "identical": false,
+    "kind": "tile"
+  },
+  {
+    "file": "tile-modal-light.png",
+    "bounds": [
+      88,
+      40,
+      536,
+      285
+    ],
+    "foreground": 96748,
+    "reference_bounds": [
+      88,
+      40,
+      536,
+      285
+    ],
+    "mae": 2.3544,
+    "foreground_mae": 5.4333,
+    "mask_iou": 0.9931,
+    "identical": false,
+    "kind": "tile"
+  },
+  {
+    "file": "tile-numberfield-dark.png",
+    "bounds": [
+      184,
+      152,
+      440,
+      210
+    ],
+    "foreground": 9421,
+    "reference_bounds": [
+      184,
+      154,
+      440,
+      210
+    ],
+    "mae": 0.3886,
+    "foreground_mae": 8.941,
+    "mask_iou": 0.959,
+    "identical": false,
+    "kind": "tile"
+  },
+  {
+    "file": "tile-numberfield-light.png",
+    "bounds": [
+      184,
+      153,
+      440,
+      210
+    ],
+    "foreground": 9326,
+    "reference_bounds": [
+      184,
+      154,
+      440,
+      210
+    ],
+    "mae": 0.337,
+    "foreground_mae": 7.9254,
+    "mask_iou": 0.981,
+    "identical": false,
+    "kind": "tile"
+  },
+  {
+    "file": "tile-pagination-dark.png",
+    "bounds": [
+      232,
+      164,
+      392,
+      197
+    ],
+    "foreground": 1102,
+    "reference_bounds": [
+      230,
+      164,
+      394,
+      197
+    ],
+    "mae": 0.2669,
+    "foreground_mae": 48.0893,
+    "mask_iou": 0.72,
+    "identical": false,
+    "kind": "tile"
+  },
+  {
+    "file": "tile-pagination-light.png",
+    "bounds": [
+      232,
+      165,
+      392,
+      196
+    ],
+    "foreground": 1014,
+    "reference_bounds": [
+      230,
+      165,
+      394,
+      196
+    ],
+    "mae": 0.1833,
+    "foreground_mae": 35.0051,
+    "mask_iou": 0.7087,
+    "identical": false,
+    "kind": "tile"
+  },
+  {
+    "file": "tile-popover-dark.png",
+    "bounds": [
+      177,
+      162,
+      447,
+      299
+    ],
+    "foreground": 29706,
+    "reference_bounds": [
+      177,
+      162,
+      447,
+      297
+    ],
+    "mae": 1.6783,
+    "foreground_mae": 12.6758,
+    "mask_iou": 0.9783,
+    "identical": false,
+    "kind": "tile"
+  },
+  {
+    "file": "tile-popover-light.png",
+    "bounds": [
+      177,
+      163,
+      447,
+      308
+    ],
+    "foreground": 30956,
+    "reference_bounds": [
+      177,
+      163,
+      447,
+      306
+    ],
+    "mae": 1.2114,
+    "foreground_mae": 8.5819,
+    "mask_iou": 0.9622,
+    "identical": false,
+    "kind": "tile"
+  },
+  {
+    "file": "tile-progressbar-dark.png",
+    "bounds": [
+      184,
+      165,
+      440,
+      198
+    ],
+    "foreground": 3031,
+    "reference_bounds": [
+      184,
+      167,
+      440,
+      197
+    ],
+    "mae": 0.417,
+    "foreground_mae": 27.3359,
+    "mask_iou": 0.7276,
+    "identical": false,
+    "kind": "tile"
+  },
+  {
+    "file": "tile-progressbar-light.png",
+    "bounds": [
+      184,
+      166,
+      440,
+      197
+    ],
+    "foreground": 2660,
+    "reference_bounds": [
+      184,
+      167,
+      440,
+      197
+    ],
+    "mae": 0.3515,
+    "foreground_mae": 27.456,
+    "mask_iou": 0.8626,
+    "identical": false,
+    "kind": "tile"
+  },
+  {
+    "file": "tile-progresscircle-dark.png",
+    "bounds": [
+      298,
+      166,
+      326,
+      195
+    ],
+    "foreground": 284,
+    "reference_bounds": [
+      298,
+      166,
+      326,
+      195
+    ],
+    "mae": 0.0,
+    "foreground_mae": 0.0,
+    "mask_iou": 1.0,
+    "identical": true,
+    "kind": "tile"
+  },
+  {
+    "file": "tile-progresscircle-light.png",
+    "bounds": [
+      298,
+      166,
+      326,
+      195
+    ],
+    "foreground": 265,
+    "reference_bounds": [
+      298,
+      166,
+      326,
+      195
+    ],
+    "mae": 0.0,
+    "foreground_mae": 0.0,
+    "mask_iou": 1.0,
+    "identical": true,
+    "kind": "tile"
+  },
+  {
+    "file": "tile-radiogroup-dark.png",
+    "bounds": [
+      197,
+      95,
+      420,
+      265
+    ],
+    "foreground": 5759,
+    "reference_bounds": [
+      197,
+      98,
+      419,
+      263
+    ],
+    "mae": 1.9744,
+    "foreground_mae": 67.7692,
+    "mask_iou": 0.6161,
+    "identical": false,
+    "kind": "tile"
+  },
+  {
+    "file": "tile-radiogroup-light.png",
+    "bounds": [
+      197,
+      96,
+      420,
+      265
+    ],
+    "foreground": 5031,
+    "reference_bounds": [
+      197,
+      98,
+      419,
+      263
+    ],
+    "mae": 1.3585,
+    "foreground_mae": 50.2176,
+    "mask_iou": 0.5882,
+    "identical": false,
+    "kind": "tile"
+  },
+  {
+    "file": "tile-rangecalendar-dark.png",
+    "bounds": [
+      186,
+      56,
+      438,
+      316
+    ],
+    "foreground": 15269,
+    "reference_bounds": [
+      186,
+      57,
+      438,
+      316
+    ],
+    "mae": 3.3505,
+    "foreground_mae": 45.595,
+    "mask_iou": 0.7944,
+    "identical": false,
+    "kind": "tile"
+  },
+  {
+    "file": "tile-rangecalendar-light.png",
+    "bounds": [
+      186,
+      56,
+      438,
+      316
+    ],
+    "foreground": 14437,
+    "reference_bounds": [
+      186,
+      57,
+      438,
+      316
+    ],
+    "mae": 2.4276,
+    "foreground_mae": 34.0255,
+    "mask_iou": 0.792,
+    "identical": false,
+    "kind": "tile"
+  },
+  {
+    "file": "tile-scrollshadow-dark.png",
+    "bounds": [
+      243,
+      104,
+      360,
+      270
+    ],
+    "foreground": 3174,
+    "reference_bounds": [
+      243,
+      104,
+      357,
+      270
+    ],
+    "mae": 2.0711,
+    "foreground_mae": 116.0598,
+    "mask_iou": 0.4193,
+    "identical": false,
+    "kind": "tile"
+  },
+  {
+    "file": "tile-scrollshadow-light.png",
+    "bounds": [
+      243,
+      105,
+      360,
+      269
+    ],
+    "foreground": 2489,
+    "reference_bounds": [
+      243,
+      104,
+      357,
+      269
+    ],
+    "mae": 1.267,
+    "foreground_mae": 80.3942,
+    "mask_iou": 0.3714,
+    "identical": false,
+    "kind": "tile"
+  },
+  {
+    "file": "tile-searchfield-dark.png",
+    "bounds": [
+      184,
+      153,
+      440,
+      210
+    ],
+    "foreground": 9723,
+    "reference_bounds": [
+      184,
+      154,
+      440,
+      210
+    ],
+    "mae": 0.6384,
+    "foreground_mae": 14.2264,
+    "mask_iou": 0.9439,
+    "identical": false,
+    "kind": "tile"
+  },
+  {
+    "file": "tile-searchfield-light.png",
+    "bounds": [
+      184,
+      153,
+      440,
+      210
+    ],
+    "foreground": 9503,
+    "reference_bounds": [
+      184,
+      154,
+      440,
+      210
+    ],
+    "mae": 0.4662,
+    "foreground_mae": 10.6718,
+    "mask_iou": 0.9573,
+    "identical": false,
+    "kind": "tile"
+  },
+  {
+    "file": "tile-select-dark.png",
+    "bounds": [
+      184,
+      153,
+      440,
+      209
+    ],
+    "foreground": 9824,
+    "reference_bounds": [
+      184,
+      154,
+      440,
+      209
+    ],
+    "mae": 0.6115,
+    "foreground_mae": 13.8883,
+    "mask_iou": 0.9727,
+    "identical": false,
+    "kind": "tile"
+  },
+  {
+    "file": "tile-select-light.png",
+    "bounds": [
+      184,
+      153,
+      440,
+      208
+    ],
+    "foreground": 9198,
+    "reference_bounds": [
+      184,
+      154,
+      440,
+      208
+    ],
+    "mae": 0.4774,
+    "foreground_mae": 11.4731,
+    "mask_iou": 0.9628,
+    "identical": false,
+    "kind": "tile"
+  },
+  {
+    "file": "tile-separator-dark.png",
+    "bounds": [
+      290,
+      153,
+      334,
+      208
+    ],
+    "foreground": 630,
+    "reference_bounds": [
+      290,
+      154,
+      334,
+      208
+    ],
+    "mae": 0.3414,
+    "foreground_mae": 106.3541,
+    "mask_iou": 0.5671,
+    "identical": false,
+    "kind": "tile"
+  },
+  {
+    "file": "tile-separator-light.png",
+    "bounds": [
+      290,
+      153,
+      334,
+      208
+    ],
+    "foreground": 499,
+    "reference_bounds": [
+      290,
+      154,
+      334,
+      208
+    ],
+    "mae": 0.241,
+    "foreground_mae": 83.8156,
+    "mask_iou": 0.541,
+    "identical": false,
+    "kind": "tile"
+  },
+  {
+    "file": "tile-skeleton-dark.png",
+    "bounds": [
+      187,
+      76,
+      405,
+      285
+    ],
+    "foreground": 33069,
+    "reference_bounds": [
+      187,
+      76,
+      405,
+      285
+    ],
+    "mae": 1.1531,
+    "foreground_mae": 7.8546,
+    "mask_iou": 1.0,
+    "identical": false,
+    "kind": "tile"
+  },
+  {
+    "file": "tile-skeleton-light.png",
+    "bounds": [
+      187,
+      77,
+      405,
+      284
+    ],
+    "foreground": 31871,
+    "reference_bounds": [
+      187,
+      77,
+      405,
+      284
+    ],
+    "mae": 0.5206,
+    "foreground_mae": 3.6651,
+    "mask_iou": 0.9994,
+    "identical": false,
+    "kind": "tile"
+  },
+  {
+    "file": "tile-slider-dark.png",
+    "bounds": [
+      152,
+      159,
+      472,
+      201
+    ],
+    "foreground": 5842,
+    "reference_bounds": [
+      152,
+      160,
+      472,
+      200
+    ],
+    "mae": 0.4039,
+    "foreground_mae": 14.4755,
+    "mask_iou": 0.8482,
+    "identical": false,
+    "kind": "tile"
+  },
+  {
+    "file": "tile-slider-light.png",
+    "bounds": [
+      152,
+      159,
+      472,
+      202
+    ],
+    "foreground": 5556,
+    "reference_bounds": [
+      152,
+      160,
+      472,
+      201
+    ],
+    "mae": 0.3188,
+    "foreground_mae": 11.7529,
+    "mask_iou": 0.8739,
+    "identical": false,
+    "kind": "tile"
+  },
+  {
+    "file": "tile-spinner-dark.png",
+    "bounds": [
+      300,
+      169,
+      324,
+      192
+    ],
+    "foreground": 198,
+    "reference_bounds": [
+      300,
+      169,
+      324,
+      192
+    ],
+    "mae": 0.0153,
+    "foreground_mae": 17.4209,
+    "mask_iou": 1.0,
+    "identical": false,
+    "kind": "tile"
+  },
+  {
+    "file": "tile-spinner-light.png",
+    "bounds": [
+      300,
+      169,
+      324,
+      192
+    ],
+    "foreground": 186,
+    "reference_bounds": [
+      300,
+      169,
+      324,
+      192
+    ],
+    "mae": 0.0317,
+    "foreground_mae": 36.7526,
+    "mask_iou": 0.9278,
+    "identical": false,
+    "kind": "tile"
+  },
+  {
+    "file": "tile-surface-dark.png",
+    "bounds": [
+      163,
+      148,
+      461,
+      213
+    ],
+    "foreground": 19150,
+    "reference_bounds": [
+      179,
+      148,
+      445,
+      213
+    ],
+    "mae": 1.2192,
+    "foreground_mae": 14.2571,
+    "mask_iou": 0.8897,
+    "identical": false,
+    "kind": "tile"
+  },
+  {
+    "file": "tile-surface-light.png",
+    "bounds": [
+      164,
+      148,
+      460,
+      213
+    ],
+    "foreground": 18886,
+    "reference_bounds": [
+      180,
+      148,
+      444,
+      213
+    ],
+    "mae": 0.8975,
+    "foreground_mae": 10.5681,
+    "mask_iou": 0.8762,
+    "identical": false,
+    "kind": "tile"
+  },
+  {
+    "file": "tile-switch-dark.png",
+    "bounds": [
+      203,
+      152,
+      384,
+      209
+    ],
+    "foreground": 3347,
+    "reference_bounds": [
+      221,
+      152,
+      401,
+      209
+    ],
+    "mae": 2.5805,
+    "foreground_mae": 125.7691,
+    "mask_iou": 0.3749,
+    "identical": false,
+    "kind": "tile"
+  },
+  {
+    "file": "tile-switch-light.png",
+    "bounds": [
+      203,
+      152,
+      383,
+      209
+    ],
+    "foreground": 2942,
+    "reference_bounds": [
+      221,
+      152,
+      401,
+      209
+    ],
+    "mae": 1.715,
+    "foreground_mae": 88.3934,
+    "mask_iou": 0.3376,
+    "identical": false,
+    "kind": "tile"
+  },
+  {
+    "file": "tile-table-dark.png",
+    "bounds": [
+      149,
+      93,
+      475,
+      268
+    ],
+    "foreground": 56830,
+    "reference_bounds": [
+      149,
+      93,
+      475,
+      268
+    ],
+    "mae": 1.8722,
+    "foreground_mae": 7.4209,
+    "mask_iou": 1.0,
+    "identical": false,
+    "kind": "tile"
+  },
+  {
+    "file": "tile-table-light.png",
+    "bounds": [
+      149,
+      94,
+      475,
+      267
+    ],
+    "foreground": 55366,
+    "reference_bounds": [
+      149,
+      94,
+      475,
+      267
+    ],
+    "mae": 1.5039,
+    "foreground_mae": 6.0959,
+    "mask_iou": 0.9939,
+    "identical": false,
+    "kind": "tile"
+  },
+  {
+    "file": "tile-tabs-dark.png",
+    "bounds": [
+      192,
+      142,
+      432,
+      217
+    ],
+    "foreground": 11087,
+    "reference_bounds": [
+      192,
+      143,
+      432,
+      218
+    ],
+    "mae": 0.744,
+    "foreground_mae": 14.4474,
+    "mask_iou": 0.8995,
+    "identical": false,
+    "kind": "tile"
+  },
+  {
+    "file": "tile-tabs-light.png",
+    "bounds": [
+      193,
+      143,
+      431,
+      217
+    ],
+    "foreground": 10645,
+    "reference_bounds": [
+      193,
+      143,
+      431,
+      218
+    ],
+    "mae": 0.5961,
+    "foreground_mae": 12.0622,
+    "mask_iou": 0.9201,
+    "identical": false,
+    "kind": "tile"
+  },
+  {
+    "file": "tile-taggroup-dark.png",
+    "bounds": [
+      143,
+      154,
+      481,
+      209
+    ],
+    "foreground": 9986,
+    "reference_bounds": [
+      142,
+      156,
+      482,
+      208
+    ],
+    "mae": 0.7899,
+    "foreground_mae": 17.0425,
+    "mask_iou": 0.9138,
+    "identical": false,
+    "kind": "tile"
+  },
+  {
+    "file": "tile-taggroup-light.png",
+    "bounds": [
+      143,
+      155,
+      480,
+      208
+    ],
+    "foreground": 9560,
+    "reference_bounds": [
+      143,
+      156,
+      481,
+      208
+    ],
+    "mae": 0.6095,
+    "foreground_mae": 13.8436,
+    "mask_iou": 0.9499,
+    "identical": false,
+    "kind": "tile"
+  },
+  {
+    "file": "tile-textarea-dark.png",
+    "bounds": [
+      120,
+      108,
+      504,
+      253
+    ],
+    "foreground": 55556,
+    "reference_bounds": [
+      120,
+      108,
+      504,
+      253
+    ],
+    "mae": 0.5118,
+    "foreground_mae": 2.075,
+    "mask_iou": 1.0,
+    "identical": false,
+    "kind": "tile"
+  },
+  {
+    "file": "tile-textarea-light.png",
+    "bounds": [
+      120,
+      109,
+      504,
+      252
+    ],
+    "foreground": 54707,
+    "reference_bounds": [
+      120,
+      109,
+      504,
+      252
+    ],
+    "mae": 0.5229,
+    "foreground_mae": 2.1488,
+    "mask_iou": 0.9968,
+    "identical": false,
+    "kind": "tile"
+  },
+  {
+    "file": "tile-textfield-dark.png",
+    "bounds": [
+      184,
+      143,
+      440,
+      220
+    ],
+    "foreground": 10522,
+    "reference_bounds": [
+      184,
+      144,
+      440,
+      220
+    ],
+    "mae": 0.5111,
+    "foreground_mae": 10.8176,
+    "mask_iou": 0.9565,
+    "identical": false,
+    "kind": "tile"
+  },
+  {
+    "file": "tile-textfield-light.png",
+    "bounds": [
+      184,
+      143,
+      440,
+      220
+    ],
+    "foreground": 10113,
+    "reference_bounds": [
+      184,
+      144,
+      440,
+      220
+    ],
+    "mae": 0.336,
+    "foreground_mae": 7.3212,
+    "mask_iou": 0.9306,
+    "identical": false,
+    "kind": "tile"
+  },
+  {
+    "file": "tile-timefield-dark.png",
+    "bounds": [
+      184,
+      152,
+      440,
+      210
+    ],
+    "foreground": 9323,
+    "reference_bounds": [
+      184,
+      154,
+      440,
+      210
+    ],
+    "mae": 0.3518,
+    "foreground_mae": 8.1594,
+    "mask_iou": 0.9584,
+    "identical": false,
+    "kind": "tile"
+  },
+  {
+    "file": "tile-timefield-light.png",
+    "bounds": [
+      184,
+      153,
+      440,
+      210
+    ],
+    "foreground": 9217,
+    "reference_bounds": [
+      184,
+      154,
+      440,
+      210
+    ],
+    "mae": 0.2808,
+    "foreground_mae": 6.6332,
+    "mask_iou": 0.9755,
+    "identical": false,
+    "kind": "tile"
+  },
+  {
+    "file": "tile-toast-dark.png",
+    "bounds": [
+      250,
+      162,
+      374,
+      199
+    ],
+    "foreground": 4264,
+    "reference_bounds": [
+      253,
+      162,
+      371,
+      199
+    ],
+    "mae": 0.1554,
+    "foreground_mae": 8.2071,
+    "mask_iou": 0.9564,
+    "identical": false,
+    "kind": "tile"
+  },
+  {
+    "file": "tile-toast-light.png",
+    "bounds": [
+      251,
+      163,
+      373,
+      198
+    ],
+    "foreground": 4030,
+    "reference_bounds": [
+      254,
+      163,
+      370,
+      198
+    ],
+    "mae": 0.1707,
+    "foreground_mae": 9.4892,
+    "mask_iou": 0.9529,
+    "identical": false,
+    "kind": "tile"
+  },
+  {
+    "file": "tile-togglebutton-dark.png",
+    "bounds": [
+      282,
+      162,
+      342,
+      199
+    ],
+    "foreground": 1884,
+    "reference_bounds": [
+      283,
+      162,
+      341,
+      199
+    ],
+    "mae": 0.0908,
+    "foreground_mae": 10.8376,
+    "mask_iou": 0.9947,
+    "identical": false,
+    "kind": "tile"
+  },
+  {
+    "file": "tile-togglebutton-light.png",
+    "bounds": [
+      283,
+      163,
+      341,
+      198
+    ],
+    "foreground": 1782,
+    "reference_bounds": [
+      283,
+      163,
+      341,
+      198
+    ],
+    "mae": 0.076,
+    "foreground_mae": 9.5774,
+    "mask_iou": 0.9933,
+    "identical": false,
+    "kind": "tile"
+  },
+  {
+    "file": "tile-toolbar-dark.png",
+    "bounds": [
+      229,
+      160,
+      395,
+      201
+    ],
+    "foreground": 6578,
+    "reference_bounds": [
+      226,
+      160,
+      398,
+      201
+    ],
+    "mae": 0.3746,
+    "foreground_mae": 12.42,
+    "mask_iou": 0.9685,
+    "identical": false,
+    "kind": "tile"
+  },
+  {
+    "file": "tile-toolbar-light.png",
+    "bounds": [
+      229,
+      161,
+      395,
+      200
+    ],
+    "foreground": 6203,
+    "reference_bounds": [
+      227,
+      161,
+      397,
+      200
+    ],
+    "mae": 0.313,
+    "foreground_mae": 10.8673,
+    "mask_iou": 0.9575,
+    "identical": false,
+    "kind": "tile"
+  },
+  {
+    "file": "tile-tooltip-dark.png",
+    "bounds": [
+      240,
+      162,
+      384,
+      199
+    ],
+    "foreground": 4349,
+    "reference_bounds": [
+      237,
+      162,
+      387,
+      199
+    ],
+    "mae": 0.1918,
+    "foreground_mae": 9.4662,
+    "mask_iou": 0.948,
+    "identical": false,
+    "kind": "tile"
+  },
+  {
+    "file": "tile-tooltip-light.png",
+    "bounds": [
+      240,
+      163,
+      384,
+      198
+    ],
+    "foreground": 4110,
+    "reference_bounds": [
+      238,
+      163,
+      386,
+      198
+    ],
+    "mae": 0.2191,
+    "foreground_mae": 11.3722,
+    "mask_iou": 0.9457,
+    "identical": false,
+    "kind": "tile"
+  },
+  {
+    "file": "tile-typography-dark.png",
+    "bounds": [
+      28,
+      172,
+      512,
+      189
+    ],
+    "foreground": 3411,
+    "reference_bounds": [
+      81,
+      174,
+      542,
+      190
+    ],
+    "mae": 3.1176,
+    "foreground_mae": 145.2186,
+    "mask_iou": 0.2541,
+    "identical": false,
+    "kind": "tile"
+  },
+  {
+    "file": "tile-typography-light.png",
+    "bounds": [
+      28,
+      172,
+      512,
+      189
+    ],
+    "foreground": 2745,
+    "reference_bounds": [
+      81,
+      174,
+      542,
+      190
+    ],
+    "mae": 2.1234,
+    "foreground_mae": 109.3397,
+    "mask_iou": 0.2281,
+    "identical": false,
+    "kind": "tile"
+  },
+  {
+    "file": "tile-commandpalette-dark.png",
+    "bounds": [
+      82,
+      66,
+      542,
+      295
+    ],
+    "foreground": 105164,
+    "reference_bounds": [
+      82,
+      66,
+      542,
+      295
+    ],
+    "mae": 2.2274,
+    "foreground_mae": 4.7711,
+    "mask_iou": 1.0,
+    "identical": false,
+    "kind": "tile"
+  },
+  {
+    "file": "tile-commandpalette-light.png",
+    "bounds": [
+      82,
+      66,
+      542,
+      295
+    ],
+    "foreground": 105027,
+    "reference_bounds": [
+      82,
+      66,
+      542,
+      295
+    ],
+    "mae": 1.7408,
+    "foreground_mae": 3.729,
+    "mask_iou": 0.9978,
+    "identical": false,
+    "kind": "tile"
+  },
+  {
+    "file": "tile-poraicon-dark.png",
+    "bounds": [
+      58,
+      63,
+      566,
+      298
+    ],
+    "foreground": 98040,
+    "reference_bounds": [
+      58,
+      63,
+      566,
+      298
+    ],
+    "mae": 0.8643,
+    "foreground_mae": 1.9858,
+    "mask_iou": 1.0,
+    "identical": false,
+    "kind": "tile"
+  },
+  {
+    "file": "tile-poraicon-light.png",
+    "bounds": [
+      58,
+      64,
+      566,
+      297
+    ],
+    "foreground": 94968,
+    "reference_bounds": [
+      58,
+      64,
+      566,
+      297
+    ],
+    "mae": 0.8027,
+    "foreground_mae": 1.904,
+    "mask_iou": 1.0,
+    "identical": false,
+    "kind": "tile"
+  },
+  {
+    "file": "tile-hovercard-dark.png",
+    "bounds": [
+      172,
+      162,
+      452,
+      269
+    ],
+    "foreground": 20024,
+    "reference_bounds": [
+      172,
+      162,
+      452,
+      269
+    ],
+    "mae": 0.9353,
+    "foreground_mae": 10.386,
+    "mask_iou": 0.9873,
+    "identical": false,
+    "kind": "tile"
+  },
+  {
+    "file": "tile-hovercard-light.png",
+    "bounds": [
+      172,
+      163,
+      452,
+      278
+    ],
+    "foreground": 21418,
+    "reference_bounds": [
+      172,
+      163,
+      452,
+      278
+    ],
+    "mae": 0.8273,
+    "foreground_mae": 8.53,
+    "mask_iou": 0.9769,
+    "identical": false,
+    "kind": "tile"
+  },
+  {
+    "file": "state-dropdown-open-dark.png",
+    "bounds": [
+      184,
+      24,
+      440,
+      238
+    ],
+    "foreground": 52980,
+    "reference_bounds": [
+      184,
+      24,
+      440,
+      238
+    ],
+    "mae": 0.8791,
+    "foreground_mae": 3.738,
+    "mask_iou": 1.0,
+    "identical": false,
+    "kind": "state"
+  },
+  {
+    "file": "state-dropdown-open-light.png",
+    "bounds": [
+      184,
+      24,
+      440,
+      247
+    ],
+    "foreground": 54965,
+    "reference_bounds": [
+      184,
+      24,
+      440,
+      247
+    ],
+    "mae": 0.6123,
+    "foreground_mae": 2.5015,
+    "mask_iou": 0.9959,
+    "identical": false,
+    "kind": "state"
+  },
+  {
+    "file": "state-select-open-dark.png",
+    "bounds": [
+      184,
+      24,
+      440,
+      260
+    ],
+    "foreground": 53888,
+    "reference_bounds": [
+      184,
+      25,
+      440,
+      260
+    ],
+    "mae": 1.4758,
+    "foreground_mae": 6.1629,
+    "mask_iou": 0.9964,
+    "identical": false,
+    "kind": "state"
+  },
+  {
+    "file": "state-select-open-light.png",
+    "bounds": [
+      184,
+      25,
+      440,
+      269
+    ],
+    "foreground": 55681,
+    "reference_bounds": [
+      184,
+      25,
+      440,
+      269
+    ],
+    "mae": 1.1644,
+    "foreground_mae": 4.6805,
+    "mask_iou": 0.9896,
+    "identical": false,
+    "kind": "state"
+  },
+  {
+    "file": "state-combobox-open-dark.png",
+    "bounds": [
+      184,
+      25,
+      440,
+      258
+    ],
+    "foreground": 53284,
+    "reference_bounds": [
+      184,
+      26,
+      440,
+      258
+    ],
+    "mae": 0.7344,
+    "foreground_mae": 3.1041,
+    "mask_iou": 0.9985,
+    "identical": false,
+    "kind": "state"
+  },
+  {
+    "file": "state-combobox-open-light.png",
+    "bounds": [
+      184,
+      25,
+      440,
+      267
+    ],
+    "foreground": 55214,
+    "reference_bounds": [
+      184,
+      26,
+      440,
+      267
+    ],
+    "mae": 0.4363,
+    "foreground_mae": 1.7732,
+    "mask_iou": 0.9948,
+    "identical": false,
+    "kind": "state"
+  },
+  {
+    "file": "state-autocomplete-open-dark.png",
+    "bounds": [
+      184,
+      25,
+      440,
+      298
+    ],
+    "foreground": 63678,
+    "reference_bounds": [
+      184,
+      26,
+      440,
+      298
+    ],
+    "mae": 1.0884,
+    "foreground_mae": 3.8446,
+    "mask_iou": 0.9958,
+    "identical": false,
+    "kind": "state"
+  },
+  {
+    "file": "state-autocomplete-open-light.png",
+    "bounds": [
+      184,
+      25,
+      440,
+      307
+    ],
+    "foreground": 65525,
+    "reference_bounds": [
+      184,
+      26,
+      440,
+      307
+    ],
+    "mae": 0.7327,
+    "foreground_mae": 2.5049,
+    "mask_iou": 0.9917,
+    "identical": false,
+    "kind": "state"
+  },
+  {
+    "file": "state-tooltip-open-dark.png",
+    "bounds": [
+      202,
+      116,
+      422,
+      199
+    ],
+    "foreground": 11924,
+    "reference_bounds": [
+      214,
+      116,
+      410,
+      199
+    ],
+    "mae": 1.1965,
+    "foreground_mae": 22.6034,
+    "mask_iou": 0.8916,
+    "identical": false,
+    "kind": "state"
+  },
+  {
+    "file": "state-tooltip-open-light.png",
+    "bounds": [
+      203,
+      117,
+      421,
+      198
+    ],
+    "foreground": 12886,
+    "reference_bounds": [
+      214,
+      117,
+      410,
+      198
+    ],
+    "mae": 0.8244,
+    "foreground_mae": 13.7346,
+    "mask_iou": 0.8519,
+    "identical": false,
+    "kind": "state"
+  },
+  {
+    "file": "state-toast-open-dark.png",
+    "bounds": [
+      234,
+      175,
+      608,
+      345
+    ],
+    "foreground": 41265,
+    "reference_bounds": [
+      239,
+      175,
+      608,
+      345
+    ],
+    "mae": 3.8164,
+    "foreground_mae": 20.3889,
+    "mask_iou": 0.9448,
+    "identical": false,
+    "kind": "state"
+  },
+  {
+    "file": "state-toast-open-light.png",
+    "bounds": [
+      234,
+      175,
+      608,
+      354
+    ],
+    "foreground": 45913,
+    "reference_bounds": [
+      239,
+      175,
+      608,
+      354
+    ],
+    "mae": 2.1048,
+    "foreground_mae": 10.1162,
+    "mask_iou": 0.9313,
+    "identical": false,
+    "kind": "state"
+  },
+  {
+    "file": "state-colorpicker-open-dark.png",
+    "bounds": [
+      36,
+      25,
+      388,
+      353
+    ],
+    "foreground": 81368,
+    "reference_bounds": [
+      36,
+      25,
+      388,
+      353
+    ],
+    "mae": 0.7672,
+    "foreground_mae": 2.1194,
+    "mask_iou": 0.9942,
+    "identical": false,
+    "kind": "state"
+  },
+  {
+    "file": "state-colorpicker-open-light.png",
+    "bounds": [
+      36,
+      25,
+      388,
+      361
+    ],
+    "foreground": 83742,
+    "reference_bounds": [
+      36,
+      25,
+      388,
+      361
+    ],
+    "mae": 0.6316,
+    "foreground_mae": 1.6927,
+    "mask_iou": 0.9941,
+    "identical": false,
+    "kind": "state"
+  },
+  {
+    "file": "state-datepicker-open-dark.png",
+    "bounds": [
+      174,
+      14,
+      450,
+      339
+    ],
+    "foreground": 82200,
+    "reference_bounds": [
+      174,
+      14,
+      450,
+      339
+    ],
+    "mae": 3.056,
+    "foreground_mae": 8.3747,
+    "mask_iou": 0.9987,
+    "identical": false,
+    "kind": "state"
+  },
+  {
+    "file": "state-datepicker-open-light.png",
+    "bounds": [
+      174,
+      14,
+      450,
+      348
+    ],
+    "foreground": 83141,
+    "reference_bounds": [
+      174,
+      14,
+      450,
+      348
+    ],
+    "mae": 2.3958,
+    "foreground_mae": 6.4461,
+    "mask_iou": 0.9891,
+    "identical": false,
+    "kind": "state"
+  },
+  {
+    "file": "state-daterangepicker-open-dark.png",
+    "bounds": [
+      152,
+      13,
+      472,
+      339
+    ],
+    "foreground": 84605,
+    "reference_bounds": [
+      152,
+      14,
+      472,
+      339
+    ],
+    "mae": 3.3676,
+    "foreground_mae": 8.9663,
+    "mask_iou": 0.9989,
+    "identical": false,
+    "kind": "state"
+  },
+  {
+    "file": "state-daterangepicker-open-light.png",
+    "bounds": [
+      152,
+      14,
+      472,
+      348
+    ],
+    "foreground": 85584,
+    "reference_bounds": [
+      152,
+      14,
+      472,
+      348
+    ],
+    "mae": 2.7173,
+    "foreground_mae": 7.1066,
+    "mask_iou": 0.9898,
+    "identical": false,
+    "kind": "state"
+  },
+  {
+    "file": "state-button-variants-dark.png",
+    "bounds": [
+      38,
+      137,
+      586,
+      224
+    ],
+    "foreground": 21782,
+    "reference_bounds": [
+      40,
+      137,
+      584,
+      224
+    ],
+    "mae": 1.7998,
+    "foreground_mae": 17.8731,
+    "mask_iou": 0.9149,
+    "identical": false,
+    "kind": "state"
+  },
+  {
+    "file": "state-button-variants-light.png",
+    "bounds": [
+      38,
+      137,
+      586,
+      224
+    ],
+    "foreground": 21258,
+    "reference_bounds": [
+      40,
+      137,
+      584,
+      224
+    ],
+    "mae": 1.755,
+    "foreground_mae": 17.7579,
+    "mask_iou": 0.9108,
+    "identical": false,
+    "kind": "state"
+  },
+  {
+    "file": "state-input-states-dark.png",
+    "bounds": [
+      84,
+      116,
+      540,
+      248
+    ],
+    "foreground": 33205,
+    "reference_bounds": [
+      84,
+      118,
+      540,
+      247
+    ],
+    "mae": 2.0062,
+    "foreground_mae": 13.3923,
+    "mask_iou": 0.9595,
+    "identical": false,
+    "kind": "state"
+  },
+  {
+    "file": "state-input-states-light.png",
+    "bounds": [
+      84,
+      116,
+      540,
+      248
+    ],
+    "foreground": 25048,
+    "reference_bounds": [
+      84,
+      118,
+      540,
+      247
+    ],
+    "mae": 1.8255,
+    "foreground_mae": 15.9525,
+    "mask_iou": 0.949,
+    "identical": false,
+    "kind": "state"
+  },
+  {
+    "file": "state-checkbox-states-dark.png",
+    "bounds": [
+      110,
+      171,
+      503,
+      190
+    ],
+    "foreground": 3107,
+    "reference_bounds": [
+      117,
+      171,
+      505,
+      190
+    ],
+    "mae": 1.6094,
+    "foreground_mae": 91.2864,
+    "mask_iou": 0.4561,
+    "identical": false,
+    "kind": "state"
+  },
+  {
+    "file": "state-checkbox-states-light.png",
+    "bounds": [
+      110,
+      171,
+      503,
+      190
+    ],
+    "foreground": 2791,
+    "reference_bounds": [
+      117,
+      171,
+      505,
+      190
+    ],
+    "mae": 1.1992,
+    "foreground_mae": 70.7105,
+    "mask_iou": 0.4209,
+    "identical": false,
+    "kind": "state"
+  },
+  {
+    "file": "state-switch-states-dark.png",
+    "bounds": [
+      67,
+      159,
+      556,
+      202
+    ],
+    "foreground": 6020,
+    "reference_bounds": [
+      69,
+      159,
+      554,
+      202
+    ],
+    "mae": 1.2767,
+    "foreground_mae": 43.9683,
+    "mask_iou": 0.7856,
+    "identical": false,
+    "kind": "state"
+  },
+  {
+    "file": "state-switch-states-light.png",
+    "bounds": [
+      67,
+      159,
+      555,
+      202
+    ],
+    "foreground": 5619,
+    "reference_bounds": [
+      69,
+      159,
+      554,
+      202
+    ],
+    "mae": 0.8794,
+    "foreground_mae": 31.4338,
+    "mask_iou": 0.7711,
+    "identical": false,
+    "kind": "state"
+  },
+  {
+    "file": "state-tabs-secondary-dark.png",
+    "bounds": [
+      102,
+      97,
+      366,
+      274
+    ],
+    "foreground": 4299,
+    "reference_bounds": [
+      102,
+      98,
+      354,
+      274
+    ],
+    "mae": 1.8945,
+    "foreground_mae": 78.5351,
+    "mask_iou": 0.4756,
+    "identical": false,
+    "kind": "state"
+  },
+  {
+    "file": "state-tabs-secondary-light.png",
+    "bounds": [
+      102,
+      97,
+      366,
+      274
+    ],
+    "foreground": 3910,
+    "reference_bounds": [
+      102,
+      98,
+      353,
+      274
+    ],
+    "mae": 1.4398,
+    "foreground_mae": 62.7548,
+    "mask_iou": 0.4561,
+    "identical": false,
+    "kind": "state"
+  },
+  {
+    "file": "state-alert-statuses-dark.png",
+    "bounds": [
+      27,
+      72,
+      597,
+      289
+    ],
+    "foreground": 94028,
+    "reference_bounds": [
+      27,
+      75,
+      597,
+      286
+    ],
+    "mae": 3.3536,
+    "foreground_mae": 8.0262,
+    "mask_iou": 0.9617,
+    "identical": false,
+    "kind": "state"
+  },
+  {
+    "file": "state-alert-statuses-light.png",
+    "bounds": [
+      27,
+      73,
+      597,
+      288
+    ],
+    "foreground": 91546,
+    "reference_bounds": [
+      27,
+      75,
+      597,
+      286
+    ],
+    "mae": 3.1346,
+    "foreground_mae": 7.5384,
+    "mask_iou": 0.946,
+    "identical": false,
+    "kind": "state"
+  },
+  {
+    "file": "state-badge-variants-dark.png",
+    "bounds": [
+      148,
+      165,
+      474,
+      195
+    ],
+    "foreground": 5419,
+    "reference_bounds": [
+      149,
+      165,
+      473,
+      195
+    ],
+    "mae": 0.574,
+    "foreground_mae": 23.0779,
+    "mask_iou": 0.9298,
+    "identical": false,
+    "kind": "state"
+  },
+  {
+    "file": "state-badge-variants-light.png",
+    "bounds": [
+      148,
+      165,
+      474,
+      195
+    ],
+    "foreground": 5210,
+    "reference_bounds": [
+      149,
+      165,
+      473,
+      195
+    ],
+    "mae": 0.5321,
+    "foreground_mae": 22.0992,
+    "mask_iou": 0.9254,
+    "identical": false,
+    "kind": "state"
+  },
+  {
+    "file": "state-chip-variants-dark.png",
+    "bounds": [
+      149,
+      118,
+      475,
+      243
+    ],
+    "foreground": 20205,
+    "reference_bounds": [
+      149,
+      118,
+      475,
+      243
+    ],
+    "mae": 2.3906,
+    "foreground_mae": 25.1095,
+    "mask_iou": 0.8772,
+    "identical": false,
+    "kind": "state"
+  },
+  {
+    "file": "state-chip-variants-light.png",
+    "bounds": [
+      149,
+      118,
+      475,
+      243
+    ],
+    "foreground": 18262,
+    "reference_bounds": [
+      149,
+      118,
+      475,
+      243
+    ],
+    "mae": 2.1172,
+    "foreground_mae": 24.2808,
+    "mask_iou": 0.869,
+    "identical": false,
+    "kind": "state"
+  },
+  {
+    "file": "state-slider-states-dark.png",
+    "bounds": [
+      143,
+      108,
+      482,
+      253
+    ],
+    "foreground": 23086,
+    "reference_bounds": [
+      143,
+      108,
+      482,
+      253
+    ],
+    "mae": 0.5671,
+    "foreground_mae": 5.4625,
+    "mask_iou": 0.9635,
+    "identical": false,
+    "kind": "state"
+  },
+  {
+    "file": "state-slider-states-light.png",
+    "bounds": [
+      143,
+      108,
+      482,
+      253
+    ],
+    "foreground": 22862,
+    "reference_bounds": [
+      143,
+      108,
+      482,
+      253
+    ],
+    "mae": 0.4123,
+    "foreground_mae": 3.9892,
+    "mask_iou": 0.9626,
+    "identical": false,
+    "kind": "state"
+  },
+  {
+    "file": "focused-accordion-dark.png",
+    "bounds": [
+      123,
+      98,
+      603,
+      322
+    ],
+    "foreground": 107320,
+    "reference_bounds": [
+      123,
+      98,
+      603,
+      322
+    ],
+    "mae": 2.7745,
+    "foreground_mae": 7.883,
+    "mask_iou": 1.0,
+    "identical": false,
+    "kind": "focused"
+  },
+  {
+    "file": "focused-accordion-light.png",
+    "bounds": [
+      123,
+      98,
+      603,
+      322
+    ],
+    "foreground": 106664,
+    "reference_bounds": [
+      123,
+      98,
+      603,
+      322
+    ],
+    "mae": 2.3981,
+    "foreground_mae": 6.8159,
+    "mask_iou": 0.9906,
+    "identical": false,
+    "kind": "focused"
+  },
+  {
+    "file": "focused-alert-dark.png",
+    "bounds": [
+      113,
+      100,
+      613,
+      320
+    ],
+    "foreground": 100652,
+    "reference_bounds": [
+      113,
+      102,
+      613,
+      318
+    ],
+    "mae": 2.7346,
+    "foreground_mae": 8.2035,
+    "mask_iou": 0.9608,
+    "identical": false,
+    "kind": "focused"
+  },
+  {
+    "file": "focused-alert-light.png",
+    "bounds": [
+      113,
+      100,
+      613,
+      320
+    ],
+    "foreground": 97009,
+    "reference_bounds": [
+      113,
+      102,
+      613,
+      318
+    ],
+    "mae": 2.4754,
+    "foreground_mae": 7.5209,
+    "mask_iou": 0.957,
+    "identical": false,
+    "kind": "focused"
+  },
+  {
+    "file": "focused-alertdialog-dark.png",
+    "bounds": [
+      221,
+      177,
+      474,
+      242
+    ],
+    "foreground": 6783,
+    "reference_bounds": [
+      236,
+      177,
+      489,
+      242
+    ],
+    "mae": 0.7695,
+    "foreground_mae": 32.1301,
+    "mask_iou": 0.7841,
+    "identical": false,
+    "kind": "focused"
+  },
+  {
+    "file": "focused-alertdialog-light.png",
+    "bounds": [
+      221,
+      177,
+      474,
+      242
+    ],
+    "foreground": 6628,
+    "reference_bounds": [
+      236,
+      177,
+      489,
+      242
+    ],
+    "mae": 0.6332,
+    "foreground_mae": 26.7732,
+    "mask_iou": 0.7823,
+    "identical": false,
+    "kind": "focused"
+  },
+  {
+    "file": "focused-autocomplete-dark.png",
+    "bounds": [
+      235,
+      25,
+      491,
+      80
+    ],
+    "foreground": 9582,
+    "reference_bounds": [
+      235,
+      26,
+      491,
+      80
+    ],
+    "mae": 0.4124,
+    "foreground_mae": 12.9991,
+    "mask_iou": 0.972,
+    "identical": false,
+    "kind": "focused"
+  },
+  {
+    "file": "focused-autocomplete-light.png",
+    "bounds": [
+      235,
+      25,
+      491,
+      80
+    ],
+    "foreground": 9403,
+    "reference_bounds": [
+      235,
+      26,
+      491,
+      80
+    ],
+    "mae": 0.3216,
+    "foreground_mae": 10.2281,
+    "mask_iou": 0.9616,
+    "identical": false,
+    "kind": "focused"
+  },
+  {
+    "file": "focused-avatar-dark.png",
+    "bounds": [
+      259,
+      157,
+      467,
+      263
+    ],
+    "foreground": 11276,
+    "reference_bounds": [
+      259,
+      157,
+      467,
+      263
+    ],
+    "mae": 0.2733,
+    "foreground_mae": 7.3897,
+    "mask_iou": 1.0,
+    "identical": false,
+    "kind": "focused"
+  },
+  {
+    "file": "focused-avatar-light.png",
+    "bounds": [
+      259,
+      157,
+      467,
+      263
+    ],
+    "foreground": 10981,
+    "reference_bounds": [
+      259,
+      157,
+      467,
+      263
+    ],
+    "mae": 0.2454,
+    "foreground_mae": 6.8122,
+    "mask_iou": 0.9992,
+    "identical": false,
+    "kind": "focused"
+  },
+  {
+    "file": "focused-badge-dark.png",
+    "bounds": [
+      234,
+      189,
+      490,
+      233
+    ],
+    "foreground": 7013,
+    "reference_bounds": [
+      235,
+      189,
+      489,
+      233
+    ],
+    "mae": 0.4657,
+    "foreground_mae": 19.6001,
+    "mask_iou": 0.9285,
+    "identical": false,
+    "kind": "focused"
+  },
+  {
+    "file": "focused-badge-light.png",
+    "bounds": [
+      234,
+      189,
+      490,
+      233
+    ],
+    "foreground": 6940,
+    "reference_bounds": [
+      235,
+      189,
+      489,
+      233
+    ],
+    "mae": 0.4544,
+    "foreground_mae": 19.2455,
+    "mask_iou": 0.9189,
+    "identical": false,
+    "kind": "focused"
+  },
+  {
+    "file": "focused-breadcrumbs-dark.png",
+    "bounds": [
+      226,
+      190,
+      500,
+      236
+    ],
+    "foreground": 2744,
+    "reference_bounds": [
+      215,
+      190,
+      511,
+      236
+    ],
+    "mae": 1.1963,
+    "foreground_mae": 103.0305,
+    "mask_iou": 0.413,
+    "identical": false,
+    "kind": "focused"
+  },
+  {
+    "file": "focused-breadcrumbs-light.png",
+    "bounds": [
+      226,
+      190,
+      500,
+      236
+    ],
+    "foreground": 2285,
+    "reference_bounds": [
+      215,
+      190,
+      511,
+      236
+    ],
+    "mae": 0.8707,
+    "foreground_mae": 81.2523,
+    "mask_iou": 0.3726,
+    "identical": false,
+    "kind": "focused"
+  },
+  {
+    "file": "focused-button-dark.png",
+    "bounds": [
+      33,
+      152,
+      693,
+      267
+    ],
+    "foreground": 32872,
+    "reference_bounds": [
+      39,
+      152,
+      687,
+      267
+    ],
+    "mae": 3.0243,
+    "foreground_mae": 26.4966,
+    "mask_iou": 0.8477,
+    "identical": false,
+    "kind": "focused"
+  },
+  {
+    "file": "focused-button-light.png",
+    "bounds": [
+      33,
+      152,
+      693,
+      267
+    ],
+    "foreground": 31954,
+    "reference_bounds": [
+      39,
+      152,
+      687,
+      267
+    ],
+    "mae": 2.7282,
+    "foreground_mae": 24.3497,
+    "mask_iou": 0.8446,
+    "identical": false,
+    "kind": "focused"
+  },
+  {
+    "file": "focused-buttongroup-dark.png",
+    "bounds": [
+      224,
+      134,
+      502,
+      286
+    ],
+    "foreground": 13012,
+    "reference_bounds": [
+      228,
+      134,
+      498,
+      286
+    ],
+    "mae": 1.0657,
+    "foreground_mae": 23.6635,
+    "mask_iou": 0.8522,
+    "identical": false,
+    "kind": "focused"
+  },
+  {
+    "file": "focused-buttongroup-light.png",
+    "bounds": [
+      225,
+      134,
+      501,
+      286
+    ],
+    "foreground": 12053,
+    "reference_bounds": [
+      228,
+      134,
+      498,
+      286
+    ],
+    "mae": 0.8174,
+    "foreground_mae": 18.743,
+    "mask_iou": 0.8198,
+    "identical": false,
+    "kind": "focused"
+  },
+  {
+    "file": "focused-calendar-dark.png",
+    "bounds": [
+      244,
+      86,
+      489,
+      345
+    ],
+    "foreground": 6795,
+    "reference_bounds": [
+      244,
+      86,
+      489,
+      346
+    ],
+    "mae": 1.6853,
+    "foreground_mae": 68.6737,
+    "mask_iou": 0.6838,
+    "identical": false,
+    "kind": "focused"
+  },
+  {
+    "file": "focused-calendar-light.png",
+    "bounds": [
+      244,
+      86,
+      489,
+      345
+    ],
+    "foreground": 5917,
+    "reference_bounds": [
+      244,
+      86,
+      489,
+      346
+    ],
+    "mae": 1.1077,
+    "foreground_mae": 48.9299,
+    "mask_iou": 0.6865,
+    "identical": false,
+    "kind": "focused"
+  },
+  {
+    "file": "focused-card-dark.png",
+    "bounds": [
+      163,
+      124,
+      563,
+      296
+    ],
+    "foreground": 68328,
+    "reference_bounds": [
+      163,
+      136,
+      563,
+      284
+    ],
+    "mae": 4.46,
+    "foreground_mae": 19.9028,
+    "mask_iou": 0.8599,
+    "identical": false,
+    "kind": "focused"
+  },
+  {
+    "file": "focused-card-light.png",
+    "bounds": [
+      163,
+      124,
+      563,
+      296
+    ],
+    "foreground": 67163,
+    "reference_bounds": [
+      163,
+      136,
+      563,
+      284
+    ],
+    "mae": 4.5892,
+    "foreground_mae": 20.6391,
+    "mask_iou": 0.8571,
+    "identical": false,
+    "kind": "focused"
+  },
+  {
+    "file": "focused-checkbox-dark.png",
+    "bounds": [
+      231,
+      169,
+      453,
+      251
+    ],
+    "foreground": 4814,
+    "reference_bounds": [
+      252,
+      169,
+      472,
+      251
+    ],
+    "mae": 2.239,
+    "foreground_mae": 104.399,
+    "mask_iou": 0.3471,
+    "identical": false,
+    "kind": "focused"
+  },
+  {
+    "file": "focused-checkbox-light.png",
+    "bounds": [
+      231,
+      169,
+      453,
+      251
+    ],
+    "foreground": 4125,
+    "reference_bounds": [
+      252,
+      169,
+      472,
+      251
+    ],
+    "mae": 1.5094,
+    "foreground_mae": 74.924,
+    "mask_iou": 0.3149,
+    "identical": false,
+    "kind": "focused"
+  },
+  {
+    "file": "focused-checkboxgroup-dark.png",
+    "bounds": [
+      188,
+      143,
+      432,
+      277
+    ],
+    "foreground": 4330,
+    "reference_bounds": [
+      188,
+      143,
+      431,
+      277
+    ],
+    "mae": 0.8981,
+    "foreground_mae": 59.2037,
+    "mask_iou": 0.7243,
+    "identical": false,
+    "kind": "focused"
+  },
+  {
+    "file": "focused-checkboxgroup-light.png",
+    "bounds": [
+      188,
+      143,
+      432,
+      277
+    ],
+    "foreground": 3770,
+    "reference_bounds": [
+      188,
+      143,
+      431,
+      277
+    ],
+    "mae": 0.5674,
+    "foreground_mae": 40.7521,
+    "mask_iou": 0.7209,
+    "identical": false,
+    "kind": "focused"
+  },
+  {
+    "file": "focused-chip-dark.png",
+    "bounds": [
+      134,
+      126,
+      593,
+      294
+    ],
+    "foreground": 31216,
+    "reference_bounds": [
+      136,
+      126,
+      591,
+      294
+    ],
+    "mae": 3.6009,
+    "foreground_mae": 32.7479,
+    "mask_iou": 0.8414,
+    "identical": false,
+    "kind": "focused"
+  },
+  {
+    "file": "focused-chip-light.png",
+    "bounds": [
+      134,
+      126,
+      593,
+      294
+    ],
+    "foreground": 29393,
+    "reference_bounds": [
+      136,
+      126,
+      591,
+      294
+    ],
+    "mae": 3.2017,
+    "foreground_mae": 30.5037,
+    "mask_iou": 0.8314,
+    "identical": false,
+    "kind": "focused"
+  },
+  {
+    "file": "focused-closebutton-dark.png",
+    "bounds": [
+      249,
+      179,
+      460,
+      240
+    ],
+    "foreground": 1983,
+    "reference_bounds": [
+      261,
+      180,
+      465,
+      240
+    ],
+    "mae": 0.4242,
+    "foreground_mae": 54.6255,
+    "mask_iou": 0.5741,
+    "identical": false,
+    "kind": "focused"
+  },
+  {
+    "file": "focused-closebutton-light.png",
+    "bounds": [
+      249,
+      180,
+      459,
+      240
+    ],
+    "foreground": 1794,
+    "reference_bounds": [
+      261,
+      180,
+      465,
+      240
+    ],
+    "mae": 0.3016,
+    "foreground_mae": 41.1208,
+    "mask_iou": 0.5474,
+    "identical": false,
+    "kind": "focused"
+  },
+  {
+    "file": "focused-colorarea-dark.png",
+    "bounds": [
+      251,
+      79,
+      475,
+      341
+    ],
+    "foreground": 50508,
+    "reference_bounds": [
+      251,
+      80,
+      475,
+      341
+    ],
+    "mae": 0.4047,
+    "foreground_mae": 2.4112,
+    "mask_iou": 0.9835,
+    "identical": false,
+    "kind": "focused"
+  },
+  {
+    "file": "focused-colorarea-light.png",
+    "bounds": [
+      251,
+      79,
+      475,
+      341
+    ],
+    "foreground": 51528,
+    "reference_bounds": [
+      251,
+      80,
+      475,
+      340
+    ],
+    "mae": 0.3321,
+    "foreground_mae": 1.9467,
+    "mask_iou": 0.9863,
+    "identical": false,
+    "kind": "focused"
+  },
+  {
+    "file": "focused-colorfield-dark.png",
+    "bounds": [
+      235,
+      164,
+      491,
+      259
+    ],
+    "foreground": 11078,
+    "reference_bounds": [
+      235,
+      165,
+      491,
+      258
+    ],
+    "mae": 0.5668,
+    "foreground_mae": 15.2527,
+    "mask_iou": 0.9577,
+    "identical": false,
+    "kind": "focused"
+  },
+  {
+    "file": "focused-colorfield-light.png",
+    "bounds": [
+      235,
+      164,
+      491,
+      258
+    ],
+    "foreground": 10861,
+    "reference_bounds": [
+      235,
+      165,
+      491,
+      257
+    ],
+    "mae": 0.4663,
+    "foreground_mae": 12.7268,
+    "mask_iou": 0.9575,
+    "identical": false,
+    "kind": "focused"
+  },
+  {
+    "file": "focused-colorpicker-dark.png",
+    "bounds": [
+      295,
+      34,
+      426,
+      80
+    ],
+    "foreground": 1885,
+    "reference_bounds": [
+      295,
+      35,
+      424,
+      79
+    ],
+    "mae": 0.6746,
+    "foreground_mae": 95.458,
+    "mask_iou": 0.626,
+    "identical": false,
+    "kind": "focused"
+  },
+  {
+    "file": "focused-colorpicker-light.png",
+    "bounds": [
+      295,
+      35,
+      426,
+      80
+    ],
+    "foreground": 1691,
+    "reference_bounds": [
+      295,
+      35,
+      424,
+      79
+    ],
+    "mae": 0.5069,
+    "foreground_mae": 75.6832,
+    "mask_iou": 0.6118,
+    "identical": false,
+    "kind": "focused"
+  },
+  {
+    "file": "focused-colorslider-dark.png",
+    "bounds": [
+      203,
+      109,
+      524,
+      314
+    ],
+    "foreground": 17214,
+    "reference_bounds": [
+      203,
+      111,
+      524,
+      312
+    ],
+    "mae": 1.329,
+    "foreground_mae": 21.8833,
+    "mask_iou": 0.8544,
+    "identical": false,
+    "kind": "focused"
+  },
+  {
+    "file": "focused-colorslider-light.png",
+    "bounds": [
+      203,
+      109,
+      524,
+      313
+    ],
+    "foreground": 16319,
+    "reference_bounds": [
+      203,
+      112,
+      524,
+      312
+    ],
+    "mae": 0.9428,
+    "foreground_mae": 16.1729,
+    "mask_iou": 0.8552,
+    "identical": false,
+    "kind": "focused"
+  },
+  {
+    "file": "focused-colorswatch-dark.png",
+    "bounds": [
+      177,
+      173,
+      549,
+      247
+    ],
+    "foreground": 11748,
+    "reference_bounds": [
+      177,
+      173,
+      549,
+      247
+    ],
+    "mae": 0.518,
+    "foreground_mae": 12.8868,
+    "mask_iou": 0.9507,
+    "identical": false,
+    "kind": "focused"
+  },
+  {
+    "file": "focused-colorswatch-light.png",
+    "bounds": [
+      177,
+      173,
+      549,
+      247
+    ],
+    "foreground": 11662,
+    "reference_bounds": [
+      177,
+      173,
+      549,
+      246
+    ],
+    "mae": 0.3789,
+    "foreground_mae": 9.4935,
+    "mask_iou": 0.9339,
+    "identical": false,
+    "kind": "focused"
+  },
+  {
+    "file": "focused-colorswatchpicker-dark.png",
+    "bounds": [
+      235,
+      153,
+      488,
+      264
+    ],
+    "foreground": 6987,
+    "reference_bounds": [
+      235,
+      153,
+      488,
+      264
+    ],
+    "mae": 0.4807,
+    "foreground_mae": 20.3954,
+    "mask_iou": 0.914,
+    "identical": false,
+    "kind": "focused"
+  },
+  {
+    "file": "focused-colorswatchpicker-light.png",
+    "bounds": [
+      235,
+      153,
+      488,
+      264
+    ],
+    "foreground": 6820,
+    "reference_bounds": [
+      235,
+      153,
+      488,
+      264
+    ],
+    "mae": 0.3413,
+    "foreground_mae": 14.6574,
+    "mask_iou": 0.9138,
+    "identical": false,
+    "kind": "focused"
+  },
+  {
+    "file": "focused-combobox-dark.png",
+    "bounds": [
+      235,
+      25,
+      491,
+      80
+    ],
+    "foreground": 9428,
+    "reference_bounds": [
+      235,
+      26,
+      491,
+      80
+    ],
+    "mae": 0.2021,
+    "foreground_mae": 6.5318,
+    "mask_iou": 0.9916,
+    "identical": false,
+    "kind": "focused"
+  },
+  {
+    "file": "focused-combobox-light.png",
+    "bounds": [
+      235,
+      25,
+      491,
+      80
+    ],
+    "foreground": 9314,
+    "reference_bounds": [
+      235,
+      26,
+      491,
+      80
+    ],
+    "mae": 0.1239,
+    "foreground_mae": 4.0307,
+    "mask_iou": 0.9858,
+    "identical": false,
+    "kind": "focused"
+  },
+  {
+    "file": "focused-commandpalette-dark.png",
+    "bounds": [
+      221,
+      158,
+      474,
+      261
+    ],
+    "foreground": 9255,
+    "reference_bounds": [
+      236,
+      158,
+      489,
+      261
+    ],
+    "mae": 1.1082,
+    "foreground_mae": 33.0553,
+    "mask_iou": 0.8272,
+    "identical": false,
+    "kind": "focused"
+  },
+  {
+    "file": "focused-commandpalette-light.png",
+    "bounds": [
+      221,
+      158,
+      474,
+      261
+    ],
+    "foreground": 8991,
+    "reference_bounds": [
+      236,
+      158,
+      489,
+      261
+    ],
+    "mae": 1.0685,
+    "foreground_mae": 32.3841,
+    "mask_iou": 0.8205,
+    "identical": false,
+    "kind": "focused"
+  },
+  {
+    "file": "focused-datefield-dark.png",
+    "bounds": [
+      235,
+      144,
+      491,
+      276
+    ],
+    "foreground": 12231,
+    "reference_bounds": [
+      235,
+      145,
+      491,
+      273
+    ],
+    "mae": 1.8802,
+    "foreground_mae": 42.922,
+    "mask_iou": 0.7987,
+    "identical": false,
+    "kind": "focused"
+  },
+  {
+    "file": "focused-datefield-light.png",
+    "bounds": [
+      235,
+      144,
+      491,
+      276
+    ],
+    "foreground": 11591,
+    "reference_bounds": [
+      235,
+      145,
+      491,
+      273
+    ],
+    "mae": 1.3041,
+    "foreground_mae": 31.0288,
+    "mask_iou": 0.7876,
+    "identical": false,
+    "kind": "focused"
+  },
+  {
+    "file": "focused-datepicker-dark.png",
+    "bounds": [
+      235,
+      183,
+      491,
+      240
+    ],
+    "foreground": 9572,
+    "reference_bounds": [
+      235,
+      183,
+      491,
+      240
+    ],
+    "mae": 0.3325,
+    "foreground_mae": 10.5907,
+    "mask_iou": 0.989,
+    "identical": false,
+    "kind": "focused"
+  },
+  {
+    "file": "focused-datepicker-light.png",
+    "bounds": [
+      235,
+      183,
+      491,
+      240
+    ],
+    "foreground": 9423,
+    "reference_bounds": [
+      235,
+      183,
+      491,
+      240
+    ],
+    "mae": 0.2212,
+    "foreground_mae": 7.112,
+    "mask_iou": 0.9863,
+    "identical": false,
+    "kind": "focused"
+  },
+  {
+    "file": "focused-daterangepicker-dark.png",
+    "bounds": [
+      203,
+      182,
+      523,
+      240
+    ],
+    "foreground": 11913,
+    "reference_bounds": [
+      203,
+      183,
+      523,
+      240
+    ],
+    "mae": 0.5736,
+    "foreground_mae": 14.6819,
+    "mask_iou": 0.992,
+    "identical": false,
+    "kind": "focused"
+  },
+  {
+    "file": "focused-daterangepicker-light.png",
+    "bounds": [
+      203,
+      183,
+      523,
+      240
+    ],
+    "foreground": 11724,
+    "reference_bounds": [
+      203,
+      183,
+      523,
+      240
+    ],
+    "mae": 0.4555,
+    "foreground_mae": 11.7447,
+    "mask_iou": 0.9825,
+    "identical": false,
+    "kind": "focused"
+  },
+  {
+    "file": "focused-disclosure-dark.png",
+    "bounds": [
+      157,
+      171,
+      566,
+      240
+    ],
+    "foreground": 4218,
+    "reference_bounds": [
+      157,
+      172,
+      566,
+      237
+    ],
+    "mae": 1.5034,
+    "foreground_mae": 82.5833,
+    "mask_iou": 0.3972,
+    "identical": false,
+    "kind": "focused"
+  },
+  {
+    "file": "focused-disclosure-light.png",
+    "bounds": [
+      157,
+      172,
+      566,
+      240
+    ],
+    "foreground": 3765,
+    "reference_bounds": [
+      157,
+      172,
+      566,
+      237
+    ],
+    "mae": 1.0498,
+    "foreground_mae": 61.5045,
+    "mask_iou": 0.3855,
+    "identical": false,
+    "kind": "focused"
+  },
+  {
+    "file": "focused-drawer-dark.png",
+    "bounds": [
+      221,
+      154,
+      490,
+      265
+    ],
+    "foreground": 12097,
+    "reference_bounds": [
+      236,
+      154,
+      489,
+      265
+    ],
+    "mae": 1.1826,
+    "foreground_mae": 27.1303,
+    "mask_iou": 0.7838,
+    "identical": false,
+    "kind": "focused"
+  },
+  {
+    "file": "focused-drawer-light.png",
+    "bounds": [
+      221,
+      154,
+      489,
+      265
+    ],
+    "foreground": 11635,
+    "reference_bounds": [
+      236,
+      154,
+      489,
+      265
+    ],
+    "mae": 0.9353,
+    "foreground_mae": 21.9621,
+    "mask_iou": 0.7789,
+    "identical": false,
+    "kind": "focused"
+  },
+  {
+    "file": "focused-dropdown-dark.png",
+    "bounds": [
+      302,
+      24,
+      424,
+      266
+    ],
+    "foreground": 4810,
+    "reference_bounds": [
+      302,
+      24,
+      424,
+      267
+    ],
+    "mae": 0.3055,
+    "foreground_mae": 18.6014,
+    "mask_iou": 0.9049,
+    "identical": false,
+    "kind": "focused"
+  },
+  {
+    "file": "focused-dropdown-light.png",
+    "bounds": [
+      302,
+      24,
+      424,
+      266
+    ],
+    "foreground": 4736,
+    "reference_bounds": [
+      302,
+      24,
+      424,
+      267
+    ],
+    "mae": 0.221,
+    "foreground_mae": 13.5859,
+    "mask_iou": 0.9025,
+    "identical": false,
+    "kind": "focused"
+  },
+  {
+    "file": "focused-fieldset-dark.png",
+    "bounds": [
+      173,
+      80,
+      553,
+      345
+    ],
+    "foreground": 35554,
+    "reference_bounds": [
+      173,
+      83,
+      553,
+      344
+    ],
+    "mae": 2.1252,
+    "foreground_mae": 17.6025,
+    "mask_iou": 0.9076,
+    "identical": false,
+    "kind": "focused"
+  },
+  {
+    "file": "focused-fieldset-light.png",
+    "bounds": [
+      173,
+      81,
+      553,
+      345
+    ],
+    "foreground": 33839,
+    "reference_bounds": [
+      173,
+      83,
+      553,
+      344
+    ],
+    "mae": 1.758,
+    "foreground_mae": 14.9188,
+    "mask_iou": 0.9101,
+    "identical": false,
+    "kind": "focused"
+  },
+  {
+    "file": "focused-form-dark.png",
+    "bounds": [
+      203,
+      85,
+      523,
+      331
+    ],
+    "foreground": 29499,
+    "reference_bounds": [
+      203,
+      87,
+      523,
+      331
+    ],
+    "mae": 2.0055,
+    "foreground_mae": 20.0796,
+    "mask_iou": 0.9169,
+    "identical": false,
+    "kind": "focused"
+  },
+  {
+    "file": "focused-form-light.png",
+    "bounds": [
+      203,
+      86,
+      523,
+      331
+    ],
+    "foreground": 28579,
+    "reference_bounds": [
+      203,
+      87,
+      523,
+      331
+    ],
+    "mae": 1.7272,
+    "foreground_mae": 17.7259,
+    "mask_iou": 0.9194,
+    "identical": false,
+    "kind": "focused"
+  },
+  {
+    "file": "focused-poraicon-dark.png",
+    "bounds": [
+      25,
+      54,
+      701,
+      366
+    ],
+    "foreground": 149176,
+    "reference_bounds": [
+      25,
+      54,
+      701,
+      366
+    ],
+    "mae": 2.1914,
+    "foreground_mae": 4.4234,
+    "mask_iou": 0.9829,
+    "identical": false,
+    "kind": "focused"
+  },
+  {
+    "file": "focused-poraicon-light.png",
+    "bounds": [
+      25,
+      54,
+      701,
+      366
+    ],
+    "foreground": 142802,
+    "reference_bounds": [
+      25,
+      55,
+      701,
+      365
+    ],
+    "mae": 1.5303,
+    "foreground_mae": 3.1371,
+    "mask_iou": 0.9774,
+    "identical": false,
+    "kind": "focused"
+  },
+  {
+    "file": "focused-hovercard-dark.png",
+    "bounds": [
+      279,
+      192,
+      447,
+      228
+    ],
+    "foreground": 5800,
+    "reference_bounds": [
+      286,
+      192,
+      440,
+      228
+    ],
+    "mae": 0.146,
+    "foreground_mae": 7.6761,
+    "mask_iou": 0.9097,
+    "identical": false,
+    "kind": "focused"
+  },
+  {
+    "file": "focused-hovercard-light.png",
+    "bounds": [
+      279,
+      192,
+      447,
+      228
+    ],
+    "foreground": 5760,
+    "reference_bounds": [
+      287,
+      192,
+      439,
+      228
+    ],
+    "mae": 0.119,
+    "foreground_mae": 6.2785,
+    "mask_iou": 0.9062,
+    "identical": false,
+    "kind": "focused"
+  },
+  {
+    "file": "focused-input-dark.png",
+    "bounds": [
+      203,
+      159,
+      523,
+      264
+    ],
+    "foreground": 23686,
+    "reference_bounds": [
+      203,
+      160,
+      523,
+      264
+    ],
+    "mae": 0.6856,
+    "foreground_mae": 8.7921,
+    "mask_iou": 0.9919,
+    "identical": false,
+    "kind": "focused"
+  },
+  {
+    "file": "focused-input-light.png",
+    "bounds": [
+      203,
+      159,
+      523,
+      263
+    ],
+    "foreground": 22285,
+    "reference_bounds": [
+      203,
+      160,
+      523,
+      263
+    ],
+    "mae": 0.6723,
+    "foreground_mae": 8.7138,
+    "mask_iou": 0.9576,
+    "identical": false,
+    "kind": "focused"
+  },
+  {
+    "file": "focused-inputgroup-dark.png",
+    "bounds": [
+      168,
+      182,
+      558,
+      240
+    ],
+    "foreground": 14741,
+    "reference_bounds": [
+      168,
+      183,
+      558,
+      240
+    ],
+    "mae": 0.6079,
+    "foreground_mae": 12.5578,
+    "mask_iou": 0.9921,
+    "identical": false,
+    "kind": "focused"
+  },
+  {
+    "file": "focused-inputgroup-light.png",
+    "bounds": [
+      168,
+      183,
+      558,
+      239
+    ],
+    "foreground": 13786,
+    "reference_bounds": [
+      168,
+      183,
+      558,
+      239
+    ],
+    "mae": 0.5038,
+    "foreground_mae": 10.5846,
+    "mask_iou": 0.9547,
+    "identical": false,
+    "kind": "focused"
+  },
+  {
+    "file": "focused-inputotp-dark.png",
+    "bounds": [
+      215,
+      163,
+      461,
+      262
+    ],
+    "foreground": 11317,
+    "reference_bounds": [
+      215,
+      165,
+      461,
+      262
+    ],
+    "mae": 0.9981,
+    "foreground_mae": 25.7732,
+    "mask_iou": 0.8669,
+    "identical": false,
+    "kind": "focused"
+  },
+  {
+    "file": "focused-inputotp-light.png",
+    "bounds": [
+      215,
+      164,
+      461,
+      262
+    ],
+    "foreground": 10498,
+    "reference_bounds": [
+      215,
+      165,
+      461,
+      262
+    ],
+    "mae": 0.7334,
+    "foreground_mae": 19.7512,
+    "mask_iou": 0.8606,
+    "identical": false,
+    "kind": "focused"
+  },
+  {
+    "file": "focused-kbd-dark.png",
+    "bounds": [
+      208,
+      179,
+      505,
+      241
+    ],
+    "foreground": 6834,
+    "reference_bounds": [
+      216,
+      179,
+      509,
+      241
+    ],
+    "mae": 1.5767,
+    "foreground_mae": 57.2125,
+    "mask_iou": 0.6266,
+    "identical": false,
+    "kind": "focused"
+  },
+  {
+    "file": "focused-kbd-light.png",
+    "bounds": [
+      208,
+      179,
+      504,
+      241
+    ],
+    "foreground": 6357,
+    "reference_bounds": [
+      216,
+      179,
+      509,
+      241
+    ],
+    "mae": 1.0005,
+    "foreground_mae": 37.6609,
+    "mask_iou": 0.6102,
+    "identical": false,
+    "kind": "focused"
+  },
+  {
+    "file": "focused-label-messages-dark.png",
+    "bounds": [
+      203,
+      170,
+      523,
+      252
+    ],
+    "foreground": 13962,
+    "reference_bounds": [
+      203,
+      171,
+      523,
+      251
+    ],
+    "mae": 0.872,
+    "foreground_mae": 18.5588,
+    "mask_iou": 0.8967,
+    "identical": false,
+    "kind": "focused"
+  },
+  {
+    "file": "focused-label-messages-light.png",
+    "bounds": [
+      203,
+      171,
+      523,
+      252
+    ],
+    "foreground": 13335,
+    "reference_bounds": [
+      203,
+      171,
+      523,
+      251
+    ],
+    "mae": 0.6783,
+    "foreground_mae": 14.9346,
+    "mask_iou": 0.9138,
+    "identical": false,
+    "kind": "focused"
+  },
+  {
+    "file": "focused-link-dark.png",
+    "bounds": [
+      144,
+      189,
+      574,
+      236
+    ],
+    "foreground": 3555,
+    "reference_bounds": [
+      160,
+      190,
+      567,
+      236
+    ],
+    "mae": 1.4658,
+    "foreground_mae": 94.6436,
+    "mask_iou": 0.3833,
+    "identical": false,
+    "kind": "focused"
+  },
+  {
+    "file": "focused-link-light.png",
+    "bounds": [
+      144,
+      190,
+      574,
+      236
+    ],
+    "foreground": 3072,
+    "reference_bounds": [
+      160,
+      190,
+      567,
+      236
+    ],
+    "mae": 1.0505,
+    "foreground_mae": 72.3373,
+    "mask_iou": 0.345,
+    "identical": false,
+    "kind": "focused"
+  },
+  {
+    "file": "focused-listbox-dark.png",
+    "bounds": [
+      173,
+      67,
+      553,
+      357
+    ],
+    "foreground": 88247,
+    "reference_bounds": [
+      173,
+      68,
+      553,
+      358
+    ],
+    "mae": 2.2332,
+    "foreground_mae": 7.6972,
+    "mask_iou": 0.9877,
+    "identical": false,
+    "kind": "focused"
+  },
+  {
+    "file": "focused-listbox-light.png",
+    "bounds": [
+      173,
+      67,
+      553,
+      357
+    ],
+    "foreground": 86726,
+    "reference_bounds": [
+      173,
+      68,
+      553,
+      358
+    ],
+    "mae": 1.8261,
+    "foreground_mae": 6.3089,
+    "mask_iou": 0.9778,
+    "identical": false,
+    "kind": "focused"
+  },
+  {
+    "file": "focused-meter-dark.png",
+    "bounds": [
+      235,
+      173,
+      491,
+      250
+    ],
+    "foreground": 6837,
+    "reference_bounds": [
+      235,
+      173,
+      491,
+      250
+    ],
+    "mae": 0.7539,
+    "foreground_mae": 28.5581,
+    "mask_iou": 0.7732,
+    "identical": false,
+    "kind": "focused"
+  },
+  {
+    "file": "focused-meter-light.png",
+    "bounds": [
+      235,
+      173,
+      491,
+      250
+    ],
+    "foreground": 6239,
+    "reference_bounds": [
+      235,
+      174,
+      491,
+      249
+    ],
+    "mae": 0.5588,
+    "foreground_mae": 21.7874,
+    "mask_iou": 0.6964,
+    "identical": false,
+    "kind": "focused"
+  },
+  {
+    "file": "focused-modal-dark.png",
+    "bounds": [
+      221,
+      177,
+      474,
+      242
+    ],
+    "foreground": 5109,
+    "reference_bounds": [
+      236,
+      177,
+      489,
+      242
+    ],
+    "mae": 0.7388,
+    "foreground_mae": 38.9599,
+    "mask_iou": 0.7499,
+    "identical": false,
+    "kind": "focused"
+  },
+  {
+    "file": "focused-modal-light.png",
+    "bounds": [
+      221,
+      177,
+      474,
+      242
+    ],
+    "foreground": 4928,
+    "reference_bounds": [
+      236,
+      177,
+      489,
+      242
+    ],
+    "mae": 0.6391,
+    "foreground_mae": 34.2343,
+    "mask_iou": 0.7396,
+    "identical": false,
+    "kind": "focused"
+  },
+  {
+    "file": "focused-numberfield-dark.png",
+    "bounds": [
+      235,
+      192,
+      491,
+      228
+    ],
+    "foreground": 9108,
+    "reference_bounds": [
+      235,
+      192,
+      491,
+      228
+    ],
+    "mae": 0.0373,
+    "foreground_mae": 1.25,
+    "mask_iou": 1.0,
+    "identical": false,
+    "kind": "focused"
+  },
+  {
+    "file": "focused-numberfield-light.png",
+    "bounds": [
+      235,
+      192,
+      491,
+      228
+    ],
+    "foreground": 9078,
+    "reference_bounds": [
+      235,
+      192,
+      491,
+      228
+    ],
+    "mae": 0.0386,
+    "foreground_mae": 1.2954,
+    "mask_iou": 0.9989,
+    "identical": false,
+    "kind": "focused"
+  },
+  {
+    "file": "focused-pagination-dark.png",
+    "bounds": [
+      247,
+      178,
+      479,
+      247
+    ],
+    "foreground": 2077,
+    "reference_bounds": [
+      245,
+      180,
+      481,
+      247
+    ],
+    "mae": 0.8757,
+    "foreground_mae": 104.7077,
+    "mask_iou": 0.5212,
+    "identical": false,
+    "kind": "focused"
+  },
+  {
+    "file": "focused-pagination-light.png",
+    "bounds": [
+      247,
+      179,
+      479,
+      247
+    ],
+    "foreground": 1842,
+    "reference_bounds": [
+      245,
+      180,
+      481,
+      247
+    ],
+    "mae": 0.6485,
+    "foreground_mae": 82.3083,
+    "mask_iou": 0.4902,
+    "identical": false,
+    "kind": "focused"
+  },
+  {
+    "file": "focused-popover-dark.png",
+    "bounds": [
+      301,
+      192,
+      425,
+      228
+    ],
+    "foreground": 1041,
+    "reference_bounds": [
+      300,
+      192,
+      426,
+      228
+    ],
+    "mae": 0.2312,
+    "foreground_mae": 58.4323,
+    "mask_iou": 0.6111,
+    "identical": false,
+    "kind": "focused"
+  },
+  {
+    "file": "focused-popover-light.png",
+    "bounds": [
+      302,
+      192,
+      424,
+      228
+    ],
+    "foreground": 875,
+    "reference_bounds": [
+      300,
+      192,
+      426,
+      228
+    ],
+    "mae": 0.173,
+    "foreground_mae": 48.5291,
+    "mask_iou": 0.5965,
+    "identical": false,
+    "kind": "focused"
+  },
+  {
+    "file": "focused-progressbar-dark.png",
+    "bounds": [
+      235,
+      148,
+      491,
+      274
+    ],
+    "foreground": 9241,
+    "reference_bounds": [
+      235,
+      150,
+      491,
+      273
+    ],
+    "mae": 1.1992,
+    "foreground_mae": 35.6779,
+    "mask_iou": 0.8083,
+    "identical": false,
+    "kind": "focused"
+  },
+  {
+    "file": "focused-progressbar-light.png",
+    "bounds": [
+      235,
+      149,
+      491,
+      273
+    ],
+    "foreground": 8486,
+    "reference_bounds": [
+      235,
+      150,
+      491,
+      272
+    ],
+    "mae": 1.1228,
+    "foreground_mae": 36.3133,
+    "mask_iou": 0.8287,
+    "identical": false,
+    "kind": "focused"
+  },
+  {
+    "file": "focused-progresscircle-dark.png",
+    "bounds": [
+      193,
+      161,
+      533,
+      259
+    ],
+    "foreground": 7114,
+    "reference_bounds": [
+      193,
+      161,
+      533,
+      259
+    ],
+    "mae": 0.513,
+    "foreground_mae": 19.8507,
+    "mask_iou": 0.8736,
+    "identical": false,
+    "kind": "focused"
+  },
+  {
+    "file": "focused-progresscircle-light.png",
+    "bounds": [
+      193,
+      161,
+      533,
+      259
+    ],
+    "foreground": 6633,
+    "reference_bounds": [
+      193,
+      161,
+      533,
+      259
+    ],
+    "mae": 0.3832,
+    "foreground_mae": 15.6218,
+    "mask_iou": 0.8611,
+    "identical": false,
+    "kind": "focused"
+  },
+  {
+    "file": "focused-radiogroup-dark.png",
+    "bounds": [
+      218,
+      126,
+      374,
+      294
+    ],
+    "foreground": 5033,
+    "reference_bounds": [
+      218,
+      127,
+      374,
+      293
+    ],
+    "mae": 1.304,
+    "foreground_mae": 70.4769,
+    "mask_iou": 0.6398,
+    "identical": false,
+    "kind": "focused"
+  },
+  {
+    "file": "focused-radiogroup-light.png",
+    "bounds": [
+      218,
+      126,
+      374,
+      294
+    ],
+    "foreground": 4423,
+    "reference_bounds": [
+      218,
+      127,
+      374,
+      293
+    ],
+    "mae": 0.8781,
+    "foreground_mae": 51.3639,
+    "mask_iou": 0.6257,
+    "identical": false,
+    "kind": "focused"
+  },
+  {
+    "file": "focused-rangecalendar-dark.png",
+    "bounds": [
+      237,
+      86,
+      489,
+      345
+    ],
+    "foreground": 15270,
+    "reference_bounds": [
+      237,
+      86,
+      489,
+      346
+    ],
+    "mae": 1.7848,
+    "foreground_mae": 33.8413,
+    "mask_iou": 0.8448,
+    "identical": false,
+    "kind": "focused"
+  },
+  {
+    "file": "focused-rangecalendar-light.png",
+    "bounds": [
+      237,
+      86,
+      489,
+      345
+    ],
+    "foreground": 14475,
+    "reference_bounds": [
+      237,
+      86,
+      489,
+      346
+    ],
+    "mae": 1.2023,
+    "foreground_mae": 23.5254,
+    "mask_iou": 0.85,
+    "identical": false,
+    "kind": "focused"
+  },
+  {
+    "file": "focused-scrollshadow-dark.png",
+    "bounds": [
+      183,
+      104,
+      308,
+      318
+    ],
+    "foreground": 5132,
+    "reference_bounds": [
+      183,
+      104,
+      305,
+      318
+    ],
+    "mae": 2.3025,
+    "foreground_mae": 113.8026,
+    "mask_iou": 0.4826,
+    "identical": false,
+    "kind": "focused"
+  },
+  {
+    "file": "focused-scrollshadow-light.png",
+    "bounds": [
+      183,
+      104,
+      308,
+      318
+    ],
+    "foreground": 4131,
+    "reference_bounds": [
+      183,
+      104,
+      305,
+      318
+    ],
+    "mae": 1.3435,
+    "foreground_mae": 73.399,
+    "mask_iou": 0.4434,
+    "identical": false,
+    "kind": "focused"
+  },
+  {
+    "file": "focused-searchfield-dark.png",
+    "bounds": [
+      183,
+      173,
+      543,
+      250
+    ],
+    "foreground": 14616,
+    "reference_bounds": [
+      183,
+      173,
+      543,
+      249
+    ],
+    "mae": 0.537,
+    "foreground_mae": 11.1251,
+    "mask_iou": 0.9436,
+    "identical": false,
+    "kind": "focused"
+  },
+  {
+    "file": "focused-searchfield-light.png",
+    "bounds": [
+      183,
+      173,
+      543,
+      250
+    ],
+    "foreground": 13951,
+    "reference_bounds": [
+      183,
+      173,
+      543,
+      249
+    ],
+    "mae": 0.3647,
+    "foreground_mae": 7.7741,
+    "mask_iou": 0.9604,
+    "identical": false,
+    "kind": "focused"
+  },
+  {
+    "file": "focused-select-dark.png",
+    "bounds": [
+      235,
+      24,
+      491,
+      80
+    ],
+    "foreground": 9520,
+    "reference_bounds": [
+      235,
+      25,
+      491,
+      80
+    ],
+    "mae": 0.3826,
+    "foreground_mae": 12.1879,
+    "mask_iou": 0.9798,
+    "identical": false,
+    "kind": "focused"
+  },
+  {
+    "file": "focused-select-light.png",
+    "bounds": [
+      235,
+      25,
+      491,
+      80
+    ],
+    "foreground": 9357,
+    "reference_bounds": [
+      235,
+      25,
+      491,
+      80
+    ],
+    "mae": 0.2872,
+    "foreground_mae": 9.2215,
+    "mask_iou": 0.9733,
+    "identical": false,
+    "kind": "focused"
+  },
+  {
+    "file": "focused-separator-dark.png",
+    "bounds": [
+      198,
+      162,
+      528,
+      260
+    ],
+    "foreground": 2301,
+    "reference_bounds": [
+      198,
+      164,
+      528,
+      259
+    ],
+    "mae": 0.8317,
+    "foreground_mae": 92.9296,
+    "mask_iou": 0.4511,
+    "identical": false,
+    "kind": "focused"
+  },
+  {
+    "file": "focused-separator-light.png",
+    "bounds": [
+      198,
+      163,
+      528,
+      260
+    ],
+    "foreground": 2022,
+    "reference_bounds": [
+      198,
+      164,
+      528,
+      259
+    ],
+    "mae": 0.558,
+    "foreground_mae": 66.5939,
+    "mask_iou": 0.433,
+    "identical": false,
+    "kind": "focused"
+  },
+  {
+    "file": "focused-skeleton-dark.png",
+    "bounds": [
+      238,
+      106,
+      456,
+      314
+    ],
+    "foreground": 32496,
+    "reference_bounds": [
+      238,
+      106,
+      456,
+      314
+    ],
+    "mae": 0.852,
+    "foreground_mae": 7.9946,
+    "mask_iou": 1.0,
+    "identical": false,
+    "kind": "focused"
+  },
+  {
+    "file": "focused-skeleton-light.png",
+    "bounds": [
+      238,
+      106,
+      456,
+      314
+    ],
+    "foreground": 32452,
+    "reference_bounds": [
+      238,
+      106,
+      456,
+      314
+    ],
+    "mae": 0.3901,
+    "foreground_mae": 3.6642,
+    "mask_iou": 0.9977,
+    "identical": false,
+    "kind": "focused"
+  },
+  {
+    "file": "focused-slider-dark.png",
+    "bounds": [
+      203,
+      188,
+      523,
+      230
+    ],
+    "foreground": 6248,
+    "reference_bounds": [
+      203,
+      189,
+      523,
+      230
+    ],
+    "mae": 0.334,
+    "foreground_mae": 16.0266,
+    "mask_iou": 0.9397,
+    "identical": false,
+    "kind": "focused"
+  },
+  {
+    "file": "focused-slider-light.png",
+    "bounds": [
+      203,
+      189,
+      523,
+      231
+    ],
+    "foreground": 6116,
+    "reference_bounds": [
+      203,
+      189,
+      523,
+      231
+    ],
+    "mae": 0.2811,
+    "foreground_mae": 13.6446,
+    "mask_iou": 0.9453,
+    "identical": false,
+    "kind": "focused"
+  },
+  {
+    "file": "focused-spinner-dark.png",
+    "bounds": [
+      263,
+      191,
+      462,
+      229
+    ],
+    "foreground": 1196,
+    "reference_bounds": [
+      263,
+      191,
+      462,
+      229
+    ],
+    "mae": 0.0894,
+    "foreground_mae": 22.7832,
+    "mask_iou": 1.0,
+    "identical": false,
+    "kind": "focused"
+  },
+  {
+    "file": "focused-spinner-light.png",
+    "bounds": [
+      263,
+      191,
+      462,
+      229
+    ],
+    "foreground": 1122,
+    "reference_bounds": [
+      263,
+      191,
+      462,
+      229
+    ],
+    "mae": 0.12,
+    "foreground_mae": 32.2008,
+    "mask_iou": 0.9744,
+    "identical": false,
+    "kind": "focused"
+  },
+  {
+    "file": "focused-surface-dark.png",
+    "bounds": [
+      117,
+      124,
+      609,
+      296
+    ],
+    "foreground": 58942,
+    "reference_bounds": [
+      117,
+      124,
+      609,
+      296
+    ],
+    "mae": 1.3326,
+    "foreground_mae": 6.8541,
+    "mask_iou": 0.986,
+    "identical": false,
+    "kind": "focused"
+  },
+  {
+    "file": "focused-surface-light.png",
+    "bounds": [
+      117,
+      124,
+      609,
+      296
+    ],
+    "foreground": 58530,
+    "reference_bounds": [
+      117,
+      124,
+      609,
+      296
+    ],
+    "mae": 1.015,
+    "foreground_mae": 5.2404,
+    "mask_iou": 0.9832,
+    "identical": false,
+    "kind": "focused"
+  },
+  {
+    "file": "focused-switch-dark.png",
+    "bounds": [
+      207,
+      150,
+      488,
+      270
+    ],
+    "foreground": 6944,
+    "reference_bounds": [
+      222,
+      150,
+      502,
+      270
+    ],
+    "mae": 3.0107,
+    "foreground_mae": 100.4802,
+    "mask_iou": 0.4192,
+    "identical": false,
+    "kind": "focused"
+  },
+  {
+    "file": "focused-switch-light.png",
+    "bounds": [
+      207,
+      150,
+      488,
+      270
+    ],
+    "foreground": 6202,
+    "reference_bounds": [
+      223,
+      150,
+      502,
+      269
+    ],
+    "mae": 1.7489,
+    "foreground_mae": 61.6343,
+    "mask_iou": 0.3931,
+    "identical": false,
+    "kind": "focused"
+  },
+  {
+    "file": "focused-table-dark.png",
+    "bounds": [
+      108,
+      108,
+      618,
+      311
+    ],
+    "foreground": 90541,
+    "reference_bounds": [
+      108,
+      109,
+      618,
+      311
+    ],
+    "mae": 1.6177,
+    "foreground_mae": 5.4081,
+    "mask_iou": 0.9777,
+    "identical": false,
+    "kind": "focused"
+  },
+  {
+    "file": "focused-table-light.png",
+    "bounds": [
+      108,
+      109,
+      618,
+      311
+    ],
+    "foreground": 88199,
+    "reference_bounds": [
+      108,
+      109,
+      618,
+      311
+    ],
+    "mae": 1.2557,
+    "foreground_mae": 4.1935,
+    "mask_iou": 0.9648,
+    "identical": false,
+    "kind": "focused"
+  },
+  {
+    "file": "focused-tabs-dark.png",
+    "bounds": [
+      194,
+      153,
+      532,
+      265
+    ],
+    "foreground": 17999,
+    "reference_bounds": [
+      194,
+      153,
+      532,
+      265
+    ],
+    "mae": 1.7004,
+    "foreground_mae": 27.2249,
+    "mask_iou": 0.8673,
+    "identical": false,
+    "kind": "focused"
+  },
+  {
+    "file": "focused-tabs-light.png",
+    "bounds": [
+      194,
+      153,
+      532,
+      265
+    ],
+    "foreground": 17015,
+    "reference_bounds": [
+      194,
+      154,
+      532,
+      264
+    ],
+    "mae": 1.1304,
+    "foreground_mae": 18.4734,
+    "mask_iou": 0.8269,
+    "identical": false,
+    "kind": "focused"
+  },
+  {
+    "file": "focused-taggroup-dark.png",
+    "bounds": [
+      226,
+      170,
+      500,
+      250
+    ],
+    "foreground": 8201,
+    "reference_bounds": [
+      224,
+      171,
+      502,
+      250
+    ],
+    "mae": 0.6935,
+    "foreground_mae": 24.2977,
+    "mask_iou": 0.8907,
+    "identical": false,
+    "kind": "focused"
+  },
+  {
+    "file": "focused-taggroup-light.png",
+    "bounds": [
+      227,
+      171,
+      499,
+      250
+    ],
+    "foreground": 7830,
+    "reference_bounds": [
+      224,
+      171,
+      502,
+      250
+    ],
+    "mae": 0.5414,
+    "foreground_mae": 19.6862,
+    "mask_iou": 0.8852,
+    "identical": false,
+    "kind": "focused"
+  },
+  {
+    "file": "focused-textarea-dark.png",
+    "bounds": [
+      171,
+      168,
+      555,
+      252
+    ],
+    "foreground": 32148,
+    "reference_bounds": [
+      171,
+      168,
+      555,
+      252
+    ],
+    "mae": 0.4913,
+    "foreground_mae": 4.6595,
+    "mask_iou": 1.0,
+    "identical": false,
+    "kind": "focused"
+  },
+  {
+    "file": "focused-textarea-light.png",
+    "bounds": [
+      171,
+      168,
+      555,
+      252
+    ],
+    "foreground": 32030,
+    "reference_bounds": [
+      171,
+      168,
+      555,
+      252
+    ],
+    "mae": 0.5023,
+    "foreground_mae": 4.7688,
+    "mask_iou": 0.9945,
+    "identical": false,
+    "kind": "focused"
+  },
+  {
+    "file": "focused-textfield-dark.png",
+    "bounds": [
+      235,
+      172,
+      491,
+      250
+    ],
+    "foreground": 11272,
+    "reference_bounds": [
+      235,
+      173,
+      491,
+      249
+    ],
+    "mae": 0.782,
+    "foreground_mae": 20.6227,
+    "mask_iou": 0.8948,
+    "identical": false,
+    "kind": "focused"
+  },
+  {
+    "file": "focused-textfield-light.png",
+    "bounds": [
+      235,
+      173,
+      491,
+      250
+    ],
+    "foreground": 10746,
+    "reference_bounds": [
+      235,
+      173,
+      491,
+      249
+    ],
+    "mae": 0.6169,
+    "foreground_mae": 16.861,
+    "mask_iou": 0.9109,
+    "identical": false,
+    "kind": "focused"
+  },
+  {
+    "file": "focused-theme-preview-dark.png",
+    "bounds": [
+      43,
+      61,
+      683,
+      359
+    ],
+    "foreground": 190220,
+    "reference_bounds": [
+      43,
+      63,
+      683,
+      357
+    ],
+    "mae": 4.6616,
+    "foreground_mae": 7.4724,
+    "mask_iou": 0.9866,
+    "identical": false,
+    "kind": "focused"
+  },
+  {
+    "file": "focused-theme-preview-light.png",
+    "bounds": [
+      43,
+      61,
+      683,
+      359
+    ],
+    "foreground": 188458,
+    "reference_bounds": [
+      43,
+      63,
+      683,
+      357
+    ],
+    "mae": 4.6696,
+    "foreground_mae": 7.4705,
+    "mask_iou": 0.9614,
+    "identical": false,
+    "kind": "focused"
+  },
+  {
+    "file": "focused-timefield-dark.png",
+    "bounds": [
+      235,
+      163,
+      491,
+      250
+    ],
+    "foreground": 11310,
+    "reference_bounds": [
+      235,
+      173,
+      491,
+      249
+    ],
+    "mae": 1.5087,
+    "foreground_mae": 32.7214,
+    "mask_iou": 0.5696,
+    "identical": false,
+    "kind": "focused"
+  },
+  {
+    "file": "focused-timefield-light.png",
+    "bounds": [
+      235,
+      164,
+      491,
+      250
+    ],
+    "foreground": 10745,
+    "reference_bounds": [
+      235,
+      173,
+      491,
+      249
+    ],
+    "mae": 1.0113,
+    "foreground_mae": 22.2606,
+    "mask_iou": 0.5494,
+    "identical": false,
+    "kind": "focused"
+  },
+  {
+    "file": "focused-toast-dark.png",
+    "bounds": [
+      163,
+      192,
+      563,
+      228
+    ],
+    "foreground": 13096,
+    "reference_bounds": [
+      168,
+      192,
+      558,
+      228
+    ],
+    "mae": 0.7078,
+    "foreground_mae": 16.3239,
+    "mask_iou": 0.956,
+    "identical": false,
+    "kind": "focused"
+  },
+  {
+    "file": "focused-toast-light.png",
+    "bounds": [
+      163,
+      192,
+      563,
+      228
+    ],
+    "foreground": 13047,
+    "reference_bounds": [
+      168,
+      192,
+      558,
+      228
+    ],
+    "mae": 0.7344,
+    "foreground_mae": 16.9575,
+    "mask_iou": 0.953,
+    "identical": false,
+    "kind": "focused"
+  },
+  {
+    "file": "focused-togglebutton-dark.png",
+    "bounds": [
+      293,
+      192,
+      433,
+      228
+    ],
+    "foreground": 4266,
+    "reference_bounds": [
+      300,
+      192,
+      426,
+      228
+    ],
+    "mae": 0.3786,
+    "foreground_mae": 25.6601,
+    "mask_iou": 0.7852,
+    "identical": false,
+    "kind": "focused"
+  },
+  {
+    "file": "focused-togglebutton-light.png",
+    "bounds": [
+      293,
+      192,
+      433,
+      228
+    ],
+    "foreground": 4162,
+    "reference_bounds": [
+      300,
+      192,
+      426,
+      228
+    ],
+    "mae": 0.2547,
+    "foreground_mae": 17.5724,
+    "mask_iou": 0.7815,
+    "identical": false,
+    "kind": "focused"
+  },
+  {
+    "file": "focused-toolbar-dark.png",
+    "bounds": [
+      249,
+      175,
+      460,
+      244
+    ],
+    "foreground": 7715,
+    "reference_bounds": [
+      261,
+      176,
+      465,
+      244
+    ],
+    "mae": 0.6971,
+    "foreground_mae": 25.5909,
+    "mask_iou": 0.8386,
+    "identical": false,
+    "kind": "focused"
+  },
+  {
+    "file": "focused-toolbar-light.png",
+    "bounds": [
+      249,
+      176,
+      459,
+      244
+    ],
+    "foreground": 7203,
+    "reference_bounds": [
+      261,
+      176,
+      465,
+      244
+    ],
+    "mae": 0.5302,
+    "foreground_mae": 19.998,
+    "mask_iou": 0.8241,
+    "identical": false,
+    "kind": "focused"
+  },
+  {
+    "file": "focused-tooltip-dark.png",
+    "bounds": [
+      301,
+      192,
+      425,
+      228
+    ],
+    "foreground": 4176,
+    "reference_bounds": [
+      304,
+      192,
+      422,
+      228
+    ],
+    "mae": 0.1054,
+    "foreground_mae": 7.689,
+    "mask_iou": 0.9531,
+    "identical": false,
+    "kind": "focused"
+  },
+  {
+    "file": "focused-tooltip-light.png",
+    "bounds": [
+      302,
+      192,
+      424,
+      228
+    ],
+    "foreground": 4124,
+    "reference_bounds": [
+      305,
+      192,
+      421,
+      228
+    ],
+    "mae": 0.1159,
+    "foreground_mae": 8.5296,
+    "mask_iou": 0.9515,
+    "identical": false,
+    "kind": "focused"
+  },
+  {
+    "file": "focused-typography-dark.png",
+    "bounds": [
+      103,
+      90,
+      541,
+      334
+    ],
+    "foreground": 21719,
+    "reference_bounds": [
+      103,
+      94,
+      530,
+      334
+    ],
+    "mae": 11.595,
+    "foreground_mae": 124.7772,
+    "mask_iou": 0.4213,
+    "identical": false,
+    "kind": "focused"
+  },
+  {
+    "file": "focused-typography-light.png",
+    "bounds": [
+      103,
+      90,
+      541,
+      334
+    ],
+    "foreground": 19430,
+    "reference_bounds": [
+      103,
+      94,
+      530,
+      333
+    ],
+    "mae": 8.965,
+    "foreground_mae": 101.6709,
+    "mask_iou": 0.3918,
+    "identical": false,
+    "kind": "focused"
+  }
+]

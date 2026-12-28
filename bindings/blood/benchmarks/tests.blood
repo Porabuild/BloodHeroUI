@@ -1,0 +1,65 @@
+namespace benchmarks
+
+@budget(max_heap_allocs: 0)
+priv fn redraw(mut h: poraui.scene.Harness<Case, poraui.PickerEvent>) { h.redraw() }
+
+test "all picker sizes retain semantics, visible bounds and zero warm allocations" {
+    for name in NAMES {
+        for count in [50u64, 200, 1000] {
+            let direct = warm(name, count, false)
+            let memo = warm(name, count, true)
+            assert direct.scene.node_count() == memo.scene.node_count()
+            assert direct.scene.a11y_count() == memo.scene.a11y_count()
+            assert memo.model.picker.data.len() == count
+            assert memo.scene.node_count() < 160
+            let before = std.perf.heap_allocs()
+            redraw(mut direct)
+            redraw(mut memo)
+            assert std.perf.heap_allocs() == before
+            assert memo.scene.a11y_count() > 0
+            assert memo.scene.a11y_count() == direct.scene.a11y_count()
+        }
+    }
+}
+
+test "replacing selection or data with the same edit count never replays stale rows" {
+    let h = warm("listbox", 50, true)
+    let first = "root/page/list/rows/#0"
+    let second = "root/page/list/rows/#1"
+    h.model.picker.data.selected = poraui.core.SelectedKeys.from_keys(["row-0"], .Single)
+    h.redraw()
+    assert h.speak(first).contains("selected")
+    assert !h.speak(second).contains("selected")
+    h.model.picker.data.selected = poraui.core.SelectedKeys.from_keys(["row-1"], .Single)
+    h.redraw()
+    assert !h.speak(first).contains("selected")
+    assert h.speak(second).contains("selected")
+    for label in ["Build", "Review", "Ship"] {
+        h.model.picker.data = poraui.Collection.new([poraui.Item { label: label.clone(), key: "row-0" }], .Single)
+        h.redraw()
+        assert h.speak(first).contains(label)
+    }
+}
+
+test "memoized selected rows preserve real keyboard actions after sorting, filtering and theme changes" {
+    let h = warm("listbox", 1000, true)
+    let target = "root/page/list/rows/#0"
+    assert h.speak(target).contains("selected")
+    assert h.click(target)
+    h.redraw()
+    assert h.model.picker.data.selected.len() == 999
+    assert !h.speak(target).contains("selected")
+    h.model.theme = poraui.theme.Theme.dark()
+    h.model.picker.data.search("workspace 99")
+    h.redraw()
+    assert h.find(target).is_none()
+    assert h.find("root/page/list/rows/#99").is_some()
+    h.key(.Tab)
+    h.key(.Down)
+    let _ = h.frame(8333333)
+    assert h.scene.focused() == poraui.scene.id("root/page/list/rows/#990")
+    assert h.model.picker.data.active() == .Some(990)
+    let _ = h.model.picker.data.apply(.Sort(0), mut ui.Cmds.new<poraui.PickerEvent>())
+    h.redraw()
+    assert h.speak("root/page/list/rows/#99").contains("selected")
+}
