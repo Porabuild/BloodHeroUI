@@ -237,6 +237,62 @@ fn rune_mounts_native_slot_and_forwards_pointer_and_keyboard_inputs() {
         "expected KEY_ENTER forwarded from Rune, got {inputs:?}"
     );
 
+    // Wheel input over Blood content forwards BloodInput::Scroll!
+    rt.wheel_event(rune::WheelEvent::new(0.0, -40.0).at(40.0, 60.0));
+    rt.frame(1.0 / 60.0);
+    assert!(
+        rt.state
+            .inputs
+            .iter()
+            .any(|i| matches!(i, BloodInput::Scroll { dy, .. } if dy.abs() > 0.1)),
+        "expected BloodInput::Scroll forwarded from Rune wheel, got {:?}",
+        rt.state.inputs
+    );
+
+    // Overlay popup covering NativeSlot 77 MUST intercept clicks for Blood and NOT leak to the slot!
+    rt.state.inputs.clear();
+    rt.state.slot_clicks = 0;
+    rt.state
+        .frame
+        .quads
+        .push(poraui_rune::blood_surface::surface::Quad {
+            rect: slot.rect,
+            clip: [0.0; 4],
+            radii: [8.0; 4],
+            border_w: 1.0,
+            fill: [1.0, 1.0, 1.0, 1.0],
+            border_color: [0.2, 0.2, 0.2, 1.0],
+            shadow_blur: 0.0,
+            shadow_dy: 0.0,
+            flags: poraui_rune::blood_surface::surface::QUAD_OVERLAY,
+        });
+    rt.invalidate();
+    rt.frame(1.0 / 60.0);
+    rt.pointer_move(sx, sy);
+    rt.pointer_down(sx, sy);
+    rt.pointer_up(sx, sy);
+    rt.frame(1.0 / 60.0);
+    assert_eq!(
+        rt.state.slot_clicks, 0,
+        "hidden NativeSlot beneath overlay popup must not receive click in Rune"
+    );
+    assert!(
+        rt.state
+            .inputs
+            .iter()
+            .any(|i| matches!(i, BloodInput::PointerDown { .. })),
+        "overlay popup click must forward PointerDown to Blood in Rune: {:?}",
+        rt.state.inputs
+    );
+    assert!(
+        rt.state
+            .inputs
+            .iter()
+            .any(|i| matches!(i, BloodInput::PointerUp { .. })),
+        "overlay popup click must forward PointerUp to Blood in Rune: {:?}",
+        rt.state.inputs
+    );
+
     // Smoke-check non-interactive `render_frame_with_slots` helper and clipped NativeSlot intersection.
     let mut clipped_frame = rt.state.frame.clone();
     if let Some(s) = clipped_frame.slots.first_mut() {

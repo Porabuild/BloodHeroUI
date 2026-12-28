@@ -169,6 +169,7 @@ priv struct DynSliderSlot {
 
 priv struct DynColorSlot {
     slot_key: u64
+    last_controlled: str
     state: poraui.ColorPickerState
     palette: Vec<poraui.core.PickerColor>
 }
@@ -176,6 +177,7 @@ priv struct DynColorSlot {
 priv struct DynDateSlot {
     slot_key: u64
     is_range: bool
+    last_controlled: str
     state: poraui.DatePickerState
 }
 
@@ -183,6 +185,7 @@ priv struct DynDateSlot {
 priv struct DynTimeSlot {
     action_id: u32
     seconds: bool
+    last_controlled_key: i64
     state: poraui.core.TimeFieldState
 }
 
@@ -934,7 +937,8 @@ priv fn reconcile_tree_state(mut m: Model) {
                 if n.kind == NODE_COLOR_SWATCH_PICKER {
                     m.dyn_colors[col_idx].palette = move palette
                 }
-                if controlled {
+                if controlled && init_hex != m.dyn_colors[col_idx].last_controlled {
+                    m.dyn_colors[col_idx].last_controlled = init_hex.clone()
                     m.dyn_colors[col_idx].state.value = init_color
                     m.dyn_colors[col_idx].state.draft = .None
                     m.dyn_colors[col_idx].state.invalid = false
@@ -942,6 +946,7 @@ priv fn reconcile_tree_state(mut m: Model) {
             } else {
                 m.dyn_colors.push(DynColorSlot {
                     slot_key: ckey,
+                    last_controlled: init_hex.clone(),
                     state: poraui.ColorPickerState { value: init_color },
                     palette: move palette,
                 })
@@ -957,6 +962,8 @@ priv fn reconcile_tree_state(mut m: Model) {
             } else {
                 n.text.clone()
             }
+            let rtag = if is_range { "R:" } else { "S:" }
+            let ctrl_sig = "${rtag}${body}"
             let (s_raw, e_raw, has_end) = split_pair(body, 0u8)
             let start_d = parse_date_or_default(s_raw)
             let end_d = if has_end && !e_raw.is_empty() {
@@ -965,9 +972,10 @@ priv fn reconcile_tree_state(mut m: Model) {
                 poraui.core.add_days(start_d, 4) ?? start_d
             }
             if find_date_idx(m.dyn_dates, dkey) is .Some(d_idx) {
-                if controlled {
+                if controlled && ctrl_sig != m.dyn_dates[d_idx].last_controlled {
                     let cur_seg = m.dyn_dates[d_idx].state.start.segment
                     m.dyn_dates[d_idx].is_range = is_range
+                    m.dyn_dates[d_idx].last_controlled = move ctrl_sig
                     if is_range {
                         let span = poraui.core.DateRange.between(start_d, end_d)
                         m.dyn_dates[d_idx].state.start = poraui.core.DateFieldState { value: span.start(), segment: cur_seg }
@@ -986,23 +994,28 @@ priv fn reconcile_tree_state(mut m: Model) {
                 } else {
                     poraui.DatePickerState.single(start_d)
                 }
-                m.dyn_dates.push(DynDateSlot { slot_key: dkey, is_range, state: move st })
+                m.dyn_dates.push(DynDateSlot { slot_key: dkey, is_range, last_controlled: move ctrl_sig, state: move st })
             }
         } else if n.kind == NODE_TIME_FIELD {
             seen_times.push(n.aux_b)
             let init_t = parse_time_or_default(n.text)
+            let ctrl_key = init_t.hour.to_i64() * 3600 + init_t.minute.to_i64() * 60 + init_t.second.to_i64()
             let seconds = (n.flags & 8u32) != 0u32
             let controlled = (n.flags & 16u32) != 0u32
             if find_time_idx(m.dyn_times, n.aux_b) is .Some(ti_idx) {
-                m.dyn_times[ti_idx].seconds = seconds
-                if controlled {
-                    let seg = m.dyn_times[ti_idx].state.segment
-                    m.dyn_times[ti_idx].state = poraui.core.TimeFieldState { value: init_t, segment: seg }
+                let slot = m.dyn_times[ti_idx]
+                slot.seconds = seconds
+                if controlled && ctrl_key != slot.last_controlled_key {
+                    slot.last_controlled_key = ctrl_key
+                    let seg = slot.state.segment
+                    slot.state = poraui.core.TimeFieldState { value: init_t, segment: seg }
                 }
+                m.dyn_times[ti_idx] = slot
             } else {
                 m.dyn_times.push(DynTimeSlot {
                     action_id: n.aux_b,
                     seconds,
+                    last_controlled_key: ctrl_key,
                     state: poraui.core.TimeFieldState { value: init_t, segment: .Hour },
                 })
             }

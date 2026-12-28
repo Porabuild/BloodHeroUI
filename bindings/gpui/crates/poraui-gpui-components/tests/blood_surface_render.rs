@@ -173,6 +173,127 @@ fn gpui_mounts_native_slot_and_forwards_mouse_and_keyboard_inputs(cx: &mut TestA
     );
 }
 
+#[gpui::test]
+fn gpui_preserves_pointer_up_across_repaints_and_blocks_clicks_under_overlay_popup(
+    cx: &mut TestAppContext,
+) {
+    use poraui_gpui_components::blood_surface::surface::{Quad, QUAD_OVERLAY};
+
+    cx.update(ThemeProvider::init);
+
+    struct OverlayAndCaptureHost {
+        frame: Frame,
+        focus: FocusHandle,
+        inputs: Vec<BloodInput>,
+        slot_clicks: u32,
+    }
+
+    impl Render for OverlayAndCaptureHost {
+        fn render(&mut self, _window: &mut Window, cx: &mut Context<'_, Self>) -> impl IntoElement {
+            let entity = cx.entity().downgrade();
+            let slot_entity = cx.entity().downgrade();
+            BloodSurfaceView::new(self.frame.clone())
+                .focus_handle(self.focus.clone())
+                .on_input(move |input, _window, cx| {
+                    let _ = entity.update(cx, |this, cx| {
+                        this.inputs.push(input);
+                        cx.notify();
+                    });
+                })
+                .slot(
+                    77,
+                    div().id("gpui-overlay-slot-77").size_full().on_mouse_down(
+                        MouseButton::Left,
+                        move |_ev, _window, cx| {
+                            cx.stop_propagation();
+                            let _ = slot_entity.update(cx, |this, cx| {
+                                this.slot_clicks += 1;
+                                cx.notify();
+                            });
+                        },
+                    ),
+                )
+        }
+    }
+
+    let mut frame = Frame::canonical_fixture(Scene::Dynamic);
+    let slot = frame.slot(77).expect("NativeSlot 77").clone();
+    // Place an overlay popup directly on top of NativeSlot 77.
+    frame.quads.push(Quad {
+        rect: slot.rect,
+        clip: [0.0; 4],
+        radii: [8.0; 4],
+        border_w: 1.0,
+        fill: [1.0, 1.0, 1.0, 1.0],
+        border_color: [0.2, 0.2, 0.2, 1.0],
+        shadow_blur: 0.0,
+        shadow_dy: 0.0,
+        flags: QUAD_OVERLAY,
+    });
+    let (view, visual_cx) = cx.add_window_view(|_window, cx| OverlayAndCaptureHost {
+        frame,
+        focus: cx.focus_handle(),
+        inputs: Vec::new(),
+        slot_clicks: 0,
+    });
+    visual_cx.run_until_parked();
+
+    // 1. Clicking over NativeSlot 77 while an overlay popup covers it MUST reach Blood
+    // and MUST NOT fall through to the hidden NativeSlot child!
+    let covered_pt = point(
+        px(slot.rect[0] + slot.rect[2] * 0.5),
+        px(slot.rect[1] + slot.rect[3] * 0.5),
+    );
+    visual_cx.simulate_click(covered_pt, Modifiers::none());
+    visual_cx.run_until_parked();
+    let (slot_clicks, inputs_after_overlay) =
+        visual_cx.update(|_w, cx| (view.read(cx).slot_clicks, view.read(cx).inputs.clone()));
+    assert_eq!(
+        slot_clicks, 0,
+        "hidden NativeSlot beneath overlay popup must not receive click"
+    );
+    assert!(
+        inputs_after_overlay
+            .iter()
+            .any(|i| matches!(i, BloodInput::PointerDown { .. })),
+        "overlay popup click must deliver PointerDown to Blood: {inputs_after_overlay:?}"
+    );
+    assert!(
+        inputs_after_overlay
+            .iter()
+            .any(|i| matches!(i, BloodInput::PointerUp { .. })),
+        "overlay popup click must deliver PointerUp to Blood: {inputs_after_overlay:?}"
+    );
+
+    // 2. Press inside Blood surface, force a full repaint, then release OUTSIDE the surface ->
+    // persistent capture MUST still deliver PointerUp to Blood!
+    visual_cx.update(|_w, cx| view.update(cx, |this, _| this.inputs.clear()));
+    visual_cx.simulate_mouse_down(
+        point(px(20.0), px(20.0)),
+        MouseButton::Left,
+        Modifiers::none(),
+    );
+    visual_cx.run_until_parked();
+    visual_cx.update(|window, cx| {
+        view.update(cx, |_, cx| cx.notify());
+        window.refresh();
+    });
+    visual_cx.run_until_parked();
+    visual_cx.simulate_mouse_up(
+        point(px(900.0), px(900.0)),
+        MouseButton::Left,
+        Modifiers::none(),
+    );
+    visual_cx.run_until_parked();
+    let drag_inputs = visual_cx.update(|_w, cx| view.read(cx).inputs.clone());
+    assert!(
+        drag_inputs
+            .iter()
+            .any(|i| matches!(i, BloodInput::PointerUp { .. })),
+        "PointerUp released outside after repaint must reach Blood: {drag_inputs:?}"
+    );
+}
+
 #[cfg(feature = "blood-surface-ffi")]
 #[gpui::test]
 fn gpui_drives_live_dynamic_blood_tree_with_mouse_keyboard_actions_and_native_slot(

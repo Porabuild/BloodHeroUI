@@ -8,7 +8,7 @@
 /// and interactive event forwarding inside Rune, GPUI, or any native host engine.
 namespace poraui.surface_ffi
 
-pub const ABI_VERSION: u32 = 4u32
+pub const ABI_VERSION: u32 = 5u32
 
 pub const SCENE_BUTTON: u32 = 0u32
 pub const SCENE_SELECT: u32 = 1u32
@@ -19,8 +19,9 @@ pub const SCENE_DYNAMIC: u32 = 4u32
 pub const QUAD_STRIDE_F32: u64 = 23u64
 pub const QUAD_STRIDE_U32: u64 = 1u64
 pub const TRI_STRIDE_F32: u64 = 18u64
+pub const TRI_STRIDE_U32: u64 = 2u64
 pub const STROKE_STRIDE_F32: u64 = 11u64
-pub const STROKE_STRIDE_U32: u64 = 2u64
+pub const STROKE_STRIDE_U32: u64 = 3u64
 pub const RUN_STRIDE_F32: u64 = 11u64
 pub const RUN_STRIDE_U32: u64 = 4u64
 pub const CLIP_STRIDE_F32: u64 = 8u64
@@ -591,13 +592,13 @@ pub fn poraui_surface_read_quads(handle: u64, mut out_f32: [f32], mut out_u32: [
     n.to_u32()
 }
 
-/// Export all committed `TriInst` primitives unpacked into scalar `f32`s (stride = 18 floats per tri).
+/// Export all committed `TriInst` primitives (`out_f32`: 18 floats/tri, `out_u32`: `[clip_ix, flags]`).
 @export("poraui_surface_read_tris")
-pub fn poraui_surface_read_tris(handle: u64, mut out: [f32]) -> u32 {
+pub fn poraui_surface_read_tris(handle: u64, mut out_f32: [f32], mut out_u32: [u32]) -> u32 {
     let .Some(s) = std.hot.try_box_take<SurfaceState>(handle) else { return 0u32 }
     defer { std.hot.box_put<SurfaceState>(handle, move s) }
     let tris = s.surface.shell.core.fb.tris
-    let max_n = out.len() / TRI_STRIDE_F32
+    let max_n = std.num.min(out_f32.len() / TRI_STRIDE_F32, out_u32.len() / TRI_STRIDE_U32)
     let n = std.num.min(tris.len(), max_n)
     for i in 0..n {
         let tr = tris[i]
@@ -607,30 +608,34 @@ pub fn poraui_surface_read_tris(handle: u64, mut out: [f32]) -> u32 {
         let ia = std.simd.f16x4.to_array(tr.ink_a)
         let ib = std.simd.f16x4.to_array(tr.ink_b)
         let ic = std.simd.f16x4.to_array(tr.ink_c)
+        let meta = std.simd.u32x4.to_array(tr.meta)
         let o = i * TRI_STRIDE_F32
-        out[o + 0u64] = a[0u64]
-        out[o + 1u64] = a[1u64]
-        out[o + 2u64] = b[0u64]
-        out[o + 3u64] = b[1u64]
-        out[o + 4u64] = c[0u64]
-        out[o + 5u64] = c[1u64]
-        out[o + 6u64] = ia[0u64].to_f32()
-        out[o + 7u64] = ia[1u64].to_f32()
-        out[o + 8u64] = ia[2u64].to_f32()
-        out[o + 9u64] = ia[3u64].to_f32()
-        out[o + 10u64] = ib[0u64].to_f32()
-        out[o + 11u64] = ib[1u64].to_f32()
-        out[o + 12u64] = ib[2u64].to_f32()
-        out[o + 13u64] = ib[3u64].to_f32()
-        out[o + 14u64] = ic[0u64].to_f32()
-        out[o + 15u64] = ic[1u64].to_f32()
-        out[o + 16u64] = ic[2u64].to_f32()
-        out[o + 17u64] = ic[3u64].to_f32()
+        out_f32[o + 0u64] = a[0u64]
+        out_f32[o + 1u64] = a[1u64]
+        out_f32[o + 2u64] = b[0u64]
+        out_f32[o + 3u64] = b[1u64]
+        out_f32[o + 4u64] = c[0u64]
+        out_f32[o + 5u64] = c[1u64]
+        out_f32[o + 6u64] = ia[0u64].to_f32()
+        out_f32[o + 7u64] = ia[1u64].to_f32()
+        out_f32[o + 8u64] = ia[2u64].to_f32()
+        out_f32[o + 9u64] = ia[3u64].to_f32()
+        out_f32[o + 10u64] = ib[0u64].to_f32()
+        out_f32[o + 11u64] = ib[1u64].to_f32()
+        out_f32[o + 12u64] = ib[2u64].to_f32()
+        out_f32[o + 13u64] = ib[3u64].to_f32()
+        out_f32[o + 14u64] = ic[0u64].to_f32()
+        out_f32[o + 15u64] = ic[1u64].to_f32()
+        out_f32[o + 16u64] = ic[2u64].to_f32()
+        out_f32[o + 17u64] = ic[3u64].to_f32()
+        let uo = i * TRI_STRIDE_U32
+        out_u32[uo + 0u64] = meta[0u64]
+        out_u32[uo + 1u64] = meta[1u64]
     }
     n.to_u32()
 }
 
-/// Export all committed `StrokeInst` primitives (`out_f32`: 11 floats/stroke, `out_u32`: `[kind, clip_ix]`).
+/// Export all committed `StrokeInst` primitives (`out_f32`: 11 floats/stroke, `out_u32`: `[kind, clip_ix, flags]`).
 @export("poraui_surface_read_strokes")
 pub fn poraui_surface_read_strokes(handle: u64, mut out_f32: [f32], mut out_u32: [u32]) -> u32 {
     let .Some(s) = std.hot.try_box_take<SurfaceState>(handle) else { return 0u32 }
@@ -659,6 +664,7 @@ pub fn poraui_surface_read_strokes(handle: u64, mut out_f32: [f32], mut out_u32:
         let uo = i * STROKE_STRIDE_U32
         out_u32[uo + 0u64] = meta[3u64]
         out_u32[uo + 1u64] = meta[0u64]
+        out_u32[uo + 2u64] = meta[2u64]
     }
     n.to_u32()
 }
@@ -1169,5 +1175,61 @@ test "Phase 4 colors, dates, and Table lower and emit typed actions" {
     assert poraui_surface_step(h, 1000000u64, 0u32, 0u32, 0, 0, mut counts) == 1u32
     assert counts[0u64] >= 40u32
     assert counts[3u64] >= 30u32
+    assert poraui_surface_close(h)
+}
+
+test "Controlled re-commit preserves in-progress color draft and calendar navigation when value is unchanged" {
+    let h = poraui_surface_open(640.0, 520.0, SCENE_DYNAMIC, 0u32, 0u32)
+    assert h != 0u64
+
+    let empty: [u8; 0] = []
+    let cfld = str_bytes("Accent\0#BE1835")
+    let cal_v = str_bytes("2026-12-28")
+    let counts = [0u32; 14]
+
+    // Initial controlled commit (ColorField controlled flag=4, Calendar controlled flag=4)
+    assert poraui_tree_begin(h)
+    let col = poraui_tree_push_node(h, NODE_COL, 0u32, 1u32, 0u32, 0u32, 10.0, 12.0, 0.0, 0.0, empty)
+    assert poraui_tree_push_node(h, NODE_COLOR_FIELD, col, 4u32, 1u32, 2001u32, 180.0, 0.0, 0.0, 0.0, cfld.view_of()) > 0u32
+    assert poraui_tree_push_node(h, NODE_CALENDAR, col, 4u32, 0u32, 2002u32, 28.0, 0.0, 0.0, 0.0, cal_v.view_of()) > 0u32
+    assert poraui_tree_commit(h)
+    assert poraui_surface_step(h, 1000000u64, 0u32, 0u32, 0, 0, mut counts) == 1u32
+
+    // Mutate in-progress ColorField draft & Calendar nav without emitting a host value change
+    let .Some(st) = std.hot.try_box_take<SurfaceState>(h) else { assert false; return }
+    assert st.model.dyn_colors.len() == 1u64
+    assert st.model.dyn_dates.len() == 1u64
+    st.model.dyn_colors[0u64].state.draft = .Some("#12")
+    let next_month = poraui.core.DateValue.new(2027, 1, 15) ?? st.model.dyn_dates[0u64].state.nav.focused
+    st.model.dyn_dates[0u64].state.nav.focused = next_month
+    std.hot.box_put<SurfaceState>(h, move st)
+
+    // Re-commit with IDENTICAL controlled values -> draft & calendar navigation MUST survive!
+    assert poraui_tree_begin(h)
+    let col2 = poraui_tree_push_node(h, NODE_COL, 0u32, 1u32, 0u32, 0u32, 10.0, 12.0, 0.0, 0.0, empty)
+    assert poraui_tree_push_node(h, NODE_COLOR_FIELD, col2, 4u32, 1u32, 2001u32, 180.0, 0.0, 0.0, 0.0, cfld.view_of()) > 0u32
+    assert poraui_tree_push_node(h, NODE_CALENDAR, col2, 4u32, 0u32, 2002u32, 28.0, 0.0, 0.0, 0.0, cal_v.view_of()) > 0u32
+    assert poraui_tree_commit(h)
+
+    let .Some(st2) = std.hot.try_box_take<SurfaceState>(h) else { assert false; return }
+    assert st2.model.dyn_colors[0u64].state.draft == .Some("#12")
+    assert st2.model.dyn_dates[0u64].state.nav.focused == next_month
+    std.hot.box_put<SurfaceState>(h, move st2)
+
+    // Now re-commit with DIFFERENT controlled values -> host update MUST apply & clear draft!
+    let cfld_new = str_bytes("Accent\0#2563EB")
+    let cal_new = str_bytes("2026-11-10")
+    assert poraui_tree_begin(h)
+    let col3 = poraui_tree_push_node(h, NODE_COL, 0u32, 1u32, 0u32, 0u32, 10.0, 12.0, 0.0, 0.0, empty)
+    assert poraui_tree_push_node(h, NODE_COLOR_FIELD, col3, 4u32, 1u32, 2001u32, 180.0, 0.0, 0.0, 0.0, cfld_new.view_of()) > 0u32
+    assert poraui_tree_push_node(h, NODE_CALENDAR, col3, 4u32, 0u32, 2002u32, 28.0, 0.0, 0.0, 0.0, cal_new.view_of()) > 0u32
+    assert poraui_tree_commit(h)
+
+    let expected_new = poraui.core.DateValue.new(2026, 11, 10) ?? next_month
+    let .Some(st3) = std.hot.try_box_take<SurfaceState>(h) else { assert false; return }
+    assert st3.model.dyn_colors[0u64].state.draft == .None
+    assert st3.model.dyn_dates[0u64].state.nav.focused == expected_new
+    std.hot.box_put<SurfaceState>(h, move st3)
+
     assert poraui_surface_close(h)
 }

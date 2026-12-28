@@ -80,7 +80,7 @@ pub enum BloodInput {
 }
 
 /// Canonical C-ABI version shared with `bindings/blood/packages/surface_ffi/surface.blood`.
-pub const ABI_VERSION: u32 = 4;
+pub const ABI_VERSION: u32 = 5;
 
 /// Scalar `f32` stride per exported [`Quad`].
 pub const QUAD_STRIDE_F32: usize = 23;
@@ -88,10 +88,12 @@ pub const QUAD_STRIDE_F32: usize = 23;
 pub const QUAD_STRIDE_U32: usize = 1;
 /// Scalar `f32` stride per exported [`Tri`].
 pub const TRI_STRIDE_F32: usize = 18;
+/// Scalar `u32` stride per exported [`Tri`] (`[clip_ix, flags]`).
+pub const TRI_STRIDE_U32: usize = 2;
 /// Scalar `f32` stride per exported [`Stroke`].
 pub const STROKE_STRIDE_F32: usize = 11;
-/// Scalar `u32` stride per exported [`Stroke`] (`[kind, clip_ix]`).
-pub const STROKE_STRIDE_U32: usize = 2;
+/// Scalar `u32` stride per exported [`Stroke`] (`[kind, clip_ix, flags]`).
+pub const STROKE_STRIDE_U32: usize = 3;
 /// Scalar `f32` stride per exported [`TextRun`].
 pub const RUN_STRIDE_F32: usize = 11;
 /// Scalar `u32` stride per exported [`TextRun`].
@@ -163,6 +165,8 @@ pub mod keys {
 
 /// Sentinel clip index meaning "unclipped" (`ui.engine.NO_CLIP`).
 pub const NO_CLIP: u32 = u32::MAX;
+/// `Stroke::flags` bit elevating a stroke onto Blood's overlay layer (`ui.canvas.STROKE_OVERLAY`).
+pub const STROKE_OVERLAY: u32 = 4;
 /// `Quad::flags` bit marking a 2-stop linear gradient quad (`ui.engine.QUAD_GRADIENT`).
 pub const QUAD_GRADIENT: u32 = 1 << 5;
 /// `TextRun::face_align` bit elevating a text run onto Blood's overlay layer (`ui.engine.TextRun.align` bit 7).
@@ -411,6 +415,20 @@ pub struct Tri {
     pub ink_b: [f32; 4],
     /// Vertex C linear-premultiplied RGBA.
     pub ink_c: [f32; 4],
+    /// 0-based index into [`Frame::clips`] (`NO_CLIP` / `u32::MAX` = unclipped).
+    #[serde(default = "no_clip_default")]
+    pub clip_ix: u32,
+    /// Blood `TriInst.meta[1]` flags (includes `QUAD_OVERLAY` for overlay triangles).
+    #[serde(default)]
+    pub flags: u32,
+}
+
+impl Tri {
+    /// Whether Blood placed this triangle on the overlay layer (`QUAD_OVERLAY`).
+    #[must_use]
+    pub const fn is_overlay(&self) -> bool {
+        (self.flags & QUAD_OVERLAY) != 0
+    }
 }
 
 /// One stroked line, quadratic Bézier, or arc emitted by Blood (chevrons, chart axes, dividers).
@@ -431,6 +449,9 @@ pub struct Stroke {
     /// 0-based index into [`Frame::clips`] (`NO_CLIP` / `u32::MAX` = unclipped).
     #[serde(default = "no_clip_default")]
     pub clip_ix: u32,
+    /// Blood `StrokeInst.meta[2]` caps/layer flags (includes `STROKE_OVERLAY`).
+    #[serde(default)]
+    pub flags: u32,
 }
 
 const fn no_clip_default() -> u32 {
@@ -467,6 +488,12 @@ impl Stroke {
     #[must_use]
     pub fn ink_srgb(&self) -> [f32; 4] {
         premul_linear_to_srgb(self.ink)
+    }
+
+    /// Whether Blood placed this stroke on the overlay layer (`STROKE_OVERLAY`).
+    #[must_use]
+    pub const fn is_overlay(&self) -> bool {
+        (self.flags & STROKE_OVERLAY) != 0
     }
 
     /// Decode Blood's `STROKE_ARC` (`kind == 2`) encoding (`p0 = center`, `ctrl = [a0, a1]`,
@@ -913,7 +940,7 @@ pub mod ffi {
             CLIP_STRIDE_F32, ClipRect, Frame, HostEventKind, NativeSlotRect, QUAD_STRIDE_F32,
             QUAD_STRIDE_U32, Quad, RUN_STRIDE_F32, RUN_STRIDE_U32, SLOT_STRIDE_F32,
             SLOT_STRIDE_U32, STROKE_STRIDE_F32, STROKE_STRIDE_U32, Scene, Stroke, TRI_STRIDE_F32,
-            TextRun, Tri, WidgetTree,
+            TRI_STRIDE_U32, TextRun, Tri, WidgetTree,
         };
 
         thread_local! {
@@ -996,7 +1023,13 @@ pub mod ffi {
                 out_u32_ptr: *mut u32,
                 out_u32_len: usize,
             ) -> u32;
-            fn poraui_surface_read_tris(handle: u64, out_ptr: *mut f32, out_len: usize) -> u32;
+            fn poraui_surface_read_tris(
+                handle: u64,
+                out_f32_ptr: *mut f32,
+                out_f32_len: usize,
+                out_u32_ptr: *mut u32,
+                out_u32_len: usize,
+            ) -> u32;
             fn poraui_surface_read_strokes(
                 handle: u64,
                 out_f32_ptr: *mut f32,
@@ -1376,14 +1409,25 @@ pub mod ffi {
                     let f_len = nt
                         .checked_mul(TRI_STRIDE_F32)
                         .expect("tri f32 buffer overflow");
+                    let u_len = nt
+                        .checked_mul(TRI_STRIDE_U32)
+                        .expect("tri u32 buffer overflow");
                     let mut buf = vec![0.0f32; f_len];
+                    let mut ubuf = vec![0u32; u_len];
                     let got = (unsafe {
-                        poraui_surface_read_tris(self.handle, buf.as_mut_ptr(), buf.len())
+                        poraui_surface_read_tris(
+                            self.handle,
+                            buf.as_mut_ptr(),
+                            buf.len(),
+                            ubuf.as_mut_ptr(),
+                            ubuf.len(),
+                        )
                     } as usize)
                         .min(nt);
                     assert_no_trap("poraui_surface_read_tris");
                     for i in 0..got {
                         let o = i * TRI_STRIDE_F32;
+                        let uo = i * TRI_STRIDE_U32;
                         tris.push(Tri {
                             a: [buf[o], buf[o + 1]],
                             b: [buf[o + 2], buf[o + 3]],
@@ -1391,6 +1435,8 @@ pub mod ffi {
                             ink_a: [buf[o + 6], buf[o + 7], buf[o + 8], buf[o + 9]],
                             ink_b: [buf[o + 10], buf[o + 11], buf[o + 12], buf[o + 13]],
                             ink_c: [buf[o + 14], buf[o + 15], buf[o + 16], buf[o + 17]],
+                            clip_ix: ubuf[uo],
+                            flags: ubuf[uo + 1],
                         });
                     }
                 }
@@ -1427,6 +1473,7 @@ pub mod ffi {
                             ink: [fbuf[o + 7], fbuf[o + 8], fbuf[o + 9], fbuf[o + 10]],
                             kind: ubuf[uo],
                             clip_ix: ubuf[uo + 1],
+                            flags: ubuf[uo + 2],
                         });
                     }
                 }
@@ -2083,6 +2130,7 @@ mod tests {
             ink: [1.0, 0.0, 0.0, 1.0],
             kind: 2,
             clip_ix: NO_CLIP,
+            flags: 0,
         };
         let arc = arc_stroke.arc().expect("valid circular arc");
         assert_eq!(arc.center, [100.0, 100.0]);
