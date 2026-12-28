@@ -32,7 +32,7 @@ extern "C" {
     fn bloodhero_access_replace(host: u64, owner: u64, data: *const u8, len: usize);
 }
 
-/// Wire layout of Blood 0.0.23's A11yNode. Text spans belong to this update only.
+/// Wire layout of Blood 0.0.25's A11yNode. Text spans belong to this update only.
 #[repr(C)]
 #[derive(Clone, Copy, Debug, Default)]
 pub struct Wire {
@@ -104,7 +104,7 @@ impl Entry {
         self.wire.flags & DISABLED == 0
     }
     fn actionable(&self) -> bool {
-        matches!(self.wire.role, 7 | 9)
+        matches!(self.wire.role, 7 | 9 | 12)
             || (self.wire.role == 4 && self.wire.flags & SELECTABLE != 0)
     }
     fn role(&self) -> Role {
@@ -124,6 +124,8 @@ impl Entry {
             9 => Role::CheckBox,
             10 => Role::Dialog,
             11 => Role::EmbeddedObject,
+            12 => Role::RadioButton,
+            13 => Role::Image,
             _ if self.label.is_empty() && self.value.is_empty() => Role::GenericContainer,
             _ => Role::Group,
         }

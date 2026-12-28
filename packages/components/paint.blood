@@ -16,17 +16,6 @@ pub fn ui_theme(t: hero.theme.Theme) -> ui.Theme {
     }
 }
 
-priv fn rgb(c: hero.core.RgbaColor) -> u32 { c.packed() >> 8 }
-
-/// Project all five tones and eight inks into the dynamic ui.tokens theme bank.
-pub fn theme_spec(t: hero.theme.Theme) -> ui.tokens.ThemeSpec {
-    ui.tokens.ThemeSpec {
-        tones: [rgb(t.background), rgb(t.surface), rgb(t.surface_secondary), rgb(t.overlay), rgb(t.segment)]
-        inks: [rgb(t.foreground), rgb(t.muted), rgb(hero.core.mix_oklab(t.muted, t.background, 0.25)), rgb(t.accent), rgb(t.link), rgb(t.success), rgb(t.warning), rgb(t.danger)]
-        is_dark: t.is_dark(), border_rgb: rgb(t.border), border_alpha: t.border.a, focus_rgb: rgb(t.focus)
-    }
-}
-
 /// Resolve a primary control's height, in logical points.
 pub fn control_height(size: hero.core.Size) -> f32 { match size { .Sm => 32.0, .Md => 36.0, .Lg => 40.0 } }
 

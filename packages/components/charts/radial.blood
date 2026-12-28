@@ -172,8 +172,8 @@ pub fn radial_chart<Msg>(mut v: ui.View<Msg>, key: str, title: str, data: ChartD
             let rings: f32 = 0.0
             for i in 0..count { rings += d.vis[i] }
             d.band = std.f32.clamp((outer * (1.0 - DIAL_HOLE) + d.gap) / std.f32.max(1.0, rings) - d.gap, 1.0, wide)
-            let dim = hero.core.unit(v.spring("dim", if at.is_some() { 1.0 } else { 0.0 }, ui.motion.SNAP))
-            let enter = entrance(mut v, "enter", spec.animate, ui.motion.DRIFT)
+            let dim = hero.core.unit(v.spring("dim", if at.is_some() { 1.0 } else { 0.0 }, motion.SNAP))
+            let enter = entrance(mut v, "enter", spec.animate, motion.DRIFT)
             let only: Option<u64> = .None
             let visible: u64 = 0
             for i in 0..count {

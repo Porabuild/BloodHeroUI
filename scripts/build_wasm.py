@@ -1143,7 +1143,7 @@ const keyCode = key => Object.hasOwn(navCodes, key) ? navCodes[key] : key === 'E
         if (c.invalid) b.setAttribute('aria-invalid','true')
         else b.removeAttribute('aria-invalid')""",
     )
-    # Blood 0.0.23 gives both checkboxes and switches the native Switch
+    # Blood 0.0.25 gives both checkboxes and switches the native Switch
     # role. Carry the platform state into DOM roles without inspecting labels.
     src = replace(
         src,

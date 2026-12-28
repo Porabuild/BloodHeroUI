@@ -16,8 +16,8 @@ static bool hero_flat(const UiGpu *g, const QuadInst *q) {
     return q->rect[2]>0 && q->rect[3]>0;
 }
 
-static ID3D12PipelineState *hero_pipe(const UiGpu *g,const QuadInst *q) {
-    if (q->kind==0u && g->shared->is_warp) {
+static ID3D12PipelineState *hero_pipe(const UiGpu *g,const UiPsoSet *psos,const QuadInst *q) {
+    if (q->kind==0u && g->shared->is_warp && !psos->owned[UI_PSO_QUAD]) {
         const bool border=q->border[0]>0.01f && q->second_ink[3]>0.001f;
         const bool shadow=q->shadow[0]>0.01f && q->shadow[3]>0.001f;
         if (!border && !shadow && q->fill[3]<=0.0005f) return NULL;
@@ -26,7 +26,7 @@ static ID3D12PipelineState *hero_pipe(const UiGpu *g,const QuadInst *q) {
             radius<=q->rect[2]*0.5f && radius<=q->rect[3]*0.5f &&
             q->radii[1]==radius && q->radii[2]==radius && q->radii[3]==radius &&
             q->rect[2]*q->rect[3]>=16384.0f) return g->shared->hero_panel;
+        if (hero_flat(g,q)) return g->shared->hero_flat;
     }
-    if (hero_flat(g,q)) return g->shared->hero_flat;
-    return q->kind==1u ? g->shared->vibrancy_pso : g->shared->quad_pso;
+    return q->kind==1u ? psos->pso[UI_PSO_VIBRANCY] : psos->pso[UI_PSO_QUAD];
 }

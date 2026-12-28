@@ -40,7 +40,7 @@ pub fn sparkline<Msg>(mut v: ui.View<Msg>, key: str, label: str, data: ChartData
             floor: .Some(h - pad), smooth: spec.curve == .Smooth, step: spec.curve == .Step, ground: spec.ground ?? t.surface, phase: morph_phase(mut v, data, spec.animate)
             lo: axis_end(mut v, "lo", lo), hi: axis_end(mut v, "hi", hi)
         }
-        let enter = entrance(mut v, "enter", spec.animate, ui.motion.DRIFT)
+        let enter = entrance(mut v, "enter", spec.animate, motion.DRIFT)
         if range.is_some() {
             let c = if spec.color is .Some(role) { range_fill(t, role) } else { series_color(data, t, 0) }
             let path = plot_path(g, data, 0)

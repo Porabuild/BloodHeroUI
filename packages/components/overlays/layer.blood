@@ -64,7 +64,7 @@ pub struct Panel {
 
 // Blood starts an entry transition only at a newly mounted subtree's first node.
 // Keep the panel's moving parent independent of the stationary hit barrier.
-priv fn layer_motion(token: ui.motion.Token, dy: f32) -> ui.Style {
+priv fn layer_motion(token: motion.Token, dy: f32) -> ui.Style {
     ui.Style { overlay: true, blocks_input: false, fade_enter: true, fade_exit: true,
         enter_dy: dy, transition: .Curve(token.enter) }
 }
@@ -89,7 +89,7 @@ priv fn dialog_header_title<Msg>(mut v: ui.View<Msg>, title: str, t: hero.theme.
     }
 }
 
-priv fn floating(t: hero.theme.Theme, radius: f32, token: ui.motion.Token, blocks: bool) -> ui.Style {
+priv fn floating(t: hero.theme.Theme, radius: f32, token: motion.Token, blocks: bool) -> ui.Style {
     ui.Style {
         overlay: true, blocks_input: blocks
         transition: .Curve(token.enter), ..elevated(t, t.overlay, radius, true)
@@ -147,14 +147,14 @@ priv fn dialog_layer<Msg: std.Clone + std.Storable>(
     let scrim = ui.Style {
         overlay: true, blocks_input: false, bg: .Some(ink(for_blend(paint, t.background)))
         frost: if spec.backdrop == .Blur { 1.0 } else { 0.0 }
-        fade_enter: true, fade_exit: true, transition: .Curve(ui.motion.GLIDE.enter)
+        fade_enter: true, fade_exit: true, transition: .Curve(motion.GLIDE.enter)
     }
     let outside = if spec.dismiss_outside { v.id_at(key, 0).child("backdrop") } else { ui.Id.none() }
     v.stack_at(key, 0, ui.Box { h: .Fill, style: v.style(scrim) }) { mut v =>
         if spec.dismiss_outside { let _ = dismiss_target(mut v, "backdrop", "Dismiss dialog", dismiss.clone()) }
     }
     let shift: f32 = match side { .Some(.Top) => -24.0, .Some(.Bottom) => 24.0, _ => 0.0 }
-    let token = if side.is_none() { ui.motion.SWIFT } else { ui.motion.GLIDE }
+    let token = if side.is_none() { motion.SWIFT } else { motion.GLIDE }
     let entrance = layer_motion(token, shift)
     let sheet_r = t.capped(t.radius * 2.0)
     let (panel_radius, panel_radii): (f32, Option<ui.CornerRadii>) = match side {

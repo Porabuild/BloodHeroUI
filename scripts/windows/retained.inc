@@ -160,20 +160,20 @@ static D3D12_RECT hero_damage(UiGpu *g,bool transparent,bool atlas_dirty,
     return damage;
 }
 
-static void hero_restore(UiGpu *g,ID3D12Resource *target) {
-    barrier_transition(g->cmd,target,D3D12_RESOURCE_STATE_RENDER_TARGET,D3D12_RESOURCE_STATE_COPY_DEST);
-    ID3D12GraphicsCommandList_CopyResource(g->cmd,target,g->hero_base);
-    barrier_transition(g->cmd,target,D3D12_RESOURCE_STATE_COPY_DEST,D3D12_RESOURCE_STATE_RENDER_TARGET);
+static void hero_restore(UiGpu *g,ID3D12GraphicsCommandList *cmd,ID3D12Resource *target) {
+    barrier_transition(cmd,target,D3D12_RESOURCE_STATE_RENDER_TARGET,D3D12_RESOURCE_STATE_COPY_DEST);
+    ID3D12GraphicsCommandList_CopyResource(cmd,target,g->hero_base);
+    barrier_transition(cmd,target,D3D12_RESOURCE_STATE_COPY_DEST,D3D12_RESOURCE_STATE_RENDER_TARGET);
 }
 
-static void hero_remember(UiGpu *g,ID3D12Resource *target,D3D12_RECT r) {
+static void hero_remember(UiGpu *g,ID3D12GraphicsCommandList *cmd,ID3D12Resource *target,D3D12_RECT r) {
     if (!g->hero_base || !g->hero_prev || !g->hero_prev->valid) return;
-    barrier_transition(g->cmd,target,D3D12_RESOURCE_STATE_RENDER_TARGET,D3D12_RESOURCE_STATE_COPY_SOURCE);
-    barrier_transition(g->cmd,g->hero_base,D3D12_RESOURCE_STATE_COPY_SOURCE,D3D12_RESOURCE_STATE_COPY_DEST);
+    barrier_transition(cmd,target,D3D12_RESOURCE_STATE_RENDER_TARGET,D3D12_RESOURCE_STATE_COPY_SOURCE);
+    barrier_transition(cmd,g->hero_base,D3D12_RESOURCE_STATE_COPY_SOURCE,D3D12_RESOURCE_STATE_COPY_DEST);
     D3D12_TEXTURE_COPY_LOCATION src={.pResource=target,.Type=D3D12_TEXTURE_COPY_TYPE_SUBRESOURCE_INDEX};
     D3D12_TEXTURE_COPY_LOCATION dst={.pResource=g->hero_base,.Type=D3D12_TEXTURE_COPY_TYPE_SUBRESOURCE_INDEX};
     D3D12_BOX box={(UINT)r.left,(UINT)r.top,0,(UINT)r.right,(UINT)r.bottom,1};
-    ID3D12GraphicsCommandList_CopyTextureRegion(g->cmd,&dst,box.left,box.top,0,&src,&box);
-    barrier_transition(g->cmd,g->hero_base,D3D12_RESOURCE_STATE_COPY_DEST,D3D12_RESOURCE_STATE_COPY_SOURCE);
-    barrier_transition(g->cmd,target,D3D12_RESOURCE_STATE_COPY_SOURCE,D3D12_RESOURCE_STATE_RENDER_TARGET);
+    ID3D12GraphicsCommandList_CopyTextureRegion(cmd,&dst,box.left,box.top,0,&src,&box);
+    barrier_transition(cmd,g->hero_base,D3D12_RESOURCE_STATE_COPY_DEST,D3D12_RESOURCE_STATE_COPY_SOURCE);
+    barrier_transition(cmd,target,D3D12_RESOURCE_STATE_COPY_SOURCE,D3D12_RESOURCE_STATE_RENDER_TARGET);
 }

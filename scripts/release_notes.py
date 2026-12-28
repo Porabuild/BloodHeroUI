@@ -46,7 +46,7 @@ BANNED_BOILERPLATE = (
     "the primary windows results now come from",
     "replay timings measure frame budget headroom",
     "this release includes ",
-    "known upstream blood 0.0.23 engine limits",
+    "known upstream blood ",
 )
 
 SECTION_META = (

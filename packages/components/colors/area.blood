@@ -236,7 +236,7 @@ pub fn color_slider<Msg: std.Storable>(mut v: ui.View<Msg>, key: str, label: str
                     v.rect("rim", ui.Box { h: .Fill, style: v.style(rim_style) })
                 }
             }
-            let frac = hero.core.unit(v.spring("amount", amount / maximum, ui.motion.SNAP))
+            let frac = hero.core.unit(v.spring("amount", amount / maximum, motion.SNAP))
             let pos = if rtl { 1.0 - frac } else { frac }
             let at = thumb_r + pos * (width - thumb_r * 2.0)
             let thumb = if is_alpha { p.linear() } else { p.with_alpha(1.0).linear() }

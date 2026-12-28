@@ -138,8 +138,8 @@ pub fn tabs<Msg>(mut v: ui.View<Msg>, key: str, items: [Item], active: u64, t: h
     let w = if vertical { extent } else { total }
     let height = if vertical { total } else { extent }
     v.stack(key, ui.Box { w: .Fixed(w), h: .Fixed(height), pad: ui.Insets.all(inset), style: v.style(bar) }) { mut v =>
-        let offset = v.spring("offset", lead, ui.motion.SWIFT)
-        let length = v.spring("length", target, ui.motion.SWIFT)
+        let offset = v.spring("offset", lead, motion.SWIFT)
+        let length = v.spring("length", target, motion.SWIFT)
         let segment = if spec.secondary { rounded(t.accent) } else if t.is_dark() { solid(t.segment, seg_radius) } else { elevated(t, t.segment, seg_radius, false) }
         if spec.secondary {
             axis(mut v, "baseline", vertical, ui.Box { h: .Fill, align: line_align }) { mut v =>
@@ -160,8 +160,8 @@ pub fn tabs<Msg>(mut v: ui.View<Msg>, key: str, items: [Item], active: u64, t: h
             // HeroUI 3.2.9 keeps selected tabs at font-medium (500) rather than jumping to semibold.
             let chosen = v.style(label_style(if spec.secondary { t.foreground } else { t.segment_foreground }, face.size_pt, face.face))
             let tab_radius: f32 = if spec.secondary { 0.0 } else { seg_radius }
-            let rest = ui.Style { hover_opacity: .Some(t.tabs_hover_opacity), radius: tab_radius, transition: .Curve(ui.motion.SWIFT.enter) }
-            let active_style = ui.Style { radius: tab_radius, transition: .Curve(ui.motion.SWIFT.enter) }
+            let rest = ui.Style { hover_opacity: .Some(t.tabs_hover_opacity), radius: tab_radius, transition: .Curve(motion.SWIFT.enter) }
+            let active_style = ui.Style { radius: tab_radius, transition: .Curve(motion.SWIFT.enter) }
             let dim = v.style(ui.Style { opacity: t.disabled_opacity })
             let tab_justify: ui.Justify = if vertical && spec.secondary { .Start } else { .Center }
             let tab_pad = if vertical && spec.secondary { ui.Insets { left: 12.0, right: 12.0 } } else { ui.Insets.all(0.0) }

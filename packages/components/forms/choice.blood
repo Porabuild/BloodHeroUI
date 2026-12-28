@@ -55,15 +55,15 @@ priv fn choice_indicator<Msg>(mut v: ui.View<Msg>, owner: ui.Id, hovered: bool, 
         radius: if kind == .Checkbox { t.radius * 0.75 } else { h * 0.5 }, focus_for: owner
         bg: .Some(ink(preview)), border: .Some(ink(border_color)), border_w: outline
         scale: if kind == .Radio && active_press && continuous(v) { 0.95 } else { 1.0 }
-        transition: .Curve(ui.motion.SWIFT.enter), opacity: opacity(t, spec.disabled)
+        transition: .Curve(motion.SWIFT.enter), opacity: opacity(t, spec.disabled)
     }
     v.row("track", ui.Box { w: .Fixed(w), h: .Fixed(h), align: .Center, justify: if switch { .Start } else { .Center }, style: v.style(track) }) { mut v =>
         if switch {
             let (base_tw, th) = switch_thumb_size(spec.size)
             let stretch = if (active_hover || active_press) && continuous(v) { 2.0 } else { 0.0 }
-            let tw = v.spring("thumb_w", base_tw + stretch, ui.motion.SWIFT)
+            let tw = v.spring("thumb_w", base_tw + stretch, motion.SWIFT)
             let lead_target = if checked { w - base_tw - 4.0 - stretch } else { 4.0 }
-            let lead = v.spring("position", lead_target, ui.motion.SWIFT)
+            let lead = v.spring("position", lead_target, motion.SWIFT)
             v.spacer("lead", .Fixed(std.f32.max(0.0, lead)), .Hug)
             let thumb_fill = if spec.disabled && !checked { hero.core.soft_mix(t.default_foreground, 0.20) }
                 else if spec.disabled { hero.core.soft_mix(c.foreground, 0.40) }
@@ -73,14 +73,14 @@ priv fn choice_indicator<Msg>(mut v: ui.View<Msg>, owner: ui.Id, hovered: bool, 
             let thumb = ui.Style { corners: .Capsule, bg: .Some(ink(thumb_fill)), shadow_blur: 2.0, shadow_alpha: 0.18, shadow_dy: 1.0 }
             v.rect("thumb", ui.Box { w: .Fixed(tw), h: .Fixed(th), style: v.style(thumb) })
         } else if kind == .Radio {
-            let dot_scale = v.spring("dot_scale", if checked { 1.0 } else { 0.0 }, ui.motion.SWIFT)
+            let dot_scale = v.spring("dot_scale", if checked { 1.0 } else { 0.0 }, motion.SWIFT)
             if dot_scale > 0.01 {
                 let dot_side = if active_press && continuous(v) { h * 0.5 } else { h * 0.375 }
                 let dot = ui.Style { corners: .Circle, bg: .Some(ink(c.foreground)), scale: dot_scale }
                 v.rect("dot", square(dot_side, v.style(dot)))
             }
         } else {
-            let mark_scale = v.spring("mark_scale", if on { 1.0 } else { 0.0 }, ui.motion.SWIFT)
+            let mark_scale = v.spring("mark_scale", if on { 1.0 } else { 0.0 }, motion.SWIFT)
             if mark_scale > 0.01 {
                 let mark_style = v.style(ui.Style { scale: mark_scale })
                 v.row("mark_wrap", ui.Box { w: .Fixed(12.0), h: .Fixed(12.0), align: .Center, justify: .Center, style: mark_style }) { mut v =>

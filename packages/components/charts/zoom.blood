@@ -10,7 +10,7 @@ priv fn window_end<Msg>(mut v: ui.View<Msg>, name: str, aim: f32, glide: bool) -
         let id = v.scope_id().child(name)
         for s in mut v.springs.items { if s.id == id { s.track = ui.motion.Track.rest(aim) } }
     }
-    let now = v.spring(name, aim, ui.motion.REFLOW)
+    let now = v.spring(name, aim, motion.REFLOW)
     if glide { land_in_proportion(mut v, name, aim) }
     now
 }
@@ -98,7 +98,7 @@ priv fn range_bar<Msg>(mut v: ui.View<Msg>, g: Plot, state: ChartState, count: u
         v.stack("bar", ui.Box { w: .Fixed(if flip { RANGE_ROW } else { length }), h: .Fixed(if flip { length } else { RANGE_ROW }) }) { mut v =>
             v.decorative()
             let held = state.held.is_some()
-            let lit = hero.core.unit(v.spring("lit", if !disabled && (held || v.is_hovered(v.scope_id())) { 1.0 } else { 0.0 }, ui.motion.SNAP))
+            let lit = hero.core.unit(v.spring("lit", if !disabled && (held || v.is_hovered(v.scope_id())) { 1.0 } else { 0.0 }, motion.SNAP))
             let thumb = hero.core.mix_oklab(t.edge(true), t.muted, (if g.zoomed { 0.45 } else { 0.0 }) + 0.4 * lit)
             place(mut v, "track", 0, if flip { 7.0 } else { 0.0 }, if flip { 0.0 } else { 7.0 }) { mut v =>
                 v.rect("fill", ui.Box { w: .Fixed(if flip { 4.0 } else { length }), h: .Fixed(if flip { length } else { 4.0 }), style: v.style(solid(t.chart_grid(), 2.0)) })

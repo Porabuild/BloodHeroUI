@@ -323,7 +323,7 @@ pub fn radar_chart<Msg>(mut v: ui.View<Msg>, key: str, title: str, data: ChartDa
                 lo: axis_end(mut v, "lo", scale.lo), hi: axis_end(mut v, "hi", scale.hi), rtl, ground: spec.ground ?? t.surface
             }
             series_presence(mut v, data.series(), state, mut w.vis)
-            let enter = entrance(mut v, "enter", spec.animate, ui.motion.DRIFT)
+            let enter = entrance(mut v, "enter", spec.animate, motion.DRIFT)
             if found.is_some() {
                 v.stack("marks", ui.Box { h: .Fill }) { mut v =>
                     v.decorative()

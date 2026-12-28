@@ -68,7 +68,7 @@ priv fn number_stepper<Msg>(
         bg: .Some(rest_bg), hover_bg: .Some(if disabled { rest_bg } else { hover_bg })
         pressed_bg: .Some(if disabled { rest_bg } else { down_bg })
         color: .Some(ui.Color.clear()), pad: ui.Insets.all(0.0), opacity: tint
-        transition: .Curve(ui.motion.SNAP.enter)
+        transition: .Curve(motion.SNAP.enter)
     }
     if disabled {
         icon_action(mut v, key, label, width, height, style, icon, 16.0, t.foreground, move press) { mut v =>

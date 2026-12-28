@@ -5,13 +5,14 @@ A native, GPU-drawn Charts family: line, area, bar, pie, donut, radar, radial an
 ## Upgrade Summary
 
 - **Version:** `v0.1.6` → `v0.2.0` ([compare](https://github.com/Porabuild/BloodHeroUI/compare/v0.1.6...v0.2.0))
-- **Blood toolchain:** `0.0.23` (unchanged)
-- **Package manifests (`package.blood`):** Update `tag: "v0.1.6"` → `tag: "v0.2.0"` for all `hero*` Git dependencies. Package capabilities, FFI flags, and grants are unchanged.
-- **Public API delta:** `0` breaking, `70` added, `0` non-breaking changes.
+- **Blood toolchain:** `0.0.23` → `0.0.25` (update `workspace.blood` toolchain)
+- **Package manifests (`package.blood`):** Update `tag: "v0.1.6"` → `tag: "v0.2.0"` for all `hero*` Git dependencies. Manifest changes: `hero` (added deps: `Dep { name: "motion", source: .Blood }`).
+- **Public API delta:** `1` breaking, `70` added, `0` non-breaking changes.
 
 ## Breaking Changes
 
-None.
+- **`workspace.blood`:** Updated the pinned Blood toolchain from `0.0.23` to `0.0.25`, added the split `motion` package dependency to `hero` (`packages/components/package.blood`) and `gallery`, and migrated spring tokens and curves from `ui.motion.*` to `motion.*` (`ui.motion.Track` remains in `ui`). **Migration:** Install Blood `0.0.25`, update `workspace.blood` to `toolchain: "0.0.25"`, and run `blood pkg update` (or `blood pkg lock` for new projects).
+- **`hero.theme_spec`:** Removed `hero.theme_spec` because Blood `0.0.24`/`0.0.25` removed `ui.tokens.ThemeSpec` from `ui.tokens`. **Migration:** Use `hero.ui_theme(t)` for `ui.Theme` or `hero.kit(t)` for `ui.tokens.Theme` instead of `hero.theme_spec(t)`.
 
 ## New
 
@@ -25,7 +26,7 @@ None.
 - **`hero.ChartState`:** Added `ChartState` and `ChartEvent`. One event covers pointer hover, touch scrubbing, arrow keys, Home, End, Page Up, Page Down, Escape and the legend switches. It also carries the zoomed range, which your own buttons can set.
 - **`hero.theme.Theme.chart`:** Added eight chart colors derived from the active preset in OKLCH. Every one reaches 3:1 contrast against the surface and the page in both modes, custom accents included. Blood Red and Rose use their own warm order. Tests pin the values in both appearances.
 - **`hero.core.ChartScale`:** Added tested chart math in `hero.core`: round axis steps, value formatting and curves that never overshoot a data point.
-- **`scripts/wasm_triangles.py`:** Added triangle drawing to the staged Wasm renderer for WebGPU and Canvas 2D. Blood 0.0.23 leaves it out, which would hide area fills, bars and slices in a browser. Sites that host the gallery must also serve the new `triangles.js`.
+- **`scripts/wasm_triangles.py`:** Added triangle drawing to the staged Wasm renderer for WebGPU and Canvas 2D. Blood 0.0.25 leaves it out, which would hide area fills, bars and slices in a browser. Sites that host the gallery must also serve the new `triangles.js`.
 - **`scripts/build_wasm.py`:** Browser builds now pass Option or Alt along with the wheel, so it zooms a chart there too. Command and Control still zoom the page.
 
 ## Changed
@@ -39,6 +40,10 @@ None.
 - **`hero.command_palette`:** Fixed long descriptions in `command_palette`, `dropdown`, `select` and `list_box` running into the next row in a narrow window. They now stay on one line, and still wrap when `row_height` is 60 or more.
 
 ## Public API Diff (`v0.1.6` → `v0.2.0`)
+
+### Breaking (1)
+
+- `hero.theme_spec`: removed public `fn`
 
 ### Added (70)
 

@@ -8,8 +8,8 @@ from build_wasm import replace
 
 HERE = Path(__file__).resolve().parent
 DIGESTS = {
-    "shell_win.c": "a3cafe6736dcaf2a5a8b84d0c794ee9eb2acdb6d5e3533d63be140895066bfbb",
-    "uia_win.c": "e1574a839da982bd2c14e64b366de9e608d210132c41e6c44893782f46547eee",
+    "shell_win.c": "84e16c27e69a40cfcd1470841355ab3ac31c7411a48e4b6bdb2fa0dd62597e90",
+    "uia_win.c": "cf7ab647f498a3a8f0c3710d4d793c0476c1fb48c9cb9bcbdef0331c7fd6c16f",
 }
 
 

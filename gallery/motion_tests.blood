@@ -7,23 +7,23 @@ priv fn paint_motion(mut h: hero.scene.Harness<Model, Msg>, delta: u64) {
 }
 
 test "motion tokens retain analytic velocity on interruption and land exactly" {
-    let tokens = [ui.motion.SNAP, ui.motion.SWIFT, ui.motion.POP, ui.motion.GLIDE, ui.motion.MORPH, ui.motion.REFLOW,
-        ui.motion.SETTLE, ui.motion.LEAD, ui.motion.TRAIL, ui.motion.DRIFT, ui.motion.CAMERA, ui.motion.INSTANT]
+    let tokens = [motion.SNAP, motion.SWIFT, motion.POP, motion.GLIDE, motion.MORPH, motion.REFLOW,
+        motion.SETTLE, motion.LEAD, motion.TRAIL, motion.DRIFT, motion.CAMERA, motion.INSTANT]
     for token in tokens {
         for fps in [60u64, 120] {
             let dt = 1.0 / fps.to_f32()
-            let m = ui.motion.Value { x: 0.0, v: 0.0, to: 1.0 }
-            let _ = ui.motion.advance(mut m, token.enter, dt, 0.0001)
-            assert ui.motion.moving(m)
+            let m = motion.Value { x: 0.0, v: 0.0, to: 1.0 }
+            let _ = motion.advance(mut m, token.enter, dt, 0.0001)
+            assert motion.moving(m)
             let x = m.x
             let velocity = m.v
-            ui.motion.retarget(mut m, 0.0)
+            motion.retarget(mut m, 0.0)
             assert m.x == x
             assert m.v == velocity
             for _ in 0..(fps * 5) {
-                if !ui.motion.advance(mut m, token.exit, dt, 0.0001) { break }
+                if !motion.advance(mut m, token.exit, dt, 0.0001) { break }
             }
-            assert !ui.motion.moving(m)
+            assert !motion.moving(m)
             assert m.x == 0.0 && m.v == 0.0
         }
     }

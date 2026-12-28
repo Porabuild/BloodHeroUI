@@ -53,7 +53,7 @@ priv fn row_styles<Msg>(mut v: ui.View<Msg>, t: hero.theme.Theme, surface: bool,
     let r = item_corner_radius(t, surface, is_table)
     let base = ui.Style {
         radius: r, bg: .Some(ui.Color.clear()), hover_bg: .Some(ink(t.default))
-        pressed_bg: .Some(ink(t.hover(.Default))), inherit_hover: true, transition: .Curve(ui.motion.SNAP.enter)
+        pressed_bg: .Some(ink(t.hover(.Default))), inherit_hover: true, transition: .Curve(motion.SNAP.enter)
     }
     let danger_bg = for_blend(t.soft(.Danger, false), ground)
     let danger_hover = for_blend(t.soft(.Danger, true), ground)
@@ -276,7 +276,7 @@ priv fn collection_view<Msg: std.Clone>(
 ) {
     let raw_p = project(c, spec)
     let smooth_active = t.scroll_behavior == .Smooth && c.smooth_scroll && continuous(v)
-    let vis_offset = if smooth_active { v.spring("scroll", raw_p.offset, ui.motion.GLIDE) } else { raw_p.offset }
+    let vis_offset = if smooth_active { v.spring("scroll", raw_p.offset, motion.GLIDE) } else { raw_p.offset }
     let p = if smooth_active && vis_offset != raw_p.offset { project_at(c, spec, vis_offset) } else { raw_p }
     let base = if spec.surface { elevated(t, t.surface, t.capped(2.5 * t.radius), false) } else { ui.Style {} }
     let layout = ui.Box { w: spec.width, pad: ui.Insets.all(if spec.surface { 6.0 } else { 0.0 }), style: v.style(base) }

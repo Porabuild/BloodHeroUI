@@ -1,7 +1,7 @@
 /// Form composition and native single-line editing.
 namespace hero
 
-/// Field validation mark on the semantic node. This unused Blood 0.0.23 bit keeps the editor value intact.
+/// Field validation mark on the semantic node. This unused Blood 0.0.25 bit keeps the editor value intact.
 pub const INVALID: u8 = 64u8
 
 priv fn field_flags(disabled: bool, invalid: bool) -> u8 {
@@ -47,7 +47,7 @@ pub fn field_error<Msg>(mut v: ui.View<Msg>, key: str, message: str, t: hero.the
     if !message.is_empty() {
         let size = t.font_xs
         let face = ui.Font { line_height: size * t.line_height, trim_line_height: true, ..font(size, ui.FACE_REGULAR) }
-        let st = v.style(ui.Style { color: .Some(ink(t.danger)), font: face, fade_enter: true, fade_exit: true, transition: .Curve(ui.motion.SWIFT.enter) })
+        let st = v.style(ui.Style { color: .Some(ink(t.danger)), font: face, fade_enter: true, fade_exit: true, transition: .Curve(motion.SWIFT.enter) })
         v.text_box(key, message, .Fill, .Hug, st)
         v.describe(ui.READ_ONLY, "Invalid")
     }
@@ -107,7 +107,7 @@ priv fn input_style(t: hero.theme.Theme, spec: Input) -> ui.Style {
         pad: ui.Insets { left: if spec.icon.is_some() { 36.0 } else { 12.0 }, right: if spec.clearable { 32.0 } else { 12.0 } }
         radius: t.field_radius, opacity: opacity(t, spec.disabled)
         shadow_alpha: drop.opacity, shadow_blur: drop.blur, shadow_dy: drop.y
-        transition: .Curve(ui.motion.SNAP.enter)
+        transition: .Curve(motion.SNAP.enter)
     }
 }
 
@@ -135,7 +135,7 @@ priv fn field_clear_button<Msg>(mut v: ui.View<Msg>, key: str, t: hero.theme.The
     let style = ui.Style {
         corners: .Circle, bg: .Some(ink(bg)), hover_bg: .Some(ink(hover)), pressed_bg: .Some(ink(down))
         color: .Some(ui.Color.clear()), focus_for: action, pad: ui.Insets.all(0.0)
-        transition: .Curve(ui.motion.SNAP.enter)
+        transition: .Curve(motion.SNAP.enter)
     }
     icon_action(mut v, key, "Clear text", 20.0, 20.0, style, .X, 12.0, t.muted, move press) { mut _v => () }
 }

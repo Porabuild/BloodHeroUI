@@ -135,7 +135,7 @@ priv fn plot_position(g: Plot, x: f32, y: f32) -> f32 {
 
 /// Launch from zero on the first draw. Blood starts a new spring at its target, so seed the track
 /// first. Reduced and instant motion land at once.
-priv fn entrance<Msg>(mut v: ui.View<Msg>, name: str, animate: bool, token: ui.motion.Token) -> f32 {
+priv fn entrance<Msg>(mut v: ui.View<Msg>, name: str, animate: bool, token: motion.Token) -> f32 {
     if !animate { return 1.0 }
     if !v.springs.probing && continuous(v) {
         let id = v.scope_id().child(name)
@@ -157,7 +157,7 @@ priv fn land_in_proportion<Msg>(mut v: ui.View<Msg>, name: str, aim: f32) {
         if s.before is .Some(old) && old.target() != aim {
             let span = (aim - old.sample(now).x).abs()
             if span > 10.0 {
-                let token = ui.motion.REFLOW
+                let token = motion.REFLOW
                 s.track = old
                 s.track.retarget(aim, .Spring(if aim > old.target() { token.enter } else { token.exit }), now, span * 0.001)
             }
@@ -170,21 +170,21 @@ priv fn land_in_proportion<Msg>(mut v: ui.View<Msg>, name: str, aim: f32) {
 priv fn axis_end<Msg>(mut v: ui.View<Msg>, name: str, target: f64) -> f64 {
     let limit: f64 = 1.0e30
     let aim = std.f64.clamp(target, -limit, limit).to_f32()
-    let now = v.spring(name, aim, ui.motion.REFLOW)
+    let now = v.spring(name, aim, motion.REFLOW)
     land_in_proportion(mut v, name, aim)
     if now == aim || target.abs() >= limit { target } else { now.to_f64() }
 }
 
 priv fn series_presence<Msg>(mut v: ui.View<Msg>, count: u64, state: ChartState, mut vis: [f32; 64]) {
     for i in 0..std.num.min(count, CHART_LIMIT) {
-        vis[i] = hero.core.unit(v.spring("vis$i", if state.is_visible(i) { 1.0 } else { 0.0 }, ui.motion.REFLOW))
+        vis[i] = hero.core.unit(v.spring("vis$i", if state.is_visible(i) { 1.0 } else { 0.0 }, motion.REFLOW))
     }
 }
 
 priv fn morph_phase<Msg>(mut v: ui.View<Msg>, data: ChartData, animate: bool) -> f32 {
     let target = data.generation.to_f32()
     if !animate { return 0.0 }
-    std.f32.min(0.0, v.spring("morph", target, ui.motion.REFLOW) - target)
+    std.f32.min(0.0, v.spring("morph", target, motion.REFLOW) - target)
 }
 
 // One bit per series drawn as a line on top of bars or areas. Loops over every point ask this, so it

@@ -352,7 +352,7 @@ try {
   }
 
   // 2. Axis 8: Dedicated 60 FPS Animation Trajectory, Duration & Position Parity Suite
-  // Verifies duration bounds (matching HeroUI v3 CSS / ui.motion SWIFT 200/150ms, SNAP 250/200ms, GLIDE 280/230ms),
+  // Verifies duration bounds (matching HeroUI v3 CSS / motion SWIFT 200/150ms, SNAP 250/200ms, GLIDE 280/230ms),
   // smooth intermediate frame progression (>=3 moving frames, zero 1-frame teleports), and finite settle.
   const chartPlot = cs => cs.reduce((a, c) => (c.rect[2] * c.rect[3] > (a?.rect[2] * a?.rect[3] || 0) ? c : a), null);
   const chartLegend = cs => cs.find(c => c.role === ROLE.switch && !["Points", "Stacked"].includes(c.name));
