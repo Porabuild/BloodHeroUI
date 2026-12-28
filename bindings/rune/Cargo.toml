@@ -1,0 +1,111 @@
+[package]
+name = "rune-heroui"
+description = "Hybrid HeroUI v3.2.7 design system (66 components) built on Rune (`rune-kit` + `rune-headless`)"
+version = "0.20.3"
+edition = "2024"
+rust-version = "1.101"
+license = "Apache-2.0 AND ISC AND MIT"
+readme = "README.md"
+repository = "https://github.com/Porabuild/RuneHeroUI"
+homepage = "https://porabuild.com/runeheroui"
+documentation = "https://porabuild.github.io/RuneHeroUI/"
+keywords = ["rune", "gui", "components", "heroui", "desktop"]
+categories = ["gui"]
+exclude = [".cargo/*", ".claude/*", ".github/*", "docs/images/*", "scripts/video_scripts/*"]
+
+[features]
+default = ["components"]
+components = ["theme", "dep:rune-headless", "dep:rune-kit"]
+theme = ["core", "dep:rune-kit-core"]
+core = []
+serde = ["theme", "dep:serde", "dep:serde_json"]
+keys-overlay = ["rune/keys-overlay"]
+
+[dependencies]
+# Pinned Rune git dependencies — every Rune crate shares this exact URL and rev.
+# Zero `[patch.crates-io]` entries are used.
+rune = { git = "https://github.com/anomalyco/rune", rev = "cd842ba4d8ebfe06e99ce02c7d44a562d170eea7", default-features = true }
+rune-headless = { git = "https://github.com/anomalyco/rune", rev = "cd842ba4d8ebfe06e99ce02c7d44a562d170eea7", optional = true }
+rune-kit-core = { git = "https://github.com/anomalyco/rune", rev = "cd842ba4d8ebfe06e99ce02c7d44a562d170eea7", default-features = false, features = ["table", "extra-widgets"], optional = true }
+rune-kit = { git = "https://github.com/anomalyco/rune", rev = "cd842ba4d8ebfe06e99ce02c7d44a562d170eea7", default-features = false, features = ["table", "extra-widgets"], optional = true }
+
+# Optional serialization stack for the `serde` feature (`ThemeDocument`).
+serde = { version = "1.0", features = ["derive"], optional = true }
+serde_json = { version = "1.0", optional = true }
+
+[target.'cfg(target_arch = "wasm32")'.dependencies]
+wasm-bindgen = "0.2"
+
+[[bin]]
+name = "rune-heroui-gallery"
+path = "gallery/main.rs"
+required-features = ["components"]
+
+[[example]]
+name = "hello"
+path = "examples/hello.rs"
+required-features = ["components"]
+
+[[example]]
+name = "form"
+path = "examples/form.rs"
+required-features = ["components"]
+
+[[example]]
+name = "theme_switch"
+path = "examples/theme_switch.rs"
+required-features = ["components"]
+
+[[example]]
+name = "workspace"
+path = "examples/workspace.rs"
+required-features = ["components"]
+
+[lints.rust]
+unsafe_code = "deny"
+rust_2018_idioms = { level = "warn", priority = -1 }
+unused_qualifications = "warn"
+
+[lints.clippy]
+all = { level = "warn", priority = -1 }
+
+# Prop builders are named after HeroUI v3 props and consume `self`.
+wrong_self_convention = "allow"
+redundant_closure_for_method_calls = "allow"
+collapsible_if = "allow"
+
+dbg_macro = "deny"
+todo = "warn"
+allow_attributes = "warn"
+allow_attributes_without_reason = "warn"
+float_cmp = "warn"
+
+cloned_instead_of_copied = "warn"
+explicit_iter_loop = "warn"
+implicit_clone = "warn"
+inefficient_to_string = "warn"
+manual_let_else = "warn"
+map_unwrap_or = "warn"
+needless_continue = "warn"
+redundant_clone = "warn"
+semicolon_if_nothing_returned = "warn"
+str_to_string = "warn"
+uninlined_format_args = "warn"
+unnested_or_patterns = "warn"
+
+[profile.dev]
+opt-level = 1
+debug = "line-tables-only"
+
+[profile.dev.package."*"]
+opt-level = 3
+# Shrinks each build folder by about 40%. Remove this line to see Rune line
+# numbers in a backtrace.
+debug = false
+
+[profile.wasm-release]
+inherits = "release"
+opt-level = "z"
+lto = "fat"
+codegen-units = 1
+panic = "abort"

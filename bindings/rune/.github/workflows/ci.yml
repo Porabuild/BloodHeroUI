@@ -1,0 +1,172 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_call:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.head.ref || github.ref }}
+  cancel-in-progress: true
+
+env:
+  CARGO_INCREMENTAL: "0"
+  CARGO_TERM_COLOR: always
+
+jobs:
+  linux:
+    name: Linux (gates, tests, docs, state parity)
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+
+      - name: Install Linux runtime libraries for Rune
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            mesa-vulkan-drivers \
+            libvulkan1 \
+            libxkbcommon-dev \
+            libwayland-dev \
+            python3-pil
+
+      - name: Install Rust 1.101.0
+        uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31 # master
+        with:
+          toolchain: "1.101.0"
+          components: rustfmt, clippy
+          targets: wasm32-unknown-unknown
+
+      - name: Cache Cargo artifacts
+        uses: Swatinem/rust-cache@v2
+        with:
+          # Not `linux-ci`: the docs workflow saves that key first, and a cache
+          # is never overwritten, so this job would restore docs-only output.
+          shared-key: linux-gates
+          cache-on-failure: true
+          # Pull requests only read caches. Their own copies cannot be shared and
+          # push release caches out of the repository's storage limit.
+          save-if: ${{ github.ref == 'refs/heads/main' }}
+
+      - name: Formatting
+        run: cargo fmt --all -- --check
+
+      - name: Check feature matrix (core)
+        run: cargo check --no-default-features --features core
+
+      - name: Check feature matrix (theme)
+        run: cargo check --no-default-features --features theme
+
+      - name: Check feature matrix (theme, serde)
+        run: cargo check --no-default-features --features theme,serde
+
+      - name: Clippy (all targets, all features)
+        run: cargo clippy --all-targets --all-features -- -D warnings
+
+      - name: Clippy (components, serde, keys-overlay)
+        run: cargo clippy --all-targets --features components,serde,keys-overlay -- -D warnings
+
+      - name: Test (all targets, all features)
+        run: cargo test --all-targets --all-features
+
+      - name: Doc-tests (all features)
+        run: cargo test --doc --all-features
+
+      - name: Rustdoc (no warnings)
+        env:
+          RUSTDOCFLAGS: "-D warnings"
+        run: cargo doc --no-deps --all-features
+
+      - name: Interactive-state parity smoke (36 captures)
+        run: |
+          cargo build --bin rune-heroui-gallery --all-features
+          python3 scripts/pixel_parity.py --mode states --bin target/debug/rune-heroui-gallery --out-dir /tmp/ci-states --jobs 4
+
+      - name: Focused component embed sweep (140 captures + layout audit)
+        run: |
+          python3 -m py_compile scripts/pixel_parity.py
+          python3 scripts/pixel_parity.py --mode focused --bin target/debug/rune-heroui-gallery --out-dir /tmp/ci-focused --jobs 4
+
+      - name: Validate sync_lucide.py and icons.rs
+        run: |
+          python3 -m py_compile scripts/sync_lucide.py
+          if [ -d "../HeroGPUI/crates/herogpui-components/assets/lucide" ]; then
+            python3 scripts/sync_lucide.py --check
+          else
+            echo "::notice::Skipping scripts/sync_lucide.py --check (sibling HeroGPUI checkout not present on runner)."
+          fi
+
+      - name: Worktree isolation and seeding tests
+        run: python3 scripts/test_worktrees.py
+
+      - name: Measured speed-ups stay in place
+        run: python3 scripts/test_hot_paths.py
+
+      - name: Validate release metadata consistency
+        run: |
+          python3 -m py_compile scripts/release.py
+          python3 scripts/release.py check
+
+      - name: Check WebAssembly gallery (wasm32)
+        run: |
+          python3 -m py_compile scripts/build_wasm.py
+          cargo check --locked --target wasm32-unknown-unknown --bin rune-heroui-gallery
+
+  macos:
+    name: macOS (check + lib tests)
+    runs-on: macos-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+
+      - name: Install Rust 1.101.0
+        uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31 # master
+        with:
+          toolchain: "1.101.0"
+
+      - name: Cache Cargo artifacts
+        uses: Swatinem/rust-cache@v2
+        with:
+          shared-key: macos-ci
+          cache-on-failure: true
+          save-if: ${{ github.ref == 'refs/heads/main' }}
+
+      - name: Check (all targets, all features)
+        run: cargo check --all-targets --all-features
+
+      - name: Test (lib, all features)
+        run: cargo test --lib --all-features
+
+  windows:
+    name: Windows (check + lib tests)
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+
+      - name: Install Rust 1.101.0
+        uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31 # master
+        with:
+          toolchain: "1.101.0"
+
+      - name: Cache Cargo artifacts
+        uses: Swatinem/rust-cache@v2
+        with:
+          shared-key: windows-ci
+          cache-on-failure: true
+          save-if: ${{ github.ref == 'refs/heads/main' }}
+
+      - name: Check (all targets, all features)
+        run: cargo check --all-targets --all-features
+
+      - name: Test (lib, all features)
+        run: cargo test --lib --all-features
+
+      - name: Worktree isolation and seeding tests
+        run: python scripts/test_worktrees.py
