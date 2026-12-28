@@ -62,7 +62,7 @@ priv fn icon_browser(s: IconBrowser, t: hero.theme.Theme, mut v: ui.View<Msg>) {
             note(mut v, "position", "${page + 1} / ${last + 1}", t)
             hero.button(mut v, "next", "Next icons", t, hero.Button { disabled: page == last, icon: .Some(.ChevronRight), ..control }, .IconPage(hi))
         }
-        let base = ui.Style { radius: t.radius * 1.5, bg: .Some(hero.ink(t.surface_secondary)), hover_bg: .Some(hero.ink(t.default)), transition: .Curve(ui.motion.SNAP.enter) }
+        let base = ui.Style { radius: t.radius * 1.5, bg: .Some(hero.ink(t.surface_secondary)), hover_bg: .Some(hero.ink(t.default)), transition: .Curve(motion.SNAP.enter) }
         let active = ui.Style { border: .Some(hero.ink(t.accent)), border_w: 2.0, ..base }
         let label = v.style(ui.Style { color: .Some(hero.ink(t.muted)), font: ui.Font { size_pt: 11.0 }, text_align: .Some(.Center) })
         let tracks: [ui.GridTrack; 6] = [ui.GridTrack.fr(1.0); 6]

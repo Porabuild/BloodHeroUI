@@ -202,7 +202,7 @@ priv fn date_control<Msg: std.Storable>(
             v.key(.Escape, ui.Mods {}, send(.Close))
             let geometry = Popover { anchor: ui.Rect { h, ..a }, width: w, height, placement: spec.placement }
             let pos = if root { geometry.resolve(viewport, v.rtl()) } else { ui.Rect.new(0.0, h + caption + 6.0, w, height) }
-            let enter = layer_motion(ui.motion.SWIFT, anchor_enter_dy(pos, a))
+            let enter = layer_motion(motion.SWIFT, anchor_enter_dy(pos, a))
             v.col("place", ui.Box { w: .Fixed(pos.x + pos.w), pad: ui.Insets { left: pos.x, top: pos.y }, style: v.style(enter) }) { mut v =>
                 let style = ui.Style { overlay: true, blocks_input: true, ..elevated(t, t.overlay, t.capped(t.radius * 2.5), true) }.with_focus_for(outside)
                 let config = Calendar { cell: pitch, ..spec.calendar }

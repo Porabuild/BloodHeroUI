@@ -1,6 +1,6 @@
 # Platform setup
 
-Use the [Blood 0.0.23 release](https://github.com/anomalyco/blood/releases/tag/v0.0.23) for the host. Keep the executable, `std-store` and `share` directories together. The workspace pins the compiler and `package.lock` pins the package graph. Later toolchains require a compatibility run, especially for the native compilation adapters and the browser ABI.
+Use the [Blood 0.0.25 release](https://github.com/anomalyco/blood/releases/tag/v0.0.25) for the host. Keep the executable, `std-store` and `share` directories together. The workspace pins the compiler and `package.lock` pins the package graph. Later toolchains require a compatibility run, especially for the native compilation adapters and the browser ABI.
 
 ## Shared steps
 
@@ -63,21 +63,20 @@ python scripts/verify_measurements.py
 
 This retains the published Mac and Linux data and verifies all three hosts against the counters. The Windows VM report and its original counters are checked separately.
 
-The Windows release builder adds a focused UI Automation `ValuePattern` edit path. Stock Blood 0.0.23 reports text fields as read-only to UI Automation. Use `scripts\windows\accessibility_smoke.ps1 -Binary ..\gallery-app.exe` in a Windows PowerShell desktop session that permits local scripts. The test queries only its own windows. It checks bounds, focus, checked and mixed state, disabled and pending actions, whole-field editing, overflow rejection, invalid state, modal isolation and retirement of stale providers.
+The Windows release builder adds a focused UI Automation `ValuePattern` edit path. Stock Blood 0.0.25 reports text fields as read-only to UI Automation. Use `scripts\windows\accessibility_smoke.ps1 -Binary ..\gallery-app.exe` in a Windows PowerShell desktop session that permits local scripts. The test queries only its own windows. It checks bounds, focus, checked and mixed state, disabled and pending actions, whole-field editing, overflow rejection, invalid state, modal isolation and retirement of stale providers.
 
 ## Linux x86-64 and ARM64
 
 Use Ubuntu 24.04 or a compatible environment with Clang 19+, lld, XCB, xkbcommon, Wayland headers, FreeType, HarfBuzz, Fontconfig and a working Vulkan ICD. Install [wgpu-native 29.0.1.1](https://github.com/gfx-rs/wgpu-native/releases/tag/v29.0.1.1) for the target architecture. The build looks for `/usr/local/include/webgpu/webgpu.h`, `/usr/local/include/webgpu/wgpu.h` and `/usr/local/lib/libwgpu_native.so`. A downloaded Linux binary also needs the shared library, Vulkan, desktop and font runtime libraries. The [CI setup](../scripts/ci/setup.py) lists the exact archive hashes. Use `vulkaninfo --summary` to confirm which adapter is active.
 
-The Blood 0.0.23 native package policy rejects GNU inline assembly in downloaded C headers. The [Clang wrapper](../scripts/linux/blood-cc) uses the [compatibility header](../scripts/linux/blood_ui_dependencies.h) to produce the same ELF dependent-library declarations with Clang pragmas. Blood still validates the locked external package and its library allowlist. On an isolated build host, install the header with the SDK before building.
+Blood 0.0.25 emits asm-free `.blood.deplibs` records directly from `pkg/ui`, so stock `clang-19` builds cleanly without a compiler wrapper. The release builder reads `.blood.deplibs` from compiled objects when linking with `lld`.
 
-Use the release builder for the Linux gallery. Install Cargo with Rust 1.89+, `libwayland-bin` for `wayland-scanner` and `wayland-protocols`. The builder generates text-input-v3 bindings and links the locked AccessKit adapter. It also handles X11 windows destroyed during resize. The stock `blood build` path remains useful for rendering comparisons. It lacks these host fixes and cannot expose the tree to AT-SPI in Blood 0.0.23. The Blood component packages have no Rust dependency. Downloaded release binaries need no Rust tools.
+Use the release builder for the Linux gallery. Install Cargo with Rust 1.89+, `libwayland-bin` for `wayland-scanner` and `wayland-protocols`. The builder generates text-input-v3 bindings and links the locked AccessKit adapter. It also handles X11 windows destroyed during resize. The stock `blood build` path remains useful for rendering comparisons. It lacks these host fixes and cannot expose the tree to AT-SPI in Blood 0.0.25. The Blood component packages have no Rust dependency. Downloaded release binaries need no Rust tools.
 
 Set `BLOODHERO_ACCESSKIT_TARGET` outside the checkout to choose the Cargo build directory. It defaults to `$XDG_CACHE_HOME/bloodheroui/accesskit` or `~/.cache/bloodheroui/accesskit`. For a nonstandard protocol installation set `WAYLAND_PROTOCOLS_DIR` to its share directory.
 
 ```sh
-sudo install -Dm644 scripts/linux/blood_ui_dependencies.h /usr/local/include/blood_ui_dependencies.h
-export BLOOD_CC="$PWD/scripts/linux/blood-cc"
+export BLOOD_CC=clang-19
 export PATH="/usr/lib/llvm-19/bin:$PATH"
 blood pkg fetch
 blood load .

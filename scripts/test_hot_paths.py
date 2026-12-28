@@ -4,7 +4,9 @@
 import argparse
 import copy
 import re
+import struct
 import sys
+import tempfile
 import unittest
 from pathlib import Path
 from unittest.mock import patch
@@ -13,6 +15,7 @@ import docs
 import yaml
 from frame_bench import host_samples
 from measure import windows_hardware
+from native_ir import elf_blood_deplibs
 from performance_report import windows_backend
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -437,6 +440,90 @@ class Regressions(unittest.TestCase):
         for gate in ("", "github.event_name == 'pull_request'", GATE + " || always()"):
             step = {"uses": "actions/cache/save@v6", "if": gate}
             self.assertTrue(cache_problems({"jobs": {"build": {"steps": [step]}}}))
+
+    def test_elf_blood_deplibs(self):
+        def build_elf(sections, *, extended=False):
+            # sections: list of (name_bytes, sh_type, payload_bytes)
+            shstr = bytearray(b"\x00")
+            name_offs = []
+            for name, _, _ in sections:
+                name_offs.append(len(shstr))
+                shstr.extend(name + b"\x00")
+            shstr_name_off = len(shstr)
+            shstr.extend(b".shstrtab\x00")
+
+            shnum = 1 + len(sections) + 1  # null + user + .shstrtab
+            shstrndx = shnum - 1
+            body = bytearray(64)  # reserve ELF64 header
+            shdrs = []
+            # Section 0 (SHT_NULL), holding extended counts if requested
+            shdrs.append(
+                struct.pack(
+                    "<IIQQQQIIQQ",
+                    0, 0, 0, 0, 0,
+                    shnum if extended else 0,
+                    shstrndx if extended else 0,
+                    0, 0, 0,
+                )
+            )
+            for (name, sh_type, payload), n_off in zip(sections, name_offs):
+                off = len(body)
+                if sh_type != 8:
+                    body.extend(payload)
+                shdrs.append(
+                    struct.pack(
+                        "<IIQQQQIIQQ",
+                        n_off, sh_type, 0, 0, off, len(payload), 0, 0, 1, 0,
+                    )
+                )
+            shstr_off = len(body)
+            body.extend(shstr)
+            shdrs.append(
+                struct.pack(
+                    "<IIQQQQIIQQ",
+                    shstr_name_off, 3, 0, 0, shstr_off, len(shstr), 0, 0, 1, 0,
+                )
+            )
+            shoff = len(body)
+            for sh in shdrs:
+                body.extend(sh)
+            ehdr = struct.pack(
+                "<4sBBBBB7xHHIQQQIHHHHHH",
+                b"\x7fELF", 2, 1, 1, 0, 0,
+                1, 62, 1, 0, 0, shoff, 0, 64, 0, 0, 64,
+                0 if extended else shnum,
+                0xFFFF if extended else shstrndx,
+            )
+            body[:64] = ehdr
+            return bytes(body)
+
+        with tempfile.TemporaryDirectory() as td:
+            base = Path(td)
+            obj1 = base / "a.o"
+            obj2 = base / "b.o"
+            non_elf = base / "note.txt"
+            nobits = base / "nobits.o"
+            ext_obj = base / "ext.o"
+            obj1.write_bytes(build_elf([(b".blood.deplibs", 1, b"wayland-client\x00xcb\x00")]))
+            obj2.write_bytes(build_elf([(b".blood.deplibs", 1, b"xcb\x00wgpu_native\x00")]))
+            non_elf.write_bytes(b"not an elf file")
+            nobits.write_bytes(build_elf([(b".blood.deplibs", 8, b"ignored\x00")]))
+            ext_obj.write_bytes(
+                build_elf([(b".blood.deplibs", 1, b"freetype\x00harfbuzz\x00")], extended=True)
+            )
+            self.assertEqual(
+                elf_blood_deplibs([obj1, non_elf, nobits, obj2, ext_obj]),
+                ["-lwayland-client", "-lxcb", "-lwgpu_native", "-lfreetype", "-lharfbuzz"],
+            )
+            for bad_name in (b":/etc/passwd\x00", b"-L/tmp\x00", b"\xff\xfe\x00"):
+                bad = base / "bad.o"
+                bad.write_bytes(build_elf([(b".blood.deplibs", 1, bad_name)]))
+                with self.assertRaises(ValueError):
+                    elf_blood_deplibs([bad])
+            trunc = base / "trunc.o"
+            trunc.write_bytes(build_elf([(b".blood.deplibs", 1, b"xcb\x00")])[:-16])
+            with self.assertRaises(ValueError):
+                elf_blood_deplibs([trunc])
 
 
 if __name__ == "__main__":

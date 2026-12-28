@@ -206,7 +206,7 @@ priv fn date_icon_button<Msg>(
         corners: .Capsule, pad: ui.Insets.all(0.0), bg: .Some(ui.Color.clear()), color: .Some(ui.Color.clear())
         hover_bg: if enabled && !hidden { .Some(ink(for_blend(t.default, t.surface))) } else { .None }
         pressed_bg: if enabled && !hidden { .Some(ink(for_blend(t.hover(.Default), t.surface))) } else { .None }
-        opacity: alpha, focus_for: if enabled && !hidden { target } else { ui.Id.none() }, transition: .Curve(ui.motion.SNAP.enter)
+        opacity: alpha, focus_for: if enabled && !hidden { target } else { ui.Id.none() }, transition: .Curve(motion.SNAP.enter)
     }
     if enabled && !hidden {
         icon_action(mut v, key, label, side, side, style, icon, icon_size, tint, move press, bind)
@@ -234,7 +234,7 @@ priv fn calendar_page<Msg>(mut v: ui.View<Msg>, key: str, forward: bool, nav: he
         corners: .Capsule, pad: ui.Insets.all(0.0), bg: .Some(ui.Color.clear()), color: .Some(ui.Color.clear())
         hover_bg: if enabled && !hidden { .Some(ink(for_blend(t.default, t.surface))) } else { .None }
         pressed_bg: if enabled && !hidden { .Some(ink(for_blend(t.hover(.Default), t.surface))) } else { .None }
-        opacity: alpha, focus_for: if enabled && !hidden { target } else { ui.Id.none() }, transition: .Curve(ui.motion.SNAP.enter)
+        opacity: alpha, focus_for: if enabled && !hidden { target } else { ui.Id.none() }, transition: .Curve(motion.SNAP.enter)
     }
     v.stack(key, ui.Box { w: .Fixed(24.0), h: .Fixed(24.0) }) { mut v =>
         if enabled && !hidden {
@@ -258,7 +258,7 @@ priv fn day_style(t: hero.theme.Theme, fg: hero.core.RgbaColor, bg: hero.core.Rg
     ui.Style {
         font: font(t.font_sm, ui.FACE_MEDIUM), text_trim: .Cap, text_align: .Some(.Center), bg: .Some(ink(bg))
         color: .Some(ink(fg)), hover_bg: .Some(ink(for_blend(t.default, t.surface))), pressed_bg: .Some(ink(for_blend(t.default, t.surface)))
-        pad: ui.Insets.all(0.0), corners: .Circle, transition: .Curve(ui.motion.SNAP.enter)
+        pad: ui.Insets.all(0.0), corners: .Circle, transition: .Curve(motion.SNAP.enter)
     }
 }
 
@@ -315,7 +315,7 @@ priv fn year_grid_view<Msg: std.Storable>(
         font: font(t.font_sm, ui.FACE_MEDIUM), text_trim: .Cap, text_align: .Some(.Center)
         bg: .Some(ui.Color.clear()), color: .Some(ink(t.foreground))
         hover_bg: .Some(ink(default_hover)), pressed_bg: .Some(ink(default_press))
-        pad: ui.Insets.xy(10.0, 0.0), corners: .Capsule, transition: .Curve(ui.motion.SNAP.enter)
+        pad: ui.Insets.xy(10.0, 0.0), corners: .Capsule, transition: .Curve(motion.SNAP.enter)
     }
     let current_base = ui.Style {
         bg: .Some(ink(soft_accent)), color: .Some(ink(t.soft_foreground(.Accent)))
@@ -340,7 +340,7 @@ priv fn year_grid_view<Msg: std.Storable>(
     let focused_selected = selected_year == .Some(focused_year)
     let focused_current = spec.current_year == .Some(focused_year)
     let focused_proto = if focused_selected { picked_base } else if focused_current { current_base } else { cell_base }
-    let fade = v.style(ui.Style { fade_enter: true, fade_exit: true, transition: .Curve(ui.motion.SWIFT.enter) })
+    let fade = v.style(ui.Style { fade_enter: true, fade_exit: true, transition: .Curve(motion.SWIFT.enter) })
     let clip = v.style(ui.Style { clip_children: true, snap_children: true })
 
     v.col(key, ui.Box { w: .Fixed(w), h: .Fixed(h), pad: ui.Insets.all(YEAR_GRID_PAD), style: fade }) { mut v =>
@@ -598,7 +598,7 @@ priv fn calendar_days_body<Msg: std.Storable>(
                             else if is_today { tinted_day }
                             else { normal_day }
                         if blocked && !outside {
-                            // Blood 0.0.23 ui.Style has no text_decoration line-through; draw a centered rule inside the dimmed cell.
+                            // Blood 0.0.25 ui.Style has no text_decoration line-through; draw a centered rule inside the dimmed cell.
                             v.stack("cell", ui.Box { w: .Fixed(pitch), h: .Fixed(pitch), style: target }) { mut v =>
                                 v.row("label", ui.Box { h: .Fill, align: .Center, justify: .Center }) { mut v =>
                                     v.text("day", "${d.date().day.to_u64()}", text_st)
@@ -680,10 +680,10 @@ priv fn calendar_grid_with_year_picker<Msg: std.Storable>(
                 radius: t.radius, pad: ui.Insets.xy(4.0, 0.0), bg: .Some(ui.Color.clear())
                 hover_bg: if spec.disabled || year_spec.disabled { .None } else { .Some(ink(for_blend(t.default, t.surface))) }
                 opacity: opacity(t, spec.disabled || year_spec.disabled), focus_for: trigger_id
-                transition: .Curve(ui.motion.SNAP.enter)
+                transition: .Curve(motion.SNAP.enter)
             }
             let target_deg: f32 = if open { 90.0 } else if rtl { 180.0 } else { 0.0 }
-            let chevron_deg = v.spring("year_chevron", target_deg, ui.motion.SWIFT)
+            let chevron_deg = v.spring("year_chevron", target_deg, motion.SWIFT)
             let heading_color = if open { t.soft_foreground(.Accent) } else { t.foreground }
             v.row("year_trigger", ui.Box { w: .Hug, h: .Fixed(24.0), align: .Center, gap: 4.0, style: v.style(trig_style) }) { mut v =>
                 caption(mut v, "month", heading_text, heading_color, t.font_sm, ui.FACE_MEDIUM)
@@ -729,7 +729,7 @@ priv fn calendar_grid_with_year_picker<Msg: std.Storable>(
             if open {
                 year_grid_view(mut v, "years", effective_years, .Some(day.year), trigger_id, width, body_h, t, effective_year_spec, send_year)
             } else {
-                let fade = v.style(ui.Style { fade_enter: true, fade_exit: true, transition: .Curve(ui.motion.SWIFT.enter) })
+                let fade = v.style(ui.Style { fade_enter: true, fade_exit: true, transition: .Curve(motion.SWIFT.enter) })
                 let days_root = root.child("body").child("days")
                 v.col("days", ui.Box { w: .Fixed(width), h: .Fixed(body_h), gap: 0.0, style: fade }) { mut v =>
                     calendar_days_body(mut v, nav, committed, anchor, range_mode, t, spec, pitch, weeks, rtl, days_root, send_day)

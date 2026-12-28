@@ -181,9 +181,9 @@ priv fn round_chart<Msg>(
             series_presence(mut v, count, state, mut r.vis)
             for i in 0..count { r.total += slice_size(data, i, r.phase) * r.vis[i].to_f64() }
             let lift: [f32; 64] = [0.0; 64]
-            for i in 0..count { lift[i] = v.spring("lift$i", if at == .Some(i) { 1.0 } else { 0.0 }, ui.motion.SNAP) }
-            let dim = hero.core.unit(v.spring("dim", if at.is_some() { 1.0 } else { 0.0 }, ui.motion.SNAP))
-            let enter = entrance(mut v, "enter", spec.animate, ui.motion.DRIFT)
+            for i in 0..count { lift[i] = v.spring("lift$i", if at == .Some(i) { 1.0 } else { 0.0 }, motion.SNAP) }
+            let dim = hero.core.unit(v.spring("dim", if at.is_some() { 1.0 } else { 0.0 }, motion.SNAP))
+            let enter = entrance(mut v, "enter", spec.animate, motion.DRIFT)
             if r.total > 0.0 {
                 v.stack("marks", ui.Box { h: .Fill }) { mut v =>
                     v.decorative()

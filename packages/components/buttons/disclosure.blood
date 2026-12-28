@@ -134,7 +134,7 @@ priv fn disclosure_inner<Msg>(
             corners: if pill { .Capsule } else { .Rounded }
             radius: if pill { trigger_h * 0.5 } else if surface_row { 0.0 } else { t.radius }
             radii: if pill { .None } else { radii }
-            transition: .Curve(ui.motion.SWIFT.exit)
+            transition: .Curve(motion.SWIFT.exit)
         }
         v.stack("header", ui.Box { h: .Fixed(trigger_h) }) { mut v =>
             let owner = v.scope_id().child("trigger")
@@ -147,18 +147,18 @@ priv fn disclosure_inner<Msg>(
                     hero_icon(mut v, "icon", ic, 16.0, hero.core.soft_mix(t.muted, opacity(t, spec.disabled)), "")
                 }
             }
-            let angle = v.spring("chevron", if expanded { -180.0 } else { 0.0 }, ui.motion.SNAP)
+            let angle = v.spring("chevron", if expanded { -180.0 } else { 0.0 }, motion.SNAP)
             v.row("arrow", ui.Box { h: .Fill, align: .Center, justify: .End, pad: ui.Insets.xy(arrow_inset, 0.0) }) { mut v =>
                 v.decorative()
                 hero_icon_rotated(mut v, "glyph", .ChevronDown, 16.0, hero.core.soft_mix(t.muted, opacity(t, spec.disabled)), angle, "")
             }
         }
         let height = if expanded { std.f32.max(0.0, spec.height) } else { 0.0 }
-        let clip = ui.Style { clip_children: true }.with_transition(.Curve(ui.motion.SWIFT.enter))
+        let clip = ui.Style { clip_children: true }.with_transition(.Curve(motion.SWIFT.enter))
         v.col("viewport", ui.Box { h: .Fixed(height), style: v.style(clip) }) { mut v =>
             v.spring_size()
             if expanded && height > 0.0 {
-                let transition = ui.Style { fade_enter: true, fade_exit: true, transition: .Curve(ui.motion.SWIFT.enter) }
+                let transition = ui.Style { fade_enter: true, fade_exit: true, transition: .Curve(motion.SWIFT.enter) }
                 let body_top: f32 = if pill { 8.0 } else { 0.0 }
                 let body_side: f32 = if pill { 8.0 } else if surface_row { 16.0 } else { 4.0 }
                 v.col("body", ui.Box { pad: ui.Insets { left: body_side, right: body_side, top: body_top, bottom: 16.0 }, style: v.style(transition) }) { mut v =>

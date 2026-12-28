@@ -150,12 +150,12 @@ pub fn button_with_target<Msg>(mut v: ui.View<Msg>, key: str, label: str, t: her
         focus_for: owner
         radius, radii
         hover_bg: .Some(ink(if blocked { rest_bg } else { hover_fill })), pressed_bg: .Some(ink(if blocked { rest_bg } else { down_fill }))
-        opacity: tint, text_trim: .Cap, text_align: .Some(.Center), transition: .Curve(ui.motion.SNAP.enter)
+        opacity: tint, text_trim: .Cap, text_align: .Some(.Center), transition: .Curve(motion.SNAP.enter)
     }
     let target: f32 = if !blocked && !spec.expanded && spec.edge == .Alone && continuous(v) && spec.preview == .Pressed {
         press_scale(spec.size)
     } else { 1.0 }
-    let zoom = v.spring(key, target, ui.motion.SNAP)
+    let zoom = v.spring(key, target, motion.SNAP)
     let outset = if focus { t.ring_offset + 2.0 } else { 0.0 }
     let wrapper = if focus { ui.Style { radius: radius + outset, border_w: 2.0, border: .Some(ink(t.focus)), scale: zoom } }
         else { ui.Style { scale: zoom } }
@@ -210,7 +210,7 @@ pub fn close_button<Msg>(mut v: ui.View<Msg>, key: str, label: str, t: hero.them
         pressed_bg: .Some(ink(hover_fill))
         focus_for: owner
         corners: .Circle
-        transition: .Curve(ui.motion.SNAP.enter)
+        transition: .Curve(motion.SNAP.enter)
     }
     let name = if label.is_empty() { "Close" } else { label }
     icon_action(mut v, key, name, 24.0, 24.0, style, .X, 16.0, t.muted, move press) { mut _v => () }

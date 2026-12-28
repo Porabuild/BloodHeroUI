@@ -218,3 +218,55 @@ fn text_ranges_count_utf8_and_only_the_focused_editor_can_change() {
     ));
     assert!(m.resolve_action(&change("Mira")).is_none());
 }
+
+#[test]
+fn blood_025_radio_and_image_roles_expose_state_and_action_policy() {
+    let mut m = app();
+    let radio_on = Wire {
+        id: 10,
+        role: 12,
+        flags: CHECKED,
+        label_at: 0,
+        label_len: 5,
+        ..Default::default()
+    };
+    let radio_off = Wire {
+        id: 11,
+        role: 12,
+        flags: DISABLED,
+        label_at: 5,
+        label_len: 4,
+        ..Default::default()
+    };
+    let image = Wire {
+        id: 12,
+        role: 13,
+        label_at: 9,
+        label_len: 4,
+        ..Default::default()
+    };
+    assert!(m.apply(&[radio_on, radio_off, image], &[], b"DailyIdleLogo", 0, true));
+    let tree = m.tree();
+    let find_by_label = |want: &str| {
+        tree.nodes
+            .iter()
+            .find(|(_, n)| n.label() == Some(want))
+            .unwrap()
+    };
+    let (on_id, on_node) = find_by_label("Daily");
+    assert_eq!(on_node.role(), Role::RadioButton);
+    assert_eq!(on_node.toggled(), Some(Toggled::True));
+    assert_eq!(m.resolve_action(&request(Action::Click, *on_id)), Some((10, PRESS)));
+    assert_eq!(m.resolve_action(&request(Action::Focus, *on_id)), Some((10, FOCUS)));
+
+    let (off_id, off_node) = find_by_label("Idle");
+    assert_eq!(off_node.role(), Role::RadioButton);
+    assert_eq!(off_node.toggled(), Some(Toggled::False));
+    assert!(m.resolve_action(&request(Action::Click, *off_id)).is_none());
+    assert!(m.resolve_action(&request(Action::Focus, *off_id)).is_none());
+
+    let (img_id, img_node) = find_by_label("Logo");
+    assert_eq!(img_node.role(), Role::Image);
+    assert!(m.resolve_action(&request(Action::Click, *img_id)).is_none());
+    assert!(m.resolve_action(&request(Action::Focus, *img_id)).is_none());
+}

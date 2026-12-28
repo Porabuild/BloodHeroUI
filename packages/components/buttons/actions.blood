@@ -93,7 +93,7 @@ priv fn toggle_style(
         bg: .Some(ink(bg))
         hover_bg: if blocked { .None } else { .Some(ink(hover_fill)) }
         pressed_bg: if blocked { .None } else { .Some(ink(down_fill)) }
-        transition: .Curve(ui.motion.SWIFT.enter)
+        transition: .Curve(motion.SWIFT.enter)
         radius, radii: edge_radii(spec.edge, radius, rtl)
         // Blood's directed_slot mirrors leaf Style.pad horizontally in RTL, so keep logical insets here.
         pad: ui.Insets {
@@ -176,8 +176,8 @@ pub fn toggle_button_group<Msg: std.Storable>(
     let default_bg = for_blend(t.default, t.surface)
     let use_run_backing = !spec.detached && spec.variant != .Ghost && !spec.disabled && count >= 2 && (!spec.full_width || vertical)
     let sep_ink = for_blend(hero.core.soft_mix(t.foreground, 0.15), t.surface)
-    let sep_hidden = ui.Style { bg: .Some(ink(sep_ink)), opacity: 0.0, transition: .Curve(ui.motion.SWIFT.exit) }
-    let sep_shown = ui.Style { bg: .Some(ink(sep_ink)), opacity: 1.0, transition: .Curve(ui.motion.SWIFT.exit) }
+    let sep_hidden = ui.Style { bg: .Some(ink(sep_ink)), opacity: 0.0, transition: .Curve(motion.SWIFT.exit) }
+    let sep_shown = ui.Style { bg: .Some(ink(sep_ink)), opacity: 1.0, transition: .Curve(motion.SWIFT.exit) }
     axis(mut v, key, vertical, ui.Box { w: group_w, gap, align: if vertical { .Start } else { .Center } }) { mut v =>
         let parent = v.scope_id()
         let sep_on = v.style(sep_shown)
@@ -306,7 +306,7 @@ priv fn link_item<Msg>(mut v: ui.View<Msg>, key: str, label: str, icon: Option<h
         pad: ui.Insets { left: icon_space, right: 0.0, top: 2.0, bottom: 2.0 }
         hover_opacity: if disabled || !dim_hover { .None } else { .Some(0.8) }
         pressed_opacity: if disabled { .None } else { .Some(0.65) }
-        opacity: opacity(t, disabled), text_trim: .Cap, transition: .Curve(ui.motion.SNAP.enter)
+        opacity: opacity(t, disabled), text_trim: .Cap, transition: .Curve(motion.SNAP.enter)
     }
     v.stack(key, ui.Box { w: .Hug, h: .Fixed(24.0) }) { mut v =>
         v.button_box("action", label, .Hug, .Fixed(24.0), v.style(st), move open)
@@ -406,7 +406,7 @@ pub fn tag_group<Msg: std.Storable>(mut v: ui.View<Msg>, key: str, items: [Item]
                     bg: .Some(ink(if is_selected { rest_on } else { rest_off }))
                     hover_bg: if item.disabled { .None } else { .Some(ink(if is_selected { hover_on } else { hover_off })) }
                     pressed_bg: if item.disabled { .None } else { .Some(ink(if is_selected { hover_on } else { hover_off })) }
-                    transition: .Curve(ui.motion.SWIFT.exit)
+                    transition: .Curve(motion.SWIFT.exit)
                     // Blood's directed_slot mirrors leaf Style.pad horizontally in RTL, so keep logical insets here.
                     radius: t.radius * 1.5, pad: ui.Insets { left: 8.0 + icon_space, right: 8.0 }
                     opacity: opacity(t, item.disabled)

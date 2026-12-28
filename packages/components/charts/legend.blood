@@ -41,8 +41,8 @@ priv fn legend_item<Msg>(
 ) {
     v.stack_ix(index, ui.Box { w: .Fixed(width), h: .Fixed(LEGEND_HEIGHT) }) { mut v =>
         let owner = v.scope_id().child("toggle")
-        let lit = v.spring("hover", if !disabled && v.is_hovered(owner) { 1.0 } else { 0.0 }, ui.motion.SNAP)
-        let presence = hero.core.unit(v.spring("on", if on { 1.0 } else { 0.0 }, ui.motion.SETTLE))
+        let lit = v.spring("hover", if !disabled && v.is_hovered(owner) { 1.0 } else { 0.0 }, motion.SNAP)
+        let presence = hero.core.unit(v.spring("on", if on { 1.0 } else { 0.0 }, motion.SETTLE))
         let back = ui.Style { focus_for: owner, radius: 8.0, bg: .Some(ink(hero.core.with_alpha(t.default, t.default.a * lit))) }
         v.rect("back", ui.Box { h: .Fill, style: v.style(back) })
         v.row("label", ui.Box { h: .Fill, align: .Center, gap: 8.0, pad: ui.Insets { left: 8.0, right: 8.0 } }) { mut v =>
@@ -213,10 +213,10 @@ priv fn chart_tip<Msg>(
         target = if rtl { x } else { x - width }
         if y + height > h { row = y - clear - height }
     }
-    let left = v.spring("tip_x", std.f32.clamp(target, 0.0, std.f32.max(0.0, w - width)), ui.motion.LEAD)
-    let top = v.spring("tip_y", std.f32.clamp(row, 0.0, std.f32.max(0.0, h - height)), ui.motion.LEAD)
+    let left = v.spring("tip_x", std.f32.clamp(target, 0.0, std.f32.max(0.0, w - width)), motion.LEAD)
+    let top = v.spring("tip_y", std.f32.clamp(row, 0.0, std.f32.max(0.0, h - height)), motion.LEAD)
     // The entry fade belongs to the moving parent, which stays out of hit testing.
-    let layer = ui.Style { blocks_input: false, fade_enter: true, fade_exit: true, transition: .Curve(ui.motion.SWIFT.enter) }
+    let layer = ui.Style { blocks_input: false, fade_enter: true, fade_exit: true, transition: .Curve(motion.SWIFT.enter) }
     v.row("tip", ui.Box { w: .Hug, pad: ui.Insets { left, top }, style: v.style(layer) }) { mut v =>
         v.decorative()
         // The plot lays out left to right, so restore the reading direction for the words.

@@ -2,7 +2,22 @@
   "version": "0.2.0",
   "previous": "v0.1.6",
   "summary": "A native, GPU-drawn Charts family: line, area, bar, pie, donut, radar, radial and sparkline, with theme-derived colors, crosshairs and tooltips, legend switches, keyboard reading, spoken summaries and motion on every platform.",
-  "breaking": [],
+  "breaking": [
+    {
+      "scope": "workspace.blood",
+      "symbols": [],
+      "text": "Updated the pinned Blood toolchain from `0.0.23` to `0.0.25`, added the split `motion` package dependency to `hero` (`packages/components/package.blood`) and `gallery`, and migrated spring tokens and curves from `ui.motion.*` to `motion.*` (`ui.motion.Track` remains in `ui`).",
+      "migration": "Install Blood `0.0.25`, update `workspace.blood` to `toolchain: \"0.0.25\"`, and run `blood pkg update` (or `blood pkg lock` for new projects)."
+    },
+    {
+      "scope": "hero.theme_spec",
+      "symbols": [
+        "hero.theme_spec"
+      ],
+      "text": "Removed `hero.theme_spec` because Blood `0.0.24`/`0.0.25` removed `ui.tokens.ThemeSpec` from `ui.tokens`.",
+      "migration": "Use `hero.ui_theme(t)` for `ui.Theme` or `hero.kit(t)` for `ui.tokens.Theme` instead of `hero.theme_spec(t)`."
+    }
+  ],
   "new": [
     {
       "scope": "hero.line_chart",
@@ -137,7 +152,7 @@
     {
       "scope": "scripts/wasm_triangles.py",
       "symbols": [],
-      "text": "Added triangle drawing to the staged Wasm renderer for WebGPU and Canvas 2D. Blood 0.0.23 leaves it out, which would hide area fills, bars and slices in a browser. Sites that host the gallery must also serve the new `triangles.js`."
+      "text": "Added triangle drawing to the staged Wasm renderer for WebGPU and Canvas 2D. Blood 0.0.25 leaves it out, which would hide area fills, bars and slices in a browser. Sites that host the gallery must also serve the new `triangles.js`."
     },
     {
       "scope": "scripts/build_wasm.py",

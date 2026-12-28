@@ -1,5 +1,5 @@
 // WebGPU implementation of the full-viewport material used by dialog panels.
-// The six linear-light filter steps follow Blood 0.0.23's Metal renderer.
+// The six linear-light filter steps follow Blood 0.0.25's Metal renderer.
 // The two half-point targets exist only while this renderer needs them.
 import { QUAD, QUAD_OVERLAY, QUAD_FROST, QUAD_KIND, STRIDE } from "./abi.js"
 

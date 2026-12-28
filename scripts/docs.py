@@ -20,7 +20,7 @@ from snippets import example
 VERSION = "0.2.0"
 INTRO = """# BloodHeroUI
 
-Use Blood 0.0.23 and qualified names in the hero namespace.
+Use Blood 0.0.25 and qualified names in the hero namespace.
 Blood has no import statement. Desktop main provides ui.WindowHost.
 
 ## Start
@@ -28,8 +28,7 @@ Blood has no import statement. Desktop main provides ui.WindowHost.
 Save the manifest as package.blood and a program below as main.blood.
 Set entry to the example namespace followed by .main. Run blood pkg lock,
 blood load ., blood check, blood lint and blood run. On Linux, see
-docs/platforms.md for the Clang
-wrapper and wgpu-native prerequisites.
+docs/platforms.md for wgpu-native and host library prerequisites.
 
 Keep a stable key for each element. Read state in draw, emit messages to on,
 and update the model there. A local style ID expires at the next frame.
@@ -394,7 +393,7 @@ def compile_programs(programs, link):
         docs = base / "programs"
         docs.mkdir()
         (base / "workspace.blood").write_text(
-            'Workspace { toolchain: "0.0.23", members: ["packages/*", "programs"] }\n'
+            'Workspace { toolchain: "0.0.25", members: ["packages/*", "programs"] }\n'
         )
         # Exercise only the packages granted by the minimal README. Giving
         # these apps the recorder could conceal missing host permissions.

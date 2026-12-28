@@ -85,7 +85,7 @@ priv fn date_demo(s: Model, mut v: ui.View<Msg>, range: bool) {
             let open = if range { s.dates.overlay.open } else { s.date.overlay.open }
             let w = std.f32.min(width, std.f32.max(1.0, v.width() - 24.0))
             let y = if open { std.f32.max(32.0, (v.height() - 292.0) * 0.5) } else { v.height() * 0.5 - 6.0 }
-            let top = v.spring("offset", y, ui.motion.SWIFT)
+            let top = v.spring("offset", y, motion.SWIFT)
             .Some(ui.Rect.new((v.width() - w) * 0.5, top, w, 36.0))
         }
         let spec = hero.DatePicker { label: title, anchor, field: input_spec(s) }

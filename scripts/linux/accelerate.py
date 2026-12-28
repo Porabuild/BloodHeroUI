@@ -14,12 +14,12 @@ from build_wasm import replace
 from native_ir import compile_executable
 
 HERE = Path(__file__).resolve().parent
-SHADER = "ca6fe22d75da5661a29075faae152e68fc44f506eb202bf587656900af1635c7"
-HOST = "106406aa40ebc48b283c3f94865500797e2442abfb1e107d9c31a55f82f14844"
-SHELL = "70213427c838b55cab6925570eeae7245cd2e5dcadcd8fda3a7251aadfcc62d5"
-X11 = "3c7aca44542bd9720f6e663af9941db6aadc72c1e79a53aaea406d0614e8edb2"
+SHADER = "c7571752db275292160e40c65b508c84b88c2f672f300d7beba2a9753e760c2b"
+HOST = "a95ac0fe0035275aec9589afed82bd65231d10f145dceada0561431b4a4e98ab"
+SHELL = "1e3af3e09a83e5046e0a63c17b677fb8efd4db2ec0b0012939e94e29c71cee99"
+X11 = "202c592fc4ab9136472e2c461ba3fbfcecb21d8458e187aef86a1bf64790e842"
 PROTOCOLS = "44c1e564af9fbf761c23f48db64a174db1b1b1bd37d8e07c4810cc0593b860b2"
-SHELL_HEADER = "1fd83b68aa9da7be943d616f0d0ddd03766d7c9047e5faa40d2a5e9d90f33882"
+SHELL_HEADER = "386b1b461d0b2a0ce68972bc3071718518da6cdc3f34c49a839ba0f251b9fe25"
 
 
 def accessibility_archive():
@@ -150,7 +150,7 @@ def accessibility_host(shell, header, x11):
 
 
 def text_input(stage):
-    # Blood 0.0.23 probes for both generated files, but ships neither. Generate
+    # Blood 0.0.25 probes for both generated files, but ships neither. Generate
     # the protocol into the disposable SDK copy shared by the shell and bindings.
     xml = (
         Path(os.environ.get("WAYLAND_PROTOCOLS_DIR", "/usr/share/wayland-protocols"))

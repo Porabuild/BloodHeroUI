@@ -65,7 +65,7 @@ pub fn progress_circle<Msg>(mut v: ui.View<Msg>, key: str, label: str, value: f3
                 paint_progress_arc(mut ctx, size, weight, t.default, fill, 0.0, drift)
             }
         } else {
-            let fraction = hero.core.unit(v.spring("amount", hero.core.unit(value), ui.motion.SETTLE))
+            let fraction = hero.core.unit(v.spring("amount", hero.core.unit(value), motion.SETTLE))
             let end_angle = (fraction - 0.25) * std.f32.TAU
             v.canvas_static("progress", ui.Size { w: size, h: size }) { mut ctx =>
                 paint_progress_arc(mut ctx, size, weight, t.default, fill, end_angle, .Still)

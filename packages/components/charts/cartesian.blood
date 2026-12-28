@@ -431,7 +431,7 @@ priv fn end_inset<Msg>(mut v: ui.View<Msg>, data: ChartData, kind: ChartKind, wi
 priv fn chart_marks<Msg>(mut v: ui.View<Msg>, data: ChartData, g: Plot, state: ChartState, at: Option<u64>, axis: hero.core.ChartScale, kind: ChartKind, spec: Chart, enter: f32, t: hero.theme.Theme) {
     let count = std.num.min(CHART_LIMIT, data.series())
     if kind == .Bars {
-        let dim = hero.core.unit(v.spring("dim", if at.is_some() { 1.0 } else { 0.0 }, ui.motion.SNAP))
+        let dim = hero.core.unit(v.spring("dim", if at.is_some() { 1.0 } else { 0.0 }, motion.SNAP))
         let path = bar_path(g, data)
         for s in 0..count { if g.vis[s] > 0.001 && !is_overlay(g, s) { paint_bars(mut v, data, g, path, s, series_color(data, t, s), enter, at, dim) } }
         if spec.values { paint_values(mut v, data, g, path, state, enter, t) }
@@ -604,8 +604,8 @@ priv fn cartesian<Msg>(
             let scale = axis_scale(data, state, spec, kind, if flip { w < 320.0 } else { h < 160.0 })
             let axis = scale ?? hero.core.ChartScale {}
             let m = margins(mut v, data, state, axis, spec, kind, w, h, scale.is_none(), t)
-            let side = v.spring("gutter", m.side, ui.motion.REFLOW)
-            let edge = if spec.axes { v.spring("edge", m.edge, ui.motion.REFLOW) } else { m.edge }
+            let side = v.spring("gutter", m.side, motion.REFLOW)
+            let edge = if spec.axes { v.spring("edge", m.edge, motion.REFLOW) } else { m.edge }
             let share = spec.stack == .Share
             let (low, high) = if share { (Option<f64>.None, Option<f64>.None) } else { axis_bounds(data, kind) }
             let g = Plot {
@@ -627,7 +627,7 @@ priv fn cartesian<Msg>(
             // A crosshair can stay behind when the window moves on. The spoken readout keeps it.
             if at is .Some(i) && !plot_shows(g, i) { at = .None }
             series_presence(mut v, data.series(), state, mut g.vis)
-            let enter = entrance(mut v, "enter", spec.animate, ui.motion.DRIFT)
+            let enter = entrance(mut v, "enter", spec.animate, motion.DRIFT)
             if scale.is_none() {
                 chart_notice(mut v, if count == 0 || data.series() == 0 { "No data" } else if chart_extent(data, ChartState {}, false, 0, 0, count).is_none() { "No data" } else { "Every series is hidden" }, t)
             } else {

@@ -73,7 +73,7 @@ pub fn slider<Msg>(mut v: ui.View<Msg>, key: str, label: str, value: f32, t: her
     let color = range_fill(t, spec.color)
     v.col(key, ui.Box { w: .Fixed(w), gap: 6.0, style: v.style(ui.Style { opacity: opacity(t, spec.disabled) }) }) { mut v =>
         if spec.show_label { value_header(mut v, label, display, t) }
-        let x = hero.core.unit(v.spring("amount", ui.kit.slider_ratio(amount, range), ui.motion.SETTLE)) * (w - 24.0)
+        let x = hero.core.unit(v.spring("amount", ui.kit.slider_ratio(amount, range), motion.SETTLE)) * (w - 24.0)
         v.stack("slider", ui.Box { h: .Fixed(24.0) }) { mut v =>
             let owner = v.scope_id().child("action")
             let hovered = !spec.disabled && v.is_hovered(owner)
@@ -81,7 +81,7 @@ pub fn slider<Msg>(mut v: ui.View<Msg>, key: str, label: str, value: f32, t: her
                 else if spec.preview == .Pressed { 0.90 }
                 else if spec.preview == .Hover || hovered { 1.05 }
                 else { 1.0 }
-            let scale = v.spring("thumb_scale", target_scale, ui.motion.SNAP)
+            let scale = v.spring("thumb_scale", target_scale, motion.SNAP)
             track_action(mut v, label, display, amount, range, 24.0, send)
             v.row("rail", ui.Box { h: .Fill, align: .Center }) { mut v =>
                 v.decorative()
@@ -143,7 +143,7 @@ pub fn progress_bar<Msg>(mut v: ui.View<Msg>, key: str, label: str, value: Optio
         let bar = ui.Style { clip_children: true, ..rounded(t.default) }
         v.row("track", ui.Box { h: .Fixed(h), style: v.style(bar) }) { mut v =>
             if value.is_some() {
-                let fraction = hero.core.unit(v.spring("amount", amount, ui.motion.SETTLE))
+                let fraction = hero.core.unit(v.spring("amount", amount, motion.SETTLE))
                 v.rect("fill", ui.Box { w: .Fixed(fraction * w), h: .Fill, style: v.style(rounded(color)) })
             } else {
                 let rtl = v.rtl()

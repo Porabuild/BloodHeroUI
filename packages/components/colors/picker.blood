@@ -78,7 +78,7 @@ pub fn color_swatch_picker<Msg: std.Storable>(
                     let ring = ui.Style {
                         corners: .Circle, border: .Some(ink(opaque)), border_w: 2.0
                         shadow_blur: drop.blur, shadow_dy: drop.y, shadow_alpha: drop.opacity
-                        transition: .Curve(ui.motion.SWIFT.enter)
+                        transition: .Curve(motion.SWIFT.enter)
                     }
                     v.rect("selected", square(36.0, v.style(ring)))
                     v.shared(tag)
@@ -285,7 +285,7 @@ pub fn color_picker<Msg: std.Clone + std.Storable>(
         } else { color_trigger(mut v, label, s, t, spec.field, first, send) }
         if open {
             v.key(.Escape, ui.Mods {}, send(.Close))
-            let enter = layer_motion(ui.motion.SWIFT, anchor_enter_dy(pos, swatch))
+            let enter = layer_motion(motion.SWIFT, anchor_enter_dy(pos, swatch))
             v.col("place", ui.Box { w: .Fixed(pos.x + pos.w), pad: ui.Insets { top: pos.y, left: pos.x }, style: v.style(enter) }) { mut v =>
                 let panel_r = t.capped(t.radius * 3.0)
                 let area_r = std.f32.max(0.0, panel_r - 12.0)

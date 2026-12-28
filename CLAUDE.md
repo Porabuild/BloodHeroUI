@@ -1,6 +1,6 @@
 # BloodHeroUI contributor guide
 
-Use Blood 0.0.23 and the toolchain guide. Inspect `git status --short` and preserve unrelated edits. Run `blood guide ui`, `blood guide packages`, `blood guide testing`, `blood guide style` and `blood guide perf` for the installed compiler's contracts.
+Use Blood 0.0.25 and the toolchain guide. Inspect `git status --short` and preserve unrelated edits. Run `blood guide ui`, `blood guide packages`, `blood guide testing`, `blood guide style` and `blood guide perf` for the installed compiler's contracts.
 
 - Read [workflow](docs/agents/workflow.md) for capability boundaries, verification and generated files.
 - Use [standalone installations](docs/agents/installation.md) for exact dependency manifests and runnable examples outside this workspace.

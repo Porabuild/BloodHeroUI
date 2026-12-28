@@ -14,7 +14,7 @@ from build_wasm import package, replace
 from native_ir import compile_executable
 
 HERE = Path(__file__).resolve().parent
-HLSL = "2fe37c646ef6ca6d10911929011e4f98ee047853164754aa02b5bf60ac753dc2"
+HLSL = "d7f5f4a1dbefaa0acae617c46c38dc9e8a560753269961e03eaa87b3f73b6291"
 
 
 def shader_source(src):
@@ -116,58 +116,106 @@ def adapt(source, work):
     )
     code = replace(
         code,
-        "uint64_t ui_gpu_render(",
-        (HERE / "retained.inc").read_text() + "\nuint64_t ui_gpu_render(",
+        "static void encode_scene_pass(",
+        (HERE / "retained.inc").read_text() + "\nstatic void encode_scene_pass(",
     )
     code = replace(
         code,
-        "    ID3D12GraphicsCommandList_ClearRenderTargetView(g->cmd, rtv, clear_rgba, 0u, NULL);",
-        """
-    // DirectWrite adds glyphs on append-only shelves starting at y=1.
+        """static void encode_scene_pass(
+    UiGpu *g, ID3D12GraphicsCommandList *cmd,
+    D3D12_CPU_DESCRIPTOR_HANDLE rtv,
+    const UiLastFrame *f, const UiPsoSet *psos
+) {""",
+        """static void encode_scene_pass(
+    UiGpu *g, ID3D12GraphicsCommandList *cmd,
+    D3D12_CPU_DESCRIPTOR_HANDLE rtv,
+    const UiLastFrame *f, const UiPsoSet *psos,
+    ID3D12Resource *rt_res, const StrokeInst *s_src, bool atlas_reset,
+    D3D12_RECT *out_changed, bool *out_reraster
+) {""",
+    )
+    code = replace(
+        code,
+        """    ID3D12GraphicsCommandList_ClearRenderTargetView(cmd, rtv, clear_rgba, 0u, NULL);
+
+    D3D12_VIEWPORT vp = { 0.0f, 0.0f, (float)g->px_w, (float)g->px_h, 0.0f, 1.0f };
+    D3D12_RECT scissor = { 0, 0, (LONG)g->px_w, (LONG)g->px_h };""",
+        """    D3D12_VIEWPORT vp = { 0.0f, 0.0f, (float)g->px_w, (float)g->px_h, 0.0f, 1.0f };
+    D3D12_RECT scissor = { 0, 0, (LONG)g->px_w, (LONG)g->px_h };""",
+    )
+    code = replace(
+        code,
+        """    // Base layer, then modal overlay layer: quads -> tris -> images -> strokes -> glyphs per band.
+    draw_layer(
+        g, cmd, psos, f->base_max_band, f->base_mask,
+        0u, f->base_q, 0u, f->base_t, 0u, f->base_i,""",
+        """    // DirectWrite adds glyphs on append-only shelves starting at y=1.
     // The pinned host dirties row zero precisely on a reset or full upload.
-    const D3D12_RECT changed=hero_damage(g,clear_rgba[3]==0.0f,atlas_dirty && dy0==0,
-        base_q,base_g,s_src,base_s,cn,base_g_bands,base_g_band_n,
-        !base_ig && !base_t && !base_i);
-    const bool reraster=changed.right>changed.left && changed.bottom>changed.top;
-    if (changed.left || changed.top || changed.right!=(LONG)g->px_w || changed.bottom!=(LONG)g->px_h)
-        hero_restore(g,rt_res);
-    uint32_t cleared=0;
-    while (cleared<base_q && hero_flat(g,g->quads+cleared)) {
-        const QuadInst *q=g->quads+cleared;
-        if (q->fill[3]!=1.0f || ui_draw_band(q->flags)!=0 ||
-            q->rect[0]>0 || q->rect[1]>0 || q->rect[0]+q->rect[2]<g->width_pt ||
-            q->rect[1]+q->rect[3]<g->height_pt) break;
-        for (unsigned k=0;k<4;++k) clear_rgba[k]=(float)q->fill[k];
-        ++cleared;
+    D3D12_RECT changed = scissor;
+    bool reraster = true;
+    if (rt_res) {
+        changed = hero_damage(g, clear_rgba[3] == 0.0f, atlas_reset,
+            f->base_q, f->base_g, s_src, f->base_s, f->clip_cnt, f->base_g_bands, f->base_g_band_n,
+            (!f->base_s || s_src != NULL) && !f->base_ig && !f->base_t && !f->base_i && !use_ct &&
+            !psos->owned[UI_PSO_QUAD] && !psos->owned[UI_PSO_VIBRANCY] &&
+            !psos->owned[UI_PSO_GLYPH] && !psos->owned[UI_PSO_STROKE]);
+        reraster = changed.right > changed.left && changed.bottom > changed.top;
+        if (changed.left || changed.top || changed.right != (LONG)g->px_w || changed.bottom != (LONG)g->px_h)
+            hero_restore(g, cmd, rt_res);
     }
-    if (reraster)
-        ID3D12GraphicsCommandList_ClearRenderTargetView(g->cmd,rtv,clear_rgba,1u,&changed);
-""",
-    )
-    code = replace(
-        code,
-        "    draw_layer(\n        g, g->cmd, base_max_band",
-        """    if (reraster) {
-        ID3D12GraphicsCommandList_RSSetScissorRects(g->cmd,1u,&changed);
+    if (out_changed) *out_changed = changed;
+    if (out_reraster) *out_reraster = reraster;
+
+    // Base layer, then modal overlay layer: quads -> tris -> images -> strokes -> glyphs per band.
+    if (reraster) {
+        uint32_t cleared = 0u;
+        if (!psos->owned[UI_PSO_QUAD]) {
+            while (cleared < f->base_q && hero_flat(g, g->quads + cleared)) {
+                const QuadInst *q = g->quads + cleared;
+                if (q->fill[3] != 1.0f || ui_draw_band(q->flags) != 0u ||
+                    q->rect[0] > 0 || q->rect[1] > 0 || q->rect[0] + q->rect[2] < g->width_pt ||
+                    q->rect[1] + q->rect[3] < g->height_pt) break;
+                for (unsigned k = 0; k < 4; ++k) clear_rgba[k] = (float)q->fill[k];
+                ++cleared;
+            }
+        }
+        ID3D12GraphicsCommandList_ClearRenderTargetView(cmd, rtv, clear_rgba, 1u, &changed);
+        ID3D12GraphicsCommandList_RSSetScissorRects(cmd, 1u, &changed);
         draw_layer(
-        g, g->cmd, base_max_band""",
+        g, cmd, psos, f->base_max_band, f->base_mask,
+        cleared, f->base_q - cleared, 0u, f->base_t, 0u, f->base_i,""",
     )
     code = replace(
         code,
-        "    draw_layer(\n        g, g->cmd, ov_max_band",
-        """
-        hero_remember(g,rt_res,changed);
-        ID3D12GraphicsCommandList_RSSetScissorRects(g->cmd,1u,&scissor);
+        """    draw_layer(
+        g, cmd, psos, f->ov_max_band, f->ov_mask,""",
+        """        if (rt_res) hero_remember(g, cmd, rt_res, changed);
+        ID3D12GraphicsCommandList_RSSetScissorRects(cmd, 1u, &scissor);
     }
     draw_layer(
-        g, g->cmd, ov_max_band""",
+        g, cmd, psos, f->ov_max_band, f->ov_mask,""",
     )
     code = replace(
         code,
-        "        if (atlas_dirty && dy1 > dy0) ui_text_mark_dirty_range(g->text, dy0, dy1);",
-        """
-        if (g->hero_prev) g->hero_prev->valid=false;
-        if (atlas_dirty && dy1 > dy0) ui_text_mark_dirty_range(g->text, dy0, dy1);""",
+        "    encode_scene_pass(g, g->cmd, scene_rtv, lf, &psos);",
+        """    D3D12_RECT changed = { 0, 0, (LONG)g->px_w, (LONG)g->px_h };
+    bool reraster = true;
+    encode_scene_pass(g, g->cmd, scene_rtv, lf, &psos,
+        render_to_target ? g->target_tex : sc_res, s_src,
+        (need_r8 && dy0 == 0u) || (need_ct && cy0 == 0u), &changed, &reraster);""",
+    )
+    code = replace(
+        code,
+        "    encode_scene_pass(g, g->cmd, rtv_cpu(g, RTV_SLOT_HEADLESS), &g->last_frame, &psos);",
+        "    encode_scene_pass(g, g->cmd, rtv_cpu(g, RTV_SLOT_HEADLESS), &g->last_frame, &psos, NULL, NULL, false, NULL, NULL);",
+    )
+    code = replace(
+        code,
+        """    if (FAILED(ID3D12GraphicsCommandList_Close(g->cmd))) {
+        if (need_r8) ui_text_mark_dirty_range(g->text, dy0, dy1);""",
+        """    if (FAILED(ID3D12GraphicsCommandList_Close(g->cmd))) {
+        if (g->hero_prev) g->hero_prev->valid = false;
+        if (need_r8) ui_text_mark_dirty_range(g->text, dy0, dy1);""",
     )
     code = replace(
         code,
@@ -190,13 +238,13 @@ def adapt(source, work):
     // The extra quad interpolants change rasterized edge pixels on hardware D3D12.
     if (s->is_warp) {
         s->hero_panel = make_pso(s->device,s->root_sig,hero_dxil_panel_vs,
-            sizeof(hero_dxil_panel_vs),hero_dxil_panel_fs,sizeof(hero_dxil_panel_fs),false);
+            sizeof(hero_dxil_panel_vs),hero_dxil_panel_fs,sizeof(hero_dxil_panel_fs),UI_BLEND_PREMUL);
         s->hero_flat = make_pso(s->device,s->root_sig,hero_dxil_flat_vs,
-            sizeof(hero_dxil_flat_vs),hero_dxil_flat_fs,sizeof(hero_dxil_flat_fs),false);
+            sizeof(hero_dxil_flat_vs),hero_dxil_flat_fs,sizeof(hero_dxil_flat_fs),UI_BLEND_PREMUL);
         s->quad_pso = make_pso(s->device,s->root_sig,hero_dxil_quad_vs,
-            sizeof(hero_dxil_quad_vs),hero_dxil_quad_fs,sizeof(hero_dxil_quad_fs),false);
+            sizeof(hero_dxil_quad_vs),hero_dxil_quad_fs,sizeof(hero_dxil_quad_fs),UI_BLEND_PREMUL);
         s->vibrancy_pso = make_pso(s->device,s->root_sig,hero_dxil_quad_vs,
-            sizeof(hero_dxil_quad_vs),hero_dxil_vibrancy_fs,sizeof(hero_dxil_vibrancy_fs),true);
+            sizeof(hero_dxil_quad_vs),hero_dxil_vibrancy_fs,sizeof(hero_dxil_vibrancy_fs),UI_BLEND_VIBRANCY);
     } else {
     s->quad_pso     = make_pso""",
     )
@@ -209,16 +257,16 @@ def adapt(source, work):
     code = replace(
         code,
         "        bool is_vib = (g->quads[i].kind == 1u);",
-        "        ID3D12PipelineState *pipeline=hero_pipe(g,g->quads+i);",
+        "        ID3D12PipelineState *pipeline=hero_pipe(g,psos,g->quads+i);",
     )
     code = replace(
         code,
         "(g->quads[j].kind == 1u) == is_vib",
-        "hero_pipe(g,g->quads+j) == pipeline",
+        "hero_pipe(g,psos,g->quads+j) == pipeline",
     )
     code = replace(
         code,
-        "cmd, is_vib ? g->shared->vibrancy_pso : g->shared->quad_pso",
+        "cmd, is_vib ? psos->pso[UI_PSO_VIBRANCY] : psos->pso[UI_PSO_QUAD]",
         "cmd, pipeline",
     )
     code = replace(
@@ -241,24 +289,32 @@ def adapt(source, work):
     )
     code = replace(
         code,
-        "    release_gpu_objects(g, false);",
+        "    release_gpu_objects(g, false, false);",
         """
     hero_flush(g->hero_timings,g->shared && g->shared->is_warp);
-    release_gpu_objects(g, false);""",
+    release_gpu_objects(g, false, false);""",
     )
     code = replace(
         code,
-        "    if (g->headless) wait_fence_value(g, sig);",
-        """
-    if (g->headless) wait_fence_value(g, sig);
+        """    if (g->headless && !wait_fence_value(g, sig)) {
+        g->device_lost = true;
+        g->target_fresh = false;
+        lf->valid = false;
+        note_recover_failed(g);
+        return 0uLL;
+    }""",
+        """    if (g->headless && !wait_fence_value(g, sig)) {
+        g->device_lost = true;
+        g->target_fresh = false;
+        lf->valid = false;
+        note_recover_failed(g);
+        return 0uLL;
+    }
     if (g->hero_timings && g->hero_timings->count<1024) {
         uint64_t completed=now_us();
         unsigned area=reraster?(unsigned)(changed.right-changed.left)*(unsigned)(changed.bottom-changed.top):0u;
         g->hero_timings->values[g->hero_timings->count++]=(HeroTiming){t1-t0,completed-t1,area,ov_q};
     }""",
-    )
-    code = replace(
-        code, "0u, base_q, 0u, base_t,", "cleared, base_q-cleared, 0u, base_t,"
     )
     path.write_text(code, encoding="utf-8")
     return path

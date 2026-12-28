@@ -1,6 +1,6 @@
 """Draw Blood's triangle plane in the browser.
 
-Blood 0.0.23 ships `tri_vs`/`tri_fs` in `ui.wgsl` and copies the triangle plane into
+Blood 0.0.25 ships `tri_vs`/`tri_fs` in `ui.wgsl` and copies the triangle plane into
 `frame.tris`, but the `ui.web` host's `render.js` never binds or draws it. Native hosts do,
 so a mesh such as a chart's area fill would show on the desktop and vanish on the web.
 These patches add the plane to both painters in the native order: quads, triangles,
