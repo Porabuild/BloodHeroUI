@@ -9,7 +9,7 @@ use poraui_gpui_example_desktop_workbench::{install_workbench_theme, Workbench};
 
 fn main() {
     application()
-        .with_assets(HeroGpuiAssets)
+        .with_assets(PoraUiGpuiAssets)
         .run(|cx: &mut App| {
             init(cx);
             install_workbench_theme(cx);

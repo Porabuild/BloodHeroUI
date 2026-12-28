@@ -1,7 +1,7 @@
 //! # PoraUI
 //!
-//! Beautiful, fast and modern cross-platform Rust UI library — a faithful port
-//! of [PoraUI](https://github.com/poraui-inc/poraui) to
+//! Beautiful, fast and modern cross-platform Rust UI library — the GPUI
+//! compatibility binding of [Pora.UI](https://github.com/Porabuild/PoraUI) for
 //! [GPUI](https://gpui.rs).
 //!
 //! This crate is the single dependency an application needs. GPUI itself ships
@@ -45,7 +45,7 @@
 //! ## A whole application, one dependency
 //!
 //! [`application`] opens the platform, [`init`] initializes the enabled
-//! layers, and [`HeroGpuiAssets`] supplies the icons. Ordinary applications
+//! layers, and [`PoraUiGpuiAssets`] supplies the icons. Ordinary applications
 //! need no `gpui` or `gpui_platform` dependency (only crates invoking GPUI
 //! proc-macros such as `#[gpui::test]` or `#[derive(IntoElement)]` directly
 //! add `gpui = "=0.3.0"`):
@@ -72,7 +72,7 @@
 //! }
 //!
 //! fn open() {
-//!     application().with_assets(HeroGpuiAssets).run(|cx: &mut App| {
+//!     application().with_assets(PoraUiGpuiAssets).run(|cx: &mut App| {
 //!         poraui_gpui::init(cx);
 //!         let bounds = Bounds::centered(None, size(px(1280.), px(820.)), cx);
 //!         cx.open_window(
@@ -362,7 +362,7 @@ pub fn __unit_action_data<A: Action>() -> MacroActionData {
 /// this is a no-op, so an application can call it unconditionally.
 ///
 /// The embedded icons are registered separately, on the `Application` rather
-/// than the `App`: `application().with_assets(HeroGpuiAssets)`.
+/// than the `App`: `application().with_assets(PoraUiGpuiAssets)`.
 #[cfg_attr(not(feature = "theme"), expect(unused_variables))]
 pub fn init(cx: &mut App) {
     #[cfg(feature = "theme")]

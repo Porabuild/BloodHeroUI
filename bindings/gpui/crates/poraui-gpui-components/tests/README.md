@@ -177,7 +177,7 @@ implementation under `src/` instead, and are not listed here.
 | `sx_ownership` | The part-scoped `sx` ownership inventory (source-shape check). |
 | `sx_radius_parts` | Per-corner `sx` reconciliation for painted parts, matched quad by quad. |
 | `sx_slot` | The `sx` slot: the one caller-owned styling slot every component exposes. |
-| `icon` | Lucide `IconName`/`Icon`: names, paths and files agree, every icon loads through `HeroGpuiAssets` and rasterizes, and `Icon` lays out at its size. |
+| `icon` | Lucide `IconName`/`Icon`: names, paths and files agree, every icon loads through `PoraUiGpuiAssets` and rasterizes, and `Icon` lays out at its size. |
 | `hover_card` | HoverCard extension: open and close delays, the card keeping itself open under the pointer, Escape and outside-press dismissal, keyboard focus, controlled open. |
 | `command_palette` | CommandPalette extension: search focus, filtering and re-highlight, wrapping arrows, Enter and press, empty state, Escape/outside dismissal with focus return. |
 | `sidebar` | Sidebar extension: item press and keyboard activation, roving cursor over items and collapsible headings, group expansion, typeahead, collapse to icons. |

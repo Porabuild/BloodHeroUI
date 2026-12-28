@@ -38,7 +38,7 @@ impl Render for Hello {
 
 fn main() {
     application()
-        .with_assets(HeroGpuiAssets)
+        .with_assets(PoraUiGpuiAssets)
         .run(|cx: &mut App| {
             init(cx);
             let bounds = Bounds::centered(None, size(px(480.), px(320.)), cx);

@@ -37,7 +37,7 @@ impl Render for HelloWorld {
 }
 
 fn main() {
-    application().with_assets(HeroGpuiAssets).run(|cx: &mut App| {
+    application().with_assets(PoraUiGpuiAssets).run(|cx: &mut App| {
         poraui_gpui::init(cx); // registers light + dark
         let bounds = Bounds::centered(None, size(px(800.), px(600.)), cx);
         cx.open_window(WindowOptions {
@@ -132,9 +132,9 @@ impl Gallery {
                 (
                     "Application root",
                     para(
-                        "`HeroGpuiAssets` embeds the icons used by built-in component chrome. `app_focus_root` \
+                        "`PoraUiGpuiAssets` embeds the icons used by built-in component chrome. `app_focus_root` \
                          enables Tab traversal and focus-visible state for the component tree, keeping keyboard focus in the GPUI surface in browsers. Apps with their own \
-                         assets can register `HeroGpuiAssets::with_fallback(MyAppAssets)`.",
+                         assets can register `PoraUiGpuiAssets::with_fallback(MyAppAssets)`.",
                         cx,
                     ),
                 ),

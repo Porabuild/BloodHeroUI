@@ -572,7 +572,7 @@ for each breaking or behaviour change, with before/after code.
   `Icon::absolute_stroke_width` (Lucide's `absoluteStrokeWidth`). Because
   gpui paints an SVG as one single-colour mask, a stroke width selects
   `IconName::path_with_stroke_width(w)` (`<path>?stroke-width=<w>`), which
-  `HeroGpuiAssets` serves as the same Lucide file with its root
+  `PoraUiGpuiAssets` serves as the same Lucide file with its root
   `stroke-width` rewritten; gpui caches it per path and size. Lucide icons
   only.
 - `.shots/lucide-icons.txt` lists the embedded Lucide icons and pins the
@@ -830,7 +830,7 @@ for each breaking change with before/after code.
   gallery section on the List Box page shows it.
 - `Icon` and `IconName` (PoraUI extension): a public icon set of 245
   curated Lucide icons, copied verbatim from `lucide-static` 1.31.0 and
-  embedded in `poraui-gpui-components`, so `HeroGpuiAssets` serves them with no
+  embedded in `poraui-gpui-components`, so `PoraUiGpuiAssets` serves them with no
   setup under `poraui/icons/lucide/<name>.svg`. `IconName` is
   `#[non_exhaustive]` with `ALL`, `name`, `path`, `svg`, `from_name` and
   `from_path`, and converts into `SharedString`, so every builder that takes
@@ -857,7 +857,7 @@ for each breaking change with before/after code.
 
 ### Fixed
 
-- `HeroGpuiAssets` now embeds every `icons` chrome path. It was missing eight
+- `PoraUiGpuiAssets` now embeds every `icons` chrome path. It was missing eight
   (`calendar`, `info_circle`, `check_circle`, `circle_exclamation`,
   `warning_triangle`, `loader_2`, `trash`, `gear`), so an app that registered
   it alone drew no DatePicker calendar glyph and no Alert, AlertDialog or

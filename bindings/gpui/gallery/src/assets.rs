@@ -1,10 +1,10 @@
 //! Gallery asset source — embeds the PoraUI chrome icons and sample image,
-//! then falls back to [`HeroGpuiAssets`] for the Lucide `IconName` set.
+//! then falls back to [`PoraUiGpuiAssets`] for the Lucide `IconName` set.
 
 use std::borrow::Cow;
 
 use gpui::{AssetSource, Result, SharedString};
-use poraui_gpui_components::HeroGpuiAssets;
+use poraui_gpui_components::PoraUiGpuiAssets;
 
 pub struct Assets;
 
@@ -21,7 +21,7 @@ macro_rules! assets {
                     // The Lucide set (`IconName`) is embedded in the
                     // components crate; the gallery serves it from there
                     // rather than keeping a second copy of every file.
-                    None => HeroGpuiAssets.load(path),
+                    None => PoraUiGpuiAssets.load(path),
                 }
             }
 
@@ -31,7 +31,7 @@ macro_rules! assets {
                     .filter(|(p, _)| p.starts_with(path))
                     .map(|(p, _)| SharedString::from(*p))
                     .collect();
-                for asset in HeroGpuiAssets.list(path)? {
+                for asset in PoraUiGpuiAssets.list(path)? {
                     if !assets.contains(&asset) {
                         assets.push(asset);
                     }

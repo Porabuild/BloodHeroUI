@@ -30,7 +30,7 @@ def link(scene):
 
 PAIR_FIELDS = ("mae", "foreground_mae", "mask_iou", "identical")
 PAIRED_COUNTS = {"shell": 50, "tile": 138, "state": 36, "focused": 140}
-HEROUI_ONLY_SLUGS = {
+PORAUI_ONLY_SLUGS = {
     "togglebuttongroup",
     "disclosuregroup",
     "switchgroup",
@@ -65,7 +65,7 @@ def build():
             raise ValueError(f"Incomplete PoraUI Rune pair metrics in {row['scene']} {row['theme']}")
     unpaired_expected = {
         (f"{kind}:{slug}", theme)
-        for slug in HEROUI_ONLY_SLUGS | CHART_SLUGS
+        for slug in PORAUI_ONLY_SLUGS | CHART_SLUGS
         for kind in ("tile", "focused")
         for theme in ("light", "dark")
     }

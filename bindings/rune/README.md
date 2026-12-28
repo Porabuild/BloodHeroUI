@@ -1,15 +1,15 @@
 # PoraUI
 
 [![CI](https://github.com/Porabuild/PoraUI/actions/workflows/ci.yml/badge.svg)](https://github.com/Porabuild/PoraUI/actions/workflows/ci.yml)
-[![Docs](https://img.shields.io/badge/docs-porabuild.com-5EE6E0)](https://porabuild.com/poraui/rune/docs/getting-started)
-[![API Docs](https://img.shields.io/badge/rustdoc-GitHub%20Pages-0485F7)](https://porabuild.com/poraui/rune/)
+[![Docs](https://img.shields.io/badge/docs-porabuild.com-BE1835)](https://porabuild.com/poraui/docs/getting-started)
+[![API Docs](https://img.shields.io/badge/api-porabuild.com-BE1835)](https://porabuild.com/poraui/rune)
 [![Release](https://img.shields.io/github/v/release/Porabuild/PoraUI)](https://github.com/Porabuild/PoraUI/releases)
 
-Hybrid [PoraUI](https://www.poraui.com) design system built on [`anomalyco/rune`](https://github.com/anomalyco/rune) (`rune-kit` + `rune-headless`).
+Hybrid [Pora.UI](https://porabuild.com/poraui) Rust compatibility binding built on [`anomalyco/rune`](https://github.com/anomalyco/rune) (`rune-kit` + `rune-headless`).
 
-PoraUI `0.20.3` ships as a **single Rust crate** (`poraui-rune`, edition `2024`, `rust-version = "1.101"`, `unsafe_code = "deny"`) with **66 PoraUI component tiles** (plus `PoraIcon`, `HoverCard`, and `CommandPalette`), OKLCH/OKLab theme tokens, 245 embedded Lucide icons (`lucide-static` v1.31.0), and unmodified `rune-kit` interop under a single `Kit`. All Rune crates are pinned to `https://github.com/anomalyco/rune` at revision `cd842ba4d8ebfe06e99ce02c7d44a562d170eea7` with zero `[patch.crates-io]` entries.
+Pora.UI for Rune `0.20.3` ships as a **single Rust crate** (`poraui-rune`, edition `2024`, `rust-version = "1.101"`, `unsafe_code = "deny"`) with **66 Pora.UI component tiles** (plus `PoraIcon`, `HoverCard`, and `CommandPalette`), OKLCH/OKLab theme tokens, 245 embedded Lucide icons (`lucide-static` v1.31.0), and unmodified `rune-kit` interop under a single `Kit`. All Rune crates are pinned to `https://github.com/anomalyco/rune` at revision `cd842ba4d8ebfe06e99ce02c7d44a562d170eea7` with zero `[patch.crates-io]` entries.
 
-- **Website & docs:** <https://porabuild.com/poraui/rune> · [Documentation](https://porabuild.com/poraui/rune/docs/getting-started) · [Components](https://porabuild.com/poraui/rune/docs/components)
+- **Website & docs:** <https://porabuild.com/poraui/rune> · [Unified docs](https://porabuild.com/poraui/docs/getting-started) · [Components](https://porabuild.com/poraui/docs/components)
 - **AI agent files:** [`llms.txt`](llms.txt) ([raw on main](https://raw.githubusercontent.com/Porabuild/PoraUI/main/bindings/rune/llms.txt)) · [`AGENTS.md`](AGENTS.md) / [`CLAUDE.md`](CLAUDE.md) · [`docs/agents/`](docs/agents/workflow.md)
 - **API docs (rustdoc):** <https://porabuild.com/poraui/rune/> (auto-deployed from `main` via `.github/workflows/docs.yml`)
 - **CI:** parallel Linux (full gates, accessibility, keyboard and reduced-motion tests, state captures and focused layout audits), macOS, and Windows jobs (`.github/workflows/ci.yml`)

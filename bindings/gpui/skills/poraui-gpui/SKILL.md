@@ -68,7 +68,7 @@ impl Render for MyRoot {
 }
 
 fn main() {
-    application().with_assets(HeroGpuiAssets).run(|cx: &mut App| {
+    application().with_assets(PoraUiGpuiAssets).run(|cx: &mut App| {
         poraui_gpui::init(cx); // ThemeProvider::init — registers light + dark
         // or ThemeProvider::init_with(custom, cx);
         cx.open_window(WindowOptions::default(), |_, cx| cx.new(|_| MyRoot))

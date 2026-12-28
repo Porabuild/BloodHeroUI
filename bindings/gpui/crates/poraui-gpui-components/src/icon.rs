@@ -5,7 +5,7 @@
 //! icons, and [`Icon`] draws one at a size and colour. The SVGs are copied
 //! verbatim from the official `lucide-static` [`LUCIDE_VERSION`] release
 //! into this crate's `assets/lucide/` and compiled in with `include_bytes!`,
-//! so [`HeroGpuiAssets`](crate::HeroGpuiAssets) serves every variant with no
+//! so [`PoraUiGpuiAssets`](crate::PoraUiGpuiAssets) serves every variant with no
 //! file or feature to set up:
 //!
 //! ```
@@ -40,12 +40,12 @@
 //! a stroke width cannot be styled after the fact. [`Icon::stroke_width`]
 //! therefore picks a different asset: [`IconName::path_with_stroke_width`]
 //! appends `?stroke-width=<w>` to the icon's path, and
-//! [`HeroGpuiAssets`](crate::HeroGpuiAssets) serves that path as the same
+//! [`PoraUiGpuiAssets`](crate::PoraUiGpuiAssets) serves that path as the same
 //! Lucide file with its root `stroke-width` rewritten. gpui caches the
 //! rasterised mask per path and size, so each width is rendered once. It
 //! applies to the Lucide set only: an [`Icon::from_path`] SVG is drawn as its
 //! asset source serves it, and an application that serves Lucide paths from
-//! its own asset source first must forward the query to `HeroGpuiAssets`.
+//! its own asset source first must forward the query to `PoraUiGpuiAssets`.
 //!
 //! # Adding an icon
 //!
@@ -152,7 +152,7 @@ macro_rules! lucide_icons {
                 }
             }
 
-            /// The asset path [`HeroGpuiAssets`](crate::HeroGpuiAssets)
+            /// The asset path [`PoraUiGpuiAssets`](crate::PoraUiGpuiAssets)
             /// serves this icon under, e.g.
             /// `"poraui/icons/lucide/circle-check.svg"`.
             pub const fn path(self) -> &'static str {
@@ -432,7 +432,7 @@ impl IconName {
     /// (in the 24-unit `viewBox`; Lucide's default is
     /// [`DEFAULT_STROKE_WIDTH`]): [`path`](Self::path) with a
     /// `?stroke-width=<w>` query that
-    /// [`HeroGpuiAssets`](crate::HeroGpuiAssets) serves as the rewritten
+    /// [`PoraUiGpuiAssets`](crate::PoraUiGpuiAssets) serves as the rewritten
     /// file. The width is rounded to three decimals and negative widths
     /// count as zero; the default width, and a non-finite one, give the
     /// plain path.
@@ -466,7 +466,7 @@ fn stroke_width_query(width: f32) -> Option<String> {
     Some(text.trim_end_matches('0').trim_end_matches('.').to_owned())
 }
 
-/// The SVG [`HeroGpuiAssets`](crate::HeroGpuiAssets) serves for `path`
+/// The SVG [`PoraUiGpuiAssets`](crate::PoraUiGpuiAssets) serves for `path`
 /// when it is a Lucide path with a `?stroke-width=` query: the icon's file
 /// with its root `stroke-width` replaced.
 pub(crate) fn stroked_svg(path: &str) -> Option<Vec<u8>> {

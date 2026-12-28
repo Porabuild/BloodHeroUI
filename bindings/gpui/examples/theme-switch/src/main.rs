@@ -53,7 +53,7 @@ impl Render for ThemeSwitch {
 
 fn main() {
     application()
-        .with_assets(HeroGpuiAssets)
+        .with_assets(PoraUiGpuiAssets)
         .run(|cx: &mut App| {
             init(cx);
             presets::register_presets(cx);

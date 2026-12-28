@@ -253,7 +253,7 @@ dependencies = [
 ]
 
 [[package]]
-name = "bloodhero-atspi"
+name = "poraui-atspi"
 version = "0.1.0"
 dependencies = [
  "accesskit",

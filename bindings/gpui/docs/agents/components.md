@@ -113,7 +113,7 @@ The compiler and clippy enforce type and conversion rules; read their messages.
   name in `.shots/lucide-icons.txt` followed by
   `bash .shots/regen.sh --only lucide`, which copies the verbatim `lucide-static`
   file into `crates/poraui-gpui-components/assets/lucide/` and regenerates `IconName` (see
-  `src/icon.rs`); the gallery serves those through `HeroGpuiAssets`.
+  `src/icon.rs`); the gallery serves those through `PoraUiGpuiAssets`.
 - Custom components that hold children need an explicit `ParentElement::extend`
   implementation.
 - Clone theme tokens before a nested `render(window, cx)` call rather than

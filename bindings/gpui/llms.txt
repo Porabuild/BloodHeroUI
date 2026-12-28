@@ -84,7 +84,7 @@ impl Render for MyRoot {
 }
 
 fn main() {
-    application().with_assets(HeroGpuiAssets).run(|cx: &mut App| {
+    application().with_assets(PoraUiGpuiAssets).run(|cx: &mut App| {
         poraui_gpui::init(cx); // = ThemeProvider::init(cx), light + dark
         // or ThemeProvider::init_with(Theme::dark(), cx);
         let bounds = Bounds::centered(None, size(px(1280.), px(820.)), cx);
@@ -112,9 +112,9 @@ Eight names exist in both GPUI and PoraUI: `ColorSpace`, `FontWeight`,
 `poraui-gpui`'s root the PoraUI spelling wins (`Size::Md`, not a width/height
 pair); reach GPUI's through `gpui::` (`gpui::Size`, `gpui::FontWeight`).
 
-`HeroGpuiAssets` embeds the `poraui/icons/*.svg` files used by built-in
+`PoraUiGpuiAssets` embeds the `poraui/icons/*.svg` files used by built-in
 component chrome and every Lucide `IconName` (`poraui/icons/lucide/*.svg`).
-Use `HeroGpuiAssets::with_fallback(MyAppAssets)` when the app
+Use `PoraUiGpuiAssets::with_fallback(MyAppAssets)` when the app
 also has assets. Wrap the window's root element with
 `app_focus_root(root, window, cx)` to enable Tab traversal, focus-visible state,
 and root capture handlers. The root takes the focus only while nothing in the window holds it (or the focused element has left the tree), so a view may focus its own handle while its window opens. Tab traversal consumes the browser default so DOM focus stays in the GPUI input surface. Focus rings appear only after a keyboard-control key (Tab, arrows, Enter/Space, typeahead, editing). A pointer press hides them, and Escape does not turn them on — closing a mouse-opened menu must not ring its trigger. Uniform overlay rings fit the control’s circular corner radius, including pill shapes, so the offset and glow stay even around the perimeter.
@@ -1032,7 +1032,7 @@ out of `reference_metadata`.
   `DEFAULT_STROKE_WIDTH`, 2) and `.absolute_stroke_width(true)` its
   `absoluteStrokeWidth` (`w * 24 / size`, so the stroke stays `w` pixels);
   it draws `IconName::path_with_stroke_width(w)`
-  (`<path>?stroke-width=<w>`), which `HeroGpuiAssets` serves as the same
+  (`<path>?stroke-width=<w>`), which `PoraUiGpuiAssets` serves as the same
   file with its root `stroke-width` rewritten (Lucide icons only; an app
   serving Lucide paths itself must forward the query);
   `Icon::from_path(icons::CHECK)` draws any other served SVG. `IconName` is
@@ -1043,7 +1043,7 @@ out of `reference_metadata`.
   `IconName::from_name(..)` / `from_path(..)`, and `From<IconName> for
   SharedString`, so every builder that takes an icon path takes a name
   (`TreeItem::icon(IconName::Folder)`, `svg().path(IconName::X)`).
-  `HeroGpuiAssets` serves them with no setup. The set is listed in
+  `PoraUiGpuiAssets` serves them with no setup. The set is listed in
   `.shots/lucide-icons.txt` (pinned version and tarball integrity);
   `python3 .shots/sync-lucide.py` copies the listed icons and regenerates
   `IconName`, `--check` verifies list, files and enum offline. The

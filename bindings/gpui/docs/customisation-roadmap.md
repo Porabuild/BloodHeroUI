@@ -502,7 +502,7 @@ key, anchored at the area's corner because GPUI reports no bounds for the
 focused element), and `VirtualList` behind the `estimated_row_height` bodies
 of `ListBox` and `Table`; a public Lucide icon set (`IconName` and `Icon`,
 245 icons from `lucide-static` 1.31.0) as a module of `poraui-gpui-components`
-rather than the `poraui-gpui-icons` crate §4 #8 proposed — `HeroGpuiAssets`
+rather than the `poraui-gpui-icons` crate §4 #8 proposed — `PoraUiGpuiAssets`
 already embeds the chrome icons, so a second crate would only add a sixth
 crates.io name and release step for no build-graph saving — and a gallery
 theme picker over the light/dark bases and the presets. 34 source-text radius assertions (the store and

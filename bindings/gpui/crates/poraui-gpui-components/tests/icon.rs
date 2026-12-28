@@ -1,5 +1,5 @@
 //! `IconName` / `Icon` (PoraUI extension): every name resolves through
-//! `HeroGpuiAssets` to an embedded Lucide SVG that gpui's own renderer
+//! `PoraUiGpuiAssets` to an embedded Lucide SVG that gpui's own renderer
 //! rasterizes to visible pixels, the names, paths and files agree one to one,
 //! and `Icon` lays out at its size inside a real window.
 
@@ -10,7 +10,7 @@ use std::{collections::BTreeSet, sync::Arc};
 use gpui::{prelude::*, px, AssetSource as _, SharedString, SvgRenderer, TestAppContext};
 use harness::open_host;
 use poraui_gpui_components::{
-    icons, HeroGpuiAssets, Icon, IconName, IconSize, Sizable, DEFAULT_ICON_SIZE,
+    icons, Icon, IconName, IconSize, PoraUiGpuiAssets, Sizable, DEFAULT_ICON_SIZE,
     LUCIDE_ICON_PREFIX, LUCIDE_VERSION,
 };
 
@@ -91,8 +91,8 @@ fn every_icon_is_the_pinned_lucide_file() {
 /// SVG renderer: every icon loads, parses and paints at least one pixel.
 #[test]
 fn every_icon_loads_and_rasterizes() {
-    let assets = HeroGpuiAssets;
-    let renderer = SvgRenderer::new(Arc::new(HeroGpuiAssets));
+    let assets = PoraUiGpuiAssets;
+    let renderer = SvgRenderer::new(Arc::new(PoraUiGpuiAssets));
     for &icon in IconName::ALL {
         let bytes = assets
             .load(icon.path())
@@ -110,7 +110,7 @@ fn every_icon_loads_and_rasterizes() {
         );
     }
     // The fallback wrapper keeps serving them ahead of the app's own source.
-    let wrapped = HeroGpuiAssets::with_fallback(());
+    let wrapped = PoraUiGpuiAssets::with_fallback(());
     assert!(wrapped.load(IconName::Search.path()).unwrap().is_some());
 }
 
@@ -179,7 +179,7 @@ fn icon_size_steps_are_the_tailwind_squares() {
 /// rasterises to more ink.
 #[test]
 fn a_stroke_width_query_serves_the_rewritten_file() {
-    let assets = HeroGpuiAssets;
+    let assets = PoraUiGpuiAssets;
     let path = IconName::Circle.path_with_stroke_width(1.);
     let served = assets
         .load(&path)
@@ -191,12 +191,12 @@ fn a_stroke_width_query_serves_the_rewritten_file() {
         original.replacen("stroke-width=\"2\"", "stroke-width=\"1\"", 1)
     );
     // Through the fallback wrapper an app registers, too.
-    assert!(HeroGpuiAssets::with_fallback(())
+    assert!(PoraUiGpuiAssets::with_fallback(())
         .load(&path)
         .unwrap()
         .is_some());
 
-    let renderer = SvgRenderer::new(Arc::new(HeroGpuiAssets));
+    let renderer = SvgRenderer::new(Arc::new(PoraUiGpuiAssets));
     let ink = |width: f32| -> u64 {
         let bytes = assets
             .load(&IconName::Circle.path_with_stroke_width(width))

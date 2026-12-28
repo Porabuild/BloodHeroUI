@@ -211,7 +211,7 @@ priv fn inbox(tile: bool) -> poraui.Collection {
     } else {
         [detail("inbox", "poraui.core", "Color math, dates, selection and validation"),
          detail("theme", "poraui.theme", "OKLCH tokens, presets and Lucide icons"),
-         detail("components", "hero", "82 components across seven families"),
+         detail("components", "poraui", "82 components across seven families"),
          detail("capture", "poraui.capture", "Input replay and native GPU capture")]
     }
     let c = poraui.Collection.new(move data, .Multiple)

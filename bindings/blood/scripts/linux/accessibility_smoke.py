@@ -218,7 +218,7 @@ def main():
     if args.private_worker:
         on_bus(binary)
         return
-    with TemporaryDirectory(prefix="bloodhero-access-") as root:
+    with TemporaryDirectory(prefix="poraui-access-") as root:
         env = {
             **os.environ,
             "GSETTINGS_BACKEND": "memory",

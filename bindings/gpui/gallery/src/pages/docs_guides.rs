@@ -660,7 +660,7 @@ impl Gallery {
         doc_page(
             "Icons",
             "PoraUI extension: a curated Lucide icon set embedded in poraui-gpui-components \
-             and served by HeroGpuiAssets with no setup. IconName names each icon and Icon \
+             and served by PoraUiGpuiAssets with no setup. IconName names each icon and Icon \
              draws it at a size step or pixel length, in any colour, at any stroke width.",
             "use poraui_gpui::components::{Icon, IconName, IconSize};",
             vec![

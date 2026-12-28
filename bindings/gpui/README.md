@@ -77,8 +77,8 @@ resolved `Theme`.
 Then, inside `application().run(..)`:
 
 1. Register the embedded icons with
-   `poraui_gpui::application().with_assets(HeroGpuiAssets)`, or
-   `HeroGpuiAssets::with_fallback(MyAppAssets)` when the app has assets of its
+   `poraui_gpui::application().with_assets(PoraUiGpuiAssets)`, or
+   `PoraUiGpuiAssets::with_fallback(MyAppAssets)` when the app has assets of its
    own.
 2. Initialize the enabled layers with `poraui_gpui::init(cx)` before opening a
    window. That is `ThemeProvider::init(cx)`; call
@@ -113,7 +113,7 @@ impl Render for Hello {
 }
 
 fn main() {
-    application().with_assets(HeroGpuiAssets).run(|cx: &mut App| {
+    application().with_assets(PoraUiGpuiAssets).run(|cx: &mut App| {
         poraui_gpui::init(cx);
         let bounds = Bounds::centered(None, size(px(1280.), px(820.)), cx);
         cx.open_window(
@@ -169,13 +169,8 @@ overrides, vendored sources or git hooks.
 
 ## Documentation
 
-- Website: <https://porabuild.com/poraui/gpui> — every component page embeds
-  PoraUI compiled to WebAssembly, running live next to its Rust code, and
-  [`/docs/extensions`](https://porabuild.com/poraui/gpui/docs/extensions) lists
-  every PoraUI extension, generated from `llms.txt`.
-- `llms.txt` at the repository root: the full component API reference for
-  agents. It is served verbatim at
-  <https://porabuild.com/poraui/gpui/llms.txt>.
+- Website & GPUI API: <https://porabuild.com/poraui/gpui> · [Unified component catalog](https://porabuild.com/poraui/docs/components).
+- `llms.txt` in this binding: full GPUI Rust API reference for agents.
 - [`docs/migration-0.17.md`](docs/migration-0.17.md): upgrading from 0.16
   to 0.17, with before/after code for each breaking change.
 - [`docs/migration-0.16.md`](docs/migration-0.16.md): upgrading from 0.15
@@ -190,12 +185,10 @@ overrides, vendored sources or git hooks.
 
 ## Verification
 
-Audit tooling under `.shots/` checks the implementation against the upstream
-design system. See `docs/agents/parity.md` for what each audit reads and what
-it proves. The lint gate is `bash .shots/lint.sh`.
+The lint gate is `bash .shots/lint.sh`, and `cargo test --workspace` verifies
+unit, integration, and accessibility behavior.
 
 ## License
 
-Apache-2.0. This library derives component behavior, design tokens, styles,
-and documentation structure from PoraUI, Copyright 2025 NextUI Inc., also
-Apache-2.0. See `LICENSE` and `NOTICE`.
+Apache-2.0. See the root `LICENSE` and `NOTICE` files for full third-party
+attribution and license notices.

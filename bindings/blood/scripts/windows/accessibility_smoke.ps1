@@ -5,8 +5,8 @@ $ErrorActionPreference = 'Stop'
 Set-StrictMode -Version Latest
 Add-Type -AssemblyName UIAutomationClient
 Add-Type -AssemblyName UIAutomationTypes
-if (-not ('BloodHeroTests.GalleryWindow' -as [type])) {
-    Add-Type -Namespace BloodHeroTests -Name GalleryWindow -MemberDefinition @'
+if (-not ('PoraUiTests.GalleryWindow' -as [type])) {
+    Add-Type -Namespace PoraUiTests -Name GalleryWindow -MemberDefinition @'
         [System.Runtime.InteropServices.DllImport("user32.dll")]
         public static extern System.IntPtr GetForegroundWindow();
         [System.Runtime.InteropServices.DllImport("user32.dll")]
@@ -55,11 +55,11 @@ function Test-GalleryScene([string]$scene, [scriptblock]$body) {
         if ($window.Current.ProcessId -ne $app.Id) { throw 'Wrong window' }
         # A newly launched editor can have logical focus before its window is
         # foreground. The native edit host checks both before accepting a value.
-        if ([BloodHeroTests.GalleryWindow]::GetForegroundWindow() -ne $hwnd) {
-            $null = [BloodHeroTests.GalleryWindow]::SetForegroundWindow($hwnd)
+        if ([PoraUiTests.GalleryWindow]::GetForegroundWindow() -ne $hwnd) {
+            $null = [PoraUiTests.GalleryWindow]::SetForegroundWindow($hwnd)
         }
         $null = Wait-GalleryState 'Foreground gallery' {
-            [BloodHeroTests.GalleryWindow]::GetForegroundWindow() -eq $hwnd
+            [PoraUiTests.GalleryWindow]::GetForegroundWindow() -eq $hwnd
         }
         & $body
     } catch {
@@ -107,13 +107,13 @@ Test-GalleryScene 'focused:input' {
     $email = Find-GalleryElement 'Your email'
     $field.SetFocus()
     $null = Wait-GalleryState 'Foreground input focus' {
-        $field.Current.HasKeyboardFocus -and [BloodHeroTests.GalleryWindow]::GetForegroundWindow() -eq $hwnd
+        $field.Current.HasKeyboardFocus -and [PoraUiTests.GalleryWindow]::GetForegroundWindow() -eq $hwnd
     }
     $provider = $field.GetCurrentPattern([System.Windows.Automation.ValuePattern]::Pattern)
     if ($provider.Current.Value -ne 'Ada Lovelace') { throw 'Initial value readback failed' }
     if ($provider.Current.IsReadOnly) { throw 'Editable input is read-only' }
     Start-Sleep -Milliseconds 180
-    if (-not $field.Current.HasKeyboardFocus -or [BloodHeroTests.GalleryWindow]::GetForegroundWindow() -ne $hwnd) {
+    if (-not $field.Current.HasKeyboardFocus -or [PoraUiTests.GalleryWindow]::GetForegroundWindow() -ne $hwnd) {
         throw 'Gallery input lost foreground focus before the oversized edit'
     }
     try {
@@ -134,7 +134,7 @@ Test-GalleryScene 'focused:input' {
     # ValuePattern clients may move focus to their target before setting it.
     $email.SetFocus()
     $null = Wait-GalleryState 'New owner' {
-        $email.Current.HasKeyboardFocus -and [BloodHeroTests.GalleryWindow]::GetForegroundWindow() -eq $hwnd
+        $email.Current.HasKeyboardFocus -and [PoraUiTests.GalleryWindow]::GetForegroundWindow() -eq $hwnd
     }
     $email.GetCurrentPattern([System.Windows.Automation.ValuePattern]::Pattern).SetValue('visitor@example.com')
     $null = Wait-GalleryState 'Other value' { (Get-GalleryValue $email) -eq 'visitor@example.com' }

@@ -53,13 +53,16 @@ jobs:
         with:
           python-version: "3.13"
       - name: Install verified Blood compiler
+        working-directory: bindings/blood
         env:
           RUNNER_ENVIRONMENT: ${{ runner.environment }}
         run: python3 scripts/ci/setup.py --compiler-only
       - name: Fetch Blood packages
+        working-directory: bindings/blood
         run: blood pkg fetch
       - name: Bump version, regenerate docs, and generate delta release notes
         id: bump
+        working-directory: bindings/blood
         env:
           INPUT_BUMP: ${{ inputs.bump }}
           INPUT_VERSION: ${{ inputs.version }}
@@ -117,7 +120,7 @@ jobs:
           path: dist
       - name: Verify artifacts, release notes, and checksums
         run: |
-          GITHUB_REF_NAME="$RELEASE_TAG" python3 scripts/ci/release.py dist
+          GITHUB_REF_NAME="$RELEASE_TAG" python3 bindings/blood/scripts/ci/release.py dist
           cd dist
           sha256sum --check SHA256SUMS.txt
       - name: Fast-forward main and push release tag

@@ -16,7 +16,7 @@ from installations import EXAMPLES, ROOT
 def capture(directory, accent):
     directory.mkdir(parents=True, exist_ok=True)
     records = []
-    with TemporaryDirectory(prefix="bloodhero-examples-") as tmp:
+    with TemporaryDirectory(prefix="poraui-examples-") as tmp:
         for name, (_, width, height) in EXAMPLES.items():
             exe = Path(tmp) / (name + (".exe" if os.name == "nt" else ""))
             sp.run(["blood", "build", name + ".main", "-o", exe], cwd=ROOT, check=True)

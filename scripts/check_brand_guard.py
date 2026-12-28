@@ -27,7 +27,7 @@ ALLOWLIST_FILENAMES = {
 }
 
 ALLOWLIST_REL_PATHS = {
-    "scripts/check_no_heroui.py",
+    "scripts/check_brand_guard.py",
 }
 
 # Binary extensions skipped from text scanning.
@@ -61,8 +61,8 @@ FORBIDDEN_PATH_RE = re.compile(
 )
 
 FORBIDDEN_TEXT_RE = re.compile(
-    r"(\bheroui\b|\bbloodheroui\b|\bruneheroui\b|\bherogpui\b|"
-    r"blood-heroui|rune-heroui|rune_heroui|herogpui[-_]|@heroui/|"
+    r"(heroui|bloodheroui|runeheroui|herogpui|bloodhero|"
+    r"blood-heroui|rune-heroui|rune_heroui|@heroui/|"
     r"heroui\.com|\bheroicon\b|\bhero_icon\b|"
     r"\bhero\.(?:core|theme|scene|capture|terminal)\b|"
     r"BLOODHERO_|HEROGPUI_)",

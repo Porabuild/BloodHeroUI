@@ -9,7 +9,7 @@ import unittest
 try:
     from PIL import Image, ImageDraw
 except ImportError:  # pragma: no cover - exercised only without Pillow
-    if os.environ.get('HEROUI_REQUIRE_PILLOW') == '1':
+    if os.environ.get('PORAUI_REQUIRE_PILLOW') == '1':
         raise
     Image = None
 

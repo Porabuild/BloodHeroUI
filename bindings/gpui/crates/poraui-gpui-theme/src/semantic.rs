@@ -3,9 +3,8 @@
 //!
 //! Every base value below is transcribed verbatim from that file in `oklch()`.
 //! Derived tokens (`*-hover`, `*-soft`, `background-secondary`,
-//! `separator-secondary`, …) are computed with the same
-//! `color-mix(in oklab, …)` weights the stylesheet uses, so a PoraUI theme
-//! and a PoraUI theme resolve to identical pixels.
+//! `separator-secondary`, …) are computed with shared `color-mix(in oklab, …)`
+//! weights so all Pora.UI bindings resolve to identical pixels.
 
 use gpui::Hsla;
 use poraui_gpui_core::{mix_oklab, oklch, soft_mix, with_alpha, Color};

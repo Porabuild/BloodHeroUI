@@ -12,17 +12,17 @@ use crate::IconName;
 /// [`IconName`].
 ///
 /// Register it with [`gpui::Application::with_assets`] before opening a window.
-pub struct HeroGpuiAssets;
+pub struct PoraUiGpuiAssets;
 
-impl HeroGpuiAssets {
+impl PoraUiGpuiAssets {
     /// Combines PoraUI's icons with an application's own asset source.
-    pub fn with_fallback<A: AssetSource>(fallback: A) -> HeroGpuiAssetSource<A> {
-        HeroGpuiAssetSource { fallback }
+    pub fn with_fallback<A: AssetSource>(fallback: A) -> PoraUiGpuiAssetSource<A> {
+        PoraUiGpuiAssetSource { fallback }
     }
 }
 
 /// PoraUI's embedded icons followed by an application's asset source.
-pub struct HeroGpuiAssetSource<A> {
+pub struct PoraUiGpuiAssetSource<A> {
     fallback: A,
 }
 
@@ -32,7 +32,7 @@ macro_rules! svg_assets {
             $(($name, $svg.as_bytes())),*
         ];
 
-        impl AssetSource for HeroGpuiAssets {
+        impl AssetSource for PoraUiGpuiAssets {
             fn load(&self, path: &str) -> Result<Option<Cow<'static, [u8]>>> {
                 Ok(EMBEDDED
                     .iter()
@@ -54,16 +54,16 @@ macro_rules! svg_assets {
             }
         }
 
-        impl<A: AssetSource> AssetSource for HeroGpuiAssetSource<A> {
+        impl<A: AssetSource> AssetSource for PoraUiGpuiAssetSource<A> {
             fn load(&self, path: &str) -> Result<Option<Cow<'static, [u8]>>> {
-                match HeroGpuiAssets.load(path)? {
+                match PoraUiGpuiAssets.load(path)? {
                     Some(data) => Ok(Some(data)),
                     None => self.fallback.load(path),
                 }
             }
 
             fn list(&self, path: &str) -> Result<Vec<SharedString>> {
-                let mut assets = HeroGpuiAssets.list(path)?;
+                let mut assets = PoraUiGpuiAssets.list(path)?;
                 for asset in self.fallback.list(path)? {
                     if !assets.contains(&asset) {
                         assets.push(asset);
@@ -120,7 +120,7 @@ mod tests {
 
     use gpui::AssetSource as _;
 
-    use super::{HeroGpuiAssets, EMBEDDED};
+    use super::{PoraUiGpuiAssets, EMBEDDED};
     use crate::IconName;
 
     struct AppAssets;
@@ -140,7 +140,7 @@ mod tests {
 
     #[test]
     fn embedded_assets_load_and_list() {
-        let assets = HeroGpuiAssets;
+        let assets = PoraUiGpuiAssets;
 
         assert_eq!(
             assets.list("poraui/icons").unwrap().len(),
@@ -168,7 +168,7 @@ mod tests {
 
     /// Every chrome path the components draw must be served here too, not
     /// only by the gallery's own asset source: a downstream app registers
-    /// `HeroGpuiAssets` alone.
+    /// `PoraUiGpuiAssets` alone.
     #[test]
     fn every_chrome_icon_constant_is_embedded() {
         let source = include_str!("icons.rs");
@@ -181,15 +181,15 @@ mod tests {
         assert!(paths.len() > 30, "read only {} icon constants", paths.len());
         for path in paths {
             assert!(
-                HeroGpuiAssets.load(path).unwrap().is_some(),
-                "`icons.rs` names {path}, which `HeroGpuiAssets` does not embed"
+                PoraUiGpuiAssets.load(path).unwrap().is_some(),
+                "`icons.rs` names {path}, which `PoraUiGpuiAssets` does not embed"
             );
         }
     }
 
     #[test]
     fn fallback_preserves_application_assets() {
-        let assets = HeroGpuiAssets::with_fallback(AppAssets);
+        let assets = PoraUiGpuiAssets::with_fallback(AppAssets);
 
         assert!(assets.load("poraui/icons/check.svg").unwrap().is_some());
         assert_eq!(

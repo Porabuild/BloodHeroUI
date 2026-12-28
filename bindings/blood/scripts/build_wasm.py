@@ -1635,7 +1635,7 @@ export function create2d(canvas) {
 
 def build(out, module=None):
     out.mkdir(parents=True, exist_ok=True)
-    with tempfile.TemporaryDirectory(prefix="bloodhero-wasm-") as tmp:
+    with tempfile.TemporaryDirectory(prefix="poraui-wasm-") as tmp:
         stage = Path(tmp)
         if module:
             shutil.copyfile(module, stage / "surface.wasm")

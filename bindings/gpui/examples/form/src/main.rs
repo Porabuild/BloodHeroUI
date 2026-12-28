@@ -68,7 +68,7 @@ impl Render for SignUp {
 
 fn main() {
     application()
-        .with_assets(HeroGpuiAssets)
+        .with_assets(PoraUiGpuiAssets)
         .run(|cx: &mut App| {
             init(cx);
             let bounds = Bounds::centered(None, size(px(520.), px(420.)), cx);

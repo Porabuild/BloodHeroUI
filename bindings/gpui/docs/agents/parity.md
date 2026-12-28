@@ -219,8 +219,8 @@ the report must not be edited by hand or interpreted as a parity verdict.
 
 Refreshing either pin is deliberate, never a side effect of a run. The bundle
 audits refuse any copy whose latest release is not `PINNED_RELEASE` in
-`.shots/bundle.py`; point `HEROUI_BUNDLE` at another file and set
-`HEROUI_BUNDLE_UNPINNED=1` to read a different release on purpose. To move the
+`.shots/bundle.py`; point `PORAUI_BUNDLE` at another file and set
+`PORAUI_BUNDLE_UNPINNED=1` to read a different release on purpose. To move the
 pin, refresh the archive and `PINNED_RELEASE` together and re-run the set:
 
 ```powershell

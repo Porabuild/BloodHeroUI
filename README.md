@@ -22,7 +22,7 @@ Pora.UI defaults to **Gallery White with Pora Crimson** (matching the 8-pointed 
 
 ```sh
 # Reference guard (blocks disallowed upstream brand references outside LICENSE/NOTICE)
-python3 scripts/check_no_heroui.py
+python3 scripts/check_brand_guard.py
 
 # Visual baseline check
 python3 scripts/check_baselines.py

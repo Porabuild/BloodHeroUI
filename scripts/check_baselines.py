@@ -3,6 +3,7 @@
 
 from __future__ import annotations
 
+import hashlib
 import json
 import struct
 import sys
@@ -44,11 +45,22 @@ def main() -> int:
                 errors.append(f"Missing baseline PNG: baselines/{rel}")
                 continue
             try:
+                raw = png.read_bytes()
                 w, h = png_dimensions(png)
                 if [w, h] != entry["size"]:
                     errors.append(
                         f"Dimension mismatch for baselines/{rel}: got {w}x{h}, expected {entry['size'][0]}x{entry['size'][1]}"
                     )
+                if "bytes" in entry and len(raw) != entry["bytes"]:
+                    errors.append(
+                        f"Byte-size mismatch for baselines/{rel}: got {len(raw)}, expected {entry['bytes']}"
+                    )
+                if "sha256" in entry:
+                    actual_sha = hashlib.sha256(raw).hexdigest()
+                    if actual_sha != entry["sha256"]:
+                        errors.append(
+                            f"SHA-256 mismatch for baselines/{rel}: got {actual_sha}, expected {entry['sha256']}"
+                        )
                 total += 1
             except ValueError as exc:
                 errors.append(str(exc))
