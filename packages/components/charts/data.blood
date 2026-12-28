@@ -13,8 +13,10 @@ pub struct ChartSeries {
     /// Replace the theme's color for this series. None by default.
     pub color: Option<hero.core.RgbaColor> = .None
     /// Draw as a line over the bars or areas, on the same value axis. Off by default. Stacks leave it
-    /// out, and horizontal bars ignore it.
+    /// out, and charts of shares ignore it.
     pub line: bool = false
+    /// Break this series' line into dashes, for a forecast or an earlier period. Off by default.
+    pub dashed: bool = false
 }
 
 /// A line across the plot at one value, such as a goal or a limit. The axis widens to include it.
@@ -31,6 +33,7 @@ priv struct ChartColumn {
     label: str
     color: Option<hero.core.RgbaColor>
     line: bool
+    dashed: bool
     now: Vec<f64>
     // The two states before this one. A morph interrupted by a second update continues from what
     // is on screen instead of jumping.
@@ -49,6 +52,7 @@ pub struct ChartData {
     priv category_title: str = ""
     priv targets: Vec<ChartTarget> = []
     priv notes: Vec<str> = []
+    priv colors: Vec<Option<hero.core.RgbaColor>> = []
     priv min: Option<f64> = .None
     priv max: Option<f64> = .None
     priv generation: u64 = 0
@@ -62,7 +66,7 @@ priv fn chart_columns(move series: Vec<ChartSeries>, count: u64) -> Vec<ChartCol
     for s in move series {
         let item = move s
         let now = [if i < item.values.len() { finite_or_gap(item.values[i]) } else { std.f64.NAN } for i in 0..count]
-        columns.push(ChartColumn { label: item.label.clone(), color: item.color, line: item.line, was: now.clone(), before: now.clone(), now: move now })
+        columns.push(ChartColumn { label: item.label.clone(), color: item.color, line: item.line, dashed: item.dashed, was: now.clone(), before: now.clone(), now: move now })
     }
     move columns
 }
@@ -118,6 +122,16 @@ pub fn ChartData.set_notes(mut d: ChartData, move notes: Vec<str>) { d.notes = m
 
 /// Note for one category, or empty when it has none.
 pub fn ChartData.note(d: ChartData, index: u64) -> view str { if index < d.notes.len() { d.notes[index] } else { "" } }
+
+/// Give slices or rings colors of their own, in category order, such as a warning tone for a full disk.
+/// None, or a missing entry, follows the theme. Line, area, bar and radar charts color by series instead.
+pub fn ChartData.with_colors(move d: ChartData, move colors: Vec<Option<hero.core.RgbaColor>>) -> ChartData {
+    d.set_colors(move colors)
+    move d
+}
+
+/// Replace the colors of slices or rings. [[ChartData.update]] keeps them.
+pub fn ChartData.set_colors(mut d: ChartData, move colors: Vec<Option<hero.core.RgbaColor>>) { d.colors = move colors }
 
 /// Fix one or both ends of the value axis: `with_range(.Some(0.0), .Some(100.0))`. None follows the
 /// data. Marks past a fixed end are cut off there, and bars and areas always keep zero in view.
@@ -199,7 +213,9 @@ priv fn ChartData.summarize(mut d: ChartData) {
             if high is .Some(k) { if c.now[i] > c.now[k] { high = .Some(i) } } else { high = .Some(i) }
             last = .Some(i)
         }
-        if low is .Some(a) && high is .Some(b) && last is .Some(z) {
+        if n == 1 && last is .Some(z) {
+            out.push(" ${c.label}: ${d.text(c.now[z])}.")
+        } else if low is .Some(a) && high is .Some(b) && last is .Some(z) {
             out.push(" ${c.label}: low ${d.text(c.now[a])} at ${d.labels[a]}, high ${d.text(c.now[b])} at ${d.labels[b]}, latest ${d.text(c.now[z])}.")
         } else { out.push(" ${c.label}: no data.") }
     }
@@ -351,4 +367,8 @@ priv fn inspected(s: ChartState, count: u64) -> Option<u64> {
 
 priv fn series_color(d: ChartData, t: hero.theme.Theme, series: u64) -> hero.core.RgbaColor {
     d.columns[series].color ?? t.chart(series)
+}
+
+priv fn slice_color(d: ChartData, t: hero.theme.Theme, index: u64) -> hero.core.RgbaColor {
+    if index < d.colors.len() && d.colors[index] is .Some(c) { c } else { t.chart(index) }
 }

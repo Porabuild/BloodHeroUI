@@ -1,20 +1,20 @@
 {
   "version": "0.2.0",
   "previous": "v0.1.6",
-  "summary": "A native, GPU-drawn Charts family: line, area, bar, pie, donut and sparkline, with theme-derived colors, crosshairs and tooltips, legend switches, keyboard reading, spoken summaries and motion on every platform.",
+  "summary": "A native, GPU-drawn Charts family: line, area, bar, pie, donut, radar, radial and sparkline, with theme-derived colors, crosshairs and tooltips, legend switches, keyboard reading, spoken summaries and motion on every platform.",
   "breaking": [],
   "new": [
     {
       "scope": "hero.line_chart",
       "symbols": [
-        "hero.BarLayout",
         "hero.CHART_LIMIT",
         "hero.Chart",
+        "hero.Stacking",
         "hero.area_chart",
         "hero.bar_chart",
         "hero.line_chart"
       ],
-      "text": "Added `line_chart`, `area_chart` and `bar_chart` (`.Grouped` or `.Stacked`) with smooth or straight curves, optional points, grid, axes and legend, a hover crosshair and a tooltip. Charts shrink to their container, `stretch` fills it, and `aspect` lets the height follow. Line thickness, bar width, corner radius and gridline count are options. Bars also run sideways with `horizontal`, write their numbers with `values`, and share the plot with any series marked `line: true`. `zoom` lets a reader drag a range, pan it and reset it with pointer, touch or keys."
+      "text": "Added `line_chart`, `area_chart` and `bar_chart` with smooth, straight or stepped curves, optional points, grid, axes and legend, a hover crosshair and a tooltip. `stack` adds series up or stretches every category to 100%. Charts shrink to their container, `stretch` fills it, and `aspect` lets the height follow. Line thickness, bar width, corner radius and gridline count are options. Bars also run sideways with `horizontal` and share the plot with any series marked `line: true`. `values` writes the numbers on bars and lines, and `dashed: true` marks a forecast. `zoom` lets a reader drag a range, pan it and reset it with pointer, touch, wheel or keys."
     },
     {
       "scope": "hero.donut_chart",
@@ -23,7 +23,23 @@
         "hero.donut_chart",
         "hero.pie_chart"
       ],
-      "text": "Added `pie_chart` and `donut_chart` with a center total, a readout with each value and share and a legend that recomputes the shares when a slice is hidden."
+      "text": "Added `pie_chart` and `donut_chart` with a center total, a readout with each value and share, optional labels on the slices and a legend that recomputes the shares when a slice is hidden."
+    },
+    {
+      "scope": "hero.radar_chart",
+      "symbols": [
+        "hero.Radar",
+        "hero.radar_chart"
+      ],
+      "text": "Added `radar_chart`, which compares a few shapes across three or more measures. The grid is straight or round, with optional numbers on its rings."
+    },
+    {
+      "scope": "hero.radial_chart",
+      "symbols": [
+        "hero.Radial",
+        "hero.radial_chart"
+      ],
+      "text": "Added `radial_chart` for progress rings, concentric rings and gauges. `sweep` opens the ring into a gauge or a half circle, and the center reads out the value."
     },
     {
       "scope": "hero.sparkline",
@@ -37,10 +53,12 @@
       "scope": "hero.available_width",
       "symbols": [
         "hero.Columns",
+        "hero.FILL",
+        "hero.available_height",
         "hero.available_width",
         "hero.columns"
       ],
-      "text": "Added `available_width`, which tells a view how wide a child can be before layout runs, and `columns`, which sets charts or cards side by side and drops columns as the container narrows."
+      "text": "Added `available_width` and `available_height`, which tell a view how much room a child has before layout runs. `height: hero.FILL` makes a chart fill its panel. `columns` sets charts or cards side by side and drops columns as the container narrows."
     },
     {
       "scope": "hero.ChartData",
@@ -52,6 +70,7 @@
         "hero.ChartData.new",
         "hero.ChartData.note",
         "hero.ChartData.series",
+        "hero.ChartData.set_colors",
         "hero.ChartData.set_notes",
         "hero.ChartData.set_range",
         "hero.ChartData.set_targets",
@@ -59,6 +78,7 @@
         "hero.ChartData.text",
         "hero.ChartData.update",
         "hero.ChartData.value",
+        "hero.ChartData.with_colors",
         "hero.ChartData.with_notes",
         "hero.ChartData.with_range",
         "hero.ChartData.with_targets",
@@ -67,7 +87,7 @@
         "hero.ChartSeries",
         "hero.ChartTarget"
       ],
-      "text": "Added `ChartData`, which prepares labels, totals and a spoken summary once so redraws allocate nothing. `ChartData.update` glides to new values, and `NaN` marks a missing point. `with_unit`, `with_titles`, `with_range` and `with_targets` add units, axis titles, a fixed range and reference lines. `with_notes` adds a remark to a category in the tooltip and the spoken readout."
+      "text": "Added `ChartData`, which prepares labels, totals and a spoken summary once so redraws allocate nothing. `ChartData.update` glides to new values, and `NaN` marks a missing point. `with_unit`, `with_titles`, `with_range` and `with_targets` add units, axis titles, a fixed range and reference lines. `with_notes` adds a remark to a category in the tooltip and the spoken readout. `with_colors` gives a slice or ring its own color."
     },
     {
       "scope": "hero.ChartState",
@@ -90,7 +110,7 @@
         "hero.theme.Theme.chart_grid",
         "hero.theme.Theme.chart_wash"
       ],
-      "text": "Added eight chart colors derived from the active preset in OKLCH. Blood Red and Rose use their own warm order. Tests pin the values in both appearances."
+      "text": "Added eight chart colors derived from the active preset in OKLCH. Every one reaches 3:1 contrast against the surface and the page in both modes, custom accents included. Blood Red and Rose use their own warm order. Tests pin the values in both appearances."
     },
     {
       "scope": "hero.core.ChartScale",
@@ -118,13 +138,18 @@
       "scope": "scripts/wasm_triangles.py",
       "symbols": [],
       "text": "Added triangle drawing to the staged Wasm renderer for WebGPU and Canvas 2D. Blood 0.0.23 leaves it out, which would hide area fills, bars and slices in a browser. Sites that host the gallery must also serve the new `triangles.js`."
+    },
+    {
+      "scope": "scripts/build_wasm.py",
+      "symbols": [],
+      "text": "Browser builds now pass Option or Alt along with the wheel, so it zooms a chart there too. Command and Control still zoom the page."
     }
   ],
   "changed": [
     {
       "scope": "gallery/demos/charts.blood",
       "symbols": [],
-      "text": "Added a Charts category with six live demos, 23 examples and two state scenes. The gallery now has 80 components and 207 scenes."
+      "text": "Added a Charts category with eight live demos, 36 examples and two state scenes. The gallery now has 82 components and 211 scenes."
     },
     {
       "scope": "scripts/audit_states_motion.mjs",

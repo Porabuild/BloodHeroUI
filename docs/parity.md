@@ -1,6 +1,6 @@
 # Component and scene coverage
 
-Every row below links to a live stage. Each tile, focused view and named state was rendered in light and dark mode. RuneHeroUI contains 69 components (182 scenes, 364 paired images). The 5 additional HeroUI 3.2.9 controls (`ToggleButtonGroup`, `DisclosureGroup`, `SwitchGroup`, `EmptyState`, and `CalendarYearPicker`) are verified directly against HeroUI 3.2.9 CSS. The 6 charts are native to BloodHeroUI, since HeroUI 3.2.9 has no open-source charts. Together they bring BloodHeroUI to 80 components (207 scenes, 414 native renders). These extensions show `—` instead of a synthetic comparison. A plus sign marks HeroIcon, HoverCard and CommandPalette.
+Every row below links to a live stage. Each tile, focused view and named state was rendered in light and dark mode. RuneHeroUI contains 69 components (182 scenes, 364 paired images). The 5 additional HeroUI 3.2.9 controls (`ToggleButtonGroup`, `DisclosureGroup`, `SwitchGroup`, `EmptyState`, and `CalendarYearPicker`) are verified directly against HeroUI 3.2.9 CSS. The 8 charts are native to BloodHeroUI, since HeroUI 3.2.9 has no open-source charts. Together they bring BloodHeroUI to 82 components (211 scenes, 422 native renders). These extensions show `—` instead of a synthetic comparison. A plus sign marks HeroIcon, HoverCard and CommandPalette.
 
 ## Native comparison
 
@@ -9,11 +9,11 @@ Mean absolute error (MAE) is the mean absolute difference per RGB channel on a 0
 | Group | Scenes | Total renders | Paired images | Median MAE | Foreground MAE | Mask IoU | Identical |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | Shell | 26 | 52 | 50 | 11.985 | 26.682 | 0.466 | 0 |
-| Tile | 80 | 160 | 138 | 1.073 | 20.880 | 0.818 | 0 |
+| Tile | 82 | 164 | 138 | 1.073 | 20.880 | 0.818 | 0 |
 | State | 20 | 40 | 36 | 4.121 | 27.105 | 0.784 | 0 |
-| Focused | 81 | 162 | 140 | 2.073 | 37.342 | 0.360 | 0 |
+| Focused | 83 | 166 | 140 | 2.073 | 37.342 | 0.360 | 0 |
 
-[All 414 render records (364 paired with RuneHeroUI, 50 BloodHeroUI-only)](evidence/visual-parity.json) · [Verification notes](verification.md) · [Frame timings](performance.md)
+[All 422 render records (364 paired with RuneHeroUI, 58 BloodHeroUI-only)](evidence/visual-parity.json) · [Verification notes](verification.md) · [Frame timings](performance.md)
 
 ## Display and surfaces (13)
 
@@ -119,7 +119,7 @@ Mean absolute error (MAE) is the mean absolute difference per RGB channel on a 0
 | [RangeCalendar](https://porabuild.com/bloodheroui/docs/components/rangecalendar) | [`hero.range_calendar`](../packages/components/dates/calendar.blood) | [1.67 / 2.74](https://porabuild.com/bloodheroui/gallery/index.html?tile=rangecalendar&embed=1&theme=light) | [2.75 / 3.73](https://porabuild.com/bloodheroui/gallery/index.html?component=rangecalendar&embed=1&theme=light) | — | disabled |
 | [TimeField](https://porabuild.com/bloodheroui/docs/components/timefield) | [`hero.time_field`](../packages/components/dates/field.blood) | [0.50 / 0.53](https://porabuild.com/bloodheroui/gallery/index.html?tile=timefield&embed=1&theme=light) | [1.03 / 1.24](https://porabuild.com/bloodheroui/gallery/index.html?component=timefield&embed=1&theme=light) | — | disabled, invalid |
 
-## Charts (6)
+## Charts (8)
 
 | Component docs | Implementation | Tile MAE L / D | Focus MAE L / D | State | Live flags |
 | --- | --- | ---: | ---: | --- | --- |
@@ -128,6 +128,8 @@ Mean absolute error (MAE) is the mean absolute difference per RGB channel on a 0
 | [BarChart](https://porabuild.com/bloodheroui/docs/components/barchart) | [`hero.bar_chart`](../packages/components/charts/cartesian.blood) | [—](https://porabuild.com/bloodheroui/gallery/index.html?tile=barchart&embed=1&theme=light) | [—](https://porabuild.com/bloodheroui/gallery/index.html?component=barchart&embed=1&theme=light) | [barchart-layouts](https://porabuild.com/bloodheroui/gallery/index.html?state=barchart-layouts&embed=1&theme=light) | disabled |
 | [PieChart](https://porabuild.com/bloodheroui/docs/components/piechart) | [`hero.pie_chart`](../packages/components/charts/pie.blood) | [—](https://porabuild.com/bloodheroui/gallery/index.html?tile=piechart&embed=1&theme=light) | [—](https://porabuild.com/bloodheroui/gallery/index.html?component=piechart&embed=1&theme=light) | — | disabled |
 | [DonutChart](https://porabuild.com/bloodheroui/docs/components/donutchart) | [`hero.donut_chart`](../packages/components/charts/pie.blood) | [—](https://porabuild.com/bloodheroui/gallery/index.html?tile=donutchart&embed=1&theme=light) | [—](https://porabuild.com/bloodheroui/gallery/index.html?component=donutchart&embed=1&theme=light) | — | disabled |
+| [RadarChart](https://porabuild.com/bloodheroui/docs/components/radarchart) | [`hero.radar_chart`](../packages/components/charts/radar.blood) | [—](https://porabuild.com/bloodheroui/gallery/index.html?tile=radarchart&embed=1&theme=light) | [—](https://porabuild.com/bloodheroui/gallery/index.html?component=radarchart&embed=1&theme=light) | — | disabled |
+| [RadialChart](https://porabuild.com/bloodheroui/docs/components/radialchart) | [`hero.radial_chart`](../packages/components/charts/radial.blood) | [—](https://porabuild.com/bloodheroui/gallery/index.html?tile=radialchart&embed=1&theme=light) | [—](https://porabuild.com/bloodheroui/gallery/index.html?component=radialchart&embed=1&theme=light) | — | disabled |
 | [Sparkline](https://porabuild.com/bloodheroui/docs/components/sparkline) | [`hero.sparkline`](../packages/components/charts/sparkline.blood) | [—](https://porabuild.com/bloodheroui/gallery/index.html?tile=sparkline&embed=1&theme=light) | [—](https://porabuild.com/bloodheroui/gallery/index.html?component=sparkline&embed=1&theme=light) | — | — |
 
 ## Shells and additional stage
@@ -164,4 +166,4 @@ Mean absolute error (MAE) is the mean absolute difference per RGB channel on a 0
 
 The [standalone applications](https://porabuild.com/bloodheroui/docs/examples) are hello, form, theme_switch and workspace. Their 18 named views produce 36 native light and dark captures.
 
-The browser gate exercises 95 explicit live flags and their reversals, verifies the presence of all 245 Lucide symbols across 14 pages, and checks all seven theme presets in both appearances. It checks Blood Red at startup and on every website scene. See [the Wasm checks](../scripts/check_wasm.mjs) and [cross-platform icon masks](evidence/icon-masks.json).
+The browser gate exercises 97 explicit live flags and their reversals, verifies the presence of all 245 Lucide symbols across 14 pages, and checks all seven theme presets in both appearances. It checks Blood Red at startup and on every website scene. See [the Wasm checks](../scripts/check_wasm.mjs) and [cross-platform icon masks](evidence/icon-masks.json).

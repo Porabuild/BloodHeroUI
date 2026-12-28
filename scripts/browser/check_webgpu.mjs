@@ -201,7 +201,7 @@ try {
   for (const scale of [1,2]) await verify(browser,base,scale);
   if (process.argv[4]) {
     const {scenes} = JSON.parse(await readFile(process.argv[4],"utf8"));
-    assert.equal(new Set(scenes).size,207);
+    assert.equal(new Set(scenes).size,211);
     for (const scale of [1,2]) await catalogSweep(browser,base,scale,scenes);
   }
   assert.deepEqual(errors,[]);

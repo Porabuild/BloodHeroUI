@@ -12,16 +12,16 @@
         1200,
         800
       ],
-      "foreground": 325919,
+      "foreground": 325813,
       "reference_bounds": [
         0,
         10,
         1200,
         800
       ],
-      "mae": 12.3772,
-      "foreground_mae": 24.1769,
-      "mask_iou": 0.4588,
+      "mae": 12.3647,
+      "foreground_mae": 24.1523,
+      "mask_iou": 0.4585,
       "identical": false,
       "nodes": 174,
       "semantics": 135,
@@ -37,16 +37,16 @@
         1200,
         800
       ],
-      "foreground": 324590,
+      "foreground": 324485,
       "reference_bounds": [
         0,
         10,
         1200,
         800
       ],
-      "mae": 13.9551,
-      "foreground_mae": 27.0557,
-      "mask_iou": 0.4549,
+      "mae": 13.9419,
+      "foreground_mae": 27.03,
+      "mask_iou": 0.4547,
       "identical": false,
       "nodes": 174,
       "semantics": 135,
@@ -562,9 +562,9 @@
         1200,
         800
       ],
-      "foreground": 210877,
-      "nodes": 489,
-      "semantics": 207,
+      "foreground": 210879,
+      "nodes": 574,
+      "semantics": 247,
       "moving": false
     },
     {
@@ -578,8 +578,8 @@
         800
       ],
       "foreground": 210155,
-      "nodes": 489,
-      "semantics": 207,
+      "nodes": 574,
+      "semantics": 247,
       "moving": false
     },
     {
@@ -1192,15 +1192,15 @@
         1200,
         800
       ],
-      "foreground": 349444,
+      "foreground": 349426,
       "reference_bounds": [
         0,
         10,
         1200,
         800
       ],
-      "mae": 11.8158,
-      "foreground_mae": 25.9402,
+      "mae": 11.8154,
+      "foreground_mae": 25.9404,
       "mask_iou": 0.4609,
       "identical": false,
       "nodes": 154,
@@ -1217,15 +1217,15 @@
         1200,
         800
       ],
-      "foreground": 348511,
+      "foreground": 348485,
       "reference_bounds": [
         0,
         10,
         1200,
         800
       ],
-      "mae": 13.4017,
-      "foreground_mae": 29.4915,
+      "mae": 13.4015,
+      "foreground_mae": 29.4926,
       "mask_iou": 0.453,
       "identical": false,
       "nodes": 154,
@@ -2713,8 +2713,8 @@
         294
       ],
       "foreground": 19461,
-      "nodes": 46,
-      "semantics": 26,
+      "nodes": 47,
+      "semantics": 27,
       "moving": false
     },
     {
@@ -2728,8 +2728,8 @@
         294
       ],
       "foreground": 19532,
-      "nodes": 46,
-      "semantics": 26,
+      "nodes": 47,
+      "semantics": 27,
       "moving": false
     },
     {
@@ -3222,7 +3222,7 @@
         559,
         306
       ],
-      "foreground": 8867,
+      "foreground": 8868,
       "nodes": 81,
       "semantics": 20,
       "moving": false
@@ -3720,6 +3720,66 @@
       "identical": false,
       "nodes": 6,
       "semantics": 5,
+      "moving": false
+    },
+    {
+      "scene": "tile:radarchart",
+      "theme": "light",
+      "file": "tile-radarchart-light.png",
+      "bounds": [
+        181,
+        50,
+        446,
+        305
+      ],
+      "foreground": 19697,
+      "nodes": 47,
+      "semantics": 17,
+      "moving": false
+    },
+    {
+      "scene": "tile:radarchart",
+      "theme": "dark",
+      "file": "tile-radarchart-dark.png",
+      "bounds": [
+        181,
+        50,
+        446,
+        305
+      ],
+      "foreground": 19881,
+      "nodes": 47,
+      "semantics": 17,
+      "moving": false
+    },
+    {
+      "scene": "tile:radialchart",
+      "theme": "light",
+      "file": "tile-radialchart-light.png",
+      "bounds": [
+        207,
+        61,
+        416,
+        292
+      ],
+      "foreground": 23209,
+      "nodes": 31,
+      "semantics": 20,
+      "moving": false
+    },
+    {
+      "scene": "tile:radialchart",
+      "theme": "dark",
+      "file": "tile-radialchart-dark.png",
+      "bounds": [
+        207,
+        61,
+        416,
+        292
+      ],
+      "foreground": 23300,
+      "nodes": 31,
+      "semantics": 20,
       "moving": false
     },
     {
@@ -5322,16 +5382,16 @@
         608,
         354
       ],
-      "foreground": 48896,
+      "foreground": 48884,
       "reference_bounds": [
         24,
         27,
         609,
         359
       ],
-      "mae": 6.1468,
-      "foreground_mae": 17.3327,
-      "mask_iou": 0.6174,
+      "mae": 6.1448,
+      "foreground_mae": 17.3272,
+      "mask_iou": 0.6173,
       "identical": false,
       "nodes": 25,
       "semantics": 17,
@@ -5354,8 +5414,8 @@
         600,
         337
       ],
-      "mae": 7.1608,
-      "foreground_mae": 23.0642,
+      "mae": 7.1657,
+      "foreground_mae": 23.0799,
       "mask_iou": 0.5256,
       "identical": false,
       "nodes": 25,
@@ -5972,7 +6032,7 @@
         579,
         316
       ],
-      "foreground": 22207,
+      "foreground": 22208,
       "nodes": 103,
       "semantics": 19,
       "moving": false
@@ -7502,9 +7562,9 @@
         560,
         369
       ],
-      "foreground": 28230,
-      "nodes": 51,
-      "semantics": 29,
+      "foreground": 28231,
+      "nodes": 52,
+      "semantics": 30,
       "moving": false
     },
     {
@@ -7518,8 +7578,8 @@
         369
       ],
       "foreground": 28397,
-      "nodes": 51,
-      "semantics": 29,
+      "nodes": 52,
+      "semantics": 30,
       "moving": false
     },
     {
@@ -8192,15 +8252,15 @@
         552,
         352
       ],
-      "foreground": 85763,
+      "foreground": 85758,
       "reference_bounds": [
         183,
         41,
         539,
         389
       ],
-      "mae": 7.5063,
-      "foreground_mae": 25.5564,
+      "mae": 7.5073,
+      "foreground_mae": 25.5619,
       "mask_iou": 0.3195,
       "identical": false,
       "nodes": 30,
@@ -8224,8 +8284,8 @@
         539,
         389
       ],
-      "mae": 9.3788,
-      "foreground_mae": 31.3718,
+      "mae": 9.3797,
+      "foreground_mae": 31.3747,
       "mask_iou": 0.3174,
       "identical": false,
       "nodes": 30,
@@ -8442,7 +8502,7 @@
         507,
         369
       ],
-      "foreground": 41915,
+      "foreground": 41916,
       "nodes": 42,
       "semantics": 26,
       "moving": false
@@ -8610,6 +8670,66 @@
       "identical": false,
       "nodes": 30,
       "semantics": 25,
+      "moving": false
+    },
+    {
+      "scene": "focused:radarchart",
+      "theme": "light",
+      "file": "focused-radarchart-light.png",
+      "bounds": [
+        207,
+        26,
+        523,
+        397
+      ],
+      "foreground": 35153,
+      "nodes": 52,
+      "semantics": 20,
+      "moving": false
+    },
+    {
+      "scene": "focused:radarchart",
+      "theme": "dark",
+      "file": "focused-radarchart-dark.png",
+      "bounds": [
+        206,
+        26,
+        523,
+        397
+      ],
+      "foreground": 35428,
+      "nodes": 52,
+      "semantics": 20,
+      "moving": false
+    },
+    {
+      "scene": "focused:radialchart",
+      "theme": "light",
+      "file": "focused-radialchart-light.png",
+      "bounds": [
+        249,
+        52,
+        477,
+        369
+      ],
+      "foreground": 30935,
+      "nodes": 36,
+      "semantics": 23,
+      "moving": false
+    },
+    {
+      "scene": "focused:radialchart",
+      "theme": "dark",
+      "file": "focused-radialchart-dark.png",
+      "bounds": [
+        249,
+        52,
+        477,
+        369
+      ],
+      "foreground": 31086,
+      "nodes": 36,
+      "semantics": 23,
       "moving": false
     },
     {
@@ -9864,7 +9984,7 @@
       "paired": 50
     },
     "tile": {
-      "captures": 160,
+      "captures": 164,
       "median_mae": 1.0726,
       "median_foreground_mae": 20.8798,
       "median_mask_iou": 0.818,
@@ -9880,7 +10000,7 @@
       "paired": 36
     },
     "focused": {
-      "captures": 162,
+      "captures": 166,
       "median_mae": 2.0732,
       "median_foreground_mae": 37.3417,
       "median_mask_iou": 0.3598,

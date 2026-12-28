@@ -39,14 +39,42 @@ priv fn ex_linechart_zoom(s: Model, mut v: ui.View<Msg>) {
     }
 }
 
+priv fn ex_linechart_step(s: Model, mut v: ui.View<Msg>) {
+    let spec = hero.Chart { curve: .Step, ..exh_spec(s) }
+    hero.line_chart(mut v, "price", "Plan price by month", s.charts.price, s.charts.line, s.theme, spec) { event => .Chart(.Read { slot: .Line, event }) }
+}
+
+priv fn ex_linechart_forecast(s: Model, mut v: ui.View<Msg>) {
+    let spec = hero.Chart { from_zero: false, ..exh_spec(s) }
+    hero.line_chart(mut v, "forecast", "Revenue and forecast", s.charts.forecast, s.charts.line, s.theme, spec) { event => .Chart(.Read { slot: .Line, event }) }
+}
+
+priv fn ex_linechart_values(s: Model, mut v: ui.View<Msg>) {
+    let spec = hero.Chart { values: true, points: true, height: 280.0, ..exh_spec(s) }
+    hero.line_chart(mut v, "load", "Processor load by hour", s.charts.load, s.charts.line, s.theme, spec) { event => .Chart(.Read { slot: .Line, event }) }
+}
+
+priv fn ex_linechart_fill(s: Model, mut v: ui.View<Msg>) {
+    let spec = hero.Chart { stretch: true, height: hero.FILL, ..exh_spec(s) }
+    v.col("panel", ui.Box { w: .Fixed(std.f32.min(600.0, hero.available_width(mut v))), h: .Fixed(340.0), gap: 12.0 }) { mut v =>
+        hero.text(mut v, "title", "Visits by source", s.theme, hero.Text { face: ui.FACE_SEMIBOLD, size: 16.0 })
+        hero.line_chart(mut v, "visits", "Visits by source", s.charts.visits, s.charts.line, s.theme, spec) { event => .Chart(.Read { slot: .Line, event }) }
+    }
+}
+
 priv fn zoom_button(s: Model, mut v: ui.View<Msg>, key: str, label: str, from: f32, to: f32) {
     let spec = hero.Button { variant: .Tertiary, size: .Sm, disabled: s.disabled }
     hero.button(mut v, key, label, s.theme, spec, .Chart(.Read { slot: .Line, event: .Zoom { from, to, glide: true } }))
 }
 
 priv fn ex_areachart_stacked(s: Model, mut v: ui.View<Msg>) {
-    let spec = hero.Chart { stacked: true, ..exh_spec(s) }
+    let spec = hero.Chart { stack: .Sum, ..exh_spec(s) }
     hero.area_chart(mut v, "revenue", "Revenue by product", s.charts.revenue, s.charts.area, s.theme, spec) { event => .Chart(.Read { slot: .Area, event }) }
+}
+
+priv fn ex_areachart_share(s: Model, mut v: ui.View<Msg>) {
+    let spec = hero.Chart { stack: .Share, ..exh_spec(s) }
+    hero.area_chart(mut v, "visits", "Share of visits by source", s.charts.visits, s.charts.area, s.theme, spec) { event => .Chart(.Read { slot: .Area, event }) }
 }
 
 priv fn ex_areachart_overlaid(s: Model, mut v: ui.View<Msg>) {
@@ -64,42 +92,52 @@ priv fn ex_areachart_range(s: Model, mut v: ui.View<Msg>) {
 }
 
 priv fn ex_barchart_grouped(s: Model, mut v: ui.View<Msg>) {
-    hero.bar_chart(mut v, "orders", "Orders by channel", s.charts.orders, s.charts.bars, s.theme, .Grouped, exh_spec(s)) { event => .Chart(.Read { slot: .Bars, event }) }
+    hero.bar_chart(mut v, "orders", "Orders by channel", s.charts.orders, s.charts.bars, s.theme, exh_spec(s)) { event => .Chart(.Read { slot: .Bars, event }) }
 }
 
 priv fn ex_barchart_stacked(s: Model, mut v: ui.View<Msg>) {
-    hero.bar_chart(mut v, "orders", "Orders by channel", s.charts.orders, s.charts.bars, s.theme, .Stacked, exh_spec(s)) { event => .Chart(.Read { slot: .Bars, event }) }
+    hero.bar_chart(mut v, "orders", "Orders by channel", s.charts.orders, s.charts.bars, s.theme, hero.Chart { stack: .Sum, ..exh_spec(s) }) { event => .Chart(.Read { slot: .Bars, event }) }
+}
+
+priv fn ex_barchart_share(s: Model, mut v: ui.View<Msg>) {
+    let spec = hero.Chart { stack: .Share, horizontal: true, ..exh_spec(s) }
+    hero.bar_chart(mut v, "tickets", "Share of tickets solved", s.charts.tickets, s.charts.bars, s.theme, spec) { event => .Chart(.Read { slot: .Bars, event }) }
 }
 
 priv fn ex_barchart_styled(s: Model, mut v: ui.View<Msg>) {
     let spec = hero.Chart { bar_width: 44.0, bar_radius: 10.0, ..exh_spec(s) }
-    hero.bar_chart(mut v, "energy", "Energy by source", s.charts.energy, s.charts.bars, s.theme, .Grouped, spec) { event => .Chart(.Read { slot: .Bars, event }) }
+    hero.bar_chart(mut v, "energy", "Energy by source", s.charts.energy, s.charts.bars, s.theme, spec) { event => .Chart(.Read { slot: .Bars, event }) }
 }
 
 priv fn ex_barchart_horizontal(s: Model, mut v: ui.View<Msg>) {
-    let spec = hero.Chart { horizontal: true, values: true, height: 280.0, ..exh_spec(s) }
-    hero.bar_chart(mut v, "tickets", "Support tickets by topic", s.charts.tickets, s.charts.bars, s.theme, .Stacked, spec) { event => .Chart(.Read { slot: .Bars, event }) }
+    let spec = hero.Chart { stack: .Sum, horizontal: true, values: true, height: 280.0, ..exh_spec(s) }
+    hero.bar_chart(mut v, "tickets", "Support tickets by topic", s.charts.tickets, s.charts.bars, s.theme, spec) { event => .Chart(.Read { slot: .Bars, event }) }
 }
 
 priv fn ex_barchart_negative(s: Model, mut v: ui.View<Msg>) {
     let spec = hero.Chart { horizontal: true, values: true, ..exh_spec(s) }
-    hero.bar_chart(mut v, "margin", "Margin change by category", s.charts.margin, s.charts.bars, s.theme, .Grouped, spec) { event => .Chart(.Read { slot: .Bars, event }) }
+    hero.bar_chart(mut v, "margin", "Margin change by category", s.charts.margin, s.charts.bars, s.theme, spec) { event => .Chart(.Read { slot: .Bars, event }) }
 }
 
 priv fn ex_barchart_mixed(s: Model, mut v: ui.View<Msg>) {
-    let spec = hero.Chart { points: true, ..exh_spec(s) }
-    hero.bar_chart(mut v, "sales", "Sales against goal", s.charts.sales, s.charts.bars, s.theme, .Stacked, spec) { event => .Chart(.Read { slot: .Bars, event }) }
+    let spec = hero.Chart { stack: .Sum, points: true, ..exh_spec(s) }
+    hero.bar_chart(mut v, "sales", "Sales against goal", s.charts.sales, s.charts.bars, s.theme, spec) { event => .Chart(.Read { slot: .Bars, event }) }
 }
 
 priv fn ex_barchart_values(s: Model, mut v: ui.View<Msg>) {
     let spec = hero.Chart { values: true, grid: false, bar_width: 40.0, ..exh_spec(s) }
-    hero.bar_chart(mut v, "orders", "Orders by channel", s.charts.orders, s.charts.bars, s.theme, .Grouped, spec) { event => .Chart(.Read { slot: .Bars, event }) }
+    hero.bar_chart(mut v, "orders", "Orders by channel", s.charts.orders, s.charts.bars, s.theme, spec) { event => .Chart(.Read { slot: .Bars, event }) }
 }
 
 priv fn exh_pie(s: Model) -> hero.Pie { hero.Pie { size: 240.0, width: 400.0, disabled: s.disabled, ground: .Some(chart_ground(s)) } }
 
 priv fn ex_piechart_share(s: Model, mut v: ui.View<Msg>) {
     hero.pie_chart(mut v, "share", "Sessions by device", s.charts.share, s.charts.pie, s.theme, exh_pie(s)) { event => .Chart(.Read { slot: .Pie, event }) }
+}
+
+priv fn ex_piechart_labels(s: Model, mut v: ui.View<Msg>) {
+    let spec = hero.Pie { labels: true, ..exh_pie(s) }
+    hero.pie_chart(mut v, "share", "Sessions by device", s.charts.share, s.charts.pie, s.theme, spec) { event => .Chart(.Read { slot: .Pie, event }) }
 }
 
 priv fn ex_piechart_update(s: Model, mut v: ui.View<Msg>) { demo_pie_chart(s, mut v) }
@@ -111,6 +149,34 @@ priv fn ex_donutchart_readout(s: Model, mut v: ui.View<Msg>) {
 priv fn ex_donutchart_thin(s: Model, mut v: ui.View<Msg>) {
     let spec = hero.Pie { thickness: 0.18, ..exh_pie(s) }
     hero.donut_chart(mut v, "storage", "Storage by type", s.charts.storage, s.charts.donut, s.theme, spec) { event => .Chart(.Read { slot: .Donut, event }) }
+}
+
+priv fn exh_radar(s: Model) -> hero.Radar { hero.Radar { size: 300.0, width: 440.0, disabled: s.disabled, ground: .Some(chart_ground(s)) } }
+
+priv fn ex_radarchart_compare(s: Model, mut v: ui.View<Msg>) { demo_radar_chart(s, mut v) }
+
+priv fn ex_radarchart_scale(s: Model, mut v: ui.View<Msg>) {
+    let spec = hero.Radar { round: true, scale: true, levels: 5, ..exh_radar(s) }
+    hero.radar_chart(mut v, "scores", "Review scores by phone", s.charts.scores, s.charts.radar, s.theme, spec) { event => .Chart(.Read { slot: .Radar, event }) }
+}
+
+priv fn ex_radarchart_lines(s: Model, mut v: ui.View<Msg>) {
+    let spec = hero.Radar { fill: false, ..exh_radar(s) }
+    hero.radar_chart(mut v, "scores", "Review scores by phone", s.charts.scores, s.charts.radar, s.theme, spec) { event => .Chart(.Read { slot: .Radar, event }) }
+}
+
+priv fn exh_radial(s: Model) -> hero.Radial { hero.Radial { size: 240.0, width: 400.0, disabled: s.disabled, ground: .Some(chart_ground(s)) } }
+
+priv fn ex_radialchart_rings(s: Model, mut v: ui.View<Msg>) { demo_radial_chart(s, mut v) }
+
+priv fn ex_radialchart_gauge(s: Model, mut v: ui.View<Msg>) {
+    let spec = hero.Radial { sweep: 270.0, ..exh_radial(s) }
+    hero.radial_chart(mut v, "storage", "Storage used", s.charts.storage_used, s.charts.radial, s.theme, spec) { event => .Chart(.Read { slot: .Radial, event }) }
+}
+
+priv fn ex_radialchart_half(s: Model, mut v: ui.View<Msg>) {
+    let spec = hero.Radial { sweep: 180.0, thickness: 24.0, ..exh_radial(s) }
+    hero.radial_chart(mut v, "storage", "Storage used", s.charts.storage_used, s.charts.radial, s.theme, spec) { event => .Chart(.Read { slot: .Radial, event }) }
 }
 
 priv fn ex_sparkline_metrics(s: Model, mut v: ui.View<Msg>) { demo_sparkline(s, mut v) }

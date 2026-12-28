@@ -813,6 +813,8 @@ export async function start(opts = {}) {
       if (pointer === null) send(ev.move, 0, -16, -16)
     })""",
     )
+    src = replace(src, "function dispatchScroll(movePt, sx, sy) {", "function dispatchScroll(movePt, sx, sy, mods = 0) {")
+    src = replace(src, "send(ev.scroll, 0, sx, sy, now)", "send(ev.scroll, mods, sx, sy, now)")
     src = replace(
         src,
         """    listen(surface, 'wheel', e => {
@@ -829,7 +831,7 @@ export async function start(opts = {}) {
       if (dispatchScroll(readPoint(e), sx, sy)) e.preventDefault()
     }, { passive: false })""",
         """    let wheelRemX = 0, wheelRemY = 0, wheelFracX = 0, wheelFracY = 0
-    let wheelRaf = 0, wheelLastNow = 0, lastWheelTs = 0, wheelPt = [0, 0]
+    let wheelRaf = 0, wheelLastNow = 0, lastWheelTs = 0, wheelPt = [0, 0], wheelMods = 0
     const stopWheelSmooth = () => {
       if (wheelRaf) { cancelAnimationFrame(wheelRaf); wheelRaf = 0 }
       wheelRemX = wheelRemY = wheelFracX = wheelFracY = 0
@@ -852,7 +854,7 @@ export async function start(opts = {}) {
       wheelRemX -= sx / 16
       wheelRemY -= sy / 16
       if (sx !== 0 || sy !== 0) {
-        if (!dispatchScroll(wheelPt, sx, sy)) { stopWheelSmooth(); return }
+        if (!dispatchScroll(wheelPt, sx, sy, wheelMods)) { stopWheelSmooth(); return }
       }
       if (Math.abs(wheelRemX) >= 0.06 || Math.abs(wheelRemY) >= 0.06) {
         wheelRaf = requestAnimationFrame(tickWheelSmooth)
@@ -871,6 +873,9 @@ export async function start(opts = {}) {
       if (!Number.isFinite(dx) || !Number.isFinite(dy)) return
       if (dx === 0 && dy === 0) return
       const pt = readPoint(e)
+      // Charts zoom on Option or Alt with the wheel. Control and Command stay with the browser's page zoom.
+      const mods = e.altKey ? 4 : 0
+      if (mods !== wheelMods) stopWheelSmooth()
       const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches
       const policy = opts?.scrollBehavior ?? lastFrame?.scrollBehavior ?? 'smooth'
       const gap = e.timeStamp - lastWheelTs
@@ -882,7 +887,7 @@ export async function start(opts = {}) {
       if (!discrete) {
         stopWheelSmooth()
         const sx = clampI32(dx * 16), sy = clampI32(dy * 16)
-        if ((sx !== 0 || sy !== 0) && dispatchScroll(pt, sx, sy)) e.preventDefault()
+        if ((sx !== 0 || sy !== 0) && dispatchScroll(pt, sx, sy, mods)) e.preventDefault()
         return
       }
       if (wheelRemY !== 0 && Math.sign(dy) !== Math.sign(wheelRemY)) { wheelRemY = 0; wheelFracY = 0 }
@@ -890,9 +895,10 @@ export async function start(opts = {}) {
       const firstDx = dx === 0 ? 0 : Math.sign(dx) * Math.min(Math.abs(dx), Math.max(1, Math.abs(dx) * 0.18))
       const firstDy = dy === 0 ? 0 : Math.sign(dy) * Math.min(Math.abs(dy), Math.max(1, Math.abs(dy) * 0.18))
       const fsx = clampI32(Math.round(firstDx * 16)), fsy = clampI32(Math.round(firstDy * 16))
-      if (!dispatchScroll(pt, fsx, fsy)) { stopWheelSmooth(); return }
+      if (!dispatchScroll(pt, fsx, fsy, mods)) { stopWheelSmooth(); return }
       e.preventDefault()
       wheelPt = pt
+      wheelMods = mods
       wheelRemX += dx - fsx / 16
       wheelRemY += dy - fsy / 16
       if (!wheelRaf && (Math.abs(wheelRemX) >= 0.06 || Math.abs(wheelRemY) >= 0.06)) {

@@ -206,6 +206,12 @@ priv fn charts_page(s: Model, mut v: ui.View<Msg>) {
             demo_donut_chart(s, mut v)
         }
     }
+    example(mut v, "shapes", "Radar and radial charts", t) { mut v =>
+        chart_pair(mut v, "rounds", hero.available_width(mut v) >= 872.0, 32.0) { mut v =>
+            demo_radar_chart(s, mut v)
+            demo_radial_chart(s, mut v)
+        }
+    }
     example(mut v, "inline", "Sparklines", t) { mut v => demo_sparkline(s, mut v) }
 }
 

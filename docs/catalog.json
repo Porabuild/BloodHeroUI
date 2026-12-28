@@ -1438,6 +1438,42 @@
     ]
   },
   {
+    "name": "RadarChart",
+    "slug": "radarchart",
+    "group": "charts",
+    "extra": false,
+    "layer": "inline",
+    "function": "radar_chart",
+    "source": "packages/components/charts/radar.blood",
+    "states": [
+      "disabled"
+    ],
+    "related": [
+      "barchart",
+      "linechart",
+      "radialchart",
+      "tooltip"
+    ]
+  },
+  {
+    "name": "RadialChart",
+    "slug": "radialchart",
+    "group": "charts",
+    "extra": false,
+    "layer": "inline",
+    "function": "radial_chart",
+    "source": "packages/components/charts/radial.blood",
+    "states": [
+      "disabled"
+    ],
+    "related": [
+      "progresscircle",
+      "meter",
+      "donutchart",
+      "radarchart"
+    ]
+  },
+  {
     "name": "Sparkline",
     "slug": "sparkline",
     "group": "charts",

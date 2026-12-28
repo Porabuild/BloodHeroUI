@@ -1,10 +1,10 @@
 namespace gallery
 
-priv const CHART_STAGES: [str; 5] = ["focused:linechart", "focused:areachart", "focused:barchart", "focused:piechart", "focused:donutchart"]
-priv const CHART_PATHS: [str; 5] = ["root/stage/line/visits", "root/stage/area/revenue", "root/stage/bars/orders", "root/stage/pie/share", "root/stage/donut/storage"]
+priv const CHART_STAGES: [str; 7] = ["focused:linechart", "focused:areachart", "focused:barchart", "focused:piechart", "focused:donutchart", "focused:radarchart", "focused:radialchart"]
+priv const CHART_PATHS: [str; 7] = ["root/stage/line/visits", "root/stage/area/revenue", "root/stage/bars/orders", "root/stage/pie/share", "root/stage/donut/storage", "root/stage/radar/scores", "root/stage/radial/goals"]
 
 priv fn chart_reading(s: Model, i: u64) -> hero.ChartState {
-    match i { 0 => s.charts.line, 1 => s.charts.area, 2 => s.charts.bars, 3 => s.charts.pie, _ => s.charts.donut }
+    match i { 0 => s.charts.line, 1 => s.charts.area, 2 => s.charts.bars, 3 => s.charts.pie, 4 => s.charts.donut, 5 => s.charts.radar, _ => s.charts.radial }
 }
 
 test "chart stages read values, toggle series and ignore input while disabled" {
@@ -35,11 +35,11 @@ test "chart stages read values, toggle series and ignore input while disabled" {
 test "new data glides without allocating in any chart stage at 60 and 120 Hz" {
     for fps in [60u64, 120] {
         let delta = 1000000000 / fps
-        for scene in ["focused:linechart", "focused:areachart", "focused:barchart", "focused:piechart", "focused:donutchart", "focused:sparkline"] {
+        for scene in ["focused:linechart", "focused:areachart", "focused:barchart", "focused:piechart", "focused:donutchart", "focused:radarchart", "focused:radialchart", "focused:sparkline"] {
             let h = stage(scene, false)
             assert h.settle(480)
             for _ in 0..4 {
-                for slot in [ChartSlot.Line, .Area, .Bars, .Pie, .Donut, .Spark] { refresh_chart(mut h.model.charts, slot) }
+                for slot in [ChartSlot.Line, .Area, .Bars, .Pie, .Donut, .Spark, .Radar, .Radial] { refresh_chart(mut h.model.charts, slot) }
                 h.redraw()
                 let _ = h.frame(delta)
             }
@@ -66,9 +66,9 @@ test "every chart example keeps its own data and stays inside its stage" {
 
 test "charts fit the page and their stages on a phone, a tablet and a desktop" {
     let cards = ["trend/example/line/visits", "volume/example/area/revenue", "magnitude/example/bars/orders",
-        "parts/example/rounds/pie/share", "parts/example/rounds/donut/storage", "inline/example/sparks/latency", "inline/example/sparks/latency/trend"]
+        "parts/example/rounds/pie/share", "parts/example/rounds/donut/storage", "shapes/example/rounds/radar/scores", "shapes/example/rounds/radial/goals", "inline/example/sparks/latency", "inline/example/sparks/latency/trend"]
     for width in [360.0f32, 390.0, 640.0, 739.0, 740.0, 820.0, 949.0, 950.0, 1280.0] {
-        for scene in ["focused:linechart", "focused:piechart", "focused:sparkline", "example:barchart:grouped", "example:donutchart:thin", "state:barchart-layouts"] {
+        for scene in ["focused:linechart", "focused:piechart", "focused:sparkline", "example:barchart:grouped", "example:donutchart:thin", "focused:radarchart", "focused:radialchart", "example:linechart:fill", "example:areachart:share", "example:radialchart:half", "state:barchart-layouts"] {
             let h = hero.scene.Harness.open<Model, Msg>(initialize(scene, false), width, 844.0, false)
             assert h.settle(480)
             for node in h.scene.slab.v.decl.id {

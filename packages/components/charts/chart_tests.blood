@@ -1,11 +1,11 @@
 namespace hero
 
 @derive(Copy, Eq, Show)
-priv enum ChartCase { Line, Area, StackedArea, Bars, StackedBars, Pie, Donut, Spark }
+priv enum ChartCase { Line, Area, StackedArea, Bars, StackedBars, Pie, Donut, Radar, Radial, Spark }
 
 priv const CARTESIAN: [ChartCase; 5] = [.Line, .Area, .StackedArea, .Bars, .StackedBars]
-priv const INTERACTIVE: [ChartCase; 7] = [.Line, .Area, .StackedArea, .Bars, .StackedBars, .Pie, .Donut]
-priv const ALL_CHARTS: [ChartCase; 8] = [.Line, .Area, .StackedArea, .Bars, .StackedBars, .Pie, .Donut, .Spark]
+priv const INTERACTIVE: [ChartCase; 9] = [.Line, .Area, .StackedArea, .Bars, .StackedBars, .Pie, .Donut, .Radar, .Radial]
+priv const ALL_CHARTS: [ChartCase; 10] = [.Line, .Area, .StackedArea, .Bars, .StackedBars, .Pie, .Donut, .Radar, .Radial, .Spark]
 
 priv struct ChartTest {
     kind: ChartCase
@@ -13,7 +13,11 @@ priv struct ChartTest {
     state: ChartState = ChartState {}
     spec: Chart = Chart {}
     pie: Pie = Pie {}
+    radar: Radar = Radar {}
+    radial: Radial = Radial {}
     spark: Sparkline = Sparkline {}
+    // Height of a fixed row above the chart.
+    head: f32 = 0.0
     rtl: bool = false
     mounted: bool = true
     events: u64 = 0
@@ -25,14 +29,17 @@ impl ui.App<ChartEvent> for ChartTest {
         let dir = ui.Style { direction: if s.rtl { .RightToLeft } else { .LeftToRight } }
         v.col("root", ui.Box { style: v.style(dir) }) { mut v =>
             if !s.mounted { return }
+            if s.head > 0.0 { v.rect("head", ui.Box { h: .Fixed(s.head) }) }
             match s.kind {
                 .Line => line_chart(mut v, "chart", "Revenue", s.data, s.state, t, s.spec) { e => e }
                 .Area => area_chart(mut v, "chart", "Revenue", s.data, s.state, t, s.spec) { e => e }
-                .StackedArea => area_chart(mut v, "chart", "Revenue", s.data, s.state, t, Chart { stacked: true, ..s.spec }) { e => e }
-                .Bars => bar_chart(mut v, "chart", "Revenue", s.data, s.state, t, .Grouped, s.spec) { e => e }
-                .StackedBars => bar_chart(mut v, "chart", "Revenue", s.data, s.state, t, .Stacked, s.spec) { e => e }
+                .StackedArea => area_chart(mut v, "chart", "Revenue", s.data, s.state, t, Chart { stack: .Sum, ..s.spec }) { e => e }
+                .Bars => bar_chart(mut v, "chart", "Revenue", s.data, s.state, t, s.spec) { e => e }
+                .StackedBars => bar_chart(mut v, "chart", "Revenue", s.data, s.state, t, Chart { stack: .Sum, ..s.spec }) { e => e }
                 .Pie => pie_chart(mut v, "chart", "Revenue", s.data, s.state, t, s.pie) { e => e }
                 .Donut => donut_chart(mut v, "chart", "Revenue", s.data, s.state, t, s.pie) { e => e }
+                .Radar => radar_chart(mut v, "chart", "Revenue", s.data, s.state, t, s.radar) { e => e }
+                .Radial => radial_chart(mut v, "chart", "Revenue", s.data, s.state, t, s.radial) { e => e }
                 .Spark => sparkline(mut v, "chart", "Revenue", s.data, t, s.spark)
             }
         }
@@ -261,6 +268,8 @@ test "stale, disabled and empty charts ignore input without failing" {
         h.model.data.update(months(), sales())
         h.model.spec.disabled = true
         h.model.pie.disabled = true
+        h.model.radar.disabled = true
+        h.model.radial.disabled = true
         h.model.state.apply(.Leave)
         h.redraw()
         assert h.settle(480)
@@ -291,7 +300,7 @@ test "missing values leave gaps and never reach the renderer" {
             for lane in std.simd.f32x4.to_array(s.end_w) { assert lane.is_finite() }
         }
         assert dropped(h) == 0
-        if kind != .Pie && kind != .Donut && kind != .Spark {
+        if kind != .Pie && kind != .Donut && kind != .Radial && kind != .Spark {
             h.model.state.apply(.Inspect { index: 2 })
             h.redraw()
             assert h.speak("root/chart/plot/action").contains("Gaps no data")
@@ -477,8 +486,9 @@ test "charts shrink to a narrow window, stretch when asked and keep an aspect ra
             h.redraw()
             assert h.settle(480)
             let .Some(box) = h.find("root/chart") else { assert false; return }
-            let natural: f32 = match kind { .Spark => 120.0, .Pie => 260.0, .Donut => 260.0, _ => 560.0 }
-            let grows = stretch && kind != .Pie && kind != .Donut
+            let round = kind == .Pie || kind == .Donut || kind == .Radar || kind == .Radial
+            let natural: f32 = match kind { .Spark => 120.0, .Radar => 360.0, _ => if round { 260.0 } else { 560.0 } }
+            let grows = stretch && !round
             assert box.w == (if grows { width } else { std.f32.min(width, natural) })
             for node in h.scene.slab.v.decl.id {
                 if h.scene.rect_of(node) is .Some(r) { assert r.x >= -0.5 && r.x + r.w <= width + 0.5 }

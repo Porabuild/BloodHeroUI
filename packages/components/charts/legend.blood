@@ -4,14 +4,17 @@ namespace hero
 @derive(Copy, Eq)
 priv enum Mark {
     Line
+    Dash
     Block
     // Whatever each series is drawn as.
     Mixed
 }
 
 priv fn series_mark(data: ChartData, mark: Mark, series: u64) -> Mark {
-    if mark != .Mixed { return mark }
-    if data.columns[series].line { .Line } else { .Block }
+    let line = mark == .Line || (mark == .Mixed && data.columns[series].line)
+    if !line { return .Block }
+    // A forecast often shares its color with the known values, so the key shows the dashes too.
+    if data.columns[series].dashed { .Dash } else { .Line }
 }
 
 priv const LEGEND_HEIGHT: f32 = 28.0
@@ -22,6 +25,12 @@ priv fn entry_label(data: ChartData, slices: bool, index: u64) -> view str from 
 }
 
 priv fn swatch<Msg>(mut v: ui.View<Msg>, key: str, mark: Mark, c: hero.core.RgbaColor) {
+    if mark == .Dash {
+        v.row(key, ui.Box { w: .Fixed(12.0), gap: 2.0, align: .Center }) { mut v =>
+            for i in 0..2 { v.row_ix(i, ui.Box { w: .Fixed(5.0), h: .Fixed(3.0), style: v.style(solid(c, 1.5)) }) { mut _v => () } }
+        }
+        return
+    }
     let (w, h, r) = if mark == .Line { (12.0f32, 3.0f32, 1.5f32) } else { (10.0f32, 10.0f32, 3.0f32) }
     v.rect(key, ui.Box { w: .Fixed(w), h: .Fixed(h), style: v.style(solid(c, r)) })
 }
@@ -49,11 +58,13 @@ priv fn legend_item<Msg>(
     }
 }
 
-/// One switch per entry, wrapped to the chart's width and centered under a ring. Switching one off never recolors the rest.
+/// One switch per entry, wrapped to the chart's width and centered under a round one. Switching one off
+/// never recolors the rest. Returns its height.
 priv fn chart_legend<Msg>(
-    mut v: ui.View<Msg>, data: ChartData, slices: bool, state: ChartState, width: f32, mark: Mark,
+    mut v: ui.View<Msg>, data: ChartData, slices: bool, state: ChartState, width: f32, mark: Mark, centered: bool,
     t: hero.theme.Theme, disabled: bool, send: (ChartEvent) -> Msg
-) {
+) -> f32 {
+    let rows: u64 = 0
     let count = std.num.min(CHART_LIMIT, if slices { data.len() } else { data.series() })
     let face = font(t.font_xs, ui.FACE_MEDIUM)
     v.col("legend", ui.Box { gap: 2.0 }) { mut v =>
@@ -63,26 +74,28 @@ priv fn chart_legend<Msg>(
             let to = from
             let used: f32 = 0.0
             while to < count {
-                let w = std.f32.ceil(measure_ui_text(mut v, entry_label(data, slices, to), face)) + (if series_mark(data, mark, to) == .Line { 36.0 } else { 34.0 })
+                let w = std.f32.ceil(measure_ui_text(mut v, entry_label(data, slices, to), face)) + (if series_mark(data, mark, to) == .Block { 34.0 } else { 36.0 })
                 if to > from && used + w > width { break }
                 used += w + 4.0
                 to += 1
             }
             let first = from
             let last = to
-            v.row_ix(row, ui.Box { gap: 4.0, justify: if slices { .Center } else { .Start } }) { mut v =>
+            v.row_ix(row, ui.Box { gap: 4.0, justify: if centered { .Center } else { .Start } }) { mut v =>
                 for i in first..last {
                     let label = entry_label(data, slices, i)
                     let own = series_mark(data, mark, i)
-                    let w = std.f32.min(width, std.f32.ceil(measure_ui_text(mut v, label, face)) + (if own == .Line { 36.0 } else { 34.0 }))
-                    let color = if slices { t.chart(i) } else { series_color(data, t, i) }
+                    let w = std.f32.min(width, std.f32.ceil(measure_ui_text(mut v, label, face)) + (if own == .Block { 34.0 } else { 36.0 }))
+                    let color = if slices { slice_color(data, t, i) } else { series_color(data, t, i) }
                     legend_item(mut v, i, label, w, own, color, state.is_visible(i), disabled, t, send)
                 }
             }
             from = to
             row += 1
         }
+        rows = row
     }
+    rows.to_f32() * (LEGEND_HEIGHT + 2.0) - (if rows > 0 { 2.0 } else { 0.0 })
 }
 
 priv const TIP_ROWS: u64 = 10
@@ -128,12 +141,29 @@ priv fn series_total(data: ChartData, state: ChartState, mark: Mark, index: u64)
     (sum, parts)
 }
 
+// Size of everything visible in one category, for charts of shares.
+priv fn share_whole(data: ChartData, state: ChartState, index: u64) -> f64 {
+    let whole: f64 = 0.0
+    for s in 0..data.series() {
+        let x = data.columns[s].now[index]
+        if state.is_visible(s) && x.is_finite() { whole += x.abs() }
+    }
+    whole
+}
+
+// A value as the readout spells it. With a whole to compare to, that is its share.
+priv fn value_text(data: ChartData, whole: Option<f64>, x: f64) -> str {
+    if whole is .Some(sum) && x.is_finite() { hero.core.ChartFormat.Percent.text(if sum > 0.0 { x / sum } else { 0.0 }) } else { data.text(x) }
+}
+
 /// Readout beside an inspected point. It flips before it would leave the chart and glides between
-/// points. With `clear` set, it opens below a row that tall ending at `y`, or above it.
+/// points. With `clear` set, it opens below a row that tall ending at `y`, or above it. A negative
+/// `clear` opens away from the middle in both directions, so a round chart keeps its points in view.
 priv fn chart_tip<Msg>(
     mut v: ui.View<Msg>, data: ChartData, slices: bool, state: ChartState, index: u64,
-    x: f32, y: f32, clear: f32, w: f32, h: f32, mark: Mark, rtl: bool, stacked: bool, t: hero.theme.Theme
+    x: f32, y: f32, clear: f32, w: f32, h: f32, mark: Mark, rtl: bool, stack: Stacking, t: hero.theme.Theme
 ) {
+    let whole: Option<f64> = if stack == .Share { .Some(share_whole(data, state, index)) } else { .None }
     let small = font(t.font_xs, ui.FACE_REGULAR)
     let strong = font(t.font_xs, ui.FACE_SEMIBOLD)
     let series: u64 = if slices { 1 } else { data.series() }
@@ -146,13 +176,13 @@ priv fn chart_tip<Msg>(
         if rows == TIP_ROWS { continue }
         rows += 1
         let label = if slices { data.labels[index] } else { data.columns[s].label }
-        let value = data.text(data.columns[s].now[index])
+        let value = value_text(data, whole, data.columns[s].now[index])
         inner = std.f32.max(inner, 12.0 + 8.0 + 24.0 + measure_ui_text(mut v, label, small) + measure_ui_text(mut v, value, strong))
     }
     let more = total - rows
     let (sum, parts) = if slices { (slice_total(data, state), total) } else { series_total(data, state, mark, index) }
     // A slice always shows its share. A stack shows its total once there is something to add up.
-    let summed = slices || (stacked && parts > 1)
+    let summed = slices || (stack != .Off && parts > 1)
     let tail = if slices { slice_share(data, index, sum) } else { data.text(sum) }
     if summed { inner = std.f32.max(inner, 24.0 + measure_ui_text(mut v, if slices { "Share" } else { "Total" }, small) + measure_ui_text(mut v, tail, strong)) }
     let note = data.note(index)
@@ -165,6 +195,10 @@ priv fn chart_tip<Msg>(
     let before = x - 12.0 - width
     let target = if rtl { if before >= 0.0 { before } else { after } } else if after + width <= w { after } else { before }
     let row = y
+    if clear < 0.0 {
+        target = if x >= w * 0.5 { after } else { before }
+        row = if y <= h * 0.5 { y + clear - height } else { y - clear }
+    }
     if clear > 0.0 {
         target = if rtl { x } else { x - width }
         if y + height > h { row = y - clear - height }
@@ -191,8 +225,8 @@ priv fn chart_tip<Msg>(
                     if shown == TIP_ROWS || (!slices && !state.is_visible(s)) || (!slices && mark == .Mixed && data.columns[s].line) != over { continue }
                     shown += 1
                     let label = if slices { data.labels[index] } else { data.columns[s].label }
-                    let color = if slices { t.chart(index) } else { series_color(data, t, s) }
-                    tip_row(mut v, s, label, data.text(data.columns[s].now[index]), if slices { mark } else { series_mark(data, mark, s) }, color, t)
+                    let color = if slices { slice_color(data, t, index) } else { series_color(data, t, s) }
+                    tip_row(mut v, s, label, value_text(data, whole, data.columns[s].now[index]), if slices { mark } else { series_mark(data, mark, s) }, color, t)
                 }
                 if summed && !over { tip_total(mut v, if slices { "Share" } else { "Total" }, tail, t) }
             }
@@ -222,7 +256,8 @@ priv fn describe_point<Msg>(mut v: ui.View<Msg>, data: ChartData, state: ChartSt
     let at: u64 = 0
     let _ = push_clipped(mut out, mut at, data.labels[index])
     let separator = ": "
-    let (sum, parts) = series_total(data, state, if g.flip { .Block } else { .Mixed }, index)
+    let (sum, parts) = series_total(data, state, if g.share { .Block } else { .Mixed }, index)
+    let whole: Option<f64> = if g.share { .Some(share_whole(data, state, index)) } else { .None }
     let summed = g.stacked && parts > 1
     // A total follows the parts it adds up. Lines over the stack come after it.
     for over in [false, true] {
@@ -231,7 +266,7 @@ priv fn describe_point<Msg>(mut v: ui.View<Msg>, data: ChartData, state: ChartSt
             let x = data.columns[s].now[index]
             let before = at
             let whole = push_clipped(mut out, mut at, separator) && push_clipped(mut out, mut at, data.columns[s].label)
-                && push_clipped(mut out, mut at, " ") && push_clipped(mut out, mut at, if x.is_finite() { data.text(x) } else { "no data" })
+                && push_clipped(mut out, mut at, " ") && push_clipped(mut out, mut at, if x.is_finite() { value_text(data, whole, x) } else { "no data" })
             if !whole {
                 at = before
                 break

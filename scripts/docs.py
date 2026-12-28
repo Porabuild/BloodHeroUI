@@ -49,7 +49,7 @@ CONVENTIONS = """
 - The collection keeps original row indices when filtering and sorting. Store hero.Collection in the model, call search on edits and apply its hero.ListEvent in on.
 - Put modal surfaces last in the root stack. Save the initiating ui.Id in hero.OverlayState and call dismiss to restore focus.
 - Build with blood check, blood lint and blood test --guard. Use blood map --sig --docs 'hero.*' and blood show --docs hero.Button for offline lookup.
-- Charts read a hero.ChartData and a hero.ChartState from the model. Apply each hero.ChartEvent in on, and call update on the data to glide to new values. Series colors follow position, so keep the series order stable. Charts shrink to their container, and stretch: true fills it. Put side-by-side charts in hero.columns, not v.row. Bars take horizontal and values, a ChartSeries takes line: true to sit over bars, and zoom: true lets readers drag a range.
+- Charts read a hero.ChartData and a hero.ChartState from the model. Apply each hero.ChartEvent in on, and call update on the data to glide to new values. Series colors follow position, so keep the series order stable. Charts shrink to their container, and stretch: true fills it. Put side-by-side charts in hero.columns, not v.row. stack: .Sum or .Share stacks bars and areas, height: hero.FILL fills a panel, and a gauge is a radial_chart with sweep: 270.0. Bars take horizontal and values, a ChartSeries takes line: true to sit over bars or dashed: true for a forecast, and zoom: true lets readers drag a range.
 - Native capture uses blood build gallery.main -o gallery-app, then ./gallery-app --scene focused:button --theme dark --snap button.png.
 
 ## Component functions

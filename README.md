@@ -2,7 +2,7 @@
 
 [Documentation](https://porabuild.com/bloodheroui) · [Component gallery](https://porabuild.com/bloodheroui/docs/components) · [Downloads](https://github.com/Porabuild/BloodHeroUI/releases) · [Agent reference](llms.txt)
 
-Build [Blood](https://github.com/anomalyco/blood) apps with 80 typed controls, including charts, 245 Lucide icons and shared themes across macOS, Windows, Linux and the web.
+Build [Blood](https://github.com/anomalyco/blood) apps with 82 typed controls, including charts, 245 Lucide icons and shared themes across macOS, Windows, Linux and the web.
 
 ## Start with an agent
 

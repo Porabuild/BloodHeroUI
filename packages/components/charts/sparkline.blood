@@ -37,7 +37,7 @@ pub fn sparkline<Msg>(mut v: ui.View<Msg>, key: str, label: str, data: ChartData
         let pad: f32 = if spec.endpoint { 5.0 } else { 2.0 }
         let g = Plot {
             w, h, left: pad, top: pad, iw: std.f32.max(1.0, w - pad * 2.0), ih: std.f32.max(1.0, h - pad * 2.0), count: data.len(), rtl
-            floor: .Some(h - pad), smooth: spec.curve == .Smooth, ground: spec.ground ?? t.surface, phase: morph_phase(mut v, data, spec.animate)
+            floor: .Some(h - pad), smooth: spec.curve == .Smooth, step: spec.curve == .Step, ground: spec.ground ?? t.surface, phase: morph_phase(mut v, data, spec.animate)
             lo: axis_end(mut v, "lo", lo), hi: axis_end(mut v, "hi", hi)
         }
         let enter = entrance(mut v, "enter", spec.animate, ui.motion.DRIFT)

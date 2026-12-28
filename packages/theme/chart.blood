@@ -9,10 +9,11 @@ priv struct Lch { l: f32, c: f32, h: f32 }
 
 // Adjacent entries stay apart under protanopia and deuteranopia (OKLab distance 0.08 or more) and
 // normal vision (0.15 or more). The ring is ordered as a cycle, so any rotation keeps that property.
+// Every light entry reaches 3:1 against the page, so a thin line or a small bar stays easy to see.
 priv const LIGHT_RING: [Lch; 8] = [
-    Lch { l: 0.592, c: 0.171, h: 254.8 }, Lch { l: 0.698, c: 0.177, h: 44.3 }
-    Lch { l: 0.697, c: 0.135, h: 172.1 }, Lch { l: 0.779, c: 0.164, h: 75.9 }
-    Lch { l: 0.732, c: 0.144, h: 355.6 }, Lch { l: 0.55, c: 0.18, h: 143.7 }
+    Lch { l: 0.592, c: 0.171, h: 254.8 }, Lch { l: 0.666, c: 0.2, h: 41.7 }
+    Lch { l: 0.628, c: 0.14, h: 161.3 }, Lch { l: 0.655, c: 0.15, h: 63.0 }
+    Lch { l: 0.671, c: 0.194, h: 353.6 }, Lch { l: 0.55, c: 0.18, h: 143.7 }
     Lch { l: 0.537, c: 0.216, h: 285.8 }, Lch { l: 0.634, c: 0.203, h: 24.8 }
 ]
 
@@ -26,10 +27,10 @@ priv const DARK_RING: [Lch; 8] = [
 // Followers for red accents such as Blood Red and Rose. Gold, pink and violet keep the first series
 // in the same warm family, where the ring would put a plain blue beside the red.
 priv const LIGHT_WARM: [Lch; 7] = [
-    Lch { l: 0.779, c: 0.164, h: 75.9 }, Lch { l: 0.732, c: 0.144, h: 355.6 }
+    Lch { l: 0.655, c: 0.15, h: 63.0 }, Lch { l: 0.671, c: 0.194, h: 353.6 }
     Lch { l: 0.537, c: 0.216, h: 285.8 }, Lch { l: 0.55, c: 0.18, h: 143.7 }
-    Lch { l: 0.592, c: 0.171, h: 254.8 }, Lch { l: 0.698, c: 0.177, h: 44.3 }
-    Lch { l: 0.697, c: 0.135, h: 172.1 }
+    Lch { l: 0.592, c: 0.171, h: 254.8 }, Lch { l: 0.666, c: 0.2, h: 41.7 }
+    Lch { l: 0.628, c: 0.14, h: 161.3 }
 ]
 
 priv const DARK_WARM: [Lch; 7] = [
@@ -52,11 +53,19 @@ priv fn in_gamut(c: hero.core.RgbaColor) -> hero.core.RgbaColor {
 }
 
 // The accent leads every chart. Move it only when it would glare, sink into the surface or read gray.
-priv fn chart_lead(accent: hero.core.RgbaColor, chroma: f32, hue: f32, light: f32, dark: bool) -> hero.core.RgbaColor {
-    let l = if dark { std.f32.clamp(light, 0.50, 0.69) } else { std.f32.clamp(light, 0.45, 0.76) }
+// `page` is the ground it stands out from least.
+priv fn chart_lead(accent: hero.core.RgbaColor, chroma: f32, hue: f32, light: f32, dark: bool, page: hero.core.RgbaColor) -> hero.core.RgbaColor {
+    let l = if dark { std.f32.clamp(light, 0.50, 0.69) } else { std.f32.clamp(light, 0.45, 0.70) }
     let weak = chroma > 0.04 && chroma < 0.105
-    if !weak && l == light { return accent }
-    hero.core.oklch(if weak && !dark { std.f32.max(l, 0.60) } else { l }, if weak { 0.115 } else { chroma }, hue)
+    let c = if !weak && l == light { accent } else { hero.core.oklch(if weak && !dark { std.f32.max(l, 0.60) } else { l }, if weak { 0.115 } else { chroma }, hue) }
+    // Equal lightness is not equal contrast. Yellows and greens need a few more steps down on a light
+    // page, and blues a few up on a dark one.
+    let step: f32 = if dark { 0.01 } else { -0.01 }
+    while l > 0.45 && l < 0.75 && hero.core.contrast(in_gamut(c), page) < 3.0 {
+        l += step
+        c = hero.core.oklch(l, if weak { 0.115 } else { chroma }, hue)
+    }
+    c
 }
 
 /// Color for one chart series. The first follows the accent and replaces the ring's closest hue;
@@ -68,7 +77,7 @@ pub fn Theme.chart(t: Theme, index: u64) -> hero.core.RgbaColor {
     let hue = std.f32.atan2(lab.b, lab.a) * (360.0 / std.f32.TAU)
     if hue < 0.0 { hue += 360.0 }
     let dark = t.is_dark()
-    if index == 0 { return in_gamut(chart_lead(accent, std.f32.hypot(lab.a, lab.b), hue, lab.l, dark)) }
+    if index == 0 { return in_gamut(chart_lead(accent, std.f32.hypot(lab.a, lab.b), hue, lab.l, dark, if dark { t.surface } else { t.background })) }
     let near: u64 = 0
     for i in 1..CHART_COLORS {
         let ring = if dark { DARK_RING[i] } else { LIGHT_RING[i] }

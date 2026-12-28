@@ -10,6 +10,8 @@ pub struct Pie {
     pub thickness: f32 = 0.36
     /// Width available to the legend, default 260.
     pub width: f32 = 260.0
+    /// Write each slice's share on it where the slice has room. Off by default.
+    pub labels: bool = false
     /// Legend switches, on by default.
     pub legend: bool = true
     /// Value and share beside the inspected slice, on by default. A donut reads out in its center instead.
@@ -84,7 +86,8 @@ priv fn paint_ring(mut ctx: ui.canvas.Ctx, r: Ring, data: ChartData, enter: f32,
         shown += 1
         let outer = r.outer + SLICE_LIFT * lift[i]
         let weight = outer - r.inner
-        let c = if active == .Some(i) || dim <= 0.0 { t.chart(i) } else { hero.core.mix_oklab(t.chart(i), r.ground, 0.45 * dim) }
+        let own = slice_color(data, t, i)
+        let c = if active == .Some(i) || dim <= 0.0 { own } else { hero.core.mix_oklab(own, r.ground, 0.45 * dim) }
         ctx.arc(center, r.inner + weight * 0.5, r.angle(turn), r.angle(turn + share), ui.canvas.StrokeStyle { width: weight, ink: ink(c) })
         turn += share
     }
@@ -102,17 +105,45 @@ priv fn paint_ring(mut ctx: ui.canvas.Ctx, r: Ring, data: ChartData, enter: f32,
     }
 }
 
+// Shares on the slices themselves. A slice too small for its number leaves it to the legend and readout.
+priv fn slice_labels<Msg>(mut v: ui.View<Msg>, data: ChartData, r: Ring, enter: f32, t: hero.theme.Theme) {
+    let face = font(t.font_xs, ui.FACE_SEMIBOLD)
+    let middle = if r.inner > 0.0 { (r.inner + r.outer) * 0.5 } else { r.outer * 0.66 }
+    v.stack("labels", ui.Box { h: .Fill, style: v.style(ui.Style { opacity: enter }) }) { mut v =>
+        v.decorative()
+        let turn: f32 = 0.0
+        for i in 0..r.count {
+            let share = r.share(data, i)
+            let (sin, cos) = std.f32.sin_cos(r.angle(turn + share * 0.5))
+            turn += share
+            let label = hero.core.ChartFormat.Percent.text(std.f64.round(share.to_f64() * 100.0) / 100.0)
+            let w = std.f32.ceil(measure_ui_text(mut v, label, face)) + 2.0
+            // Half a turn or more always has room along the arc.
+            let along = if share >= 0.5 { r.outer } else { 2.0 * middle * std.f32.sin(share * std.f32.TAU * 0.5) }
+            if along < w + 6.0 || (r.inner > 0.0 && r.outer - r.inner < TICK_HEIGHT + 4.0) || (r.inner > 0.0 && cos.abs() > 0.5 && r.outer - r.inner < w + 6.0) { continue }
+            place(mut v, "share", i, r.size * 0.5 + cos * middle - w * 0.5, r.size * 0.5 + sin * middle - TICK_HEIGHT * 0.5) { mut v =>
+                let style = ui.Style { text_align: .Some(.Center), ..label_style(hero.core.readable_color(slice_color(data, t, i)), t.font_xs, ui.FACE_SEMIBOLD) }
+                v.text_box("text", label, .Fixed(w), .Fixed(TICK_HEIGHT), v.style(style))
+            }
+        }
+    }
+}
+
 priv fn ring_center<Msg>(mut v: ui.View<Msg>, data: ChartData, r: Ring, at: Option<u64>, total: f64, title: str, t: hero.theme.Theme) {
     let room = r.inner * 1.6
     let label = if at is .Some(i) { data.labels[i] } else { title }
     let value = data.text(if at is .Some(i) { data.columns[0].now[i] } else { total })
     let big = std.f32.clamp(r.inner * 0.42, 14.0, 34.0)
-    v.col("center", ui.Box { h: .Fill, align: .Center, justify: .Center, gap: 2.0 }) { mut v =>
+    v.col("center", ui.Box { h: .Fill, align: .Center, justify: .Center }) { mut v => center_readout(mut v, value, label, room, big, t) }
+}
+
+// A big value over its small name. A name too long for the hole is left to the legend.
+priv fn center_readout<Msg>(mut v: ui.View<Msg>, value: str, label: str, room: f32, big: f32, t: hero.theme.Theme) {
+    v.col("reading", ui.Box { w: .Fixed(room), gap: 2.0, align: .Center }) { mut v =>
         v.decorative()
         let strong = ui.Style { text_align: .Some(.Center), ..label_style(t.foreground, big, ui.FACE_SEMIBOLD) }
         v.text_box("value", value, .Fixed(room), .Fixed(big * 1.25), v.style(strong))
-        let name_width = measure_ui_text(mut v, label, font(t.font_xs, ui.FACE_REGULAR))
-        if name_width <= room {
+        if measure_ui_text(mut v, label, font(t.font_xs, ui.FACE_REGULAR)) <= room {
             let quiet = ui.Style { text_align: .Some(.Center), ..label_style(t.muted, t.font_xs, ui.FACE_REGULAR) }
             v.text_box("label", label, .Fixed(room), .Fixed(TICK_HEIGHT), v.style(quiet))
         }
@@ -158,6 +189,7 @@ priv fn round_chart<Msg>(
                     v.decorative()
                     v.canvas_static("ring", ui.Size { w: size, h: size }) { mut ctx => paint_ring(mut ctx, r, data, enter, lift, dim, at, t) }
                 }
+                if spec.labels { slice_labels(mut v, data, r, enter, t) }
                 if hole > 0.0 { ring_center(mut v, data, r, at, total, title, t) }
             } else {
                 chart_notice(mut v, if count == 0 || total == 0.0 && state.hidden == 0 { "No data" } else { "Every slice is hidden" }, t)
@@ -168,15 +200,16 @@ priv fn round_chart<Msg>(
                 let before: f32 = 0.0
                 for k in 0..i { before += r.share(data, k) }
                 let (sin, cos) = std.f32.sin_cos(r.angle(before + r.share(data, i) * 0.5))
-                chart_tip(mut v, data, true, state, i, size * 0.5 + cos * outer * 0.62, size * 0.5 + sin * outer * 0.62 - 18.0, 0.0, size, size, .Block, rtl, false, t)
+                chart_tip(mut v, data, true, state, i, size * 0.5 + cos * outer * 0.62, size * 0.5 + sin * outer * 0.62 - 18.0, 0.0, size, size, .Block, rtl, .Off, t)
             }
         }
-        if spec.legend && count > 0 { chart_legend(mut v, data, true, state, width, .Block, t, spec.disabled, send) }
+        if spec.legend && count > 0 { let _ = chart_legend(mut v, data, true, state, width, .Block, true, t, spec.disabled, send) }
     }
 }
 
 // Next visible slice in reading order, wrapping around the ring.
 priv fn step_slice(data: ChartData, state: ChartState, at: Option<u64>, count: u64, forward: bool) -> u64 {
+    if count == 0 { return 0 }
     let i = at ?? (if forward { count - 1 } else { 0 })
     for _ in 0..count {
         i = if forward { (i + 1) % count } else { (i + count - 1) % count }
@@ -189,26 +222,48 @@ priv fn slice_action<Msg>(
     mut v: ui.View<Msg>, title: str, data: ChartData, state: ChartState, at: Option<u64>, total: f64,
     r: Ring, disabled: bool, send: (ChartEvent) -> Msg
 ) {
-    let count = r.count
+    let turn = Turn {
+        at, first: step_slice(data, state, .None, r.count, true), last: step_slice(data, state, .None, r.count, false)
+        next: step_slice(data, state, at, r.count, true), back: step_slice(data, state, at, r.count, false), rtl: r.rtl, wide: r.size, disabled
+    }
+    turn_action(mut v, title, turn, { x, y => r.hit(data, x, y) }, send)
+    if at is .Some(i) { describe_slice(mut v, data, i, total) } else { v.describe(disabled_flag(disabled), data.summary) }
+}
+
+/// Where the keys go from the inspected entry of a round chart.
+@derive(Copy)
+priv struct Turn {
+    at: Option<u64>
+    first: u64
+    last: u64
+    next: u64
+    back: u64
+    rtl: bool
+    // Width the hit test works in.
+    wide: f32
+    disabled: bool
+}
+
+/// The one focus target of a round chart. `pick` names the entry under a point. Describe it afterwards.
+priv fn turn_action<Msg>(mut v: ui.View<Msg>, title: str, turn: Turn, pick: (f32, f32) -> Option<u64>, send: (ChartEvent) -> Msg) {
+    let at = turn.at
     let clear_ink = ui.Color.clear()
     let style = ui.Style { color: .Some(clear_ink), bg: .Some(clear_ink), hover_bg: .Some(clear_ink), pressed_bg: .Some(clear_ink), pad: ui.Insets.all(0.0) }
-    v.button_box("action", title, .Fill, .Fill, v.style(style), send(if disabled { .Leave } else { .Inspect { index: at ?? step_slice(data, state, .None, count, true) } }))
-    if at is .Some(i) { describe_slice(mut v, data, i, total) } else { v.describe(disabled_flag(disabled), data.summary) }
-    if disabled { return }
-    let next = step_slice(data, state, at, count, true)
-    let back = step_slice(data, state, at, count, false)
-    v.on_key(.Right, ui.Mods {}, send(.Inspect { index: if r.rtl { back } else { next } }))
-    v.on_key(.Left, ui.Mods {}, send(.Inspect { index: if r.rtl { next } else { back } }))
-    v.on_key(.Down, ui.Mods {}, send(.Inspect { index: next }))
-    v.on_key(.Up, ui.Mods {}, send(.Inspect { index: back }))
-    v.on_key(.Home, ui.Mods {}, send(.Inspect { index: step_slice(data, state, .None, count, true) }))
-    v.on_key(.End, ui.Mods {}, send(.Inspect { index: step_slice(data, state, .None, count, false) }))
+    v.button_box("action", title, .Fill, .Fill, v.style(style), send(if turn.disabled { .Leave } else { .Inspect { index: at ?? turn.first } }))
+    if turn.disabled { return }
+    v.on_key(.Right, ui.Mods {}, send(.Inspect { index: if turn.rtl { turn.back } else { turn.next } }))
+    v.on_key(.Left, ui.Mods {}, send(.Inspect { index: if turn.rtl { turn.next } else { turn.back } }))
+    v.on_key(.Down, ui.Mods {}, send(.Inspect { index: turn.next }))
+    v.on_key(.Up, ui.Mods {}, send(.Inspect { index: turn.back }))
+    v.on_key(.Home, ui.Mods {}, send(.Inspect { index: turn.first }))
+    v.on_key(.End, ui.Mods {}, send(.Inspect { index: turn.last }))
+    // Claim Escape only while there is something to close, so dialogs still receive it.
     if at.is_some() { v.on_key(.Escape, ui.Mods {}, send(.Leave)) }
     v.on_input { move e =>
         let pressed = e.kind is .Down { button: .Left, .. }
         let hit: Option<u64> = if pressed || e.kind is .Move {
-            let k = if e.rect.w > 0.0 { r.size / e.rect.w } else { 1.0 }
-            r.hit(data, e.x * k, e.y * k)
+            let k = if e.rect.w > 0.0 { turn.wide / e.rect.w } else { 1.0 }
+            pick(e.x * k, e.y * k)
         } else if e.kind is .Leave || e.kind is .Blur || e.kind is .Cancel { .None } else { return .Pass }
         if hit == at { return if pressed { .Take } else { .Pass } }
         .Send(send(if hit is .Some(index) { .Inspect { index } } else { .Leave }))

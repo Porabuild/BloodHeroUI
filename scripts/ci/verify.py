@@ -36,6 +36,8 @@ PR_SCENES = (
     "focused:areachart",
     "focused:barchart",
     "focused:donutchart",
+    "focused:radarchart",
+    "focused:radialchart",
     "state:linechart-inspect",
     "state:colorpicker-open",
 )

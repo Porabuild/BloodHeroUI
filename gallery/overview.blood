@@ -35,10 +35,10 @@ priv fn overview(s: Model, mut v: ui.View<Msg>) {
         }
     }
     v.row("stats", ui.Box { gap: 14.0 }) { mut v =>
-        stat(mut v, "components", "Components", .LayoutGrid, "80", "Seven component families.", t)
+        stat(mut v, "components", "Components", .LayoutGrid, "82", "Seven component families.", t)
         stat(mut v, "icons", "Lucide icons", .Sparkles, "245", "Embedded vector paths.", t)
         if !narrow {
-            stat(mut v, "scenes", "Gallery scenes", .Layers, "207", "One shared gallery.", t)
+            stat(mut v, "scenes", "Gallery scenes", .Layers, "211", "One shared gallery.", t)
             stat(mut v, "presets", "OKLCH presets", .Palette, "7", if s.branded { "5 in bar · 7 total." } else { "4 in bar · 7 total." }, t)
         }
     }

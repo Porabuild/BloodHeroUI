@@ -23,6 +23,8 @@ pub enum ChartCurve {
     Smooth
     /// Straight segments.
     Linear
+    /// Level steps that change halfway between two points, for values that switch instead of drift.
+    Step
 }
 
 /// A value axis whose ends and gridlines land on round numbers.

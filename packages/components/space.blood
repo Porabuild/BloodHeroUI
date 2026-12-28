@@ -1,4 +1,4 @@
-/// Width that a view can know before layout runs.
+/// Width and height that a view can know before layout runs.
 namespace hero
 
 /// Points a child declared here can be wide, worked out from the open containers around it. Use it to
@@ -25,6 +25,41 @@ pub fn available_width<Msg>(mut v: ui.View<Msg>) -> f32 {
         }
     }
     room
+}
+
+/// Give this to a chart's height to take all the room its container has left.
+pub const FILL: f32 = std.f32.INFINITY
+
+/// Points a child declared here can be tall, worked out like [[available_width]].
+///
+/// Give the containers around it a height, or let them fill the window. A column leaves out the
+/// children of a fixed height before this one. It cannot know how tall text or a later child will be,
+/// so give those a fixed height too.
+@budget(max_heap_allocs: 0)
+pub fn available_height<Msg>(mut v: ui.View<Msg>) -> f32 {
+    let room = v.height()
+    for k in 0..v.open.len() {
+        let i = v.open[k].to_u64()
+        let height = match v.decl.h[i] { .Fixed { pt } => pt, _ => room }
+        if v.decl.max_h[i] > 0.0 { height = std.f32.min(height, v.decl.max_h[i]) }
+        height = std.f32.max(height, v.decl.min_h[i])
+        let pad = v.decl.pad_of(i)
+        let inner = std.f32.max(0.0, height - std.f32.max(0.0, pad.top) - std.f32.max(0.0, pad.bottom))
+        let next = if k + 1 < v.open.len() { v.open[k + 1].to_u64() } else { v.decl.len() }
+        room = if v.decl.kind[i] is .Col { .. } { col_room(v.decl, i, next, inner) } else { inner }
+    }
+    room
+}
+
+priv fn col_room(d: ui.engine.Decl, col: u64, next: u64, inner: f32) -> f32 {
+    let room = inner
+    let j = col + 1
+    while j < next {
+        room -= std.f32.max(0.0, d.gap[col])
+        if d.h[j] is .Fixed { pt } { room -= std.f32.max(0.0, pt) }
+        j = d.end[j].to_u64()
+    }
+    std.f32.max(0.0, room)
 }
 
 /// How [[columns]] divides its container.

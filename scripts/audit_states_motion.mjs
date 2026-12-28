@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Exhaustive 80-component + child-item Hover, Pressed, Disabled, Focus-Ring & 60 FPS Animation Trajectory Audit.
+// Exhaustive 82-component + child-item Hover, Pressed, Disabled, Focus-Ring & 60 FPS Animation Trajectory Audit.
 // Drives the real compiled BloodHeroUI Wasm surface at 60 FPS (16.6667 ms/frame) across every component and
 // every opened overlay/menu/picker child item, measuring exact hover/press paint deltas, child containment,
 // disabled silence, zero mouse focus-ring leaks, and animation duration / midpoint / overshoot / settle curves.
@@ -153,7 +153,7 @@ const motionChecks = [];
 const t0 = performance.now();
 
 try {
-  // 1. Exhaustive 80-component hover, pressed, disabled, focus-ring, and child-overlay sweep (Dark + Light).
+  // 1. Exhaustive 82-component hover, pressed, disabled, focus-ring, and child-overlay sweep (Dark + Light).
   for (const dark of [true, false]) {
     const mode = dark ? "dark" : "light";
     for (const scene of focusedScenes) {
@@ -377,6 +377,8 @@ try {
     { name: "Bar chart growth", scene: "focused:barchart", entrance: true, minMs: 400, maxMs: 1300, minFrames: 24 },
     { name: "Pie chart sweep", scene: "focused:piechart", entrance: true, minMs: 400, maxMs: 1300, minFrames: 24 },
     { name: "Donut chart sweep", scene: "focused:donutchart", entrance: true, minMs: 400, maxMs: 1300, minFrames: 24 },
+    { name: "Radar chart growth", scene: "focused:radarchart", entrance: true, minMs: 400, maxMs: 1300, minFrames: 24 },
+    { name: "Radial chart sweep", scene: "focused:radialchart", entrance: true, minMs: 400, maxMs: 1300, minFrames: 24 },
     { name: "Sparkline entrance", scene: "focused:sparkline", entrance: true, minMs: 400, maxMs: 1300, minFrames: 24 },
     { name: "Bar chart hover dim", scene: "focused:barchart", hoverOnly: true, pick: chartPlot, minMs: 80, maxMs: 700, minFrames: 4 },
     { name: "Pie slice lift", scene: "focused:piechart", hoverOnly: true, aim: [0.7, 0.4], pick: chartPlot, minMs: 80, maxMs: 700, minFrames: 4 },
@@ -384,6 +386,12 @@ try {
     { name: "Donut legend toggle", scene: "focused:donutchart", pick: chartLegend, minMs: 150, maxMs: 900, minFrames: 8 },
     { name: "Line chart data morph", scene: "focused:linechart", pick: newData, minMs: 150, maxMs: 900, minFrames: 8 },
     { name: "Area chart data morph", scene: "focused:areachart", pick: newData, minMs: 150, maxMs: 900, minFrames: 8 },
+    { name: "Radar legend toggle", scene: "focused:radarchart", pick: chartLegend, minMs: 150, maxMs: 900, minFrames: 8 },
+    { name: "Radial legend toggle", scene: "focused:radialchart", pick: chartLegend, minMs: 150, maxMs: 900, minFrames: 8 },
+    { name: "Radar chart data morph", scene: "focused:radarchart", pick: newData, minMs: 150, maxMs: 900, minFrames: 8 },
+    { name: "Radial chart data morph", scene: "focused:radialchart", pick: newData, minMs: 150, maxMs: 900, minFrames: 8 },
+    { name: "Radial ring dim", scene: "focused:radialchart", hoverOnly: true, aim: [0.5, 0.04], pick: chartPlot, minMs: 80, maxMs: 700, minFrames: 4 },
+    { name: "Share bar growth", scene: "example:barchart:share", entrance: true, minMs: 400, maxMs: 1300, minFrames: 24 },
     { name: "Sideways bar growth", scene: "example:barchart:horizontal", entrance: true, minMs: 400, maxMs: 1300, minFrames: 24 },
     { name: "Line chart zoom glide", scene: "example:linechart:zoom", pick: cs => cs.find(c => c.name === "Last 7 days"), minMs: 150, maxMs: 900, minFrames: 8 },
     { name: "Bar chart data morph", scene: "focused:barchart", pick: newData, minMs: 150, maxMs: 900, minFrames: 8 },

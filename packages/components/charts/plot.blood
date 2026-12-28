@@ -29,9 +29,12 @@ priv struct Plot {
     // Bars center categories in bands. Lines put the first and last on the edges.
     bands: bool = false
     stacked: bool = false
+    // Stacks fill the axis, and every value counts as its share of the category.
+    share: bool = false
     // Fixed floor for fills, overriding zero.
     floor: Option<f32> = .None
     smooth: bool = false
+    step: bool = false
     // The axis has a fixed end, so marks can run past it and must be cut off there.
     cut: bool = false
     bar_width: f32 = 24.0
@@ -95,8 +98,15 @@ priv fn plot_value(g: Plot, value: f64) -> f32 {
     g.left + g.iw * (if g.rtl { 1.0 - r } else { r })
 }
 
-// Whether a mark centered here belongs on the plot.
-priv fn plot_holds(g: Plot, y: f32) -> bool { !g.cut || (y >= g.top - 0.5 && y <= g.top + g.ih + 0.5) }
+// Whether a mark centered here on the value axis belongs on the plot.
+priv fn plot_holds(g: Plot, at: f32) -> bool {
+    let (low, high) = if g.flip { (g.left, g.left + g.iw) } else { (g.top, g.top + g.ih) }
+    !g.cut || (at >= low - 0.5 && at <= high + 0.5)
+}
+
+// A point from its place along the categories and along the values.
+@inline
+priv fn plot_point(g: Plot, along: f32, across: f32) -> ui.canvas.Pt { if g.flip { ui.canvas.Pt.new(across, along) } else { ui.canvas.Pt.new(along, across) } }
 
 priv fn plot_baseline(g: Plot) -> f32 {
     if g.floor is .Some(y) { return y }
@@ -177,9 +187,10 @@ priv fn morph_phase<Msg>(mut v: ui.View<Msg>, data: ChartData, animate: bool) ->
 
 // One bit per series drawn as a line on top of bars or areas. Loops over every point ask this, so it
 // is worked out once per frame.
-priv fn overlay_bits(data: ChartData, flip: bool) -> u64 {
+priv fn overlay_bits(data: ChartData, share: bool) -> u64 {
     let bits: u64 = 0
-    if flip { return bits }
+    // A line has no share of the whole, so there it joins the stack like any other series.
+    if share { return bits }
     for s in 0..std.num.min(CHART_LIMIT, data.series()) { if data.columns[s].line { bits = bits | (1u64 << s) } }
     bits
 }
@@ -232,8 +243,25 @@ priv fn chart_extent(data: ChartData, state: ChartState, stacked: bool, over: u6
     if lo <= hi { .Some((lo, hi)) } else { .None }
 }
 
-// Sum of the first `upto` stacked series, weighted by presence so a toggle folds shut.
+// What one unit of value adds to the axis: one, or in a chart of shares the reciprocal of the whole.
+priv fn plot_weight(g: Plot, data: ChartData, index: u64) -> f64 {
+    if !g.share { return 1.0 }
+    let whole: f64 = 0.0
+    for s in 0..data.series() {
+        let x = chart_sample(data, s, index, g.phase).abs()
+        if x.is_finite() { whole += x * g.vis[s].to_f64() }
+    }
+    if whole > 0.0 { 1.0 / whole } else { 0.0 }
+}
+
+@inline
 priv fn plot_stack(g: Plot, data: ChartData, upto: u64, index: u64) -> f64 {
+    let sum = plot_sum(g, data, upto, index)
+    if g.share { sum * plot_weight(g, data, index) } else { sum }
+}
+
+// Sum of the first `upto` stacked series, weighted by presence so a toggle folds shut.
+priv fn plot_sum(g: Plot, data: ChartData, upto: u64, index: u64) -> f64 {
     let sum: f64 = 0.0
     // Settled stacks without lines are the common case, and large data asks this for every point.
     if g.over == 0 && g.phase >= 0.0 {
@@ -289,6 +317,8 @@ priv fn plot_path(g: Plot, data: ChartData, series: u64) -> Path {
     let stacked = g.stacked && !is_overlay(g, series)
     // Settled values need no blending, and this loop sees every point.
     let plain = !stacked && g.phase >= 0.0
+    // Shares always add up to the same height, so their first edge is the one with peaks.
+    let edge: u64 = if g.share { 1 } else { data.series() }
     for c in 0..columns {
         let from = first + c * count / columns
         let to = std.num.max(from + 1, first + (c + 1) * count / columns)
@@ -297,7 +327,7 @@ priv fn plot_path(g: Plot, data: ChartData, series: u64) -> Path {
         let low_value = std.f64.INFINITY
         let high_value = -std.f64.INFINITY
         for i in from..to {
-            let x = if plain { data.columns[series].now[i] } else if stacked { plot_stack(g, data, data.series(), i) } else { chart_sample(data, series, i, g.phase) }
+            let x = if plain { data.columns[series].now[i] } else if stacked { plot_stack(g, data, edge, i) } else { chart_sample(data, series, i, g.phase) }
             if x < low_value {
                 low = i
                 low_value = x
@@ -322,6 +352,7 @@ priv struct Segment {
     y1: f32 = 0.0
     m1: f32 = 0.0
     straight: bool = false
+    step: bool = false
     drawn: bool = false
 }
 
@@ -329,7 +360,7 @@ priv struct Segment {
 priv fn plot_edge(g: Plot, data: ChartData, series: u64, index: u64, floor: bool) -> f32 {
     if floor && (!g.stacked || series == 0) { return plot_baseline(g) }
     let x = if floor { plot_stack(g, data, series, index) } else { plot_level(g, data, series, index) }
-    if x.is_finite() { plot_y(g, x) } else { std.f32.NAN }
+    if x.is_finite() { plot_value(g, x) } else { std.f32.NAN }
 }
 
 priv fn Plot.segment(g: Plot, data: ChartData, path: Path, series: u64, k: u64, floor: bool) -> Segment {
@@ -338,10 +369,11 @@ priv fn Plot.segment(g: Plot, data: ChartData, path: Path, series: u64, k: u64, 
     let y0 = plot_edge(g, data, series, a, floor)
     let y1 = plot_edge(g, data, series, b, floor)
     if !y0.is_finite() || !y1.is_finite() { return Segment {} }
-    let x0 = plot_x(g, a)
-    let x1 = plot_x(g, b)
+    let x0 = plot_middle(g, a)
+    let x1 = plot_middle(g, b)
     let dx = x1 - x0
     if dx == 0.0 { return Segment { x0, y0, x1, y1, straight: true, drawn: true } }
+    if g.step && !path.dense { return Segment { x0, y0, x1, y1, step: true, drawn: true } }
     let slope = (y1 - y0) / dx
     if !g.smooth || path.dense { return Segment { x0, y0, m0: slope, x1, y1, m1: slope, straight: true, drawn: true } }
     let before = if a > 0 { plot_edge(g, data, series, a - 1, floor) } else { std.f32.NAN }
@@ -355,6 +387,13 @@ priv fn Plot.segment(g: Plot, data: ChartData, path: Path, series: u64, k: u64, 
     Segment { x0, y0, m0, x1, y1, m1, drawn: true }
 }
 
+// Heights at both ends of one slice. A step is level on each side of its middle.
+priv fn segment_ends(s: Segment, t0: f32, t1: f32) -> (f32, f32) {
+    if !s.step { return (s.y(t0), s.y(t1)) }
+    let y = if t0 + t1 < 1.0 { s.y0 } else { s.y1 }
+    (y, y)
+}
+
 priv fn Segment.y(s: Segment, t: f32) -> f32 { hero.core.chart_hermite(s.y0, s.m0, s.y1, s.m1, s.x1 - s.x0, t) }
 
 priv fn Segment.slope(s: Segment, t: f32) -> f32 { hero.core.chart_hermite_slope(s.y0, s.m0, s.y1, s.m1, s.x1 - s.x0, t) }
@@ -363,6 +402,7 @@ priv fn Segment.slope(s: Segment, t: f32) -> f32 { hero.core.chart_hermite_slope
 // would need more primitives than any earlier frame and grow the renderer's buffers mid-animation.
 priv fn Segment.pieces(s: Segment) -> u64 {
     if !s.drawn { return 0 }
+    if s.step { return 3 }
     let dx = (s.x1 - s.x0).abs()
     if dx < 3.0 || s.straight { 1 } else { std.f32.clamp(std.f32.ceil(dx / 6.0), 2.0, 8.0).to_u64() }
 }
@@ -371,10 +411,37 @@ priv fn Segment.pieces(s: Segment) -> u64 {
 priv fn Segment.slices(s: Segment) -> u64 {
     let dx = (s.x1 - s.x0).abs()
     if !s.drawn || dx == 0.0 { return 0 }
-    if s.straight { 1 } else { std.f32.clamp(std.f32.ceil(dx / 4.0), 1.0, 16.0).to_u64() }
+    if s.step { 2 } else if s.straight { 1 } else { std.f32.clamp(std.f32.ceil(dx / 4.0), 1.0, 16.0).to_u64() }
 }
 
-priv fn stroke_segment(mut ctx: ui.canvas.Ctx, s: Segment, style: ui.canvas.StrokeStyle) {
+priv const DASH: f32 = 8.0
+
+// One dashed piece that carries on the pattern of the piece before it. The pattern always starts at
+// the beginning of a stroke, so begin earlier and hide the extra length.
+priv fn dash_piece(mut ctx: ui.canvas.Ctx, a: ui.canvas.Pt, b: ui.canvas.Pt, mut run: f32, style: ui.canvas.StrokeStyle) {
+    let length = ui.canvas.Pt.dist(a, b)
+    if !(length > 0.01) { return }
+    let phase = run % DASH
+    let back = phase / length
+    let from = ui.canvas.Pt.new(a.x - (b.x - a.x) * back, a.y - (b.y - a.y) * back)
+    ctx.line(from, b, ui.canvas.StrokeStyle { s0: phase / (length + phase), ..style })
+    run += length
+}
+
+// `run` is the length drawn so far, or None for a solid line.
+priv fn stroke_segment(mut ctx: ui.canvas.Ctx, g: Plot, s: Segment, mut run: Option<f32>, style: ui.canvas.StrokeStyle) {
+    if s.step {
+        let middle = (s.x0 + s.x1) * 0.5
+        let corners = [plot_point(g, s.x0, s.y0), plot_point(g, middle, s.y0), plot_point(g, middle, s.y1), plot_point(g, s.x1, s.y1)]
+        for j in 0..3 {
+            if run is .Some(before) {
+                let now = before
+                dash_piece(mut ctx, corners[j], corners[j + 1], mut now, style)
+                run = .Some(now)
+            } else { ctx.line(corners[j], corners[j + 1], style) }
+        }
+        return
+    }
     let pieces = s.pieces()
     let dx = s.x1 - s.x0
     for j in 0..pieces {
@@ -384,8 +451,14 @@ priv fn stroke_segment(mut ctx: ui.canvas.Ctx, s: Segment, style: ui.canvas.Stro
         let b = ui.canvas.Pt.new(s.x0 + dx * t1, s.y(t1))
         let half = (b.x - a.x) * 0.5
         let bend = (a.y + s.slope(t0) * half + b.y - s.slope(t1) * half) * 0.5
-        if (bend - (a.y + b.y) * 0.5).abs() < 0.02 { ctx.line(a, b, style) }
-        else { ctx.quad_bezier(a, ui.canvas.Pt.new(a.x + half, bend), b, style) }
+        let start = plot_point(g, a.x, a.y)
+        let end = plot_point(g, b.x, b.y)
+        if run is .Some(before) {
+            let now = before
+            dash_piece(mut ctx, start, end, mut now, style)
+            run = .Some(now)
+        } else if (bend - (a.y + b.y) * 0.5).abs() < 0.02 { ctx.line(start, end, style) }
+        else { ctx.quad_bezier(start, plot_point(g, a.x + half, bend), end, style) }
     }
 }
 
@@ -394,6 +467,11 @@ priv fn clip_reveal(mut ctx: ui.canvas.Ctx, g: Plot, reveal: f32, bleed: f32) {
     if reveal >= 1.0 && !g.cut && !g.zoomed { return }
     // Leave room for the round cap at the leading edge. A zoomed line runs on past the plot instead.
     let pad: f32 = if g.zoomed { 0.0 } else { 4.0 }
+    if g.flip {
+        let (x, w) = if g.cut { (g.left - bleed, g.iw + bleed * 2.0) } else { (0.0f32, g.w) }
+        ctx.set_clip(ui.Rect.new(x, g.top - pad, w, (g.ih + pad * 2.0) * reveal))
+        return
+    }
     let w = g.iw + pad * 2.0
     let x = if g.rtl { g.left + g.iw + pad - w * reveal } else { g.left - pad }
     let (y, h) = if g.cut { (g.top - bleed, g.ih + bleed * 2.0) } else { (0.0f32, g.h) }
@@ -404,7 +482,10 @@ priv fn clip_reveal(mut ctx: ui.canvas.Ctx, g: Plot, reveal: f32, bleed: f32) {
 /// never show. A canvas holds 256 strokes, so long paths continue in the next one.
 priv fn paint_line<Msg>(mut v: ui.View<Msg>, data: ChartData, g: Plot, path: Path, series: u64, color: hero.core.RgbaColor, width: f32, reveal: f32) {
     let len = path.len
-    let style = ui.canvas.StrokeStyle { width, ink: ink(hero.core.mix_oklab(g.ground, color, g.vis[series])), caps: ui.CAP_ROUND }
+    let solid = ui.canvas.StrokeStyle { width, ink: ink(hero.core.mix_oklab(g.ground, color, g.vis[series])), caps: ui.CAP_ROUND }
+    // Past one point per pixel, dashes would only be noise.
+    let dashed = data.columns[series].dashed && !path.dense
+    let style = if dashed { ui.canvas.StrokeStyle { caps: ui.CAP_DASH, dash_period: DASH, dash_duty: 0.6, ..solid } } else { solid }
     let from: u64 = 0
     let part: u64 = 0
     while from < len {
@@ -421,18 +502,19 @@ priv fn paint_line<Msg>(mut v: ui.View<Msg>, data: ChartData, g: Plot, path: Pat
         let last = to
         v.canvas_static("line$series-$part", ui.Size { w: g.w, h: g.h }) { mut ctx =>
             clip_reveal(mut ctx, g, reveal, width)
+            let run: Option<f32> = if dashed { .Some(0.0) } else { .None }
             for k in first..last {
                 let segment = if k + 1 < len { g.segment(data, path, series, k, false) } else { Segment {} }
                 if segment.drawn {
-                    stroke_segment(mut ctx, segment, style)
+                    stroke_segment(mut ctx, g, segment, mut run, style)
                     continue
                 }
                 let i = path_point(path, k)
                 let y = plot_edge(g, data, series, i, false)
                 let joined = k > 0 && g.segment(data, path, series, k - 1, false).drawn
                 if y.is_finite() && !joined {
-                    let at = ui.canvas.Pt.new(plot_x(g, i), y)
-                    ctx.line(at, at, ui.canvas.StrokeStyle { width: width * 2.0, ..style })
+                    let at = plot_point(g, plot_middle(g, i), y)
+                    ctx.line(at, at, ui.canvas.StrokeStyle { width: width * 2.0, ..solid })
                 }
             }
         }
@@ -507,8 +589,9 @@ priv fn paint_area<Msg>(mut v: ui.View<Msg>, data: ChartData, g: Plot, path: Pat
                 for j in 0..slices {
                     let t0 = j.to_f32() / slices.to_f32()
                     let t1 = (j + 1).to_f32() / slices.to_f32()
-                    paint_slice(mut ctx, top.x0 + (top.x1 - top.x0) * t0, top.x0 + (top.x1 - top.x0) * t1,
-                        top.y(t0), top.y(t1), low.y(t0), low.y(t1), color, paint)
+                    let (high0, high1) = segment_ends(top, t0, t1)
+                    let (low0, low1) = segment_ends(low, t0, t1)
+                    paint_slice(mut ctx, top.x0 + (top.x1 - top.x0) * t0, top.x0 + (top.x1 - top.x0) * t1, high0, high1, low0, low1, color, paint)
                 }
             }
         }

@@ -1,7 +1,7 @@
 // Generated from docs/catalog.json by scripts/scenes.py.
 namespace gallery
 
-priv const SCENES: [str; 207] = [
+priv const SCENES: [str; 211] = [
     "overview",
     "buttons",
     "buttons-extras",
@@ -80,6 +80,8 @@ priv const SCENES: [str; 207] = [
     "tile:popover",
     "tile:progressbar",
     "tile:progresscircle",
+    "tile:radarchart",
+    "tile:radialchart",
     "tile:radiogroup",
     "tile:rangecalendar",
     "tile:scrollshadow",
@@ -183,6 +185,8 @@ priv const SCENES: [str; 207] = [
     "focused:popover",
     "focused:progressbar",
     "focused:progresscircle",
+    "focused:radarchart",
+    "focused:radialchart",
     "focused:radiogroup",
     "focused:rangecalendar",
     "focused:scrollshadow",
@@ -318,6 +322,8 @@ priv fn demo(s: Model, mut v: ui.View<Msg>) {
         "barchart" => demo_bar_chart(s, mut v)
         "piechart" => demo_pie_chart(s, mut v)
         "donutchart" => demo_donut_chart(s, mut v)
+        "radarchart" => demo_radar_chart(s, mut v)
+        "radialchart" => demo_radial_chart(s, mut v)
         "sparkline" => demo_sparkline(s, mut v)
         "theme-preview" => demo_theme_preview(s, mut v)
         _ => ()

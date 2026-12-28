@@ -8,7 +8,7 @@ For an external dependency, use the [hostless test](installation.md#hostless-int
 
 The web gallery starts in Blood Red. Set `--accent blood-red` on a native capture to match it, or `?accent=default-blue` in the browser to match the native blue preset. The other IDs are `emerald`, `rose`, `amber`, `violet` and `cyan`. A color explicitly selected by a visitor survives a theme switch.
 
-`--list-scenes` prints 207 names in reference order. There are 26 shell scenes across eleven categories, 80 tiles, 20 interactive states and 81 focused stages (extending the original 182-scene RuneHeroUI baseline with `togglebuttongroup`, `disclosuregroup`, `switchgroup`, `emptystate`, `calendaryearpicker` and the six charts). `rune-kit-interop` is the compatibility name for the Blood ui.kit page. Focused stages include `theme-preview`.
+`--list-scenes` prints 211 names in reference order. There are 26 shell scenes across eleven categories, 82 tiles, 20 interactive states and 83 focused stages (extending the original 182-scene RuneHeroUI baseline with `togglebuttongroup`, `disclosuregroup`, `switchgroup`, `emptystate`, `calendaryearpicker` and the six charts). `rune-kit-interop` is the compatibility name for the Blood ui.kit page. Focused stages include `theme-preview`.
 
 ```sh
 blood build gallery.main -o gallery-app

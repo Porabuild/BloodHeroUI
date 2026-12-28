@@ -2,7 +2,7 @@
 namespace gallery
 
 @derive(Copy, Eq)
-priv enum ChartSlot { Line, Area, Bars, Pie, Donut, Spark }
+priv enum ChartSlot { Line, Area, Bars, Pie, Donut, Spark, Radar, Radial }
 
 @derive(Copy)
 priv enum ChartMsg {
@@ -29,14 +29,21 @@ priv struct ChartSamples {
     margin: hero.ChartData
     sales: hero.ChartData
     daily: hero.ChartData
+    scores: hero.ChartData
+    goals: hero.ChartData
+    storage_used: hero.ChartData
+    forecast: hero.ChartData
+    price: hero.ChartData
     line: hero.ChartState = hero.ChartState.new()
     area: hero.ChartState = hero.ChartState.new()
     bars: hero.ChartState = hero.ChartState.new()
     pie: hero.ChartState = hero.ChartState.new()
     donut: hero.ChartState = hero.ChartState.new()
+    radar: hero.ChartState = hero.ChartState.new()
+    radial: hero.ChartState = hero.ChartState.new()
     points: bool = false
     stacked: [bool; 2] = [true; 2]
-    alternate: [bool; 6] = [false; 6]
+    alternate: [bool; 8] = [false; 8]
 }
 
 priv fn chart_months() -> Vec<str> { ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"] }
@@ -137,6 +144,29 @@ priv fn daily_labels() -> Vec<str> {
     [if i < 31 { "${names[0]} ${i + 1}" } else if i < 59 { "${names[1]} ${i - 30}" } else { "${names[2]} ${i - 58}" } for i in 0..90]
 }
 
+priv fn chart_measures() -> Vec<str> { ["Speed", "Battery", "Camera", "Display", "Audio", "Weight"] }
+
+priv fn chart_goals() -> Vec<str> { ["Move", "Exercise", "Stand"] }
+
+priv fn score_series(alternate: bool) -> Vec<hero.ChartSeries> {
+    if alternate {
+        [sample("Model A", [7.4, 8.8, 7.9, 8.6, 6.8, 7.2]), sample("Model B", [8.9, 6.6, 9.1, 7.4, 8.2, 8.0])]
+    } else {
+        [sample("Model A", [8.6, 6.9, 9.2, 8.1, 7.4, 6.2]), sample("Model B", [6.8, 8.7, 7.1, 7.0, 8.3, 9.0])]
+    }
+}
+
+priv fn goal_series(alternate: bool) -> Vec<hero.ChartSeries> {
+    [sample("Done", if alternate { [0.54, 0.93, 0.71] } else { [0.82, 0.64, 0.91] })]
+}
+
+// The forecast starts at the last known month, so the two lines meet.
+priv fn forecast_series() -> Vec<hero.ChartSeries> {
+    let gap = std.f64.NAN
+    [sample("Revenue", [42000.0, 45000.0, 43000.0, 51000.0, 56000.0, 54000.0, 62000.0, 67000.0])
+        hero.ChartSeries { label: "Forecast", values: [gap, gap, gap, gap, gap, gap, gap, 67000.0, 71000.0, 74000.0, 79000.0, 85000.0], dashed: true }]
+}
+
 priv fn chart_samples() -> ChartSamples {
     ChartSamples {
         visits: hero.ChartData.new(chart_months(), visit_series(false), .Compact)
@@ -156,11 +186,16 @@ priv fn chart_samples() -> ChartSamples {
         sales: hero.ChartData.new(["Jan", "Feb", "Mar", "Apr", "May", "Jun"], sales_series(), .Currency)
             .with_notes(["", "", "New pricing from March 1", "", "Partner launch"])
         daily: hero.ChartData.new(daily_labels(), daily_series(), .Decimal)
+        scores: hero.ChartData.new(chart_measures(), score_series(false), .Fixed { places: 1 }).with_range(.Some(0.0), .Some(10.0))
+        goals: hero.ChartData.new(chart_goals(), goal_series(false), .Percent)
+        storage_used: hero.ChartData.new(["Used"], [sample("Storage", [384.0])], .Decimal).with_unit("", " GB").with_range(.Some(0.0), .Some(512.0))
+        forecast: hero.ChartData.new(chart_months(), forecast_series(), .Currency)
+        price: hero.ChartData.new(chart_months(), [sample("Plan price", [12.0, 12.0, 12.0, 15.0, 15.0, 15.0, 15.0, 18.0, 18.0, 16.0, 16.0, 16.0])], .Currency)
     }
 }
 
 priv fn ChartSlot.index(s: ChartSlot) -> u64 {
-    match s { .Line => 0, .Area => 1, .Bars => 2, .Pie => 3, .Donut => 4, .Spark => 5 }
+    match s { .Line => 0, .Area => 1, .Bars => 2, .Pie => 3, .Donut => 4, .Spark => 5, .Radar => 6, .Radial => 7 }
 }
 
 priv fn refresh_chart(mut s: ChartSamples, slot: ChartSlot) {
@@ -172,6 +207,8 @@ priv fn refresh_chart(mut s: ChartSamples, slot: ChartSlot) {
         .Bars => s.orders.update(chart_quarters(), order_series(on))
         .Pie => s.share.update(chart_regions(), share_series(on))
         .Donut => s.storage.update(chart_media(), storage_series(on))
+        .Radar => s.scores.update(chart_measures(), score_series(on))
+        .Radial => s.goals.update(chart_goals(), goal_series(on))
         .Spark => {
             s.latency.update(chart_run(), spark_series("Latency", 0, on))
             s.errors.update(chart_run(), spark_series("Error rate", 1, on))
@@ -188,6 +225,8 @@ priv fn chart_message(mut s: ChartSamples, msg: ChartMsg) {
             .Bars => s.bars.apply(event)
             .Pie => s.pie.apply(event)
             .Donut => s.donut.apply(event)
+            .Radar => s.radar.apply(event)
+            .Radial => s.radial.apply(event)
             .Spark => ()
         }
         .Refresh { slot } => refresh_chart(mut s, slot)
@@ -235,7 +274,7 @@ priv fn demo_line_chart(s: Model, mut v: ui.View<Msg>) {
 
 priv fn demo_area_chart(s: Model, mut v: ui.View<Msg>) {
     v.col("area", center(16.0)) { mut v =>
-        let spec = hero.Chart { stacked: s.charts.stacked[0] && !is_tile(s), ..chart_spec(s) }
+        let spec = hero.Chart { stack: if s.charts.stacked[0] && !is_tile(s) { .Sum } else { .Off }, ..chart_spec(s) }
         hero.area_chart(mut v, "revenue", "Revenue by product", s.charts.revenue, s.charts.area, s.theme, spec) { event => .Chart(.Read { slot: .Area, event }) }
         chart_actions(s, mut v, .Area) { mut v =>
             hero.switch(mut v, "stacked", "Stacked", s.charts.stacked[0], s.theme, hero.Choice { disabled: s.disabled }, .Chart(.Stack { slot: .Area }))
@@ -245,8 +284,8 @@ priv fn demo_area_chart(s: Model, mut v: ui.View<Msg>) {
 
 priv fn demo_bar_chart(s: Model, mut v: ui.View<Msg>) {
     v.col("bars", center(16.0)) { mut v =>
-        let layout: hero.BarLayout = if s.charts.stacked[1] && !is_tile(s) { .Stacked } else { .Grouped }
-        hero.bar_chart(mut v, "orders", "Orders by channel", s.charts.orders, s.charts.bars, s.theme, layout, chart_spec(s)) { event => .Chart(.Read { slot: .Bars, event }) }
+        let spec = hero.Chart { stack: if s.charts.stacked[1] && !is_tile(s) { .Sum } else { .Off }, ..chart_spec(s) }
+        hero.bar_chart(mut v, "orders", "Orders by channel", s.charts.orders, s.charts.bars, s.theme, spec) { event => .Chart(.Read { slot: .Bars, event }) }
         chart_actions(s, mut v, .Bars) { mut v =>
             hero.switch(mut v, "stacked", "Stacked", s.charts.stacked[1], s.theme, hero.Choice { disabled: s.disabled }, .Chart(.Stack { slot: .Bars }))
         }
@@ -264,6 +303,22 @@ priv fn demo_donut_chart(s: Model, mut v: ui.View<Msg>) {
     v.col("donut", center(16.0)) { mut v =>
         hero.donut_chart(mut v, "storage", "Storage by type", s.charts.storage, s.charts.donut, s.theme, pie_spec(s)) { event => .Chart(.Read { slot: .Donut, event }) }
         chart_actions(s, mut v, .Donut) { mut _v => () }
+    }
+}
+
+priv fn demo_radar_chart(s: Model, mut v: ui.View<Msg>) {
+    v.col("radar", center(16.0)) { mut v =>
+        let spec = hero.Radar { size: if is_tile(s) { 230.0 } else { 290.0 }, width: 420.0, disabled: s.disabled, ground: .Some(chart_ground(s)) }
+        hero.radar_chart(mut v, "scores", "Review scores by phone", s.charts.scores, s.charts.radar, s.theme, spec) { event => .Chart(.Read { slot: .Radar, event }) }
+        chart_actions(s, mut v, .Radar) { mut _v => () }
+    }
+}
+
+priv fn demo_radial_chart(s: Model, mut v: ui.View<Msg>) {
+    v.col("radial", center(16.0)) { mut v =>
+        let spec = hero.Radial { size: if is_tile(s) { 200.0 } else { 230.0 }, width: 420.0, disabled: s.disabled, ground: .Some(chart_ground(s)) }
+        hero.radial_chart(mut v, "goals", "Daily goals", s.charts.goals, s.charts.radial, s.theme, spec) { event => .Chart(.Read { slot: .Radial, event }) }
+        chart_actions(s, mut v, .Radial) { mut _v => () }
     }
 }
 

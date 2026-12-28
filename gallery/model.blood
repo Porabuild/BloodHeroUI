@@ -211,7 +211,7 @@ priv fn inbox(tile: bool) -> hero.Collection {
     } else {
         [detail("inbox", "hero.core", "Color math, dates, selection and validation"),
          detail("theme", "hero.theme", "OKLCH tokens, presets and Lucide icons"),
-         detail("components", "hero", "80 components across seven families"),
+         detail("components", "hero", "82 components across seven families"),
          detail("capture", "hero.capture", "Input replay and native GPU capture")]
     }
     let c = hero.Collection.new(move data, .Multiple)
@@ -252,7 +252,7 @@ priv fn group_questions(tile: bool) -> Vec<hero.Item> {
 priv fn notice(mut s: Model, color: hero.core.Color) {
     s.notice_count += 1
     let title = match color { .Success => "Changes saved", .Warning => "Contrast warning", .Danger => "Could not save", _ => "Workspace updated" }
-    let body = match color { .Success => "Synced 80 components to the workspace.", .Warning => "Review light mode secondary accent.", .Danger => "Your edits are still available.", _ => "The theme is ready to preview." }
+    let body = match color { .Success => "Synced 82 components to the workspace.", .Warning => "Review light mode secondary accent.", .Danger => "Your edits are still available.", _ => "The theme is ready to preview." }
     s.notices.push(hero.Toast { key: "toast-${s.notice_count}", title: move title, detail: move body, color })
     if s.notices.len() > 3 { let _ = s.notices.try_remove(0) }
 }

@@ -52,8 +52,8 @@ def build():
     render = json.loads((DOCS / "evidence/visual-parity.json").read_text())
     rows = {(row["scene"], row["theme"]): row for row in render["rows"]}
     expected = {(name, theme) for name in SCENES for theme in ["light", "dark"]}
-    if render["failures"] or set(rows) != expected or len(render["rows"]) != 414:
-        raise ValueError("Expected 414 native renders (207 scenes × 2 appearances)")
+    if render["failures"] or set(rows) != expected or len(render["rows"]) != 422:
+        raise ValueError("Expected 422 native renders (211 scenes × 2 appearances)")
     if not all(
         row["semantics"] and row["nodes"] > 2 and row["foreground"] > 0
         for row in rows.values()
@@ -87,7 +87,7 @@ def build():
     lines = [
         "# Component and scene coverage",
         "",
-        "Every row below links to a live stage. Each tile, focused view and named state was rendered in light and dark mode. RuneHeroUI contains 69 components (182 scenes, 364 paired images). The 5 additional HeroUI 3.2.9 controls (`ToggleButtonGroup`, `DisclosureGroup`, `SwitchGroup`, `EmptyState`, and `CalendarYearPicker`) are verified directly against HeroUI 3.2.9 CSS. The 6 charts are native to BloodHeroUI, since HeroUI 3.2.9 has no open-source charts. Together they bring BloodHeroUI to 80 components (207 scenes, 414 native renders). These extensions show `—` instead of a synthetic comparison. A plus sign marks HeroIcon, HoverCard and CommandPalette.",
+        "Every row below links to a live stage. Each tile, focused view and named state was rendered in light and dark mode. RuneHeroUI contains 69 components (182 scenes, 364 paired images). The 5 additional HeroUI 3.2.9 controls (`ToggleButtonGroup`, `DisclosureGroup`, `SwitchGroup`, `EmptyState`, and `CalendarYearPicker`) are verified directly against HeroUI 3.2.9 CSS. The 8 charts are native to BloodHeroUI, since HeroUI 3.2.9 has no open-source charts. Together they bring BloodHeroUI to 82 components (211 scenes, 422 native renders). These extensions show `—` instead of a synthetic comparison. A plus sign marks HeroIcon, HoverCard and CommandPalette.",
         "",
         "## Native comparison",
         "",
@@ -121,7 +121,7 @@ def build():
         )
     lines += [
         "",
-        "[All 414 render records (364 paired with RuneHeroUI, 50 BloodHeroUI-only)](evidence/visual-parity.json) · [Verification notes](verification.md) · [Frame timings](performance.md)",
+        "[All 422 render records (364 paired with RuneHeroUI, 58 BloodHeroUI-only)](evidence/visual-parity.json) · [Verification notes](verification.md) · [Frame timings](performance.md)",
         "",
     ]
     for group, heading in GROUPS.items():
@@ -178,4 +178,4 @@ if __name__ == "__main__":
             )
     else:
         RESULT.write_text(build(), encoding="utf-8")
-    print("80 controls, 207 stages, 414 native renders (364 paired with RuneHeroUI, 50 BloodHeroUI-only), no missing semantic trees")
+    print("82 controls, 211 stages, 422 native renders (364 paired with RuneHeroUI, 58 BloodHeroUI-only), no missing semantic trees")

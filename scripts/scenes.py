@@ -72,7 +72,7 @@ SCENES = (
 
 
 def generate():
-    assert len(set(SCENES)) == len(SCENES) == 207
+    assert len(set(SCENES)) == len(SCENES) == 211
     assert {e["state"] for e in CATALOG if "state" in e} == set(STATES)
     result = [
         "// Generated from docs/catalog.json by scripts/scenes.py.",

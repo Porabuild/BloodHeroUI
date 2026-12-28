@@ -17,7 +17,7 @@ const module = new WebAssembly.Module(bytes);
 assert.deepEqual(WebAssembly.Module.imports(module), []);
 const scenes = [...(await readFile(new URL("../gallery/scenes.blood",import.meta.url),"utf8"))
   .split("= [")[1].split("]")[0].matchAll(/"([^"]+)"/g)].map(x => x[1]);
-assert.equal(new Set(scenes).size,207);
+assert.equal(new Set(scenes).size,211);
 let now = 0;
 const win = await openWindow(bytes, 726,420,false);
 function viewport(scene) {

@@ -349,16 +349,18 @@ hero.text(mut v, "page", s.items[s.index].label, t, hero.Text {})"""
             "data: hero.ChartData",
             init=chart_data("9 10 11 12 13 14", ("Requests", "18.0 24.0 21.0 32.0 30.0 41.0")),
         )
-    if name in ("line_chart", "area_chart", "bar_chart", "pie_chart", "donut_chart"):
+    if name in ("line_chart", "area_chart", "bar_chart", "pie_chart", "donut_chart", "radar_chart", "radial_chart"):
         # The model keeps the data and what the reader inspects. One event drives both.
         spec = {
             "line_chart": "hero.Chart {}",
-            "area_chart": "hero.Chart { stacked: true }",
-            "bar_chart": ".Grouped, hero.Chart {}",
+            "area_chart": "hero.Chart { stack: .Sum }",
+            "bar_chart": "hero.Chart {}",
+            "radar_chart": "hero.Radar {}",
+            "radial_chart": "hero.Radial {}",
         }.get(name, "hero.Pie {}")
         data = (
             chart_data("Desktop Mobile Tablet", ("Sessions", "58.0 34.0 8.0"))
-            if "Pie" in spec
+            if name in ("pie_chart", "donut_chart", "radial_chart")
             else chart_data(
                 "Mon Tue Wed Thu Fri",
                 ("Direct", "42.0 51.0 47.0 63.0 70.0"),
