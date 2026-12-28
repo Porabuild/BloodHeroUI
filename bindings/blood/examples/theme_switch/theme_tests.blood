@@ -1,13 +1,13 @@
 namespace theme_switch
 
-test "the website theme preview restores its launch preset and still offers blue" {
+test "the website theme preview restores its launch preset and offers Poracode" {
     let model = create(poraui.capture.Options { scene: "default", accent: .BloodRed })
     let h = poraui.scene.Harness.open<Model, Msg>(move model, 640.0, 600.0, false)
     h.redraw()
     assert h.model.theme.preset == .BloodRed
     assert h.click("page/card/palette/#0/#1/skin")
     assert h.settle(240)
-    assert h.model.theme.preset == .Default
+    assert h.model.theme.preset == .Poracode
     assert h.click("page/card/footer/restore/action")
     assert h.settle(240)
     assert h.model.theme.preset == .BloodRed

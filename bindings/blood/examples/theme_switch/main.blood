@@ -11,8 +11,8 @@ priv struct Model {
     notify: bool = true
 }
 
-priv const SKINS: [poraui.theme.Preset; 7] = [.BloodRed, .Default, .Emerald, .Rose, .Amber, .Violet, .Cyan]
-priv const LABELS: [str; 7] = ["Blood Red", "Blue", "Emerald", "Rose", "Amber", "Violet", "Cyan"]
+priv const SKINS: [poraui.theme.Preset; 8] = [.Default, .Poracode, .Emerald, .Rose, .Amber, .Violet, .Cyan, .BloodRed]
+priv const LABELS: [str; 8] = ["Pora Crimson", "Poracode", "Emerald", "Rose", "Amber", "Violet", "Cyan", "Blood Red"]
 
 priv fn create(o: poraui.capture.Options) -> Model {
     let appearance: poraui.theme.Appearance = if o.dark || o.scene == "dark" || o.scene == "amber-dark" { .Dark } else { .Light }

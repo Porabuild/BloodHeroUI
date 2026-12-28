@@ -99,12 +99,12 @@ pub fn Theme.role(t: Theme, role: poraui.core.Color) -> RoleColor {
     }
 }
 
-// Pora Crimson and Blood Red deepen on hover and press so white labels retain contrast.
-// Custom accents that resolve to black text move toward white instead.
+// Pora Crimson, Blood Red, and Poracode deepen on hover and press so white labels retain contrast.
+// Custom accents that resolve to dark text move toward white instead.
 priv fn interaction_target(t: Theme, role: poraui.core.Color, r: RoleColor) -> poraui.core.RgbaColor {
-    if role == .Accent && (t.preset == .Default || t.preset == .BloodRed) {
-        let black = poraui.core.RgbaColor {}
-        return if r.foreground == black { poraui.core.RgbaColor { r: 1.0, g: 1.0, b: 1.0 } } else { black }
+    if role == .Accent && (t.preset == .Default || t.preset == .BloodRed || t.preset == .Poracode) {
+        return if poraui.core.luminance(r.foreground) > 0.5 { poraui.core.RgbaColor {} }
+            else { poraui.core.RgbaColor { r: 1.0, g: 1.0, b: 1.0 } }
     }
     r.foreground
 }

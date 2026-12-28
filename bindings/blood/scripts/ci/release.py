@@ -37,8 +37,9 @@ def stage(folder):
             item.isfile() for item in bundle
         ):
             raise SystemExit("Unexpected web bundle contents")
+    repo_root = ROOT.parent.parent if (ROOT.parent.parent / "LICENSE").is_file() else ROOT
     for name in ["LICENSE", "NOTICE"]:
-        shutil.copyfile(ROOT / name, folder / name)
+        shutil.copyfile(repo_root / name, folder / name)
     hashes = []
     for f in sorted(folder.iterdir()):
         if f.is_symlink() or not f.is_file() or f.stat().st_size == 0:

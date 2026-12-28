@@ -5,23 +5,36 @@ namespace gallery
 
 priv fn is_ambient_scene(name: str) -> bool { name == "ambient:flowers" || name == "ambient:blood" }
 
-/// Paints a crisp 8-pointed PoraUI star-flower mark (used in the gallery header logo).
-priv fn paint_flower_mark(mut ctx: ui.canvas.Ctx, cx: f32, cy: f32, radius: f32, ink: ui.Color) {
+/// Shared 8-pointed PoraUI star-flower kite geometry (16 triangles).
+priv fn paint_flower_petals(
+    mut ctx: ui.canvas.Ctx,
+    cx: f32,
+    cy: f32,
+    radius: f32,
+    rot: f32,
+    inner_ink: ui.Color,
+    tip_ink: ui.Color,
+) {
     let r_in = radius * 0.14
     let r_mid = radius * 0.44
     let half_w: f32 = 0.235
     let step = std.f32.TAU / 8.0
     for i in 0..8u64 {
-        let a = i.to_f32() * step
+        let a = rot + i.to_f32() * step
         let a_l = a - half_w
         let a_r = a + half_w
         let p_in = ui.canvas.Pt.new(cx + std.f32.cos(a) * r_in, cy + std.f32.sin(a) * r_in)
         let p_out = ui.canvas.Pt.new(cx + std.f32.cos(a) * radius, cy + std.f32.sin(a) * radius)
         let p_l = ui.canvas.Pt.new(cx + std.f32.cos(a_l) * r_mid, cy + std.f32.sin(a_l) * r_mid)
         let p_r = ui.canvas.Pt.new(cx + std.f32.cos(a_r) * r_mid, cy + std.f32.sin(a_r) * r_mid)
-        ctx.tri_solid(p_in, p_l, p_out, ink, 0u32)
-        ctx.tri_solid(p_in, p_out, p_r, ink, 0u32)
+        ctx.tri(p_in, p_l, p_out, inner_ink, inner_ink, tip_ink, 0u32)
+        ctx.tri(p_in, p_out, p_r, inner_ink, tip_ink, inner_ink, 0u32)
     }
+}
+
+/// Paints a crisp 8-pointed PoraUI star-flower mark (used in the gallery header logo).
+priv fn paint_flower_mark(mut ctx: ui.canvas.Ctx, cx: f32, cy: f32, radius: f32, ink: ui.Color) {
+    paint_flower_petals(mut ctx, cx, cy, radius, 0.0, ink, ink)
 }
 
 priv fn ambient_ink(hex: u32, alpha: f32) -> ui.Color {
@@ -43,21 +56,7 @@ priv fn paint_flower(
     spin_rad_s: f32,
     animated: bool,
 ) {
-    let r_in = radius * 0.14
-    let r_mid = radius * 0.44
-    let half_w: f32 = 0.235
-    let step = std.f32.TAU / 8.0
-    for i in 0..8u64 {
-        let a = rot + i.to_f32() * step
-        let a_l = a - half_w
-        let a_r = a + half_w
-        let p_in = ui.canvas.Pt.new(cx + std.f32.cos(a) * r_in, cy + std.f32.sin(a) * r_in)
-        let p_out = ui.canvas.Pt.new(cx + std.f32.cos(a) * radius, cy + std.f32.sin(a) * radius)
-        let p_l = ui.canvas.Pt.new(cx + std.f32.cos(a_l) * r_mid, cy + std.f32.sin(a_l) * r_mid)
-        let p_r = ui.canvas.Pt.new(cx + std.f32.cos(a_r) * r_mid, cy + std.f32.sin(a_r) * r_mid)
-        ctx.tri(p_in, p_l, p_out, inner_ink, inner_ink, tip_ink, 0u32)
-        ctx.tri(p_in, p_out, p_r, inner_ink, tip_ink, inner_ink, 0u32)
-    }
+    paint_flower_petals(mut ctx, cx, cy, radius, rot, inner_ink, tip_ink)
     let drift: ui.canvas.Drift = if animated { .Spin { rad_per_s: spin_rad_s } } else { .Still }
     let center = ui.canvas.Pt.new(cx, cy)
     ctx.arc(center, radius * 1.18, 0.0, 1.55, ui.canvas.StrokeStyle {
@@ -90,7 +89,7 @@ priv fn paint_separator_triad(mut ctx: ui.canvas.Ctx, cx: f32, cy: f32, scale: f
 
 priv fn paint_stepped_bars(mut ctx: ui.canvas.Ctx, w: f32, h: f32, dark: bool, animated: bool) {
     let crimson_deep = ambient_ink(if dark { 0x9b112affu32 } else { 0xa80828ffu32 }, if dark { 0.42 } else { 0.20 })
-    let crimson_mid = ambient_ink(if dark { 0xd91e3effu32 } else { 0xd91e3effu32 }, if dark { 0.34 } else { 0.16 })
+    let crimson_mid = ambient_ink(0xd91e3effu32, if dark { 0.34 } else { 0.16 })
     let gold_warm = ambient_ink(if dark { 0xf2c572ffu32 } else { 0xf0be62ffu32 }, if dark { 0.28 } else { 0.26 })
     let band_h = std.f32.max(24.0, h / 14.0)
     let widths: [f32; 12] = [0.032, 0.068, 0.115, 0.036, 0.078, 0.105, 0.042, 0.072, 0.118, 0.038, 0.082, 0.108]

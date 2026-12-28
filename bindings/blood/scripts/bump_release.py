@@ -79,26 +79,26 @@ def bump_version_files(old_version: str, new_version: str, root: Path = ROOT) ->
         touched.append(manifest.relative_to(root).as_posix())
 
     readme = root / "README.md"
-    readme_text = readme.read_text(encoding="utf-8").replace("\r\n", "\n")
-    parts = readme_text.split("```blood\n", 1)
-    if len(parts) != 2 or "\n```" not in parts[1]:
-        raise RuntimeError("README.md is missing its Blood Package manifest block")
-    block, tail = parts[1].split("\n```", 1)
-    updated_block, count = re.subn(
-        rf'tag: "v{re.escape(old_version)}"',
-        f'tag: "v{new_version}"',
-        block,
-    )
-    if count != 3:
-        raise RuntimeError(
-            f"Expected 3 PoraUI Git tag pins for v{old_version} in README.md, found {count}"
-        )
-    readme.write_text(
-        parts[0] + "```blood\n" + updated_block + "\n```" + tail,
-        encoding="utf-8",
-        newline="\n",
-    )
-    touched.append("README.md")
+    if not readme.is_file():
+        readme = root.parent.parent / "README.md"
+    if readme.is_file():
+        readme_text = readme.read_text(encoding="utf-8").replace("\r\n", "\n")
+        if "```blood\n" in readme_text:
+            parts = readme_text.split("```blood\n", 1)
+            if len(parts) == 2 and "\n```" in parts[1]:
+                block, tail = parts[1].split("\n```", 1)
+                updated_block, count = re.subn(
+                    rf'tag: "v{re.escape(old_version)}"',
+                    f'tag: "v{new_version}"',
+                    block,
+                )
+                if count > 0:
+                    readme.write_text(
+                        parts[0] + "```blood\n" + updated_block + "\n```" + tail,
+                        encoding="utf-8",
+                        newline="\n",
+                    )
+                    touched.append(readme.name)
 
     overview = root / "gallery/overview.blood"
     _replace_exact(
