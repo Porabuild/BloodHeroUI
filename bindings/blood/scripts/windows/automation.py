@@ -105,9 +105,9 @@ def provider(code):
     code = (
         code[:start]
         + """// Keep data, validity and action state independent.
-#define HERO_INVALID 64u
-#define HERO_UIA_ItemStatusPropertyId 30026
-#define HERO_UIA_IsDataValidForFormPropertyId 30103
+#define PORAUI_INVALID 64u
+#define PORAUI_UIA_ItemStatusPropertyId 30026
+#define PORAUI_UIA_IsDataValidForFormPropertyId 30103
 HRESULT poraui_set_value(void *ctx, HWND hwnd, LPCWSTR value);
 static bool value_is_read_only(uint8_t flags) {
     return (flags & (UI_A11Y_FLAG_READ_ONLY | UI_A11Y_FLAG_DISABLED)) != 0u;
@@ -119,12 +119,12 @@ static bool value_is_read_only(uint8_t flags) {
     code = replace(
         code,
         "                case UI_UIA_HelpTextPropertyId:",
-        """                case HERO_UIA_IsDataValidForFormPropertyId:
+        """                case PORAUI_UIA_IsDataValidForFormPropertyId:
                     pRetVal->vt = VT_BOOL;
-                    pRetVal->boolVal = (n->flags & HERO_INVALID) ? VARIANT_FALSE : VARIANT_TRUE;
+                    pRetVal->boolVal = (n->flags & PORAUI_INVALID) ? VARIANT_FALSE : VARIANT_TRUE;
                     break;
-                case HERO_UIA_ItemStatusPropertyId:
-                    if (n->flags & HERO_INVALID) {
+                case PORAUI_UIA_ItemStatusPropertyId:
+                    if (n->flags & PORAUI_INVALID) {
                         pRetVal->vt = VT_BSTR;
                         pRetVal->bstrVal = SysAllocString(L"Invalid");
                     } else if (n->role == UI_A11Y_ROLE_BUTTON && !enabled &&
