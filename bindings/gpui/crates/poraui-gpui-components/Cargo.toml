@@ -92,14 +92,6 @@ path = "tests/suite_styling.rs"
 name = "suite_tables_layout"
 path = "tests/suite_tables_layout.rs"
 
-[[test]]
-name = "blood_core_parity"
-path = "tests/blood_core_parity.rs"
-
-[[test]]
-name = "blood_surface_render"
-path = "tests/blood_surface_render.rs"
-
 [lints]
 workspace = true
 
