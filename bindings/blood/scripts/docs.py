@@ -258,13 +258,32 @@ def website(api):
     }
 
 
-def outputs(api, site):
-    manifest = (
-        (ROOT / "README.md").read_text().split("```blood\n", 1)[1].split("\n```", 1)[0]
+def default_app_manifest(version: str = VERSION) -> str:
+    return (
+        'Package {\n'
+        '    name: "sample_button"\n'
+        '    entry: "sample_button.main"\n'
+        '    deps: [\n'
+        '        Dep { name: "ui", source: .Blood, allow_ffi: true, allow_callbacks: ["blood_ui_live_relayout_cb"] }\n'
+        '        Dep { name: "ui.app", source: .Blood, allow_ffi: true }\n'
+        f'        Dep {{ name: "poraui.core", source: .Git {{ url: "https://github.com/Porabuild/PoraUI.git", tag: "v{version}", path: "bindings/blood/packages/core" }} }}\n'
+        f'        Dep {{ name: "poraui.theme", source: .Git {{ url: "https://github.com/Porabuild/PoraUI.git", tag: "v{version}", path: "bindings/blood/packages/theme" }} }}\n'
+        f'        Dep {{ name: "poraui", source: .Git {{ url: "https://github.com/Porabuild/PoraUI.git", tag: "v{version}", path: "bindings/blood/packages/components" }} }}\n'
+        '    ]\n'
+        '}'
     )
+
+
+def outputs(api, site):
+    readme = ROOT / "README.md"
+    readme_text = readme.read_text(encoding="utf-8") if readme.is_file() else ""
+    if "```blood\n" in readme_text:
+        manifest = readme_text.split("```blood\n", 1)[1].split("\n```", 1)[0]
+    else:
+        manifest = default_app_manifest(VERSION)
     if manifest.count(f'tag: "v{VERSION}"') != 3:
         raise ValueError(
-            "The README must pin the three direct PoraUI dependencies"
+            "The app manifest must pin the three direct PoraUI dependencies"
         )
     setup = INTRO + "```blood\n" + manifest + "\n```\n\n"
     short = (

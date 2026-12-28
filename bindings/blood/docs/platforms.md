@@ -1,39 +1,76 @@
 # Platform setup
 
-Use the [Blood 0.0.25 release](https://github.com/anomalyco/blood/releases/tag/v0.0.25) for the host. Keep the executable, `std-store` and `share` directories together. The workspace pins the compiler and `package.lock` pins the package graph. Later toolchains require a compatibility run, especially for the native compilation adapters and the browser ABI.
+Install the [Blood 0.0.25 release](https://github.com/anomalyco/blood/releases/tag/v0.0.25) for your host, keeping the executable, `std-store` and `share` directories together, and use a regular checkout without symlinks. Set `BLOOD_DB` to a directory outside the checkout for the shell session.
 
-## Shared steps
-
-Use a regular checkout without symlinks. Set `BLOOD_DB` to a persistent directory outside the checkout for the shell session. Limit compilation to available memory. For a POSIX shell, one example is
-
-```sh
-export BLOOD_DB="$(mktemp -d)/store"
-export BLOOD_JOBS=3 BLOOD_THREADS=3
-blood --version
-blood pkg fetch
-blood load .
-blood check
-blood lint
-blood test --guard
-```
-
-The stock command is `blood build gallery.main -o gallery-app`. Use an `.exe` suffix on Windows. The same binary opens a window without output flags and captures a native GPU surface when given `--snap`.
-
-The Python verification tools use Python 3.13 and the versions in [requirements.txt](../scripts/ci/requirements.txt). Install those dependencies in a virtual environment outside the checkout. FFmpeg and ffprobe are needed for MP4s. The web build uses `wasm-ld` and Node.js 26.
+Jump to: [macOS](#macos-on-apple-silicon) · [Windows](#windows-x86-64) · [Linux](#linux-x86-64-and-arm64) · [WebAssembly](#webassembly) · [Maintainer & CI prerequisites](#maintainer-and-ci-prerequisites)
 
 ## macOS on Apple Silicon
 
-Use a recent Xcode Command Line Tools installation with Apple Clang and the macOS SDK. The native application uses AppKit, Metal and CoreText. A functional Metal device is required for offscreen surfaces. The hostless unit tests use an outline measurer. For a downloaded CLI binary, check its SHA-256 against the release before making it executable. Release binaries are unsigned developer tools.
+### Quick start (macOS)
+
+Building and running PoraUI apps on macOS uses stock `blood run` / `blood build` with Apple Clang, AppKit, Metal and CoreText — no extra graphics downloads or release wrapper needed.
+
+**1. Install Xcode Command Line Tools:**
 
 ```sh
-python3 scripts/build_release.py gallery.main -o gallery-app
-./gallery-app --scene overview --theme dark --snap overview.png
-./gallery-app --scene focused:button --theme light --scale 2 --snap button.png
+xcode-select --install
+```
+
+**2. Build and run the gallery from this checkout:**
+
+```sh
+export BLOOD_DB="$(mktemp -d)/store"
+blood pkg fetch
+blood load .
+blood build gallery.main -o ../gallery-app && ../gallery-app --accent blood-red
+```
+
+For a new standalone app directory (using the manifest in `README.md`), run `blood pkg lock`, `blood load .`, and `blood run`.
+
+A functional Metal device is required for offscreen `--snap` captures; hostless unit tests use an outline measurer. For a downloaded prebuilt CLI binary, check its SHA-256 against the release before making it executable (release binaries are unsigned developer tools).
+
+### Maintainer release builds (macOS)
+
+`scripts/build_release.py` wraps `blood build --release` on macOS:
+
+```sh
+python3 scripts/build_release.py gallery.main -o ../gallery-app
+../gallery-app --scene overview --theme dark --snap ../overview.png
+../gallery-app --scene focused:button --theme light --scale 2 --snap ../button.png
 ```
 
 ## Windows x86-64
 
-Use a Visual Studio x64 Native Tools prompt with MSVC, a Windows SDK, Clang 16 or newer and lld-link. The optimized release additionally uses the SDK’s `dxc.exe` to compile shader model 6 programs offline. The SDK and compilers are build dependencies. Rendering uses D3D12 and DirectWrite. Blood falls back to WARP when no hardware adapter is available.
+### Quick start (Windows)
+
+Building and running PoraUI apps on Windows uses stock `blood run` / `blood build` with D3D12 and DirectWrite — **no Python, `dxc.exe`, or release builder is required**. Blood falls back to WARP when no hardware GPU adapter is available.
+
+**1. Install Visual Studio Build Tools (C++ & Windows SDK) and LLVM (Clang 16+ and `lld-link`):**
+
+```powershell
+winget install -e --id Microsoft.VisualStudio.2022.BuildTools --override "--quiet --wait --add Microsoft.VisualStudio.Workload.VCTools --includeRecommended"
+winget install -e --id LLVM.LLVM
+```
+
+**2. Open an x64 Native Tools Command Prompt, start PowerShell (`pwsh` or `powershell`), and build and run the gallery from this checkout:**
+
+```powershell
+if (Test-Path "C:\Program Files\LLVM\bin") { $env:PATH = "C:\Program Files\LLVM\bin;$env:PATH" }
+$env:BLOOD_DB = Join-Path $env:TEMP "poraui-blood-store"
+$env:BLOOD_CC = (Get-Command clang.exe).Source
+blood pkg fetch
+blood load .
+blood build gallery.main -o ..\gallery-app.exe
+..\gallery-app.exe --accent blood-red
+```
+
+For a new standalone app directory (using the manifest in `README.md`), run `blood pkg lock`, `blood load .`, and `blood run`.
+
+### Maintainer release builds, benchmarks, and CI (Windows)
+
+Only needed when building the optimized D3D12/UIA release gallery (`scripts/build_release.py`), running Windows smoke tests, or updating hardware benchmarks.
+
+The optimized release additionally uses the Windows SDK’s `dxc.exe` to compile shader model 6 programs offline and adds a focused UI Automation `ValuePattern` edit path (stock Blood 0.0.25 reports text fields as read-only to UI Automation). Run from a Visual Studio x64 Native Tools environment (`scripts\ci\msvc.cmd` initializes it in `cmd`):
 
 ```powershell
 $env:BLOOD_DB = Join-Path $env:TEMP "poraui-blood-store"
@@ -63,15 +100,108 @@ python scripts/verify_measurements.py
 
 This retains the published Mac and Linux data and verifies all three hosts against the counters. The Windows VM report and its original counters are checked separately.
 
-The Windows release builder adds a focused UI Automation `ValuePattern` edit path. Stock Blood 0.0.25 reports text fields as read-only to UI Automation. Use `scripts\windows\accessibility_smoke.ps1 -Binary ..\gallery-app.exe` in a Windows PowerShell desktop session that permits local scripts. The test queries only its own windows. It checks bounds, focus, checked and mixed state, disabled and pending actions, whole-field editing, overflow rejection, invalid state, modal isolation and retirement of stale providers.
+Use `scripts\windows\accessibility_smoke.ps1 -Binary ..\gallery-app.exe` in a Windows PowerShell desktop session that permits local scripts. The test queries only its own windows. It checks bounds, focus, checked and mixed state, disabled and pending actions, whole-field editing, overflow rejection, invalid state, modal isolation and retirement of stale providers.
 
 ## Linux x86-64 and ARM64
 
-Use Ubuntu 24.04 or a compatible environment with Clang 19+, lld, XCB, xkbcommon, Wayland headers, FreeType, HarfBuzz, Fontconfig and a working Vulkan ICD. Install [wgpu-native 29.0.1.1](https://github.com/gfx-rs/wgpu-native/releases/tag/v29.0.1.1) for the target architecture. The build looks for `/usr/local/include/webgpu/webgpu.h`, `/usr/local/include/webgpu/wgpu.h` and `/usr/local/lib/libwgpu_native.so`. A downloaded Linux binary also needs the shared library, Vulkan, desktop and font runtime libraries. The [CI setup](../scripts/ci/setup.py) lists the exact archive hashes. Use `vulkaninfo --summary` to confirm which adapter is active.
+### Quick start (Linux)
 
-Blood 0.0.25 emits asm-free `.blood.deplibs` records directly from `pkg/ui`, so stock `clang-19` builds cleanly without a compiler wrapper. The release builder reads `.blood.deplibs` from compiled objects when linking with `lld`.
+Building and running PoraUI apps on Linux uses stock `blood run` / `blood build` — **no Rust, Cargo, Wayland scanner, or release builder is required**. Blood 0.0.25 emits asm-free `.blood.deplibs` records directly from `pkg/ui`, so stock Clang builds cleanly without a compiler wrapper.
 
-Use the release builder for the Linux gallery. Install Cargo with Rust 1.89+, `libwayland-bin` for `wayland-scanner` and `wayland-protocols`. The builder generates text-input-v3 bindings and links the locked AccessKit adapter. It also handles X11 windows destroyed during resize. The stock `blood build` path remains useful for rendering comparisons. It lacks these host fixes and cannot expose the tree to AT-SPI in Blood 0.0.25. The Blood component packages have no Rust dependency. Downloaded release binaries need no Rust tools.
+**1. Install system compiler, GUI/font headers, and Vulkan drivers:**
+
+Ubuntu 24.04 / Debian 13+ (on Debian 12, add `apt.llvm.org` for `clang-19`/`lld-19`):
+
+```sh
+sudo apt-get update && sudo apt-get install -y --no-install-recommends \
+  clang-19 lld-19 \
+  libwayland-dev libxcb1-dev libxcb-randr0-dev libxkbcommon-dev \
+  libharfbuzz-dev libfreetype-dev libfontconfig1-dev fonts-dejavu-core \
+  mesa-vulkan-drivers libvulkan1 vulkan-tools
+```
+
+Fedora:
+
+```sh
+sudo dnf install -y \
+  clang lld \
+  wayland-devel libxcb-devel libxkbcommon-devel \
+  harfbuzz-devel freetype-devel fontconfig-devel dejavu-sans-fonts \
+  mesa-vulkan-drivers vulkan-loader vulkan-tools
+```
+
+Arch Linux (also install your GPU's Vulkan driver, e.g. `vulkan-radeon`, `vulkan-intel`, `nvidia-utils`, or `vulkan-swrast` for software rendering):
+
+```sh
+sudo pacman -S --needed \
+  clang lld \
+  wayland libxcb libxkbcommon \
+  harfbuzz freetype2 fontconfig ttf-dejavu \
+  vulkan-icd-loader vulkan-tools
+```
+
+**2. Install `wgpu-native 29.0.1.1` and verify your host (from a PoraUI checkout):**
+
+```sh
+python3 scripts/linux/setup.py
+```
+
+This downloads [wgpu-native 29.0.1.1](https://github.com/gfx-rs/wgpu-native/releases/tag/v29.0.1.1) for x86-64 or ARM64, verifies its SHA-256 against the pinned hashes in [scripts/ci/setup.py](../scripts/ci/setup.py), installs `/usr/local/include/webgpu/webgpu.h`, `/usr/local/include/webgpu/wgpu.h` and `/usr/local/lib/libwgpu_native.so`, configures `ldconfig` (including `/etc/ld.so.conf.d/poraui-local.conf` on Fedora/Arch), and checks Blood, Clang, `lld`, system headers and Vulkan. Pass `--check` to verify without modifying `/usr/local`, `--dry-run` to preview, or `--wgpu-only` on a runtime-only machine.
+
+<details>
+<summary>Installing wgpu-native 29.0.1.1 without a PoraUI checkout</summary>
+
+```sh
+arch="$(uname -m)"
+[ "$arch" = "arm64" ] && arch="aarch64"
+zip="wgpu-linux-${arch}-release.zip"
+expected="95a4d90c071005a98d03eab348beaa6b07e16eb00d1dcdb9f8348f75eb97ec5a"
+[ "$arch" = "aarch64" ] && expected="015fcdf1dbae82e614a783cc38017e5399ae0927a889fe9b69c9b664bc61b47a"
+tmp="$(mktemp -d)"
+curl -fsSL "https://github.com/gfx-rs/wgpu-native/releases/download/v29.0.1.1/${zip}" -o "$tmp/$zip"
+echo "${expected}  $tmp/$zip" | sha256sum -c -
+unzip -q "$tmp/$zip" -d "$tmp/wgpu"
+sudo install -Dm644 "$(find "$tmp/wgpu" -name webgpu.h -print -quit)" /usr/local/include/webgpu/webgpu.h
+sudo install -Dm644 "$(find "$tmp/wgpu" -name wgpu.h -print -quit)" /usr/local/include/webgpu/wgpu.h
+sudo install -Dm755 "$(find "$tmp/wgpu" -name libwgpu_native.so -print -quit)" /usr/local/lib/libwgpu_native.so
+# Fedora/Arch do not index /usr/local/lib by default:
+echo "/usr/local/lib" | sudo tee /etc/ld.so.conf.d/poraui-local.conf >/dev/null
+sudo ldconfig
+rm -rf "$tmp"
+```
+
+</details>
+
+**3. Build and run the gallery from this checkout:**
+
+```sh
+export BLOOD_DB="$(mktemp -d)/store"
+export BLOOD_CC=clang-19   # omit if your default clang is already 19+
+export PATH="/usr/lib/llvm-19/bin:$PATH"   # Ubuntu/Debian clang-19/lld-19 only
+blood pkg fetch
+blood load .
+blood build gallery.main -o ../gallery-app && ../gallery-app --accent blood-red
+```
+
+For a new standalone app directory (using the manifest in `README.md`), run `blood pkg lock`, `blood load .`, and `blood run`.
+
+A downloaded prebuilt Linux binary needs only `libwgpu_native.so` (`python3 scripts/linux/setup.py --wgpu-only` from a checkout, or the manual `wgpu-native` placement above), Vulkan, and the desktop/font runtime libraries — no compiler or Rust tools. Use `vulkaninfo --summary` to confirm which adapter is active. On a headless host, Mesa’s lavapipe Vulkan ICD provides a software renderer; its timings depend heavily on available vCPUs and `LP_NUM_THREADS`.
+
+### Maintainer release builds and CI (Linux)
+
+Only needed when building the patched Linux release gallery (`scripts/build_release.py`) or running the X11 and AT-SPI smoke suites. The Blood component packages themselves have no Rust dependency.
+
+The release builder reads `.blood.deplibs` from compiled objects when linking with `lld`, generates Wayland `text-input-v3` bindings, links the locked AccessKit AT-SPI adapter, and handles X11 windows destroyed during resize. Stock `blood build` remains useful for everyday apps and rendering comparisons, though it lacks those host patches and AT-SPI exposure in Blood 0.0.25.
+
+Install Rust 1.89+ with Cargo plus the extra Ubuntu 24.04 release/CI tools:
+
+```sh
+sudo apt-get update && sudo apt-get install -y --no-install-recommends \
+  libwayland-bin wayland-protocols \
+  xvfb xauth xdotool \
+  dbus-x11 at-spi2-core python3-dbus gsettings-desktop-schemas
+python3 scripts/linux/setup.py --check --release
+```
 
 Set `PORAUI_ACCESSKIT_TARGET` outside the checkout to choose the Cargo build directory. It defaults to `$XDG_CACHE_HOME/poraui-blood/accesskit` or `~/.cache/poraui-blood/accesskit`. For a nonstandard protocol installation set `WAYLAND_PROTOCOLS_DIR` to its share directory.
 
@@ -87,9 +217,7 @@ xvfb-run -a -s '-screen 0 1600x1000x24' python3 scripts/linux/window_smoke.py ..
 python3 scripts/linux/notices.py --check
 ```
 
-The X11 smoke uses `xdotool`, `xauth` and Xvfb. A desktop session can open the same application directly. On a headless host, Mesa’s lavapipe Vulkan ICD provides a software renderer. Its timings depend heavily on the available vCPUs and `LP_NUM_THREADS`.
-
-The accessibility smoke runs in a private D-Bus session and Xvfb display. Install `dbus-x11`, `at-spi2-core`, `python3-dbus` and `gsettings-desktop-schemas` for this test. It checks accessibility activation, action delivery, disabled and mixed controls, focus, editable Unicode text, modal isolation and detachment. At runtime the bridge needs the user's desktop session bus. Headless captures and sessions with `NO_AT_BRIDGE=1` do not register an accessibility tree.
+The X11 smoke uses `xdotool`, `xauth` and Xvfb; a desktop session can open the same application directly. The accessibility smoke runs in a private D-Bus session and Xvfb display, checking accessibility activation, action delivery, disabled and mixed controls, focus, editable Unicode text, modal isolation and detachment. At runtime the bridge needs the user's desktop session bus. Headless captures and sessions with `NO_AT_BRIDGE=1` do not register an accessibility tree.
 
 ## WebAssembly
 
@@ -125,6 +253,25 @@ cp -R scripts/browser "$test_dir/browser"
 ```
 
 The [WebKit check](../scripts/browser/check_webgpu.mjs) requires WebGPU and checks that Inter loaded. With the catalog argument above, it captures 728 frames (182 scenes × light and dark × 1× and 2×) and checks each for the expected dimensions and nonblank content. Separate pixel checks cover the overview, switching to Blue, resizing the color picker and the frosted dialog backdrop. CI runs it against the release archive.
+
+## Maintainer and CI prerequisites
+
+The workspace pins Blood 0.0.25 and `package.lock` pins the package graph; later toolchains require a compatibility run, especially for the native compilation adapters and the browser ABI. Limit compilation to available memory when running the full workspace checks:
+
+```sh
+export BLOOD_DB="$(mktemp -d)/store"
+export BLOOD_JOBS=3 BLOOD_THREADS=3
+blood --version
+blood pkg fetch
+blood load .
+blood check
+blood lint
+blood test --guard
+```
+
+The stock command is `blood build gallery.main -o ../gallery-app` (`.exe` on Windows). The same binary opens a window without output flags and captures a native GPU surface when given `--snap`.
+
+The Python verification tools use Python 3.13 and the versions in [requirements.txt](../scripts/ci/requirements.txt); install them in a virtual environment outside the checkout. FFmpeg and ffprobe are needed for MP4s. The web build uses `wasm-ld` and Node.js 26.
 
 ## Release verification
 

@@ -20,6 +20,8 @@ Pora.UI defaults to **Gallery White with Pora Crimson** (matching the 8-pointed 
 
 ## Quick checks
 
+For first-time Blood host prerequisites (Xcode Command Line Tools on macOS, Visual Studio Build Tools + LLVM on Windows, or distro packages + `wgpu-native 29.0.1.1` via `python3 bindings/blood/scripts/linux/setup.py` on Linux), see [`bindings/blood/docs/platforms.md`](bindings/blood/docs/platforms.md).
+
 ```sh
 # Reference guard (blocks disallowed upstream brand references outside LICENSE/NOTICE)
 python3 scripts/check_brand_guard.py
