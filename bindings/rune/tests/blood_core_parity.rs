@@ -5,7 +5,7 @@
 
 use poraui_blood_compat::{
     ButtonSize, CivilDate, button_metrics, date_add_days, date_add_months, date_ordinal,
-    default_tokens,
+    default_tokens, unpack_rgba,
 };
 use poraui_rune::core::{Size, Variant};
 use poraui_rune::headless::date_time::DateValue as RuneDateValue;
@@ -27,15 +27,6 @@ fn rune_color_to_rgba(c: poraui_rune::RgbaColor) -> [u8; 4] {
         linear_to_srgb_u8(c.g),
         linear_to_srgb_u8(c.b),
         (c.a.clamp(0.0, 1.0) * 255.0).round() as u8,
-    ]
-}
-
-fn unpack_rgba(packed: u32) -> [u8; 4] {
-    [
-        ((packed >> 24) & 0xff) as u8,
-        ((packed >> 16) & 0xff) as u8,
-        ((packed >> 8) & 0xff) as u8,
-        (packed & 0xff) as u8,
     ]
 }
 

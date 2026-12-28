@@ -17,4 +17,5 @@ blood-ffi = []
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 
-[lints]
+[lints.rust]
+unsafe_code = "deny"

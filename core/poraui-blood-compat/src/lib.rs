@@ -103,6 +103,19 @@ pub enum ButtonSize {
     Lg = 2,
 }
 
+impl ButtonSize {
+    /// Convert a numeric Blood size ID into a [`ButtonSize`].
+    #[must_use]
+    pub const fn from_id(id: u32) -> Option<Self> {
+        match id {
+            0 => Some(Self::Sm),
+            1 => Some(Self::Md),
+            2 => Some(Self::Lg),
+            _ => None,
+        }
+    }
+}
+
 /// Canonical Button variants matching `poraui.core.Variant`.
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 #[repr(u32)]
@@ -161,6 +174,31 @@ pub enum SelectDirection {
     Home = 2,
     /// Jump to the last enabled item.
     End = 3,
+}
+
+impl SelectDirection {
+    /// Convert a numeric Blood navigation direction ID into a [`SelectDirection`].
+    #[must_use]
+    pub const fn from_id(id: u32) -> Option<Self> {
+        match id {
+            0 => Some(Self::Next),
+            1 => Some(Self::Prev),
+            2 => Some(Self::Home),
+            3 => Some(Self::End),
+            _ => None,
+        }
+    }
+}
+
+/// Unpack a canonical `0xRRGGBBAA` color token into `[r, g, b, a]` bytes.
+#[must_use]
+pub const fn unpack_rgba(packed: u32) -> [u8; 4] {
+    [
+        ((packed >> 24) & 0xff) as u8,
+        ((packed >> 16) & 0xff) as u8,
+        ((packed >> 8) & 0xff) as u8,
+        (packed & 0xff) as u8,
+    ]
 }
 
 /// Checked civil calendar date matching `poraui.core.DateValue`.
@@ -691,6 +729,80 @@ mod tests {
             .expect("valid Blood canonical golden vectors")
     }
 
+    fn assert_common_vectors(
+        v: &Vectors,
+        metrics_fn: impl Fn(ButtonSize) -> ButtonMetrics,
+        select_fn: impl Fn(u32, u64, Option<u32>, SelectDirection, bool) -> Option<u32>,
+        add_days_fn: impl Fn(CivilDate, i32) -> Option<CivilDate>,
+        add_months_fn: impl Fn(CivilDate, i32) -> Option<CivilDate>,
+        ordinal_fn: impl Fn(CivilDate) -> i64,
+    ) {
+        for bs in &v.button_sizes {
+            let size = ButtonSize::from_id(bs.size).expect("valid size");
+            let m = metrics_fn(size);
+            assert_eq!(m.height_px, bs.height_px);
+            assert_eq!(m.pad_x_px, bs.pad_x_px);
+        }
+        for sc in &v.select_steps {
+            let (count, mask, current, dir, wrap) = sc.args;
+            let direction = SelectDirection::from_id(dir).expect("valid direction");
+            let got = select_fn(
+                count,
+                mask,
+                (current != u32::MAX).then_some(current),
+                direction,
+                wrap != 0,
+            )
+            .unwrap_or(u32::MAX);
+            assert_eq!(got, sc.result, "select_step({:?})", sc.args);
+        }
+        for d in &v.dates.add_days {
+            let (y, m, day, delta) = d.args;
+            let got = add_days_fn(
+                CivilDate {
+                    year: y,
+                    month: m,
+                    day,
+                },
+                delta,
+            )
+            .map_or(0, CivilDate::pack);
+            assert_eq!(got, d.packed, "date_add_days({:?})", d.args);
+        }
+        for d in &v.dates.add_months {
+            let (y, m, day, delta) = d.args;
+            let got = add_months_fn(
+                CivilDate {
+                    year: y,
+                    month: m,
+                    day,
+                },
+                delta,
+            )
+            .map_or(0, CivilDate::pack);
+            assert_eq!(got, d.packed, "date_add_months({:?})", d.args);
+        }
+        for o in &v.dates.ordinals {
+            let (y, m, day) = o.args;
+            assert_eq!(
+                ordinal_fn(CivilDate {
+                    year: y,
+                    month: m,
+                    day,
+                }),
+                o.ordinal
+            );
+        }
+        let invalid = CivilDate {
+            year: 2025,
+            month: 2,
+            day: 29,
+        };
+        assert_eq!(ordinal_fn(invalid), i64::MIN);
+        assert_eq!(add_days_fn(invalid, 0), None);
+        assert_eq!(add_months_fn(invalid, 1), None);
+    }
+
     #[test]
     fn pure_rust_compat_matches_blood_golden_vectors() {
         let v = load_vectors();
@@ -722,19 +834,6 @@ mod tests {
             dark_default.tokens[6],
             default_tokens::DARK_ACCENT_FOREGROUND
         );
-
-        // Button sizes
-        for bs in &v.button_sizes {
-            let size = match bs.size {
-                0 => ButtonSize::Sm,
-                1 => ButtonSize::Md,
-                2 => ButtonSize::Lg,
-                _ => panic!("unknown size"),
-            };
-            let m = button_metrics(size);
-            assert_eq!(m.height_px, bs.height_px);
-            assert_eq!(m.pad_x_px, bs.pad_x_px);
-        }
 
         // Button colors (canonical Blood theme fill & foreground pairs matching button.blood)
         for bc in &v.button_colors {
@@ -774,26 +873,14 @@ mod tests {
             }
         }
 
-        // Select navigation (including disabled-current and all-disabled edge cases)
-        for sc in &v.select_steps {
-            let (count, mask, current, dir, wrap) = sc.args;
-            let direction = match dir {
-                0 => SelectDirection::Next,
-                1 => SelectDirection::Prev,
-                2 => SelectDirection::Home,
-                3 => SelectDirection::End,
-                _ => panic!("unknown direction"),
-            };
-            let got = select_step(
-                count,
-                mask,
-                (current != u32::MAX).then_some(current),
-                direction,
-                wrap != 0,
-            )
-            .unwrap_or(u32::MAX);
-            assert_eq!(got, sc.result, "select_step({:?})", sc.args);
-        }
+        assert_common_vectors(
+            &v,
+            button_metrics,
+            select_step,
+            date_add_days,
+            date_add_months,
+            date_ordinal,
+        );
         assert_eq!(
             select_step(4, 0b1111, Some(3), SelectDirection::Next, false),
             None
@@ -802,55 +889,12 @@ mod tests {
             select_step(4, 0b1100, Some(2), SelectDirection::Next, false),
             Some(0)
         );
-
-        // DatePicker civil math + invalid input validation + no overflow on i64::MIN
-        for d in &v.dates.add_days {
-            let (y, m, day, delta) = d.args;
-            let got = date_add_days(
-                CivilDate {
-                    year: y,
-                    month: m,
-                    day,
-                },
-                delta,
-            )
-            .map_or(0, CivilDate::pack);
-            assert_eq!(got, d.packed, "date_add_days({:?})", d.args);
-        }
-        for d in &v.dates.add_months {
-            let (y, m, day, delta) = d.args;
-            let got = date_add_months(
-                CivilDate {
-                    year: y,
-                    month: m,
-                    day,
-                },
-                delta,
-            )
-            .map_or(0, CivilDate::pack);
-            assert_eq!(got, d.packed, "date_add_months({:?})", d.args);
-        }
-        for o in &v.dates.ordinals {
-            let (y, m, day) = o.args;
-            assert_eq!(
-                date_ordinal(CivilDate {
-                    year: y,
-                    month: m,
-                    day
-                }),
-                o.ordinal
-            );
-        }
-        let invalid = CivilDate {
-            year: 2025,
-            month: 2,
-            day: 29,
-        };
-        assert_eq!(date_ordinal(invalid), i64::MIN);
-        assert_eq!(date_add_days(invalid, 0), None);
-        assert_eq!(date_add_months(invalid, 1), None);
         assert_eq!(date_from_ordinal(i64::MIN), None);
         assert_eq!(date_from_ordinal(i64::MAX), None);
+        assert_eq!(
+            unpack_rgba(default_tokens::LIGHT_ACCENT),
+            [0xbe, 0x18, 0x35, 0xff]
+        );
     }
 
     #[cfg(feature = "blood-ffi")]
@@ -887,17 +931,6 @@ mod tests {
                 assert_eq!(guard.theme_token_rgba(t.dark, preset, tok), t.tokens[idx]);
             }
         }
-        for bs in &v.button_sizes {
-            let size = match bs.size {
-                0 => ButtonSize::Sm,
-                1 => ButtonSize::Md,
-                2 => ButtonSize::Lg,
-                _ => panic!("unknown size"),
-            };
-            let m = guard.button_metrics(size);
-            assert_eq!(m.height_px, bs.height_px);
-            assert_eq!(m.pad_x_px, bs.pad_x_px);
-        }
         for bc in &v.button_colors {
             let preset = Preset::from_id(bc.preset).expect("valid preset");
             let variant = ButtonVariant::from_id(bc.variant).expect("valid variant");
@@ -906,77 +939,14 @@ mod tests {
                 (bc.fill, bc.fg)
             );
         }
-        for sc in &v.select_steps {
-            let (count, mask, current, dir, wrap) = sc.args;
-            let direction = match dir {
-                0 => SelectDirection::Next,
-                1 => SelectDirection::Prev,
-                2 => SelectDirection::Home,
-                3 => SelectDirection::End,
-                _ => panic!("unknown dir"),
-            };
-            let got = guard
-                .select_step(
-                    count,
-                    mask,
-                    (current != u32::MAX).then_some(current),
-                    direction,
-                    wrap != 0,
-                )
-                .unwrap_or(u32::MAX);
-            assert_eq!(got, sc.result);
-        }
-        for d in &v.dates.add_days {
-            let (y, m, day, delta) = d.args;
-            assert_eq!(
-                guard
-                    .date_add_days(
-                        CivilDate {
-                            year: y,
-                            month: m,
-                            day
-                        },
-                        delta
-                    )
-                    .map_or(0, CivilDate::pack),
-                d.packed
-            );
-        }
-        for d in &v.dates.add_months {
-            let (y, m, day, delta) = d.args;
-            assert_eq!(
-                guard
-                    .date_add_months(
-                        CivilDate {
-                            year: y,
-                            month: m,
-                            day
-                        },
-                        delta
-                    )
-                    .map_or(0, CivilDate::pack),
-                d.packed
-            );
-        }
-        for o in &v.dates.ordinals {
-            let (y, m, day) = o.args;
-            assert_eq!(
-                guard.date_ordinal(CivilDate {
-                    year: y,
-                    month: m,
-                    day
-                }),
-                o.ordinal
-            );
-        }
-        let invalid = CivilDate {
-            year: 2025,
-            month: 2,
-            day: 29,
-        };
-        assert_eq!(guard.date_ordinal(invalid), i64::MIN);
-        assert_eq!(guard.date_add_days(invalid, 0), None);
-        assert_eq!(guard.date_add_months(invalid, 1), None);
+        assert_common_vectors(
+            &v,
+            |s| guard.button_metrics(s),
+            |c, m, cur, d, w| guard.select_step(c, m, cur, d, w),
+            |d, delta| guard.date_add_days(d, delta),
+            |d, delta| guard.date_add_months(d, delta),
+            |d| guard.date_ordinal(d),
+        );
         assert_eq!(guard.last_trap_code(), 0);
     }
 }

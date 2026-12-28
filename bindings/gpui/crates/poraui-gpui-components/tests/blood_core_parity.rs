@@ -3,8 +3,8 @@
 
 use gpui::{Hsla, Rgba};
 use poraui_blood_compat::{
-    date_add_days, date_from_ordinal, date_ordinal, default_tokens, select_step, CivilDate,
-    SelectDirection,
+    date_add_days, date_from_ordinal, date_ordinal, default_tokens, select_step, unpack_rgba,
+    CivilDate, SelectDirection,
 };
 use poraui_gpui_components::calendar::{add_days, civil_from_days, days_from_civil, Date};
 use poraui_gpui_components::list_nav::{self, Move};
@@ -17,15 +17,6 @@ fn hsla_to_rgba_bytes(color: Hsla) -> [u8; 4] {
         (rgba.g.clamp(0.0, 1.0) * 255.0).round() as u8,
         (rgba.b.clamp(0.0, 1.0) * 255.0).round() as u8,
         (rgba.a.clamp(0.0, 1.0) * 255.0).round() as u8,
-    ]
-}
-
-fn unpack_rgba(packed: u32) -> [u8; 4] {
-    [
-        ((packed >> 24) & 0xff) as u8,
-        ((packed >> 16) & 0xff) as u8,
-        ((packed >> 8) & 0xff) as u8,
-        (packed & 0xff) as u8,
     ]
 }
 
