@@ -1,4 +1,4 @@
-# PoraUI
+# Pora.UI (Blood)
 
 Use Blood 0.0.25 and qualified names in the poraui namespace.
 Blood has no import statement. Desktop main provides ui.WindowHost.
@@ -8,15 +8,15 @@ Blood has no import statement. Desktop main provides ui.WindowHost.
 Save the manifest as package.blood and a program below as main.blood.
 Set entry to the example namespace followed by .main. Run blood pkg lock,
 blood load ., blood check, blood lint and blood run. On Linux, see
-docs/platforms.md for wgpu-native and host library prerequisites.
+bindings/blood/docs/platforms.md for wgpu-native and host library prerequisites.
 
 Keep a stable key for each element. Read state in draw, emit messages to on,
 and update the model there. A local style ID expires at the next frame.
 
 For tests without OS capabilities, use poraui.scene.Harness. Opt in to
 poraui.capture for the native recorder and poraui.terminal for terminal panes.
-Copy the manifest for that tier from docs/agents/installation.md or
-https://porabuild.com/poraui/blood/agent-files/installation.md
+Copy the manifest for that tier from bindings/blood/docs/agents/installation.md or
+https://porabuild.com/poraui/agent-files/installation.md
 
 ```blood
 Package {
@@ -68,7 +68,7 @@ pub fn main() -> u8 {
 
 ## Tokens and input
 
-- Resolve poraui.theme.Theme.skin(.Dark, .BloodRed) outside draw for the website palette. Native poraui.theme.Theme.light() and poraui.theme.Theme.dark() default to blue. For runtime overrides edit poraui.theme.ThemeDocument and call resolve again.
+- Resolve poraui.theme.Theme.light() or poraui.theme.Theme.dark() outside draw for the default Gallery White + Pora Crimson palette, or Theme.skin(appearance, .Poracode) for Poracode Indigo. For runtime overrides edit poraui.theme.ThemeDocument and call resolve again.
 - poraui.core.Color means Default, Accent, Success, Warning or Danger. poraui.core.RgbaColor is straight linear sRGB. Use poraui.ink to cross the UI boundary.
 - Use poraui.pora_icon with a poraui.theme.IconName variant and a descriptive label. Use an empty label only for a decoration in a named control.
 - The collection keeps original row indices when filtering and sorting. Store poraui.Collection in the model, call search on edits and apply its poraui.ListEvent in on.

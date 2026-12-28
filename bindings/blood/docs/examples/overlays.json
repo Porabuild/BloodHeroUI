@@ -48,7 +48,7 @@
       "description": "Labeled autocomplete input with helper text.",
       "scene": "example:autocomplete:with-description",
       "fn": "ex_autocomplete_with_description",
-      "code": "poraui.autocomplete(mut v, \"ac\", \"Search languages…\", s.menu, t, poraui.Picker { width: 300.0 }) { move e => .Pick(move e) }\nhero.description(mut v, \"desc\", \"Filters with once-folded Unicode matching.\", t)"
+      "code": "poraui.autocomplete(mut v, \"ac\", \"Search languages…\", s.menu, t, poraui.Picker { width: 300.0 }) { move e => .Pick(move e) }\nporaui.description(mut v, \"desc\", \"Filters with once-folded Unicode matching.\", t)"
     },
     {
       "id": "full-width",
@@ -64,7 +64,7 @@
       "description": "Invalid state with field error alongside disabled autocomplete.",
       "scene": "example:autocomplete:states",
       "fn": "ex_autocomplete_states",
-      "code": "poraui.autocomplete(mut v, \"invalid\", \"Select\", s.menu, t, poraui.Picker { invalid: true }) { move e => .Pick(move e) }\nhero.autocomplete(mut v, \"disabled\", \"Select\", s.menu, t, poraui.Picker { disabled: true }) { move e => .Pick(move e) }"
+      "code": "poraui.autocomplete(mut v, \"invalid\", \"Select\", s.menu, t, poraui.Picker { invalid: true }) { move e => .Pick(move e) }\nporaui.autocomplete(mut v, \"disabled\", \"Select\", s.menu, t, poraui.Picker { disabled: true }) { move e => .Pick(move e) }"
     }
   ],
   "combobox": [
@@ -82,7 +82,7 @@
       "description": "ComboBox paired with label and keyboard usage hint.",
       "scene": "example:combobox:with-description",
       "fn": "ex_combobox_with_description",
-      "code": "poraui.combo_box(mut v, \"cb\", \"Type to filter\", s.menu, t, poraui.Picker { width: 300.0 }) { move e => .Pick(move e) }\nhero.description(mut v, \"desc\", \"Type to filter or click the chevron to toggle.\", t)"
+      "code": "poraui.combo_box(mut v, \"cb\", \"Type to filter\", s.menu, t, poraui.Picker { width: 300.0 }) { move e => .Pick(move e) }\nporaui.description(mut v, \"desc\", \"Type to filter or click the chevron to toggle.\", t)"
     },
     {
       "id": "full-width",
@@ -98,7 +98,7 @@
       "description": "Invalid combo box with error message and disabled state.",
       "scene": "example:combobox:states",
       "fn": "ex_combobox_states",
-      "code": "poraui.combo_box(mut v, \"invalid\", \"Choose one\", s.menu, t, poraui.Picker { invalid: true }) { move e => .Pick(move e) }\nhero.combo_box(mut v, \"disabled\", \"Unavailable\", s.menu, t, poraui.Picker { disabled: true }) { move e => .Pick(move e) }"
+      "code": "poraui.combo_box(mut v, \"invalid\", \"Choose one\", s.menu, t, poraui.Picker { invalid: true }) { move e => .Pick(move e) }\nporaui.combo_box(mut v, \"disabled\", \"Unavailable\", s.menu, t, poraui.Picker { disabled: true }) { move e => .Pick(move e) }"
     }
   ],
   "commandpalette": [
@@ -116,7 +116,7 @@
       "description": "Search-bar styled outline trigger launching the command palette.",
       "scene": "example:commandpalette:custom-trigger",
       "fn": "ex_commandpalette_custom_trigger",
-      "code": "poraui.button(mut v, \"search\", \"Search actions…\", t, poraui.Button { variant: .Outline, icon: .Some(.Search) }, .OpenPalette)\nhero.kbd(mut v, \"shortcut\", \"⌘ K\", t)"
+      "code": "poraui.button(mut v, \"search\", \"Search actions…\", t, poraui.Button { variant: .Outline, icon: .Some(.Search) }, .OpenPalette)\nporaui.kbd(mut v, \"shortcut\", \"⌘ K\", t)"
     },
     {
       "id": "with-feedback",
@@ -142,7 +142,7 @@
       "description": "Toggle Left, Right, Top, or Bottom edges before opening the drawer.",
       "scene": "example:drawer:placements",
       "fn": "ex_drawer_placements",
-      "code": "poraui.toggle_button(mut v, \"left\", \"Left\", s.side == .Left, t, poraui.Button { size: .Sm }, .Side(.Left))\nhero.drawer(mut v, \"dialog\", \"Settings\", s.side, t, poraui.Panel {}, .Close) { mut v => () }"
+      "code": "poraui.toggle_button(mut v, \"left\", \"Left\", s.side == .Left, t, poraui.Button { size: .Sm }, .Side(.Left))\nporaui.drawer(mut v, \"dialog\", \"Settings\", s.side, t, poraui.Panel {}, .Close) { mut v => () }"
     },
     {
       "id": "sizes",
@@ -184,7 +184,7 @@
       "description": "Dropdown paired with a label and supporting description.",
       "scene": "example:dropdown:with-description",
       "fn": "ex_dropdown_with_description",
-      "code": "poraui.label(mut v, \"label\", \"Document menu\", false, t)\nhero.dropdown(mut v, \"dd\", \"Options\", s.menu, t, poraui.Picker { width: 128.0 }) { move e => .Pick(move e) }"
+      "code": "poraui.label(mut v, \"label\", \"Document menu\", false, t)\nporaui.dropdown(mut v, \"dd\", \"Options\", s.menu, t, poraui.Picker { width: 128.0 }) { move e => .Pick(move e) }"
     },
     {
       "id": "disabled",
@@ -296,7 +296,7 @@
       "description": "Select input paired with label and keyboard navigation hint.",
       "scene": "example:select:with-description",
       "fn": "ex_select_with_description",
-      "code": "poraui.select(mut v, \"sel\", \"Select a runtime\", s.menu, t, poraui.Picker { width: 300.0 }) { move e => .Pick(move e) }\nhero.description(mut v, \"desc\", \"Use Up, Down, Enter, and Escape.\", t)"
+      "code": "poraui.select(mut v, \"sel\", \"Select a runtime\", s.menu, t, poraui.Picker { width: 300.0 }) { move e => .Pick(move e) }\nporaui.description(mut v, \"desc\", \"Use Up, Down, Enter, and Escape.\", t)"
     },
     {
       "id": "full-width",
@@ -312,7 +312,7 @@
       "description": "Invalid select with error text alongside a disabled trigger.",
       "scene": "example:select:states",
       "fn": "ex_select_states",
-      "code": "poraui.select(mut v, \"invalid\", \"Choose one\", s.menu, t, poraui.Picker { invalid: true }) { move e => .Pick(move e) }\nhero.select(mut v, \"disabled\", \"Unavailable\", s.menu, t, poraui.Picker { disabled: true }) { move e => .Pick(move e) }"
+      "code": "poraui.select(mut v, \"invalid\", \"Choose one\", s.menu, t, poraui.Picker { invalid: true }) { move e => .Pick(move e) }\nporaui.select(mut v, \"disabled\", \"Unavailable\", s.menu, t, poraui.Picker { disabled: true }) { move e => .Pick(move e) }"
     }
   ],
   "toast": [
@@ -356,7 +356,7 @@
       "description": "Hover and focus target anchored to a floating tooltip panel.",
       "scene": "example:tooltip:basic",
       "fn": "ex_tooltip_basic",
-      "code": "poraui.button_with_target(mut v, \"tip\", \"Hover me\", t, poraui.Button { variant: .Secondary }, .ShowTip) { mut v =>\n    poraui.hover_target(mut v, s.open) { e => .Hover(e) }\n}\nhero.tooltip(mut v, \"tooltip\", \"Press ⌘K to search\", t, poraui.Popover { anchor, placement: .Top }, .Close)"
+      "code": "poraui.button_with_target(mut v, \"tip\", \"Hover me\", t, poraui.Button { variant: .Secondary }, .ShowTip) { mut v =>\n    poraui.hover_target(mut v, s.open) { e => .Hover(e) }\n}\nporaui.tooltip(mut v, \"tooltip\", \"Press ⌘K to search\", t, poraui.Popover { anchor, placement: .Top }, .Close)"
     },
     {
       "id": "custom-triggers",

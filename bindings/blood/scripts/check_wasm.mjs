@@ -83,8 +83,8 @@ function chartChecks() {
 try {
   assert.equal(win.configure({scene:"unknown"}),false);
   assert.equal(win.configure({accent:"wrong"}),false);
-  assert.equal(win.studio().accent,0xbe1835ff,"The first website frame must be Blood Red");
-  assert.equal(JSON.parse(win.studio().document).preset,"BloodRed");
+  assert.equal(win.studio().accent,0xbe1835ff,"The first website frame must use Pora Crimson");
+  assert.equal(JSON.parse(win.studio().document).preset,"Default");
   let largest=0, controls=0, labels=0;
   const atlas = new TextLayout();
   let maxAtlas = 0;
@@ -92,7 +92,7 @@ try {
     for (const dark of [false,true]) {
       const f=show(scene,dark);
       assert.equal(f.dark,dark,scene);
-      assert.equal(f.preset,0,scene+" must retain the website preset");
+      assert.equal(f.preset,1,scene+" must retain the website preset");
       assert.equal(f.focusRGB,dark ? 0xd91e3e : 0xbe1835,scene);
       assert.equal(win.studio().accent,dark ? 0xd91e3eff : 0xbe1835ff,scene);
       assert.ok(f.count + f.strokeCount + f.runs.length > 0,scene);
@@ -407,9 +407,12 @@ try {
   }
   console.log(stateTests+" live state changes and resets passed");
   const api=JSON.parse(await readFile(new URL("../docs/api.json",import.meta.url),"utf8"));
-  assert.equal(api.presets.length,7);
-  assert.equal(api.presets[0].id,"blood-red");
-  for (const [index,preset] of api.presets.entries()) {
+  assert.equal(api.presets.length,8);
+  assert.equal(api.presets[0].id,"default");
+  const presetOrder=["blood-red","default","poracode","emerald","rose","amber","violet","cyan"];
+  for (const preset of api.presets) {
+    const index=presetOrder.indexOf(preset.id);
+    assert.ok(index>=0,"unknown preset "+preset.id);
     for(const mode of ["dark","light"]) {
       const request={dark:mode==="dark",accent:preset.id,radius:14,borderWidth:1.5,vibrant:true};
       assert.ok(win.configure(request));
@@ -430,12 +433,7 @@ try {
       const custom=win.studio();
       assert.equal(custom.accent,snapshot.accent);
       assert.ok(custom.contrast>=4.5);
-      if (preset.id==="default-blue") {
-        assert.equal(snapshot.contrast.toFixed(2),"3.59");
-        assert.equal(custom.contrast.toFixed(2),"5.70");
-        assert.equal(custom.foreground,0x000000ff);
-      }
-      if (preset.id==="blood-red") {
+      if (preset.id==="default" || preset.id==="blood-red") {
         assert.ok(snapshot.contrast>=4.5);
         assert.equal(snapshot.foreground,0xffffffff);
         assert.equal(snapshot.accent, mode === "dark" ? 0xd91e3eff : 0xbe1835ff);

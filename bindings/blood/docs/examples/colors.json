@@ -6,7 +6,7 @@
       "description": "Two-dimensional saturation and brightness plane with live hex output.",
       "scene": "example:colorarea:basic",
       "fn": "ex_colorarea_basic",
-      "code": "poraui.color_area(mut v, \"area\", s.color, t, poraui.ColorArea {}, .SetColor)\nhero.code(mut v, \"hex\", s.color.to_hex(), t)"
+      "code": "poraui.color_area(mut v, \"area\", s.color, t, poraui.ColorArea {}, .SetColor)\nporaui.code(mut v, \"hex\", s.color.to_hex(), t)"
     },
     {
       "id": "sizes",
@@ -14,7 +14,7 @@
       "description": "Compact, medium, and large square color planes.",
       "scene": "example:colorarea:sizes",
       "fn": "ex_colorarea_sizes",
-      "code": "poraui.color_area(mut v, \"sm\", s.color, t, poraui.ColorArea { width: 112.0, height: 112.0 }, .SetColor)\nhero.color_area(mut v, \"lg\", s.color, t, poraui.ColorArea { width: 200.0, height: 200.0 }, .SetColor)"
+      "code": "poraui.color_area(mut v, \"sm\", s.color, t, poraui.ColorArea { width: 112.0, height: 112.0 }, .SetColor)\nporaui.color_area(mut v, \"lg\", s.color, t, poraui.ColorArea { width: 200.0, height: 200.0 }, .SetColor)"
     },
     {
       "id": "with-slider",
@@ -22,7 +22,7 @@
       "description": "Color plane paired with hue, saturation, and alpha sliders.",
       "scene": "example:colorarea:with-slider",
       "fn": "ex_colorarea_with_slider",
-      "code": "poraui.color_area(mut v, \"area\", s.color, t, poraui.ColorArea { width: 184.0, height: 184.0 }, .SetColor)\nhero.color_slider(mut v, \"hue\", \"Hue\", s.color, t, poraui.ColorSlider { width: 240.0 }, .SetColor)"
+      "code": "poraui.color_area(mut v, \"area\", s.color, t, poraui.ColorArea { width: 184.0, height: 184.0 }, .SetColor)\nporaui.color_slider(mut v, \"hue\", \"Hue\", s.color, t, poraui.ColorSlider { width: 240.0 }, .SetColor)"
     },
     {
       "id": "disabled",
@@ -56,7 +56,7 @@
       "description": "Small, medium, and large color field heights.",
       "scene": "example:colorfield:sizes",
       "fn": "ex_colorfield_sizes",
-      "code": "poraui.color_field(mut v, \"sm\", \"Small\", s.color, t, poraui.Input { size: .Sm }) { move e => .Color(move e) }\nhero.color_field(mut v, \"lg\", \"Large\", s.color, t, poraui.Input { size: .Lg }) { move e => .Color(move e) }"
+      "code": "poraui.color_field(mut v, \"sm\", \"Small\", s.color, t, poraui.Input { size: .Sm }) { move e => .Color(move e) }\nporaui.color_field(mut v, \"lg\", \"Large\", s.color, t, poraui.Input { size: .Lg }) { move e => .Color(move e) }"
     },
     {
       "id": "states",
@@ -64,7 +64,7 @@
       "description": "Validation error state paired with a disabled color field.",
       "scene": "example:colorfield:states",
       "fn": "ex_colorfield_states",
-      "code": "poraui.color_field(mut v, \"invalid\", \"Invalid\", s.color, t, poraui.Input { invalid: true }) { move e => .Color(move e) }\nhero.color_field(mut v, \"disabled\", \"Disabled\", s.color, t, poraui.Input { disabled: true }) { move e => .Color(move e) }"
+      "code": "poraui.color_field(mut v, \"invalid\", \"Invalid\", s.color, t, poraui.Input { invalid: true }) { move e => .Color(move e) }\nporaui.color_field(mut v, \"disabled\", \"Disabled\", s.color, t, poraui.Input { disabled: true }) { move e => .Color(move e) }"
     }
   ],
   "colorpicker": [
@@ -90,7 +90,7 @@
       "description": "Color picker paired with quick preset swatch selection.",
       "scene": "example:colorpicker:with-swatches",
       "fn": "ex_colorpicker_with_swatches",
-      "code": "poraui.color_picker(mut v, \"picker\", \"Brand\", s.color, t, poraui.ColorPicker { show_alpha: false }) { move e => .Color(move e) }\nhero.color_swatch_picker(mut v, \"palette\", s.palette.view_of(), s.color.value, t) { move e => .Color(move e) }"
+      "code": "poraui.color_picker(mut v, \"picker\", \"Brand\", s.color, t, poraui.ColorPicker { show_alpha: false }) { move e => .Color(move e) }\nporaui.color_swatch_picker(mut v, \"palette\", s.palette.view_of(), s.color.value, t) { move e => .Color(move e) }"
     },
     {
       "id": "disabled",
@@ -132,7 +132,7 @@
       "description": "Checkerboard-backed opacity channel above a disabled hue slider.",
       "scene": "example:colorslider:alpha-and-disabled",
       "fn": "ex_colorslider_alpha_and_disabled",
-      "code": "poraui.color_slider(mut v, \"alpha\", \"Alpha\", s.color, t, poraui.ColorSlider { channel: .Alpha }, .SetColor)\nhero.color_slider(mut v, \"locked\", \"Hue\", s.color, t, poraui.ColorSlider { disabled: true }, .SetColor)"
+      "code": "poraui.color_slider(mut v, \"alpha\", \"Alpha\", s.color, t, poraui.ColorSlider { channel: .Alpha }, .SetColor)\nporaui.color_slider(mut v, \"locked\", \"Hue\", s.color, t, poraui.ColorSlider { disabled: true }, .SetColor)"
     }
   ],
   "colorswatch": [
@@ -150,7 +150,7 @@
       "description": "Circular swatches scaled from 20 pt to 60 pt.",
       "scene": "example:colorswatch:sizes",
       "fn": "ex_colorswatch_sizes",
-      "code": "poraui.color_swatch(mut v, \"sm\", s.color, 20.0, t)\nhero.color_swatch(mut v, \"lg\", s.color, 60.0, t)"
+      "code": "poraui.color_swatch(mut v, \"sm\", s.color, 20.0, t)\nporaui.color_swatch(mut v, \"lg\", s.color, 60.0, t)"
     },
     {
       "id": "transparency",
@@ -166,7 +166,7 @@
       "description": "Clickable palette swatches paired with the active hex readout.",
       "scene": "example:colorswatch:selected",
       "fn": "ex_colorswatch_selected",
-      "code": "poraui.color_swatch(mut v, \"dot\", s.color, 36.0, t)\nhero.code(mut v, \"hex\", s.color.to_hex(), t)"
+      "code": "poraui.color_swatch(mut v, \"dot\", s.color, 36.0, t)\nporaui.code(mut v, \"hex\", s.color.to_hex(), t)"
     }
   ],
   "colorswatchpicker": [
@@ -184,7 +184,7 @@
       "description": "Swatch picker paired with a large preview swatch.",
       "scene": "example:colorswatchpicker:with-preview",
       "fn": "ex_colorswatchpicker_with_preview",
-      "code": "poraui.color_swatch(mut v, \"preview\", s.color.value, 56.0, t)\nhero.color_swatch_picker(mut v, \"palette\", s.palette.view_of(), s.color.value, t) { move e => .Color(move e) }"
+      "code": "poraui.color_swatch(mut v, \"preview\", s.color.value, 56.0, t)\nporaui.color_swatch_picker(mut v, \"palette\", s.palette.view_of(), s.color.value, t) { move e => .Color(move e) }"
     },
     {
       "id": "extended",

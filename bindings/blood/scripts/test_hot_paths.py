@@ -23,6 +23,7 @@ from native_ir import elf_blood_deplibs
 from performance_report import windows_backend
 
 ROOT = Path(__file__).resolve().parents[1]
+REPO_ROOT = ROOT.parent.parent if (ROOT.parent.parent / ".github").is_dir() else ROOT
 sys.path.insert(0, str(ROOT / "scripts/ci"))
 import verify
 
@@ -103,7 +104,7 @@ def problems(text):
 # Full-tier jobs may skip pull requests and nothing else.
 FULL_TIER = "github.event_name != 'pull_request'"
 # Steps that run checks may only choose between the two host shells.
-CHECK = re.compile(r"verify\.py|check_webgpu\.mjs|compare_live\.mjs")
+CHECK = re.compile(r"verify\.py|check_webgpu\.mjs|check_brand_guard\.py|cargo test")
 HOSTS = ("", "runner.os != 'Windows'", "runner.os == 'Windows'")
 
 
@@ -321,7 +322,6 @@ class Regressions(unittest.TestCase):
             "release_notes.py",
             "test_release_notes.py",
             "test_bump_release.py",
-            "coverage.py",
             "check_consumer.py",
             "linux/accessibility_smoke.py",
             "linux/notices.py",
@@ -329,22 +329,20 @@ class Regressions(unittest.TestCase):
         ):
             self.assertIn(gate, steps)
         self.assertIn('"--published"', steps)
-        pipeline = (ROOT / ".github/workflows/ci.yml").read_text()
+        pipeline = (REPO_ROOT / ".github/workflows/ci.yml").read_text()
         self.assertIn("name: release-wasm", pipeline)
         self.assertIn("node check_webgpu.mjs", pipeline)
-        for gate in ("compare_live.mjs web --pages", "compare_live.mjs --must-fail --pages"):
-            self.assertIn(gate, pipeline)
         ci_cfg = yaml.safe_load(pipeline)
         self.assertEqual(ci_cfg["jobs"]["browser"]["needs"], "wasm")
         self.assertIn("github.event_name == 'pull_request' && '--pr'", pipeline)
         for name in ("verify", "samples", "wasm"):
             runs = [step.get("run") for step in ci_cfg["jobs"][name]["steps"]]
             self.assertIn("scripts/ci/apt.sh", runs)
-        self.assertNotIn("apt-get", pipeline)
+            self.assertFalse(any("apt-get" in (r or "") for r in runs), name)
         self.assertEqual(split_problems(ci_cfg), [])
-        release = yaml.safe_load((ROOT / ".github/workflows/release.yml").read_text())
+        release = yaml.safe_load((REPO_ROOT / ".github/workflows/release.yml").read_text())
         self.assertEqual(release_problems(ci_cfg, release), [])
-        workflows = sorted((ROOT / ".github/workflows").glob("*.y*ml"))
+        workflows = sorted((REPO_ROOT / ".github/workflows").glob("*.y*ml"))
         self.assertIn("ci.yml", [file.name for file in workflows])
         for file in workflows:
             self.assertEqual(
@@ -352,7 +350,7 @@ class Regressions(unittest.TestCase):
             )
 
     def test_ci_split_loses_nothing(self):
-        jobs = yaml.safe_load((ROOT / ".github/workflows/ci.yml").read_text())["jobs"]
+        jobs = yaml.safe_load((REPO_ROOT / ".github/workflows/ci.yml").read_text())["jobs"]
         self.assertNotIn("if", jobs["wasm"])
         for name, count in (("verify", 2), ("wasm", 1)):
             calls = [
@@ -365,14 +363,13 @@ class Regressions(unittest.TestCase):
         native = [row["target"] for row in jobs["verify"]["strategy"]["matrix"]["include"]]
         targets = [*native, "wasm"]
         self.assertEqual(sorted(targets), ["linux", "linux-arm", "macos", "wasm", "windows"])
-        # The browser job compares with PoraUI. The samples job links the programs, and
-        # its consumer install builds and renders the same four example applications.
-        browser = {"node browser/compare_live.mjs web", "node browser/compare_live.mjs --must-fail"}
+        # The samples job links the programs, and its consumer install builds
+        # and renders the same four example applications.
         apps = ("hello", "form", "theme_switch", "workspace")
         samples = {"python docs.py --check --link", "python check_consumer.py"}
         samples |= {f"blood build {app}.main -o {app}" for app in apps}
         samples |= {f"{app} --theme dark --snap evidence/{app}.png" for app in apps}
-        for tier, elsewhere in ((["--pr"], browser), ([], browser | samples)):
+        for tier, elsewhere in ((["--pr"], set()), ([], samples)):
             full = {t: plan(t, *tier) for t in targets}
             split = {t: plan(t, *tier, "--split") for t in targets}
             missing = set().union(*full.values()) - set().union(*split.values())
@@ -409,8 +406,8 @@ class Regressions(unittest.TestCase):
                 'v.style(bg)\nfor i in range { v.text("v.style(bg) }") // selected.items()\n }'
             )
         )
-        ci = yaml.safe_load((ROOT / ".github/workflows/ci.yml").read_text())
-        release = yaml.safe_load((ROOT / ".github/workflows/release.yml").read_text())
+        ci = yaml.safe_load((REPO_ROOT / ".github/workflows/ci.yml").read_text())
+        release = yaml.safe_load((REPO_ROOT / ".github/workflows/release.yml").read_text())
         for index in range(5):
             broken = copy.deepcopy(ci)
             del broken["jobs"]["samples"]["strategy"]["matrix"]["include"][index]

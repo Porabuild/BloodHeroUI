@@ -10,7 +10,11 @@ import xml.etree.ElementTree as ET
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-NOTICE = HERE.parents[1] / "NOTICE"
+NOTICE = (
+    HERE.parents[3] / "NOTICE"
+    if (HERE.parents[3] / "NOTICE").is_file()
+    else HERE.parents[1] / "NOTICE"
+)
 MARKER = "---\nLinux release components\n"
 PROTOCOL = "unstable/text-input/text-input-unstable-v3.xml"
 
@@ -103,7 +107,12 @@ if __name__ == "__main__":
     parser.add_argument("--check", action="store_true")
     args = parser.parse_args()
     current = NOTICE.read_text(encoding="utf-8")
-    updated = generate(current.partition(MARKER)[0])
+    head, sep, rest = current.partition(MARKER)
+    tail = ""
+    if sep and "\n---\n" in rest:
+        _, tail_sep, tail_body = rest.partition("\n---\n")
+        tail = tail_sep + tail_body
+    updated = generate(head) + tail
     if args.check:
         if current != updated:
             raise SystemExit("Run python3 scripts/linux/notices.py after cargo build")

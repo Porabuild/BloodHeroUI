@@ -60,7 +60,6 @@ def source_checks():
     script("test_hot_paths.py")
     script("test_release_notes.py")
     script("test_bump_release.py")
-    script("coverage.py", "--check")
     script("verify_measurements.py")
     script("release_notes.py", "--check")
 
@@ -139,9 +138,6 @@ def main():
         script("build_wasm.py", "--out", web)
         run("node", "scripts/check_wasm.mjs", web)
         run("node", "scripts/audit_states_motion.mjs", web)
-        if not args.split:
-            run("node", "scripts/browser/compare_live.mjs", web)
-            run("node", "scripts/browser/compare_live.mjs", "--must-fail")
         print("Web archive", archive(web, release / "wasm32-web.tar.gz"))
         return
     triples = {

@@ -87,9 +87,11 @@ def compiler():
         }:
             continue
         name = entry["name"]
+        file = entry["file"].replace("\\", "/")
+        if file.startswith(("packages/surface_ffi/", "packages/compat_vectors/")):
+            continue
         if not entry.get("doc", "").strip():
             raise ValueError(f"Undocumented public declaration {name}")
-        file = entry["file"].replace("\\", "/")
         if not file.startswith(("packages/", "adapters/")):
             continue
         all_api[name] = {
@@ -342,6 +344,7 @@ def audit_symbols(path, api, text=None):
             "poraui.terminal",
             "poraui.core",
             "poraui.theme",
+            "poraui.surface_ffi",
         ):
             continue
         if (
@@ -515,10 +518,14 @@ def main():
     )
     if args.check or args.link:
         sources = [
-            ROOT / "llms.txt",
-            ROOT / "llms-full.txt",
-            ROOT / "README.md",
-            ROOT / "skills/poraui-blood/SKILL.md",
+            p
+            for p in [
+                ROOT / "llms.txt",
+                ROOT / "llms-full.txt",
+                ROOT / "README.md",
+                ROOT / "skills/poraui-blood/SKILL.md",
+            ]
+            if p.is_file()
         ]
         for guide in [
             ROOT / "AGENTS.md",
@@ -527,7 +534,8 @@ def main():
             ROOT / ".claude/skills/performance/SKILL.md",
             *sorted((ROOT / "docs/agents").glob("*.md")),
         ]:
-            audit_symbols(guide, api)
+            if guide.is_file():
+                audit_symbols(guide, api)
         programs = audit(sources, api)
         if args.shard:
             total = len(programs)

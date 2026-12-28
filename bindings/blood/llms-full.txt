@@ -1,4 +1,4 @@
-# PoraUI
+# Pora.UI (Blood)
 
 Use Blood 0.0.25 and qualified names in the poraui namespace.
 Blood has no import statement. Desktop main provides ui.WindowHost.
@@ -8,15 +8,15 @@ Blood has no import statement. Desktop main provides ui.WindowHost.
 Save the manifest as package.blood and a program below as main.blood.
 Set entry to the example namespace followed by .main. Run blood pkg lock,
 blood load ., blood check, blood lint and blood run. On Linux, see
-docs/platforms.md for wgpu-native and host library prerequisites.
+bindings/blood/docs/platforms.md for wgpu-native and host library prerequisites.
 
 Keep a stable key for each element. Read state in draw, emit messages to on,
 and update the model there. A local style ID expires at the next frame.
 
 For tests without OS capabilities, use poraui.scene.Harness. Opt in to
 poraui.capture for the native recorder and poraui.terminal for terminal panes.
-Copy the manifest for that tier from docs/agents/installation.md or
-https://porabuild.com/poraui/blood/agent-files/installation.md
+Copy the manifest for that tier from bindings/blood/docs/agents/installation.md or
+https://porabuild.com/poraui/agent-files/installation.md
 
 ```blood
 Package {
@@ -7105,6 +7105,94 @@ Set straight alpha, preserving the unassociated color.
 pub fn with_alpha(c: RgbaColor, alpha: f32) -> RgbaColor
 ```
 
+### poraui.core_ffi.main
+
+Standalone entry point for smoke checks and cdylib/staticlib emission.
+
+```text
+pub fn main() -> u8
+```
+
+### poraui.core_ffi.poraui_core_abi_version
+
+Monotonic ABI version for the Pora.UI Blood canonical core bridge.
+
+```text
+pub fn poraui_core_abi_version() -> u32
+```
+
+### poraui.core_ffi.poraui_core_button_fg_rgba
+
+Canonical Button label RGBA for Variant (0=Primary..6=DangerSoft), matching `poraui.button` (`action_colors`).
+
+```text
+pub fn poraui_core_button_fg_rgba(dark: u32, preset_id: u32, variant_id: u32) -> u32
+```
+
+### poraui.core_ffi.poraui_core_button_fill_rgba
+
+Canonical Button fill RGBA for Variant (0=Primary, 1=Secondary, 2=Tertiary, 3=Outline, 4=Ghost, 5=Danger, 6=DangerSoft), matching `poraui.button` (`action_colors`).
+
+```text
+pub fn poraui_core_button_fill_rgba(dark: u32, preset_id: u32, variant_id: u32) -> u32
+```
+
+### poraui.core_ffi.poraui_core_button_height_px
+
+Canonical Button height in logical pixels for Size (0 = Sm, 1 = Md, 2 = Lg), matching `poraui.control_height`.
+
+```text
+pub fn poraui_core_button_height_px(size_id: u32) -> u32
+```
+
+### poraui.core_ffi.poraui_core_button_pad_x_px
+
+Canonical Button horizontal padding in logical pixels for Size (0 = Sm, 1 = Md, 2 = Lg), matching `poraui.button`.
+
+```text
+pub fn poraui_core_button_pad_x_px(size_id: u32) -> u32
+```
+
+### poraui.core_ffi.poraui_core_date_add_days
+
+Canonical DatePicker civil `add_days` via Blood's `poraui.core.add_days`.
+
+```text
+pub fn poraui_core_date_add_days(year: i32, month: u32, day: u32, delta_days: i32) -> u32
+```
+
+### poraui.core_ffi.poraui_core_date_add_months
+
+Canonical DatePicker civil `add_months` (clamping end-of-month days) via Blood's `poraui.core.add_months`.
+
+```text
+pub fn poraui_core_date_add_months(year: i32, month: u32, day: u32, delta_months: i32) -> u32
+```
+
+### poraui.core_ffi.poraui_core_date_ordinal
+
+Canonical DatePicker day ordinal since 1970-01-01 (or `INVALID_ORDINAL` on invalid date).
+
+```text
+pub fn poraui_core_date_ordinal(year: i32, month: u32, day: u32) -> i64
+```
+
+### poraui.core_ffi.poraui_core_select_step
+
+Canonical Select / ListBox keyboard navigation step over up to 64 items.
+
+```text
+pub fn poraui_core_select_step(count: u32, disabled_mask: u64, current: u32, direction: u32, wrap: u32) -> u32
+```
+
+### poraui.core_ffi.poraui_core_theme_token_rgba
+
+Resolve a semantic theme token to packed 0xRRGGBBAA sRGB bytes.
+
+```text
+pub fn poraui_core_theme_token_rgba(dark: u32, preset_id: u32, token_id: u32) -> u32
+```
+
 ### poraui.date_field
 
 Editable month, day and year with keyboard navigation and validated paste.
@@ -7255,22 +7343,6 @@ Resolve the six heading sizes and baseline pitches against the current type scal
 
 ```text
 pub fn heading_font(t: poraui.theme.Theme, level: Heading) -> ui.Font
-```
-
-### poraui.pora_icon
-
-Emit a square Lucide glyph.
-
-```text
-pub fn pora_icon<Msg>(mut v: ui.View<Msg>, key: str, name: poraui.theme.IconName, size: f32, tint: poraui.core.RgbaColor, label: str)
-```
-
-### poraui.pora_icon_rotated
-
-Emit a square Lucide glyph rotated clockwise by degrees around its center.
-
-```text
-pub fn pora_icon_rotated<Msg>(mut v: ui.View<Msg>, key: str, name: poraui.theme.IconName, size: f32, tint: poraui.core.RgbaColor, degrees: f32, label: str)
 ```
 
 ### poraui.hover_card
@@ -7471,6 +7543,22 @@ Place a floating panel as the last child of the viewport stack.
 
 ```text
 pub fn popover<Msg: std.Clone + std.Storable>(mut v: ui.View<Msg>, key: str, t: poraui.theme.Theme, spec: Popover, move dismiss: Msg, body: (mut ui.View<Msg>) -> ())
+```
+
+### poraui.pora_icon
+
+Emit a square Lucide glyph.
+
+```text
+pub fn pora_icon<Msg>(mut v: ui.View<Msg>, key: str, name: poraui.theme.IconName, size: f32, tint: poraui.core.RgbaColor, label: str)
+```
+
+### poraui.pora_icon_rotated
+
+Emit a square Lucide glyph rotated clockwise by degrees around its center.
+
+```text
+pub fn pora_icon_rotated<Msg>(mut v: ui.View<Msg>, key: str, name: poraui.theme.IconName, size: f32, tint: poraui.core.RgbaColor, degrees: f32, label: str)
 ```
 
 ### poraui.pressable
@@ -8449,7 +8537,7 @@ pub const LUCIDE_VERSION: str
 Live accent families tuned for each appearance.
 
 ```text
-pub enum Preset { Default, Emerald, Rose, Amber, Violet, Cyan, BloodRed }
+pub enum Preset { Default, Poracode, Emerald, Rose, Amber, Violet, Cyan, BloodRed }
 ```
 
 ### poraui.theme.Preset.accent

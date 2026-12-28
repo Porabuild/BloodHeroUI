@@ -22,7 +22,7 @@
       "description": "Replacing the data glides every line and the axis to the new values.",
       "scene": "example:linechart:update",
       "fn": "ex_linechart_update",
-      "code": "s.visits.update(categories, series)\nhero.line_chart(mut v, \"visits\", \"Visits by source\", s.visits, s.reading, t, poraui.Chart { points: s.points }) { event => .Chart(event) }"
+      "code": "s.visits.update(categories, series)\nporaui.line_chart(mut v, \"visits\", \"Visits by source\", s.visits, s.reading, t, poraui.Chart { points: s.points }) { event => .Chart(event) }"
     },
     {
       "id": "target",
@@ -30,7 +30,7 @@
       "description": "A dashed limit, a unit on every number and named axes. The spoken summary includes all three.",
       "scene": "example:linechart:target",
       "fn": "ex_linechart_target",
-      "code": "s.response = poraui.ChartData.new(weeks, series, .Decimal)\n    .with_unit(\"\", \" ms\")\n    .with_titles(\"Response time\", \"Week\")\n    .with_targets([poraui.ChartTarget { value: 300.0, label: \"Limit\" }])\nhero.line_chart(mut v, \"response\", \"Response time by week\", s.response, s.reading, t, poraui.Chart { height: 300.0 }) { event => .Chart(event) }"
+      "code": "s.response = poraui.ChartData.new(weeks, series, .Decimal)\n    .with_unit(\"\", \" ms\")\n    .with_titles(\"Response time\", \"Week\")\n    .with_targets([poraui.ChartTarget { value: 300.0, label: \"Limit\" }])\nporaui.line_chart(mut v, \"response\", \"Response time by week\", s.response, s.reading, t, poraui.Chart { height: 300.0 }) { event => .Chart(event) }"
     },
     {
       "id": "responsive",
@@ -46,7 +46,7 @@
       "description": "Drag across days to zoom in. The bar below pans, a double click shows everything, and your own buttons can set the range.",
       "scene": "example:linechart:zoom",
       "fn": "ex_linechart_zoom",
-      "code": "poraui.line_chart(mut v, \"daily\", \"Orders by day\", s.daily, s.reading, t, poraui.Chart { zoom: true, height: 300.0 }) { event => .Chart(event) }\nhero.button(mut v, \"week\", \"Last 7 days\", t, poraui.Button { variant: .Tertiary, size: .Sm }, .Chart(.Zoom { from: 83.0, to: 90.0, glide: true }))"
+      "code": "poraui.line_chart(mut v, \"daily\", \"Orders by day\", s.daily, s.reading, t, poraui.Chart { zoom: true, height: 300.0 }) { event => .Chart(event) }\nporaui.button(mut v, \"week\", \"Last 7 days\", t, poraui.Button { variant: .Tertiary, size: .Sm }, .Chart(.Zoom { from: 83.0, to: 90.0, glide: true }))"
     },
     {
       "id": "step",
@@ -62,7 +62,7 @@
       "description": "A dashed series continues where the known values stop.",
       "scene": "example:linechart:forecast",
       "fn": "ex_linechart_forecast",
-      "code": "poraui.ChartSeries { label: \"Forecast\", values: forecast, dashed: true }\nhero.line_chart(mut v, \"forecast\", \"Revenue and forecast\", s.revenue, s.reading, t, poraui.Chart { from_zero: false }) { event => .Chart(event) }"
+      "code": "poraui.ChartSeries { label: \"Forecast\", values: forecast, dashed: true }\nporaui.line_chart(mut v, \"forecast\", \"Revenue and forecast\", s.revenue, s.reading, t, poraui.Chart { from_zero: false }) { event => .Chart(event) }"
     },
     {
       "id": "values",
@@ -120,7 +120,7 @@
       "description": "An axis that always ends at 100%, with fewer gridlines and a thicker line.",
       "scene": "example:areachart:range",
       "fn": "ex_areachart_range",
-      "code": "s.load = poraui.ChartData.new(hours, series, .Decimal)\n    .with_unit(\"\", \"%\")\n    .with_range(.Some(0.0), .Some(100.0))\nhero.area_chart(mut v, \"load\", \"Processor load by hour\", s.load, s.reading, t, poraui.Chart { ticks: .Some(4), line_width: 3.0 }) { event => .Chart(event) }"
+      "code": "s.load = poraui.ChartData.new(hours, series, .Decimal)\n    .with_unit(\"\", \"%\")\n    .with_range(.Some(0.0), .Some(100.0))\nporaui.area_chart(mut v, \"load\", \"Processor load by hour\", s.load, s.reading, t, poraui.Chart { ticks: .Some(4), line_width: 3.0 }) { event => .Chart(event) }"
     }
   ],
   "barchart": [
@@ -154,7 +154,7 @@
       "description": "Bar width and corner radius, with one decimal and a unit on every value.",
       "scene": "example:barchart:styled",
       "fn": "ex_barchart_styled",
-      "code": "s.energy = poraui.ChartData.new(quarters, series, .Fixed { places: 1 }).with_unit(\"\", \" MWh\")\nhero.bar_chart(mut v, \"energy\", \"Energy by source\", s.energy, s.reading, t, poraui.Chart { bar_width: 44.0, bar_radius: 10.0 }) { event => .Chart(event) }"
+      "code": "s.energy = poraui.ChartData.new(quarters, series, .Fixed { places: 1 }).with_unit(\"\", \" MWh\")\nporaui.bar_chart(mut v, \"energy\", \"Energy by source\", s.energy, s.reading, t, poraui.Chart { bar_width: 44.0, bar_radius: 10.0 }) { event => .Chart(event) }"
     },
     {
       "id": "horizontal",
@@ -186,7 +186,7 @@
       "description": "Mark a series as a line to draw it over the bars. The tooltip adds up the stack and shows a note for some months.",
       "scene": "example:barchart:mixed",
       "fn": "ex_barchart_mixed",
-      "code": "s.sales = poraui.ChartData.new(months, [\n    poraui.ChartSeries { label: \"Subscriptions\", values: subscriptions }\n    poraui.ChartSeries { label: \"Services\", values: services }\n    poraui.ChartSeries { label: \"Goal\", values: goal, line: true }\n], .Currency).with_notes([\"\", \"\", \"New pricing from March 1\"])\nhero.bar_chart(mut v, \"sales\", \"Sales against goal\", s.sales, s.reading, t, poraui.Chart { stack: .Sum, points: true }) { event => .Chart(event) }"
+      "code": "s.sales = poraui.ChartData.new(months, [\n    poraui.ChartSeries { label: \"Subscriptions\", values: subscriptions }\n    poraui.ChartSeries { label: \"Services\", values: services }\n    poraui.ChartSeries { label: \"Goal\", values: goal, line: true }\n], .Currency).with_notes([\"\", \"\", \"New pricing from March 1\"])\nporaui.bar_chart(mut v, \"sales\", \"Sales against goal\", s.sales, s.reading, t, poraui.Chart { stack: .Sum, points: true }) { event => .Chart(event) }"
     },
     {
       "id": "values",
@@ -220,7 +220,7 @@
       "description": "Slices glide to their new shares when the data changes.",
       "scene": "example:piechart:update",
       "fn": "ex_piechart_update",
-      "code": "s.share.update(categories, series)\nhero.pie_chart(mut v, \"share\", \"Sessions by device\", s.share, s.reading, t, poraui.Pie {}) { event => .Chart(event) }"
+      "code": "s.share.update(categories, series)\nporaui.pie_chart(mut v, \"share\", \"Sessions by device\", s.share, s.reading, t, poraui.Pie {}) { event => .Chart(event) }"
     }
   ],
   "donutchart": [
@@ -248,7 +248,7 @@
       "description": "Six measures on one scale, with a tooltip for the nearest one.",
       "scene": "example:radarchart:compare",
       "fn": "ex_radarchart_compare",
-      "code": "s.scores = poraui.ChartData.new(measures, series, .Fixed { places: 1 }).with_range(.Some(0.0), .Some(10.0))\nhero.radar_chart(mut v, \"scores\", \"Review scores by phone\", s.scores, s.reading, t, poraui.Radar {}) { event => .Chart(event) }"
+      "code": "s.scores = poraui.ChartData.new(measures, series, .Fixed { places: 1 }).with_range(.Some(0.0), .Some(10.0))\nporaui.radar_chart(mut v, \"scores\", \"Review scores by phone\", s.scores, s.reading, t, poraui.Radar {}) { event => .Chart(event) }"
     },
     {
       "id": "scale",
@@ -274,7 +274,7 @@
       "description": "Each ring measures one goal. Point at a ring to read it in the center.",
       "scene": "example:radialchart:rings",
       "fn": "ex_radialchart_rings",
-      "code": "s.goals = poraui.ChartData.new(goals, series, .Percent)\nhero.radial_chart(mut v, \"goals\", \"Daily goals\", s.goals, s.reading, t, poraui.Radial {}) { event => .Chart(event) }"
+      "code": "s.goals = poraui.ChartData.new(goals, series, .Percent)\nporaui.radial_chart(mut v, \"goals\", \"Daily goals\", s.goals, s.reading, t, poraui.Radial {}) { event => .Chart(event) }"
     },
     {
       "id": "gauge",
@@ -282,7 +282,7 @@
       "description": "One ring with an opening at the bottom. The range sets what a full arc stands for.",
       "scene": "example:radialchart:gauge",
       "fn": "ex_radialchart_gauge",
-      "code": "s.storage = poraui.ChartData.new(names, series, .Decimal).with_unit(\"\", \" GB\").with_range(.Some(0.0), .Some(512.0))\nhero.radial_chart(mut v, \"storage\", \"Storage used\", s.storage, s.reading, t, poraui.Radial { sweep: 270.0 }) { event => .Chart(event) }"
+      "code": "s.storage = poraui.ChartData.new(names, series, .Decimal).with_unit(\"\", \" GB\").with_range(.Some(0.0), .Some(512.0))\nporaui.radial_chart(mut v, \"storage\", \"Storage used\", s.storage, s.reading, t, poraui.Radial { sweep: 270.0 }) { event => .Chart(event) }"
     },
     {
       "id": "half",

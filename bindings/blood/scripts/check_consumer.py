@@ -52,10 +52,11 @@ def consumer(*, published=False, build=True):
         )
         if not published:
             # Exercise the Git source type and omit workspace privileges.
-            source.mkdir()
-            shutil.copytree(ROOT / "packages", source / "packages")
-            shutil.copytree(ROOT / "adapters", source / "adapters")
-            shutil.copy2(ROOT / "workspace.blood", source)
+            blood_root = source / "bindings/blood"
+            blood_root.mkdir(parents=True)
+            shutil.copytree(ROOT / "packages", blood_root / "packages")
+            shutil.copytree(ROOT / "adapters", blood_root / "adapters")
+            shutil.copy2(ROOT / "workspace.blood", blood_root)
 
             def git(*args):
                 subprocess.run(
@@ -76,7 +77,7 @@ def consumer(*, published=False, build=True):
                 )
 
             git("init", "--quiet", "--initial-branch=main")
-            git("add", "--", "packages", "adapters", "workspace.blood")
+            git("add", "--", "bindings/blood")
             git("commit", "--quiet", "-m", "Local package installation fixture")
             git("tag", tag)
             package = package.replace(UPSTREAM, source.as_uri())
@@ -98,7 +99,7 @@ def consumer(*, published=False, build=True):
         installed_versions = [
             record
             for record in records
-            if re.search(r'name: "hero(?:\.[a-z]+)?"', record)
+            if re.search(r'name: "poraui(?:\.[a-z]+)?"', record)
         ]
         if len(installed_versions) != 3 or any(
             f'version: "{tag.removeprefix("v")}"' not in record
