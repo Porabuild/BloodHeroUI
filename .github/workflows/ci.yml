@@ -39,13 +39,7 @@ jobs:
           python-version: "3.13"
       - name: Install Linux headers and Mesa
         if: runner.os == 'Linux'
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y --no-install-recommends clang-19 lld-19 libwayland-dev \
-            libxcb1-dev libxcb-randr0-dev libxkbcommon-dev libharfbuzz-dev libfreetype-dev \
-            libfontconfig1-dev fonts-dejavu-core mesa-vulkan-drivers libvulkan1 vulkan-tools \
-            xvfb xauth xdotool libwayland-bin wayland-protocols dbus-x11 at-spi2-core \
-            python3-dbus gsettings-desktop-schemas
+        run: scripts/ci/apt.sh
       - name: Install verified Blood and wgpu-native builds outside the checkout
         env:
           RUNNER_ENVIRONMENT: ${{ runner.environment }}
@@ -114,13 +108,7 @@ jobs:
         with:
           python-version: "3.13"
       - name: Install Linux headers and Mesa
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y --no-install-recommends clang-19 lld-19 libwayland-dev \
-            libxcb1-dev libxcb-randr0-dev libxkbcommon-dev libharfbuzz-dev libfreetype-dev \
-            libfontconfig1-dev fonts-dejavu-core mesa-vulkan-drivers libvulkan1 vulkan-tools \
-            xvfb xauth xdotool libwayland-bin wayland-protocols dbus-x11 at-spi2-core \
-            python3-dbus gsettings-desktop-schemas
+        run: scripts/ci/apt.sh
       - name: Install verified Blood and wgpu-native builds outside the checkout
         env:
           RUNNER_ENVIRONMENT: ${{ runner.environment }}
@@ -153,13 +141,7 @@ jobs:
           node-version: "26"
           package-manager-cache: false
       - name: Install Linux headers and Mesa
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y --no-install-recommends clang-19 lld-19 libwayland-dev \
-            libxcb1-dev libxcb-randr0-dev libxkbcommon-dev libharfbuzz-dev libfreetype-dev \
-            libfontconfig1-dev fonts-dejavu-core mesa-vulkan-drivers libvulkan1 vulkan-tools \
-            xvfb xauth xdotool libwayland-bin wayland-protocols dbus-x11 at-spi2-core \
-            python3-dbus gsettings-desktop-schemas
+        run: scripts/ci/apt.sh
       - name: Install verified Blood and wgpu-native builds outside the checkout
         env:
           RUNNER_ENVIRONMENT: ${{ runner.environment }}

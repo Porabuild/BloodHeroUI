@@ -301,6 +301,10 @@ class Regressions(unittest.TestCase):
         ci_cfg = yaml.safe_load(pipeline)
         self.assertEqual(ci_cfg["jobs"]["browser"]["needs"], "wasm")
         self.assertIn("github.event_name == 'pull_request' && '--pr'", pipeline)
+        for name in ("verify", "samples", "wasm"):
+            runs = [step.get("run") for step in ci_cfg["jobs"][name]["steps"]]
+            self.assertIn("scripts/ci/apt.sh", runs)
+        self.assertNotIn("apt-get", pipeline)
         self.assertEqual(split_problems(ci_cfg), [])
         release = yaml.safe_load((ROOT / ".github/workflows/release.yml").read_text())
         self.assertEqual(release_problems(ci_cfg, release), [])
