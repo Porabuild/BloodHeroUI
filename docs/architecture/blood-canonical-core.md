@@ -30,8 +30,21 @@ Tested directly on Windows (`x86_64-pc-windows-msvc`) using `bindings/blood/pack
 - **Select:** Keyboard navigation (`Next`, `Prev`, `Home`, `End`, disabled-item skipping, wrapping).
 - **DatePicker:** Checked civil date arithmetic (`add_days`, `add_months` with end-of-month clamping, leap years, and epoch ordinals).
 
+## Phase 1: Single Blood Source of Truth Rendering Across All 3 Engines (`poraui.surface_ffi` + `core/poraui-surface-rs`)
+
+Beyond scalar token/logic exports (`poraui.core_ffi`), Blood's headless `ui.web.Surface` already projects **all 82 components** into flat POD display-list planes (`Quad`, `Tri`, `Stroke`, `ClipRect`, `TextRun`, `A11yNode`, UTF-8 text & names). Phase 1 exposes this projection over a scalar C-ABI (`bindings/blood/packages/surface_ffi/surface.blood`) and paints Blood-computed frames directly on both Rust GPU engines:
+
+| Artifact / Engine Check | Result | Measured Output / Latency |
+| --- | --- | --- |
+| `blood build poraui.surface_ffi --emit cdylib --release --emit-header` | **PASS** | `poraui_surface_ffi.dll` = **1.83 MB**, `.lib` = **6.1 KB**, `.h` = **3.0 KB** |
+| Live Blood `BarChart` frame step (200 frames via `ctypes`) | **PASS** | **`2.25 µs/frame`** (17 quads, 15 shaped text runs, 3 a11y nodes) |
+| Live Blood interactive click (`EV_MOVE`/`EV_DOWN`/`EV_UP` -> `Model.on`) | **PASS** | Primary button label updates `"Save changes"` -> `"Saved (1)"` in Blood UTF-8 runs |
+| Rune native painter (`bindings/rune/src/blood_surface.rs`) | **PASS** | Paints Blood `Button`, `Select`, `BarChart`, `Composite` into `rune::El` & `rune::Runtime` (default + `--features blood-surface-ffi`) |
+| GPUI native painter (`bindings/gpui/crates/poraui-gpui-components/src/blood_surface.rs`) | **PASS** | Paints Blood `Quad`, `Tri`, `Stroke`, `TextRun` via `paint_quad`, `paint_path`, `shape_line`, `with_content_mask` in `gpui::TestAppContext` (default + `--features blood-surface-ffi`) |
+
 ## Next Migration Steps
 
-1. Expand `poraui.core_ffi` to cover ColorPicker HSV/OKLCH conversions, NumberField formatting, and Form validation rules.
-2. Add a CI matrix job on macOS/Linux verifying `--emit staticlib` and on Windows verifying `--emit cdylib` + `cargo test --features blood-ffi`.
-3. Gradually replace duplicated Rust core helpers in `bindings/rune` and `bindings/gpui` with `poraui-blood-compat` calls backed by Blood's canonical core.
+1. Add a retained widget-tree builder ABI (`poraui_tree_begin` / `poraui_tree_push_node` / `poraui_tree_commit`) to `poraui.surface_ffi` so Rune & GPUI apps pass arbitrary dynamic trees and receive action callbacks + `NativeSlot` clip rects for native child views.
+2. Auto-generate thin Rust prop builders for all 82 components directly from `blood --json map`.
+3. Add a CI matrix job on macOS/Linux verifying `--emit staticlib` and on Windows verifying `--emit cdylib` + `--features blood-ffi` / `blood-surface-ffi`.
+4. Retire duplicated Rust component implementations in `bindings/rune` and `bindings/gpui` family by family, guarded by `baselines/` pixel parity.

@@ -15,6 +15,8 @@ mod a11y_overlays_deep;
 mod a11y_pickers_deep;
 #[path = "blood_core_parity.rs"]
 mod blood_core_parity;
+#[path = "blood_surface_render.rs"]
+mod blood_surface_render;
 #[path = "capability_hooks_deep.rs"]
 mod capability_hooks_deep;
 #[path = "cursor_token.rs"]

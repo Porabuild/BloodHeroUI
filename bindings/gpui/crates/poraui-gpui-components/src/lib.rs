@@ -39,6 +39,7 @@ pub mod autocomplete;
 pub mod avatar;
 pub mod avatar_group;
 pub mod badge;
+pub mod blood_surface;
 pub mod breadcrumbs;
 pub mod button;
 pub mod button_group;
