@@ -35,7 +35,7 @@ None.
 
 ## Fixed
 
-- **`hero.command_palette`:** Fixed long descriptions in `command_palette`, `dropdown`, `select` and `list_box` running into the next row in a narrow window. They now end in an ellipsis, and still wrap when `row_height` is 60 or more.
+- **`hero.command_palette`:** Fixed long descriptions in `command_palette`, `dropdown`, `select` and `list_box` running into the next row in a narrow window. They now stay on one line, and still wrap when `row_height` is 60 or more.
 
 ## Public API Diff (`v0.1.6` → `v0.2.0`)
 
