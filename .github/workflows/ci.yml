@@ -322,4 +322,4 @@ jobs:
         run: cargo test --locked --features blood-surface-ffi --test blood_surface_render -- --test-threads=1
       - name: Test GPUI blood_surface_render against live Blood FFI
         working-directory: bindings/gpui
-        run: cargo test -p poraui-gpui-components --locked --features blood-surface-ffi --test blood_surface_render -- --test-threads=1
+        run: cargo test -p poraui-gpui-components --locked --features blood-surface-ffi --test suite_foundations -- blood_surface_render --test-threads=1
