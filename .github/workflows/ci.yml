@@ -41,6 +41,8 @@ jobs:
         run: python scripts/check_brand_guard.py
       - name: Check PoraUI visual baselines
         run: python scripts/check_baselines.py
+      - name: Check Blood surface Rust codegen sync
+        run: python scripts/gen_surface_builders.py --check
 
   blood:
     name: Blood (${{ matrix.label }})
@@ -80,6 +82,8 @@ jobs:
           blood check
           blood lint
           blood test --guard
+      - name: Check Blood map -> Rust codegen sync
+        run: python ../../scripts/gen_surface_builders.py --blood blood --check
       - name: Build release gallery binary
         if: inputs.build_release_artifacts
         shell: python
@@ -262,3 +266,65 @@ jobs:
           cargo test --workspace --locked -- --skip sweep_shard_
           cargo doc --workspace --no-deps --locked
           cargo doc -p poraui-gpui-components --no-deps --locked --all-features
+
+  surface-live-ffi:
+    name: Live Blood Surface FFI (poraui-surface-rs, Rune, GPUI)
+    needs: [guard]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    env:
+      CARGO_INCREMENTAL: "0"
+      CARGO_TERM_COLOR: always
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ inputs.ref }}
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+      - name: Install Linux headers, Mesa, Rune, and GPUI system libraries
+        run: |
+          bindings/blood/scripts/ci/apt.sh
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            mesa-vulkan-drivers libvulkan1 libasound2-dev libfontconfig1-dev \
+            libwayland-dev libx11-xcb-dev libxcb-render0-dev libxcb-shape0-dev \
+            libxcb-xfixes0-dev libxkbcommon-dev libxkbcommon-x11-dev
+      - name: Install verified Blood 0.0.25 toolchain
+        working-directory: bindings/blood
+        env:
+          RUNNER_ENVIRONMENT: ${{ runner.environment }}
+        run: python scripts/ci/setup.py
+      - name: Install Rust 1.101.0
+        uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31 # master
+        with:
+          toolchain: "1.101.0"
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2
+        with:
+          workspaces: |
+            core/poraui-surface-rs -> target
+            bindings/rune -> target
+            bindings/gpui -> target
+          shared-key: poraui-surface-live-ffi-linux
+      - name: Build poraui.surface_ffi shared library
+        working-directory: bindings/blood
+        run: |
+          LIB_DIR="${RUNNER_TEMP}/poraui-surface-ffi"
+          mkdir -p "${LIB_DIR}"
+          blood pkg fetch
+          blood load .
+          blood build poraui.surface_ffi --emit cdylib --release \
+            --emit-header "${LIB_DIR}/poraui_surface_ffi.h" \
+            -o "${LIB_DIR}/libporaui_surface_ffi.so"
+          echo "PORAUI_BLOOD_SURFACE_LIB_DIR=${LIB_DIR}" >> "${GITHUB_ENV}"
+          echo "LD_LIBRARY_PATH=${LIB_DIR}${LD_LIBRARY_PATH:+:${LD_LIBRARY_PATH}}" >> "${GITHUB_ENV}"
+      - name: Test poraui-surface-rs against live Blood FFI
+        working-directory: core/poraui-surface-rs
+        run: cargo test --locked --features blood-ffi -- --test-threads=1
+      - name: Test Rune blood_surface_render against live Blood FFI
+        working-directory: bindings/rune
+        run: cargo test --locked --features blood-surface-ffi --test blood_surface_render -- --test-threads=1
+      - name: Test GPUI blood_surface_render against live Blood FFI
+        working-directory: bindings/gpui
+        run: cargo test -p poraui-gpui-components --locked --features blood-surface-ffi --test suite_foundations -- blood_surface_render --test-threads=1

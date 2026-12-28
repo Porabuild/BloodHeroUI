@@ -19,12 +19,15 @@
 
 #![forbid(missing_docs)]
 
+pub mod generated;
 pub mod tree;
 
+pub use generated::{BLOOD_COMPONENTS, BloodComponentMeta};
 use serde::{Deserialize, Serialize};
 pub use tree::{
-    ActionEvent, ActionKind, BoxAlign, ButtonVariant, ControlSize, MAX_TREE_NODES, NodeId,
-    NodeKind, TextRole, TreeNodeSpec, WidgetTree,
+    ActionEvent, ActionKind, BoxAlign, ButtonVariant, ChipVariant, ColorChannel, ColorSpace,
+    ControlSize, MAX_TREE_NODES, NodeId, NodeKind, Orientation, SemanticColor, SurfaceLevel,
+    TextRole, TreeNodeSpec, WidgetTree,
 };
 
 /// `Quad::flags` bit indicating the quad belongs to Blood's overlay layer (`ui.engine.QUAD_OVERLAY`).
@@ -77,7 +80,7 @@ pub enum BloodInput {
 }
 
 /// Canonical C-ABI version shared with `bindings/blood/packages/surface_ffi/surface.blood`.
-pub const ABI_VERSION: u32 = 2;
+pub const ABI_VERSION: u32 = 5;
 
 /// Scalar `f32` stride per exported [`Quad`].
 pub const QUAD_STRIDE_F32: usize = 23;
@@ -85,10 +88,12 @@ pub const QUAD_STRIDE_F32: usize = 23;
 pub const QUAD_STRIDE_U32: usize = 1;
 /// Scalar `f32` stride per exported [`Tri`].
 pub const TRI_STRIDE_F32: usize = 18;
+/// Scalar `u32` stride per exported [`Tri`] (`[clip_ix, flags]`).
+pub const TRI_STRIDE_U32: usize = 2;
 /// Scalar `f32` stride per exported [`Stroke`].
 pub const STROKE_STRIDE_F32: usize = 11;
-/// Scalar `u32` stride per exported [`Stroke`] (`[kind, clip_ix]`).
-pub const STROKE_STRIDE_U32: usize = 2;
+/// Scalar `u32` stride per exported [`Stroke`] (`[kind, clip_ix, flags]`).
+pub const STROKE_STRIDE_U32: usize = 3;
 /// Scalar `f32` stride per exported [`TextRun`].
 pub const RUN_STRIDE_F32: usize = 11;
 /// Scalar `u32` stride per exported [`TextRun`].
@@ -111,42 +116,42 @@ pub const SURFACE_VISIBLE: u32 = 1;
 /// `NativeSlotRect::flags` bit indicating the slot belongs to an overlay layer.
 pub const SURFACE_OVERLAY: u32 = 2;
 
-/// Shared Blood `ui.tokens` key and modifier wire codes for `HostEventKind::Key`.
+/// Shared Blood `ui.engine.HOST_KEY_*` and modifier wire codes for `HostEventKind::Key`.
 pub mod keys {
-    /// Tab key.
+    /// Tab key (`HOST_KEY_TAB`).
     pub const KEY_TAB: u32 = 9;
-    /// Enter / Return key.
+    /// Enter / Return key (`HOST_KEY_ENTER`).
     pub const KEY_ENTER: u32 = 13;
-    /// Escape key.
+    /// Escape key (`HOST_KEY_ESCAPE`).
     pub const KEY_ESCAPE: u32 = 27;
-    /// ASCII Space key.
+    /// ASCII Space key (`HOST_KEY_SPACE`).
     pub const KEY_SPACE: u32 = 32;
-    /// Backspace key.
+    /// Backspace key (`HOST_KEY_BACKSPACE`).
     pub const KEY_BACKSPACE: u32 = 127;
-    /// Insert key.
-    pub const KEY_INSERT: u32 = 57_348;
-    /// Delete key.
-    pub const KEY_DELETE: u32 = 57_349;
-    /// Left arrow key.
-    pub const KEY_LEFT: u32 = 57_350;
-    /// Right arrow key.
-    pub const KEY_RIGHT: u32 = 57_351;
-    /// Up arrow key.
-    pub const KEY_UP: u32 = 57_352;
-    /// Down arrow key.
-    pub const KEY_DOWN: u32 = 57_353;
-    /// Page Up key.
-    pub const KEY_PAGE_UP: u32 = 57_354;
-    /// Page Down key.
-    pub const KEY_PAGE_DOWN: u32 = 57_355;
-    /// Home key.
-    pub const KEY_HOME: u32 = 57_356;
-    /// End key.
-    pub const KEY_END: u32 = 57_357;
-    /// Context menu key.
+    /// Up arrow key (`HOST_KEY_UP`, `0xF700`).
+    pub const KEY_UP: u32 = 63_232;
+    /// Down arrow key (`HOST_KEY_DOWN`, `0xF701`).
+    pub const KEY_DOWN: u32 = 63_233;
+    /// Left arrow key (`HOST_KEY_LEFT`, `0xF702`).
+    pub const KEY_LEFT: u32 = 63_234;
+    /// Right arrow key (`HOST_KEY_RIGHT`, `0xF703`).
+    pub const KEY_RIGHT: u32 = 63_235;
+    /// F1 key (`HOST_KEY_F1`, `F2..F12` follow sequentially `63_236..=63_247`).
+    pub const KEY_F1: u32 = 63_236;
+    /// Insert key (`HOST_KEY_INSERT`, `0xF727`).
+    pub const KEY_INSERT: u32 = 63_271;
+    /// Delete key (`HOST_KEY_DELETE`, `0xF728`).
+    pub const KEY_DELETE: u32 = 63_272;
+    /// Home key (`HOST_KEY_HOME`, `0xF729`).
+    pub const KEY_HOME: u32 = 63_273;
+    /// End key (`HOST_KEY_END`, `0xF72B`).
+    pub const KEY_END: u32 = 63_275;
+    /// Page Up key (`HOST_KEY_PAGE_UP`, `0xF72C`).
+    pub const KEY_PAGE_UP: u32 = 63_276;
+    /// Page Down key (`HOST_KEY_PAGE_DOWN`, `0xF72D`).
+    pub const KEY_PAGE_DOWN: u32 = 63_277;
+    /// Legacy `ui.tokens.KEY_MENU` code (`U+E013`; Blood's `ui.engine` does not define a dedicated `HOST_KEY_MENU`).
     pub const KEY_MENU: u32 = 57_363;
-    /// F1 key (`F2..F35` follow sequentially).
-    pub const KEY_F1: u32 = 57_364;
 
     /// Shift modifier bit.
     pub const MOD_SHIFT: u32 = 1;
@@ -160,6 +165,8 @@ pub mod keys {
 
 /// Sentinel clip index meaning "unclipped" (`ui.engine.NO_CLIP`).
 pub const NO_CLIP: u32 = u32::MAX;
+/// `Stroke::flags` bit elevating a stroke onto Blood's overlay layer (`ui.canvas.STROKE_OVERLAY`).
+pub const STROKE_OVERLAY: u32 = 4;
 /// `Quad::flags` bit marking a 2-stop linear gradient quad (`ui.engine.QUAD_GRADIENT`).
 pub const QUAD_GRADIENT: u32 = 1 << 5;
 /// `TextRun::face_align` bit elevating a text run onto Blood's overlay layer (`ui.engine.TextRun.align` bit 7).
@@ -408,6 +415,20 @@ pub struct Tri {
     pub ink_b: [f32; 4],
     /// Vertex C linear-premultiplied RGBA.
     pub ink_c: [f32; 4],
+    /// 0-based index into [`Frame::clips`] (`NO_CLIP` / `u32::MAX` = unclipped).
+    #[serde(default = "no_clip_default")]
+    pub clip_ix: u32,
+    /// Blood `TriInst.meta[1]` flags (includes `QUAD_OVERLAY` for overlay triangles).
+    #[serde(default)]
+    pub flags: u32,
+}
+
+impl Tri {
+    /// Whether Blood placed this triangle on the overlay layer (`QUAD_OVERLAY`).
+    #[must_use]
+    pub const fn is_overlay(&self) -> bool {
+        (self.flags & QUAD_OVERLAY) != 0
+    }
 }
 
 /// One stroked line, quadratic Bézier, or arc emitted by Blood (chevrons, chart axes, dividers).
@@ -428,6 +449,9 @@ pub struct Stroke {
     /// 0-based index into [`Frame::clips`] (`NO_CLIP` / `u32::MAX` = unclipped).
     #[serde(default = "no_clip_default")]
     pub clip_ix: u32,
+    /// Blood `StrokeInst.meta[2]` caps/layer flags (includes `STROKE_OVERLAY`).
+    #[serde(default)]
+    pub flags: u32,
 }
 
 const fn no_clip_default() -> u32 {
@@ -464,6 +488,12 @@ impl Stroke {
     #[must_use]
     pub fn ink_srgb(&self) -> [f32; 4] {
         premul_linear_to_srgb(self.ink)
+    }
+
+    /// Whether Blood placed this stroke on the overlay layer (`STROKE_OVERLAY`).
+    #[must_use]
+    pub const fn is_overlay(&self) -> bool {
+        (self.flags & STROKE_OVERLAY) != 0
     }
 
     /// Decode Blood's `STROKE_ARC` (`kind == 2`) encoding (`p0 = center`, `ctrl = [a0, a1]`,
@@ -855,6 +885,38 @@ impl Frame {
             .find(|s| s.scene_id == scene as u32)
             .expect("fixture for requested Scene")
     }
+
+    /// Load the canonical Phase 3 five-family showcase POD frame fixture
+    /// (`WidgetTree::demo_five_families()` exported by Blood `poraui.surface_ffi`).
+    #[must_use]
+    pub fn canonical_five_families_fixture() -> Self {
+        #[derive(Deserialize)]
+        struct FixtureBundle {
+            abi_version: u32,
+            five_families: Frame,
+        }
+        let bundle: FixtureBundle =
+            serde_json::from_str(include_str!("../vectors/blood_surface_frames.json"))
+                .expect("valid Blood canonical surface fixtures");
+        assert_eq!(bundle.abi_version, ABI_VERSION);
+        bundle.five_families
+    }
+
+    /// Load the canonical Phase 4 specialized families showcase POD frame fixture
+    /// (`WidgetTree::demo_specialized_families()` spanning Colors, Dates, and Table).
+    #[must_use]
+    pub fn canonical_specialized_families_fixture() -> Self {
+        #[derive(Deserialize)]
+        struct FixtureBundle {
+            abi_version: u32,
+            specialized_families: Frame,
+        }
+        let bundle: FixtureBundle =
+            serde_json::from_str(include_str!("../vectors/blood_surface_frames.json"))
+                .expect("valid Blood canonical surface fixtures");
+        assert_eq!(bundle.abi_version, ABI_VERSION);
+        bundle.specialized_families
+    }
 }
 
 /// Live C-ABI bindings to Blood's compiled `poraui_surface_ffi` library.
@@ -878,7 +940,7 @@ pub mod ffi {
             CLIP_STRIDE_F32, ClipRect, Frame, HostEventKind, NativeSlotRect, QUAD_STRIDE_F32,
             QUAD_STRIDE_U32, Quad, RUN_STRIDE_F32, RUN_STRIDE_U32, SLOT_STRIDE_F32,
             SLOT_STRIDE_U32, STROKE_STRIDE_F32, STROKE_STRIDE_U32, Scene, Stroke, TRI_STRIDE_F32,
-            TextRun, Tri, WidgetTree,
+            TRI_STRIDE_U32, TextRun, Tri, WidgetTree,
         };
 
         thread_local! {
@@ -961,7 +1023,13 @@ pub mod ffi {
                 out_u32_ptr: *mut u32,
                 out_u32_len: usize,
             ) -> u32;
-            fn poraui_surface_read_tris(handle: u64, out_ptr: *mut f32, out_len: usize) -> u32;
+            fn poraui_surface_read_tris(
+                handle: u64,
+                out_f32_ptr: *mut f32,
+                out_f32_len: usize,
+                out_u32_ptr: *mut u32,
+                out_u32_len: usize,
+            ) -> u32;
             fn poraui_surface_read_strokes(
                 handle: u64,
                 out_f32_ptr: *mut f32,
@@ -1341,14 +1409,25 @@ pub mod ffi {
                     let f_len = nt
                         .checked_mul(TRI_STRIDE_F32)
                         .expect("tri f32 buffer overflow");
+                    let u_len = nt
+                        .checked_mul(TRI_STRIDE_U32)
+                        .expect("tri u32 buffer overflow");
                     let mut buf = vec![0.0f32; f_len];
+                    let mut ubuf = vec![0u32; u_len];
                     let got = (unsafe {
-                        poraui_surface_read_tris(self.handle, buf.as_mut_ptr(), buf.len())
+                        poraui_surface_read_tris(
+                            self.handle,
+                            buf.as_mut_ptr(),
+                            buf.len(),
+                            ubuf.as_mut_ptr(),
+                            ubuf.len(),
+                        )
                     } as usize)
                         .min(nt);
                     assert_no_trap("poraui_surface_read_tris");
                     for i in 0..got {
                         let o = i * TRI_STRIDE_F32;
+                        let uo = i * TRI_STRIDE_U32;
                         tris.push(Tri {
                             a: [buf[o], buf[o + 1]],
                             b: [buf[o + 2], buf[o + 3]],
@@ -1356,6 +1435,8 @@ pub mod ffi {
                             ink_a: [buf[o + 6], buf[o + 7], buf[o + 8], buf[o + 9]],
                             ink_b: [buf[o + 10], buf[o + 11], buf[o + 12], buf[o + 13]],
                             ink_c: [buf[o + 14], buf[o + 15], buf[o + 16], buf[o + 17]],
+                            clip_ix: ubuf[uo],
+                            flags: ubuf[uo + 1],
                         });
                     }
                 }
@@ -1392,6 +1473,7 @@ pub mod ffi {
                             ink: [fbuf[o + 7], fbuf[o + 8], fbuf[o + 9], fbuf[o + 10]],
                             kind: ubuf[uo],
                             clip_ix: ubuf[uo + 1],
+                            flags: ubuf[uo + 2],
                         });
                     }
                 }
@@ -2048,6 +2130,7 @@ mod tests {
             ink: [1.0, 0.0, 0.0, 1.0],
             kind: 2,
             clip_ix: NO_CLIP,
+            flags: 0,
         };
         let arc = arc_stroke.arc().expect("valid circular arc");
         assert_eq!(arc.center, [100.0, 100.0]);
@@ -2292,6 +2375,508 @@ mod tests {
         );
     }
 
+    #[test]
+    fn generated_blood_catalog_covers_all_five_core_families() {
+        assert!(
+            BLOOD_COMPONENTS.len() >= 100,
+            "expected full Blood component map, got {}",
+            BLOOD_COMPONENTS.len()
+        );
+        for family in [
+            "buttons", "forms", "display", "overlays", "charts", "colors", "dates",
+        ] {
+            let count = BLOOD_COMPONENTS
+                .iter()
+                .filter(|c| c.family == family && c.node_kind.is_some())
+                .count();
+            assert!(
+                count >= 3,
+                "expected at least 3 generated builders in family '{family}', got {count}"
+            );
+        }
+        assert!(
+            BLOOD_COMPONENTS
+                .iter()
+                .any(|c| c.name == "poraui.table" && c.node_kind == Some(NodeKind::Table)),
+            "expected poraui.table lowered to NodeKind::Table"
+        );
+
+        let tree = WidgetTree::demo_five_families();
+        assert!(
+            tree.nodes().len() >= 25,
+            "expected rich 5-family tree from generated builders, got {} nodes",
+            tree.nodes().len()
+        );
+
+        let spec_tree = WidgetTree::demo_specialized_families();
+        assert!(
+            spec_tree.nodes().len() >= 18,
+            "expected rich colors/dates/table tree, got {} nodes",
+            spec_tree.nodes().len()
+        );
+
+        let five = Frame::canonical_five_families_fixture();
+        assert!(
+            five.quads.len() >= 20,
+            "five-family fixture should have rich quads, got {}",
+            five.quads.len()
+        );
+        assert!(
+            !five.strokes.is_empty(),
+            "five-family fixture should emit vector strokes for charts/controls"
+        );
+        let labels: Vec<&str> = five.runs.iter().map(|r| five.text_of(r)).collect();
+        for expected in [
+            "Phase 3 Blood Component Families",
+            "Overview",
+            "Metrics",
+            "Pin panel",
+            "Build diagnostics",
+            "Enable cache",
+            "Blood core active",
+            "Snapshot synced",
+            "Blood",
+        ] {
+            assert!(
+                labels.contains(&expected),
+                "expected '{expected}' in five-family fixture text runs, got {labels:?}"
+            );
+        }
+
+        let spec = Frame::canonical_specialized_families_fixture();
+        assert!(
+            spec.quads.len() >= 40,
+            "specialized fixture should have rich quads for Colors, Dates, Table, got {}",
+            spec.quads.len()
+        );
+        let spec_labels: Vec<&str> = spec.runs.iter().map(|r| spec.text_of(r)).collect();
+        for expected in [
+            "Phase 4 Colors, Dates & Table",
+            "Engine",
+            "Pipeline",
+            "Status",
+            "Blood",
+            "Rune",
+            "GPUI",
+        ] {
+            assert!(
+                spec_labels.contains(&expected),
+                "expected '{expected}' in specialized fixture text runs, got {spec_labels:?}"
+            );
+        }
+    }
+
+    #[cfg(feature = "blood-ffi")]
+    #[test]
+    fn live_blood_surface_dll_drives_all_five_generated_component_families() {
+        if std::env::var_os("PORAUI_BLOOD_SURFACE_LIB_DIR").is_some() {
+            assert!(
+                ffi::BloodSurface::is_linked(),
+                "PORAUI_BLOOD_SURFACE_LIB_DIR is set but poraui_surface_ffi was not linked"
+            );
+        }
+        let Some(mut surface) = ffi::BloodSurface::try_open(860.0, 720.0, Scene::Dynamic, false, 0)
+        else {
+            return;
+        };
+
+        let tree = WidgetTree::demo_five_families();
+        surface.commit_tree(&tree);
+        surface.step(1_000_000, HostEventKind::Tick, 0, 0, 0);
+        let frame = surface.read_frame();
+
+        assert!(frame.quads.len() >= 20);
+        assert!(!frame.strokes.is_empty(), "charts emit vector strokes");
+        assert!(
+            frame
+                .runs
+                .iter()
+                .any(|r| frame.text_of(r) == "Phase 3 Blood Component Families")
+        );
+        assert!(frame.runs.iter().any(|r| frame.text_of(r) == "Canonical"));
+        assert!(frame.runs.iter().any(|r| frame.text_of(r) == "Cmd+K"));
+        assert!(frame.runs.iter().any(|r| frame.text_of(r) == "ABI v3"));
+        assert!(
+            frame
+                .runs
+                .iter()
+                .any(|r| frame.text_of(r) == "Snapshot synced")
+        );
+
+        let click_a11y = |surface: &mut ffi::BloodSurface, ts: u64, label: &str| {
+            let f = surface.read_frame();
+            let node = f
+                .a11y
+                .iter()
+                .find(|n| f.a11y_label(n) == label || f.a11y_value(n) == label)
+                .or_else(|| {
+                    f.a11y.iter().find(|n| {
+                        f.a11y_label(n).contains(label) || f.a11y_value(n).contains(label)
+                    })
+                })
+                .unwrap_or_else(|| {
+                    let all: Vec<(String, String)> = f
+                        .a11y
+                        .iter()
+                        .map(|n| (f.a11y_label(n).to_owned(), f.a11y_value(n).to_owned()))
+                        .collect();
+                    panic!("missing a11y target '{label}' in {all:?}");
+                });
+            surface.click(
+                ts,
+                node.rect[0] + node.rect[2] * 0.5,
+                node.rect[1] + node.rect[3] * 0.5,
+            );
+            surface.drain_actions()
+        };
+
+        // 1. Buttons family: Tabs -> TabChange("metrics")
+        let tab_actions = click_a11y(&mut surface, 2_000_000, "Metrics");
+        assert!(
+            tab_actions.iter().any(|a| a.action_id == 501
+                && a.kind == ActionKind::TabChange
+                && a.payload == "metrics"),
+            "expected TabChange('metrics'), got {tab_actions:?}"
+        );
+
+        // 2. Buttons family: ToggleButton -> SwitchToggle(1)
+        let toggle_actions = click_a11y(&mut surface, 5_000_000, "Pin panel");
+        assert!(
+            toggle_actions
+                .iter()
+                .any(|a| a.action_id == 502 && a.kind == ActionKind::SwitchToggle && a.value == 1),
+            "expected ToggleButton SwitchToggle(1), got {toggle_actions:?}"
+        );
+
+        // 3. Buttons family: Link -> ButtonPress(503)
+        let link_actions = click_a11y(&mut surface, 8_000_000, "Docs");
+        assert!(
+            link_actions
+                .iter()
+                .any(|a| a.action_id == 503 && a.kind == ActionKind::ButtonPress),
+            "expected Link ButtonPress(503), got {link_actions:?}"
+        );
+
+        // 4. Buttons family: Disclosure -> DisclosureToggle(1)
+        let disc_actions = click_a11y(&mut surface, 11_000_000, "Build diagnostics");
+        assert!(
+            disc_actions.iter().any(|a| a.action_id == 504
+                && a.kind == ActionKind::DisclosureToggle
+                && a.value == 1),
+            "expected DisclosureToggle(1), got {disc_actions:?}"
+        );
+
+        // 5. Forms family: Checkbox -> SwitchToggle(0)
+        let cb_actions = click_a11y(&mut surface, 14_000_000, "Enable cache");
+        assert!(
+            cb_actions
+                .iter()
+                .any(|a| a.action_id == 601 && a.kind == ActionKind::SwitchToggle && a.value == 0),
+            "expected Checkbox SwitchToggle(0), got {cb_actions:?}"
+        );
+
+        // 6. Forms family: Input focus + type 'p' -> TextChange("p")
+        let _ = click_a11y(&mut surface, 17_000_000, "Filter components");
+        surface.key_down(20_000_000, 'p' as u32, 0);
+        let input_actions = surface.drain_actions();
+        assert!(
+            input_actions.iter().any(|a| a.action_id == 602
+                && a.kind == ActionKind::TextChange
+                && a.payload == "p"),
+            "expected Input TextChange('p'), got {input_actions:?}"
+        );
+
+        // 7. Forms family: Slider click -> SliderChange
+        let slider_actions = click_a11y(&mut surface, 23_000_000, "Opacity");
+        assert!(
+            slider_actions
+                .iter()
+                .any(|a| a.action_id == 603 && a.kind == ActionKind::SliderChange),
+            "expected SliderChange(603), got {slider_actions:?}"
+        );
+
+        // 8. Display & Overlays: Alert dismiss (701) & Toast dismiss (702) -> OverlayDismiss
+        let alert_actions = click_a11y(&mut surface, 26_000_000, "Dismiss alert");
+        assert!(
+            alert_actions
+                .iter()
+                .any(|a| a.action_id == 701 && a.kind == ActionKind::OverlayDismiss),
+            "expected Alert OverlayDismiss(701), got {alert_actions:?}"
+        );
+        let toast_actions = click_a11y(&mut surface, 29_000_000, "Dismiss notification");
+        assert!(
+            toast_actions
+                .iter()
+                .any(|a| a.action_id == 702 && a.kind == ActionKind::OverlayDismiss),
+            "expected Toast OverlayDismiss(702), got {toast_actions:?}"
+        );
+
+        // 9. Charts family: DonutChart slice legend click -> ChartToggle with slice label ("Blood")!
+        let donut_actions = click_a11y(&mut surface, 32_000_000, "Blood");
+        assert!(
+            donut_actions.iter().any(|a| a.action_id == 802
+                && a.kind == ActionKind::ChartToggle
+                && a.value == 0
+                && a.payload == "Blood"),
+            "expected DonutChart slice ChartToggle(0, 'Blood'), got {donut_actions:?}"
+        );
+
+        // 10. Overlays & Charts extras: Modal + Dropdown + AreaChart + edge-value Slider safety!
+        use crate::generated::{
+            AreaChartBuilder, DropdownBuilder, ModalBuilder, SliderBuilder, TextBuilder,
+        };
+        let mut overlay_tree = WidgetTree::new();
+        let stage = overlay_tree.stack(NodeId::ROOT, true, false);
+        let col = overlay_tree.col(stage, 12.0, 16.0, BoxAlign::Start, 0.0, 0.0, true, false);
+        DropdownBuilder::new(901, "Actions")
+            .item("copy", "Copy link", false)
+            .item("export", "Export PNG", false)
+            .anchor(16.0, 16.0)
+            .push(&mut overlay_tree, stage);
+        AreaChartBuilder::new(902, "Throughput")
+            .categories(["W1", "W2", "W3"])
+            .size(300.0, 140.0)
+            .series("Requests", &[12.0, 19.0, 27.0])
+            .push(&mut overlay_tree, col);
+        SliderBuilder::new(904, "InfGuard")
+            .value(f32::INFINITY)
+            .range(f32::NEG_INFINITY, f32::INFINITY)
+            .push(&mut overlay_tree, col);
+        let modal = ModalBuilder::new(903, "Confirm deploy")
+            .width(360.0)
+            .padding(20.0)
+            .gap(12.0)
+            .push(&mut overlay_tree, stage);
+        TextBuilder::body("Ship Phase 3 to staging?").push(&mut overlay_tree, modal);
+
+        surface.commit_tree(&overlay_tree);
+        surface.step(40_000_000, HostEventKind::Tick, 0, 0, 0);
+        let ov_frame = surface.read_frame();
+        assert!(
+            ov_frame
+                .runs
+                .iter()
+                .any(|r| ov_frame.text_of(r) == "Confirm deploy"),
+            "expected Modal title to render"
+        );
+        assert!(
+            ov_frame.runs.iter().any(|r| ov_frame.text_of(r) == "W1"),
+            "expected AreaChart category to render"
+        );
+        // Escape dismisses open Modal -> OverlayDismiss(903)!
+        surface.key_down(45_000_000, keys::KEY_ESCAPE, 0);
+        let modal_actions = surface.drain_actions();
+        assert!(
+            modal_actions
+                .iter()
+                .any(|a| a.action_id == 903 && a.kind == ActionKind::OverlayDismiss),
+            "expected Modal OverlayDismiss(903) on Escape, got {modal_actions:?}"
+        );
+
+        // Remove Modal and exercise Dropdown trigger -> open popup -> click "Export PNG"!
+        let mut dd_tree = WidgetTree::new();
+        let dd_stage = dd_tree.stack(NodeId::ROOT, true, false);
+        DropdownBuilder::new(901, "Actions")
+            .item("copy", "Copy link", false)
+            .item("export", "Export PNG", false)
+            .anchor(16.0, 16.0)
+            .push(&mut dd_tree, dd_stage);
+        surface.commit_tree(&dd_tree);
+        surface.step(50_000_000, HostEventKind::Tick, 0, 0, 0);
+        let _ = click_a11y(&mut surface, 55_000_000, "Actions");
+        surface.step(300_000_000, HostEventKind::Tick, 0, 0, 0);
+        let dd_open = surface.read_frame();
+        let export_run = dd_open
+            .runs
+            .iter()
+            .find(|r| dd_open.text_of(r) == "Export PNG")
+            .expect("opened Dropdown popup renders 'Export PNG'");
+        surface.click(
+            310_000_000,
+            export_run.rect[0] + export_run.rect[2] * 0.5,
+            export_run.rect[1] + export_run.rect[3] * 0.5,
+        );
+        let dd_actions = surface.drain_actions();
+        assert!(
+            dd_actions.iter().any(|a| a.action_id == 901
+                && a.kind == ActionKind::SelectChange
+                && a.payload == "export"),
+            "expected Dropdown SelectChange('export'), got {dd_actions:?}"
+        );
+    }
+
+    #[cfg(feature = "blood-ffi")]
+    #[test]
+    fn live_blood_surface_dll_drives_colors_dates_and_table_families() {
+        if std::env::var_os("PORAUI_BLOOD_SURFACE_LIB_DIR").is_some() {
+            assert!(
+                ffi::BloodSurface::is_linked(),
+                "PORAUI_BLOOD_SURFACE_LIB_DIR is set but poraui_surface_ffi was not linked"
+            );
+        }
+        let Some(mut surface) = ffi::BloodSurface::try_open(920.0, 760.0, Scene::Dynamic, false, 0)
+        else {
+            return;
+        };
+
+        let tree = WidgetTree::demo_specialized_families();
+        surface.commit_tree(&tree);
+        surface.step(1_000_000, HostEventKind::Tick, 0, 0, 0);
+        let frame = surface.read_frame();
+        assert!(frame.quads.len() >= 40);
+        assert!(
+            frame
+                .runs
+                .iter()
+                .any(|r| frame.text_of(r) == "Phase 4 Colors, Dates & Table")
+        );
+
+        let click_a11y = |surface: &mut ffi::BloodSurface, ts: u64, label: &str| {
+            let f = surface.read_frame();
+            let node = f
+                .a11y
+                .iter()
+                .find(|n| f.a11y_label(n) == label || f.a11y_value(n) == label)
+                .or_else(|| {
+                    f.a11y.iter().find(|n| {
+                        f.a11y_label(n).contains(label) || f.a11y_value(n).contains(label)
+                    })
+                })
+                .unwrap_or_else(|| {
+                    let all: Vec<(String, String)> = f
+                        .a11y
+                        .iter()
+                        .map(|n| (f.a11y_label(n).to_owned(), f.a11y_value(n).to_owned()))
+                        .collect();
+                    panic!("missing a11y target '{label}' in {all:?}");
+                });
+            surface.click(
+                ts,
+                node.rect[0] + node.rect[2] * 0.5,
+                node.rect[1] + node.rect[3] * 0.5,
+            );
+            surface.drain_actions()
+        };
+
+        // 1. Colors family: click "#2563EB" swatch -> drains ColorChange("#2563EB")!
+        let color_actions = click_a11y(&mut surface, 2_000_000, "#2563EB");
+        assert!(
+            color_actions.iter().any(|a| a.action_id == 1001
+                && a.kind == ActionKind::ColorChange
+                && a.payload == "#2563EB"),
+            "expected ColorSwatchPicker ColorChange('#2563EB'), got {color_actions:?}"
+        );
+
+        // 2. Colors family: click Hue ColorSlider -> drains ColorChange(1003)!
+        let cslider_actions = click_a11y(&mut surface, 6_000_000, "Hue");
+        assert!(
+            cslider_actions
+                .iter()
+                .any(|a| a.action_id == 1003 && a.kind == ActionKind::ColorChange),
+            "expected ColorSlider ColorChange(1003), got {cslider_actions:?}"
+        );
+
+        // 3. Dates family: click 2026-12-15 in Calendar -> drains DateChange("2026-12-15")!
+        let cal_actions = click_a11y(&mut surface, 10_000_000, "2026-12-15");
+        assert!(
+            cal_actions.iter().any(|a| a.action_id == 1101
+                && a.kind == ActionKind::DateChange
+                && a.payload == "2026-12-15"),
+            "expected Calendar DateChange('2026-12-15'), got {cal_actions:?}"
+        );
+
+        // 3b. Dates family: focus DateField Day segment + ArrowUp -> drains DateChange("2026-12-29")!
+        let _ = click_a11y(&mut surface, 14_000_000, "Day");
+        surface.key_down(18_000_000, keys::KEY_UP, 0);
+        let dfield_actions = surface.drain_actions();
+
+        // 4. Dates family: focus TimeField Hour segment + ArrowUp -> drains TimeChange("10:30")!
+        let _ = click_a11y(&mut surface, 22_000_000, "Hour");
+        surface.key_down(26_000_000, keys::KEY_UP, 0);
+        let time_actions = surface.drain_actions();
+
+        // 5. Table: click "Rune" row -> drains SelectChange(1201, "rune")!
+        let row_actions = click_a11y(&mut surface, 30_000_000, "Rune");
+
+        // 6. Table: click sortable "Engine" column header -> drains TableSort(1201, 0, "asc")!
+        let sort_actions = click_a11y(&mut surface, 34_000_000, "Engine");
+
+        assert!(
+            dfield_actions.iter().any(|a| a.action_id == 1103
+                && a.kind == ActionKind::DateChange
+                && a.payload == "2026-12-29"),
+            "expected DateField DateChange('2026-12-29'), got {dfield_actions:?}"
+        );
+        assert!(
+            time_actions.iter().any(|a| a.action_id == 1104
+                && a.kind == ActionKind::TimeChange
+                && a.payload == "10:30"),
+            "expected TimeField TimeChange('10:30'), got {time_actions:?}"
+        );
+        assert!(
+            row_actions.iter().any(|a| a.action_id == 1201
+                && a.kind == ActionKind::SelectChange
+                && a.payload == "rune"),
+            "expected Table row SelectChange('rune'), got {row_actions:?}"
+        );
+        assert!(
+            sort_actions.iter().any(|a| a.action_id == 1201
+                && a.kind == ActionKind::TableSort
+                && a.value == 0
+                && a.payload == "asc"),
+            "expected Table header TableSort(0, 'asc'), got {sort_actions:?}"
+        );
+
+        // 7. Root-anchored ColorPicker trigger opens QUAD_OVERLAY panel; Escape closes cleanly!
+        let _ = click_a11y(&mut surface, 38_000_000, "Accent #BE1835");
+        surface.step(300_000_000, HostEventKind::Tick, 0, 0, 0);
+        let cp_open = surface.read_frame();
+        assert!(
+            cp_open.quads.iter().any(Quad::is_overlay),
+            "expected opened ColorPicker popover to emit QUAD_OVERLAY primitives"
+        );
+        surface.key_down(310_000_000, keys::KEY_ESCAPE, 0);
+        let _ = surface.drain_actions();
+
+        // 8. Controlled Table selection clear + controlled TimeField re-commit!
+        use crate::generated::{TableBuilder, TimeFieldBuilder};
+        let mut ctrl = WidgetTree::new();
+        let croot = ctrl.col(
+            NodeId::ROOT,
+            8.0,
+            12.0,
+            BoxAlign::Start,
+            0.0,
+            0.0,
+            true,
+            false,
+        );
+        TimeFieldBuilder::new(1104, "14:45")
+            .controlled(true)
+            .push(&mut ctrl, croot);
+        TableBuilder::new(1201)
+            .width(480.0)
+            .controlled(true)
+            .column("Engine", 0.0, true)
+            .row("blood", ["Blood"], false, None)
+            .row("rune", ["Rune"], false, None)
+            .push(&mut ctrl, croot);
+        surface.commit_tree(&ctrl);
+        surface.step(320_000_000, HostEventKind::Tick, 0, 0, 0);
+        let ctrl_frame = surface.read_frame();
+        assert!(
+            ctrl_frame
+                .runs
+                .iter()
+                .any(|r| ctrl_frame.text_of(r) == "14")
+                && ctrl_frame
+                    .runs
+                    .iter()
+                    .any(|r| ctrl_frame.text_of(r) == "45"),
+            "expected controlled TimeField re-commit to render 14:45"
+        );
+    }
+
     #[cfg(all(feature = "blood-ffi", poraui_blood_surface_linked))]
     #[test]
     #[ignore = "Fixture regeneration helper: run explicitly with --ignored when updating Blood surface fixtures"]
@@ -2300,6 +2885,8 @@ mod tests {
         struct FixtureBundle {
             abi_version: u32,
             scenes: Vec<Frame>,
+            five_families: Frame,
+            specialized_families: Frame,
         }
         let specs = [
             (Scene::Button, 520.0f32, 120.0f32, false, 0u32),
@@ -2318,9 +2905,21 @@ mod tests {
         dyn_surf.step(1_000_000, HostEventKind::Tick, 0, 0, 0);
         scenes.push(dyn_surf.read_frame());
 
+        let mut five_surf = ffi::BloodSurface::open(860.0, 720.0, Scene::Dynamic, false, 0);
+        five_surf.commit_tree(&WidgetTree::demo_five_families());
+        five_surf.step(1_000_000, HostEventKind::Tick, 0, 0, 0);
+        let five_families = five_surf.read_frame();
+
+        let mut spec_surf = ffi::BloodSurface::open(920.0, 760.0, Scene::Dynamic, false, 0);
+        spec_surf.commit_tree(&WidgetTree::demo_specialized_families());
+        spec_surf.step(1_000_000, HostEventKind::Tick, 0, 0, 0);
+        let specialized_families = spec_surf.read_frame();
+
         let bundle = FixtureBundle {
             abi_version: ABI_VERSION,
             scenes,
+            five_families,
+            specialized_families,
         };
         let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
             .join("vectors/blood_surface_frames.json");

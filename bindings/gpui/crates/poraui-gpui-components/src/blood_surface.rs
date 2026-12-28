@@ -75,7 +75,7 @@ pub fn gpui_key_to_blood(ev: &KeyDownEvent) -> Option<(u32, u32)> {
         _ => {
             if let Some(rest) = key.strip_prefix('f') {
                 if let Ok(n) = rest.parse::<u32>() {
-                    if (1..=35).contains(&n) {
+                    if (1..=12).contains(&n) {
                         return Some((keys::KEY_F1 + (n - 1), gpui_mods_to_blood(mods)));
                     }
                 }
@@ -447,6 +447,8 @@ impl RenderOnce for BloodSurfaceView {
         let origin_cell = Rc::new(Cell::new(point(px(0.0), px(0.0))));
         let paint_origin = Rc::clone(&origin_cell);
         let has_overlay_primitives = self.frame.quads.iter().any(Quad::is_overlay)
+            || self.frame.tris.iter().any(Tri::is_overlay)
+            || self.frame.strokes.iter().any(Stroke::is_overlay)
             || self.frame.runs.iter().any(TextRun::is_overlay);
         let a11y_nodes: Vec<_> = self
             .frame
@@ -484,10 +486,14 @@ impl RenderOnce for BloodSurfaceView {
                     }
                 }
                 for tri in &base_frame.tris {
-                    paint_tri(origin, tri, window);
+                    if !tri.is_overlay() {
+                        paint_tri(origin, tri, window);
+                    }
                 }
                 for st in &base_frame.strokes {
-                    paint_stroke(origin, &base_frame, st, window);
+                    if !st.is_overlay() {
+                        paint_stroke(origin, &base_frame, st, window);
+                    }
                 }
                 for run in &base_frame.runs {
                     if !base_frame.is_run_in_overlay(run) {
@@ -753,6 +759,16 @@ impl RenderOnce for BloodSurfaceView {
                     for q in &overlay_frame.quads {
                         if q.is_overlay() {
                             paint_quad(origin, q, window);
+                        }
+                    }
+                    for tri in &overlay_frame.tris {
+                        if tri.is_overlay() {
+                            paint_tri(origin, tri, window);
+                        }
+                    }
+                    for st in &overlay_frame.strokes {
+                        if st.is_overlay() {
+                            paint_stroke(origin, &overlay_frame, st, window);
                         }
                     }
                     for run in &overlay_frame.runs {

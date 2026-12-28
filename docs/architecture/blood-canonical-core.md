@@ -57,8 +57,27 @@ Phase 2 replaces static scene IDs with a retained dynamic widget-tree protocol s
   - GPUI `BloodSurfaceView` (`.focus_handle`, `.on_input`, `.slot`) + `LiveBloodSurface` forwards `on_mouse_move`, `on_mouse_down`, `on_mouse_up`, `on_scroll`, and `on_key_down` (`gpui_key_to_blood`), and mounts native GPUI children at Blood's `NativeSlotRect` bounds.
   - End-to-end live DLL tests in both Rune `Runtime` and GPUI `VisualTestContext` prove dynamic `Button` click + keyboard `Enter`, `Switch` toggle, `BarChart` legend toggle, `Select` pointer+keyboard selection, tree re-commit state persistence, and native child clicks inside `NativeSlot 77`.
 
+## Phases 3 & 4: Full Blood Map Codegen, All 7 Component Families + Table (`ABI_VERSION = 4`), and Live CI FFI
+
+Phases 3 and 4 eliminate hand-written Rust prop-builder drift by extracting Blood's entire public component catalog directly from `blood --json map --sig --docs` (`packages/components/*`), expanding `bindings/blood/packages/surface_ffi/tree.blood` across all 7 component families plus `Table`, and linking live Blood FFI tests in CI:
+
+- **Code generator (`scripts/gen_surface_builders.py`):**
+  - Reads `blood --json map --sig --docs` (and persists the filtered manifest at `core/poraui-surface-rs/schema/blood_components_map.json` for zero-Blood-SDK CI `--check` verification).
+  - Generates `core/poraui-surface-rs/src/generated.rs` containing `BLOOD_COMPONENTS` (all 106 public Blood `ui.View` entry points with source path, doc string, and Blood signature) and **43 typed fluent Rust builders** covering **44 lowered Blood components** (`TextBuilder` covers both `poraui.text` and `poraui.heading`) targeting `WidgetTree`.
+- **7-family + Table Blood lowering (`bindings/blood/packages/surface_ffi/tree.blood`, 51 node kinds, 14 action kinds):**
+  - **Buttons:** `Button`, `Chip`, `Kbd`, `Link`, `ToggleButton`, `Tabs` (`ActionKind::TabChange`), `Disclosure` (`ActionKind::DisclosureToggle`).
+  - **Forms:** `Switch`, `Checkbox`, `Input` (`ActionKind::TextChange`), `Slider` (`ActionKind::SliderChange`), `ProgressBar`, `Meter`.
+  - **Display & Table:** `Text`/`Heading`, `Card`, `Alert` (`ActionKind::OverlayDismiss`), `Avatar`, `Separator`, `Spinner`, `Skeleton`, `Code`, `Table` (`SelectChange` + `ActionKind::TableSort`).
+  - **Overlays:** `Select`, `Dropdown`, `Modal` (`QUAD_OVERLAY` + `OverlayDismiss`), `Toast` (`OverlayDismiss`).
+  - **Charts:** `BarChart`, `LineChart`, `AreaChart`, `DonutChart`, `Sparkline`.
+  - **Colors:** `ColorSwatch`, `ColorSwatchPicker`, `ColorArea`, `ColorSlider`, `ColorField`, `ColorPicker` (`ActionKind::ColorChange`).
+  - **Dates:** `Calendar`, `RangeCalendar`, `DateField`, `DatePicker`, `DateRangePicker` (`ActionKind::DateChange`), `TimeField` (`ActionKind::TimeChange`).
+- **CI drift & live FFI guards (`.github/workflows/ci.yml`):**
+  - `guard` runs `python scripts/gen_surface_builders.py --check`.
+  - `blood` runs `python ../../scripts/gen_surface_builders.py --blood blood --check` and `blood test --guard` (including Phase 1–4 `poraui.surface_ffi` tests).
+  - `surface-live-ffi` compiles `poraui.surface_ffi` (`--emit cdylib --release`) and runs live `--features blood-ffi` / `--features blood-surface-ffi` end-to-end suites for `poraui-surface-rs`, Rune, and GPUI on every PR.
+
 ## Next Migration Steps
 
-1. Auto-generate thin typed Rust prop builders for all 82 components directly from `blood --json map`, lowering onto `WidgetTree`.
-2. Add a CI matrix job on macOS/Linux verifying `--emit staticlib` and on Windows verifying `--emit cdylib` + `--features blood-ffi` / `blood-surface-ffi`.
-3. Retire duplicated Rust component implementations in `bindings/rune` and `bindings/gpui` family by family, guarded by `baselines/` pixel parity.
+1. Retire duplicated Rust component implementations in `bindings/rune` and `bindings/gpui` family by family onto the generated `poraui_surface_rs::generated::*Builder` APIs, guarded by `baselines/` pixel parity.
+2. Add remaining specialized convenience wrappers (`Accordion`, `AlertDialog`, `ComboBox`, `CommandPalette`, `Drawer`, `Popover`, `Tooltip`, `Pagination`, `RadioGroup`, `CheckboxGroup`, `NumberField`, `TextArea`) on demand via the same `gen_surface_builders.py` pipeline.

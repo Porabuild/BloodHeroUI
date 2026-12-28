@@ -8,7 +8,7 @@
 /// and interactive event forwarding inside Rune, GPUI, or any native host engine.
 namespace poraui.surface_ffi
 
-pub const ABI_VERSION: u32 = 2u32
+pub const ABI_VERSION: u32 = 5u32
 
 pub const SCENE_BUTTON: u32 = 0u32
 pub const SCENE_SELECT: u32 = 1u32
@@ -19,8 +19,9 @@ pub const SCENE_DYNAMIC: u32 = 4u32
 pub const QUAD_STRIDE_F32: u64 = 23u64
 pub const QUAD_STRIDE_U32: u64 = 1u64
 pub const TRI_STRIDE_F32: u64 = 18u64
+pub const TRI_STRIDE_U32: u64 = 2u64
 pub const STROKE_STRIDE_F32: u64 = 11u64
-pub const STROKE_STRIDE_U32: u64 = 2u64
+pub const STROKE_STRIDE_U32: u64 = 3u64
 pub const RUN_STRIDE_F32: u64 = 11u64
 pub const RUN_STRIDE_U32: u64 = 4u64
 pub const CLIP_STRIDE_F32: u64 = 8u64
@@ -49,9 +50,21 @@ priv enum Msg {
     Pick { event: poraui.PickerEvent }
     Chart { event: poraui.ChartEvent }
     DynButton { node_id: u32, action_id: u32 }
-    DynPick { node_id: u32, action_id: u32, event: poraui.PickerEvent }
-    DynChart { node_id: u32, action_id: u32, event: poraui.ChartEvent }
-    DynSwitch { node_id: u32, action_id: u32 }
+    DynPick { node_id: u32, node_kind: u32, action_id: u32, event: poraui.PickerEvent }
+    DynChart { node_id: u32, node_kind: u32, action_id: u32, event: poraui.ChartEvent }
+    DynSwitch { node_id: u32, node_kind: u32, action_id: u32 }
+    DynTab { node_id: u32, action_id: u32, nav: poraui.Navigation }
+    DynDisclosure { node_id: u32, action_id: u32 }
+    DynInput { node_id: u32, action_id: u32, value: str }
+    DynSlider { node_id: u32, action_id: u32, value: f32 }
+    DynDismiss { node_id: u32, action_id: u32 }
+    DynColor { node_id: u32, node_kind: u32, action_id: u32, event: poraui.ColorEvent }
+    DynColorVal { node_id: u32, node_kind: u32, action_id: u32, value: poraui.core.PickerColor }
+    DynDate { node_id: u32, node_kind: u32, action_id: u32, event: poraui.DateEvent }
+    DynCalendar { node_id: u32, node_kind: u32, action_id: u32, event: poraui.CalendarEvent }
+    DynDateSeg { node_id: u32, node_kind: u32, action_id: u32, event: poraui.SegmentEvent }
+    DynTimeSeg { node_id: u32, action_id: u32, event: poraui.SegmentEvent }
+    DynTable { node_id: u32, action_id: u32, event: poraui.ListEvent }
 }
 
 priv struct Model {
@@ -65,6 +78,14 @@ priv struct Model {
     dyn_pickers: Vec<DynPickerSlot> = []
     dyn_charts: Vec<DynChartSlot> = []
     dyn_switches: Vec<DynSwitchSlot> = []
+    dyn_tabs: Vec<DynTabsSlot> = []
+    dyn_disclosures: Vec<DynDisclosureSlot> = []
+    dyn_inputs: Vec<DynInputSlot> = []
+    dyn_sliders: Vec<DynSliderSlot> = []
+    dyn_colors: Vec<DynColorSlot> = []
+    dyn_dates: Vec<DynDateSlot> = []
+    dyn_times: Vec<DynTimeSlot> = []
+    dyn_tables: Vec<DynTableSlot> = []
     action_queue: Vec<ActionItem> = []
     action_payload: Vec<u8> = []
 }
@@ -203,8 +224,8 @@ impl ui.App<Msg> for Model {
                 s.clicks += 1u32
                 push_action_event(mut s.action_queue, mut s.action_payload, node_id, action_id, ACTION_BUTTON_PRESS, s.clicks.to_i32(), "")
             }
-            .DynPick { node_id, action_id, event } => {
-                if find_picker_idx(s.dyn_pickers, action_id) is .Some(p_idx) {
+            .DynPick { node_id, node_kind, action_id, event } => {
+                if find_picker_idx(s.dyn_pickers, make_slot_key(node_kind, action_id)) is .Some(p_idx) {
                     if s.dyn_pickers[p_idx].state.apply(event.clone(), mut cmds) is .Some(idx) {
                         if idx < s.dyn_pickers[p_idx].keys.len() {
                             let key = s.dyn_pickers[p_idx].keys[idx]
@@ -213,8 +234,8 @@ impl ui.App<Msg> for Model {
                     }
                 }
             }
-            .DynChart { node_id, action_id, event } => {
-                if find_chart_idx(s.dyn_charts, action_id) is .Some(c_idx) {
+            .DynChart { node_id, node_kind, action_id, event } => {
+                if find_chart_idx(s.dyn_charts, make_slot_key(node_kind, action_id)) is .Some(c_idx) {
                     s.dyn_charts[c_idx].state.apply(event)
                     match event {
                         .Inspect { index } => {
@@ -224,7 +245,11 @@ impl ui.App<Msg> for Model {
                             push_action_event(mut s.action_queue, mut s.action_payload, node_id, action_id, ACTION_CHART_INSPECT, -1, "")
                         }
                         .Toggle { index } => {
-                            let lbl = if index < s.dyn_charts[c_idx].series_labels.len() {
+                            let lbl = if s.dyn_charts[c_idx].is_slice_legend {
+                                if index < s.dyn_charts[c_idx].categories.len() {
+                                    s.dyn_charts[c_idx].categories[index]
+                                } else { "" }
+                            } else if index < s.dyn_charts[c_idx].series_labels.len() {
                                 s.dyn_charts[c_idx].series_labels[index]
                             } else { "" }
                             push_action_event(mut s.action_queue, mut s.action_payload, node_id, action_id, ACTION_CHART_TOGGLE, index.to_i32(), lbl)
@@ -233,11 +258,152 @@ impl ui.App<Msg> for Model {
                     }
                 }
             }
-            .DynSwitch { node_id, action_id } => {
-                if find_switch_idx(s.dyn_switches, action_id) is .Some(sw_idx) {
+            .DynSwitch { node_id, node_kind, action_id } => {
+                if find_switch_idx(s.dyn_switches, make_slot_key(node_kind, action_id)) is .Some(sw_idx) {
                     let next = !s.dyn_switches[sw_idx].checked
                     s.dyn_switches[sw_idx].checked = next
                     push_action_event(mut s.action_queue, mut s.action_payload, node_id, action_id, ACTION_SWITCH_TOGGLE, if next { 1 } else { 0 }, "")
+                }
+            }
+            .DynTab { node_id, action_id, nav } => {
+                if find_tabs_idx(s.dyn_tabs, action_id) is .Some(t_idx) {
+                    let idx = nav.focus(mut cmds)
+                    if idx < s.dyn_tabs[t_idx].keys.len() {
+                        s.dyn_tabs[t_idx].active = idx
+                        let key = s.dyn_tabs[t_idx].keys[idx]
+                        push_action_event(mut s.action_queue, mut s.action_payload, node_id, action_id, ACTION_TAB_CHANGE, idx.to_i32(), key)
+                    }
+                }
+            }
+            .DynDisclosure { node_id, action_id } => {
+                if find_disclosure_idx(s.dyn_disclosures, action_id) is .Some(d_idx) {
+                    let next = !s.dyn_disclosures[d_idx].expanded
+                    s.dyn_disclosures[d_idx].expanded = next
+                    push_action_event(mut s.action_queue, mut s.action_payload, node_id, action_id, ACTION_DISCLOSURE_TOGGLE, if next { 1 } else { 0 }, "")
+                }
+            }
+            .DynInput { node_id, action_id, value } => {
+                if find_input_idx(s.dyn_inputs, action_id) is .Some(in_idx) {
+                    s.dyn_inputs[in_idx].value = value.clone()
+                    push_action_event(mut s.action_queue, mut s.action_payload, node_id, action_id, ACTION_TEXT_CHANGE, value.len().to_i32(), value)
+                }
+            }
+            .DynSlider { node_id, action_id, value } => {
+                if find_slider_idx(s.dyn_sliders, action_id) is .Some(sl_idx) {
+                    s.dyn_sliders[sl_idx].value = value
+                    let scaled = if value.is_finite() { std.f32.clamp(std.f32.round(value * 1000.0), -2147483520.0, 2147483520.0) } else { 0.0 }
+                    let milli = scaled.to_i32()
+                    push_action_event(mut s.action_queue, mut s.action_payload, node_id, action_id, ACTION_SLIDER_CHANGE, milli, "${value}")
+                }
+            }
+            .DynDismiss { node_id, action_id } => {
+                push_action_event(mut s.action_queue, mut s.action_payload, node_id, action_id, ACTION_OVERLAY_DISMISS, 1, "")
+            }
+            .DynColor { node_id, node_kind, action_id, event } => {
+                if find_color_idx(s.dyn_colors, make_slot_key(node_kind, action_id)) is .Some(col_idx) {
+                    let prev_hex = s.dyn_colors[col_idx].state.value.to_hex()
+                    let is_explicit = match event {
+                        .Choose { .. } | .Set { .. } => true
+                        _ => false
+                    }
+                    s.dyn_colors[col_idx].state.apply(event.clone(), mut cmds)
+                    let cur = s.dyn_colors[col_idx].state.value
+                    let next_hex = cur.to_hex()
+                    if is_explicit || next_hex != prev_hex {
+                        push_action_event(mut s.action_queue, mut s.action_payload, node_id, action_id, ACTION_COLOR_CHANGE, color_packed_i32(cur), next_hex)
+                    }
+                }
+            }
+            .DynColorVal { node_id, node_kind, action_id, value } => {
+                if find_color_idx(s.dyn_colors, make_slot_key(node_kind, action_id)) is .Some(col_idx) {
+                    s.dyn_colors[col_idx].state.value = value
+                    s.dyn_colors[col_idx].state.draft = .None
+                    s.dyn_colors[col_idx].state.invalid = false
+                    push_action_event(mut s.action_queue, mut s.action_payload, node_id, action_id, ACTION_COLOR_CHANGE, color_packed_i32(value), value.to_hex())
+                }
+            }
+            .DynCalendar { node_id, node_kind, action_id, event } => {
+                if find_date_idx(s.dyn_dates, make_slot_key(node_kind, action_id)) is .Some(d_idx) {
+                    let nav = s.dyn_dates[d_idx].state.nav
+                    let picked = poraui.calendar_change(mut nav, event, mut cmds)
+                    s.dyn_dates[d_idx].state.nav = nav
+                    if picked is .Some(d) {
+                        if s.dyn_dates[d_idx].is_range {
+                            let rng = s.dyn_dates[d_idx].state.range
+                            let completed = rng.pick(d)
+                            s.dyn_dates[d_idx].state.range = rng
+                            if completed {
+                                if rng.value is .Some(span) {
+                                    s.dyn_dates[d_idx].state.start.value = span.start()
+                                    s.dyn_dates[d_idx].state.end = .Some(poraui.core.DateFieldState { value: span.end(), segment: .Month })
+                                    push_action_event(mut s.action_queue, mut s.action_payload, node_id, action_id, ACTION_DATE_CHANGE, span.start().ordinal().to_i32(), "${span.start().format()}..${span.end().format()}")
+                                }
+                            }
+                        } else {
+                            s.dyn_dates[d_idx].state.start.value = d
+                            push_action_event(mut s.action_queue, mut s.action_payload, node_id, action_id, ACTION_DATE_CHANGE, d.ordinal().to_i32(), d.format())
+                        }
+                    }
+                }
+            }
+            .DynDate { node_id, node_kind, action_id, event } => {
+                if find_date_idx(s.dyn_dates, make_slot_key(node_kind, action_id)) is .Some(d_idx) {
+                    let prev_start = s.dyn_dates[d_idx].state.start.value
+                    let prev_range = s.dyn_dates[d_idx].state.range.value
+                    s.dyn_dates[d_idx].state.apply(event.clone(), mut cmds)
+                    if s.dyn_dates[d_idx].is_range {
+                        if s.dyn_dates[d_idx].state.range.value != prev_range {
+                            if s.dyn_dates[d_idx].state.range.value is .Some(span) {
+                                push_action_event(mut s.action_queue, mut s.action_payload, node_id, action_id, ACTION_DATE_CHANGE, span.start().ordinal().to_i32(), "${span.start().format()}..${span.end().format()}")
+                            }
+                        }
+                    } else if s.dyn_dates[d_idx].state.start.value != prev_start {
+                        let d = s.dyn_dates[d_idx].state.start.value
+                        push_action_event(mut s.action_queue, mut s.action_payload, node_id, action_id, ACTION_DATE_CHANGE, d.ordinal().to_i32(), d.format())
+                    }
+                }
+            }
+            .DynDateSeg { node_id, node_kind, action_id, event } => {
+                if find_date_idx(s.dyn_dates, make_slot_key(node_kind, action_id)) is .Some(d_idx) {
+                    let df = s.dyn_dates[d_idx].state.start
+                    let prev = df.value
+                    poraui.edit_date(mut df, event, mut cmds)
+                    s.dyn_dates[d_idx].state.start = df
+                    if df.value != prev {
+                        s.dyn_dates[d_idx].state.nav.focused = df.value
+                        push_action_event(mut s.action_queue, mut s.action_payload, node_id, action_id, ACTION_DATE_CHANGE, df.value.ordinal().to_i32(), df.value.format())
+                    }
+                }
+            }
+            .DynTimeSeg { node_id, action_id, event } => {
+                if find_time_idx(s.dyn_times, action_id) is .Some(ti_idx) {
+                    let tf = s.dyn_times[ti_idx].state
+                    let prev = tf.value
+                    poraui.edit_time(mut tf, event, mut cmds)
+                    s.dyn_times[ti_idx].state = tf
+                    if tf.value != prev {
+                        let fmt = tf.value.format(s.dyn_times[ti_idx].seconds)
+                        push_action_event(mut s.action_queue, mut s.action_payload, node_id, action_id, ACTION_TIME_CHANGE, time_seconds_i32(tf.value), fmt)
+                    }
+                }
+            }
+            .DynTable { node_id, action_id, event } => {
+                if find_table_idx(s.dyn_tables, action_id) is .Some(tb_idx) {
+                    let _ = s.dyn_tables[tb_idx].collection.apply(event, mut cmds)
+                    match event {
+                        .Pick { index } => {
+                            if s.dyn_tables[tb_idx].collection.item(index) is .Some(item) {
+                                push_action_event(mut s.action_queue, mut s.action_payload, node_id, action_id, ACTION_SELECT_CHANGE, index.to_i32(), item.key.clone())
+                            }
+                        }
+                        .Sort { .. } => {
+                            if s.dyn_tables[tb_idx].collection.sort() is .Some(order) {
+                                let dir = if order.descending { "desc" } else { "asc" }
+                                push_action_event(mut s.action_queue, mut s.action_payload, node_id, action_id, ACTION_TABLE_SORT, order.column.to_i32(), dir)
+                            }
+                        }
+                        _ => ()
+                    }
                 }
             }
         }
@@ -426,13 +592,13 @@ pub fn poraui_surface_read_quads(handle: u64, mut out_f32: [f32], mut out_u32: [
     n.to_u32()
 }
 
-/// Export all committed `TriInst` primitives unpacked into scalar `f32`s (stride = 18 floats per tri).
+/// Export all committed `TriInst` primitives (`out_f32`: 18 floats/tri, `out_u32`: `[clip_ix, flags]`).
 @export("poraui_surface_read_tris")
-pub fn poraui_surface_read_tris(handle: u64, mut out: [f32]) -> u32 {
+pub fn poraui_surface_read_tris(handle: u64, mut out_f32: [f32], mut out_u32: [u32]) -> u32 {
     let .Some(s) = std.hot.try_box_take<SurfaceState>(handle) else { return 0u32 }
     defer { std.hot.box_put<SurfaceState>(handle, move s) }
     let tris = s.surface.shell.core.fb.tris
-    let max_n = out.len() / TRI_STRIDE_F32
+    let max_n = std.num.min(out_f32.len() / TRI_STRIDE_F32, out_u32.len() / TRI_STRIDE_U32)
     let n = std.num.min(tris.len(), max_n)
     for i in 0..n {
         let tr = tris[i]
@@ -442,30 +608,34 @@ pub fn poraui_surface_read_tris(handle: u64, mut out: [f32]) -> u32 {
         let ia = std.simd.f16x4.to_array(tr.ink_a)
         let ib = std.simd.f16x4.to_array(tr.ink_b)
         let ic = std.simd.f16x4.to_array(tr.ink_c)
+        let meta = std.simd.u32x4.to_array(tr.meta)
         let o = i * TRI_STRIDE_F32
-        out[o + 0u64] = a[0u64]
-        out[o + 1u64] = a[1u64]
-        out[o + 2u64] = b[0u64]
-        out[o + 3u64] = b[1u64]
-        out[o + 4u64] = c[0u64]
-        out[o + 5u64] = c[1u64]
-        out[o + 6u64] = ia[0u64].to_f32()
-        out[o + 7u64] = ia[1u64].to_f32()
-        out[o + 8u64] = ia[2u64].to_f32()
-        out[o + 9u64] = ia[3u64].to_f32()
-        out[o + 10u64] = ib[0u64].to_f32()
-        out[o + 11u64] = ib[1u64].to_f32()
-        out[o + 12u64] = ib[2u64].to_f32()
-        out[o + 13u64] = ib[3u64].to_f32()
-        out[o + 14u64] = ic[0u64].to_f32()
-        out[o + 15u64] = ic[1u64].to_f32()
-        out[o + 16u64] = ic[2u64].to_f32()
-        out[o + 17u64] = ic[3u64].to_f32()
+        out_f32[o + 0u64] = a[0u64]
+        out_f32[o + 1u64] = a[1u64]
+        out_f32[o + 2u64] = b[0u64]
+        out_f32[o + 3u64] = b[1u64]
+        out_f32[o + 4u64] = c[0u64]
+        out_f32[o + 5u64] = c[1u64]
+        out_f32[o + 6u64] = ia[0u64].to_f32()
+        out_f32[o + 7u64] = ia[1u64].to_f32()
+        out_f32[o + 8u64] = ia[2u64].to_f32()
+        out_f32[o + 9u64] = ia[3u64].to_f32()
+        out_f32[o + 10u64] = ib[0u64].to_f32()
+        out_f32[o + 11u64] = ib[1u64].to_f32()
+        out_f32[o + 12u64] = ib[2u64].to_f32()
+        out_f32[o + 13u64] = ib[3u64].to_f32()
+        out_f32[o + 14u64] = ic[0u64].to_f32()
+        out_f32[o + 15u64] = ic[1u64].to_f32()
+        out_f32[o + 16u64] = ic[2u64].to_f32()
+        out_f32[o + 17u64] = ic[3u64].to_f32()
+        let uo = i * TRI_STRIDE_U32
+        out_u32[uo + 0u64] = meta[0u64]
+        out_u32[uo + 1u64] = meta[1u64]
     }
     n.to_u32()
 }
 
-/// Export all committed `StrokeInst` primitives (`out_f32`: 11 floats/stroke, `out_u32`: `[kind, clip_ix]`).
+/// Export all committed `StrokeInst` primitives (`out_f32`: 11 floats/stroke, `out_u32`: `[kind, clip_ix, flags]`).
 @export("poraui_surface_read_strokes")
 pub fn poraui_surface_read_strokes(handle: u64, mut out_f32: [f32], mut out_u32: [u32]) -> u32 {
     let .Some(s) = std.hot.try_box_take<SurfaceState>(handle) else { return 0u32 }
@@ -494,6 +664,7 @@ pub fn poraui_surface_read_strokes(handle: u64, mut out_f32: [f32], mut out_u32:
         let uo = i * STROKE_STRIDE_U32
         out_u32[uo + 0u64] = meta[3u64]
         out_u32[uo + 1u64] = meta[0u64]
+        out_u32[uo + 2u64] = meta[2u64]
     }
     n.to_u32()
 }
@@ -848,6 +1019,217 @@ test "Phase 2 retained dynamic widget tree builds Button, Select, BarChart, Swit
     assert poraui_surface_drain_actions(h, mut one_u, mut act_p) == 1u32
     assert one_u[1u64] == 101u32 && one_u[2u64] == ACTION_BUTTON_PRESS && one_u[5u64] == 3u32
     assert poraui_surface_drain_actions(h, mut one_u, mut act_p) == 0u32
+
+    assert poraui_surface_close(h)
+}
+
+test "Phase 3 five component families lower, isolate state pools, and emit typed actions" {
+    let h = poraui_surface_open(860.0, 720.0, SCENE_DYNAMIC, 0u32, 0u32)
+    assert h != 0u64
+
+    assert poraui_tree_begin(h)
+    let empty: [u8; 0] = []
+    let col = poraui_tree_push_node(h, NODE_COL, 0u32, 1u32, 0u32, 0u32, 8.0, 12.0, 0.0, 0.0, empty)
+    let card = poraui_tree_push_node(h, NODE_CARD, col, 3u32, 0u32, 0u32, 8.0, 12.0, 0.0, 0.0, empty)
+
+    // Display + Buttons
+    let av = str_bytes("Pora UI")
+    assert poraui_tree_push_node(h, NODE_AVATAR, card, 0u32, 1u32, 0u32, 32.0, 0.0, 0.0, 0.0, av.view_of()) > 0u32
+    let chip = str_bytes("Canonical")
+    assert poraui_tree_push_node(h, NODE_CHIP, card, 0u32, 2u32, 0u32, 0.0, 0.0, 0.0, 0.0, chip.view_of()) > 0u32
+    let kbd = str_bytes("Cmd+K")
+    assert poraui_tree_push_node(h, NODE_KBD, card, 0u32, 0u32, 0u32, 0.0, 0.0, 0.0, 0.0, kbd.view_of()) > 0u32
+    let code = str_bytes("ABI v3")
+    assert poraui_tree_push_node(h, NODE_CODE, card, 0u32, 0u32, 0u32, 0.0, 0.0, 0.0, 0.0, code.view_of()) > 0u32
+    assert poraui_tree_push_node(h, NODE_SEPARATOR, card, 0u32, 0u32, 0u32, 0.0, 0.0, 0.0, 0.0, empty) > 0u32
+    let spin = str_bytes("Syncing")
+    assert poraui_tree_push_node(h, NODE_SPINNER, card, 0u32, 1u32, 0u32, 18.0, 0.0, 0.0, 0.0, spin.view_of()) > 0u32
+    assert poraui_tree_push_node(h, NODE_SKELETON, card, 0u32, 0u32, 0u32, 64.0, 16.0, 0.0, 0.0, empty) > 0u32
+
+    let tabs = poraui_tree_push_node(h, NODE_TABS, card, 0u32, 0x01000000u32, 501u32, 0.0, 0.0, 0.0, 0.0, empty)
+    let t1 = str_bytes("a\0Alpha")
+    let t2 = str_bytes("b\0Beta")
+    assert poraui_tree_push_node(h, NODE_SELECT_OPTION, tabs, 1u32, 0u32, 0u32, 0.0, 0.0, 0.0, 0.0, t1.view_of()) > 0u32
+    assert poraui_tree_push_node(h, NODE_SELECT_OPTION, tabs, 0u32, 0u32, 0u32, 0.0, 0.0, 0.0, 0.0, t2.view_of()) > 0u32
+
+    // Reuse action_id 502 on both ToggleButton and Checkbox to prove state pool isolation!
+    let tb = str_bytes("Pin")
+    assert poraui_tree_push_node(h, NODE_TOGGLE_BUTTON, card, 0u32, 0x0101u32, 502u32, 0.0, 0.0, 0.0, 0.0, tb.view_of()) > 0u32
+    let cb = str_bytes("Cache")
+    assert poraui_tree_push_node(h, NODE_CHECKBOX, card, 1u32, 0x0101u32, 502u32, 0.0, 0.0, 0.0, 0.0, cb.view_of()) > 0u32
+    let lnk = str_bytes("Docs")
+    assert poraui_tree_push_node(h, NODE_LINK, card, 0u32, 1u32, 503u32, 0.0, 0.0, 0.0, 0.0, lnk.view_of()) > 0u32
+    let disc_t = str_bytes("Details")
+    let disc = poraui_tree_push_node(h, NODE_DISCLOSURE, card, 0u32, 0u32, 504u32, 48.0, 36.0, 0.0, 0.0, disc_t.view_of())
+    let disc_b = str_bytes("Body")
+    assert poraui_tree_push_node(h, NODE_TEXT, disc, 0u32, 1u32, 0u32, 0.0, 0.0, 0.0, 0.0, disc_b.view_of()) > 0u32
+
+    // Forms: Input, Slider, ProgressBar, Meter
+    let inp = str_bytes("Filter\0")
+    assert poraui_tree_push_node(h, NODE_INPUT, col, 0u32, 1u32, 602u32, 180.0, 0.0, 0.0, 0.0, inp.view_of()) > 0u32
+    let sld = str_bytes("Gain")
+    assert poraui_tree_push_node(h, NODE_SLIDER, col, 0u32, 180u32, 603u32, 50.0, 0.0, 100.0, 1.0, sld.view_of()) > 0u32
+    let prg = str_bytes("Load")
+    assert poraui_tree_push_node(h, NODE_PROGRESS_BAR, col, 1u32, 1u32, 0u32, 0.75, 180.0, 8.0, 0.0, prg.view_of()) > 0u32
+    let mtr = str_bytes("Heap")
+    assert poraui_tree_push_node(h, NODE_METER, col, 1u32, 2u32, 0u32, 0.4, 180.0, 8.0, 0.0, mtr.view_of()) > 0u32
+
+    // Alert, Toast, Dropdown, LineChart, AreaChart, DonutChart, Sparkline
+    let alt = str_bytes("Notice\0Body")
+    assert poraui_tree_push_node(h, NODE_ALERT, col, 1u32, 1u32, 701u32, 0.0, 0.0, 0.0, 0.0, alt.view_of()) > 0u32
+    let tst = str_bytes("Saved\0Synced")
+    assert poraui_tree_push_node(h, NODE_TOAST, col, 0u32, 2u32, 702u32, 0.0, 0.0, 0.0, 0.0, tst.view_of()) > 0u32
+    let dd_t = str_bytes("Menu")
+    let dd = poraui_tree_push_node(h, NODE_DROPDOWN, col, 0u32, 3u32, 703u32, 180.0, 36.0, 0.0, 0.0, dd_t.view_of())
+    let ddo = str_bytes("copy\0Copy")
+    assert poraui_tree_push_node(h, NODE_SELECT_OPTION, dd, 0u32, 0u32, 0u32, 0.0, 0.0, 0.0, 0.0, ddo.view_of()) > 0u32
+
+    let lc_t = str_bytes("Trend\0A\tB\tC")
+    let lc = poraui_tree_push_node(h, NODE_LINE_CHART, col, 0u32, 0u32, 801u32, 240.0, 120.0, 0.0, 0.0, lc_t.view_of())
+    let lcs = str_bytes("FPS")
+    assert poraui_tree_push_node(h, NODE_CHART_SERIES, lc, 1u32, 3u32, 0u32, 58.0, 60.0, 59.0, 0.0, lcs.view_of()) > 0u32
+    let ac_t = str_bytes("Area\0A\tB\tC")
+    let ac = poraui_tree_push_node(h, NODE_AREA_CHART, col, 0u32, 0u32, 802u32, 240.0, 120.0, 0.0, 0.0, ac_t.view_of())
+    assert poraui_tree_push_node(h, NODE_CHART_SERIES, ac, 1u32, 3u32, 0u32, 10.0, 20.0, 15.0, 0.0, lcs.view_of()) > 0u32
+    let dc_t = str_bytes("Share\0Blood\tRune\tGPUI")
+    let dc = poraui_tree_push_node(h, NODE_DONUT_CHART, col, 0u32, 0u32, 803u32, 120.0, 0.36, 140.0, 0.0, dc_t.view_of())
+    assert poraui_tree_push_node(h, NODE_CHART_SERIES, dc, 1u32, 3u32, 0u32, 60.0, 20.0, 20.0, 0.0, lcs.view_of()) > 0u32
+    let sp_t = str_bytes("Spark")
+    let sp = poraui_tree_push_node(h, NODE_SPARKLINE, col, 0u32, 0xffu32, 0u32, 100.0, 28.0, 0.0, 0.0, sp_t.view_of())
+    assert poraui_tree_push_node(h, NODE_CHART_SERIES, sp, 1u32, 3u32, 0u32, 1.0, 3.0, 2.0, 0.0, sp_t.view_of()) > 0u32
+
+    assert poraui_tree_commit(h)
+    let counts = [0u32; 14]
+    assert poraui_surface_step(h, 1000000u64, 0u32, 0u32, 0, 0, mut counts) == 1u32
+    assert counts[0u64] >= 20u32 // quads
+    assert counts[2u64] > 0u32   // vector strokes (charts/controls)
+    assert counts[3u64] >= 15u32 // text runs
+
+    // Verify Modal overlay + Escape -> ACTION_OVERLAY_DISMISS
+    assert poraui_tree_begin(h)
+    let stage = poraui_tree_push_node(h, NODE_STACK, 0u32, 3u32, 0u32, 0u32, 0.0, 0.0, 0.0, 0.0, empty)
+    let m_t = str_bytes("Confirm")
+    let modal = poraui_tree_push_node(h, NODE_MODAL, stage, 3u32, 0u32, 903u32, 360.0, 20.0, 12.0, 0.0, m_t.view_of())
+    assert poraui_tree_push_node(h, NODE_TEXT, modal, 0u32, 0u32, 0u32, 0.0, 0.0, 0.0, 0.0, disc_b.view_of()) > 0u32
+    assert poraui_tree_commit(h)
+    assert poraui_surface_step(h, 2000000u64, 0u32, 0u32, 0, 0, mut counts) == 1u32
+    assert poraui_surface_step(h, 3000000u64, ui.engine.EV_KEY, 0u32, 27, 0, mut counts) == 1u32
+    assert counts[12u64] >= 1u32
+    let act_u = [0u32; 6]
+    let act_p = [0u8; 64]
+    assert poraui_surface_drain_actions(h, mut act_u, mut act_p) == 1u32
+    assert act_u[1u64] == 903u32 && act_u[2u64] == ACTION_OVERLAY_DISMISS
+
+    assert poraui_surface_close(h)
+}
+
+test "Phase 4 colors, dates, and Table lower and emit typed actions" {
+    let h = poraui_surface_open(920.0, 820.0, SCENE_DYNAMIC, 0u32, 0u32)
+    assert h != 0u64
+
+    assert poraui_tree_begin(h)
+    let empty: [u8; 0] = []
+    let col = poraui_tree_push_node(h, NODE_COL, 0u32, 1u32, 0u32, 0u32, 10.0, 12.0, 0.0, 0.0, empty)
+
+    // Colors family: ColorSwatch, ColorSwatchPicker, ColorArea, ColorSlider, ColorField, ColorPicker
+    let sw_hex = str_bytes("#BE1835")
+    assert poraui_tree_push_node(h, NODE_COLOR_SWATCH, col, 0u32, 0u32, 0u32, 28.0, 0.0, 0.0, 0.0, sw_hex.view_of()) > 0u32
+    let pal = str_bytes("#BE1835\0#BE1835\t#2563EB\t#16A34A")
+    assert poraui_tree_push_node(h, NODE_COLOR_SWATCH_PICKER, col, 0u32, 0u32, 1001u32, 0.0, 0.0, 0.0, 0.0, pal.view_of()) > 0u32
+    assert poraui_tree_push_node(h, NODE_COLOR_AREA, col, 0u32, 0u32, 1002u32, 160.0, 100.0, 0.0, 0.0, sw_hex.view_of()) > 0u32
+    let csld = str_bytes("Hue\0#BE1835")
+    assert poraui_tree_push_node(h, NODE_COLOR_SLIDER, col, 2u32, 0u32, 1003u32, 180.0, 0.0, 0.0, 0.0, csld.view_of()) > 0u32
+    let cfld = str_bytes("Accent hex\0#BE1835")
+    assert poraui_tree_push_node(h, NODE_COLOR_FIELD, col, 0u32, 1u32, 1004u32, 180.0, 0.0, 0.0, 0.0, cfld.view_of()) > 0u32
+    let cpick = str_bytes("Brand\0#BE1835")
+    assert poraui_tree_push_node(h, NODE_COLOR_PICKER, col, 2u32, 1u32, 1005u32, 180.0, 160.0, 0.0, 0.0, cpick.view_of()) > 0u32
+
+    // Dates family: Calendar, RangeCalendar, DateField, TimeField, DatePicker, DateRangePicker
+    let d1 = str_bytes("2026-12-28")
+    assert poraui_tree_push_node(h, NODE_CALENDAR, col, 0u32, 0u32, 1101u32, 28.0, 0.0, 0.0, 0.0, d1.view_of()) > 0u32
+    let dr = str_bytes("2026-12-20\02026-12-28")
+    assert poraui_tree_push_node(h, NODE_RANGE_CALENDAR, col, 0u32, 0u32, 1102u32, 28.0, 0.0, 0.0, 0.0, dr.view_of()) > 0u32
+    assert poraui_tree_push_node(h, NODE_DATE_FIELD, col, 0u32, 1u32, 1103u32, 160.0, 0.0, 0.0, 0.0, d1.view_of()) > 0u32
+    let t1 = str_bytes("09:30")
+    assert poraui_tree_push_node(h, NODE_TIME_FIELD, col, 0u32, 1u32, 1104u32, 140.0, 0.0, 0.0, 0.0, t1.view_of()) > 0u32
+    let dp = str_bytes("Release\02026-12-28")
+    assert poraui_tree_push_node(h, NODE_DATE_PICKER, col, 0u32, 1u32, 1105u32, 220.0, 28.0, 0.0, 0.0, dp.view_of()) > 0u32
+    let drp = str_bytes("Sprint\02026-12-20\02026-12-28")
+    assert poraui_tree_push_node(h, NODE_DATE_RANGE_PICKER, col, 0u32, 1u32, 1106u32, 260.0, 28.0, 0.0, 0.0, drp.view_of()) > 0u32
+
+    // Table with 3 columns + 2 rows
+    let tbl = poraui_tree_push_node(h, NODE_TABLE, col, 2u32, 4u32, 1201u32, 480.0, 36.0, 0.0, 0.0, empty)
+    let c0 = str_bytes("Engine")
+    let c1 = str_bytes("Mode")
+    let c2 = str_bytes("Status")
+    assert poraui_tree_push_node(h, NODE_TABLE_COLUMN, tbl, 1u32, 0u32, 0u32, 0.0, 0.0, 0.0, 0.0, c0.view_of()) > 0u32
+    assert poraui_tree_push_node(h, NODE_TABLE_COLUMN, tbl, 1u32, 0u32, 0u32, 0.0, 0.0, 0.0, 0.0, c1.view_of()) > 0u32
+    assert poraui_tree_push_node(h, NODE_TABLE_COLUMN, tbl, 0u32, 0u32, 0u32, 120.0, 0.0, 0.0, 0.0, c2.view_of()) > 0u32
+    let r0 = str_bytes("blood\0Blood\tCanonical\tReady")
+    let r1 = str_bytes("rune\0Rune\tPOD FFI\tReady")
+    assert poraui_tree_push_node(h, NODE_TABLE_ROW, tbl, 1u32, 2u32, 0u32, 0.0, 0.0, 0.0, 0.0, r0.view_of()) > 0u32
+    assert poraui_tree_push_node(h, NODE_TABLE_ROW, tbl, 0u32, 2u32, 0u32, 0.0, 0.0, 0.0, 0.0, r1.view_of()) > 0u32
+
+    assert poraui_tree_commit(h)
+    let counts = [0u32; 14]
+    assert poraui_surface_step(h, 1000000u64, 0u32, 0u32, 0, 0, mut counts) == 1u32
+    assert counts[0u64] >= 40u32
+    assert counts[3u64] >= 30u32
+    assert poraui_surface_close(h)
+}
+
+test "Controlled re-commit preserves in-progress color draft and calendar navigation when value is unchanged" {
+    let h = poraui_surface_open(640.0, 520.0, SCENE_DYNAMIC, 0u32, 0u32)
+    assert h != 0u64
+
+    let empty: [u8; 0] = []
+    let cfld = str_bytes("Accent\0#BE1835")
+    let cal_v = str_bytes("2026-12-28")
+    let counts = [0u32; 14]
+
+    // Initial controlled commit (ColorField controlled flag=4, Calendar controlled flag=4)
+    assert poraui_tree_begin(h)
+    let col = poraui_tree_push_node(h, NODE_COL, 0u32, 1u32, 0u32, 0u32, 10.0, 12.0, 0.0, 0.0, empty)
+    assert poraui_tree_push_node(h, NODE_COLOR_FIELD, col, 4u32, 1u32, 2001u32, 180.0, 0.0, 0.0, 0.0, cfld.view_of()) > 0u32
+    assert poraui_tree_push_node(h, NODE_CALENDAR, col, 4u32, 0u32, 2002u32, 28.0, 0.0, 0.0, 0.0, cal_v.view_of()) > 0u32
+    assert poraui_tree_commit(h)
+    assert poraui_surface_step(h, 1000000u64, 0u32, 0u32, 0, 0, mut counts) == 1u32
+
+    // Mutate in-progress ColorField draft & Calendar nav without emitting a host value change
+    let .Some(st) = std.hot.try_box_take<SurfaceState>(h) else { assert false; return }
+    assert st.model.dyn_colors.len() == 1u64
+    assert st.model.dyn_dates.len() == 1u64
+    st.model.dyn_colors[0u64].state.draft = .Some("#12")
+    let next_month = poraui.core.DateValue.new(2027, 1, 15) ?? st.model.dyn_dates[0u64].state.nav.focused
+    st.model.dyn_dates[0u64].state.nav.focused = next_month
+    std.hot.box_put<SurfaceState>(h, move st)
+
+    // Re-commit with IDENTICAL controlled values -> draft & calendar navigation MUST survive!
+    assert poraui_tree_begin(h)
+    let col2 = poraui_tree_push_node(h, NODE_COL, 0u32, 1u32, 0u32, 0u32, 10.0, 12.0, 0.0, 0.0, empty)
+    assert poraui_tree_push_node(h, NODE_COLOR_FIELD, col2, 4u32, 1u32, 2001u32, 180.0, 0.0, 0.0, 0.0, cfld.view_of()) > 0u32
+    assert poraui_tree_push_node(h, NODE_CALENDAR, col2, 4u32, 0u32, 2002u32, 28.0, 0.0, 0.0, 0.0, cal_v.view_of()) > 0u32
+    assert poraui_tree_commit(h)
+
+    let .Some(st2) = std.hot.try_box_take<SurfaceState>(h) else { assert false; return }
+    assert st2.model.dyn_colors[0u64].state.draft == .Some("#12")
+    assert st2.model.dyn_dates[0u64].state.nav.focused == next_month
+    std.hot.box_put<SurfaceState>(h, move st2)
+
+    // Now re-commit with DIFFERENT controlled values -> host update MUST apply & clear draft!
+    let cfld_new = str_bytes("Accent\0#2563EB")
+    let cal_new = str_bytes("2026-11-10")
+    assert poraui_tree_begin(h)
+    let col3 = poraui_tree_push_node(h, NODE_COL, 0u32, 1u32, 0u32, 0u32, 10.0, 12.0, 0.0, 0.0, empty)
+    assert poraui_tree_push_node(h, NODE_COLOR_FIELD, col3, 4u32, 1u32, 2001u32, 180.0, 0.0, 0.0, 0.0, cfld_new.view_of()) > 0u32
+    assert poraui_tree_push_node(h, NODE_CALENDAR, col3, 4u32, 0u32, 2002u32, 28.0, 0.0, 0.0, 0.0, cal_new.view_of()) > 0u32
+    assert poraui_tree_commit(h)
+
+    let expected_new = poraui.core.DateValue.new(2026, 11, 10) ?? next_month
+    let .Some(st3) = std.hot.try_box_take<SurfaceState>(h) else { assert false; return }
+    assert st3.model.dyn_colors[0u64].state.draft == .None
+    assert st3.model.dyn_dates[0u64].state.nav.focused == expected_new
+    std.hot.box_put<SurfaceState>(h, move st3)
 
     assert poraui_surface_close(h)
 }

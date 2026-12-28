@@ -71,7 +71,7 @@ pub fn rune_key_events_to_blood(ev: &KeyEvent) -> Vec<(u32, u32)> {
         Key::PageUp => vec![(keys::KEY_PAGE_UP, mods)],
         Key::PageDown => vec![(keys::KEY_PAGE_DOWN, mods)],
         Key::ContextMenu => vec![(keys::KEY_MENU, mods)],
-        Key::Function(n) if (1..=35).contains(n) => vec![(keys::KEY_F1 + u32::from(*n - 1), mods)],
+        Key::Function(n) if (1..=12).contains(n) => vec![(keys::KEY_F1 + u32::from(*n - 1), mods)],
         Key::Text(s) => s.chars().map(|ch| (ch as u32, mods)).collect(),
         Key::Command(c) => {
             let cmd_mods = if mods == 0 {
@@ -181,11 +181,14 @@ fn paint_quad(index: usize, q: &Quad) -> Option<El> {
     }
 }
 
-fn build_vector_layer(frame: &Frame, key: &str) -> Option<El> {
+fn build_vector_layer(frame: &Frame, key: &str, overlay: bool) -> Option<El> {
     let mut shape = Shape::new();
     let mut tri_pts = Vec::with_capacity(frame.tris.len() * 3);
     let mut tri_colors = Vec::with_capacity(frame.tris.len());
     for tri in &frame.tris {
+        if tri.is_overlay() != overlay {
+            continue;
+        }
         let max_alpha = tri.ink_a[3].max(tri.ink_b[3]).max(tri.ink_c[3]);
         if max_alpha <= 0.001 {
             continue;
@@ -210,6 +213,9 @@ fn build_vector_layer(frame: &Frame, key: &str) -> Option<El> {
     }
 
     for st in &frame.strokes {
+        if st.is_overlay() != overlay {
+            continue;
+        }
         let ink = st.ink_linear();
         if ink[3] <= 0.001 {
             continue;
@@ -336,7 +342,7 @@ fn build_frame_tree(
             }
         }
     }
-    if let Some(vectors) = build_vector_layer(frame, "blood-vectors") {
+    if let Some(vectors) = build_vector_layer(frame, "blood-vectors-base", false) {
         root = root.child(vectors);
     }
     for (i, run) in frame.runs.iter().enumerate() {
@@ -367,6 +373,9 @@ fn build_frame_tree(
                 root = root.child(blocker);
             }
         }
+    }
+    if let Some(vectors) = build_vector_layer(frame, "blood-vectors-overlay", true) {
+        root = root.child(vectors);
     }
     for (i, run) in frame.runs.iter().enumerate() {
         if frame.is_run_in_overlay(run) {
@@ -471,6 +480,7 @@ pub fn render_interactive_frame_with_key<S: 'static>(
                 .absolute(qx, qy)
                 .hit()
                 .a11y_hidden()
+                .on_press(|_: &mut S| {})
                 .on_pointer_move_local(move |s: &mut S, p: PointerEvent, _tx: &mut Tx| {
                     o_move(
                         s,
