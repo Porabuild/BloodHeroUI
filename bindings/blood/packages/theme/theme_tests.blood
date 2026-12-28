@@ -16,7 +16,10 @@ test "PoraUI default crimson and Poracode accent skins keep labels readable" {
         assert poraui.core.contrast(t.soft_foreground(.Accent), t.surface) >= 4.5
         let poracode = Theme.skin(mode, .Poracode)
         assert poracode.accent.packed() == (if mode == .Dark { 0x8892efffu32 } else { 0x5f6cd9ffu32 })
-        assert poraui.core.contrast(poracode.accent, poracode.accent_foreground) >= 4.5
+        for fill in [poracode.accent, poracode.hover(.Accent), poracode.pressed(.Accent)] {
+            assert poraui.core.contrast(fill, poracode.accent_foreground) >= 4.5
+        }
+        assert poraui.core.contrast(poracode.soft_foreground(.Accent), poracode.surface) >= 4.5
     }
     assert Preset.parse("blood-red") == .Some(.BloodRed)
     assert Preset.parse("default") == .Some(.Default)
@@ -102,7 +105,7 @@ test "theme property sparse document round trips both appearances and arbitrary 
 }
 
 test "dark soft foregrounds keep WCAG AA contrast across all presets and vibrant mode" {
-    let presets: [Preset; 7] = [.Default, .Emerald, .Rose, .Amber, .Violet, .Cyan, .BloodRed]
+    let presets: [Preset; 8] = [.Default, .Poracode, .Emerald, .Rose, .Amber, .Violet, .Cyan, .BloodRed]
     let roles: [poraui.core.Color; 4] = [.Accent, .Success, .Warning, .Danger]
     for preset in presets {
         for vibrant in [false, true] {

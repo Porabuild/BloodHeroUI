@@ -11,12 +11,12 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 BASELINES = ROOT / "baselines"
+BASELINES_RESOLVED = BASELINES.resolve()
 BINDINGS = ("blood", "rune", "gpui")
 PNG_SIG = b"\x89PNG\r\n\x1a\n"
 
 
-def png_dimensions(path: Path) -> tuple[int, int]:
-    data = path.read_bytes()
+def png_dimensions(data: bytes, path: Path) -> tuple[int, int]:
     if len(data) < 24 or data[:8] != PNG_SIG or data[12:16] != b"IHDR":
         raise ValueError(f"Invalid PNG header: {path}")
     w, h = struct.unpack(">II", data[16:24])
@@ -39,28 +39,33 @@ def main() -> int:
             errors.append(f"No baselines recorded for binding '{binding}'")
             continue
         for entry in entries:
-            rel = entry["file"]
-            png = BASELINES / rel
+            rel = entry.get("file", "")
+            png = (BASELINES / rel).resolve()
+            if not png.is_relative_to(BASELINES_RESOLVED):
+                errors.append(f"Baseline path escapes baselines/: {rel}")
+                continue
             if not png.is_file():
                 errors.append(f"Missing baseline PNG: baselines/{rel}")
                 continue
+            if "bytes" not in entry or "sha256" not in entry:
+                errors.append(f"Missing required bytes/sha256 metadata for baselines/{rel}")
+                continue
             try:
                 raw = png.read_bytes()
-                w, h = png_dimensions(png)
+                w, h = png_dimensions(raw, png)
                 if [w, h] != entry["size"]:
                     errors.append(
                         f"Dimension mismatch for baselines/{rel}: got {w}x{h}, expected {entry['size'][0]}x{entry['size'][1]}"
                     )
-                if "bytes" in entry and len(raw) != entry["bytes"]:
+                if len(raw) != entry["bytes"]:
                     errors.append(
                         f"Byte-size mismatch for baselines/{rel}: got {len(raw)}, expected {entry['bytes']}"
                     )
-                if "sha256" in entry:
-                    actual_sha = hashlib.sha256(raw).hexdigest()
-                    if actual_sha != entry["sha256"]:
-                        errors.append(
-                            f"SHA-256 mismatch for baselines/{rel}: got {actual_sha}, expected {entry['sha256']}"
-                        )
+                actual_sha = hashlib.sha256(raw).hexdigest()
+                if actual_sha != entry["sha256"]:
+                    errors.append(
+                        f"SHA-256 mismatch for baselines/{rel}: got {actual_sha}, expected {entry['sha256']}"
+                    )
                 total += 1
             except ValueError as exc:
                 errors.append(str(exc))

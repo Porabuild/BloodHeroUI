@@ -56,7 +56,7 @@ BINARY_EXTS = {
 }
 
 FORBIDDEN_PATH_RE = re.compile(
-    r"(heroui|bloodheroui|runeheroui|herogpui|blood-heroui|rune-heroui|hero-?gpui)",
+    r"(heroui|hero-?gpui)",
     re.IGNORECASE,
 )
 

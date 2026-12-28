@@ -18,9 +18,9 @@ from scenes import CATALOG, ROOT, SCENES
 from snippets import example
 
 VERSION = "0.2.0"
-INTRO = """# PoraUI
+INTRO = """# Pora.UI (Blood)
 
-Use Blood 0.0.25 and qualified names in the hero namespace.
+Use Blood 0.0.25 and qualified names in the poraui namespace.
 Blood has no import statement. Desktop main provides ui.WindowHost.
 
 ## Start
@@ -28,21 +28,21 @@ Blood has no import statement. Desktop main provides ui.WindowHost.
 Save the manifest as package.blood and a program below as main.blood.
 Set entry to the example namespace followed by .main. Run blood pkg lock,
 blood load ., blood check, blood lint and blood run. On Linux, see
-docs/platforms.md for wgpu-native and host library prerequisites.
+bindings/blood/docs/platforms.md for wgpu-native and host library prerequisites.
 
 Keep a stable key for each element. Read state in draw, emit messages to on,
 and update the model there. A local style ID expires at the next frame.
 
 For tests without OS capabilities, use poraui.scene.Harness. Opt in to
 poraui.capture for the native recorder and poraui.terminal for terminal panes.
-Copy the manifest for that tier from docs/agents/installation.md or
-https://porabuild.com/poraui/blood/agent-files/installation.md
+Copy the manifest for that tier from bindings/blood/docs/agents/installation.md or
+https://porabuild.com/poraui/agent-files/installation.md
 
 """
 CONVENTIONS = """
 ## Tokens and input
 
-- Resolve poraui.theme.Theme.skin(.Dark, .BloodRed) outside draw for the website palette. Native poraui.theme.Theme.light() and poraui.theme.Theme.dark() default to blue. For runtime overrides edit poraui.theme.ThemeDocument and call resolve again.
+- Resolve poraui.theme.Theme.light() or poraui.theme.Theme.dark() outside draw for the default Gallery White + Pora Crimson palette, or Theme.skin(appearance, .Poracode) for Poracode Indigo. For runtime overrides edit poraui.theme.ThemeDocument and call resolve again.
 - poraui.core.Color means Default, Accent, Success, Warning or Danger. poraui.core.RgbaColor is straight linear sRGB. Use poraui.ink to cross the UI boundary.
 - Use poraui.pora_icon with a poraui.theme.IconName variant and a descriptive label. Use an empty label only for a decoration in a named control.
 - The collection keeps original row indices when filtering and sorting. Store poraui.Collection in the model, call search on edits and apply its poraui.ListEvent in on.
@@ -136,27 +136,29 @@ def studio_presets():
     source = (ROOT / "packages/theme/theme.blood").read_text()
     source = source.split("pub fn Preset.accent(", 1)[1].split("\n}", 1)[0]
     presets = []
-    for symbol, expression in re.findall(r"(?m)^ +\.(\w+) => (.+)$", source):
+    for lhs, expression in re.findall(r"(?m)^ +(\.[^=]+?) => (.+)$", source):
         values = []
-        for triple in re.findall(r"hero\.core\.oklch\(([^)]*)\)", expression):
+        for triple in re.findall(r"poraui\.core\.oklch\(([^)]*)\)", expression):
             l, c, h = map(float, triple.split(","))
             values.append({"l": l, "c": c, "h": h})
         if len(values) not in (1, 2):
-            raise ValueError(f"Unknown preset expression {symbol}")
-        presets.append(
-            {
-                "id": {"BloodRed": "blood-red", "Default": "default-blue"}.get(
-                    symbol, symbol.lower()
-                ),
-                "symbol": symbol,
-                "label": {"BloodRed": "Blood Red", "Default": "Blue"}.get(
-                    symbol, symbol
-                ),
-                "dark": values[0],
-                "light": values[-1],
-            }
-        )
-    if len(presets) != 7 or presets[0]["id"] != "blood-red":
+            raise ValueError(f"Unknown preset expression {lhs}")
+        for symbol in re.findall(r"\.(\w+)", lhs):
+            presets.append(
+                {
+                    "id": {"BloodRed": "blood-red", "Default": "default"}.get(
+                        symbol, symbol.lower()
+                    ),
+                    "symbol": symbol,
+                    "label": {
+                        "BloodRed": "Blood Red",
+                        "Default": "Pora Crimson",
+                    }.get(symbol, symbol),
+                    "dark": values[0],
+                    "light": values[-1],
+                }
+            )
+    if len(presets) != 8 or presets[0]["id"] != "default":
         raise ValueError("Update the Theme Studio preset list")
     return presets
 
@@ -169,10 +171,10 @@ def api_context(api, signature, show_icons):
         excluded.add("poraui.theme.IconName")
     seen = set()
     result = []
-    pending = [("hero", signature)]
+    pending = [("poraui", signature)]
     while pending:
         owner, text = pending.pop(0)
-        for token in re.findall(r"(?<![.\w])(?:hero(?:\.\w+)*\.)?[A-Z]\w*\b", text):
+        for token in re.findall(r"(?<![.\w])(?:poraui(?:\.\w+)*\.)?[A-Z]\w*\b", text):
             qualified = token if token.startswith("poraui.") else owner + "." + token
             obj = api.get(qualified)
             if (
@@ -313,7 +315,7 @@ def outputs(api, site):
 def audit_symbols(path, api, text=None):
     if text is None:
         text = path.read_text(encoding="utf-8")
-    for token in re.findall(r"\bhero\.[a-zA-Z_]\w*(?:\.\w+)*", text):
+    for token in re.findall(r"\bporaui\.[a-zA-Z_]\w*(?:\.\w+)*", text):
         key = token.rsplit(".", 1)[0]
         if token in api or token in (
             "poraui.capture",
@@ -347,7 +349,7 @@ def audit(sources, api):
                     for token in (
                         "poraui.core",
                         "poraui.theme",
-                        "hero",
+                        "poraui",
                         "ui.app",
                         "allow_callbacks",
                     )
@@ -387,7 +389,7 @@ def shard_programs(programs, shard):
 
 
 def compile_programs(programs, link):
-    with TemporaryDirectory(prefix="blood-hero-docs-") as tmp:
+    with TemporaryDirectory(prefix="poraui-blood-docs-") as tmp:
         base = Path(tmp) / "source"
         shutil.copytree(ROOT / "packages", base / "packages")
         docs = base / "programs"
@@ -395,16 +397,17 @@ def compile_programs(programs, link):
         (base / "workspace.blood").write_text(
             'Workspace { toolchain: "0.0.25", members: ["packages/*", "programs"] }\n'
         )
-        # Exercise only the packages granted by the minimal README. Giving
-        # these apps the recorder could conceal missing host permissions.
+        # Exercise only the packages granted by the minimal install manifest.
+        readme = ROOT / "README.md"
+        if not readme.is_file():
+            readme = ROOT / "docs/agents/installation.md"
         manifest = (
-            (ROOT / "README.md")
-            .read_text()
+            readme.read_text()
             .split("```blood\n", 1)[1]
             .split("\n```", 1)[0]
         )
         pkg = re.sub(
-            r'(Dep \{ name: "hero(?:\.theme|\.core)?"), source: \.Git \{[^}]+\}',
+            r'(Dep \{ name: "poraui(?:\.theme|\.core)?"), source: \.Git \{[^}]+\}',
             r"\1",
             manifest,
         )

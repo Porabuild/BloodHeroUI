@@ -70,16 +70,16 @@ def installations(tag):
         )
 
     ui = 'Dep { name: "ui", source: .Blood, allow_ffi: true, allow_callbacks: ["blood_ui_live_relayout_cb"] }'
-    core = git("poraui.core", "packages/core")
-    theme = git("poraui.theme", "packages/theme")
-    scene = git("poraui.scene", "packages/scene")
+    core = git("poraui.core", "bindings/blood/packages/core")
+    theme = git("poraui.theme", "bindings/blood/packages/theme")
+    scene = git("poraui.scene", "bindings/blood/packages/scene")
     capture = git(
         "poraui.capture",
-        "packages/headless",
+        "bindings/blood/packages/headless",
         ", allow_ffi: true, caps: [.Env, .Fs, .Process, .Stdio]",
     )
     terminal_caps = ", caps: [.Clock, .Fs, .Net, .Process, .Random, .Scheduler]"
-    terminal = git("poraui.terminal", "adapters/terminal", terminal_caps)
+    terminal = git("poraui.terminal", "bindings/blood/adapters/terminal", terminal_caps)
     native = (
         'Dep { name: "ui.terminal", source: .Blood, allow_ffi: true'
         + terminal_caps
@@ -129,7 +129,7 @@ def installations(tag):
             "label": f"Capture the {name} example",
             "manifest": manifest(
                 name,
-                [ui, core, theme, git("hero", "packages/components"), scene, capture],
+                [ui, core, theme, git("poraui", "bindings/blood/packages/components"), scene, capture],
             ),
             "program": (ROOT / f"examples/{name}/main.blood").read_text(
                 encoding="utf-8"
@@ -142,7 +142,7 @@ def installation_guide(cases):
     sections = [
         """# Standalone packages
 
-Use one example per directory outside the library workspace. Save its manifest as `package.blood` and its implementation as `main.blood`. Install Blood 0.0.25, keep `BLOOD_DB` outside the directory, run `blood pkg lock` and commit the resulting `package.lock`. Then run `blood load .`, `blood check`, `blood lint` and `blood run`. For Linux host setup see [platforms](https://github.com/Porabuild/PoraUI/blob/main/docs/platforms.md).
+Use one example per directory outside the library workspace. Save its manifest as `package.blood` and its implementation as `main.blood`. Install Blood 0.0.25, keep `BLOOD_DB` outside the directory, run `blood pkg lock` and commit the resulting `package.lock`. Then run `blood load .`, `blood check`, `blood lint` and `blood run`. For Linux host setup see [platforms](https://github.com/Porabuild/PoraUI/blob/main/bindings/blood/docs/platforms.md).
 
 The core and theme manifests have no OS capabilities or FFI. The hostless scene harness needs the official UI library and its relayout callback, with an empty OS capability set. The optional CLI uses a host window, reads arguments and scripts, writes images and runs FFmpeg for videos. Its Git dependency must declare the delegated window and system effects. Adding those flags to ordinary controls is unnecessary.
 
@@ -156,8 +156,8 @@ The terminal demonstration only resolves colors. Its optional runtime has PTY an
         if name in EXAMPLES:
             scene = EXAMPLES[name][0]
             parts.append(
-                f"Save [the program](https://porabuild.com/poraui/blood/agent-files/{name}.blood) as `main.blood`. "
-                f"Run `blood run {name}.main -- --scene {scene} --theme light --accent blood-red --snap {name}.png`."
+                f"Save [the program](https://porabuild.com/poraui/agent-files/{name}.blood) as `main.blood`. "
+                f"Run `blood run {name}.main -- --scene {scene} --theme light --accent default --snap {name}.png`."
             )
         else:
             parts.append("```blood\n" + spec["program"].rstrip() + "\n```")

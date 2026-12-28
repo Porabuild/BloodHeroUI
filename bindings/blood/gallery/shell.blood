@@ -52,7 +52,7 @@ priv fn skin_picker(s: Model, mut v: ui.View<Msg>) {
         for i in 0..(SKINS.len() - start) {
             let skin = SKINS[i + start]
             let title: view str = if s.branded && skin == .Default { "Crimson" } else { preset_name(skin) }
-            let active = skin == t.preset
+            let active = skin == t.preset || (!s.branded && skin == .Default && t.preset == .BloodRed)
             let shape = if active { selected } else { neutral }
             let style = v.style(shape.with_focus_for(v.scope_id().index(i)))
             v.row_ix(i, ui.Box { w: .Hug, h: .Fixed(32.0), align: .Center, gap: 6.0, pad: ui.Insets.xy(11.0, 0.0), style }) { mut v =>
