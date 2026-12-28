@@ -1,0 +1,672 @@
+/// Retained dynamic widget-tree builder, persistent widget state reconciliation,
+/// action queue, and `NativeSlot` layout projection for `poraui.surface_ffi`.
+namespace poraui.surface_ffi
+
+// Dynamic widget node kinds accepted by `poraui_tree_push_node`.
+pub const NODE_COL: u32 = 1u32
+pub const NODE_ROW: u32 = 2u32
+pub const NODE_STACK: u32 = 3u32
+pub const NODE_BUTTON: u32 = 4u32
+pub const NODE_SELECT: u32 = 5u32
+pub const NODE_SELECT_OPTION: u32 = 6u32
+pub const NODE_BAR_CHART: u32 = 7u32
+pub const NODE_CHART_SERIES: u32 = 8u32
+pub const NODE_SWITCH: u32 = 9u32
+pub const NODE_NATIVE_SLOT: u32 = 10u32
+pub const NODE_TEXT: u32 = 11u32
+
+// Action event kinds emitted by `poraui_surface_drain_actions`.
+pub const ACTION_BUTTON_PRESS: u32 = 1u32
+pub const ACTION_SELECT_CHANGE: u32 = 2u32
+pub const ACTION_CHART_INSPECT: u32 = 3u32
+pub const ACTION_CHART_TOGGLE: u32 = 4u32
+pub const ACTION_SWITCH_TOGGLE: u32 = 5u32
+
+pub const ACTION_STRIDE_U32: u64 = 6u64
+pub const SLOT_STRIDE_F32: u64 = 12u64
+pub const SLOT_STRIDE_U32: u64 = 2u64
+
+pub const MAX_TREE_NODES: u64 = 4096u64
+pub const MAX_ACTION_QUEUE: u64 = 256u64
+pub const MAX_ACTION_PAYLOAD_BYTES: u64 = 65536u64
+pub const MAX_TREE_DEPTH: u32 = 32u32
+
+priv struct TreeNode {
+    kind: u32
+    parent: u32
+    first_child: u32 = 0u32
+    last_child: u32 = 0u32
+    next_sibling: u32 = 0u32
+    flags: u32 = 0u32
+    aux_a: u32 = 0u32
+    aux_b: u32 = 0u32
+    f0: f32 = 0.0
+    f1: f32 = 0.0
+    f2: f32 = 0.0
+    f3: f32 = 0.0
+    text: str = ""
+}
+
+priv struct TreeDoc {
+    nodes: Vec<TreeNode> = []
+    first_root: u32 = 0u32
+    last_root: u32 = 0u32
+}
+
+priv struct DynPickerSlot {
+    action_id: u32
+    signature: str
+    keys: Vec<str>
+    state: poraui.PickerState
+}
+
+priv struct DynChartSlot {
+    action_id: u32
+    title: str
+    series_labels: Vec<str>
+    data: poraui.ChartData
+    state: poraui.ChartState
+}
+
+@derive(Copy)
+priv struct DynSwitchSlot {
+    action_id: u32
+    checked: bool
+}
+
+@derive(Copy)
+priv struct ActionItem {
+    node_id: u32
+    action_id: u32
+    kind: u32
+    payload_off: u32
+    payload_len: u32
+    value_i32: i32
+}
+
+priv fn tree_doc_clear(mut doc: TreeDoc) {
+    doc.nodes.clear()
+    doc.first_root = 0u32
+    doc.last_root = 0u32
+}
+
+priv fn tree_doc_push(
+    mut doc: TreeDoc,
+    kind: u32,
+    parent_id: u32,
+    flags: u32,
+    aux_a: u32,
+    aux_b: u32,
+    f0: f32,
+    f1: f32,
+    f2: f32,
+    f3: f32,
+    move text: str,
+) -> u32 {
+    if kind < NODE_COL || kind > NODE_TEXT { return 0u32 }
+    if doc.nodes.len() >= MAX_TREE_NODES { return 0u32 }
+    if parent_id.to_u64() > doc.nodes.len() { return 0u32 }
+    let id = (doc.nodes.len() + 1u64).to_u32()
+    doc.nodes.push(TreeNode {
+        kind, parent: parent_id, flags, aux_a, aux_b, f0, f1, f2, f3, text: move text
+    })
+    if parent_id == 0u32 {
+        if doc.first_root == 0u32 {
+            doc.first_root = id
+            doc.last_root = id
+        } else {
+            let prev_idx = (doc.last_root - 1u32).to_u64()
+            doc.nodes[prev_idx].next_sibling = id
+            doc.last_root = id
+        }
+    } else {
+        let p_idx = (parent_id - 1u32).to_u64()
+        let last = doc.nodes[p_idx].last_child
+        if last == 0u32 {
+            doc.nodes[p_idx].first_child = id
+            doc.nodes[p_idx].last_child = id
+        } else {
+            let prev_idx = (last - 1u32).to_u64()
+            doc.nodes[prev_idx].next_sibling = id
+            doc.nodes[p_idx].last_child = id
+        }
+    }
+    id
+}
+
+priv fn split_pair(s: str, sep: u8) -> (str, str, bool) {
+    let n = s.len()
+    let i: u64 = 0u64
+    while i < n {
+        if s.byte(i) == sep {
+            let left = s[0u64..i].clone()
+            let right = if i + 1u64 <= n { s[i + 1u64..n].clone() } else { "" }
+            return (move left, move right, true)
+        }
+        i += 1u64
+    }
+    (s.clone(), "", false)
+}
+
+priv fn split_parts(s: str, sep: u8) -> Vec<str> {
+    let out: Vec<str> = []
+    if s.is_empty() { return move out }
+    let n = s.len()
+    let start: u64 = 0u64
+    let i: u64 = 0u64
+    while i < n {
+        if s.byte(i) == sep {
+            out.push(s[start..i].clone())
+            start = i + 1u64
+        }
+        i += 1u64
+    }
+    out.push(s[start..n].clone())
+    move out
+}
+
+priv fn parse_simple_f64(s: str) -> f64 {
+    let n = s.len()
+    let i: u64 = 0u64
+    while i < n && (s.byte(i) == 32u8 || s.byte(i) == 9u8) { i += 1u64 }
+    let neg = false
+    if i < n && s.byte(i) == 45u8 {
+        neg = true
+        i += 1u64
+    } else if i < n && s.byte(i) == 43u8 {
+        i += 1u64
+    }
+    if i >= n { return 0.0 / 0.0 }
+    // Recognize NaN / inf gap tokens so CSV series match inline float gap semantics.
+    let first = s.byte(i)
+    if first == 78u8 || first == 110u8 || first == 73u8 || first == 105u8 {
+        return 0.0 / 0.0
+    }
+    let val: f64 = 0.0
+    let digits = false
+    while i < n {
+        let b = s.byte(i)
+        if b >= 48u8 && b <= 57u8 {
+            val = val * 10.0 + (b - 48u8).to_f64()
+            digits = true
+            i += 1u64
+        } else {
+            break
+        }
+    }
+    if i < n && s.byte(i) == 46u8 {
+        i += 1u64
+        let scale: f64 = 0.1
+        while i < n {
+            let b = s.byte(i)
+            if b >= 48u8 && b <= 57u8 {
+                val += (b - 48u8).to_f64() * scale
+                scale *= 0.1
+                digits = true
+                i += 1u64
+            } else {
+                break
+            }
+        }
+    }
+    if !digits { return 0.0 / 0.0 }
+    if i < n && (s.byte(i) == 101u8 || s.byte(i) == 69u8) {
+        i += 1u64
+        let exp_neg = false
+        if i < n && s.byte(i) == 45u8 {
+            exp_neg = true
+            i += 1u64
+        } else if i < n && s.byte(i) == 43u8 {
+            i += 1u64
+        }
+        let exp: i32 = 0
+        while i < n {
+            let b = s.byte(i)
+            if b >= 48u8 && b <= 57u8 {
+                if exp < 300 { exp = exp * 10 + (b - 48u8).to_i32() }
+                i += 1u64
+            } else {
+                break
+            }
+        }
+        let k: i32 = 0
+        while k < exp {
+            if exp_neg { val *= 0.1 } else { val *= 10.0 }
+            k += 1
+        }
+    }
+    if neg { -val } else { val }
+}
+
+priv fn push_action_event(
+    mut queue: Vec<ActionItem>,
+    mut payload_buf: Vec<u8>,
+    node_id: u32,
+    action_id: u32,
+    kind: u32,
+    value_i32: i32,
+    payload: str,
+) {
+    if queue.len() >= MAX_ACTION_QUEUE { return }
+    let n = payload.len()
+    let off = payload_buf.len().to_u32()
+    let kept_len: u64 = if payload_buf.len() + n <= MAX_ACTION_PAYLOAD_BYTES { n } else { 0u64 }
+    let i: u64 = 0u64
+    while i < kept_len {
+        payload_buf.push(payload.byte(i))
+        i += 1u64
+    }
+    queue.push(ActionItem {
+        node_id,
+        action_id,
+        kind,
+        payload_off: if kept_len > 0u64 { off } else { 0u32 },
+        payload_len: kept_len.to_u32(),
+        value_i32,
+    })
+}
+
+priv fn button_variant_from_u32(v: u32) -> poraui.core.Variant {
+    match v {
+        0u32 => .Primary
+        1u32 => .Secondary
+        2u32 => .Tertiary
+        3u32 => .Outline
+        4u32 => .Ghost
+        5u32 => .Danger
+        6u32 => .DangerSoft
+        _ => .Primary
+    }
+}
+
+priv fn control_size_from_u32(v: u32) -> poraui.core.Size {
+    match v {
+        0u32 => .Sm
+        1u32 => .Md
+        2u32 => .Lg
+        _ => .Md
+    }
+}
+
+priv fn box_align_from_u32(v: u32) -> ui.Align {
+    match v {
+        1u32 => .Center
+        2u32 => .End
+        3u32 => .Baseline
+        _ => .Start
+    }
+}
+
+priv fn sizing_from_spec(pt: f32, fill: bool) -> ui.Sizing {
+    if pt == pt && pt > 0.0 && pt <= 16384.0 {
+        .Fixed { pt }
+    } else if fill {
+        .Fill
+    } else {
+        .Hug
+    }
+}
+
+priv fn clamp_pos_f32(v: f32, fallback: f32) -> f32 {
+    if v == v && v > 0.0 && v <= 16384.0 { v } else { fallback }
+}
+
+priv fn clamp_nonneg_f32(v: f32) -> f32 {
+    if v == v && v >= 0.0 && v <= 16384.0 { v } else { 0.0 }
+}
+
+priv fn find_picker_idx(pickers: Vec<DynPickerSlot>, action_id: u32) -> Option<u64> {
+    let i: u64 = 0u64
+    while i < pickers.len() {
+        if pickers[i].action_id == action_id { return .Some(i) }
+        i += 1u64
+    }
+    .None
+}
+
+priv fn find_chart_idx(charts: Vec<DynChartSlot>, action_id: u32) -> Option<u64> {
+    let i: u64 = 0u64
+    while i < charts.len() {
+        if charts[i].action_id == action_id { return .Some(i) }
+        i += 1u64
+    }
+    .None
+}
+
+priv fn find_switch_idx(switches: Vec<DynSwitchSlot>, action_id: u32) -> Option<u64> {
+    let i: u64 = 0u64
+    while i < switches.len() {
+        if switches[i].action_id == action_id { return .Some(i) }
+        i += 1u64
+    }
+    .None
+}
+
+priv fn vec_contains_u32(xs: Vec<u32>, target: u32) -> bool {
+    let i: u64 = 0u64
+    while i < xs.len() {
+        if xs[i] == target { return true }
+        i += 1u64
+    }
+    false
+}
+
+priv fn reconcile_tree_state(mut m: Model) {
+    let nodes = m.tree.nodes
+    let seen_pickers: Vec<u32> = []
+    let seen_charts: Vec<u32> = []
+    let seen_switches: Vec<u32> = []
+    let i: u64 = 0u64
+    while i < nodes.len() {
+        let n = nodes[i]
+        if n.kind == NODE_SELECT {
+            seen_pickers.push(n.aux_b)
+            let controlled = (n.flags & 2u32) != 0u32
+            let items: Vec<poraui.Item> = []
+            let keys: Vec<str> = []
+            let selected_keys: Vec<str> = []
+            let sig = ""
+            let c = n.first_child
+            while c != 0u32 {
+                let cn = nodes[(c - 1u32).to_u64()]
+                if cn.kind == NODE_SELECT_OPTION {
+                    let (k, lbl, has_sep) = split_pair(cn.text, 0u8)
+                    let item_key = if has_sep { k } else { cn.text.clone() }
+                    let item_label = if has_sep { lbl } else { cn.text.clone() }
+                    let disabled = (cn.flags & 2u32) != 0u32
+                    let dis_bit = if disabled { "1" } else { "0" }
+                    keys.push(item_key.clone())
+                    items.push(poraui.Item { key: item_key.clone(), label: item_label.clone(), disabled })
+                    if (cn.flags & 1u32) != 0u32 {
+                        selected_keys.push(item_key.clone())
+                    }
+                    // Length-prefixed signature avoids delimiter collisions and tracks disabled changes.
+                    sig = "${sig}${item_key.len()}:${item_key};${item_label.len()}:${item_label};${dis_bit};"
+                }
+                c = cn.next_sibling
+            }
+            if items.is_empty() {
+                keys.push("default")
+                items.push(poraui.Item { key: "default", label: "Default" })
+                sig = "7:default;7:Default;0;"
+            }
+            if find_picker_idx(m.dyn_pickers, n.aux_b) is .Some(p_idx) {
+                if m.dyn_pickers[p_idx].signature != sig {
+                    let st = poraui.PickerState.new(move items)
+                    if !selected_keys.is_empty() {
+                        st.data.selected = poraui.core.SelectedKeys.from_keys(selected_keys.view_of(), .Single)
+                    }
+                    m.dyn_pickers[p_idx].signature = sig
+                    m.dyn_pickers[p_idx].keys = move keys
+                    m.dyn_pickers[p_idx].state = move st
+                } else if controlled {
+                    m.dyn_pickers[p_idx].state.data.selected = poraui.core.SelectedKeys.from_keys(selected_keys.view_of(), .Single)
+                }
+            } else {
+                let st = poraui.PickerState.new(move items)
+                if !selected_keys.is_empty() {
+                    st.data.selected = poraui.core.SelectedKeys.from_keys(selected_keys.view_of(), .Single)
+                }
+                m.dyn_pickers.push(DynPickerSlot { action_id: n.aux_b, signature: sig, keys: move keys, state: move st })
+            }
+        } else if n.kind == NODE_BAR_CHART {
+            seen_charts.push(n.aux_b)
+            let (title, cats_raw, has_cats) = split_pair(n.text, 0u8)
+            let cats: Vec<str> = if has_cats { split_parts(cats_raw, 9u8) } else { ["Q1", "Q2", "Q3", "Q4"] }
+            let series: Vec<poraui.ChartSeries> = []
+            let series_labels: Vec<str> = []
+            let c = n.first_child
+            while c != 0u32 {
+                let cn = nodes[(c - 1u32).to_u64()]
+                if cn.kind == NODE_CHART_SERIES && series.len() < poraui.CHART_LIMIT {
+                    let (s_label, vals_raw, has_vals) = split_pair(cn.text, 0u8)
+                    let vals: Vec<f64> = []
+                    if (cn.flags & 1u32) != 0u32 {
+                        // Inline mode: `aux_a` gives exact count in 0..=4 (empty slice stays empty).
+                        let count = if cn.aux_a > 4u32 { 4u32 } else { cn.aux_a }
+                        if count >= 1u32 { vals.push(cn.f0.to_f64()) }
+                        if count >= 2u32 { vals.push(cn.f1.to_f64()) }
+                        if count >= 3u32 { vals.push(cn.f2.to_f64()) }
+                        if count >= 4u32 { vals.push(cn.f3.to_f64()) }
+                    } else if has_vals {
+                        let parts = split_parts(vals_raw, 44u8)
+                        let j: u64 = 0u64
+                        while j < parts.len() {
+                            vals.push(parse_simple_f64(parts[j]))
+                            j += 1u64
+                        }
+                    } else {
+                        // Legacy inline fallback when caller omits flag bit 0.
+                        let count = if cn.aux_a > 4u32 { 4u32 } else { cn.aux_a }
+                        if count >= 1u32 { vals.push(cn.f0.to_f64()) }
+                        if count >= 2u32 { vals.push(cn.f1.to_f64()) }
+                        if count >= 3u32 { vals.push(cn.f2.to_f64()) }
+                        if count >= 4u32 { vals.push(cn.f3.to_f64()) }
+                    }
+                    series_labels.push(s_label.clone())
+                    series.push(poraui.ChartSeries { label: move s_label, values: move vals })
+                }
+                c = cn.next_sibling
+            }
+            if series.is_empty() {
+                series_labels.push("Series")
+                series.push(poraui.ChartSeries { label: "Series", values: [10.0, 20.0, 30.0, 40.0] })
+            }
+            let data = poraui.ChartData.new(move cats, move series, .Decimal)
+            let chart_title = if title.is_empty() { "Chart" } else { title }
+            if find_chart_idx(m.dyn_charts, n.aux_b) is .Some(c_idx) {
+                m.dyn_charts[c_idx].title = chart_title
+                m.dyn_charts[c_idx].series_labels = move series_labels
+                m.dyn_charts[c_idx].data = move data
+            } else {
+                m.dyn_charts.push(DynChartSlot {
+                    action_id: n.aux_b,
+                    title: chart_title,
+                    series_labels: move series_labels,
+                    data: move data,
+                    state: poraui.ChartState.new(),
+                })
+            }
+        } else if n.kind == NODE_SWITCH {
+            seen_switches.push(n.aux_b)
+            let init_checked = (n.flags & 1u32) != 0u32
+            let controlled = (n.flags & 4u32) != 0u32
+            if find_switch_idx(m.dyn_switches, n.aux_b) is .Some(sw_idx) {
+                if controlled {
+                    m.dyn_switches[sw_idx].checked = init_checked
+                }
+            } else {
+                m.dyn_switches.push(DynSwitchSlot { action_id: n.aux_b, checked: init_checked })
+            }
+        }
+        i += 1u64
+    }
+
+    // Prune persistent widget slots for nodes removed in this tree commit.
+    let kept_pickers: Vec<DynPickerSlot> = []
+    let old_pickers = move m.dyn_pickers
+    for slot in move old_pickers {
+        if vec_contains_u32(seen_pickers, slot.action_id) {
+            kept_pickers.push(move slot)
+        }
+    }
+    m.dyn_pickers = move kept_pickers
+
+    let kept_charts: Vec<DynChartSlot> = []
+    let old_charts = move m.dyn_charts
+    for slot in move old_charts {
+        if vec_contains_u32(seen_charts, slot.action_id) {
+            kept_charts.push(move slot)
+        }
+    }
+    m.dyn_charts = move kept_charts
+
+    let kept_switches: Vec<DynSwitchSlot> = []
+    let old_switches = move m.dyn_switches
+    for slot in move old_switches {
+        if vec_contains_u32(seen_switches, slot.action_id) {
+            kept_switches.push(slot)
+        }
+    }
+    m.dyn_switches = move kept_switches
+}
+
+priv fn draw_tree_children(s: Model, mut v: ui.View<Msg>, first_child: u32, depth: u32) {
+    let cur = first_child
+    while cur != 0u32 {
+        draw_tree_node(s, mut v, cur, depth)
+        cur = s.tree.nodes[(cur - 1u32).to_u64()].next_sibling
+    }
+}
+
+priv fn draw_tree_node(s: Model, mut v: ui.View<Msg>, node_id: u32, depth: u32) {
+    if depth >= MAX_TREE_DEPTH || node_id == 0u32 || node_id.to_u64() > s.tree.nodes.len() {
+        return
+    }
+    let n = s.tree.nodes[(node_id - 1u32).to_u64()]
+    let t = s.theme
+
+    match n.kind {
+        1u32 => {
+            // NODE_COL
+            let box = ui.Box {
+                gap: clamp_nonneg_f32(n.f0)
+                pad: ui.Insets.all(clamp_nonneg_f32(n.f1))
+                w: sizing_from_spec(n.f2, (n.flags & 1u32) != 0u32)
+                h: sizing_from_spec(n.f3, (n.flags & 2u32) != 0u32)
+                align: box_align_from_u32(n.aux_a)
+            }
+            v.col("dyn-col-${node_id}", box) { mut v =>
+                draw_tree_children(s, mut v, n.first_child, depth + 1u32)
+            }
+        }
+        2u32 => {
+            // NODE_ROW
+            let box = ui.Box {
+                gap: clamp_nonneg_f32(n.f0)
+                pad: ui.Insets.all(clamp_nonneg_f32(n.f1))
+                w: sizing_from_spec(n.f2, (n.flags & 1u32) != 0u32)
+                h: sizing_from_spec(n.f3, (n.flags & 2u32) != 0u32)
+                align: box_align_from_u32(n.aux_a)
+            }
+            v.row("dyn-row-${node_id}", box) { mut v =>
+                draw_tree_children(s, mut v, n.first_child, depth + 1u32)
+            }
+        }
+        3u32 => {
+            // NODE_STACK
+            let box = ui.Box {
+                gap: clamp_nonneg_f32(n.f0)
+                pad: ui.Insets.all(clamp_nonneg_f32(n.f1))
+                w: sizing_from_spec(n.f2, (n.flags & 1u32) != 0u32)
+                h: sizing_from_spec(n.f3, (n.flags & 2u32) != 0u32)
+                align: box_align_from_u32(n.aux_a)
+            }
+            v.stack("dyn-stack-${node_id}", box) { mut v =>
+                draw_tree_children(s, mut v, n.first_child, depth + 1u32)
+            }
+        }
+        4u32 => {
+            // NODE_BUTTON
+            let variant = button_variant_from_u32(n.aux_a & 0xffu32)
+            let size = control_size_from_u32((n.aux_a >> 8u32) & 0xffu32)
+            let spec = poraui.Button {
+                variant
+                size
+                disabled: (n.flags & 1u32) != 0u32
+                pending: (n.flags & 2u32) != 0u32
+                full_width: (n.flags & 4u32) != 0u32
+            }
+            let aid = n.aux_b
+            poraui.button(
+                mut v,
+                "dyn-btn-${node_id}-${aid}",
+                n.text,
+                t,
+                spec,
+                .DynButton { node_id, action_id: aid },
+            )
+        }
+        5u32 => {
+            // NODE_SELECT
+            let aid = n.aux_b
+            if find_picker_idx(s.dyn_pickers, aid) is .Some(p_idx) {
+                let w = clamp_pos_f32(n.f0, 240.0)
+                let rh = clamp_pos_f32(n.f1, 36.0)
+                let raw_rows = if n.aux_a == 0u32 { 4u64 } else { n.aux_a.to_u64() }
+                let rows = std.num.min(64u64, std.num.max(1u64, raw_rows))
+                let anchor: Option<ui.Rect> = if (n.flags & 1u32) != 0u32 {
+                    .Some(ui.Rect.new(clamp_nonneg_f32(n.f2), clamp_nonneg_f32(n.f3), w, rh))
+                } else {
+                    .None
+                }
+                let spec = poraui.Picker { width: w, anchor, rows, row_height: rh }
+                poraui.select(
+                    mut v,
+                    "dyn-sel-${node_id}-${aid}",
+                    n.text,
+                    s.dyn_pickers[p_idx].state,
+                    t,
+                    spec,
+                ) { move e => .DynPick { node_id, action_id: aid, event: move e } }
+            }
+        }
+        7u32 => {
+            // NODE_BAR_CHART
+            let aid = n.aux_b
+            if find_chart_idx(s.dyn_charts, aid) is .Some(c_idx) {
+                let cw = clamp_pos_f32(n.f0, std.f32.max(220.0, v.width() - 32.0))
+                let ch = clamp_pos_f32(n.f1, 200.0)
+                let spec = poraui.Chart { width: cw, height: ch, ground: .Some(t.background) }
+                poraui.bar_chart(
+                    mut v,
+                    "dyn-chart-${node_id}-${aid}",
+                    s.dyn_charts[c_idx].title,
+                    s.dyn_charts[c_idx].data,
+                    s.dyn_charts[c_idx].state,
+                    t,
+                    spec,
+                ) { event => .DynChart { node_id, action_id: aid, event } }
+            }
+        }
+        9u32 => {
+            // NODE_SWITCH
+            let aid = n.aux_b
+            let checked = if find_switch_idx(s.dyn_switches, aid) is .Some(sw_idx) {
+                s.dyn_switches[sw_idx].checked
+            } else {
+                (n.flags & 1u32) != 0u32
+            }
+            let spec = poraui.Choice { disabled: (n.flags & 2u32) != 0u32 }
+            poraui.switch(
+                mut v,
+                "dyn-sw-${node_id}-${aid}",
+                n.text,
+                checked,
+                t,
+                spec,
+                .DynSwitch { node_id, action_id: aid },
+            )
+        }
+        10u32 => {
+            // NODE_NATIVE_SLOT: uses Blood's native `View.surface` layout & clip projection!
+            let slot_id = n.aux_b
+            let w = sizing_from_spec(n.f0, (n.flags & 1u32) != 0u32)
+            let h = sizing_from_spec(n.f1, (n.flags & 2u32) != 0u32)
+            v.surface("dyn-slot-${node_id}-${slot_id}", slot_id, w, h)
+        }
+        11u32 => {
+            // NODE_TEXT: canonical Pora.UI typography (0=Body, 1=Muted, 2=Heading)
+            if n.aux_a == 2u32 {
+                poraui.heading(mut v, "dyn-txt-${node_id}", n.text, t, .H4)
+            } else {
+                poraui.text(mut v, "dyn-txt-${node_id}", n.text, t, poraui.Text { muted: n.aux_a == 1u32 })
+            }
+        }
+        _ => ()
+    }
+}
+
+priv fn draw_dynamic_tree(s: Model, mut v: ui.View<Msg>) {
+    draw_tree_children(s, mut v, s.tree.first_root, 0u32)
+}

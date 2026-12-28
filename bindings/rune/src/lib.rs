@@ -82,7 +82,8 @@ pub use rune_kit as kit;
 #[cfg(feature = "theme")]
 pub use rune_kit_core as kit_core;
 
-/// Phase 1 Blood-canonical POD display-list painter for Rune (`poraui-surface-rs` -> `rune::El`).
+/// Blood-canonical POD display-list painter, `NativeSlot` mounter, and interactive
+/// host event forwarder for Rune (`poraui-surface-rs` -> `rune::El`).
 #[cfg(feature = "blood-surface")]
 pub mod blood_surface;
 

@@ -42,9 +42,23 @@ Beyond scalar token/logic exports (`poraui.core_ffi`), Blood's headless `ui.web.
 | Rune native painter (`bindings/rune/src/blood_surface.rs`) | **PASS** | Paints Blood `Button`, `Select`, `BarChart`, `Composite` into `rune::El` & `rune::Runtime` (default + `--features blood-surface-ffi`) |
 | GPUI native painter (`bindings/gpui/crates/poraui-gpui-components/src/blood_surface.rs`) | **PASS** | Paints Blood `Quad`, `Tri`, `Stroke`, `TextRun` via `paint_quad`, `paint_path`, `shape_line`, `with_content_mask` in `gpui::TestAppContext` (default + `--features blood-surface-ffi`) |
 
+## Phase 2: Retained Widget-Tree Builder ABI, Interactive Event Forwarding, Action Draining & `NativeSlot` (`ABI_VERSION = 2`)
+
+Phase 2 replaces static scene IDs with a retained dynamic widget-tree protocol so Rune and GPUI apps compose arbitrary Blood Pora.UI trees (`Col`, `Row`, `Stack`, `Button`, `Select`, `BarChart`, `Switch`, `Text`, and `NativeSlot`), forward real host pointer/wheel/keyboard input into Blood, drain typed semantic `ActionEvent`s, and mount native host child views into Blood-computed `NativeSlot` clip rects (`ui.View.surface` -> `ui.web.SurfaceWire`):
+
+- **Retained tree C-ABI (`bindings/blood/packages/surface_ffi/{package.blood,tree.blood,surface.blood}`):**
+  - `poraui_tree_begin(handle)` / `poraui_tree_push_node(handle, kind, parent_id, flags, aux_a, aux_b, f0..f3, text)` / `poraui_tree_commit(handle)` with persistent per-`action_id` `PickerState`, `ChartState`, and `Switch` reconciliation across re-commits.
+  - `poraui_surface_drain_actions(handle, out_u32, out_payload)` draining `ButtonPress`, `SelectChange`, `ChartInspect`, `ChartToggle`, and `SwitchToggle`.
+  - `poraui_surface_read_slots(handle, out_f32, out_u32)` exporting Blood's native `SurfaceWire` bounds, corner radii, visibility flags, and ancestor clip rectangles.
+- **Safe Rust bridge (`core/poraui-surface-rs/src/{tree.rs,lib.rs}`):**
+  - Typed `WidgetTree` builder, shared `keys::KEY_*` / `MOD_*` wire constants, `NativeSlotRect`, `ActionEvent`, and `BloodSurface::{commit_tree, pointer_move/down/up, scroll, key_down, drain_actions}`.
+- **Interactive Rune & GPUI hosts (`bindings/rune/src/blood_surface.rs`, `bindings/gpui/crates/poraui-gpui-components/src/blood_surface.rs`):**
+  - Rune `render_interactive_frame` + `LiveBloodSurface` forwards `on_pointer_move_local`, `on_drag` (`Down`/`Move`/`Up` + focus), and `on_key` (`rune_key_to_blood`), and mounts native `rune::El` children at Blood's `NativeSlotRect` bounds.
+  - GPUI `BloodSurfaceView` (`.focus_handle`, `.on_input`, `.slot`) + `LiveBloodSurface` forwards `on_mouse_move`, `on_mouse_down`, `on_mouse_up`, `on_scroll`, and `on_key_down` (`gpui_key_to_blood`), and mounts native GPUI children at Blood's `NativeSlotRect` bounds.
+  - End-to-end live DLL tests in both Rune `Runtime` and GPUI `VisualTestContext` prove dynamic `Button` click + keyboard `Enter`, `Switch` toggle, `BarChart` legend toggle, `Select` pointer+keyboard selection, tree re-commit state persistence, and native child clicks inside `NativeSlot 77`.
+
 ## Next Migration Steps
 
-1. Add a retained widget-tree builder ABI (`poraui_tree_begin` / `poraui_tree_push_node` / `poraui_tree_commit`) to `poraui.surface_ffi` so Rune & GPUI apps pass arbitrary dynamic trees and receive action callbacks + `NativeSlot` clip rects for native child views.
-2. Auto-generate thin Rust prop builders for all 82 components directly from `blood --json map`.
-3. Add a CI matrix job on macOS/Linux verifying `--emit staticlib` and on Windows verifying `--emit cdylib` + `--features blood-ffi` / `blood-surface-ffi`.
-4. Retire duplicated Rust component implementations in `bindings/rune` and `bindings/gpui` family by family, guarded by `baselines/` pixel parity.
+1. Auto-generate thin typed Rust prop builders for all 82 components directly from `blood --json map`, lowering onto `WidgetTree`.
+2. Add a CI matrix job on macOS/Linux verifying `--emit staticlib` and on Windows verifying `--emit cdylib` + `--features blood-ffi` / `blood-surface-ffi`.
+3. Retire duplicated Rust component implementations in `bindings/rune` and `bindings/gpui` family by family, guarded by `baselines/` pixel parity.

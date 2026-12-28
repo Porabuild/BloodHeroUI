@@ -4,7 +4,7 @@ version = "0.2.0"
 edition = "2024"
 rust-version = "1.101"
 license = "Apache-2.0"
-description = "Phase 1 Blood-canonical POD display-list surface bridge for Pora.UI engines (Rune & GPUI)"
+description = "Blood-canonical POD display-list & retained widget-tree surface bridge for Pora.UI engines (Rune & GPUI)"
 repository = "https://github.com/Porabuild/PoraUI"
 
 [features]

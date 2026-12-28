@@ -25,16 +25,21 @@ extern "C" {
 extern uint32_t poraui_surface_abi_version(void);
 extern bool poraui_surface_close(uint64_t handle);
 extern bool poraui_surface_configure(uint64_t handle, float width, float height, uint32_t scene_id, uint32_t dark, uint32_t preset_id);
+extern uint32_t poraui_surface_drain_actions(uint64_t handle, uint32_t *out_u32_ptr, size_t out_u32_len, uint8_t *out_payload_ptr, size_t out_payload_len);
 extern uint64_t poraui_surface_open(float width, float height, uint32_t scene_id, uint32_t dark, uint32_t preset_id);
 extern uint32_t poraui_surface_read_a11y(uint64_t handle, float *out_f32_ptr, size_t out_f32_len, uint32_t *out_u32_ptr, size_t out_u32_len);
 extern uint32_t poraui_surface_read_clips(uint64_t handle, float *out_f32_ptr, size_t out_f32_len);
 extern uint32_t poraui_surface_read_names(uint64_t handle, uint8_t *out_ptr, size_t out_len);
 extern uint32_t poraui_surface_read_quads(uint64_t handle, float *out_f32_ptr, size_t out_f32_len, uint32_t *out_u32_ptr, size_t out_u32_len);
 extern uint32_t poraui_surface_read_runs(uint64_t handle, float *out_f32_ptr, size_t out_f32_len, uint32_t *out_u32_ptr, size_t out_u32_len);
+extern uint32_t poraui_surface_read_slots(uint64_t handle, float *out_f32_ptr, size_t out_f32_len, uint32_t *out_u32_ptr, size_t out_u32_len);
 extern uint32_t poraui_surface_read_strokes(uint64_t handle, float *out_f32_ptr, size_t out_f32_len, uint32_t *out_u32_ptr, size_t out_u32_len);
 extern uint32_t poraui_surface_read_text(uint64_t handle, uint8_t *out_ptr, size_t out_len);
 extern uint32_t poraui_surface_read_tris(uint64_t handle, float *out_ptr, size_t out_len);
 extern uint32_t poraui_surface_step(uint64_t handle, uint64_t now_ns, uint32_t kind, uint32_t mods, int32_t a, int32_t b, uint32_t *counts_ptr, size_t counts_len);
+extern bool poraui_tree_begin(uint64_t handle);
+extern bool poraui_tree_commit(uint64_t handle);
+extern uint32_t poraui_tree_push_node(uint64_t handle, uint32_t kind, uint32_t parent_id, uint32_t flags, uint32_t aux_a, uint32_t aux_b, float f0, float f1, float f2, float f3, const uint8_t *text_ptr, size_t text_len);
 
 /* Embedding runtime: a foreign thread registers its exit hook (its arena is adopted
    by its first allocation), and every refused call leaves a zero sentinel plus this

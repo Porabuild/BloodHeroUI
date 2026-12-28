@@ -258,5 +258,7 @@ jobs:
         run: |
           cargo fmt --all -- --check
           cargo clippy --workspace --all-targets -- -D warnings
+          cargo clippy -p poraui-gpui-components --all-targets --all-features -- -D warnings
           cargo test --workspace --locked -- --skip sweep_shard_
           cargo doc --workspace --no-deps --locked
+          cargo doc -p poraui-gpui-components --no-deps --locked --all-features
