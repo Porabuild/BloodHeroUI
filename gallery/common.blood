@@ -5,6 +5,12 @@ priv fn stack(width: f32, gap: f32) -> ui.Box { ui.Box { w: .Fixed(width), gap }
 
 priv fn line(gap: f32) -> ui.Box { ui.Box { w: .Hug, gap, align: .Center } }
 
+/// A focused demo in a phone-sized window, which stacks what a desktop shows side by side.
+priv fn compact(s: Model, window: f32) -> bool { focused(s) && window < 480.0 }
+
+/// `width`, or as much of it as the window has.
+priv fn within(width: f32, window: f32) -> f32 { std.f32.min(width, window - 24.0) }
+
 priv fn center(gap: f32) -> ui.Box { ui.Box { w: .Hug, gap, align: .Center, justify: .Center } }
 
 priv fn note(mut v: ui.View<Msg>, key: str, message: str, t: hero.theme.Theme) {

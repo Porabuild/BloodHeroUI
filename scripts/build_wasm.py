@@ -11,6 +11,8 @@ import subprocess
 import tempfile
 from pathlib import Path
 
+from wasm_triangles import adapt_triangles
+
 ROOT = Path(__file__).resolve().parents[1]
 CACHE = Path(
     os.environ.get(
@@ -231,7 +233,7 @@ def adapt_host(src):
   :is(#access, #access-overlay, [data-blood-access], [data-blood-access-overlay]) button { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
   :is(#access, #access-overlay, [data-blood-access], [data-blood-access-overlay]) button { margin: 0; background: none; border: 0; padding: 0; color: transparent; border-radius: 6px; }
   :is(#access, #access-overlay, [data-blood-access], [data-blood-access-overlay]) button:focus-visible { outline: 1.5px solid #dee2e7; outline-offset: -5px; border-radius: 12px; }
-  :is(#access, #access-overlay, [data-blood-access], [data-blood-access-overlay]) :is(input, textarea) { position: absolute; top: 0; left: 0; margin: 0; pointer-events: auto; user-select: text; touch-action: auto; cursor: text; background: transparent; border: 0; padding: 0 10px; font: 14px BloodInter,system-ui,sans-serif; color: #efeff1; caret-color: #b9d5ff; border-radius: 6px; min-width: 0; box-sizing: border-box; outline: none; resize: none; }
+  :is(#access, #access-overlay, [data-blood-access], [data-blood-access-overlay]) :is(input, textarea) { position: absolute; top: 0; left: 0; margin: 0; pointer-events: auto; user-select: text; touch-action: auto; cursor: text; background: transparent; border: 0; padding: 0 10px; font: 14px BloodInter,system-ui,sans-serif; color: var(--blood-field-ink, #efeff1); caret-color: var(--blood-field-caret, #b9d5ff); border-radius: 6px; min-width: 0; box-sizing: border-box; outline: none; resize: none; }
   :is(#access, #access-overlay, [data-blood-access], [data-blood-access-overlay]) :is(input, textarea):disabled { cursor: default; }
   :is(#access, #access-overlay, [data-blood-access], [data-blood-access-overlay]) :is(input, textarea)[data-hidden-ink="1"] { color: transparent !important; caret-color: transparent !important; }
   :is(#access, #access-overlay, [data-blood-access], [data-blood-access-overlay]):not(.blood-focus) :is(input, textarea):focus-visible,
@@ -446,6 +448,15 @@ export async function start(opts = {}) {
     const policy = opts?.cursorPolicy ?? frame?.cursorPolicy ?? 'auto'
     const next = resolveCursor(frame ?? lastFrame, lastPointerLx, lastPointerLy, width, height, policy)
     if (next !== appliedCursor) { appliedCursor = next; surface.style.cursor = next }
+  }
+  // Fields are real inputs over the canvas, so they need the theme's own text and focus colors.
+  let fieldInk = ''
+  const paintFieldInk = frame => {
+    const ink = frame.dark ? '#fcfcfc' : '#18181b', caret = '#' + (frame.focusRGB >>> 0).toString(16).padStart(6, '0')
+    if (ink + caret === fieldInk) return
+    fieldInk = ink + caret
+    surface.style.setProperty('--blood-field-ink', ink)
+    surface.style.setProperty('--blood-field-caret', caret)
   }
   function applyShapesVis() {
     const vis = showShapes ? 'visible' : 'hidden'
@@ -703,6 +714,7 @@ export async function start(opts = {}) {
         sync(frame, type === ev.down)
       }
       updateCursor(frame)
+      paintFieldInk(frame)
       opts.onFrame?.(frame, kind)
     } catch (err) {
       failRuntime(err, serial === 0)
@@ -811,6 +823,8 @@ export async function start(opts = {}) {
       if (pointer === null) send(ev.move, 0, -16, -16)
     })""",
     )
+    src = replace(src, "function dispatchScroll(movePt, sx, sy) {", "function dispatchScroll(movePt, sx, sy, mods = 0) {")
+    src = replace(src, "send(ev.scroll, 0, sx, sy, now)", "send(ev.scroll, mods, sx, sy, now)")
     src = replace(
         src,
         """    listen(surface, 'wheel', e => {
@@ -827,7 +841,7 @@ export async function start(opts = {}) {
       if (dispatchScroll(readPoint(e), sx, sy)) e.preventDefault()
     }, { passive: false })""",
         """    let wheelRemX = 0, wheelRemY = 0, wheelFracX = 0, wheelFracY = 0
-    let wheelRaf = 0, wheelLastNow = 0, lastWheelTs = 0, wheelPt = [0, 0]
+    let wheelRaf = 0, wheelLastNow = 0, lastWheelTs = 0, wheelPt = [0, 0], wheelMods = 0
     const stopWheelSmooth = () => {
       if (wheelRaf) { cancelAnimationFrame(wheelRaf); wheelRaf = 0 }
       wheelRemX = wheelRemY = wheelFracX = wheelFracY = 0
@@ -850,7 +864,7 @@ export async function start(opts = {}) {
       wheelRemX -= sx / 16
       wheelRemY -= sy / 16
       if (sx !== 0 || sy !== 0) {
-        if (!dispatchScroll(wheelPt, sx, sy)) { stopWheelSmooth(); return }
+        if (!dispatchScroll(wheelPt, sx, sy, wheelMods)) { stopWheelSmooth(); return }
       }
       if (Math.abs(wheelRemX) >= 0.06 || Math.abs(wheelRemY) >= 0.06) {
         wheelRaf = requestAnimationFrame(tickWheelSmooth)
@@ -869,6 +883,9 @@ export async function start(opts = {}) {
       if (!Number.isFinite(dx) || !Number.isFinite(dy)) return
       if (dx === 0 && dy === 0) return
       const pt = readPoint(e)
+      // Charts zoom on Option or Alt with the wheel. Control and Command stay with the browser's page zoom.
+      const mods = e.altKey ? 4 : 0
+      if (mods !== wheelMods) stopWheelSmooth()
       const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches
       const policy = opts?.scrollBehavior ?? lastFrame?.scrollBehavior ?? 'smooth'
       const gap = e.timeStamp - lastWheelTs
@@ -880,7 +897,7 @@ export async function start(opts = {}) {
       if (!discrete) {
         stopWheelSmooth()
         const sx = clampI32(dx * 16), sy = clampI32(dy * 16)
-        if ((sx !== 0 || sy !== 0) && dispatchScroll(pt, sx, sy)) e.preventDefault()
+        if ((sx !== 0 || sy !== 0) && dispatchScroll(pt, sx, sy, mods)) e.preventDefault()
         return
       }
       if (wheelRemY !== 0 && Math.sign(dy) !== Math.sign(wheelRemY)) { wheelRemY = 0; wheelFracY = 0 }
@@ -888,9 +905,10 @@ export async function start(opts = {}) {
       const firstDx = dx === 0 ? 0 : Math.sign(dx) * Math.min(Math.abs(dx), Math.max(1, Math.abs(dx) * 0.18))
       const firstDy = dy === 0 ? 0 : Math.sign(dy) * Math.min(Math.abs(dy), Math.max(1, Math.abs(dy) * 0.18))
       const fsx = clampI32(Math.round(firstDx * 16)), fsy = clampI32(Math.round(firstDy * 16))
-      if (!dispatchScroll(pt, fsx, fsy)) { stopWheelSmooth(); return }
+      if (!dispatchScroll(pt, fsx, fsy, mods)) { stopWheelSmooth(); return }
       e.preventDefault()
       wheelPt = pt
+      wheelMods = mods
       wheelRemX += dx - fsx / 16
       wheelRemY += dy - fsy / 16
       if (!wheelRaf && (Math.abs(wheelRemX) >= 0.06 || Math.abs(wheelRemY) >= 0.06)) {
@@ -1612,7 +1630,7 @@ export function create2d(canvas) {
     if src.count("ink.textBaseline = 'middle'") != 2:
         raise ValueError("Expected two ink.textBaseline = 'middle' sites in render.js")
     src = src.replace("ink.textBaseline = 'middle'", "ink.textBaseline = 'alphabetic'")
-    return src
+    return adapt_triangles(src)
 
 
 def build(out, module=None):

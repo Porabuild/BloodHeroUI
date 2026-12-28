@@ -1,5 +1,5 @@
 {
-  "version": "0.1.6",
+  "version": "0.2.0",
   "components": [
     {
       "name": "Alert",
@@ -9895,6 +9895,2755 @@
           "code": "hero.time_field(mut v, \"invalid\", s.time, hero.TimeField { twelve_hour: true }, t, hero.Input { invalid: true }) { move e => .Clock(move e) }\nhero.time_field(mut v, \"disabled\", s.time, hero.TimeField { twelve_hour: true }, t, hero.Input { disabled: true }) { move e => .Clock(move e) }"
         }
       ]
+    },
+    {
+      "name": "LineChart",
+      "slug": "linechart",
+      "group": "charts",
+      "extra": false,
+      "state": "linechart-inspect",
+      "layer": "inline",
+      "function": "line_chart",
+      "source": "packages/components/charts/cartesian.blood",
+      "states": [
+        "disabled"
+      ],
+      "related": [
+        "areachart",
+        "sparkline",
+        "barchart",
+        "tooltip"
+      ],
+      "signature": "pub fn line_chart<Msg>(mut v: ui.View<Msg>, key: str, title: str, data: ChartData, state: ChartState, t: hero.theme.Theme, spec: Chart, send: (ChartEvent) -> Msg)",
+      "summary": "Trend of one or more series over ordered categories.",
+      "usage": "namespace sample_line_chart\n\n@derive(Copy)\npriv enum Msg { Chart { event: hero.ChartEvent } }\npriv struct Model {\n    theme: hero.theme.Theme\n    data: hero.ChartData\n    chart: hero.ChartState = hero.ChartState.new()\n}\n\npriv fn draw(s: Model, mut v: ui.View<Msg>) {\n    let t = s.theme\n    hero.page(mut v, \"page\", t) { mut v =>\n        v.col(\"sample\", ui.Box { w: .Fixed(360.0), gap: 12.0, align: .Center }) { mut v =>\n            hero.line_chart(mut v, \"visits\", \"Visits\", s.data, s.chart, t, hero.Chart {}) { event => .Chart(event) }\n        }\n    }\n}\n\npriv fn on(mut s: Model, move msg: Msg, mut _cmds: ui.Cmds<Msg>) {\n    match msg { .Chart(event) => s.chart.apply(event) }\n}\n\n/// Open this example.\npub fn main() -> u8 {\n    provide { ui.WindowHost } {\n        let model = Model { theme: hero.theme.Theme.skin(.Dark, .BloodRed), data: hero.ChartData.new(\n            [\"Mon\", \"Tue\", \"Wed\", \"Thu\", \"Fri\"]\n            [\n                hero.ChartSeries { label: \"Direct\", values: [42.0, 51.0, 47.0, 63.0, 70.0] }\n                hero.ChartSeries { label: \"Search\", values: [28.0, 33.0, 41.0, 38.0, 52.0] }\n            ]\n            .Decimal\n        ) }\n        ui.app.run(\"BloodHeroUI\", 560.0, 480.0, move model, draw, on)\n    }\n}",
+      "types": [
+        {
+          "name": "hero.ChartData",
+          "kind": "struct",
+          "file": "packages/components/charts/data.blood",
+          "sig": "pub struct ChartData",
+          "doc": "Categories and series.",
+          "declaration": "pub struct ChartData {\n}",
+          "methods": [
+            {
+              "name": "hero.ChartData.category",
+              "kind": "fn",
+              "file": "packages/components/charts/data.blood",
+              "sig": "pub fn ChartData.category(d: ChartData, index: u64) -> view str",
+              "doc": "Category label, or empty when out of range."
+            },
+            {
+              "name": "hero.ChartData.len",
+              "kind": "fn",
+              "file": "packages/components/charts/data.blood",
+              "sig": "pub fn ChartData.len(d: ChartData) -> u64",
+              "doc": "Number of categories."
+            },
+            {
+              "name": "hero.ChartData.name",
+              "kind": "fn",
+              "file": "packages/components/charts/data.blood",
+              "sig": "pub fn ChartData.name(d: ChartData, series: u64) -> view str",
+              "doc": "Series label, or empty when out of range."
+            },
+            {
+              "name": "hero.ChartData.new",
+              "kind": "fn",
+              "file": "packages/components/charts/data.blood",
+              "sig": "pub fn ChartData.new(move categories: Vec<str>, move series: Vec<ChartSeries>, format: hero.core.ChartFormat) -> ChartData requires series.len() <= CHART_LIMIT",
+              "doc": "Prepare a chart."
+            },
+            {
+              "name": "hero.ChartData.note",
+              "kind": "fn",
+              "file": "packages/components/charts/data.blood",
+              "sig": "pub fn ChartData.note(d: ChartData, index: u64) -> view str",
+              "doc": "Note for one category, or empty when it has none."
+            },
+            {
+              "name": "hero.ChartData.series",
+              "kind": "fn",
+              "file": "packages/components/charts/data.blood",
+              "sig": "pub fn ChartData.series(d: ChartData) -> u64",
+              "doc": "Number of series."
+            },
+            {
+              "name": "hero.ChartData.set_colors",
+              "kind": "fn",
+              "file": "packages/components/charts/data.blood",
+              "sig": "pub fn ChartData.set_colors(mut d: ChartData, move colors: Vec<Option<hero.core.RgbaColor>>)",
+              "doc": "Replace the colors of slices or rings."
+            },
+            {
+              "name": "hero.ChartData.set_notes",
+              "kind": "fn",
+              "file": "packages/components/charts/data.blood",
+              "sig": "pub fn ChartData.set_notes(mut d: ChartData, move notes: Vec<str>)",
+              "doc": "Replace the notes."
+            },
+            {
+              "name": "hero.ChartData.set_range",
+              "kind": "fn",
+              "file": "packages/components/charts/data.blood",
+              "sig": "pub fn ChartData.set_range(mut d: ChartData, min: Option<f64>, max: Option<f64>)",
+              "doc": "Change the fixed ends."
+            },
+            {
+              "name": "hero.ChartData.set_targets",
+              "kind": "fn",
+              "file": "packages/components/charts/data.blood",
+              "sig": "pub fn ChartData.set_targets(mut d: ChartData, move targets: Vec<ChartTarget>)",
+              "doc": "Replace the reference lines."
+            },
+            {
+              "name": "hero.ChartData.summary",
+              "kind": "fn",
+              "file": "packages/components/charts/data.blood",
+              "sig": "pub fn ChartData.summary(d: ChartData) -> view str",
+              "doc": "Plain-language description of every series: its range, where the extremes fall and the latest value."
+            },
+            {
+              "name": "hero.ChartData.text",
+              "kind": "fn",
+              "file": "packages/components/charts/data.blood",
+              "sig": "pub fn ChartData.text(d: ChartData, value: f64) -> str",
+              "doc": "Spell a value with this chart's format and unit."
+            },
+            {
+              "name": "hero.ChartData.update",
+              "kind": "fn",
+              "file": "packages/components/charts/data.blood",
+              "sig": "pub fn ChartData.update(mut d: ChartData, move categories: Vec<str>, move series: Vec<ChartSeries>) requires series.len() <= CHART_LIMIT",
+              "doc": "Replace the data."
+            },
+            {
+              "name": "hero.ChartData.value",
+              "kind": "fn",
+              "file": "packages/components/charts/data.blood",
+              "sig": "pub fn ChartData.value(d: ChartData, series: u64, index: u64) -> f64",
+              "doc": "Target value, or NaN when missing or out of range."
+            },
+            {
+              "name": "hero.ChartData.with_colors",
+              "kind": "fn",
+              "file": "packages/components/charts/data.blood",
+              "sig": "pub fn ChartData.with_colors(move d: ChartData, move colors: Vec<Option<hero.core.RgbaColor>>) -> ChartData",
+              "doc": "Give slices or rings colors of their own, in category order, such as a warning tone for a full disk."
+            },
+            {
+              "name": "hero.ChartData.with_notes",
+              "kind": "fn",
+              "file": "packages/components/charts/data.blood",
+              "sig": "pub fn ChartData.with_notes(move d: ChartData, move notes: Vec<str>) -> ChartData",
+              "doc": "Add one short line per category to the tooltip and the spoken readout, such as \"Price change\"."
+            },
+            {
+              "name": "hero.ChartData.with_range",
+              "kind": "fn",
+              "file": "packages/components/charts/data.blood",
+              "sig": "pub fn ChartData.with_range(move d: ChartData, min: Option<f64>, max: Option<f64>) -> ChartData",
+              "doc": "Fix one or both ends of the value axis: `with_range(.Some(0.0), .Some(100.0))`."
+            },
+            {
+              "name": "hero.ChartData.with_targets",
+              "kind": "fn",
+              "file": "packages/components/charts/data.blood",
+              "sig": "pub fn ChartData.with_targets(move d: ChartData, move targets: Vec<ChartTarget>) -> ChartData",
+              "doc": "Draw reference lines on a line, area or bar chart."
+            },
+            {
+              "name": "hero.ChartData.with_titles",
+              "kind": "fn",
+              "file": "packages/components/charts/data.blood",
+              "sig": "pub fn ChartData.with_titles(move d: ChartData, value: str, category: str) -> ChartData",
+              "doc": "Name the axes of a line, area or bar chart."
+            },
+            {
+              "name": "hero.ChartData.with_unit",
+              "kind": "fn",
+              "file": "packages/components/charts/data.blood",
+              "sig": "pub fn ChartData.with_unit(move d: ChartData, prefix: str, suffix: str) -> ChartData",
+              "doc": "Put a unit around every number: `with_unit(\"€\", \"\")` or `with_unit(\"\", \" ms\")`."
+            }
+          ]
+        },
+        {
+          "name": "hero.ChartState",
+          "kind": "struct",
+          "file": "packages/components/charts/data.blood",
+          "sig": "pub struct ChartState",
+          "doc": "What the reader is looking at, how far they zoomed and which entries they switched off.",
+          "declaration": "pub struct ChartState {\n    /// Inspected category or slice. None hides the crosshair and tooltip.\n    pub active: Option<u64> = .None\n    // Categories on show, from the first up to but not including `to`. An empty window shows all of them.\n    // Where a drag began: a category in the plot, or the distance into the window on the range bar.\n    // Keys and buttons glide to the new window. A window under the finger must not lag behind it.\n}",
+          "methods": [
+            {
+              "name": "hero.ChartState.apply",
+              "kind": "fn",
+              "file": "packages/components/charts/data.blood",
+              "sig": "pub fn ChartState.apply(mut s: ChartState, event: ChartEvent)",
+              "doc": "Apply one intent."
+            },
+            {
+              "name": "hero.ChartState.is_visible",
+              "kind": "fn",
+              "file": "packages/components/charts/data.blood",
+              "sig": "pub fn ChartState.is_visible(s: ChartState, index: u64) -> bool",
+              "doc": "Whether a series or slice is switched on."
+            },
+            {
+              "name": "hero.ChartState.is_zoomed",
+              "kind": "fn",
+              "file": "packages/components/charts/data.blood",
+              "sig": "pub fn ChartState.is_zoomed(s: ChartState, count: u64) -> bool",
+              "doc": "Whether some categories are out of view."
+            },
+            {
+              "name": "hero.ChartState.new",
+              "kind": "fn",
+              "file": "packages/components/charts/data.blood",
+              "sig": "pub fn ChartState.new() -> ChartState",
+              "doc": "Nothing inspected, everything on show and every series switched on."
+            },
+            {
+              "name": "hero.ChartState.window",
+              "kind": "fn",
+              "file": "packages/components/charts/data.blood",
+              "sig": "pub fn ChartState.window(s: ChartState, count: u64) -> (u64, u64)",
+              "doc": "The first category on show and the one after the last, for labels and buttons of your own."
+            }
+          ]
+        },
+        {
+          "name": "hero.Chart",
+          "kind": "struct",
+          "file": "packages/components/charts/cartesian.blood",
+          "sig": "pub struct Chart",
+          "doc": "Shared options for line, area and bar charts.",
+          "declaration": "pub struct Chart {\n    /// Overall width in points, default 560. Narrower containers shrink it. See [[available_width]].\n    pub width: f32 = 560.0\n    /// Grow to the container's full width instead of stopping at width, off by default.\n    pub stretch: bool = false\n    /// Plot height in points without the legend, default 260. [[FILL]] takes what the container has\n    /// left, legend included. See [[available_height]].\n    pub height: f32 = 260.0\n    /// Width divided by height. When set, a narrow chart also gets shorter, and height is the most it takes.\n    pub aspect: Option<f32> = .None\n    /// Path between points, default Smooth. Bars ignore it.\n    pub curve: hero.core.ChartCurve = .Smooth\n    /// Stack the bars or areas of a category, off by default. Lines ignore it.\n    pub stack: Stacking = .Off\n    /// Mark every data point on a line, off by default.\n    pub points: bool = false\n    /// Horizontal hairlines, on by default.\n    pub grid: bool = true\n    /// Value and category labels, on by default.\n    pub axes: bool = true\n    /// Legend switches, on by default. A single series never needs one.\n    pub legend: bool = true\n    /// Readout beside the inspected point, on by default.\n    pub tooltip: bool = true\n    /// Start the value axis at zero, on by default. Bars and areas always do.\n    pub from_zero: bool = true\n    /// About how many gridline steps to aim for, from 1 to 20. None picks 5, or 3 on a short plot.\n    pub ticks: Option<u8> = .None\n    /// Line thickness in points, default 2.\n    pub line_width: f32 = 2.0\n    /// Widest a bar gets in points, default 24. Bars always leave a gap between categories.\n    pub bar_width: f32 = 24.0\n    /// Corner radius at the free end of a bar, default 4.\n    pub bar_radius: f32 = 4.0\n    /// Play the entrance and glide between data updates, on by default. Reduced motion skips both.\n    pub animate: bool = true\n    /// Color behind the chart, used for rings and gaps. Defaults to the theme's surface.\n    pub ground: Option<hero.core.RgbaColor> = .None\n    /// Dim the chart and ignore input, off by default.\n    pub disabled: bool = false\n    /// Run bars sideways, with long category names beside them. Off by default. Bar charts only.\n    pub horizontal: bool = false\n    /// Write each value past the end of its bar, beside its point on a line, or the total past a stack\n    /// of bars. Bars show them only when all fit, and lines leave out the ones without room. Off by default.\n    pub values: bool = false\n    /// Let the reader drag across a range to zoom in, off by default. A range bar beside the plot pans,\n    /// plus, minus and 0 work from the keyboard, and a double click shows everything.\n    pub zoom: bool = false\n}",
+          "methods": []
+        },
+        {
+          "name": "hero.ChartEvent",
+          "kind": "enum",
+          "file": "packages/components/charts/data.blood",
+          "sig": "pub enum ChartEvent",
+          "doc": "Pointer, touch, keyboard and legend intents.",
+          "declaration": "pub enum ChartEvent {\n    /// Move the crosshair to a category, or highlight a slice.\n    Inspect { index: u64 }\n    /// The pointer or keyboard focus left the plot.\n    Leave\n    /// Show or hide one series or slice.\n    Toggle { index: u64 }\n    /// Show the categories from one position up to another, counted from zero. `from: 9.0, to: 12.0`\n    /// is the last quarter of a year. An empty range shows everything. Send it from your own buttons too.\n    Zoom { from: f32, to: f32, glide: bool }\n    /// A drag selects a range between two categories.\n    Select { from: u64, to: u64 }\n    /// The range bar was pressed or dragged at a category position.\n    Pan { at: f32 }\n    /// The drag ended. A selection of two or more categories becomes the zoom.\n    Drop\n}",
+          "methods": []
+        },
+        {
+          "name": "hero.ChartSeries",
+          "kind": "struct",
+          "file": "packages/components/charts/data.blood",
+          "sig": "pub struct ChartSeries",
+          "doc": "One named line, area, bar group or slice ring.",
+          "declaration": "pub struct ChartSeries {\n    /// Name shown in the legend and tooltip. Colors follow position, so keep the order stable.\n    pub label: str\n    /// One value per category. NaN marks a missing point and leaves a gap.\n    pub values: Vec<f64>\n    /// Replace the theme's color for this series. None by default.\n    pub color: Option<hero.core.RgbaColor> = .None\n    /// Draw as a line over the bars or areas, on the same value axis. Off by default. Stacks leave it\n    /// out, and charts of shares ignore it.\n    pub line: bool = false\n    /// Break this series' line into dashes, for a forecast or an earlier period. Off by default.\n    pub dashed: bool = false\n}",
+          "methods": []
+        },
+        {
+          "name": "hero.core.ChartFormat",
+          "kind": "enum",
+          "file": "packages/core/chart.blood",
+          "sig": "pub enum ChartFormat",
+          "doc": "How chart axes, tooltips and summaries spell a value.",
+          "declaration": "pub enum ChartFormat {\n    /// Up to three significant digits with K, M, B and T suffixes.\n    Compact\n    /// Grouped thousands with up to two decimals.\n    Decimal\n    /// A fraction shown as a percentage: 0.42 reads 42%.\n    Percent\n    /// Compact US dollars.\n    Currency\n    /// Grouped thousands with exactly this many decimals, up to six: 1,204.50.\n    Fixed { places: u8 }\n}",
+          "methods": [
+            {
+              "name": "hero.core.ChartFormat.text",
+              "kind": "fn",
+              "file": "packages/core/chart.blood",
+              "sig": "pub fn ChartFormat.text(f: ChartFormat, value: f64) -> str",
+              "doc": "Spell a value in at most 23 bytes, which Blood keeps inline, so a warm label never allocates."
+            },
+            {
+              "name": "hero.core.ChartFormat.text_with",
+              "kind": "fn",
+              "file": "packages/core/chart.blood",
+              "sig": "pub fn ChartFormat.text_with(f: ChartFormat, value: f64, prefix: str, suffix: str) -> str",
+              "doc": "Spell a value between a prefix and a suffix, such as a currency sign or a unit."
+            }
+          ]
+        },
+        {
+          "name": "hero.core.ChartCurve",
+          "kind": "enum",
+          "file": "packages/core/chart.blood",
+          "sig": "pub enum ChartCurve",
+          "doc": "Path between neighboring points.",
+          "declaration": "pub enum ChartCurve {\n    /// Monotone cubic. It never overshoots a data point.\n    Smooth\n    /// Straight segments.\n    Linear\n    /// Level steps that change halfway between two points, for values that switch instead of drift.\n    Step\n}",
+          "methods": []
+        },
+        {
+          "name": "hero.Stacking",
+          "kind": "enum",
+          "file": "packages/components/charts/cartesian.blood",
+          "sig": "pub enum Stacking",
+          "doc": "How the series of one category share the plot.",
+          "declaration": "pub enum Stacking {\n    /// Bars side by side, or areas over each other.\n    Off\n    /// On top of each other, with negative bars growing the other way.\n    Sum\n    /// Stacked and stretched to 100%, to compare how each category divides rather than how much it\n    /// holds. Reference lines, fixed ends and `line: true` do not apply.\n    Share\n}",
+          "methods": []
+        },
+        {
+          "name": "hero.core.RgbaColor",
+          "kind": "struct",
+          "file": "packages/core/color.blood",
+          "sig": "pub struct RgbaColor",
+          "doc": "A straight, linear sRGB pixel independent of GPU and OS capabilities.",
+          "declaration": "pub struct RgbaColor {\n    /// Linear red, default 0.\n    pub r: f32 = 0.0\n    /// Linear green, default 0.\n    pub g: f32 = 0.0\n    /// Linear blue, default 0.\n    pub b: f32 = 0.0\n    /// Opacity, default 1.\n    pub a: f32 = 1.0\n}",
+          "methods": [
+            {
+              "name": "hero.core.RgbaColor.from_rgba",
+              "kind": "fn",
+              "file": "packages/core/color.blood",
+              "sig": "pub fn RgbaColor.from_rgba(c: color.Rgba) -> RgbaColor",
+              "doc": "Convert a pkg/color pixel without quantization."
+            },
+            {
+              "name": "hero.core.RgbaColor.oklab",
+              "kind": "fn",
+              "file": "packages/core/color.blood",
+              "sig": "pub fn RgbaColor.oklab(c: RgbaColor) -> Oklab",
+              "doc": "Convert linear RGB to OKLab using signed cube roots."
+            },
+            {
+              "name": "hero.core.RgbaColor.packed",
+              "kind": "fn",
+              "file": "packages/core/color.blood",
+              "sig": "pub fn RgbaColor.packed(c: RgbaColor) -> u32",
+              "doc": "Encode to sRGB 0xRRGGBBAA, clamping only at the output boundary."
+            },
+            {
+              "name": "hero.core.RgbaColor.to_rgba",
+              "kind": "fn",
+              "file": "packages/core/color.blood",
+              "sig": "pub fn RgbaColor.to_rgba(c: RgbaColor) -> color.Rgba",
+              "doc": "Return the corresponding pkg/color pixel."
+            }
+          ]
+        }
+      ],
+      "examples": [
+        {
+          "id": "multiple",
+          "title": "Multiple series",
+          "description": "Three series with a shared crosshair, a tooltip and legend switches.",
+          "scene": "example:linechart:multiple",
+          "code": "hero.line_chart(mut v, \"visits\", \"Visits by source\", s.visits, s.reading, t, hero.Chart {}) { event => .Chart(event) }"
+        },
+        {
+          "id": "points",
+          "title": "Straight lines and points",
+          "description": "Linear segments, marked values and a value axis that starts near the data.",
+          "scene": "example:linechart:points",
+          "code": "hero.line_chart(mut v, \"visits\", \"Visits by source\", s.visits, s.reading, t, hero.Chart { curve: .Linear, points: true, from_zero: false }) { event => .Chart(event) }"
+        },
+        {
+          "id": "update",
+          "title": "Live updates",
+          "description": "Replacing the data glides every line and the axis to the new values.",
+          "scene": "example:linechart:update",
+          "code": "s.visits.update(categories, series)\nhero.line_chart(mut v, \"visits\", \"Visits by source\", s.visits, s.reading, t, hero.Chart { points: s.points }) { event => .Chart(event) }"
+        },
+        {
+          "id": "target",
+          "title": "Goal line, units and axis titles",
+          "description": "A dashed limit, a unit on every number and named axes. The spoken summary includes all three.",
+          "scene": "example:linechart:target",
+          "code": "s.response = hero.ChartData.new(weeks, series, .Decimal)\n    .with_unit(\"\", \" ms\")\n    .with_titles(\"Response time\", \"Week\")\n    .with_targets([hero.ChartTarget { value: 300.0, label: \"Limit\" }])\nhero.line_chart(mut v, \"response\", \"Response time by week\", s.response, s.reading, t, hero.Chart { height: 300.0 }) { event => .Chart(event) }"
+        },
+        {
+          "id": "responsive",
+          "title": "Responsive panels",
+          "description": "Two charts share a row and get shorter as it narrows. They stack in a narrow window.",
+          "scene": "example:linechart:responsive",
+          "code": "hero.columns(mut v, \"panels\", hero.Columns { min_width: 268.0 }) { mut v =>\n    let spec = hero.Chart { stretch: true, aspect: .Some(1.5) }\n    hero.line_chart(mut v, \"visits\", \"Visits by source\", s.visits, s.reading, t, spec) { event => .Chart(event) }\n    hero.area_chart(mut v, \"revenue\", \"Revenue by product\", s.revenue, s.reading, t, spec) { event => .Chart(event) }\n}"
+        },
+        {
+          "id": "zoom",
+          "title": "Zoom and pan",
+          "description": "Drag across days to zoom in. The bar below pans, a double click shows everything, and your own buttons can set the range.",
+          "scene": "example:linechart:zoom",
+          "code": "hero.line_chart(mut v, \"daily\", \"Orders by day\", s.daily, s.reading, t, hero.Chart { zoom: true, height: 300.0 }) { event => .Chart(event) }\nhero.button(mut v, \"week\", \"Last 7 days\", t, hero.Button { variant: .Tertiary, size: .Sm }, .Chart(.Zoom { from: 83.0, to: 90.0, glide: true }))"
+        },
+        {
+          "id": "step",
+          "title": "Steps",
+          "description": "Each value holds until the next one, which suits prices, limits and plans.",
+          "scene": "example:linechart:step",
+          "code": "hero.line_chart(mut v, \"price\", \"Plan price by month\", s.price, s.reading, t, hero.Chart { curve: .Step }) { event => .Chart(event) }"
+        },
+        {
+          "id": "forecast",
+          "title": "Forecast",
+          "description": "A dashed series continues where the known values stop.",
+          "scene": "example:linechart:forecast",
+          "code": "hero.ChartSeries { label: \"Forecast\", values: forecast, dashed: true }\nhero.line_chart(mut v, \"forecast\", \"Revenue and forecast\", s.revenue, s.reading, t, hero.Chart { from_zero: false }) { event => .Chart(event) }"
+        },
+        {
+          "id": "values",
+          "title": "Value labels",
+          "description": "Values sit above or below their point. The ones without room are left out.",
+          "scene": "example:linechart:values",
+          "code": "hero.line_chart(mut v, \"load\", \"Processor load by hour\", s.load, s.reading, t, hero.Chart { values: true, points: true, height: 280.0 }) { event => .Chart(event) }"
+        },
+        {
+          "id": "fill",
+          "title": "Fill a panel",
+          "description": "The chart takes the height its panel has left, legend included.",
+          "scene": "example:linechart:fill",
+          "code": "v.col(\"panel\", ui.Box { h: .Fixed(340.0), gap: 12.0 }) { mut v =>\n    hero.text(mut v, \"title\", \"Visits by source\", t, hero.Text {})\n    hero.line_chart(mut v, \"visits\", \"Visits by source\", s.visits, s.reading, t, hero.Chart { stretch: true, height: hero.FILL }) { event => .Chart(event) }\n}"
+        }
+      ]
+    },
+    {
+      "name": "AreaChart",
+      "slug": "areachart",
+      "group": "charts",
+      "extra": false,
+      "layer": "inline",
+      "function": "area_chart",
+      "source": "packages/components/charts/cartesian.blood",
+      "states": [
+        "disabled"
+      ],
+      "related": [
+        "linechart",
+        "barchart",
+        "sparkline",
+        "tooltip"
+      ],
+      "signature": "pub fn area_chart<Msg>(mut v: ui.View<Msg>, key: str, title: str, data: ChartData, state: ChartState, t: hero.theme.Theme, spec: Chart, send: (ChartEvent) -> Msg)",
+      "summary": "Volume under one or more series: overlaid, stacked, or stretched to 100%.",
+      "usage": "namespace sample_area_chart\n\n@derive(Copy)\npriv enum Msg { Chart { event: hero.ChartEvent } }\npriv struct Model {\n    theme: hero.theme.Theme\n    data: hero.ChartData\n    chart: hero.ChartState = hero.ChartState.new()\n}\n\npriv fn draw(s: Model, mut v: ui.View<Msg>) {\n    let t = s.theme\n    hero.page(mut v, \"page\", t) { mut v =>\n        v.col(\"sample\", ui.Box { w: .Fixed(360.0), gap: 12.0, align: .Center }) { mut v =>\n            hero.area_chart(mut v, \"visits\", \"Visits\", s.data, s.chart, t, hero.Chart { stack: .Sum }) { event => .Chart(event) }\n        }\n    }\n}\n\npriv fn on(mut s: Model, move msg: Msg, mut _cmds: ui.Cmds<Msg>) {\n    match msg { .Chart(event) => s.chart.apply(event) }\n}\n\n/// Open this example.\npub fn main() -> u8 {\n    provide { ui.WindowHost } {\n        let model = Model { theme: hero.theme.Theme.skin(.Dark, .BloodRed), data: hero.ChartData.new(\n            [\"Mon\", \"Tue\", \"Wed\", \"Thu\", \"Fri\"]\n            [\n                hero.ChartSeries { label: \"Direct\", values: [42.0, 51.0, 47.0, 63.0, 70.0] }\n                hero.ChartSeries { label: \"Search\", values: [28.0, 33.0, 41.0, 38.0, 52.0] }\n            ]\n            .Decimal\n        ) }\n        ui.app.run(\"BloodHeroUI\", 560.0, 480.0, move model, draw, on)\n    }\n}",
+      "types": [
+        {
+          "name": "hero.ChartData",
+          "kind": "struct",
+          "file": "packages/components/charts/data.blood",
+          "sig": "pub struct ChartData",
+          "doc": "Categories and series.",
+          "declaration": "pub struct ChartData {\n}",
+          "methods": [
+            {
+              "name": "hero.ChartData.category",
+              "kind": "fn",
+              "file": "packages/components/charts/data.blood",
+              "sig": "pub fn ChartData.category(d: ChartData, index: u64) -> view str",
+              "doc": "Category label, or empty when out of range."
+            },
+            {
+              "name": "hero.ChartData.len",
+              "kind": "fn",
+              "file": "packages/components/charts/data.blood",
+              "sig": "pub fn ChartData.len(d: ChartData) -> u64",
+              "doc": "Number of categories."
+            },
+            {
+              "name": "hero.ChartData.name",
+              "kind": "fn",
+              "file": "packages/components/charts/data.blood",
+              "sig": "pub fn ChartData.name(d: ChartData, series: u64) -> view str",
+              "doc": "Series label, or empty when out of range."
+            },
+            {
+              "name": "hero.ChartData.new",
+              "kind": "fn",
+              "file": "packages/components/charts/data.blood",
+              "sig": "pub fn ChartData.new(move categories: Vec<str>, move series: Vec<ChartSeries>, format: hero.core.ChartFormat) -> ChartData requires series.len() <= CHART_LIMIT",
+              "doc": "Prepare a chart."
+            },
+            {
+              "name": "hero.ChartData.note",
+              "kind": "fn",
+              "file": "packages/components/charts/data.blood",
+              "sig": "pub fn ChartData.note(d: ChartData, index: u64) -> view str",
+              "doc": "Note for one category, or empty when it has none."
+            },
+            {
+              "name": "hero.ChartData.series",
+              "kind": "fn",
+              "file": "packages/components/charts/data.blood",
+              "sig": "pub fn ChartData.series(d: ChartData) -> u64",
+              "doc": "Number of series."
+            },
+            {
+              "name": "hero.ChartData.set_colors",
+              "kind": "fn",
+              "file": "packages/components/charts/data.blood",
+              "sig": "pub fn ChartData.set_colors(mut d: ChartData, move colors: Vec<Option<hero.core.RgbaColor>>)",
+              "doc": "Replace the colors of slices or rings."
+            },
+            {
+              "name": "hero.ChartData.set_notes",
+              "kind": "fn",
+              "file": "packages/components/charts/data.blood",
+              "sig": "pub fn ChartData.set_notes(mut d: ChartData, move notes: Vec<str>)",
+              "doc": "Replace the notes."
+            },
+            {
+              "name": "hero.ChartData.set_range",
+              "kind": "fn",
+              "file": "packages/components/charts/data.blood",
+              "sig": "pub fn ChartData.set_range(mut d: ChartData, min: Option<f64>, max: Option<f64>)",
+              "doc": "Change the fixed ends."
+            },
+            {
+              "name": "hero.ChartData.set_targets",
+              "kind": "fn",
+              "file": "packages/components/charts/data.blood",
+              "sig": "pub fn ChartData.set_targets(mut d: ChartData, move targets: Vec<ChartTarget>)",
+              "doc": "Replace the reference lines."
+            },
+            {
+              "name": "hero.ChartData.summary",
+              "kind": "fn",
+              "file": "packages/components/charts/data.blood",
+              "sig": "pub fn ChartData.summary(d: ChartData) -> view str",
+              "doc": "Plain-language description of every series: its range, where the extremes fall and the latest value."
+            },
+            {
+              "name": "hero.ChartData.text",
+              "kind": "fn",
+              "file": "packages/components/charts/data.blood",
+              "sig": "pub fn ChartData.text(d: ChartData, value: f64) -> str",
+              "doc": "Spell a value with this chart's format and unit."
+            },
+            {
+              "name": "hero.ChartData.update",
+              "kind": "fn",
+              "file": "packages/components/charts/data.blood",
+              "sig": "pub fn ChartData.update(mut d: ChartData, move categories: Vec<str>, move series: Vec<ChartSeries>) requires series.len() <= CHART_LIMIT",
+              "doc": "Replace the data."
+            },
+            {
+              "name": "hero.ChartData.value",
+              "kind": "fn",
+              "file": "packages/components/charts/data.blood",
+              "sig": "pub fn ChartData.value(d: ChartData, series: u64, index: u64) -> f64",
+              "doc": "Target value, or NaN when missing or out of range."
+            },
+            {
+              "name": "hero.ChartData.with_colors",
+              "kind": "fn",
+              "file": "packages/components/charts/data.blood",
+              "sig": "pub fn ChartData.with_colors(move d: ChartData, move colors: Vec<Option<hero.core.RgbaColor>>) -> ChartData",
+              "doc": "Give slices or rings colors of their own, in category order, such as a warning tone for a full disk."
+            },
+            {
+              "name": "hero.ChartData.with_notes",
+              "kind": "fn",
+              "file": "packages/components/charts/data.blood",
+              "sig": "pub fn ChartData.with_notes(move d: ChartData, move notes: Vec<str>) -> ChartData",
+              "doc": "Add one short line per category to the tooltip and the spoken readout, such as \"Price change\"."
+            },
+            {
+              "name": "hero.ChartData.with_range",
+              "kind": "fn",
+              "file": "packages/components/charts/data.blood",
+              "sig": "pub fn ChartData.with_range(move d: ChartData, min: Option<f64>, max: Option<f64>) -> ChartData",
+              "doc": "Fix one or both ends of the value axis: `with_range(.Some(0.0), .Some(100.0))`."
+            },
+            {
+              "name": "hero.ChartData.with_targets",
+              "kind": "fn",
+              "file": "packages/components/charts/data.blood",
+              "sig": "pub fn ChartData.with_targets(move d: ChartData, move targets: Vec<ChartTarget>) -> ChartData",
+              "doc": "Draw reference lines on a line, area or bar chart."
+            },
+            {
+              "name": "hero.ChartData.with_titles",
+              "kind": "fn",
+              "file": "packages/components/charts/data.blood",
+              "sig": "pub fn ChartData.with_titles(move d: ChartData, value: str, category: str) -> ChartData",
+              "doc": "Name the axes of a line, area or bar chart."
+            },
+            {
+              "name": "hero.ChartData.with_unit",
+              "kind": "fn",
+              "file": "packages/components/charts/data.blood",
+              "sig": "pub fn ChartData.with_unit(move d: ChartData, prefix: str, suffix: str) -> ChartData",
+              "doc": "Put a unit around every number: `with_unit(\"€\", \"\")` or `with_unit(\"\", \" ms\")`."
+            }
+          ]
+        },
+        {
+          "name": "hero.ChartState",
+          "kind": "struct",
+          "file": "packages/components/charts/data.blood",
+          "sig": "pub struct ChartState",
+          "doc": "What the reader is looking at, how far they zoomed and which entries they switched off.",
+          "declaration": "pub struct ChartState {\n    /// Inspected category or slice. None hides the crosshair and tooltip.\n    pub active: Option<u64> = .None\n    // Categories on show, from the first up to but not including `to`. An empty window shows all of them.\n    // Where a drag began: a category in the plot, or the distance into the window on the range bar.\n    // Keys and buttons glide to the new window. A window under the finger must not lag behind it.\n}",
+          "methods": [
+            {
+              "name": "hero.ChartState.apply",
+              "kind": "fn",
+              "file": "packages/components/charts/data.blood",
+              "sig": "pub fn ChartState.apply(mut s: ChartState, event: ChartEvent)",
+              "doc": "Apply one intent."
+            },
+            {
+              "name": "hero.ChartState.is_visible",
+              "kind": "fn",
+              "file": "packages/components/charts/data.blood",
+              "sig": "pub fn ChartState.is_visible(s: ChartState, index: u64) -> bool",
+              "doc": "Whether a series or slice is switched on."
+            },
+            {
+              "name": "hero.ChartState.is_zoomed",
+              "kind": "fn",
+              "file": "packages/components/charts/data.blood",
+              "sig": "pub fn ChartState.is_zoomed(s: ChartState, count: u64) -> bool",
+              "doc": "Whether some categories are out of view."
+            },
+            {
+              "name": "hero.ChartState.new",
+              "kind": "fn",
+              "file": "packages/components/charts/data.blood",
+              "sig": "pub fn ChartState.new() -> ChartState",
+              "doc": "Nothing inspected, everything on show and every series switched on."
+            },
+            {
+              "name": "hero.ChartState.window",
+              "kind": "fn",
+              "file": "packages/components/charts/data.blood",
+              "sig": "pub fn ChartState.window(s: ChartState, count: u64) -> (u64, u64)",
+              "doc": "The first category on show and the one after the last, for labels and buttons of your own."
+            }
+          ]
+        },
+        {
+          "name": "hero.Chart",
+          "kind": "struct",
+          "file": "packages/components/charts/cartesian.blood",
+          "sig": "pub struct Chart",
+          "doc": "Shared options for line, area and bar charts.",
+          "declaration": "pub struct Chart {\n    /// Overall width in points, default 560. Narrower containers shrink it. See [[available_width]].\n    pub width: f32 = 560.0\n    /// Grow to the container's full width instead of stopping at width, off by default.\n    pub stretch: bool = false\n    /// Plot height in points without the legend, default 260. [[FILL]] takes what the container has\n    /// left, legend included. See [[available_height]].\n    pub height: f32 = 260.0\n    /// Width divided by height. When set, a narrow chart also gets shorter, and height is the most it takes.\n    pub aspect: Option<f32> = .None\n    /// Path between points, default Smooth. Bars ignore it.\n    pub curve: hero.core.ChartCurve = .Smooth\n    /// Stack the bars or areas of a category, off by default. Lines ignore it.\n    pub stack: Stacking = .Off\n    /// Mark every data point on a line, off by default.\n    pub points: bool = false\n    /// Horizontal hairlines, on by default.\n    pub grid: bool = true\n    /// Value and category labels, on by default.\n    pub axes: bool = true\n    /// Legend switches, on by default. A single series never needs one.\n    pub legend: bool = true\n    /// Readout beside the inspected point, on by default.\n    pub tooltip: bool = true\n    /// Start the value axis at zero, on by default. Bars and areas always do.\n    pub from_zero: bool = true\n    /// About how many gridline steps to aim for, from 1 to 20. None picks 5, or 3 on a short plot.\n    pub ticks: Option<u8> = .None\n    /// Line thickness in points, default 2.\n    pub line_width: f32 = 2.0\n    /// Widest a bar gets in points, default 24. Bars always leave a gap between categories.\n    pub bar_width: f32 = 24.0\n    /// Corner radius at the free end of a bar, default 4.\n    pub bar_radius: f32 = 4.0\n    /// Play the entrance and glide between data updates, on by default. Reduced motion skips both.\n    pub animate: bool = true\n    /// Color behind the chart, used for rings and gaps. Defaults to the theme's surface.\n    pub ground: Option<hero.core.RgbaColor> = .None\n    /// Dim the chart and ignore input, off by default.\n    pub disabled: bool = false\n    /// Run bars sideways, with long category names beside them. Off by default. Bar charts only.\n    pub horizontal: bool = false\n    /// Write each value past the end of its bar, beside its point on a line, or the total past a stack\n    /// of bars. Bars show them only when all fit, and lines leave out the ones without room. Off by default.\n    pub values: bool = false\n    /// Let the reader drag across a range to zoom in, off by default. A range bar beside the plot pans,\n    /// plus, minus and 0 work from the keyboard, and a double click shows everything.\n    pub zoom: bool = false\n}",
+          "methods": []
+        },
+        {
+          "name": "hero.ChartEvent",
+          "kind": "enum",
+          "file": "packages/components/charts/data.blood",
+          "sig": "pub enum ChartEvent",
+          "doc": "Pointer, touch, keyboard and legend intents.",
+          "declaration": "pub enum ChartEvent {\n    /// Move the crosshair to a category, or highlight a slice.\n    Inspect { index: u64 }\n    /// The pointer or keyboard focus left the plot.\n    Leave\n    /// Show or hide one series or slice.\n    Toggle { index: u64 }\n    /// Show the categories from one position up to another, counted from zero. `from: 9.0, to: 12.0`\n    /// is the last quarter of a year. An empty range shows everything. Send it from your own buttons too.\n    Zoom { from: f32, to: f32, glide: bool }\n    /// A drag selects a range between two categories.\n    Select { from: u64, to: u64 }\n    /// The range bar was pressed or dragged at a category position.\n    Pan { at: f32 }\n    /// The drag ended. A selection of two or more categories becomes the zoom.\n    Drop\n}",
+          "methods": []
+        },
+        {
+          "name": "hero.ChartSeries",
+          "kind": "struct",
+          "file": "packages/components/charts/data.blood",
+          "sig": "pub struct ChartSeries",
+          "doc": "One named line, area, bar group or slice ring.",
+          "declaration": "pub struct ChartSeries {\n    /// Name shown in the legend and tooltip. Colors follow position, so keep the order stable.\n    pub label: str\n    /// One value per category. NaN marks a missing point and leaves a gap.\n    pub values: Vec<f64>\n    /// Replace the theme's color for this series. None by default.\n    pub color: Option<hero.core.RgbaColor> = .None\n    /// Draw as a line over the bars or areas, on the same value axis. Off by default. Stacks leave it\n    /// out, and charts of shares ignore it.\n    pub line: bool = false\n    /// Break this series' line into dashes, for a forecast or an earlier period. Off by default.\n    pub dashed: bool = false\n}",
+          "methods": []
+        },
+        {
+          "name": "hero.core.ChartFormat",
+          "kind": "enum",
+          "file": "packages/core/chart.blood",
+          "sig": "pub enum ChartFormat",
+          "doc": "How chart axes, tooltips and summaries spell a value.",
+          "declaration": "pub enum ChartFormat {\n    /// Up to three significant digits with K, M, B and T suffixes.\n    Compact\n    /// Grouped thousands with up to two decimals.\n    Decimal\n    /// A fraction shown as a percentage: 0.42 reads 42%.\n    Percent\n    /// Compact US dollars.\n    Currency\n    /// Grouped thousands with exactly this many decimals, up to six: 1,204.50.\n    Fixed { places: u8 }\n}",
+          "methods": [
+            {
+              "name": "hero.core.ChartFormat.text",
+              "kind": "fn",
+              "file": "packages/core/chart.blood",
+              "sig": "pub fn ChartFormat.text(f: ChartFormat, value: f64) -> str",
+              "doc": "Spell a value in at most 23 bytes, which Blood keeps inline, so a warm label never allocates."
+            },
+            {
+              "name": "hero.core.ChartFormat.text_with",
+              "kind": "fn",
+              "file": "packages/core/chart.blood",
+              "sig": "pub fn ChartFormat.text_with(f: ChartFormat, value: f64, prefix: str, suffix: str) -> str",
+              "doc": "Spell a value between a prefix and a suffix, such as a currency sign or a unit."
+            }
+          ]
+        },
+        {
+          "name": "hero.core.ChartCurve",
+          "kind": "enum",
+          "file": "packages/core/chart.blood",
+          "sig": "pub enum ChartCurve",
+          "doc": "Path between neighboring points.",
+          "declaration": "pub enum ChartCurve {\n    /// Monotone cubic. It never overshoots a data point.\n    Smooth\n    /// Straight segments.\n    Linear\n    /// Level steps that change halfway between two points, for values that switch instead of drift.\n    Step\n}",
+          "methods": []
+        },
+        {
+          "name": "hero.Stacking",
+          "kind": "enum",
+          "file": "packages/components/charts/cartesian.blood",
+          "sig": "pub enum Stacking",
+          "doc": "How the series of one category share the plot.",
+          "declaration": "pub enum Stacking {\n    /// Bars side by side, or areas over each other.\n    Off\n    /// On top of each other, with negative bars growing the other way.\n    Sum\n    /// Stacked and stretched to 100%, to compare how each category divides rather than how much it\n    /// holds. Reference lines, fixed ends and `line: true` do not apply.\n    Share\n}",
+          "methods": []
+        },
+        {
+          "name": "hero.core.RgbaColor",
+          "kind": "struct",
+          "file": "packages/core/color.blood",
+          "sig": "pub struct RgbaColor",
+          "doc": "A straight, linear sRGB pixel independent of GPU and OS capabilities.",
+          "declaration": "pub struct RgbaColor {\n    /// Linear red, default 0.\n    pub r: f32 = 0.0\n    /// Linear green, default 0.\n    pub g: f32 = 0.0\n    /// Linear blue, default 0.\n    pub b: f32 = 0.0\n    /// Opacity, default 1.\n    pub a: f32 = 1.0\n}",
+          "methods": [
+            {
+              "name": "hero.core.RgbaColor.from_rgba",
+              "kind": "fn",
+              "file": "packages/core/color.blood",
+              "sig": "pub fn RgbaColor.from_rgba(c: color.Rgba) -> RgbaColor",
+              "doc": "Convert a pkg/color pixel without quantization."
+            },
+            {
+              "name": "hero.core.RgbaColor.oklab",
+              "kind": "fn",
+              "file": "packages/core/color.blood",
+              "sig": "pub fn RgbaColor.oklab(c: RgbaColor) -> Oklab",
+              "doc": "Convert linear RGB to OKLab using signed cube roots."
+            },
+            {
+              "name": "hero.core.RgbaColor.packed",
+              "kind": "fn",
+              "file": "packages/core/color.blood",
+              "sig": "pub fn RgbaColor.packed(c: RgbaColor) -> u32",
+              "doc": "Encode to sRGB 0xRRGGBBAA, clamping only at the output boundary."
+            },
+            {
+              "name": "hero.core.RgbaColor.to_rgba",
+              "kind": "fn",
+              "file": "packages/core/color.blood",
+              "sig": "pub fn RgbaColor.to_rgba(c: RgbaColor) -> color.Rgba",
+              "doc": "Return the corresponding pkg/color pixel."
+            }
+          ]
+        }
+      ],
+      "examples": [
+        {
+          "id": "stacked",
+          "title": "Stacked",
+          "description": "Bands add up, so the top edge reads as the total.",
+          "scene": "example:areachart:stacked",
+          "code": "hero.area_chart(mut v, \"revenue\", \"Revenue by product\", s.revenue, s.reading, t, hero.Chart { stack: .Sum }) { event => .Chart(event) }"
+        },
+        {
+          "id": "share",
+          "title": "Share of the total",
+          "description": "Every category fills the plot, so the bands show how the mix changes.",
+          "scene": "example:areachart:share",
+          "code": "hero.area_chart(mut v, \"visits\", \"Share of visits by source\", s.visits, s.reading, t, hero.Chart { stack: .Share }) { event => .Chart(event) }"
+        },
+        {
+          "id": "overlaid",
+          "title": "Overlaid",
+          "description": "Soft fills keep overlapping series readable.",
+          "scene": "example:areachart:overlaid",
+          "code": "hero.area_chart(mut v, \"revenue\", \"Revenue by product\", s.revenue, s.reading, t, hero.Chart {}) { event => .Chart(event) }"
+        },
+        {
+          "id": "plain",
+          "title": "Without axes",
+          "description": "Hide the grid, axes and legend for a compact card. The spoken summary stays.",
+          "scene": "example:areachart:plain",
+          "code": "hero.area_chart(mut v, \"revenue\", \"Revenue by product\", s.revenue, s.reading, t, hero.Chart { grid: false, axes: false, legend: false, height: 200.0 }) { event => .Chart(event) }"
+        },
+        {
+          "id": "range",
+          "title": "Fixed range",
+          "description": "An axis that always ends at 100%, with fewer gridlines and a thicker line.",
+          "scene": "example:areachart:range",
+          "code": "s.load = hero.ChartData.new(hours, series, .Decimal)\n    .with_unit(\"\", \"%\")\n    .with_range(.Some(0.0), .Some(100.0))\nhero.area_chart(mut v, \"load\", \"Processor load by hour\", s.load, s.reading, t, hero.Chart { ticks: .Some(4), line_width: 3.0 }) { event => .Chart(event) }"
+        }
+      ]
+    },
+    {
+      "name": "BarChart",
+      "slug": "barchart",
+      "group": "charts",
+      "extra": false,
+      "state": "barchart-layouts",
+      "layer": "inline",
+      "function": "bar_chart",
+      "source": "packages/components/charts/cartesian.blood",
+      "states": [
+        "disabled"
+      ],
+      "related": [
+        "linechart",
+        "areachart",
+        "meter",
+        "tooltip"
+      ],
+      "signature": "pub fn bar_chart<Msg>(mut v: ui.View<Msg>, key: str, title: str, data: ChartData, state: ChartState, t: hero.theme.Theme, spec: Chart, send: (ChartEvent) -> Msg)",
+      "summary": "Magnitude per category, upright or sideways.",
+      "usage": "namespace sample_bar_chart\n\n@derive(Copy)\npriv enum Msg { Chart { event: hero.ChartEvent } }\npriv struct Model {\n    theme: hero.theme.Theme\n    data: hero.ChartData\n    chart: hero.ChartState = hero.ChartState.new()\n}\n\npriv fn draw(s: Model, mut v: ui.View<Msg>) {\n    let t = s.theme\n    hero.page(mut v, \"page\", t) { mut v =>\n        v.col(\"sample\", ui.Box { w: .Fixed(360.0), gap: 12.0, align: .Center }) { mut v =>\n            hero.bar_chart(mut v, \"visits\", \"Visits\", s.data, s.chart, t, hero.Chart {}) { event => .Chart(event) }\n        }\n    }\n}\n\npriv fn on(mut s: Model, move msg: Msg, mut _cmds: ui.Cmds<Msg>) {\n    match msg { .Chart(event) => s.chart.apply(event) }\n}\n\n/// Open this example.\npub fn main() -> u8 {\n    provide { ui.WindowHost } {\n        let model = Model { theme: hero.theme.Theme.skin(.Dark, .BloodRed), data: hero.ChartData.new(\n            [\"Mon\", \"Tue\", \"Wed\", \"Thu\", \"Fri\"]\n            [\n                hero.ChartSeries { label: \"Direct\", values: [42.0, 51.0, 47.0, 63.0, 70.0] }\n                hero.ChartSeries { label: \"Search\", values: [28.0, 33.0, 41.0, 38.0, 52.0] }\n            ]\n            .Decimal\n        ) }\n        ui.app.run(\"BloodHeroUI\", 560.0, 480.0, move model, draw, on)\n    }\n}",
+      "types": [
+        {
+          "name": "hero.ChartData",
+          "kind": "struct",
+          "file": "packages/components/charts/data.blood",
+          "sig": "pub struct ChartData",
+          "doc": "Categories and series.",
+          "declaration": "pub struct ChartData {\n}",
+          "methods": [
+            {
+              "name": "hero.ChartData.category",
+              "kind": "fn",
+              "file": "packages/components/charts/data.blood",
+              "sig": "pub fn ChartData.category(d: ChartData, index: u64) -> view str",
+              "doc": "Category label, or empty when out of range."
+            },
+            {
+              "name": "hero.ChartData.len",
+              "kind": "fn",
+              "file": "packages/components/charts/data.blood",
+              "sig": "pub fn ChartData.len(d: ChartData) -> u64",
+              "doc": "Number of categories."
+            },
+            {
+              "name": "hero.ChartData.name",
+              "kind": "fn",
+              "file": "packages/components/charts/data.blood",
+              "sig": "pub fn ChartData.name(d: ChartData, series: u64) -> view str",
+              "doc": "Series label, or empty when out of range."
+            },
+            {
+              "name": "hero.ChartData.new",
+              "kind": "fn",
+              "file": "packages/components/charts/data.blood",
+              "sig": "pub fn ChartData.new(move categories: Vec<str>, move series: Vec<ChartSeries>, format: hero.core.ChartFormat) -> ChartData requires series.len() <= CHART_LIMIT",
+              "doc": "Prepare a chart."
+            },
+            {
+              "name": "hero.ChartData.note",
+              "kind": "fn",
+              "file": "packages/components/charts/data.blood",
+              "sig": "pub fn ChartData.note(d: ChartData, index: u64) -> view str",
+              "doc": "Note for one category, or empty when it has none."
+            },
+            {
+              "name": "hero.ChartData.series",
+              "kind": "fn",
+              "file": "packages/components/charts/data.blood",
+              "sig": "pub fn ChartData.series(d: ChartData) -> u64",
+              "doc": "Number of series."
+            },
+            {
+              "name": "hero.ChartData.set_colors",
+              "kind": "fn",
+              "file": "packages/components/charts/data.blood",
+              "sig": "pub fn ChartData.set_colors(mut d: ChartData, move colors: Vec<Option<hero.core.RgbaColor>>)",
+              "doc": "Replace the colors of slices or rings."
+            },
+            {
+              "name": "hero.ChartData.set_notes",
+              "kind": "fn",
+              "file": "packages/components/charts/data.blood",
+              "sig": "pub fn ChartData.set_notes(mut d: ChartData, move notes: Vec<str>)",
+              "doc": "Replace the notes."
+            },
+            {
+              "name": "hero.ChartData.set_range",
+              "kind": "fn",
+              "file": "packages/components/charts/data.blood",
+              "sig": "pub fn ChartData.set_range(mut d: ChartData, min: Option<f64>, max: Option<f64>)",
+              "doc": "Change the fixed ends."
+            },
+            {
+              "name": "hero.ChartData.set_targets",
+              "kind": "fn",
+              "file": "packages/components/charts/data.blood",
+              "sig": "pub fn ChartData.set_targets(mut d: ChartData, move targets: Vec<ChartTarget>)",
+              "doc": "Replace the reference lines."
+            },
+            {
+              "name": "hero.ChartData.summary",
+              "kind": "fn",
+              "file": "packages/components/charts/data.blood",
+              "sig": "pub fn ChartData.summary(d: ChartData) -> view str",
+              "doc": "Plain-language description of every series: its range, where the extremes fall and the latest value."
+            },
+            {
+              "name": "hero.ChartData.text",
+              "kind": "fn",
+              "file": "packages/components/charts/data.blood",
+              "sig": "pub fn ChartData.text(d: ChartData, value: f64) -> str",
+              "doc": "Spell a value with this chart's format and unit."
+            },
+            {
+              "name": "hero.ChartData.update",
+              "kind": "fn",
+              "file": "packages/components/charts/data.blood",
+              "sig": "pub fn ChartData.update(mut d: ChartData, move categories: Vec<str>, move series: Vec<ChartSeries>) requires series.len() <= CHART_LIMIT",
+              "doc": "Replace the data."
+            },
+            {
+              "name": "hero.ChartData.value",
+              "kind": "fn",
+              "file": "packages/components/charts/data.blood",
+              "sig": "pub fn ChartData.value(d: ChartData, series: u64, index: u64) -> f64",
+              "doc": "Target value, or NaN when missing or out of range."
+            },
+            {
+              "name": "hero.ChartData.with_colors",
+              "kind": "fn",
+              "file": "packages/components/charts/data.blood",
+              "sig": "pub fn ChartData.with_colors(move d: ChartData, move colors: Vec<Option<hero.core.RgbaColor>>) -> ChartData",
+              "doc": "Give slices or rings colors of their own, in category order, such as a warning tone for a full disk."
+            },
+            {
+              "name": "hero.ChartData.with_notes",
+              "kind": "fn",
+              "file": "packages/components/charts/data.blood",
+              "sig": "pub fn ChartData.with_notes(move d: ChartData, move notes: Vec<str>) -> ChartData",
+              "doc": "Add one short line per category to the tooltip and the spoken readout, such as \"Price change\"."
+            },
+            {
+              "name": "hero.ChartData.with_range",
+              "kind": "fn",
+              "file": "packages/components/charts/data.blood",
+              "sig": "pub fn ChartData.with_range(move d: ChartData, min: Option<f64>, max: Option<f64>) -> ChartData",
+              "doc": "Fix one or both ends of the value axis: `with_range(.Some(0.0), .Some(100.0))`."
+            },
+            {
+              "name": "hero.ChartData.with_targets",
+              "kind": "fn",
+              "file": "packages/components/charts/data.blood",
+              "sig": "pub fn ChartData.with_targets(move d: ChartData, move targets: Vec<ChartTarget>) -> ChartData",
+              "doc": "Draw reference lines on a line, area or bar chart."
+            },
+            {
+              "name": "hero.ChartData.with_titles",
+              "kind": "fn",
+              "file": "packages/components/charts/data.blood",
+              "sig": "pub fn ChartData.with_titles(move d: ChartData, value: str, category: str) -> ChartData",
+              "doc": "Name the axes of a line, area or bar chart."
+            },
+            {
+              "name": "hero.ChartData.with_unit",
+              "kind": "fn",
+              "file": "packages/components/charts/data.blood",
+              "sig": "pub fn ChartData.with_unit(move d: ChartData, prefix: str, suffix: str) -> ChartData",
+              "doc": "Put a unit around every number: `with_unit(\"€\", \"\")` or `with_unit(\"\", \" ms\")`."
+            }
+          ]
+        },
+        {
+          "name": "hero.ChartState",
+          "kind": "struct",
+          "file": "packages/components/charts/data.blood",
+          "sig": "pub struct ChartState",
+          "doc": "What the reader is looking at, how far they zoomed and which entries they switched off.",
+          "declaration": "pub struct ChartState {\n    /// Inspected category or slice. None hides the crosshair and tooltip.\n    pub active: Option<u64> = .None\n    // Categories on show, from the first up to but not including `to`. An empty window shows all of them.\n    // Where a drag began: a category in the plot, or the distance into the window on the range bar.\n    // Keys and buttons glide to the new window. A window under the finger must not lag behind it.\n}",
+          "methods": [
+            {
+              "name": "hero.ChartState.apply",
+              "kind": "fn",
+              "file": "packages/components/charts/data.blood",
+              "sig": "pub fn ChartState.apply(mut s: ChartState, event: ChartEvent)",
+              "doc": "Apply one intent."
+            },
+            {
+              "name": "hero.ChartState.is_visible",
+              "kind": "fn",
+              "file": "packages/components/charts/data.blood",
+              "sig": "pub fn ChartState.is_visible(s: ChartState, index: u64) -> bool",
+              "doc": "Whether a series or slice is switched on."
+            },
+            {
+              "name": "hero.ChartState.is_zoomed",
+              "kind": "fn",
+              "file": "packages/components/charts/data.blood",
+              "sig": "pub fn ChartState.is_zoomed(s: ChartState, count: u64) -> bool",
+              "doc": "Whether some categories are out of view."
+            },
+            {
+              "name": "hero.ChartState.new",
+              "kind": "fn",
+              "file": "packages/components/charts/data.blood",
+              "sig": "pub fn ChartState.new() -> ChartState",
+              "doc": "Nothing inspected, everything on show and every series switched on."
+            },
+            {
+              "name": "hero.ChartState.window",
+              "kind": "fn",
+              "file": "packages/components/charts/data.blood",
+              "sig": "pub fn ChartState.window(s: ChartState, count: u64) -> (u64, u64)",
+              "doc": "The first category on show and the one after the last, for labels and buttons of your own."
+            }
+          ]
+        },
+        {
+          "name": "hero.Chart",
+          "kind": "struct",
+          "file": "packages/components/charts/cartesian.blood",
+          "sig": "pub struct Chart",
+          "doc": "Shared options for line, area and bar charts.",
+          "declaration": "pub struct Chart {\n    /// Overall width in points, default 560. Narrower containers shrink it. See [[available_width]].\n    pub width: f32 = 560.0\n    /// Grow to the container's full width instead of stopping at width, off by default.\n    pub stretch: bool = false\n    /// Plot height in points without the legend, default 260. [[FILL]] takes what the container has\n    /// left, legend included. See [[available_height]].\n    pub height: f32 = 260.0\n    /// Width divided by height. When set, a narrow chart also gets shorter, and height is the most it takes.\n    pub aspect: Option<f32> = .None\n    /// Path between points, default Smooth. Bars ignore it.\n    pub curve: hero.core.ChartCurve = .Smooth\n    /// Stack the bars or areas of a category, off by default. Lines ignore it.\n    pub stack: Stacking = .Off\n    /// Mark every data point on a line, off by default.\n    pub points: bool = false\n    /// Horizontal hairlines, on by default.\n    pub grid: bool = true\n    /// Value and category labels, on by default.\n    pub axes: bool = true\n    /// Legend switches, on by default. A single series never needs one.\n    pub legend: bool = true\n    /// Readout beside the inspected point, on by default.\n    pub tooltip: bool = true\n    /// Start the value axis at zero, on by default. Bars and areas always do.\n    pub from_zero: bool = true\n    /// About how many gridline steps to aim for, from 1 to 20. None picks 5, or 3 on a short plot.\n    pub ticks: Option<u8> = .None\n    /// Line thickness in points, default 2.\n    pub line_width: f32 = 2.0\n    /// Widest a bar gets in points, default 24. Bars always leave a gap between categories.\n    pub bar_width: f32 = 24.0\n    /// Corner radius at the free end of a bar, default 4.\n    pub bar_radius: f32 = 4.0\n    /// Play the entrance and glide between data updates, on by default. Reduced motion skips both.\n    pub animate: bool = true\n    /// Color behind the chart, used for rings and gaps. Defaults to the theme's surface.\n    pub ground: Option<hero.core.RgbaColor> = .None\n    /// Dim the chart and ignore input, off by default.\n    pub disabled: bool = false\n    /// Run bars sideways, with long category names beside them. Off by default. Bar charts only.\n    pub horizontal: bool = false\n    /// Write each value past the end of its bar, beside its point on a line, or the total past a stack\n    /// of bars. Bars show them only when all fit, and lines leave out the ones without room. Off by default.\n    pub values: bool = false\n    /// Let the reader drag across a range to zoom in, off by default. A range bar beside the plot pans,\n    /// plus, minus and 0 work from the keyboard, and a double click shows everything.\n    pub zoom: bool = false\n}",
+          "methods": []
+        },
+        {
+          "name": "hero.ChartEvent",
+          "kind": "enum",
+          "file": "packages/components/charts/data.blood",
+          "sig": "pub enum ChartEvent",
+          "doc": "Pointer, touch, keyboard and legend intents.",
+          "declaration": "pub enum ChartEvent {\n    /// Move the crosshair to a category, or highlight a slice.\n    Inspect { index: u64 }\n    /// The pointer or keyboard focus left the plot.\n    Leave\n    /// Show or hide one series or slice.\n    Toggle { index: u64 }\n    /// Show the categories from one position up to another, counted from zero. `from: 9.0, to: 12.0`\n    /// is the last quarter of a year. An empty range shows everything. Send it from your own buttons too.\n    Zoom { from: f32, to: f32, glide: bool }\n    /// A drag selects a range between two categories.\n    Select { from: u64, to: u64 }\n    /// The range bar was pressed or dragged at a category position.\n    Pan { at: f32 }\n    /// The drag ended. A selection of two or more categories becomes the zoom.\n    Drop\n}",
+          "methods": []
+        },
+        {
+          "name": "hero.ChartSeries",
+          "kind": "struct",
+          "file": "packages/components/charts/data.blood",
+          "sig": "pub struct ChartSeries",
+          "doc": "One named line, area, bar group or slice ring.",
+          "declaration": "pub struct ChartSeries {\n    /// Name shown in the legend and tooltip. Colors follow position, so keep the order stable.\n    pub label: str\n    /// One value per category. NaN marks a missing point and leaves a gap.\n    pub values: Vec<f64>\n    /// Replace the theme's color for this series. None by default.\n    pub color: Option<hero.core.RgbaColor> = .None\n    /// Draw as a line over the bars or areas, on the same value axis. Off by default. Stacks leave it\n    /// out, and charts of shares ignore it.\n    pub line: bool = false\n    /// Break this series' line into dashes, for a forecast or an earlier period. Off by default.\n    pub dashed: bool = false\n}",
+          "methods": []
+        },
+        {
+          "name": "hero.core.ChartFormat",
+          "kind": "enum",
+          "file": "packages/core/chart.blood",
+          "sig": "pub enum ChartFormat",
+          "doc": "How chart axes, tooltips and summaries spell a value.",
+          "declaration": "pub enum ChartFormat {\n    /// Up to three significant digits with K, M, B and T suffixes.\n    Compact\n    /// Grouped thousands with up to two decimals.\n    Decimal\n    /// A fraction shown as a percentage: 0.42 reads 42%.\n    Percent\n    /// Compact US dollars.\n    Currency\n    /// Grouped thousands with exactly this many decimals, up to six: 1,204.50.\n    Fixed { places: u8 }\n}",
+          "methods": [
+            {
+              "name": "hero.core.ChartFormat.text",
+              "kind": "fn",
+              "file": "packages/core/chart.blood",
+              "sig": "pub fn ChartFormat.text(f: ChartFormat, value: f64) -> str",
+              "doc": "Spell a value in at most 23 bytes, which Blood keeps inline, so a warm label never allocates."
+            },
+            {
+              "name": "hero.core.ChartFormat.text_with",
+              "kind": "fn",
+              "file": "packages/core/chart.blood",
+              "sig": "pub fn ChartFormat.text_with(f: ChartFormat, value: f64, prefix: str, suffix: str) -> str",
+              "doc": "Spell a value between a prefix and a suffix, such as a currency sign or a unit."
+            }
+          ]
+        },
+        {
+          "name": "hero.core.ChartCurve",
+          "kind": "enum",
+          "file": "packages/core/chart.blood",
+          "sig": "pub enum ChartCurve",
+          "doc": "Path between neighboring points.",
+          "declaration": "pub enum ChartCurve {\n    /// Monotone cubic. It never overshoots a data point.\n    Smooth\n    /// Straight segments.\n    Linear\n    /// Level steps that change halfway between two points, for values that switch instead of drift.\n    Step\n}",
+          "methods": []
+        },
+        {
+          "name": "hero.Stacking",
+          "kind": "enum",
+          "file": "packages/components/charts/cartesian.blood",
+          "sig": "pub enum Stacking",
+          "doc": "How the series of one category share the plot.",
+          "declaration": "pub enum Stacking {\n    /// Bars side by side, or areas over each other.\n    Off\n    /// On top of each other, with negative bars growing the other way.\n    Sum\n    /// Stacked and stretched to 100%, to compare how each category divides rather than how much it\n    /// holds. Reference lines, fixed ends and `line: true` do not apply.\n    Share\n}",
+          "methods": []
+        },
+        {
+          "name": "hero.core.RgbaColor",
+          "kind": "struct",
+          "file": "packages/core/color.blood",
+          "sig": "pub struct RgbaColor",
+          "doc": "A straight, linear sRGB pixel independent of GPU and OS capabilities.",
+          "declaration": "pub struct RgbaColor {\n    /// Linear red, default 0.\n    pub r: f32 = 0.0\n    /// Linear green, default 0.\n    pub g: f32 = 0.0\n    /// Linear blue, default 0.\n    pub b: f32 = 0.0\n    /// Opacity, default 1.\n    pub a: f32 = 1.0\n}",
+          "methods": [
+            {
+              "name": "hero.core.RgbaColor.from_rgba",
+              "kind": "fn",
+              "file": "packages/core/color.blood",
+              "sig": "pub fn RgbaColor.from_rgba(c: color.Rgba) -> RgbaColor",
+              "doc": "Convert a pkg/color pixel without quantization."
+            },
+            {
+              "name": "hero.core.RgbaColor.oklab",
+              "kind": "fn",
+              "file": "packages/core/color.blood",
+              "sig": "pub fn RgbaColor.oklab(c: RgbaColor) -> Oklab",
+              "doc": "Convert linear RGB to OKLab using signed cube roots."
+            },
+            {
+              "name": "hero.core.RgbaColor.packed",
+              "kind": "fn",
+              "file": "packages/core/color.blood",
+              "sig": "pub fn RgbaColor.packed(c: RgbaColor) -> u32",
+              "doc": "Encode to sRGB 0xRRGGBBAA, clamping only at the output boundary."
+            },
+            {
+              "name": "hero.core.RgbaColor.to_rgba",
+              "kind": "fn",
+              "file": "packages/core/color.blood",
+              "sig": "pub fn RgbaColor.to_rgba(c: RgbaColor) -> color.Rgba",
+              "doc": "Return the corresponding pkg/color pixel."
+            }
+          ]
+        }
+      ],
+      "examples": [
+        {
+          "id": "grouped",
+          "title": "Grouped",
+          "description": "Bars sit side by side to compare series within a category.",
+          "scene": "example:barchart:grouped",
+          "code": "hero.bar_chart(mut v, \"orders\", \"Orders by channel\", s.orders, s.reading, t, hero.Chart {}) { event => .Chart(event) }"
+        },
+        {
+          "id": "stacked",
+          "title": "Stacked",
+          "description": "Bars add up to compare totals across categories.",
+          "scene": "example:barchart:stacked",
+          "code": "hero.bar_chart(mut v, \"orders\", \"Orders by channel\", s.orders, s.reading, t, hero.Chart { stack: .Sum }) { event => .Chart(event) }"
+        },
+        {
+          "id": "share",
+          "title": "Share of the total",
+          "description": "Bars of equal length compare the mix. The tooltip shows each share and the total.",
+          "scene": "example:barchart:share",
+          "code": "hero.bar_chart(mut v, \"tickets\", \"Share of tickets solved\", s.tickets, s.reading, t, hero.Chart { stack: .Share, horizontal: true }) { event => .Chart(event) }"
+        },
+        {
+          "id": "styled",
+          "title": "Wide, rounded bars",
+          "description": "Bar width and corner radius, with one decimal and a unit on every value.",
+          "scene": "example:barchart:styled",
+          "code": "s.energy = hero.ChartData.new(quarters, series, .Fixed { places: 1 }).with_unit(\"\", \" MWh\")\nhero.bar_chart(mut v, \"energy\", \"Energy by source\", s.energy, s.reading, t, hero.Chart { bar_width: 44.0, bar_radius: 10.0 }) { event => .Chart(event) }"
+        },
+        {
+          "id": "horizontal",
+          "title": "Horizontal",
+          "description": "Sideways bars leave room for long names. Each stack ends with its total.",
+          "scene": "example:barchart:horizontal",
+          "code": "hero.bar_chart(mut v, \"tickets\", \"Support tickets by topic\", s.tickets, s.reading, t, hero.Chart { stack: .Sum, horizontal: true, values: true, height: 280.0 }) { event => .Chart(event) }"
+        },
+        {
+          "id": "zoom",
+          "title": "Zoom a long list",
+          "description": "Drag across a few rows to see them larger. The bar at the side moves through the list, and a double click shows everything.",
+          "scene": "example:barchart:zoom",
+          "code": "hero.bar_chart(mut v, \"cities\", \"Orders by city\", s.cities, s.reading, t, hero.Chart { horizontal: true, zoom: true, values: true, height: 340.0 }) { event => .Chart(event) }"
+        },
+        {
+          "id": "negative",
+          "title": "Above and below zero",
+          "description": "Negative values grow the other way from a shared zero line.",
+          "scene": "example:barchart:negative",
+          "code": "hero.bar_chart(mut v, \"margin\", \"Margin change by category\", s.margin, s.reading, t, hero.Chart { horizontal: true, values: true }) { event => .Chart(event) }"
+        },
+        {
+          "id": "mixed",
+          "title": "Bars with a line",
+          "description": "Mark a series as a line to draw it over the bars. The tooltip adds up the stack and shows a note for some months.",
+          "scene": "example:barchart:mixed",
+          "code": "s.sales = hero.ChartData.new(months, [\n    hero.ChartSeries { label: \"Subscriptions\", values: subscriptions }\n    hero.ChartSeries { label: \"Services\", values: services }\n    hero.ChartSeries { label: \"Goal\", values: goal, line: true }\n], .Currency).with_notes([\"\", \"\", \"New pricing from March 1\"])\nhero.bar_chart(mut v, \"sales\", \"Sales against goal\", s.sales, s.reading, t, hero.Chart { stack: .Sum, points: true }) { event => .Chart(event) }"
+        },
+        {
+          "id": "values",
+          "title": "Value labels",
+          "description": "Write the numbers on the bars and drop the gridlines. Labels disappear together when they would touch.",
+          "scene": "example:barchart:values",
+          "code": "hero.bar_chart(mut v, \"orders\", \"Orders by channel\", s.orders, s.reading, t, hero.Chart { values: true, grid: false, bar_width: 40.0 }) { event => .Chart(event) }"
+        }
+      ]
+    },
+    {
+      "name": "PieChart",
+      "slug": "piechart",
+      "group": "charts",
+      "extra": false,
+      "layer": "inline",
+      "function": "pie_chart",
+      "source": "packages/components/charts/pie.blood",
+      "states": [
+        "disabled"
+      ],
+      "related": [
+        "donutchart",
+        "barchart",
+        "progresscircle",
+        "tooltip"
+      ],
+      "signature": "pub fn pie_chart<Msg>(mut v: ui.View<Msg>, key: str, title: str, data: ChartData, state: ChartState, t: hero.theme.Theme, spec: Pie, send: (ChartEvent) -> Msg)",
+      "summary": "Shares of a whole as wedges.",
+      "usage": "namespace sample_pie_chart\n\n@derive(Copy)\npriv enum Msg { Chart { event: hero.ChartEvent } }\npriv struct Model {\n    theme: hero.theme.Theme\n    data: hero.ChartData\n    chart: hero.ChartState = hero.ChartState.new()\n}\n\npriv fn draw(s: Model, mut v: ui.View<Msg>) {\n    let t = s.theme\n    hero.page(mut v, \"page\", t) { mut v =>\n        v.col(\"sample\", ui.Box { w: .Fixed(360.0), gap: 12.0, align: .Center }) { mut v =>\n            hero.pie_chart(mut v, \"visits\", \"Visits\", s.data, s.chart, t, hero.Pie {}) { event => .Chart(event) }\n        }\n    }\n}\n\npriv fn on(mut s: Model, move msg: Msg, mut _cmds: ui.Cmds<Msg>) {\n    match msg { .Chart(event) => s.chart.apply(event) }\n}\n\n/// Open this example.\npub fn main() -> u8 {\n    provide { ui.WindowHost } {\n        let model = Model { theme: hero.theme.Theme.skin(.Dark, .BloodRed), data: hero.ChartData.new(\n            [\"Desktop\", \"Mobile\", \"Tablet\"]\n            [\n                hero.ChartSeries { label: \"Sessions\", values: [58.0, 34.0, 8.0] }\n            ]\n            .Decimal\n        ) }\n        ui.app.run(\"BloodHeroUI\", 560.0, 480.0, move model, draw, on)\n    }\n}",
+      "types": [
+        {
+          "name": "hero.ChartData",
+          "kind": "struct",
+          "file": "packages/components/charts/data.blood",
+          "sig": "pub struct ChartData",
+          "doc": "Categories and series.",
+          "declaration": "pub struct ChartData {\n}",
+          "methods": [
+            {
+              "name": "hero.ChartData.category",
+              "kind": "fn",
+              "file": "packages/components/charts/data.blood",
+              "sig": "pub fn ChartData.category(d: ChartData, index: u64) -> view str",
+              "doc": "Category label, or empty when out of range."
+            },
+            {
+              "name": "hero.ChartData.len",
+              "kind": "fn",
+              "file": "packages/components/charts/data.blood",
+              "sig": "pub fn ChartData.len(d: ChartData) -> u64",
+              "doc": "Number of categories."
+            },
+            {
+              "name": "hero.ChartData.name",
+              "kind": "fn",
+              "file": "packages/components/charts/data.blood",
+              "sig": "pub fn ChartData.name(d: ChartData, series: u64) -> view str",
+              "doc": "Series label, or empty when out of range."
+            },
+            {
+              "name": "hero.ChartData.new",
+              "kind": "fn",
+              "file": "packages/components/charts/data.blood",
+              "sig": "pub fn ChartData.new(move categories: Vec<str>, move series: Vec<ChartSeries>, format: hero.core.ChartFormat) -> ChartData requires series.len() <= CHART_LIMIT",
+              "doc": "Prepare a chart."
+            },
+            {
+              "name": "hero.ChartData.note",
+              "kind": "fn",
+              "file": "packages/components/charts/data.blood",
+              "sig": "pub fn ChartData.note(d: ChartData, index: u64) -> view str",
+              "doc": "Note for one category, or empty when it has none."
+            },
+            {
+              "name": "hero.ChartData.series",
+              "kind": "fn",
+              "file": "packages/components/charts/data.blood",
+              "sig": "pub fn ChartData.series(d: ChartData) -> u64",
+              "doc": "Number of series."
+            },
+            {
+              "name": "hero.ChartData.set_colors",
+              "kind": "fn",
+              "file": "packages/components/charts/data.blood",
+              "sig": "pub fn ChartData.set_colors(mut d: ChartData, move colors: Vec<Option<hero.core.RgbaColor>>)",
+              "doc": "Replace the colors of slices or rings."
+            },
+            {
+              "name": "hero.ChartData.set_notes",
+              "kind": "fn",
+              "file": "packages/components/charts/data.blood",
+              "sig": "pub fn ChartData.set_notes(mut d: ChartData, move notes: Vec<str>)",
+              "doc": "Replace the notes."
+            },
+            {
+              "name": "hero.ChartData.set_range",
+              "kind": "fn",
+              "file": "packages/components/charts/data.blood",
+              "sig": "pub fn ChartData.set_range(mut d: ChartData, min: Option<f64>, max: Option<f64>)",
+              "doc": "Change the fixed ends."
+            },
+            {
+              "name": "hero.ChartData.set_targets",
+              "kind": "fn",
+              "file": "packages/components/charts/data.blood",
+              "sig": "pub fn ChartData.set_targets(mut d: ChartData, move targets: Vec<ChartTarget>)",
+              "doc": "Replace the reference lines."
+            },
+            {
+              "name": "hero.ChartData.summary",
+              "kind": "fn",
+              "file": "packages/components/charts/data.blood",
+              "sig": "pub fn ChartData.summary(d: ChartData) -> view str",
+              "doc": "Plain-language description of every series: its range, where the extremes fall and the latest value."
+            },
+            {
+              "name": "hero.ChartData.text",
+              "kind": "fn",
+              "file": "packages/components/charts/data.blood",
+              "sig": "pub fn ChartData.text(d: ChartData, value: f64) -> str",
+              "doc": "Spell a value with this chart's format and unit."
+            },
+            {
+              "name": "hero.ChartData.update",
+              "kind": "fn",
+              "file": "packages/components/charts/data.blood",
+              "sig": "pub fn ChartData.update(mut d: ChartData, move categories: Vec<str>, move series: Vec<ChartSeries>) requires series.len() <= CHART_LIMIT",
+              "doc": "Replace the data."
+            },
+            {
+              "name": "hero.ChartData.value",
+              "kind": "fn",
+              "file": "packages/components/charts/data.blood",
+              "sig": "pub fn ChartData.value(d: ChartData, series: u64, index: u64) -> f64",
+              "doc": "Target value, or NaN when missing or out of range."
+            },
+            {
+              "name": "hero.ChartData.with_colors",
+              "kind": "fn",
+              "file": "packages/components/charts/data.blood",
+              "sig": "pub fn ChartData.with_colors(move d: ChartData, move colors: Vec<Option<hero.core.RgbaColor>>) -> ChartData",
+              "doc": "Give slices or rings colors of their own, in category order, such as a warning tone for a full disk."
+            },
+            {
+              "name": "hero.ChartData.with_notes",
+              "kind": "fn",
+              "file": "packages/components/charts/data.blood",
+              "sig": "pub fn ChartData.with_notes(move d: ChartData, move notes: Vec<str>) -> ChartData",
+              "doc": "Add one short line per category to the tooltip and the spoken readout, such as \"Price change\"."
+            },
+            {
+              "name": "hero.ChartData.with_range",
+              "kind": "fn",
+              "file": "packages/components/charts/data.blood",
+              "sig": "pub fn ChartData.with_range(move d: ChartData, min: Option<f64>, max: Option<f64>) -> ChartData",
+              "doc": "Fix one or both ends of the value axis: `with_range(.Some(0.0), .Some(100.0))`."
+            },
+            {
+              "name": "hero.ChartData.with_targets",
+              "kind": "fn",
+              "file": "packages/components/charts/data.blood",
+              "sig": "pub fn ChartData.with_targets(move d: ChartData, move targets: Vec<ChartTarget>) -> ChartData",
+              "doc": "Draw reference lines on a line, area or bar chart."
+            },
+            {
+              "name": "hero.ChartData.with_titles",
+              "kind": "fn",
+              "file": "packages/components/charts/data.blood",
+              "sig": "pub fn ChartData.with_titles(move d: ChartData, value: str, category: str) -> ChartData",
+              "doc": "Name the axes of a line, area or bar chart."
+            },
+            {
+              "name": "hero.ChartData.with_unit",
+              "kind": "fn",
+              "file": "packages/components/charts/data.blood",
+              "sig": "pub fn ChartData.with_unit(move d: ChartData, prefix: str, suffix: str) -> ChartData",
+              "doc": "Put a unit around every number: `with_unit(\"€\", \"\")` or `with_unit(\"\", \" ms\")`."
+            }
+          ]
+        },
+        {
+          "name": "hero.ChartState",
+          "kind": "struct",
+          "file": "packages/components/charts/data.blood",
+          "sig": "pub struct ChartState",
+          "doc": "What the reader is looking at, how far they zoomed and which entries they switched off.",
+          "declaration": "pub struct ChartState {\n    /// Inspected category or slice. None hides the crosshair and tooltip.\n    pub active: Option<u64> = .None\n    // Categories on show, from the first up to but not including `to`. An empty window shows all of them.\n    // Where a drag began: a category in the plot, or the distance into the window on the range bar.\n    // Keys and buttons glide to the new window. A window under the finger must not lag behind it.\n}",
+          "methods": [
+            {
+              "name": "hero.ChartState.apply",
+              "kind": "fn",
+              "file": "packages/components/charts/data.blood",
+              "sig": "pub fn ChartState.apply(mut s: ChartState, event: ChartEvent)",
+              "doc": "Apply one intent."
+            },
+            {
+              "name": "hero.ChartState.is_visible",
+              "kind": "fn",
+              "file": "packages/components/charts/data.blood",
+              "sig": "pub fn ChartState.is_visible(s: ChartState, index: u64) -> bool",
+              "doc": "Whether a series or slice is switched on."
+            },
+            {
+              "name": "hero.ChartState.is_zoomed",
+              "kind": "fn",
+              "file": "packages/components/charts/data.blood",
+              "sig": "pub fn ChartState.is_zoomed(s: ChartState, count: u64) -> bool",
+              "doc": "Whether some categories are out of view."
+            },
+            {
+              "name": "hero.ChartState.new",
+              "kind": "fn",
+              "file": "packages/components/charts/data.blood",
+              "sig": "pub fn ChartState.new() -> ChartState",
+              "doc": "Nothing inspected, everything on show and every series switched on."
+            },
+            {
+              "name": "hero.ChartState.window",
+              "kind": "fn",
+              "file": "packages/components/charts/data.blood",
+              "sig": "pub fn ChartState.window(s: ChartState, count: u64) -> (u64, u64)",
+              "doc": "The first category on show and the one after the last, for labels and buttons of your own."
+            }
+          ]
+        },
+        {
+          "name": "hero.Pie",
+          "kind": "struct",
+          "file": "packages/components/charts/pie.blood",
+          "sig": "pub struct Pie",
+          "doc": "Pie and donut options.",
+          "declaration": "pub struct Pie {\n    /// Diameter in points, default 220. Narrower containers shrink it.\n    pub size: f32 = 220.0\n    /// Ring thickness for a donut as a share of the radius, default 0.36.\n    pub thickness: f32 = 0.36\n    /// Width available to the legend, default 260.\n    pub width: f32 = 260.0\n    /// Write each slice's share on it where the slice has room. Off by default.\n    pub labels: bool = false\n    /// Legend switches, on by default.\n    pub legend: bool = true\n    /// Value and share beside the inspected slice, on by default. A donut reads out in its center instead.\n    pub tooltip: bool = true\n    /// Sweep in once and glide between data updates, on by default. Reduced motion skips both.\n    pub animate: bool = true\n    /// Color behind the chart, used for the gaps. Defaults to the theme's surface.\n    pub ground: Option<hero.core.RgbaColor> = .None\n    /// Dim the chart and ignore input, off by default.\n    pub disabled: bool = false\n}",
+          "methods": []
+        },
+        {
+          "name": "hero.ChartEvent",
+          "kind": "enum",
+          "file": "packages/components/charts/data.blood",
+          "sig": "pub enum ChartEvent",
+          "doc": "Pointer, touch, keyboard and legend intents.",
+          "declaration": "pub enum ChartEvent {\n    /// Move the crosshair to a category, or highlight a slice.\n    Inspect { index: u64 }\n    /// The pointer or keyboard focus left the plot.\n    Leave\n    /// Show or hide one series or slice.\n    Toggle { index: u64 }\n    /// Show the categories from one position up to another, counted from zero. `from: 9.0, to: 12.0`\n    /// is the last quarter of a year. An empty range shows everything. Send it from your own buttons too.\n    Zoom { from: f32, to: f32, glide: bool }\n    /// A drag selects a range between two categories.\n    Select { from: u64, to: u64 }\n    /// The range bar was pressed or dragged at a category position.\n    Pan { at: f32 }\n    /// The drag ended. A selection of two or more categories becomes the zoom.\n    Drop\n}",
+          "methods": []
+        },
+        {
+          "name": "hero.ChartSeries",
+          "kind": "struct",
+          "file": "packages/components/charts/data.blood",
+          "sig": "pub struct ChartSeries",
+          "doc": "One named line, area, bar group or slice ring.",
+          "declaration": "pub struct ChartSeries {\n    /// Name shown in the legend and tooltip. Colors follow position, so keep the order stable.\n    pub label: str\n    /// One value per category. NaN marks a missing point and leaves a gap.\n    pub values: Vec<f64>\n    /// Replace the theme's color for this series. None by default.\n    pub color: Option<hero.core.RgbaColor> = .None\n    /// Draw as a line over the bars or areas, on the same value axis. Off by default. Stacks leave it\n    /// out, and charts of shares ignore it.\n    pub line: bool = false\n    /// Break this series' line into dashes, for a forecast or an earlier period. Off by default.\n    pub dashed: bool = false\n}",
+          "methods": []
+        },
+        {
+          "name": "hero.core.ChartFormat",
+          "kind": "enum",
+          "file": "packages/core/chart.blood",
+          "sig": "pub enum ChartFormat",
+          "doc": "How chart axes, tooltips and summaries spell a value.",
+          "declaration": "pub enum ChartFormat {\n    /// Up to three significant digits with K, M, B and T suffixes.\n    Compact\n    /// Grouped thousands with up to two decimals.\n    Decimal\n    /// A fraction shown as a percentage: 0.42 reads 42%.\n    Percent\n    /// Compact US dollars.\n    Currency\n    /// Grouped thousands with exactly this many decimals, up to six: 1,204.50.\n    Fixed { places: u8 }\n}",
+          "methods": [
+            {
+              "name": "hero.core.ChartFormat.text",
+              "kind": "fn",
+              "file": "packages/core/chart.blood",
+              "sig": "pub fn ChartFormat.text(f: ChartFormat, value: f64) -> str",
+              "doc": "Spell a value in at most 23 bytes, which Blood keeps inline, so a warm label never allocates."
+            },
+            {
+              "name": "hero.core.ChartFormat.text_with",
+              "kind": "fn",
+              "file": "packages/core/chart.blood",
+              "sig": "pub fn ChartFormat.text_with(f: ChartFormat, value: f64, prefix: str, suffix: str) -> str",
+              "doc": "Spell a value between a prefix and a suffix, such as a currency sign or a unit."
+            }
+          ]
+        },
+        {
+          "name": "hero.core.RgbaColor",
+          "kind": "struct",
+          "file": "packages/core/color.blood",
+          "sig": "pub struct RgbaColor",
+          "doc": "A straight, linear sRGB pixel independent of GPU and OS capabilities.",
+          "declaration": "pub struct RgbaColor {\n    /// Linear red, default 0.\n    pub r: f32 = 0.0\n    /// Linear green, default 0.\n    pub g: f32 = 0.0\n    /// Linear blue, default 0.\n    pub b: f32 = 0.0\n    /// Opacity, default 1.\n    pub a: f32 = 1.0\n}",
+          "methods": [
+            {
+              "name": "hero.core.RgbaColor.from_rgba",
+              "kind": "fn",
+              "file": "packages/core/color.blood",
+              "sig": "pub fn RgbaColor.from_rgba(c: color.Rgba) -> RgbaColor",
+              "doc": "Convert a pkg/color pixel without quantization."
+            },
+            {
+              "name": "hero.core.RgbaColor.oklab",
+              "kind": "fn",
+              "file": "packages/core/color.blood",
+              "sig": "pub fn RgbaColor.oklab(c: RgbaColor) -> Oklab",
+              "doc": "Convert linear RGB to OKLab using signed cube roots."
+            },
+            {
+              "name": "hero.core.RgbaColor.packed",
+              "kind": "fn",
+              "file": "packages/core/color.blood",
+              "sig": "pub fn RgbaColor.packed(c: RgbaColor) -> u32",
+              "doc": "Encode to sRGB 0xRRGGBBAA, clamping only at the output boundary."
+            },
+            {
+              "name": "hero.core.RgbaColor.to_rgba",
+              "kind": "fn",
+              "file": "packages/core/color.blood",
+              "sig": "pub fn RgbaColor.to_rgba(c: RgbaColor) -> color.Rgba",
+              "doc": "Return the corresponding pkg/color pixel."
+            }
+          ]
+        }
+      ],
+      "examples": [
+        {
+          "id": "share",
+          "title": "Share of a whole",
+          "description": "Hover a slice, or use the arrow keys, to read its value. Assistive technology also hears its share.",
+          "scene": "example:piechart:share",
+          "code": "hero.pie_chart(mut v, \"share\", \"Sessions by device\", s.share, s.reading, t, hero.Pie { size: 240.0, width: 400.0 }) { event => .Chart(event) }"
+        },
+        {
+          "id": "labels",
+          "title": "Labels on slices",
+          "description": "Shares sit on the slices that have room for them.",
+          "scene": "example:piechart:labels",
+          "code": "hero.pie_chart(mut v, \"share\", \"Sessions by device\", s.share, s.reading, t, hero.Pie { labels: true }) { event => .Chart(event) }"
+        },
+        {
+          "id": "update",
+          "title": "Live updates",
+          "description": "Slices glide to their new shares when the data changes.",
+          "scene": "example:piechart:update",
+          "code": "s.share.update(categories, series)\nhero.pie_chart(mut v, \"share\", \"Sessions by device\", s.share, s.reading, t, hero.Pie {}) { event => .Chart(event) }"
+        }
+      ]
+    },
+    {
+      "name": "DonutChart",
+      "slug": "donutchart",
+      "group": "charts",
+      "extra": false,
+      "layer": "inline",
+      "function": "donut_chart",
+      "source": "packages/components/charts/pie.blood",
+      "states": [
+        "disabled"
+      ],
+      "related": [
+        "piechart",
+        "progresscircle",
+        "barchart",
+        "tooltip"
+      ],
+      "signature": "pub fn donut_chart<Msg>(mut v: ui.View<Msg>, key: str, title: str, data: ChartData, state: ChartState, t: hero.theme.Theme, spec: Pie, send: (ChartEvent) -> Msg)",
+      "summary": "Shares of a whole around a readout of the total, or of the inspected slice.",
+      "usage": "namespace sample_donut_chart\n\n@derive(Copy)\npriv enum Msg { Chart { event: hero.ChartEvent } }\npriv struct Model {\n    theme: hero.theme.Theme\n    data: hero.ChartData\n    chart: hero.ChartState = hero.ChartState.new()\n}\n\npriv fn draw(s: Model, mut v: ui.View<Msg>) {\n    let t = s.theme\n    hero.page(mut v, \"page\", t) { mut v =>\n        v.col(\"sample\", ui.Box { w: .Fixed(360.0), gap: 12.0, align: .Center }) { mut v =>\n            hero.donut_chart(mut v, \"visits\", \"Visits\", s.data, s.chart, t, hero.Pie {}) { event => .Chart(event) }\n        }\n    }\n}\n\npriv fn on(mut s: Model, move msg: Msg, mut _cmds: ui.Cmds<Msg>) {\n    match msg { .Chart(event) => s.chart.apply(event) }\n}\n\n/// Open this example.\npub fn main() -> u8 {\n    provide { ui.WindowHost } {\n        let model = Model { theme: hero.theme.Theme.skin(.Dark, .BloodRed), data: hero.ChartData.new(\n            [\"Desktop\", \"Mobile\", \"Tablet\"]\n            [\n                hero.ChartSeries { label: \"Sessions\", values: [58.0, 34.0, 8.0] }\n            ]\n            .Decimal\n        ) }\n        ui.app.run(\"BloodHeroUI\", 560.0, 480.0, move model, draw, on)\n    }\n}",
+      "types": [
+        {
+          "name": "hero.ChartData",
+          "kind": "struct",
+          "file": "packages/components/charts/data.blood",
+          "sig": "pub struct ChartData",
+          "doc": "Categories and series.",
+          "declaration": "pub struct ChartData {\n}",
+          "methods": [
+            {
+              "name": "hero.ChartData.category",
+              "kind": "fn",
+              "file": "packages/components/charts/data.blood",
+              "sig": "pub fn ChartData.category(d: ChartData, index: u64) -> view str",
+              "doc": "Category label, or empty when out of range."
+            },
+            {
+              "name": "hero.ChartData.len",
+              "kind": "fn",
+              "file": "packages/components/charts/data.blood",
+              "sig": "pub fn ChartData.len(d: ChartData) -> u64",
+              "doc": "Number of categories."
+            },
+            {
+              "name": "hero.ChartData.name",
+              "kind": "fn",
+              "file": "packages/components/charts/data.blood",
+              "sig": "pub fn ChartData.name(d: ChartData, series: u64) -> view str",
+              "doc": "Series label, or empty when out of range."
+            },
+            {
+              "name": "hero.ChartData.new",
+              "kind": "fn",
+              "file": "packages/components/charts/data.blood",
+              "sig": "pub fn ChartData.new(move categories: Vec<str>, move series: Vec<ChartSeries>, format: hero.core.ChartFormat) -> ChartData requires series.len() <= CHART_LIMIT",
+              "doc": "Prepare a chart."
+            },
+            {
+              "name": "hero.ChartData.note",
+              "kind": "fn",
+              "file": "packages/components/charts/data.blood",
+              "sig": "pub fn ChartData.note(d: ChartData, index: u64) -> view str",
+              "doc": "Note for one category, or empty when it has none."
+            },
+            {
+              "name": "hero.ChartData.series",
+              "kind": "fn",
+              "file": "packages/components/charts/data.blood",
+              "sig": "pub fn ChartData.series(d: ChartData) -> u64",
+              "doc": "Number of series."
+            },
+            {
+              "name": "hero.ChartData.set_colors",
+              "kind": "fn",
+              "file": "packages/components/charts/data.blood",
+              "sig": "pub fn ChartData.set_colors(mut d: ChartData, move colors: Vec<Option<hero.core.RgbaColor>>)",
+              "doc": "Replace the colors of slices or rings."
+            },
+            {
+              "name": "hero.ChartData.set_notes",
+              "kind": "fn",
+              "file": "packages/components/charts/data.blood",
+              "sig": "pub fn ChartData.set_notes(mut d: ChartData, move notes: Vec<str>)",
+              "doc": "Replace the notes."
+            },
+            {
+              "name": "hero.ChartData.set_range",
+              "kind": "fn",
+              "file": "packages/components/charts/data.blood",
+              "sig": "pub fn ChartData.set_range(mut d: ChartData, min: Option<f64>, max: Option<f64>)",
+              "doc": "Change the fixed ends."
+            },
+            {
+              "name": "hero.ChartData.set_targets",
+              "kind": "fn",
+              "file": "packages/components/charts/data.blood",
+              "sig": "pub fn ChartData.set_targets(mut d: ChartData, move targets: Vec<ChartTarget>)",
+              "doc": "Replace the reference lines."
+            },
+            {
+              "name": "hero.ChartData.summary",
+              "kind": "fn",
+              "file": "packages/components/charts/data.blood",
+              "sig": "pub fn ChartData.summary(d: ChartData) -> view str",
+              "doc": "Plain-language description of every series: its range, where the extremes fall and the latest value."
+            },
+            {
+              "name": "hero.ChartData.text",
+              "kind": "fn",
+              "file": "packages/components/charts/data.blood",
+              "sig": "pub fn ChartData.text(d: ChartData, value: f64) -> str",
+              "doc": "Spell a value with this chart's format and unit."
+            },
+            {
+              "name": "hero.ChartData.update",
+              "kind": "fn",
+              "file": "packages/components/charts/data.blood",
+              "sig": "pub fn ChartData.update(mut d: ChartData, move categories: Vec<str>, move series: Vec<ChartSeries>) requires series.len() <= CHART_LIMIT",
+              "doc": "Replace the data."
+            },
+            {
+              "name": "hero.ChartData.value",
+              "kind": "fn",
+              "file": "packages/components/charts/data.blood",
+              "sig": "pub fn ChartData.value(d: ChartData, series: u64, index: u64) -> f64",
+              "doc": "Target value, or NaN when missing or out of range."
+            },
+            {
+              "name": "hero.ChartData.with_colors",
+              "kind": "fn",
+              "file": "packages/components/charts/data.blood",
+              "sig": "pub fn ChartData.with_colors(move d: ChartData, move colors: Vec<Option<hero.core.RgbaColor>>) -> ChartData",
+              "doc": "Give slices or rings colors of their own, in category order, such as a warning tone for a full disk."
+            },
+            {
+              "name": "hero.ChartData.with_notes",
+              "kind": "fn",
+              "file": "packages/components/charts/data.blood",
+              "sig": "pub fn ChartData.with_notes(move d: ChartData, move notes: Vec<str>) -> ChartData",
+              "doc": "Add one short line per category to the tooltip and the spoken readout, such as \"Price change\"."
+            },
+            {
+              "name": "hero.ChartData.with_range",
+              "kind": "fn",
+              "file": "packages/components/charts/data.blood",
+              "sig": "pub fn ChartData.with_range(move d: ChartData, min: Option<f64>, max: Option<f64>) -> ChartData",
+              "doc": "Fix one or both ends of the value axis: `with_range(.Some(0.0), .Some(100.0))`."
+            },
+            {
+              "name": "hero.ChartData.with_targets",
+              "kind": "fn",
+              "file": "packages/components/charts/data.blood",
+              "sig": "pub fn ChartData.with_targets(move d: ChartData, move targets: Vec<ChartTarget>) -> ChartData",
+              "doc": "Draw reference lines on a line, area or bar chart."
+            },
+            {
+              "name": "hero.ChartData.with_titles",
+              "kind": "fn",
+              "file": "packages/components/charts/data.blood",
+              "sig": "pub fn ChartData.with_titles(move d: ChartData, value: str, category: str) -> ChartData",
+              "doc": "Name the axes of a line, area or bar chart."
+            },
+            {
+              "name": "hero.ChartData.with_unit",
+              "kind": "fn",
+              "file": "packages/components/charts/data.blood",
+              "sig": "pub fn ChartData.with_unit(move d: ChartData, prefix: str, suffix: str) -> ChartData",
+              "doc": "Put a unit around every number: `with_unit(\"€\", \"\")` or `with_unit(\"\", \" ms\")`."
+            }
+          ]
+        },
+        {
+          "name": "hero.ChartState",
+          "kind": "struct",
+          "file": "packages/components/charts/data.blood",
+          "sig": "pub struct ChartState",
+          "doc": "What the reader is looking at, how far they zoomed and which entries they switched off.",
+          "declaration": "pub struct ChartState {\n    /// Inspected category or slice. None hides the crosshair and tooltip.\n    pub active: Option<u64> = .None\n    // Categories on show, from the first up to but not including `to`. An empty window shows all of them.\n    // Where a drag began: a category in the plot, or the distance into the window on the range bar.\n    // Keys and buttons glide to the new window. A window under the finger must not lag behind it.\n}",
+          "methods": [
+            {
+              "name": "hero.ChartState.apply",
+              "kind": "fn",
+              "file": "packages/components/charts/data.blood",
+              "sig": "pub fn ChartState.apply(mut s: ChartState, event: ChartEvent)",
+              "doc": "Apply one intent."
+            },
+            {
+              "name": "hero.ChartState.is_visible",
+              "kind": "fn",
+              "file": "packages/components/charts/data.blood",
+              "sig": "pub fn ChartState.is_visible(s: ChartState, index: u64) -> bool",
+              "doc": "Whether a series or slice is switched on."
+            },
+            {
+              "name": "hero.ChartState.is_zoomed",
+              "kind": "fn",
+              "file": "packages/components/charts/data.blood",
+              "sig": "pub fn ChartState.is_zoomed(s: ChartState, count: u64) -> bool",
+              "doc": "Whether some categories are out of view."
+            },
+            {
+              "name": "hero.ChartState.new",
+              "kind": "fn",
+              "file": "packages/components/charts/data.blood",
+              "sig": "pub fn ChartState.new() -> ChartState",
+              "doc": "Nothing inspected, everything on show and every series switched on."
+            },
+            {
+              "name": "hero.ChartState.window",
+              "kind": "fn",
+              "file": "packages/components/charts/data.blood",
+              "sig": "pub fn ChartState.window(s: ChartState, count: u64) -> (u64, u64)",
+              "doc": "The first category on show and the one after the last, for labels and buttons of your own."
+            }
+          ]
+        },
+        {
+          "name": "hero.Pie",
+          "kind": "struct",
+          "file": "packages/components/charts/pie.blood",
+          "sig": "pub struct Pie",
+          "doc": "Pie and donut options.",
+          "declaration": "pub struct Pie {\n    /// Diameter in points, default 220. Narrower containers shrink it.\n    pub size: f32 = 220.0\n    /// Ring thickness for a donut as a share of the radius, default 0.36.\n    pub thickness: f32 = 0.36\n    /// Width available to the legend, default 260.\n    pub width: f32 = 260.0\n    /// Write each slice's share on it where the slice has room. Off by default.\n    pub labels: bool = false\n    /// Legend switches, on by default.\n    pub legend: bool = true\n    /// Value and share beside the inspected slice, on by default. A donut reads out in its center instead.\n    pub tooltip: bool = true\n    /// Sweep in once and glide between data updates, on by default. Reduced motion skips both.\n    pub animate: bool = true\n    /// Color behind the chart, used for the gaps. Defaults to the theme's surface.\n    pub ground: Option<hero.core.RgbaColor> = .None\n    /// Dim the chart and ignore input, off by default.\n    pub disabled: bool = false\n}",
+          "methods": []
+        },
+        {
+          "name": "hero.ChartEvent",
+          "kind": "enum",
+          "file": "packages/components/charts/data.blood",
+          "sig": "pub enum ChartEvent",
+          "doc": "Pointer, touch, keyboard and legend intents.",
+          "declaration": "pub enum ChartEvent {\n    /// Move the crosshair to a category, or highlight a slice.\n    Inspect { index: u64 }\n    /// The pointer or keyboard focus left the plot.\n    Leave\n    /// Show or hide one series or slice.\n    Toggle { index: u64 }\n    /// Show the categories from one position up to another, counted from zero. `from: 9.0, to: 12.0`\n    /// is the last quarter of a year. An empty range shows everything. Send it from your own buttons too.\n    Zoom { from: f32, to: f32, glide: bool }\n    /// A drag selects a range between two categories.\n    Select { from: u64, to: u64 }\n    /// The range bar was pressed or dragged at a category position.\n    Pan { at: f32 }\n    /// The drag ended. A selection of two or more categories becomes the zoom.\n    Drop\n}",
+          "methods": []
+        },
+        {
+          "name": "hero.ChartSeries",
+          "kind": "struct",
+          "file": "packages/components/charts/data.blood",
+          "sig": "pub struct ChartSeries",
+          "doc": "One named line, area, bar group or slice ring.",
+          "declaration": "pub struct ChartSeries {\n    /// Name shown in the legend and tooltip. Colors follow position, so keep the order stable.\n    pub label: str\n    /// One value per category. NaN marks a missing point and leaves a gap.\n    pub values: Vec<f64>\n    /// Replace the theme's color for this series. None by default.\n    pub color: Option<hero.core.RgbaColor> = .None\n    /// Draw as a line over the bars or areas, on the same value axis. Off by default. Stacks leave it\n    /// out, and charts of shares ignore it.\n    pub line: bool = false\n    /// Break this series' line into dashes, for a forecast or an earlier period. Off by default.\n    pub dashed: bool = false\n}",
+          "methods": []
+        },
+        {
+          "name": "hero.core.ChartFormat",
+          "kind": "enum",
+          "file": "packages/core/chart.blood",
+          "sig": "pub enum ChartFormat",
+          "doc": "How chart axes, tooltips and summaries spell a value.",
+          "declaration": "pub enum ChartFormat {\n    /// Up to three significant digits with K, M, B and T suffixes.\n    Compact\n    /// Grouped thousands with up to two decimals.\n    Decimal\n    /// A fraction shown as a percentage: 0.42 reads 42%.\n    Percent\n    /// Compact US dollars.\n    Currency\n    /// Grouped thousands with exactly this many decimals, up to six: 1,204.50.\n    Fixed { places: u8 }\n}",
+          "methods": [
+            {
+              "name": "hero.core.ChartFormat.text",
+              "kind": "fn",
+              "file": "packages/core/chart.blood",
+              "sig": "pub fn ChartFormat.text(f: ChartFormat, value: f64) -> str",
+              "doc": "Spell a value in at most 23 bytes, which Blood keeps inline, so a warm label never allocates."
+            },
+            {
+              "name": "hero.core.ChartFormat.text_with",
+              "kind": "fn",
+              "file": "packages/core/chart.blood",
+              "sig": "pub fn ChartFormat.text_with(f: ChartFormat, value: f64, prefix: str, suffix: str) -> str",
+              "doc": "Spell a value between a prefix and a suffix, such as a currency sign or a unit."
+            }
+          ]
+        },
+        {
+          "name": "hero.core.RgbaColor",
+          "kind": "struct",
+          "file": "packages/core/color.blood",
+          "sig": "pub struct RgbaColor",
+          "doc": "A straight, linear sRGB pixel independent of GPU and OS capabilities.",
+          "declaration": "pub struct RgbaColor {\n    /// Linear red, default 0.\n    pub r: f32 = 0.0\n    /// Linear green, default 0.\n    pub g: f32 = 0.0\n    /// Linear blue, default 0.\n    pub b: f32 = 0.0\n    /// Opacity, default 1.\n    pub a: f32 = 1.0\n}",
+          "methods": [
+            {
+              "name": "hero.core.RgbaColor.from_rgba",
+              "kind": "fn",
+              "file": "packages/core/color.blood",
+              "sig": "pub fn RgbaColor.from_rgba(c: color.Rgba) -> RgbaColor",
+              "doc": "Convert a pkg/color pixel without quantization."
+            },
+            {
+              "name": "hero.core.RgbaColor.oklab",
+              "kind": "fn",
+              "file": "packages/core/color.blood",
+              "sig": "pub fn RgbaColor.oklab(c: RgbaColor) -> Oklab",
+              "doc": "Convert linear RGB to OKLab using signed cube roots."
+            },
+            {
+              "name": "hero.core.RgbaColor.packed",
+              "kind": "fn",
+              "file": "packages/core/color.blood",
+              "sig": "pub fn RgbaColor.packed(c: RgbaColor) -> u32",
+              "doc": "Encode to sRGB 0xRRGGBBAA, clamping only at the output boundary."
+            },
+            {
+              "name": "hero.core.RgbaColor.to_rgba",
+              "kind": "fn",
+              "file": "packages/core/color.blood",
+              "sig": "pub fn RgbaColor.to_rgba(c: RgbaColor) -> color.Rgba",
+              "doc": "Return the corresponding pkg/color pixel."
+            }
+          ]
+        }
+      ],
+      "examples": [
+        {
+          "id": "readout",
+          "title": "Center readout",
+          "description": "The center shows the total, then the inspected slice.",
+          "scene": "example:donutchart:readout",
+          "code": "hero.donut_chart(mut v, \"storage\", \"Storage by type\", s.storage, s.reading, t, hero.Pie { size: 240.0, width: 400.0 }) { event => .Chart(event) }"
+        },
+        {
+          "id": "thin",
+          "title": "Thin ring",
+          "description": "Set the ring thickness as a share of the radius.",
+          "scene": "example:donutchart:thin",
+          "code": "hero.donut_chart(mut v, \"storage\", \"Storage by type\", s.storage, s.reading, t, hero.Pie { thickness: 0.18 }) { event => .Chart(event) }"
+        }
+      ]
+    },
+    {
+      "name": "RadarChart",
+      "slug": "radarchart",
+      "group": "charts",
+      "extra": false,
+      "layer": "inline",
+      "function": "radar_chart",
+      "source": "packages/components/charts/radar.blood",
+      "states": [
+        "disabled"
+      ],
+      "related": [
+        "barchart",
+        "linechart",
+        "radialchart",
+        "tooltip"
+      ],
+      "signature": "pub fn radar_chart<Msg>(mut v: ui.View<Msg>, key: str, title: str, data: ChartData, state: ChartState, t: hero.theme.Theme, spec: Radar, send: (ChartEvent) -> Msg)",
+      "summary": "Compare a few subjects across three or more measures that share one scale, such as scores out of ten.",
+      "usage": "namespace sample_radar_chart\n\n@derive(Copy)\npriv enum Msg { Chart { event: hero.ChartEvent } }\npriv struct Model {\n    theme: hero.theme.Theme\n    data: hero.ChartData\n    chart: hero.ChartState = hero.ChartState.new()\n}\n\npriv fn draw(s: Model, mut v: ui.View<Msg>) {\n    let t = s.theme\n    hero.page(mut v, \"page\", t) { mut v =>\n        v.col(\"sample\", ui.Box { w: .Fixed(360.0), gap: 12.0, align: .Center }) { mut v =>\n            hero.radar_chart(mut v, \"visits\", \"Visits\", s.data, s.chart, t, hero.Radar {}) { event => .Chart(event) }\n        }\n    }\n}\n\npriv fn on(mut s: Model, move msg: Msg, mut _cmds: ui.Cmds<Msg>) {\n    match msg { .Chart(event) => s.chart.apply(event) }\n}\n\n/// Open this example.\npub fn main() -> u8 {\n    provide { ui.WindowHost } {\n        let model = Model { theme: hero.theme.Theme.skin(.Dark, .BloodRed), data: hero.ChartData.new(\n            [\"Mon\", \"Tue\", \"Wed\", \"Thu\", \"Fri\"]\n            [\n                hero.ChartSeries { label: \"Direct\", values: [42.0, 51.0, 47.0, 63.0, 70.0] }\n                hero.ChartSeries { label: \"Search\", values: [28.0, 33.0, 41.0, 38.0, 52.0] }\n            ]\n            .Decimal\n        ) }\n        ui.app.run(\"BloodHeroUI\", 560.0, 480.0, move model, draw, on)\n    }\n}",
+      "types": [
+        {
+          "name": "hero.ChartData",
+          "kind": "struct",
+          "file": "packages/components/charts/data.blood",
+          "sig": "pub struct ChartData",
+          "doc": "Categories and series.",
+          "declaration": "pub struct ChartData {\n}",
+          "methods": [
+            {
+              "name": "hero.ChartData.category",
+              "kind": "fn",
+              "file": "packages/components/charts/data.blood",
+              "sig": "pub fn ChartData.category(d: ChartData, index: u64) -> view str",
+              "doc": "Category label, or empty when out of range."
+            },
+            {
+              "name": "hero.ChartData.len",
+              "kind": "fn",
+              "file": "packages/components/charts/data.blood",
+              "sig": "pub fn ChartData.len(d: ChartData) -> u64",
+              "doc": "Number of categories."
+            },
+            {
+              "name": "hero.ChartData.name",
+              "kind": "fn",
+              "file": "packages/components/charts/data.blood",
+              "sig": "pub fn ChartData.name(d: ChartData, series: u64) -> view str",
+              "doc": "Series label, or empty when out of range."
+            },
+            {
+              "name": "hero.ChartData.new",
+              "kind": "fn",
+              "file": "packages/components/charts/data.blood",
+              "sig": "pub fn ChartData.new(move categories: Vec<str>, move series: Vec<ChartSeries>, format: hero.core.ChartFormat) -> ChartData requires series.len() <= CHART_LIMIT",
+              "doc": "Prepare a chart."
+            },
+            {
+              "name": "hero.ChartData.note",
+              "kind": "fn",
+              "file": "packages/components/charts/data.blood",
+              "sig": "pub fn ChartData.note(d: ChartData, index: u64) -> view str",
+              "doc": "Note for one category, or empty when it has none."
+            },
+            {
+              "name": "hero.ChartData.series",
+              "kind": "fn",
+              "file": "packages/components/charts/data.blood",
+              "sig": "pub fn ChartData.series(d: ChartData) -> u64",
+              "doc": "Number of series."
+            },
+            {
+              "name": "hero.ChartData.set_colors",
+              "kind": "fn",
+              "file": "packages/components/charts/data.blood",
+              "sig": "pub fn ChartData.set_colors(mut d: ChartData, move colors: Vec<Option<hero.core.RgbaColor>>)",
+              "doc": "Replace the colors of slices or rings."
+            },
+            {
+              "name": "hero.ChartData.set_notes",
+              "kind": "fn",
+              "file": "packages/components/charts/data.blood",
+              "sig": "pub fn ChartData.set_notes(mut d: ChartData, move notes: Vec<str>)",
+              "doc": "Replace the notes."
+            },
+            {
+              "name": "hero.ChartData.set_range",
+              "kind": "fn",
+              "file": "packages/components/charts/data.blood",
+              "sig": "pub fn ChartData.set_range(mut d: ChartData, min: Option<f64>, max: Option<f64>)",
+              "doc": "Change the fixed ends."
+            },
+            {
+              "name": "hero.ChartData.set_targets",
+              "kind": "fn",
+              "file": "packages/components/charts/data.blood",
+              "sig": "pub fn ChartData.set_targets(mut d: ChartData, move targets: Vec<ChartTarget>)",
+              "doc": "Replace the reference lines."
+            },
+            {
+              "name": "hero.ChartData.summary",
+              "kind": "fn",
+              "file": "packages/components/charts/data.blood",
+              "sig": "pub fn ChartData.summary(d: ChartData) -> view str",
+              "doc": "Plain-language description of every series: its range, where the extremes fall and the latest value."
+            },
+            {
+              "name": "hero.ChartData.text",
+              "kind": "fn",
+              "file": "packages/components/charts/data.blood",
+              "sig": "pub fn ChartData.text(d: ChartData, value: f64) -> str",
+              "doc": "Spell a value with this chart's format and unit."
+            },
+            {
+              "name": "hero.ChartData.update",
+              "kind": "fn",
+              "file": "packages/components/charts/data.blood",
+              "sig": "pub fn ChartData.update(mut d: ChartData, move categories: Vec<str>, move series: Vec<ChartSeries>) requires series.len() <= CHART_LIMIT",
+              "doc": "Replace the data."
+            },
+            {
+              "name": "hero.ChartData.value",
+              "kind": "fn",
+              "file": "packages/components/charts/data.blood",
+              "sig": "pub fn ChartData.value(d: ChartData, series: u64, index: u64) -> f64",
+              "doc": "Target value, or NaN when missing or out of range."
+            },
+            {
+              "name": "hero.ChartData.with_colors",
+              "kind": "fn",
+              "file": "packages/components/charts/data.blood",
+              "sig": "pub fn ChartData.with_colors(move d: ChartData, move colors: Vec<Option<hero.core.RgbaColor>>) -> ChartData",
+              "doc": "Give slices or rings colors of their own, in category order, such as a warning tone for a full disk."
+            },
+            {
+              "name": "hero.ChartData.with_notes",
+              "kind": "fn",
+              "file": "packages/components/charts/data.blood",
+              "sig": "pub fn ChartData.with_notes(move d: ChartData, move notes: Vec<str>) -> ChartData",
+              "doc": "Add one short line per category to the tooltip and the spoken readout, such as \"Price change\"."
+            },
+            {
+              "name": "hero.ChartData.with_range",
+              "kind": "fn",
+              "file": "packages/components/charts/data.blood",
+              "sig": "pub fn ChartData.with_range(move d: ChartData, min: Option<f64>, max: Option<f64>) -> ChartData",
+              "doc": "Fix one or both ends of the value axis: `with_range(.Some(0.0), .Some(100.0))`."
+            },
+            {
+              "name": "hero.ChartData.with_targets",
+              "kind": "fn",
+              "file": "packages/components/charts/data.blood",
+              "sig": "pub fn ChartData.with_targets(move d: ChartData, move targets: Vec<ChartTarget>) -> ChartData",
+              "doc": "Draw reference lines on a line, area or bar chart."
+            },
+            {
+              "name": "hero.ChartData.with_titles",
+              "kind": "fn",
+              "file": "packages/components/charts/data.blood",
+              "sig": "pub fn ChartData.with_titles(move d: ChartData, value: str, category: str) -> ChartData",
+              "doc": "Name the axes of a line, area or bar chart."
+            },
+            {
+              "name": "hero.ChartData.with_unit",
+              "kind": "fn",
+              "file": "packages/components/charts/data.blood",
+              "sig": "pub fn ChartData.with_unit(move d: ChartData, prefix: str, suffix: str) -> ChartData",
+              "doc": "Put a unit around every number: `with_unit(\"€\", \"\")` or `with_unit(\"\", \" ms\")`."
+            }
+          ]
+        },
+        {
+          "name": "hero.ChartState",
+          "kind": "struct",
+          "file": "packages/components/charts/data.blood",
+          "sig": "pub struct ChartState",
+          "doc": "What the reader is looking at, how far they zoomed and which entries they switched off.",
+          "declaration": "pub struct ChartState {\n    /// Inspected category or slice. None hides the crosshair and tooltip.\n    pub active: Option<u64> = .None\n    // Categories on show, from the first up to but not including `to`. An empty window shows all of them.\n    // Where a drag began: a category in the plot, or the distance into the window on the range bar.\n    // Keys and buttons glide to the new window. A window under the finger must not lag behind it.\n}",
+          "methods": [
+            {
+              "name": "hero.ChartState.apply",
+              "kind": "fn",
+              "file": "packages/components/charts/data.blood",
+              "sig": "pub fn ChartState.apply(mut s: ChartState, event: ChartEvent)",
+              "doc": "Apply one intent."
+            },
+            {
+              "name": "hero.ChartState.is_visible",
+              "kind": "fn",
+              "file": "packages/components/charts/data.blood",
+              "sig": "pub fn ChartState.is_visible(s: ChartState, index: u64) -> bool",
+              "doc": "Whether a series or slice is switched on."
+            },
+            {
+              "name": "hero.ChartState.is_zoomed",
+              "kind": "fn",
+              "file": "packages/components/charts/data.blood",
+              "sig": "pub fn ChartState.is_zoomed(s: ChartState, count: u64) -> bool",
+              "doc": "Whether some categories are out of view."
+            },
+            {
+              "name": "hero.ChartState.new",
+              "kind": "fn",
+              "file": "packages/components/charts/data.blood",
+              "sig": "pub fn ChartState.new() -> ChartState",
+              "doc": "Nothing inspected, everything on show and every series switched on."
+            },
+            {
+              "name": "hero.ChartState.window",
+              "kind": "fn",
+              "file": "packages/components/charts/data.blood",
+              "sig": "pub fn ChartState.window(s: ChartState, count: u64) -> (u64, u64)",
+              "doc": "The first category on show and the one after the last, for labels and buttons of your own."
+            }
+          ]
+        },
+        {
+          "name": "hero.Radar",
+          "kind": "struct",
+          "file": "packages/components/charts/radar.blood",
+          "sig": "pub struct Radar",
+          "doc": "Radar chart options.",
+          "declaration": "pub struct Radar {\n    /// Height in points without the legend, default 280. Narrower containers shrink it.\n    pub size: f32 = 280.0\n    /// Overall width in points, default 360, with room for the names on both sides.\n    pub width: f32 = 360.0\n    /// About how many rings the grid has, from 1 to 10, default 4.\n    pub levels: u8 = 4\n    /// Draw the grid as circles instead of straight edges, off by default.\n    pub round: bool = false\n    /// Rings and spokes, on by default.\n    pub grid: bool = true\n    /// Category names around the edge, on by default.\n    pub axes: bool = true\n    /// Numbers on the rings, off by default.\n    pub scale: bool = false\n    /// Wash the area inside each shape, on by default.\n    pub fill: bool = true\n    /// Mark every value, on by default.\n    pub points: bool = true\n    /// Legend switches, on by default. A single series never needs one.\n    pub legend: bool = true\n    /// Readout beside the inspected category, on by default.\n    pub tooltip: bool = true\n    /// Grow in once and glide between data updates, on by default. Reduced motion skips both.\n    pub animate: bool = true\n    /// Color behind the chart, used for rings around points. Defaults to the theme's surface.\n    pub ground: Option<hero.core.RgbaColor> = .None\n    /// Dim the chart and ignore input, off by default.\n    pub disabled: bool = false\n}",
+          "methods": []
+        },
+        {
+          "name": "hero.ChartEvent",
+          "kind": "enum",
+          "file": "packages/components/charts/data.blood",
+          "sig": "pub enum ChartEvent",
+          "doc": "Pointer, touch, keyboard and legend intents.",
+          "declaration": "pub enum ChartEvent {\n    /// Move the crosshair to a category, or highlight a slice.\n    Inspect { index: u64 }\n    /// The pointer or keyboard focus left the plot.\n    Leave\n    /// Show or hide one series or slice.\n    Toggle { index: u64 }\n    /// Show the categories from one position up to another, counted from zero. `from: 9.0, to: 12.0`\n    /// is the last quarter of a year. An empty range shows everything. Send it from your own buttons too.\n    Zoom { from: f32, to: f32, glide: bool }\n    /// A drag selects a range between two categories.\n    Select { from: u64, to: u64 }\n    /// The range bar was pressed or dragged at a category position.\n    Pan { at: f32 }\n    /// The drag ended. A selection of two or more categories becomes the zoom.\n    Drop\n}",
+          "methods": []
+        },
+        {
+          "name": "hero.ChartSeries",
+          "kind": "struct",
+          "file": "packages/components/charts/data.blood",
+          "sig": "pub struct ChartSeries",
+          "doc": "One named line, area, bar group or slice ring.",
+          "declaration": "pub struct ChartSeries {\n    /// Name shown in the legend and tooltip. Colors follow position, so keep the order stable.\n    pub label: str\n    /// One value per category. NaN marks a missing point and leaves a gap.\n    pub values: Vec<f64>\n    /// Replace the theme's color for this series. None by default.\n    pub color: Option<hero.core.RgbaColor> = .None\n    /// Draw as a line over the bars or areas, on the same value axis. Off by default. Stacks leave it\n    /// out, and charts of shares ignore it.\n    pub line: bool = false\n    /// Break this series' line into dashes, for a forecast or an earlier period. Off by default.\n    pub dashed: bool = false\n}",
+          "methods": []
+        },
+        {
+          "name": "hero.core.ChartFormat",
+          "kind": "enum",
+          "file": "packages/core/chart.blood",
+          "sig": "pub enum ChartFormat",
+          "doc": "How chart axes, tooltips and summaries spell a value.",
+          "declaration": "pub enum ChartFormat {\n    /// Up to three significant digits with K, M, B and T suffixes.\n    Compact\n    /// Grouped thousands with up to two decimals.\n    Decimal\n    /// A fraction shown as a percentage: 0.42 reads 42%.\n    Percent\n    /// Compact US dollars.\n    Currency\n    /// Grouped thousands with exactly this many decimals, up to six: 1,204.50.\n    Fixed { places: u8 }\n}",
+          "methods": [
+            {
+              "name": "hero.core.ChartFormat.text",
+              "kind": "fn",
+              "file": "packages/core/chart.blood",
+              "sig": "pub fn ChartFormat.text(f: ChartFormat, value: f64) -> str",
+              "doc": "Spell a value in at most 23 bytes, which Blood keeps inline, so a warm label never allocates."
+            },
+            {
+              "name": "hero.core.ChartFormat.text_with",
+              "kind": "fn",
+              "file": "packages/core/chart.blood",
+              "sig": "pub fn ChartFormat.text_with(f: ChartFormat, value: f64, prefix: str, suffix: str) -> str",
+              "doc": "Spell a value between a prefix and a suffix, such as a currency sign or a unit."
+            }
+          ]
+        },
+        {
+          "name": "hero.core.RgbaColor",
+          "kind": "struct",
+          "file": "packages/core/color.blood",
+          "sig": "pub struct RgbaColor",
+          "doc": "A straight, linear sRGB pixel independent of GPU and OS capabilities.",
+          "declaration": "pub struct RgbaColor {\n    /// Linear red, default 0.\n    pub r: f32 = 0.0\n    /// Linear green, default 0.\n    pub g: f32 = 0.0\n    /// Linear blue, default 0.\n    pub b: f32 = 0.0\n    /// Opacity, default 1.\n    pub a: f32 = 1.0\n}",
+          "methods": [
+            {
+              "name": "hero.core.RgbaColor.from_rgba",
+              "kind": "fn",
+              "file": "packages/core/color.blood",
+              "sig": "pub fn RgbaColor.from_rgba(c: color.Rgba) -> RgbaColor",
+              "doc": "Convert a pkg/color pixel without quantization."
+            },
+            {
+              "name": "hero.core.RgbaColor.oklab",
+              "kind": "fn",
+              "file": "packages/core/color.blood",
+              "sig": "pub fn RgbaColor.oklab(c: RgbaColor) -> Oklab",
+              "doc": "Convert linear RGB to OKLab using signed cube roots."
+            },
+            {
+              "name": "hero.core.RgbaColor.packed",
+              "kind": "fn",
+              "file": "packages/core/color.blood",
+              "sig": "pub fn RgbaColor.packed(c: RgbaColor) -> u32",
+              "doc": "Encode to sRGB 0xRRGGBBAA, clamping only at the output boundary."
+            },
+            {
+              "name": "hero.core.RgbaColor.to_rgba",
+              "kind": "fn",
+              "file": "packages/core/color.blood",
+              "sig": "pub fn RgbaColor.to_rgba(c: RgbaColor) -> color.Rgba",
+              "doc": "Return the corresponding pkg/color pixel."
+            }
+          ]
+        }
+      ],
+      "examples": [
+        {
+          "id": "compare",
+          "title": "Compare two shapes",
+          "description": "Six measures on one scale, with a tooltip for the nearest one.",
+          "scene": "example:radarchart:compare",
+          "code": "s.scores = hero.ChartData.new(measures, series, .Fixed { places: 1 }).with_range(.Some(0.0), .Some(10.0))\nhero.radar_chart(mut v, \"scores\", \"Review scores by phone\", s.scores, s.reading, t, hero.Radar {}) { event => .Chart(event) }"
+        },
+        {
+          "id": "scale",
+          "title": "Round grid and scale",
+          "description": "Circles instead of straight edges, with numbers on the rings.",
+          "scene": "example:radarchart:scale",
+          "code": "hero.radar_chart(mut v, \"scores\", \"Review scores by phone\", s.scores, s.reading, t, hero.Radar { round: true, scale: true, levels: 5 }) { event => .Chart(event) }"
+        },
+        {
+          "id": "lines",
+          "title": "Outlines only",
+          "description": "Leave the shapes empty when several of them overlap.",
+          "scene": "example:radarchart:lines",
+          "code": "hero.radar_chart(mut v, \"scores\", \"Review scores by phone\", s.scores, s.reading, t, hero.Radar { fill: false }) { event => .Chart(event) }"
+        }
+      ]
+    },
+    {
+      "name": "RadialChart",
+      "slug": "radialchart",
+      "group": "charts",
+      "extra": false,
+      "layer": "inline",
+      "function": "radial_chart",
+      "source": "packages/components/charts/radial.blood",
+      "states": [
+        "disabled"
+      ],
+      "related": [
+        "progresscircle",
+        "meter",
+        "donutchart",
+        "radarchart"
+      ],
+      "signature": "pub fn radial_chart<Msg>(mut v: ui.View<Msg>, key: str, title: str, data: ChartData, state: ChartState, t: hero.theme.Theme, spec: Radial, send: (ChartEvent) -> Msg)",
+      "summary": "One arc per category, each measured against the same full ring.",
+      "usage": "namespace sample_radial_chart\n\n@derive(Copy)\npriv enum Msg { Chart { event: hero.ChartEvent } }\npriv struct Model {\n    theme: hero.theme.Theme\n    data: hero.ChartData\n    chart: hero.ChartState = hero.ChartState.new()\n}\n\npriv fn draw(s: Model, mut v: ui.View<Msg>) {\n    let t = s.theme\n    hero.page(mut v, \"page\", t) { mut v =>\n        v.col(\"sample\", ui.Box { w: .Fixed(360.0), gap: 12.0, align: .Center }) { mut v =>\n            hero.radial_chart(mut v, \"visits\", \"Visits\", s.data, s.chart, t, hero.Radial {}) { event => .Chart(event) }\n        }\n    }\n}\n\npriv fn on(mut s: Model, move msg: Msg, mut _cmds: ui.Cmds<Msg>) {\n    match msg { .Chart(event) => s.chart.apply(event) }\n}\n\n/// Open this example.\npub fn main() -> u8 {\n    provide { ui.WindowHost } {\n        let model = Model { theme: hero.theme.Theme.skin(.Dark, .BloodRed), data: hero.ChartData.new(\n            [\"Desktop\", \"Mobile\", \"Tablet\"]\n            [\n                hero.ChartSeries { label: \"Sessions\", values: [58.0, 34.0, 8.0] }\n            ]\n            .Decimal\n        ) }\n        ui.app.run(\"BloodHeroUI\", 560.0, 480.0, move model, draw, on)\n    }\n}",
+      "types": [
+        {
+          "name": "hero.ChartData",
+          "kind": "struct",
+          "file": "packages/components/charts/data.blood",
+          "sig": "pub struct ChartData",
+          "doc": "Categories and series.",
+          "declaration": "pub struct ChartData {\n}",
+          "methods": [
+            {
+              "name": "hero.ChartData.category",
+              "kind": "fn",
+              "file": "packages/components/charts/data.blood",
+              "sig": "pub fn ChartData.category(d: ChartData, index: u64) -> view str",
+              "doc": "Category label, or empty when out of range."
+            },
+            {
+              "name": "hero.ChartData.len",
+              "kind": "fn",
+              "file": "packages/components/charts/data.blood",
+              "sig": "pub fn ChartData.len(d: ChartData) -> u64",
+              "doc": "Number of categories."
+            },
+            {
+              "name": "hero.ChartData.name",
+              "kind": "fn",
+              "file": "packages/components/charts/data.blood",
+              "sig": "pub fn ChartData.name(d: ChartData, series: u64) -> view str",
+              "doc": "Series label, or empty when out of range."
+            },
+            {
+              "name": "hero.ChartData.new",
+              "kind": "fn",
+              "file": "packages/components/charts/data.blood",
+              "sig": "pub fn ChartData.new(move categories: Vec<str>, move series: Vec<ChartSeries>, format: hero.core.ChartFormat) -> ChartData requires series.len() <= CHART_LIMIT",
+              "doc": "Prepare a chart."
+            },
+            {
+              "name": "hero.ChartData.note",
+              "kind": "fn",
+              "file": "packages/components/charts/data.blood",
+              "sig": "pub fn ChartData.note(d: ChartData, index: u64) -> view str",
+              "doc": "Note for one category, or empty when it has none."
+            },
+            {
+              "name": "hero.ChartData.series",
+              "kind": "fn",
+              "file": "packages/components/charts/data.blood",
+              "sig": "pub fn ChartData.series(d: ChartData) -> u64",
+              "doc": "Number of series."
+            },
+            {
+              "name": "hero.ChartData.set_colors",
+              "kind": "fn",
+              "file": "packages/components/charts/data.blood",
+              "sig": "pub fn ChartData.set_colors(mut d: ChartData, move colors: Vec<Option<hero.core.RgbaColor>>)",
+              "doc": "Replace the colors of slices or rings."
+            },
+            {
+              "name": "hero.ChartData.set_notes",
+              "kind": "fn",
+              "file": "packages/components/charts/data.blood",
+              "sig": "pub fn ChartData.set_notes(mut d: ChartData, move notes: Vec<str>)",
+              "doc": "Replace the notes."
+            },
+            {
+              "name": "hero.ChartData.set_range",
+              "kind": "fn",
+              "file": "packages/components/charts/data.blood",
+              "sig": "pub fn ChartData.set_range(mut d: ChartData, min: Option<f64>, max: Option<f64>)",
+              "doc": "Change the fixed ends."
+            },
+            {
+              "name": "hero.ChartData.set_targets",
+              "kind": "fn",
+              "file": "packages/components/charts/data.blood",
+              "sig": "pub fn ChartData.set_targets(mut d: ChartData, move targets: Vec<ChartTarget>)",
+              "doc": "Replace the reference lines."
+            },
+            {
+              "name": "hero.ChartData.summary",
+              "kind": "fn",
+              "file": "packages/components/charts/data.blood",
+              "sig": "pub fn ChartData.summary(d: ChartData) -> view str",
+              "doc": "Plain-language description of every series: its range, where the extremes fall and the latest value."
+            },
+            {
+              "name": "hero.ChartData.text",
+              "kind": "fn",
+              "file": "packages/components/charts/data.blood",
+              "sig": "pub fn ChartData.text(d: ChartData, value: f64) -> str",
+              "doc": "Spell a value with this chart's format and unit."
+            },
+            {
+              "name": "hero.ChartData.update",
+              "kind": "fn",
+              "file": "packages/components/charts/data.blood",
+              "sig": "pub fn ChartData.update(mut d: ChartData, move categories: Vec<str>, move series: Vec<ChartSeries>) requires series.len() <= CHART_LIMIT",
+              "doc": "Replace the data."
+            },
+            {
+              "name": "hero.ChartData.value",
+              "kind": "fn",
+              "file": "packages/components/charts/data.blood",
+              "sig": "pub fn ChartData.value(d: ChartData, series: u64, index: u64) -> f64",
+              "doc": "Target value, or NaN when missing or out of range."
+            },
+            {
+              "name": "hero.ChartData.with_colors",
+              "kind": "fn",
+              "file": "packages/components/charts/data.blood",
+              "sig": "pub fn ChartData.with_colors(move d: ChartData, move colors: Vec<Option<hero.core.RgbaColor>>) -> ChartData",
+              "doc": "Give slices or rings colors of their own, in category order, such as a warning tone for a full disk."
+            },
+            {
+              "name": "hero.ChartData.with_notes",
+              "kind": "fn",
+              "file": "packages/components/charts/data.blood",
+              "sig": "pub fn ChartData.with_notes(move d: ChartData, move notes: Vec<str>) -> ChartData",
+              "doc": "Add one short line per category to the tooltip and the spoken readout, such as \"Price change\"."
+            },
+            {
+              "name": "hero.ChartData.with_range",
+              "kind": "fn",
+              "file": "packages/components/charts/data.blood",
+              "sig": "pub fn ChartData.with_range(move d: ChartData, min: Option<f64>, max: Option<f64>) -> ChartData",
+              "doc": "Fix one or both ends of the value axis: `with_range(.Some(0.0), .Some(100.0))`."
+            },
+            {
+              "name": "hero.ChartData.with_targets",
+              "kind": "fn",
+              "file": "packages/components/charts/data.blood",
+              "sig": "pub fn ChartData.with_targets(move d: ChartData, move targets: Vec<ChartTarget>) -> ChartData",
+              "doc": "Draw reference lines on a line, area or bar chart."
+            },
+            {
+              "name": "hero.ChartData.with_titles",
+              "kind": "fn",
+              "file": "packages/components/charts/data.blood",
+              "sig": "pub fn ChartData.with_titles(move d: ChartData, value: str, category: str) -> ChartData",
+              "doc": "Name the axes of a line, area or bar chart."
+            },
+            {
+              "name": "hero.ChartData.with_unit",
+              "kind": "fn",
+              "file": "packages/components/charts/data.blood",
+              "sig": "pub fn ChartData.with_unit(move d: ChartData, prefix: str, suffix: str) -> ChartData",
+              "doc": "Put a unit around every number: `with_unit(\"€\", \"\")` or `with_unit(\"\", \" ms\")`."
+            }
+          ]
+        },
+        {
+          "name": "hero.ChartState",
+          "kind": "struct",
+          "file": "packages/components/charts/data.blood",
+          "sig": "pub struct ChartState",
+          "doc": "What the reader is looking at, how far they zoomed and which entries they switched off.",
+          "declaration": "pub struct ChartState {\n    /// Inspected category or slice. None hides the crosshair and tooltip.\n    pub active: Option<u64> = .None\n    // Categories on show, from the first up to but not including `to`. An empty window shows all of them.\n    // Where a drag began: a category in the plot, or the distance into the window on the range bar.\n    // Keys and buttons glide to the new window. A window under the finger must not lag behind it.\n}",
+          "methods": [
+            {
+              "name": "hero.ChartState.apply",
+              "kind": "fn",
+              "file": "packages/components/charts/data.blood",
+              "sig": "pub fn ChartState.apply(mut s: ChartState, event: ChartEvent)",
+              "doc": "Apply one intent."
+            },
+            {
+              "name": "hero.ChartState.is_visible",
+              "kind": "fn",
+              "file": "packages/components/charts/data.blood",
+              "sig": "pub fn ChartState.is_visible(s: ChartState, index: u64) -> bool",
+              "doc": "Whether a series or slice is switched on."
+            },
+            {
+              "name": "hero.ChartState.is_zoomed",
+              "kind": "fn",
+              "file": "packages/components/charts/data.blood",
+              "sig": "pub fn ChartState.is_zoomed(s: ChartState, count: u64) -> bool",
+              "doc": "Whether some categories are out of view."
+            },
+            {
+              "name": "hero.ChartState.new",
+              "kind": "fn",
+              "file": "packages/components/charts/data.blood",
+              "sig": "pub fn ChartState.new() -> ChartState",
+              "doc": "Nothing inspected, everything on show and every series switched on."
+            },
+            {
+              "name": "hero.ChartState.window",
+              "kind": "fn",
+              "file": "packages/components/charts/data.blood",
+              "sig": "pub fn ChartState.window(s: ChartState, count: u64) -> (u64, u64)",
+              "doc": "The first category on show and the one after the last, for labels and buttons of your own."
+            }
+          ]
+        },
+        {
+          "name": "hero.Radial",
+          "kind": "struct",
+          "file": "packages/components/charts/radial.blood",
+          "sig": "pub struct Radial",
+          "doc": "Radial chart options.",
+          "declaration": "pub struct Radial {\n    /// Diameter in points, default 220. Narrower containers shrink it.\n    pub size: f32 = 220.0\n    /// Degrees the rings cover, from 90 to 360, default 360. Less leaves an opening at the bottom, so\n    /// 270 reads as a gauge and 180 as a half circle.\n    pub sweep: f32 = 360.0\n    /// Widest a ring gets in points, default 16. Many rings share the room and get thinner.\n    pub thickness: f32 = 16.0\n    /// Space between rings in points, default 4.\n    pub gap: f32 = 4.0\n    /// Width available to the legend, default 260.\n    pub width: f32 = 260.0\n    /// Legend switches, on by default. A single ring never needs one.\n    pub legend: bool = true\n    /// Sweep in once and glide between data updates, on by default. Reduced motion skips both.\n    pub animate: bool = true\n    /// Color behind the chart. Defaults to the theme's surface.\n    pub ground: Option<hero.core.RgbaColor> = .None\n    /// Dim the chart and ignore input, off by default.\n    pub disabled: bool = false\n}",
+          "methods": []
+        },
+        {
+          "name": "hero.ChartEvent",
+          "kind": "enum",
+          "file": "packages/components/charts/data.blood",
+          "sig": "pub enum ChartEvent",
+          "doc": "Pointer, touch, keyboard and legend intents.",
+          "declaration": "pub enum ChartEvent {\n    /// Move the crosshair to a category, or highlight a slice.\n    Inspect { index: u64 }\n    /// The pointer or keyboard focus left the plot.\n    Leave\n    /// Show or hide one series or slice.\n    Toggle { index: u64 }\n    /// Show the categories from one position up to another, counted from zero. `from: 9.0, to: 12.0`\n    /// is the last quarter of a year. An empty range shows everything. Send it from your own buttons too.\n    Zoom { from: f32, to: f32, glide: bool }\n    /// A drag selects a range between two categories.\n    Select { from: u64, to: u64 }\n    /// The range bar was pressed or dragged at a category position.\n    Pan { at: f32 }\n    /// The drag ended. A selection of two or more categories becomes the zoom.\n    Drop\n}",
+          "methods": []
+        },
+        {
+          "name": "hero.ChartSeries",
+          "kind": "struct",
+          "file": "packages/components/charts/data.blood",
+          "sig": "pub struct ChartSeries",
+          "doc": "One named line, area, bar group or slice ring.",
+          "declaration": "pub struct ChartSeries {\n    /// Name shown in the legend and tooltip. Colors follow position, so keep the order stable.\n    pub label: str\n    /// One value per category. NaN marks a missing point and leaves a gap.\n    pub values: Vec<f64>\n    /// Replace the theme's color for this series. None by default.\n    pub color: Option<hero.core.RgbaColor> = .None\n    /// Draw as a line over the bars or areas, on the same value axis. Off by default. Stacks leave it\n    /// out, and charts of shares ignore it.\n    pub line: bool = false\n    /// Break this series' line into dashes, for a forecast or an earlier period. Off by default.\n    pub dashed: bool = false\n}",
+          "methods": []
+        },
+        {
+          "name": "hero.core.ChartFormat",
+          "kind": "enum",
+          "file": "packages/core/chart.blood",
+          "sig": "pub enum ChartFormat",
+          "doc": "How chart axes, tooltips and summaries spell a value.",
+          "declaration": "pub enum ChartFormat {\n    /// Up to three significant digits with K, M, B and T suffixes.\n    Compact\n    /// Grouped thousands with up to two decimals.\n    Decimal\n    /// A fraction shown as a percentage: 0.42 reads 42%.\n    Percent\n    /// Compact US dollars.\n    Currency\n    /// Grouped thousands with exactly this many decimals, up to six: 1,204.50.\n    Fixed { places: u8 }\n}",
+          "methods": [
+            {
+              "name": "hero.core.ChartFormat.text",
+              "kind": "fn",
+              "file": "packages/core/chart.blood",
+              "sig": "pub fn ChartFormat.text(f: ChartFormat, value: f64) -> str",
+              "doc": "Spell a value in at most 23 bytes, which Blood keeps inline, so a warm label never allocates."
+            },
+            {
+              "name": "hero.core.ChartFormat.text_with",
+              "kind": "fn",
+              "file": "packages/core/chart.blood",
+              "sig": "pub fn ChartFormat.text_with(f: ChartFormat, value: f64, prefix: str, suffix: str) -> str",
+              "doc": "Spell a value between a prefix and a suffix, such as a currency sign or a unit."
+            }
+          ]
+        },
+        {
+          "name": "hero.core.RgbaColor",
+          "kind": "struct",
+          "file": "packages/core/color.blood",
+          "sig": "pub struct RgbaColor",
+          "doc": "A straight, linear sRGB pixel independent of GPU and OS capabilities.",
+          "declaration": "pub struct RgbaColor {\n    /// Linear red, default 0.\n    pub r: f32 = 0.0\n    /// Linear green, default 0.\n    pub g: f32 = 0.0\n    /// Linear blue, default 0.\n    pub b: f32 = 0.0\n    /// Opacity, default 1.\n    pub a: f32 = 1.0\n}",
+          "methods": [
+            {
+              "name": "hero.core.RgbaColor.from_rgba",
+              "kind": "fn",
+              "file": "packages/core/color.blood",
+              "sig": "pub fn RgbaColor.from_rgba(c: color.Rgba) -> RgbaColor",
+              "doc": "Convert a pkg/color pixel without quantization."
+            },
+            {
+              "name": "hero.core.RgbaColor.oklab",
+              "kind": "fn",
+              "file": "packages/core/color.blood",
+              "sig": "pub fn RgbaColor.oklab(c: RgbaColor) -> Oklab",
+              "doc": "Convert linear RGB to OKLab using signed cube roots."
+            },
+            {
+              "name": "hero.core.RgbaColor.packed",
+              "kind": "fn",
+              "file": "packages/core/color.blood",
+              "sig": "pub fn RgbaColor.packed(c: RgbaColor) -> u32",
+              "doc": "Encode to sRGB 0xRRGGBBAA, clamping only at the output boundary."
+            },
+            {
+              "name": "hero.core.RgbaColor.to_rgba",
+              "kind": "fn",
+              "file": "packages/core/color.blood",
+              "sig": "pub fn RgbaColor.to_rgba(c: RgbaColor) -> color.Rgba",
+              "doc": "Return the corresponding pkg/color pixel."
+            }
+          ]
+        }
+      ],
+      "examples": [
+        {
+          "id": "rings",
+          "title": "Rings",
+          "description": "Each ring measures one goal. Point at a ring to read it in the center.",
+          "scene": "example:radialchart:rings",
+          "code": "s.goals = hero.ChartData.new(goals, series, .Percent)\nhero.radial_chart(mut v, \"goals\", \"Daily goals\", s.goals, s.reading, t, hero.Radial {}) { event => .Chart(event) }"
+        },
+        {
+          "id": "gauge",
+          "title": "Gauge",
+          "description": "One ring with an opening at the bottom. The range sets what a full arc stands for.",
+          "scene": "example:radialchart:gauge",
+          "code": "s.storage = hero.ChartData.new(names, series, .Decimal).with_unit(\"\", \" GB\").with_range(.Some(0.0), .Some(512.0))\nhero.radial_chart(mut v, \"storage\", \"Storage used\", s.storage, s.reading, t, hero.Radial { sweep: 270.0 }) { event => .Chart(event) }"
+        },
+        {
+          "id": "half",
+          "title": "Half circle",
+          "description": "A thicker arc for a wide, short space.",
+          "scene": "example:radialchart:half",
+          "code": "hero.radial_chart(mut v, \"storage\", \"Storage used\", s.storage, s.reading, t, hero.Radial { sweep: 180.0, thickness: 24.0 }) { event => .Chart(event) }"
+        }
+      ]
+    },
+    {
+      "name": "Sparkline",
+      "slug": "sparkline",
+      "group": "charts",
+      "extra": false,
+      "layer": "inline",
+      "function": "sparkline",
+      "source": "packages/components/charts/sparkline.blood",
+      "states": [],
+      "related": [
+        "linechart",
+        "areachart",
+        "meter",
+        "progressbar"
+      ],
+      "signature": "pub fn sparkline<Msg>(mut v: ui.View<Msg>, key: str, label: str, data: ChartData, t: hero.theme.Theme, spec: Sparkline)",
+      "summary": "The first series as a read-only trend scaled to its own range.",
+      "usage": "namespace sample_sparkline\n\n@derive(Copy)\npriv enum Msg { Act }\npriv struct Model {\n    theme: hero.theme.Theme\n    data: hero.ChartData\n}\n\npriv fn draw(s: Model, mut v: ui.View<Msg>) {\n    let t = s.theme\n    hero.page(mut v, \"page\", t) { mut v =>\n        v.col(\"sample\", ui.Box { w: .Fixed(360.0), gap: 12.0, align: .Center }) { mut v =>\n            hero.sparkline(mut v, \"trend\", \"Requests per hour\", s.data, t, hero.Sparkline {})\n        }\n    }\n}\n\npriv fn on(mut _s: Model, move msg: Msg, mut _cmds: ui.Cmds<Msg>) {\n    let _ = msg\n}\n\n/// Open this example.\npub fn main() -> u8 {\n    provide { ui.WindowHost } {\n        let model = Model { theme: hero.theme.Theme.skin(.Dark, .BloodRed), data: hero.ChartData.new(\n            [\"9\", \"10\", \"11\", \"12\", \"13\", \"14\"]\n            [\n                hero.ChartSeries { label: \"Requests\", values: [18.0, 24.0, 21.0, 32.0, 30.0, 41.0] }\n            ]\n            .Decimal\n        ) }\n        ui.app.run(\"BloodHeroUI\", 560.0, 480.0, move model, draw, on)\n    }\n}",
+      "types": [
+        {
+          "name": "hero.ChartData",
+          "kind": "struct",
+          "file": "packages/components/charts/data.blood",
+          "sig": "pub struct ChartData",
+          "doc": "Categories and series.",
+          "declaration": "pub struct ChartData {\n}",
+          "methods": [
+            {
+              "name": "hero.ChartData.category",
+              "kind": "fn",
+              "file": "packages/components/charts/data.blood",
+              "sig": "pub fn ChartData.category(d: ChartData, index: u64) -> view str",
+              "doc": "Category label, or empty when out of range."
+            },
+            {
+              "name": "hero.ChartData.len",
+              "kind": "fn",
+              "file": "packages/components/charts/data.blood",
+              "sig": "pub fn ChartData.len(d: ChartData) -> u64",
+              "doc": "Number of categories."
+            },
+            {
+              "name": "hero.ChartData.name",
+              "kind": "fn",
+              "file": "packages/components/charts/data.blood",
+              "sig": "pub fn ChartData.name(d: ChartData, series: u64) -> view str",
+              "doc": "Series label, or empty when out of range."
+            },
+            {
+              "name": "hero.ChartData.new",
+              "kind": "fn",
+              "file": "packages/components/charts/data.blood",
+              "sig": "pub fn ChartData.new(move categories: Vec<str>, move series: Vec<ChartSeries>, format: hero.core.ChartFormat) -> ChartData requires series.len() <= CHART_LIMIT",
+              "doc": "Prepare a chart."
+            },
+            {
+              "name": "hero.ChartData.note",
+              "kind": "fn",
+              "file": "packages/components/charts/data.blood",
+              "sig": "pub fn ChartData.note(d: ChartData, index: u64) -> view str",
+              "doc": "Note for one category, or empty when it has none."
+            },
+            {
+              "name": "hero.ChartData.series",
+              "kind": "fn",
+              "file": "packages/components/charts/data.blood",
+              "sig": "pub fn ChartData.series(d: ChartData) -> u64",
+              "doc": "Number of series."
+            },
+            {
+              "name": "hero.ChartData.set_colors",
+              "kind": "fn",
+              "file": "packages/components/charts/data.blood",
+              "sig": "pub fn ChartData.set_colors(mut d: ChartData, move colors: Vec<Option<hero.core.RgbaColor>>)",
+              "doc": "Replace the colors of slices or rings."
+            },
+            {
+              "name": "hero.ChartData.set_notes",
+              "kind": "fn",
+              "file": "packages/components/charts/data.blood",
+              "sig": "pub fn ChartData.set_notes(mut d: ChartData, move notes: Vec<str>)",
+              "doc": "Replace the notes."
+            },
+            {
+              "name": "hero.ChartData.set_range",
+              "kind": "fn",
+              "file": "packages/components/charts/data.blood",
+              "sig": "pub fn ChartData.set_range(mut d: ChartData, min: Option<f64>, max: Option<f64>)",
+              "doc": "Change the fixed ends."
+            },
+            {
+              "name": "hero.ChartData.set_targets",
+              "kind": "fn",
+              "file": "packages/components/charts/data.blood",
+              "sig": "pub fn ChartData.set_targets(mut d: ChartData, move targets: Vec<ChartTarget>)",
+              "doc": "Replace the reference lines."
+            },
+            {
+              "name": "hero.ChartData.summary",
+              "kind": "fn",
+              "file": "packages/components/charts/data.blood",
+              "sig": "pub fn ChartData.summary(d: ChartData) -> view str",
+              "doc": "Plain-language description of every series: its range, where the extremes fall and the latest value."
+            },
+            {
+              "name": "hero.ChartData.text",
+              "kind": "fn",
+              "file": "packages/components/charts/data.blood",
+              "sig": "pub fn ChartData.text(d: ChartData, value: f64) -> str",
+              "doc": "Spell a value with this chart's format and unit."
+            },
+            {
+              "name": "hero.ChartData.update",
+              "kind": "fn",
+              "file": "packages/components/charts/data.blood",
+              "sig": "pub fn ChartData.update(mut d: ChartData, move categories: Vec<str>, move series: Vec<ChartSeries>) requires series.len() <= CHART_LIMIT",
+              "doc": "Replace the data."
+            },
+            {
+              "name": "hero.ChartData.value",
+              "kind": "fn",
+              "file": "packages/components/charts/data.blood",
+              "sig": "pub fn ChartData.value(d: ChartData, series: u64, index: u64) -> f64",
+              "doc": "Target value, or NaN when missing or out of range."
+            },
+            {
+              "name": "hero.ChartData.with_colors",
+              "kind": "fn",
+              "file": "packages/components/charts/data.blood",
+              "sig": "pub fn ChartData.with_colors(move d: ChartData, move colors: Vec<Option<hero.core.RgbaColor>>) -> ChartData",
+              "doc": "Give slices or rings colors of their own, in category order, such as a warning tone for a full disk."
+            },
+            {
+              "name": "hero.ChartData.with_notes",
+              "kind": "fn",
+              "file": "packages/components/charts/data.blood",
+              "sig": "pub fn ChartData.with_notes(move d: ChartData, move notes: Vec<str>) -> ChartData",
+              "doc": "Add one short line per category to the tooltip and the spoken readout, such as \"Price change\"."
+            },
+            {
+              "name": "hero.ChartData.with_range",
+              "kind": "fn",
+              "file": "packages/components/charts/data.blood",
+              "sig": "pub fn ChartData.with_range(move d: ChartData, min: Option<f64>, max: Option<f64>) -> ChartData",
+              "doc": "Fix one or both ends of the value axis: `with_range(.Some(0.0), .Some(100.0))`."
+            },
+            {
+              "name": "hero.ChartData.with_targets",
+              "kind": "fn",
+              "file": "packages/components/charts/data.blood",
+              "sig": "pub fn ChartData.with_targets(move d: ChartData, move targets: Vec<ChartTarget>) -> ChartData",
+              "doc": "Draw reference lines on a line, area or bar chart."
+            },
+            {
+              "name": "hero.ChartData.with_titles",
+              "kind": "fn",
+              "file": "packages/components/charts/data.blood",
+              "sig": "pub fn ChartData.with_titles(move d: ChartData, value: str, category: str) -> ChartData",
+              "doc": "Name the axes of a line, area or bar chart."
+            },
+            {
+              "name": "hero.ChartData.with_unit",
+              "kind": "fn",
+              "file": "packages/components/charts/data.blood",
+              "sig": "pub fn ChartData.with_unit(move d: ChartData, prefix: str, suffix: str) -> ChartData",
+              "doc": "Put a unit around every number: `with_unit(\"€\", \"\")` or `with_unit(\"\", \" ms\")`."
+            }
+          ]
+        },
+        {
+          "name": "hero.Sparkline",
+          "kind": "struct",
+          "file": "packages/components/charts/sparkline.blood",
+          "sig": "pub struct Sparkline",
+          "doc": "Sparkline options.",
+          "declaration": "pub struct Sparkline {\n    /// Width in points, default 120. Narrower containers shrink it.\n    pub width: f32 = 120.0\n    /// Grow to the container's full width instead of stopping at width, off by default.\n    pub stretch: bool = false\n    /// Height in points, default 32.\n    pub height: f32 = 32.0\n    /// Path between points, default Smooth.\n    pub curve: hero.core.ChartCurve = .Smooth\n    /// Semantic color. None by default, which follows the theme's first chart color.\n    pub color: Option<hero.core.Color> = .None\n    /// Wash the area under the line, on by default.\n    pub fill: bool = true\n    /// Mark the latest value, on by default.\n    pub endpoint: bool = true\n    /// Draw in once and glide between data updates, on by default. Reduced motion skips both.\n    pub animate: bool = true\n    /// Color behind the sparkline, used for the endpoint's ring. Defaults to the theme's surface.\n    pub ground: Option<hero.core.RgbaColor> = .None\n}",
+          "methods": []
+        },
+        {
+          "name": "hero.ChartSeries",
+          "kind": "struct",
+          "file": "packages/components/charts/data.blood",
+          "sig": "pub struct ChartSeries",
+          "doc": "One named line, area, bar group or slice ring.",
+          "declaration": "pub struct ChartSeries {\n    /// Name shown in the legend and tooltip. Colors follow position, so keep the order stable.\n    pub label: str\n    /// One value per category. NaN marks a missing point and leaves a gap.\n    pub values: Vec<f64>\n    /// Replace the theme's color for this series. None by default.\n    pub color: Option<hero.core.RgbaColor> = .None\n    /// Draw as a line over the bars or areas, on the same value axis. Off by default. Stacks leave it\n    /// out, and charts of shares ignore it.\n    pub line: bool = false\n    /// Break this series' line into dashes, for a forecast or an earlier period. Off by default.\n    pub dashed: bool = false\n}",
+          "methods": []
+        },
+        {
+          "name": "hero.core.ChartFormat",
+          "kind": "enum",
+          "file": "packages/core/chart.blood",
+          "sig": "pub enum ChartFormat",
+          "doc": "How chart axes, tooltips and summaries spell a value.",
+          "declaration": "pub enum ChartFormat {\n    /// Up to three significant digits with K, M, B and T suffixes.\n    Compact\n    /// Grouped thousands with up to two decimals.\n    Decimal\n    /// A fraction shown as a percentage: 0.42 reads 42%.\n    Percent\n    /// Compact US dollars.\n    Currency\n    /// Grouped thousands with exactly this many decimals, up to six: 1,204.50.\n    Fixed { places: u8 }\n}",
+          "methods": [
+            {
+              "name": "hero.core.ChartFormat.text",
+              "kind": "fn",
+              "file": "packages/core/chart.blood",
+              "sig": "pub fn ChartFormat.text(f: ChartFormat, value: f64) -> str",
+              "doc": "Spell a value in at most 23 bytes, which Blood keeps inline, so a warm label never allocates."
+            },
+            {
+              "name": "hero.core.ChartFormat.text_with",
+              "kind": "fn",
+              "file": "packages/core/chart.blood",
+              "sig": "pub fn ChartFormat.text_with(f: ChartFormat, value: f64, prefix: str, suffix: str) -> str",
+              "doc": "Spell a value between a prefix and a suffix, such as a currency sign or a unit."
+            }
+          ]
+        },
+        {
+          "name": "hero.core.ChartCurve",
+          "kind": "enum",
+          "file": "packages/core/chart.blood",
+          "sig": "pub enum ChartCurve",
+          "doc": "Path between neighboring points.",
+          "declaration": "pub enum ChartCurve {\n    /// Monotone cubic. It never overshoots a data point.\n    Smooth\n    /// Straight segments.\n    Linear\n    /// Level steps that change halfway between two points, for values that switch instead of drift.\n    Step\n}",
+          "methods": []
+        },
+        {
+          "name": "hero.core.Color",
+          "kind": "enum",
+          "file": "packages/core/types.blood",
+          "sig": "pub enum Color",
+          "doc": "Semantic intent.",
+          "declaration": "pub enum Color { Default, Accent, Success, Warning, Danger }",
+          "methods": []
+        },
+        {
+          "name": "hero.core.RgbaColor",
+          "kind": "struct",
+          "file": "packages/core/color.blood",
+          "sig": "pub struct RgbaColor",
+          "doc": "A straight, linear sRGB pixel independent of GPU and OS capabilities.",
+          "declaration": "pub struct RgbaColor {\n    /// Linear red, default 0.\n    pub r: f32 = 0.0\n    /// Linear green, default 0.\n    pub g: f32 = 0.0\n    /// Linear blue, default 0.\n    pub b: f32 = 0.0\n    /// Opacity, default 1.\n    pub a: f32 = 1.0\n}",
+          "methods": [
+            {
+              "name": "hero.core.RgbaColor.from_rgba",
+              "kind": "fn",
+              "file": "packages/core/color.blood",
+              "sig": "pub fn RgbaColor.from_rgba(c: color.Rgba) -> RgbaColor",
+              "doc": "Convert a pkg/color pixel without quantization."
+            },
+            {
+              "name": "hero.core.RgbaColor.oklab",
+              "kind": "fn",
+              "file": "packages/core/color.blood",
+              "sig": "pub fn RgbaColor.oklab(c: RgbaColor) -> Oklab",
+              "doc": "Convert linear RGB to OKLab using signed cube roots."
+            },
+            {
+              "name": "hero.core.RgbaColor.packed",
+              "kind": "fn",
+              "file": "packages/core/color.blood",
+              "sig": "pub fn RgbaColor.packed(c: RgbaColor) -> u32",
+              "doc": "Encode to sRGB 0xRRGGBBAA, clamping only at the output boundary."
+            },
+            {
+              "name": "hero.core.RgbaColor.to_rgba",
+              "kind": "fn",
+              "file": "packages/core/color.blood",
+              "sig": "pub fn RgbaColor.to_rgba(c: RgbaColor) -> color.Rgba",
+              "doc": "Return the corresponding pkg/color pixel."
+            }
+          ]
+        }
+      ],
+      "examples": [
+        {
+          "id": "metrics",
+          "title": "Metric rows",
+          "description": "Word-sized trends beside their latest value.",
+          "scene": "example:sparkline:metrics",
+          "code": "hero.sparkline(mut v, \"latency\", \"Latency\", s.latency, t, hero.Sparkline { width: 200.0, height: 36.0 })"
+        },
+        {
+          "id": "styles",
+          "title": "Styles",
+          "description": "Smooth or linear, filled or plain, with or without the endpoint dot.",
+          "scene": "example:sparkline:styles",
+          "code": "hero.sparkline(mut v, \"latency\", \"Latency\", s.latency, t, hero.Sparkline { curve: .Linear, fill: false })"
+        }
+      ]
     }
   ],
   "scenes": [
@@ -9909,6 +12658,7 @@
     "navigation-extras",
     "colors",
     "dates",
+    "charts",
     "overlays",
     "states",
     "rune-kit-interop",
@@ -9926,9 +12676,11 @@
     "tile:accordion",
     "tile:alert",
     "tile:alertdialog",
+    "tile:areachart",
     "tile:autocomplete",
     "tile:avatar",
     "tile:badge",
+    "tile:barchart",
     "tile:breadcrumbs",
     "tile:button",
     "tile:buttongroup",
@@ -9951,6 +12703,7 @@
     "tile:daterangepicker",
     "tile:disclosure",
     "tile:disclosuregroup",
+    "tile:donutchart",
     "tile:drawer",
     "tile:dropdown",
     "tile:emptystate",
@@ -9961,15 +12714,19 @@
     "tile:inputotp",
     "tile:kbd",
     "tile:label-messages",
+    "tile:linechart",
     "tile:link",
     "tile:listbox",
     "tile:meter",
     "tile:modal",
     "tile:numberfield",
     "tile:pagination",
+    "tile:piechart",
     "tile:popover",
     "tile:progressbar",
     "tile:progresscircle",
+    "tile:radarchart",
+    "tile:radialchart",
     "tile:radiogroup",
     "tile:rangecalendar",
     "tile:scrollshadow",
@@ -9978,6 +12735,7 @@
     "tile:separator",
     "tile:skeleton",
     "tile:slider",
+    "tile:sparkline",
     "tile:spinner",
     "tile:surface",
     "tile:switch",
@@ -10015,12 +12773,16 @@
     "state:badge-variants",
     "state:chip-variants",
     "state:slider-states",
+    "state:linechart-inspect",
+    "state:barchart-layouts",
     "focused:accordion",
     "focused:alert",
     "focused:alertdialog",
+    "focused:areachart",
     "focused:autocomplete",
     "focused:avatar",
     "focused:badge",
+    "focused:barchart",
     "focused:breadcrumbs",
     "focused:button",
     "focused:buttongroup",
@@ -10044,6 +12806,7 @@
     "focused:daterangepicker",
     "focused:disclosure",
     "focused:disclosuregroup",
+    "focused:donutchart",
     "focused:drawer",
     "focused:dropdown",
     "focused:emptystate",
@@ -10056,15 +12819,19 @@
     "focused:inputotp",
     "focused:kbd",
     "focused:label-messages",
+    "focused:linechart",
     "focused:link",
     "focused:listbox",
     "focused:meter",
     "focused:modal",
     "focused:numberfield",
     "focused:pagination",
+    "focused:piechart",
     "focused:popover",
     "focused:progressbar",
     "focused:progresscircle",
+    "focused:radarchart",
+    "focused:radialchart",
     "focused:radiogroup",
     "focused:rangecalendar",
     "focused:scrollshadow",
@@ -10073,6 +12840,7 @@
     "focused:separator",
     "focused:skeleton",
     "focused:slider",
+    "focused:sparkline",
     "focused:spinner",
     "focused:surface",
     "focused:switch",

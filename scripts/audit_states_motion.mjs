@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Exhaustive 74-component + child-item Hover, Pressed, Disabled, Focus-Ring & 60 FPS Animation Trajectory Audit.
+// Exhaustive 82-component + child-item Hover, Pressed, Disabled, Focus-Ring & 60 FPS Animation Trajectory Audit.
 // Drives the real compiled BloodHeroUI Wasm surface at 60 FPS (16.6667 ms/frame) across every component and
 // every opened overlay/menu/picker child item, measuring exact hover/press paint deltas, child containment,
 // disabled silence, zero mouse focus-ring leaks, and animation duration / midpoint / overshoot / settle curves.
@@ -22,13 +22,16 @@ const allScenes = [...scenesSrc.split("= [")[1].split("]")[0].matchAll(/"([^"]+)
 const focusedScenes = allScenes.filter(s => s.startsWith("focused:") && s !== "focused:theme-preview");
 
 const FRAME_MS = 1000 / 60;
+// Charts draw themselves in for longer than any other mount transition.
+const ENTRANCE_FRAMES = 90;
 const W = 726, H = 420;
 
 function snapQuads(frame) {
   return frame.quads ? frame.quads.slice() : new Uint8Array(0);
 }
+// Lines and icons are strokes, chart areas are triangles.
 function snapStrokes(frame) {
-  return frame.strokes ? frame.strokes.slice() : new Uint8Array(0);
+  return { strokes: frame.strokes?.slice() ?? new Uint8Array(0), tris: frame.tris?.slice() ?? new Uint8Array(0) };
 }
 function bytesDiffCount(a, b) {
   const n = Math.min(a.length, b.length);
@@ -39,7 +42,7 @@ function bytesDiffCount(a, b) {
 function frameVisualDelta(prevQ, prevS, frame) {
   const q = frame.quads ?? new Uint8Array(0);
   const s = frame.strokes ?? new Uint8Array(0);
-  return bytesDiffCount(prevQ, q) + bytesDiffCount(prevS, s);
+  return bytesDiffCount(prevQ, q) + bytesDiffCount(prevS.strokes, s) + bytesDiffCount(prevS.tris, frame.tris ?? new Uint8Array(0));
 }
 function isBackdrop(c) {
   return !!c.overlay && c.role === ROLE.button && c.rect[2] >= W - 4 && c.rect[3] >= H - 4;
@@ -150,13 +153,13 @@ const motionChecks = [];
 const t0 = performance.now();
 
 try {
-  // 1. Exhaustive 74-component hover, pressed, disabled, focus-ring, and child-overlay sweep (Dark + Light).
+  // 1. Exhaustive 82-component hover, pressed, disabled, focus-ring, and child-overlay sweep (Dark + Light).
   for (const dark of [true, false]) {
     const mode = dark ? "dark" : "light";
     for (const scene of focusedScenes) {
       assert.ok(win.configure({ scene, dark, accent, reduced: false }), `configure ${scene} ${mode}`);
       clock.now += FRAME_MS;
-      let rest = settle(win, clock, win.step(clock.now, EV.resize, 0, W * 16, H * 16), 45);
+      let rest = settle(win, clock, win.step(clock.now, EV.resize, 0, W * 16, H * 16), ENTRANCE_FRAMES);
       // Park cursor in empty corner.
       clock.now += FRAME_MS;
       rest = settle(win, clock, win.step(clock.now, EV.move, 0, 4 * 16, 4 * 16), 20);
@@ -216,7 +219,7 @@ try {
         // Re-reset scene cleanly before each control so prior clicks don't leave overlays open.
         assert.ok(win.configure({ scene, dark, accent, reduced: false }));
         clock.now += FRAME_MS;
-        let base = settle(win, clock, win.step(clock.now, EV.resize, 0, W * 16, H * 16), 36);
+        let base = settle(win, clock, win.step(clock.now, EV.resize, 0, W * 16, H * 16), ENTRANCE_FRAMES);
         clock.now += FRAME_MS;
         base = settle(win, clock, win.step(clock.now, EV.move, 0, 4 * 16, 4 * 16), 15);
         const liveCtrl = base.controls.find(c => c.id === ec.id);
@@ -351,6 +354,9 @@ try {
   // 2. Axis 8: Dedicated 60 FPS Animation Trajectory, Duration & Position Parity Suite
   // Verifies duration bounds (matching HeroUI v3 CSS / ui.motion SWIFT 200/150ms, SNAP 250/200ms, GLIDE 280/230ms),
   // smooth intermediate frame progression (>=3 moving frames, zero 1-frame teleports), and finite settle.
+  const chartPlot = cs => cs.reduce((a, c) => (c.rect[2] * c.rect[3] > (a?.rect[2] * a?.rect[3] || 0) ? c : a), null);
+  const chartLegend = cs => cs.find(c => c.role === ROLE.switch && !["Points", "Stacked"].includes(c.name));
+  const newData = cs => cs.find(c => (c.name || c.value) === "New data");
   const animSpecs = [
     { name: "Switch thumb slide", scene: "focused:switch", pick: cs => cs.find(c => c.role === ROLE.switch && !(c.flags & A11Y_FLAG.disabled)), minMs: 80, maxMs: 550, minFrames: 4 },
     { name: "Checkbox check transition", scene: "focused:checkbox", pick: cs => cs.find(c => c.role === ROLE.switch && !(c.flags & A11Y_FLAG.disabled)), minMs: 50, maxMs: 550, minFrames: 3 },
@@ -366,13 +372,41 @@ try {
     { name: "Popover entrance", scene: "focused:popover", pick: cs => cs.find(c => c.role === ROLE.button && !(c.flags & A11Y_FLAG.disabled)), minMs: 80, maxMs: 550, minFrames: 4 },
     { name: "Toast enter + FLIP", scene: "focused:toast", pick: cs => cs.find(c => c.name === "Success Toast"), minMs: 80, maxMs: 650, minFrames: 4 },
     { name: "ProgressCircle ring sweep", scene: "focused:progresscircle", pick: cs => cs.find(c => (c.name || "").includes("+10")), minMs: 80, maxMs: 650, minFrames: 4 },
+    { name: "Line chart entrance", scene: "focused:linechart", entrance: true, minMs: 400, maxMs: 1300, minFrames: 24 },
+    { name: "Area chart entrance", scene: "focused:areachart", entrance: true, minMs: 400, maxMs: 1300, minFrames: 24 },
+    { name: "Bar chart growth", scene: "focused:barchart", entrance: true, minMs: 400, maxMs: 1300, minFrames: 24 },
+    { name: "Pie chart sweep", scene: "focused:piechart", entrance: true, minMs: 400, maxMs: 1300, minFrames: 24 },
+    { name: "Donut chart sweep", scene: "focused:donutchart", entrance: true, minMs: 400, maxMs: 1300, minFrames: 24 },
+    { name: "Radar chart growth", scene: "focused:radarchart", entrance: true, minMs: 400, maxMs: 1300, minFrames: 24 },
+    { name: "Radial chart sweep", scene: "focused:radialchart", entrance: true, minMs: 400, maxMs: 1300, minFrames: 24 },
+    { name: "Sparkline entrance", scene: "focused:sparkline", entrance: true, minMs: 400, maxMs: 1300, minFrames: 24 },
+    { name: "Bar chart hover dim", scene: "focused:barchart", hoverOnly: true, pick: chartPlot, minMs: 80, maxMs: 700, minFrames: 4 },
+    { name: "Pie slice lift", scene: "focused:piechart", hoverOnly: true, aim: [0.7, 0.4], pick: chartPlot, minMs: 80, maxMs: 700, minFrames: 4 },
+    { name: "Line chart legend toggle", scene: "focused:linechart", pick: chartLegend, minMs: 150, maxMs: 900, minFrames: 8 },
+    { name: "Donut legend toggle", scene: "focused:donutchart", pick: chartLegend, minMs: 150, maxMs: 900, minFrames: 8 },
+    { name: "Line chart data morph", scene: "focused:linechart", pick: newData, minMs: 150, maxMs: 900, minFrames: 8 },
+    { name: "Area chart data morph", scene: "focused:areachart", pick: newData, minMs: 150, maxMs: 900, minFrames: 8 },
+    { name: "Radar legend toggle", scene: "focused:radarchart", pick: chartLegend, minMs: 150, maxMs: 900, minFrames: 8 },
+    { name: "Radial legend toggle", scene: "focused:radialchart", pick: chartLegend, minMs: 150, maxMs: 900, minFrames: 8 },
+    { name: "Radar chart data morph", scene: "focused:radarchart", pick: newData, minMs: 150, maxMs: 900, minFrames: 8 },
+    { name: "Radial chart data morph", scene: "focused:radialchart", pick: newData, minMs: 150, maxMs: 900, minFrames: 8 },
+    { name: "Radial ring dim", scene: "focused:radialchart", hoverOnly: true, aim: [0.5, 0.04], pick: chartPlot, minMs: 80, maxMs: 700, minFrames: 4 },
+    { name: "Share bar growth", scene: "example:barchart:share", entrance: true, minMs: 400, maxMs: 1300, minFrames: 24 },
+    { name: "Sideways bar growth", scene: "example:barchart:horizontal", entrance: true, minMs: 400, maxMs: 1300, minFrames: 24 },
+    { name: "Line chart zoom glide", scene: "example:linechart:zoom", pick: cs => cs.find(c => c.name === "Last 7 days"), minMs: 150, maxMs: 900, minFrames: 8 },
+    { name: "Bar chart data morph", scene: "focused:barchart", pick: newData, minMs: 150, maxMs: 900, minFrames: 8 },
     { name: "Button hover paint (0-alloc immediate)", scene: "focused:button", hoverOnly: true, paintOnly: true, pick: cs => cs.find(c => c.role === ROLE.button && !(c.flags & A11Y_FLAG.disabled)), minMs: 0, maxMs: 550, minFrames: 0 },
   ];
 
   for (const spec of animSpecs) {
     assert.ok(win.configure({ scene: spec.scene, dark: true, accent, reduced: false }), spec.scene);
     clock.now += FRAME_MS;
-    let base = settle(win, clock, win.step(clock.now, EV.resize, 0, W * 16, H * 16), 45);
+    const mounted = win.step(clock.now, EV.resize, 0, W * 16, H * 16);
+    if (spec.entrance) {
+      checkMotion(spec, recordAnimation(win, clock, mounted, 90), 0);
+      continue;
+    }
+    let base = settle(win, clock, mounted, ENTRANCE_FRAMES);
     clock.now += FRAME_MS;
     base = settle(win, clock, win.step(clock.now, EV.move, 0, 4 * 16, 4 * 16), 15);
     const target = spec.pick(base.controls.filter(c => !isBackdrop(c)));
@@ -380,7 +414,9 @@ try {
       issues.push({ kind: "motion-missing-target", name: spec.name, scene: spec.scene });
       continue;
     }
-    const [tx, ty] = centerOf(target);
+    const [tx, ty] = spec.aim
+      ? spec.aim.map((share, axis) => Math.round((target.rect[axis] + target.rect[axis + 2] * share) * 16))
+      : centerOf(target);
     let anim, instantDelta = 0;
     if (spec.hoverOnly) {
       const bq = snapQuads(base), bs = snapStrokes(base);
@@ -397,6 +433,10 @@ try {
       const s = win.step(clock.now, EV.up, 0, tx, ty);
       anim = recordAnimation(win, clock, s, 75);
     }
+    checkMotion(spec, anim, instantDelta);
+  }
+
+  function checkMotion(spec, anim, instantDelta) {
     const ok = spec.paintOnly
       ? (!anim.continuous && (instantDelta > 0 || anim.finalDelta > 0))
       : (!anim.continuous && anim.movingFrames >= spec.minFrames && anim.durationMs >= spec.minMs && anim.durationMs <= spec.maxMs);

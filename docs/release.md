@@ -1,61 +1,47 @@
-# BloodHeroUI v0.1.6
+# BloodHeroUI v0.2.0
 
-Global cursor and smooth-scroll policies, multi-canvas shared WebGPU Wasm host with empty-space move fast path, HeroUI v3 concentric radii, flush accordion dividers, 4-side color borders, smooth Toast FLIP motion, and an exhaustive 74-component hover/press/60-FPS audit.
+A native, GPU-drawn Charts family: line, area, bar, pie, donut, radar, radial and sparkline, with theme-derived colors, crosshairs and tooltips, legend switches, keyboard reading, spoken summaries and motion on every platform.
 
 ## Upgrade Summary
 
-- **Version:** `v0.1.5` → `v0.1.6` ([compare](https://github.com/Porabuild/BloodHeroUI/compare/v0.1.5...v0.1.6))
+- **Version:** `v0.1.6` → `v0.2.0` ([compare](https://github.com/Porabuild/BloodHeroUI/compare/v0.1.6...v0.2.0))
 - **Blood toolchain:** `0.0.23` (unchanged)
-- **Package manifests (`package.blood`):** Update `tag: "v0.1.5"` → `tag: "v0.1.6"` for all `hero*` Git dependencies. Package capabilities, FFI flags, and grants are unchanged.
-- **Public API delta:** `2` breaking, `7` added, `4` non-breaking changes.
+- **Package manifests (`package.blood`):** Update `tag: "v0.1.6"` → `tag: "v0.2.0"` for all `hero*` Git dependencies. Package capabilities, FFI flags, and grants are unchanged.
+- **Public API delta:** `0` breaking, `70` added, `0` non-breaking changes.
 
 ## Breaking Changes
 
-- **`hero.theme.Theme`:** `hero.theme.Theme`: added required field `cursor_policy: CursorPolicy` (no default). **Migration:** Callers using `Theme.skin(...)`, `Theme.dark()`, `Theme.light()`, or `ThemeDocument.resolve()` require no changes. Struct literals constructing `hero.theme.Theme` directly must add `cursor_policy: .Auto` (or spread `..Theme.skin(...)`).
-- **`hero.theme.Theme`:** `hero.theme.Theme`: added required field `scroll_behavior: ScrollBehavior` (no default). **Migration:** Callers using `Theme.skin(...)`, `Theme.dark()`, `Theme.light()`, or `ThemeDocument.resolve()` require no changes. Struct literals constructing `hero.theme.Theme` directly must add `scroll_behavior: .Smooth` (or spread `..Theme.skin(...)`).
+None.
 
 ## New
 
-- **`hero.theme.CursorPolicy`:** Added global `CursorPolicy` (`.Auto`, `.Default`, `.Pointer`) on `Theme` / `ThemeDocument` / `ThemeBuilder` and zero-allocation `hero.resolve_cursor` for native hosts, defaulting to native arrow on desktop and pointer hand on interactive web controls.
-- **`hero.theme.ScrollBehavior`:** Added global `ScrollBehavior` (`.Smooth`, `.Instant`) on `Theme` / `ThemeDocument` / `ThemeBuilder` driving smooth discrete-wheel scrolling across virtualized lists, menus, tables, and the Wasm host while preserving 1:1 trackpad scrolling.
-- **`scripts/build_wasm.py`:** Added direct in-DOM multi-canvas mounting (`opts.container`), shared `WebAssembly.Module` compilation (`compileSurfaceModule`), shared `GPUDevice` with lazy overlay swapchains, `paintTile` direct canvas rendering, `setPaused`/`visibilitychange` `rAF` suspension, and `bloodhero_interaction` export.
-- **`scripts/audit_states_motion.mjs`:** Added an exhaustive 74-component × dark/light + opened child-item (menus, pickers, dialogs, drawers) hover, pressed, disabled, mouse focus-ring, and 60 FPS animation duration/frame audit integrated into `scripts/audit_parity.py --wasm`.
+- **`hero.line_chart`:** Added `line_chart`, `area_chart` and `bar_chart` with smooth, straight or stepped curves, optional points, grid, axes and legend, a hover crosshair and a tooltip. `stack` adds series up or stretches every category to 100%. Charts shrink to their container, `stretch` fills it, and `aspect` lets the height follow. Line thickness, bar width, corner radius and gridline count are options. Bars also run sideways with `horizontal` and share the plot with any series marked `line: true`. `values` writes the numbers on bars and lines, and `dashed: true` marks a forecast. `zoom` lets a reader drag a range, pan it and reset it with pointer, touch, wheel or keys, sideways bars included.
+- **`hero.donut_chart`:** Added `pie_chart` and `donut_chart` with a center total, a readout with each value and share, optional labels on the slices and a legend that recomputes the shares when a slice is hidden.
+- **`hero.radar_chart`:** Added `radar_chart`, which compares a few shapes across three or more measures. The grid is straight or round, with optional numbers on its rings.
+- **`hero.radial_chart`:** Added `radial_chart` for progress rings, concentric rings and gauges. `sweep` opens the ring into a gauge or a half circle, and the center reads out the value.
+- **`hero.sparkline`:** Added `sparkline`, a small trend line for rows and stat cards with an optional area and endpoint.
+- **`hero.available_width`:** Added `available_width` and `available_height`, which tell a view how much room a child has before layout runs. `height: hero.FILL` makes a chart fill its panel. `columns` sets charts or cards side by side and drops columns as the container narrows.
+- **`hero.ChartData`:** Added `ChartData`, which prepares labels, totals and a spoken summary once so redraws allocate nothing. `ChartData.update` glides to new values, and `NaN` marks a missing point. `with_unit`, `with_titles`, `with_range` and `with_targets` add units, axis titles, a fixed range and reference lines. `with_notes` adds a remark to a category in the tooltip and the spoken readout. `with_colors` gives a slice or ring its own color.
+- **`hero.ChartState`:** Added `ChartState` and `ChartEvent`. One event covers pointer hover, touch scrubbing, arrow keys, Home, End, Page Up, Page Down, Escape and the legend switches. It also carries the zoomed range, which your own buttons can set.
+- **`hero.theme.Theme.chart`:** Added eight chart colors derived from the active preset in OKLCH. Every one reaches 3:1 contrast against the surface and the page in both modes, custom accents included. Blood Red and Rose use their own warm order. Tests pin the values in both appearances.
+- **`hero.core.ChartScale`:** Added tested chart math in `hero.core`: round axis steps, value formatting and curves that never overshoot a data point.
+- **`scripts/wasm_triangles.py`:** Added triangle drawing to the staged Wasm renderer for WebGPU and Canvas 2D. Blood 0.0.23 leaves it out, which would hide area fills, bars and slices in a browser. Sites that host the gallery must also serve the new `triangles.js`.
+- **`scripts/build_wasm.py`:** Browser builds now pass Option or Alt along with the wheel, so it zooms a chart there too. Command and Control still zoom the page.
 
 ## Changed
 
-- **`hero.ColorArea`:** Added optional `radius: Option<f32> = .None` to `hero.ColorArea`, inset clipped color planes by `0.5pt` under a top opaque sRGB `1pt` rim border across `color_area`, `color_slider` (with RTL mirroring), and semi-transparent `color_swatch` to eliminate edge/corner leaks and seams, and added hover/press opacity feedback on `color_swatch_picker`.
-- **`hero.ListEvent`:** Added optional `smooth: bool = false` to `ListEvent.Scroll`, aligned HeroUI v3 concentric container/item radii (`24pt`/`8pt`/`16pt` overlay menus and command palette, `20pt`/`6pt`/`14pt` list boxes, `16pt`/`4pt`/`12pt` tables, `24pt`/`12pt`/`12pt` color picker), and improved `list_box` danger label contrast.
-- **`hero.theme.ThemeDocument`:** Added optional sparse JSON fields `cursor_policy: CursorPolicy = .Auto` and `scroll_behavior: ScrollBehavior = .Smooth` on `ThemeDocument`.
-- **`hero.accordion`:** Aligned dividers flush (`sep_pad = 0.0`) with edge-to-edge hover fills and removed expansion trigger height/padding jumps in `disclosure_group`.
-- **`hero.toast_region`:** Kept `toast_region` permanently mounted at full height with `animate: true` on each toast so surviving toasts FLIP-glide smoothly on push and dismiss without list jumps.
-- **`gallery/web.blood`:** Short-circuited `FrameKind.Idle` steps via a monotonic frame sequence in `bloodhero_interaction` so empty-space pointer moves skip Wasm projections, JS plane pulls, `TextDecoder`, WebGPU repaints, and DOM sync (`~0.008 ms/ev`), paired with leading/rAF `pointermove` coalescing and cached `DOMRect`.
+- **`gallery/demos/charts.blood`:** Added a Charts category with eight live demos, 37 examples and two state scenes. The gallery now has 82 components and 211 scenes.
+- **`scripts/audit_states_motion.mjs`:** Extended the Wasm motion audit to every chart entrance, legend switch and data change, and to triangle geometry.
 
 ## Fixed
 
-- **`gallery/web.blood`:** Preserved `pointer_focus` across programmatic `cmds.focus` on mouse-opened and mouse-closed overlays (and pointer-picked menu items in `PickerState.apply`), eliminating keyboard focus-ring leaks and restoring hover styling on focused dialog close/cancel buttons.
-- **`hero.calendar_with_year_picker`:** Kept arrow-key focus inside `body/days` and hid `<`/`>` header chevrons cleanly when the year grid is open.
-- **`hero.input_group`:** Fixed interior hover fills on `input_group` and clearable `search_field`, disabled hover silence on `color_picker`, closed `hover_card_controlled` overlay unmounting, light-mode outline `button_group` collapse with disabled buttons, `number_field` double-dimming and `caret_ink`, `card` `bordered: true` on all surfaces, `avatar` photo ring overlay, `drawer` bottom grabber padding, `slider` min focus ring, and RTL form/display alignment.
+- **`scripts/build_wasm.py`:** Fixed text in fields being nearly invisible in light mode when the web host runs inside a page. The host used one fixed light color for typed text. It now follows the theme, and the caret follows the preset.
+- **`hero.command_palette`:** Fixed long descriptions in `command_palette`, `dropdown`, `select` and `list_box` running into the next row in a narrow window. They now stay on one line, and still wrap when `row_height` is 60 or more.
 
-## Public API Diff (`v0.1.5` → `v0.1.6`)
+## Public API Diff (`v0.1.6` → `v0.2.0`)
 
-### Breaking (2)
+### Added (70)
 
-- `hero.theme.Theme`: added required field `cursor_policy: CursorPolicy` (no default)
-- `hero.theme.Theme`: added required field `scroll_behavior: ScrollBehavior` (no default)
-
-### Added (7)
-
-- `hero.resolve_cursor` — `pub fn resolve_cursor<Msg>(scene: ui.Scene<Msg>, t: hero.theme.Theme) -> ui.PointerCursor`
-- `hero.theme.CursorPolicy` — `pub enum CursorPolicy`
-- `hero.theme.CursorPolicy.parse` — `pub fn CursorPolicy.parse(value: str) -> Option<CursorPolicy>`
-- `hero.theme.ScrollBehavior` — `pub enum ScrollBehavior`
-- `hero.theme.ScrollBehavior.parse` — `pub fn ScrollBehavior.parse(value: str) -> Option<ScrollBehavior>`
-- `hero.theme.ThemeBuilder.cursor_policy` — `pub fn ThemeBuilder.cursor_policy(mut b: ThemeBuilder, policy: CursorPolicy)`
-- `hero.theme.ThemeBuilder.scroll_behavior` — `pub fn ThemeBuilder.scroll_behavior(mut b: ThemeBuilder, behavior: ScrollBehavior)`
-
-### Changed (Non-Breaking) (4)
-
-- `hero.ColorArea`: added optional field `radius: Option<f32> = .None`
-- `hero.ListEvent`: variant `Scroll` added optional field `smooth: bool = false`
-- `hero.theme.ThemeDocument`: added optional field `cursor_policy: CursorPolicy = .Auto`
-- `hero.theme.ThemeDocument`: added optional field `scroll_behavior: ScrollBehavior = .Smooth`
+- **hero (50):** `hero.CHART_LIMIT`, `hero.Chart`, `hero.ChartData`, `hero.ChartData.category`, `hero.ChartData.len`, `hero.ChartData.name`, `hero.ChartData.new`, `hero.ChartData.note`, `hero.ChartData.series`, `hero.ChartData.set_colors`, `hero.ChartData.set_notes`, `hero.ChartData.set_range`, `hero.ChartData.set_targets`, `hero.ChartData.summary`, `hero.ChartData.text`, `hero.ChartData.update`, `hero.ChartData.value`, `hero.ChartData.with_colors`, `hero.ChartData.with_notes`, `hero.ChartData.with_range`, `hero.ChartData.with_targets`, `hero.ChartData.with_titles`, `hero.ChartData.with_unit`, `hero.ChartEvent`, `hero.ChartSeries`, `hero.ChartState`, `hero.ChartState.apply`, `hero.ChartState.is_visible`, `hero.ChartState.is_zoomed`, `hero.ChartState.new`, `hero.ChartState.window`, `hero.ChartTarget`, `hero.Columns`, `hero.FILL`, `hero.Pie`, `hero.Radar`, `hero.Radial`, `hero.Sparkline`, `hero.Stacking`, `hero.area_chart`, `hero.available_height`, `hero.available_width`, `hero.bar_chart`, `hero.columns`, `hero.donut_chart`, `hero.line_chart`, `hero.pie_chart`, `hero.radar_chart`, `hero.radial_chart`, `hero.sparkline`
+- **hero.core (16):** `hero.core.ChartCurve`, `hero.core.ChartFormat`, `hero.core.ChartFormat.text`, `hero.core.ChartFormat.text_with`, `hero.core.ChartScale`, `hero.core.ChartScale.nice`, `hero.core.ChartScale.ratio`, `hero.core.ChartScale.tick`, `hero.core.ChartScale.ticks`, `hero.core.ChartScale.within`, `hero.core.chart_band`, `hero.core.chart_end_tangent`, `hero.core.chart_hermite`, `hero.core.chart_hermite_slope`, `hero.core.chart_nearest`, `hero.core.chart_tangent`
+- **hero.theme (4):** `hero.theme.CHART_COLORS`, `hero.theme.Theme.chart`, `hero.theme.Theme.chart_grid`, `hero.theme.Theme.chart_wash`

@@ -100,6 +100,20 @@ priv fn state_scene(s: Model, mut v: ui.View<Msg>, scene: str) {
             hero.badge(mut v, "badge", "9+", t, .Danger) { mut v => hero.hero_icon(mut v, "mail", .Mail, 28.0, t.muted, "Mail") }
             hero.badge(mut v, "online", "", t, .Success) { mut v => hero.hero_icon(mut v, "chat", .MessageSquare, 24.0, t.muted, "Available") }
         }
+        "state:linechart-inspect" => {
+            let spec = hero.Chart { points: true, width: 540.0, height: 240.0, disabled: s.disabled, ground: .Some(chart_ground(s)) }
+            hero.line_chart(mut v, "visits", "Visits by source", s.charts.visits, s.charts.line, t, spec) { event => .Chart(.Read { slot: .Line, event }) }
+        }
+        "state:barchart-layouts" => chart_pair(mut v, "layouts", hero.available_width(mut v) >= 572.0, 28.0) { mut v =>
+            let names = ["Grouped", "Stacked"]
+            for i in 0..2 {
+                v.col_ix(i, center(10.0)) { mut v =>
+                    let spec = hero.Chart { stack: if i == 0 { .Off } else { .Sum }, width: 272.0, height: 220.0, disabled: s.disabled, ground: .Some(chart_ground(s)) }
+                    note(mut v, "name", names[i], t)
+                    hero.bar_chart(mut v, "orders", names[i], s.charts.orders, s.charts.bars, t, spec) { event => .Chart(.Read { slot: .Bars, event }) }
+                }
+            }
+        }
         _ => demo(s, mut v)
     }
 }

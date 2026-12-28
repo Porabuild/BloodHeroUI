@@ -1,0 +1,394 @@
+/// Shares, steps, dashes, labels, fill height, radar and radial charts.
+namespace hero
+
+priv const ACTION: str = "root/chart/plot/action"
+
+priv fn focus_plot(mut h: hero.scene.Harness<ChartTest, ChartEvent>) {
+    for _ in 0..40 {
+        if h.scene.focused() == hero.scene.id(ACTION) { return }
+        h.key(.Tab)
+    }
+    assert false
+}
+
+priv fn press(mut h: hero.scene.Harness<ChartTest, ChartEvent>, key: ui.KeyIn) -> Option<u64> {
+    h.key(key)
+    h.redraw()
+    h.model.state.active
+}
+
+test "shares fill every category, follow the legend and are read out as percentages" {
+    let h = landed(.Bars)
+    h.model.spec = Chart { stack: .Share }
+    h.redraw()
+    assert h.settle(480)
+    let tall: f32 = 0.0
+    for i in 0..6 {
+        let sum: f32 = 0.0
+        for s in 0..3 { sum += bar_at(h, s, i).h }
+        // Two seams of up to 2 points each separate the parts.
+        if i == 0 { tall = sum }
+        assert (sum - tall).abs() < 0.1 && sum > 180.0
+    }
+    h.model.state.apply(.Inspect { index: 0 })
+    h.redraw()
+    assert h.speak(ACTION).contains("Jan: Online 52.2%, Retail 34.8%, Partner 13%, total 2.3K")
+    h.model.state.apply(.Toggle { index: 0 })
+    h.redraw()
+    assert h.settle(480)
+    assert h.speak(ACTION).contains("Jan: Retail 72.7%, Partner 27.3%, total 1.1K")
+    // Negative values count by size, and an empty category stays empty.
+    h.model.state = ChartState.new()
+    h.model.data = ChartData.new(["A", "B"], [ChartSeries { label: "X", values: [3.0, 0.0] }, ChartSeries { label: "Y", values: [-1.0, 0.0] }], .Decimal)
+    h.redraw()
+    assert h.settle(480)
+    h.model.state.apply(.Inspect { index: 0 })
+    h.redraw()
+    assert h.speak(ACTION).contains("A: X 75%, Y -25%")
+    h.model.state.apply(.Inspect { index: 1 })
+    h.redraw()
+    assert h.speak(ACTION).contains("B: X 0%, Y 0%")
+    assert dropped(h) == 0
+}
+
+test "a step holds its value until the middle, and a dash pattern runs across segments" {
+    let s = Segment { x0: 0.0, y0: 10.0, x1: 20.0, y1: 50.0, step: true, drawn: true }
+    let (a, b) = segment_ends(s, 0.0, 0.5)
+    let (c, d) = segment_ends(s, 0.5, 1.0)
+    assert a == 10.0 && b == 10.0 && c == 50.0 && d == 50.0
+    for kind in [ChartCase.Line, .Area, .StackedArea, .Radar] {
+        for step in [false, true] {
+            let h = landed(kind)
+            let plain = h.scene.slab.shown.live.len()
+            h.model.spec = Chart { curve: if step { .Step } else { .Smooth } }
+            h.model.data = ChartData.new(months(), [
+                ChartSeries { label: "Known", values: [4.0, 6.0, 5.0, std.f64.NAN, std.f64.NAN, std.f64.NAN] }
+                ChartSeries { label: "Expected", values: [std.f64.NAN, std.f64.NAN, 5.0, 7.0, 6.0, 9.0], dashed: true }], .Decimal)
+            h.redraw()
+            assert h.settle(480)
+            assert plain > 0 && h.scene.slab.shown.live.len() > 0 && dropped(h) == 0
+        }
+    }
+}
+
+test "a dashed line shows its dashes in the legend and the tooltip" {
+    let h = landed(.Line)
+    h.model.data = ChartData.new(months(), [ChartSeries { label: "Known", values: Vec.filled(6, 4.0) }, ChartSeries { label: "Expected", values: Vec.filled(6, 5.0), dashed: true }], .Decimal)
+    h.model.state.apply(.Inspect { index: 1 })
+    h.redraw()
+    assert h.settle(480)
+    assert h.find("root/chart/legend/#0/#0/label/swatch/#1").is_none() && h.find("root/chart/legend/#0/#1/label/swatch/#1").is_some()
+    assert h.find("root/chart/plot/tip/panel/#0/swatch/#1").is_none() && h.find("root/chart/plot/tip/panel/#1/swatch/#1").is_some()
+}
+
+test "lines sit on sideways bars at the same place as a bar of the same value" {
+    for rtl in [false, true] {
+        let h = landed(.Bars)
+        h.model.rtl = rtl
+        h.model.spec = Chart { horizontal: true, points: true }
+        h.model.data = ChartData.new(["A", "B", "C"], [ChartSeries { label: "Bar", values: [4.0, 8.0, 6.0] }, ChartSeries { label: "Goal", values: [4.0, 8.0, 6.0], line: true }], .Decimal)
+        h.redraw()
+        assert h.settle(480)
+        assert dropped(h) == 0
+        for i in 0..3 {
+            let bar = bar_at(h, 0, i)
+            let tip = if rtl { bar.x } else { bar.x + bar.w }
+            let near = false
+            let .Some(marks) = h.find("root/chart/plot/marks") else { assert false; return }
+            for s in h.scene.slab.shown.live {
+                let from = std.simd.f32x4.to_array(s.ctrl)
+                if (from[0] + marks.x - tip).abs() < 1.0 && (from[1] + marks.y - bar.y - bar.h * 0.5).abs() < 1.0 { near = true }
+            }
+            assert near
+        }
+    }
+}
+
+test "value labels on lines never touch, and slices carry a label only where it fits" {
+    for kind in [ChartCase.Line, .Area] {
+        for width in [240.0f32, 340.0, 560.0, 760.0] {
+            let h = landed(kind)
+            h.model.spec = Chart { values: true, width }
+            h.redraw()
+            assert h.settle(480)
+            let boxes: Vec<ui.Rect> = []
+            for s in 0..3 { for i in 0..6 { if h.find("root/chart/plot/marks/values/#$s/value/#$i/text") is .Some(r) { boxes.push(r) } } }
+            assert boxes.len() >= 3
+            for i in 0..boxes.len() { for k in 0..i {
+                let a = boxes[i]
+                let b = boxes[k]
+                assert !(a.x + 0.5 < b.x + b.w && b.x + 0.5 < a.x + a.w && a.y + 1.5 < b.y + b.h && b.y + 1.5 < a.y + a.h)
+            } }
+        }
+    }
+    let h = landed(.Pie)
+    h.model.pie = Pie { labels: true }
+    h.model.data = ChartData.new(["A", "B", "C"], [ChartSeries { label: "S", values: [60.0, 38.5, 1.5] }], .Decimal)
+    h.redraw()
+    assert h.settle(480)
+    assert h.find("root/chart/plot/labels/share/#0/text").is_some() && h.find("root/chart/plot/labels/share/#1/text").is_some()
+    assert h.find("root/chart/plot/labels/share/#2/text").is_none()
+}
+
+test "a chart fills the height its container has left, legend included" {
+    for kind in CARTESIAN {
+        for head in [0.0f32, 90.0] {
+            for width in [260.0f32, 640.0] {
+                let h = landed(kind)
+                h.model.head = head
+                h.model.spec = Chart { height: FILL, width }
+                h.redraw()
+                assert h.settle(480)
+                let .Some(all) = h.find("root/chart") else { assert false; return }
+                assert (all.y + all.h - 480.0).abs() < 0.6
+                assert (all.y - head).abs() < 0.6
+            }
+        }
+    }
+}
+
+test "a chart that fills its panel makes room for wrapped text and nested boxes above it" {
+    for words in ["Visits", "Visits by source over the last twelve months, in every region that reports them", "Two\nlines", "Anextremelylongwordthatneverfitsintoanarrowcolumnwhateverhappens"] {
+        for width in [180.0f32, 340.0, 720.0] {
+            let h = chart_window_test(.Line, width)
+            h.scene.prefer(.Instant)
+            h.model.words = words.clone()
+            h.model.spec = Chart { height: FILL, stretch: true }
+            h.redraw()
+            assert h.settle(480)
+            let all = h.find("root/chart") ?? ui.Rect.zero()
+            let line = h.find("root/line") ?? ui.Rect.zero()
+            assert (all.y - line.y - line.h).abs() < 0.6 && all.h > 64.0
+            // Never past the end of the panel. The headless font measures wider than it lays out, which
+            // can cost one 28 point line here.
+            assert all.y + all.h <= 480.6 && all.y + all.h >= 480.0 - 28.6
+        }
+    }
+}
+
+test "categories take their own colors in slices and rings" {
+    let t = hero.theme.Theme.dark()
+    let red = hero.core.rgba32(0xff0000ffu32)
+    let d = ChartData.new(["A", "B", "C"], one(1.0), .Decimal).with_colors([.None, .Some(red)])
+    assert slice_color(d, t, 0) == t.chart(0) && slice_color(d, t, 1) == red && slice_color(d, t, 2) == t.chart(2)
+}
+
+test "a radar reads the nearest spoke, wraps with the arrow keys and mirrors" {
+    for rtl in [false, true] {
+        let h = landed(.Radar)
+        h.model.rtl = rtl
+        h.redraw()
+        assert h.settle(480)
+        assert h.speak(ACTION).contains("6 points, Jan to Jun")
+        let box = plot_rect(h)
+        let cx = box.x + box.w * 0.5
+        let cy = box.y + box.h * 0.5
+        h.input(.Move { x: cx + 3.0, y: cy - 60.0 })
+        h.redraw()
+        assert h.model.state.active == .Some(0)
+        assert h.find("root/chart/plot/tip/panel").is_some()
+        h.input(.Move { x: cx + 50.0, y: cy - 28.0 })
+        h.redraw()
+        assert h.model.state.active == .Some(if rtl { 5 } else { 1 })
+        h.input(.Move { x: cx - 3.0, y: cy + 60.0 })
+        assert h.model.state.active == .Some(3)
+        h.input(.Move { x: cx, y: cy })
+        assert h.model.state.active.is_none()
+        focus_plot(mut h)
+        assert press(mut h, .Home) == .Some(0)
+        assert h.speak(ACTION).contains("Jan: Online 1.2K, Retail 800, Partner 300")
+        assert press(mut h, if rtl { .Right } else { .Left }) == .Some(5)
+        assert press(mut h, .Down) == .Some(0)
+        assert press(mut h, .Up) == .Some(5)
+        assert press(mut h, .Escape).is_none()
+    }
+}
+
+test "the readout of a radar leaves its own name and points in view" {
+    for (width, size) in [(280.0f32, 240.0f32), (360.0, 280.0), (520.0, 280.0)] {
+        for count in [3u64, 5, 6, 8] {
+            for rtl in [false, true] {
+                let h = chart_test(.Radar)
+                h.scene.prefer(.Instant)
+                h.model.rtl = rtl
+                h.model.radar = Radar { width, size }
+                h.model.data = ChartData.new(["Measure ${i + 1}" for i in 0..count], [
+                    ChartSeries { label: "Model A", values: [(6 + i % 4).to_f64() for i in 0..count] }, ChartSeries { label: "Model B", values: [(9 - i % 3).to_f64() for i in 0..count] }], .Decimal)
+                h.redraw()
+                for index in 0..count {
+                    h.model.state.apply(.Inspect { index })
+                    h.redraw()
+                    assert h.settle(480)
+                    let plot = plot_rect(h)
+                    let tip = h.find("root/chart/plot/tip/panel") ?? ui.Rect.zero()
+                    let name = h.find("root/chart/plot/marks/name/#$index/text") ?? ui.Rect.zero()
+                    assert tip.w > 0.0 && name.w > 0.0
+                    assert covered(tip, name) == 0.0
+                    assert tip.x >= plot.x - 0.5 && tip.y >= plot.y - 0.5 && tip.x + tip.w <= plot.x + plot.w + 0.5 && tip.y + tip.h <= plot.y + plot.h + 0.5
+                }
+            }
+        }
+    }
+}
+
+test "radar names stay inside the plot and apart at any width and count" {
+    for width in [200.0f32, 280.0, 360.0, 520.0] {
+        for count in [1u64, 2, 3, 5, 8, 24, 64] {
+            for rtl in [false, true] {
+                let h = chart_test(.Radar)
+                h.scene.prefer(.Instant)
+                h.model.rtl = rtl
+                h.model.radar = Radar { width, scale: true }
+                h.model.data = ChartData.new(["Measure ${i + 1}" for i in 0..count], [ChartSeries { label: "A", values: [(3 + i % 5).to_f64() for i in 0..count] }], .Decimal)
+                h.redraw()
+                assert h.settle(480)
+                assert dropped(h) == 0
+                let plot = plot_rect(h)
+                let boxes: Vec<ui.Rect> = []
+                for i in 0..count { if h.find("root/chart/plot/marks/name/#$i/text") is .Some(r) { boxes.push(r) } }
+                assert boxes.len() > 0
+                for i in 0..boxes.len() {
+                    let a = boxes[i]
+                    assert a.x >= plot.x - 0.5 && a.x + a.w <= plot.x + plot.w + 0.5 && a.y >= plot.y - 0.5 && a.y + a.h <= plot.y + plot.h + 0.5
+                    for k in 0..i {
+                        let b = boxes[k]
+                        assert !(a.x + 0.5 < b.x + b.w && b.x + 0.5 < a.x + a.w && a.y + 2.0 < b.y + b.h && b.y + 2.0 < a.y + a.h)
+                    }
+                }
+            }
+        }
+    }
+}
+
+priv fn rings(values: Vec<f64>) -> ChartData {
+    ChartData.new(["Ring ${i + 1}" for i in 0..values.len()], [ChartSeries { label: "Done", values: values.clone() }], .Percent)
+}
+
+test "a radial chart reads the ring under the pointer, skips hidden rings and shows it in the center" {
+    for rtl in [false, true] {
+        let h = landed(.Radial)
+        h.model.rtl = rtl
+        h.model.data = rings([0.82, 0.64, 0.25])
+        h.redraw()
+        assert h.settle(480)
+        let box = plot_rect(h)
+        let cx = box.x + box.w * 0.5
+        assert h.find("root/chart/plot/center/#0/reading/value").is_none()
+        for (k, y) in [(0u64, 9.0f32), (1, 29.0), (2, 49.0)] {
+            h.input(.Move { x: cx + 1.0, y: box.y + y })
+            h.redraw()
+            assert h.model.state.active == .Some(k)
+        }
+        assert h.speak(ACTION).contains("Ring 3: 25%")
+        assert h.find("root/chart/plot/center/#0/reading/value").is_some()
+        h.input(.Move { x: cx, y: box.y + box.h * 0.5 })
+        h.redraw()
+        assert h.model.state.active.is_none()
+        focus_plot(mut h)
+        assert press(mut h, .Home) == .Some(0)
+        h.model.state.apply(.Toggle { index: 1 })
+        h.redraw()
+        assert press(mut h, .Down) == .Some(2)
+        assert press(mut h, .Up) == .Some(0)
+        h.model.state.apply(.Toggle { index: 0 })
+        h.model.state.apply(.Toggle { index: 2 })
+        h.redraw()
+        assert h.settle(480)
+        assert h.find("root/chart/plot/notice/text").is_some()
+    }
+}
+
+test "a gauge ignores its opening, keeps its value in view and says what a full arc stands for" {
+    for sweep in [180.0f32, 270.0, 300.0] {
+        let h = landed(.Radial)
+        h.model.radial = Radial { sweep }
+        h.model.data = ChartData.new(["Used"], [ChartSeries { label: "Storage", values: [384.0] }], .Decimal).with_unit("", " GB").with_range(.Some(0.0), .Some(512.0))
+        h.redraw()
+        assert h.settle(480)
+        let box = plot_rect(h)
+        assert box.h < box.w
+        let .Some(value) = h.find("root/chart/plot/center/#0/reading/value") else { assert false; return }
+        assert value.x >= box.x && value.x + value.w <= box.x + box.w && value.y >= box.y && value.y + value.h <= box.y + box.h
+        h.input(.Move { x: box.x + box.w * 0.5, y: box.y + 8.0 })
+        h.redraw()
+        assert h.model.state.active == .Some(0)
+        assert h.speak(ACTION).contains("Used: 384 GB of 512 GB")
+        h.input(.Move { x: box.x + box.w * 0.5, y: box.y + box.h - 2.0 })
+        h.redraw()
+        assert h.model.state.active.is_none()
+        assert h.find("root/chart/legend").is_none()
+    }
+}
+
+test "odd radial and radar options stay finite" {
+    let nan = std.f32.NAN
+    for size in [nan, -4.0, 0.0, 40.0, 1.0e9] {
+        for kind in [ChartCase.Radar, .Radial] {
+            let h = chart_test(kind)
+            h.model.radial = Radial { size, sweep: size, thickness: size, gap: size, width: size }
+            h.model.radar = Radar { size, width: size, levels: 0 }
+            h.model.data = rings([2.0, -1.0, std.f64.NAN, 0.0])
+            h.redraw()
+            assert h.settle(480)
+            for s in h.scene.slab.shown.live {
+                for lane in std.simd.f32x4.to_array(s.ctrl) { assert lane.is_finite() }
+                for lane in std.simd.f32x4.to_array(s.end_w) { assert lane.is_finite() }
+            }
+            assert dropped(h) == 0
+        }
+    }
+}
+
+// Every new way to draw, in one place, so the heap check below covers them all.
+priv fn style_case(mut h: hero.scene.Harness<ChartTest, ChartEvent>, style: u64) {
+    match style {
+        0 => h.model.spec = Chart { stack: .Share }
+        1 => h.model.spec = Chart { curve: .Step, values: true, points: true }
+        2 => h.model.spec = Chart { height: FILL, values: true }
+        _ => h.model.spec = Chart { horizontal: true, points: true, stack: if style == 3 { .Off } else { .Share } }
+    }
+    h.model.pie = Pie { labels: true }
+    h.model.radar = Radar { round: true, scale: true }
+    h.model.radial = Radial { sweep: 270.0 }
+}
+
+test "shares, steps, dashes, labels, radar and radial charts redraw without touching the heap" {
+    let delta: u64 = 8333333
+    for kind in ALL_CHARTS {
+        for style in 0..5 {
+            if style > 2 && kind != .Bars { continue }
+            if style > 0 && (kind == .Pie || kind == .Donut || kind == .Radar || kind == .Radial || kind == .Spark) { continue }
+            let h = chart_test(kind)
+            style_case(mut h, style)
+            h.model.data = ChartData.new(months(), [
+                ChartSeries { label: "A", values: [4.0, 2.0, 6.0, 3.0, 8.0, 5.0] }, ChartSeries { label: "B", values: [2.0, 3.0, 1.0, 4.0, 2.0, 6.0], dashed: true }
+                ChartSeries { label: "Goal", values: Vec.filled(6, 5.0), line: true, dashed: true }], .Decimal)
+            h.redraw()
+            exercise(mut h, delta)
+            let before = std.perf.heap_allocs()
+            for _ in 0..4 { paint_chart(mut h, delta) }
+            h.model.state.apply(.Inspect { index: 3 })
+            for _ in 0..8 { paint_chart(mut h, delta) }
+            h.model.state.apply(.Leave)
+            h.model.state.apply(.Toggle { index: 1 })
+            for _ in 0..24 { paint_chart(mut h, delta) }
+            assert std.perf.heap_allocs() == before
+        }
+    }
+}
+
+test "shares and steps of a hundred thousand points redraw without allocating" {
+    for kind in [ChartCase.Line, .Area, .Bars] {
+        let h = chart_test(kind)
+        h.model.spec = Chart { stack: .Share, curve: .Step }
+        h.model.data = ChartData.new(["${i}" for i in 0..100000], [
+            ChartSeries { label: "A", values: [(i % 977).to_f64() + 1.0 for i in 0..100000] }
+            ChartSeries { label: "B", values: [(i % 613).to_f64() + 1.0 for i in 0..100000], dashed: true }], .Decimal)
+        h.redraw()
+        assert h.settle(480)
+        for _ in 0..4 { let _ = h.frame(8333333) }
+        let before = std.perf.heap_allocs()
+        for _ in 0..4 { paint_chart(mut h, 8333333) }
+        assert std.perf.heap_allocs() == before && dropped(h) == 0
+    }
+}

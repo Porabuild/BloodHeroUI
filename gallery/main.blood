@@ -17,7 +17,9 @@ priv fn draw(s: Model, mut v: ui.View<Msg>) {
         if s.mode == .Shell { shell(s, mut v) }
         else if s.mode == .App { draw_app(s, mut v) }
         else {
-            v.col("stage", ui.Box { h: .Fill, gap: 14.0, align: .Center, justify: .Center }) { mut v =>
+            // Charts take the width they are given, so keep them off the edge of a narrow window.
+            let side: f32 = if s.scene.contains("chart") || s.scene.contains("sparkline") { 16.0 } else { 0.0 }
+            v.col("stage", ui.Box { h: .Fill, gap: 14.0, align: .Center, justify: .Center, pad: ui.Insets { left: side, right: side } }) { mut v =>
                 if s.mode == .State { state_scene(s, mut v, s.scene) }
                 else if s.mode == .Example { draw_example(s, mut v, s.scene) }
                 else { demo(s, mut v) }

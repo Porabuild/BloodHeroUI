@@ -1,5 +1,18 @@
 namespace hero
 
+priv struct RowHeightTest {
+    data: Collection
+    theme: hero.theme.Theme
+    height: f32
+}
+
+impl ui.App<ListEvent> for RowHeightTest {
+    fn draw(s: RowHeightTest, mut v: ui.View<ListEvent>) {
+        list_box(mut v, "list", s.data, s.theme, ListBox { width: .Fixed(240.0), row_height: s.height }) { e => e }
+    }
+    fn on(mut s: RowHeightTest, msg: ListEvent, mut cmds: ui.Cmds<ListEvent>) { let _ = s.data.apply(msg, mut cmds) }
+}
+
 priv struct ListTest {
     data: Collection
     theme: hero.theme.Theme
@@ -250,6 +263,29 @@ test "compact tile table columns align and leave wide-font room for the status p
         return }
     assert (rhead.x - rpill.x).abs() < 0.5
     assert (rc2.w - c2.w).abs() < 0.5
+}
+
+test "a long second line stays inside its row, and wraps once the row has room for it" {
+    for tall in [false, true] {
+        let rows: Vec<Item> = [
+            Item { key: "forms", label: "Forms", detail: "Try keyboard entry, paste a code or validate a form with several fields" }
+            Item { key: "nav", label: "Navigation", detail: "Short" }
+        ]
+        let height: f32 = if tall { 72.0 } else { 40.0 }
+        let h = hero.scene.Harness.open<RowHeightTest, ListEvent>(
+            RowHeightTest { data: Collection.new(move rows, .Single), theme: hero.theme.Theme.dark(), height }, 260.0, 240.0, false
+        )
+        h.redraw()
+        let .Some(row) = h.find("list/rows/#0") else { assert false
+            return }
+        let .Some(long) = h.find("list/rows/#0/line/body/detail") else { assert false
+            return }
+        let .Some(short) = h.find("list/rows/#1/line/body/detail") else { assert false
+            return }
+        assert long.y + long.h <= row.y + height + 0.5
+        assert long.y >= row.y
+        if tall { assert long.h > short.h + 8.0 } else { assert (long.h - short.h).abs() < 0.5 }
+    }
 }
 
 test "light-mode selected list and table rows strengthen secondary copy contrast and use opaque status pills" {

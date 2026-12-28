@@ -7,6 +7,7 @@ import { pathToFileURL } from "node:url";
 const dir = resolve(process.argv[2] ?? "dist/wasm32-web");
 const { openWindow } = await import(pathToFileURL(resolve(dir, "window.js")));
 const { TextLayout, paintLines } = await import(pathToFileURL(resolve(dir, "atlas.js")));
+const { TRI, rasterize } = await import(pathToFileURL(resolve(dir, "triangles.js")));
 const { frostOpacity } = await import(pathToFileURL(resolve(dir, "frost.js")));
 const { decodeHalf, drawQuads2d } = await import(pathToFileURL(resolve(dir, "render.js")));
 const { EV, EDIT_OP, A11Y_ACT, ROLE, QUAD, QUAD_FROST, QUAD_KIND, STRIDE } =
@@ -16,7 +17,7 @@ const module = new WebAssembly.Module(bytes);
 assert.deepEqual(WebAssembly.Module.imports(module), []);
 const scenes = [...(await readFile(new URL("../gallery/scenes.blood",import.meta.url),"utf8"))
   .split("= [")[1].split("]")[0].matchAll(/"([^"]+)"/g)].map(x => x[1]);
-assert.equal(new Set(scenes).size,192);
+assert.equal(new Set(scenes).size,211);
 let now = 0;
 const win = await openWindow(bytes, 726,420,false);
 function viewport(scene) {
@@ -43,6 +44,41 @@ function settle(f) {
   for (let i=0;i<240 && f.wakeup.kind==='now';i++) f=step(EV.tick);
   assert.notEqual(f.wakeup.kind,'now','unsettled frame');
   return f;
+}
+// Charts paint through three planes: quads for bars, strokes for lines and rings, triangles for areas.
+function chartChecks() {
+  assert.ok(win.configure({reduced:false}));
+  const area=settle(show("focused:areachart"));
+  assert.ok(area.triCount>100,"An area chart without a mesh has no fill");
+  assert.ok(area.strokeCount>0,"missing chart lines");
+  const mesh=new DataView(area.tris.buffer,area.tris.byteOffset,area.triCount*STRIDE.tri);
+  for(let i=0;i<area.triCount*STRIDE.tri;i+=STRIDE.tri)
+    for(let k=0;k<6;k++) assert.ok(Number.isFinite(mesh.getFloat32(i+TRI.a+k*4,true)),"broken mesh");
+  assert.equal(typeof rasterize,"function");
+  // The entrance starts on the first frame and always lands.
+  const first=show("focused:linechart");
+  assert.equal(first.wakeup.kind,"now","A mounted chart must play its entrance");
+  const landed=settle(first);
+  const plot=landed.controls.find(c=>c.name.startsWith("Visits by source") || c.value.startsWith("Visits by source"));
+  assert.ok(plot,"missing chart plot");
+  // Arrow keys move the crosshair and speak each reading. Escape releases it.
+  let f=dispatch(plot.id,A11Y_ACT.focus);
+  f=settle(step(EV.key,0,63235,0));
+  const spoken=g=>{ const c=g.controls.find(x=>x.id===plot.id); return c.name+" "+c.value; };
+  assert.match(spoken(f),/Jan.*Search.*3\.2K/);
+  f=settle(step(EV.key,0,63235,0));
+  assert.match(spoken(f),/Feb.*Search.*4\.1K/);
+  assert.ok(f.runs.some(r=>r.text==="4.1K"),"missing tooltip");
+  // Legend entries are switches. Hiding a series rescales the axis and keeps the rest.
+  const legend=f.controls.find(c=>c.role===ROLE.switch && (c.name==="Search" || c.value==="Search"));
+  assert.ok(legend && (legend.flags&1),"missing legend switch");
+  // The host turns a switch without a value into a check box.
+  assert.equal(legend.value,"On");
+  f=settle(dispatch(legend.id,A11Y_ACT.press));
+  assert.equal(f.controls.find(c=>c.id===legend.id).flags&1,0);
+  assert.ok(f.runs.some(r=>r.text==="6K") && !f.runs.some(r=>r.text==="10K"),"axis did not follow the visible series");
+  assert.ok(win.configure({reduced:true}));
+  console.log(`Charts: ${area.triCount} area triangles, entrance, spoken crosshair and legend switches verified`);
 }
 try {
   assert.equal(win.configure({scene:"unknown"}),false);
@@ -207,7 +243,7 @@ try {
       [41, 11, 18],
     );
   }
-  console.log(`Wasm: ${bytes.length} bytes, zero imports, 384 frames, ${controls} controls, ${labels} text runs, ${largest} bytes of linear memory`);
+  console.log(`Wasm: ${bytes.length} bytes, zero imports, ${scenes.length*2} frames, ${controls} controls, ${labels} text runs, ${largest} bytes of linear memory`);
   assert.ok(settle(show("focused:typography")).labels.some(c=>c.role===5 && c.name.includes("Heading H2")));
   const checks=settle(show("state:checkbox-states")).controls;
   assert.deepEqual(checks.map(c=>[c.role,c.flags,c.value]),[[9,0,""],[9,1,""],[9,0,"mixed"],[9,9,""]]);
@@ -342,13 +378,14 @@ try {
     else assert.ok(next.flags&8);
   }
   assert.equal(glyphs.size,0,"Missing Lucide symbols: "+Array.from(glyphs).slice(0,4).join());
+  chartChecks();
   console.log("245 Lucide symbols verified through the live icon browser");
   const catalog=JSON.parse(await readFile(new URL("../docs/catalog.json",import.meta.url),"utf8"));
   let stateTests=0;
   function projection(frame) {
     return JSON.stringify([frame.controls.map(c=>[c.name,c.value,c.flags,c.rect,c.multiline,c.textAlign,c.pad,c.hiddenInk]),
       frame.runs.map(r=>r.text),Buffer.from(frame.quads).toString("base64"),
-      Buffer.from(frame.strokes).toString("base64")]);
+      Buffer.from(frame.strokes).toString("base64"),Buffer.from(frame.tris).toString("base64")]);
   }
   for(const entry of catalog) {
     for(const state of entry.states) {

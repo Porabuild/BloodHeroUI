@@ -26,9 +26,9 @@ Package {
     deps: [
         Dep { name: "ui", source: .Blood, allow_ffi: true, allow_callbacks: ["blood_ui_live_relayout_cb"] }
         Dep { name: "ui.app", source: .Blood, allow_ffi: true }
-        Dep { name: "hero.core", source: .Git { url: "https://github.com/Porabuild/BloodHeroUI.git", tag: "v0.1.6", path: "packages/core" } }
-        Dep { name: "hero.theme", source: .Git { url: "https://github.com/Porabuild/BloodHeroUI.git", tag: "v0.1.6", path: "packages/theme" } }
-        Dep { name: "hero", source: .Git { url: "https://github.com/Porabuild/BloodHeroUI.git", tag: "v0.1.6", path: "packages/components" } }
+        Dep { name: "hero.core", source: .Git { url: "https://github.com/Porabuild/BloodHeroUI.git", tag: "v0.2.0", path: "packages/core" } }
+        Dep { name: "hero.theme", source: .Git { url: "https://github.com/Porabuild/BloodHeroUI.git", tag: "v0.2.0", path: "packages/theme" } }
+        Dep { name: "hero", source: .Git { url: "https://github.com/Porabuild/BloodHeroUI.git", tag: "v0.2.0", path: "packages/components" } }
     ]
 }
 ```
@@ -2947,6 +2947,371 @@ pub fn main() -> u8 {
 }
 ```
 
+## charts
+
+### LineChart
+
+Trend of one or more series over ordered categories.
+
+Source in packages/components/charts/cartesian.blood
+
+```blood
+namespace sample_line_chart
+
+@derive(Copy)
+priv enum Msg { Chart { event: hero.ChartEvent } }
+priv struct Model {
+    theme: hero.theme.Theme
+    data: hero.ChartData
+    chart: hero.ChartState = hero.ChartState.new()
+}
+
+priv fn draw(s: Model, mut v: ui.View<Msg>) {
+    let t = s.theme
+    hero.page(mut v, "page", t) { mut v =>
+        v.col("sample", ui.Box { w: .Fixed(360.0), gap: 12.0, align: .Center }) { mut v =>
+            hero.line_chart(mut v, "visits", "Visits", s.data, s.chart, t, hero.Chart {}) { event => .Chart(event) }
+        }
+    }
+}
+
+priv fn on(mut s: Model, move msg: Msg, mut _cmds: ui.Cmds<Msg>) {
+    match msg { .Chart(event) => s.chart.apply(event) }
+}
+
+/// Open this example.
+pub fn main() -> u8 {
+    provide { ui.WindowHost } {
+        let model = Model { theme: hero.theme.Theme.skin(.Dark, .BloodRed), data: hero.ChartData.new(
+            ["Mon", "Tue", "Wed", "Thu", "Fri"]
+            [
+                hero.ChartSeries { label: "Direct", values: [42.0, 51.0, 47.0, 63.0, 70.0] }
+                hero.ChartSeries { label: "Search", values: [28.0, 33.0, 41.0, 38.0, 52.0] }
+            ]
+            .Decimal
+        ) }
+        ui.app.run("BloodHeroUI", 560.0, 480.0, move model, draw, on)
+    }
+}
+```
+
+### AreaChart
+
+Volume under one or more series: overlaid, stacked, or stretched to 100%.
+
+Source in packages/components/charts/cartesian.blood
+
+```blood
+namespace sample_area_chart
+
+@derive(Copy)
+priv enum Msg { Chart { event: hero.ChartEvent } }
+priv struct Model {
+    theme: hero.theme.Theme
+    data: hero.ChartData
+    chart: hero.ChartState = hero.ChartState.new()
+}
+
+priv fn draw(s: Model, mut v: ui.View<Msg>) {
+    let t = s.theme
+    hero.page(mut v, "page", t) { mut v =>
+        v.col("sample", ui.Box { w: .Fixed(360.0), gap: 12.0, align: .Center }) { mut v =>
+            hero.area_chart(mut v, "visits", "Visits", s.data, s.chart, t, hero.Chart { stack: .Sum }) { event => .Chart(event) }
+        }
+    }
+}
+
+priv fn on(mut s: Model, move msg: Msg, mut _cmds: ui.Cmds<Msg>) {
+    match msg { .Chart(event) => s.chart.apply(event) }
+}
+
+/// Open this example.
+pub fn main() -> u8 {
+    provide { ui.WindowHost } {
+        let model = Model { theme: hero.theme.Theme.skin(.Dark, .BloodRed), data: hero.ChartData.new(
+            ["Mon", "Tue", "Wed", "Thu", "Fri"]
+            [
+                hero.ChartSeries { label: "Direct", values: [42.0, 51.0, 47.0, 63.0, 70.0] }
+                hero.ChartSeries { label: "Search", values: [28.0, 33.0, 41.0, 38.0, 52.0] }
+            ]
+            .Decimal
+        ) }
+        ui.app.run("BloodHeroUI", 560.0, 480.0, move model, draw, on)
+    }
+}
+```
+
+### BarChart
+
+Magnitude per category, upright or sideways.
+
+Source in packages/components/charts/cartesian.blood
+
+```blood
+namespace sample_bar_chart
+
+@derive(Copy)
+priv enum Msg { Chart { event: hero.ChartEvent } }
+priv struct Model {
+    theme: hero.theme.Theme
+    data: hero.ChartData
+    chart: hero.ChartState = hero.ChartState.new()
+}
+
+priv fn draw(s: Model, mut v: ui.View<Msg>) {
+    let t = s.theme
+    hero.page(mut v, "page", t) { mut v =>
+        v.col("sample", ui.Box { w: .Fixed(360.0), gap: 12.0, align: .Center }) { mut v =>
+            hero.bar_chart(mut v, "visits", "Visits", s.data, s.chart, t, hero.Chart {}) { event => .Chart(event) }
+        }
+    }
+}
+
+priv fn on(mut s: Model, move msg: Msg, mut _cmds: ui.Cmds<Msg>) {
+    match msg { .Chart(event) => s.chart.apply(event) }
+}
+
+/// Open this example.
+pub fn main() -> u8 {
+    provide { ui.WindowHost } {
+        let model = Model { theme: hero.theme.Theme.skin(.Dark, .BloodRed), data: hero.ChartData.new(
+            ["Mon", "Tue", "Wed", "Thu", "Fri"]
+            [
+                hero.ChartSeries { label: "Direct", values: [42.0, 51.0, 47.0, 63.0, 70.0] }
+                hero.ChartSeries { label: "Search", values: [28.0, 33.0, 41.0, 38.0, 52.0] }
+            ]
+            .Decimal
+        ) }
+        ui.app.run("BloodHeroUI", 560.0, 480.0, move model, draw, on)
+    }
+}
+```
+
+### PieChart
+
+Shares of a whole as wedges.
+
+Source in packages/components/charts/pie.blood
+
+```blood
+namespace sample_pie_chart
+
+@derive(Copy)
+priv enum Msg { Chart { event: hero.ChartEvent } }
+priv struct Model {
+    theme: hero.theme.Theme
+    data: hero.ChartData
+    chart: hero.ChartState = hero.ChartState.new()
+}
+
+priv fn draw(s: Model, mut v: ui.View<Msg>) {
+    let t = s.theme
+    hero.page(mut v, "page", t) { mut v =>
+        v.col("sample", ui.Box { w: .Fixed(360.0), gap: 12.0, align: .Center }) { mut v =>
+            hero.pie_chart(mut v, "visits", "Visits", s.data, s.chart, t, hero.Pie {}) { event => .Chart(event) }
+        }
+    }
+}
+
+priv fn on(mut s: Model, move msg: Msg, mut _cmds: ui.Cmds<Msg>) {
+    match msg { .Chart(event) => s.chart.apply(event) }
+}
+
+/// Open this example.
+pub fn main() -> u8 {
+    provide { ui.WindowHost } {
+        let model = Model { theme: hero.theme.Theme.skin(.Dark, .BloodRed), data: hero.ChartData.new(
+            ["Desktop", "Mobile", "Tablet"]
+            [
+                hero.ChartSeries { label: "Sessions", values: [58.0, 34.0, 8.0] }
+            ]
+            .Decimal
+        ) }
+        ui.app.run("BloodHeroUI", 560.0, 480.0, move model, draw, on)
+    }
+}
+```
+
+### DonutChart
+
+Shares of a whole around a readout of the total, or of the inspected slice.
+
+Source in packages/components/charts/pie.blood
+
+```blood
+namespace sample_donut_chart
+
+@derive(Copy)
+priv enum Msg { Chart { event: hero.ChartEvent } }
+priv struct Model {
+    theme: hero.theme.Theme
+    data: hero.ChartData
+    chart: hero.ChartState = hero.ChartState.new()
+}
+
+priv fn draw(s: Model, mut v: ui.View<Msg>) {
+    let t = s.theme
+    hero.page(mut v, "page", t) { mut v =>
+        v.col("sample", ui.Box { w: .Fixed(360.0), gap: 12.0, align: .Center }) { mut v =>
+            hero.donut_chart(mut v, "visits", "Visits", s.data, s.chart, t, hero.Pie {}) { event => .Chart(event) }
+        }
+    }
+}
+
+priv fn on(mut s: Model, move msg: Msg, mut _cmds: ui.Cmds<Msg>) {
+    match msg { .Chart(event) => s.chart.apply(event) }
+}
+
+/// Open this example.
+pub fn main() -> u8 {
+    provide { ui.WindowHost } {
+        let model = Model { theme: hero.theme.Theme.skin(.Dark, .BloodRed), data: hero.ChartData.new(
+            ["Desktop", "Mobile", "Tablet"]
+            [
+                hero.ChartSeries { label: "Sessions", values: [58.0, 34.0, 8.0] }
+            ]
+            .Decimal
+        ) }
+        ui.app.run("BloodHeroUI", 560.0, 480.0, move model, draw, on)
+    }
+}
+```
+
+### RadarChart
+
+Compare a few subjects across three or more measures that share one scale, such as scores out of ten.
+
+Source in packages/components/charts/radar.blood
+
+```blood
+namespace sample_radar_chart
+
+@derive(Copy)
+priv enum Msg { Chart { event: hero.ChartEvent } }
+priv struct Model {
+    theme: hero.theme.Theme
+    data: hero.ChartData
+    chart: hero.ChartState = hero.ChartState.new()
+}
+
+priv fn draw(s: Model, mut v: ui.View<Msg>) {
+    let t = s.theme
+    hero.page(mut v, "page", t) { mut v =>
+        v.col("sample", ui.Box { w: .Fixed(360.0), gap: 12.0, align: .Center }) { mut v =>
+            hero.radar_chart(mut v, "visits", "Visits", s.data, s.chart, t, hero.Radar {}) { event => .Chart(event) }
+        }
+    }
+}
+
+priv fn on(mut s: Model, move msg: Msg, mut _cmds: ui.Cmds<Msg>) {
+    match msg { .Chart(event) => s.chart.apply(event) }
+}
+
+/// Open this example.
+pub fn main() -> u8 {
+    provide { ui.WindowHost } {
+        let model = Model { theme: hero.theme.Theme.skin(.Dark, .BloodRed), data: hero.ChartData.new(
+            ["Mon", "Tue", "Wed", "Thu", "Fri"]
+            [
+                hero.ChartSeries { label: "Direct", values: [42.0, 51.0, 47.0, 63.0, 70.0] }
+                hero.ChartSeries { label: "Search", values: [28.0, 33.0, 41.0, 38.0, 52.0] }
+            ]
+            .Decimal
+        ) }
+        ui.app.run("BloodHeroUI", 560.0, 480.0, move model, draw, on)
+    }
+}
+```
+
+### RadialChart
+
+One arc per category, each measured against the same full ring.
+
+Source in packages/components/charts/radial.blood
+
+```blood
+namespace sample_radial_chart
+
+@derive(Copy)
+priv enum Msg { Chart { event: hero.ChartEvent } }
+priv struct Model {
+    theme: hero.theme.Theme
+    data: hero.ChartData
+    chart: hero.ChartState = hero.ChartState.new()
+}
+
+priv fn draw(s: Model, mut v: ui.View<Msg>) {
+    let t = s.theme
+    hero.page(mut v, "page", t) { mut v =>
+        v.col("sample", ui.Box { w: .Fixed(360.0), gap: 12.0, align: .Center }) { mut v =>
+            hero.radial_chart(mut v, "visits", "Visits", s.data, s.chart, t, hero.Radial {}) { event => .Chart(event) }
+        }
+    }
+}
+
+priv fn on(mut s: Model, move msg: Msg, mut _cmds: ui.Cmds<Msg>) {
+    match msg { .Chart(event) => s.chart.apply(event) }
+}
+
+/// Open this example.
+pub fn main() -> u8 {
+    provide { ui.WindowHost } {
+        let model = Model { theme: hero.theme.Theme.skin(.Dark, .BloodRed), data: hero.ChartData.new(
+            ["Desktop", "Mobile", "Tablet"]
+            [
+                hero.ChartSeries { label: "Sessions", values: [58.0, 34.0, 8.0] }
+            ]
+            .Decimal
+        ) }
+        ui.app.run("BloodHeroUI", 560.0, 480.0, move model, draw, on)
+    }
+}
+```
+
+### Sparkline
+
+The first series as a read-only trend scaled to its own range.
+
+Source in packages/components/charts/sparkline.blood
+
+```blood
+namespace sample_sparkline
+
+@derive(Copy)
+priv enum Msg { Act }
+priv struct Model {
+    theme: hero.theme.Theme
+    data: hero.ChartData
+}
+
+priv fn draw(s: Model, mut v: ui.View<Msg>) {
+    let t = s.theme
+    hero.page(mut v, "page", t) { mut v =>
+        v.col("sample", ui.Box { w: .Fixed(360.0), gap: 12.0, align: .Center }) { mut v =>
+            hero.sparkline(mut v, "trend", "Requests per hour", s.data, t, hero.Sparkline {})
+        }
+    }
+}
+
+priv fn on(mut _s: Model, move msg: Msg, mut _cmds: ui.Cmds<Msg>) {
+    let _ = msg
+}
+
+/// Open this example.
+pub fn main() -> u8 {
+    provide { ui.WindowHost } {
+        let model = Model { theme: hero.theme.Theme.skin(.Dark, .BloodRed), data: hero.ChartData.new(
+            ["9", "10", "11", "12", "13", "14"]
+            [
+                hero.ChartSeries { label: "Requests", values: [18.0, 24.0, 21.0, 32.0, 30.0, 41.0] }
+            ]
+            .Decimal
+        ) }
+        ui.app.run("BloodHeroUI", 560.0, 480.0, move model, draw, on)
+    }
+}
+```
+
 ## API by qualified name
 
 ### hero.Affixes
@@ -3074,6 +3439,14 @@ Position in a contiguous button group.
 pub enum ButtonEdge { Alone, First, Middle, Last, Top, Bottom }
 ```
 
+### hero.CHART_LIMIT
+
+Most series a cartesian chart, or slices a pie, can hold.
+
+```text
+pub const CHART_LIMIT: u64
+```
+
 ### hero.Calendar
 
 Configuration for single and range grids.
@@ -3141,6 +3514,344 @@ pub struct Card {
     pub bordered: bool = true
     /// Clip child content to the card's rounded bounds, off by default so focus rings and shadows stay visible.
     pub clip: bool = false
+}
+```
+
+### hero.Chart
+
+Shared options for line, area and bar charts.
+
+```text
+pub struct Chart {
+    /// Overall width in points, default 560. Narrower containers shrink it. See [[available_width]].
+    pub width: f32 = 560.0
+    /// Grow to the container's full width instead of stopping at width, off by default.
+    pub stretch: bool = false
+    /// Plot height in points without the legend, default 260. [[FILL]] takes what the container has
+    /// left, legend included. See [[available_height]].
+    pub height: f32 = 260.0
+    /// Width divided by height. When set, a narrow chart also gets shorter, and height is the most it takes.
+    pub aspect: Option<f32> = .None
+    /// Path between points, default Smooth. Bars ignore it.
+    pub curve: hero.core.ChartCurve = .Smooth
+    /// Stack the bars or areas of a category, off by default. Lines ignore it.
+    pub stack: Stacking = .Off
+    /// Mark every data point on a line, off by default.
+    pub points: bool = false
+    /// Horizontal hairlines, on by default.
+    pub grid: bool = true
+    /// Value and category labels, on by default.
+    pub axes: bool = true
+    /// Legend switches, on by default. A single series never needs one.
+    pub legend: bool = true
+    /// Readout beside the inspected point, on by default.
+    pub tooltip: bool = true
+    /// Start the value axis at zero, on by default. Bars and areas always do.
+    pub from_zero: bool = true
+    /// About how many gridline steps to aim for, from 1 to 20. None picks 5, or 3 on a short plot.
+    pub ticks: Option<u8> = .None
+    /// Line thickness in points, default 2.
+    pub line_width: f32 = 2.0
+    /// Widest a bar gets in points, default 24. Bars always leave a gap between categories.
+    pub bar_width: f32 = 24.0
+    /// Corner radius at the free end of a bar, default 4.
+    pub bar_radius: f32 = 4.0
+    /// Play the entrance and glide between data updates, on by default. Reduced motion skips both.
+    pub animate: bool = true
+    /// Color behind the chart, used for rings and gaps. Defaults to the theme's surface.
+    pub ground: Option<hero.core.RgbaColor> = .None
+    /// Dim the chart and ignore input, off by default.
+    pub disabled: bool = false
+    /// Run bars sideways, with long category names beside them. Off by default. Bar charts only.
+    pub horizontal: bool = false
+    /// Write each value past the end of its bar, beside its point on a line, or the total past a stack
+    /// of bars. Bars show them only when all fit, and lines leave out the ones without room. Off by default.
+    pub values: bool = false
+    /// Let the reader drag across a range to zoom in, off by default. A range bar beside the plot pans,
+    /// plus, minus and 0 work from the keyboard, and a double click shows everything.
+    pub zoom: bool = false
+}
+```
+
+### hero.ChartData
+
+Categories and series.
+
+```text
+pub struct ChartData {
+}
+```
+
+### hero.ChartData.category
+
+Category label, or empty when out of range.
+
+```text
+pub fn ChartData.category(d: ChartData, index: u64) -> view str
+```
+
+### hero.ChartData.len
+
+Number of categories.
+
+```text
+pub fn ChartData.len(d: ChartData) -> u64
+```
+
+### hero.ChartData.name
+
+Series label, or empty when out of range.
+
+```text
+pub fn ChartData.name(d: ChartData, series: u64) -> view str
+```
+
+### hero.ChartData.new
+
+Prepare a chart.
+
+```text
+pub fn ChartData.new(move categories: Vec<str>, move series: Vec<ChartSeries>, format: hero.core.ChartFormat) -> ChartData requires series.len() <= CHART_LIMIT
+```
+
+### hero.ChartData.note
+
+Note for one category, or empty when it has none.
+
+```text
+pub fn ChartData.note(d: ChartData, index: u64) -> view str
+```
+
+### hero.ChartData.series
+
+Number of series.
+
+```text
+pub fn ChartData.series(d: ChartData) -> u64
+```
+
+### hero.ChartData.set_colors
+
+Replace the colors of slices or rings.
+
+```text
+pub fn ChartData.set_colors(mut d: ChartData, move colors: Vec<Option<hero.core.RgbaColor>>)
+```
+
+### hero.ChartData.set_notes
+
+Replace the notes.
+
+```text
+pub fn ChartData.set_notes(mut d: ChartData, move notes: Vec<str>)
+```
+
+### hero.ChartData.set_range
+
+Change the fixed ends.
+
+```text
+pub fn ChartData.set_range(mut d: ChartData, min: Option<f64>, max: Option<f64>)
+```
+
+### hero.ChartData.set_targets
+
+Replace the reference lines.
+
+```text
+pub fn ChartData.set_targets(mut d: ChartData, move targets: Vec<ChartTarget>)
+```
+
+### hero.ChartData.summary
+
+Plain-language description of every series: its range, where the extremes fall and the latest value.
+
+```text
+pub fn ChartData.summary(d: ChartData) -> view str
+```
+
+### hero.ChartData.text
+
+Spell a value with this chart's format and unit.
+
+```text
+pub fn ChartData.text(d: ChartData, value: f64) -> str
+```
+
+### hero.ChartData.update
+
+Replace the data.
+
+```text
+pub fn ChartData.update(mut d: ChartData, move categories: Vec<str>, move series: Vec<ChartSeries>) requires series.len() <= CHART_LIMIT
+```
+
+### hero.ChartData.value
+
+Target value, or NaN when missing or out of range.
+
+```text
+pub fn ChartData.value(d: ChartData, series: u64, index: u64) -> f64
+```
+
+### hero.ChartData.with_colors
+
+Give slices or rings colors of their own, in category order, such as a warning tone for a full disk.
+
+```text
+pub fn ChartData.with_colors(move d: ChartData, move colors: Vec<Option<hero.core.RgbaColor>>) -> ChartData
+```
+
+### hero.ChartData.with_notes
+
+Add one short line per category to the tooltip and the spoken readout, such as "Price change".
+
+```text
+pub fn ChartData.with_notes(move d: ChartData, move notes: Vec<str>) -> ChartData
+```
+
+### hero.ChartData.with_range
+
+Fix one or both ends of the value axis: `with_range(.Some(0.0), .Some(100.0))`.
+
+```text
+pub fn ChartData.with_range(move d: ChartData, min: Option<f64>, max: Option<f64>) -> ChartData
+```
+
+### hero.ChartData.with_targets
+
+Draw reference lines on a line, area or bar chart.
+
+```text
+pub fn ChartData.with_targets(move d: ChartData, move targets: Vec<ChartTarget>) -> ChartData
+```
+
+### hero.ChartData.with_titles
+
+Name the axes of a line, area or bar chart.
+
+```text
+pub fn ChartData.with_titles(move d: ChartData, value: str, category: str) -> ChartData
+```
+
+### hero.ChartData.with_unit
+
+Put a unit around every number: `with_unit("€", "")` or `with_unit("", " ms")`.
+
+```text
+pub fn ChartData.with_unit(move d: ChartData, prefix: str, suffix: str) -> ChartData
+```
+
+### hero.ChartEvent
+
+Pointer, touch, keyboard and legend intents.
+
+```text
+pub enum ChartEvent {
+    /// Move the crosshair to a category, or highlight a slice.
+    Inspect { index: u64 }
+    /// The pointer or keyboard focus left the plot.
+    Leave
+    /// Show or hide one series or slice.
+    Toggle { index: u64 }
+    /// Show the categories from one position up to another, counted from zero. `from: 9.0, to: 12.0`
+    /// is the last quarter of a year. An empty range shows everything. Send it from your own buttons too.
+    Zoom { from: f32, to: f32, glide: bool }
+    /// A drag selects a range between two categories.
+    Select { from: u64, to: u64 }
+    /// The range bar was pressed or dragged at a category position.
+    Pan { at: f32 }
+    /// The drag ended. A selection of two or more categories becomes the zoom.
+    Drop
+}
+```
+
+### hero.ChartSeries
+
+One named line, area, bar group or slice ring.
+
+```text
+pub struct ChartSeries {
+    /// Name shown in the legend and tooltip. Colors follow position, so keep the order stable.
+    pub label: str
+    /// One value per category. NaN marks a missing point and leaves a gap.
+    pub values: Vec<f64>
+    /// Replace the theme's color for this series. None by default.
+    pub color: Option<hero.core.RgbaColor> = .None
+    /// Draw as a line over the bars or areas, on the same value axis. Off by default. Stacks leave it
+    /// out, and charts of shares ignore it.
+    pub line: bool = false
+    /// Break this series' line into dashes, for a forecast or an earlier period. Off by default.
+    pub dashed: bool = false
+}
+```
+
+### hero.ChartState
+
+What the reader is looking at, how far they zoomed and which entries they switched off.
+
+```text
+pub struct ChartState {
+    /// Inspected category or slice. None hides the crosshair and tooltip.
+    pub active: Option<u64> = .None
+    // Categories on show, from the first up to but not including `to`. An empty window shows all of them.
+    // Where a drag began: a category in the plot, or the distance into the window on the range bar.
+    // Keys and buttons glide to the new window. A window under the finger must not lag behind it.
+}
+```
+
+### hero.ChartState.apply
+
+Apply one intent.
+
+```text
+pub fn ChartState.apply(mut s: ChartState, event: ChartEvent)
+```
+
+### hero.ChartState.is_visible
+
+Whether a series or slice is switched on.
+
+```text
+pub fn ChartState.is_visible(s: ChartState, index: u64) -> bool
+```
+
+### hero.ChartState.is_zoomed
+
+Whether some categories are out of view.
+
+```text
+pub fn ChartState.is_zoomed(s: ChartState, count: u64) -> bool
+```
+
+### hero.ChartState.new
+
+Nothing inspected, everything on show and every series switched on.
+
+```text
+pub fn ChartState.new() -> ChartState
+```
+
+### hero.ChartState.window
+
+The first category on show and the one after the last, for labels and buttons of your own.
+
+```text
+pub fn ChartState.window(s: ChartState, count: u64) -> (u64, u64)
+```
+
+### hero.ChartTarget
+
+A line across the plot at one value, such as a goal or a limit.
+
+```text
+pub struct ChartTarget {
+    /// Where the line sits on the value axis.
+    pub value: f64
+    /// Short name beside the line, also spoken in the summary.
+    pub label: str
+    /// Line color. None by default, which follows the theme's text.
+    pub color: Option<hero.core.RgbaColor> = .None
 }
 ```
 
@@ -3419,6 +4130,21 @@ pub struct ColorSlider {
 }
 ```
 
+### hero.Columns
+
+How [[columns]] divides its container.
+
+```text
+pub struct Columns {
+    /// Narrowest a column may get before the grid drops one, default 320 points.
+    pub min_width: f32 = 320.0
+    /// Space between columns and between rows, default 24.
+    pub gap: f32 = 24.0
+    /// Most columns to use, from 1 to 12, default 2. Match it to the number of children in a row.
+    pub most: u64 = 2
+}
+```
+
 ### hero.DateEvent
 
 Date popover event.
@@ -3594,6 +4320,14 @@ pub struct EmptyState {
     /// Content inset in points, default 8.0 (`p-2`). Boxed surfaces default to 24.0 when left at 8.0.
     pub padding: f32 = 8.0
 }
+```
+
+### hero.FILL
+
+Give this to a chart's height to take all the room its container has left.
+
+```text
+pub const FILL: f32
 ```
 
 ### hero.Heading
@@ -4006,6 +4740,33 @@ Create a single-select picker with replace-on-activation behavior.
 pub fn PickerState.new(move items: Vec<Item>) -> PickerState
 ```
 
+### hero.Pie
+
+Pie and donut options.
+
+```text
+pub struct Pie {
+    /// Diameter in points, default 220. Narrower containers shrink it.
+    pub size: f32 = 220.0
+    /// Ring thickness for a donut as a share of the radius, default 0.36.
+    pub thickness: f32 = 0.36
+    /// Width available to the legend, default 260.
+    pub width: f32 = 260.0
+    /// Write each slice's share on it where the slice has room. Off by default.
+    pub labels: bool = false
+    /// Legend switches, on by default.
+    pub legend: bool = true
+    /// Value and share beside the inspected slice, on by default. A donut reads out in its center instead.
+    pub tooltip: bool = true
+    /// Sweep in once and glide between data updates, on by default. Reduced motion skips both.
+    pub animate: bool = true
+    /// Color behind the chart, used for the gaps. Defaults to the theme's surface.
+    pub ground: Option<hero.core.RgbaColor> = .None
+    /// Dim the chart and ignore input, off by default.
+    pub disabled: bool = false
+}
+```
+
 ### hero.Popover
 
 Position, dimensions and modality of a popover.
@@ -4092,6 +4853,71 @@ pub struct ProgressCircle {
 }
 ```
 
+### hero.Radar
+
+Radar chart options.
+
+```text
+pub struct Radar {
+    /// Height in points without the legend, default 280. Narrower containers shrink it.
+    pub size: f32 = 280.0
+    /// Overall width in points, default 360, with room for the names on both sides.
+    pub width: f32 = 360.0
+    /// About how many rings the grid has, from 1 to 10, default 4.
+    pub levels: u8 = 4
+    /// Draw the grid as circles instead of straight edges, off by default.
+    pub round: bool = false
+    /// Rings and spokes, on by default.
+    pub grid: bool = true
+    /// Category names around the edge, on by default.
+    pub axes: bool = true
+    /// Numbers on the rings, off by default.
+    pub scale: bool = false
+    /// Wash the area inside each shape, on by default.
+    pub fill: bool = true
+    /// Mark every value, on by default.
+    pub points: bool = true
+    /// Legend switches, on by default. A single series never needs one.
+    pub legend: bool = true
+    /// Readout beside the inspected category, on by default.
+    pub tooltip: bool = true
+    /// Grow in once and glide between data updates, on by default. Reduced motion skips both.
+    pub animate: bool = true
+    /// Color behind the chart, used for rings around points. Defaults to the theme's surface.
+    pub ground: Option<hero.core.RgbaColor> = .None
+    /// Dim the chart and ignore input, off by default.
+    pub disabled: bool = false
+}
+```
+
+### hero.Radial
+
+Radial chart options.
+
+```text
+pub struct Radial {
+    /// Diameter in points, default 220. Narrower containers shrink it.
+    pub size: f32 = 220.0
+    /// Degrees the rings cover, from 90 to 360, default 360. Less leaves an opening at the bottom, so
+    /// 270 reads as a gauge and 180 as a half circle.
+    pub sweep: f32 = 360.0
+    /// Widest a ring gets in points, default 16. Many rings share the room and get thinner.
+    pub thickness: f32 = 16.0
+    /// Space between rings in points, default 4.
+    pub gap: f32 = 4.0
+    /// Width available to the legend, default 260.
+    pub width: f32 = 260.0
+    /// Legend switches, on by default. A single ring never needs one.
+    pub legend: bool = true
+    /// Sweep in once and glide between data updates, on by default. Reduced motion skips both.
+    pub animate: bool = true
+    /// Color behind the chart. Defaults to the theme's surface.
+    pub ground: Option<hero.core.RgbaColor> = .None
+    /// Dim the chart and ignore input, off by default.
+    pub disabled: bool = false
+}
+```
+
 ### hero.ScrollFade
 
 Which stationary fade edges a scroll shadow draws.
@@ -4137,6 +4963,49 @@ pub struct Slider {
     pub disabled: bool = false
     /// Show label and numeric value above the track, enabled by default.
     pub show_label: bool = true
+}
+```
+
+### hero.Sparkline
+
+Sparkline options.
+
+```text
+pub struct Sparkline {
+    /// Width in points, default 120. Narrower containers shrink it.
+    pub width: f32 = 120.0
+    /// Grow to the container's full width instead of stopping at width, off by default.
+    pub stretch: bool = false
+    /// Height in points, default 32.
+    pub height: f32 = 32.0
+    /// Path between points, default Smooth.
+    pub curve: hero.core.ChartCurve = .Smooth
+    /// Semantic color. None by default, which follows the theme's first chart color.
+    pub color: Option<hero.core.Color> = .None
+    /// Wash the area under the line, on by default.
+    pub fill: bool = true
+    /// Mark the latest value, on by default.
+    pub endpoint: bool = true
+    /// Draw in once and glide between data updates, on by default. Reduced motion skips both.
+    pub animate: bool = true
+    /// Color behind the sparkline, used for the endpoint's ring. Defaults to the theme's surface.
+    pub ground: Option<hero.core.RgbaColor> = .None
+}
+```
+
+### hero.Stacking
+
+How the series of one category share the plot.
+
+```text
+pub enum Stacking {
+    /// Bars side by side, or areas over each other.
+    Off
+    /// On top of each other, with negative bars growing the other way.
+    Sum
+    /// Stacked and stretched to 100%, to compare how each category divides rather than how much it
+    /// holds. Reference lines, fixed ends and `line: true` do not apply.
+    Share
 }
 ```
 
@@ -4448,12 +5317,36 @@ Status alert with optional dismissal and trailing action content rendered inside
 pub fn alert_with_action<Msg>(mut v: ui.View<Msg>, key: str, t: hero.theme.Theme, spec: Alert, move dismiss: Option<Msg>, action: (mut ui.View<Msg>) -> ())
 ```
 
+### hero.area_chart
+
+Volume under one or more series: overlaid, stacked, or stretched to 100%.
+
+```text
+pub fn area_chart<Msg>(mut v: ui.View<Msg>, key: str, title: str, data: ChartData, state: ChartState, t: hero.theme.Theme, spec: Chart, send: (ChartEvent) -> Msg)
+```
+
 ### hero.autocomplete
 
 Search suggestions using a once-folded Unicode pattern.
 
 ```text
 pub fn autocomplete<Msg: std.Clone + std.Storable>(mut v: ui.View<Msg>, key: str, label: str, s: PickerState, t: hero.theme.Theme, spec: Picker, send: (move PickerEvent) -> Msg)
+```
+
+### hero.available_height
+
+Points a child declared here can be tall, worked out like [[available_width]].
+
+```text
+pub fn available_height<Msg>(mut v: ui.View<Msg>) -> f32
+```
+
+### hero.available_width
+
+Points a child declared here can be wide, worked out from the open containers around it.
+
+```text
+pub fn available_width<Msg>(mut v: ui.View<Msg>) -> f32
 ```
 
 ### hero.avatar
@@ -4478,6 +5371,14 @@ A count or status dot attached to the top trailing corner of a child.
 
 ```text
 pub fn badge<Msg>(mut v: ui.View<Msg>, key: str, value: str, t: hero.theme.Theme, color: hero.core.Color, body: (mut ui.View<Msg>) -> ())
+```
+
+### hero.bar_chart
+
+Magnitude per category, upright or sideways.
+
+```text
+pub fn bar_chart<Msg>(mut v: ui.View<Msg>, key: str, title: str, data: ChartData, state: ChartState, t: hero.theme.Theme, spec: Chart, send: (ChartEvent) -> Msg)
 ```
 
 ### hero.breadcrumbs
@@ -4829,6 +5730,14 @@ A responsive swatch grid with roving focus, a moving ring and an accessible colo
 pub fn color_swatch_picker<Msg: std.Storable>( mut v: ui.View<Msg>, key: str, palette: [hero.core.PickerColor], selected: hero.core.PickerColor, t: hero.theme.Theme, send: (move ColorEvent) -> Msg )
 ```
 
+### hero.columns
+
+Lay children out side by side in equal columns, with fewer columns as the container narrows.
+
+```text
+pub fn columns<Msg>(mut v: ui.View<Msg>, key: str, spec: Columns, body: |mut ui.View<Msg>| -> ())
+```
+
 ### hero.combo_box
 
 Editable select with a persistent query, selection and native keyboard routing.
@@ -4898,6 +5807,111 @@ Jump calendar focus to a target year while preserving month/day when valid.
 
 ```text
 pub fn CalendarNavState.set_year(mut s: CalendarNavState, year: i32) -> bool
+```
+
+### hero.core.ChartCurve
+
+Path between neighboring points.
+
+```text
+pub enum ChartCurve {
+    /// Monotone cubic. It never overshoots a data point.
+    Smooth
+    /// Straight segments.
+    Linear
+    /// Level steps that change halfway between two points, for values that switch instead of drift.
+    Step
+}
+```
+
+### hero.core.ChartFormat
+
+How chart axes, tooltips and summaries spell a value.
+
+```text
+pub enum ChartFormat {
+    /// Up to three significant digits with K, M, B and T suffixes.
+    Compact
+    /// Grouped thousands with up to two decimals.
+    Decimal
+    /// A fraction shown as a percentage: 0.42 reads 42%.
+    Percent
+    /// Compact US dollars.
+    Currency
+    /// Grouped thousands with exactly this many decimals, up to six: 1,204.50.
+    Fixed { places: u8 }
+}
+```
+
+### hero.core.ChartFormat.text
+
+Spell a value in at most 23 bytes, which Blood keeps inline, so a warm label never allocates.
+
+```text
+pub fn ChartFormat.text(f: ChartFormat, value: f64) -> str
+```
+
+### hero.core.ChartFormat.text_with
+
+Spell a value between a prefix and a suffix, such as a currency sign or a unit.
+
+```text
+pub fn ChartFormat.text_with(f: ChartFormat, value: f64, prefix: str, suffix: str) -> str
+```
+
+### hero.core.ChartScale
+
+A value axis whose ends and gridlines land on round numbers.
+
+```text
+pub struct ChartScale {
+    /// Bottom of the axis.
+    pub lo: f64 = 0.0
+    /// Top of the axis, always above lo.
+    pub hi: f64 = 1.0
+    /// Distance between gridlines.
+    pub step: f64 = 0.25
+}
+```
+
+### hero.core.ChartScale.nice
+
+Widen a data range to round ends with about count gridline intervals.
+
+```text
+pub fn ChartScale.nice(lo: f64, hi: f64, count: u64) -> ChartScale
+```
+
+### hero.core.ChartScale.ratio
+
+Position in the axis, zero at lo and one at hi.
+
+```text
+pub fn ChartScale.ratio(s: ChartScale, value: f64) -> f32
+```
+
+### hero.core.ChartScale.tick
+
+Value of one gridline, counted from the bottom.
+
+```text
+pub fn ChartScale.tick(s: ChartScale, index: u64) -> f64
+```
+
+### hero.core.ChartScale.ticks
+
+Number of gridlines inside the axis, counting an end that falls on one.
+
+```text
+pub fn ChartScale.ticks(s: ChartScale) -> u64
+```
+
+### hero.core.ChartScale.within
+
+Keep the gridlines but end the axis exactly at min or max.
+
+```text
+pub fn ChartScale.within(s: ChartScale, min: Option<f64>, max: Option<f64>) -> ChartScale
 ```
 
 ### hero.core.Color
@@ -5900,6 +6914,54 @@ Shift by signed years.
 pub fn add_years(d: DateValue, delta: i64) -> Option<DateValue>
 ```
 
+### hero.core.chart_band
+
+Which of count equal bands holds a pixel offset.
+
+```text
+pub fn chart_band(x: f32, width: f32, count: u64) -> u64
+```
+
+### hero.core.chart_end_tangent
+
+Tangent at an end point, given the segment slope and the tangent at its other end.
+
+```text
+pub fn chart_end_tangent(slope: f32, other: f32) -> f32
+```
+
+### hero.core.chart_hermite
+
+Evaluate a cubic Hermite segment at t between two heights and their tangents.
+
+```text
+pub fn chart_hermite(y0: f32, m0: f32, y1: f32, m1: f32, dx: f32, t: f32) -> f32
+```
+
+### hero.core.chart_hermite_slope
+
+Slope of the same Hermite segment at t.
+
+```text
+pub fn chart_hermite_slope(y0: f32, m0: f32, y1: f32, m1: f32, dx: f32, t: f32) -> f32
+```
+
+### hero.core.chart_nearest
+
+Nearest of count evenly spaced points to a pixel offset.
+
+```text
+pub fn chart_nearest(x: f32, width: f32, count: u64) -> u64
+```
+
+### hero.core.chart_tangent
+
+Tangent at the middle of three evenly spaced points that keeps a cubic monotone (Fritsch-Carlson).
+
+```text
+pub fn chart_tangent(before: f32, at: f32, after: f32, dx: f32) -> f32
+```
+
 ### hero.core.clamp_date_to_year
 
 Move a civil date to another year, clamping leap days and optional inclusive bounds.
@@ -6090,6 +7152,14 @@ Coordinated group of disclosures matching HeroUI 3.2.9 DisclosureGroup.
 
 ```text
 pub fn disclosure_group<Msg: std.Storable>( mut v: ui.View<Msg>, key: str, items: [Item], expanded: hero.core.SelectedKeys, t: hero.theme.Theme, spec: DisclosureGroup, send: (DisclosureGroupEvent) -> Msg, )
+```
+
+### hero.donut_chart
+
+Shares of a whole around a readout of the total, or of the inspected slice.
+
+```text
+pub fn donut_chart<Msg>(mut v: ui.View<Msg>, key: str, title: str, data: ChartData, state: ChartState, t: hero.theme.Theme, spec: Pie, send: (ChartEvent) -> Msg)
 ```
 
 ### hero.drawer
@@ -6300,6 +7370,14 @@ Emit the field label and a visible required marker.
 pub fn label<Msg>(mut v: ui.View<Msg>, key: str, value: str, required: bool, t: hero.theme.Theme)
 ```
 
+### hero.line_chart
+
+Trend of one or more series over ordered categories.
+
+```text
+pub fn line_chart<Msg>(mut v: ui.View<Msg>, key: str, title: str, data: ChartData, state: ChartState, t: hero.theme.Theme, spec: Chart, send: (ChartEvent) -> Msg)
+```
+
 ### hero.link
 
 Inline link.
@@ -6380,6 +7458,14 @@ Draw Lucide rotated clockwise around its center in canvas coordinates without he
 pub fn paint_icon_rotated(mut ctx: ui.canvas.Ctx, name: hero.theme.IconName, size: f32, tint: hero.core.RgbaColor, degrees: f32)
 ```
 
+### hero.pie_chart
+
+Shares of a whole as wedges.
+
+```text
+pub fn pie_chart<Msg>(mut v: ui.View<Msg>, key: str, title: str, data: ChartData, state: ChartState, t: hero.theme.Theme, spec: Pie, send: (ChartEvent) -> Msg)
+```
+
 ### hero.popover
 
 Place a floating panel as the last child of the viewport stack.
@@ -6410,6 +7496,22 @@ Progress arc using a normalized fraction and a retargetable spring.
 
 ```text
 pub fn progress_circle<Msg>(mut v: ui.View<Msg>, key: str, label: str, value: f32, t: hero.theme.Theme, spec: ProgressCircle)
+```
+
+### hero.radar_chart
+
+Compare a few subjects across three or more measures that share one scale, such as scores out of ten.
+
+```text
+pub fn radar_chart<Msg>(mut v: ui.View<Msg>, key: str, title: str, data: ChartData, state: ChartState, t: hero.theme.Theme, spec: Radar, send: (ChartEvent) -> Msg)
+```
+
+### hero.radial_chart
+
+One arc per category, each measured against the same full ring.
+
+```text
+pub fn radial_chart<Msg>(mut v: ui.View<Msg>, key: str, title: str, data: ChartData, state: ChartState, t: hero.theme.Theme, spec: Radial, send: (ChartEvent) -> Msg)
 ```
 
 ### hero.radio_group
@@ -6621,6 +7723,14 @@ Controlled slider with pointer capture, Home, End, page steps and RTL-aware arro
 pub fn slider<Msg>(mut v: ui.View<Msg>, key: str, label: str, value: f32, t: hero.theme.Theme, spec: Slider, send: (f32) -> Msg)
 ```
 
+### hero.sparkline
+
+The first series as a read-only trend scaled to its own range.
+
+```text
+pub fn sparkline<Msg>(mut v: ui.View<Msg>, key: str, label: str, data: ChartData, t: hero.theme.Theme, spec: Sparkline)
+```
+
 ### hero.spinner
 
 Indeterminate activity indicator.
@@ -6723,6 +7833,14 @@ Contrast polarity for the page and its foregrounds.
 
 ```text
 pub enum Appearance { Light, Dark }
+```
+
+### hero.theme.CHART_COLORS
+
+Distinct series colors a theme provides.
+
+```text
+pub const CHART_COLORS: u64
 ```
 
 ### hero.theme.CursorPolicy
@@ -7547,6 +8665,30 @@ Cap large corner radii at HeroUI's 32-point overlay/card limit.
 
 ```text
 pub fn Theme.capped(_t: Theme, radius: f32) -> f32
+```
+
+### hero.theme.Theme.chart
+
+Color for one chart series.
+
+```text
+pub fn Theme.chart(t: Theme, index: u64) -> hero.core.RgbaColor
+```
+
+### hero.theme.Theme.chart_grid
+
+Gridline ink: a hairline that recedes behind the data.
+
+```text
+pub fn Theme.chart_grid(t: Theme) -> hero.core.RgbaColor
+```
+
+### hero.theme.Theme.chart_wash
+
+Ink for the translucent area under a series.
+
+```text
+pub fn Theme.chart_wash(t: Theme, color: hero.core.RgbaColor) -> hero.core.RgbaColor
 ```
 
 ### hero.theme.Theme.corner

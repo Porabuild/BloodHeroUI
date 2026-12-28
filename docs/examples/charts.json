@@ -1,0 +1,314 @@
+{
+  "linechart": [
+    {
+      "id": "multiple",
+      "title": "Multiple series",
+      "description": "Three series with a shared crosshair, a tooltip and legend switches.",
+      "scene": "example:linechart:multiple",
+      "fn": "ex_linechart_multiple",
+      "code": "hero.line_chart(mut v, \"visits\", \"Visits by source\", s.visits, s.reading, t, hero.Chart {}) { event => .Chart(event) }"
+    },
+    {
+      "id": "points",
+      "title": "Straight lines and points",
+      "description": "Linear segments, marked values and a value axis that starts near the data.",
+      "scene": "example:linechart:points",
+      "fn": "ex_linechart_points",
+      "code": "hero.line_chart(mut v, \"visits\", \"Visits by source\", s.visits, s.reading, t, hero.Chart { curve: .Linear, points: true, from_zero: false }) { event => .Chart(event) }"
+    },
+    {
+      "id": "update",
+      "title": "Live updates",
+      "description": "Replacing the data glides every line and the axis to the new values.",
+      "scene": "example:linechart:update",
+      "fn": "ex_linechart_update",
+      "code": "s.visits.update(categories, series)\nhero.line_chart(mut v, \"visits\", \"Visits by source\", s.visits, s.reading, t, hero.Chart { points: s.points }) { event => .Chart(event) }"
+    },
+    {
+      "id": "target",
+      "title": "Goal line, units and axis titles",
+      "description": "A dashed limit, a unit on every number and named axes. The spoken summary includes all three.",
+      "scene": "example:linechart:target",
+      "fn": "ex_linechart_target",
+      "code": "s.response = hero.ChartData.new(weeks, series, .Decimal)\n    .with_unit(\"\", \" ms\")\n    .with_titles(\"Response time\", \"Week\")\n    .with_targets([hero.ChartTarget { value: 300.0, label: \"Limit\" }])\nhero.line_chart(mut v, \"response\", \"Response time by week\", s.response, s.reading, t, hero.Chart { height: 300.0 }) { event => .Chart(event) }"
+    },
+    {
+      "id": "responsive",
+      "title": "Responsive panels",
+      "description": "Two charts share a row and get shorter as it narrows. They stack in a narrow window.",
+      "scene": "example:linechart:responsive",
+      "fn": "ex_linechart_responsive",
+      "code": "hero.columns(mut v, \"panels\", hero.Columns { min_width: 268.0 }) { mut v =>\n    let spec = hero.Chart { stretch: true, aspect: .Some(1.5) }\n    hero.line_chart(mut v, \"visits\", \"Visits by source\", s.visits, s.reading, t, spec) { event => .Chart(event) }\n    hero.area_chart(mut v, \"revenue\", \"Revenue by product\", s.revenue, s.reading, t, spec) { event => .Chart(event) }\n}"
+    },
+    {
+      "id": "zoom",
+      "title": "Zoom and pan",
+      "description": "Drag across days to zoom in. The bar below pans, a double click shows everything, and your own buttons can set the range.",
+      "scene": "example:linechart:zoom",
+      "fn": "ex_linechart_zoom",
+      "code": "hero.line_chart(mut v, \"daily\", \"Orders by day\", s.daily, s.reading, t, hero.Chart { zoom: true, height: 300.0 }) { event => .Chart(event) }\nhero.button(mut v, \"week\", \"Last 7 days\", t, hero.Button { variant: .Tertiary, size: .Sm }, .Chart(.Zoom { from: 83.0, to: 90.0, glide: true }))"
+    },
+    {
+      "id": "step",
+      "title": "Steps",
+      "description": "Each value holds until the next one, which suits prices, limits and plans.",
+      "scene": "example:linechart:step",
+      "fn": "ex_linechart_step",
+      "code": "hero.line_chart(mut v, \"price\", \"Plan price by month\", s.price, s.reading, t, hero.Chart { curve: .Step }) { event => .Chart(event) }"
+    },
+    {
+      "id": "forecast",
+      "title": "Forecast",
+      "description": "A dashed series continues where the known values stop.",
+      "scene": "example:linechart:forecast",
+      "fn": "ex_linechart_forecast",
+      "code": "hero.ChartSeries { label: \"Forecast\", values: forecast, dashed: true }\nhero.line_chart(mut v, \"forecast\", \"Revenue and forecast\", s.revenue, s.reading, t, hero.Chart { from_zero: false }) { event => .Chart(event) }"
+    },
+    {
+      "id": "values",
+      "title": "Value labels",
+      "description": "Values sit above or below their point. The ones without room are left out.",
+      "scene": "example:linechart:values",
+      "fn": "ex_linechart_values",
+      "code": "hero.line_chart(mut v, \"load\", \"Processor load by hour\", s.load, s.reading, t, hero.Chart { values: true, points: true, height: 280.0 }) { event => .Chart(event) }"
+    },
+    {
+      "id": "fill",
+      "title": "Fill a panel",
+      "description": "The chart takes the height its panel has left, legend included.",
+      "scene": "example:linechart:fill",
+      "fn": "ex_linechart_fill",
+      "code": "v.col(\"panel\", ui.Box { h: .Fixed(340.0), gap: 12.0 }) { mut v =>\n    hero.text(mut v, \"title\", \"Visits by source\", t, hero.Text {})\n    hero.line_chart(mut v, \"visits\", \"Visits by source\", s.visits, s.reading, t, hero.Chart { stretch: true, height: hero.FILL }) { event => .Chart(event) }\n}"
+    }
+  ],
+  "areachart": [
+    {
+      "id": "stacked",
+      "title": "Stacked",
+      "description": "Bands add up, so the top edge reads as the total.",
+      "scene": "example:areachart:stacked",
+      "fn": "ex_areachart_stacked",
+      "code": "hero.area_chart(mut v, \"revenue\", \"Revenue by product\", s.revenue, s.reading, t, hero.Chart { stack: .Sum }) { event => .Chart(event) }"
+    },
+    {
+      "id": "share",
+      "title": "Share of the total",
+      "description": "Every category fills the plot, so the bands show how the mix changes.",
+      "scene": "example:areachart:share",
+      "fn": "ex_areachart_share",
+      "code": "hero.area_chart(mut v, \"visits\", \"Share of visits by source\", s.visits, s.reading, t, hero.Chart { stack: .Share }) { event => .Chart(event) }"
+    },
+    {
+      "id": "overlaid",
+      "title": "Overlaid",
+      "description": "Soft fills keep overlapping series readable.",
+      "scene": "example:areachart:overlaid",
+      "fn": "ex_areachart_overlaid",
+      "code": "hero.area_chart(mut v, \"revenue\", \"Revenue by product\", s.revenue, s.reading, t, hero.Chart {}) { event => .Chart(event) }"
+    },
+    {
+      "id": "plain",
+      "title": "Without axes",
+      "description": "Hide the grid, axes and legend for a compact card. The spoken summary stays.",
+      "scene": "example:areachart:plain",
+      "fn": "ex_areachart_plain",
+      "code": "hero.area_chart(mut v, \"revenue\", \"Revenue by product\", s.revenue, s.reading, t, hero.Chart { grid: false, axes: false, legend: false, height: 200.0 }) { event => .Chart(event) }"
+    },
+    {
+      "id": "range",
+      "title": "Fixed range",
+      "description": "An axis that always ends at 100%, with fewer gridlines and a thicker line.",
+      "scene": "example:areachart:range",
+      "fn": "ex_areachart_range",
+      "code": "s.load = hero.ChartData.new(hours, series, .Decimal)\n    .with_unit(\"\", \"%\")\n    .with_range(.Some(0.0), .Some(100.0))\nhero.area_chart(mut v, \"load\", \"Processor load by hour\", s.load, s.reading, t, hero.Chart { ticks: .Some(4), line_width: 3.0 }) { event => .Chart(event) }"
+    }
+  ],
+  "barchart": [
+    {
+      "id": "grouped",
+      "title": "Grouped",
+      "description": "Bars sit side by side to compare series within a category.",
+      "scene": "example:barchart:grouped",
+      "fn": "ex_barchart_grouped",
+      "code": "hero.bar_chart(mut v, \"orders\", \"Orders by channel\", s.orders, s.reading, t, hero.Chart {}) { event => .Chart(event) }"
+    },
+    {
+      "id": "stacked",
+      "title": "Stacked",
+      "description": "Bars add up to compare totals across categories.",
+      "scene": "example:barchart:stacked",
+      "fn": "ex_barchart_stacked",
+      "code": "hero.bar_chart(mut v, \"orders\", \"Orders by channel\", s.orders, s.reading, t, hero.Chart { stack: .Sum }) { event => .Chart(event) }"
+    },
+    {
+      "id": "share",
+      "title": "Share of the total",
+      "description": "Bars of equal length compare the mix. The tooltip shows each share and the total.",
+      "scene": "example:barchart:share",
+      "fn": "ex_barchart_share",
+      "code": "hero.bar_chart(mut v, \"tickets\", \"Share of tickets solved\", s.tickets, s.reading, t, hero.Chart { stack: .Share, horizontal: true }) { event => .Chart(event) }"
+    },
+    {
+      "id": "styled",
+      "title": "Wide, rounded bars",
+      "description": "Bar width and corner radius, with one decimal and a unit on every value.",
+      "scene": "example:barchart:styled",
+      "fn": "ex_barchart_styled",
+      "code": "s.energy = hero.ChartData.new(quarters, series, .Fixed { places: 1 }).with_unit(\"\", \" MWh\")\nhero.bar_chart(mut v, \"energy\", \"Energy by source\", s.energy, s.reading, t, hero.Chart { bar_width: 44.0, bar_radius: 10.0 }) { event => .Chart(event) }"
+    },
+    {
+      "id": "horizontal",
+      "title": "Horizontal",
+      "description": "Sideways bars leave room for long names. Each stack ends with its total.",
+      "scene": "example:barchart:horizontal",
+      "fn": "ex_barchart_horizontal",
+      "code": "hero.bar_chart(mut v, \"tickets\", \"Support tickets by topic\", s.tickets, s.reading, t, hero.Chart { stack: .Sum, horizontal: true, values: true, height: 280.0 }) { event => .Chart(event) }"
+    },
+    {
+      "id": "zoom",
+      "title": "Zoom a long list",
+      "description": "Drag across a few rows to see them larger. The bar at the side moves through the list, and a double click shows everything.",
+      "scene": "example:barchart:zoom",
+      "fn": "ex_barchart_zoom",
+      "code": "hero.bar_chart(mut v, \"cities\", \"Orders by city\", s.cities, s.reading, t, hero.Chart { horizontal: true, zoom: true, values: true, height: 340.0 }) { event => .Chart(event) }"
+    },
+    {
+      "id": "negative",
+      "title": "Above and below zero",
+      "description": "Negative values grow the other way from a shared zero line.",
+      "scene": "example:barchart:negative",
+      "fn": "ex_barchart_negative",
+      "code": "hero.bar_chart(mut v, \"margin\", \"Margin change by category\", s.margin, s.reading, t, hero.Chart { horizontal: true, values: true }) { event => .Chart(event) }"
+    },
+    {
+      "id": "mixed",
+      "title": "Bars with a line",
+      "description": "Mark a series as a line to draw it over the bars. The tooltip adds up the stack and shows a note for some months.",
+      "scene": "example:barchart:mixed",
+      "fn": "ex_barchart_mixed",
+      "code": "s.sales = hero.ChartData.new(months, [\n    hero.ChartSeries { label: \"Subscriptions\", values: subscriptions }\n    hero.ChartSeries { label: \"Services\", values: services }\n    hero.ChartSeries { label: \"Goal\", values: goal, line: true }\n], .Currency).with_notes([\"\", \"\", \"New pricing from March 1\"])\nhero.bar_chart(mut v, \"sales\", \"Sales against goal\", s.sales, s.reading, t, hero.Chart { stack: .Sum, points: true }) { event => .Chart(event) }"
+    },
+    {
+      "id": "values",
+      "title": "Value labels",
+      "description": "Write the numbers on the bars and drop the gridlines. Labels disappear together when they would touch.",
+      "scene": "example:barchart:values",
+      "fn": "ex_barchart_values",
+      "code": "hero.bar_chart(mut v, \"orders\", \"Orders by channel\", s.orders, s.reading, t, hero.Chart { values: true, grid: false, bar_width: 40.0 }) { event => .Chart(event) }"
+    }
+  ],
+  "piechart": [
+    {
+      "id": "share",
+      "title": "Share of a whole",
+      "description": "Hover a slice, or use the arrow keys, to read its value. Assistive technology also hears its share.",
+      "scene": "example:piechart:share",
+      "fn": "ex_piechart_share",
+      "code": "hero.pie_chart(mut v, \"share\", \"Sessions by device\", s.share, s.reading, t, hero.Pie { size: 240.0, width: 400.0 }) { event => .Chart(event) }"
+    },
+    {
+      "id": "labels",
+      "title": "Labels on slices",
+      "description": "Shares sit on the slices that have room for them.",
+      "scene": "example:piechart:labels",
+      "fn": "ex_piechart_labels",
+      "code": "hero.pie_chart(mut v, \"share\", \"Sessions by device\", s.share, s.reading, t, hero.Pie { labels: true }) { event => .Chart(event) }"
+    },
+    {
+      "id": "update",
+      "title": "Live updates",
+      "description": "Slices glide to their new shares when the data changes.",
+      "scene": "example:piechart:update",
+      "fn": "ex_piechart_update",
+      "code": "s.share.update(categories, series)\nhero.pie_chart(mut v, \"share\", \"Sessions by device\", s.share, s.reading, t, hero.Pie {}) { event => .Chart(event) }"
+    }
+  ],
+  "donutchart": [
+    {
+      "id": "readout",
+      "title": "Center readout",
+      "description": "The center shows the total, then the inspected slice.",
+      "scene": "example:donutchart:readout",
+      "fn": "ex_donutchart_readout",
+      "code": "hero.donut_chart(mut v, \"storage\", \"Storage by type\", s.storage, s.reading, t, hero.Pie { size: 240.0, width: 400.0 }) { event => .Chart(event) }"
+    },
+    {
+      "id": "thin",
+      "title": "Thin ring",
+      "description": "Set the ring thickness as a share of the radius.",
+      "scene": "example:donutchart:thin",
+      "fn": "ex_donutchart_thin",
+      "code": "hero.donut_chart(mut v, \"storage\", \"Storage by type\", s.storage, s.reading, t, hero.Pie { thickness: 0.18 }) { event => .Chart(event) }"
+    }
+  ],
+  "radarchart": [
+    {
+      "id": "compare",
+      "title": "Compare two shapes",
+      "description": "Six measures on one scale, with a tooltip for the nearest one.",
+      "scene": "example:radarchart:compare",
+      "fn": "ex_radarchart_compare",
+      "code": "s.scores = hero.ChartData.new(measures, series, .Fixed { places: 1 }).with_range(.Some(0.0), .Some(10.0))\nhero.radar_chart(mut v, \"scores\", \"Review scores by phone\", s.scores, s.reading, t, hero.Radar {}) { event => .Chart(event) }"
+    },
+    {
+      "id": "scale",
+      "title": "Round grid and scale",
+      "description": "Circles instead of straight edges, with numbers on the rings.",
+      "scene": "example:radarchart:scale",
+      "fn": "ex_radarchart_scale",
+      "code": "hero.radar_chart(mut v, \"scores\", \"Review scores by phone\", s.scores, s.reading, t, hero.Radar { round: true, scale: true, levels: 5 }) { event => .Chart(event) }"
+    },
+    {
+      "id": "lines",
+      "title": "Outlines only",
+      "description": "Leave the shapes empty when several of them overlap.",
+      "scene": "example:radarchart:lines",
+      "fn": "ex_radarchart_lines",
+      "code": "hero.radar_chart(mut v, \"scores\", \"Review scores by phone\", s.scores, s.reading, t, hero.Radar { fill: false }) { event => .Chart(event) }"
+    }
+  ],
+  "radialchart": [
+    {
+      "id": "rings",
+      "title": "Rings",
+      "description": "Each ring measures one goal. Point at a ring to read it in the center.",
+      "scene": "example:radialchart:rings",
+      "fn": "ex_radialchart_rings",
+      "code": "s.goals = hero.ChartData.new(goals, series, .Percent)\nhero.radial_chart(mut v, \"goals\", \"Daily goals\", s.goals, s.reading, t, hero.Radial {}) { event => .Chart(event) }"
+    },
+    {
+      "id": "gauge",
+      "title": "Gauge",
+      "description": "One ring with an opening at the bottom. The range sets what a full arc stands for.",
+      "scene": "example:radialchart:gauge",
+      "fn": "ex_radialchart_gauge",
+      "code": "s.storage = hero.ChartData.new(names, series, .Decimal).with_unit(\"\", \" GB\").with_range(.Some(0.0), .Some(512.0))\nhero.radial_chart(mut v, \"storage\", \"Storage used\", s.storage, s.reading, t, hero.Radial { sweep: 270.0 }) { event => .Chart(event) }"
+    },
+    {
+      "id": "half",
+      "title": "Half circle",
+      "description": "A thicker arc for a wide, short space.",
+      "scene": "example:radialchart:half",
+      "fn": "ex_radialchart_half",
+      "code": "hero.radial_chart(mut v, \"storage\", \"Storage used\", s.storage, s.reading, t, hero.Radial { sweep: 180.0, thickness: 24.0 }) { event => .Chart(event) }"
+    }
+  ],
+  "sparkline": [
+    {
+      "id": "metrics",
+      "title": "Metric rows",
+      "description": "Word-sized trends beside their latest value.",
+      "scene": "example:sparkline:metrics",
+      "fn": "ex_sparkline_metrics",
+      "code": "hero.sparkline(mut v, \"latency\", \"Latency\", s.latency, t, hero.Sparkline { width: 200.0, height: 36.0 })"
+    },
+    {
+      "id": "styles",
+      "title": "Styles",
+      "description": "Smooth or linear, filled or plain, with or without the endpoint dot.",
+      "scene": "example:sparkline:styles",
+      "fn": "ex_sparkline_styles",
+      "code": "hero.sparkline(mut v, \"latency\", \"Latency\", s.latency, t, hero.Sparkline { curve: .Linear, fill: false })"
+    }
+  ]
+}

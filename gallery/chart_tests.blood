@@ -1,0 +1,86 @@
+namespace gallery
+
+priv const CHART_STAGES: [str; 7] = ["focused:linechart", "focused:areachart", "focused:barchart", "focused:piechart", "focused:donutchart", "focused:radarchart", "focused:radialchart"]
+priv const CHART_PATHS: [str; 7] = ["root/stage/line/visits", "root/stage/area/revenue", "root/stage/bars/orders", "root/stage/pie/share", "root/stage/donut/storage", "root/stage/radar/scores", "root/stage/radial/goals"]
+
+priv fn chart_reading(s: Model, i: u64) -> hero.ChartState {
+    match i { 0 => s.charts.line, 1 => s.charts.area, 2 => s.charts.bars, 3 => s.charts.pie, 4 => s.charts.donut, 5 => s.charts.radar, _ => s.charts.radial }
+}
+
+test "chart stages read values, toggle series and ignore input while disabled" {
+    for i in 0..CHART_STAGES.len() {
+        let h = stage(CHART_STAGES[i], i % 2 == 0)
+        assert h.settle(240)
+        let plot = "${CHART_PATHS[i]}/plot/action"
+        let entry = "${CHART_PATHS[i]}/legend/#0/#1/toggle"
+        assert h.speak(plot).len() > 20
+        assert h.click(entry)
+        assert h.settle(240)
+        assert !chart_reading(h.model, i).is_visible(1)
+        assert h.click(entry)
+        assert h.settle(240)
+        assert chart_reading(h.model, i).is_visible(1)
+        assert h.click(plot)
+        assert h.settle(240)
+        if i < 3 { assert chart_reading(h.model, i).active.is_some() }
+        h.model.disabled = true
+        h.redraw()
+        let before = chart_reading(h.model, i)
+        let _ = h.click(entry)
+        let _ = h.click(plot)
+        assert chart_reading(h.model, i).is_visible(1) && chart_reading(h.model, i).active == before.active
+    }
+}
+
+test "new data glides without allocating in any chart stage at 60 and 120 Hz" {
+    for fps in [60u64, 120] {
+        let delta = 1000000000 / fps
+        for scene in ["focused:linechart", "focused:areachart", "focused:barchart", "focused:piechart", "focused:donutchart", "focused:radarchart", "focused:radialchart", "focused:sparkline"] {
+            let h = stage(scene, false)
+            assert h.settle(480)
+            for _ in 0..4 {
+                for slot in [ChartSlot.Line, .Area, .Bars, .Pie, .Donut, .Spark, .Radar, .Radial] { refresh_chart(mut h.model.charts, slot) }
+                h.redraw()
+                let _ = h.frame(delta)
+            }
+            assert h.scene.wants_frame_now()
+            let before = std.perf.heap_allocs()
+            for _ in 0..12 { paint_motion(mut h, delta) }
+            assert std.perf.heap_allocs() == before
+            assert h.settle(480)
+        }
+    }
+}
+
+test "every chart example keeps its own data and stays inside its stage" {
+    for name in EXAMPLE_SCENES {
+        if !name.contains("chart:") && !name.contains("sparkline:") { continue }
+        let h = stage(name, true)
+        assert h.settle(480)
+        assert h.scene.a11y_count() > 0
+        for node in h.scene.slab.v.decl.id {
+            if h.scene.rect_of(node) is .Some(rect) { assert rect.x >= -1.0 && rect.x + rect.w <= 727.0 && rect.y >= -1.0 && rect.y + rect.h <= 421.0 }
+        }
+    }
+}
+
+test "charts fit the page and their stages on a phone, a tablet and a desktop" {
+    let cards = ["trend/example/line/visits", "volume/example/area/revenue", "magnitude/example/bars/orders",
+        "parts/example/rounds/pie/share", "parts/example/rounds/donut/storage", "shapes/example/rounds/radar/scores", "shapes/example/rounds/radial/goals", "inline/example/sparks/latency", "inline/example/sparks/latency/trend"]
+    for width in [360.0f32, 390.0, 640.0, 739.0, 740.0, 820.0, 949.0, 950.0, 1280.0] {
+        for scene in ["focused:linechart", "focused:piechart", "focused:sparkline", "example:barchart:grouped", "example:donutchart:thin", "focused:radarchart", "focused:radialchart", "example:linechart:fill", "example:areachart:share", "example:radialchart:half", "state:barchart-layouts"] {
+            let h = hero.scene.Harness.open<Model, Msg>(initialize(scene, false), width, 844.0, false)
+            assert h.settle(480)
+            for node in h.scene.slab.v.decl.id {
+                if h.scene.rect_of(node) is .Some(rect) { assert rect.x >= -0.5 && rect.x + rect.w <= width + 0.5 }
+            }
+        }
+        let page = hero.scene.Harness.open<Model, Msg>(initialize("charts", false), width, 844.0, false)
+        assert page.settle(480)
+        let inset: f32 = if width < 740.0 { 32.0 } else { 42.0 }
+        for card in cards {
+            let rect = page.find("root/shell/main/charts/$card") ?? ui.Rect.new(0.0, 0.0, 0.0, 0.0)
+            assert rect.w > 40.0 && rect.x + rect.w <= width - inset + 0.5
+        }
+    }
+}

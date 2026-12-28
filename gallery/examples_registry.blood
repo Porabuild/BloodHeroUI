@@ -1,7 +1,7 @@
 // Generated from docs/examples/*.json by scripts/component_examples.py.
 namespace gallery
 
-priv const EXAMPLE_SCENES: [str; 287] = [
+priv const EXAMPLE_SCENES: [str; 324] = [
     "example:alert:statuses",
     "example:alert:with-action",
     "example:alert:dismissible",
@@ -289,6 +289,43 @@ priv const EXAMPLE_SCENES: [str; 287] = [
     "example:timefield:twenty-four-hour",
     "example:timefield:with-seconds",
     "example:timefield:states",
+    "example:linechart:multiple",
+    "example:linechart:points",
+    "example:linechart:update",
+    "example:linechart:target",
+    "example:linechart:responsive",
+    "example:linechart:zoom",
+    "example:linechart:step",
+    "example:linechart:forecast",
+    "example:linechart:values",
+    "example:linechart:fill",
+    "example:areachart:stacked",
+    "example:areachart:share",
+    "example:areachart:overlaid",
+    "example:areachart:plain",
+    "example:areachart:range",
+    "example:barchart:grouped",
+    "example:barchart:stacked",
+    "example:barchart:share",
+    "example:barchart:styled",
+    "example:barchart:horizontal",
+    "example:barchart:zoom",
+    "example:barchart:negative",
+    "example:barchart:mixed",
+    "example:barchart:values",
+    "example:piechart:share",
+    "example:piechart:labels",
+    "example:piechart:update",
+    "example:donutchart:readout",
+    "example:donutchart:thin",
+    "example:radarchart:compare",
+    "example:radarchart:scale",
+    "example:radarchart:lines",
+    "example:radialchart:rings",
+    "example:radialchart:gauge",
+    "example:radialchart:half",
+    "example:sparkline:metrics",
+    "example:sparkline:styles",
 ]
 
 priv fn is_example_scene(scene: str) -> bool {
@@ -585,6 +622,43 @@ priv fn draw_example(s: Model, mut v: ui.View<Msg>, scene: str) {
         "example:timefield:twenty-four-hour" => ex_timefield_twenty_four_hour(s, mut v)
         "example:timefield:with-seconds" => ex_timefield_with_seconds(s, mut v)
         "example:timefield:states" => ex_timefield_states(s, mut v)
+        "example:linechart:multiple" => ex_linechart_multiple(s, mut v)
+        "example:linechart:points" => ex_linechart_points(s, mut v)
+        "example:linechart:update" => ex_linechart_update(s, mut v)
+        "example:linechart:target" => ex_linechart_target(s, mut v)
+        "example:linechart:responsive" => ex_linechart_responsive(s, mut v)
+        "example:linechart:zoom" => ex_linechart_zoom(s, mut v)
+        "example:linechart:step" => ex_linechart_step(s, mut v)
+        "example:linechart:forecast" => ex_linechart_forecast(s, mut v)
+        "example:linechart:values" => ex_linechart_values(s, mut v)
+        "example:linechart:fill" => ex_linechart_fill(s, mut v)
+        "example:areachart:stacked" => ex_areachart_stacked(s, mut v)
+        "example:areachart:share" => ex_areachart_share(s, mut v)
+        "example:areachart:overlaid" => ex_areachart_overlaid(s, mut v)
+        "example:areachart:plain" => ex_areachart_plain(s, mut v)
+        "example:areachart:range" => ex_areachart_range(s, mut v)
+        "example:barchart:grouped" => ex_barchart_grouped(s, mut v)
+        "example:barchart:stacked" => ex_barchart_stacked(s, mut v)
+        "example:barchart:share" => ex_barchart_share(s, mut v)
+        "example:barchart:styled" => ex_barchart_styled(s, mut v)
+        "example:barchart:horizontal" => ex_barchart_horizontal(s, mut v)
+        "example:barchart:zoom" => ex_barchart_zoom(s, mut v)
+        "example:barchart:negative" => ex_barchart_negative(s, mut v)
+        "example:barchart:mixed" => ex_barchart_mixed(s, mut v)
+        "example:barchart:values" => ex_barchart_values(s, mut v)
+        "example:piechart:share" => ex_piechart_share(s, mut v)
+        "example:piechart:labels" => ex_piechart_labels(s, mut v)
+        "example:piechart:update" => ex_piechart_update(s, mut v)
+        "example:donutchart:readout" => ex_donutchart_readout(s, mut v)
+        "example:donutchart:thin" => ex_donutchart_thin(s, mut v)
+        "example:radarchart:compare" => ex_radarchart_compare(s, mut v)
+        "example:radarchart:scale" => ex_radarchart_scale(s, mut v)
+        "example:radarchart:lines" => ex_radarchart_lines(s, mut v)
+        "example:radialchart:rings" => ex_radialchart_rings(s, mut v)
+        "example:radialchart:gauge" => ex_radialchart_gauge(s, mut v)
+        "example:radialchart:half" => ex_radialchart_half(s, mut v)
+        "example:sparkline:metrics" => ex_sparkline_metrics(s, mut v)
+        "example:sparkline:styles" => ex_sparkline_styles(s, mut v)
         _ => demo(s, mut v)
     }
 }

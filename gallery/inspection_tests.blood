@@ -436,10 +436,10 @@ test "the command palette skips headings and clears projection and focus on Esca
     assert h.settle(240)
     let query = hero.command_query_id(ui.key("root").child("commands"))
     assert h.scene.focused() == query
-    assert h.model.command.data.len() == 13
+    assert h.model.command.data.len() == 14
     h.key(.Up)
     assert h.settle(240)
-    assert h.scene.focused() == hero.scene.id("root/commands/place/panel/results/rows/#12")
+    assert h.scene.focused() == hero.scene.id("root/commands/place/panel/results/rows/#13")
     h.key(.Down)
     assert h.settle(240)
     assert h.scene.focused() == hero.scene.id("root/commands/place/panel/results/rows/#1")
@@ -451,8 +451,8 @@ test "the command palette skips headings and clears projection and focus on Esca
     h.input(.Commit { text: "toggle light" })
     h.redraw()
     assert h.model.command.data.len() == 2
-    assert h.model.command.data.source(0) == .Some(11)
-    assert h.model.command.data.source(1) == .Some(12)
+    assert h.model.command.data.source(0) == .Some(12)
+    assert h.model.command.data.source(1) == .Some(13)
     h.key(.Enter)
     assert h.settle(240)
     assert h.model.theme.is_dark()

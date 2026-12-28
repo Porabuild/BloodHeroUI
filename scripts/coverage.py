@@ -17,6 +17,7 @@ GROUPS = {
     "overlays": "Overlays and menus",
     "colors": "Color controls",
     "dates": "Date and time",
+    "charts": "Charts",
 }
 
 
@@ -38,6 +39,11 @@ HEROUI_ONLY_SLUGS = {
 }
 
 
+CHART_SLUGS = {entry["slug"] for entry in CATALOG if entry["group"] == "charts"}
+# Charts are native to BloodHeroUI. HeroUI 3.2.9 has no open-source chart to compare with.
+CHART_SCENES = {"charts", "state:linechart-inspect", "state:barchart-layouts"}
+
+
 def has_pair(row):
     return all(field in row for field in PAIR_FIELDS)
 
@@ -46,8 +52,8 @@ def build():
     render = json.loads((DOCS / "evidence/visual-parity.json").read_text())
     rows = {(row["scene"], row["theme"]): row for row in render["rows"]}
     expected = {(name, theme) for name in SCENES for theme in ["light", "dark"]}
-    if render["failures"] or set(rows) != expected or len(render["rows"]) != 384:
-        raise ValueError("Expected 384 native renders (192 scenes × 2 appearances)")
+    if render["failures"] or set(rows) != expected or len(render["rows"]) != 422:
+        raise ValueError("Expected 422 native renders (211 scenes × 2 appearances)")
     if not all(
         row["semantics"] and row["nodes"] > 2 and row["foreground"] > 0
         for row in rows.values()
@@ -59,10 +65,11 @@ def build():
             raise ValueError(f"Incomplete RuneHeroUI pair metrics in {row['scene']} {row['theme']}")
     unpaired_expected = {
         (f"{kind}:{slug}", theme)
-        for slug in HEROUI_ONLY_SLUGS
+        for slug in HEROUI_ONLY_SLUGS | CHART_SLUGS
         for kind in ("tile", "focused")
         for theme in ("light", "dark")
     }
+    unpaired_expected |= {(scene, theme) for scene in CHART_SCENES for theme in ("light", "dark")}
     unpaired_actual = {key for key, row in rows.items() if not has_pair(row)}
     if unpaired_actual != unpaired_expected:
         raise ValueError(
@@ -80,7 +87,7 @@ def build():
     lines = [
         "# Component and scene coverage",
         "",
-        "Every row below links to a live stage. Each tile, focused view and named state was rendered in light and dark mode. RuneHeroUI contains 69 components (182 scenes, 364 paired images). The 5 additional HeroUI 3.2.9 controls (`ToggleButtonGroup`, `DisclosureGroup`, `SwitchGroup`, `EmptyState`, and `CalendarYearPicker`) extend BloodHeroUI to 74 components (192 scenes, 384 native renders) and are BloodHeroUI-only renders verified directly against HeroUI 3.2.9 CSS; their MAE columns show `—` instead of a synthetic comparison. A plus sign marks HeroIcon, HoverCard and CommandPalette.",
+        "Every row below links to a live stage. Each tile, focused view and named state was rendered in light and dark mode. RuneHeroUI contains 69 components (182 scenes, 364 paired images). The 5 additional HeroUI 3.2.9 controls (`ToggleButtonGroup`, `DisclosureGroup`, `SwitchGroup`, `EmptyState`, and `CalendarYearPicker`) are verified directly against HeroUI 3.2.9 CSS. The 8 charts are native to BloodHeroUI, since HeroUI 3.2.9 has no open-source charts. Together they bring BloodHeroUI to 82 components (211 scenes, 422 native renders). These extensions show `—` instead of a synthetic comparison. A plus sign marks HeroIcon, HoverCard and CommandPalette.",
         "",
         "## Native comparison",
         "",
@@ -114,7 +121,7 @@ def build():
         )
     lines += [
         "",
-        "[All 384 render records (364 paired with RuneHeroUI, 20 BloodHeroUI-only)](evidence/visual-parity.json) · [Verification notes](verification.md) · [Frame timings](performance.md)",
+        "[All 422 render records (364 paired with RuneHeroUI, 58 BloodHeroUI-only)](evidence/visual-parity.json) · [Verification notes](verification.md) · [Frame timings](performance.md)",
         "",
     ]
     for group, heading in GROUPS.items():
@@ -171,4 +178,4 @@ if __name__ == "__main__":
             )
     else:
         RESULT.write_text(build(), encoding="utf-8")
-    print("74 controls, 192 stages, 384 native renders (364 paired with RuneHeroUI, 20 BloodHeroUI-only), no missing semantic trees")
+    print("82 controls, 211 stages, 422 native renders (364 paired with RuneHeroUI, 58 BloodHeroUI-only), no missing semantic trees")

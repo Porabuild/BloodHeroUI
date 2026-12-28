@@ -204,7 +204,7 @@ priv fn ex_breadcrumbs_disabled(s: Model, mut v: ui.View<Msg>) {
         hero.Item { key: "home", label: "Home", icon: .Some(.House) }
         hero.Item { key: "archive", label: "Archive", disabled: true }
         hero.Item { key: "releases", label: "Releases" }
-        hero.Item { key: "v016", label: "v0.1.6" }
+        hero.Item { key: "v020", label: "v0.2.0" }
     ]
     v.col("wrap", exb_col(12.0)) { mut v =>
         hero.breadcrumbs(mut v, "crumbs", items, s.theme) { i => .Click(items[i].label.clone()) }
@@ -467,7 +467,7 @@ priv fn ex_closebutton_in_context(s: Model, mut v: ui.View<Msg>) {
     } else {
         hero.surface(mut v, "banner", t, .Secondary, ui.Box { w: .Fixed(400.0), pad: ui.Insets.all(14.0) }) { mut v =>
             v.row("header", ui.Box { justify: .SpaceBetween, align: .Center }) { mut v =>
-                hero.text(mut v, "title", "Release v0.1.6 notes ready", t, hero.Text { face: ui.FACE_MEDIUM })
+                hero.text(mut v, "title", "Release v0.2.0 notes ready", t, hero.Text { face: ui.FACE_MEDIUM })
                 hero.close_button(mut v, "close", "Dismiss release banner", t, .Flag(16))
             }
         }

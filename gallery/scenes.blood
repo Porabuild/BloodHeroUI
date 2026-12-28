@@ -1,7 +1,7 @@
 // Generated from docs/catalog.json by scripts/scenes.py.
 namespace gallery
 
-priv const SCENES: [str; 192] = [
+priv const SCENES: [str; 211] = [
     "overview",
     "buttons",
     "buttons-extras",
@@ -13,6 +13,7 @@ priv const SCENES: [str; 192] = [
     "navigation-extras",
     "colors",
     "dates",
+    "charts",
     "overlays",
     "states",
     "rune-kit-interop",
@@ -30,9 +31,11 @@ priv const SCENES: [str; 192] = [
     "tile:accordion",
     "tile:alert",
     "tile:alertdialog",
+    "tile:areachart",
     "tile:autocomplete",
     "tile:avatar",
     "tile:badge",
+    "tile:barchart",
     "tile:breadcrumbs",
     "tile:button",
     "tile:buttongroup",
@@ -55,6 +58,7 @@ priv const SCENES: [str; 192] = [
     "tile:daterangepicker",
     "tile:disclosure",
     "tile:disclosuregroup",
+    "tile:donutchart",
     "tile:drawer",
     "tile:dropdown",
     "tile:emptystate",
@@ -65,15 +69,19 @@ priv const SCENES: [str; 192] = [
     "tile:inputotp",
     "tile:kbd",
     "tile:label-messages",
+    "tile:linechart",
     "tile:link",
     "tile:listbox",
     "tile:meter",
     "tile:modal",
     "tile:numberfield",
     "tile:pagination",
+    "tile:piechart",
     "tile:popover",
     "tile:progressbar",
     "tile:progresscircle",
+    "tile:radarchart",
+    "tile:radialchart",
     "tile:radiogroup",
     "tile:rangecalendar",
     "tile:scrollshadow",
@@ -82,6 +90,7 @@ priv const SCENES: [str; 192] = [
     "tile:separator",
     "tile:skeleton",
     "tile:slider",
+    "tile:sparkline",
     "tile:spinner",
     "tile:surface",
     "tile:switch",
@@ -119,12 +128,16 @@ priv const SCENES: [str; 192] = [
     "state:badge-variants",
     "state:chip-variants",
     "state:slider-states",
+    "state:linechart-inspect",
+    "state:barchart-layouts",
     "focused:accordion",
     "focused:alert",
     "focused:alertdialog",
+    "focused:areachart",
     "focused:autocomplete",
     "focused:avatar",
     "focused:badge",
+    "focused:barchart",
     "focused:breadcrumbs",
     "focused:button",
     "focused:buttongroup",
@@ -148,6 +161,7 @@ priv const SCENES: [str; 192] = [
     "focused:daterangepicker",
     "focused:disclosure",
     "focused:disclosuregroup",
+    "focused:donutchart",
     "focused:drawer",
     "focused:dropdown",
     "focused:emptystate",
@@ -160,15 +174,19 @@ priv const SCENES: [str; 192] = [
     "focused:inputotp",
     "focused:kbd",
     "focused:label-messages",
+    "focused:linechart",
     "focused:link",
     "focused:listbox",
     "focused:meter",
     "focused:modal",
     "focused:numberfield",
     "focused:pagination",
+    "focused:piechart",
     "focused:popover",
     "focused:progressbar",
     "focused:progresscircle",
+    "focused:radarchart",
+    "focused:radialchart",
     "focused:radiogroup",
     "focused:rangecalendar",
     "focused:scrollshadow",
@@ -177,6 +195,7 @@ priv const SCENES: [str; 192] = [
     "focused:separator",
     "focused:skeleton",
     "focused:slider",
+    "focused:sparkline",
     "focused:spinner",
     "focused:surface",
     "focused:switch",
@@ -216,6 +235,8 @@ priv fn state_part(name: str) -> str {
         "colorpicker-open" => "colorpicker"
         "datepicker-open" => "datepicker"
         "daterangepicker-open" => "daterangepicker"
+        "linechart-inspect" => "linechart"
+        "barchart-layouts" => "barchart"
         _ => ""
     }
 }
@@ -296,6 +317,14 @@ priv fn demo(s: Model, mut v: ui.View<Msg>) {
         "daterangepicker" => demo_date_range_picker(s, mut v)
         "rangecalendar" => demo_range_calendar(s, mut v)
         "timefield" => demo_time_field(s, mut v)
+        "linechart" => demo_line_chart(s, mut v)
+        "areachart" => demo_area_chart(s, mut v)
+        "barchart" => demo_bar_chart(s, mut v)
+        "piechart" => demo_pie_chart(s, mut v)
+        "donutchart" => demo_donut_chart(s, mut v)
+        "radarchart" => demo_radar_chart(s, mut v)
+        "radialchart" => demo_radial_chart(s, mut v)
+        "sparkline" => demo_sparkline(s, mut v)
         "theme-preview" => demo_theme_preview(s, mut v)
         _ => ()
     }
