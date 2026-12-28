@@ -13,7 +13,7 @@ from __future__ import annotations
 import io
 import os
 
-SRC = os.path.join('crates', 'herogpui-components', 'src')
+SRC = os.path.join('crates', 'poraui-gpui-components', 'src')
 
 
 def read_path(path, encoding='utf-8', errors='strict'):

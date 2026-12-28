@@ -1,4 +1,4 @@
-//! A named, embedded Lucide icon set (HeroGPUI extension, not a HeroUI v3
+//! A named, embedded Lucide icon set (PoraUI extension, not a PoraUI
 //! API).
 //!
 //! [`IconName`] names a curated subset of [Lucide](https://lucide.dev)
@@ -9,7 +9,7 @@
 //! file or feature to set up:
 //!
 //! ```
-//! use herogpui_components::{Icon, IconName, IconSize};
+//! use poraui_gpui_components::{Icon, IconName, IconSize};
 //! use gpui::{px, rgb};
 //!
 //! let _search = Icon::new(IconName::Search);
@@ -22,12 +22,12 @@
 //!
 //! // Any builder that takes an icon path takes a name too.
 //! let path: gpui::SharedString = IconName::Folder.into();
-//! assert_eq!(path.as_ref(), "herogpui/icons/lucide/folder.svg");
+//! assert_eq!(path.as_ref(), "poraui/icons/lucide/folder.svg");
 //! ```
 //!
 //! The chrome paths in [`icons`](crate::icons) are separate and unchanged:
-//! those are HeroUI's own glyphs, drawn by the components, and keep their
-//! `herogpui/icons/<name>.svg` paths. Lucide icons live one level down, under
+//! those are PoraUI's own glyphs, drawn by the components, and keep their
+//! `poraui/icons/<name>.svg` paths. Lucide icons live one level down, under
 //! [`LUCIDE_ICON_PREFIX`], so the two sets never collide.
 //!
 //! Lucide is ISC-licensed, and a few of its icons derive from Feather (MIT);
@@ -59,13 +59,13 @@
 //! file without a variant.
 
 use gpui::{prelude::*, px, svg, App, Hsla, IntoElement, Pixels, RenderOnce, SharedString, Window};
-use herogpui_theme::ActiveTheme;
+use poraui_gpui_theme::ActiveTheme;
 
 /// The `lucide-static` release the embedded SVGs were copied from.
 pub const LUCIDE_VERSION: &str = "1.31.0";
 
 /// The asset-path directory every [`IconName::path`] lives in.
-pub const LUCIDE_ICON_PREFIX: &str = "herogpui/icons/lucide";
+pub const LUCIDE_ICON_PREFIX: &str = "poraui/icons/lucide";
 
 /// The size [`Icon`] draws at unless told otherwise — the 16px the
 /// components' own chrome icons use.
@@ -75,9 +75,9 @@ pub const DEFAULT_ICON_SIZE: Pixels = px(16.);
 /// ships with (Lucide's `strokeWidth` default).
 pub const DEFAULT_STROKE_WIDTH: f32 = 2.;
 
-/// An [`Icon`] size step, for [`Sizable`](crate::Sizable) (HeroGPUI
+/// An [`Icon`] size step, for [`Sizable`](crate::Sizable) (PoraUI
 /// extension). The steps are the Tailwind `size-*` squares icons take in
-/// HeroUI's own markup: `Xs` 12px, `Sm` 14px, `Md` 16px (the default,
+/// PoraUI's own markup: `Xs` 12px, `Sm` 14px, `Md` 16px (the default,
 /// [`DEFAULT_ICON_SIZE`]), `Lg` 20px and `Xl` 24px. It converts into
 /// [`Pixels`], so [`Icon::size`] takes a step or any pixel length.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]
@@ -126,7 +126,7 @@ impl From<IconSize> for Pixels {
 
 macro_rules! lucide_icons {
     ($($variant:ident => $name:literal),* $(,)?) => {
-        /// A Lucide icon embedded in this crate (HeroGPUI extension).
+        /// A Lucide icon embedded in this crate (PoraUI extension).
         ///
         /// Each variant is the Lucide icon of the same name in PascalCase
         /// (`circle-check` is [`IconName::CircleCheck`]). The set is
@@ -154,10 +154,10 @@ macro_rules! lucide_icons {
 
             /// The asset path [`HeroGpuiAssets`](crate::HeroGpuiAssets)
             /// serves this icon under, e.g.
-            /// `"herogpui/icons/lucide/circle-check.svg"`.
+            /// `"poraui/icons/lucide/circle-check.svg"`.
             pub const fn path(self) -> &'static str {
                 match self {
-                    $(IconName::$variant => concat!("herogpui/icons/lucide/", $name, ".svg"),)*
+                    $(IconName::$variant => concat!("poraui/icons/lucide/", $name, ".svg"),)*
                 }
             }
 
@@ -495,7 +495,7 @@ impl From<IconName> for Icon {
     }
 }
 
-/// One icon, drawn as a GPUI `svg()` (HeroGPUI extension).
+/// One icon, drawn as a GPUI `svg()` (PoraUI extension).
 ///
 /// Sized [`DEFAULT_ICON_SIZE`] and painted in the theme's `foreground`
 /// unless told otherwise — gpui's `svg()` does not inherit the surrounding
@@ -606,7 +606,7 @@ mod tests {
         let thin = Icon::new(IconName::Star).stroke_width(1.5);
         assert_eq!(
             thin.served_path().as_ref(),
-            "herogpui/icons/lucide/star.svg?stroke-width=1.5"
+            "poraui/icons/lucide/star.svg?stroke-width=1.5"
         );
         // The default width needs no rewrite.
         let two = Icon::new(IconName::Star).stroke_width(2.);
@@ -617,7 +617,7 @@ mod tests {
             .absolute_stroke_width(true);
         assert_eq!(
             big.served_path().as_ref(),
-            "herogpui/icons/lucide/star.svg?stroke-width=1"
+            "poraui/icons/lucide/star.svg?stroke-width=1"
         );
         let small = Icon::new(IconName::Star)
             .size(IconSize::Xs)
@@ -625,7 +625,7 @@ mod tests {
             .absolute_stroke_width(true);
         assert_eq!(
             small.served_path().as_ref(),
-            "herogpui/icons/lucide/star.svg?stroke-width=4"
+            "poraui/icons/lucide/star.svg?stroke-width=4"
         );
         // A path that is not a Lucide icon is drawn as given.
         let chrome = Icon::from_path(crate::icons::CHECK).stroke_width(1.);
@@ -639,8 +639,8 @@ mod tests {
         assert_eq!(stroke_width_query(-1.).as_deref(), Some("0"));
         assert_eq!(stroke_width_query(2.0001), None);
         assert_eq!(stroke_width_query(f32::NAN), None);
-        assert!(stroked_svg("herogpui/icons/lucide/star.svg?stroke-width=abc").is_none());
-        assert!(stroked_svg("herogpui/icons/lucide/nope.svg?stroke-width=1").is_none());
-        assert!(stroked_svg("herogpui/icons/check.svg?stroke-width=1").is_none());
+        assert!(stroked_svg("poraui/icons/lucide/star.svg?stroke-width=abc").is_none());
+        assert!(stroked_svg("poraui/icons/lucide/nope.svg?stroke-width=1").is_none());
+        assert!(stroked_svg("poraui/icons/check.svg?stroke-width=1").is_none());
     }
 }

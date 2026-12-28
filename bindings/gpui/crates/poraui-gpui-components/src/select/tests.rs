@@ -161,7 +161,7 @@ mod suite {
     // smooth transition; an invalid trigger keeps ownership of its chrome.
     #[gpui::test]
     fn trigger_hover_uses_the_pinned_tokens_and_smooth_transition(cx: &mut gpui::TestAppContext) {
-        use herogpui_theme::ActiveTheme as _;
+        use poraui_gpui_theme::ActiveTheme as _;
         for variant in [FieldVariant::Primary, FieldVariant::Secondary] {
             let rendered = crate::test_probe::render(cx, move |_, _| {
                 Select::new("hover-select", vec![PickerItem::new("a", "A")])
@@ -319,7 +319,7 @@ mod suite {
             }
         }
 
-        cx.update(herogpui_theme::ThemeProvider::init);
+        cx.update(poraui_gpui_theme::ThemeProvider::init);
 
         // 1. Multiline item & section labels with LF and CRLF must not panic in `shape_line`.
         let multi_width = Arc::new(Mutex::new(None::<Pixels>));
@@ -570,7 +570,7 @@ mod suite {
             }
         }
 
-        cx.update(herogpui_theme::ThemeProvider::init);
+        cx.update(poraui_gpui_theme::ThemeProvider::init);
         let accept = Arc::new(AtomicBool::new(false));
         let events = Arc::new(Mutex::new(Vec::new()));
         let (_, vcx) = cx.add_window_view({

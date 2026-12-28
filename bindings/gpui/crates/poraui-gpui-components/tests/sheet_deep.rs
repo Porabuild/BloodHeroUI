@@ -1,8 +1,8 @@
-//! HeroUI v3.2.7 Sheet state, focus and snap-position contracts.
+//! PoraUI Sheet state, focus and snap-position contracts.
 use std::{cell::Cell, rc::Rc};
 
 use gpui::{point, prelude::*, px, Modifiers, MouseButton, TestAppContext, VisualTestContext};
-use herogpui_components::{Button, CloseButton, Sheet};
+use poraui_gpui_components::{Button, CloseButton, Sheet};
 
 use crate::harness::{self, click, open_host, press};
 
@@ -262,7 +262,7 @@ fn top_partial_snap_keeps_the_handle_visible(cx: &mut TestAppContext) {
     let cx = open_host(cx, || {
         Sheet::new("top-snap")
             .default_open(true)
-            .placement(herogpui_components::DrawerPlacement::Top)
+            .placement(poraui_gpui_components::DrawerPlacement::Top)
             .snap_points([200.])
             .title("Top")
             .into_any_element()
@@ -305,7 +305,7 @@ fn dragging_preserves_child_keyed_identity(cx: &mut TestAppContext) {
             .child(
                 gpui::canvas(
                     move |_, window, cx| {
-                        herogpui_core::element_id::window_global_state(
+                        poraui_gpui_core::element_id::window_global_state(
                             window,
                             cx,
                             "child-state",
@@ -411,7 +411,7 @@ fn fractional_snap_tracks_the_resized_viewport(cx: &mut TestAppContext) {
         let seen = seen.clone();
         Sheet::new("resize-fraction")
             .default_open(true)
-            .snap_points([herogpui_components::SheetSnapPoint::Fraction(0.5)])
+            .snap_points([poraui_gpui_components::SheetSnapPoint::Fraction(0.5)])
             .content(move |state| {
                 seen.set(state.position);
                 gpui::div().child("Body").into_any_element()
@@ -542,8 +542,8 @@ fn a_nonterminal_full_fraction_opens_fully_expanded(cx: &mut TestAppContext) {
         Sheet::new("first-full")
             .default_open(true)
             .snap_points([
-                herogpui_components::SheetSnapPoint::Fraction(1.),
-                herogpui_components::SheetSnapPoint::Fraction(0.5),
+                poraui_gpui_components::SheetSnapPoint::Fraction(1.),
+                poraui_gpui_components::SheetSnapPoint::Fraction(0.5),
             ])
             .content(move |state| {
                 seen.set(state.is_expanded);

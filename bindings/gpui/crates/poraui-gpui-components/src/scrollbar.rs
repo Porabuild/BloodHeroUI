@@ -1,4 +1,4 @@
-//! Painted scrollbar — the GPUI stand-in for HeroUI's CSS `scrollbar` token.
+//! Painted scrollbar — the GPUI stand-in for PoraUI's CSS `scrollbar` token.
 //!
 //! GPUI's `overflow_*_scroll` moves content and `scrollbar_width` only
 //! reserves gutter space; it paints nothing. This overlay reads a
@@ -7,7 +7,7 @@
 //! unless [`Scrollbar::auto_hide`] pins the thumb visible the way a
 //! styled webkit scrollbar is.
 //!
-//! HeroUI styles scrollbars through CSS, so there is no v3 prop to port:
+//! PoraUI styles scrollbars through CSS, so there is no v3 prop to port:
 //! the instance-level builders here ([`Scrollbar::track`],
 //! [`Scrollbar::inset`], [`Scrollbar::radius`], [`Scrollbar::thumb_color`],
 //! [`Scrollbar::thumb_hover_color`], [`Scrollbar::auto_hide`]) and the
@@ -22,8 +22,8 @@ use gpui::{
     canvas, div, prelude::*, px, App, Bounds, Div, ElementId, Hsla, IntoElement, MouseButton,
     MouseDownEvent, MouseMoveEvent, Pixels, Point, RenderOnce, ScrollHandle, Window,
 };
-use herogpui_core::{element_id, Orientation};
-use herogpui_theme::ActiveTheme;
+use poraui_gpui_core::{element_id, Orientation};
+use poraui_gpui_theme::ActiveTheme;
 
 const THUMB_MIN: f32 = 24.0;
 const TRACK: f32 = 8.0;

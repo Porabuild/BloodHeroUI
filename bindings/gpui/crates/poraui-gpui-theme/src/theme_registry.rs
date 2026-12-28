@@ -1,8 +1,8 @@
 //! Loading [`ThemeDocument`] files into the [`ThemeProvider`], plus the
-//! built-in preset themes (HeroGPUI extension; `serde` feature).
+//! built-in preset themes (PoraUI extension; `serde` feature).
 //!
 //! A theme file is one sparse [`ThemeDocument`] in JSON. The checked-in
-//! [`THEME_SCHEMA`] (`crates/herogpui-theme/theme.schema.json`) describes the
+//! [`THEME_SCHEMA`] (`crates/poraui-gpui-theme/theme.schema.json`) describes the
 //! format for editors and validators; point a `"$schema"`-aware editor at it
 //! through its settings (a document itself may not carry a `$schema` key,
 //! because documents reject unknown keys).
@@ -11,7 +11,7 @@
 //! which repaints every window.
 //!
 //! ```
-//! use herogpui_theme::{presets, ThemeDocument};
+//! use poraui_gpui_theme::{presets, ThemeDocument};
 //!
 //! for (id, json) in presets::PRESETS {
 //!     let theme = ThemeDocument::theme_from_json(json).unwrap();
@@ -130,8 +130,8 @@ pub(crate) fn register_theme_file(
 }
 
 /// Built-in preset themes, shipped as [`ThemeDocument`] JSON under
-/// `crates/herogpui-theme/themes/`. They are HeroGPUI's own palettes over
-/// v3's light and dark bases, not HeroUI themes.
+/// `crates/poraui-gpui-theme/themes/`. They are PoraUI's own palettes over
+/// v3's light and dark bases, not PoraUI themes.
 pub mod presets {
     use super::*;
 
@@ -296,7 +296,7 @@ mod tests {
 
     #[gpui::test]
     fn load_dir_registers_json_files_in_name_order(cx: &mut TestAppContext) {
-        let dir = std::env::temp_dir().join(format!("herogpui-themes-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("poraui-gpui-themes-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
         std::fs::write(dir.join("b.json"), r#"{"id":"beta","base":"dark"}"#).unwrap();
         std::fs::write(dir.join("a.json"), r#"{"id":"alpha","base":"light"}"#).unwrap();

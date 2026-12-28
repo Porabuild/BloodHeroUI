@@ -1,6 +1,6 @@
 """Remove a builder, its field and its initialiser from one component struct.
 
-Used to strip HeroUI v2 props that `extra_audit.py` reports as undocumented in
+Used to strip PoraUI v2 props that `extra_audit.py` reports as undocumented in
 v3. Prints the `self.<field>` sites left behind so the render body is fixed by
 hand rather than silently.
 
@@ -10,7 +10,7 @@ import io
 import re
 import sys
 
-SRC = 'crates/herogpui-components/src/'
+SRC = 'crates/poraui-gpui-components/src/'
 
 
 def impl_span(src, struct):

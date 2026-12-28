@@ -1,5 +1,5 @@
 //! DatePicker, DateRangePicker & DateField — port of the v3
-//! `@heroui/date-picker` family: a popover calendar plus ISO text entry.
+//! `@poraui/date-picker` family: a popover calendar plus ISO text entry.
 //!
 //! All three share [`DateConstraints`] for `minValue` / `maxValue` /
 //! `isDateUnavailable` / `firstDayOfWeek`.
@@ -8,8 +8,8 @@ use gpui::{
     prelude::*, px, App, Entity, Focusable, IntoElement, Pixels, RenderOnce, SharedString,
     StatefulInteractiveElement, Styled, Window,
 };
-use herogpui_core::element_id;
-use herogpui_theme::ActiveTheme;
+use poraui_gpui_core::element_id;
+use poraui_gpui_theme::ActiveTheme;
 use std::{
     cell::{Cell, RefCell},
     collections::HashMap,
@@ -26,16 +26,16 @@ use crate::{
 
 pub(super) type OnChange = std::sync::Arc<dyn Fn(&Option<Date>, &mut Window, &mut App) + 'static>;
 
-/// React Aria's default `Popover.offset`, inherited by HeroUI's picker
+/// React Aria's default `Popover.offset`, inherited by PoraUI's picker
 /// popovers when no override is supplied.
 pub(super) const PICKER_POPOVER_OFFSET: f32 = 8.0;
 
 /// The four-pixel `slide-in-from-*` offset used by the pinned DatePicker and
 /// DateRangePicker popover styles. Aligned and logical spellings share the
 /// motion of the centered form on the same physical side; the logical
-/// start/end aliases resolve to their left/right sides because HeroGPUI
+/// start/end aliases resolve to their left/right sides because PoraUI
 /// currently has no RTL layout mode.
-pub(super) fn placement_entry_offset(placement: herogpui_core::Placement) -> (f32, f32) {
+pub(super) fn placement_entry_offset(placement: poraui_gpui_core::Placement) -> (f32, f32) {
     if placement.is_above() {
         (0.0, 4.0)
     } else if placement.is_side() {
@@ -52,7 +52,7 @@ pub(super) fn placement_entry_offset(placement: herogpui_core::Placement) -> (f3
 #[cfg(test)]
 mod placement_tests {
     use super::placement_entry_offset;
-    use herogpui_core::Placement;
+    use poraui_gpui_core::Placement;
 
     #[test]
     fn entry_offsets_follow_the_resolved_placement_side() {

@@ -6,10 +6,10 @@ use crate::harness;
 
 use gpui::{point, prelude::*, px, Hsla, Modifiers, TestAppContext, VisualTestContext};
 use harness::{open_host, painted, press, still, Painted};
-use herogpui_components::{
+use poraui_gpui_components::{
     SelectionMode, SortDescriptor, SortDirection, Table, TableColumn, TableRow, TableVariant,
 };
-use herogpui_theme::ActiveTheme;
+use poraui_gpui_theme::ActiveTheme;
 
 const KEYS: [&str; 3] = ["a", "b", "c"];
 
@@ -52,7 +52,7 @@ fn open<'a>(
     cx
 }
 
-fn colors(cx: &mut VisualTestContext) -> herogpui_theme::ThemeColors {
+fn colors(cx: &mut VisualTestContext) -> poraui_gpui_theme::ThemeColors {
     cx.update(|_, cx| cx.colors().clone())
 }
 

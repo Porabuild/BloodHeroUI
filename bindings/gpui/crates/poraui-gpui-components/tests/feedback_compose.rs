@@ -48,7 +48,7 @@ use std::time::Duration;
 use gpui::{
     prelude::*, px, Font, FontFeatures, FontStyle, FontWeight, TestAppContext, VisualTestContext,
 };
-use herogpui_components::{Alert, Avatar, Badge, BadgeAnchor, BadgeLabel, Button};
+use poraui_gpui_components::{Alert, Avatar, Badge, BadgeAnchor, BadgeLabel, Button};
 
 use harness::{click, events, open_host, press};
 

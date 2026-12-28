@@ -1,4 +1,4 @@
-//! Sheet — HeroUI v3.2.7's edge overlay with partial snap positions.
+//! Sheet — PoraUI's edge overlay with partial snap positions.
 //!
 //! Native pointer gestures replace React Aria's DOM scroll-snap primitive.
 //! Snap lengths use pixels or a fraction of the panel; arbitrary CSS lengths
@@ -10,8 +10,8 @@ use gpui::{
     prelude::*, px, AnyElement, App, Bounds, ElementId, IntoElement, RenderOnce, SharedString,
     Window,
 };
-use herogpui_core::{element_id, Backdrop, DialogRole};
-use herogpui_theme::ActiveTheme;
+use poraui_gpui_core::{element_id, Backdrop, DialogRole};
+use poraui_gpui_theme::ActiveTheme;
 use web_time::Instant;
 
 use crate::{
@@ -170,7 +170,7 @@ impl Sheet {
         self
     }
 
-    /// Named theme overlay from [`herogpui_theme::ComponentThemes::sheet`].
+    /// Named theme overlay from [`poraui_gpui_theme::ComponentThemes::sheet`].
     /// Stackable; a missing name adds no override.
     pub fn recipe(mut self, name: impl Into<SharedString>) -> Self {
         self.recipes.push(name.into());

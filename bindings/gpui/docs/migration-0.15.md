@@ -7,7 +7,7 @@ additions, is in [`CHANGELOG.md`](../CHANGELOG.md).
 Update the dependency first:
 
 ```toml
-herogpui = "0.15"
+poraui-gpui = "0.15"
 ```
 
 ## Upgrade checklist
@@ -39,7 +39,7 @@ Work through these as you bump the dependency:
 
 The workspace (and the published crates' `rust-version`) moved from Rust
 1.98 to 1.99, and the re-exported GPUI moved from `gpui-pre` 0.3.5 to
-0.3.11 (`zed@f816e1f`). Code that names GPUI types through `herogpui::*`
+0.3.11 (`zed@f816e1f`). Code that names GPUI types through `poraui_gpui::*`
 sees the 0.3.11 API: among others, `ScrollWheelEvent` is now `ScrollEvent`
 (with `on_scroll_wheel` renamed to `on_scroll`), `Modifiers::secondary()`
 takes `&App`, `Keystroke::parse` takes a `&'static str` (use
@@ -100,7 +100,7 @@ appear once the user commits the field, as React Aria's do: changing the
 value and leaving the field, Enter or a step in NumberField and ColorField,
 a toggle in Checkbox and Switch, a calendar pick in DatePicker and
 DateRangePicker, or submitting the form. This applies to every field that
-takes `validate`, the text fields included, except `InputOTP`: HeroUI's
+takes `validate`, the text fields included, except `InputOTP`: PoraUI's
 InputOTP has no React Stately validation state, so its errors stay live.
 
 Submission is unchanged: a native form still blocks on the live result, so
@@ -141,7 +141,7 @@ Checkbox::new("agree")
 
 In 0.14 every Drawer painted its drag handle automatically. In 0.15 the
 handle is the opt-in `DrawerHandle` part — compose it where you want the
-drag bar, the way HeroUI v3.2.7's examples compose `Drawer.Handle`.
+drag bar, the way PoraUI's examples compose `Drawer.Handle`.
 Without it the drawer has no handle and no drag-to-dismiss affordance:
 
 ```rust

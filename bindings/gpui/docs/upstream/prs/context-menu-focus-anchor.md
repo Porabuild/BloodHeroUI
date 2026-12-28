@@ -1,19 +1,19 @@
 # ContextMenu: anchor a keyboard open at the focused element
 
 **Implementation status (`0.13` -> `0.17`):** `ContextMenu` reads recorded bounds
-for common HeroGPUI controls, active collection rows, `MenuBar` triggers, and
+for common PoraUI controls, active collection rows, `MenuBar` triggers, and
 active day cells on `Calendar` and `RangeCalendar` (added in `0.17.0`; outside
 active grid focus the calendar falls back to its root container). `0.17.0` also
-re-exports `herogpui_components::extend::record_focus_bounds` so custom
+re-exports `poraui_gpui_components::extend::record_focus_bounds` so custom
 roving-focus or composite widgets can record their active child bounds. Unrecorded
 application content and overlay scopes use the area's corner.
 The section below describes the earlier baseline that motivated the design.
 
-**Conclusion: this can be done in HeroGPUI, with no upstream change.**
+**Conclusion: this can be done in PoraUI, with no upstream change.**
 Pinned official `gpui = "=0.3.0"` (`zed@d68056d`) still has no public "bounds
 of the focused element" API. It does expose everything needed to build one: a
 prepaint callback with window-space bounds, focus-handle identity comparison,
-and a per-app global. Participating HeroGPUI controls record their bounds while
+and a per-app global. Participating PoraUI controls record their bounds while
 they hold focus. `ContextMenu` looks them up for `window.focused(cx)` and falls
 back to today's area anchor.
 
@@ -22,7 +22,7 @@ as historical line numbers (all four primitives still exist in `gpui = "=0.3.0"`
 
 ## 0.12 baseline behavior
 
-`crates/herogpui-components/src/context_menu.rs`:
+`crates/poraui-gpui-components/src/context_menu.rs`:
 
 - `opens_context_menu` (`:132`) accepts Shift+F10, `menu` and `contextmenu`
   with no other modifier;
@@ -32,7 +32,7 @@ as historical line numbers (all four primitives still exist in `gpui = "=0.3.0"`
   `window.focused(cx)` for restoration, sets `focus_first`, and opens;
 - the module docs (`:16`) say: "GPUI reports no bounds for the focused
   element, so the area is the anchor";
-- tests: `crates/herogpui-components/tests/context_menu.rs`,
+- tests: `crates/poraui-gpui-components/tests/context_menu.rs`,
   `shift_f10_opens_at_the_area_with_the_first_item_focused` (`:178`, which
   asserts `bounds.origin == area.origin`), and
   `the_context_menu_key_opens_and_escape_restores_focus`.
@@ -75,7 +75,7 @@ through a shared cell instead, as below.
 use std::{cell::RefCell, collections::HashMap, rc::Rc};
 use gpui::{App, Bounds, FocusHandle, Global, ParentElement, Pixels, Styled, WeakFocusHandle, Window, WindowId};
 
-/// The last painted bounds of the focused HeroGPUI element, per window.
+/// The last painted bounds of the focused PoraUI element, per window.
 #[derive(Clone, Default)]
 struct FocusedBounds(Rc<RefCell<HashMap<WindowId, (WeakFocusHandle, Bounds<Pixels>)>>>);
 impl Global for FocusedBounds {}
@@ -115,7 +115,7 @@ pub(crate) fn record_focus_bounds<T: ParentElement>(
     )
 }
 
-/// The painted bounds of the currently focused element, if a HeroGPUI
+/// The painted bounds of the currently focused element, if a PoraUI
 /// component recorded them for this focus.
 pub(crate) fn focused_element_bounds(window: &Window, cx: &App) -> Option<Bounds<Pixels>> {
     let focused = window.focused(cx)?;
@@ -140,7 +140,7 @@ Notes:
 - The recorded bounds come from the last prepaint. If the focus moved and no
   frame has been drawn since, the identity check fails and the menu falls
   back to the area. This is a correct, if less precise, result.
-- HeroGPUI uses no cached views (`AnyView::cached`). If one is introduced, a
+- PoraUI uses no cached views (`AnyView::cached`). If one is introduced, a
   reused prepaint does not re-run the probe, so a scrolled cached subtree
   could report stale bounds.
 
@@ -149,7 +149,7 @@ Notes:
 Call `record_focus_bounds` wherever a component calls
 `.track_focus(&handle)` on a `Div` it owns, on that same element. There are
 82 call sites in 43 files (`grep -rn track_focus
-crates/herogpui-components/src`). The call-site counts are:
+crates/poraui-gpui-components/src`). The call-site counts are:
 range_calendar(5), color_picker/picker(5), calendar(5), tabs(4), table(4),
 toast(3), tag_group(3), popover(3), pagination(3), link(3),
 date_picker/range(3), date_picker/picker(3), toggle_button(2), select(2),
@@ -186,7 +186,7 @@ every focusable element draws a ring. Keep the probe a separate call.
 Arbitrary application content inside a `ContextMenu` (the tests' plain focusable
 `div`, for example) records nothing and keeps the area fallback. To let apps
 opt in, a public wrapper could be exported next to `ContextMenu` (for example
-`herogpui_components::record_focus_bounds`). That is a public-API change: it
+`poraui_gpui_components::record_focus_bounds`). That is a public-API change: it
 needs `llms.txt` and the reference data to be updated.
 
 ### ContextMenu change (`context_menu.rs:215-227`)
@@ -223,12 +223,12 @@ fallback, keep today's zero-size top-left anchor so that behavior does not
 change.
 
 The module docs (`:12-19`) need updating: "opens the menu at the focused
-element when a HeroGPUI component holds the focus, otherwise at the area's
+element when a PoraUI component holds the focus, otherwise at the area's
 top-left corner".
 
 ### Tests to add (`tests/context_menu.rs`)
 
-- With a HeroGPUI `Button` (or any recording component) inside the area,
+- With a PoraUI `Button` (or any recording component) inside the area,
   focused through `focus(..)` followed by `frame(cx)`, Shift+F10 opens with
   the panel's origin at the button's bottom-left
   (`cx.debug_bounds(..)` on the button).
@@ -254,6 +254,6 @@ and its bounds at `elements/div.rs:2321-2322`. Recording
 `next_frame.focused_bounds = Some(bounds)` when `focus_handle.is_focused(window)`,
 and exposing `Window::focused_bounds(&self) -> Option<Bounds<Pixels>>` from
 `rendered_frame`, is roughly a 10-line PR in `crates/gpui/src/window.rs` and
-`elements/div.rs`. It is not drafted here because the HeroGPUI-side design
+`elements/div.rs`. It is not drafted here because the PoraUI-side design
 above is sufficient. Propose it if application-content anchoring becomes a
 requirement.

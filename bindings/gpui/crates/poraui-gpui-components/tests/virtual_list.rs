@@ -1,4 +1,4 @@
-//! `VirtualList` (HeroGPUI extension): variable row heights are measured,
+//! `VirtualList` (PoraUI extension): variable row heights are measured,
 //! only rows near the viewport are built, and `scroll_to_item` moves a row
 //! into view under both strategies.
 
@@ -10,7 +10,7 @@ use std::rc::Rc;
 
 use gpui::{prelude::*, px, TestAppContext, VisualTestContext};
 use harness::open_host;
-use herogpui_components::{VirtualList, VirtualListHandle, VirtualListScroll};
+use poraui_gpui_components::{VirtualList, VirtualListHandle, VirtualListScroll};
 
 const ROWS: usize = 1_000;
 const VIEWPORT: f32 = 300.;

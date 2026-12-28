@@ -1,5 +1,5 @@
 //! `ResizablePanelGroup` and `ResizablePanel` — split panels with a drag
-//! handle between each pair (HeroGPUI extension; HeroUI v3 has no resizable
+//! handle between each pair (PoraUI extension; PoraUI has no resizable
 //! or split-view component).
 //!
 //! A group lays its panels out side by side ([`Orientation::Horizontal`], the
@@ -44,7 +44,7 @@
 //!   the limits the pair allows.
 //!
 //! ```
-//! use herogpui_components::{ResizablePanel, ResizablePanelGroup};
+//! use poraui_gpui_components::{ResizablePanel, ResizablePanelGroup};
 //! use gpui::{div, prelude::*};
 //!
 //! let split = ResizablePanelGroup::new("editor-split")
@@ -68,8 +68,8 @@ use gpui::{
     IntoElement, MouseButton, ParentElement, Pixels, Point, RenderOnce, SharedString, Styled,
     Window,
 };
-use herogpui_core::{element_id, Orientation};
-use herogpui_theme::ActiveTheme;
+use poraui_gpui_core::{element_id, Orientation};
+use poraui_gpui_theme::ActiveTheme;
 
 use crate::a11y::{self, A11y as _};
 

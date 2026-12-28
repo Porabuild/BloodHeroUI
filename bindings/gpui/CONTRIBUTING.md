@@ -1,6 +1,6 @@
-# Contributing to HeroGPUI
+# Contributing to PoraUI
 
-HeroGPUI is a native Rust/GPUI port of HeroUI v3.2.7. Contributions are
+PoraUI is a native Rust/GPUI port of PoraUI. Contributions are
 welcome: bug reports, parity fixes, tests, documentation and clearly labelled
 extensions.
 
@@ -16,11 +16,11 @@ required `## Public API` section) are adapted from
   [components](docs/agents/components.md), [parity](docs/agents/parity.md)
   and [gallery](docs/agents/gallery.md). They apply to human contributors as
   much as to agents.
-- Parity work follows HeroUI **v3.2.7** and its pinned React Aria/Stately
-  versions, never HeroUI v2 or the latest docs.
+- Parity work follows PoraUI **v3.2.7** and its pinned React Aria/Stately
+  versions, never PoraUI v2 or the latest docs.
 - GPUI claims must hold for the exact `gpui-pre` version in `Cargo.lock`.
   Read its unpacked registry sources, not a Zed checkout.
-- A component or builder that HeroUI v3 does not have is a **HeroGPUI
+- A component or builder that PoraUI does not have is a **PoraUI
   extension**. Label it as one in its docs, record it in the audit tables
   (`extra_audit.py` `EXTRA_OK`, and the extension lists in
   `reference_audit.py`), and never present it as a v3 prop.
@@ -44,7 +44,7 @@ cleanup. Less is better.
 When a component's public API, behavior or gallery example changes, update in
 the same pull request:
 
-- the implementation and focused tests under `crates/herogpui-components/`;
+- the implementation and focused tests under `crates/poraui-gpui-components/`;
 - the gallery example and its `reference_metadata` entry;
 - `llms.txt`;
 - `CHANGELOG.md`;
@@ -59,12 +59,12 @@ the same pull request:
 that breaks them fails the build:
 
 ```sh
-cargo run -p herogpui-example-hello-button
-cargo run -p herogpui-example-form
-cargo run -p herogpui-example-theme-switch
+cargo run -p poraui-gpui-example-hello-button
+cargo run -p poraui-gpui-example-form
+cargo run -p poraui-gpui-example-theme-switch
 ```
 
-New examples use only the `herogpui` facade, set `publish = false`, and
+New examples use only the `poraui-gpui` facade, set `publish = false`, and
 inherit `[lints] workspace = true`.
 
 ## Verification
@@ -80,7 +80,7 @@ python3 .shots/parity_report.py --output /tmp/parity-report.json
 (cd web && pnpm run extract:check && pnpm run typecheck && pnpm run lint)
 ```
 
-`herogpui`, `herogpui-core`, `herogpui-theme` and `herogpui-components` set
+`poraui-gpui`, `poraui-gpui-core`, `poraui-gpui-theme` and `poraui-gpui-components` set
 `#![warn(missing_docs)]`, so Clippy's `-D warnings` fails on an undocumented
 public item: document it in the same change. Build with `--all-features` to
 see the feature-gated items too.

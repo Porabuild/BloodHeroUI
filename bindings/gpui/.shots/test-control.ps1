@@ -6,7 +6,7 @@ function Assert-Control([bool]$Condition, [string]$Message) {
     if (-not $Condition) { throw $Message }
 }
 
-$directory = Join-Path ([System.IO.Path]::GetTempPath()) "herogpui-control-test-$([Guid]::NewGuid().ToString('N'))"
+$directory = Join-Path ([System.IO.Path]::GetTempPath()) "poraui-gpui-control-test-$([Guid]::NewGuid().ToString('N'))"
 [void][System.IO.Directory]::CreateDirectory($directory)
 $control = Join-Path $directory 'control.txt'
 $ack = [System.IO.Path]::ChangeExtension($control, '.ack')
@@ -79,7 +79,7 @@ try {
             $session = $null
             $sw = [System.Diagnostics.Stopwatch]::StartNew()
             function Start-Gallery { return @{proc=$p; err=[System.Threading.Tasks.Task]::FromResult('')} }
-            $priorControl = $env:HEROGPUI_CONTROL
+            $priorControl = $env:PORAUI_GPUI_CONTROL
             $rejected = $false
             try {
                 try { & $failurePath }
@@ -95,7 +95,7 @@ try {
                 Assert-Control $rejected "$driver must surface publication failure"
                 Assert-Control $observer.HasExited "$driver must stop the child after publication failure"
                 Assert-Control (-not (Test-Path $control) -and -not (Test-Path $ack) -and -not (Test-Path $errorPath)) "$driver must remove control results after stopping the child"
-                Assert-Control ($env:HEROGPUI_CONTROL -ceq $priorControl) "$driver must preserve its caller's environment"
+                Assert-Control ($env:PORAUI_GPUI_CONTROL -ceq $priorControl) "$driver must preserve its caller's environment"
             } finally {
                 if (-not $observer.HasExited) { $observer.Kill(); $observer.WaitForExit() }
                 $observer.Dispose()
@@ -123,8 +123,8 @@ try {
     }
     # -- launcher resolver, build-info and stamp checks ------------------------
     $repoRoot = Get-GalleryRepo
-    Assert-Control ((Get-GalleryLauncher) -eq (Join-Path $repoRoot 'target\gallery\herogpui-gallery.exe')) 'the launcher is per checkout, under <repo>\target\gallery'
-    Assert-Control ((Get-GalleryLauncher) -notlike 'E:\work\HeroGPUI\target\debug*') 'the launcher must not be the fixed main-checkout path'
+    Assert-Control ((Get-GalleryLauncher) -eq (Join-Path $repoRoot 'target\gallery\poraui-gpui-gallery.exe')) 'the launcher is per checkout, under <repo>\target\gallery'
+    Assert-Control ((Get-GalleryLauncher) -notlike 'E:\work\PoraUI\target\debug*') 'the launcher must not be the fixed main-checkout path'
 
     $info = '{"source_dir":"' + (Join-Path $repoRoot 'gallery').Replace('\', '\\') + '","version":"1","debug_assertions":true}'
     Assert-Control ($null -eq (Test-GalleryBuildInfo -InfoText $info -Repo $repoRoot)) 'build-info naming this checkout must pass'
@@ -197,7 +197,7 @@ try {
     foreach ($script in $scripts) {
         $text = [System.IO.File]::ReadAllText($script.FullName)
         Assert-Control ($text -notmatch 'Get-Process\s+-Name' -and $text -notmatch 'taskkill') "$($script.Name) must not kill processes by name"
-        Assert-Control ($text -notmatch 'E:\\work\\HeroGPUI\\target') "$($script.Name) must not hard-code the main checkout's binary"
+        Assert-Control ($text -notmatch 'E:\\work\\PoraUI\\target') "$($script.Name) must not hard-code the main checkout's binary"
     }
 
     # `@id` targets and chords select the in-process path; plain steps stay posted.

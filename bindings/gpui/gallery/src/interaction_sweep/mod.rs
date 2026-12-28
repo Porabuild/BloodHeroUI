@@ -37,7 +37,7 @@ use std::collections::HashSet;
 use std::time::{Duration, Instant};
 
 use gpui::{point, px, AppContext, Pixels, Point, TestAppContext, WindowHandle};
-use herogpui_theme::ThemeProvider;
+use poraui_gpui_theme::ThemeProvider;
 
 use self::scene::Snapshot;
 use crate::app::{sweep, Gallery};
@@ -133,7 +133,7 @@ struct Driver<'a> {
     candidates_max: usize,
     examples: usize,
     draws_start: usize,
-    /// `HEROGPUI_SWEEP_DEBUG`, read once.
+    /// `PORAUI_GPUI_SWEEP_DEBUG`, read once.
     debug: bool,
     /// Latched when the draw-limit breaker parked the pointer mid-update:
     /// the interaction did not converge and is reported as a finding.
@@ -199,7 +199,7 @@ fn run_shard(shard: usize, cx: &mut TestAppContext) {
         candidates_max: 0,
         examples: 0,
         draws_start: sweep::draws(),
-        debug: std::env::var_os("HEROGPUI_SWEEP_DEBUG").is_some(),
+        debug: std::env::var_os("PORAUI_GPUI_SWEEP_DEBUG").is_some(),
         nonconverged: false,
         nonconverged_reported: false,
         expected_hits: vec![false; EXPECTED.len()],
@@ -207,8 +207,8 @@ fn run_shard(shard: usize, cx: &mut TestAppContext) {
         fallback_reported: HashSet::new(),
         sim_ms: 0,
         started: Instant::now(),
-        page_filter: std::env::var("HEROGPUI_SWEEP_PAGE").ok(),
-        section_filter: std::env::var("HEROGPUI_SWEEP_SECTION").ok(),
+        page_filter: std::env::var("PORAUI_GPUI_SWEEP_PAGE").ok(),
+        section_filter: std::env::var("PORAUI_GPUI_SWEEP_SECTION").ok(),
     };
 
     let mut global_index = 0usize;
@@ -347,7 +347,7 @@ impl Driver<'_> {
     fn blur_quiet(&mut self) {
         self.window_update(|_, window, cx| window.blur(cx));
         self.cx
-            .update(|cx| herogpui_components::extend::set_focus_visible(false, cx));
+            .update(|cx| poraui_gpui_components::extend::set_focus_visible(false, cx));
     }
 
     /// Records every section heading `page` renders in preview mode. The
@@ -1038,7 +1038,7 @@ impl Driver<'_> {
                 detail: format!("stale exemption ({}): {}", expected.check, expected.reason),
             });
         }
-        if let Some(dir) = std::env::var_os("HEROGPUI_SWEEP_REPORT_DIR") {
+        if let Some(dir) = std::env::var_os("PORAUI_GPUI_SWEEP_REPORT_DIR") {
             let mut swept: Vec<_> = self.swept_examples.iter().collect();
             swept.sort();
             let mut report = String::new();

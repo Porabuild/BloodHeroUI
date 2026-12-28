@@ -15,8 +15,8 @@
 +# Vendored fork of the published `gpui-pre-web` 0.3.3 crate.
 +#
 +# The `src/` tree here is the published 0.3.3 sources verbatim, except for two
-+# changes in `src/events.rs` -- both marked `HeroGPUI fork:` at the site, both
-+# recorded in `[package.metadata.herogpui-vendor]` below, and both written up
++# changes in `src/events.rs` -- both marked `PoraUI fork:` at the site, both
++# recorded in `[package.metadata.poraui-gpui-vendor]` below, and both written up
 +# for upstream in `docs/upstream/gpui-web-scroll-and-ime.md`. This manifest
 +# additionally drops `multithreaded` from `default` (see `[features]`), which
 +# is a build-configuration choice rather than a source change. Nothing else
@@ -45,13 +45,13 @@
 +#
 +# Unlike the 1.18.1 crate this replaced, 0.3.3 bundles no fonts -- its
 +# `WebPlatform` starts with an empty font database and the application is
-+# expected to call `App::text_system().add_fonts(..)`. `crates/herogpui-web`
++# expected to call `App::text_system().add_fonts(..)`. `crates/poraui-gpui-web`
 +# already does exactly that, so the vendored `assets/fonts` tree that the old
 +# fork carried is gone rather than re-added.
 +#
 +# This manifest carries its own `[workspace]` table (as the published crate
 +# does), which makes it a workspace root of its own rather than a member of
-+# HeroGPUI's. That is deliberate: it keeps upstream's lint configuration --
++# PoraUI's. That is deliberate: it keeps upstream's lint configuration --
 +# which the workspace's own `[workspace.lints]` would contradict, starting with
 +# `unsafe_code = "deny"` -- and keeps this un-owned code out of
 +# `cargo fmt --all` and `.shots/lint.ps1`. A member would have to be reformatted
@@ -74,7 +74,7 @@
 -description = "Zed's `gpui_web` crate (gpui-pre snapshot of zed@5b055fa)"
 -readme = false
 -license = "Apache-2.0"
-+description = "HeroGPUI's fork of gpui_web 0.3.3: shift+wheel horizontal scroll and an IME mirror resync after paste"
++description = "PoraUI's fork of gpui_web 0.3.3: shift+wheel horizontal scroll and an IME mirror resync after paste"
  repository = "https://github.com/zed-industries/zed"
 -resolver = "2"
  
@@ -94,7 +94,7 @@
 +# feature list above and touches no source. An incomplete record here is what
 +# makes a vendored fork unreviewable, so this list is the thing to update first
 +# when the fork changes.
-+[package.metadata.herogpui-vendor]
++[package.metadata.poraui-gpui-vendor]
 +upstream = "https://crates.io/crates/gpui-pre-web"
 +version = "0.3.3"
 +changes = [
@@ -110,7 +110,7 @@
 +# `#![feature]` attribute, so it forces every wasm32 build of this workspace --
 +# including the `wasm-release` artifact and CI's `wasm` job -- onto a nightly
 +# toolchain with `error[E0554]` from a dependency we do not own. Nothing was
-+# using it: `crates/herogpui-web` starts the app with
++# using it: `crates/poraui-gpui-web` starts the app with
 +# `gpui_platform::single_threaded_web()`, and the multi-threaded platform needs
 +# web workers over shared wasm memory, which a browser only grants in a
 +# cross-origin-isolated context -- something plain GitHub Pages, which serves
@@ -122,7 +122,7 @@
 +# nothing.
 +#
 +# Measured with the feature off: `wasm_thread` leaves the wasm32 graph and the
-+# lockfile, the pinned stable toolchain builds `-p herogpui-web` at
++# lockfile, the pinned stable toolchain builds `-p poraui-gpui-web` at
 +# `--profile wasm-release`, and the resulting artifact boots, renders, presses,
 +# focuses, takes keyboard input and resolves a `background_executor().timer()`
 +# in a browser -- indistinguishably from the nightly/`multithreaded` build,
@@ -275,7 +275,7 @@
              let position = mouse_position_in_element(mouse_event);
              let modifiers = modifiers_from_wheel_event(mouse_event, this.is_mac);
  
-+            // HeroGPUI fork: shift+wheel scrolls horizontally.
++            // PoraUI fork: shift+wheel scrolls horizontally.
 +            //
 +            // A mouse wheel reports only `deltaY`, and every desktop platform
 +            // treats shift+wheel as the horizontal axis; upstream passes the
@@ -306,7 +306,7 @@
                      this.with_input_handler(|handler| {
                          handler.paste(ClipboardItem::new_string(text));
                      });
-+                    // HeroGPUI fork: paste cancels the DOM edit, so refresh
++                    // PoraUI fork: paste cancels the DOM edit, so refresh
 +                    // the mirror from the application's replacement before
 +                    // the next IME edit. Without this the hidden textarea
 +                    // still holds the pre-paste text, and the next

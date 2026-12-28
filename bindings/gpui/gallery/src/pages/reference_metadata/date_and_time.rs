@@ -141,12 +141,12 @@ const DATE_FIELD_STYLING: &[StyleDoc] = &[
 
 pub(super) const DATE_FIELD: ReferenceMetadata = ReferenceMetadata {
     page: "DateField",
-    import_line: "use herogpui::components::date_picker::DateField;",
+    import_line: "use poraui_gpui::components::date_picker::DateField;",
     source_module: "date_picker",
     version: "3.2.7",
-    docs_source: "https://github.com/heroui-inc/heroui/blob/v3.2.7/apps/docs/content/docs/en/react/components/(date-and-time)/date-field.mdx",
-    api_source: "https://github.com/heroui-inc/heroui/blob/v3.2.7/packages/react/src/components/date-field/date-field.tsx + https://github.com/adobe/react-spectrum/blob/react-aria-components@1.22.1/packages/react-aria-components/src/DateField.tsx",
-    style_source: "https://github.com/heroui-inc/heroui/blob/v3.2.7/packages/styles/components/date-field.css + https://github.com/heroui-inc/heroui/blob/v3.2.7/packages/styles/components/date-input-group.css",
+    docs_source: "https://github.com/poraui-inc/poraui/blob/v3.2.7/apps/docs/content/docs/en/react/components/(date-and-time)/date-field.mdx",
+    api_source: "https://github.com/poraui-inc/poraui/blob/v3.2.7/packages/react/src/components/date-field/date-field.tsx + https://github.com/adobe/react-spectrum/blob/react-aria-components@1.22.1/packages/react-aria-components/src/DateField.tsx",
+    style_source: "https://github.com/poraui-inc/poraui/blob/v3.2.7/packages/styles/components/date-field.css + https://github.com/poraui-inc/poraui/blob/v3.2.7/packages/styles/components/date-input-group.css",
     required_parts: DATE_FIELD_REQUIRED_PARTS,
     api: DATE_FIELD_API,
     parts: DATE_FIELD_PARTS,
@@ -343,12 +343,12 @@ const TIME_FIELD_STYLING: &[StyleDoc] = &[
 
 pub(super) const TIME_FIELD: ReferenceMetadata = ReferenceMetadata {
     page: "TimeField",
-    import_line: "use herogpui::components::time_field::{TimeField, TimeState};",
+    import_line: "use poraui_gpui::components::time_field::{TimeField, TimeState};",
     source_module: "time_field",
     version: "3.2.7",
-    docs_source: "https://github.com/heroui-inc/heroui/blob/v3.2.7/apps/docs/content/docs/en/react/components/(date-and-time)/time-field.mdx",
-    api_source: "https://github.com/heroui-inc/heroui/blob/v3.2.7/packages/react/src/components/time-field/time-field.tsx + https://github.com/adobe/react-spectrum/blob/react-aria-components@1.22.1/packages/react-aria-components/src/TimeField.tsx",
-    style_source: "https://github.com/heroui-inc/heroui/blob/v3.2.7/packages/styles/components/time-field.css + https://github.com/heroui-inc/heroui/blob/v3.2.7/packages/styles/components/date-input-group.css",
+    docs_source: "https://github.com/poraui-inc/poraui/blob/v3.2.7/apps/docs/content/docs/en/react/components/(date-and-time)/time-field.mdx",
+    api_source: "https://github.com/poraui-inc/poraui/blob/v3.2.7/packages/react/src/components/time-field/time-field.tsx + https://github.com/adobe/react-spectrum/blob/react-aria-components@1.22.1/packages/react-aria-components/src/TimeField.tsx",
+    style_source: "https://github.com/poraui-inc/poraui/blob/v3.2.7/packages/styles/components/time-field.css + https://github.com/poraui-inc/poraui/blob/v3.2.7/packages/styles/components/date-input-group.css",
     required_parts: TIME_FIELD_REQUIRED_PARTS,
     api: TIME_FIELD_API,
     parts: TIME_FIELD_PARTS,
@@ -1052,12 +1052,12 @@ const CALENDAR_STYLING: &[StyleDoc] = &[
 
 pub(super) const CALENDAR: ReferenceMetadata = ReferenceMetadata {
     page: "Calendar",
-    import_line: "use herogpui::components::calendar::{Calendar, CalendarState};",
+    import_line: "use poraui_gpui::components::calendar::{Calendar, CalendarState};",
     source_module: "calendar",
     version: "3.2.7",
-    docs_source: "https://github.com/heroui-inc/heroui/blob/v3.2.7/apps/docs/content/docs/en/react/components/(date-and-time)/calendar.mdx",
-    api_source: "https://github.com/heroui-inc/heroui/blob/v3.2.7/packages/react/src/components/calendar/calendar.tsx",
-    style_source: "https://github.com/heroui-inc/heroui/blob/v3.2.7/packages/styles/components/calendar.css + https://github.com/heroui-inc/heroui/blob/v3.2.7/packages/styles/components/calendar-year-picker.css",
+    docs_source: "https://github.com/poraui-inc/poraui/blob/v3.2.7/apps/docs/content/docs/en/react/components/(date-and-time)/calendar.mdx",
+    api_source: "https://github.com/poraui-inc/poraui/blob/v3.2.7/packages/react/src/components/calendar/calendar.tsx",
+    style_source: "https://github.com/poraui-inc/poraui/blob/v3.2.7/packages/styles/components/calendar.css + https://github.com/poraui-inc/poraui/blob/v3.2.7/packages/styles/components/calendar-year-picker.css",
     required_parts: CALENDAR_REQUIRED_PARTS,
     api: CALENDAR_API,
     parts: CALENDAR_PARTS,
@@ -1359,12 +1359,12 @@ const RANGE_CALENDAR_STYLING: &[StyleDoc] = &[
 
 pub(super) const RANGE_CALENDAR: ReferenceMetadata = ReferenceMetadata {
     page: "RangeCalendar",
-    import_line: "use herogpui::components::range_calendar::RangeCalendar;",
+    import_line: "use poraui_gpui::components::range_calendar::RangeCalendar;",
     source_module: "range_calendar",
     version: "3.2.7",
-    docs_source: "https://github.com/heroui-inc/heroui/blob/v3.2.7/apps/docs/content/docs/en/react/components/(date-and-time)/range-calendar.mdx",
-    api_source: "https://github.com/heroui-inc/heroui/blob/v3.2.7/packages/react/src/components/range-calendar/range-calendar.tsx",
-    style_source: "https://github.com/heroui-inc/heroui/blob/v3.2.7/packages/styles/components/range-calendar.css + https://github.com/heroui-inc/heroui/blob/v3.2.7/packages/styles/components/calendar-year-picker.css",
+    docs_source: "https://github.com/poraui-inc/poraui/blob/v3.2.7/apps/docs/content/docs/en/react/components/(date-and-time)/range-calendar.mdx",
+    api_source: "https://github.com/poraui-inc/poraui/blob/v3.2.7/packages/react/src/components/range-calendar/range-calendar.tsx",
+    style_source: "https://github.com/poraui-inc/poraui/blob/v3.2.7/packages/styles/components/range-calendar.css + https://github.com/poraui-inc/poraui/blob/v3.2.7/packages/styles/components/calendar-year-picker.css",
     required_parts: RANGE_CALENDAR_REQUIRED_PARTS,
     api: RANGE_CALENDAR_API,
     parts: RANGE_CALENDAR_PARTS,
@@ -1408,7 +1408,7 @@ const DATE_PICKER_API: &[ApiDoc] = &[
     ApiDoc { owner: "DatePicker", prop: "className / style", ty: "string | render function / CSSProperties", default: "—", description: "Browser CSS classes and inline styles are unavailable.", rust_owner: "DatePicker", rust: "—", status: ImplementationStatus::Unavailable },
     ApiDoc { owner: "DatePicker", prop: "render", ty: "DOMRenderFunction<..., DatePickerRenderProps>", default: "—", description: "The native sx hook can annotate the existing root with a debug selector. It cannot substitute a DOM element.", rust_owner: "DatePicker", rust: "—", status: ImplementationStatus::Unavailable },
     ApiDoc { owner: "DatePicker.TriggerIndicator", prop: "children", ty: "ReactNode", default: "calendar icon", description: "Replaces the glyph inside the existing trigger geometry and behavior.", rust_owner: "DatePicker", rust: "trigger_indicator(element)", status: ImplementationStatus::Implemented },
-    ApiDoc { owner: "DatePicker.Popover", prop: "placement", ty: "Placement", default: "bottom", description: "The full 22-value React Aria union renders through the shared vocabulary with React Aria's default eight-pixel popover offset: physical and aligned spellings plus the logical start/end aliases, which share their left/right side's pixels in this LTR-only port. The centered bottom value matches HeroUI's default.", rust_owner: "DatePicker", rust: "placement(Placement)", status: ImplementationStatus::Implemented },
+    ApiDoc { owner: "DatePicker.Popover", prop: "placement", ty: "Placement", default: "bottom", description: "The full 22-value React Aria union renders through the shared vocabulary with React Aria's default eight-pixel popover offset: physical and aligned spellings plus the logical start/end aliases, which share their left/right side's pixels in this LTR-only port. The centered bottom value matches PoraUI's default.", rust_owner: "DatePicker", rust: "placement(Placement)", status: ImplementationStatus::Implemented },
 ];
 
 const DATE_PICKER_PARTS: &[PartDoc] = &[
@@ -1508,12 +1508,12 @@ const DATE_PICKER_STYLING: &[StyleDoc] = &[
 
 pub(super) const DATE_PICKER: ReferenceMetadata = ReferenceMetadata {
     page: "DatePicker",
-    import_line: "use herogpui::components::date_picker::DatePicker;",
+    import_line: "use poraui_gpui::components::date_picker::DatePicker;",
     source_module: "date_picker",
     version: "3.2.7",
-    docs_source: "https://github.com/heroui-inc/heroui/blob/v3.2.7/apps/docs/content/docs/en/react/components/(date-and-time)/date-picker.mdx",
-    api_source: "https://github.com/heroui-inc/heroui/blob/v3.2.7/packages/react/src/components/date-picker/date-picker.tsx + https://github.com/adobe/react-spectrum/blob/react-aria-components@1.22.1/packages/react-aria-components/src/DatePicker.tsx",
-    style_source: "https://github.com/heroui-inc/heroui/blob/v3.2.7/packages/styles/components/date-picker.css",
+    docs_source: "https://github.com/poraui-inc/poraui/blob/v3.2.7/apps/docs/content/docs/en/react/components/(date-and-time)/date-picker.mdx",
+    api_source: "https://github.com/poraui-inc/poraui/blob/v3.2.7/packages/react/src/components/date-picker/date-picker.tsx + https://github.com/adobe/react-spectrum/blob/react-aria-components@1.22.1/packages/react-aria-components/src/DatePicker.tsx",
+    style_source: "https://github.com/poraui-inc/poraui/blob/v3.2.7/packages/styles/components/date-picker.css",
     required_parts: DATE_PICKER_REQUIRED_PARTS,
     api: DATE_PICKER_API,
     parts: DATE_PICKER_PARTS,
@@ -1560,7 +1560,7 @@ const DATE_RANGE_PICKER_API: &[ApiDoc] = &[
     ApiDoc { owner: "DateRangePicker", prop: "render", ty: "DOMRenderFunction<..., DateRangePickerRenderProps>", default: "—", description: "The native sx hook can annotate the existing root with a debug selector. It cannot substitute a DOM element.", rust_owner: "DateRangePicker", rust: "—", status: ImplementationStatus::Unavailable },
     ApiDoc { owner: "DateRangePicker.TriggerIndicator", prop: "children", ty: "ReactNode", default: "calendar icon", description: "Replaces the glyph inside the existing trigger geometry and behavior.", rust_owner: "DateRangePicker", rust: "trigger_indicator(element)", status: ImplementationStatus::Implemented },
     ApiDoc { owner: "DateRangePicker.RangeSeparator", prop: "children", ty: "ReactNode", default: "\" - \"", description: "Replaces the separator after the start date. Both dates scroll together in narrow fields while the calendar trigger stays visible.", rust_owner: "DateRangePicker", rust: "range_separator(element)", status: ImplementationStatus::Implemented },
-    ApiDoc { owner: "DateRangePicker.Popover", prop: "placement", ty: "Placement", default: "bottom", description: "The full 22-value React Aria union renders through the shared vocabulary with React Aria's default eight-pixel popover offset: physical and aligned spellings plus the logical start/end aliases, which share their left/right side's pixels in this LTR-only port. The centered bottom value matches HeroUI's default.", rust_owner: "DateRangePicker", rust: "placement(Placement)", status: ImplementationStatus::Implemented },
+    ApiDoc { owner: "DateRangePicker.Popover", prop: "placement", ty: "Placement", default: "bottom", description: "The full 22-value React Aria union renders through the shared vocabulary with React Aria's default eight-pixel popover offset: physical and aligned spellings plus the logical start/end aliases, which share their left/right side's pixels in this LTR-only port. The centered bottom value matches PoraUI's default.", rust_owner: "DateRangePicker", rust: "placement(Placement)", status: ImplementationStatus::Implemented },
 ];
 
 const DATE_RANGE_PICKER_PARTS: &[PartDoc] = &[
@@ -1668,12 +1668,12 @@ const DATE_RANGE_PICKER_STYLING: &[StyleDoc] = &[
 
 pub(super) const DATE_RANGE_PICKER: ReferenceMetadata = ReferenceMetadata {
     page: "DateRangePicker",
-    import_line: "use herogpui::components::date_picker::{DateRangePicker, DateRangeState};",
+    import_line: "use poraui_gpui::components::date_picker::{DateRangePicker, DateRangeState};",
     source_module: "date_picker",
     version: "3.2.7",
-    docs_source: "https://github.com/heroui-inc/heroui/blob/v3.2.7/apps/docs/content/docs/en/react/components/(date-and-time)/date-range-picker.mdx",
-    api_source: "https://github.com/heroui-inc/heroui/blob/v3.2.7/packages/react/src/components/date-range-picker/date-range-picker.tsx + https://github.com/adobe/react-spectrum/blob/react-aria-components@1.22.1/packages/react-aria-components/src/DatePicker.tsx",
-    style_source: "https://github.com/heroui-inc/heroui/blob/v3.2.7/packages/styles/components/date-range-picker.css",
+    docs_source: "https://github.com/poraui-inc/poraui/blob/v3.2.7/apps/docs/content/docs/en/react/components/(date-and-time)/date-range-picker.mdx",
+    api_source: "https://github.com/poraui-inc/poraui/blob/v3.2.7/packages/react/src/components/date-range-picker/date-range-picker.tsx + https://github.com/adobe/react-spectrum/blob/react-aria-components@1.22.1/packages/react-aria-components/src/DatePicker.tsx",
+    style_source: "https://github.com/poraui-inc/poraui/blob/v3.2.7/packages/styles/components/date-range-picker.css",
     required_parts: DATE_RANGE_PICKER_REQUIRED_PARTS,
     api: DATE_RANGE_PICKER_API,
     parts: DATE_RANGE_PICKER_PARTS,

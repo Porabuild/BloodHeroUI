@@ -1,15 +1,15 @@
-//! Input & InputState — port of `@heroui/input`.
+//! Input & InputState — port of `@poraui/input`.
 //!
 //! `InputState` is an entity holding the editable value; [`Input`] is the
-//! styled element bound to it (controlled like HeroUI's controlled inputs).
+//! styled element bound to it (controlled like PoraUI's controlled inputs).
 
 use crate::a11y::{ControlA11y as _, ControlState};
 use gpui::{
     prelude::*, px, App, Entity, FocusHandle, Focusable, IntoElement, KeyDownEvent, Pixels,
     RenderOnce, SharedString, Styled, Window,
 };
-use herogpui_core::{element_id, FieldVariant};
-use herogpui_theme::ActiveTheme;
+use poraui_gpui_core::{element_id, FieldVariant};
+use poraui_gpui_theme::ActiveTheme;
 
 use crate::a11y::A11y as _;
 
@@ -44,7 +44,7 @@ struct InputFieldRenderState {
     value: SharedString,
 }
 
-/// HeroUI Input.
+/// PoraUI Input.
 #[must_use = "a component does nothing until it is rendered: add it as a child or return it from `render`"]
 #[derive(IntoElement)]
 pub struct Input {
@@ -163,7 +163,7 @@ pub struct Input {
     sx: Option<Box<gpui::StyleRefinement>>,
     recipes: Vec<SharedString>,
     use_textarea_theme: bool,
-    group_theme: Option<herogpui_theme::TextFieldStyle>,
+    group_theme: Option<poraui_gpui_theme::TextFieldStyle>,
     pub(crate) textarea_resizable: bool,
 }
 
@@ -527,7 +527,7 @@ impl Input {
         self
     }
 
-    /// Named theme overlay from [`herogpui_theme::ComponentThemes::text_field`].
+    /// Named theme overlay from [`poraui_gpui_theme::ComponentThemes::text_field`].
     /// Stackable; a missing name adds no override.
     pub fn recipe(mut self, name: impl Into<SharedString>) -> Self {
         self.recipes.push(name.into());
@@ -539,7 +539,7 @@ impl Input {
         self
     }
 
-    pub(crate) fn with_group_theme(mut self, theme: herogpui_theme::TextFieldStyle) -> Self {
+    pub(crate) fn with_group_theme(mut self, theme: poraui_gpui_theme::TextFieldStyle) -> Self {
         self.group_theme = Some(theme);
         self
     }
@@ -640,7 +640,7 @@ impl Input {
     /// feedback, but suppresses the accent ring painted while it is focused.
     /// Use [`Input::is_bare`] when the surrounding caller should own all field
     /// chrome instead. The default is `true`, or the value supplied by the
-    /// active [`herogpui_theme::TextFieldStyle`].
+    /// active [`poraui_gpui_theme::TextFieldStyle`].
     pub fn focus_ring(mut self, v: bool) -> Self {
         self.focus_ring = Some(v);
         self

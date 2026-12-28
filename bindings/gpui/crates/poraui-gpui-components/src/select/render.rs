@@ -151,7 +151,7 @@ impl RenderOnce for Select {
         // from `useMenuTrigger({type: 'listbox'})`, so
         // `.../overlays/useOverlayTrigger.mjs` gives it
         // `'aria-haspopup': 'listbox'`, `'aria-expanded': isOpen` and
-        // `'aria-controls': isOpen ? overlayId : undefined`; HeroUI renders it
+        // `'aria-controls': isOpen ? overlayId : undefined`; PoraUI renders it
         // as an RAC `Button` (`select/select.js`), i.e. a native `<button>`.
         // The trigger exposes its listbox popup and expanded state.
         // The ID relation for `aria-controls` remains unavailable.
@@ -608,8 +608,8 @@ impl Select {
     /// Folds the theme's `select` recipe under the builder values.
     pub(super) fn apply_theme(
         &mut self,
-        select_theme: &herogpui_theme::SelectStyle,
-        colors: &herogpui_theme::ThemeColors,
+        select_theme: &poraui_gpui_theme::SelectStyle,
+        colors: &poraui_gpui_theme::ThemeColors,
     ) {
         apply_select_field_theme(
             select_theme,
@@ -638,8 +638,8 @@ impl Select {
     pub(super) fn trigger_field(
         &self,
         frame: &SelectFrame,
-        colors: &herogpui_theme::ThemeColors,
-        layout: &herogpui_theme::LayoutTheme,
+        colors: &poraui_gpui_theme::ThemeColors,
+        layout: &poraui_gpui_theme::LayoutTheme,
         window: &mut Window,
         cx: &mut App,
     ) -> gpui::Stateful<gpui::Div> {
@@ -677,7 +677,7 @@ impl Select {
             .when_some(field_box.picker_padding_y(self.is_invalid, cx), |el, p| {
                 el.py(p)
             })
-            // HeroUI's trigger reserves `pe-7` for its always-present
+            // PoraUI's trigger reserves `pe-7` for its always-present
             // `.select__indicator`, whether or not a clear button is composed.
             // The indicator is taken out of flex flow below, so the value and
             // clear slots cannot push it or overlap its hit box.
@@ -733,7 +733,7 @@ impl Select {
             });
             let hover_border = colors.field.border_hover();
             // Keep clear-button ownership and trigger focus stable while the
-            // field surface eases over HeroUI's 150ms ease-smooth transition.
+            // field surface eases over PoraUI's 150ms ease-smooth transition.
             // The nested clear affordance suppresses the trigger endpoint.
             field = crate::anim::hover_fade(
                 field,
@@ -852,7 +852,7 @@ impl Select {
         &self,
         frame: &SelectFrame,
         window: &Window,
-        colors: &herogpui_theme::ThemeColors,
+        colors: &poraui_gpui_theme::ThemeColors,
     ) -> (SharedString, gpui::AnyElement) {
         let SelectFrame {
             multiple,
@@ -892,7 +892,7 @@ impl Select {
                 util::field_value_family(window, size, &self.font_family),
                 |value, family| value.font_family(family),
             )
-            // HeroUI's `.select__value` uses `wrap-break-word`: a long
+            // PoraUI's `.select__value` uses `wrap-break-word`: a long
             // selected label grows the trigger instead of disappearing into
             // an ellipsis. `min_w_0` keeps the value slot from forcing the
             // chevron/clear affordance out of the trigger.
@@ -935,7 +935,7 @@ impl Select {
         &mut self,
         mut field: gpui::Stateful<gpui::Div>,
         frame: &SelectFrame,
-        colors: &herogpui_theme::ThemeColors,
+        colors: &poraui_gpui_theme::ThemeColors,
         window: &mut Window,
         cx: &mut App,
     ) -> gpui::Stateful<gpui::Div> {
@@ -1073,13 +1073,13 @@ impl Select {
         &mut self,
         mut field: gpui::Stateful<gpui::Div>,
         frame: &SelectFrame,
-        colors: &herogpui_theme::ThemeColors,
+        colors: &poraui_gpui_theme::ThemeColors,
         window: &mut Window,
         cx: &mut App,
     ) -> gpui::Stateful<gpui::Div> {
         let is_open = frame.is_open;
         // `.select__indicator`: clear compositions reserve its absolute end
-        // slot. HeroUI keeps one down-chevron in the tree and rotates it over
+        // slot. PoraUI keeps one down-chevron in the tree and rotates it over
         // 150ms; do the same for the built-in SVG. A caller-provided trigger
         // indicator receives the live open state and owns its own pixels.
         let indicator = match self.trigger_indicator.take() {
@@ -1313,8 +1313,8 @@ impl Select {
         base: &str,
         base_id: &gpui::ElementId,
         radius: Pixels,
-        colors: &herogpui_theme::ThemeColors,
-        layout: &herogpui_theme::LayoutTheme,
+        colors: &poraui_gpui_theme::ThemeColors,
+        layout: &poraui_gpui_theme::LayoutTheme,
         cx: &App,
     ) -> gpui::Stateful<gpui::Div> {
         // `useListBox` is named through `useField`, i.e. by the same
@@ -1347,7 +1347,7 @@ impl Select {
                 a11y::observe(el, cx, None, |el| {
                     el.a11y_named(a11y::Role::ListBox, &a11y::Name::maybe(list_name))
                         .a11y_multiselectable(self.selection_mode == SelectionMode::Multiple)
-                        .a11y_orientation(herogpui_core::Orientation::Vertical)
+                        .a11y_orientation(poraui_gpui_core::Orientation::Vertical)
                 })
             })
             .debug_selector({
@@ -1369,8 +1369,8 @@ impl Select {
         &mut self,
         frame: SelectFrame,
         custom_indicator_width: Option<Pixels>,
-        colors: &herogpui_theme::ThemeColors,
-        layout: &herogpui_theme::LayoutTheme,
+        colors: &poraui_gpui_theme::ThemeColors,
+        layout: &poraui_gpui_theme::LayoutTheme,
         window: &mut Window,
         cx: &mut App,
     ) -> gpui::Deferred {
@@ -1508,7 +1508,7 @@ impl Select {
         };
 
         let gutter = util::focus_ring_gutter(cx);
-        // HeroUI 3.2.7 applies mt-1 only between direct ListBox children.
+        // PoraUI 3.2.7 applies mt-1 only between direct ListBox children.
         // In a virtual list the sole child owns the row positions instead.
         let gap = self
             .panel_gap
@@ -1616,9 +1616,9 @@ pub(crate) struct SelectFieldTargets<'a> {
 
 /// Folds the shared trigger-box and option-row fields of `SelectStyle` under explicit overrides.
 pub(crate) fn apply_select_field_theme(
-    select_theme: &herogpui_theme::SelectStyle,
+    select_theme: &poraui_gpui_theme::SelectStyle,
     targets: SelectFieldTargets<'_>,
-    colors: &herogpui_theme::ThemeColors,
+    colors: &poraui_gpui_theme::ThemeColors,
 ) {
     if !targets.variant_is_set {
         if let Some(variant) = select_theme.variant {

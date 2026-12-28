@@ -118,11 +118,11 @@ pub(super) fn multiline_body(b: MultilineBody<'_>, cx: &App) -> gpui::AnyElement
 }
 
 fn apply_textarea_style(
-    target: &mut herogpui_theme::TextFieldStyle,
-    ta: &herogpui_theme::TextAreaStyle,
+    target: &mut poraui_gpui_theme::TextFieldStyle,
+    ta: &poraui_gpui_theme::TextAreaStyle,
 ) {
-    use herogpui_theme::ComponentStyle as _;
-    let mut overlay = herogpui_theme::TextFieldStyle::default();
+    use poraui_gpui_theme::ComponentStyle as _;
+    let mut overlay = poraui_gpui_theme::TextFieldStyle::default();
     overlay.variant = ta.variant;
     overlay.padding_x = ta.padding_x;
     overlay.text_size = ta.text_size;
@@ -139,7 +139,7 @@ pub(crate) fn resolve_field_theme(
     is_textarea: bool,
     recipes: &[SharedString],
     cx: &App,
-) -> herogpui_theme::TextFieldStyle {
+) -> poraui_gpui_theme::TextFieldStyle {
     if is_textarea {
         let mut merged = cx.theme().components.text_field.defaults.clone();
         let ta = cx
@@ -159,7 +159,7 @@ pub(crate) fn resolve_field_theme(
 
 pub(crate) fn refine_field_theme_named(
     is_textarea: bool,
-    target: &mut herogpui_theme::TextFieldStyle,
+    target: &mut poraui_gpui_theme::TextFieldStyle,
     recipes: &[SharedString],
     cx: &App,
 ) {
@@ -167,7 +167,7 @@ pub(crate) fn refine_field_theme_named(
         return;
     }
     if is_textarea {
-        let mut ta = herogpui_theme::TextAreaStyle::default();
+        let mut ta = poraui_gpui_theme::TextAreaStyle::default();
         cx.theme()
             .components
             .textarea
@@ -407,7 +407,7 @@ impl RenderOnce for Input {
             return render(field_focus);
         }
 
-        // HeroUI uses text-base below sm and text-sm from sm up. The
+        // PoraUI uses text-base below sm and text-sm from sm up. The
         // single-line input adds 8px padding above and below the line.
         // Fixed-height owners such as NumberField supply their own height.
         let (h, text, line_height) = crate::util::field_value_metrics(window);
@@ -519,7 +519,7 @@ impl RenderOnce for Input {
             })
             .when_some(family, |f, family| f.font_family(family))
             // A grouped input is the transparent middle of the shared
-            // `.input-group` shell. HeroUI's `.input-group__input` is
+            // `.input-group` shell. PoraUI's `.input-group__input` is
             // `rounded-none`; letting the inner field keep its field radius
             // makes custom fills and focus overlays expose a second set of
             // corners inside the group's single rounded outline.
@@ -643,7 +643,7 @@ impl RenderOnce for Input {
         // The multi-line field's ring, parked until its content is in place;
         // see the chrome call below.
         let mut carrier_ring = None;
-        // HeroUI's invalid-field-ring uses outline-1 outside the box until
+        // PoraUI's invalid-field-ring uses outline-1 outside the box until
         // focus replaces it with the danger ring. A layout border would
         // shift the text and increase a multi-line field's natural height.
         let invalid_outline = || crate::util::invalid_field_outline(radius, colors.danger.color);
@@ -699,7 +699,7 @@ impl RenderOnce for Input {
                 };
                 let hover_border = colors.field.border_hover();
                 // Keep the editable Input as the stable behavior owner while
-                // the listener-free visual fill follows HeroUI's 150ms
+                // the listener-free visual fill follows PoraUI's 150ms
                 // ease-smooth transition. The border endpoint is immediate,
                 // and custom theme backgrounds retain their caller-owned fill.
                 field = crate::anim::hover_fade(

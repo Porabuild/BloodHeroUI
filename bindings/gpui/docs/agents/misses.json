@@ -86,7 +86,7 @@
     "what": "The tests README count column was wrong in 55 of 113 rows.",
     "root_cause": "A hand-maintained derived number drifts with every test added.",
     "guard_kind": "removed",
-    "guard_path": "crates/herogpui-components/tests/README.md",
+    "guard_path": "crates/poraui-gpui-components/tests/README.md",
     "guard_marker": "| Module | Covers |",
     "guard_absent": "| Module | Covers | Tests |"
   },
@@ -114,7 +114,7 @@
     "what": "Gregorian calendars built an ICU date formatter for every day cell on every render.",
     "root_cause": "A convenience function that hides an expensive constructor was called in a loop.",
     "guard_kind": "test",
-    "guard_path": "crates/herogpui-components/src/calendar.rs",
+    "guard_path": "crates/poraui-gpui-components/src/calendar.rs",
     "guard_marker": "gregorian_cells_build_one_heading_per_month_shown"
   },
   {

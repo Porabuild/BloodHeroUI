@@ -64,7 +64,7 @@ impl Gallery {
                                     h::CardFooter::new().child(
                                         h::Link::new("card-usage-link")
                                             .label("Creator Hub")
-                                            .href("https://heroui.com")
+                                            .href("https://porabuild.com/poraui")
                                             .icon(
                                                 gpui::svg()
                                                     .size(px(12.))
@@ -322,7 +322,7 @@ impl Gallery {
                         .font_family(crate::app::FONT_FAMILY).text_size(px(16.)).line_height(px(24.))
                         .child(gpui::div().flex().flex_col().gap(px(4.))
                             .child(gpui::div().font_weight(gpui::FontWeight::MEDIUM)
-                                .child("HeroUI v3 Components"))
+                                .child("PoraUI Components"))
                             .child(BodyCopy(gpui::div().child("Beautiful, fast and modern React UI library."))))
                         .child(h::Separator::new().id("separator-intro").my(px(16.)))
                         .child(separator_links("separator-links"))
@@ -412,7 +412,7 @@ impl Gallery {
                     .into_any_element()])),
 
                 (
-                    "Resizable Panels", "HeroGPUI extension, not a HeroUI v3 example: `ResizablePanelGroup` shares its space between `ResizablePanel`s by percentage, with a drag handle between each pair. Drag a handle, or Tab to it and use the arrow keys (Shift for a larger step, Home and End to the limits); each panel stays within its minimum and maximum. The right-hand panel holds a vertical group.",
+                    "Resizable Panels", "PoraUI extension, not a PoraUI example: `ResizablePanelGroup` shares its space between `ResizablePanel`s by percentage, with a drag handle between each pair. Drag a handle, or Tab to it and use the arrow keys (Shift for a larger step, Home and End to the limits); each panel stays within its minimum and maximum. The right-hand panel holds a vertical group.",
                     specimen_body("sep-resizable", col(vec![
                         gpui::div()
                             .w(px(560.))
@@ -464,7 +464,7 @@ impl Gallery {
                     ]), cx),
                 ),
                 (
-                    "Collapsible Panels", "HeroGPUI extension: the sidebar is at least 120px wide whatever the group's width (`min_size_px`) and is `collapsible`. Drag its handle past halfway to its minimum to collapse it and back to expand it, or focus the handle and press Enter to collapse and restore it. `on_resize_end` reports once per gesture, when a drag is released or a key lands, which is where a layout would be saved.",
+                    "Collapsible Panels", "PoraUI extension: the sidebar is at least 120px wide whatever the group's width (`min_size_px`) and is `collapsible`. Drag its handle past halfway to its minimum to collapse it and back to expand it, or focus the handle and press Enter to collapse and restore it. `on_resize_end` reports once per gesture, when a drag is released or a key lands, which is where a layout would be saved.",
                     specimen_body("sep-collapsible", col(vec![
                         gpui::div()
                             .w(px(560.))
@@ -733,7 +733,7 @@ impl Gallery {
                         .into_any_element()]),
                 ),
                 (
-                    "Sized Controls", "HeroGPUI extension, not a HeroUI v3 example (after gpui-kit's toolbar): `Toolbar::size` reaches every control added with `sized_child`, whatever the order of the builder calls, so the whole bar is sized in one place; controls added with `child` keep their own size. `label` names the toolbar (or the group a nested toolbar becomes) for assistive technology.",
+                    "Sized Controls", "PoraUI extension, not a PoraUI example (after gpui-kit's toolbar): `Toolbar::size` reaches every control added with `sized_child`, whatever the order of the builder calls, so the whole bar is sized in one place; controls added with `child` keep their own size. `label` names the toolbar (or the group a nested toolbar becomes) for assistive technology.",
                     col(vec![h::Toolbar::new()
                         .id("tb-sized")
                         .label("Formatting")
@@ -749,7 +749,7 @@ impl Gallery {
                         .into_any_element()]),
                 ),
                 (
-                    "Title Bar", "HeroGPUI extension, not a HeroUI v3 example: `TitleBar` is custom window chrome for a frameless window (open it with `TitleBar::window_options()`). Its empty area drags the window and a double-click zooms it; children such as the Share button keep their own presses. `TitleBarControls::Custom` draws minimize, maximize and close on every platform (`Auto` keeps the macOS traffic lights and lets Windows perform its caption buttons). This demo intercepts every action with `on_window_action` and only a drag is performed, so dragging the bar below moves the gallery window.",
+                    "Title Bar", "PoraUI extension, not a PoraUI example: `TitleBar` is custom window chrome for a frameless window (open it with `TitleBar::window_options()`). Its empty area drags the window and a double-click zooms it; children such as the Share button keep their own presses. `TitleBarControls::Custom` draws minimize, maximize and close on every platform (`Auto` keeps the macOS traffic lights and lets Windows perform its caption buttons). This demo intercepts every action with `on_window_action` and only a drag is performed, so dragging the bar below moves the gallery window.",
                     specimen_body("tb-title-bar", col(vec![
                         gpui::div()
                             .w(px(560.))
@@ -759,7 +759,7 @@ impl Gallery {
                             .overflow_hidden()
                             .child(
                                 h::TitleBar::new("tb-title-bar-chrome")
-                                    .title("Untitled — HeroGPUI")
+                                    .title("Untitled — PoraUI")
                                     .controls(h::TitleBarControls::Custom)
                                     .on_window_action(cx.listener(|this, action: &h::WindowAction, window, cx| {
                                         if *action == h::WindowAction::Move {

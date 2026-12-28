@@ -9,7 +9,7 @@ use crate::harness;
 use std::{cell::RefCell, rc::Rc, time::Duration};
 
 use gpui::{prelude::*, px, Focusable, Keystroke, SharedString, TestAppContext};
-use herogpui_components::{ComboBox, Input, InputState, MenuTrigger, PickerItem, SelectionMode};
+use poraui_gpui_components::{ComboBox, Input, InputState, MenuTrigger, PickerItem, SelectionMode};
 
 use harness::{click, events, open_host, press, still};
 

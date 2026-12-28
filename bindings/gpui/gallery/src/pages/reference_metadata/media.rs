@@ -266,12 +266,12 @@ const AVATAR_STYLING: &[StyleDoc] = &[
 
 pub(super) const AVATAR: ReferenceMetadata = ReferenceMetadata {
     page: "Avatar",
-    import_line: "use herogpui::components::avatar::Avatar;",
+    import_line: "use poraui_gpui::components::avatar::Avatar;",
     source_module: "avatar",
     version: "3.2.7",
-    docs_source: "https://github.com/heroui-inc/heroui/blob/v3.2.7/apps/docs/content/docs/en/react/components/(media)/avatar.mdx",
-    api_source: "https://github.com/heroui-inc/heroui/blob/v3.2.7/packages/react/src/components/avatar/avatar.tsx",
-    style_source: "https://github.com/heroui-inc/heroui/blob/v3.2.7/packages/styles/components/avatar.css",
+    docs_source: "https://github.com/poraui-inc/poraui/blob/v3.2.7/apps/docs/content/docs/en/react/components/(media)/avatar.mdx",
+    api_source: "https://github.com/poraui-inc/poraui/blob/v3.2.7/packages/react/src/components/avatar/avatar.tsx",
+    style_source: "https://github.com/poraui-inc/poraui/blob/v3.2.7/packages/styles/components/avatar.css",
     required_parts: AVATAR_REQUIRED_PARTS,
     api: AVATAR_API,
     parts: AVATAR_PARTS,
@@ -488,12 +488,12 @@ const AVATAR_GROUP_STYLING: &[StyleDoc] = &[
 
 pub(super) const AVATAR_GROUP: ReferenceMetadata = ReferenceMetadata {
     page: "AvatarGroup",
-    import_line: "use herogpui::components::avatar_group::AvatarGroup;",
+    import_line: "use poraui_gpui::components::avatar_group::AvatarGroup;",
     source_module: "avatar_group",
     version: "3.2.7",
-    docs_source: "https://github.com/heroui-inc/heroui/blob/v3.2.7/apps/docs/content/docs/en/react/components/(media)/avatar-group.mdx",
-    api_source: "https://github.com/heroui-inc/heroui/blob/v3.2.7/packages/react/src/components/avatar-group/avatar-group.tsx",
-    style_source: "https://github.com/heroui-inc/heroui/blob/v3.2.7/packages/styles/components/avatar-group.css",
+    docs_source: "https://github.com/poraui-inc/poraui/blob/v3.2.7/apps/docs/content/docs/en/react/components/(media)/avatar-group.mdx",
+    api_source: "https://github.com/poraui-inc/poraui/blob/v3.2.7/packages/react/src/components/avatar-group/avatar-group.tsx",
+    style_source: "https://github.com/poraui-inc/poraui/blob/v3.2.7/packages/styles/components/avatar-group.css",
     required_parts: AVATAR_GROUP_REQUIRED_PARTS,
     api: AVATAR_GROUP_API,
     parts: AVATAR_GROUP_PARTS,

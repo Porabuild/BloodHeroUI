@@ -1,4 +1,4 @@
-//! Modal — port of `@heroui/modal`.
+//! Modal — port of `@poraui/modal`.
 //!
 //! Covers the window with a dimmed backdrop and a responsive panel when `is_open`,
 //! including when composed inside a clipped or positioned container.
@@ -7,8 +7,8 @@ use gpui::{
     prelude::*, px, AnyElement, App, IntoElement, ParentElement, Pixels, RenderOnce, SharedString,
     Styled, Window,
 };
-use herogpui_core::{element_id, Backdrop, DialogRole};
-use herogpui_theme::ActiveTheme;
+use poraui_gpui_core::{element_id, Backdrop, DialogRole};
+use poraui_gpui_theme::ActiveTheme;
 
 use crate::a11y::{self, A11y as _};
 
@@ -166,7 +166,7 @@ pub(crate) fn dialog_footer(
 /// `onOpenChange` — every overlay reports dismissal through this shape.
 pub type OnOpenChange = std::sync::Arc<dyn Fn(&bool, &mut Window, &mut App) + 'static>;
 
-/// HeroUI Modal (controlled).
+/// PoraUI Modal (controlled).
 #[must_use = "a component does nothing until it is rendered: add it as a child or return it from `render`"]
 #[derive(IntoElement)]
 pub struct Modal {
@@ -180,7 +180,7 @@ pub struct Modal {
     /// demo's explanation paragraph). See [`Modal::header_child`].
     header_child: Option<AnyElement>,
     icon: Option<SharedString>,
-    icon_color: Option<herogpui_core::Color>,
+    icon_color: Option<poraui_gpui_core::Color>,
     size: ModalSize,
     backdrop: Backdrop,
     backdrop_is_set: bool,
@@ -367,7 +367,7 @@ macro_rules! close_trigger_part {
                 let mut inner = match (self.on_dismiss.take(), self.owner.take()) {
                     (Some(on_dismiss), Some(owner)) => {
                         let button = crate::close_button::CloseButton::new(
-                            herogpui_core::element_id::indexed(&owner, $button_part, self.slot),
+                            poraui_gpui_core::element_id::indexed(&owner, $button_part, self.slot),
                         )
                         .on_press(move |_, window, cx| {
                             on_dismiss(&crate::modal::DismissReason::CloseButton, window, cx)
@@ -529,7 +529,7 @@ impl Modal {
     }
 
     /// The role colour of that box. Absent is v3's own default, `bg-default`.
-    pub fn icon_color(mut self, color: herogpui_core::Color) -> Self {
+    pub fn icon_color(mut self, color: poraui_gpui_core::Color) -> Self {
         self.icon_color = Some(color);
         self
     }
@@ -553,7 +553,7 @@ impl Modal {
         self
     }
 
-    /// Named theme overlay from [`herogpui_theme::ComponentThemes::modal`].
+    /// Named theme overlay from [`poraui_gpui_theme::ComponentThemes::modal`].
     /// Stackable; a missing name adds no override.
     pub fn recipe(mut self, name: impl Into<SharedString>) -> Self {
         self.recipes.push(name.into());
@@ -624,7 +624,7 @@ impl Modal {
         self
     }
 
-    /// Append a footer Button with the HeroUI close slot. Activation requests
+    /// Append a footer Button with the PoraUI close slot. Activation requests
     /// dismissal before firing the Button's own handler. Disabled and pending
     /// buttons keep their normal press guards.
     pub fn close_child(mut self, button: crate::Button) -> Self {

@@ -4,9 +4,9 @@ The upstream-ready versions of these changes, re-based onto `zed@d89e9c2`
 (`gpui-pre` 0.3.5) and split into one PR each, are in
 [`../prs/`](../prs/README.md).
 
-These five patches record what HeroGPUI used to carry as `[patch.crates-io]`
+These five patches record what PoraUI used to carry as `[patch.crates-io]`
 path overrides against `gpui-pre` 0.3.3 (`zed@5b055fa`), before the workspace
-moved back to vanilla registry GPUI so that `cargo add herogpui` just works:
+moved back to vanilla registry GPUI so that `cargo add poraui-gpui` just works:
 
 - `gpui-pre-0.3.3.patch` — rounded `ClipRegion`/`RoundedClip` scene nodes plus
   the `aria_current` accessibility builder.
@@ -20,7 +20,7 @@ Verified still missing from vanilla `gpui-pre` 0.3.5 (`zed@d89e9c2`) and
 version bump alone did not obsolete them. They are kept here for one purpose:
 as source material for the upstream PRs to `zed-industries/zed`
 (`crates/gpui*` / `crates/gpui_web`). The component-level replacements that
-let the workspace drop the forks live in `crates/herogpui-components/src/`:
+let the workspace drop the forks live in `crates/poraui-gpui-components/src/`:
 
 - `a11y.rs` — `aria-current="page"` is a documented omission on vanilla.
 - `util.rs` (`shift_wheel_as_horizontal`, `inner_fill_radius`) — web wheel

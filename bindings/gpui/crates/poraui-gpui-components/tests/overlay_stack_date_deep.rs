@@ -6,7 +6,7 @@ use std::{cell::Cell, rc::Rc};
 
 use gpui::{point, prelude::*, px, Modifiers, MouseButton, TestAppContext};
 use harness::{click, events, open_host, press};
-use herogpui_components::{
+use poraui_gpui_components::{
     Button, CalendarState, Date, DatePicker, DateRangePicker, DateRangeState, Popover,
 };
 

@@ -837,14 +837,14 @@ mod tests {
 
     #[test]
     fn import_line_fits_without_breaking() {
-        let code = "use herogpui::components::field::{Fieldset, FieldGroup, FieldsetLegend, \
+        let code = "use poraui_gpui::components::field::{Fieldset, FieldGroup, FieldsetLegend, \
                     FieldsetActions};";
         assert_eq!(format_rust_snippet(code), code);
     }
 
     #[test]
     fn long_import_breaks_after_commas() {
-        let code = "use herogpui::components::color::{ColorArea, ColorField, ColorSlider, \
+        let code = "use poraui_gpui::components::color::{ColorArea, ColorField, ColorSlider, \
                     ColorSwatch, ColorSwatchPicker, ColorSwatchPickerDivider};";
         let out = format_rust_snippet(code);
         let lines: Vec<&str> = out.lines().collect();

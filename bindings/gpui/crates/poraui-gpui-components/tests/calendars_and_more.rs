@@ -53,7 +53,7 @@ use gpui::{
     SharedString, TestAppContext, VisualTestContext,
 };
 use harness::{click, events, open_host, press};
-use herogpui_components::{
+use poraui_gpui_components::{
     add_days,
     calendar::{Date, CALENDAR_WIDTH},
     calendar_view::{
@@ -171,7 +171,7 @@ fn flush_frame(cx: &mut VisualTestContext) {
 #[cfg(feature = "gallery-source")]
 #[gpui::test]
 fn calendar_observer_follows_keyboard_focus_into_the_header(cx: &mut TestAppContext) {
-    use herogpui_components::a11y::{
+    use poraui_gpui_components::a11y::{
         observer::{self, Observer},
         Role,
     };
@@ -817,7 +817,7 @@ fn calendar_week_home_end_use_the_locale_week(cx: &mut TestAppContext) {
 
 #[gpui::test]
 fn calendar_week_home_end_follow_a_non_sunday_time_locale(cx: &mut TestAppContext) {
-    const CHILD: &str = "HEROGPUI_NON_SUNDAY_TIME_LOCALE_TEST";
+    const CHILD: &str = "PORAUI_GPUI_NON_SUNDAY_TIME_LOCALE_TEST";
     if std::env::var_os(CHILD).is_none() {
         let output = Command::new(std::env::current_exe().unwrap())
             .args([
@@ -1778,7 +1778,7 @@ fn select_page_keys_ignore_a_closed_trigger(cx: &mut TestAppContext) {
     );
 }
 
-/// Pinned HeroUI v3.2.4 scrolls the *popover*, with the ListBox element itself
+/// Pinned PoraUI.2.4 scrolls the *popover*, with the ListBox element itself
 /// `overflow-clip`, so pinned React Aria 3.51.0 never sees a scrollable list
 /// behind a Select: page keys take the enabled ends whatever the panel could
 /// have shown. Those handlers require a focused key, though -- a mouse-opened,
@@ -3614,7 +3614,7 @@ fn range_calendar_value_builder_seeds_once_and_never_clobbers_edits(cx: &mut Tes
 
 #[gpui::test]
 fn calendar_and_range_calendar_apply_date_format_options(cx: &mut TestAppContext) {
-    use herogpui_core::{DateFormatOptions, DateMonthStyle, DateYearStyle};
+    use poraui_gpui_core::{DateFormatOptions, DateMonthStyle, DateYearStyle};
 
     harness::still();
     let cal = cx.new(|cx| CalendarState::with_selected(cx, Date::new(2026, 3, 15)));

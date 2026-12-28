@@ -12,7 +12,7 @@ use std::cell::RefCell;
 use std::rc::Rc;
 
 use gpui::{point, prelude::*, px, KeyUpEvent, Keystroke, Modifiers, TestAppContext};
-use herogpui_components::{Checkbox, PickerItem, Select, Switch};
+use poraui_gpui_components::{Checkbox, PickerItem, Select, Switch};
 
 use harness::{open_host, Events};
 

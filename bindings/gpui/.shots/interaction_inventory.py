@@ -54,9 +54,9 @@ INPUT_FILES = (
     # The web-gallery artifact itself is not committed (CI publishes it keyed
     # by the wasm build inputs, which the Rust sources above already are);
     # its hosting page is.
-    'web/public/gallery/index.html', 'crates/herogpui-web/index.html',
-    '.shots/heroui-bundle.txt.gz', '.shots/heroui-css-v3.2.7.tar.gz',
-    '.shots/heroui-demos-v3.2.7.tar.gz',
+    'web/public/gallery/index.html', 'crates/poraui-gpui-web/index.html',
+    '.shots/poraui-bundle.txt.gz', '.shots/poraui-css-v3.2.7.tar.gz',
+    '.shots/poraui-demos-v3.2.7.tar.gz',
 )
 
 
@@ -137,7 +137,7 @@ def source_snapshot(root):
     for directory in ('crates', 'gallery/src'):
         files.update(p for p in (root / directory).rglob('*.rs') if p.is_file())
         files.update(p for p in (root / directory).rglob('Cargo.toml') if p.is_file())
-    for directory in ('gallery/assets', 'crates/herogpui-web/fonts', 'web/public/gallery/fonts', 'web/src'):
+    for directory in ('gallery/assets', 'crates/poraui-gpui-web/fonts', 'web/public/gallery/fonts', 'web/src'):
         files.update(p for p in (root / directory).rglob('*') if p.is_file())
     for name in INPUT_FILES:
         path = root / name
@@ -179,28 +179,28 @@ def source_snapshot(root):
 #   section    -> the specimen's own gallery example body (content hash of its
 #                 `port.gallerySection`; the whole page's sections when the
 #                 specimen names none).
-#   platform-harness specimens also hash the web host (`crates/herogpui-web`,
+#   platform-harness specimens also hash the web host (`crates/poraui-gpui-web`,
 #   the gallery host page, the preview frame).
 #
 # A specimen whose `port.module` names no mapped component is `unscoped`: it
 # hashes every component module as well, so it is invalidated by any
 # implementation change (conservative, never silent). Drivers, scripts, docs,
 # the catalog and unrelated components' sources are not inputs.
-SRC_DIR = 'crates/herogpui-components/src'
-TESTS_DIR = 'crates/herogpui-components/tests'
+SRC_DIR = 'crates/poraui-gpui-components/src'
+TESTS_DIR = 'crates/poraui-gpui-components/tests'
 REVIEWED_STATUSES = ('verified', 'intentional-deviation', 'platform-limited', 'not-applicable')
 GLOBAL_MODULES = frozenset({'lib', 'util', 'anim', 'a11y', 'traits'})
 GLOBAL_EXACT = frozenset({
     'Cargo.toml', 'Cargo.lock', 'rust-toolchain.toml', '.cargo/config.toml',
-    'crates/herogpui-components/Cargo.toml',
-    '.shots/heroui-bundle.txt.gz', '.shots/heroui-css-v3.2.7.tar.gz',
-    '.shots/heroui-demos-v3.2.7.tar.gz',
+    'crates/poraui-gpui-components/Cargo.toml',
+    '.shots/poraui-bundle.txt.gz', '.shots/poraui-css-v3.2.7.tar.gz',
+    '.shots/poraui-demos-v3.2.7.tar.gz',
 })
-GLOBAL_PREFIXES = ('crates/herogpui-theme/', 'crates/herogpui-core/', 'crates/herogpui/',
+GLOBAL_PREFIXES = ('crates/poraui-gpui-theme/', 'crates/poraui-gpui-core/', 'crates/poraui-gpui/',
                    SRC_DIR + '/a11y/')
-HARNESS_EXACT = frozenset({'web/public/gallery/index.html', 'crates/herogpui-web/index.html',
+HARNESS_EXACT = frozenset({'web/public/gallery/index.html', 'crates/poraui-gpui-web/index.html',
                            'web/src/components/preview/gallery-frame.tsx'})
-HARNESS_PREFIXES = ('crates/herogpui-web/src/',)
+HARNESS_PREFIXES = ('crates/poraui-gpui-web/src/',)
 # Gallery slug -> the module under SRC_DIR that implements it (file or directory).
 COMPONENT_MODULES = {
     'accordion': 'accordion', 'alert': 'alert', 'alert-dialog': 'alert_dialog',
@@ -251,7 +251,7 @@ def is_global_input(path):
         return True
     if any(path.startswith(f'{SRC_DIR}/{name}/') for name in GLOBAL_MODULES):
         return True
-    return path.endswith('.source.ttf') and path.startswith('crates/herogpui-web/fonts/')
+    return path.endswith('.source.ttf') and path.startswith('crates/poraui-gpui-web/fonts/')
 
 
 def is_harness_input(path):
@@ -576,7 +576,7 @@ EVIDENCE_COMMANDS = {
     '.shots/reference/replay-timers.test.mjs': REPLAY_TIMER_TESTS,
     'web/scripts/gallery-smoke.mjs': GALLERY_SMOKE_TESTS,
     'web/scripts/gallery-smoke.test.mjs': GALLERY_SMOKE_TESTS,
-    **{path: ['cargo', 'test', '-p', 'herogpui-gallery', '--lib', '--', prefix]
+    **{path: ['cargo', 'test', '-p', 'poraui-gpui-gallery', '--lib', '--', prefix]
        for path, prefix in GALLERY_TEST_FILTERS.items()},
 }
 RUST_TEST_FILE = re.compile(re.escape(TESTS_DIR) + r'/([A-Za-z0-9_]+)\.rs$')  # a module of a `suite_*` binary
@@ -595,7 +595,7 @@ def evidence_command(path, root):
         return list(EVIDENCE_COMMANDS[path])
     match = RUST_TEST_FILE.match(path)
     suite = rust_suite(root, match.group(1)) if match else None
-    return (['cargo', 'test', '-p', 'herogpui-components', '--test', suite, '--', match.group(1) + '::']
+    return (['cargo', 'test', '-p', 'poraui-gpui-components', '--test', suite, '--', match.group(1) + '::']
             if suite else None)
 
 
@@ -626,7 +626,7 @@ def hash_legacy_evidence(specimen, root):
                 row = by_path[path] = {'path': path, 'sha256': digest(file.read_bytes())}
                 converted.append(row)
             if name:
-                crate = Path('crates/herogpui-components')
+                crate = Path('crates/poraui-gpui-components')
                 if not Path(path).is_relative_to(crate):
                     raise ValueError(f'{specimen["id"]}: named test outside {crate}: {item}')
                 issues = test_problems(TestEvidence(Path(path).relative_to(crate).as_posix(), [name]),

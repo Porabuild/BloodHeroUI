@@ -6,7 +6,7 @@ on its text: `source.contains("crate::anim::hover_fade(")`. It passes while the
 text survives and breaks on any pure refactor, and it stays green when the code
 it names is dead or wrong. Rounds 2 and 3 of the review loop broke a dozen of
 them with behaviour-preserving changes. The fix is a test that observes
-behaviour (a `TestAppContext` test; see `crates/herogpui-components/src/
+behaviour (a `TestAppContext` test; see `crates/poraui-gpui-components/src/
 test_probe.rs`); what is left is API-shape rules only source can show, and those
 belong in clippy configuration or one audit.
 
@@ -50,7 +50,7 @@ AUDITS = ('behaviour_audit.py', 'design_audit.py', 'anim_audit.py',
 
 # Files that mention source text without being pins, with the reason.
 EXEMPT = {
-    'crates/herogpui-components/src/gallery_source.rs':
+    'crates/poraui-gpui-components/src/gallery_source.rs':
         'embeds gallery sources for display, asserts nothing on them',
 }
 
@@ -241,7 +241,7 @@ def main(argv):
     if over:
         print()
         print('A new source-text pin was added. Observe the behaviour instead (a TestAppContext '
-              'test; crates/herogpui-components/src/test_probe.rs) or, for an API-shape rule only '
+              'test; crates/poraui-gpui-components/src/test_probe.rs) or, for an API-shape rule only '
               'source can show, a clippy lint. If the pin is truly unavoidable, a reviewer accepts it '
               'by running --write-baseline.')
     for file, have, allowed in lowerable:

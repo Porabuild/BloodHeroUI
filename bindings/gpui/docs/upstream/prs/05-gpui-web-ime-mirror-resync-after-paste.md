@@ -8,7 +8,7 @@ sites in `register_paste`.
 `cargo +nightly check -p gpui-pre-web --target wasm32-unknown-unknown`
 passes. `rustfmt --check` is clean.
 
-Still needed at `zed@d89e9c2` and HeroGPUI's pinned `gpui_platform = "=0.3.0"` (`zed@d68056d`):
+Still needed at `zed@d89e9c2` and PoraUI's pinned `gpui_platform = "=0.3.0"` (`zed@d68056d`):
 yes. `register_paste` (`gpui_platform_web-0.3.0/src/events.rs:1065-1138`)
 calls `event.prevent_default()` and routes the clipboard through
 `handler.paste(..)` on both its synchronous text path and async image/mixed
@@ -80,7 +80,7 @@ turn and the edit lands at the caret.
 
 No API change and no new dependency. Native targets are not affected.
 
-Motivation: HeroGPUI, a GPUI component library whose browser gallery runs on
+Motivation: PoraUI, a GPUI component library whose browser gallery runs on
 `gpui_web`, carried this fix in a local fork of the crate. It currently
 documents the stale-mirror-after-paste behavior as a known web limitation.
 
@@ -90,6 +90,6 @@ Release Notes:
 
 ---
 
-HeroGPUI follow-up once released: drop the "IME-mirror resync after paste
+PoraUI follow-up once released: drop the "IME-mirror resync after paste
 still waits upstream" limitation from `CLAUDE.md`/`AGENTS.md` and from
 `docs/upstream/gpui-web-scroll-and-ime.md`.

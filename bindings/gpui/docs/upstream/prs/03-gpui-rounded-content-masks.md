@@ -24,7 +24,7 @@ WGSL variants), the apple, windows and wasm checks pass, and clippy is clean.
 The Metal and HLSL shader sources and the call-site crates were not compiled
 locally.
 
-Still needed at `zed@d89e9c2` and HeroGPUI's pinned `gpui = "=0.3.0"` (`zed@d68056d`):
+Still needed at `zed@d89e9c2` and PoraUI's pinned `gpui = "=0.3.0"` (`zed@d68056d`):
 yes. `ContentMask<P>` still has only `bounds` (`gpui-0.3.0/src/window.rs:2839`),
 `Style::overflow_mask` returns a rectangle, and every renderer (`gpui_renderer_wgpu`,
 `gpui_platform_apple`, `gpui_renderer_d3d11`) clips with `clip_distances`
@@ -133,7 +133,7 @@ with a full-bleed image child, a scrolled list inside a rounded
 `overflow_y_scroll()` panel, and an unequal-border (`border_l_4().border_t_1()`)
 rounded box with a filled child. Compare at 1x, 1.25x and 2x.
 
-Motivation: HeroGPUI is a GPUI port of the HeroUI v3 component library, where
+Motivation: PoraUI is a GPUI port of the PoraUI component library, where
 cards, menus, selects, drawers and avatars all rely on CSS
 `overflow: hidden` + `border-radius`. It carried this change as a local fork
 of gpui, gpui_wgpu, gpui_apple and gpui_windows (with Metal pixel tests at 1x,
@@ -149,6 +149,6 @@ rounded corners in panels and popovers.")
 
 ---
 
-HeroGPUI follow-up once released: remove the per-component radius
+PoraUI follow-up once released: remove the per-component radius
 workarounds built on `util::inner_fill_radius` and re-enable the retired
 rounded-clip regression tests.

@@ -1,12 +1,12 @@
-# HeroUI v3 parity and audits
+# PoraUI parity and audits
 
 Read this guide when changing a public builder, documented behavior, styling,
 tokens, motion, component anatomy, demos, reference metadata, or an audit.
 
 ## Contract and exclusions
 
-This repository ports HeroUI v3.2.7. Use tagged HeroUI source for component
-anatomy and styles, and the exact dependency versions HeroUI pins for inherited
+This repository ports PoraUI. Use tagged PoraUI source for component
+anatomy and styles, and the exact dependency versions PoraUI pins for inherited
 behavior: React Aria 3.53.1, React Stately 3.51.0, and React Aria Components
 1.22.1. GPUI framework claims must be valid for the `gpui` version in
 `Cargo.lock`, read from the sources `bash .shots/gpui-src.sh` prints (not a
@@ -16,7 +16,7 @@ Do not reintroduce v2 concepts:
 
 - `content1` through `content4`, numbered color scales, or primary/secondary as
   color roles; v3 uses surfaces, semantic roles, and accent.
-- The removed `radius` prop or the v3 field `size` props. HeroGPUI-only
+- The removed `radius` prop or the v3 field `size` props. PoraUI-only
   additive size enums (`SliderSize` is the precedent; `CheckboxSize`,
   `RadioSize`, `TabsSize`) are allowed only under this narrow exception: every
   step is defined in the component's own docs, `Md` is byte-identical to the
@@ -102,9 +102,9 @@ an all-green mapped subset is not proof that every upstream metric is covered.
 ## Running the audit set
 
 The documentation, CSS, and ComponentPreview inputs are checked in.
-`.shots/heroui-bundle.txt.gz` is the docs bundle the prop and prose audits read;
-`.shots/heroui-css-v3.2.7.tar.gz` contains the component stylesheets the design,
-motion and anatomy audits read; `.shots/heroui-demos-v3.2.7.tar.gz` holds the
+`.shots/poraui-bundle.txt.gz` is the docs bundle the prop and prose audits read;
+`.shots/poraui-css-v3.2.7.tar.gz` contains the component stylesheets the design,
+motion and anatomy audits read; `.shots/poraui-demos-v3.2.7.tar.gz` holds the
 preview sources `demo_audit.py` falls back to when the rendered bundle omits
 them. All three unpack themselves on first use. Cache keys include the
 normalized tagged URL. `--fetch` is the only network path and deliberately
@@ -224,8 +224,8 @@ audits refuse any copy whose latest release is not `PINNED_RELEASE` in
 pin, refresh the archive and `PINNED_RELEASE` together and re-run the set:
 
 ```powershell
-curl -sL https://heroui.com/react/llms-full.txt | gzip -9 > .shots/heroui-bundle.txt.gz
-python .shots/design_audit.py --fetch   # then re-pack heroui-css-v3.2.7.tar.gz
+curl -sL https://porabuild.com/poraui/react/llms-full.txt | gzip -9 > .shots/poraui-bundle.txt.gz
+python .shots/design_audit.py --fetch   # then re-pack poraui-css-v3.2.7.tar.gz
 python .shots/demo_audit.py --fetch --pack
 ```
 

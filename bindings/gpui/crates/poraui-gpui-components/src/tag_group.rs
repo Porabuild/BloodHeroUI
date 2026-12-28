@@ -1,4 +1,4 @@
-//! TagGroup — port of `@heroui/tag-group` (v3).
+//! TagGroup — port of `@poraui/tag-group` (v3).
 //!
 //! A focusable list of tags with optional selection and removal. Mirrors the
 //! React API: `selectionMode`, `selectedKeys`, `disabledKeys`, `isDisabled`,
@@ -11,8 +11,8 @@ use gpui::{
     div, prelude::*, px, AnimationExt, AnyElement, App, ElementId, InteractiveElement, IntoElement,
     Pixels, RenderOnce, SharedString, Styled, Window,
 };
-use herogpui_core::{element_id, SelectionMode, Size};
-use herogpui_theme::ActiveTheme;
+use poraui_gpui_core::{element_id, SelectionMode, Size};
+use poraui_gpui_theme::ActiveTheme;
 
 use crate::{
     a11y::{self, A11y as _, ControlA11y as _, ControlState},
@@ -186,7 +186,7 @@ fn shift_home_end_extends(key_name: &str, control: bool, macos: bool) -> bool {
     !matches!(key_name, "home" | "end") || (!macos && control)
 }
 
-/// HeroUI TagGroup.
+/// PoraUI TagGroup.
 #[must_use = "a component does nothing until it is rendered: add it as a child or return it from `render`"]
 #[derive(IntoElement)]
 pub struct TagGroup {

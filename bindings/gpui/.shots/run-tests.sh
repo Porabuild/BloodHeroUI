@@ -32,7 +32,7 @@
 # Usage:
 #   bash .shots/run-tests.sh                        # --workspace --locked
 #   bash .shots/run-tests.sh --workspace --locked   # what CI calls
-#   bash .shots/run-tests.sh -p herogpui-components # focused iteration
+#   bash .shots/run-tests.sh -p poraui-gpui-components # focused iteration
 #   bash .shots/run-tests.sh --self-test            # prove the guards fire
 #   bash .shots/run-tests.sh --judge-log <file> [--judge-status N]
 #
@@ -122,7 +122,7 @@ judge() {
 self_test() {
     # Deliberately not `local`: the cleanup trap runs after this function has
     # returned, so a local would be out of scope by then.
-    dir=$(mktemp -d "${TMPDIR:-/tmp}/herogpui-run-tests-selftest.XXXXXX")
+    dir=$(mktemp -d "${TMPDIR:-/tmp}/poraui-gpui-run-tests-selftest.XXXXXX")
     trap 'rm -rf "${dir:-}"' EXIT INT TERM
 
     local pass=0 fail=0
@@ -144,9 +144,9 @@ self_test() {
 
     # 1. Two binaries announced, both reported ok, cargo exited 0.
     cat >"$dir/green.log" <<'EOF'
-   Compiling herogpui-core v0.1.0
+   Compiling poraui-gpui-core v0.1.0
     Finished `test` profile [unoptimized] target(s) in 1.20s
-     Running unittests src/lib.rs (target/debug/deps/herogpui_core-1111111111111111)
+     Running unittests src/lib.rs (target/debug/deps/poraui_gpui_core-1111111111111111)
 
 running 7 tests
 test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
@@ -161,7 +161,7 @@ EOF
     # 2. THE #180 SHAPE. Three binaries announced, the third was killed before
     #    it could print a summary. Bare cargo can report this as a pass.
     cat >"$dir/killed.log" <<'EOF'
-     Running unittests src/lib.rs (target/debug/deps/herogpui_core-1111111111111111)
+     Running unittests src/lib.rs (target/debug/deps/poraui_gpui_core-1111111111111111)
 
 running 7 tests
 test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
@@ -182,7 +182,7 @@ EOF
 
     # 4. A real reported failure.
     cat >"$dir/failed.log" <<'EOF'
-     Running unittests src/lib.rs (target/debug/deps/herogpui_core-1111111111111111)
+     Running unittests src/lib.rs (target/debug/deps/poraui_gpui_core-1111111111111111)
 
 running 7 tests
 failures:
@@ -193,9 +193,9 @@ EOF
 
     # 5. Nothing announced at all -- a broken build reads as an empty log.
     cat >"$dir/nothing.log" <<'EOF'
-   Compiling herogpui-components v0.1.0
+   Compiling poraui-gpui-components v0.1.0
 error[E0432]: unresolved import `gpui::Hsla`
-error: could not compile `herogpui-components` (lib test) due to 1 previous error
+error: could not compile `poraui-gpui-components` (lib test) due to 1 previous error
 EOF
     check "build broke, nothing announced" 2 "$dir/nothing.log" 101
 
@@ -203,12 +203,12 @@ EOF
     #    compile_fail blocks out. This is why the comparison is `<`, not `!=`;
     #    with `!=` this legitimate green run would be reported as a failure.
     cat >"$dir/doctests.log" <<'EOF'
-     Running unittests src/lib.rs (target/debug/deps/herogpui-4444444444444444)
+     Running unittests src/lib.rs (target/debug/deps/poraui-gpui-4444444444444444)
 
 running 2 tests
 test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
 
-   Doc-tests herogpui
+   Doc-tests poraui-gpui
 
 running 5 tests
 test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.30s
@@ -291,7 +291,7 @@ fi
 # because a later cargo argument overrides an earlier one.
 set -- --no-fail-fast "$@"
 
-log=$(mktemp "${TMPDIR:-/tmp}/herogpui-tests.XXXXXX")
+log=$(mktemp "${TMPDIR:-/tmp}/poraui-gpui-tests.XXXXXX")
 trap 'rm -f "$log"' EXIT INT TERM
 
 echo "running: cargo test $*"

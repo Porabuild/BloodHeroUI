@@ -9,7 +9,7 @@ use std::rc::Rc;
 use gpui::{point, prelude::*, px, ScrollDelta, ScrollEvent, TestAppContext, VisualTestContext};
 
 use harness::open_host;
-use herogpui_components::{Orientation, ScrollShadow, ScrollShadowVisibility};
+use poraui_gpui_components::{Orientation, ScrollShadow, ScrollShadowVisibility};
 
 fn flush_frame(cx: &mut VisualTestContext) {
     cx.update(|window, _| window.refresh());
@@ -197,7 +197,7 @@ fn controlled_visibility_does_not_report_a_synthetic_change(cx: &mut TestAppCont
 
 #[gpui::test]
 fn scroll_shadow_uses_sx_background_and_composites_translucent_fade_color(cx: &mut TestAppContext) {
-    use herogpui_theme::ActiveTheme;
+    use poraui_gpui_theme::ActiveTheme;
 
     let sx_surface: gpui::Hsla = gpui::rgb(0x224466).into();
     let translucent_fade = gpui::Hsla::from(gpui::rgb(0xcc3333)).alpha(0.5);
@@ -240,7 +240,7 @@ fn scroll_shadow_uses_sx_background_and_composites_translucent_fade_color(cx: &m
 
     let (expected_composited, quads) = vcx.update(|window, cx| {
         (
-            herogpui_core::composite_over(translucent_fade, cx.colors().background),
+            poraui_gpui_core::composite_over(translucent_fade, cx.colors().background),
             window.painted_quads(),
         )
     });

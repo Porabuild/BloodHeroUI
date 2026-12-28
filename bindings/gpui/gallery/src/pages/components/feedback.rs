@@ -343,7 +343,7 @@ impl Gallery {
                             .max_value(1000.)
                             .label("Revenue")
                             .show_value(true)
-                            .format_options(herogpui_core::NumberFormat::currency("USD")),
+                            .format_options(poraui_gpui_core::NumberFormat::currency("USD")),
                     )]), cx),
                 ),
                 (
@@ -535,7 +535,7 @@ impl Gallery {
                     gpui::div().flex().items_center().gap(px(24.)).children(
                         [(Size::Sm, 40.), (Size::Md, 60.), (Size::Lg, 80.)]
                             .map(|(size, value)| {
-                                let id = herogpui_core::element_id::scoped(
+                                let id = poraui_gpui_core::element_id::scoped(
                                     &gpui::ElementId::from("progress-circle-size"),
                                     format!("{size:?}"),
                                 );
@@ -552,7 +552,7 @@ impl Gallery {
                     "Colors",
                     gpui::div().flex().items_center().gap(px(24.)).children(
                         Color::ALL.iter().map(|c| {
-                            let id = herogpui_core::element_id::scoped(
+                            let id = poraui_gpui_core::element_id::scoped(
                                 &gpui::ElementId::from("progress-circle-color"),
                                 format!("{c:?}"),
                             );
@@ -588,7 +588,7 @@ impl Gallery {
                         [(Size::Sm, "Thin circle", 2.), (Size::Md, "Default circle", 4.), (Size::Lg, "Thick circle", 6.)]
                             .map(|(key, label, width)| {
                                 let ring = h::ProgressCircle::new()
-                                    .id(herogpui_core::element_id::scoped(
+                                    .id(poraui_gpui_core::element_id::scoped(
                                         &gpui::ElementId::from("progress-svg"),
                                         format!("{key:?}"),
                                     ))
@@ -601,7 +601,7 @@ impl Gallery {
                 ),
                 (
                     "Value Transition",
-                    "Determinate value changes interpolate the retained arc over HeroUI's 300ms ease-out stroke transition; reduced motion settles directly.",
+                    "Determinate value changes interpolate the retained arc over PoraUI's 300ms ease-out stroke transition; reduced motion settles directly.",
                     specimen_body("progress-circle-transition", row(vec![
                         h::ProgressCircle::new()
                             .id("progress-circle-transition-ring").aria_label("Loading")
@@ -809,14 +809,14 @@ impl Gallery {
                             .h(px(96.))
                             .radius(px(12.))
                             .sx(|el| el.w_full().max_w(px(576.)).bg(gpui::transparent_black()))
-                            .animation_type(herogpui_theme::SkeletonAnimation::Shimmer)
+                            .animation_type(poraui_gpui_theme::SkeletonAnimation::Shimmer)
                             .child(gpui::div().grid().grid_cols(3).gap(px(16.)).children(
                                 (0..3_usize).map(|i| {
                                     h::Skeleton::new()
                                         .id(("shared-cell", i))
                                         .h(px(96.))
                                         .radius(px(12.))
-                                        .animation_type(herogpui_theme::SkeletonAnimation::None)
+                                        .animation_type(poraui_gpui_theme::SkeletonAnimation::None)
                                 })
                             ))
                             .into_any_element(),
@@ -830,17 +830,17 @@ impl Gallery {
                             (
                                 "skeleton-animation-Shimmer",
                                 "Shimmer",
-                                herogpui_theme::SkeletonAnimation::Shimmer
+                                poraui_gpui_theme::SkeletonAnimation::Shimmer
                             ),
                             (
                                 "skeleton-animation-Pulse",
                                 "Pulse",
-                                herogpui_theme::SkeletonAnimation::Pulse
+                                poraui_gpui_theme::SkeletonAnimation::Pulse
                             ),
                             (
                                 "skeleton-animation-None",
                                 "None",
-                                herogpui_theme::SkeletonAnimation::None
+                                poraui_gpui_theme::SkeletonAnimation::None
                             ),
                         ]
                         .into_iter()

@@ -24,7 +24,7 @@ pub struct SearchFieldRenderState {
     pub is_empty: bool,
 }
 
-/// SearchField — port of `@heroui/search-field` (v3).
+/// SearchField — port of `@poraui/search-field` (v3).
 ///
 /// An [`Input`] specialised for search: a leading magnifier icon and a clear
 /// button that appears once there is a value. `onSubmit` fires on Enter and

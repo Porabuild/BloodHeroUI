@@ -86,7 +86,7 @@ pub(super) fn layout_width_bounds(
 #[derive(Clone, Copy)]
 pub(super) struct HeaderParts<'a> {
     pub(super) base_id: &'a gpui::ElementId,
-    pub(super) colors: &'a herogpui_theme::ThemeColors,
+    pub(super) colors: &'a poraui_gpui_theme::ThemeColors,
     pub(super) secondary: bool,
     pub(super) selectable: bool,
     pub(super) virtualized: bool,

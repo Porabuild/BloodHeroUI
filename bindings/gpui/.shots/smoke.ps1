@@ -5,7 +5,7 @@
 #
 # It used to launch one process per page: about four seconds of startup each, so
 # five minutes for a run that finds nothing. The app can be told which page to
-# show while it runs (`HEROGPUI_CONTROL`, see `gallery/src/control.rs`), so this
+# show while it runs (`PORAUI_GPUI_CONTROL`, see `gallery/src/control.rs`), so this
 # now walks the whole list in a single process and only relaunches where one
 # actually dies -- seconds instead of minutes, which is the difference between
 # running it after every change and running it "later".
@@ -35,7 +35,7 @@ $exe = Assert-GalleryLauncher -AllowStale:$AllowStale
 
 # Keep in sync with Page::title in gallery/src/pages/mod.rs.
 $metadata = cargo metadata --manifest-path (Join-Path $repo 'Cargo.toml') --no-deps --format-version 1 | ConvertFrom-Json
-$workspaceVersion = ($metadata.packages | Where-Object name -eq "herogpui-gallery").version
+$workspaceVersion = ($metadata.packages | Where-Object name -eq "poraui-gpui-gallery").version
 $currentVersionPage = "v$workspaceVersion"
 $pages = @(
     "All Components", "Releases", $currentVersionPage,
@@ -75,7 +75,7 @@ $SWP_NOZORDER = 0x0004
 Add-Type -AssemblyName System.Windows.Forms
 $screenH = [System.Windows.Forms.Screen]::PrimaryScreen.WorkingArea.Height
 
-$control = Join-Path $env:TEMP "herogpui-smoke-$([Guid]::NewGuid().ToString('N')).txt"
+$control = Join-Path $env:TEMP "poraui-gpui-smoke-$([Guid]::NewGuid().ToString('N')).txt"
 $ack = [System.IO.Path]::ChangeExtension($control, ".ack")
 $errorPath = [System.IO.Path]::ChangeExtension($control, ".error")
 
@@ -90,10 +90,10 @@ function Start-Gallery {
     $psi.UseShellExecute = $false
     $psi.CreateNoWindow = $true
     $psi.RedirectStandardError = $true
-    $psi.Environment['HEROGPUI_UNFOCUSED'] = '1'
-    $psi.Environment['HEROGPUI_CONTROL'] = $ControlPath
-    $psi.Environment['HEROGPUI_WINDOW_SIZE'] = "${Width}x${screenH}"
-    foreach ($name in @('HEROGPUI_PAGE', 'HEROGPUI_SECTION')) {
+    $psi.Environment['PORAUI_GPUI_UNFOCUSED'] = '1'
+    $psi.Environment['PORAUI_GPUI_CONTROL'] = $ControlPath
+    $psi.Environment['PORAUI_GPUI_WINDOW_SIZE'] = "${Width}x${screenH}"
+    foreach ($name in @('PORAUI_GPUI_PAGE', 'PORAUI_GPUI_SECTION')) {
         [void]$psi.Environment.Remove($name)
     }
     # `Process::Start(psi)` returns null in pwsh for a console-subsystem binary
@@ -130,7 +130,7 @@ function Start-Gallery {
 # One page in a process of its own: the retry path, and what `-PerProcess` does
 # for every page.
 function Test-Page([string]$page) {
-    $singleControl = Join-Path $env:TEMP "herogpui-smoke-single-$([Guid]::NewGuid().ToString('N')).txt"
+    $singleControl = Join-Path $env:TEMP "poraui-gpui-smoke-single-$([Guid]::NewGuid().ToString('N')).txt"
     $singleAck = [System.IO.Path]::ChangeExtension($singleControl, '.ack')
     $singleError = [System.IO.Path]::ChangeExtension($singleControl, '.error')
     $session = $null

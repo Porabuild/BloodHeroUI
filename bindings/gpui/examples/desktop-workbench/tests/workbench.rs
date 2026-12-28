@@ -1,8 +1,8 @@
-//! Integration tests for the desktop workbench driven via `herogpui::test`.
+//! Integration tests for the desktop workbench driven via `poraui_gpui::test`.
 
-use herogpui::test::{open_window, Role, SortDirection as A11ySortDirection, TestWindowExt};
-use herogpui::*;
-use herogpui_example_desktop_workbench::{install_workbench_theme, Workbench};
+use poraui_gpui::test::{open_window, Role, SortDirection as A11ySortDirection, TestWindowExt};
+use poraui_gpui::*;
+use poraui_gpui_example_desktop_workbench::{install_workbench_theme, Workbench};
 // With `test-support`, the root glob also carries GPUI's `test` attribute;
 // restore the built-in one, which `#[gpui::test]` expands to.
 use ::core::prelude::v1::test;
@@ -95,7 +95,7 @@ fn shortcut_and_dark_mode_round_trip_preserve_workbench_theme(cx: &mut TestAppCo
 
     cx.update(|window, cx| {
         window.dispatch_action(
-            Box::new(herogpui_example_desktop_workbench::ToggleDarkMode),
+            Box::new(poraui_gpui_example_desktop_workbench::ToggleDarkMode),
             cx,
         );
     });
@@ -104,7 +104,7 @@ fn shortcut_and_dark_mode_round_trip_preserve_workbench_theme(cx: &mut TestAppCo
 
     cx.update(|window, cx| {
         window.dispatch_action(
-            Box::new(herogpui_example_desktop_workbench::ToggleDarkMode),
+            Box::new(poraui_gpui_example_desktop_workbench::ToggleDarkMode),
             cx,
         );
     });

@@ -1,4 +1,4 @@
-//! Shared enums for HeroGPUI — the v3 prop vocabularies.
+//! Shared enums for PoraUI — the v3 prop vocabularies.
 //!
 //! v3 does not use one variant enum everywhere. It uses a small number of
 //! distinct vocabularies, each modelled separately here so an invalid
@@ -10,7 +10,7 @@
 //! * [`Backdrop`] — overlay scrim style (`opaque | blur | transparent`)
 //! * [`Color`] — semantic color role (`default | accent | … | danger`)
 
-/// Semantic color roles — HeroUI v3.
+/// Semantic color roles — PoraUI.
 ///
 /// `Accent` is the brand color (v2 `primary`). `Secondary` as a *color* was
 /// removed in v3; the `secondary` *variant* uses `default`.
@@ -238,7 +238,7 @@ impl FieldVariant {
 /// Container prominence — `Surface` and `Card`. [`Separator`] uses the same
 /// ladder minus `transparent`.
 ///
-/// [`Separator`]: ../herogpui_components/struct.Separator.html
+/// [`Separator`]: ../poraui_gpui_components/struct.Separator.html
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]
 pub enum Prominence {
     /// No background — for overlays and custom-painted containers.

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Run the gallery interaction sweep and record its result as a checked file.
 
-`cargo test -p herogpui-gallery --lib interaction_sweep` hovers and presses
-every component example headlessly. With `HEROGPUI_SWEEP_REPORT_DIR` set,
+`cargo test -p poraui-gpui-gallery --lib interaction_sweep` hovers and presses
+every component example headlessly. With `PORAUI_GPUI_SWEEP_REPORT_DIR` set,
 each shard writes the examples it swept and the checks each one failed. This
 script runs the sweep, merges the shards into
 `docs/parity/runs/interaction-sweep.json` keyed by the inventory's section
@@ -29,7 +29,7 @@ sys.path.insert(0, str(ROOT / '.shots'))
 import interaction_inventory  # noqa: E402
 
 RECORD = ROOT / 'docs' / 'parity' / 'runs' / 'interaction-sweep.json'
-COMMAND = ['cargo', 'test', '-p', 'herogpui-gallery', '--lib', 'interaction_sweep']
+COMMAND = ['cargo', 'test', '-p', 'poraui-gpui-gallery', '--lib', 'interaction_sweep']
 
 
 def section_ids(root):
@@ -81,8 +81,8 @@ def build_record(rows, shards, ids, source_sha256, status):
 
 def main():
     source_sha256 = interaction_inventory.source_snapshot(ROOT)['sha256']
-    with tempfile.TemporaryDirectory(prefix='herogpui-sweep-') as directory:
-        env = {**os.environ, 'HEROGPUI_SWEEP_REPORT_DIR': directory}
+    with tempfile.TemporaryDirectory(prefix='poraui-gpui-sweep-') as directory:
+        env = {**os.environ, 'PORAUI_GPUI_SWEEP_REPORT_DIR': directory}
         status = subprocess.run(COMMAND, cwd=ROOT, env=env).returncode
         shards, rows = read_shards(directory)
     if not rows:

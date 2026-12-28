@@ -1,4 +1,4 @@
-//! InputOTP — port of `@heroui/input-otp`.
+//! InputOTP — port of `@poraui/input-otp`.
 
 use std::{cell::Cell, ops::Range, rc::Rc, time::Duration};
 
@@ -6,8 +6,8 @@ use gpui::{
     prelude::*, px, Animation, AnimationExt, AnyElement, App, Entity, FocusHandle, Focusable,
     IntoElement, KeyDownEvent, Pixels, RenderOnce, SharedString, Styled, Window,
 };
-use herogpui_core::{element_id, FieldVariant};
-use herogpui_theme::ActiveTheme;
+use poraui_gpui_core::{element_id, FieldVariant};
+use poraui_gpui_theme::ActiveTheme;
 
 use crate::a11y::{A11y as _, ControlA11y as _, ControlState};
 use crate::input::{char_to_utf16, utf16_to_char};
@@ -93,7 +93,7 @@ impl OtpState {
         self.cursor = code.chars().count().min(len.saturating_sub(1));
     }
 
-    /// `length` = number of cells (HeroUI default 4).
+    /// `length` = number of cells (PoraUI default 4).
     pub fn with_length(cx: &mut App, length: usize) -> Self {
         Self {
             cells: vec![' '; length.max(1)],
@@ -448,7 +448,7 @@ impl gpui::InputHandler for OtpEditor {
 
 type Slot = std::sync::Arc<dyn Fn(usize, Option<char>) -> AnyElement + 'static>;
 
-/// HeroUI's `.input-otp__slot-value` enters over 250ms with the smooth curve.
+/// PoraUI's `.input-otp__slot-value` enters over 250ms with the smooth curve.
 /// GPUI's 0.3.3 public Div API does not expose a transform builder, so the
 /// portable part of that endpoint is animated here through opacity. The slot
 /// owner remains stable while the listener-free value child owns the animation,
@@ -567,7 +567,7 @@ impl OtpTextAlign {
     }
 }
 
-/// HeroUI InputOTP.
+/// PoraUI InputOTP.
 #[must_use = "a component does nothing until it is rendered: add it as a child or return it from `render`"]
 #[derive(IntoElement)]
 pub struct InputOTP {
@@ -695,7 +695,7 @@ impl InputOTP {
     ///
     /// ```
     /// # use gpui::{prelude::*, Window};
-    /// # use herogpui_components::{Form, InputOTP, OtpState};
+    /// # use poraui_gpui_components::{Form, InputOTP, OtpState};
     /// # struct Demo;
     /// # impl Render for Demo {
     /// #     fn render(&mut self, _window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
@@ -707,7 +707,7 @@ impl InputOTP {
     /// #     }
     /// # }
     /// # let mut tcx = gpui::TestAppContext::single();
-    /// # tcx.update(herogpui_theme::ThemeProvider::init);
+    /// # tcx.update(poraui_gpui_theme::ThemeProvider::init);
     /// # let _ = tcx.add_window_view(|_, _| Demo);
     /// ```
     pub fn form_field(&self) -> Option<crate::form::FormField> {
@@ -1066,7 +1066,7 @@ impl RenderOnce for InputOTP {
                 FieldVariant::Primary => colors.field.focus(),
                 FieldVariant::Secondary => colors.default.color,
             };
-            // HeroUI's invalid rule comes after active and filled rules:
+            // PoraUI's invalid rule comes after active and filled rules:
             // every invalid slot keeps the focus background and receives
             // the danger outline, including the keyboard-active slot — which
             // is why the ring below is skipped once `invalid` holds.
@@ -1322,11 +1322,11 @@ mod tests {
         use crate::test_probe::{painted_quads, render_in, same_hsla};
 
         let field_border = gpui::hsla(0.55, 0.7, 0.45, 1.0);
-        let mut theme = herogpui_theme::Theme::light();
+        let mut theme = poraui_gpui_theme::Theme::light();
         theme.layout.field_border_width = px(2.);
         theme.layout.border_width = px(0.5);
         theme.colors.field.border = field_border;
-        cx.update(|cx| herogpui_theme::ThemeProvider::init_with(theme, cx));
+        cx.update(|cx| poraui_gpui_theme::ThemeProvider::init_with(theme, cx));
 
         let state = cx.new(|cx| {
             let mut s = OtpState::with_length(cx, 2);
@@ -1516,11 +1516,11 @@ mod tests {
         );
 
         // 5. A thicker theme `border_width` (3px) is preserved by `max(px(1.))`.
-        let mut thick_theme = herogpui_theme::Theme::light();
+        let mut thick_theme = poraui_gpui_theme::Theme::light();
         thick_theme.layout.border_width = px(3.);
         cx.update(|cx| {
-            herogpui_theme::set_theme(thick_theme, cx);
-            herogpui_theme::set_reduce_motion(true, cx);
+            poraui_gpui_theme::set_theme(thick_theme, cx);
+            poraui_gpui_theme::set_reduce_motion(true, cx);
         });
         let thick_state = cx.new(|cx| OtpState::with_length(cx, 2));
         let (_, thick_vcx) = render_in(cx, move |_, _| {
@@ -1550,8 +1550,8 @@ mod tests {
         use crate::test_probe::{painted_quads, render_in};
 
         cx.update(|cx| {
-            herogpui_theme::ThemeProvider::init(cx);
-            herogpui_theme::set_reduce_motion(true, cx);
+            poraui_gpui_theme::ThemeProvider::init(cx);
+            poraui_gpui_theme::set_reduce_motion(true, cx);
         });
 
         for (align, expected_left) in [

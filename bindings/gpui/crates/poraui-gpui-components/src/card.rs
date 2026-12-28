@@ -1,9 +1,9 @@
-//! Card — port of `@heroui/card`.
+//! Card — port of `@poraui/card`.
 
 use gpui::{
     prelude::*, px, AnyElement, App, IntoElement, ParentElement, Pixels, RenderOnce, Window,
 };
-use herogpui_theme::ActiveTheme;
+use poraui_gpui_theme::ActiveTheme;
 
 /// Card prominence level. Every fill level paints its surface shade and
 /// carries the surface shadow; `transparent` paints nothing.
@@ -40,7 +40,7 @@ impl CardVariant {
     }
 }
 
-/// HeroUI Card container.
+/// PoraUI Card container.
 #[must_use = "a component does nothing until it is rendered: add it as a child or return it from `render`"]
 #[derive(IntoElement)]
 pub struct Card {

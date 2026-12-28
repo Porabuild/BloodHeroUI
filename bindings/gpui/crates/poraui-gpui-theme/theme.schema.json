@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "title": "HeroGPUI ThemeDocument",
-  "description": "A sparse HeroGPUI theme override document (herogpui-theme `ThemeDocument`, `serde` feature). Every key except `base` maps onto one ThemeBuilder method; unset tokens derive from the base theme. Checked in; `tests/theme_registry.rs` fails when it drifts from the struct.",
+  "title": "PoraUI ThemeDocument",
+  "description": "A sparse PoraUI theme override document (poraui-gpui-theme `ThemeDocument`, `serde` feature). Every key except `base` maps onto one ThemeBuilder method; unset tokens derive from the base theme. Checked in; `tests/theme_registry.rs` fails when it drifts from the struct.",
   "type": "object",
   "additionalProperties": false,
   "required": [

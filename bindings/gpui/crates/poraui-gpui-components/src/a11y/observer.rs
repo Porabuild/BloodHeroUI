@@ -123,12 +123,12 @@ pub(super) fn observe<E: ParentElement>(
 
 pub(crate) fn separator<E: ParentElement>(
     element: E,
-    orientation: herogpui_core::Orientation,
+    orientation: poraui_gpui_core::Orientation,
 ) -> E {
     let mut node = Node::new(super::Role::GenericContainer);
     node.set_orientation(match orientation {
-        herogpui_core::Orientation::Horizontal => gpui::accesskit::Orientation::Horizontal,
-        herogpui_core::Orientation::Vertical => gpui::accesskit::Orientation::Vertical,
+        poraui_gpui_core::Orientation::Horizontal => gpui::accesskit::Orientation::Horizontal,
+        poraui_gpui_core::Orientation::Vertical => gpui::accesskit::Orientation::Vertical,
     });
     element.child(Marker {
         entry: Some((node, None)),
@@ -148,7 +148,7 @@ impl Element for Marker {
     type PrepaintState = ();
 
     fn id(&self) -> Option<ElementId> {
-        Some("herogpui-semantic-bounds".into())
+        Some("poraui-gpui-semantic-bounds".into())
     }
 
     fn source_location(&self) -> Option<&'static core::panic::Location<'static>> {

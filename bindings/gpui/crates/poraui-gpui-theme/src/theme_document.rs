@@ -12,7 +12,7 @@ use std::collections::BTreeMap;
 use std::fmt;
 
 use gpui::{px, Hsla, Pixels, Rgba};
-use herogpui_core::{
+use poraui_gpui_core::{
     oklcha, Backdrop, ChipVariant, Color, FieldVariant, Size, ToggleVariant, Variant,
 };
 use serde::{Deserialize, Serialize};
@@ -127,7 +127,7 @@ pub struct ThemeDocument {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     /// Overrides `ThemeBuilder::field_border`; a color string.
     pub field_border: Option<String>,
-    /// HeroUI's `[data-vibrant-palette="true"]`: reweights the accent,
+    /// PoraUI's `[data-vibrant-palette="true"]`: reweights the accent,
     /// success, warning and danger `*-soft-foreground` mixes to 92/8.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub vibrant_palette: Option<bool>,
@@ -1736,7 +1736,7 @@ fn parse_hex(field: &str, raw: &str, hex: &str) -> Result<Hsla, ThemeDocumentErr
 #[cfg(test)]
 mod tests {
     use super::*;
-    use herogpui_core::{oklch, with_alpha};
+    use poraui_gpui_core::{oklch, with_alpha};
 
     /// `f32::from_str` accepts `NaN`, `inf` and `infinity`; a theme file is
     /// untrusted input, so a non-finite component is a parse error rather

@@ -625,7 +625,7 @@ impl RenderOnce for ColorArea {
                             )
                             .a11y_range(&x_range)
                             .a11y_state(ControlState::disabled(self.is_disabled))
-                            .a11y_orientation(herogpui_core::Orientation::Horizontal)
+                            .a11y_orientation(poraui_gpui_core::Orientation::Horizontal)
                         })
                     }),
             )
@@ -642,7 +642,7 @@ impl RenderOnce for ColorArea {
                             )
                             .a11y_range(&y_range)
                             .a11y_state(ControlState::disabled(self.is_disabled))
-                            .a11y_orientation(herogpui_core::Orientation::Vertical)
+                            .a11y_orientation(poraui_gpui_core::Orientation::Vertical)
                         })
                     }),
             );

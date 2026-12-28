@@ -51,7 +51,7 @@ function Wait-GalleryControl {
 }
 
 # -- per-checkout launcher ---------------------------------------------------
-# Every driver launches `<repo>\target\gallery\herogpui-gallery.exe`, a COPY of
+# Every driver launches `<repo>\target\gallery\poraui-gpui-gallery.exe`, a COPY of
 # the image `rebuild.ps1` built from this checkout (a hard link into a shared
 # CARGO_TARGET_DIR would follow the next build from any other checkout). The
 # stamp beside it records which tree the copy was built from, and the binary's
@@ -65,12 +65,12 @@ function Get-GalleryRepo {
 
 function Get-GalleryLauncher {
     param([string]$Repo = (Get-GalleryRepo))
-    return Join-Path $Repo 'target\gallery\herogpui-gallery.exe'
+    return Join-Path $Repo 'target\gallery\poraui-gpui-gallery.exe'
 }
 
 function Get-GalleryStampPath {
     param([string]$Repo = (Get-GalleryRepo))
-    return Join-Path $Repo 'target\gallery\herogpui-gallery.stamp.json'
+    return Join-Path $Repo 'target\gallery\poraui-gpui-gallery.stamp.json'
 }
 
 function ConvertTo-GalleryPathKey([string]$Path) {

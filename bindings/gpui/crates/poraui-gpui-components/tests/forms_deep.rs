@@ -41,7 +41,7 @@
 //! - An `InputOTP` cell *i* spans x 46·i..46·i+38 with an 8px gap, so its
 //!   centre is (46·i+19, row_top + 20) — 4 cells fill x 0..152 and every
 //!   click below that targets cell 0 is (19, ...) (`input_otp.rs`).
-//! - An md `Button` is `Size::Md::control_height` = 36px (herogpui-core
+//! - An md `Button` is `Size::Md::control_height` = 36px (poraui-gpui-core
 //!   enums.rs); an md `Switch` track is 40x20 (`switch.rs`).
 //! - A `Fieldset` gaps its children by 24 and its legend is a 24px line
 //!   (`field.rs`); `Description` is 16px, `FieldGroup` gaps by 16.
@@ -63,13 +63,13 @@
 //! fields union the fields whose stored validity is invalid. Verify with:
 //!
 //! ```text
-//! cargo test -p herogpui-components --test forms_deep
+//! cargo test -p poraui-gpui-components --test forms_deep
 //! ```
 
 use crate::harness;
 
 use gpui::{prelude::*, px, Focusable, SharedString, TestAppContext};
-use herogpui_components::{
+use poraui_gpui_components::{
     Button, Checkbox, ComboBox, ComboBoxFormValue, Date, DateField, Description, FieldGroup,
     Fieldset, FieldsetActions, FieldsetLegend, Form, FormData, FormField, Input, InputOTP,
     InputState, NumberField, NumberState, OtpPattern, OtpState, PickerItem, SearchField, Select,
@@ -3879,7 +3879,7 @@ fn submit_select(data: &FormData, name: &str) -> String {
 fn let_select_exit_finish(cx: &mut gpui::VisualTestContext) {
     cx.executor()
         .advance_clock(std::time::Duration::from_millis(
-            herogpui_components::anim::EXITING_MS + 200,
+            poraui_gpui_components::anim::EXITING_MS + 200,
         ));
     cx.update(|window, _| window.refresh());
     cx.run_until_parked();

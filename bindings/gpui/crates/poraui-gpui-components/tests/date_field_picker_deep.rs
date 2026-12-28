@@ -1,6 +1,6 @@
 //! Deep inherited contracts for the v3 date field and picker family.
 //!
-//! HeroUI 3.2.4 composes React Aria's date controls. Its pinned
+//! PoraUI 3.2.4 composes React Aria's date controls. Its pinned
 //! `react-stately` 3.49.0 keeps an incomplete segmented display separate from
 //! the committed value, and its pinned `react-aria` 3.51.0 opens picker groups
 //! with Alt+ArrowDown or Alt+ArrowUp.
@@ -14,12 +14,12 @@ use std::{
 };
 
 use gpui::{prelude::*, px, Focusable, TestAppContext, VisualTestContext};
-use herogpui_components::{
+use poraui_gpui_components::{
     CalendarState, Date, DateConstraints, DateField, DatePicker, DateRangePicker, DateRangeState,
     DateSegment, FieldSegment, Form, Granularity, HourCycle, Input, InputState, TimeSegment,
     ValidationBehavior,
 };
-use herogpui_theme::ActiveTheme;
+use poraui_gpui_theme::ActiveTheme;
 
 use harness::{click, events, focus_date_segment, open_host, press, system_date_order, type_date};
 
@@ -99,7 +99,7 @@ fn date_field_delete_keeps_an_incomplete_display_without_committing(cx: &mut Tes
 
 #[gpui::test]
 fn date_field_leading_zeros_follow_locale_and_force_all_numeric_segments(cx: &mut TestAppContext) {
-    const CHILD: &str = "HEROGPUI_DATE_FIELD_LEADING_ZERO_TEST";
+    const CHILD: &str = "PORAUI_GPUI_DATE_FIELD_LEADING_ZERO_TEST";
     if std::env::var_os(CHILD).is_none() {
         let output = Command::new(std::env::current_exe().unwrap())
             .args([
@@ -723,7 +723,7 @@ fn date_range_picker_start_field_is_editable(cx: &mut TestAppContext) {
 
 #[gpui::test]
 fn date_picker_shares_clock_edits_and_preserves_initial_form_reset(cx: &mut TestAppContext) {
-    use herogpui_components::{Time, TimeGranularity, TimeState};
+    use poraui_gpui_components::{Time, TimeGranularity, TimeState};
     let day = Date::new(2026, 2, 3);
     let calendar = cx.new(|cx| CalendarState::with_selected(cx, day));
     let clock = cx.new(|cx| TimeState::with_value(cx, Time::new(8, 45)));
@@ -790,7 +790,7 @@ fn date_picker_shares_clock_edits_and_preserves_initial_form_reset(cx: &mut Test
 
 #[gpui::test]
 fn date_range_picker_edits_and_resets_both_clock_endpoints(cx: &mut TestAppContext) {
-    use herogpui_components::{Time, TimeGranularity, TimeState};
+    use poraui_gpui_components::{Time, TimeGranularity, TimeState};
     let dates = (Date::new(2026, 2, 3), Date::new(2026, 2, 10));
     let state = cx.new(|cx| DateRangeState::with_range(cx, Some(dates.0), Some(dates.1)));
     let start = cx.new(|cx| TimeState::with_value(cx, Time::new(8, 45)));
@@ -1914,7 +1914,7 @@ fn date_field_suffix_pins_to_the_fields_end(cx: &mut TestAppContext) {
 
     let scene = harness::painted(cx);
     let (field_bg, border) = cx.update(|_, cx| {
-        use herogpui_theme::ActiveTheme;
+        use poraui_gpui_theme::ActiveTheme;
         (
             cx.colors().field.background,
             f32::from(cx.layout().field_border_width),
@@ -2117,13 +2117,15 @@ fn danger_quads(cx: &mut VisualTestContext) -> usize {
         .quads
         .iter()
         .filter(|q| {
-            let reddish = |c: gpui::Hsla| {
+            let is_danger = |c: gpui::Hsla| {
                 c.a > 0.3 && c.s > 0.3 && {
                     let dh = (c.h - danger.h).abs();
-                    dh.min(1.0 - dh) < 0.05 && (c.s - danger.s).abs() < 0.4
+                    dh.min(1.0 - dh) < 0.02
+                        && (c.s - danger.s).abs() < 0.15
+                        && (c.l - danger.l).abs() < 0.05
                 }
             };
-            reddish(q.border_color) || q.background.as_solid().is_some_and(reddish)
+            is_danger(q.border_color) || q.background.as_solid().is_some_and(is_danger)
         })
         .count()
 }

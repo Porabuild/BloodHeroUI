@@ -18,7 +18,7 @@ use crate::harness;
 
 use gpui::{point, prelude::*, px, Modifiers, MouseButton, TestAppContext, VisualTestContext};
 use harness::{click, events, open_host, press, still};
-use herogpui_components::{
+use poraui_gpui_components::{
     ColorSwatchPicker, ColorSwatchPickerItemState, Form, FormData, PickerColor, SizeXl, Slider,
     SwatchLayout,
 };
@@ -957,7 +957,7 @@ fn swatch_picker_focus_ring_is_the_offset_overlay(cx: &mut TestAppContext) {
 
     let scene = harness::painted(cx);
     let (bg, gap) = cx.update(|_, cx| {
-        use herogpui_theme::ActiveTheme;
+        use poraui_gpui_theme::ActiveTheme;
         (
             cx.colors().background,
             f32::from(cx.layout().ring_offset_width),

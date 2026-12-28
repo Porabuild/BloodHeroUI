@@ -7,7 +7,7 @@ key additions across theming, accessibility, and testing. The full list is in
 Update the dependency first:
 
 ```toml
-herogpui = "0.17"
+poraui-gpui = "0.17"
 ```
 
 ## Upgrade checklist
@@ -16,14 +16,14 @@ herogpui = "0.17"
 - **Additive highlights:** serializable [`ThemeDocument::components`](#serializable-component-recipes)
   recipes across all 19 component style structs,
   [newly supported props and accessibility](#newly-supported-props-and-accessibility),
-  updated [`herogpui::test` semantic test helpers](#semantic-test-kit-helpers),
+  updated [`poraui_gpui::test` semantic test helpers](#semantic-test-kit-helpers),
   and [desktop OS menu bridge and focus anchor helpers](#desktop-os-menu-bridge-and-focus-anchor-helper),
   plus `TabItem::trigger_fn` (`TabTriggerState`), optional foreground tokens on
-  `TabsStyle`/`SelectStyle`/`TableStyle`, and `herogpui_core::composite_over`.
+  `TabsStyle`/`SelectStyle`/`TableStyle`, and `poraui_gpui_core::composite_over`.
 
 ## `anim::hover_fade` takes `HoverFadeSpec`
 
-`herogpui_components::anim::hover_fade` now takes 6 parameters instead of 8,
+`poraui_gpui_components::anim::hover_fade` now takes 6 parameters instead of 8,
 grouping the color pair and optional hover border into `HoverFadeSpec`:
 
 ```rust
@@ -42,7 +42,7 @@ anim::hover_fade(
 ```
 
 Most applications consume `Button`, `Tabs`, and fields directly and do not call
-`anim::hover_fade` themselves. Custom widgets using `herogpui::anim` only need
+`anim::hover_fade` themselves. Custom widgets using `poraui_gpui::anim` only need
 to wrap `(idle, hovered)` and `hover_border` in `HoverFadeSpec::new(..)`.
 
 ## Serializable component recipes
@@ -80,7 +80,7 @@ and `TableStyle` gains `row_foreground`, `row_hover_foreground`, and
 
 ## Semantic test kit helpers
 
-With `test-support` and `components` enabled, `herogpui::test` exports
+With `test-support` and `components` enabled, `poraui_gpui::test` exports
 `SemanticNode` and `TestWindowExt` semantic query methods
 (`semantic_nodes`, `by_role`, `get_by_role`, and `click_by_role`), alongside
 re-exported AccessKit query types (`Role`, `HasPopup`, `SortDirection`,
@@ -93,7 +93,7 @@ without wrapping every widget in `div().debug_selector(..)`.
   bridge an in-window `MenuBar` to GPUI's native `gpui::OsMenu` list
   (`cx.set_menus(bar.to_os_menus())`), demonstrated end-to-end in
   [`examples/desktop-workbench`](../examples/desktop-workbench).
-- `herogpui::extend::record_focus_bounds` lets composite widgets with internal
+- `poraui_gpui::extend::record_focus_bounds` lets composite widgets with internal
   roving focus publish active-subitem bounds for keyboard `ContextMenu`
   (`Shift-F10` / `ContextMenu`) anchoring, now wired into `Calendar` and
   `RangeCalendar` active day cells.

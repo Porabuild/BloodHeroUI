@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""Native macOS accessibility-tree audit for the HeroGPUI gallery.
+"""Native macOS accessibility-tree audit for the PoraUI gallery.
 
 GPUI exposes its window through AccessKit (`accesskit_macos`), which answers the
 same NSAccessibility attributes VoiceOver reads. Any AX client activates the
-tree, so this driver launches `herogpui-gallery` per component page, dumps the
+tree, so this driver launches `poraui-gpui-gallery` per component page, dumps the
 AX tree with `.shots/ax_dump` (a tiny Swift helper compiled on demand), and
 applies naming/state/focus/press rules. It is a *stand-in* for screen-reader
 testing: it reads what VoiceOver reads but does not verify speech output,
@@ -32,7 +32,7 @@ CATALOG = ROOT / "web" / "src" / "data" / "catalog.json"
 HELPER_SRC = ROOT / ".shots" / "ax_dump.swift"
 HELPER_BIN = ROOT / "target" / "ax" / "ax_dump"
 
-# `HEROGPUI_WINDOW_SIZE=WxH` opens the window at that size (parked top-left, no
+# `PORAUI_GPUI_WINDOW_SIZE=WxH` opens the window at that size (parked top-left, no
 # centring clamp). A tall window is used so below-fold examples stay inside the
 # rendered/AX region. Verified on this build that GPUI does not viewport-cull
 # the AX tree: Checkbox and Combo Box report identical node counts at the
@@ -313,12 +313,12 @@ def page_titles():
 def launch(binary, page):
     env = dict(os.environ)
     env.update({
-        "HEROGPUI_PAGE": page,
-        "HEROGPUI_REDUCE_MOTION": "1",
-        "HEROGPUI_THEME": "light",
-        "HEROGPUI_WINDOW_SIZE": WINDOW_SIZE,
+        "PORAUI_GPUI_PAGE": page,
+        "PORAUI_GPUI_REDUCE_MOTION": "1",
+        "PORAUI_GPUI_THEME": "light",
+        "PORAUI_GPUI_WINDOW_SIZE": WINDOW_SIZE,
         # Open without taking focus so the audit does not interrupt the user.
-        "HEROGPUI_UNFOCUSED": "1",
+        "PORAUI_GPUI_UNFOCUSED": "1",
     })
     log = ROOT / "target" / "ax" / f"run-{page.lower().replace(' ', '-')}.log"
     log.parent.mkdir(parents=True, exist_ok=True)
@@ -514,7 +514,7 @@ def press_probe(helper, proc, nodes, interactive):
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--binary", help="gallery binary path "
-                        "(default: cargo build -p herogpui-gallery)")
+                        "(default: cargo build -p poraui-gpui-gallery)")
     parser.add_argument("--page", action="append", default=[],
                         help="component page title (repeatable; default: all)")
     parser.add_argument("--record", help="write the JSON run record here")

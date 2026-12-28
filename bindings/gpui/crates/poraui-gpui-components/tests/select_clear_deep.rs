@@ -1,8 +1,8 @@
-//! HeroUI v3.2.7 Select.ClearButton: real pointer and keyboard dispatch.
+//! PoraUI Select.ClearButton: real pointer and keyboard dispatch.
 use crate::harness;
 use gpui::{prelude::*, px, SharedString, TestAppContext};
 use harness::{click, events, open_host, press, still};
-use herogpui_components::{FieldVariant, PickerItem, Select, SelectClearButton, SelectionMode};
+use poraui_gpui_components::{FieldVariant, PickerItem, Select, SelectClearButton, SelectionMode};
 use std::{cell::RefCell, rc::Rc};
 
 #[gpui::test]
@@ -80,7 +80,7 @@ fn clear_click_preserves_focus_and_layout_and_empty_target_opens(cx: &mut TestAp
                 // that rejects the clear request reports again without changing.
                 press(cx, "backspace");
                 assert!(
-                    cx.update(|_, cx| herogpui_components::extend::focus_visible(cx)),
+                    cx.update(|_, cx| poraui_gpui_components::extend::focus_visible(cx)),
                     "clearing by keyboard must enable the focus ring after a pointer press"
                 );
                 if controlled {

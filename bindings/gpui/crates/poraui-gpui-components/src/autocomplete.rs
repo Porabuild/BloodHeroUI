@@ -1,4 +1,4 @@
-//! Autocomplete — port of `@heroui/autocomplete`.
+//! Autocomplete — port of `@poraui/autocomplete`.
 //!
 //! v3's Autocomplete is a **Select whose popover holds a search field**, not a
 //! text field with suggestions under it. `autocomplete.css` says so directly:
@@ -42,8 +42,8 @@ use gpui::{
     prelude::*, px, AnimationExt, App, Entity, IntoElement, Pixels, RenderOnce, SharedString,
     StatefulInteractiveElement, Styled, Window,
 };
-use herogpui_core::{element_id, FieldVariant, Placement, SelectionMode};
-use herogpui_theme::ActiveTheme;
+use poraui_gpui_core::{element_id, FieldVariant, Placement, SelectionMode};
+use poraui_gpui_theme::ActiveTheme;
 
 use crate::{
     a11y::{self, A11y as _, ControlA11y as _, ControlState},
@@ -134,7 +134,7 @@ fn sync_form_state(
     state.is_invalid = is_invalid;
 }
 
-/// HeroUI Autocomplete.
+/// PoraUI Autocomplete.
 #[must_use = "a component does nothing until it is rendered: add it as a child or return it from `render`"]
 #[derive(IntoElement)]
 pub struct Autocomplete {
@@ -427,7 +427,7 @@ impl Autocomplete {
     ///
     /// ```
     /// # use gpui::{prelude::*, Window};
-    /// # use herogpui_components::{Autocomplete, Form, InputState, PickerItem};
+    /// # use poraui_gpui_components::{Autocomplete, Form, InputState, PickerItem};
     /// # struct Demo;
     /// # impl Render for Demo {
     /// #     fn render(&mut self, _window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
@@ -440,7 +440,7 @@ impl Autocomplete {
     /// #     }
     /// # }
     /// # let mut tcx = gpui::TestAppContext::single();
-    /// # tcx.update(herogpui_theme::ThemeProvider::init);
+    /// # tcx.update(poraui_gpui_theme::ThemeProvider::init);
     /// # let _ = tcx.add_window_view(|_, _| Demo);
     /// ```
     pub fn form_field(&self) -> Option<crate::form::FormField> {
@@ -503,7 +503,7 @@ impl Autocomplete {
         self
     }
 
-    /// Named theme overlay from [`herogpui_theme::ComponentThemes::select`].
+    /// Named theme overlay from [`poraui_gpui_theme::ComponentThemes::select`].
     /// Stackable; a missing name adds no override.
     pub fn recipe(mut self, name: impl Into<SharedString>) -> Self {
         self.recipes.push(name.into());
@@ -781,8 +781,8 @@ struct AutoFrame {
     matches: Rc<[PickerItem]>,
     cursor_at: Option<usize>,
     anchor_bounds: Rc<Cell<Option<gpui::Bounds<Pixels>>>>,
-    colors: herogpui_theme::ThemeColors,
-    layout: herogpui_theme::LayoutTheme,
+    colors: poraui_gpui_theme::ThemeColors,
+    layout: poraui_gpui_theme::LayoutTheme,
     is_invalid: bool,
     can_open: bool,
     toggle_allowed: bool,
@@ -885,7 +885,7 @@ impl RenderOnce for Autocomplete {
         // --- the trigger ----------------------------------------------------
         let mut field = self.trigger_field(&frame, window, cx);
         let (value_slot, selected_text) = self.trigger_value(&frame, cx, window);
-        // `@heroui/react/dist/components/autocomplete/autocomplete.js` builds
+        // `@poraui/react/dist/components/autocomplete/autocomplete.js` builds
         // this trigger from RAC `Select` + `Button` — v3's Autocomplete is a
         // Select whose popover holds a search field, not a ComboBox — so
         // `react-aria/.../select/useSelect.mjs` decides its contract through
@@ -1246,7 +1246,7 @@ impl Autocomplete {
             window,
             cx,
         );
-        // HeroUI hides the clear button immediately when the selection is
+        // PoraUI hides the clear button immediately when the selection is
         // emptied, but lets a newly visible button fade in. Keeping the
         // transition on a listener-free child preserves the stable 20px hit
         // target and lets a clear/reselect reversal resume from its painted
@@ -1735,7 +1735,7 @@ impl Autocomplete {
             ..
         } = *frame;
         // `.autocomplete__indicator` is `absolute inset-y-0 end-2 my-auto`, and
-        // its glyph is `size-4`. HeroUI keeps one down-chevron in the tree and
+        // its glyph is `size-4`. PoraUI keeps one down-chevron in the tree and
         // rotates it over 150ms. Caller content still receives the live open
         // state and remains caller-owned.
         let trigger_indicator = match self.indicator.take() {
@@ -2261,7 +2261,7 @@ impl Autocomplete {
                                 .a11y_multiselectable(
                                     self.selection_mode == SelectionMode::Multiple,
                                 )
-                                .a11y_orientation(herogpui_core::Orientation::Vertical)
+                                .a11y_orientation(poraui_gpui_core::Orientation::Vertical)
                         })
                     })
                     .flex()
@@ -2308,7 +2308,7 @@ impl Autocomplete {
                 a11y::observe_viewport(list, cx, None, Some(panel_scroll_now), |el| {
                     el.a11y(a11y::Role::ListBox)
                         .a11y_multiselectable(self.selection_mode == SelectionMode::Multiple)
-                        .a11y_orientation(herogpui_core::Orientation::Vertical)
+                        .a11y_orientation(poraui_gpui_core::Orientation::Vertical)
                 })
                 .into_any_element()
             }
@@ -2513,7 +2513,7 @@ struct AutoRows {
     row_open_own: Option<Entity<bool>>,
     row_open_change: Option<OnOpenChange>,
     row_trigger_focus: Option<gpui::FocusHandle>,
-    colors: herogpui_theme::ThemeColors,
+    colors: poraui_gpui_theme::ThemeColors,
     row_hover_bg: Option<gpui::Hsla>,
     row_foreground: Option<gpui::Hsla>,
     row_hover_foreground: Option<gpui::Hsla>,
@@ -2632,7 +2632,7 @@ impl AutoRows {
             .gap(px(12.))
             .text_size(util::FIELD_TEXT)
             .line_height(px(20.))
-            // HeroUI's list-box item reserves `pe-7` whenever its
+            // PoraUI's list-box item reserves `pe-7` whenever its
             // indicator slot is present; the indicator itself is
             // absolute at the inline end. Keeping it out of flex
             // flow prevents long labels from pushing the checkmark.
@@ -2671,7 +2671,7 @@ impl AutoRows {
             row = row.border_2().border_color(row_focus);
         }
 
-        // HeroUI's ListBox.Item does not add an ellipsis rule. Keep
+        // PoraUI's ListBox.Item does not add an ellipsis rule. Keep
         // normal text flow in both natural and virtual rows; the
         // caller owns the fixed row geometry when `row_height` is
         // supplied, just as the upstream Virtualizer owns its
@@ -2903,7 +2903,7 @@ mod hover_tokens {
     }
 
     #[test]
-    fn clear_button_visibility_keeps_heroui_150ms_duration() {
+    fn clear_button_visibility_keeps_poraui_150ms_duration() {
         assert_eq!(CLEAR_OPACITY_TRANSITION_MS, 150);
     }
 }

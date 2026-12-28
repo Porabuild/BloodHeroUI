@@ -440,7 +440,7 @@ impl WorkerTable {
                 "tbl-copy",
                 format!("Copy ID {number}"),
                 Variant::Ghost,
-                "herogpui/icons/worker-copy.svg",
+                "poraui/icons/worker-copy.svg",
                 colors.muted,
             ));
         let member = gpui::div()
@@ -469,14 +469,14 @@ impl WorkerTable {
                 "tbl-view",
                 format!("View {name}"),
                 Variant::Tertiary,
-                "herogpui/icons/worker-eye.svg",
+                "poraui/icons/worker-eye.svg",
                 colors.foreground,
             ))
             .child(button(
                 "tbl-edit",
                 format!("Edit {name}"),
                 Variant::Tertiary,
-                "herogpui/icons/worker-pencil.svg",
+                "poraui/icons/worker-pencil.svg",
                 colors.foreground,
             ))
             .child(button(
@@ -698,7 +698,7 @@ impl Gallery {
                             .child(h::BadgeAnchor::new()
                                 .child(avatar_box(("badge-content", 3usize), "Jane Doe"))
                                 .child(h::Badge::new().color(Color::Accent).size(Size::Sm)
-                                    .child(gpui::svg().size(px(10.)).path("herogpui/icons/bell.svg")
+                                    .child(gpui::svg().size(px(10.)).path("poraui/icons/bell.svg")
                                         .text_color(cx.colors().accent.foreground))))
                             .into_any_element(),
                         cx
@@ -1184,7 +1184,7 @@ impl Gallery {
                                 // 160px body less the two 28px empty-row insets.
                                 gpui::div().h(px(104.)).flex().flex_col().items_center()
                                     .justify_center().gap(px(16.)).text_color(cx.colors().muted)
-                                    .child(gpui::svg().path("herogpui/icons/tray.svg")
+                                    .child(gpui::svg().path("poraui/icons/tray.svg")
                                         .size(px(24.)).text_color(cx.colors().muted))
                                     .child("No results found"),
                             )).empty().into_any_element(),
@@ -1380,7 +1380,7 @@ impl Gallery {
                     ]),
                 ),
                 (
-                    "Column Reordering", "HeroGPUI extension, not a HeroUI v3 example (after gpui-kit's movable columns): `allows_column_reorder` lets a header be dragged onto another column's place, or moved with Alt+Left and Alt+Right while it has the focus (PageUp reaches the headers from the body). `column_order` is controlled here and fed back from `on_column_move`; cells, widths and the tree column move with their column.",
+                    "Column Reordering", "PoraUI extension, not a PoraUI example (after gpui-kit's movable columns): `allows_column_reorder` lets a header be dragged onto another column's place, or moved with Alt+Left and Alt+Right while it has the focus (PageUp reaches the headers from the body). `column_order` is controlled here and fed back from `on_column_move`; cells, widths and the tree column move with their column.",
                     specimen_body("tbl-column-reorder", stretch_col(vec![
                         build("tbl-column-reorder")
                             .allows_column_reorder(true)
@@ -1404,7 +1404,7 @@ impl Gallery {
                     ]), cx),
                 ),
                 (
-                    "Cell Selection", "HeroGPUI extension, not a HeroUI v3 example (after gpui-kit's cell selection): with `cell_selectable`, a press selects the cell under the pointer, Left and Right move between the cells of a row, Home and End to its ends, and Up and Down to the same column of another row. `selected_cell` is controlled here and fed back from `on_cell_select`.",
+                    "Cell Selection", "PoraUI extension, not a PoraUI example (after gpui-kit's cell selection): with `cell_selectable`, a press selects the cell under the pointer, Left and Right move between the cells of a row, Home and End to its ends, and Up and Down to the same column of another row. `selected_cell` is controlled here and fed back from `on_cell_select`.",
                     specimen_body("tbl-cell-selection", stretch_col(vec![
                         build("tbl-cell-selection")
                             .cell_selectable(true)
@@ -1428,7 +1428,7 @@ impl Gallery {
                     ]), cx),
                 ),
                 (
-                    "Frozen Columns", "HeroGPUI extension, not a HeroUI v3 example: the Name column and the selection column stay visible while the other columns scroll horizontally. Use a horizontal wheel or trackpad gesture over either part; row selection and keyboard cell navigation still span the whole table.",
+                    "Frozen Columns", "PoraUI extension, not a PoraUI example: the Name column and the selection column stay visible while the other columns scroll horizontally. Use a horizontal wheel or trackpad gesture over either part; row selection and keyboard cell navigation still span the whole table.",
                     specimen_body("tbl-frozen-columns", stretch_col(vec![
                         gpui::div()
                             .w(px(520.))
@@ -1556,7 +1556,7 @@ mod team_table_tests {
     #[gpui::test]
     fn team_table_requests_are_serial_and_stop_at_the_last_page(cx: &mut gpui::TestAppContext) {
         use std::time::Duration;
-        cx.update(herogpui_theme::ThemeProvider::init);
+        cx.update(poraui_gpui_theme::ThemeProvider::init);
         let gallery = cx.new(Gallery::new);
         for batches in 1..=3 {
             gallery.update(cx, TeamTable::request_batch);

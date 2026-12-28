@@ -23,7 +23,7 @@ use std::rc::Rc;
 
 use gpui::{point, prelude::*, px, Modifiers, MouseButton, TestAppContext};
 use harness::{click, events, open_host, press};
-use herogpui_components::{
+use poraui_gpui_components::{
     calendar::{Date, CALENDAR_WIDTH},
     Button, Calendar, CalendarState, DateConstraints, DateRangeState, RangeCalendar,
     VisibleDuration, Weekday,
@@ -77,7 +77,7 @@ fn calendar_unavailable_cells_use_status_disabled_visuals_without_losing_keyboar
     });
     let scene = harness::painted(vcx);
     let dim = vcx.update(|_, cx| {
-        use herogpui_theme::ActiveTheme;
+        use poraui_gpui_theme::ActiveTheme;
         cx.layout().disabled_opacity
     });
     let (unavailable, available) = alphas(&scene);
@@ -191,7 +191,7 @@ fn calendar_picking_keeps_the_selection_aligned_view(cx: &mut TestAppContext) {
         let cx = open_host(cx, move || {
             Calendar::new(view_state.clone())
                 .visible_duration(VisibleDuration::Months(2))
-                .selection_alignment(herogpui_components::SelectionAlignment::End)
+                .selection_alignment(poraui_gpui_components::SelectionAlignment::End)
                 .first_day_of_week(Weekday::Mon)
                 .into_any_element()
         });
@@ -219,7 +219,7 @@ fn calendar_picking_keeps_the_selection_aligned_view(cx: &mut TestAppContext) {
 
 #[gpui::test]
 fn range_picking_keeps_the_selection_aligned_view(cx: &mut TestAppContext) {
-    use herogpui_components::SelectionAlignment;
+    use poraui_gpui_components::SelectionAlignment;
     for (duration, alignment, expected_anchor) in [
         (
             VisibleDuration::Months(1),
@@ -341,14 +341,14 @@ fn calendar_spacing_matches_the_pinned_rendered_grids(cx: &mut TestAppContext) {
                 let content = if range {
                     RangeCalendar::new(range_state.clone())
                         .default_value((Date::new(2026, 8, 3), Date::new(2026, 8, 4)))
-                        .selection_alignment(herogpui_components::SelectionAlignment::Start)
+                        .selection_alignment(poraui_gpui_components::SelectionAlignment::Start)
                         .visible_duration(duration)
                         .first_day_of_week(Weekday::Mon)
                         .into_any_element()
                 } else {
                     Calendar::new(state.clone())
                         .default_value(Date::new(2026, 8, 3))
-                        .selection_alignment(herogpui_components::SelectionAlignment::Start)
+                        .selection_alignment(poraui_gpui_components::SelectionAlignment::Start)
                         .visible_duration(duration)
                         .first_day_of_week(Weekday::Mon)
                         .into_any_element()
@@ -550,7 +550,7 @@ fn multi_month_cells_fill_the_documented_panel_width(cx: &mut TestAppContext) {
             if range {
                 RangeCalendar::new(range_state.clone())
                     .default_value((Date::new(2026, 8, 3), Date::new(2026, 8, 4)))
-                    .selection_alignment(herogpui_components::SelectionAlignment::Start)
+                    .selection_alignment(poraui_gpui_components::SelectionAlignment::Start)
                     .visible_duration(VisibleDuration::Months(2))
                     .first_day_of_week(Weekday::Mon)
                     .into_any_element()
@@ -602,7 +602,7 @@ fn multi_month_view_scrolls_to_the_second_month_in_a_narrow_host(cx: &mut TestAp
             let content = if range {
                 RangeCalendar::new(range_state.clone())
                     .default_value((Date::new(2026, 8, 3), Date::new(2026, 8, 4)))
-                    .selection_alignment(herogpui_components::SelectionAlignment::Start)
+                    .selection_alignment(poraui_gpui_components::SelectionAlignment::Start)
                     .visible_duration(VisibleDuration::Months(2))
                     .first_day_of_week(Weekday::Mon)
                     .into_any_element()
@@ -779,7 +779,7 @@ fn short_day_views_start_in_the_first_column_and_leave_trailing_slots_blank(
             if range {
                 RangeCalendar::new(range_calendar.clone())
                     .default_value((Date::new(2026, 9, 2), Date::new(2026, 9, 4)))
-                    .selection_alignment(herogpui_components::SelectionAlignment::Start)
+                    .selection_alignment(poraui_gpui_components::SelectionAlignment::Start)
                     .visible_duration(VisibleDuration::Days(3))
                     .first_day_of_week(Weekday::Mon)
                     .cell(move |cell| {
@@ -801,7 +801,7 @@ fn short_day_views_start_in_the_first_column_and_leave_trailing_slots_blank(
             } else {
                 Calendar::new(calendar.clone())
                     .default_value(Date::new(2026, 9, 2))
-                    .selection_alignment(herogpui_components::SelectionAlignment::Start)
+                    .selection_alignment(poraui_gpui_components::SelectionAlignment::Start)
                     .visible_duration(VisibleDuration::Days(3))
                     .first_day_of_week(Weekday::Mon)
                     .cell(move |cell| {
@@ -938,7 +938,7 @@ fn range_calendar_nav_buttons_stop_at_min_and_max(cx: &mut TestAppContext) {
     assert_eq!(next, (2026, 8), "next must stop at maxValue");
 }
 
-/// HeroUI's Calendar wrapper always supplies Gregorian 1900-01-01 and
+/// PoraUI's Calendar wrapper always supplies Gregorian 1900-01-01 and
 /// 2099-12-31 when callers omit minValue/maxValue.
 #[gpui::test]
 fn calendar_implicit_bounds_stop_navigation(cx: &mut TestAppContext) {
@@ -1781,7 +1781,7 @@ fn range_calendar_long_range_auto_aligns_start_without_overriding_center(cx: &mu
                 RangeCalendar::new(centered_state.clone())
                     .default_value((Date::new(2026, 8, 10), Date::new(2026, 10, 15)))
                     .visible_duration(VisibleDuration::Months(3))
-                    .selection_alignment(herogpui_components::SelectionAlignment::Center)
+                    .selection_alignment(poraui_gpui_components::SelectionAlignment::Center)
                     .cell(move |cell| {
                         if !cell.is_outside_month {
                             let month = (cell.date.year, cell.date.month);
@@ -2897,7 +2897,7 @@ fn calendar_multiple_selection_reports_the_full_date_set(cx: &mut TestAppContext
         let single = changes.clone();
         let all = changes.clone();
         Calendar::new(state_for_view.clone())
-            .selection_mode(herogpui_components::SelectionMode::Multiple)
+            .selection_mode(poraui_gpui_components::SelectionMode::Multiple)
             .default_values([Date::new(2026, 8, 3), Date::new(2026, 8, 5)])
             .on_change(move |date, _, _| {
                 single.borrow_mut().push(format!(
@@ -3510,7 +3510,7 @@ fn range_calendar_invalid_press_scales_the_inner_button_and_keeps_the_track(
     });
 
     let (accent, danger) = cx.update(|_, cx| {
-        use herogpui_theme::ActiveTheme;
+        use poraui_gpui_theme::ActiveTheme;
         (cx.colors().accent.color, cx.colors().danger.color)
     });
     let paints = harness::painted(cx).solids();

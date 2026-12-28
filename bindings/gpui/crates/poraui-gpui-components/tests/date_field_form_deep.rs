@@ -9,10 +9,10 @@ use crate::harness;
 use std::{cell::Cell, rc::Rc};
 
 use gpui::{prelude::*, AppContext, Context, Entity, TestAppContext};
-use herogpui_components::{
+use poraui_gpui_components::{
     Date, DateField, Form, InputState, Time, TimeField, TimeGranularity, TimeState,
 };
-use herogpui_theme::ThemeProvider;
+use poraui_gpui_theme::ThemeProvider;
 
 use harness::{events, open_host};
 

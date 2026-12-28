@@ -1,4 +1,4 @@
-//! Link — port of `@heroui/link` (v3).
+//! Link — port of `@poraui/link` (v3).
 //!
 //! Mirrors the React API: `href`, `isDisabled`, `autoFocus`, `onPress`, and
 //! the documented `render` function. Links draw with the `--link` token
@@ -14,8 +14,8 @@ use gpui::{
     div, prelude::*, px, App, ClickEvent, ElementId, Hsla, InteractiveElement, IntoElement, Pixels,
     RenderOnce, SharedString, StyleRefinement, Styled, UnderlineStyle, Window,
 };
-use herogpui_core::element_id;
-use herogpui_theme::ActiveTheme;
+use poraui_gpui_core::element_id;
+use poraui_gpui_theme::ActiveTheme;
 
 use crate::a11y::{self, A11y as _};
 
@@ -59,7 +59,7 @@ fn icon_slot(
         .into_any_element()
 }
 
-/// HeroUI Link.
+/// PoraUI Link.
 #[must_use = "a component does nothing until it is rendered: add it as a child or return it from `render`"]
 #[derive(IntoElement)]
 pub struct Link {

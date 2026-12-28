@@ -2515,119 +2515,6 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "e17592d60ebacc7d5e169f4663c5f84f9161cc90328abcfe8456f41e4dfcb284"
 
 [[package]]
-name = "herogpui"
-version = "0.17.1"
-dependencies = [
- "gpui",
- "gpui_platform",
- "herogpui",
- "herogpui-components",
- "herogpui-core",
- "herogpui-theme",
-]
-
-[[package]]
-name = "herogpui-components"
-version = "0.17.1"
-dependencies = [
- "gpui",
- "herogpui-core",
- "herogpui-theme",
- "icu_calendar",
- "icu_datetime",
- "icu_locale",
- "icu_locale_core",
- "image",
- "jiff",
- "objc2-foundation 0.3.2",
- "proptest",
- "serde_json",
- "sys-locale",
- "unicode-segmentation",
- "web-time",
- "windows-registry",
-]
-
-[[package]]
-name = "herogpui-core"
-version = "0.17.1"
-dependencies = [
- "gpui",
-]
-
-[[package]]
-name = "herogpui-example-desktop-workbench"
-version = "0.17.1"
-dependencies = [
- "gpui",
- "herogpui",
-]
-
-[[package]]
-name = "herogpui-example-form"
-version = "0.17.1"
-dependencies = [
- "herogpui",
-]
-
-[[package]]
-name = "herogpui-example-hello-button"
-version = "0.17.1"
-dependencies = [
- "gpui",
- "herogpui",
-]
-
-[[package]]
-name = "herogpui-example-theme-switch"
-version = "0.17.1"
-dependencies = [
- "herogpui",
-]
-
-[[package]]
-name = "herogpui-gallery"
-version = "0.17.1"
-dependencies = [
- "gpui",
- "gpui_platform",
- "herogpui",
- "herogpui-components",
- "herogpui-core",
- "herogpui-theme",
- "icu_locale",
- "image",
- "jiff",
- "prettyplease",
- "serde_json",
- "syn 3.0.9",
-]
-
-[[package]]
-name = "herogpui-theme"
-version = "0.17.1"
-dependencies = [
- "gpui",
- "herogpui-core",
- "serde",
- "serde_json",
-]
-
-[[package]]
-name = "herogpui-web"
-version = "0.17.1"
-dependencies = [
- "gpui",
- "gpui_platform",
- "herogpui-gallery",
- "herogpui-theme",
- "js-sys",
- "serde_json",
- "wasm-bindgen",
- "web-sys",
-]
-
-[[package]]
 name = "hex"
 version = "0.4.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -4377,6 +4264,119 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "50596ddc09eb5ad5f75cacd40209568e66df71baf86e1499a0e99c4cff12a5a6"
 dependencies = [
  "arrayvec",
+]
+
+[[package]]
+name = "poraui-gpui"
+version = "0.17.1"
+dependencies = [
+ "gpui",
+ "gpui_platform",
+ "poraui-gpui",
+ "poraui-gpui-components",
+ "poraui-gpui-core",
+ "poraui-gpui-theme",
+]
+
+[[package]]
+name = "poraui-gpui-components"
+version = "0.17.1"
+dependencies = [
+ "gpui",
+ "icu_calendar",
+ "icu_datetime",
+ "icu_locale",
+ "icu_locale_core",
+ "image",
+ "jiff",
+ "objc2-foundation 0.3.2",
+ "poraui-gpui-core",
+ "poraui-gpui-theme",
+ "proptest",
+ "serde_json",
+ "sys-locale",
+ "unicode-segmentation",
+ "web-time",
+ "windows-registry",
+]
+
+[[package]]
+name = "poraui-gpui-core"
+version = "0.17.1"
+dependencies = [
+ "gpui",
+]
+
+[[package]]
+name = "poraui-gpui-example-desktop-workbench"
+version = "0.17.1"
+dependencies = [
+ "gpui",
+ "poraui-gpui",
+]
+
+[[package]]
+name = "poraui-gpui-example-form"
+version = "0.17.1"
+dependencies = [
+ "poraui-gpui",
+]
+
+[[package]]
+name = "poraui-gpui-example-hello-button"
+version = "0.17.1"
+dependencies = [
+ "gpui",
+ "poraui-gpui",
+]
+
+[[package]]
+name = "poraui-gpui-example-theme-switch"
+version = "0.17.1"
+dependencies = [
+ "poraui-gpui",
+]
+
+[[package]]
+name = "poraui-gpui-gallery"
+version = "0.17.1"
+dependencies = [
+ "gpui",
+ "gpui_platform",
+ "icu_locale",
+ "image",
+ "jiff",
+ "poraui-gpui",
+ "poraui-gpui-components",
+ "poraui-gpui-core",
+ "poraui-gpui-theme",
+ "prettyplease",
+ "serde_json",
+ "syn 3.0.9",
+]
+
+[[package]]
+name = "poraui-gpui-theme"
+version = "0.17.1"
+dependencies = [
+ "gpui",
+ "poraui-gpui-core",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
+name = "poraui-gpui-web"
+version = "0.17.1"
+dependencies = [
+ "gpui",
+ "gpui_platform",
+ "js-sys",
+ "poraui-gpui-gallery",
+ "poraui-gpui-theme",
+ "serde_json",
+ "wasm-bindgen",
+ "web-sys",
 ]
 
 [[package]]

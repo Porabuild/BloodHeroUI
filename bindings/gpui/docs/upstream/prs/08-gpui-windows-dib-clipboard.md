@@ -8,7 +8,7 @@ Cross-compile `cargo check -p gpui_platform_windows --tests --target x86_64-pc-w
 
 > **Verification scope:** Native clipboard-format availability and PNG/`CF_DIB` round-trips are the coverage intended by the `#[ignore]`d Windows test included in the patch; live Windows execution of this re-based patch and pasting into third-party Windows apps (Paint, Word, Slack, browsers) remain unverified locally.
 
-Still needed at HeroGPUI's pinned `gpui_platform = "=0.3.0"` (`zed@d68056d`): yes. `write_image` (`gpui_platform_windows-0.3.0/src/clipboard.rs:201-221`) writes the native image format plus PNG, but does not write `CF_DIB`, and `convert_dib_to_bmp` (`:280-310`) has unchecked `u32` arithmetic and treats `compression == 3` (`BI_BITFIELDS`) identically across extended v4/v5 headers that already include color masks inside `header_size`.
+Still needed at PoraUI's pinned `gpui_platform = "=0.3.0"` (`zed@d68056d`): yes. `write_image` (`gpui_platform_windows-0.3.0/src/clipboard.rs:201-221`) writes the native image format plus PNG, but does not write `CF_DIB`, and `convert_dib_to_bmp` (`:280-310`) has unchecked `u32` arithmetic and treats `compression == 3` (`BI_BITFIELDS`) identically across extended v4/v5 headers that already include color masks inside `header_size`.
 
 ---
 
@@ -28,7 +28,7 @@ This patch:
 - uses checked arithmetic (`checked_mul`, `checked_add`, `u32::try_from`) in `convert_dib_to_bmp` and returns `None` if `pixel_offset > file_size`;
 - adds unit tests covering embedded-mask v4/v5 DIBs, appended-mask v3 `BITMAPINFOHEADER` DIBs, bottom-up and top-down v4 32-bit DIBs with explicit palette entries (`biClrUsed > 0`), PNG-to-DIB pixel fidelity (8-bit and 16-bit PNGs), overflowing headers, and an `#[ignore]`d native clipboard round-trip test gated on `GPUI_ISOLATED_CLIPBOARD_TEST=1`.
 
-Motivation: HeroGPUI and downstream Windows apps (including Poratake) copying images to the Windows clipboard for interoperability with native Windows consumers.
+Motivation: PoraUI and downstream Windows apps (including Poratake) copying images to the Windows clipboard for interoperability with native Windows consumers.
 
 Testing:
 - `cargo test -p gpui_platform_windows` (5 pure-Rust `convert_to_dib` / `convert_dib_to_bmp` unit tests run unconditionally);
@@ -40,4 +40,4 @@ Release Notes:
 
 ---
 
-HeroGPUI follow-up once released: remove the corresponding local `clipboard.rs` workaround in any downstream Windows fork once adopted in published `gpui_platform_windows`.
+PoraUI follow-up once released: remove the corresponding local `clipboard.rs` workaround in any downstream Windows fork once adopted in published `gpui_platform_windows`.

@@ -13,7 +13,7 @@ use gpui::{
     App, ElementId, Entity, InteractiveElement, Pixels, ScrollHandle, SharedString,
     UniformListScrollHandle, Window,
 };
-use herogpui_core::element_id;
+use poraui_gpui_core::element_id;
 
 use crate::{list_nav, util, VirtualListHandle, VirtualListScroll};
 

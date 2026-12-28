@@ -13,8 +13,8 @@ Every field is derived from a source of truth; nothing is listed by hand:
   reference.json                     the reference-metadata `page:` key
   gallery/src/pages/components/*.rs  the `component_doc_page!` registration
   gallery/src/pages/reference_metadata/*.rs
-  crates/herogpui-components/src     component source
-  crates/herogpui-components/tests/suite_*.rs   module lists -> suite binary
+  crates/poraui-gpui-components/src     component source
+  crates/poraui-gpui-components/tests/suite_*.rs   module lists -> suite binary
   .shots/*audit*.py                  audits naming the module or type
 
 Unreadable or inconsistent input is an error, never an empty result.
@@ -39,8 +39,8 @@ SECTIONS = os.path.join('web', 'src', 'data', 'wasm-sections.json')
 REFERENCE = os.path.join('web', 'src', 'data', 'reference.json')
 GALLERY_PAGES = os.path.join('gallery', 'src', 'pages', 'components')
 REFERENCE_META = os.path.join('gallery', 'src', 'pages', 'reference_metadata')
-COMPONENT_SRC = os.path.join('crates', 'herogpui-components', 'src')
-TESTS = os.path.join('crates', 'herogpui-components', 'tests')
+COMPONENT_SRC = os.path.join('crates', 'poraui-gpui-components', 'src')
+TESTS = os.path.join('crates', 'poraui-gpui-components', 'tests')
 SHOTS = '.shots'
 # Audits and gates that name components; the generator itself and its tests
 # are excluded so the map does not cite itself.
@@ -237,7 +237,7 @@ def build(root):
         'note': ('Generated; do not edit. Test matches are `name` (module '
                  'named for the component) or `mentions-type` (module '
                  'references the type). Run a module with '
-                 '`cargo test -p herogpui-components --test <suite> <module>`.'),
+                 '`cargo test -p poraui-gpui-components --test <suite> <module>`.'),
         'suites': suite_modules,
         'components': mapped,
     }
@@ -275,7 +275,7 @@ def self_test():
 
         put(CATALOG, json.dumps({'components': {'combo-box': {
             'title': 'Combo Box', 'category': 'Pickers',
-            'importLine': 'use herogpui::components::combo_box::ComboBox;'}}}))
+            'importLine': 'use poraui-gpui::components::combo_box::ComboBox;'}}}))
         put(SECTIONS, json.dumps({'combo-box': ['Usage', 'Placement']}))
         put(REFERENCE, json.dumps({'combo-box': {'page': 'ComboBox'}}))
         put(posix(*GALLERY_PAGES.split(os.sep), 'pickers.rs'),

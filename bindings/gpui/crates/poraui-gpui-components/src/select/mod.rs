@@ -1,4 +1,4 @@
-//! Select — port of `@heroui/select` with single and multiple selection.
+//! Select — port of `@poraui/select` with single and multiple selection.
 //!
 //! Pinned v3.2.4 / React Aria Components 1.20.0 keep a stable `Key` separate
 //! from each item's `textValue`: `value` / `defaultValue` / `selectedKeys` /
@@ -25,8 +25,8 @@ use gpui::{
     prelude::*, px, AnimationExt, App, IntoElement, ParentElement, Pixels, RenderOnce,
     SharedString, StatefulInteractiveElement, Styled, Window,
 };
-use herogpui_core::{element_id, Color, FieldVariant, Placement, SelectionMode};
-use herogpui_theme::ActiveTheme;
+use poraui_gpui_core::{element_id, Color, FieldVariant, Placement, SelectionMode};
+use poraui_gpui_theme::ActiveTheme;
 
 use crate::{
     a11y::{self, A11y as _},
@@ -198,7 +198,7 @@ impl SelectClearButton {
     }
 }
 
-/// HeroUI Select (controlled).
+/// PoraUI Select (controlled).
 #[must_use = "a component does nothing until it is rendered: add it as a child or return it from `render`"]
 #[derive(IntoElement)]
 pub struct Select {
@@ -570,7 +570,7 @@ impl Select {
 
     fn resolved_panel_metrics(
         &self,
-        select_theme: &herogpui_theme::SelectStyle,
+        select_theme: &poraui_gpui_theme::SelectStyle,
         cx: &App,
     ) -> SelectPanelMetrics {
         let layout = cx.layout();
@@ -671,7 +671,7 @@ impl Select {
 
     fn intrinsic_panel_width_with_selection(
         &self,
-        select_theme: &herogpui_theme::SelectStyle,
+        select_theme: &poraui_gpui_theme::SelectStyle,
         selected: &Option<SharedString>,
         selected_keys: &[SharedString],
         window: &mut Window,
@@ -935,7 +935,7 @@ impl Select {
     ///
     /// ```
     /// # use gpui::{prelude::*, Window};
-    /// # use herogpui_components::{Form, PickerItem, Select};
+    /// # use poraui_gpui_components::{Form, PickerItem, Select};
     /// # struct Demo;
     /// # impl Render for Demo {
     /// #     fn render(&mut self, _window: &mut Window, _cx: &mut Context<Self>) -> impl IntoElement {
@@ -947,7 +947,7 @@ impl Select {
     /// #     }
     /// # }
     /// # let mut tcx = gpui::TestAppContext::single();
-    /// # tcx.update(herogpui_theme::ThemeProvider::init);
+    /// # tcx.update(poraui_gpui_theme::ThemeProvider::init);
     /// # let _ = tcx.add_window_view(|_, _| Demo);
     /// ```
     pub fn form_field(&self) -> Option<crate::form::FormField> {
@@ -1074,7 +1074,7 @@ impl Select {
         self
     }
 
-    /// Named theme overlay from [`herogpui_theme::ComponentThemes::select`].
+    /// Named theme overlay from [`poraui_gpui_theme::ComponentThemes::select`].
     /// Stackable; a missing name adds no override.
     pub fn recipe(mut self, name: impl Into<SharedString>) -> Self {
         self.recipes.push(name.into());
@@ -1139,7 +1139,7 @@ fn live_form_state() -> Rc<RefCell<crate::form::LiveFormFieldState>> {
 }
 
 /// The form value both modes submit: the selection's keys, each resolved to a
-/// collection item, in row order — the channel `@heroui/autocomplete` submits
+/// collection item, in row order — the channel `@poraui/autocomplete` submits
 /// the same way, and what a keyed collection's hidden input carries upstream.
 fn select_form_value(
     items: &[PickerItem],

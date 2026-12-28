@@ -166,12 +166,12 @@ const SCROLL_SHADOW_STYLING: &[StyleDoc] = &[
 
 pub(super) const SCROLL_SHADOW: ReferenceMetadata = ReferenceMetadata {
     page: "ScrollShadow",
-    import_line: "use herogpui::components::scroll_shadow::ScrollShadow;",
+    import_line: "use poraui_gpui::components::scroll_shadow::ScrollShadow;",
     source_module: "scroll_shadow",
     version: "3.2.7",
-    docs_source: "https://github.com/heroui-inc/heroui/blob/v3.2.7/apps/docs/content/docs/en/react/components/(utilities)/scroll-shadow.mdx",
-    api_source: "https://github.com/heroui-inc/heroui/blob/v3.2.7/packages/react/src/components/scroll-shadow/scroll-shadow.tsx + https://github.com/heroui-inc/heroui/blob/v3.2.7/packages/react/src/components/scroll-shadow/use-scroll-shadow.ts",
-    style_source: "https://github.com/heroui-inc/heroui/blob/v3.2.7/packages/styles/components/scroll-shadow.css",
+    docs_source: "https://github.com/poraui-inc/poraui/blob/v3.2.7/apps/docs/content/docs/en/react/components/(utilities)/scroll-shadow.mdx",
+    api_source: "https://github.com/poraui-inc/poraui/blob/v3.2.7/packages/react/src/components/scroll-shadow/scroll-shadow.tsx + https://github.com/poraui-inc/poraui/blob/v3.2.7/packages/react/src/components/scroll-shadow/use-scroll-shadow.ts",
+    style_source: "https://github.com/poraui-inc/poraui/blob/v3.2.7/packages/styles/components/scroll-shadow.css",
     required_parts: SCROLL_SHADOW_REQUIRED_PARTS,
     api: SCROLL_SHADOW_API,
     parts: SCROLL_SHADOW_PARTS,

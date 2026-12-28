@@ -13,7 +13,7 @@
 //! callbacks, or a probe click that must record nothing), never appearance.
 //!
 //! ---------------------------------------------------------------------------
-//! The v3 contract, quoted from https://heroui.com/react/llms-full.txt
+//! The v3 contract, quoted from https://porabuild.com/poraui/react/llms-full.txt
 //! (the Pagination page's `## API Reference`, September 2026 snapshot):
 //!
 //! ### Pagination.Link
@@ -66,7 +66,7 @@ use std::collections::{HashMap, HashSet};
 use std::rc::Rc;
 
 use gpui::{prelude::*, TestAppContext};
-use herogpui_components::Pagination;
+use poraui_gpui_components::Pagination;
 
 use harness::{click, events, open_host, press};
 
@@ -74,7 +74,7 @@ use harness::{click, events, open_host, press};
 #[gpui::test]
 fn active_page_publishes_accesskit_current_page_state(cx: &mut TestAppContext) {
     use gpui::accesskit::AriaCurrent;
-    use herogpui_components::a11y::{observer, Role};
+    use poraui_gpui_components::a11y::{observer, Role};
 
     let vcx = open_host(cx, || {
         Pagination::new("a11y-pg-current", 2, 4)

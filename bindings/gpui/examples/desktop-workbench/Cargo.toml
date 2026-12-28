@@ -1,6 +1,6 @@
 [package]
-name = "herogpui-example-desktop-workbench"
-description = "HeroGPUI example: desktop-workbench"
+name = "poraui-gpui-example-desktop-workbench"
+description = "PoraUI example: desktop-workbench"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
@@ -9,11 +9,11 @@ repository.workspace = true
 publish = false
 
 [dependencies]
-herogpui = { workspace = true, features = ["serde"] }
+poraui-gpui = { workspace = true, features = ["serde"] }
 
 [dev-dependencies]
 gpui.workspace = true
-herogpui = { workspace = true, features = ["serde", "test-support"] }
+poraui-gpui = { workspace = true, features = ["serde", "test-support"] }
 
 [lints]
 workspace = true

@@ -1,16 +1,16 @@
-//! Chip — port of `@heroui/chip`.
+//! Chip — port of `@poraui/chip`.
 
 use gpui::prelude::FluentBuilder as _;
 use gpui::{
     px, AnyElement, App, Hsla, InteractiveElement, IntoElement, ParentElement, Pixels, RenderOnce,
     Styled, Window,
 };
-use herogpui_core::{Color, Size};
-use herogpui_theme::{ActiveTheme, ThemeColors};
+use poraui_gpui_core::{Color, Size};
+use poraui_gpui_theme::{ActiveTheme, ThemeColors};
 
-pub use herogpui_core::ChipVariant;
+pub use poraui_gpui_core::ChipVariant;
 
-/// HeroUI Chip root (`Chip`, upstream `.chip`).
+/// PoraUI Chip root (`Chip`, upstream `.chip`).
 ///
 /// v3's `ChipRoot` renders its children verbatim — an icon, a dot, a
 /// [`ChipLabel`], a trailing element — in the order they are composed, and
@@ -72,7 +72,7 @@ impl Chip {
         self
     }
 
-    /// Named theme overlay from [`herogpui_theme::ComponentThemes::chip`].
+    /// Named theme overlay from [`poraui_gpui_theme::ComponentThemes::chip`].
     /// Stackable; a missing name adds no override.
     pub fn recipe(mut self, name: impl Into<gpui::SharedString>) -> Self {
         self.recipes.push(name.into());

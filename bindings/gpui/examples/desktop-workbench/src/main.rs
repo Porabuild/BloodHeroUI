@@ -1,11 +1,11 @@
 //! Runnable entry point for the desktop workbench example.
 //!
 //! ```sh
-//! cargo run -p herogpui-example-desktop-workbench
+//! cargo run -p poraui-gpui-example-desktop-workbench
 //! ```
 
-use herogpui::*;
-use herogpui_example_desktop_workbench::{install_workbench_theme, Workbench};
+use poraui_gpui::*;
+use poraui_gpui_example_desktop_workbench::{install_workbench_theme, Workbench};
 
 fn main() {
     application()

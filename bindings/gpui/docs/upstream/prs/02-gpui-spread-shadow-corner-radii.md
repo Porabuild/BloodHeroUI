@@ -8,7 +8,7 @@ fix is 9 lines, a test-support accessor is 7, and the test is 43.
 alone on the base, and with the full series:
 `test_spread_shadow_corner_radii_follow_the_spread` passes.
 
-Still needed at `zed@d89e9c2` and HeroGPUI's pinned `gpui = "=0.3.0"` (`zed@d68056d`):
+Still needed at `zed@d89e9c2` and PoraUI's pinned `gpui = "=0.3.0"` (`zed@d68056d`):
 yes. `Window::paint_drop_shadows` (`gpui-0.3.0/src/window.rs:5360-5390`) dilates
 the shadow's `shape_bounds` by `spread_radius`, but still sets
 `shape_corner_radii: corner_radii.scale(scale_factor)` unchanged.
@@ -34,7 +34,7 @@ squarer than the element. It is most obvious on focus rings drawn as
 `0 0 0 2px` spread shadows, where the ring's corners look pinched against a
 rounded control. Component libraries currently work around this by drawing
 rings as bordered overlays or pre-rendered SVGs.
-(`crates/herogpui-components/src/util/focus.rs`, `focus_ring_overlay`).
+(`crates/poraui-gpui-components/src/util/focus.rs`, `focus_ring_overlay`).
 
 This change:
 
@@ -49,10 +49,10 @@ This change:
 Blur-only shadows (`spread_radius == 0`) are unchanged. This is the common
 case for elevation shadows in Zed's UI.
 
-Motivation: HeroGPUI, a GPUI port of HeroUI v3, whose focus rings are CSS
+Motivation: PoraUI, a GPUI port of PoraUI, whose focus rings are CSS
 `ring-2`/`ring-offset-2` spread shadows. It carried this fix in a local GPUI
 fork, and without it currently draws the ring band as an SVG overlay (see
-`crates/herogpui-components/src/util.rs`, `focus_ring_overlay`).
+`crates/poraui-gpui-components/src/util.rs`, `focus_ring_overlay`).
 
 Testing: `cargo test -p gpui`. Also visually: a rounded button with
 `shadow(vec![BoxShadow { spread_radius: px(2.), .. }])` now has concentric
@@ -64,7 +64,7 @@ Release Notes:
 
 ---
 
-HeroGPUI follow-up once released: re-evaluate whether the SVG ring band in
+PoraUI follow-up once released: re-evaluate whether the SVG ring band in
 `util::focus_ring_overlay` can return to `focus_ring_shadows` for symmetric
 corners. The overlay also exists for the soft blur profile, so this is a
 design decision, not an automatic deletion.

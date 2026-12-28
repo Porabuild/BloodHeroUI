@@ -1,7 +1,7 @@
 Inter Variable: https://github.com/rsms/inter/blob/353b61b9f4430d5f420d56605a6e7993e0941470/docs/font-files/InterVariable.woff2
 Decoded to TTF with fontTools 4.64.0; variable axes and all glyphs retained.
 Inter-Medium.source.ttf, Inter-Semibold.source.ttf and Inter-Bold.source.ttf are static instances of the bundled Inter-Regular.source.ttf, preserving every glyph.
-Reproduce with fontTools 4.64.0 from crates/herogpui-web/fonts (WEIGHT/NAME: 500/Medium, 600/Semibold, 700/Bold):
+Reproduce with fontTools 4.64.0 from crates/poraui-gpui-web/fonts (WEIGHT/NAME: 500/Medium, 600/Semibold, 700/Bold):
 python -m fontTools.varLib.instancer Inter-Regular.source.ttf wght=WEIGHT opsz=14 --update-name-table --no-recalc-timestamp -o Inter-NAME.source.ttf
 Copy each static face's Windows PostScript name to its Macintosh record. CoreText otherwise reports InterVariable for all four weights and GPUI drops the duplicates.
 python -c "from fontTools.ttLib import TTFont; p='Inter-NAME.source.ttf'; f=TTFont(p,recalcTimestamp=False); n=f['name']; n.setName(n.getName(6,3,1,1033).toUnicode(),6,1,0,0); f.save(p)"

@@ -194,7 +194,7 @@ impl DateConstraints {
         Self::default()
     }
 
-    /// Fill the bounds HeroUI's Calendar and RangeCalendar roots provide when
+    /// Fill the bounds PoraUI's Calendar and RangeCalendar roots provide when
     /// callers omit them. Explicit sides remain authoritative.
     pub(crate) fn with_hero_calendar_bounds(mut self) -> Self {
         self.min_value.get_or_insert(Date::new(1900, 1, 1));

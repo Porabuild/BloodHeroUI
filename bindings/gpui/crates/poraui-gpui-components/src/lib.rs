@@ -1,12 +1,12 @@
-//! HeroGPUI components — a faithful Rust/GPUI port of the HeroUI v3 component
-//! library. One module per `@heroui/*` package.
+//! PoraUI components — a faithful Rust/GPUI port of the PoraUI component
+//! library. One module per `@poraui/*` package.
 //!
 //! Every component and builder type is `#[must_use]`: a builder that is built
 //! and then dropped renders nothing, so the compiler says so.
 //!
 //! ```compile_fail
 //! #![deny(unused_must_use)]
-//! # use herogpui_components::Button;
+//! # use poraui_gpui_components::Button;
 //! # fn render() {
 //! Button::new("save").label("Save"); // dropped: `unused_must_use` fires
 //! # }
@@ -16,7 +16,7 @@
 //!
 //! ```
 //! #![deny(unused_must_use)]
-//! # use herogpui_components::Button;
+//! # use poraui_gpui_components::Button;
 //! # fn render() -> Button {
 //! Button::new("save").label("Save")
 //! # }
@@ -32,7 +32,7 @@ pub mod a11y;
 pub mod accordion;
 pub mod alert;
 pub mod alert_dialog;
-// Reached by path (`herogpui::anim::…`); not re-exported at the root.
+// Reached by path (`poraui_gpui::anim::…`); not re-exported at the root.
 pub mod anim;
 pub mod assets;
 pub mod autocomplete;
@@ -120,9 +120,9 @@ pub(crate) mod util;
 pub mod validation;
 pub mod virtual_list;
 
-// The shared v3 prop vocabularies, re-exported so `herogpui::components::*`
+// The shared v3 prop vocabularies, re-exported so `poraui_gpui::components::*`
 // is enough to build a UI.
-pub use herogpui_core::{
+pub use poraui_gpui_core::{
     Backdrop, Color, DialogRole, FieldVariant, InputGroupRole, Orientation, Placement,
     PlacementAlign, Prominence, SelectionBehavior, SelectionMode, Size, SizeXl, Variant,
 };
@@ -159,12 +159,6 @@ pub use form::*;
 pub use hover_card::*;
 pub use sheet::*;
 
-/// `formatOptions` for numeric and calendar components, re-exported beside
-/// the components that configure them.
-pub use herogpui_core::{
-    CurrencySign, DateEraStyle, DateFormatOptions, DateMonthStyle, DateYearStyle, NumberFormat,
-    NumberStyle, UnitDisplay,
-};
 pub use icon::*;
 pub use icons::*;
 pub use input::*;
@@ -180,6 +174,12 @@ pub use number_field::*;
 pub use pagination::*;
 pub use picker_item::*;
 pub use popover::*;
+/// `formatOptions` for numeric and calendar components, re-exported beside
+/// the components that configure them.
+pub use poraui_gpui_core::{
+    CurrencySign, DateEraStyle, DateFormatOptions, DateMonthStyle, DateYearStyle, NumberFormat,
+    NumberStyle, UnitDisplay,
+};
 pub use progress::*;
 pub use radio_group::*;
 pub use range_calendar::*;
@@ -212,7 +212,7 @@ pub use util::{app_focus_root, FieldFocus, InteractiveState, SelectionValue};
 pub use validation::*;
 pub use virtual_list::*;
 
-/// The helpers HeroGPUI supports for building custom widgets that match the
+/// The helpers PoraUI supports for building custom widgets that match the
 /// components: v3's radius scale read from the active theme, the field
 /// metrics, the interactive cursor, the focus-visible modality, and the
 /// vanilla-GPUI workarounds the components themselves use.

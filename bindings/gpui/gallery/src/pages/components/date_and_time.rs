@@ -1305,7 +1305,7 @@ impl Gallery {
                     specimen_body("dp-indicator", fixed_demo(288., gpui::div().flex().flex_col().gap(px(4.))
                         .child(h::DatePicker::new(self.demo_calendar("dp-indicator", cx))
                             .name("date").label("Date")
-                            .trigger_indicator(gpui::svg().path("herogpui/icons/accordion-chevron-down.svg")
+                            .trigger_indicator(gpui::svg().path("poraui/icons/accordion-chevron-down.svg")
                                 .size(px(16.)).text_color(cx.colors().field.placeholder)))
                         .child(h::Description::new("Replace the default calendar icon by passing custom children."))), cx),
                 ),
@@ -1335,7 +1335,7 @@ impl Gallery {
                 ),
                 (
                     "Placement",
-                    "The calendar popover accepts the shared 22-value placement vocabulary. HeroUI defaults to a centered bottom popover; this specimen opts into top placement.",
+                    "The calendar popover accepts the shared 22-value placement vocabulary. PoraUI defaults to a centered bottom popover; this specimen opts into top placement.",
                     specimen_body("dp-placement", field_col(vec![
                         h::DatePicker::new(self.demo_calendar("dp-placement", cx))
                             .label("Top placement")
@@ -1490,7 +1490,7 @@ impl Gallery {
                     specimen_body("drp-indicator", fixed_demo(320., gpui::div().flex().flex_col().gap(px(4.))
                         .child(h::DateRangePicker::new(self.demo_range("drp-indicator", cx))
                             .label("Trip dates").start_name("startDate").end_name("endDate")
-                            .trigger_indicator(gpui::svg().path("herogpui/icons/accordion-chevron-down.svg")
+                            .trigger_indicator(gpui::svg().path("poraui/icons/accordion-chevron-down.svg")
                                 .size(px(16.)).text_color(cx.colors().muted)))
                         .child(h::Description::new("Replace the default calendar icon by passing custom children."))), cx),
                 ),
@@ -1525,7 +1525,7 @@ impl Gallery {
                 ),
                 (
                     "Placement",
-                    "The range calendar popover accepts the shared 22-value placement vocabulary. HeroUI defaults to a centered bottom popover; this specimen opts into top placement.",
+                    "The range calendar popover accepts the shared 22-value placement vocabulary. PoraUI defaults to a centered bottom popover; this specimen opts into top placement.",
                     specimen_body("drp-placement", col(vec![fixed_demo(
                         320.,
                         h::DateRangePicker::new(self.demo_range("drp-placement", cx))

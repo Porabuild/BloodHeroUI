@@ -11,7 +11,7 @@ use crate::harness;
 
 use gpui::{AppContext as _, IntoElement, ParentElement, TestAppContext};
 use harness::open_host;
-use herogpui_components::{
+use poraui_gpui_components::{
     i18n::{self, UiString},
     Autocomplete, CalendarState, CloseButton, ColorChannel, ColorSlider, DateField, DatePicker,
     InputState, NumberField, NumberState, Pagination, PickerColor, Select, Spinner, Time,
@@ -38,7 +38,7 @@ fn set_locale_switches_the_built_in_table(cx: &mut TestAppContext) {
         assert_eq!(i18n::locale(cx), "fr-FR");
         assert_eq!(i18n::ui_string(UiString::Previous, cx), "Précédent");
         assert_eq!(i18n::ui_string(UiString::Close, cx), "Fermer");
-        // HeroUI hard-codes this one in English; HeroGPUI translates it.
+        // PoraUI hard-codes this one in English; PoraUI translates it.
         assert_eq!(i18n::ui_string(UiString::Loading, cx), "Chargement");
         i18n::set_locale("de-CH", cx);
         assert_eq!(i18n::ui_string(UiString::Next, cx), "Weiter");

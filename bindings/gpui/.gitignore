@@ -12,9 +12,9 @@ check*.txt
 # The v3 sources the audits read. AGENTS.md says to cache them under $TEMP and
 # every script does, but a `curl -o` run from the repo root would land the 5MB
 # bundle here instead.
-heroui-full.txt
+poraui-full.txt
 llms-full.txt
-heroui-css/
+poraui-css/
 
 # The capture scripts prefix their scratch files with `~`: `~tmp.png` is the
 # frame `capture2.ps1` saves before renaming it to `<page>-v3.png`, `~crop.png`

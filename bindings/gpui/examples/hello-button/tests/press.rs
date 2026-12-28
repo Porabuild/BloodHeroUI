@@ -1,9 +1,9 @@
-//! A downstream application's UI test, written against `herogpui::test`
+//! A downstream application's UI test, written against `poraui_gpui::test`
 //! alone: open the window, click the button by its debug selector, activate
 //! it from the keyboard, and read the view's state back.
 
-use herogpui::test::{open_window, Role, TestWindowExt};
-use herogpui::*;
+use poraui_gpui::test::{open_window, Role, TestWindowExt};
+use poraui_gpui::*;
 // With `test-support`, the root glob also carries GPUI's `test` attribute;
 // restore the built-in one, which `#[gpui::test]` expands to.
 use ::core::prelude::v1::test;

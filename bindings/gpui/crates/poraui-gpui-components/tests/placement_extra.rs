@@ -17,8 +17,8 @@ use std::time::Duration;
 
 use gpui::{point, prelude::*, px, Modifiers, MouseButton, TestAppContext, VisualTestContext};
 use harness::{events, open_host, press, tooltip_open_probe, Events};
-use herogpui_components::{Button, Orientation, Slider, Tooltip, TooltipPlacement};
-use herogpui_theme::ActiveTheme;
+use poraui_gpui_components::{Button, Orientation, Slider, Tooltip, TooltipPlacement};
+use poraui_gpui_theme::ActiveTheme;
 
 /// Pins the layout by enabling reduced motion **before** the first frame.
 fn still() {
@@ -205,7 +205,7 @@ fn tooltip_child_focus_opens_once_and_pointer_focus_stays_silent(cx: &mut TestAp
                 .child(
                     Tooltip::new("Focus tip")
                         .id("pl-tt-focus")
-                        .trigger(herogpui_components::TooltipTrigger::Focus)
+                        .trigger(poraui_gpui_components::TooltipTrigger::Focus)
                         .child(Button::new("pl-tt-focus-button").label("Focus").on_press(
                             move |_, _, _| for_press.borrow_mut().push("pressed".into()),
                         )),
@@ -383,7 +383,7 @@ fn focus_only_tooltip_pointer_is_inert_and_does_not_warm_sequence(cx: &mut TestA
             .child(
                 Tooltip::new("Focus only")
                     .id("pl-tt-focus-only")
-                    .trigger(herogpui_components::TooltipTrigger::Focus)
+                    .trigger(poraui_gpui_components::TooltipTrigger::Focus)
                     .delay(50)
                     .child(gpui::div().w(px(120.)).h(px(36.))),
             )
@@ -437,7 +437,7 @@ fn pointer_leave_does_not_cool_a_focus_only_tooltip(cx: &mut TestAppContext) {
             .child(
                 Tooltip::new("Focus warm")
                     .id("pl-tt-focus-warm")
-                    .trigger(herogpui_components::TooltipTrigger::Focus)
+                    .trigger(poraui_gpui_components::TooltipTrigger::Focus)
                     .child(
                         gpui::div()
                             .w(px(120.))

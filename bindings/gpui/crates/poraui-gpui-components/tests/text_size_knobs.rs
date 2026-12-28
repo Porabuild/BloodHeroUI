@@ -12,7 +12,7 @@ use crate::harness;
 
 use gpui::{prelude::*, px, AbsoluteLength, DefiniteLength, TestAppContext, TextStyle};
 use harness::{open_host, seen_style, settle, still, style_probe, style_sink};
-use herogpui_components::{Badge, BadgeAnchor, Breadcrumbs, Chip, Crumb};
+use poraui_gpui_components::{Badge, BadgeAnchor, Breadcrumbs, Chip, Crumb};
 
 fn size_of(style: &TextStyle) -> gpui::Pixels {
     match style.font_size {
@@ -204,7 +204,7 @@ fn assert_label_knob(
 
 #[gpui::test]
 fn checkbox_text_size_reaches_the_label_and_keeps_the_control(cx: &mut TestAppContext) {
-    use herogpui_components::Checkbox;
+    use poraui_gpui_components::Checkbox;
     let build = |sink: harness::StyleSink, size: Option<f32>| {
         let checkbox = Checkbox::new("knob-checkbox").label(style_probe(&sink));
         match size {
@@ -232,7 +232,7 @@ fn checkbox_text_size_reaches_the_label_and_keeps_the_control(cx: &mut TestAppCo
 
 #[gpui::test]
 fn radio_group_text_size_reaches_the_option_labels(cx: &mut TestAppContext) {
-    use herogpui_components::{RadioGroup, RadioOption};
+    use poraui_gpui_components::{RadioGroup, RadioOption};
     assert_label_knob(
         cx,
         "RadioGroup",
@@ -250,7 +250,7 @@ fn radio_group_text_size_reaches_the_option_labels(cx: &mut TestAppContext) {
 
 #[gpui::test]
 fn tabs_text_size_reaches_the_tab_labels(cx: &mut TestAppContext) {
-    use herogpui_components::{TabItem, Tabs};
+    use poraui_gpui_components::{TabItem, Tabs};
     assert_label_knob(cx, "Tabs", |sink: harness::StyleSink, size: Option<f32>| {
         let tabs = Tabs::new(
             "knob-tabs",
@@ -267,7 +267,7 @@ fn tabs_text_size_reaches_the_tab_labels(cx: &mut TestAppContext) {
 
 #[gpui::test]
 fn switch_text_size_reaches_the_label(cx: &mut TestAppContext) {
-    use herogpui_components::Switch;
+    use poraui_gpui_components::Switch;
     assert_label_knob(
         cx,
         "Switch",

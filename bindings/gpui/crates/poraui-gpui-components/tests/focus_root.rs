@@ -12,8 +12,8 @@ use std::{
 };
 
 use gpui::{prelude::*, px, Context, FocusHandle, TestAppContext, VisualTestContext, Window};
-use herogpui_components::extend;
-use herogpui_theme::ThemeProvider;
+use poraui_gpui_components::extend;
+use poraui_gpui_theme::ThemeProvider;
 
 use crate::harness::{events, Events};
 

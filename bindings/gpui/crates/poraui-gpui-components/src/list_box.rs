@@ -1,4 +1,4 @@
-//! ListBox — port of `@heroui/list-box` (v3).
+//! ListBox — port of `@poraui/list-box` (v3).
 //!
 //! A list of options, nonselecting by default: the pinned `useListState`
 //! defaults `selectionMode` to `none`. Mirrors the React API: `selectionMode`,
@@ -15,8 +15,8 @@ use gpui::{
     div, prelude::*, px, App, ElementId, InteractiveElement, IntoElement, RenderOnce, SharedString,
     Styled, Window,
 };
-use herogpui_core::{element_id, SelectionMode};
-use herogpui_theme::ActiveTheme;
+use poraui_gpui_core::{element_id, SelectionMode};
+use poraui_gpui_theme::ActiveTheme;
 
 use crate::{
     a11y::{self, A11y as _, ControlA11y as _, ControlState},
@@ -223,7 +223,7 @@ fn shift_home_end_extends(key_name: &str, control: bool, macos: bool) -> bool {
     !matches!(key_name, "home" | "end") || (!macos && control)
 }
 
-/// HeroUI ListBox.
+/// PoraUI ListBox.
 #[must_use = "a component does nothing until it is rendered: add it as a child or return it from `render`"]
 #[derive(IntoElement)]
 pub struct ListBox {
@@ -288,7 +288,7 @@ impl ListBox {
             aria_label: None,
             items,
             // Pinned `useListState` (`useMultipleSelectionState`) defaults
-            // `selectionMode` to `none`; HeroUI's v3 ListBox wrapper forwards
+            // `selectionMode` to `none`; PoraUI's v3 ListBox wrapper forwards
             // props to React Aria untouched, so a plain list is nonselecting.
             // Enable single or multiple selection with `selection_mode`.
             selection_mode: SelectionMode::None,
@@ -639,7 +639,7 @@ impl RenderOnce for ListBox {
             a11y::observe_viewport(list, cx, Some(&focus_handle), viewport, |el| {
                 el.a11y_named(a11y::Role::ListBox, &list_name)
                     .a11y_multiselectable(multiple)
-                    .a11y_orientation(herogpui_core::Orientation::Vertical)
+                    .a11y_orientation(poraui_gpui_core::Orientation::Vertical)
             })
         };
         let mut list = div()
@@ -1571,7 +1571,7 @@ impl ListBox {
                 }
 
                 if let Some(render) = &self.indicator {
-                    // HeroUI's `.list-box-item__indicator` is absolute at the
+                    // PoraUI's `.list-box-item__indicator` is absolute at the
                     // inline end, with `pe-7` reserved on the row whenever an
                     // indicator exists. Keeping the slot out of flex flow
                     // prevents a long label from changing its width or

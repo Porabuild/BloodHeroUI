@@ -166,7 +166,7 @@ fn prompt_group(gallery: &mut Gallery, cx: &mut Context<'_, Gallery>) -> PromptG
             )
         })
         .when(!pending, |button| {
-            button.child(gpui::svg().path("herogpui/icons/prompt-arrow-up.svg"))
+            button.child(gpui::svg().path("poraui/icons/prompt-arrow-up.svg"))
         })
         .on_press(cx.listener(|this, _, _, cx| {
             if this.prompt_submission.is_some()
@@ -213,14 +213,14 @@ fn prompt_group(gallery: &mut Gallery, cx: &mut Context<'_, Gallery>) -> PromptG
             "ig-attach",
             "Attach file",
             "Add a files and more",
-            "herogpui/icons/plus.svg",
+            "poraui/icons/plus.svg",
             Variant::Tertiary,
         ))
         .child(tool(
             "ig-connect",
             "Connect Apps",
             "Connect apps",
-            "herogpui/icons/prompt-plug-connection.svg",
+            "poraui/icons/prompt-plug-connection.svg",
             Variant::Tertiary,
         ))
         .child(
@@ -233,7 +233,7 @@ fn prompt_group(gallery: &mut Gallery, cx: &mut Context<'_, Gallery>) -> PromptG
                     "ig-voice",
                     "Voice input",
                     "Voice input",
-                    "herogpui/icons/prompt-microphone.svg",
+                    "poraui/icons/prompt-microphone.svg",
                     Variant::Ghost,
                 ))
                 .child(
@@ -306,7 +306,7 @@ impl RenderOnce for PromptGroup {
                                 .aria_label("Add context")
                                 .size(Size::Sm)
                                 .variant(Variant::Outline)
-                                .child(gpui::svg().path("herogpui/icons/prompt-at.svg"))
+                                .child(gpui::svg().path("poraui/icons/prompt-at.svg"))
                                 .child("Add Context"),
                         ),
                     )
@@ -406,7 +406,7 @@ fn website_copy(
                     .aria_label("Copy")
                     .variant(Variant::Ghost)
                     .size(Size::Sm)
-                    .child(icon("herogpui/icons/input-copy.svg", cx))
+                    .child(icon("poraui/icons/input-copy.svg", cx))
                     .on_press(move |_, _, cx| {
                         let text = state.read(cx).value().to_owned();
                         cx.write_to_clipboard(gpui::ClipboardItem::new_string(text));
@@ -718,7 +718,7 @@ impl Gallery {
                                 if state.is_selected {
                                     gpui::svg()
                                         .size(px(12.))
-                                        .path("herogpui/icons/checkbox-heart.svg")
+                                        .path("poraui/icons/checkbox-heart.svg")
                                         .text_color(gpui::white())
                                         .into_any_element()
                                 } else {
@@ -733,7 +733,7 @@ impl Gallery {
                                 if state.is_selected {
                                     gpui::svg()
                                         .size(px(12.))
-                                        .path("herogpui/icons/checkbox-plus.svg")
+                                        .path("poraui/icons/checkbox-plus.svg")
                                         .text_color(gpui::white())
                                         .into_any_element()
                                 } else {
@@ -1463,7 +1463,7 @@ impl Gallery {
                                     .gap(px(8.))
                                     .child(
                                         h::Button::new("form-submit").aria_label("Submit")
-                                            .child(gpui::svg().path("herogpui/icons/form-check.svg"))
+                                            .child(gpui::svg().path("poraui/icons/form-check.svg"))
                                             .child("Submit")
                                             .on_press(move |_, w, cx| submit(w, cx)),
                                     )
@@ -1575,7 +1575,7 @@ impl Gallery {
 
     pub fn page_input(&mut self, cx: &mut Context<'_, Self>) -> AnyElement {
         let input_controlled = self
-            .demo_text("in-controlled", "heroui.com", cx)
+            .demo_text("in-controlled", "poraui.com", cx)
             .read(cx)
             .value()
             .to_owned();
@@ -1662,7 +1662,7 @@ impl Gallery {
                     "Controlled",
                     specimen_body("in-controlled", gpui::div()
                         .flex().flex_col().w(px(320.)).max_w_full().gap(px(8.))
-                        .child(h::Input::new(self.demo_text("in-controlled", "heroui.com", cx))
+                        .child(h::Input::new(self.demo_text("in-controlled", "poraui.com", cx))
                             .aria_label("Domain")
                             .placeholder("domain")
                             .on_change(|_, window, _| window.refresh()))
@@ -1787,33 +1787,33 @@ impl Gallery {
                         .child(email_group(self.demo_text("ig-full","",cx),"email",cx))
                         .child(h::InputGroup::new().label("Password").full_width(true)
                             .input(h::Input::new(self.demo_text("ig-full-password","",cx)).name("password").input_type(h::InputType::Password).placeholder("Enter password"))
-                            .suffix(addon_icon("herogpui/icons/input-eye.svg",cx))).into_any_element(), cx),
+                            .suffix(addon_icon("poraui/icons/input-eye.svg",cx))).into_any_element(), cx),
                 ),
                 (
                     "Text Prefix",
                     specimen_body("ig-text-prefix", addon_stack().child(h::InputGroup::new().label("Website").full_width(true)
-                        .input(h::Input::new(self.demo_text("ig-text-prefix","heroui.com",cx)).name("website"))
+                        .input(h::Input::new(self.demo_text("ig-text-prefix","poraui.com",cx)).name("website"))
                         .prefix(h::InputAddon::new("https://"))).into_any_element(), cx),
                 ),
                 (
                     "Text Suffix",
                     specimen_body("ig-text-suffix", addon_stack().child(h::InputGroup::new().label("Website").full_width(true)
-                        .input(h::Input::new(self.demo_text("ig-text-suffix","heroui",cx)).name("website"))
+                        .input(h::Input::new(self.demo_text("ig-text-suffix","poraui",cx)).name("website"))
                         .suffix(h::InputAddon::new(".com"))).into_any_element(), cx),
                 ),
                 (
                     "Icon Prefix and Text Suffix",
                     specimen_body("ig-icon-prefix-text-suffix", addon_stack().child(h::InputGroup::new().label("Website").full_width(true)
-                        .input(h::Input::new(self.demo_text("ig-icon-prefix-text-suffix","heroui",cx)).name("website"))
+                        .input(h::Input::new(self.demo_text("ig-icon-prefix-text-suffix","poraui",cx)).name("website"))
                         .prefix(addon_icon(h::icons::GLOBE,cx)).suffix(h::InputAddon::new(".com"))).into_any_element(), cx),
                 ),
                 (
                     "Copy Button Suffix",
-                    specimen_body("ig-copy-suffix", addon_stack().child(website_copy(self.demo_text("ig-copy","heroui.com",cx),"ig-copy-btn",cx)).into_any_element(), cx),
+                    specimen_body("ig-copy-suffix", addon_stack().child(website_copy(self.demo_text("ig-copy","poraui.com",cx),"ig-copy-btn",cx)).into_any_element(), cx),
                 ),
                 (
                     "Icon Prefix and Copy Button",
-                    specimen_body("ig-icon-copy", addon_stack().child(website_copy(self.demo_text("ig-key","heroui.com",cx),"ig-key-copy",cx).prefix(addon_icon(h::icons::GLOBE,cx))).into_any_element(), cx),
+                    specimen_body("ig-icon-copy", addon_stack().child(website_copy(self.demo_text("ig-key","poraui.com",cx),"ig-key-copy",cx).prefix(addon_icon(h::icons::GLOBE,cx))).into_any_element(), cx),
                 ),
                 (
                     "Password Toggle",
@@ -1831,9 +1831,9 @@ impl Gallery {
                                         .aria_label(if ig_reveal { "Hide password" } else { "Show password" })
                                         .variant(Variant::Ghost).size(Size::Sm)
                                         .child(icon(if ig_reveal {
-                                            "herogpui/icons/input-eye.svg"
+                                            "poraui/icons/input-eye.svg"
                                         } else {
-                                            "herogpui/icons/input-eye-slash.svg"
+                                            "poraui/icons/input-eye-slash.svg"
                                         }, cx))
                                         .on_press(cx.listener(move |this, _, _, cx| {
                                             password.update(cx, |state, cx| {
@@ -2842,8 +2842,8 @@ impl Gallery {
                     specimen_body("sf-custom-icons",search_stack().child(h::SearchField::new(icons)
                         .name("search-custom").full_width().label("Search (Custom Icons)")
                         .placeholder("Search...").description("Custom icon children")
-                        .search_icon(gpui::svg().path("herogpui/icons/search-database.svg").size(px(16.)).text_color(cx.colors().muted))
-                        .clear_icon(gpui::svg().path("herogpui/icons/search-clear.svg").size(px(16.)).text_color(cx.colors().muted))).into_any_element(),cx),
+                        .search_icon(gpui::svg().path("poraui/icons/search-database.svg").size(px(16.)).text_color(cx.colors().muted))
+                        .clear_icon(gpui::svg().path("poraui/icons/search-clear.svg").size(px(16.)).text_color(cx.colors().muted))).into_any_element(),cx),
                 ),
                 (
                     "With Keyboard Shortcut",

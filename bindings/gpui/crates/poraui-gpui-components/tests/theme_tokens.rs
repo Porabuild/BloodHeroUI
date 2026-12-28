@@ -1,6 +1,6 @@
 //! The customisation tokens reach their consumers.
 //!
-//! Builder/JSON application is covered in `herogpui-theme` (a document key
+//! Builder/JSON application is covered in `poraui-gpui-theme` (a document key
 //! lands in the same layout field the builder sets). These tests pin the
 //! other half: `set_theme` publishes every token to the layout, each named
 //! consumer reads the token that replaced its literal (wiring), and — at the
@@ -11,12 +11,12 @@
 use crate::harness;
 
 use gpui::{point, prelude::*, px, Modifiers, MouseButton, TestAppContext, VisualTestContext};
-use herogpui_components::{
+use poraui_gpui_components::{
     AlertDialog, Autocomplete, Button, CalendarState, ColorPicker, ComboBox, CommandItem,
     CommandPalette, DatePicker, Drawer, Dropdown, HoverCard, InputState, MenuItem, Modal,
     PickerColor, PickerItem, Popover, Select, Sheet, Toolbar, Tooltip,
 };
-use herogpui_theme::{set_theme, ActiveTheme, Theme, ThemeProvider};
+use poraui_gpui_theme::{set_theme, ActiveTheme, Theme, ThemeProvider};
 
 /// Under dark mode, every overlay-shadow surface paints a 1px border in
 /// `layout.overlay_hairline` to separate floating panels from the page.
@@ -250,7 +250,7 @@ fn set_theme_publishes_every_customisation_token(cx: &mut TestAppContext) {
 
 // ---- behaviour: a themed token changes what its consumer does ----------
 
-use herogpui_theme::ThemeBuilder;
+use poraui_gpui_theme::ThemeBuilder;
 use std::time::Duration;
 
 fn themed(cx: &mut VisualTestContext, build: impl FnOnce(ThemeBuilder) -> ThemeBuilder) {
@@ -273,7 +273,7 @@ fn last(seen: &harness::Events) -> String {
 /// 40ms and 120ms after the pointer leaves.
 #[gpui::test]
 fn themed_tooltip_delays_drive_the_tooltip(cx: &mut TestAppContext) {
-    use herogpui_components::Tooltip;
+    use poraui_gpui_components::Tooltip;
     harness::still();
     let seen = harness::events();
     let probe = seen.clone();
@@ -326,7 +326,7 @@ fn themed_tooltip_delays_drive_the_tooltip(cx: &mut TestAppContext) {
 /// cooldown waits for the open delay again.
 #[gpui::test]
 fn a_themed_tooltip_cooldown_keeps_the_warm_up(cx: &mut TestAppContext) {
-    use herogpui_components::Tooltip;
+    use poraui_gpui_components::Tooltip;
     harness::still();
     let seen = harness::events();
     let probe = seen.clone();
@@ -393,7 +393,7 @@ fn a_themed_tooltip_cooldown_keeps_the_warm_up(cx: &mut TestAppContext) {
 /// stock 500ms, and a press released before it leaves the menu shut.
 #[gpui::test]
 fn themed_long_press_opens_the_dropdown(cx: &mut TestAppContext) {
-    use herogpui_components::{Button, Dropdown, DropdownTrigger, MenuItem};
+    use poraui_gpui_components::{Button, Dropdown, DropdownTrigger, MenuItem};
     harness::still();
     let opens = harness::events();
     let record = opens.clone();
@@ -447,7 +447,7 @@ const HOVER: gpui::Hsla = gpui::Hsla {
 /// Whether hovering a Button with `hover_bg(HOVER)` shows `HOVER` after
 /// `wait_ms` of real time under a themed `hover_fade_ms`.
 fn button_reaches_hover(cx: &mut TestAppContext, fade_ms: u64, wait_ms: u64) -> bool {
-    use herogpui_components::Button;
+    use poraui_gpui_components::Button;
     let cx = harness::open_host(cx, || {
         Button::new("tok-fade")
             .label("Hover")
@@ -496,7 +496,7 @@ fn a_long_hover_fade_ms_is_still_fading(cx: &mut TestAppContext) {
 /// a 0.3 one.
 #[gpui::test]
 fn themed_tabs_hover_opacity_sets_the_wash_alpha(cx: &mut TestAppContext) {
-    use herogpui_components::{TabItem, Tabs};
+    use poraui_gpui_components::{TabItem, Tabs};
     let tray = gpui::hsla(0.55, 0.5, 0.5, 1.0);
     let cx = harness::open_host(cx, move || {
         Tabs::new(

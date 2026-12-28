@@ -1,7 +1,7 @@
-//! Kbd — port of `@heroui/kbd`.
+//! Kbd — port of `@poraui/kbd`.
 
 use gpui::{px, AnyElement, App, IntoElement, ParentElement, Pixels, RenderOnce, Styled, Window};
-use herogpui_theme::ActiveTheme;
+use poraui_gpui_theme::ActiveTheme;
 
 /// Visual style of a key (`variant`).
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]

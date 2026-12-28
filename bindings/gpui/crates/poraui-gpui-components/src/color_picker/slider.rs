@@ -45,7 +45,7 @@ pub struct ColorSlider {
     /// `colorSpace` — only saturation differs between HSB and HSL, so this
     /// picks which one a saturation slider edits.
     color_space: ColorSpace,
-    orientation: herogpui_core::Orientation,
+    orientation: poraui_gpui_core::Orientation,
     length: Pixels,
     show_label: bool,
     /// `ColorSlider.Output`'s render props: the closure is handed the current
@@ -69,7 +69,7 @@ impl ColorSlider {
             value,
             channel,
             color_space: ColorSpace::default(),
-            orientation: herogpui_core::Orientation::Horizontal,
+            orientation: poraui_gpui_core::Orientation::Horizontal,
             length: px(240.),
             show_label: true,
             output: None,
@@ -103,7 +103,7 @@ impl ColorSlider {
     ///
     /// ```
     /// # use gpui::{prelude::*, Window};
-    /// # use herogpui_components::{ColorChannel, ColorSlider, Form, PickerColor};
+    /// # use poraui_gpui_components::{ColorChannel, ColorSlider, Form, PickerColor};
     /// # struct Demo;
     /// # impl Render for Demo {
     /// #     fn render(&mut self, _window: &mut Window, _cx: &mut Context<Self>) -> impl IntoElement {
@@ -115,7 +115,7 @@ impl ColorSlider {
     /// #     }
     /// # }
     /// # let mut tcx = gpui::TestAppContext::single();
-    /// # tcx.update(herogpui_theme::ThemeProvider::init);
+    /// # tcx.update(poraui_gpui_theme::ThemeProvider::init);
     /// # let _ = tcx.add_window_view(|_, _| Demo);
     /// ```
     pub fn form_field(&self) -> Option<crate::form::FormField> {
@@ -150,7 +150,7 @@ impl ColorSlider {
     }
 
     /// Sets the slider orientation (`orientation`).
-    pub fn orientation(mut self, orientation: herogpui_core::Orientation) -> Self {
+    pub fn orientation(mut self, orientation: poraui_gpui_core::Orientation) -> Self {
         self.orientation = orientation;
         self
     }
@@ -651,7 +651,7 @@ impl RenderOnce for ColorSlider {
         }
         track = track.child(layers);
 
-        // HeroUI uses inset edge shadows, without a solid track border. A
+        // PoraUI uses inset edge shadows, without a solid track border. A
         // separate outline over the antialiased fill leaves a colored fringe.
         // Keep the edge shading below the thumb, including at its endpoints.
         track = track.child(
@@ -662,7 +662,7 @@ impl RenderOnce for ColorSlider {
                 .shadow(color_track_shadows()),
         );
 
-        // React Aria moves the thumb with left/top. HeroUI transitions only
+        // React Aria moves the thumb with left/top. PoraUI transitions only
         // transform and shadow. Interpolating this offset would make the
         // visible thumb trail its hit target and the reported channel value.
         // A vertical slider's zero end is at the bottom, so the offset is

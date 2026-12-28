@@ -1,7 +1,7 @@
-//! Keyboard and pointer contracts inherited by HeroUI v3's field family.
+//! Keyboard and pointer contracts inherited by PoraUI's field family.
 //!
 //! The prop tables only say that these fields are read-only or clearable. The
-//! behaviour comes from HeroUI v3.2.4's exact dependencies: `react-aria`
+//! behaviour comes from PoraUI.2.4's exact dependencies: `react-aria`
 //! 3.51.0 and `react-stately` 3.49.0. In those versions, a read-only date
 //! segment keeps `tabIndex = 0`, `useSpinButton` disables editing but not
 //! segment-to-segment focus, SearchField's Escape shortcut clears a non-empty
@@ -23,11 +23,11 @@ use gpui::{
     prelude::*, px, Context, ElementId, Entity, Focusable, Render, TestAppContext,
     VisualTestContext, Window,
 };
-use herogpui_components::{
+use poraui_gpui_components::{
     DateField, DateSegment, HourCycle, Input, InputState, NumberField, NumberState, SearchField,
     Time, TimeField, TimeGranularity, TimeSegment, TimeState,
 };
-use herogpui_theme::ThemeProvider;
+use poraui_gpui_theme::ThemeProvider;
 
 use harness::{click, events, focus_date_segment, open_host, press, Events};
 
@@ -44,7 +44,7 @@ struct ControlledTimeHost {
 
 impl Render for ControlledTimeHost {
     fn render(&mut self, window: &mut Window, cx: &mut Context<'_, Self>) -> impl IntoElement {
-        let root = herogpui_core::element_id::own_state(
+        let root = poraui_gpui_core::element_id::own_state(
             window,
             cx,
             &ElementId::Name("controlled-time-root".into()),
@@ -246,7 +246,7 @@ fn time_field_read_only_stays_focusable_and_navigable_without_editing(cx: &mut T
 
 #[gpui::test]
 fn time_field_default_cycle_follows_the_system_time_locale(cx: &mut TestAppContext) {
-    const CHILD: &str = "HEROGPUI_TIME_LOCALE_TEST";
+    const CHILD: &str = "PORAUI_GPUI_TIME_LOCALE_TEST";
     if std::env::var_os(CHILD).is_none() {
         let output = Command::new(std::env::current_exe().unwrap())
             .args([
@@ -980,7 +980,7 @@ fn time_field_allow_validate_shows_live_at_rest(cx: &mut TestAppContext) {
             .child(
                 TimeField::new(state_for_view.clone())
                     .hour_cycle(HourCycle::H24)
-                    .validation_behavior(herogpui_components::ValidationBehavior::Allow)
+                    .validation_behavior(poraui_gpui_components::ValidationBehavior::Allow)
                     .validate(|_| Some("Always invalid".into())),
             )
             .into_any_element()
@@ -1002,7 +1002,7 @@ fn time_field_allow_validate_shows_live_at_rest(cx: &mut TestAppContext) {
 /// The segment focus background must follow invalidity independently of the
 /// field ring. The segment only has horizontal padding around its 20px line.
 fn assert_invalid_segment(cx: &mut VisualTestContext) {
-    use herogpui_theme::ActiveTheme;
+    use poraui_gpui_theme::ActiveTheme;
     let (danger, accent) =
         cx.update(|_, cx| (cx.colors().danger.soft(), cx.colors().accent.soft()));
     harness::settle(cx);

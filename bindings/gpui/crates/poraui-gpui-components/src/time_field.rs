@@ -1,4 +1,4 @@
-//! TimeField — port of `@heroui/time-field` (v3).
+//! TimeField — port of `@poraui/time-field` (v3).
 //!
 //! Segment-by-segment time entry. Clicking a segment focuses it; the stepper
 //! buttons adjust whichever segment has focus.
@@ -15,8 +15,8 @@ use gpui::{
     div, prelude::*, px, App, ElementId, Entity, InteractiveElement, IntoElement, Pixels,
     RenderOnce, SharedString, Styled, Window,
 };
-use herogpui_core::{element_id, FieldVariant};
-use herogpui_theme::ActiveTheme;
+use poraui_gpui_core::{element_id, FieldVariant};
+use poraui_gpui_theme::ActiveTheme;
 
 use crate::{
     a11y::{self, A11y as _},
@@ -814,7 +814,7 @@ pub struct TimeFieldRenderState {
     pub is_focus_visible: bool,
 }
 
-/// HeroUI TimeField.
+/// PoraUI TimeField.
 #[must_use = "a component does nothing until it is rendered: add it as a child or return it from `render`"]
 #[derive(IntoElement)]
 pub struct TimeField {
@@ -1075,7 +1075,7 @@ impl TimeField {
         self
     }
 
-    /// Hide the optional pointer buttons to match HeroUI's segment-only input.
+    /// Hide the optional pointer buttons to match PoraUI's segment-only input.
     /// Keyboard navigation and arrow-key adjustment remain available. By
     /// default editable fields retain the named increase and decrease buttons.
     pub fn hide_steppers(mut self, hide: bool) -> Self {

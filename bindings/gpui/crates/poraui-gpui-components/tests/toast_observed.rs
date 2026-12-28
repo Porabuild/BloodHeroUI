@@ -11,8 +11,8 @@ use std::time::Duration;
 
 use gpui::{point, prelude::*, px, Bounds, Modifiers, Pixels, TestAppContext, VisualTestContext};
 use harness::{open_host, painted, press, still};
-use herogpui_components::{Toast, ToastPlacement, ToastStore, ToastViewport};
-use herogpui_theme::{ActiveTheme, ThemeProvider};
+use poraui_gpui_components::{Toast, ToastPlacement, ToastStore, ToastViewport};
+use poraui_gpui_theme::{ActiveTheme, ThemeProvider};
 
 const CARD_LEFT: f32 = (1920. - 460.) / 2.;
 
@@ -97,7 +97,7 @@ fn the_card_has_no_border_in_light_and_only_the_hairline_in_dark(cx: &mut TestAp
             .collect::<Vec<_>>()
     };
     assert!(card_borders(cx).is_empty(), "light mode: no border at all");
-    cx.update(|_, cx| herogpui_theme::toggle_light_dark(cx));
+    cx.update(|_, cx| poraui_gpui_theme::toggle_light_dark(cx));
     frame(cx);
     let hairline = cx
         .update(|_, cx| cx.layout().overlay_hairline)
@@ -196,7 +196,7 @@ fn the_close_hover_fill_honours_the_named_override(cx: &mut TestAppContext) {
 fn the_close_fades_in_over_its_own_150ms_track(cx: &mut TestAppContext) {
     cx.update(|cx| {
         ThemeProvider::init(cx);
-        herogpui_theme::set_reduce_motion(false, cx);
+        poraui_gpui_theme::set_reduce_motion(false, cx);
         Toast::new("Fade").timeout(Duration::ZERO).push(None, cx);
     });
     let cx = open_host(cx, viewport);
@@ -253,7 +253,7 @@ fn card_alpha(cx: &mut VisualTestContext) -> f32 {
 fn the_card_fades_in_over_the_150ms_opacity_track(cx: &mut TestAppContext) {
     cx.update(|cx| {
         ThemeProvider::init(cx);
-        herogpui_theme::set_reduce_motion(false, cx);
+        poraui_gpui_theme::set_reduce_motion(false, cx);
     });
     cx.update(|cx| Toast::new("Fade").timeout(Duration::ZERO).push(None, cx));
     let vcx = open_host(cx, viewport);
@@ -290,7 +290,7 @@ fn entry_slides_from_the_physical_placement_edge(cx: &mut TestAppContext) {
     for placement in [ToastPlacement::Top, ToastPlacement::Bottom] {
         let store = cx.update(|cx| {
             ThemeProvider::init(cx);
-            herogpui_theme::set_reduce_motion(false, cx);
+            poraui_gpui_theme::set_reduce_motion(false, cx);
             let store = ToastStore::create(cx);
             Toast::new("EdgeSlide")
                 .timeout(Duration::ZERO)
@@ -329,7 +329,7 @@ fn frontmost_exit_slides_toward_its_placement_edge_and_fades_out(cx: &mut TestAp
     for placement in [ToastPlacement::Top, ToastPlacement::Bottom] {
         let (store, id) = cx.update(|cx| {
             ThemeProvider::init(cx);
-            herogpui_theme::set_reduce_motion(false, cx);
+            poraui_gpui_theme::set_reduce_motion(false, cx);
             let store = ToastStore::create(cx);
             let id = Toast::new("Leaving")
                 .timeout(Duration::ZERO)
@@ -386,7 +386,7 @@ fn frontmost_exit_slides_toward_its_placement_edge_and_fades_out(cx: &mut TestAp
 fn non_frontmost_stacked_exit_animates_out_instead_of_snapping(cx: &mut TestAppContext) {
     let (store, older_id) = cx.update(|cx| {
         ThemeProvider::init(cx);
-        herogpui_theme::set_reduce_motion(false, cx);
+        poraui_gpui_theme::set_reduce_motion(false, cx);
         let store = ToastStore::create(cx);
         let older = Toast::new("Older")
             .timeout(Duration::ZERO)

@@ -10,7 +10,7 @@ use crate::harness;
 
 use gpui::{prelude::*, TestAppContext, VisualTestContext};
 use harness::{click, events, open_host, press};
-use herogpui_components::{
+use poraui_gpui_components::{
     Autocomplete, Button, ComboBox, InputState, PickerItem, Popover, Select,
 };
 

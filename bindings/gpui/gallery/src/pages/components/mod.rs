@@ -1,4 +1,4 @@
-//! Component gallery pages — one page per HeroUI v3 component.
+//! Component gallery pages — one page per PoraUI component.
 //!
 //! No page suppresses `redundant_clone`. Every page is one doc-page macro
 //! invocation, and the macro expands each example into a preview-only branch
@@ -12,9 +12,9 @@ use std::cell::RefCell;
 use std::collections::{HashMap, HashSet};
 
 use gpui::{prelude::*, px, AnyElement, Context, SharedString};
-use herogpui_components as h;
-use herogpui_core::{Color, FieldVariant, Orientation, SelectionMode, Size, SizeXl, Variant};
-use herogpui_theme::ActiveTheme;
+use poraui_gpui_components as h;
+use poraui_gpui_core::{Color, FieldVariant, Orientation, SelectionMode, Size, SizeXl, Variant};
+use poraui_gpui_theme::ActiveTheme;
 
 use crate::app::Gallery;
 use crate::pages::{muted_para, para};
@@ -145,7 +145,7 @@ macro_rules! component_doc_page {
 // helpers
 // ---------------------------------------------------------------------------
 
-/// Typical HeroUI demo field width (`w-[256px]` / `w-64` / `max-w-xs`).
+/// Typical PoraUI demo field width (`w-[256px]` / `w-64` / `max-w-xs`).
 ///
 /// Fields in this port `max_w(320)` but hug their placeholder or value unless
 /// a parent gives them a definite width. Gallery examples that are not the
@@ -270,7 +270,7 @@ pub(super) fn fixed_demo(width: f32, el: impl IntoElement) -> AnyElement {
     gpui::div().w(px(width)).child(el).into_any_element()
 }
 
-/// A labelled specimen — the caption HeroUI puts under each variant.
+/// A labelled specimen — the caption PoraUI puts under each variant.
 pub(super) fn spec(label: &str, el: impl IntoElement, cx: &gpui::App) -> AnyElement {
     let muted = cx.colors().muted;
     gpui::div()
@@ -462,10 +462,10 @@ pub(super) fn swatch_picker_items() -> Vec<h::PickerItem> {
 /// The swatch each [`swatch_picker_items`] key paints.
 pub(super) fn swatch_colour(key: &str) -> gpui::Hsla {
     match key {
-        "rose" => herogpui_core::oklch(0.65, 0.2, 15.),
-        "amber" => herogpui_core::oklch(0.8, 0.16, 75.),
-        "teal" => herogpui_core::oklch(0.7, 0.12, 190.),
-        _ => herogpui_core::oklch(0.6, 0.2, 295.),
+        "rose" => poraui_gpui_core::oklch(0.65, 0.2, 15.),
+        "amber" => poraui_gpui_core::oklch(0.8, 0.16, 75.),
+        "teal" => poraui_gpui_core::oklch(0.7, 0.12, 190.),
+        _ => poraui_gpui_core::oklch(0.6, 0.2, 295.),
     }
 }
 
@@ -683,7 +683,7 @@ pub(super) fn sample_avatar_source() -> gpui::ImageSource {
     let loader: &AvatarLoader = LOADER.get_or_init(|| {
         let image = std::sync::Arc::new(gpui::Image::from_bytes(
             gpui::ImageFormat::Png,
-            include_bytes!("../../../assets/herogpui/sample.png").to_vec(),
+            include_bytes!("../../../assets/poraui/sample.png").to_vec(),
         ));
         std::sync::Arc::new(move |window: &mut gpui::Window, cx: &mut gpui::App| {
             image.clone().use_render_image(window, cx).map(Ok)
@@ -802,7 +802,7 @@ mod example_quality {
     }
 
     #[test]
-    fn demo_field_width_matches_heroui_w256() {
+    fn demo_field_width_matches_poraui_w256() {
         assert!((DEMO_FIELD_W - 256.0).abs() < f32::EPSILON);
     }
 
@@ -1349,7 +1349,7 @@ mod example_quality {
         assert!(section_body(page, "Controlled").contains(".indicator(custom_check)"));
         assert!(section_body(page, "Custom Check Icon").contains(".indicator(custom_check)"));
         let modes = section_body(page, "Scrollbar Modes");
-        for name in ["HeroUI thin", "Browser default", "Hidden", "Zebra"] {
+        for name in ["PoraUI thin", "Browser default", "Hidden", "Zebra"] {
             assert!(modes.contains(name));
         }
         assert!(modes.contains(".overflow_y_scroll()"));

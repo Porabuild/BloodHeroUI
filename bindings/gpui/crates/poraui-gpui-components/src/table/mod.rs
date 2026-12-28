@@ -1,4 +1,4 @@
-//! Table — port of `@heroui/table` (v3).
+//! Table — port of `@poraui/table` (v3).
 //!
 //! `variant` selects between the surface container (`primary`) and the flat,
 //! transparent-row layout (`secondary`).
@@ -12,8 +12,8 @@ use gpui::{
     prelude::*, px, AnyElement, App, ClickEvent, InteractiveElement, IntoElement, ParentElement,
     Pixels, RenderOnce, SharedString, Styled, Window,
 };
-use herogpui_core::{element_id, SelectionBehavior, SelectionMode};
-use herogpui_theme::ActiveTheme;
+use poraui_gpui_core::{element_id, SelectionBehavior, SelectionMode};
+use poraui_gpui_theme::ActiveTheme;
 
 use crate::{
     a11y::{self, A11y as _, ControlA11y as _},
@@ -136,7 +136,7 @@ pub struct TableColumn {
     min_width: Option<Pixels>,
     /// `maxWidth` — the column's ceiling.
     max_width: Option<Pixels>,
-    /// Frozen at the leading edge (HeroGPUI extension).
+    /// Frozen at the leading edge (PoraUI extension).
     frozen: bool,
 }
 
@@ -232,8 +232,8 @@ impl TableColumn {
         self
     }
 
-    /// Freezes this column at the table's leading edge (HeroGPUI extension,
-    /// after gpui-kit's `fixed_left` columns; not a HeroUI v3 prop): when the
+    /// Freezes this column at the table's leading edge (PoraUI extension,
+    /// after gpui-kit's `fixed_left` columns; not a PoraUI prop): when the
     /// table is wider than its box, the frozen columns (and the selection
     /// column) stay put while the other columns scroll horizontally beneath
     /// the header, which scrolls with them.
@@ -649,7 +649,7 @@ fn selection_track<E: gpui::Styled>(el: E, weight: Option<f32>) -> E {
     }
 }
 
-/// Frozen leading columns (HeroGPUI extension, see [`TableColumn::frozen`]):
+/// Frozen leading columns (PoraUI extension, see [`TableColumn::frozen`]):
 /// how many display positions are frozen, and the one horizontal scroll
 /// state every row's scrolling part and the header's share.
 ///
@@ -834,7 +834,7 @@ fn intrinsic_children_width(bounds: &[gpui::Bounds<Pixels>]) -> f32 {
     span.map_or(0.0, |(left, right)| (right - left).max(0.0))
 }
 
-/// Paints the split inset ring HeroUI uses for a focused row cell.
+/// Paints the split inset ring PoraUI uses for a focused row cell.
 ///
 /// A single rounded overlay on the row makes the focus geometry look plausible
 /// until a cell has its own clipping/background: the outer corners and the
@@ -896,7 +896,7 @@ fn table_cell_focus_ring(cx: &App, first: bool, last: bool) -> gpui::Div {
     ring
 }
 
-/// HeroUI Table.
+/// PoraUI Table.
 #[must_use = "a component does nothing until it is rendered: add it as a child or return it from `render`"]
 #[derive(IntoElement)]
 pub struct Table {
@@ -972,11 +972,11 @@ pub struct Table {
     radius: Option<Pixels>,
     /// The `sx` slot, refined over the root style at the end of render.
     sx: Option<Box<gpui::StyleRefinement>>,
-    /// Named theme overlays from [`herogpui_theme::ComponentThemes::table`].
+    /// Named theme overlays from [`poraui_gpui_theme::ComponentThemes::table`].
     recipes: Vec<SharedString>,
-    /// Column reordering (HeroGPUI extension; see [`Table::allows_column_reorder`]).
+    /// Column reordering (PoraUI extension; see [`Table::allows_column_reorder`]).
     column_reorder: ColumnReorder,
-    /// Cell selection (HeroGPUI extension; see [`Table::cell_selectable`]).
+    /// Cell selection (PoraUI extension; see [`Table::cell_selectable`]).
     cell_selection: CellSelection,
 }
 
@@ -1078,7 +1078,7 @@ impl Table {
         self
     }
 
-    /// Named theme overlay from [`herogpui_theme::ComponentThemes::table`].
+    /// Named theme overlay from [`poraui_gpui_theme::ComponentThemes::table`].
     /// Stackable; a missing name adds no override.
     pub fn recipe(mut self, name: impl Into<SharedString>) -> Self {
         self.recipes.push(name.into());

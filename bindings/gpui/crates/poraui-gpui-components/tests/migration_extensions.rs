@@ -6,7 +6,7 @@ use gpui::{
     TestAppContext,
 };
 use harness::{events, open_host, press};
-use herogpui_components::{Menu, MenuItem, PickerItem, Select, Slider};
+use poraui_gpui_components::{Menu, MenuItem, PickerItem, Select, Slider};
 use std::{cell::RefCell, rc::Rc};
 
 #[gpui::test]

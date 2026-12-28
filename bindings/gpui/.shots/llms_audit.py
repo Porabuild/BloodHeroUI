@@ -1,7 +1,7 @@
 """Fail when llms.txt names an API that no longer exists in crates/.
 
 `llms.txt` is the public API reference agents copy from. Its ```rust fences
-are compiled as doctests (`crates/herogpui/src/lib.rs`, `LlmsTxtSnippets`);
+are compiled as doctests (`crates/poraui-gpui/src/lib.rs`, `LlmsTxtSnippets`);
 this audit covers the rest, the inline backticked references, which nothing
 else reads. Round 3 found `anim::hover_fade` stale for exactly that reason.
 
@@ -12,13 +12,13 @@ under `crates/`:
 * `Type::item` -- `Type` is declared (struct/enum/trait/type, or re-exported
   by a `pub use`) and `item` is a declared fn, const or variant;
 * `module::item` -- `module` is a module under crates/ and `item` is declared
-  (`herogpui::item` and `herogpui_core::item` likewise);
+  (`poraui-gpui::item` and `poraui_gpui_core::item` likewise);
 * `Type::ctor(..).a().b()` chains -- every chained method is defined in the
   module that declares `Type`, or is a shared method (defined in three or
   more files, e.g. `child`, `sx`, `full_width`);
 * a bare CamelCase span -- the word appears in crates/ (a type or variant).
 
-Names that belong to GPUI, the standard library or HeroUI/React are listed in
+Names that belong to GPUI, the standard library or PoraUI/React are listed in
 `ALLOW` with the reason; an entry that no longer matches anything is itself
 reported, so the list cannot rot.
 
@@ -60,9 +60,9 @@ ALLOW = {
     'p:f32::from': 'std',
     'p:f64::NAN': 'std',
     'p:v1::test': 'the React Aria / test-runner path, not Rust',
-    't:Navbar': 'HeroUI v3 component named as omitted',
-    't:Snippet': 'HeroUI v3 component named as omitted',
-    't:Spacer': 'HeroUI v3 component named as omitted',
+    't:Navbar': 'PoraUI component named as omitted',
+    't:Snippet': 'PoraUI component named as omitted',
+    't:Spacer': 'PoraUI component named as omitted',
 }
 
 
@@ -140,7 +140,7 @@ def check(text, index):
             owner, item = match.groups()
             if owner in ('gpui', 'std', 'self', 'crate', 'cfg', 'target_family'):
                 continue
-            if owner in ('herogpui', 'herogpui_core', 'herogpui_theme'):
+            if owner in ('poraui-gpui', 'poraui_gpui_core', 'poraui_gpui_theme'):
                 if item not in index.words:
                     missing['p:%s::%s' % (owner, item)] += 1
             elif owner not in index.mods:

@@ -224,8 +224,8 @@ pub(crate) fn render_in(
 ) -> (Rendered, &mut VisualTestContext) {
     // A test may install its own theme first; keep it.
     cx.update(|cx| {
-        if !cx.has_global::<herogpui_theme::ThemeProvider>() {
-            herogpui_theme::ThemeProvider::init(cx);
+        if !cx.has_global::<poraui_gpui_theme::ThemeProvider>() {
+            poraui_gpui_theme::ThemeProvider::init(cx);
         }
     });
     HOVER_FADES.with_borrow_mut(Vec::clear);

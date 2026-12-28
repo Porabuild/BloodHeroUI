@@ -1,4 +1,4 @@
-//! Button — port of `@heroui/button` (v3).
+//! Button — port of `@poraui/button` (v3).
 //!
 //! v3 replaced v2's `variant` x `color` matrix with a single emphasis scale:
 //! `primary | secondary | tertiary | outline | ghost | danger | danger-soft`.
@@ -11,8 +11,8 @@ use gpui::{
     div, prelude::*, AnyElement, App, ClickEvent, Div, ElementId, InteractiveElement, IntoElement,
     ParentElement, Pixels, Refineable, RenderOnce, SharedString, Stateful, Styled, Window,
 };
-use herogpui_core::{element_id, Size, Variant};
-use herogpui_theme::ActiveTheme;
+use poraui_gpui_core::{element_id, Size, Variant};
+use poraui_gpui_theme::ActiveTheme;
 
 use crate::a11y::{self, A11y as _};
 use crate::util;
@@ -39,7 +39,7 @@ pub enum GroupEdge {
     Only,
 }
 
-/// HeroUI Button.
+/// PoraUI Button.
 #[must_use = "a component does nothing until it is rendered: add it as a child or return it from `render`"]
 #[derive(IntoElement)]
 pub struct Button {
@@ -210,7 +210,7 @@ impl Button {
     /// The visual style.
     ///
     /// Setting this at the call site suppresses
-    /// [`herogpui_theme::ButtonStyle::variant`] from
+    /// [`poraui_gpui_theme::ButtonStyle::variant`] from
     /// every recipe on the button — the instance is the more specific source,
     /// so it wins, the same way [`Button::hover_bg`] outranks a recipe's
     /// `hover_bg`. The surprise is what goes with the variant: each one
@@ -218,10 +218,10 @@ impl Button {
     /// `.variant(Variant::Primary).recipe("accented")` keeps *primary's* hover
     /// even when the recipe was written to change it through its variant. A
     /// recipe that must change the hover names it with
-    /// [`herogpui_theme::ButtonStyle::hover_bg`], which is honoured whatever variant is in
+    /// [`poraui_gpui_theme::ButtonStyle::hover_bg`], which is honoured whatever variant is in
     /// force; a hover that should follow a whole role everywhere belongs on
     /// the role instead, through
-    /// [`herogpui_theme::ThemeBuilder::role_hover`].
+    /// [`poraui_gpui_theme::ThemeBuilder::role_hover`].
     pub fn variant(mut self, variant: Variant) -> Self {
         self.variant = variant;
         self.variant_is_set = true;
@@ -377,7 +377,7 @@ impl Button {
         self
     }
 
-    /// Named theme overlay from [`herogpui_theme::ComponentThemes::button`].
+    /// Named theme overlay from [`poraui_gpui_theme::ComponentThemes::button`].
     /// Stackable; a missing name adds no override.
     pub fn recipe(mut self, name: impl Into<SharedString>) -> Self {
         self.recipes.push(name.into());
@@ -514,7 +514,7 @@ pub fn button_hover_colors(variant: Variant, cx: &App) -> Option<(gpui::Hsla, gp
     }
 }
 
-/// The pinned `--button-bg-pressed` endpoint for each variant. HeroUI changes
+/// The pinned `--button-bg-pressed` endpoint for each variant. PoraUI changes
 /// the background on press; it does not dim the whole button with opacity.
 fn button_pressed_background(variant: Variant, cx: &App) -> gpui::Hsla {
     let colors = cx.colors();

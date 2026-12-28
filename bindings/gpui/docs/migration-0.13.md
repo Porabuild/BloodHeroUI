@@ -7,14 +7,14 @@ additions, is in [`CHANGELOG.md`](../CHANGELOG.md).
 Update the dependency first:
 
 ```toml
-herogpui = "0.13"
+poraui-gpui = "0.13"
 ```
 
 ## `VirtualListScroll` is `#[non_exhaustive]`
 
 It gained `Center` (GPUI's `ScrollStrategy::Center`, which the fixed-row
 collections use for their keyboard cursor), and further strategies may
-follow, so an exhaustive `match` outside HeroGPUI no longer compiles.
+follow, so an exhaustive `match` outside PoraUI no longer compiles.
 
 ```rust
 // 0.12
@@ -37,7 +37,7 @@ match strategy {
 the role as a `&str`, and any name they did not know (a typo such as
 `"sucess"`, or v2's `"primary"`) silently meant `accent`: the builder
 recoloured the accent and the focus ring. They now take
-`herogpui::core::Color`, so a misspelt role does not compile.
+`poraui_gpui::core::Color`, so a misspelt role does not compile.
 
 ```rust
 // 0.12
@@ -47,7 +47,7 @@ Theme::builder("brand", Theme::light())
 let soft = cx.colors().role("danger").soft();
 
 // 0.13
-use herogpui::core::Color;
+use poraui_gpui::core::Color;
 Theme::builder("brand", Theme::light())
     .role(Color::Success, oklch(0.73, 0.19, 150.0), snow())
     .role_hover(Color::Accent, hover);
@@ -65,9 +65,9 @@ let role: Color = name.parse()?; // Err(UnknownColorError { name })
 error type. Theme JSON is unchanged: the `roles` map already rejected an
 unknown key, and still does.
 
-## `HEROGPUI_REDUCE_MOTION` is no longer read by the library
+## `PORAUI_GPUI_REDUCE_MOTION` is no longer read by the library
 
-`ThemeProvider::init` read the `HEROGPUI_REDUCE_MOTION` environment variable
+`ThemeProvider::init` read the `PORAUI_GPUI_REDUCE_MOTION` environment variable
 and wrote GPUI's reduced-motion flag from it, overwriting any value the app
 had set before initializing. A library reading a hidden configuration
 channel is surprising, so it no longer does: `init` leaves the flag alone,
@@ -78,13 +78,13 @@ An app that relied on the variable maps it (or, better, its own setting)
 explicitly:
 
 ```rust
-// 0.12: HEROGPUI_REDUCE_MOTION=1 was honoured by ThemeProvider::init.
+// 0.12: PORAUI_GPUI_REDUCE_MOTION=1 was honoured by ThemeProvider::init.
 ThemeProvider::init(cx);
 
 // 0.13
 ThemeProvider::init(cx);
-if std::env::var("HEROGPUI_REDUCE_MOTION").is_ok_and(|v| v != "0" && v != "false") {
-    herogpui::theme::set_reduce_motion(true, cx);
+if std::env::var("PORAUI_GPUI_REDUCE_MOTION").is_ok_and(|v| v != "0" && v != "false") {
+    poraui_gpui::theme::set_reduce_motion(true, cx);
 }
 ```
 

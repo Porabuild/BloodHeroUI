@@ -1,6 +1,6 @@
-//! Page routing and navigation registry for the HeroGPUI gallery.
+//! Page routing and navigation registry for the PoraUI gallery.
 //!
-//! The route list mirrors HeroUI's getting-started, component and release
+//! The route list mirrors PoraUI's getting-started, component and release
 //! documentation, with fifteen component categories.
 
 pub mod components;
@@ -13,7 +13,7 @@ mod releases;
 use std::{cell::RefCell, collections::HashMap, rc::Rc};
 
 use gpui::{px, App};
-use herogpui_theme::ActiveTheme;
+use poraui_gpui_theme::ActiveTheme;
 
 use crate::app::Gallery;
 
@@ -139,7 +139,7 @@ impl Gallery {
     }
 }
 
-/// Every route of the gallery — mirrors heroui.com/docs/react/components.
+/// Every route of the gallery — mirrors poraui.com/docs/react/components.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Page {
     // Overview
@@ -350,13 +350,13 @@ impl Page {
                 "Explore every component in the library, grouped by what it helps you build."
             }
             Page::Releases => {
-                "Updates to HeroGPUI, including new components, fixes and documentation changes."
+                "Updates to PoraUI, including new components, fixes and documentation changes."
             }
             Page::ReleaseCurrent => {
                 "The current workspace release, with its component, documentation and verification highlights."
             }
             Page::Introduction => "Beautiful, fast and modern cross-platform UI library for Rust GPUI.",
-            Page::Installation => "Get HeroGPUI running in your GPUI application in minutes.",
+            Page::Installation => "Get PoraUI running in your GPUI application in minutes.",
             Page::Theming => "The OKLCH semantic token system shared by every component.",
             Page::DarkMode => "Switch between the light and dark appearance at runtime.",
             Page::Customization => {
@@ -364,7 +364,7 @@ impl Page {
             }
             Page::Styling => "Typed props, theme tokens, slots and render closures — there are no CSS classes.",
             Page::Icons => "The embedded Lucide icon set: sizes, stroke width and every name.",
-            Page::DesignPrinciples => "The ten principles behind every HeroGPUI component.",
+            Page::DesignPrinciples => "The ten principles behind every PoraUI component.",
             Page::Button => "A pressable button with variants and states.",
             Page::ButtonGroup => "Group related buttons with a shared variant and merged edges.",
             Page::CloseButton => "A button for dismissing dialogs, modals and inline content.",
@@ -443,94 +443,94 @@ impl Page {
 
     pub fn import_line(self) -> &'static str {
         match self {
-            Page::Button => "use herogpui::prelude::{Button, Size, Variant};",
-            Page::ButtonGroup => "use herogpui::components::button_group::ButtonGroup;",
-            Page::CloseButton => "use herogpui::components::close_button::CloseButton;",
+            Page::Button => "use poraui_gpui::prelude::{Button, Size, Variant};",
+            Page::ButtonGroup => "use poraui_gpui::components::button_group::ButtonGroup;",
+            Page::CloseButton => "use poraui_gpui::components::close_button::CloseButton;",
             Page::ToggleButton => {
-                "use herogpui::components::toggle_button::{ToggleButton, ToggleButtonGroup};"
+                "use poraui_gpui::components::toggle_button::{ToggleButton, ToggleButtonGroup};"
             }
-            Page::Dropdown => "use herogpui::components::dropdown::{Dropdown, MenuItem};",
-            Page::ListBox => "use herogpui::components::list_box::{ListBox, ListBoxItem};",
-            Page::TagGroup => "use herogpui::components::tag_group::{Tag, TagGroup};",
-            Page::ColorArea => "use herogpui::components::color_picker::ColorArea;",
-            Page::ColorField => "use herogpui::components::color_picker::ColorField;",
-            Page::ColorPicker => "use herogpui::components::color_picker::ColorPicker;",
+            Page::Dropdown => "use poraui_gpui::components::dropdown::{Dropdown, MenuItem};",
+            Page::ListBox => "use poraui_gpui::components::list_box::{ListBox, ListBoxItem};",
+            Page::TagGroup => "use poraui_gpui::components::tag_group::{Tag, TagGroup};",
+            Page::ColorArea => "use poraui_gpui::components::color_picker::ColorArea;",
+            Page::ColorField => "use poraui_gpui::components::color_picker::ColorField;",
+            Page::ColorPicker => "use poraui_gpui::components::color_picker::ColorPicker;",
             Page::ColorSlider => {
-                "use herogpui::components::color_picker::{ColorChannel, ColorSlider};"
+                "use poraui_gpui::components::color_picker::{ColorChannel, ColorSlider};"
             }
-            Page::ColorSwatch => "use herogpui::components::color_picker::ColorSwatch;",
-            Page::ColorSwatchPicker => "use herogpui::components::color_picker::ColorSwatchPicker;",
-            Page::Slider => "use herogpui::components::slider::Slider;",
-            Page::Switch => "use herogpui::components::switch::Switch;",
-            Page::Badge => "use herogpui::components::badge::{Badge, BadgeAnchor, BadgeLabel};",
-            Page::Chip => "use herogpui::components::chip::{Chip, ChipLabel};",
-            Page::Table => "use herogpui::components::table::Table;",
-            Page::Calendar => "use herogpui::components::calendar::{Calendar, CalendarState};",
-            Page::DateField => "use herogpui::components::date_picker::DateField;",
-            Page::DatePicker => "use herogpui::components::date_picker::DatePicker;",
+            Page::ColorSwatch => "use poraui_gpui::components::color_picker::ColorSwatch;",
+            Page::ColorSwatchPicker => "use poraui_gpui::components::color_picker::ColorSwatchPicker;",
+            Page::Slider => "use poraui_gpui::components::slider::Slider;",
+            Page::Switch => "use poraui_gpui::components::switch::Switch;",
+            Page::Badge => "use poraui_gpui::components::badge::{Badge, BadgeAnchor, BadgeLabel};",
+            Page::Chip => "use poraui_gpui::components::chip::{Chip, ChipLabel};",
+            Page::Table => "use poraui_gpui::components::table::Table;",
+            Page::Calendar => "use poraui_gpui::components::calendar::{Calendar, CalendarState};",
+            Page::DateField => "use poraui_gpui::components::date_picker::DateField;",
+            Page::DatePicker => "use poraui_gpui::components::date_picker::DatePicker;",
             Page::DateRangePicker => {
-                "use herogpui::components::date_picker::{DateRangePicker, DateRangeState};"
+                "use poraui_gpui::components::date_picker::{DateRangePicker, DateRangeState};"
             }
-            Page::RangeCalendar => "use herogpui::components::range_calendar::RangeCalendar;",
-            Page::TimeField => "use herogpui::components::time_field::{TimeField, TimeState};",
-            Page::Alert => "use herogpui::components::alert::Alert;",
-            Page::Meter => "use herogpui::components::meter::Meter;",
-            Page::ProgressBar => "use herogpui::components::progress::ProgressBar;",
-            Page::ProgressCircle => "use herogpui::components::progress::ProgressCircle;",
-            Page::Skeleton => "use herogpui::components::skeleton::Skeleton;",
-            Page::Spinner => "use herogpui::components::spinner::Spinner;",
-            Page::Checkbox => "use herogpui::components::checkbox::Checkbox;",
-            Page::CheckboxGroup => "use herogpui::components::checkbox::CheckboxGroup;",
+            Page::RangeCalendar => "use poraui_gpui::components::range_calendar::RangeCalendar;",
+            Page::TimeField => "use poraui_gpui::components::time_field::{TimeField, TimeState};",
+            Page::Alert => "use poraui_gpui::components::alert::Alert;",
+            Page::Meter => "use poraui_gpui::components::meter::Meter;",
+            Page::ProgressBar => "use poraui_gpui::components::progress::ProgressBar;",
+            Page::ProgressCircle => "use poraui_gpui::components::progress::ProgressCircle;",
+            Page::Skeleton => "use poraui_gpui::components::skeleton::Skeleton;",
+            Page::Spinner => "use poraui_gpui::components::spinner::Spinner;",
+            Page::Checkbox => "use poraui_gpui::components::checkbox::Checkbox;",
+            Page::CheckboxGroup => "use poraui_gpui::components::checkbox::CheckboxGroup;",
             Page::Fieldset => {
-                "use herogpui::components::field::{Fieldset, FieldGroup, FieldsetLegend, FieldsetActions};"
+                "use poraui_gpui::components::field::{Fieldset, FieldGroup, FieldsetLegend, FieldsetActions};"
             }
             Page::FieldSlots => {
-                "use herogpui::components::field::{Description, ErrorMessage, FieldError, Label};"
+                "use poraui_gpui::components::field::{Description, ErrorMessage, FieldError, Label};"
             }
-            Page::Form => "use herogpui::components::form::Form;",
-            Page::Input => "use herogpui::components::input::{Input, InputState};",
-            Page::InputGroup => "use herogpui::components::input_group::InputGroup;",
-            Page::InputOtp => "use herogpui::components::input_otp::{InputOTP, OtpState};",
+            Page::Form => "use poraui_gpui::components::form::Form;",
+            Page::Input => "use poraui_gpui::components::input::{Input, InputState};",
+            Page::InputGroup => "use poraui_gpui::components::input_group::InputGroup;",
+            Page::InputOtp => "use poraui_gpui::components::input_otp::{InputOTP, OtpState};",
             Page::NumberField => {
-                "use herogpui::components::number_field::{NumberField, NumberState};"
+                "use poraui_gpui::components::number_field::{NumberField, NumberState};"
             }
-            Page::RadioGroup => "use herogpui::components::radio_group::RadioGroup;",
-            Page::SearchField => "use herogpui::components::input::SearchField;",
-            Page::TextArea => "use herogpui::components::textarea::TextArea;",
-            Page::TextField => "use herogpui::components::input::TextField;",
+            Page::RadioGroup => "use poraui_gpui::components::radio_group::RadioGroup;",
+            Page::SearchField => "use poraui_gpui::components::input::SearchField;",
+            Page::TextArea => "use poraui_gpui::components::textarea::TextArea;",
+            Page::TextField => "use poraui_gpui::components::input::TextField;",
             Page::Card => {
-                "use herogpui::components::card::{Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle};"
+                "use poraui_gpui::components::card::{Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle};"
             }
-            Page::Separator => "use herogpui::components::separator::Separator;",
-            Page::Surface => "use herogpui::components::surface::Surface;",
-            Page::Toolbar => "use herogpui::components::toolbar::Toolbar;",
-            Page::Avatar => "use herogpui::components::avatar::Avatar;",
-            Page::AvatarGroup => "use herogpui::components::avatar_group::AvatarGroup;",
-            Page::Accordion => "use herogpui::components::accordion::{Accordion, AccordionItem};",
-            Page::Breadcrumbs => "use herogpui::components::breadcrumbs::{Breadcrumbs, Crumb};",
+            Page::Separator => "use poraui_gpui::components::separator::Separator;",
+            Page::Surface => "use poraui_gpui::components::surface::Surface;",
+            Page::Toolbar => "use poraui_gpui::components::toolbar::Toolbar;",
+            Page::Avatar => "use poraui_gpui::components::avatar::Avatar;",
+            Page::AvatarGroup => "use poraui_gpui::components::avatar_group::AvatarGroup;",
+            Page::Accordion => "use poraui_gpui::components::accordion::{Accordion, AccordionItem};",
+            Page::Breadcrumbs => "use poraui_gpui::components::breadcrumbs::{Breadcrumbs, Crumb};",
             Page::Disclosure => {
-                "use herogpui::components::disclosure::{Disclosure, DisclosureGroup};"
+                "use poraui_gpui::components::disclosure::{Disclosure, DisclosureGroup};"
             }
-            Page::Link => "use herogpui::components::link::Link;",
-            Page::Pagination => "use herogpui::components::pagination::Pagination;",
-            Page::Tabs => "use herogpui::components::tabs::{TabItem, Tabs};",
-            Page::AlertDialog => "use herogpui::components::alert_dialog::{AlertDialog, AlertDialogCloseTrigger};",
-            Page::Drawer => "use herogpui::components::drawer::{Drawer, DrawerCloseTrigger, DrawerHandle, DrawerPlacement};",
-            Page::Sheet => "use herogpui::components::sheet::{Sheet, SheetSnapPoint};",
-            Page::Modal => "use herogpui::components::modal::{Modal, ModalCloseTrigger, ModalSize};",
-            Page::Popover => "use herogpui::components::popover::{Popover, PopoverArrow, PopoverPlacement};",
-            Page::Toast => "use herogpui::components::toast::{Toast, ToastViewport};",
-            Page::Tooltip => "use herogpui::components::tooltip::Tooltip;",
-            Page::Autocomplete => "use herogpui::components::autocomplete::Autocomplete;",
-            Page::ComboBox => "use herogpui::components::combo_box::ComboBox;",
-            Page::Select => "use herogpui::components::select::Select;",
+            Page::Link => "use poraui_gpui::components::link::Link;",
+            Page::Pagination => "use poraui_gpui::components::pagination::Pagination;",
+            Page::Tabs => "use poraui_gpui::components::tabs::{TabItem, Tabs};",
+            Page::AlertDialog => "use poraui_gpui::components::alert_dialog::{AlertDialog, AlertDialogCloseTrigger};",
+            Page::Drawer => "use poraui_gpui::components::drawer::{Drawer, DrawerCloseTrigger, DrawerHandle, DrawerPlacement};",
+            Page::Sheet => "use poraui_gpui::components::sheet::{Sheet, SheetSnapPoint};",
+            Page::Modal => "use poraui_gpui::components::modal::{Modal, ModalCloseTrigger, ModalSize};",
+            Page::Popover => "use poraui_gpui::components::popover::{Popover, PopoverArrow, PopoverPlacement};",
+            Page::Toast => "use poraui_gpui::components::toast::{Toast, ToastViewport};",
+            Page::Tooltip => "use poraui_gpui::components::tooltip::Tooltip;",
+            Page::Autocomplete => "use poraui_gpui::components::autocomplete::Autocomplete;",
+            Page::ComboBox => "use poraui_gpui::components::combo_box::ComboBox;",
+            Page::Select => "use poraui_gpui::components::select::Select;",
             Page::Kbd => {
-                "use herogpui::components::kbd::{Kbd, KbdAbbr, KbdContent, KbdKey};"
+                "use poraui_gpui::components::kbd::{Kbd, KbdAbbr, KbdContent, KbdKey};"
             }
             Page::Typography => {
-                "use herogpui::components::typography::{Typography, TypographyType};"
+                "use poraui_gpui::components::typography::{Typography, TypographyType};"
             }
-            Page::ScrollShadow => "use herogpui::components::scroll_shadow::ScrollShadow;",
+            Page::ScrollShadow => "use poraui_gpui::components::scroll_shadow::ScrollShadow;",
             _ => "",
         }
     }
@@ -953,7 +953,7 @@ pub fn doc_page(
 ) -> gpui::AnyElement {
     let mut el = doc_page_shell(title, description, import_line, cx);
 
-    // `HEROGPUI_SECTION=Sorting` renders only the sections whose title contains
+    // `PORAUI_GPUI_SECTION=Sorting` renders only the sections whose title contains
     // that text, case-insensitively. A page is long, a window is at most a
     // monitor tall, and scrolling to a section by wheel notches to photograph it
     // is both slow and fragile -- naming it puts it at the top of an otherwise
@@ -1196,30 +1196,33 @@ struct DocsCodeBlock {
 impl RenderOnce for DocsCodeBlock {
     fn render(self, window: &mut gpui::Window, cx: &mut App) -> impl IntoElement {
         let expanded = self.collapsible.then(|| {
-            herogpui_core::element_id::keyed_state(window, cx, &self.id, "expanded", |_, _| false)
+            poraui_gpui_core::element_id::keyed_state(window, cx, &self.id, "expanded", |_, _| {
+                false
+            })
         });
         let is_expanded = expanded.as_ref().is_some_and(|state| *state.read(cx));
         let code = self.code;
         let copy = code.clone();
         let colors = cx.colors();
 
-        let copy_button =
-            herogpui_components::Button::new(herogpui_core::element_id::scoped(&self.id, "copy"))
-                .label("Copy")
-                .variant(herogpui_core::Variant::Tertiary)
-                .size(herogpui_core::Size::Sm)
-                .child(
-                    gpui::svg()
-                        .size(px(14.))
-                        .path(herogpui_components::icons::COPY)
-                        .text_color(colors.muted),
-                )
-                .on_press(move |_, _, cx| {
-                    cx.write_to_clipboard(gpui::ClipboardItem::new_string(copy.to_string()));
-                });
+        let copy_button = poraui_gpui_components::Button::new(
+            poraui_gpui_core::element_id::scoped(&self.id, "copy"),
+        )
+        .label("Copy")
+        .variant(poraui_gpui_core::Variant::Tertiary)
+        .size(poraui_gpui_core::Size::Sm)
+        .child(
+            gpui::svg()
+                .size(px(14.))
+                .path(poraui_gpui_components::icons::COPY)
+                .text_color(colors.muted),
+        )
+        .on_press(move |_, _, cx| {
+            cx.write_to_clipboard(gpui::ClipboardItem::new_string(copy.to_string()));
+        });
 
         let mut code_pane = gpui::div()
-            .id(herogpui_core::element_id::scoped(&self.id, "content"))
+            .id(poraui_gpui_core::element_id::scoped(&self.id, "content"))
             .w_full()
             .flex()
             .px(px(CODE_PAD_X))
@@ -1280,12 +1283,12 @@ impl RenderOnce for DocsCodeBlock {
                     .border_t_1()
                     .border_color(gpui::rgb(CODE_BORDER))
                     .child(
-                        herogpui_components::Button::new(herogpui_core::element_id::scoped(
+                        poraui_gpui_components::Button::new(poraui_gpui_core::element_id::scoped(
                             &self.id, "toggle",
                         ))
                         .label(label)
-                        .variant(herogpui_core::Variant::Tertiary)
-                        .size(herogpui_core::Size::Sm)
+                        .variant(poraui_gpui_core::Variant::Tertiary)
+                        .size(poraui_gpui_core::Size::Sm)
                         .on_press(move |_, _, cx| {
                             expanded.update(cx, |expanded, cx| {
                                 *expanded = !*expanded;
@@ -1330,7 +1333,7 @@ pub fn example_frame_with_code(
                 .child(content),
         )
         .child(DocsCodeBlock {
-            id: herogpui_core::element_id::scoped(&gpui::ElementId::from(id), "code"),
+            id: poraui_gpui_core::element_id::scoped(&gpui::ElementId::from(id), "code"),
             code: code.into(),
             collapsible: true,
         })
@@ -1342,7 +1345,7 @@ pub fn code_block(code: &str, cx: &App) -> gpui::AnyElement {
     let _ = cx;
     let code = checked_code(code);
     DocsCodeBlock {
-        id: herogpui_core::element_id::scoped(
+        id: poraui_gpui_core::element_id::scoped(
             &gpui::ElementId::from("code"),
             format!("{:016x}", code_hash(code)),
         ),
@@ -1393,7 +1396,7 @@ mod tests {
 
     #[test]
     fn a_redraw_reuses_each_formatted_snippet() {
-        const IMPORT: &str = "use herogpui::prelude::*;";
+        const IMPORT: &str = "use poraui_gpui::prelude::*;";
         const CODE: &str = "h::Button::new(\"cached\").label(\"Save\").on_press(|_, _, _| {})";
         let expression = crate::highlight::format_rust_expression(CODE);
 
@@ -1467,7 +1470,7 @@ mod tests {
     }
 
     #[test]
-    fn code_blocks_teach_only_herogpui_rust() {
+    fn code_blocks_teach_only_poraui_gpui_rust() {
         let blocks = rendered_code_blocks();
         assert!(
             blocks.len() >= 60,

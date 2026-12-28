@@ -1,5 +1,5 @@
 //! `TreeView` and `TreeItem` — a hierarchical list with expandable rows
-//! (HeroGPUI extension; HeroUI v3 has no tree, only `Table`'s tree rows).
+//! (PoraUI extension; PoraUI has no tree, only `Table`'s tree rows).
 //!
 //! The tree is one tab stop with a roving cursor, like `ListBox`, and uses
 //! the same list navigation (`list_nav`) and selection rules (`selection`):
@@ -37,7 +37,7 @@
 //! `default_selected_keys`), and changes are reported either way.
 //!
 //! ```
-//! use herogpui_components::{SelectionMode, TreeItem, TreeView};
+//! use poraui_gpui_components::{SelectionMode, TreeItem, TreeView};
 //!
 //! let tree = TreeView::new(
 //!     "files",
@@ -62,8 +62,8 @@ use gpui::{
     MouseButton, ParentElement, RenderOnce, SharedString, StatefulInteractiveElement, Styled,
     Window,
 };
-use herogpui_core::{element_id, SelectionMode};
-use herogpui_theme::ActiveTheme;
+use poraui_gpui_core::{element_id, SelectionMode};
+use poraui_gpui_theme::ActiveTheme;
 
 use crate::a11y::{self, A11y as _, ControlA11y as _};
 use crate::list_box::{extend_selection_range, ListBoxSelectionRange as SelectionRange};

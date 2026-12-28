@@ -6,7 +6,7 @@ use std::{cell::RefCell, rc::Rc};
 
 use gpui::{prelude::*, px, TestAppContext};
 use harness::{click, events, open_host, press};
-use herogpui_components::{AlertDialog, Drawer, DrawerPlacement, Modal};
+use poraui_gpui_components::{AlertDialog, Drawer, DrawerPlacement, Modal};
 
 fn still() {
     harness::still();

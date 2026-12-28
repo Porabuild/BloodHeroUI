@@ -1,4 +1,4 @@
-//! Behaviour contracts specific to HeroUI v3.2.7's Drawer anatomy.
+//! Behaviour contracts specific to PoraUI's Drawer anatomy.
 
 use crate::harness;
 
@@ -9,8 +9,8 @@ use gpui::{
     VisualTestContext,
 };
 use harness::{click, events, open_host, painted, press, Events};
-use herogpui_components::{Button, Drawer, DrawerHandle, DrawerPlacement};
-use herogpui_theme::ActiveTheme;
+use poraui_gpui_components::{Button, Drawer, DrawerHandle, DrawerPlacement};
+use poraui_gpui_theme::ActiveTheme;
 
 fn still() {
     harness::still();

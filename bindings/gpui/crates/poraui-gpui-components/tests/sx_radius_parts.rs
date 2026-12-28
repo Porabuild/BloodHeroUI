@@ -13,7 +13,7 @@ use crate::harness;
 
 use gpui::{prelude::*, px, AnyElement, TestAppContext};
 use harness::{open_host, painted, still, Painted};
-use herogpui_components::{Slider, Switch, TabItem, Tabs};
+use poraui_gpui_components::{Slider, Switch, TabItem, Tabs};
 
 const TL: f32 = 7.;
 

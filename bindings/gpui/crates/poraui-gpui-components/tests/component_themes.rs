@@ -6,14 +6,14 @@ use std::sync::{Arc, Mutex};
 
 use gpui::{prelude::*, px, TestAppContext, VisualTestContext, Window};
 use harness::{open_host, probe, settle, still};
-use herogpui_components::{
+use poraui_gpui_components::{
     Autocomplete, Badge, BadgeLabel, Button, Checkbox, Chip, ChipLabel, ChipVariant, ComboBox,
     Input, InputGroup, InputState, Menu, MenuItem, Modal, NumberField, NumberState, PickerItem,
     Popover, RadioGroup, RadioOption, Select, Sheet, Slider, Switch, TabItem, Table, Tabs,
     TextArea, Toast, ToastViewport, ToggleButton, ToggleButtonGroup, Tooltip, TooltipPlacement,
     TooltipPresentationRequest, TooltipPresenter, TooltipTrigger,
 };
-use herogpui_theme::{
+use poraui_gpui_theme::{
     set_theme, with_unknown_recipe_diagnostic_handler, BadgeStyle, ButtonStyle, CheckboxStyle,
     ChipStyle, ComponentColor, ComponentTheme, ComponentThemes, MenuStyle, ModalStyle,
     PopoverStyle, RadioStyle, SelectStyle, SheetStyle, SliderStyle, SwitchStyle, TableStyle,
@@ -94,7 +94,7 @@ fn slider_host<'a>(
 #[gpui::test]
 fn stock_slider_geometry_is_unchanged(cx: &mut TestAppContext) {
     let cx = slider_host(cx, None);
-    let key_radius = cx.update(|_, cx| f32::from(herogpui_components::extend::key_radius(cx)));
+    let key_radius = cx.update(|_, cx| f32::from(poraui_gpui_components::extend::key_radius(cx)));
     assert_corners(
         md_inner_mark(cx),
         [key_radius.min(8.); 4],
@@ -132,7 +132,7 @@ fn stock_menu_row_interval_is_unchanged(cx: &mut TestAppContext) {
 #[gpui::test]
 fn missing_recipe_is_a_noop(cx: &mut TestAppContext) {
     let cx = slider_host(cx, Some("missing"));
-    let key_radius = cx.update(|_, cx| f32::from(herogpui_components::extend::key_radius(cx)));
+    let key_radius = cx.update(|_, cx| f32::from(poraui_gpui_components::extend::key_radius(cx)));
     assert_corners(
         md_inner_mark(cx),
         [key_radius.min(8.); 4],
@@ -149,7 +149,7 @@ fn slider_theme_defaults_recipes_and_instance_sx_follow_precedence(cx: &mut Test
             .child(Slider::new("theme-default", 100.))
             .into_any_element()
     });
-    let key_radius = cx.update(|_, cx| f32::from(herogpui_components::extend::key_radius(cx)));
+    let key_radius = cx.update(|_, cx| f32::from(poraui_gpui_components::extend::key_radius(cx)));
     assert_corners(
         md_inner_mark(cx),
         [key_radius.min(8.); 4],
@@ -1188,8 +1188,8 @@ fn bare_textarea_and_input_group_suppress_theme_background_and_popover_arrow_mat
     still();
     let bare_state = cx.new(|cx| InputState::new(cx));
     let group_state = cx.new(|cx| InputState::new(cx));
-    let bg_color = herogpui_core::oklch(0.65, 0.2, 145.0);
-    let pop_bg = herogpui_core::oklch(0.45, 0.22, 260.0);
+    let bg_color = poraui_gpui_core::oklch(0.65, 0.2, 145.0);
+    let pop_bg = poraui_gpui_core::oklch(0.45, 0.22, 260.0);
 
     still();
     let vcx = open_host(cx, move || {
@@ -1214,7 +1214,7 @@ fn bare_textarea_and_input_group_suppress_theme_background_and_popover_arrow_mat
                 Popover::new(Button::new("pop-arrow-btn").label("Open"))
                     .id("pop-arrow-themed")
                     .default_open(true)
-                    .child(herogpui_components::PopoverArrow::new())
+                    .child(poraui_gpui_components::PopoverArrow::new())
                     .child(gpui::div().child("Body")),
             )
             .into_any_element()
@@ -1615,7 +1615,7 @@ fn component_theme_disabled_button_icon_square_table_secondary_and_single_diagno
             .child(
                 Table::new(vec!["Col".into()])
                     .id("tbl-sec-bg")
-                    .variant(herogpui_components::TableVariant::Secondary)
+                    .variant(poraui_gpui_components::TableVariant::Secondary)
                     .row(vec![gpui::div().child("Row").into_any_element()]),
             )
             .into_any_element()
@@ -1674,7 +1674,7 @@ fn component_theme_disabled_button_icon_square_table_secondary_and_single_diagno
     );
 
     let store = cx.update(|cx| {
-        let store = herogpui_components::ToastStore::create(cx);
+        let store = poraui_gpui_components::ToastStore::create(cx);
         for label in ["One", "Two", "Three"] {
             Toast::new(label).push_to(&store, None, cx);
         }
@@ -1774,7 +1774,7 @@ fn toggle_button_hover_foreground_applies_on_hover_not_only_press(cx: &mut TestA
             .child(
                 gpui::div().debug_selector(|| "tb-ghost".into()).child(
                     ToggleButton::new("tb-fg-ghost")
-                        .variant(herogpui_core::ToggleVariant::Ghost)
+                        .variant(poraui_gpui_core::ToggleVariant::Ghost)
                         .child(harness::style_probe(&ghost_sink)),
                 ),
             )
@@ -1943,7 +1943,7 @@ fn table_theme_row_foreground_defaults_and_recipes(cx: &mut TestAppContext) {
             .child(
                 Table::new(vec!["Col".into()])
                     .id("tbl-fg-default")
-                    .selection_mode(herogpui_core::SelectionMode::Single)
+                    .selection_mode(poraui_gpui_core::SelectionMode::Single)
                     .selected_keys(["r2"])
                     .keyed_row(
                         "r1",

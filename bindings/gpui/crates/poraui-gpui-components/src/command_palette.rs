@@ -1,4 +1,4 @@
-//! `CommandPalette` — a modal command search (HeroGPUI extension; HeroUI v3
+//! `CommandPalette` — a modal command search (PoraUI extension; PoraUI
 //! has no command palette).
 //!
 //! The palette is a dialog over a scrim, on the same overlay stack as
@@ -30,7 +30,7 @@
 //!
 //! ```
 //! use gpui::{div, prelude::*, Context, Window};
-//! use herogpui_components::{is_command_palette_shortcut, CommandItem, CommandPalette};
+//! use poraui_gpui_components::{is_command_palette_shortcut, CommandItem, CommandPalette};
 //!
 //! struct App {
 //!     palette_open: bool,
@@ -80,8 +80,8 @@ use gpui::{
     InteractiveElement, IntoElement, ParentElement, Pixels, RenderOnce, ScrollHandle, SharedString,
     StatefulInteractiveElement, Styled, Window,
 };
-use herogpui_core::element_id;
-use herogpui_theme::ActiveTheme;
+use poraui_gpui_core::element_id;
+use poraui_gpui_theme::ActiveTheme;
 
 use crate::a11y::{self, A11y as _};
 use crate::input::{Input, InputState};

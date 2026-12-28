@@ -1,5 +1,5 @@
 use gpui::{prelude::*, px, AnyElement, Context};
-use herogpui_theme::ActiveTheme;
+use poraui_gpui_theme::ActiveTheme;
 
 use crate::app::Gallery;
 use crate::pages::{nav_sections, Page};
@@ -94,7 +94,7 @@ fn component_card(
     cx: &mut Context<'_, Gallery>,
 ) -> AnyElement {
     let colors = cx.colors();
-    let id = herogpui_core::element_id::scoped(&gpui::ElementId::from("component-card"), label);
+    let id = poraui_gpui_core::element_id::scoped(&gpui::ElementId::from("component-card"), label);
     gpui::div()
         .id(id)
         .w(px(270.))
@@ -1048,7 +1048,7 @@ fn preview_kind(page: Page) -> PreviewKind {
 mod tests {
     use super::*;
     use gpui::TestAppContext;
-    use herogpui_theme::{Theme, ThemeProvider};
+    use poraui_gpui_theme::{Theme, ThemeProvider};
 
     /// Every component page must survive `component_preview`: a page missing
     /// an arm in one of the preview matches panics when "All Components"

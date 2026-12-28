@@ -2,10 +2,10 @@
 //! button that reports the collected `FormData`.
 //!
 //! ```sh
-//! cargo run -p herogpui-example-form
+//! cargo run -p poraui-gpui-example-form
 //! ```
 
-use herogpui::*;
+use poraui_gpui::*;
 
 struct SignUp {
     name: Entity<InputState>,

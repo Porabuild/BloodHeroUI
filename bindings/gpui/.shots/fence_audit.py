@@ -59,7 +59,7 @@ SCAN_ROOT = 'crates'
 # goes too.
 #
 # Empty, and worth keeping that way: `no_run` costs the one thing a doctest is
-# for. `crates/herogpui/src/lib.rs` used to be here for a block that is a `use`
+# for. `crates/poraui-gpui/src/lib.rs` used to be here for a block that is a `use`
 # and two comments -- there was never anything in it to run.
 NO_RUN = {}
 
@@ -67,7 +67,7 @@ NO_RUN = {}
 # `compile_fail` block, but it can never fold one into the merged doctest
 # binary, so each is its own link of gpui. Keep this list short.
 COMPILE_FAIL = {
-    'crates/herogpui-components/src/lib.rs': (
+    'crates/poraui-gpui-components/src/lib.rs': (
         'the one proof that `#[must_use]` on the component builders fires: a '
         'dropped `Button` chain must fail under `deny(unused_must_use)`, beside '
         'a passing twin that differs only by using the value'
@@ -196,7 +196,7 @@ def classify(path, info):
                 'compile (`gpui::TestAppContext::single()` plus '
                 '`add_window_view`, with `ThemeProvider::init` first -- the '
                 'twelve converted examples under '
-                'crates/herogpui-components/src/ are the worked shape), or '
+                'crates/poraui-gpui-components/src/ are the worked shape), or '
                 'delete it: an example whose prose was doing the work loses '
                 'nothing by going.' % info)
 

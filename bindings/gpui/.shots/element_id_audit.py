@@ -40,7 +40,7 @@ not reserved, so `format!("{parent}-{part}")` with parent `"a-b"` and part
 different elements, one state slot, no error. `ElementId::NamedChild` keeps the
 parent as a compared-and-hashed field of its own, so those two cannot fold
 together -- and it allocates nothing per frame. See
-`crates/herogpui-core/src/element_id.rs`.
+`crates/poraui-gpui-core/src/element_id.rs`.
 
 DEBUG is the same ambiguity one step earlier. `format!("{:?}", id)` is the
 `Debug` text of an id (`Name("code-a90...")`), so it is not a key, and when it
@@ -54,7 +54,7 @@ bound to one. Use the id's `Display` (`id.to_string()`) for a label and
 
 Scope: `crates/*/src/**.rs` and `gallery/src/**.rs`. A *caller* is entitled to a
 constant -- naming a demo element is correct use of the override API, and so is
-a behaviour test in `crates/herogpui-components/tests/`. Top-level
+a behaviour test in `crates/poraui-gpui-components/tests/`. Top-level
 `#[cfg(test)] mod` blocks inside a source file are skipped for the same reason.
 The constant rule is not applied to `gallery/`, which is a caller; the FORMAT
 and DEBUG rules are, because a gallery page that builds its own parts from text
@@ -92,38 +92,38 @@ GALLERY_ROOT = 'gallery'
 # in that exact file, so an entry whose site was fixed or moved fails this
 # audit until the entry goes too.
 CONSTANT_ALLOWED = {
-    ('crates/herogpui-components/src/util/focus.rs', 'herogpui-focus-root'):
+    ('crates/poraui-gpui-components/src/util/focus.rs', 'poraui-gpui-focus-root'):
         'there is exactly one app focus root per window by construction -- '
         '`util::app_focus_root` wraps the window\'s root element -- so the '
         'singleton is the contract rather than an accident. A second one on '
         'screen would be the bug, and it would be a bug about focus roots, '
         'not about ids.',
-    ('crates/herogpui-components/src/modal.rs', 'modal'):
+    ('crates/poraui-gpui-components/src/modal.rs', 'modal'):
         'the default seed for the *component\'s own* id in `Modal::new()`, '
         'which `.id(..)` overrides. Clause 1 of the rule -- an element that '
         'stands on its own takes its id from its caller -- is satisfied by '
         '`.id(..)`; this is the fallback for a caller that renders one modal '
         'and never names it. Every *part* of the modal now derives from '
         '`self.id`, so overriding it moves the whole subtree.',
-    ('crates/herogpui-components/src/alert_dialog.rs', 'alert-dialog'):
+    ('crates/poraui-gpui-components/src/alert_dialog.rs', 'alert-dialog'):
         'the default seed for `AlertDialog`\'s own id; see the `modal` entry.',
-    ('crates/herogpui-components/src/drawer.rs', 'drawer'):
+    ('crates/poraui-gpui-components/src/drawer.rs', 'drawer'):
         'the default seed for `Drawer`\'s own id; see the `modal` entry.',
-    ('crates/herogpui-components/src/popover.rs', 'popover'):
+    ('crates/poraui-gpui-components/src/popover.rs', 'popover'):
         'the default seed for `Popover`\'s own id; see the `modal` entry.',
-    ('crates/herogpui-components/src/toolbar.rs', 'toolbar-focus'):
+    ('crates/poraui-gpui-components/src/toolbar.rs', 'toolbar-focus'):
         '`Toolbar::id` is `Option<ElementId>` and this is the fallback for a '
         'toolbar the caller never named. Two unnamed toolbars on one screen '
         'do share this focus scope -- a real gap, recorded here rather than '
         'hidden, and fixable only by making the id required, which is a '
         'public-API change of its own.',
-    ('crates/herogpui-components/src/toast.rs', 'toast-region'):
+    ('crates/poraui-gpui-components/src/toast.rs', 'toast-region'):
         'the fallback seed for `ToastViewport`\'s own id, which `.id(..)` '
         'overrides; see the `modal` entry. Every other id in the viewport -- '
         'pointer state, focus handle, hotkey interceptor, and each toast\'s '
         'parts -- derives from it, so a named viewport moves its whole '
         'subtree.',
-    ('crates/herogpui-components/src/progress.rs', 'progress-circle'):
+    ('crates/poraui-gpui-components/src/progress.rs', 'progress-circle'):
         'the root of an id-less `ProgressCircle`\'s arc-signature key. '
         '`ProgressCircle::id` is optional, and an unnamed ring scopes its '
         'motion state under this root by determinate flag, min, max and size '
@@ -464,14 +464,14 @@ FORMAT_ADVICE = (
     'a formatted id flattens its parent and its part into one string, where '
     'parent "a-b" + part "c" and parent "a" + part "b-c" are the same key. '
     'Use `element_id::scoped` / `element_id::indexed`, which keep the parent '
-    'as structure. See crates/herogpui-core/src/element_id.rs.')
+    'as structure. See crates/poraui-gpui-core/src/element_id.rs.')
 
 
 DEBUG_ADVICE = (
     '`{:?}` of an id is its Debug text (`Name("x")`), not a key and not a '
     'label. Use `id.to_string()` (Display) for a label, and '
     '`element_id::scoped` / `indexed` for an id or a state key. See '
-    'crates/herogpui-core/src/element_id.rs.')
+    'crates/poraui-gpui-core/src/element_id.rs.')
 
 
 def main():
@@ -528,7 +528,7 @@ def main():
 
 
 SELF_TEST_SOURCE = '''
-use herogpui_core::element_id;
+use poraui_gpui_core::element_id;
 
 impl RenderOnce for Widget {
     fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {

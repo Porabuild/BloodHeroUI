@@ -23,10 +23,10 @@ use gpui::{
     point, prelude::*, px, Font, FontFeatures, FontStyle, FontWeight, KeyDownEvent, Keystroke,
     Modifiers, MouseButton, Pixels, TestAppContext, VisualTestContext, WindowTextSystem,
 };
-use herogpui_components::{
+use poraui_gpui_components::{
     Button, KeyboardActivation, Orientation, TabItem, TabTriggerState, Tabs, TabsAlign, TabsVariant,
 };
-use herogpui_theme::ActiveTheme;
+use poraui_gpui_theme::ActiveTheme;
 
 use harness::{click, events, open_host, press};
 
@@ -710,7 +710,7 @@ fn tabs_uncontrolled_selection_survives_dark_mode_switch(cx: &mut TestAppContext
     press(cx, "tab");
     press(cx, "right");
     cx.update(|window, cx| {
-        herogpui_theme::toggle_light_dark(cx);
+        poraui_gpui_theme::toggle_light_dark(cx);
         window.refresh();
     });
     press(cx, "right");
@@ -1263,7 +1263,7 @@ fn tabs_removed_focused_key_repairs_to_the_next_survivor(cx: &mut TestAppContext
     );
 }
 
-/// HeroUI v3.2.4 pins `react-aria` 3.51.0 and `react-stately` 3.49.0: the
+/// PoraUI.2.4 pins `react-aria` 3.51.0 and `react-stately` 3.49.0: the
 /// vertical tab delegate maps Down to the next tab, while controlled state
 /// reports the proposal without replacing the caller's selected key.
 #[gpui::test]
@@ -2295,7 +2295,7 @@ fn tabs_paint_overrides_reach_their_parts(cx: &mut TestAppContext) {
         (
             cx.colors().segment.background,
             cx.colors().default.color,
-            f32::from(herogpui_components::extend::control_radius(cx)),
+            f32::from(poraui_gpui_components::extend::control_radius(cx)),
             f32::from(cx.layout().radius_lg() * 2.5),
         )
     });
@@ -2455,7 +2455,7 @@ fn tabs_pre_measurement_fallback_paints_indicator_bg_and_defaults(cx: &mut TestA
             (
                 harness::Painted::new(window),
                 over.unwrap_or(cx.colors().segment.background),
-                f32::from(herogpui_components::extend::control_radius(cx)),
+                f32::from(poraui_gpui_components::extend::control_radius(cx)),
             )
         });
         let fallback_tabs: Vec<_> = scene
@@ -2541,14 +2541,16 @@ fn tabs_indicator_follows_theme_control_radius(cx: &mut TestAppContext) {
     harness::still();
     let vcx = open_host(cx, || two_tabs("tb-rad-theme").into_any_element());
     vcx.update(|window, cx| {
-        let theme = herogpui_theme::Theme::builder("tabs-rad", herogpui_theme::Theme::light())
-            .radius(px(10.))
-            .build();
-        herogpui_theme::set_theme(theme, cx);
+        let theme =
+            poraui_gpui_theme::Theme::builder("tabs-rad", poraui_gpui_theme::Theme::light())
+                .radius(px(10.))
+                .build();
+        poraui_gpui_theme::set_theme(theme, cx);
         window.refresh();
     });
     let (scene, indicator, _) = indicator_and_tray(vcx, "tb-rad-theme");
-    let expected = vcx.update(|_, cx| f32::from(herogpui_components::extend::control_radius(cx)));
+    let expected =
+        vcx.update(|_, cx| f32::from(poraui_gpui_components::extend::control_radius(cx)));
     assert!(
         scene.is_uniform(&indicator, expected),
         "Tabs indicator corners must track themed control_radius ({expected}px): {:?}",
@@ -2668,7 +2670,7 @@ fn color_close(a: gpui::Hsla, b: gpui::Hsla) -> bool {
 /// unselected tab never brightens past the selected indicator.
 #[gpui::test]
 fn tabs_dark_translucent_tray_hover_stays_dimmer_than_selected_indicator(cx: &mut TestAppContext) {
-    type PaletteFn = fn(&herogpui_theme::ThemeColors) -> (gpui::Hsla, gpui::Hsla);
+    type PaletteFn = fn(&poraui_gpui_theme::ThemeColors) -> (gpui::Hsla, gpui::Hsla);
     let cases: [(&'static str, bool, PaletteFn); 4] = [
         ("bg-muted", false, |c| {
             (c.muted.alpha(0.10), c.muted.alpha(0.25))
@@ -2689,7 +2691,7 @@ fn tabs_dark_translucent_tray_hover_stays_dimmer_than_selected_indicator(cx: &mu
         let tab_id: &'static str = Box::leak(format!("td-dark-{label}").into_boxed_str());
         let indicator_sel: &'static str =
             Box::leak(format!("td-dark-{label}-indicator").into_boxed_str());
-        let dark = herogpui_theme::Theme::dark();
+        let dark = poraui_gpui_theme::Theme::dark();
         let (list_bg, indicator_bg) = palette(&dark.colors);
         let backdrop = if use_surface {
             dark.colors.surface.background
@@ -2717,7 +2719,7 @@ fn tabs_dark_translucent_tray_hover_stays_dimmer_than_selected_indicator(cx: &mu
             tabs.into_any_element()
         });
         vcx.update(|window, cx| {
-            herogpui_theme::set_theme(herogpui_theme::Theme::dark(), cx);
+            poraui_gpui_theme::set_theme(poraui_gpui_theme::Theme::dark(), cx);
             window.refresh();
         });
         let boxes = measure_tabs(vcx, indicator_sel, 2);
@@ -2816,7 +2818,7 @@ fn tabs_repeated_switching_without_intermediate_mouse_moves_clears_stale_hover(
             .hover_fill(true)
             .on_selection_change(move |key, _, _| recorded.borrow_mut().push(key.to_string()));
             if translucent_dark {
-                let dark = herogpui_theme::Theme::dark();
+                let dark = poraui_gpui_theme::Theme::dark();
                 tabs = tabs
                     .list_bg(dark.colors.muted.alpha(0.10))
                     .indicator_bg(dark.colors.muted.alpha(0.25));
@@ -2825,7 +2827,7 @@ fn tabs_repeated_switching_without_intermediate_mouse_moves_clears_stale_hover(
         });
         if translucent_dark {
             vcx.update(|window, cx| {
-                herogpui_theme::set_theme(herogpui_theme::Theme::dark(), cx);
+                poraui_gpui_theme::set_theme(poraui_gpui_theme::Theme::dark(), cx);
                 window.refresh();
             });
         }
@@ -2958,19 +2960,20 @@ fn tabs_repeated_switching_without_intermediate_mouse_moves_clears_stale_hover(
         .into_any_element()
     });
     vcx.update(|window, cx| {
-        let theme = herogpui_theme::Theme::builder("td-switch-fn", herogpui_theme::Theme::dark())
-            .components(
-                herogpui_theme::ComponentThemes::default().tabs(
-                    herogpui_theme::ComponentTheme::new(
-                        herogpui_theme::TabsStyle::default()
-                            .tab_foreground(tab_fg)
-                            .tab_hover_foreground(hover_fg)
-                            .selected_foreground(selected_fg),
+        let theme =
+            poraui_gpui_theme::Theme::builder("td-switch-fn", poraui_gpui_theme::Theme::dark())
+                .components(
+                    poraui_gpui_theme::ComponentThemes::default().tabs(
+                        poraui_gpui_theme::ComponentTheme::new(
+                            poraui_gpui_theme::TabsStyle::default()
+                                .tab_foreground(tab_fg)
+                                .tab_hover_foreground(hover_fg)
+                                .selected_foreground(selected_fg),
+                        ),
                     ),
-                ),
-            )
-            .build();
-        herogpui_theme::set_theme(theme, cx);
+                )
+                .build();
+        poraui_gpui_theme::set_theme(theme, cx);
         window.refresh();
     });
     let boxes = measure_tabs(vcx, "td-switch-fn-indicator", 3);
@@ -3109,11 +3112,11 @@ fn tabs_style_foreground_tokens_and_trigger_fn_state(cx: &mut TestAppContext) {
             });
             vcx.update(|window, cx| {
                 let theme =
-                    herogpui_theme::Theme::builder("tabs-fg", herogpui_theme::Theme::dark())
+                    poraui_gpui_theme::Theme::builder("tabs-fg", poraui_gpui_theme::Theme::dark())
                         .components(
-                            herogpui_theme::ComponentThemes::default().tabs(
-                                herogpui_theme::ComponentTheme::new(
-                                    herogpui_theme::TabsStyle::default()
+                            poraui_gpui_theme::ComponentThemes::default().tabs(
+                                poraui_gpui_theme::ComponentTheme::new(
+                                    poraui_gpui_theme::TabsStyle::default()
                                         .tab_foreground(tab_fg)
                                         .tab_hover_foreground(hover_fg)
                                         .selected_foreground(selected_fg),
@@ -3121,7 +3124,7 @@ fn tabs_style_foreground_tokens_and_trigger_fn_state(cx: &mut TestAppContext) {
                             ),
                         )
                         .build();
-                herogpui_theme::set_theme(theme, cx);
+                poraui_gpui_theme::set_theme(theme, cx);
                 window.refresh();
             });
             harness::settle(vcx);

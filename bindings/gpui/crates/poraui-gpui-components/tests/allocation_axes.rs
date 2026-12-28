@@ -3,8 +3,8 @@ use crate::harness;
 
 use gpui::{prelude::*, AnyElement, SharedString, TestAppContext};
 use harness::open_host;
-use herogpui_components::{PickerItem, Select, Slider};
-use herogpui_core::{element_id, SelectionMode};
+use poraui_gpui_components::{PickerItem, Select, Slider};
+use poraui_gpui_core::{element_id, SelectionMode};
 use std::{cell::Cell, rc::Rc};
 
 fn axis_probe<C: 'static, T: Default + 'static>(

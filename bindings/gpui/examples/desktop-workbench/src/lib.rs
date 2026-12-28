@@ -2,9 +2,9 @@
 //! `ThemeDocument` JSON component recipes, `ResizablePanelGroup`, a sortable
 //! `Table`, and an inspector `Sheet`.
 
-use herogpui::*;
+use poraui_gpui::*;
 
-herogpui::actions!(
+poraui_gpui::actions!(
     desktop_workbench,
     [InspectSelected, ResetSort, ToggleDarkMode]
 );

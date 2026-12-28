@@ -1,10 +1,10 @@
 # Changelog
 
-All notable changes to HeroGPUI are documented here. The format follows
+All notable changes to PoraUI are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project
 adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html). One
-version covers `herogpui`, `herogpui-core`, `herogpui-theme`,
-`herogpui-components` and `herogpui-gallery`.
+version covers `poraui-gpui`, `poraui-gpui-core`, `poraui-gpui-theme`,
+`poraui-gpui-components` and `poraui-gpui-gallery`.
 
 ## [Unreleased]
 
@@ -22,20 +22,20 @@ version covers `herogpui`, `herogpui-core`, `herogpui-theme`,
 ## [0.17.0] - 2026-12-22
 
 Upgrading from 0.16: see the
-[migration guide](https://github.com/Porabuild/HeroGPUI/blob/master/docs/migration-0.17.md)
+[migration guide](https://github.com/Porabuild/PoraUI/blob/master/docs/migration-0.17.md)
 for each breaking or additive change, with before/after code.
 
 ### Added
 
 - Serializable component recipes (`ThemeDocument::components`, `ComponentThemesDocument`, `ThemeDocument::from_theme`, `ThemeSerializeError`, and `ThemeBuilder::refine_components`) across all 19 `ComponentThemes` style documents (`serde` feature).
-- Newly supported HeroUI v3.2.7 props and native AccessKit semantics: `Modal::role`, `Drawer::role`, and `AlertDialog::role` (`DialogRole`), `InputGroup::role` (`InputGroupRole`), `Calendar::format` and `RangeCalendar::format` (`DateFormatOptions`), AccessKit `SortDirection` (`aria-sort`) on sorted `Table` column headers, and AccessKit `HasPopup` on owned popup-opening controls (`Select`, `Autocomplete`, `ComboBox`, `DatePicker`, `DateRangePicker`, `ColorPicker`, `Sheet`, `MenuBar`, and `Menu` submenus).
-- Semantic headless UI test helpers in `herogpui::test` (`SemanticNode`, `TestWindowExt::{semantic_nodes, by_role, get_by_role, click_by_role}`, and re-exported `Role`, `HasPopup`, `SortDirection`, `Toggled`).
+- Newly supported PoraUI props and native AccessKit semantics: `Modal::role`, `Drawer::role`, and `AlertDialog::role` (`DialogRole`), `InputGroup::role` (`InputGroupRole`), `Calendar::format` and `RangeCalendar::format` (`DateFormatOptions`), AccessKit `SortDirection` (`aria-sort`) on sorted `Table` column headers, and AccessKit `HasPopup` on owned popup-opening controls (`Select`, `Autocomplete`, `ComboBox`, `DatePicker`, `DateRangePicker`, `ColorPicker`, `Sheet`, `MenuBar`, and `Menu` submenus).
+- Semantic headless UI test helpers in `poraui_gpui::test` (`SemanticNode`, `TestWindowExt::{semantic_nodes, by_role, get_by_role, click_by_role}`, and re-exported `Role`, `HasPopup`, `SortDirection`, `Toggled`).
 - Desktop integration helpers: `MenuBar::{menus, to_os_menus}` and `MenuBarMenu::{key, label, to_os_menu}` for native OS menu bars, `extend::record_focus_bounds` (wired into `Calendar` and `RangeCalendar` active day cells for keyboard `ContextMenu` anchoring), and the `examples/desktop-workbench` multi-pane reference example.
-- `Tabs` & theme foreground tokens (#66): `TabTriggerState` and `TabItem::trigger_fn` for stateful custom/icon-only tab triggers; optional foreground tokens on `TabsStyle` (`tab_foreground`, `tab_hover_foreground`, `selected_foreground`), `SelectStyle` (`row_foreground`, `row_hover_foreground`, wired across `Select`, `ComboBox`, and `Autocomplete`), and `TableStyle` (`row_foreground`, `row_hover_foreground`, `selected_row_foreground`) with matching `ThemeDocument` / JSON schema fields; and `herogpui_core::composite_over` for Porter-Duff source-over color compositing.
+- `Tabs` & theme foreground tokens (#66): `TabTriggerState` and `TabItem::trigger_fn` for stateful custom/icon-only tab triggers; optional foreground tokens on `TabsStyle` (`tab_foreground`, `tab_hover_foreground`, `selected_foreground`), `SelectStyle` (`row_foreground`, `row_hover_foreground`, wired across `Select`, `ComboBox`, and `Autocomplete`), and `TableStyle` (`row_foreground`, `row_hover_foreground`, `selected_row_foreground`) with matching `ThemeDocument` / JSON schema fields; and `poraui_gpui_core::composite_over` for Porter-Duff source-over color compositing.
 
 ### Changed
 
-- **Breaking (`herogpui-components`):** `anim::hover_fade` now takes 6 parameters with a `HoverFadeSpec` parameter struct (`anim::hover_fade(el, id, HoverFadeSpec::new((idle, hovered)), round_corners, window, cx)`) instead of 8 positional parameters, eliminating the `clippy::too_many_arguments` suppression.
+- **Breaking (`poraui-gpui-components`):** `anim::hover_fade` now takes 6 parameters with a `HoverFadeSpec` parameter struct (`anim::hover_fade(el, id, HoverFadeSpec::new((idle, hovered)), round_corners, window, cx)`) instead of 8 positional parameters, eliminating the `clippy::too_many_arguments` suppression.
 - Replaced remaining Rust source-text pin assertions with behavioral tests (`docs/parity/source-pins.json` baseline burned down to 0) and split the `input`, `select`, `slider`, `table`, and `util` modules into focused submodules.
 
 ### Fixed
@@ -71,7 +71,7 @@ for each breaking or additive change, with before/after code.
 - Web time fields use browser language preferences. The gallery aligns heading spacing, body type and full-width button layouts across desktop and web.
 - Hidden macOS previews clear unintended hover and can record frame sequences.
 
-See the [upgrade notes](https://github.com/Porabuild/HeroGPUI/blob/master/docs/migration-0.16.md) for behavior changes and remaining visual differences.
+See the [upgrade notes](https://github.com/Porabuild/PoraUI/blob/master/docs/migration-0.16.md) for behavior changes and remaining visual differences.
 
 ## [0.16.1] - 2026-12-12
 
@@ -86,12 +86,12 @@ See the [upgrade notes](https://github.com/Porabuild/HeroGPUI/blob/master/docs/m
 ## [0.16.0] - 2026-12-11
 
 Upgrading from 0.15: see the
-[migration guide](https://github.com/Porabuild/HeroGPUI/blob/master/docs/migration-0.16.md)
+[migration guide](https://github.com/Porabuild/PoraUI/blob/master/docs/migration-0.16.md)
 for each breaking or behaviour change, with before/after code.
 
 ### Changed
 
-- Migrated workspace GPUI dependencies from `gpui-pre` / `gpui-pre-platform` `=0.3.11` (`zed@f816e1f`) to official `gpui` `=0.3.0` and `gpui_platform` `=0.3.0` (`zed@d68056d`), and bumped the minimum Rust version to 1.100 (matching `rust-toolchain.toml`'s 1.100.0 pin, required by `gpui-macros 0.3.0`). Downstream crates directly invoking GPUI proc-macros (`#[gpui::test]`, `#[derive(IntoElement)]`, etc.) must also list `gpui = "=0.3.0"`, and direct `cx.open_window` callers now use GPUI 0.3.0's async `Task` API. See [`docs/migration-0.16.md`](https://github.com/Porabuild/HeroGPUI/blob/master/docs/migration-0.16.md).
+- Migrated workspace GPUI dependencies from `gpui-pre` / `gpui-pre-platform` `=0.3.11` (`zed@f816e1f`) to official `gpui` `=0.3.0` and `gpui_platform` `=0.3.0` (`zed@d68056d`), and bumped the minimum Rust version to 1.100 (matching `rust-toolchain.toml`'s 1.100.0 pin, required by `gpui-macros 0.3.0`). Downstream crates directly invoking GPUI proc-macros (`#[gpui::test]`, `#[derive(IntoElement)]`, etc.) must also list `gpui = "=0.3.0"`, and direct `cx.open_window` callers now use GPUI 0.3.0's async `Task` API. See [`docs/migration-0.16.md`](https://github.com/Porabuild/PoraUI/blob/master/docs/migration-0.16.md).
 - Website: added `/docs/extensions` generated from `llms.txt` with live links to component examples (#54), published `docs/migration-*.md` as generated `/docs/migration` pages, and documented the full public `extend` module on the styling guide.
 
 ## [0.15.5] - 2026-11-25
@@ -119,7 +119,7 @@ for each breaking or behaviour change, with before/after code.
 
 ### Added
 
-- Reusable tooltip presentation boundary (`TooltipPresenter`, `TooltipPresenterMode`, `TooltipPresentationRequest`, `SeparateWindowTooltipPresenter`, `position_tooltip_popup`, and `Tooltip::{presenter_mode, presenter, exclude_from_capture}`) so compact owner windows can display tooltips in non-activating popup or native OS surfaces while retaining HeroGPUI hover, focus, delay, warmup, cooldown, Escape, and unmount lifecycles.
+- Reusable tooltip presentation boundary (`TooltipPresenter`, `TooltipPresenterMode`, `TooltipPresentationRequest`, `SeparateWindowTooltipPresenter`, `position_tooltip_popup`, and `Tooltip::{presenter_mode, presenter, exclude_from_capture}`) so compact owner windows can display tooltips in non-activating popup or native OS surfaces while retaining PoraUI hover, focus, delay, warmup, cooldown, Escape, and unmount lifecycles.
 - `Select::fit_panel_width` and `Select::intrinsic_panel_width` for intrinsic menu-width sizing across icons, labels, and selection indicators without manual app-side measurement.
 - `TooltipStyle`, `PopoverStyle`, `TextAreaStyle`, and `TabsStyle` in `ComponentThemes`, `.recipe(..)` on `Tooltip`, `Popover`, `TextArea`, and `Tabs`, opt-in unknown-recipe diagnostics via `set_unknown_recipe_diagnostic_handler` / `with_unknown_recipe_diagnostic_handler`, a serializable-recipes design proposal (`docs/serializable-recipes-proposal.md`), and Windows `gpui_windows` upstream patch drafts (`docs/upstream/prs/06`–`08`).
 
@@ -158,7 +158,7 @@ for each breaking or behaviour change, with before/after code.
 
 ### Changed
 
-- The consumer skill targets HeroUI 3.2.7 and HeroGPUI 0.15.1, documents the
+- The consumer skill targets PoraUI 3.2.7 and PoraUI 0.15.1, documents the
   newly published APIs, and distinguishes natural ListBox rows from virtual
   viewports.
 - `docs/migration-0.15.md` now also covers the behaviour and visual changes
@@ -171,7 +171,7 @@ for each breaking or behaviour change, with before/after code.
 ## [0.15.0] - 2026-11-09
 
 Upgrading from 0.14: see the
-[migration guide](https://github.com/Porabuild/HeroGPUI/blob/master/docs/migration-0.15.md)
+[migration guide](https://github.com/Porabuild/PoraUI/blob/master/docs/migration-0.15.md)
 for each breaking or behaviour change, with before/after code.
 
 ### Breaking
@@ -181,13 +181,13 @@ for each breaking or behaviour change, with before/after code.
   platform. `extend::shift_wheel_scroll_x` takes `&ScrollEvent` (GPUI
   renamed `ScrollWheelEvent`) and the handler's `&mut Window`, which it
   refreshes after moving the offset. See
-  [`docs/migration-0.15.md`](https://github.com/Porabuild/HeroGPUI/blob/master/docs/migration-0.15.md).
+  [`docs/migration-0.15.md`](https://github.com/Porabuild/PoraUI/blob/master/docs/migration-0.15.md).
 - The minimum Rust version is 1.99 (was 1.98), matching
   `rust-toolchain.toml`'s 1.99.1 pin.
 
 ### Added
 
-- HeroUI 3.2.7 `Sheet`: four placements, controlled and uncontrolled state,
+- PoraUI 3.2.7 `Sheet`: four placements, controlled and uncontrolled state,
   partial pixel/fraction snap positions, detached panels, nested sheets,
   mouse handle gestures, modal focus, close controls and lifecycle callbacks.
   The reference records native limits for DOM touch gestures, arbitrary CSS
@@ -198,7 +198,7 @@ for each breaking or behaviour change, with before/after code.
   with bounded decimal dot generation, custom labels and RTL input/geometry.
 - `CloseButton::aria_label` overrides the localized accessible name.
 - `KbdKey`, `KbdAbbr` and `KbdContent` port `Kbd.Abbr` and `Kbd.Content`:
-  HeroUI 3.2.7's 22 named keys, with `KbdKey::symbol()` and
+  PoraUI 3.2.7's 22 named keys, with `KbdKey::symbol()` and
   `KbdKey::label()` taken from v3's `kbdKeysMap` and `kbdKeysLabelMap`.
 - `DrawerHandle` is the drawer's drag handle as an opt-in part, composed
   where v3's examples compose `Drawer.Handle`.
@@ -209,7 +209,7 @@ for each breaking or behaviour change, with before/after code.
 - `Alert::description_content` takes element content after the description
   text (v3's `Alert.Description` accepts a ReactNode). `TextArea::height`
   sets a pixel floor in place of the `rows`-derived one.
-- The gallery's interaction sweep (`cargo test -p herogpui-gallery`)
+- The gallery's interaction sweep (`cargo test -p poraui-gpui-gallery`)
   hovers and presses every component example headlessly. It fails when a
   frame does not return to rest, a fade moves away from rest as the
   pointer leaves, a hover or press fill paints over text, or redraws never
@@ -245,7 +245,7 @@ for each breaking or behaviour change, with before/after code.
   `gpui_platform` forwards `gpui_web`'s `multithreaded` default, and this
   workspace turns `gpui_platform`'s defaults off, so the nightly-only
   `wasm_thread` stays out of the graph; the multi-threaded web platform is
-  the `herogpui` facade's opt-in `multithreaded` feature. GPUI animations
+  the `poraui-gpui` facade's opt-in `multithreaded` feature. GPUI animations
   now run on the background executor's clock, so the component motion
   tests advance the test clock deterministically instead of sleeping, and
   `Sheet`'s transition interpolates on that same clock so its painted
@@ -258,12 +258,12 @@ for each breaking or behaviour change, with before/after code.
 - Website: Next.js 16.4.5 (security release), React 19.3.1, TypeScript 7,
   shiki 4.5, lucide-react 1.65, oxlint 1.90, oxfmt 0.75, pnpm 10.34.9;
   FontTools 4.68 for the web font subsets.
-- Pin HeroUI documentation, styles, demos and website dependencies to 3.2.7;
+- Pin PoraUI documentation, styles, demos and website dependencies to 3.2.7;
   inherited behavior uses React Aria 3.53.1 / Components 1.22.1 and Stately 3.51.0.
 - Picker popovers use the nested row radius; Dropdown keeps its minimum on
   narrow windows and stays within the viewport. Toast actions move below text
   on narrow windows, and calendar weekday labels cannot widen their columns.
-- Overlay motion audits read HeroUI's named CSS animations. Drawer recovers
+- Overlay motion audits read PoraUI's named CSS animations. Drawer recovers
   when a pointer drag loses its button state.
 - Drawer draws no handle unless `DrawerHandle` is composed. A plain
   `Calendar` or `RangeCalendar` heading is a label unless the year picker is
@@ -280,7 +280,7 @@ for each breaking or behaviour change, with before/after code.
   every step, and on blur when the text changed or parses; Checkbox and
   Switch on every toggle; DatePicker on a calendar pick; DateRangePicker once
   a range is complete. `Allow` shows everything live, and a form reset clears
-  what is shown. See [`docs/migration-0.15.md`](https://github.com/Porabuild/HeroGPUI/blob/master/docs/migration-0.15.md).
+  what is shown. See [`docs/migration-0.15.md`](https://github.com/Porabuild/PoraUI/blob/master/docs/migration-0.15.md).
 - Focused empty fields keep their placeholder, with the caret at its start,
   as HTML inputs do.
 - Hovering a Select or ComboBox option moves the keyboard cursor, unless the
@@ -290,7 +290,7 @@ for each breaking or behaviour change, with before/after code.
 - Popover panels float above later page content instead of reserving layout
   height. The Toast stack expands only while the pointer is over it.
 - In the dark theme, Toast, Toolbar, Sheet, Modal, Drawer and the date-picker
-  popover draw HeroUI's inset `shadow-overlay` hairline.
+  popover draw PoraUI's inset `shadow-overlay` hairline.
 - InputGroup slots own the 12px inset, so an icon prefix is padded like a
   text addon.
 - Skeleton follows v3's shimmer: a soft full-width band crossing from -100%
@@ -392,7 +392,7 @@ for each breaking or behaviour change, with before/after code.
   row hover fill, `panel_min_width`, padding and radius as the app's other
   menus. `ContextMenu::item_content` forwards the row label render closure.
 - `item_start_content(|key, InteractiveState| -> Option<AnyElement>)` on
-  `Menu`, `Dropdown` and `ContextMenu` (HeroGPUI extension) draws a caller
+  `Menu`, `Dropdown` and `ContextMenu` (PoraUI extension) draws a caller
   element as each row's leading content in place of `MenuItem::icon`'s asset
   path. `None` keeps the item's icon, and submenus inherit the closure.
 
@@ -411,7 +411,7 @@ for each breaking or behaviour change, with before/after code.
 - The component integration tests run as nine feature-area suite binaries
   instead of one binary per source file. Module filters retain focused runs,
   and a suite integrity test catches unregistered sources.
-- Keyboard ContextMenu opening uses the focused HeroGPUI control's last
+- Keyboard ContextMenu opening uses the focused PoraUI control's last
   painted bounds as its anchor when available; unrecorded content keeps the
   area-corner fallback. Dismissal still restores the previous focus.
 - Website: the search palette follows the ARIA combobox pattern (a
@@ -426,7 +426,7 @@ for each breaking or behaviour change, with before/after code.
   on GitHub at the release tag.
 - Website: a `Content-Security-Policy` with `frame-ancestors` on every route
   (the WebAssembly gallery gets `'wasm-unsafe-eval'` and hashes of its inline
-  scripts), and the security headers now also reach the bare `/herogpui`
+  scripts), and the security headers now also reach the bare `/poraui-gpui`
   root. The landing specimen starts fetching the artifact on pointer, focus
   or touch intent instead of on the click. The 82 full-page captures no page
   showed are no longer published under `web/public/shots/` (the catalog
@@ -464,13 +464,13 @@ for each breaking or behaviour change, with before/after code.
   descriptions against `zed@d89e9c2` (`gpui-pre` 0.3.5) for the retired
   deviations (`aria_current`, spread-shadow corner radii, rounded content
   masks, web shift+wheel) and the web IME-mirror resync after paste, with
-  submission steps; and the HeroGPUI-side design for anchoring a
+  submission steps; and the PoraUI-side design for anchoring a
   keyboard-opened ContextMenu at the focused element.
 - `docs/upstream/gpui-web-multithreaded.md`: why the multi-threaded web
   platform (COOP/COEP) was evaluated and not adopted.
 - `docs/upstream/gpui-block-future-incompat.md`: where the `block` 0.1.6
   future-incompatibility warning on macOS builds comes from (the GPUI macOS
-  stack, and HeroGPUI's own `locale_config` dependency) and the upstream fix
+  stack, and PoraUI's own `locale_config` dependency) and the upstream fix
   to request.
 
 ### Changed
@@ -483,7 +483,7 @@ for each breaking or behaviour change, with before/after code.
   `workspace = true` inside `[lints]` (or top-level `lints.workspace`), not
   under any other table.
 - The WebAssembly gallery artifact is no longer committed (the ~19 MB
-  `web/public/gallery/herogpui_web_bg.wasm` and its glue are removed from the
+  `web/public/gallery/poraui_gpui_web_bg.wasm` and its glue are removed from the
   tree; history keeps them). CI's `wasm` job builds it with
   `.shots/build-wasm.sh` and a new master-push-only `wasm-publish` job uploads it to the
   `gallery-<key16>` prerelease per hash of the wasm build inputs (assets
@@ -500,10 +500,10 @@ for each breaking or behaviour change, with before/after code.
   rejected: 10.7% smaller raw but 3.8% larger compressed.
 - `.shots/lint.sh` (CI's lint gate) runs clippy a second time with
   `--all-features`, so `missing_docs` and clippy reach the feature-gated code
-  (`herogpui-theme`'s `serde` and `watch`, `gallery-source`).
-- `herogpui-components` reads the system date/time locale itself
+  (`poraui-gpui-theme`'s `serde` and `watch`, `gallery-source`).
+- `poraui-gpui-components` reads the system date/time locale itself
   (`system_locale.rs`) instead of through `locale_config`, which removes
-  HeroGPUI's own path to the `block` 0.1.6 future-incompatibility warning on
+  PoraUI's own path to the `block` 0.1.6 future-incompatibility warning on
   macOS. The sources and precedence are unchanged: the POSIX environment
   first on every platform (`LC_ALL`, `LC_TIME`, `LANG`, then `LANGUAGE`), then
   the macOS Region (`NSLocale.currentLocale`) or the Windows regional format,
@@ -588,7 +588,7 @@ for each breaking or behaviour change, with before/after code.
 
 - **Breaking:** `VirtualListScroll` is `#[non_exhaustive]` (it gained
   `Center`); a `match` on it needs a wildcard arm. See
-  [`docs/migration-0.13.md`](https://github.com/Porabuild/HeroGPUI/blob/master/docs/migration-0.13.md).
+  [`docs/migration-0.13.md`](https://github.com/Porabuild/PoraUI/blob/master/docs/migration-0.13.md).
 - The fixed `row_height` bodies of `ListBox` and `Table` and ComboBox's
   popover list render through `VirtualList`'s uniform mode instead of calling
   `uniform_list` themselves. Behaviour is unchanged: the keyboard cursor is
@@ -597,7 +597,7 @@ for each breaking or behaviour change, with before/after code.
   count times the measured row.
 
 Upgrading from 0.12: see the
-[migration guide](https://github.com/Porabuild/HeroGPUI/blob/master/docs/migration-0.13.md)
+[migration guide](https://github.com/Porabuild/PoraUI/blob/master/docs/migration-0.13.md)
 for each breaking change with before/after code.
 
 ### Breaking
@@ -613,10 +613,10 @@ for each breaking change with before/after code.
   take the typed `Color` role instead of a `&str`. An unknown string used to
   fall back to `accent`, so a typo silently recoloured the accent and the
   focus ring; it is now a compile error.
-- `ThemeProvider::init` / `init_with` no longer read `HEROGPUI_REDUCE_MOTION`
+- `ThemeProvider::init` / `init_with` no longer read `PORAUI_GPUI_REDUCE_MOTION`
   and no longer write GPUI's reduced-motion flag: the library reads no
   environment variable. Set the preference with `set_reduce_motion` from the
-  application's own settings. The gallery maps `HEROGPUI_REDUCE_MOTION=1` onto
+  application's own settings. The gallery maps `PORAUI_GPUI_REDUCE_MOTION=1` onto
   it, so the gallery's behaviour is unchanged.
 
 ### Added
@@ -627,8 +627,8 @@ for each breaking change with before/after code.
   `TreeItem`, `ResizablePanel`, …): a builder chain whose result is dropped
   now warns (`unused_must_use`) instead of silently rendering nothing.
 
-- Every public item in `herogpui`, `herogpui-core`, `herogpui-theme` and
-  `herogpui-components` is documented, and those crates now
+- Every public item in `poraui-gpui`, `poraui-gpui-core`, `poraui-gpui-theme` and
+  `poraui-gpui-components` is documented, and those crates now
   `#![warn(missing_docs)]`, so CI's `clippy -D warnings` keeps it that way.
 
 - `Color::from_token` and `impl FromStr for Color` (`UnknownColorError`):
@@ -646,18 +646,18 @@ for each breaking change with before/after code.
   `i18n::ui_string_with` and `i18n::fill` fill a template's placeholder.
   The web gallery bundles a Noto Sans KR subset for Hangul and a wider
   Noto Sans SC pre-reduction for the Japanese kanji.
-- Theme hot reload (HeroGPUI extension; new opt-in `watch` feature on
-  `herogpui-theme` and `herogpui`, implies `serde`): `watch_themes_dir(dir,
+- Theme hot reload (PoraUI extension; new opt-in `watch` feature on
+  `poraui-gpui-theme` and `poraui-gpui`, implies `serde`): `watch_themes_dir(dir,
   on_reload, cx)` polls a theme directory every `THEME_WATCH_INTERVAL`
   (500ms) and re-registers changed and new `*.json` files, so an edit to the
   active theme applies live; `ThemeReload` reports the reloaded ids and parse
   errors, and dropping the returned `ThemeWatcher` stops it. Polling on
   GPUI's executors keeps it dependency-free. The native gallery enables it
-  for `HEROGPUI_THEME_DIR=<dir>`.
+  for `PORAUI_GPUI_THEME_DIR=<dir>`.
 
 ### Added
 
-- Table column reordering and cell selection (HeroGPUI extension, after
+- Table column reordering and cell selection (PoraUI extension, after
   gpui-kit's data table). `allows_column_reorder` lets a header be dragged
   onto another column's place (with a drop indicator) or moved with
   Alt+Left / Alt+Right while focused; `on_column_move` reports a
@@ -670,14 +670,14 @@ for each breaking change with before/after code.
   uncontrolled (`default_selected_cell`). Tables that use neither are
   unchanged. Two gallery sections on the Table page show them.
 - `Toolbar::size`, `Toolbar::sized_child` and `Toolbar::sized_children`
-  (HeroGPUI extension, after gpui-kit's toolbar): the toolbar's size reaches
+  (PoraUI extension, after gpui-kit's toolbar): the toolbar's size reaches
   every control added with `sized_child` when the toolbar renders, whatever
   the order of the builder calls; `child` elements keep their own size.
   `Toolbar::label` names the toolbar, or the group a nested toolbar becomes
   (`aria-label` on RAC's `Toolbar`). `Toolbar` implements `Sizable`. A
   gallery section on the Toolbar page shows them.
 - `TitleBar`, `WindowBorder`, `TitleBarControls` and `WindowAction`
-  (HeroGPUI extension): custom window chrome for frameless windows, on the
+  (PoraUI extension): custom window chrome for frameless windows, on the
   pinned `gpui-pre` 0.3.5 window APIs. `TitleBar::window_options()` hides the
   system title bar, places the macOS traffic lights and marks the title bar
   app-owned. The bar's empty area drags the window (`start_window_move` on
@@ -693,7 +693,7 @@ for each breaking change with before/after code.
   client-decorated window and passes its children through everywhere else.
   The browser has no window to move or zoom. A gallery section on the
   Toolbar page shows it.
-- `Sidebar`, `SidebarGroup` and `SidebarItem` (HeroGPUI extension): a
+- `Sidebar`, `SidebarGroup` and `SidebarItem` (PoraUI extension): a
   collapsible application sidebar with a header, groups of menu items (icon,
   label, badge) under optional labels, and a footer. One item is active
   (`active_key` or `default_active_key`, reported by `on_select`). A
@@ -708,7 +708,7 @@ for each breaking change with before/after code.
   keyboard focus because the focus handle moves with the cursor row. Roles:
   `Navigation`, `Group`, `Button` + expanded on collapsible headings, `Link`
   on items. A gallery section on the Tabs page shows it.
-- `CommandPalette` and `CommandItem` (HeroGPUI extension): a modal command
+- `CommandPalette` and `CommandItem` (PoraUI extension): a modal command
   search on the `Modal` overlay stack. It takes the focus into its search
   field as it opens, keeps Tab inside, closes on Escape or an outside press
   and returns the focus. Every word of the query must occur in a command's
@@ -722,7 +722,7 @@ for each breaking change with before/after code.
   `is_command_palette_shortcut` recognises Cmd-K (Ctrl-K off macOS) for a
   root key handler. The gallery shell opens one from any page with that
   shortcut, and a section on the Modal page documents it.
-- `HoverCard` (HeroGPUI extension): a card that previews rich content while
+- `HoverCard` (PoraUI extension): a card that previews rich content while
   its trigger is hovered or focused, after Radix's `HoverCard`. Hovering the
   trigger opens it after `open_delay` (700ms by default) and keyboard focus
   inside the trigger opens it at once; leaving starts `close_delay` (300ms),
@@ -736,7 +736,7 @@ for each breaking change with before/after code.
   Tooltip page shows it.
 
 - Tests: the remaining source-text assertions in
-  `crates/herogpui-components/tests/` became behaviour and painted-scene
+  `crates/poraui-gpui-components/tests/` became behaviour and painted-scene
   tests. The shared harness now reads the painted quads (fill, corners,
   borders, content mask), the offset focus ring's gap band, and the text
   style inherited at a caller-owned slot, and observes motion on the real
@@ -758,7 +758,7 @@ for each breaking change with before/after code.
   `Autocomplete::clear_hover_bg`, `NumberField::group_hover_bg` and
   `InputGroup::group_hover_bg`. Each replaces only the hover endpoint of its
   part's existing fade; focus, invalid, disabled and bare chrome keep
-  precedence. HeroGPUI extensions (v3 tints these parts with a class),
+  precedence. PoraUI extensions (v3 tints these parts with a class),
   shown in "Hover Colours" gallery sections.
 - `ColorField::sx`, the one field without the slot: it refines the root
   column on the editable path (through the composed `Input`) and on the
@@ -800,7 +800,7 @@ for each breaking change with before/after code.
 
 ### Added
 
-- `MenuBar` and `MenuBarMenu` (HeroGPUI extension): a horizontal bar of
+- `MenuBar` and `MenuBarMenu` (PoraUI extension): a horizontal bar of
   Dropdown menus. One trigger is a tab stop and Left/Right rove between the
   top-level items (wrapping, skipping disabled ones), Home/End jump; a press,
   Enter, Space or Down opens a menu, the keyboard paths with the first item
@@ -809,7 +809,7 @@ for each breaking change with before/after code.
   trigger closes it and returns the focus to its trigger. It reports
   `Role::MenuBar`, and `Role::MenuItem` with `expanded` on each trigger. A
   gallery section on the Dropdown page shows it.
-- `ResizablePanelGroup` and `ResizablePanel` (HeroGPUI extension): split
+- `ResizablePanelGroup` and `ResizablePanel` (PoraUI extension): split
   panels, horizontal or vertical, sized in percent of the space they share,
   with a drag handle between each pair. A drag captures the pointer and
   keeps resizing outside the handle; a focused handle moves with the arrow
@@ -819,7 +819,7 @@ for each breaking change with before/after code.
   `sizes(..)` makes the group controlled. Each handle is a tab stop that
   reports `Role::Splitter` with its orientation and a value range. A
   gallery section on the Separator page shows it.
-- `TreeView` and `TreeItem` (HeroGPUI extension): a tree of expandable rows
+- `TreeView` and `TreeItem` (PoraUI extension): a tree of expandable rows
   with one tab stop. Up/Down/Home/End move over the visible rows (skipping
   disabled ones), Right expands a parent and then enters its first child,
   Left collapses it and then moves to the parent, and typeahead finds a row;
@@ -828,17 +828,17 @@ for each breaking change with before/after code.
   selected keys are each controlled or uncontrolled. It reports
   `Role::Tree`, and `Role::TreeItem` with level, expanded and selected. A
   gallery section on the List Box page shows it.
-- `Icon` and `IconName` (HeroGPUI extension): a public icon set of 245
+- `Icon` and `IconName` (PoraUI extension): a public icon set of 245
   curated Lucide icons, copied verbatim from `lucide-static` 1.31.0 and
-  embedded in `herogpui-components`, so `HeroGpuiAssets` serves them with no
-  setup under `herogpui/icons/lucide/<name>.svg`. `IconName` is
+  embedded in `poraui-gpui-components`, so `HeroGpuiAssets` serves them with no
+  setup under `poraui/icons/lucide/<name>.svg`. `IconName` is
   `#[non_exhaustive]` with `ALL`, `name`, `path`, `svg`, `from_name` and
   `from_path`, and converts into `SharedString`, so every builder that takes
   an icon path takes a name. `Icon::new(name).size(px).color(hsla)` draws
   one (16px in the theme foreground by default); `Icon::from_path` draws any
   other served SVG. The `icons` chrome constants are unchanged. Lucide's
   ISC license (with the Feather MIT notice) ships beside the SVGs and is
-  attributed in `NOTICE`; `herogpui-components` therefore declares
+  attributed in `NOTICE`; `poraui-gpui-components` therefore declares
   `license = "Apache-2.0 AND ISC AND MIT"`, the GitHub Release attaches the
   text as `LICENSE-lucide`, and the website serves it as
   `/LICENSE-lucide.txt`.
@@ -880,13 +880,13 @@ for each breaking change with before/after code.
 
 ## [0.11.0] - 2026-09-22
 
-The parity target moves from HeroUI v3.2.5 to **HeroUI v3.2.6** (tag
+The parity target moves from PoraUI.2.5 to **PoraUI.2.6** (tag
 `v3.2.6`, commit `e385ac20`). Inherited behavior now follows React Aria
-3.52.1, React Aria Components 1.21.1 and React Stately 3.50.0. HeroUI 3.2.6
-changed no theme tokens, so `herogpui-theme` is unchanged.
+3.52.1, React Aria Components 1.21.1 and React Stately 3.50.0. PoraUI 3.2.6
+changed no theme tokens, so `poraui-gpui-theme` is unchanged.
 
 Upgrading from 0.10: see the
-[migration guide](https://github.com/Porabuild/HeroGPUI/blob/master/docs/migration-0.11.md)
+[migration guide](https://github.com/Porabuild/PoraUI/blob/master/docs/migration-0.11.md)
 for each breaking change with before/after code.
 
 ### Breaking
@@ -898,8 +898,8 @@ for each breaking change with before/after code.
   `__line` and `__content` rules the mode was modelled on. Place separators
   between blocks instead, as v3's "With Content" example does.
 - Public API hardening:
-  - `herogpui_components::util` is private. The helpers supported for custom
-    widgets move to the new `extend` module (`herogpui::extend`): the radius
+  - `poraui_gpui_components::util` is private. The helpers supported for custom
+    widgets move to the new `extend` module (`poraui_gpui::extend`): the radius
     scale (`control_radius`, `soft_radius`, `small_radius`, `mark_radius`,
     `key_radius`, `hairline_radius`, `micro_radius`, `field_radius`,
     `container_radius`), `FIELD_HEIGHT`/`FIELD_TEXT`/`FIELD_ICON`,
@@ -911,7 +911,7 @@ for each breaking change with before/after code.
     `sx` extraction) is no longer public; the unused `prominence_bg`,
     `placed_panel`, `placed_field_panel` and `focusable` are deleted.
   - `pub use anim::*` is gone: motion tokens and wrappers are reached as
-    `herogpui::anim::…` (`herogpui_components::anim::…`) instead of at the
+    `poraui_gpui::anim::…` (`poraui_gpui_components::anim::…`) instead of at the
     crate root.
   - `#[non_exhaustive]` on `Theme`, `ThemeColors`, `FieldColors`,
     `LayoutTheme`, `ComponentThemes`, `ComponentTheme`, `ButtonStyle`,
@@ -937,9 +937,9 @@ for each breaking change with before/after code.
     (`CloseButton`, `Escape`, `Backdrop`, `Drag`) instead of a `&ClickEvent`,
     which Escape and backdrop dismissal used to fabricate with
     `ClickEvent::default()`. `modal::OnClose` changes accordingly.
-- `herogpui::gpui` is now documented (it was `#[doc(hidden)]`) as the stable
-  path to GPUI items, including the eight the HeroUI vocabulary shadows at
-  the root. The root `use herogpui::*;` still carries all of GPUI.
+- `poraui_gpui::gpui` is now documented (it was `#[doc(hidden)]`) as the stable
+  path to GPUI items, including the eight the PoraUI vocabulary shadows at
+  the root. The root `use poraui_gpui::*;` still carries all of GPUI.
 
 ### Added
 
@@ -953,12 +953,12 @@ for each breaking change with before/after code.
   limitation).
 - An AvatarGroup gallery page and reference metadata; the Avatar page's
   hand-built "Avatar Group" section moves there.
-- HeroGPUI extensions (not HeroUI v3 APIs), adopted from gpui-kit patterns:
+- PoraUI extensions (not PoraUI APIs), adopted from gpui-kit patterns:
   - Shared builder traits `Disableable` (`is_disabled`), `Sizable`
     (`size`, with the component's own scale as `Sizable::Size`) and
     `Selectable` (`is_selected`), implemented by delegating to the existing
     inherent builders, which stay the documented API.
-  - `herogpui_components::i18n`: a component chrome string catalogue with
+  - `poraui_gpui_components::i18n`: a component chrome string catalogue with
     `set_locale`, `locale`, `ui_string`, `set_ui_string` and `lookup`. The
     Select/Autocomplete placeholder, Autocomplete's empty state, and the
     CloseButton, Spinner, calendar Previous/Next, Tag remove and Breadcrumbs
@@ -967,11 +967,11 @@ for each breaking change with before/after code.
     dictionaries; en-US output is unchanged when no locale is set.
   - Theme files (`serde` feature): `register_theme_json`, `load_themes_dir`,
     `ThemeLoadError`, a checked-in JSON Schema (`THEME_SCHEMA`,
-    `crates/herogpui-theme/theme.schema.json`) and four preset themes
+    `crates/poraui-gpui-theme/theme.schema.json`) and four preset themes
     (`presets::PRESETS`, `presets::register_presets`: ocean, forest,
     midnight, rose). `ThemeProvider::insert` registers without activating;
     `ThemeProvider::theme_ids` lists the registry.
-  - `herogpui::test` (`test-support` feature): `open_window` and the
+  - `poraui_gpui::test` (`test-support` feature): `open_window` and the
     `TestWindowExt` helpers (`find`, `expect`, `click`, `click_at`, `hover`,
     `press`, `type_text`, `scroll`, `settle`) for downstream UI tests.
   - `VirtualList` / `VirtualListHandle` / `VirtualListScroll`: a
@@ -999,8 +999,8 @@ for each breaking change with before/after code.
   specimen: symbol, code and muted name in the trigger.
 - The pinned docs bundle, CSS and demo archives, reference metadata source
   links, audits, inventory and guides move to v3.2.6. The web site pins
-  `@heroui/react` 3.2.6, `react-aria` 3.52.1 and `react-aria-components`
-  1.21.1, adds `@internationalized/date` (now a HeroUI peer) and drops the
+  `@poraui/react` 3.2.6, `react-aria` 3.52.1 and `react-aria-components`
+  1.21.1, adds `@internationalized/date` (now a PoraUI peer) and drops the
   unused `@react-aria/i18n`.
 
 ### Fixed
@@ -1036,7 +1036,7 @@ for each breaking change with before/after code.
 
 ### Fixed
 
-- Documentation: `herogpui` is on crates.io (`herogpui = "0.10"`); the
+- Documentation: `poraui-gpui` is on crates.io (`poraui-gpui = "0.10"`); the
   retired setup script, `.vendor/`, git-hook and patch instructions are gone
   from the README; `gpui-pre` is correctly attributed to crates.io user
   huacnlee (Jason Lee, the gpui-kit maintainer), not zed-industries.
@@ -1058,7 +1058,7 @@ for each breaking change with before/after code.
 
 ### Changed
 
-- Menu separators default to HeroUI v3.2.5's proportional rule (3% inset per
+- Menu separators default to PoraUI.2.5's proportional rule (3% inset per
   edge, 94% width); `MenuStyle::separator_inset`/`separator_thickness` pin
   pixels explicitly.
 
@@ -1084,28 +1084,28 @@ for each breaking change with before/after code.
 
 ### Added
 
-- First crates.io release of `herogpui`, `herogpui-core`, `herogpui-theme`,
-  `herogpui-components` and the `herogpui-gallery` CLI, built on the
+- First crates.io release of `poraui-gpui`, `poraui-gpui-core`, `poraui-gpui-theme`,
+  `poraui-gpui-components` and the `poraui-gpui-gallery` CLI, built on the
   published `gpui-pre` 0.3.5 crates with no GPUI fork.
 
-[Unreleased]: https://github.com/Porabuild/HeroGPUI/compare/v0.17.1...HEAD
-[0.17.1]: https://github.com/Porabuild/HeroGPUI/compare/v0.17.0...v0.17.1
-[0.17.0]: https://github.com/Porabuild/HeroGPUI/compare/v0.16.3...v0.17.0
-[0.16.3]: https://github.com/Porabuild/HeroGPUI/compare/v0.16.2...v0.16.3
-[0.16.2]: https://github.com/Porabuild/HeroGPUI/compare/v0.16.1...v0.16.2
-[0.16.1]: https://github.com/Porabuild/HeroGPUI/compare/v0.16.0...v0.16.1
-[0.16.0]: https://github.com/Porabuild/HeroGPUI/compare/v0.15.5...v0.16.0
-[0.15.5]: https://github.com/Porabuild/HeroGPUI/compare/v0.15.4...v0.15.5
-[0.15.4]: https://github.com/Porabuild/HeroGPUI/compare/v0.15.3...v0.15.4
-[0.15.3]: https://github.com/Porabuild/HeroGPUI/compare/v0.15.2...v0.15.3
-[0.15.2]: https://github.com/Porabuild/HeroGPUI/compare/v0.15.1...v0.15.2
-[0.15.1]: https://github.com/Porabuild/HeroGPUI/compare/v0.15.0...v0.15.1
-[0.15.0]: https://github.com/Porabuild/HeroGPUI/compare/v0.14.0...v0.15.0
-[0.14.0]: https://github.com/Porabuild/HeroGPUI/compare/v0.13.0...v0.14.0
-[0.13.0]: https://github.com/Porabuild/HeroGPUI/compare/v0.12.0...v0.13.0
-[0.12.0]: https://github.com/Porabuild/HeroGPUI/compare/v0.11.0...v0.12.0
-[0.11.0]: https://github.com/Porabuild/HeroGPUI/compare/v0.10.2...v0.11.0
-[0.10.2]: https://github.com/Porabuild/HeroGPUI/compare/v0.10.1...v0.10.2
-[0.10.1]: https://github.com/Porabuild/HeroGPUI/compare/v0.10.0...v0.10.1
-[0.10.0]: https://github.com/Porabuild/HeroGPUI/compare/v0.9.0...v0.10.0
-[0.9.0]: https://github.com/Porabuild/HeroGPUI/releases/tag/v0.9.0
+[Unreleased]: https://github.com/Porabuild/PoraUI/compare/v0.17.1...HEAD
+[0.17.1]: https://github.com/Porabuild/PoraUI/compare/v0.17.0...v0.17.1
+[0.17.0]: https://github.com/Porabuild/PoraUI/compare/v0.16.3...v0.17.0
+[0.16.3]: https://github.com/Porabuild/PoraUI/compare/v0.16.2...v0.16.3
+[0.16.2]: https://github.com/Porabuild/PoraUI/compare/v0.16.1...v0.16.2
+[0.16.1]: https://github.com/Porabuild/PoraUI/compare/v0.16.0...v0.16.1
+[0.16.0]: https://github.com/Porabuild/PoraUI/compare/v0.15.5...v0.16.0
+[0.15.5]: https://github.com/Porabuild/PoraUI/compare/v0.15.4...v0.15.5
+[0.15.4]: https://github.com/Porabuild/PoraUI/compare/v0.15.3...v0.15.4
+[0.15.3]: https://github.com/Porabuild/PoraUI/compare/v0.15.2...v0.15.3
+[0.15.2]: https://github.com/Porabuild/PoraUI/compare/v0.15.1...v0.15.2
+[0.15.1]: https://github.com/Porabuild/PoraUI/compare/v0.15.0...v0.15.1
+[0.15.0]: https://github.com/Porabuild/PoraUI/compare/v0.14.0...v0.15.0
+[0.14.0]: https://github.com/Porabuild/PoraUI/compare/v0.13.0...v0.14.0
+[0.13.0]: https://github.com/Porabuild/PoraUI/compare/v0.12.0...v0.13.0
+[0.12.0]: https://github.com/Porabuild/PoraUI/compare/v0.11.0...v0.12.0
+[0.11.0]: https://github.com/Porabuild/PoraUI/compare/v0.10.2...v0.11.0
+[0.10.2]: https://github.com/Porabuild/PoraUI/compare/v0.10.1...v0.10.2
+[0.10.1]: https://github.com/Porabuild/PoraUI/compare/v0.10.0...v0.10.1
+[0.10.0]: https://github.com/Porabuild/PoraUI/compare/v0.9.0...v0.10.0
+[0.9.0]: https://github.com/Porabuild/PoraUI/releases/tag/v0.9.0

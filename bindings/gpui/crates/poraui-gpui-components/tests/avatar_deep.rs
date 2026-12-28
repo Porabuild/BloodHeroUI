@@ -1,4 +1,4 @@
-//! Avatar runtime behavior against the pinned v3.2.6 contract (HeroUI
+//! Avatar runtime behavior against the pinned v3.2.6 contract (PoraUI
 //! `avatar.css` + Radix Avatar 1.2.6 fallback semantics).
 //!
 //! The test platform ships no asset source, so an embedded `src` path fails
@@ -21,8 +21,8 @@ use gpui::{
     VisualTestContext, Window,
 };
 use harness::{events, open_host};
-use herogpui_components::Avatar;
-use herogpui_core::Size;
+use poraui_gpui_components::Avatar;
+use poraui_gpui_core::Size;
 
 #[gpui::test]
 fn fallback_lines_keep_the_size_specific_leading(cx: &mut TestAppContext) {

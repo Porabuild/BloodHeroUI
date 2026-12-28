@@ -1,4 +1,4 @@
-//! Avatar — port of `@heroui/avatar` (v3.2.6, Radix Avatar 1.2.6 semantics).
+//! Avatar — port of `@poraui/avatar` (v3.2.6, Radix Avatar 1.2.6 semantics).
 
 use std::sync::Arc;
 use std::time::Duration;
@@ -9,8 +9,8 @@ use gpui::{
     IntoElement, ParentElement, Pixels, RenderImage, RenderOnce, Resource, SharedString, Styled,
     StyledImage, Window,
 };
-use herogpui_core::{element_id, Color};
-use herogpui_theme::ActiveTheme;
+use poraui_gpui_core::{element_id, Color};
+use poraui_gpui_theme::ActiveTheme;
 
 /// `Avatar.Image.onError` — v3's `(event) => void`, with no event payload to
 /// hand over, exactly the shape `Table.onLoadMore` and `Input.onClear` use.
@@ -93,7 +93,7 @@ impl AvatarVariant {
     }
 }
 
-/// HeroUI Avatar: image or name-initials fallback.
+/// PoraUI Avatar: image or name-initials fallback.
 #[must_use = "a component does nothing until it is rendered: add it as a child or return it from `render`"]
 #[derive(IntoElement)]
 pub struct Avatar {
@@ -165,7 +165,7 @@ impl Avatar {
     /// `variant ?? group.variant`). A prop set directly always wins.
     pub(crate) fn inherit(
         mut self,
-        size: Option<herogpui_core::Size>,
+        size: Option<poraui_gpui_core::Size>,
         color: Option<Color>,
         variant: Option<AvatarVariant>,
     ) -> Self {
@@ -275,16 +275,16 @@ impl Avatar {
     }
 
     /// Sets the avatar size.
-    pub fn size(mut self, size: herogpui_core::Size) -> Self {
+    pub fn size(mut self, size: poraui_gpui_core::Size) -> Self {
         self.size_px = match size {
-            herogpui_core::Size::Sm => px(32.),
-            herogpui_core::Size::Md => px(40.),
-            herogpui_core::Size::Lg => px(48.),
+            poraui_gpui_core::Size::Sm => px(32.),
+            poraui_gpui_core::Size::Md => px(40.),
+            poraui_gpui_core::Size::Lg => px(48.),
         };
         // `.avatar--sm` is `rounded-2xl` where the other two are `rounded-3xl`:
         // at 32px a 24px radius would be all but a circle, so v3 steps it down.
-        self.small = size == herogpui_core::Size::Sm;
-        self.large = size == herogpui_core::Size::Lg;
+        self.small = size == poraui_gpui_core::Size::Sm;
+        self.large = size == poraui_gpui_core::Size::Lg;
         self.explicit.size = true;
         self
     }
@@ -1015,9 +1015,9 @@ mod fill_tokens {
 
         // Fallback text steps: Sm -> 12/16, Md -> 14/20, Lg -> 16/24.
         for (size, expected_font, expected_leading) in [
-            (herogpui_core::Size::Sm, 12., 16.),
-            (herogpui_core::Size::Md, 14., 20.),
-            (herogpui_core::Size::Lg, 16., 24.),
+            (poraui_gpui_core::Size::Sm, 12., 16.),
+            (poraui_gpui_core::Size::Md, 14., 20.),
+            (poraui_gpui_core::Size::Lg, 16., 24.),
         ] {
             let seen: Rc<RefCell<Option<gpui::TextStyle>>> = Rc::default();
             let probe = seen.clone();

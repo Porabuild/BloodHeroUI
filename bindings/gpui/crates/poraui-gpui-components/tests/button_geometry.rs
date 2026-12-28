@@ -23,8 +23,8 @@ use std::cell::RefCell;
 use std::rc::Rc;
 
 use gpui::{prelude::*, px, Bounds, FontWeight, Pixels, TestAppContext, VisualTestContext};
-use herogpui_components::Button;
-use herogpui_core::Size;
+use poraui_gpui_components::Button;
+use poraui_gpui_core::Size;
 
 type Sink = Rc<RefCell<Option<Bounds<Pixels>>>>;
 
@@ -141,7 +141,7 @@ fn default_geometry_stays_the_size_ladder(cx: &mut TestAppContext) {
 
 #[gpui::test]
 fn grouped_labels_keep_fractional_advances(cx: &mut TestAppContext) {
-    use herogpui_components::{ButtonGroup, ToggleButton, ToggleButtonGroup};
+    use poraui_gpui_components::{ButtonGroup, ToggleButton, ToggleButtonGroup};
 
     let buttons = sink();
     let toggles = sink();
@@ -618,7 +618,7 @@ fn open_host_geometry(
 
 #[gpui::test]
 fn responsive_controls_follow_live_md_breakpoint(cx: &mut TestAppContext) {
-    use herogpui_components::{Pagination, ToggleButton};
+    use poraui_gpui_components::{Pagination, ToggleButton};
 
     let markers = [sink(), sink(), sink(), sink(), sink()];
     let [small, medium, large, fixed, pages] = markers.clone();
@@ -662,7 +662,7 @@ fn responsive_controls_follow_live_md_breakpoint(cx: &mut TestAppContext) {
 
 #[gpui::test]
 fn direct_button_icons_follow_sm_and_preserve_explicit_dimensions(cx: &mut TestAppContext) {
-    use herogpui_components::ToggleButton;
+    use poraui_gpui_components::ToggleButton;
     let cx = open_host_geometry(cx, || {
         gpui::div()
             .flex()

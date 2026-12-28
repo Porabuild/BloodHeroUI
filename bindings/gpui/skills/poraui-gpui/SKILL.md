@@ -1,17 +1,17 @@
 ---
-name: herogpui
-description: "HeroGPUI — native Rust/GPUI port of HeroUI v3.2.7. Use when building GPUI UIs with HeroGPUI: ThemeProvider, ThemeBuilder::components, named recipes, Buttons, forms, overlays, or reading crate docs. Keywords: HeroGPUI, herogpui, GPUI, HeroUI, ThemeBuilder, recipe."
+name: poraui-gpui
+description: "PoraUI — native Rust/GPUI port of PoraUI. Use when building GPUI UIs with PoraUI: ThemeProvider, ThemeBuilder::components, named recipes, Buttons, forms, overlays, or reading crate docs. Keywords: PoraUI, poraui-gpui, GPUI, PoraUI, ThemeBuilder, recipe."
 metadata:
-  author: herogpui
-  source: https://github.com/Porabuild/HeroGPUI/blob/master/skills/herogpui/SKILL.md
+  author: poraui-gpui
+  source: https://github.com/Porabuild/PoraUI/blob/master/skills/poraui/SKILL.md
   version: "0.17.1"
 ---
 
-# HeroGPUI Development Guide
+# PoraUI Development Guide
 
-HeroGPUI is a native Rust/GPUI port of **HeroUI v3.2.7**. Depend on the `herogpui` facade. It re-exports GPUI at its root and the theme/component layers behind features.
+PoraUI is a native Rust/GPUI port of **PoraUI**. Depend on the `poraui-gpui` facade. It re-exports GPUI at its root and the theme/component layers behind features.
 
-This skill is for HeroGPUI only. Do not apply HeroUI v2 APIs, do not invent a CSS/`className` layer, and do not treat latest HeroUI docs as the contract. The pinned source of truth is this repository: implementations, tests, and `llms.txt`.
+This skill is for PoraUI only. Do not apply PoraUI v2 APIs, do not invent a CSS/`className` layer, and do not treat latest PoraUI docs as the contract. The pinned source of truth is this repository: implementations, tests, and `llms.txt`.
 
 ---
 
@@ -26,13 +26,13 @@ This skill is for HeroGPUI only. Do not apply HeroUI v2 APIs, do not invent a CS
 
 Precedence, resolved **live** from the active `ThemeProvider` each frame (not captured when the builder is constructed):
 
-1. Stock HeroUI defaults
+1. Stock PoraUI defaults
 2. `theme.components.*.defaults`
 3. Named recipes in `.recipe("name")` order
 4. Explicit component builders (`height`, `variant`, `panel_gap`, …)
 5. Instance `sx`
 
-Empty styles preserve stock HeroUI behaviour. A missing recipe name is a no-op, so switching back to `Theme::light()` / `Theme::dark()` restores stock presentation.
+Empty styles preserve stock PoraUI behaviour. A missing recipe name is a no-op, so switching back to `Theme::light()` / `Theme::dark()` restores stock presentation.
 
 Do not invent Poratake-specific or app-specific field names in the library. App recipes are defined by the application on `ThemeBuilder::components`.
 
@@ -45,15 +45,15 @@ when consuming the published crate. The facade re-exports official `gpui` and
 `gpui_platform` at `=0.3.0`.
 
 ```toml
-herogpui = "0.17"
+poraui-gpui = "0.17"
 ```
 
-Use `herogpui::actions!` for unit actions. Direct GPUI proc-macros such as
+Use `poraui_gpui::actions!` for unit actions. Direct GPUI proc-macros such as
 `#[gpui::test]` and `#[derive(IntoElement)]` require `gpui = "=0.3.0"` in
 the invoking crate's dev-dependencies or dependencies, respectively.
 
 ```rust,no_run
-use herogpui::*;
+use poraui_gpui::*;
 
 struct MyRoot;
 
@@ -69,7 +69,7 @@ impl Render for MyRoot {
 
 fn main() {
     application().with_assets(HeroGpuiAssets).run(|cx: &mut App| {
-        herogpui::init(cx); // ThemeProvider::init — registers light + dark
+        poraui_gpui::init(cx); // ThemeProvider::init — registers light + dark
         // or ThemeProvider::init_with(custom, cx);
         cx.open_window(WindowOptions::default(), |_, cx| cx.new(|_| MyRoot))
             .detach_and_log_err(cx);
@@ -77,16 +77,16 @@ fn main() {
 }
 ```
 
-`herogpui::init` installs `ThemeProvider`. Rendering a themed component before that panics.
+`poraui_gpui::init` installs `ThemeProvider`. Rendering a themed component before that panics.
 
 ---
 
 ## ThemeProvider and the theme builder
 
 ```rust
-use herogpui::*;
-use herogpui::core::oklch;
-use herogpui::theme::snow;
+use poraui_gpui::*;
+use poraui_gpui::core::oklch;
+use poraui_gpui::theme::snow;
 
 fn apply_brand(cx: &mut App) {
     let brand = Theme::builder("brand", Theme::dark())
@@ -110,7 +110,7 @@ Sparse JSON overrides exist behind the `serde` feature (`ThemeDocument`), includ
 ## ComponentThemes and `.recipe()`
 
 ```rust
-use herogpui::*;
+use poraui_gpui::*;
 
 let components = ComponentThemes::default()
     .slider(ComponentTheme::new(SliderStyle::default().radius(px(9999.))))
@@ -179,7 +179,7 @@ Pass `app_theme` to `set_theme(app_theme, cx)` after initialization.
 Stack recipes in the order they should apply.
 
 ```rust
-use herogpui::*;
+use poraui_gpui::*;
 
 fn actions(items: Vec<MenuItem>) -> impl IntoElement {
     div()
@@ -194,10 +194,10 @@ fn actions(items: Vec<MenuItem>) -> impl IntoElement {
   `anim::HoverFadeSpec::new((idle, hovered))` before adding children.
 - Use `TabItem::trigger_fn` with `TabTriggerState` for stateful tab content.
   Set foreground tokens through `TabsStyle`, `SelectStyle` and `TableStyle`.
-  Use `herogpui::core::composite_over` when blending translucent surfaces.
+  Use `poraui_gpui::core::composite_over` when blending translucent surfaces.
 - Set dialog semantics with `DialogRole`, input group semantics with
   `InputGroupRole` and calendar headings with `DateFormatOptions`.
-- Enable `test-support` for `herogpui::test::TestWindowExt`. With components
+- Enable `test-support` for `poraui_gpui::test::TestWindowExt`. With components
   enabled, `get_by_role` and `click_by_role` use AccessKit roles and names.
 - Enable `watch` for native theme hot reload. Load the directory first with
   `load_themes_dir` and retain the `ThemeWatcher` from `watch_themes_dir`.
@@ -225,23 +225,23 @@ fn actions(items: Vec<MenuItem>) -> impl IntoElement {
 
 ## Fetching crate docs
 
-Start with the [HeroGPUI docs](https://porabuild.com/herogpui) or
-[the published reference](https://porabuild.com/herogpui/llms.txt).
+Start with the [PoraUI docs](https://porabuild.com/poraui/gpui) or
+[the published reference](https://porabuild.com/poraui/gpui/llms.txt).
 For code tied to a specific checkout, use its local sources.
 
 1. **`llms.txt`** at the repository root — the public component API reference.
 2. **Rustdoc** for the workspace crates:
 
 ```bash
-cargo doc -p herogpui --no-deps --open
-cargo doc -p herogpui-theme --no-deps --open
-cargo doc -p herogpui-components --no-deps --open
+cargo doc -p poraui-gpui --no-deps --open
+cargo doc -p poraui-gpui-theme --no-deps --open
+cargo doc -p poraui-gpui-components --no-deps --open
 ```
 
-3. Implementation and focused tests under `crates/herogpui-components/` and `crates/herogpui-theme/`.
+3. Implementation and focused tests under `crates/poraui-gpui-components/` and `crates/poraui-gpui-theme/`.
 4. Gallery examples under `gallery/src/pages/components/` and getting-started pages under `gallery/src/pages/docs.rs`.
 
-Do not invent URLs, fetch scripts, or a CSS class catalog. HeroUI's `heroui.com` MDX is the React product; use tagged HeroUI **v3.2.7** source only when checking port parity, never as the Rust API.
+Do not invent URLs, fetch scripts, or a CSS class catalog. PoraUI's `poraui.com` MDX is the React product; use tagged PoraUI **v3.2.7** source only when checking port parity, never as the Rust API.
 
 ---
 
@@ -254,7 +254,7 @@ For controlled props, store the callback value and pass it back on the next
 render. Use `default_*` to seed uncontrolled state.
 
 ```rust
-use herogpui::*;
+use poraui_gpui::*;
 
 struct Settings { agreed: bool }
 
@@ -286,7 +286,7 @@ enclosing view.
 - Do not build formatters, parse or highlight inside `render`. Build once and
   cache the result.
 
-The `herogpui-performance` skill next to this one has the details and the
+The `poraui-gpui-performance` skill next to this one has the details and the
 measuring method.
 
 ---

@@ -1,5 +1,5 @@
 //! `HoverCard` — a rich preview card opened by hovering or focusing a trigger
-//! (HeroGPUI extension; HeroUI v3 has no hover card, and React Aria has no
+//! (PoraUI extension; PoraUI has no hover card, and React Aria has no
 //! hook for one).
 //!
 //! The behaviour follows Radix's `HoverCard` (`@radix-ui/react-hover-card`),
@@ -21,7 +21,7 @@
 //! generation in keyed state, and a timer that wakes after a newer transition
 //! was recorded is stale and does nothing, so a fast pass over a row of
 //! triggers opens none of them. The timings are builders rather than theme
-//! tokens: the Tooltip tokens (`tooltip_delay_ms`, 1500ms) are HeroUI's for a
+//! tokens: the Tooltip tokens (`tooltip_delay_ms`, 1500ms) are PoraUI's for a
 //! tip, which is far slower than a card preview wants.
 //!
 //! **Accessibility.** The card reports `Role::Group`, named by [`HoverCard::label`]
@@ -34,7 +34,7 @@
 //!
 //! ```
 //! use gpui::{div, IntoElement, ParentElement};
-//! use herogpui_components::HoverCard;
+//! use poraui_gpui_components::HoverCard;
 //!
 //! let card = HoverCard::new("profile-card")
 //!     .label("Profile of Jane Doe")
@@ -54,8 +54,8 @@ use gpui::{
     IntoElement, ParentElement, Pixels, RenderOnce, SharedString, StatefulInteractiveElement,
     Styled, Window,
 };
-use herogpui_core::{element_id, Placement};
-use herogpui_theme::ActiveTheme;
+use poraui_gpui_core::{element_id, Placement};
+use poraui_gpui_theme::ActiveTheme;
 
 use crate::a11y::{self, A11y as _};
 use crate::{anim, util};

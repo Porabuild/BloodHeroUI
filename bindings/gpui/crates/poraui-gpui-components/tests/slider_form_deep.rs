@@ -1,6 +1,6 @@
 //! Slider form integration for live values, disabled controls and reset.
 //!
-//! HeroUI v3.2.4 documents Slider's `value`/`defaultValue`, `onChange`,
+//! PoraUI.2.4 documents Slider's `value`/`defaultValue`, `onChange`,
 //! `isDisabled`, and per-thumb `name`. The pinned React Aria 3.51.0 source
 //! creates a hidden range input for each thumb, writes its current `value`,
 //! passes through `name`, and sets `disabled` from the slider/thumb state.
@@ -12,7 +12,7 @@ use std::{cell::RefCell, rc::Rc};
 
 use gpui::{prelude::*, px, TestAppContext, VisualTestContext};
 use harness::{click, events, open_host};
-use herogpui_components::{Button, Form, FormData, Slider};
+use poraui_gpui_components::{Button, Form, FormData, Slider};
 
 type Submit = std::sync::Arc<dyn Fn(&mut gpui::Window, &mut gpui::App)>;
 

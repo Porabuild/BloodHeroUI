@@ -1,4 +1,4 @@
-//! `CommandPalette` (HeroGPUI extension): the search field takes the focus,
+//! `CommandPalette` (PoraUI extension): the search field takes the focus,
 //! typing filters and re-highlights the first match, Up/Down wrap over the
 //! enabled commands, Enter and a press run one, Escape and an outside press
 //! close and return the focus, and a query with no match shows the empty
@@ -10,7 +10,7 @@ use std::{cell::Cell, rc::Rc};
 
 use gpui::{prelude::*, px, Modifiers, TestAppContext, VisualTestContext};
 use harness::{events, open_host, press, still, Events};
-use herogpui_components::{Button, CommandItem, CommandPalette};
+use poraui_gpui_components::{Button, CommandItem, CommandPalette};
 
 fn items() -> Vec<CommandItem> {
     vec![

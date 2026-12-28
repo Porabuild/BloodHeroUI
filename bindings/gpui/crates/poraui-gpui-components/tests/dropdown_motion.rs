@@ -5,8 +5,8 @@ use std::{cell::Cell, rc::Rc};
 use gpui::{
     div, prelude::*, px, App, Modifiers, MouseButton, TestAppContext, VisualTestContext, Window,
 };
-use herogpui_components::{Button, Dropdown, MenuItem};
-use herogpui_theme::{set_theme, ComponentTheme, ComponentThemes, MenuStyle, Theme};
+use poraui_gpui_components::{Button, Dropdown, MenuItem};
+use poraui_gpui_theme::{set_theme, ComponentTheme, ComponentThemes, MenuStyle, Theme};
 
 #[derive(Clone, Copy, Debug)]
 struct MotionSample {
@@ -286,9 +286,14 @@ struct MountProbe(Rc<Cell<u32>>);
 
 impl RenderOnce for MountProbe {
     fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
-        herogpui_core::element_id::window_global_state(window, cx, "mount-probe-state", |_, _| {
-            self.0.set(self.0.get() + 1);
-        });
+        poraui_gpui_core::element_id::window_global_state(
+            window,
+            cx,
+            "mount-probe-state",
+            |_, _| {
+                self.0.set(self.0.get() + 1);
+            },
+        );
         div()
             .w(px(90.))
             .h(px(22.))
@@ -304,7 +309,7 @@ fn menu_state_and_click_survive_entry_settlement(cx: &mut TestAppContext) {
     let counters = (mounts.clone(), actions.clone());
     let cx = open_host(cx, move || {
         let (mounts, actions) = counters.clone();
-        herogpui_components::Menu::new("motion-menu", vec![MenuItem::new("row", "Row")])
+        poraui_gpui_components::Menu::new("motion-menu", vec![MenuItem::new("row", "Row")])
             .item_content(move |_, _| MountProbe(mounts.clone()).into_any_element())
             .on_action(move |_, _, _| actions.set(actions.get() + 1))
             .into_any_element()
@@ -357,7 +362,7 @@ fn menu_row_state_survives_close_and_reopen_reversal(cx: &mut TestAppContext) {
     let control = (exiting.clone(), mounts.clone());
     let cx = open_host(cx, move || {
         let (exiting, mounts) = control.clone();
-        herogpui_components::Menu::new("motion-reversal-menu", vec![MenuItem::new("row", "Row")])
+        poraui_gpui_components::Menu::new("motion-reversal-menu", vec![MenuItem::new("row", "Row")])
             .item_content(move |_, _| MountProbe(mounts.clone()).into_any_element())
             .exiting(exiting.get())
             .into_any_element()
@@ -455,18 +460,21 @@ fn reduced_motion_retained_standalone_menu_is_inert_while_exiting(cx: &mut TestA
     let control = (exiting.clone(), actions.clone());
     let cx = open_host(cx, move || {
         let (exiting, actions) = control.clone();
-        herogpui_components::Menu::new("reduced-retained-menu", vec![MenuItem::new("row", "Row")])
-            .item_content(move |_, _| {
-                div()
-                    .w(px(90.))
-                    .h(px(22.))
-                    .debug_selector(|| "reduced-retained-row".into())
-                    .child("Row")
-                    .into_any_element()
-            })
-            .on_action(move |_, _, _| actions.set(actions.get() + 1))
-            .exiting(exiting.get())
-            .into_any_element()
+        poraui_gpui_components::Menu::new(
+            "reduced-retained-menu",
+            vec![MenuItem::new("row", "Row")],
+        )
+        .item_content(move |_, _| {
+            div()
+                .w(px(90.))
+                .h(px(22.))
+                .debug_selector(|| "reduced-retained-row".into())
+                .child("Row")
+                .into_any_element()
+        })
+        .on_action(move |_, _, _| actions.set(actions.get() + 1))
+        .exiting(exiting.get())
+        .into_any_element()
     });
     refresh_frame(cx);
     let pos = cx
@@ -504,7 +512,7 @@ fn normal_motion_retained_standalone_menu_keeps_rows_while_exiting(cx: &mut Test
     let exiting = Rc::new(Cell::new(false));
     let control = exiting.clone();
     let cx = open_host(cx, move || {
-        herogpui_components::Menu::new("normal-retained-menu", vec![MenuItem::new("row", "Row")])
+        poraui_gpui_components::Menu::new("normal-retained-menu", vec![MenuItem::new("row", "Row")])
             .item_content(move |_, _| {
                 div()
                     .w(px(90.))
@@ -539,7 +547,7 @@ fn reduced_motion_retained_exit_releases_dismissal_order(cx: &mut TestAppContext
     );
     let cx = open_host(cx, move || {
         let (exiting, lower_dismissals, upper_dismissals) = control.clone();
-        let lower = herogpui_components::Menu::new(
+        let lower = poraui_gpui_components::Menu::new(
             "lower-overlay",
             vec![MenuItem::new("lower-row", "Lower")],
         )
@@ -548,7 +556,7 @@ fn reduced_motion_retained_exit_releases_dismissal_order(cx: &mut TestAppContext
             .size_full()
             .child(lower)
             .child(
-                herogpui_components::Menu::new(
+                poraui_gpui_components::Menu::new(
                     "upper-overlay",
                     vec![MenuItem::new("upper-row", "Upper")],
                 )

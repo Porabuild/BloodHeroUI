@@ -1,5 +1,5 @@
 //! Theme hot reload: re-register a directory's theme files when they change
-//! (HeroGPUI extension; `watch` feature).
+//! (PoraUI extension; `watch` feature).
 //!
 //! [`watch_themes_dir`] polls the directory [`load_themes_dir`] read, on
 //! GPUI's executors, every [`THEME_WATCH_INTERVAL`]. A file whose contents
@@ -13,8 +13,8 @@
 //! only while a [`ThemeWatcher`] is alive.
 //!
 //! ```
-//! # fn startup(cx: &mut gpui::App) -> Result<(), herogpui_theme::ThemeLoadError> {
-//! use herogpui_theme::{load_themes_dir, watch_themes_dir};
+//! # fn startup(cx: &mut gpui::App) -> Result<(), poraui_gpui_theme::ThemeLoadError> {
+//! use poraui_gpui_theme::{load_themes_dir, watch_themes_dir};
 //!
 //! load_themes_dir("themes", cx)?;
 //! let watcher = watch_themes_dir("themes", |reload, _cx| {
@@ -191,7 +191,7 @@ mod tests {
 
     fn temp_dir(name: &str) -> PathBuf {
         let dir =
-            std::env::temp_dir().join(format!("herogpui-watch-{name}-{}", std::process::id()));
+            std::env::temp_dir().join(format!("poraui-gpui-watch-{name}-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).unwrap();
         dir

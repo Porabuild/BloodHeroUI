@@ -1,4 +1,4 @@
-//! Toolbar — port of `@heroui/toolbar`.
+//! Toolbar — port of `@poraui/toolbar`.
 //!
 //! A container for interactive controls with arrow key navigation. Mirrors the
 //! React API: `orientation` and `isAttached`. The keyboard contract is the
@@ -18,10 +18,10 @@ use gpui::{
     IntoElement, KeyDownEvent, ParentElement, Pixels, RenderOnce, SharedString, Styled,
     WeakFocusHandle, Window,
 };
-use herogpui_core::{element_id, Orientation, Size};
+use poraui_gpui_core::{element_id, Orientation, Size};
 
 use crate::traits::Sizable;
-use herogpui_theme::ActiveTheme;
+use poraui_gpui_theme::ActiveTheme;
 
 use crate::a11y::{self, A11y as _};
 
@@ -89,7 +89,7 @@ enum ToolbarChild {
     Sized(SizedChild),
 }
 
-/// HeroUI Toolbar.
+/// PoraUI Toolbar.
 #[must_use = "a component does nothing until it is rendered: add it as a child or return it from `render`"]
 #[derive(IntoElement)]
 pub struct Toolbar {
@@ -98,9 +98,9 @@ pub struct Toolbar {
     is_attached: bool,
     gap: Option<Pixels>,
     children: Vec<ToolbarChild>,
-    /// The size handed to every [`Toolbar::sized_child`] (HeroGPUI extension).
+    /// The size handed to every [`Toolbar::sized_child`] (PoraUI extension).
     size: Option<Size>,
-    /// The accessible name of the toolbar or group (HeroGPUI extension).
+    /// The accessible name of the toolbar or group (PoraUI extension).
     label: Option<SharedString>,
     /// Expands the root to the available width.
     full_width: bool,
@@ -175,7 +175,7 @@ impl Toolbar {
     }
 
     /// The size every [`Toolbar::sized_child`] takes, whatever the order of
-    /// the calls (HeroGPUI extension, after gpui-kit's toolbar). Children
+    /// the calls (PoraUI extension, after gpui-kit's toolbar). Children
     /// added through `child`/`children` keep their own size.
     pub fn size(mut self, size: Size) -> Self {
         self.size = Some(size);
@@ -184,7 +184,7 @@ impl Toolbar {
 
     /// Appends a control that takes the toolbar's [`Toolbar::size`] when the
     /// toolbar renders, so a bar of buttons, toggles and groups is sized in
-    /// one place (HeroGPUI extension). Without a toolbar size the control
+    /// one place (PoraUI extension). Without a toolbar size the control
     /// keeps its own.
     pub fn sized_child<T>(mut self, child: T) -> Self
     where
@@ -210,7 +210,7 @@ impl Toolbar {
     }
 
     /// The accessible name of the toolbar — or, nested in another toolbar,
-    /// of the group it becomes — `aria-label` on RAC's `Toolbar` (HeroGPUI
+    /// of the group it becomes — `aria-label` on RAC's `Toolbar` (PoraUI
     /// extension spelling; the name is reported only with an [`Toolbar::id`]).
     pub fn label(mut self, label: impl Into<SharedString>) -> Self {
         self.label = Some(label.into());
@@ -496,7 +496,7 @@ impl RenderOnce for Toolbar {
         // Only a toolbar the caller named reports a node. `Toolbar::new()`
         // takes no id, and the constant `base` below it falls back to would
         // fold every unnamed toolbar in the window into one AccessKit node
-        // (`herogpui_core::element_id`) — the two would already share their
+        // (`poraui_gpui_core::element_id`) — the two would already share their
         // keyed focus scope, which is why `Toolbar::id` exists.
         match self.id {
             Some(id) => el

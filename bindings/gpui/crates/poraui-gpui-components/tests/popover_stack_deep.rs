@@ -6,7 +6,7 @@ use std::{cell::Cell, cell::RefCell, rc::Rc, time::Duration};
 
 use gpui::{canvas, point, prelude::*, px, AnyElement, Modifiers, MouseButton, TestAppContext};
 use harness::{click, events, open_host, press};
-use herogpui_components::{__private, Button, Popover, Tooltip, TooltipHover};
+use poraui_gpui_components::{__private, Button, Popover, Tooltip, TooltipHover};
 
 fn still() {
     harness::still();
@@ -88,7 +88,7 @@ fn nested_tooltip_open_probe(id: &'static str, seen: Rc<RefCell<Vec<bool>>>) -> 
     canvas(
         move |_, window, cx| {
             let open = window.with_id(std::any::type_name::<Tooltip>(), |window| {
-                herogpui_core::element_id::own_state(
+                poraui_gpui_core::element_id::own_state(
                     window,
                     cx,
                     &gpui::ElementId::Name(id.into()),
@@ -769,7 +769,7 @@ fn open_popover_panel_paints_after_later_siblings(cx: &mut TestAppContext) {
     cx.run_until_parked();
     let scene = harness::painted(cx);
     let (panel_bg, cover_hsla) = cx.update(|_, cx| {
-        use herogpui_theme::ActiveTheme;
+        use poraui_gpui_theme::ActiveTheme;
         (cx.colors().overlay.background, gpui::Hsla::from(cover))
     });
     let cover_index = scene
@@ -843,7 +843,7 @@ fn enabling_reduced_motion_finishes_an_exit_in_progress(cx: &mut TestAppContext)
     harness::wait_ms(cx, 30);
     assert!(cx.debug_bounds("changing-body").is_some());
     cx.update(|window, cx| {
-        herogpui_theme::set_reduce_motion(true, cx);
+        poraui_gpui_theme::set_reduce_motion(true, cx);
         window.refresh();
     });
     assert!(cx.debug_bounds("changing-body").is_none());

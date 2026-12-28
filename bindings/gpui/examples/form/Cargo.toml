@@ -1,6 +1,6 @@
 [package]
-name = "herogpui-example-form"
-description = "HeroGPUI example: form"
+name = "poraui-gpui-example-form"
+description = "PoraUI example: form"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
@@ -9,7 +9,7 @@ repository.workspace = true
 publish = false
 
 [dependencies]
-herogpui.workspace = true
+poraui-gpui.workspace = true
 
 [lints]
 workspace = true

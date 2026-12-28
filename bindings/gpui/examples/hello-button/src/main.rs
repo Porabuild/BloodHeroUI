@@ -1,10 +1,10 @@
-//! The smallest HeroGPUI application: one window, one button, one counter.
+//! The smallest PoraUI application: one window, one button, one counter.
 //!
 //! ```sh
-//! cargo run -p herogpui-example-hello-button
+//! cargo run -p poraui-gpui-example-hello-button
 //! ```
 
-use herogpui::*;
+use poraui_gpui::*;
 
 struct Hello {
     presses: usize,

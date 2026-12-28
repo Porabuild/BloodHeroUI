@@ -23,8 +23,8 @@ use crate::harness;
 
 use gpui::{prelude::*, px, Bounds, Pixels, TestAppContext, VisualTestContext};
 use harness::{click, events, open_host, painted, style_probe, style_sink};
-use herogpui_components::{Alert, Color};
-use herogpui_theme::ActiveTheme;
+use poraui_gpui_components::{Alert, Color};
+use poraui_gpui_theme::ActiveTheme;
 
 /// Alert's status defaults to `Color::Default` (painting `colors.foreground`
 /// inside `.alert__indicator`, distinct from `Color::Accent`'s

@@ -1,4 +1,4 @@
-//! AlertDialog — port of `@heroui/alert-dialog` (v3).
+//! AlertDialog — port of `@poraui/alert-dialog` (v3).
 //!
 //! A modal for critical confirmations. Unlike [`Modal`](crate::modal::Modal) it
 //! is not dismissible by clicking the backdrop, it always announces a title and
@@ -11,8 +11,8 @@ use gpui::{
     div, prelude::*, px, AnyElement, App, ClickEvent, IntoElement, ParentElement, Pixels,
     RenderOnce, SharedString, Styled, Window,
 };
-use herogpui_core::{element_id, Backdrop, Color, DialogRole, Size, Variant};
-use herogpui_theme::ActiveTheme;
+use poraui_gpui_core::{element_id, Backdrop, Color, DialogRole, Size, Variant};
+use poraui_gpui_theme::ActiveTheme;
 
 use crate::{
     a11y::{self, A11y as _},
@@ -123,7 +123,7 @@ crate::modal::close_trigger_part!(AlertDialogCloseTrigger, "close-trigger");
 /// info for `default` and `accent`, then success, warning and danger.
 fn icon_presentation(
     status: Color,
-    colors: &herogpui_theme::ThemeColors,
+    colors: &poraui_gpui_theme::ThemeColors,
 ) -> (gpui::Hsla, gpui::Hsla, &'static str) {
     match status {
         Color::Default => (colors.default.color, colors.foreground, icons::INFO_CIRCLE),
@@ -150,7 +150,7 @@ fn icon_presentation(
     }
 }
 
-/// HeroUI AlertDialog (controlled).
+/// PoraUI AlertDialog (controlled).
 #[must_use = "a component does nothing until it is rendered: add it as a child or return it from `render`"]
 #[derive(IntoElement)]
 pub struct AlertDialog {
@@ -194,7 +194,7 @@ impl AlertDialog {
     /// Not a v3 prop: gpui needs an explicit id, and the exit phase, the focus
     /// handle and the drag offset are all keyed by it. Two dialogs on screen
     /// with the same key share all three -- which is what
-    /// `HEROGPUI_OPEN_OVERLAYS=1` puts on screen.
+    /// `PORAUI_GPUI_OPEN_OVERLAYS=1` puts on screen.
     pub fn id(mut self, id: impl Into<gpui::ElementId>) -> Self {
         self.id = id.into();
         self
@@ -361,7 +361,7 @@ impl AlertDialog {
         self
     }
 
-    /// Append a footer Button with the HeroUI close slot. Activation requests
+    /// Append a footer Button with the PoraUI close slot. Activation requests
     /// dismissal before firing the Button's own handler. Disabled and pending
     /// buttons keep their normal press guards.
     pub fn close_child(mut self, button: Button) -> Self {
@@ -848,7 +848,7 @@ mod tests {
 
     #[test]
     fn icon_presentation_maps_every_status() {
-        let colors = herogpui_theme::ThemeColors::light();
+        let colors = poraui_gpui_theme::ThemeColors::light();
         // One row per status, with upstream's icon map: `AlertDialog.Icon`
         // picks info for `default` and `accent`, then the success, warning
         // and danger glyphs.

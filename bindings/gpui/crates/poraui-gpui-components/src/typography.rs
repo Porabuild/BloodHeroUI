@@ -1,4 +1,4 @@
-//! Typography — port of `@heroui/typography` (HeroUI v3.2.4).
+//! Typography — port of `@poraui/typography` (PoraUI.2.4).
 //!
 //! Semantic typography primitives for headings, body copy and inline code.
 //! Mirrors the React API: `type`, `align`, `color`, `weight`, `truncate`,
@@ -16,7 +16,7 @@ use gpui::{
     div, px, AnyElement, App, IntoElement, ParentElement, Pixels, RenderOnce, SharedString, Styled,
     Window,
 };
-use herogpui_theme::ActiveTheme;
+use poraui_gpui_theme::ActiveTheme;
 
 use crate::util::MONO_FONT;
 
@@ -155,7 +155,7 @@ pub enum ParagraphSize {
     Xs,
 }
 
-/// HeroUI Typography.
+/// PoraUI Typography.
 #[must_use = "a component does nothing until it is rendered: add it as a child or return it from `render`"]
 #[derive(IntoElement)]
 pub struct Typography {

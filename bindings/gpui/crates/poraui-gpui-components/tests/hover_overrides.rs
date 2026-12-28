@@ -11,18 +11,18 @@ use gpui::{
     point, prelude::*, px, AnyElement, Modifiers, MouseButton, TestAppContext, VisualTestContext,
 };
 #[cfg(any(feature = "gallery-source", feature = "test-support"))]
-use herogpui_components::a11y::{observer, Role};
-use herogpui_components::{
+use poraui_gpui_components::a11y::{observer, Role};
+use poraui_gpui_components::{
     Autocomplete, Button, Checkbox, DateRangePicker, DateRangeState, Input, InputGroup, InputOTP,
     InputState, ListBox, ListBoxItem, Menu, MenuItem, NumberField, NumberState, OtpState,
     Pagination, PickerItem, Select, Switch, Table, Tag, TagGroup, TimeField, TimeState,
     ToggleButton, Variant,
 };
 #[cfg(any(feature = "gallery-source", feature = "test-support"))]
-use herogpui_components::{
+use poraui_gpui_components::{
     Calendar, CalendarState, ComboBox, Dropdown, RangeCalendar, Toast, ToastStore, ToastViewport,
 };
-use herogpui_theme::ActiveTheme;
+use poraui_gpui_theme::ActiveTheme;
 
 #[gpui::test]
 fn remaining_hover_overrides_paint_on_hovered_parts(cx: &mut TestAppContext) {
@@ -352,7 +352,7 @@ fn overlay_menu_toast_tag_and_calendar_hover_overrides_paint_on_hovered_parts(
     );
 
     let toast_store = cx.update(|cx| {
-        herogpui_theme::ThemeProvider::init(cx);
+        poraui_gpui_theme::ThemeProvider::init(cx);
         let store = ToastStore::create(cx);
         Toast::new("Notice")
             .timeout(std::time::Duration::ZERO)
@@ -740,7 +740,7 @@ fn a_page_label_paints_over_the_hover_fill(cx: &mut TestAppContext) {
 /// open, with both endpoints at idle.
 #[gpui::test]
 fn accordion_hover_wash_returns_after_close_without_pointer_move(cx: &mut TestAppContext) {
-    use herogpui_components::{Accordion, AccordionItem, AccordionVariant};
+    use poraui_gpui_components::{Accordion, AccordionItem, AccordionVariant};
     let cx = open(cx, || {
         Accordion::new(vec![AccordionItem::new("only", "Only row")
             .content(gpui::div().child("Body copy").into_any_element())])

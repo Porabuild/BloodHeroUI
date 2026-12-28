@@ -36,7 +36,7 @@
 use crate::harness;
 
 use gpui::{prelude::*, px, TestAppContext, VisualTestContext};
-use herogpui_components::{
+use poraui_gpui_components::{
     Calendar, CalendarState, ColorChannel, ColorPicker, ColorSlider, ColorSpace, ColorSwatchPicker,
     Date, DateField, DatePicker, InputState, PickerColor, Time, TimeField, TimeState,
 };
@@ -471,8 +471,8 @@ fn two_color_pickers_open_independently(cx: &mut TestAppContext) {
 #[gpui::test]
 fn picker_triggers_report_expected_has_popup(cx: &mut TestAppContext) {
     use gpui::accesskit::HasPopup;
-    use herogpui_components::a11y::{observer, Role};
-    use herogpui_components::{Autocomplete, DateRangePicker, DateRangeState, PickerItem};
+    use poraui_gpui_components::a11y::{observer, Role};
+    use poraui_gpui_components::{Autocomplete, DateRangePicker, DateRangeState, PickerItem};
 
     harness::still();
     let auto_state = cx.new(|cx| InputState::new(cx));

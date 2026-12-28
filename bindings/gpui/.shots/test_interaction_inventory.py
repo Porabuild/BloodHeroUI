@@ -26,8 +26,8 @@ class InventoryTests(unittest.TestCase):
                            (inventory.CATALOG, {'components': {'button': {}}})):
             self.write_json(path, data)
         self.snapshot = {'sha256': 'initial', 'files': {
-            'crates/herogpui-components/src/button.rs': 'button-1',
-            'crates/herogpui-components/src/util.rs': 'util-1',
+            'crates/poraui-gpui-components/src/button.rs': 'button-1',
+            'crates/poraui-gpui-components/src/util.rs': 'util-1',
             'Cargo.toml': 'cargo-1',
         }}
         self.mock = patch.object(inventory, 'source_snapshot', side_effect=lambda root: deepcopy(self.snapshot))
@@ -60,7 +60,7 @@ class InventoryTests(unittest.TestCase):
         self.write_json(inventory.EXAMPLES, self.examples)
         self.write_json(inventory.REFERENCE, {'button': {'version': '3.2.7'}, 'badge': {'version': '3.2.7'}})
         self.write_json(inventory.CATALOG, {'components': {'button': {}, 'badge': {}}})
-        self.snapshot['files']['crates/herogpui-components/src/badge.rs'] = 'badge-1'
+        self.snapshot['files']['crates/poraui-gpui-components/src/badge.rs'] = 'badge-1'
 
     def test_hashed_driver_files_have_identical_checkout_bytes(self):
         checkout = self.root / 'checkout'
@@ -115,7 +115,7 @@ class InventoryTests(unittest.TestCase):
     def test_description_or_import_changes_invalidate_even_with_same_code(self):
         self.old = self.current()
         self.old['gallery_sections']['button'][0]['status'] = 'verified'
-        for key, value in [('description', 'Changed'), ('imports', 'use herogpui::Button;')]:
+        for key, value in [('description', 'Changed'), ('imports', 'use poraui-gpui::Button;')]:
             rows = deepcopy(self.examples)
             rows['button'][0][key] = value
             self.write_json(inventory.EXAMPLES, rows)
@@ -142,7 +142,7 @@ class InventoryTests(unittest.TestCase):
                                  'port': {'module': 'badge', 'gallerySection': 'Usage'}, 'evidence': {}})
         self.old = self.refresh(inv)
         self.assertEqual(self.specimen(self.old, 'badge/state')['status'], 'intentional-deviation')
-        for path in ('Cargo.toml', 'crates/herogpui-components/src/util.rs'):
+        for path in ('Cargo.toml', 'crates/poraui-gpui-components/src/util.rs'):
             self.snapshot['files'][path] += 'x'
             current = self.refresh(self.old)
             for sid in ('button/state', 'badge/state'):
@@ -162,7 +162,7 @@ class InventoryTests(unittest.TestCase):
         inv['specimens'].append({'id': 'badge/state', 'scope': 'component-state', 'status': 'platform-limited',
                                  'port': {'module': 'badge', 'gallerySection': 'Usage'}, 'evidence': {}})
         old = self.refresh(inv)
-        self.snapshot['files']['crates/herogpui-components/src/badge.rs'] = 'badge-2'
+        self.snapshot['files']['crates/poraui-gpui-components/src/badge.rs'] = 'badge-2'
         self.snapshot['sha256'] = 'whole-tree-changed'
         current = self.refresh(old)
         self.assertEqual(self.specimen(current, 'button/state')['status'], 'platform-limited')
@@ -170,7 +170,7 @@ class InventoryTests(unittest.TestCase):
         badge = self.specimen(current, 'badge/state')
         self.assertEqual(badge['status'], 'implemented-unverified')
         self.assertEqual(badge['invalidation']['changed_inputs'],
-                         ['component:file:crates/herogpui-components/src/badge.rs'])
+                         ['component:file:crates/poraui-gpui-components/src/badge.rs'])
         self.assertEqual(badge['review_history'][-1]['status'], 'platform-limited')
         self.assertEqual(self.refresh(current), current)
 
@@ -195,20 +195,20 @@ class InventoryTests(unittest.TestCase):
 
     def test_direct_crate_dependency_is_an_input_but_unrelated_modules_are_not(self):
         self.add_badge()
-        source = self.root / 'crates/herogpui-components/src/button.rs'
+        source = self.root / 'crates/poraui-gpui-components/src/button.rs'
         source.parent.mkdir(parents=True, exist_ok=True)
         source.write_text('use crate::chip::Chip;\nuse crate::util::x;\n', encoding='utf-8')
-        self.snapshot['files']['crates/herogpui-components/src/chip.rs'] = 'chip-1'
-        self.snapshot['files']['crates/herogpui-components/tests/button_geometry.rs'] = 'test-1'
+        self.snapshot['files']['crates/poraui-gpui-components/src/chip.rs'] = 'chip-1'
+        self.snapshot['files']['crates/poraui-gpui-components/tests/button_geometry.rs'] = 'test-1'
         old = self.reviewed('button')
-        self.snapshot['files']['crates/herogpui-components/src/badge.rs'] = 'badge-2'
+        self.snapshot['files']['crates/poraui-gpui-components/src/badge.rs'] = 'badge-2'
         self.assertEqual(self.specimen(self.refresh(old), 'button/state')['status'], 'platform-limited')
         for path in ('src/chip.rs', 'tests/button_geometry.rs'):
             files = self.snapshot['files']
-            files['crates/herogpui-components/' + path] += 'x'
+            files['crates/poraui-gpui-components/' + path] += 'x'
             row = self.specimen(self.refresh(old), 'button/state')
-            self.assertEqual(row['invalidation']['changed_inputs'], ['component:file:crates/herogpui-components/' + path])
-            files['crates/herogpui-components/' + path] = files['crates/herogpui-components/' + path][:-1]
+            self.assertEqual(row['invalidation']['changed_inputs'], ['component:file:crates/poraui-gpui-components/' + path])
+            files['crates/poraui-gpui-components/' + path] = files['crates/poraui-gpui-components/' + path][:-1]
 
     def test_unrelated_files_invalidate_nothing(self):
         old = self.reviewed('button')
@@ -236,18 +236,18 @@ class InventoryTests(unittest.TestCase):
         self.assertEqual(self.specimen(old, 'shared/focus')['inputs']['scope'], 'unscoped')
         self.snapshot['files']['docs/x.md'] = 'x'
         self.assertEqual(self.specimen(self.refresh(old), 'shared/focus')['status'], 'platform-limited')
-        self.snapshot['files']['crates/herogpui-components/src/button.rs'] = 'button-2'
+        self.snapshot['files']['crates/poraui-gpui-components/src/button.rs'] = 'button-2'
         row = self.specimen(self.refresh(old), 'shared/focus')
         self.assertEqual(row['status'], 'implemented-unverified')
 
     def test_reverting_the_change_restores_the_review_without_growing_history(self):
         old = self.reviewed('button')
-        self.snapshot['files']['crates/herogpui-components/src/button.rs'] = 'button-2'
+        self.snapshot['files']['crates/poraui-gpui-components/src/button.rs'] = 'button-2'
         broken = self.refresh(old)
         self.assertEqual(self.specimen(broken, 'button/state')['status'], 'implemented-unverified')
         again = self.refresh(broken)
         self.assertEqual(len(self.specimen(again, 'button/state')['review_history']), 1)
-        self.snapshot['files']['crates/herogpui-components/src/button.rs'] = 'button-1'
+        self.snapshot['files']['crates/poraui-gpui-components/src/button.rs'] = 'button-1'
         restored = self.specimen(self.refresh(broken), 'button/state')
         self.assertEqual(restored['status'], 'platform-limited')
         self.assertNotIn('invalidation', restored)
@@ -384,7 +384,7 @@ class InventoryTests(unittest.TestCase):
     def test_record_review_is_invalidated_by_a_later_input_change(self):
         current, _ = self.recordable()
         done = inventory.record_review(current, self.root, 'button/light', 'verified')
-        self.snapshot['files']['crates/herogpui-components/src/button.rs'] = 'button-2'
+        self.snapshot['files']['crates/poraui-gpui-components/src/button.rs'] = 'button-2'
         refreshed = self.refresh(done)
         row = refreshed['specimens'][0]
         self.assertEqual(row['status'], 'implemented-unverified')
@@ -511,7 +511,7 @@ class InventoryTests(unittest.TestCase):
         suite.write_text('#[path = "buttons.rs"]\nmod buttons;\n', encoding='utf-8')
         current, _ = self.stale_tool(inventory.TESTS_DIR + '/buttons.rs')
         self.assertEqual(current['specimens'][0]['evidence']['tests'][0]['command'],
-                         ['cargo', 'test', '-p', 'herogpui-components', '--test', 'suite_controls', '--', 'buttons::'])
+                         ['cargo', 'test', '-p', 'poraui-gpui-components', '--test', 'suite_controls', '--', 'buttons::'])
         self.assertIsNone(inventory.evidence_command(inventory.TESTS_DIR + '/unlisted.rs', self.root))
         self.assertIsNone(inventory.evidence_command('.shots/reference/replay.mjs', self.root))
         current['specimens'][0]['evidence']['tests'][0]['command'] = 'cargo test'
@@ -638,9 +638,9 @@ class InventoryTests(unittest.TestCase):
 
     def test_real_snapshot_includes_gallery_manifest_preview_host_and_assets(self):
         self.write_input_files()
-        paths = ('crates/herogpui-components/src/button.rs',
+        paths = ('crates/poraui-gpui-components/src/button.rs',
                  'web/src/components/preview/gallery-frame.tsx',
-                 'gallery/assets/icon.svg', 'crates/herogpui-web/fonts/font.ttf',
+                 'gallery/assets/icon.svg', 'crates/poraui-gpui-web/fonts/font.ttf',
                  'gallery/Cargo.toml', '.shots/reference/supplemental/button/press-handler.tsx',
                  '.shots/reference/candidates.json')
         for name in paths:
@@ -656,7 +656,7 @@ class InventoryTests(unittest.TestCase):
 
     def test_snapshot_ignores_tooling_and_generated_files(self):
         self.write_input_files()
-        source = self.root / 'crates/herogpui-components/src/button.rs'
+        source = self.root / 'crates/poraui-gpui-components/src/button.rs'
         source.parent.mkdir(parents=True, exist_ok=True)
         source.write_text('source', encoding='utf-8')
         ignored = ('.shots/stale_docs_audit.py', '.shots/control.ps1', '.shots/run-tests.sh',
@@ -672,7 +672,7 @@ class InventoryTests(unittest.TestCase):
 
     def test_tooling_edit_keeps_reviews_but_a_component_edit_invalidates_them(self):
         self.write_input_files()
-        source = self.root / 'crates/herogpui-components/src/button.rs'
+        source = self.root / 'crates/poraui-gpui-components/src/button.rs'
         source.parent.mkdir(parents=True, exist_ok=True)
         source.write_text('pub struct Button;', encoding='utf-8')
         tool = self.root / '.shots/stale_docs_audit.py'
@@ -698,11 +698,11 @@ class InventoryTests(unittest.TestCase):
 
     def test_snapshot_ignores_build_output_directories(self):
         self.write_input_files()
-        source = self.root / 'crates/herogpui-components/src/button.rs'
+        source = self.root / 'crates/poraui-gpui-components/src/button.rs'
         source.parent.mkdir(parents=True, exist_ok=True)
         source.write_text('source', encoding='utf-8')
         previous = SOURCE_SNAPSHOT(self.root)
-        artifact = self.root / 'crates/herogpui-components/target/debug/build/out/generated.rs'
+        artifact = self.root / 'crates/poraui-gpui-components/target/debug/build/out/generated.rs'
         artifact.parent.mkdir(parents=True, exist_ok=True)
         artifact.write_text('generated', encoding='utf-8')
         self.assertEqual(SOURCE_SNAPSHOT(self.root), previous)

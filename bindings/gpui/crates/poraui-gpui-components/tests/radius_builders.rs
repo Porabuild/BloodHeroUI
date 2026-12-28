@@ -10,7 +10,7 @@
 
 use crate::harness;
 
-use herogpui_theme::ActiveTheme;
+use poraui_gpui_theme::ActiveTheme;
 use std::rc::Rc;
 use std::time::Duration;
 
@@ -19,10 +19,10 @@ use gpui::{
     VisualTestContext,
 };
 use harness::{open_host, painted, press, settle, still, wait_ms, Painted};
-use herogpui_components::extend::{
+use poraui_gpui_components::extend::{
     container_radius, control_radius, field_radius, key_radius, small_radius, soft_radius,
 };
-use herogpui_components::{
+use poraui_gpui_components::{
     clear_toasts, Accordion, AccordionItem, AccordionVariant, AlertDialog, Autocomplete, Badge,
     BadgeAnchor, Button, Checkbox, CloseButton, ColorField, ComboBox, DateField, Dropdown, Input,
     InputGroup, InputOTP, InputState, Link, MenuItem, Modal, OtpState, PickerColor, PickerItem,
@@ -418,7 +418,7 @@ fn autocomplete_panel_override_does_not_reach_the_trigger_box(cx: &mut TestAppCo
 /// its bottom corners to the shell's. Hover that row and read them.
 #[gpui::test]
 fn table_override_reaches_the_shell_corner_the_rows_round_to(cx: &mut TestAppContext) {
-    use herogpui_components::TableVariant;
+    use poraui_gpui_components::TableVariant;
     for radius in [None, Some(px(OVERRIDE))] {
         still();
         let vcx = open_host(cx, move || {

@@ -352,7 +352,7 @@ mod overlay_stack_model {
     impl Harness {
         fn new(dispatcher: gpui::TestDispatcher) -> Self {
             let mut cx = gpui::TestAppContext::build(dispatcher, None);
-            cx.update(herogpui_theme::ThemeProvider::init);
+            cx.update(poraui_gpui_theme::ThemeProvider::init);
             let desired = Rc::new(RefCell::new(Desired::default()));
             let windows = (0..WINDOWS)
                 .map(|window| {
@@ -631,7 +631,7 @@ mod focus_ring_overlay_tests {
     #[gpui::test]
     fn the_offset_gap_comes_from_the_layout_theme(cx: &mut gpui::TestAppContext) {
         cx.update(|cx| {
-            herogpui_theme::ThemeProvider::init(cx);
+            poraui_gpui_theme::ThemeProvider::init(cx);
             let gap = cx.layout().ring_offset_width;
             let mut ring = focus_ring_overlay(px(8.), true, cx);
             assert_eq!(inset(&mut ring), Length::Definite((-gap).into()));

@@ -12,7 +12,7 @@ import io
 import re
 import sys
 
-SRC = 'crates/herogpui-components/src/'
+SRC = 'crates/poraui-gpui-components/src/'
 
 BUILDER = re.compile(
     r'\n(?:    ///[^\n]*\n)*    pub fn size\(\s*mut self,\s*\w+: Size\w*\s*\)'

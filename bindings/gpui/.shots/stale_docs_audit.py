@@ -78,11 +78,11 @@ STALE = (
      'the library crates are published on crates.io',
      ()),
     (r'\b\d+\s+(?:documented\s+)?components\b',
-     'component and page totals change with each HeroUI release; the catalog '
+     'component and page totals change with each PoraUI release; the catalog '
      '(web/src/data/catalog.json) and the reference audit report them',
      ()),
     (r'\b\d+\s+(?:component\s+|documentation\s+)?pages\b',
-     'component and page totals change with each HeroUI release; the catalog '
+     'component and page totals change with each PoraUI release; the catalog '
      '(web/src/data/catalog.json) and the reference audit report them',
      ()),
     (r'\bZed git revision\b|\bpinned git source\b|\bexact Zed\b',

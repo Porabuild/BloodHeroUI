@@ -1,13 +1,13 @@
 # Migrating from 0.15 to 0.16
 
 This guide covers the changes in 0.16 that can break a 0.15 build or affect
-downstream code using GPUI directly through `herogpui`. The full list is in
+downstream code using GPUI directly through `poraui-gpui`. The full list is in
 [`CHANGELOG.md`](../CHANGELOG.md).
 
 Update the dependency first:
 
 ```toml
-herogpui = "0.16"
+poraui-gpui = "0.16"
 ```
 
 ## Updating to 0.16.2
@@ -42,7 +42,7 @@ in Rust 1.100.
 The re-exported GPUI crates moved from the third-party prerelease `gpui-pre` /
 `gpui-pre-platform` `=0.3.11` (`zed@f816e1f`) to the official crates.io `gpui`
 and `gpui_platform` `=0.3.0` (`zed@d68056d`) packages. Code that consumes
-HeroGPUI through `use herogpui::*;` still sees the same facade re-exports,
+PoraUI through `use poraui_gpui::*;` still sees the same facade re-exports,
 with no `[patch.crates-io]` overrides or setup steps.
 
 ## Crates invoking GPUI proc-macros need `gpui = "=0.3.0"`
@@ -52,20 +52,20 @@ In `gpui-macros 0.3.0`, attribute and derive macros (`#[gpui::test]`,
 `#[derive(AppContext)]`, `#[derive(VisualContext)]`) expand to leading-`::`
 `::gpui::...` paths rather than relative `gpui::...` paths.
 
-Ordinary applications using HeroGPUI components and `herogpui::actions!` (which
-expands via `$crate::Action`) still need only `herogpui` in `[dependencies]`.
+Ordinary applications using PoraUI components and `poraui_gpui::actions!` (which
+expands via `$crate::Action`) still need only `poraui-gpui` in `[dependencies]`.
 Crates that invoke GPUI proc-macros directly must also list `gpui = "=0.3.0"`
 in `[dependencies]` or `[dev-dependencies]`:
 
 ```toml
-# 0.15 — `use herogpui::*;` satisfied `gpui::...` paths in dev/tests
+# 0.15 — `use poraui_gpui::*;` satisfied `gpui::...` paths in dev/tests
 [dev-dependencies]
-herogpui = { version = "0.15", features = ["test-support"] }
+poraui-gpui = { version = "0.15", features = ["test-support"] }
 
 # 0.16 — crates invoking `#[gpui::test]` or `#[derive(IntoElement)]` add `gpui`
 [dev-dependencies]
 gpui = "=0.3.0"
-herogpui = { version = "0.16", features = ["test-support"] }
+poraui-gpui = { version = "0.16", features = ["test-support"] }
 ```
 
 ## `cx.open_window` is now async

@@ -131,16 +131,16 @@ function Test-Blank([System.Drawing.Bitmap]$bmp) {
 
 $Pages = $PageList.Split(",")
 foreach ($pg in $Pages) {
-    $env:HEROGPUI_PAGE = $pg
-    if ($Theme) { $env:HEROGPUI_THEME = "dark" }
-    # Hide the *console*, not the app. `herogpui-gallery.exe` is a console-subsystem
+    $env:PORAUI_GPUI_PAGE = $pg
+    if ($Theme) { $env:PORAUI_GPUI_THEME = "dark" }
+    # Hide the *console*, not the app. `poraui-gpui-gallery.exe` is a console-subsystem
     # binary, so launching it pops a console window that takes focus.
     # `CreateNoWindow` is the CREATE_NO_WINDOW creation flag: it suppresses that
     # console and nothing else, so the gpui window is still created and still
     # reports a handle. (`Start-Process -WindowStyle Hidden` hides both, which
-    # leaves nothing to capture.) `HEROGPUI_UNFOCUSED` then keeps the gpui
+    # leaves nothing to capture.) `PORAUI_GPUI_UNFOCUSED` then keeps the gpui
     # window from taking focus.
-    if (-not $interactive) { $env:HEROGPUI_UNFOCUSED = "1" }
+    if (-not $interactive) { $env:PORAUI_GPUI_UNFOCUSED = "1" }
     $psi = New-Object System.Diagnostics.ProcessStartInfo
     $psi.FileName = $exe
     $psi.WorkingDirectory = $repo
@@ -276,6 +276,6 @@ foreach ($pg in $Pages) {
     elseif (-not $ok) { "$pg : FAILED ($why)"; Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue }
     else { "$pg : captured ($shotW x $shotH)"; Stop-Process -Id $p.Id -Force }
 }
-Remove-Item Env:HEROGPUI_PAGE -ErrorAction SilentlyContinue
-Remove-Item Env:HEROGPUI_THEME -ErrorAction SilentlyContinue
-Remove-Item Env:HEROGPUI_UNFOCUSED -ErrorAction SilentlyContinue
+Remove-Item Env:PORAUI_GPUI_PAGE -ErrorAction SilentlyContinue
+Remove-Item Env:PORAUI_GPUI_THEME -ErrorAction SilentlyContinue
+Remove-Item Env:PORAUI_GPUI_UNFOCUSED -ErrorAction SilentlyContinue

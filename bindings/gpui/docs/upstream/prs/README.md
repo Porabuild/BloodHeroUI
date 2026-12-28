@@ -1,7 +1,7 @@
 # Upstream PR drafts for Zed GPUI
 
 Ready-to-submit patches for `zed-industries/zed`:
-- `01`–`05` carry the deviations HeroGPUI retired when it moved to vanilla
+- `01`–`05` carry the deviations PoraUI retired when it moved to vanilla
   registry GPUI (`docs/upstream/retired-patches/`, originally extracted
   against early `0.3.x` snapshots), split into one change per PR and
   re-based onto `zed@d89e9c2`.
@@ -9,7 +9,7 @@ Ready-to-submit patches for `zed-industries/zed`:
   `gpui_renderer_d3d11`, formerly `gpui_windows`) fixes, re-based onto
   `zed@f816e1f`.
 
-**Current pinned dependency:** HeroGPUI currently pins the official published
+**Current pinned dependency:** PoraUI currently pins the official published
 registry crates `gpui = "=0.3.0"` and `gpui_platform = "=0.3.0"`
 (`zed@d68056d`, after Zed's crate split: `gpui_wgpu` -> `gpui_renderer_wgpu`,
 `gpui_apple` -> `gpui_platform_apple`, `gpui_web` -> `gpui_platform_web`,
@@ -48,7 +48,7 @@ in disjoint areas: `quad` clip logic vs `polychrome_sprite_fragment`).
 All PRs can be opened in any order.
 
 [`context-menu-focus-anchor.md`](context-menu-focus-anchor.md) is not an
-upstream patch. It is the HeroGPUI-side design for anchoring a
+upstream patch. It is the PoraUI-side design for anchoring a
 keyboard-opened `ContextMenu` at the focused element, for the components agent.
 
 ### What was dropped from the retired patch set (`01`–`05`)
@@ -60,7 +60,7 @@ keyboard-opened `ContextMenu` at the focused element, for the components agent.
 - **`gpui_apple/vendor/gpui/*`.** That directory exists only in the
   republished crate. In Zed, `build.rs` reads `../gpui`, so 03's `scene.rs`,
   `clip.rs` and `window.rs` changes reach the Metal bindings with no copy.
-- **The `gpui_wgpu` `shaders.rs` extraction.** HeroGPUI moved the WGSL
+- **The `gpui_wgpu` `shaders.rs` extraction.** PoraUI moved the WGSL
   constants into a new module so its own test could `#[path]`-include them.
   Upstream keeps them in `wgpu_renderer.rs`, and its existing naga validation
   tests (with `naga` already a dev-dependency in Zed) cover the changed shaders.
@@ -171,7 +171,7 @@ missing.
    ```sh
    git fetch origin d89e9c2124b2786a390c7a451c7488601b4da2e1
    git switch -c gpui-aria-current d89e9c2124b2786a390c7a451c7488601b4da2e1
-   git apply --index /path/to/HeroGPUI/docs/upstream/prs/01-gpui-aria-current.patch
+   git apply --index /path/to/PoraUI/docs/upstream/prs/01-gpui-aria-current.patch
    git commit -m "gpui: Add aria_current accessibility builder"
    ```
 
@@ -214,6 +214,6 @@ missing.
    `Release Notes:` block. Zed's PR template requires that block, and `- N/A`
    is the accepted value for changes users do not see.
 
-When a PR merges and reaches a published `gpui` release that HeroGPUI adopts,
+When a PR merges and reaches a published `gpui` release that PoraUI adopts,
 delete the matching workaround (each `.md` names it), and remove the corresponding
 part of `docs/upstream/retired-patches/`.

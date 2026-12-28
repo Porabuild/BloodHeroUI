@@ -7,8 +7,8 @@ use gpui::{
     prelude::*, px, App, Context, Entity, Focusable, IntoElement, ParentElement, Render,
     SharedString, StatefulInteractiveElement, Styled, Window,
 };
-use herogpui_components as h;
-use herogpui_theme::{
+use poraui_gpui_components as h;
+use poraui_gpui_theme::{
     presets, toggle_light_dark, toggle_reduce_motion, use_theme, ActiveTheme, ThemeProvider,
 };
 
@@ -25,13 +25,13 @@ pub const FONT_FAMILY: &str = if cfg!(any(target_arch = "wasm32", target_os = "m
 // CoreText selects Inter's opsz axis automatically. On the canvas use
 // the same optical size from the static instance for regular 16px copy.
 pub const BODY_FONT: &str = if cfg!(target_arch = "wasm32") {
-    "HeroGPUI Body"
+    "PoraUI Body"
 } else {
     FONT_FAMILY
 };
 
 pub const HEADING_FONT: &str = if cfg!(any(target_arch = "wasm32", target_os = "macos")) {
-    "HeroGPUI Tight"
+    "PoraUI Tight"
 } else {
     FONT_FAMILY
 };
@@ -230,7 +230,7 @@ pub struct Gallery {
     pub demo_calendar: HashMap<&'static str, Entity<h::CalendarState>>,
     pub demo_range: HashMap<&'static str, Entity<h::DateRangeState>>,
     pub demo_flags: HashMap<&'static str, bool>,
-    /// `HEROGPUI_OPEN_OVERLAYS=1`: every overlay demo starts open, so a smoke
+    /// `PORAUI_GPUI_OPEN_OVERLAYS=1`: every overlay demo starts open, so a smoke
     /// run and a screenshot both see the panel rather than just its trigger.
     pub overlays_open: bool,
     toast_queues: std::collections::BTreeMap<&'static str, DemoToastQueue>,
@@ -514,7 +514,7 @@ impl Gallery {
         self.demo_flags.insert(key, v);
     }
 
-    /// Whether one overlay demo is open. Defaults to `HEROGPUI_OPEN_OVERLAYS`
+    /// Whether one overlay demo is open. Defaults to `PORAUI_GPUI_OPEN_OVERLAYS`
     /// so a capture run shows the panel, not just the button that opens it.
     pub fn demo_overlay(&self, key: &str) -> bool {
         self.demo_flags
@@ -593,8 +593,8 @@ impl Gallery {
             tab_underline: "overview".into(),
             tab_solid: "music".into(),
             accordion_open,
-            modal_open: std::env::var("HEROGPUI_OPEN_OVERLAYS").is_ok(),
-            dropdown_open: std::env::var("HEROGPUI_OPEN_OVERLAYS").is_ok(),
+            modal_open: std::env::var("PORAUI_GPUI_OPEN_OVERLAYS").is_ok(),
+            dropdown_open: std::env::var("PORAUI_GPUI_OPEN_OVERLAYS").is_ok(),
             dropdown_selected: None,
             context_menu_last: SharedString::from("none yet"),
             menu_bar_last: SharedString::from("none yet"),
@@ -623,9 +623,9 @@ impl Gallery {
             input_name: name,
             input_email: email,
             input_bio: bio,
-            select_open: std::env::var("HEROGPUI_OPEN_OVERLAYS").is_ok(),
+            select_open: std::env::var("PORAUI_GPUI_OPEN_OVERLAYS").is_ok(),
             ac_entity: ac,
-            drawer_open: std::env::var("HEROGPUI_OPEN_OVERLAYS").is_ok(),
+            drawer_open: std::env::var("PORAUI_GPUI_OPEN_OVERLAYS").is_ok(),
             otp_complete: false,
             otp_completion_task: None,
             otp_form_task: None,
@@ -639,10 +639,10 @@ impl Gallery {
             calendar_focus: h::Date::new(2025, 6, 15),
             range_calendar_focus: h::Date::new(2025, 6, 15),
             date_picker_open: false,
-            range_open: std::env::var("HEROGPUI_OPEN_OVERLAYS").is_ok(),
+            range_open: std::env::var("PORAUI_GPUI_OPEN_OVERLAYS").is_ok(),
             date_iso: None,
             toasts,
-            popover_open: std::env::var("HEROGPUI_OPEN_OVERLAYS").is_ok(),
+            popover_open: std::env::var("PORAUI_GPUI_OPEN_OVERLAYS").is_ok(),
             disclosure_expanded: true,
             disclosure_usage_expanded: true,
             disclosure_group_expanded,
@@ -660,7 +660,7 @@ impl Gallery {
                 .collect(),
             tag_selection: HashSet::new(),
             checkbox_group: HashSet::from([SharedString::from("email")]),
-            alert_dialog_open: std::env::var("HEROGPUI_OPEN_OVERLAYS").is_ok(),
+            alert_dialog_open: std::env::var("PORAUI_GPUI_OPEN_OVERLAYS").is_ok(),
             channel_color: h::PickerColor::from_hex("#7F007F"),
             picker_examples: HashMap::new(),
             picker_slider_space: h::ColorSpace::Hsl,
@@ -686,7 +686,7 @@ impl Gallery {
             icons_search,
             icons_query: String::new(),
             group_amount,
-            cal_year_picker: std::env::var("HEROGPUI_OPEN_OVERLAYS").is_ok(),
+            cal_year_picker: std::env::var("PORAUI_GPUI_OPEN_OVERLAYS").is_ok(),
             table_selection: Vec::new(),
             table_sort: None,
             worker_sort: None,
@@ -703,7 +703,7 @@ impl Gallery {
             demo_calendar: HashMap::new(),
             demo_range: HashMap::new(),
             demo_flags: HashMap::new(),
-            overlays_open: std::env::var("HEROGPUI_OPEN_OVERLAYS").is_ok(),
+            overlays_open: std::env::var("PORAUI_GPUI_OPEN_OVERLAYS").is_ok(),
             // v3's `ToastProvider` defaults `placement` to `"bottom"`, so the
             // shell starts there and the Toast page's Placements demo moves it.
             toast_queues: Default::default(),
@@ -715,7 +715,7 @@ impl Gallery {
 }
 
 /// The ids the navbar theme picker offers, in display order: v3's two base
-/// themes, then every built-in preset from `herogpui_theme::presets`.
+/// themes, then every built-in preset from `poraui_gpui_theme::presets`.
 pub fn theme_choices() -> Vec<SharedString> {
     ["light", "dark"]
         .into_iter()
@@ -756,7 +756,7 @@ pub fn select_theme(id: &str, cx: &mut App) {
 
 impl Render for Gallery {
     fn render(&mut self, _window: &mut Window, cx: &mut Context<'_, Self>) -> impl IntoElement {
-        herogpui_components::a11y::observer::begin_frame(_window, cx);
+        poraui_gpui_components::a11y::observer::begin_frame(_window, cx);
         #[cfg(test)]
         sweep::note_draw(_window, cx);
         if let Some(completion) = self.control_frame.take() {
@@ -813,7 +813,7 @@ impl Render for Gallery {
             );
 
         // Every registered base theme and preset, bound to the active id so
-        // the light/dark toggle, `HEROGPUI_THEME` and a control request's
+        // the light/dark toggle, `PORAUI_GPUI_THEME` and a control request's
         // `theme=` all show up here too.
         let active_theme = cx.theme().id.clone();
         let theme_picker = gpui::div()
@@ -871,7 +871,7 @@ impl Render for Gallery {
 
         let github_link = h::Link::new("gh-link")
             .label("GitHub")
-            .href("https://github.com/Porabuild/HeroGPUI");
+            .href("https://github.com/Porabuild/PoraUI");
 
         let navbar_top = gpui::div()
             .flex()
@@ -896,13 +896,13 @@ impl Render for Gallery {
                             .text_color(colors.accent.foreground)
                             .text_size(px(15.))
                             .font_weight(gpui::FontWeight::BOLD)
-                            .child("H"),
+                            .child("P"),
                     )
                     .child(
                         gpui::div()
                             .text_size(px(17.))
                             .font_weight(gpui::FontWeight::BOLD)
-                            .child("HeroGPUI"),
+                            .child("PoraUI"),
                     )
                     .child(
                         gpui::div()
@@ -941,7 +941,7 @@ impl Render for Gallery {
         ] {
             let active = active_root == target;
             let mut tab = gpui::div()
-                .id(herogpui_core::element_id::scoped(
+                .id(poraui_gpui_core::element_id::scoped(
                     &gpui::ElementId::from("docs-tab"),
                     format!("{target:?}"),
                 ))
@@ -1030,7 +1030,7 @@ impl Render for Gallery {
             for item in section.items {
                 let active = self.page == item;
                 let mut row = gpui::div()
-                    .id(herogpui_core::element_id::scoped(
+                    .id(poraui_gpui_core::element_id::scoped(
                         &gpui::ElementId::from("nav"),
                         format!("{item:?}"),
                     ))
@@ -1118,7 +1118,7 @@ impl Render for Gallery {
 }
 
 impl Gallery {
-    /// Used by the `HEROGPUI_PAGE` env var to open a specific docs page
+    /// Used by the `PORAUI_GPUI_PAGE` env var to open a specific docs page
     /// (screenshot/testing helper).
     pub fn set_initial_page(&mut self, page: Page) {
         // Local providers unmount with the Toast page. Keep the global
@@ -1129,7 +1129,7 @@ impl Gallery {
         self.page = page;
     }
 
-    /// `HEROGPUI_OPEN_OVERLAYS`, but settable while the app runs: the control
+    /// `PORAUI_GPUI_OPEN_OVERLAYS`, but settable while the app runs: the control
     /// file (see `control.rs`) switches it between batch steps, and the web
     /// bootstrap applies `?overlays=1` through this before the first frame.
     pub fn set_overlays_open(&mut self, open: bool) {

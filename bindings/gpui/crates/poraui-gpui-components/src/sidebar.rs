@@ -1,4 +1,4 @@
-//! `Sidebar` — a collapsible application sidebar (HeroGPUI extension; HeroUI
+//! `Sidebar` — a collapsible application sidebar (PoraUI extension; PoraUI
 //! v3 has no sidebar). The API follows gpui-kit's `Sidebar` and shadcn/ui's
 //! sidebar: a header, groups of menu items under optional labels, and a
 //! footer.
@@ -36,7 +36,7 @@
 //! The active link carries the AccessKit current-page state.
 //!
 //! ```
-//! use herogpui_components::{IconName, Sidebar, SidebarGroup, SidebarItem};
+//! use poraui_gpui_components::{IconName, Sidebar, SidebarGroup, SidebarItem};
 //!
 //! let sidebar = Sidebar::new(
 //!     "app-sidebar",
@@ -65,8 +65,8 @@ use gpui::{
     IntoElement, MouseButton, ParentElement, Pixels, RenderOnce, SharedString,
     StatefulInteractiveElement, Styled, Window,
 };
-use herogpui_core::element_id;
-use herogpui_theme::ActiveTheme;
+use poraui_gpui_core::element_id;
+use poraui_gpui_theme::ActiveTheme;
 
 use crate::a11y::{self, A11y as _};
 use crate::{anim, util, IconName, Tooltip, TooltipPlacement};
@@ -931,9 +931,9 @@ impl RenderOnce for Sidebar {
                 "Collapse sidebar".into()
             };
             let mut toggle = crate::Button::new(element_id::scoped(&base, "toggle"))
-                .variant(herogpui_core::Variant::Tertiary)
+                .variant(poraui_gpui_core::Variant::Tertiary)
                 .is_icon_only(true)
-                .size(herogpui_core::Size::Sm)
+                .size(poraui_gpui_core::Size::Sm)
                 // The label is the accessible name; `content` draws the glyph
                 // in its place.
                 .label(toggle_label)

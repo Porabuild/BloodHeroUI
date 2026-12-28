@@ -1,4 +1,4 @@
-//! Meter — HeroUI v3 `Meter` (value within a known range).
+//! Meter — PoraUI `Meter` (value within a known range).
 //!
 //! A meter reports a static measurement inside a known range (disk usage,
 //! password strength), where a `ProgressBar` reports advancing work. The two
@@ -6,11 +6,11 @@
 //! [`ProgressBar`].
 
 use gpui::{App, IntoElement, Pixels, RenderOnce, SharedString, Window};
-use herogpui_core::{Color, Size};
+use poraui_gpui_core::{Color, Size};
 
 use crate::progress::ProgressBar;
 
-/// HeroUI Meter. Supports `value` in `0..max` with
+/// PoraUI Meter. Supports `value` in `0..max` with
 /// optional label and fill color.
 #[must_use = "a component does nothing until it is rendered: add it as a child or return it from `render`"]
 #[derive(IntoElement)]
@@ -29,7 +29,7 @@ pub struct Meter {
     value_content: Option<std::sync::Arc<dyn Fn(f32, &str) -> gpui::AnyElement + 'static>>,
     show_value: bool,
     /// `formatOptions` — forwarded to the bar, which writes the label.
-    format: Option<herogpui_core::NumberFormat>,
+    format: Option<poraui_gpui_core::NumberFormat>,
     /// The corner radius, forwarded to the bar that paints the track and its
     /// fill.
     radius: Option<Pixels>,
@@ -93,7 +93,7 @@ impl Meter {
     }
 
     /// `formatOptions` — v3 defaults to `{style: "percent"}`.
-    pub fn format_options(mut self, format: herogpui_core::NumberFormat) -> Self {
+    pub fn format_options(mut self, format: poraui_gpui_core::NumberFormat) -> Self {
         self.format = Some(format);
         self
     }

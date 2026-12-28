@@ -12,7 +12,7 @@ use std::cell::{Cell, RefCell};
 use std::rc::Rc;
 
 use gpui::{div, prelude::*, Context, Render, TestAppContext, Window};
-use herogpui_theme::{
+use poraui_gpui_theme::{
     set_reduce_motion, set_theme, toggle_light_dark, use_theme, ActiveTheme, Theme, ThemeProvider,
 };
 

@@ -13,7 +13,7 @@ use std::time::Duration;
 
 use gpui::{prelude::*, px, Bounds, Pixels, TestAppContext, VisualTestContext};
 use harness::{open_host, painted, probe, still};
-use herogpui_components::{Popover, Toast, ToastViewport};
+use poraui_gpui_components::{Popover, Toast, ToastViewport};
 
 /// `(x, y)` of the probe inside the smallest filled quad that contains it.
 fn inset(cx: &mut VisualTestContext, selector: &'static str) -> (f32, f32) {
@@ -89,6 +89,6 @@ fn toast_padding_resolves_both_axes_on_the_resting_card(cx: &mut TestAppContext)
             "Toast padding {padding:?}: the indicator must sit {want:?} inside \
              the painted card, got {got:?}"
         );
-        vcx.update(|_, cx| herogpui_components::clear_toasts(cx));
+        vcx.update(|_, cx| poraui_gpui_components::clear_toasts(cx));
     }
 }

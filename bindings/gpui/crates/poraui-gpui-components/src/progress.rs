@@ -1,11 +1,11 @@
-//! ProgressBar / ProgressCircle — port of `@heroui/progress`.
+//! ProgressBar / ProgressCircle — port of `@poraui/progress`.
 
 use gpui::{
     prelude::*, px, AnimationExt, App, IntoElement, Pixels, RenderOnce, SharedString, Styled,
     Window,
 };
-use herogpui_core::{element_id, Color, Size};
-use herogpui_theme::ActiveTheme;
+use poraui_gpui_core::{element_id, Color, Size};
+use poraui_gpui_theme::ActiveTheme;
 
 use crate::a11y::A11y as _;
 
@@ -119,7 +119,7 @@ pub struct ProgressBar {
     /// `percentage`, `valueText`, and `isIndeterminate`.
     value_content: Option<std::sync::Arc<dyn Fn(f32, &str, bool) -> gpui::AnyElement + 'static>>,
     /// `formatOptions` — how the generated value label is written.
-    format: Option<herogpui_core::NumberFormat>,
+    format: Option<poraui_gpui_core::NumberFormat>,
     /// The `sx` slot, refined over the root style at the end of render.
     sx: Option<Box<gpui::StyleRefinement>>,
     /// The corner radius, in place of the size-step's radius. The track and
@@ -215,7 +215,7 @@ impl ProgressBar {
     }
 
     /// `formatOptions` — v3 defaults to `{style: "percent"}`.
-    pub fn format_options(mut self, format: herogpui_core::NumberFormat) -> Self {
+    pub fn format_options(mut self, format: poraui_gpui_core::NumberFormat) -> Self {
         self.format = Some(format);
         self
     }
@@ -307,8 +307,8 @@ impl RenderOnce for ProgressBar {
                 let format = self
                     .format
                     .clone()
-                    .unwrap_or_else(herogpui_core::NumberFormat::percent);
-                let n = if format.style == herogpui_core::NumberStyle::Percent {
+                    .unwrap_or_else(poraui_gpui_core::NumberFormat::percent);
+                let n = if format.style == poraui_gpui_core::NumberStyle::Percent {
                     precise_fraction
                 } else {
                     value as f64
@@ -383,7 +383,7 @@ impl RenderOnce for ProgressBar {
                     .when(self.show_value, |l| {
                         // `percentage` is 0-100, with 0 standing in for v3's
                         // undefined indeterminate percentage. The output
-                        // wrapper carries HeroUI's tabular-nums feature while
+                        // wrapper carries PoraUI's tabular-nums feature while
                         // leaving the label on the normal font metrics.
                         let output = match &self.value_content {
                             Some(render) => render(percentage, &value_text, self.is_indeterminate),
@@ -479,7 +479,7 @@ mod tests {
 
     #[test]
     fn progress_percent_preserves_half_steps_and_tiny_ranges() {
-        let format = herogpui_core::NumberFormat::percent();
+        let format = poraui_gpui_core::NumberFormat::percent();
         assert_eq!(format.format(super::fraction_of(145., 0., 1000.)), "15%");
         assert_eq!(format.format(super::fraction_of(1e-9, 0., 2e-9)), "50%");
         assert_eq!(format.format(super::fraction_of(1., 1., 1.)), "0%");
@@ -613,7 +613,7 @@ pub struct ProgressCircle {
     /// and `isIndeterminate`.
     value_content: Option<std::sync::Arc<dyn Fn(f32, &str, bool) -> gpui::AnyElement + 'static>>,
     /// `formatOptions` — how the generated value label is written.
-    format: Option<herogpui_core::NumberFormat>,
+    format: Option<poraui_gpui_core::NumberFormat>,
     id: Option<gpui::ElementId>,
     aria_label: Option<SharedString>,
     /// The `sx` slot, refined over the root style at the end of render.
@@ -709,7 +709,7 @@ impl ProgressCircle {
 
     /// Sets the shared track and fill stroke in the SVG's 36-unit view box.
     /// The outer diameter stays fixed. Values outside (0, 18] use the default 4.
-    /// As in HeroUI's Custom SVG Props example, the dash length still uses
+    /// As in PoraUI's Custom SVG Props example, the dash length still uses
     /// the default radius of 16 even when the stroke changes the path radius.
     pub fn stroke_width(mut self, width: f32) -> Self {
         self.stroke_width = if width > 0. && width <= 18. {
@@ -740,7 +740,7 @@ impl ProgressCircle {
     }
 
     /// `formatOptions` — v3 defaults to `{style: "percent"}`.
-    pub fn format_options(mut self, format: herogpui_core::NumberFormat) -> Self {
+    pub fn format_options(mut self, format: poraui_gpui_core::NumberFormat) -> Self {
         self.format = Some(format);
         self
     }
@@ -752,7 +752,7 @@ impl Default for ProgressCircle {
     }
 }
 
-// HeroUI 3.2.7 computes both dash attributes with the original SVG
+// PoraUI 3.2.7 computes both dash attributes with the original SVG
 // circumference, even when the example supplies another circle radius.
 fn dash_fraction(fraction: f32, stroke_width: f32) -> f32 {
     (fraction * 16. / (18. - stroke_width / 2.)).min(1.)
@@ -910,7 +910,7 @@ impl RenderOnce for ProgressCircle {
             .border(stroke_w)
             .border_color(colors.default.color);
 
-        // HeroUI animates the SVG track wrapper, so the track and the quarter
+        // PoraUI animates the SVG track wrapper, so the track and the quarter
         // fill arc rotate as one surface. Rotating only the arc leaves a
         // stationary ring behind it and makes the indeterminate state visibly
         // different from the pinned `progress-circle__track` animation.
@@ -965,7 +965,7 @@ impl RenderOnce for ProgressCircle {
                 let format = self
                     .format
                     .clone()
-                    .unwrap_or_else(herogpui_core::NumberFormat::percent);
+                    .unwrap_or_else(poraui_gpui_core::NumberFormat::percent);
                 // The indeterminate quarter arc is geometry, not a value:
                 // React Aria generates no value label for indeterminate
                 // progress, so report an empty text and a 0% percentage,
@@ -973,7 +973,7 @@ impl RenderOnce for ProgressCircle {
                 let (percentage, value_text) = if self.is_indeterminate {
                     (0.0, String::new())
                 } else {
-                    let n = if format.style == herogpui_core::NumberStyle::Percent {
+                    let n = if format.style == poraui_gpui_core::NumberStyle::Percent {
                         precise_fraction
                     } else {
                         value as f64

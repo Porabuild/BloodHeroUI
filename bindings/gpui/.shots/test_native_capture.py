@@ -59,13 +59,13 @@ class ForegroundTests(unittest.TestCase):
         self.assertEqual(args.expect_focus, ["AXRow", "Kate Moore"])
 
     def test_window_launch_does_not_inherit_focus_settings(self):
-        with patch.dict(driver.os.environ, HEROGPUI_UNFOCUSED="1"), \
+        with patch.dict(driver.os.environ, PORAUI_GPUI_UNFOCUSED="1"), \
                 patch.object(driver.subprocess, "Popen") as spawn:
             for active in (True, False):
                 driver.launch_gallery("app", ".", "control", None, None, foreground=active)
                 env = spawn.call_args.kwargs["env"]
-                self.assertEqual(env.get("HEROGPUI_UNFOCUSED"), None if active else "1")
-            self.assertEqual(driver.os.environ["HEROGPUI_UNFOCUSED"], "1")
+                self.assertEqual(env.get("PORAUI_GPUI_UNFOCUSED"), None if active else "1")
+            self.assertEqual(driver.os.environ["PORAUI_GPUI_UNFOCUSED"], "1")
             with self.assertRaises(driver.DriverError):
                 driver.launch_gallery("app", ".", "control", None, None, 0, foreground=True)
 
@@ -285,7 +285,7 @@ class WindowsBackendTests(unittest.TestCase):
             driver.wait_for_window(1, timeout_s=0, discover=lambda: None)
 
     def test_windows_launch_detaches_without_a_console_or_inherited_overrides(self):
-        with patch.dict(driver.os.environ, HEROGPUI_SECTION="x"), \
+        with patch.dict(driver.os.environ, PORAUI_GPUI_SECTION="x"), \
                 patch.object(driver.sys, "platform", "win32"), \
                 patch.object(driver.subprocess, "CREATE_NO_WINDOW", 0x08000000, create=True), \
                 patch.object(driver.subprocess, "Popen") as spawn:
@@ -293,9 +293,9 @@ class WindowsBackendTests(unittest.TestCase):
             kwargs = spawn.call_args.kwargs
             self.assertEqual(kwargs["creationflags"], 0x08000000)
             self.assertNotIn("start_new_session", kwargs)
-            self.assertNotIn("HEROGPUI_SECTION", kwargs["env"])
-            self.assertEqual(kwargs["env"]["HEROGPUI_WINDOW_SIZE"], "800x600")
-            self.assertEqual(kwargs["env"]["HEROGPUI_UNFOCUSED"], "1")
+            self.assertNotIn("PORAUI_GPUI_SECTION", kwargs["env"])
+            self.assertEqual(kwargs["env"]["PORAUI_GPUI_WINDOW_SIZE"], "800x600")
+            self.assertEqual(kwargs["env"]["PORAUI_GPUI_UNFOCUSED"], "1")
 
     def test_launcher_resolution_reuses_the_powershell_drivers(self):
         done = driver.subprocess.CompletedProcess([], 0, "", "")
@@ -305,7 +305,7 @@ class WindowsBackendTests(unittest.TestCase):
             commands = [call.args[0][-1] for call in run.call_args_list]
             self.assertIn("rebuild.ps1", commands[0])
             self.assertIn("Assert-GalleryLauncher -AllowStale", commands[1])
-            self.assertEqual(binary, Path("repo") / "target" / "gallery" / "herogpui-gallery.exe")
+            self.assertEqual(binary, Path("repo") / "target" / "gallery" / "poraui-gpui-gallery.exe")
             run.reset_mock()
             driver.windows_launcher(Path("repo"), rebuild=False)
             self.assertEqual(run.call_count, 1)
@@ -317,7 +317,7 @@ class WindowsBackendTests(unittest.TestCase):
                 driver.windows_launcher(Path("repo"), rebuild=False)
 
     def test_provenance_records_platform_and_method_for_both_hosts(self):
-        window = {"id": 77, "pid": 5, "owner": "herogpui-gallery", "title": "HeroGPUI",
+        window = {"id": 77, "pid": 5, "owner": "poraui-gpui-gallery", "title": "PoraUI",
                   "bounds": {"x": 0.0, "y": 0.0, "w": 800.0, "h": 600.0}}
         captured = {"method": driver.METHOD_PRINTWINDOW,
                     "png": {"width": 1000, "height": 750, "uniform": False},
@@ -379,7 +379,7 @@ class WindowsBackendTests(unittest.TestCase):
 
 class ControlPublicationTests(unittest.TestCase):
     def setUp(self):
-        self.directory = Path(tempfile.mkdtemp(prefix="herogpui-native-test-"))
+        self.directory = Path(tempfile.mkdtemp(prefix="poraui-gpui-native-test-"))
         self.control = self.directory / "control.txt"
         self.ack, self.error = driver.result_paths(self.control)
 
@@ -433,7 +433,7 @@ class ControlPublicationTests(unittest.TestCase):
 
 class AcknowledgementTests(unittest.TestCase):
     def setUp(self):
-        self.directory = Path(tempfile.mkdtemp(prefix="herogpui-native-test-"))
+        self.directory = Path(tempfile.mkdtemp(prefix="poraui-gpui-native-test-"))
         self.control = self.directory / "control.txt"
         self.ack, self.error = driver.result_paths(self.control)
         self.alive = lambda: True
@@ -483,7 +483,7 @@ class AcknowledgementTests(unittest.TestCase):
 
 class BinaryResolutionTests(unittest.TestCase):
     def test_gallery_manifest_declares_one_binary(self):
-        self.assertEqual(driver.gallery_bin_name(), "herogpui-gallery")
+        self.assertEqual(driver.gallery_bin_name(), "poraui-gpui-gallery")
 
     def test_a_manifest_without_a_bin_fails_loudly(self):
         with tempfile.TemporaryDirectory() as directory:
@@ -501,8 +501,8 @@ class WindowChoiceTests(unittest.TestCase):
     def test_chooses_the_launched_process_normal_layer_window(self):
         windows = [
             self.window(99, 4242, layer=-1, title="Dock-adjacent"),
-            self.window(20, 777, title="HeroGPUI"),  # another app can own the words
-            self.window(30, 4242, title="HeroGPUI — Gallery"),
+            self.window(20, 777, title="PoraUI"),  # another app can own the words
+            self.window(30, 4242, title="PoraUI — Gallery"),
         ]
         chosen = driver.choose_window(windows, 4242)
         self.assertEqual(chosen["id"], 30)
@@ -517,12 +517,12 @@ class WindowChoiceTests(unittest.TestCase):
         self.assertEqual(driver.choose_window(
             [self.window(7, 4242, title=None)], 4242)["id"], 7)
         self.assertIsNone(driver.choose_window(
-            [self.window(8, 9, title="HeroGPUI — Gallery")], 4242))
+            [self.window(8, 9, title="PoraUI — Gallery")], 4242))
 
 
 class PngSummaryTests(unittest.TestCase):
     def setUp(self):
-        self.directory = Path(tempfile.mkdtemp(prefix="herogpui-native-test-"))
+        self.directory = Path(tempfile.mkdtemp(prefix="poraui-gpui-native-test-"))
 
     def tearDown(self):
         shutil.rmtree(self.directory, ignore_errors=True)
@@ -629,8 +629,8 @@ class PngSummaryTests(unittest.TestCase):
 
 class ProvenanceTests(unittest.TestCase):
     def test_provenance_records_window_capture_and_request(self):
-        window = {"id": 42, "pid": 4242, "owner": "herogpui-gallery",
-                  "title": "HeroGPUI — Gallery",
+        window = {"id": 42, "pid": 4242, "owner": "poraui-gpui-gallery",
+                  "title": "PoraUI — Gallery",
                   "bounds": {"x": 0.0, "y": 33.0, "w": 1200.0, "h": 800.0}}
         captured = {
             "png": {"width": 2400, "height": 1600, "uniform": False},
@@ -639,7 +639,7 @@ class ProvenanceTests(unittest.TestCase):
         }
         record = driver.provenance(
             ["seq=1", "page=Button", "theme=dark"], window, captured,
-            "deadbeef", Path("/target/debug/herogpui-gallery"), "debug",
+            "deadbeef", Path("/target/debug/poraui-gpui-gallery"), "debug",
             {"system": "Darwin"}, {"commit": "abc", "dirty": False})
         self.assertEqual(record["schema"], driver.PROVENANCE_SCHEMA)
         self.assertEqual(record["binary"]["sha256"], "deadbeef")

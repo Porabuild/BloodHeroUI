@@ -12,7 +12,7 @@ use crate::harness;
 
 use gpui::{prelude::*, px, AnyElement, TestAppContext};
 use harness::{open_host, probe, settle, still};
-use herogpui_components::{
+use poraui_gpui_components::{
     Breadcrumbs, Button, Crumb, Pagination, RadioGroup, RadioOption, Tag, TagGroup, Toolbar,
 };
 
@@ -94,7 +94,7 @@ fn full_width_builders_reach_their_roots(cx: &mut TestAppContext) {
 /// stock floor for `None`. No placeholder, so the root's own content is far
 /// narrower than any floor and the floor alone sets the width.
 fn combo_box_width(cx: &mut TestAppContext, min_width: Option<f32>, full: bool) -> f32 {
-    use herogpui_components::{ComboBox, InputState, PickerItem};
+    use poraui_gpui_components::{ComboBox, InputState, PickerItem};
     still();
     let state = cx.new(|cx| InputState::new(cx));
     let vcx = open_host(cx, move || {
@@ -147,7 +147,7 @@ fn combo_box_min_width_replaces_the_180px_root_floor(cx: &mut TestAppContext) {
 /// padding, and the difference between two floors is the floors' difference.
 fn vertical_tab_content_width(cx: &mut TestAppContext, floor: Option<f32>) -> f32 {
     use gpui::{canvas, Bounds, Pixels};
-    use herogpui_components::{Orientation, TabItem, Tabs};
+    use poraui_gpui_components::{Orientation, TabItem, Tabs};
     use std::cell::Cell;
     use std::rc::Rc;
     still();

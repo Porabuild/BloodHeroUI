@@ -5,7 +5,7 @@
 //! implementation means they cannot disagree.
 
 use gpui::SharedString;
-use herogpui_core::{SelectionBehavior, SelectionMode};
+use poraui_gpui_core::{SelectionBehavior, SelectionMode};
 
 /// Pinned React Aria's en-US list conjunction, preserving the caller's key order.
 pub(crate) fn format_selected_names(names: &[SharedString]) -> String {

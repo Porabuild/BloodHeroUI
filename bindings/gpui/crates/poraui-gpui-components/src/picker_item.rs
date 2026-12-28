@@ -1,6 +1,6 @@
 //! The shared keyed item for the pickers.
 //!
-//! HeroUI v3's collection components keep a stable `Key` separate from each
+//! PoraUI's collection components keep a stable `Key` separate from each
 //! item's `textValue`: `value` / `defaultValue` / `disabledKeys`, the selection
 //! callbacks and form submission address items by key, while filtering and the
 //! visible text use the label. A label cannot serve as that key -- two items

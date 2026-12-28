@@ -6,7 +6,7 @@
 //! Pinned `useColorFieldState::commit` restores text that no longer parses to
 //! the *formatted* last-committed value, leaves valid text alone, and keeps an
 //! emptied field empty (its committed null) — without firing `onChange` for
-//! the rejected text. HeroGPUI commits on every keystroke; blur only adds the
+//! the rejected text. PoraUI commits on every keystroke; blur only adds the
 //! restore, and it is built in, not gated on the hook.
 //!
 //! GPUI blanks focus-event paths for inactive windows, including its headless
@@ -18,7 +18,9 @@
 use crate::harness;
 
 use gpui::{prelude::*, px, TestAppContext, VisualTestContext};
-use herogpui_components::{ColorChannel, ColorField, InputState, PickerColor, ValidationBehavior};
+use poraui_gpui_components::{
+    ColorChannel, ColorField, InputState, PickerColor, ValidationBehavior,
+};
 
 use harness::{click, events, open_host, press};
 

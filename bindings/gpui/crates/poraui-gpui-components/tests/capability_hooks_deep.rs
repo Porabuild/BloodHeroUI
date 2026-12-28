@@ -1,5 +1,5 @@
 //! The 0.10.0 capability hooks, each added for a measured divergence from a
-//! HeroUI v3 reference that no existing builder, theme or `sx` could reach.
+//! PoraUI reference that no existing builder, theme or `sx` could reach.
 //!
 //! Every test here pins both halves of the contract: the stock geometry or
 //! behaviour that existing callers still get, and the opted-in one.
@@ -8,8 +8,8 @@ use crate::harness;
 
 use gpui::{point, prelude::*, px, Modifiers, Pixels, TestAppContext, VisualTestContext};
 use harness::{click, open_host, still};
-use herogpui_components::{Button, Color, Menu, MenuItem, PickerItem, Select, Tooltip, Variant};
-use herogpui_theme::{
+use poraui_gpui_components::{Button, Color, Menu, MenuItem, PickerItem, Select, Tooltip, Variant};
+use poraui_gpui_theme::{
     set_theme, ActiveTheme, ComponentTheme, ComponentThemes, MenuStyle, SelectStyle, Theme,
 };
 

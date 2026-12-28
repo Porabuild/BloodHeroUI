@@ -20,17 +20,17 @@ fn formatting_group(id: &'static str, include_strike: bool) -> h::ToggleButtonGr
         .selection_mode(SelectionMode::Multiple)
         .separators(true);
     for (key, label, path) in [
-        ("bold", "Bold", "herogpui/icons/toggle-bold.svg"),
-        ("italic", "Italic", "herogpui/icons/toggle-italic.svg"),
+        ("bold", "Bold", "poraui/icons/toggle-bold.svg"),
+        ("italic", "Italic", "poraui/icons/toggle-italic.svg"),
         (
             "underline",
             "Underline",
-            "herogpui/icons/toggle-underline.svg",
+            "poraui/icons/toggle-underline.svg",
         ),
         (
             "strikethrough",
             "Strikethrough",
-            "herogpui/icons/toggle-strikethrough.svg",
+            "poraui/icons/toggle-strikethrough.svg",
         ),
     ] {
         if include_strike || key != "strikethrough" {
@@ -52,17 +52,13 @@ fn alignment_group(id: &'static str) -> h::ToggleButtonGroup {
         .selection_mode(SelectionMode::Single)
         .separators(true);
     for (key, label, path) in [
-        ("left", "Left", "herogpui/icons/toggle-text-align-left.svg"),
+        ("left", "Left", "poraui/icons/toggle-text-align-left.svg"),
         (
             "center",
             "Center",
-            "herogpui/icons/toggle-text-align-center.svg",
+            "poraui/icons/toggle-text-align-center.svg",
         ),
-        (
-            "right",
-            "Right",
-            "herogpui/icons/toggle-text-align-right.svg",
-        ),
+        ("right", "Right", "poraui/icons/toggle-text-align-right.svg"),
     ] {
         group = group.child_toggle(
             h::ToggleButton::new(el_id(format!("{id}-{key}")))
@@ -105,22 +101,22 @@ fn group_alignment(prefix: &'static str, justify: bool) -> h::ButtonGroup {
         (
             "left",
             "Align left",
-            "herogpui/icons/toggle-text-align-left.svg",
+            "poraui/icons/toggle-text-align-left.svg",
         ),
         (
             "center",
             "Align center",
-            "herogpui/icons/toggle-text-align-center.svg",
+            "poraui/icons/toggle-text-align-center.svg",
         ),
         (
             "right",
             "Align right",
-            "herogpui/icons/toggle-text-align-right.svg",
+            "poraui/icons/toggle-text-align-right.svg",
         ),
         (
             "justify",
             "Justify",
-            "herogpui/icons/group-text-align-justify.svg",
+            "poraui/icons/group-text-align-justify.svg",
         ),
     ] {
         if justify || key != "justify" {
@@ -156,7 +152,7 @@ fn merge_actions() -> h::ButtonGroup {
     let more = group_icon(
         "bgu-merge-more",
         "More options",
-        "herogpui/icons/accordion-chevron-down.svg",
+        "poraui/icons/accordion-chevron-down.svg",
     )
     .sx(|el| el.rounded_tl(px(0.)).rounded_bl(px(0.)));
     let menu = h::Dropdown::uncontrolled("bgu-merge-menu", more, vec![
@@ -187,7 +183,7 @@ fn group_actions() -> AnyElement {
             .variant(Variant::Tertiary)
             .separators(true)
     };
-    let more = "herogpui/icons/accordion-chevron-down.svg";
+    let more = "poraui/icons/accordion-chevron-down.svg";
     gpui::div()
         .flex()
         .flex_wrap()
@@ -201,7 +197,7 @@ fn group_actions() -> AnyElement {
                         .aria_label("Fork 24")
                         .child(
                             gpui::svg()
-                                .path("herogpui/icons/group-code-fork.svg")
+                                .path("poraui/icons/group-code-fork.svg")
                                 .size(px(14.))
                                 .mx(px(-2.)),
                         )
@@ -215,7 +211,7 @@ fn group_actions() -> AnyElement {
                 .button(group_icon(
                     "bgu-qr",
                     "Show QR code",
-                    "herogpui/icons/group-qr-code.svg",
+                    "poraui/icons/group-qr-code.svg",
                 ))
                 .button(h::Button::new("bgu-scan").label("Scan to pay")),
         )
@@ -224,7 +220,7 @@ fn group_actions() -> AnyElement {
                 .button(
                     h::Button::new("bgu-like")
                         .aria_label("2.4K")
-                        .child(gpui::svg().path("herogpui/icons/group-thumbs-up.svg"))
+                        .child(gpui::svg().path("poraui/icons/group-thumbs-up.svg"))
                         .child(
                             gpui::div()
                                 .text_size(px(12.))
@@ -236,7 +232,7 @@ fn group_actions() -> AnyElement {
                 .button(group_icon(
                     "bgu-dislike",
                     "Dislike",
-                    "herogpui/icons/group-thumbs-down.svg",
+                    "poraui/icons/group-thumbs-down.svg",
                 )),
         )
         .child(
@@ -246,7 +242,7 @@ fn group_actions() -> AnyElement {
                         .aria_label("Star")
                         .child(
                             gpui::svg()
-                                .path("herogpui/icons/group-star.svg")
+                                .path("poraui/icons/group-star.svg")
                                 .size(px(14.))
                                 .mx(px(-2.)),
                         )
@@ -264,7 +260,7 @@ fn group_actions() -> AnyElement {
                 .button(
                     h::Button::new("bgu-pin")
                         .aria_label("Pinned")
-                        .child(gpui::svg().path("herogpui/icons/group-pin.svg"))
+                        .child(gpui::svg().path("poraui/icons/group-pin.svg"))
                         .child("Pinned"),
                 )
                 .button(group_icon("bgu-pin-more", "More pin options", more)),
@@ -279,7 +275,7 @@ struct GoogleMark;
 impl RenderOnce for GoogleMark {
     fn render(self, window: &mut gpui::Window, _: &mut gpui::App) -> impl IntoElement {
         let narrow = window.viewport_size().width < px(640.);
-        gpui::img("herogpui/icons/social-google.svg")
+        gpui::img("poraui/icons/social-google.svg")
             .size(px(if narrow { 20. } else { 16. }))
             .mx(px(-2.))
             .flex_shrink_0()
@@ -464,7 +460,7 @@ impl Gallery {
                                     .current_color(pending_foreground)
                                     .into_any_element()
                             } else {
-                                gpui::svg().path("herogpui/icons/paperclip.svg").into_any_element()
+                                gpui::svg().path("poraui/icons/paperclip.svg").into_any_element()
                             }
                         })
                         .child(if self.button_upload_pending { "Uploading..." } else { "Upload File" })
@@ -545,11 +541,11 @@ impl Gallery {
                             .child(GoogleMark).child("Sign in with Google"))
                         .child(h::Button::new("btn-soc-2").aria_label("Sign in with GitHub")
                             .variant(Variant::Tertiary).full_width(true)
-                            .child(gpui::svg().path("herogpui/icons/social-github.svg"))
+                            .child(gpui::svg().path("poraui/icons/social-github.svg"))
                             .child("Sign in with GitHub"))
                         .child(h::Button::new("btn-soc-3").aria_label("Sign in with Apple")
                             .variant(Variant::Tertiary).full_width(true)
-                            .child(gpui::svg().path("herogpui/icons/social-logo-apple.svg"))
+                            .child(gpui::svg().path("poraui/icons/social-logo-apple.svg"))
                             .child("Sign in with Apple"))
                         .into_any_element(),
                 ),
@@ -725,7 +721,7 @@ impl Gallery {
                                             .aria_label("Previous")
                                             .child(
                                                 gpui::svg()
-                                                    .path("herogpui/icons/group-chevron-left.svg")
+                                                    .path("poraui/icons/group-chevron-left.svg")
                                             )
                                             .child("Previous")
                                     )
@@ -735,7 +731,7 @@ impl Gallery {
                                             .child("Next")
                                             .child(
                                                 gpui::svg()
-                                                    .path("herogpui/icons/group-chevron-right.svg")
+                                                    .path("poraui/icons/group-chevron-right.svg")
                                             )
                                     )
                             )
@@ -747,17 +743,14 @@ impl Gallery {
                                         h::Button::new("bgu-photos")
                                             .aria_label("Photos")
                                             .child(
-                                                gpui::svg()
-                                                    .path("herogpui/icons/group-picture.svg")
+                                                gpui::svg().path("poraui/icons/group-picture.svg")
                                             )
                                             .child("Photos")
                                     )
                                     .button(
                                         h::Button::new("bgu-videos")
                                             .aria_label("Videos")
-                                            .child(
-                                                gpui::svg().path("herogpui/icons/group-video.svg")
-                                            )
+                                            .child(gpui::svg().path("poraui/icons/group-video.svg"))
                                             .child("Videos")
                                     )
                                     .button(group_icon(
@@ -1191,17 +1184,17 @@ impl Gallery {
                     "Usage",
                     specimen_body("toggle-usage", row(vec![h::ToggleButton::new("tb-usage")
                         .aria_label("Like")
-                        .child(gpui::svg().path("herogpui/icons/toggle-heart.svg"))
+                        .child(gpui::svg().path("poraui/icons/toggle-heart.svg"))
                         .child("Like").into_any_element()]), cx),
                 ),
                 (
                     "Variants",
                     specimen_body("toggle-variants", row(vec![
                         h::ToggleButton::new("tb-v-default").aria_label("Default")
-                            .child(gpui::svg().path("herogpui/icons/toggle-heart.svg"))
+                            .child(gpui::svg().path("poraui/icons/toggle-heart.svg"))
                             .child("Default").into_any_element(),
                         h::ToggleButton::new("tb-v-ghost").aria_label("Ghost").variant(h::ToggleVariant::Ghost)
-                            .child(gpui::svg().path("herogpui/icons/toggle-heart.svg"))
+                            .child(gpui::svg().path("poraui/icons/toggle-heart.svg"))
                             .child("Ghost").into_any_element(),
                     ]), cx),
                 ),
@@ -1209,10 +1202,10 @@ impl Gallery {
                     "Icon Only",
                     specimen_body("toggle-icon-only", row(vec![
                         h::ToggleButton::new("tb-io-1").is_icon_only(true).aria_label("Like")
-                            .child(gpui::svg().path("herogpui/icons/toggle-heart.svg")).into_any_element(),
+                            .child(gpui::svg().path("poraui/icons/toggle-heart.svg")).into_any_element(),
                         h::ToggleButton::new("tb-io-2").is_icon_only(true).aria_label("Bookmark")
                             .variant(h::ToggleVariant::Ghost)
-                            .child(gpui::svg().path("herogpui/icons/toggle-bookmark.svg")).into_any_element(),
+                            .child(gpui::svg().path("poraui/icons/toggle-bookmark.svg")).into_any_element(),
                     ]), cx),
                 ),
                 (
@@ -1226,11 +1219,11 @@ impl Gallery {
                         }) {
                                 labels.push(h::ToggleButton::new(el_id(format!("tb-sz-{sz:?}")))
                                     .aria_label(label).size(sz)
-                                    .child(gpui::svg().path("herogpui/icons/toggle-heart.svg"))
+                                    .child(gpui::svg().path("poraui/icons/toggle-heart.svg"))
                                     .child(label).into_any_element());
                                 icons.push(h::ToggleButton::new(el_id(format!("tb-icon-sz-{sz:?}")))
                                     .aria_label("Like").is_icon_only(true).size(sz)
-                                    .child(gpui::svg().path("herogpui/icons/toggle-heart.svg")).into_any_element());
+                                    .child(gpui::svg().path("poraui/icons/toggle-heart.svg")).into_any_element());
                         }
                         gpui::div().flex().flex_col().items_start().gap(px(24.))
                             .child(row(labels)).child(row(icons)).into_any_element()
@@ -1260,10 +1253,10 @@ impl Gallery {
                     "Disabled",
                     specimen_body("toggle-disabled", row(vec![
                         h::ToggleButton::new("tb-dis-1").aria_label("Like").is_disabled(true)
-                            .child(gpui::svg().path("herogpui/icons/toggle-heart.svg"))
+                            .child(gpui::svg().path("poraui/icons/toggle-heart.svg"))
                             .child("Like").into_any_element(),
                         h::ToggleButton::new("tb-dis-2").aria_label("Like").default_selected(true).is_disabled(true)
-                            .child(gpui::svg().path("herogpui/icons/toggle-heart-fill.svg"))
+                            .child(gpui::svg().path("poraui/icons/toggle-heart-fill.svg"))
                             .child("Like").into_any_element(),
                     ]), cx),
                 ),
@@ -1297,7 +1290,7 @@ impl Gallery {
                         specimen_body("toggle-controlled", gpui::div().flex().flex_col().items_start().gap(px(16.))
                             .child(h::ToggleButton::new("tb-like").aria_label(label)
                                 .is_selected(liked)
-                                .child(gpui::svg().path(if liked { "herogpui/icons/toggle-heart-fill.svg" } else { "herogpui/icons/toggle-heart.svg" }))
+                                .child(gpui::svg().path(if liked { "poraui/icons/toggle-heart-fill.svg" } else { "poraui/icons/toggle-heart.svg" }))
                                 .child(label)
                                 .on_change(cx.listener(|this, v: &bool, _, cx| {
                                     this.toggle_like = *v;

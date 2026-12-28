@@ -2,10 +2,10 @@
 # Build the web-gallery artifact: the one recipe CI's `wasm` job and a
 # developer both run.
 #
-#   wasm32 build of crates/herogpui-web, on rust-toolchain.toml's pin
+#   wasm32 build of crates/poraui-gpui-web, on rust-toolchain.toml's pin
 #   -> wasm-bindgen (the CLI must match the crate in Cargo.lock)
 #   -> binaryen wasm-opt (pinned version, see WASM_OPT_VERSION)
-#   -> herogpui_web.js + herogpui_web_bg.wasm + index.html + build-info.json
+#   -> poraui_gpui_web.js + poraui_gpui_web_bg.wasm + index.html + build-info.json
 #
 # The artifact is not committed. The default output is web/public/gallery/,
 # which is gitignored for these files: `pnpm run build` then uses this local
@@ -95,21 +95,21 @@ fi
 
 # `--target-dir target`: with CARGO_TARGET_DIR set, Cargo would write the module
 # elsewhere and the wasm-bindgen step below would package an older one from here.
-cargo build --locked --target wasm32-unknown-unknown --profile wasm-release -p herogpui-web --target-dir target
+cargo build --locked --target wasm32-unknown-unknown --profile wasm-release -p poraui-gpui-web --target-dir target
 
-staging=$(mktemp -d "${TMPDIR:-/tmp}/herogpui-wasm.XXXXXX")
+staging=$(mktemp -d "${TMPDIR:-/tmp}/poraui-gpui-wasm.XXXXXX")
 trap 'rm -rf "$staging"' EXIT
 wasm-bindgen --target web --no-typescript --out-dir "$staging" \
-    target/wasm32-unknown-unknown/wasm-release/herogpui_web.wasm
-raw=$(wc -c <"$staging/herogpui_web_bg.wasm" | tr -d ' ')
+    target/wasm32-unknown-unknown/wasm-release/poraui_gpui_web.wasm
+raw=$(wc -c <"$staging/poraui_gpui_web_bg.wasm" | tr -d ' ')
 if [ "$opt" -eq 1 ]; then
-    wasm-opt "${WASM_OPT_ARGS[@]}" "$staging/herogpui_web_bg.wasm" -o "$staging/optimised.wasm"
-    mv "$staging/optimised.wasm" "$staging/herogpui_web_bg.wasm"
-    echo "wasm-opt ${WASM_OPT_ARGS[0]}: $raw -> $(wc -c <"$staging/herogpui_web_bg.wasm" | tr -d ' ') bytes"
+    wasm-opt "${WASM_OPT_ARGS[@]}" "$staging/poraui_gpui_web_bg.wasm" -o "$staging/optimised.wasm"
+    mv "$staging/optimised.wasm" "$staging/poraui_gpui_web_bg.wasm"
+    echo "wasm-opt ${WASM_OPT_ARGS[0]}: $raw -> $(wc -c <"$staging/poraui_gpui_web_bg.wasm" | tr -d ' ') bytes"
 fi
 
 mkdir -p "$out"
-cp "$staging/herogpui_web.js" "$staging/herogpui_web_bg.wasm" "$out/"
-cp crates/herogpui-web/index.html "$out/index.html"
+cp "$staging/poraui_gpui_web.js" "$staging/poraui_gpui_web_bg.wasm" "$out/"
+cp crates/poraui-gpui-web/index.html "$out/index.html"
 node web/scripts/gallery-artifact.mjs stamp --dir "$out" --source "$source" \
     --toolchain "$(rustc -V)" --wasm-bindgen "$cli_bindgen" --wasm-opt "$opt_version"

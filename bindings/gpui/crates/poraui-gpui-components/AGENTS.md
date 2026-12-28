@@ -1,10 +1,10 @@
 # Component crate instructions
 
-These rules apply under `crates/herogpui-components` in addition to the root
+These rules apply under `crates/poraui-gpui-components` in addition to the root
 guide.
 
 Before editing, read [component implementation](../../docs/agents/components.md)
-and the focused test binary that owns the behavior. For HeroUI API, anatomy,
+and the focused test binary that owns the behavior. For PoraUI API, anatomy,
 design, state, or behavior claims, also read
 [parity and audits](../../docs/agents/parity.md).
 
@@ -20,6 +20,6 @@ design, state, or behavior claims, also read
 - Run the relevant parity audits when a builder, part, token, metric, state,
   motion, or behavior surface changes.
 
-Iterate with `cargo test -p herogpui-components --test <binary>` and finish with
+Iterate with `cargo test -p poraui-gpui-components --test <binary>` and finish with
 the broader gates justified by the change. After a visual or composition change,
 follow the root gallery rebuild/drive workflow.

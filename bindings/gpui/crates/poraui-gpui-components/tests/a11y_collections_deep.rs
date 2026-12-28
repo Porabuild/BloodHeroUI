@@ -45,11 +45,11 @@ use crate::harness;
 use std::collections::HashSet;
 
 use gpui::{prelude::*, px, SharedString, TestAppContext};
-use herogpui_components::{
+use poraui_gpui_components::{
     extend::FIELD_HEIGHT, Autocomplete, Breadcrumbs, Button, Crumb, InputState, ListBox,
     ListBoxItem, Pagination, PickerItem, TabItem, Table, TableColumn, Tabs, Tag, TagGroup, Toolbar,
 };
-use herogpui_core::SelectionMode;
+use poraui_gpui_core::SelectionMode;
 
 use harness::{click, events, open_host, press};
 

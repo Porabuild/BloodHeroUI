@@ -1,4 +1,4 @@
-//! InputGroup — port of `@heroui/input-group` (v3).
+//! InputGroup — port of `@poraui/input-group` (v3).
 //!
 //! Combines a field with adjacent addons and controls behind one shared piece
 //! of field chrome, so a prefix label, the input itself and a trailing button
@@ -9,8 +9,8 @@ use gpui::{
     div, px, AnyElement, App, ElementId, InteractiveElement, IntoElement, MouseButton,
     ParentElement, Pixels, RenderOnce, SharedString, Styled, Window,
 };
-use herogpui_core::{element_id, FieldVariant, InputGroupRole};
-use herogpui_theme::ActiveTheme;
+use poraui_gpui_core::{element_id, FieldVariant, InputGroupRole};
+use poraui_gpui_theme::ActiveTheme;
 
 use crate::{
     a11y::{self, A11y as _},
@@ -61,7 +61,7 @@ impl RenderOnce for InputAddon {
     }
 }
 
-/// HeroUI InputGroup.
+/// PoraUI InputGroup.
 #[must_use = "a component does nothing until it is rendered: add it as a child or return it from `render`"]
 #[derive(IntoElement)]
 pub struct InputGroup {
@@ -156,8 +156,8 @@ impl InputGroup {
         self
     }
 
-    /// Named theme overlay from [`herogpui_theme::ComponentThemes::text_field`]
-    /// (or [`herogpui_theme::ComponentThemes::textarea`] when wrapping a text area).
+    /// Named theme overlay from [`poraui_gpui_theme::ComponentThemes::text_field`]
+    /// (or [`poraui_gpui_theme::ComponentThemes::textarea`] when wrapping a text area).
     /// Stackable; a missing name adds no override.
     pub fn recipe(mut self, name: impl Into<SharedString>) -> Self {
         self.recipes.push(name.into());
@@ -443,7 +443,7 @@ impl RenderOnce for InputGroup {
                 group = group.child(util::invalid_field_outline(radius, colors.danger.color));
             }
 
-            // HeroUI's focus-within and invalid rules both use the field-focus
+            // PoraUI's focus-within and invalid rules both use the field-focus
             // endpoint.  The shared chrome supplies the ring/border; this
             // explicit fill keeps the group surface in sync for both variants
             // (secondary uses its neutral default endpoint).
@@ -486,7 +486,7 @@ impl RenderOnce for InputGroup {
             });
             let hover_border = colors.field.border_hover();
             // Keep the group identity and focus listeners stable while only
-            // the hover surface interpolates over HeroUI's 150ms ease-smooth
+            // the hover surface interpolates over PoraUI's 150ms ease-smooth
             // transition. The border endpoint remains an immediate refinement.
             group = crate::anim::hover_fade(
                 group,
@@ -706,7 +706,7 @@ mod tests {
     // The pinned `.input-group--secondary:hover` fill is
     // `--input-group-bg-hover: var(--default-hover)`, which
     // `RoleColor::hover()` computes; `soft_hover()` is a different, lighter
-    // token. Group hover eases over HeroUI's 150ms ease-smooth transition and
+    // token. Group hover eases over PoraUI's 150ms ease-smooth transition and
     // keeps the immediate border endpoint. v3's `status-disabled` is
     // `pointer-events: none` before it is an opacity, so a disabled (or
     // invalid) group owns no hover transition at all.
@@ -739,10 +739,16 @@ mod tests {
         }
     }
 
-    // Focus-within and invalid group states paint the HeroUI field-focus
-    // endpoint as the group's own fill.
+    // Focus-within and invalid group states paint the PoraUI field-focus
+    // endpoint as the group's own fill, overriding a custom resting field
+    // background.
     #[gpui::test]
     fn an_invalid_group_paints_the_pinned_field_focus_fill(cx: &mut gpui::TestAppContext) {
+        let mut theme = poraui_gpui_theme::Theme::light();
+        theme.components.text_field.defaults.background =
+            Some(poraui_gpui_theme::ComponentColor::SurfaceSecondary);
+        cx.update(|cx| poraui_gpui_theme::ThemeProvider::init_with(theme, cx));
+
         let state = cx.new(|cx| InputState::new(cx));
         let (_, window) = render_in(cx, move |_, _| {
             group(FieldVariant::Primary, false, true, &state)
@@ -753,10 +759,12 @@ mod tests {
         let (_, window) = render_in(cx, move |_, _| {
             group(FieldVariant::Primary, false, false, &state)
         });
-        let focus = window.update(|_, cx| cx.colors().field.focus());
+        let (focus, resting) =
+            window.update(|_, cx| (cx.colors().field.focus(), cx.colors().surface_secondary));
+        let quads = painted_quads(window);
         assert!(
-            !paints_fill(&painted_quads(window), focus),
-            "a valid, unfocused group rests on the field background"
+            paints_fill(&quads, resting) && !paints_fill(&quads, focus),
+            "a valid, unfocused group rests on the configured field background"
         );
     }
 
@@ -786,10 +794,10 @@ mod tests {
     fn addon_slots_keep_the_pinned_side_seams(cx: &mut gpui::TestAppContext) {
         let seam = gpui::hsla(0.55, 0.7, 0.45, 1.0);
         let seam_width = 2.0_f32;
-        let mut theme = herogpui_theme::Theme::light();
+        let mut theme = poraui_gpui_theme::Theme::light();
         theme.layout.field_border_width = px(seam_width);
         theme.colors.field.border = seam;
-        cx.update(|cx| herogpui_theme::ThemeProvider::init_with(theme, cx));
+        cx.update(|cx| poraui_gpui_theme::ThemeProvider::init_with(theme, cx));
 
         let state = cx.new(|cx| InputState::new(cx));
         let entity = state.entity_id().as_u64();

@@ -1,11 +1,11 @@
-//! Sheet examples for HeroUI v3.2.7.
+//! Sheet examples for PoraUI.
 use super::*;
 
 impl Gallery {
     pub fn page_sheet(&mut self, cx: &mut Context<'_, Self>) -> AnyElement {
         let profession_query = self.demo_text("sheet-profession-search", "", cx);
         let profession_filter = profession_query.read(cx).value().to_lowercase();
-        // Occupations from HeroUI v3.2.7's professions-picker example.
+        // Occupations from PoraUI's professions-picker example.
         let professions: Vec<h::ListBoxItem> = if self.demo_overlay("sheet-professions") {
             [
                 "Accountants and Auditors",

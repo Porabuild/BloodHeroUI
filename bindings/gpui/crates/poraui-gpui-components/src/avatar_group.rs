@@ -1,4 +1,4 @@
-//! AvatarGroup — port of `@heroui/react` v3.2.7 `AvatarGroup` and
+//! AvatarGroup — port of `@poraui/react` v3.2.7 `AvatarGroup` and
 //! `AvatarGroup.Count` (`avatar-group/avatar-group.tsx`,
 //! `styles/components/avatar-group.css`).
 //!
@@ -26,8 +26,8 @@ use gpui::{
     px, AnyElement, App, ElementId, InteractiveElement, IntoElement, ParentElement, Pixels,
     RenderOnce, Styled, Window,
 };
-use herogpui_core::{element_id, Color, Size};
-use herogpui_theme::ActiveTheme;
+use poraui_gpui_core::{element_id, Color, Size};
+use poraui_gpui_theme::ActiveTheme;
 
 use crate::avatar::{Avatar, AvatarVariant, GroupDecor};
 
@@ -157,7 +157,7 @@ enum Member {
     Element(AnyElement),
 }
 
-/// HeroUI v3 `AvatarGroup`: a stacked or grid row of avatars with an
+/// PoraUI `AvatarGroup`: a stacked or grid row of avatars with an
 /// overflow count.
 #[must_use = "a component does nothing until it is rendered: add it as a child or return it from `render`"]
 #[derive(IntoElement)]

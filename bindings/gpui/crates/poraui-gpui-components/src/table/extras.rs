@@ -1,7 +1,7 @@
 use super::keyboard::*;
 use super::*;
 
-/// A column move, as [`Table::on_column_move`] reports it (HeroGPUI
+/// A column move, as [`Table::on_column_move`] reports it (PoraUI
 /// extension). Positions are display positions *before* the move; `order` is
 /// the new display order as indices into the columns the table was given.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -15,7 +15,7 @@ pub struct ColumnMove {
     pub order: Vec<usize>,
 }
 
-/// One table cell (HeroGPUI extension): the row's selection key and the
+/// One table cell (PoraUI extension): the row's selection key and the
 /// column's index in the columns the table was given, so it stays the same
 /// cell when the columns are reordered.
 #[derive(Clone, Debug, PartialEq, Eq, Hash)]
@@ -138,7 +138,7 @@ pub(super) fn header_at(bounds: &[gpui::Bounds<Pixels>], x: Pixels) -> Option<us
 }
 
 impl Table {
-    /// Lets the user reorder the columns (HeroGPUI extension): drag a header
+    /// Lets the user reorder the columns (PoraUI extension): drag a header
     /// to another column's place, or focus a header and press Alt+Left /
     /// Alt+Right. Every move is reported through [`Table::on_column_move`].
     pub fn allows_column_reorder(mut self, allowed: bool) -> Self {
@@ -147,21 +147,21 @@ impl Table {
     }
 
     /// The controlled display order, as indices into the columns given
-    /// (HeroGPUI extension). Out-of-range and repeated indices are dropped and
+    /// (PoraUI extension). Out-of-range and repeated indices are dropped and
     /// missing columns appended.
     pub fn column_order(mut self, order: impl IntoIterator<Item = usize>) -> Self {
         self.column_reorder.order = Some(order.into_iter().collect());
         self
     }
 
-    /// The initial display order of an uncontrolled table (HeroGPUI
+    /// The initial display order of an uncontrolled table (PoraUI
     /// extension).
     pub fn default_column_order(mut self, order: impl IntoIterator<Item = usize>) -> Self {
         self.column_reorder.default_order = Some(order.into_iter().collect());
         self
     }
 
-    /// Reports each column move (HeroGPUI extension).
+    /// Reports each column move (PoraUI extension).
     pub fn on_column_move(
         mut self,
         f: impl Fn(&ColumnMove, &mut Window, &mut App) + 'static,
@@ -170,7 +170,7 @@ impl Table {
         self
     }
 
-    /// Makes single cells selectable (HeroGPUI extension): a press selects the
+    /// Makes single cells selectable (PoraUI extension): a press selects the
     /// cell under the pointer, Left / Right move between the cells of the
     /// row, Home / End to its first and last cell, and the row keys (Up, Down,
     /// PageUp, PageDown, Ctrl+Home, Ctrl+End) move to the same column of
@@ -181,20 +181,20 @@ impl Table {
         self
     }
 
-    /// The controlled selected cell (HeroGPUI extension); `None` for none.
+    /// The controlled selected cell (PoraUI extension); `None` for none.
     pub fn selected_cell(mut self, cell: Option<TableCell>) -> Self {
         self.cell_selection.selected = Some(cell);
         self
     }
 
-    /// The initially selected cell of an uncontrolled table (HeroGPUI
+    /// The initially selected cell of an uncontrolled table (PoraUI
     /// extension).
     pub fn default_selected_cell(mut self, cell: TableCell) -> Self {
         self.cell_selection.default = Some(cell);
         self
     }
 
-    /// Reports each cell a press or a key selected (HeroGPUI extension).
+    /// Reports each cell a press or a key selected (PoraUI extension).
     pub fn on_cell_select(
         mut self,
         f: impl Fn(&TableCell, &mut Window, &mut App) + 'static,
@@ -232,7 +232,7 @@ impl Table {
         } else {
             (0..n).collect()
         };
-        // Frozen columns (HeroGPUI extension) are always displayed first.
+        // Frozen columns (PoraUI extension) are always displayed first.
         let order = frozen_first(&order, &self.columns);
         // The resized and measured widths are stored per display position;
         // when the order changes they move with their columns.

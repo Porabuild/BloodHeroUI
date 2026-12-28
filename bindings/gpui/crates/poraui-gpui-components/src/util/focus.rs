@@ -6,7 +6,7 @@ use super::*;
 
 /// Whether the last input this app saw was a keyboard-control key.
 ///
-/// HeroUI / React Aria treat every non-modifier key, including Escape, as
+/// PoraUI / React Aria treat every non-modifier key, including Escape, as
 /// focus-visible. Closing a pointer-opened menu then rings its trigger. This
 /// port only turns the modality on for keys that actually switch to keyboard
 /// controls; Escape and modifier-only keys leave it alone, and any pointer
@@ -433,7 +433,7 @@ where
     let state = element_id::own_state(
         window,
         cx,
-        &gpui::ElementId::Name("herogpui-focus-root".into()),
+        &gpui::ElementId::Name("poraui-gpui-focus-root".into()),
         |window, cx| {
             let handle = cx.focus_handle();
             let on_focus_out = cx.on_focus_out(&handle, window, |_, _, window, cx| {
@@ -789,7 +789,7 @@ pub fn capture_painted_focus_rings(
         .collect()
 }
 
-/// HeroUI's ring-2 is a zero-blur box shadow. A rounded SVG stroke has
+/// PoraUI's ring-2 is a zero-blur box shadow. A rounded SVG stroke has
 /// smooth corners without a shadow shader's minimum blur. GPUI caches
 /// the monochrome mask by geometry and tints it at draw time.
 pub(crate) fn ring_overlay_at(radius: Pixels, gap: Pixels, color: Hsla, progress: f32) -> Div {
@@ -823,7 +823,7 @@ pub(crate) fn ring_overlay_at(radius: Pixels, gap: Pixels, color: Hsla, progress
                 r#"<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" viewBox="0 0 {w} {h}"><rect x="{center}" y="{center}" width="{sw}" height="{sh}" rx="{radius}" fill="none" stroke="black" stroke-width="{width}"/></svg>"#
             );
             let key: gpui::SharedString =
-                format!("herogpui://focus-ring/{w}x{h}/r{radius}/w{width}").into();
+                format!("poraui-gpui://focus-ring/{w}x{h}/r{radius}/w{width}").into();
             let _ = window.paint_svg(
                 bounds,
                 key,
@@ -1003,7 +1003,7 @@ pub fn ring_if_focused<T: Styled>(
     with_focus_ring(el, focused, offset, base, cx)
 }
 
-/// The last laid-out bounds of a focused HeroGPUI control in each window.
+/// The last laid-out bounds of a focused PoraUI control in each window.
 /// GPUI exposes the focus handle and prepaint bounds separately, so controls
 /// record the pair for keyboard ContextMenu placement. Weak handles prevent
 /// the registry from keeping retired controls alive.

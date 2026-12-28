@@ -1,4 +1,4 @@
-//! Colors — port of `@heroui/color-area`, `color-field`, `color-picker`,
+//! Colors — port of `@poraui/color-area`, `color-field`, `color-picker`,
 //! `color-slider`, `color-swatch` and `color-swatch-picker` (v3).
 //!
 //! All six components share the [`PickerColor`] value type and the
@@ -16,8 +16,8 @@ use gpui::{
     InteractiveElement, IntoElement, MouseDownEvent, MouseMoveEvent, MouseUpEvent, Pixels,
     RenderOnce, SharedString, Styled, Window,
 };
-use herogpui_core::{element_id, FieldVariant, Placement, SizeXl};
-use herogpui_theme::ActiveTheme;
+use poraui_gpui_core::{element_id, FieldVariant, Placement, SizeXl};
+use poraui_gpui_theme::ActiveTheme;
 
 use crate::{
     a11y::{self, A11y as _},
@@ -25,7 +25,7 @@ use crate::{
     util,
 };
 
-/// HeroUI's color surfaces use an 8px checker cell pair (a 16px repeating
+/// PoraUI's color surfaces use an 8px checker cell pair (a 16px repeating
 /// tile) beneath translucent values. GPUI has no repeating-conic background,
 /// so the shared color controls compose the same tile from clipped child
 /// squares. Keeping this helper here makes swatches and alpha sliders use one
@@ -133,7 +133,7 @@ pub(super) fn color_thumb_shadows() -> Vec<gpui::BoxShadow> {
     ]
 }
 
-/// HeroUI shades the track's two long edges and each cap's outer edge with
+/// PoraUI shades the track's two long edges and each cap's outer edge with
 /// unblurred one-pixel inset shadows. One complete capsule has all four edges.
 pub(super) fn color_track_shadows() -> Vec<gpui::BoxShadow> {
     let edge = gpui::black().alpha(0.1);
@@ -173,7 +173,7 @@ pub(super) fn color_picker_entry_offset(placement: Placement) -> (f32, f32) {
     }
 }
 
-/// HeroUI transitions a color thumb's focus-ring shadow over 150ms. GPUI's
+/// PoraUI transitions a color thumb's focus-ring shadow over 150ms. GPUI's
 /// shared `with_focus_ring` helper resolves the shadow list immediately, so
 /// color controls keep a small keyed opacity tween for the focus layers while
 /// preserving their component-specific depth shadows.
@@ -1131,8 +1131,13 @@ mod tests {
         // full-length checkerboard base and the single full-length r10 gradient
         // ramp with inset stop percentages may paint inside the track.
         for (orientation, exp_w, exp_h, angle) in [
-            (herogpui_core::Orientation::Horizontal, length, 20.0, 90.0),
-            (herogpui_core::Orientation::Vertical, 20.0, length, 0.0),
+            (
+                poraui_gpui_core::Orientation::Horizontal,
+                length,
+                20.0,
+                90.0,
+            ),
+            (poraui_gpui_core::Orientation::Vertical, 20.0, length, 0.0),
         ] {
             let (_, window) = render_in(cx, move |_, _| {
                 ColorSlider::new("alpha-ramp", value, ColorChannel::Alpha)

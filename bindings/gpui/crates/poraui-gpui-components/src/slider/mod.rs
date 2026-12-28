@@ -1,4 +1,4 @@
-//! Slider — port of `@heroui/slider` (single or multi-thumb).
+//! Slider — port of `@poraui/slider` (single or multi-thumb).
 
 use crate::a11y::{ControlA11y as _, ControlState};
 use std::{cell::RefCell, rc::Rc};
@@ -7,8 +7,8 @@ use gpui::{
     prelude::*, px, AnimationExt, App, Bounds, IntoElement, MouseDownEvent, MouseMoveEvent,
     MouseUpEvent, RenderOnce, Styled, Window,
 };
-use herogpui_core::{element_id, Color, Orientation};
-use herogpui_theme::ActiveTheme;
+use poraui_gpui_core::{element_id, Color, Orientation};
+use poraui_gpui_theme::ActiveTheme;
 
 use crate::a11y::A11y as _;
 
@@ -43,9 +43,9 @@ fn slider_decimal(value: f32) -> f64 {
 
 fn format_value_labels(
     values: &[f32],
-    format: Option<&herogpui_core::NumberFormat>,
+    format: Option<&poraui_gpui_core::NumberFormat>,
 ) -> Vec<String> {
-    let default_format = herogpui_core::NumberFormat::decimal();
+    let default_format = poraui_gpui_core::NumberFormat::decimal();
     let format = format.unwrap_or(&default_format);
     values
         .iter()
@@ -57,8 +57,8 @@ fn default_output(labels: &[String]) -> String {
     labels.join(" \u{2013} ")
 }
 
-/// Slider scale. HeroUI v3.2.4 draws exactly one slider size, which is
-/// [`SliderSize::Md`] here and stays the default; `Sm` is HeroGPUI's additive
+/// Slider scale. PoraUI.2.4 draws exactly one slider size, which is
+/// [`SliderSize::Md`] here and stays the default; `Sm` is PoraUI's additive
 /// compact rail — an 8px track with a single-layer 14px round knob inside an
 /// 18px interactive hit box, fully rounded on every part.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
@@ -92,7 +92,7 @@ impl ParentElement for SliderMark {
     }
 }
 
-/// HeroUI Slider.
+/// PoraUI Slider.
 #[must_use = "a component does nothing until it is rendered: add it as a child or return it from `render`"]
 #[derive(IntoElement)]
 pub struct Slider {
@@ -120,7 +120,7 @@ pub struct Slider {
     aria_label: Option<gpui::SharedString>,
     show_value: bool,
     /// `formatOptions` — how the value read-out is written.
-    format: Option<herogpui_core::NumberFormat>,
+    format: Option<poraui_gpui_core::NumberFormat>,
     /// `defaultValue` — set it to hand the slider its own state; the
     /// constructor's value then only seeds it.
     default_value: Option<f32>,
@@ -281,7 +281,7 @@ impl Slider {
     ///
     /// ```
     /// # use gpui::{prelude::*, Window};
-    /// # use herogpui_components::{Form, Slider};
+    /// # use poraui_gpui_components::{Form, Slider};
     /// # struct Demo;
     /// # impl Render for Demo {
     /// #     fn render(&mut self, _window: &mut Window, _cx: &mut Context<Self>) -> impl IntoElement {
@@ -292,7 +292,7 @@ impl Slider {
     /// #     }
     /// # }
     /// # let mut tcx = gpui::TestAppContext::single();
-    /// # tcx.update(herogpui_theme::ThemeProvider::init);
+    /// # tcx.update(poraui_gpui_theme::ThemeProvider::init);
     /// # let _ = tcx.add_window_view(|_, _| Demo);
     /// ```
     pub fn form_field(&self) -> Option<crate::form::FormField> {
@@ -456,7 +456,7 @@ impl Slider {
     }
 
     /// `formatOptions` — how the value read-out is written.
-    pub fn format_options(mut self, format: herogpui_core::NumberFormat) -> Self {
+    pub fn format_options(mut self, format: poraui_gpui_core::NumberFormat) -> Self {
         self.format = Some(format);
         self
     }
@@ -543,7 +543,7 @@ impl Slider {
         self
     }
 
-    /// Named theme overlay from [`herogpui_theme::ComponentThemes::slider`].
+    /// Named theme overlay from [`poraui_gpui_theme::ComponentThemes::slider`].
     /// Stackable; a missing name adds no override.
     pub fn recipe(mut self, name: impl Into<gpui::SharedString>) -> Self {
         self.recipes.push(name.into());

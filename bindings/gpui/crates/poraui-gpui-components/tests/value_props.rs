@@ -48,7 +48,7 @@ use std::rc::Rc;
 use gpui::{
     point, prelude::*, px, Modifiers, MouseButton, SharedString, TestAppContext, VisualTestContext,
 };
-use herogpui_components::{
+use poraui_gpui_components::{
     extend, Autocomplete, CalendarState, CloseButton, ColorChannel, ColorField,
     ColorFieldRenderState, ColorSlider, ComboBox, Date, DateField, DateFieldRenderState,
     DatePicker, DateRangePicker, DateRangeState, FieldFocus, Input, InputState, InteractiveState,
@@ -826,7 +826,7 @@ fn switch_content_render_prop_sees_pointer_cycle(cx: &mut TestAppContext) {
         let record = record.clone();
         Switch::new("sw-vc-pointer")
             .default_selected(true)
-            .content(move |state: herogpui_components::SwitchState| {
+            .content(move |state: poraui_gpui_components::SwitchState| {
                 *record.borrow_mut() = (state.is_hovered, state.is_pressed, state.is_selected);
                 gpui::div()
                     .w(px(48.))
@@ -924,7 +924,7 @@ fn disabled_switch_content_never_reports_hover_or_press(cx: &mut TestAppContext)
         let record = record.clone();
         Switch::new("sw-vc-disabled")
             .is_disabled(true)
-            .content(move |state: herogpui_components::SwitchState| {
+            .content(move |state: poraui_gpui_components::SwitchState| {
                 *record.borrow_mut() = (state.is_hovered, state.is_pressed, state.is_disabled);
                 gpui::div().w(px(48.)).child("disabled").into_any_element()
             })
@@ -956,7 +956,7 @@ fn switch_content_sees_focus_and_keyboard_toggle(cx: &mut TestAppContext) {
         let record = record.clone();
         Switch::new("sw-vc-keys")
             .default_selected(true)
-            .content(move |state: herogpui_components::SwitchState| {
+            .content(move |state: poraui_gpui_components::SwitchState| {
                 *record.borrow_mut() =
                     (state.is_focused, state.is_focus_visible, state.is_selected);
                 gpui::div()
@@ -1621,7 +1621,7 @@ fn time_field_content_hands_focus_state(cx: &mut TestAppContext) {
 fn time_field_content_preserves_default_and_hands_full_field_state(cx: &mut TestAppContext) {
     let seen = events();
     let rendered = seen.clone();
-    let default = herogpui_components::Time::new(9, 30);
+    let default = poraui_gpui_components::Time::new(9, 30);
     let state = cx.new(|cx| TimeState::new(cx));
     let state_for_view = state.clone();
     let cx = open_host(cx, move || {

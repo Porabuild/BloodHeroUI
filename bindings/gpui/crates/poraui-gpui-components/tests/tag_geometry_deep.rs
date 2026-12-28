@@ -3,11 +3,11 @@
 use crate::harness;
 
 use gpui::{prelude::*, px, TestAppContext};
-use herogpui_components::{SelectionMode, Size, Tag, TagGroup, TagVariant};
+use poraui_gpui_components::{SelectionMode, Size, Tag, TagGroup, TagVariant};
 
 const SELECTORS: [&str; 3] = ["tag-sm", "tag-md", "tag-lg"];
 
-/// HeroUI 3.2.5 adds a transparent 24px touch target around the 12px
+/// PoraUI 3.2.5 adds a transparent 24px touch target around the 12px
 /// remove glyph. It must not change the chip's size or select its body.
 #[gpui::test]
 fn remove_target_extends_without_changing_tag_layout(cx: &mut TestAppContext) {

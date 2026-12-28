@@ -30,7 +30,7 @@
 //!   24px for two 24x18px cells, centred at (208, 9) and (208, 27).
 //! - A `Form` stacks its children `gap(16)` (form.rs, `gap(px(16.))`). A bare
 //!   Input is 36px, so field 1 spans y 0..36, field 2 y 52..88, and the md
-//!   submit `Button` (36px — `Size::Md::control_height`, herogpui-core
+//!   submit `Button` (36px — `Size::Md::control_height`, poraui-gpui-core
 //!   enums.rs) spans y 104..140; the clicks are (60, 18), (60, 70), (60, 122).
 //!
 //! Keystrokes are delivered exactly as the shared harness does (`press`), and
@@ -46,7 +46,7 @@ use std::{cell::RefCell, collections::HashSet, rc::Rc};
 use gpui::{
     point, prelude::*, px, Focusable, Modifiers, SharedString, TestAppContext, VisualTestContext,
 };
-use herogpui_components::{
+use poraui_gpui_components::{
     Button, Checkbox, CheckboxGroup, CheckboxOption, CheckboxState, Form, FormData, FormField,
     Input, InputOTP, InputState, NumberField, NumberState, OtpState, RadioGroup, RadioOption,
     Switch, SwitchGroup, Time, TimeField, TimeState,
@@ -236,7 +236,7 @@ fn checkbox_indeterminate_does_not_block_toggle(cx: &mut TestAppContext) {
     );
 }
 
-/// Pinned HeroUI v3.2.4 hands `Checkbox.Indicator` the root field state. In
+/// Pinned PoraUI.2.4 hands `Checkbox.Indicator` the root field state. In
 /// particular, selected and indeterminate are independent: the custom dash
 /// example is indeterminate without being selected.
 #[gpui::test]
@@ -285,7 +285,7 @@ fn checkbox_indicator_receives_distinct_field_state(cx: &mut TestAppContext) {
     );
 }
 
-/// Pinned HeroUI v3.2.4 calls Checkbox root children with the live
+/// Pinned PoraUI.2.4 calls Checkbox root children with the live
 /// `CheckboxFieldRenderProps`, not an owner-derived snapshot.
 #[gpui::test]
 fn checkbox_content_receives_live_field_state(cx: &mut TestAppContext) {
@@ -450,7 +450,7 @@ fn radio_group_arrows_move_and_select(cx: &mut TestAppContext) {
 #[gpui::test]
 fn radio_group_disabled_option_is_skipped(cx: &mut TestAppContext) {
     // `Radio.isDisabled` — a disabled option draws dimmed and answers no
-    // clicks ("Whether the radio button is disabled" — heroui.com/react,
+    // clicks ("Whether the radio button is disabled" — poraui.com/react,
     // `### Radio`; Interactive States: disabled is "reduced opacity, no
     // pointer events"), and the group's arrows and roving tab stop pass it
     // by. Index 1 is disabled, so Down from row 0 lands on row 2, Up from
@@ -1143,7 +1143,7 @@ fn number_field_deferred_focus_ring_is_hollow(cx: &mut TestAppContext) {
 
     let scene = harness::painted(cx);
     let (bg, gap) = cx.update(|_, cx| {
-        use herogpui_theme::ActiveTheme;
+        use poraui_gpui_theme::ActiveTheme;
         (
             cx.colors().background,
             f32::from(cx.layout().ring_offset_width),
@@ -1198,7 +1198,7 @@ fn number_field_stepper_press_fill_rounds_only_the_outer_corners(cx: &mut TestAp
     });
     settle(cx);
     let pressed_bg = cx.update(|_, cx| {
-        use herogpui_theme::ActiveTheme;
+        use poraui_gpui_theme::ActiveTheme;
         cx.colors().field.foreground.alpha(0.1)
     });
 
@@ -1269,7 +1269,7 @@ fn number_field_vertical_stepper_press_fill_rounds_the_outer_corner(cx: &mut Tes
     });
     settle(cx);
     let pressed_bg = cx.update(|_, cx| {
-        use herogpui_theme::ActiveTheme;
+        use poraui_gpui_theme::ActiveTheme;
         cx.colors().field.foreground.alpha(0.1)
     });
 
@@ -1399,21 +1399,21 @@ fn input_group_role_switches_between_group_region_and_presentation(cx: &mut Test
             .flex_col()
             .gap(px(8.))
             .child(
-                herogpui_components::InputGroup::new()
+                poraui_gpui_components::InputGroup::new()
                     .id("ig-group")
-                    .role(herogpui_core::InputGroupRole::Group)
+                    .role(poraui_gpui_core::InputGroupRole::Group)
                     .input(Input::new(group_state.clone()).aria_label("Group input")),
             )
             .child(
-                herogpui_components::InputGroup::new()
+                poraui_gpui_components::InputGroup::new()
                     .id("ig-region")
-                    .role(herogpui_core::InputGroupRole::Region)
+                    .role(poraui_gpui_core::InputGroupRole::Region)
                     .input(Input::new(region_state.clone()).aria_label("Region input")),
             )
             .child(
-                herogpui_components::InputGroup::new()
+                poraui_gpui_components::InputGroup::new()
                     .id("ig-pres")
-                    .role(herogpui_core::InputGroupRole::Presentation)
+                    .role(poraui_gpui_core::InputGroupRole::Presentation)
                     .input(Input::new(pres_state.clone()).aria_label("Pres input")),
             )
             .into_any_element()

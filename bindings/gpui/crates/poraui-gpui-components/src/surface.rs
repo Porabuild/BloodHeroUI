@@ -1,4 +1,4 @@
-//! Surface — port of `@heroui/surface`.
+//! Surface — port of `@poraui/surface`.
 //!
 //! A container that applies surface-level styling. Mirrors the React API:
 //! `variant` of `transparent | default | secondary | tertiary`. Upstream
@@ -14,7 +14,7 @@
 use gpui::{
     div, px, AnyElement, App, IntoElement, ParentElement, Pixels, RenderOnce, Styled, Window,
 };
-use herogpui_theme::ActiveTheme;
+use poraui_gpui_theme::ActiveTheme;
 
 /// Prominence level of a surface (`variant` prop).
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
@@ -30,7 +30,7 @@ pub enum SurfaceVariant {
     Tertiary,
 }
 
-/// HeroUI Surface.
+/// PoraUI Surface.
 #[must_use = "a component does nothing until it is rendered: add it as a child or return it from `render`"]
 #[derive(IntoElement)]
 pub struct Surface {

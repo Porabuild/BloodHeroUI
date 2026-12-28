@@ -24,7 +24,7 @@ use gpui::{
     point, prelude::*, px, size, Bounds, Modifiers, MouseButton, Pixels, Point, SharedString,
     TestAppContext, VisualTestContext,
 };
-use herogpui_components::{Autocomplete, FieldVariant, InputState, PickerItem};
+use poraui_gpui_components::{Autocomplete, FieldVariant, InputState, PickerItem};
 
 use harness::{events, open_host};
 
@@ -107,7 +107,7 @@ fn assert_suppression_cycle(cx: &mut VisualTestContext, base: &str, variant: Fie
     let unsuppressed = probe(format!("{base}-trigger-suppressed-false"));
     let clear_probe = probe(format!("{base}-clear"));
     let (idle_bg, hover_bg) = cx.update(|_, cx| {
-        let c = herogpui_theme::ActiveTheme::colors(cx);
+        let c = poraui_gpui_theme::ActiveTheme::colors(cx);
         match variant {
             FieldVariant::Primary => (c.field.background, c.field.hover()),
             FieldVariant::Secondary => (c.default.color, c.default.hover()),
@@ -230,15 +230,15 @@ fn hovering_the_clear_button_suppresses_the_trigger_border_hover(cx: &mut TestAp
     // moving onto the trigger outside clear must paint both.
     let (cx, base) = open_autocomplete(cx, FieldVariant::Primary);
     let (idle_bg, hover_bg, idle_border, hover_border) = cx.update(|_, cx| {
-        let mut theme = herogpui_theme::Theme::light();
+        let mut theme = poraui_gpui_theme::Theme::light();
         theme.layout.field_border_width = px(1.);
         theme.colors.field.border = gpui::hsla(0.55, 0.7, 0.45, 1.0);
         let idle_bg = theme.colors.field.background;
         let hover_bg = theme.colors.field.hover();
         let idle_border = theme.colors.field.border;
         let hover_border = theme.colors.field.border_hover();
-        herogpui_theme::ThemeProvider::init_with(theme, cx);
-        herogpui_theme::set_reduce_motion(true, cx);
+        poraui_gpui_theme::ThemeProvider::init_with(theme, cx);
+        poraui_gpui_theme::set_reduce_motion(true, cx);
         (idle_bg, hover_bg, idle_border, hover_border)
     });
     assert_ne!(idle_border, hover_border);
@@ -694,8 +694,10 @@ fn the_clear_button_hovers_the_role_hover_token(cx: &mut TestAppContext) {
     let (cx, base) = open_autocomplete(cx, FieldVariant::Primary);
     let (hover, soft_hover) = cx.update(|_window, cx| {
         (
-            herogpui_theme::ActiveTheme::colors(cx).default.hover(),
-            herogpui_theme::ActiveTheme::colors(cx).default.soft_hover(),
+            poraui_gpui_theme::ActiveTheme::colors(cx).default.hover(),
+            poraui_gpui_theme::ActiveTheme::colors(cx)
+                .default
+                .soft_hover(),
         )
     });
     flush_frame(cx);

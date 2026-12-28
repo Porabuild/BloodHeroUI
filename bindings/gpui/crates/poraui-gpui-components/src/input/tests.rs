@@ -299,7 +299,7 @@ mod suite {
                     })
             }
         }
-        cx.update(herogpui_theme::ThemeProvider::init);
+        cx.update(poraui_gpui_theme::ThemeProvider::init);
         for multiline in [false, true] {
             let state = cx.new(|cx| InputState::with_value(cx, "ab日本z"));
             let submitted = std::rc::Rc::new(std::cell::Cell::new(0));
@@ -594,7 +594,7 @@ mod hover_tokens {
 
     #[gpui::test]
     fn the_field_uses_the_pinned_hover_transition(cx: &mut gpui::TestAppContext) {
-        use herogpui_theme::ActiveTheme as _;
+        use poraui_gpui_theme::ActiveTheme as _;
         for variant in [FieldVariant::Primary, FieldVariant::Secondary] {
             let state = cx.new(|cx| InputState::with_value(cx, ""));
             let rendered = crate::test_probe::render(cx, move |_, _| {

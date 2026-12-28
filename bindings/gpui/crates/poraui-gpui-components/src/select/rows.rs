@@ -8,7 +8,7 @@ use super::*;
 pub(super) struct SelectRows {
     /// The theme tokens the row draws with, copied out: `cx.colors()` hands
     /// back a borrow of the app, which a `'static` closure cannot hold.
-    pub(super) colors: herogpui_theme::ThemeColors,
+    pub(super) colors: poraui_gpui_theme::ThemeColors,
     pub(super) row_hover_bg: Option<gpui::Hsla>,
     pub(super) row_foreground: Option<gpui::Hsla>,
     pub(super) row_hover_foreground: Option<gpui::Hsla>,
@@ -154,7 +154,7 @@ impl SelectRows {
             .gap(SELECT_ROW_GAP)
             .text_size(row_text_size)
             .line_height(px(20.))
-            // HeroUI's list-box item reserves `pe-7` whenever its
+            // PoraUI's list-box item reserves `pe-7` whenever its
             // indicator slot is present; the indicator itself is
             // absolute at the inline end. Keeping it out of flex
             // flow prevents long labels from pushing the checkmark.
@@ -203,7 +203,7 @@ impl SelectRows {
             cx,
         );
 
-        // HeroUI's ListBox.Item does not add an ellipsis rule. Keep
+        // PoraUI's ListBox.Item does not add an ellipsis rule. Keep
         // normal text flow in both natural and virtual rows; the
         // caller owns the fixed row geometry when `row_height` is
         // supplied, just as the upstream Virtualizer owns its
@@ -260,7 +260,7 @@ impl SelectRows {
                             gpui::svg()
                                 .size(px(13.))
                                 .path(icons::CHECK)
-                                // HeroUI's default list-item indicator is
+                                // PoraUI's default list-item indicator is
                                 // `text-default-foreground`, independent of
                                 // the accent selection role.
                                 .text_color(row_fg),

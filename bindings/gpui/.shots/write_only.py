@@ -29,7 +29,7 @@ import glob
 
 sys.stdout.reconfigure(encoding='utf-8', errors='replace')
 
-SRC = 'crates/herogpui-components/src/'
+SRC = 'crates/poraui-gpui-components/src/'
 findings = []
 seen = {}
 

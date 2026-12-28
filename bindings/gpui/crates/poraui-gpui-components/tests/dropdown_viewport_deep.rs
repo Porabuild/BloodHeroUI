@@ -33,8 +33,8 @@ use gpui::{
     point, prelude::*, px, size, Pixels, ScrollDelta, ScrollEvent, TestAppContext,
     VisualTestContext,
 };
-use herogpui_components::{Button, Dropdown, MenuItem, Placement};
-use herogpui_theme::{set_theme, ComponentTheme, ComponentThemes, MenuStyle, Theme};
+use poraui_gpui_components::{Button, Dropdown, MenuItem, Placement};
+use poraui_gpui_theme::{set_theme, ComponentTheme, ComponentThemes, MenuStyle, Theme};
 
 use harness::{click, open_host, press};
 

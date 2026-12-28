@@ -34,7 +34,7 @@ ROOT = Path(__file__).resolve().parent.parent
 BUDGETS = {
     'AGENTS.md': 105,
     '.shots/AGENTS.md': 35,
-    'crates/herogpui-components/AGENTS.md': 35,
+    'crates/poraui-gpui-components/AGENTS.md': 35,
     'gallery/AGENTS.md': 40,
     'web/AGENTS.md': 75,
     # Task guides: current length rounded up modestly. Ratchet down, never up
@@ -136,17 +136,17 @@ def check_versions(root=ROOT):
     version = workspace['package']['version']
     pins = {
         r'Rust (\d+\.\d+(?:\.\d+)?)': channel,
-        r'HeroUI (v\d+\.\d+\.\d+)': PINNED_RELEASE,
+        r'PoraUI (v\d+\.\d+\.\d+)': PINNED_RELEASE,
         r'`(?:gpui = ")?(=\d+\.\d+\.\d+)"?`': workspace['dependencies']['gpui']['version'],
     }
     problems = []
-    for rel in ('AGENTS.md', 'llms.txt', 'skills/herogpui/SKILL.md'):
+    for rel in ('AGENTS.md', 'llms.txt', 'skills/poraui-gpui/SKILL.md'):
         text = (root / rel).read_text(encoding='utf-8')
         checks = pins.copy()
         if rel == 'llms.txt':
-            checks[r'HeroGPUI (\d+\.\d+\.\d+)'] = version
-        if rel == 'skills/herogpui/SKILL.md':
-            checks[r'^herogpui\s*=\s*"([^"]+)"$'] = version.rsplit('.', 1)[0]
+            checks[r'PoraUI (\d+\.\d+\.\d+)'] = version
+        if rel == 'skills/poraui-gpui/SKILL.md':
+            checks[r'^poraui-gpui\s*=\s*"([^"]+)"$'] = version.rsplit('.', 1)[0]
         for pattern, expected in checks.items():
             found = {m.group(1) for m in re.finditer(pattern, text, re.M)}
             if found != {expected}:
@@ -307,17 +307,17 @@ def self_test():
             '[workspace.package]\nversion = "1.2.3"\n[workspace.dependencies]\ngpui = { version = "=0.3.0" }\n',
             encoding='utf-8')
         (root / 'rust-toolchain.toml').write_text('[toolchain]\nchannel = "1.101.0"\n', encoding='utf-8')
-        skill = root / 'skills/herogpui/SKILL.md'
+        skill = root / 'skills/poraui-gpui/SKILL.md'
         skill.parent.mkdir(parents=True)
         reference = root / 'llms.txt'
-        current = f'HeroUI {PINNED_RELEASE} Rust 1.101.0 `=0.3.0`\n'
+        current = f'PoraUI {PINNED_RELEASE} Rust 1.101.0 `=0.3.0`\n'
         bad.write_text(current, encoding='utf-8')
-        reference.write_text(current + 'HeroGPUI 1.2.3', encoding='utf-8')
-        skill.write_text(current + 'herogpui = "1.2"\n', encoding='utf-8')
+        reference.write_text(current + 'PoraUI 1.2.3', encoding='utf-8')
+        skill.write_text(current + 'poraui-gpui = "1.2"\n', encoding='utf-8')
         if check_versions(root):
             failures.append('matching versions flagged')
         bad.write_text(current + 'Rust 1.100.0', encoding='utf-8')
-        reference.write_text(current.replace('`=0.3.0`', '`gpui = "=0.2.2"`') + 'HeroGPUI 1.2.2', encoding='utf-8')
+        reference.write_text(current.replace('`=0.3.0`', '`gpui = "=0.2.2"`') + 'PoraUI 1.2.2', encoding='utf-8')
         skill.write_text(current.replace(PINNED_RELEASE, 'v0.0.0'), encoding='utf-8')
         if len(check_versions(root)) != 5:
             failures.append('missing, conflicting or outdated versions escaped the check')

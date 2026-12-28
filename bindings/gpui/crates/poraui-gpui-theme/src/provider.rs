@@ -1,4 +1,4 @@
-//! Global theme provider — the HeroGPUI equivalent of `HeroUIProvider`.
+//! Global theme provider — the PoraUI equivalent of `PoraUIProvider`.
 
 use std::collections::HashMap;
 
@@ -7,7 +7,7 @@ use gpui::{AnyWindowHandle, App, Global, SharedString, Subscription, Window, Win
 use crate::layout::LayoutTheme;
 use crate::semantic::{RoleColor, ThemeColors};
 use crate::theme::{Appearance, Theme};
-use herogpui_core::Color;
+use poraui_gpui_core::Color;
 
 /// Holds the active theme, any registered custom themes, and the opt-in
 /// "follow the OS appearance" mode.
@@ -16,7 +16,7 @@ use herogpui_core::Color;
 /// that flag (`App::reduce_motion`) and its own `Animation`/spring elements read
 /// it directly, so a copy on this global would be a second source of truth: a
 /// consumer app writing a plain `gpui::Animation`, or any GPUI internal such as
-/// animated-image playback, would keep animating after HeroGPUI was told to
+/// animated-image playback, would keep animating after PoraUI was told to
 /// stop. `ActiveTheme::reduce_motion` therefore reads GPUI's flag and
 /// [`set_reduce_motion`] writes it, so the two cannot disagree.
 pub struct ThemeProvider {
@@ -252,10 +252,10 @@ pub fn use_theme(id: impl Into<SharedString>, cx: &mut App) -> Result<(), Unknow
 ///
 /// ```
 /// # fn startup(cx: &mut gpui::App) {
-/// herogpui_theme::ThemeProvider::init(cx);
-/// // e.g. the gallery's `HEROGPUI_REDUCE_MOTION=1`:
+/// poraui_gpui_theme::ThemeProvider::init(cx);
+/// // e.g. the gallery's `PORAUI_GPUI_REDUCE_MOTION=1`:
 /// if std::env::var("MY_APP_REDUCE_MOTION").is_ok_and(|v| v == "1") {
-///     herogpui_theme::set_reduce_motion(true, cx);
+///     poraui_gpui_theme::set_reduce_motion(true, cx);
 /// }
 /// # }
 /// ```

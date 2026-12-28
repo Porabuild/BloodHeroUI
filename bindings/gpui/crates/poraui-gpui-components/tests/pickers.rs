@@ -39,7 +39,7 @@ use crate::harness;
 use std::{cell::RefCell, rc::Rc};
 
 use gpui::{prelude::*, px, Context, Render, SharedString, TestAppContext, Window};
-use herogpui_components::{
+use poraui_gpui_components::{
     calendar::{CalendarState, Date, CALENDAR_WIDTH},
     Autocomplete, Button, ComboBox, DateConstraints, DatePicker, Dropdown, InputState, MenuItem,
     MenuTrigger, PickerItem, SelectionMode,
@@ -775,7 +775,7 @@ fn autocomplete_controlled_query_waits_for_owner_acceptance(cx: &mut TestAppCont
     );
 }
 
-/// `Autocomplete.Indicator` is the chevron in the trigger. HeroUI gives that
+/// `Autocomplete.Indicator` is the chevron in the trigger. PoraUI gives that
 /// part the open state through its data attribute; the local closure receives
 /// the equivalent boolean so custom content can follow the same state.
 #[gpui::test]
@@ -1536,7 +1536,7 @@ fn date_picker_opens_and_picks_a_day(cx: &mut TestAppContext) {
     let cx = open_host(cx, move || {
         let picks = picks.clone();
         DatePicker::new(state_for_view.clone())
-            .placement(herogpui_core::Placement::BottomStart)
+            .placement(poraui_gpui_core::Placement::BottomStart)
             .on_change(move |date, _, _| {
                 let iso = date.map_or_default(|d| d.format_iso());
                 picks.borrow_mut().push(iso);
@@ -1952,7 +1952,7 @@ fn combo_box_selected_key_syncs_the_label_only_when_the_key_changes(cx: &mut Tes
     let state_for_assert = state.clone();
     // The owner view replaces `open_host`'s anonymous host; the theme global
     // still has to exist before the window draws.
-    cx.update(herogpui_theme::ThemeProvider::init);
+    cx.update(poraui_gpui_theme::ThemeProvider::init);
     let (_view, cx) = cx.add_window_view(|_, _| SelectedKeyOwner {
         state: state.clone(),
         key: "beta".into(),
@@ -2018,7 +2018,7 @@ fn combo_box_default_input_value_wins_over_the_first_selected_key(cx: &mut TestA
     let picks_for_view = picks;
     let state = cx.new(|cx| InputState::new(cx));
     let state_for_assert = state.clone();
-    cx.update(herogpui_theme::ThemeProvider::init);
+    cx.update(poraui_gpui_theme::ThemeProvider::init);
     let (view, cx) = cx.add_window_view(|_, _| SelectedKeyOwner {
         state: state.clone(),
         key: "beta".into(),
@@ -2051,7 +2051,7 @@ fn combo_box_default_input_value_wins_over_the_null_selected_key(cx: &mut TestAp
     let picks_for_view = picks;
     let state = cx.new(|cx| InputState::new(cx));
     let state_for_assert = state.clone();
-    cx.update(herogpui_theme::ThemeProvider::init);
+    cx.update(poraui_gpui_theme::ThemeProvider::init);
     let (_view, cx) = cx.add_window_view(|_, _| SelectedKeyOwner {
         state: state.clone(),
         key: "".into(),
@@ -2193,7 +2193,7 @@ fn autocomplete_removing_the_highlighted_row_repairs_to_the_next(cx: &mut TestAp
 
 #[gpui::test]
 fn picker_values_follow_the_viewport_breakpoint_and_keep_explicit_height(cx: &mut TestAppContext) {
-    use herogpui_components::Select;
+    use poraui_gpui_components::Select;
     let state = search_state(cx);
     let selector: &'static str = Box::leak(
         format!(

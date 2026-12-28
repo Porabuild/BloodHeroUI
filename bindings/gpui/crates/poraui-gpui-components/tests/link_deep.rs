@@ -1,4 +1,4 @@
-//! Deep behaviour tests for `Link` against the pinned HeroUI v3.2.4 Link and
+//! Deep behaviour tests for `Link` against the pinned PoraUI.2.4 Link and
 //! React Aria 1.20's `useLink`:
 //!
 //! - activation semantics: `onPress` fires *and* `href` opens — a RAC press on
@@ -28,7 +28,7 @@ use gpui::{
     Modifiers, MouseButton, TestAppContext, VisualTestContext,
 };
 use harness::{click, events, open_host, press};
-use herogpui_components::{InteractiveState, Link};
+use poraui_gpui_components::{InteractiveState, Link};
 
 // ---------------------------------------------------------------------------
 // Shared plumbing

@@ -3,8 +3,8 @@
 //!
 //! Both contracts live outside any single component, and both fail silently
 //! when they regress: a window keeps painting light tokens on a dark desktop,
-//! or a plain `gpui::Animation` keeps animating after HeroGPUI was told to stop
-//! because the preference was only ever written to a HeroGPUI-private field.
+//! or a plain `gpui::Animation` keeps animating after PoraUI was told to stop
+//! because the preference was only ever written to a PoraUI-private field.
 //! These tests hold the two halves together.
 
 use std::cell::RefCell;
@@ -15,7 +15,7 @@ use gpui::{
     div, prelude::*, Animation, AnimationExt, App, Context, Render, TestAppContext, Window,
     WindowAppearance,
 };
-use herogpui_theme::{
+use poraui_gpui_theme::{
     follow_system_appearance, set_reduce_motion, stop_following_system_appearance, use_theme,
     ActiveTheme, Appearance, Theme, ThemeProvider,
 };
@@ -116,7 +116,7 @@ fn every_window_appearance_maps_to_a_mode() {
 // ---------------------------------------------------------------------------
 
 /// Records the progress delta of a plain `gpui::Animation` — one written the
-/// way a consumer app would, with no HeroGPUI involvement at all.
+/// way a consumer app would, with no PoraUI involvement at all.
 struct RawAnimation {
     deltas: Rc<RefCell<Vec<f32>>>,
 }
@@ -142,7 +142,7 @@ impl Render for RawAnimation {
 /// `theme::set_reduce_motion` must write GPUI's global, not a private copy.
 ///
 /// GPUI's animation and animated-image elements consult `App::reduce_motion`
-/// themselves, so a HeroGPUI-only field leaves a consumer's `gpui::Animation`
+/// themselves, so a PoraUI-only field leaves a consumer's `gpui::Animation`
 /// (and GPUI internals) animating for a user who asked for stillness. The two
 /// values must be one value, readable and writable from either side.
 #[gpui::test]
@@ -160,7 +160,7 @@ fn reduce_motion_is_mirrored_into_gpui(cx: &mut TestAppContext) {
         "a live animation starts at its beginning, got {first}"
     );
 
-    // Setting the HeroGPUI preference must suppress the raw GPUI animation.
+    // Setting the PoraUI preference must suppress the raw GPUI animation.
     cx.update(|cx| set_reduce_motion(true, cx));
     let reduced = *deltas.borrow().last().unwrap();
     assert_eq!(
@@ -173,11 +173,11 @@ fn reduce_motion_is_mirrored_into_gpui(cx: &mut TestAppContext) {
     );
     assert!(
         cx.read(ActiveTheme::reduce_motion),
-        "and HeroGPUI must read that same value back"
+        "and PoraUI must read that same value back"
     );
 
     // And the other direction: a write through GPUI — by an embedding app or
-    // by GPUI itself — is what every HeroGPUI component then honours.
+    // by GPUI itself — is what every PoraUI component then honours.
     cx.update(|cx| cx.set_reduce_motion(false));
     assert!(
         !cx.read(ActiveTheme::reduce_motion),

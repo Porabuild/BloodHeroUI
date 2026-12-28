@@ -1,19 +1,19 @@
-# HeroGPUI
+# PoraUI
 
-HeroGPUI is a UI library for Rust desktop applications. It brings the HeroUI
+PoraUI is a UI library for Rust desktop applications. It brings the PoraUI
 design system to Rust, built on GPUI, the GPU-accelerated framework behind the
 Zed editor. It runs on Windows, macOS and Linux from one codebase.
 
-It implements every component HeroUI v3.2.7 documents; the gallery and
+It implements every component PoraUI documents; the gallery and
 website show one page per component, except that a few pages cover a
-component together with its group or slot siblings. Beyond HeroUI it adds
+component together with its group or slot siblings. Beyond PoraUI it adds
 desktop extensions — `VirtualList`, `TreeView`, `ContextMenu`, `MenuBar`,
 `ResizablePanelGroup`, `TitleBar`, `Sidebar`, `CommandPalette`, `HoverCard`,
 i18n, theme files with hot reload and a test kit — listed at
-<https://porabuild.com/herogpui/docs/extensions>.
+<https://porabuild.com/poraui/gpui/docs/extensions>.
 
 ```rust
-use herogpui::*;
+use poraui_gpui::*;
 
 impl Render for MyApp {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
@@ -35,17 +35,17 @@ impl Render for MyApp {
 Prerequisites: Rust 1.101 and the platform tooling GPUI needs (Xcode on macOS;
 Wayland/X11 dev packages on Linux; nothing extra on Windows).
 
-`herogpui` is published on crates.io. Add it with `cargo add herogpui`, or:
+`poraui-gpui` is published on crates.io. Add it with `cargo add poraui-gpui`, or:
 
 ```toml
 [dependencies]
-herogpui = "0.17"
+poraui-gpui = "0.17"
 ```
 
-That is the whole list. A git or path dependency on this repository works the same way. `herogpui` is a facade: it depends on the official published
+That is the whole list. A git or path dependency on this repository works the same way. `poraui-gpui` is a facade: it depends on the official published
 `gpui` and `gpui_platform` crates (`=0.3.0`) and re-exports them, so
-`use herogpui::*;` **is** GPUI and `herogpui::application()` opens the
-platform. Ordinary apps using HeroGPUI components and `herogpui::actions!` do
+`use poraui_gpui::*;` **is** GPUI and `poraui_gpui::application()` opens the
+platform. Ordinary apps using PoraUI components and `poraui_gpui::actions!` do
 not add `gpui` or `gpui_platform` to `[dependencies]` — a second copy of
 GPUI is how versions drift apart. (Downstream crates that directly invoke GPUI
 proc-macros such as `#[gpui::test]` or `#[derive(IntoElement)]` also list
@@ -57,12 +57,12 @@ Each layer is also reachable by name, and each is a Cargo feature:
 
 | Path | Crate | Feature |
 | --- | --- | --- |
-| `herogpui::*` | `gpui` | always |
-| `herogpui::platform`, `herogpui::application` | `gpui_platform` | always |
-| `herogpui::core` | `herogpui-core` | `core` (via `theme`) |
-| `herogpui::theme` | `herogpui-theme` | `theme` (via `components`) |
-| `herogpui::components`, `herogpui::*` | `herogpui-components` | `components` (default) |
-| `herogpui::web` | `gpui_platform` | always, `cfg(wasm)` only |
+| `poraui_gpui::*` | `gpui` | always |
+| `poraui_gpui::platform`, `poraui_gpui::application` | `gpui_platform` | always |
+| `poraui_gpui::core` | `poraui-gpui-core` | `core` (via `theme`) |
+| `poraui_gpui::theme` | `poraui-gpui-theme` | `theme` (via `components`) |
+| `poraui_gpui::components`, `poraui_gpui::*` | `poraui-gpui-components` | `components` (default) |
+| `poraui_gpui::web` | `gpui_platform` | always, `cfg(wasm)` only |
 
 Two more features only forward to GPUI: `test-support`
 (`gpui/test-support` + `gpui_platform/test-support`, for your own
@@ -70,17 +70,17 @@ Two more features only forward to GPUI: `test-support`
 `gpui_platform/multithreaded`, GPUI's multi-threaded web platform (wasm32
 only — it needs a nightly toolchain and a cross-origin-isolated page, and is
 off by default). `serde` forwards
-`herogpui-theme/serde` and is off by default: it is the sparse
+`poraui-gpui-theme/serde` and is off by default: it is the sparse
 `ThemeDocument` JSON applied through `ThemeBuilder`, not a dump of a
 resolved `Theme`.
 
 Then, inside `application().run(..)`:
 
 1. Register the embedded icons with
-   `herogpui::application().with_assets(HeroGpuiAssets)`, or
+   `poraui_gpui::application().with_assets(HeroGpuiAssets)`, or
    `HeroGpuiAssets::with_fallback(MyAppAssets)` when the app has assets of its
    own.
-2. Initialize the enabled layers with `herogpui::init(cx)` before opening a
+2. Initialize the enabled layers with `poraui_gpui::init(cx)` before opening a
    window. That is `ThemeProvider::init(cx)`; call
    `ThemeProvider::init_with(theme, cx)` instead to start from a custom theme.
 3. Wrap the root element with `app_focus_root(root, window, cx)` so Tab and
@@ -88,10 +88,10 @@ Then, inside `application().run(..)`:
 4. Set the background, foreground and font family on the root view from
    tokens.
 
-The whole program, with `herogpui` as its only dependency:
+The whole program, with `poraui-gpui` as its only dependency:
 
 ```rust
-use herogpui::*;
+use poraui_gpui::*;
 
 actions!(demo, [Quit]);
 
@@ -114,7 +114,7 @@ impl Render for Hello {
 
 fn main() {
     application().with_assets(HeroGpuiAssets).run(|cx: &mut App| {
-        herogpui::init(cx);
+        poraui_gpui::init(cx);
         let bounds = Bounds::centered(None, size(px(1280.), px(820.)), cx);
         cx.open_window(
             WindowOptions {
@@ -128,24 +128,24 @@ fn main() {
 }
 ```
 
-That program is a doctest in `crates/herogpui/src/lib.rs`, so
-`cargo test --doc -p herogpui` compiles it rather than this file asserting that
-it would. `actions!` is HeroGPUI's own copy of GPUI's macro: the upstream one
+That program is a doctest in `crates/poraui/src/lib.rs`, so
+`cargo test --doc -p poraui-gpui` compiles it rather than this file asserting that
+it would. `actions!` is PoraUI's own copy of GPUI's macro: the upstream one
 expands its derive as `::gpui::Action`, which requires a direct `gpui`
 dependency. Eight names — `ColorSpace`,
 `FontWeight`, `Menu`, `MenuItem`, `Orientation`, `Size`, `Surface` and
-`TextAlign` — exist in both GPUI and HeroUI v3; at `herogpui`'s root the
-HeroUI spelling wins, and GPUI's keep the `gpui::` path (`gpui::Size`).
+`TextAlign` — exist in both GPUI and PoraUI; at `poraui-gpui`'s root the
+PoraUI spelling wins, and GPUI's keep the `gpui::` path (`gpui::Size`).
 
 ## Examples
 
-Small runnable crates under `examples/` use only the `herogpui` facade:
+Small runnable crates under `examples/` use only the `poraui-gpui` facade:
 
 ```bash
-cargo run -p herogpui-example-hello-button     # one button, one counter
-cargo run -p herogpui-example-form             # validated Form with TextFields
-cargo run -p herogpui-example-theme-switch     # runtime light/dark switching
-cargo run -p herogpui-example-desktop-workbench # MenuBar + OS menus, ResizablePanelGroup, Table, Sheet
+cargo run -p poraui-gpui-example-hello-button     # one button, one counter
+cargo run -p poraui-gpui-example-form             # validated Form with TextFields
+cargo run -p poraui-gpui-example-theme-switch     # runtime light/dark switching
+cargo run -p poraui-gpui-example-desktop-workbench # MenuBar + OS menus, ResizablePanelGroup, Table, Sheet
 ```
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) for contribution rules.
@@ -155,27 +155,27 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) for contribution rules.
 A desktop gallery ships with the library and documents every component:
 
 ```bash
-cargo run -p herogpui-gallery   # open the component gallery
+cargo run -p poraui-gpui-gallery   # open the component gallery
 cargo install --path gallery --locked  # install the gallery CLI from this checkout
-cargo install herogpui-gallery  # or install the published gallery CLI
+cargo install poraui-gpui-gallery  # or install the published gallery CLI
 ```
 
 There is no setup step: a fresh clone builds with plain `cargo` against the
 published `gpui` and `gpui_platform` crates, with no `[patch.crates-io]`
 overrides, vendored sources or git hooks.
 
-`HEROGPUI_PAGE` and `HEROGPUI_THEME` select the page and appearance;
-`HEROGPUI_WINDOW_SIZE` sets the window size.
+`PORAUI_GPUI_PAGE` and `PORAUI_GPUI_THEME` select the page and appearance;
+`PORAUI_GPUI_WINDOW_SIZE` sets the window size.
 
 ## Documentation
 
-- Website: <https://porabuild.com/herogpui> — every component page embeds
-  HeroGPUI compiled to WebAssembly, running live next to its Rust code, and
-  [`/docs/extensions`](https://porabuild.com/herogpui/docs/extensions) lists
-  every HeroGPUI extension, generated from `llms.txt`.
+- Website: <https://porabuild.com/poraui/gpui> — every component page embeds
+  PoraUI compiled to WebAssembly, running live next to its Rust code, and
+  [`/docs/extensions`](https://porabuild.com/poraui/gpui/docs/extensions) lists
+  every PoraUI extension, generated from `llms.txt`.
 - `llms.txt` at the repository root: the full component API reference for
   agents. It is served verbatim at
-  <https://porabuild.com/herogpui/llms.txt>.
+  <https://porabuild.com/poraui/gpui/llms.txt>.
 - [`docs/migration-0.17.md`](docs/migration-0.17.md): upgrading from 0.16
   to 0.17, with before/after code for each breaking change.
 - [`docs/migration-0.16.md`](docs/migration-0.16.md): upgrading from 0.15
@@ -197,5 +197,5 @@ it proves. The lint gate is `bash .shots/lint.sh`.
 ## License
 
 Apache-2.0. This library derives component behavior, design tokens, styles,
-and documentation structure from HeroUI, Copyright 2025 NextUI Inc., also
+and documentation structure from PoraUI, Copyright 2025 NextUI Inc., also
 Apache-2.0. See `LICENSE` and `NOTICE`.

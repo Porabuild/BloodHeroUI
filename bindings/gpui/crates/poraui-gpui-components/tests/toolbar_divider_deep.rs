@@ -25,8 +25,8 @@ use crate::harness;
 
 use gpui::{div, prelude::*, px, TestAppContext, VisualTestContext};
 use harness::open_host;
-use herogpui_components::Toolbar;
-use herogpui_core::Orientation;
+use poraui_gpui_components::Toolbar;
+use poraui_gpui_core::Orientation;
 
 /// Pushes the pending frame through before `debug_bounds` reads it.
 fn flush_frame(cx: &mut VisualTestContext) {

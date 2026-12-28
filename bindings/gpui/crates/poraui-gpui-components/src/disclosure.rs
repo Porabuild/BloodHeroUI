@@ -1,4 +1,4 @@
-//! Disclosure & DisclosureGroup — HeroUI v3 `Disclosure`.
+//! Disclosure & DisclosureGroup — PoraUI `Disclosure`.
 //!
 //! A single collapsible section: a trigger and a `p-2` body, which is all v3's
 //! `disclosure.css` gives it -- not an `Accordion` with one item, which is what
@@ -11,12 +11,12 @@ use gpui::{
     prelude::FluentBuilder as _, px, AnyElement, App, ElementId, InteractiveElement, IntoElement,
     ParentElement, RenderOnce, SharedString, Styled, Window,
 };
-use herogpui_core::element_id;
-use herogpui_theme::ActiveTheme;
+use poraui_gpui_core::element_id;
+use poraui_gpui_theme::ActiveTheme;
 
 use crate::a11y::{self, A11y as _};
 
-/// The values HeroUI passes to a Disclosure children render function.
+/// The values PoraUI passes to a Disclosure children render function.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 #[non_exhaustive]
 pub struct DisclosureRenderState {
@@ -182,9 +182,9 @@ impl RenderOnce for Disclosure {
             // v3 passes a Button, which is what this builds.
             crate::button::Button::new(element_id::scoped(&self.id, "trigger"))
                 .variant(if expanded {
-                    herogpui_core::Variant::Secondary
+                    poraui_gpui_core::Variant::Secondary
                 } else {
-                    herogpui_core::Variant::Tertiary
+                    poraui_gpui_core::Variant::Tertiary
                 })
                 .label(self.title.clone())
                 .disclosure_expanded(expanded)

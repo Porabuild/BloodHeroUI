@@ -1,9 +1,9 @@
-//! HeroUI v3.2.5 `toast.promise`: loading toast updates in place.
+//! PoraUI.2.5 `toast.promise`: loading toast updates in place.
 
 use std::time::Duration;
 
 use gpui::{SharedString, TestAppContext};
-use herogpui_components::{toast_store, Color, Toast, DEFAULT_TOAST_TIMEOUT};
+use poraui_gpui_components::{toast_store, Color, Toast, DEFAULT_TOAST_TIMEOUT};
 
 fn titles(cx: &mut TestAppContext) -> Vec<String> {
     cx.update(|cx| {
@@ -113,13 +113,13 @@ fn owned_promise_can_cancel_work_without_changing_queue_clear_semantics(cx: &mut
         [retained, cancelled],
         "cancellation leaves queue cleanup to the owner"
     );
-    cx.update(herogpui_components::clear_toasts);
+    cx.update(poraui_gpui_components::clear_toasts);
     cx.executor().advance_clock(Duration::from_millis(400));
     cx.run_until_parked();
     assert_eq!(
         titles(cx),
         ["Retained result"],
-        "the detached promise still upserts after clear, as in HeroUI"
+        "the detached promise still upserts after clear, as in PoraUI"
     );
 }
 

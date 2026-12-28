@@ -159,7 +159,7 @@ impl Gallery {
                             .default_value(60.)
                             .label("Price")
                             .show_value(true)
-                            .format_options(herogpui_core::NumberFormat::currency("USD")),
+                            .format_options(poraui_gpui_core::NumberFormat::currency("USD")),
                     ),
                 ),
                 (
@@ -215,7 +215,7 @@ impl Gallery {
                             .step(50.)
                             .label("Price Range")
                             .show_value(true)
-                            .format_options(herogpui_core::NumberFormat::currency("USD")),
+                            .format_options(poraui_gpui_core::NumberFormat::currency("USD")),
                     )]),
                 ),
                 (
@@ -245,7 +245,7 @@ impl Gallery {
                     ]),
                 ),
                 (
-                    "Sizes", "`size` is HeroGPUI's additive scale: `Md` is v3's 20px rail with its two-layer thumb, and `Sm` is an 8px pill with a single 14px knob inside an 18px hit box.",
+                    "Sizes", "`size` is PoraUI's additive scale: `Md` is v3's 20px rail with its two-layer thumb, and `Sm` is an 8px pill with a single 14px knob inside an 18px hit box.",
                     col(vec![
                         fixed_demo(
                             320.,
@@ -393,11 +393,11 @@ impl Gallery {
                     {
                         let accent = cx.colors().accent.color;
                         gpui::div().flex().gap(px(12.)).children([
-                            ("sw-icon-selected", "check", "herogpui/icons/switch-power.svg", "herogpui/icons/switch-check.svg", Some(0x00c950)),
-                            ("sw-icon-unselected", "darkMode", "herogpui/icons/switch-moon.svg", "herogpui/icons/switch-sun.svg", None),
-                            ("sw-icon-microphone", "microphone", "herogpui/icons/switch-microphone.svg", "herogpui/icons/switch-microphone-slash.svg", Some(0xfb2c36)),
-                            ("sw-icon-notification", "notification", "herogpui/icons/switch-bell-slash.svg", "herogpui/icons/switch-bell-fill.svg", Some(0xad46ff)),
-                            ("sw-icon-volume", "volume", "herogpui/icons/switch-volume-fill.svg", "herogpui/icons/switch-volume-slash-fill.svg", Some(0x2b7fff)),
+                            ("sw-icon-selected", "check", "poraui/icons/switch-power.svg", "poraui/icons/switch-check.svg", Some(0x00c950)),
+                            ("sw-icon-unselected", "darkMode", "poraui/icons/switch-moon.svg", "poraui/icons/switch-sun.svg", None),
+                            ("sw-icon-microphone", "microphone", "poraui/icons/switch-microphone.svg", "poraui/icons/switch-microphone-slash.svg", Some(0xfb2c36)),
+                            ("sw-icon-notification", "notification", "poraui/icons/switch-bell-slash.svg", "poraui/icons/switch-bell-fill.svg", Some(0xad46ff)),
+                            ("sw-icon-volume", "volume", "poraui/icons/switch-volume-fill.svg", "poraui/icons/switch-volume-slash-fill.svg", Some(0x2b7fff)),
                         ].into_iter().filter_map(|(key, name, off, on, fill)| {
                             if !crate::control::specimen_wanted(key, cx) {
                                 return None;

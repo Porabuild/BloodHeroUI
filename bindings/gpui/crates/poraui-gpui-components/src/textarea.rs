@@ -1,4 +1,4 @@
-//! TextArea — port of `@heroui/text-area` (v3).
+//! TextArea — port of `@poraui/text-area` (v3).
 //!
 //! Reuses [`InputState`] in multi-line mode: gpui wraps text by default
 //! (`WhiteSpace::Normal`), so the field lays one wrapping paragraph out per
@@ -175,7 +175,7 @@ impl TextArea {
         self
     }
 
-    /// Named theme overlay from [`herogpui_theme::ComponentThemes::textarea`].
+    /// Named theme overlay from [`poraui_gpui_theme::ComponentThemes::textarea`].
     /// Stackable; a missing name adds no override.
     pub fn recipe(mut self, name: impl Into<SharedString>) -> Self {
         self.inner = self.inner.recipe(name);
@@ -183,7 +183,7 @@ impl TextArea {
     }
 
     /// Sets the field variant (v3 `variant`).
-    pub fn variant(mut self, variant: herogpui_core::FieldVariant) -> Self {
+    pub fn variant(mut self, variant: poraui_gpui_core::FieldVariant) -> Self {
         self.inner = self.inner.variant(variant);
         self
     }

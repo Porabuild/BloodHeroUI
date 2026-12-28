@@ -21,7 +21,7 @@ Read before writing:
 
 1. The complete target file and the relevant `impl` block.
 2. Callers and sibling components that establish the local pattern.
-3. Focused tests in `crates/herogpui-components/tests/`.
+3. Focused tests in `crates/poraui-gpui-components/tests/`.
 4. The exact pinned upstream source when the change claims parity.
 5. The current diff again after editing.
 
@@ -30,23 +30,23 @@ instead of leaving compatibility aliases, no-op builders, or speculative flags.
 
 ## Repository map
 
-- `crates/herogpui-core` owns shared v3 vocabularies and color math. It contains
+- `crates/poraui-gpui-core` owns shared v3 vocabularies and color math. It contains
   no component code.
-- `crates/herogpui-theme` owns semantic and layout tokens. `ThemeProvider` is a
+- `crates/poraui-gpui-theme` owns semantic and layout tokens. `ThemeProvider` is a
   GPUI global; consumers read it with `ActiveTheme` (`cx.colors()`,
   `cx.role(..)`, `cx.layout()`).
-- `crates/herogpui-components` owns the component implementations and headless
+- `crates/poraui-gpui-components` owns the component implementations and headless
   behavior tests. Components are builder structs implementing `RenderOnce`.
-- `crates/herogpui` is the only dependency an ordinary app needs.
+- `crates/poraui-gpui` is the only dependency an ordinary app needs.
   Crates invoking GPUI proc-macros directly also list `gpui = "=0.3.0"`.
   The facade re-exports all of `gpui` at its root, `gpui_platform` as
-  `platform` (and `application`), and each HeroGPUI layer as a feature-gated
+  `platform` (and `application`), and each PoraUI layer as a feature-gated
   named module (`core`, `theme`, `components`). It also owns the crate-level
   `init` and `prelude`, and its own copy of GPUI's `actions!` macro — the
   upstream macro expands `gpui::Action` as an absolute path, which does not
   resolve for a consumer that reaches GPUI only through this crate. Its
   doctests are the only place the published installation contract is compiled,
-  so `cargo test --doc -p herogpui` is part of verifying a change to it. The
+  so `cargo test --doc -p poraui-gpui` is part of verifying a change to it. The
   layering below it stays as it is; the facade is a layer on top, not a merge.
 - `gallery` is the documentation app. Page routing and categories live in
   `gallery/src/pages/mod.rs`; component demos live primarily in
@@ -63,8 +63,8 @@ instead of leaving compatibility aliases, no-op builders, or speculative flags.
 Use the narrowest source that actually owns the contract:
 
 1. This checkout's tests and code for its current behavior and supported API.
-2. HeroUI v3.2.7 component code and styles for port parity.
-3. HeroUI's exact pinned dependencies for inherited interaction semantics:
+2. PoraUI component code and styles for port parity.
+3. PoraUI's exact pinned dependencies for inherited interaction semantics:
    React Aria 3.53.1, React Stately 3.51.0, and React Aria Components 1.22.1.
 4. The `gpui` 0.3.0 sources pinned in `Cargo.lock` for framework
    behavior and available APIs. `bash .shots/gpui-src.sh` prints their
@@ -75,13 +75,13 @@ Use the narrowest source that actually owns the contract:
 5. Other Zed revisions, GPUI republish versions, or GPUI projects only as
    precedent, never as proof that the pinned version supports an API.
 
-The audits read the pinned `.shots/heroui-bundle.txt.gz` and tagged archives.
+The audits read the pinned `.shots/poraui-bundle.txt.gz` and tagged archives.
 See [parity](parity.md) before refreshing inputs. Treat the live upstream
 bundle as a moving target.
 
 ## Project invariants
 
-- HeroUI v3 only. Do not reintroduce v2 tokens, components, or props.
+- PoraUI only. Do not reintroduce v2 tokens, components, or props.
 - Keep upstream OKLCH values and component metrics exact; do not aesthetically
   "improve" a parity value.
 - Builder names follow v3 prop names in Rust spelling, so the workspace allows
@@ -97,14 +97,14 @@ bundle as a moving target.
 
 | Change | Iterate with | Before broad handoff |
 |---|---|---|
-| Rust logic in one component | Focused `cargo test -p herogpui-components --test suite_<area> <module>::` (see the [test index](../../crates/herogpui-components/tests/README.md)) | Component suite, format, lint, relevant audits |
+| Rust logic in one component | Focused `cargo test -p poraui-gpui-components --test suite_<area> <module>::` (see the [test index](../../crates/poraui-gpui-components/tests/README.md)) | Component suite, format, lint, relevant audits |
 | Public builder/API | Focused tests plus `api_audit.py`, `extra_audit.py`, `write_only.py` | All audits and package checks when release-facing |
 | Tokens or component metrics | `token_audit.py`, `design_audit.py`, focused screenshots | Format, lint, affected behavior tests, visual check |
 | Interaction, focus, overlay, or state | Focused behavior binary | Gallery drive for the real path, the interaction sweep, then component suite |
 | Gallery demo or reference metadata | Gallery tests and relevant demo/reference audit | Rebuild, route smoke, focused capture, `bash .shots/regen.sh` |
 | Audit parser or mapping | Run the changed audit against known-positive and known-negative input | Run every `*audit.py` as CI does |
 | Agent guides and skills | `python3 .shots/agent_docs_audit.py` | `stale_docs_audit.py`, `package_audit.py` and the website build for guide changes |
-| `llms.txt` | `python3 .shots/llms_audit.py` for inline names | `cargo test --doc -p herogpui` for Rust examples and `bash .shots/regen.sh --check` for derived data |
+| `llms.txt` | `python3 .shots/llms_audit.py` for inline names | `cargo test --doc -p poraui-gpui` for Rust examples and `bash .shots/regen.sh --check` for derived data |
 | Other prose | Check links, commands and current file names | Check affected generated content |
 
 Before pushing, `python3 .shots/check_changed.py` runs what the change can break;

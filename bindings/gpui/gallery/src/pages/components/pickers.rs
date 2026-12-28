@@ -943,7 +943,7 @@ impl Gallery {
                 ),
                 (
                     "Long Selected Value",
-                    "Selected labels follow HeroUI's wrap-break-word value slot: the trigger grows vertically instead of clipping the label with an ellipsis.",
+                    "Selected labels follow PoraUI's wrap-break-word value slot: the trigger grows vertically instead of clipping the label with an ellipsis.",
                     specimen_body("ac-long-value", col(vec![
                         gpui::div()
                             .w(px(260.))
@@ -1593,7 +1593,7 @@ impl Gallery {
                 ),
                 (
                     "Long Value Content",
-                    "The default `ComboBox.Value` render-prop content follows HeroUI's wrap-break-word contract and grows for long selected labels.",
+                    "The default `ComboBox.Value` render-prop content follows PoraUI's wrap-break-word contract and grows for long selected labels.",
                     specimen_body("cb-long-value", col(vec![
                         gpui::div()
                             .w(px(260.))
@@ -2213,7 +2213,7 @@ impl Gallery {
                 ),
                 (
                     "Intrinsic Panel Width",
-                    "HeroGPUI extension, not a HeroUI v3 example: `fit_panel_width(true)` measures options, icons, and indicators so narrow triggers expand their detached panel without wrapping labels (`intrinsic_panel_width` exposes the same measurement directly).",
+                    "PoraUI extension, not a PoraUI example: `fit_panel_width(true)` measures options, icons, and indicators so narrow triggers expand their detached panel without wrapping labels (`intrinsic_panel_width` exposes the same measurement directly).",
                     specimen_body("sel-fit-width", col(vec![
                         gpui::div().w(px(140.)).child(
                             h::Select::new("sel-fit-width", swatch_picker_items())
@@ -2246,7 +2246,7 @@ mod async_tests {
     use super::*;
     #[gpui::test]
     fn picker_requests_replace_stale_queries_and_cancel_on_close(cx: &mut gpui::TestAppContext) {
-        cx.update(herogpui_theme::ThemeProvider::init);
+        cx.update(poraui_gpui_theme::ThemeProvider::init);
         let gallery = cx.new(Gallery::new);
         let advance = |cx: &mut gpui::TestAppContext, ms| {
             cx.run_until_parked();

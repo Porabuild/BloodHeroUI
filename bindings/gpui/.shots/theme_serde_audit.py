@@ -9,9 +9,9 @@ document key with no builder — is a hole in that contract.
 Both sides are read mechanically:
 
 - builder: `pub fn name(` in `impl ThemeBuilder` in
-  `crates/herogpui-theme/src/theme.rs`
+  `crates/poraui-gpui-theme/src/theme.rs`
 - document: struct fields of `ThemeDocument` in
-  `crates/herogpui-theme/src/theme_document.rs`
+  `crates/poraui-gpui-theme/src/theme_document.rs`
 
 CI has no separate run for the `serde` tests: the workspace test run covers
 them because the gallery turns the feature on. The audit fails if it stops.
@@ -26,11 +26,11 @@ import sys
 sys.stdout.reconfigure(encoding='utf-8', errors='replace')
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-BUILDER = os.path.join(ROOT, 'crates/herogpui-theme/src/theme.rs')
-DOCUMENT = os.path.join(ROOT, 'crates/herogpui-theme/src/theme_document.rs')
-COMPONENTS = os.path.join(ROOT, 'crates/herogpui-theme/src/components.rs')
-THEME_TOML = os.path.join(ROOT, 'crates/herogpui-theme/Cargo.toml')
-FACADE_TOML = os.path.join(ROOT, 'crates/herogpui/Cargo.toml')
+BUILDER = os.path.join(ROOT, 'crates/poraui-gpui-theme/src/theme.rs')
+DOCUMENT = os.path.join(ROOT, 'crates/poraui-gpui-theme/src/theme_document.rs')
+COMPONENTS = os.path.join(ROOT, 'crates/poraui-gpui-theme/src/components.rs')
+THEME_TOML = os.path.join(ROOT, 'crates/poraui-gpui-theme/Cargo.toml')
+FACADE_TOML = os.path.join(ROOT, 'crates/poraui-gpui/Cargo.toml')
 GALLERY_TOML = os.path.join(ROOT, 'gallery/Cargo.toml')
 
 # Builder method -> JSON key, where the names differ.
@@ -185,17 +185,17 @@ def audit(
             'serde = ["dep:serde_json", "dep:serde"]' not in theme_toml:
         # Accept either order of the optional deps.
         if not re.search(r'^serde\s*=\s*\[', theme_toml, re.M) or 'dep:serde' not in theme_toml:
-            failures.append(('NO FEATURE', 'herogpui-theme must gate the document on a non-default serde feature'))
+            failures.append(('NO FEATURE', 'poraui-gpui-theme must gate the document on a non-default serde feature'))
     if re.search(r'^default\s*=\s*\[[^\]]*serde', theme_toml, re.M):
-        failures.append(('DEFAULT FEATURE', 'serde must not be a default feature of herogpui-theme'))
+        failures.append(('DEFAULT FEATURE', 'serde must not be a default feature of poraui-gpui-theme'))
 
-    if '"herogpui-theme/serde"' not in facade_toml:
-        failures.append(('NO FORWARD', 'herogpui must forward its serde feature to herogpui-theme/serde'))
+    if '"poraui-gpui-theme/serde"' not in facade_toml:
+        failures.append(('NO FORWARD', 'poraui-gpui must forward its serde feature to poraui-gpui-theme/serde'))
     if re.search(r'^default\s*=\s*\[[^\]]*serde', facade_toml, re.M):
-        failures.append(('DEFAULT FEATURE', 'serde must not be a default feature of herogpui'))
+        failures.append(('DEFAULT FEATURE', 'serde must not be a default feature of poraui-gpui'))
 
-    if not re.search(r'^herogpui-theme\s*=\s*\{[^}\n]*features\s*=\s*\[[^\]]*"serde"', gallery_toml, re.M):
-        failures.append(('SERDE UNTESTED', 'the gallery must enable herogpui-theme/serde, or the CI workspace '
+    if not re.search(r'^poraui-gpui-theme\s*=\s*\{[^}\n]*features\s*=\s*\[[^\]]*"serde"', gallery_toml, re.M):
+        failures.append(('SERDE UNTESTED', 'the gallery must enable poraui-gpui-theme/serde, or the CI workspace '
                          'test run skips the serde tests'))
 
     return failures, methods, fields
@@ -260,12 +260,12 @@ def self_test():
     )
     verdicts = [f[0] for f in audit(builder, document, on_by_default, facade_toml, components)[0]]
     expect('DEFAULT FEATURE' in verdicts,
-           'serde as a default feature of herogpui-theme must fail: %r' % verdicts)
+           'serde as a default feature of poraui-gpui-theme must fail: %r' % verdicts)
 
     gallery_toml = open(GALLERY_TOML, encoding='utf-8').read()
     verdicts = [f[0] for f in audit(gallery_toml=gallery_toml.replace('"serde"', '"other"'))[0]]
     expect('SERDE UNTESTED' in verdicts,
-           'a gallery without herogpui-theme/serde must fail: %r' % verdicts)
+           'a gallery without poraui-gpui-theme/serde must fail: %r' % verdicts)
 
     empty_comp = [f[0] for f in audit(builder, document, theme_toml, facade_toml, '')[0]]
     expect('NO COMP FIELDS' in empty_comp and 'NO RT STYLES' in empty_comp,

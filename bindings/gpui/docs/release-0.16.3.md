@@ -1,8 +1,8 @@
-# HeroGPUI 0.16.3 release plan
+# PoraUI 0.16.3 release plan
 
 [Implementation checkpoint and progress](parity/checkpoint-0.16.3/README.md) · [Next agent prompt](parity/checkpoint-0.16.3/CONTINUE.md)
 
-Proposed 2026-12-13. Start from [v0.16.2](https://github.com/Porabuild/HeroGPUI/releases/tag/v0.16.2).
+Proposed 2026-12-13. Start from [v0.16.2](https://github.com/Porabuild/PoraUI/releases/tag/v0.16.2).
 Make 0.16.3 the last planned 0.16.x release. Keep 0.16.2 in production
 until the candidate passes. Fix any known in-scope defect in the candidate
 before tagging. If a fix needs a breaking change, stop for a version decision.
@@ -13,7 +13,7 @@ Keep a recovery path for a newly discovered critical regression or security issu
 - [ ] Every supported component, public option, state and transition has an
   explicit outcome. No unexplained pixel differences, untested interactions,
   stale evidence or unresolved release defects remain.
-- [ ] Compare the port with HeroUI **3.2.7** and compare native with WASM
+- [ ] Compare the port with PoraUI **3.2.7** and compare native with WASM
   independently. Use the [pinned dependency contract](agents/parity.md)
   and published GPUI 0.3.0. Treat older design checklists as discovery material.
 - [ ] Require exact pixels where rendering is deterministic. If an unavoidable

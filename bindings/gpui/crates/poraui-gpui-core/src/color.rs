@@ -1,6 +1,6 @@
-//! Color math for HeroGPUI.
+//! Color math for PoraUI.
 //!
-//! HeroUI v3 defines every theme token in `oklch()` and derives hover / soft /
+//! PoraUI defines every theme token in `oklch()` and derives hover / soft /
 //! surface-level variants with `color-mix(in oklab, …)`. This module provides
 //! the exact equivalents so tokens can be transcribed verbatim from
 //! `packages/styles/themes/default/variables.css`.
@@ -69,7 +69,7 @@ pub fn oklcha(l: f32, c: f32, h: f32, alpha: f32) -> Hsla {
 /// Alpha is handled the way CSS specifies it: channels are premultiplied before
 /// interpolation and un-premultiplied afterwards. This makes mixing against a
 /// fully transparent color produce the original hue at reduced alpha, which is
-/// how every `*-soft` token in HeroUI v3 is defined.
+/// how every `*-soft` token in PoraUI is defined.
 pub fn mix_oklab(a: Hsla, b: Hsla, t: f32) -> Hsla {
     let t = t.clamp(0.0, 1.0);
     let (ra, ga, ba, aa) = rgba_parts(a);
@@ -198,7 +198,7 @@ fn rgba_parts(c: Hsla) -> (f32, f32, f32, f32) {
 }
 
 /// Picks black or white for maximal contrast against `background`, matching
-/// `readableColor` from color2k as used by HeroUI.
+/// `readableColor` from color2k as used by PoraUI.
 pub fn readable_color(background: Hsla) -> Hsla {
     let (r, g, b, _) = rgba_parts(background);
     let luminance =

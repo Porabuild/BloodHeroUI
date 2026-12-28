@@ -6,9 +6,9 @@
 #
 # One release per artifact key, tagged `gallery-<key16>`:
 #
-#   herogpui-gallery-<wasm sha256[:16]>.wasm   the binaries
-#   herogpui-gallery-<glue sha256[:16]>.js
-#   herogpui-gallery-<key16>.json              the build-info the site reads
+#   poraui-gpui-gallery-<wasm sha256[:16]>.wasm   the binaries
+#   poraui-gpui-gallery-<glue sha256[:16]>.js
+#   poraui-gpui-gallery-<key16>.json              the build-info the site reads
 #
 # The release is created as a draft, every asset is attached while it is a
 # draft, and only then is it published. A published release is never given,
@@ -40,7 +40,7 @@ key=$(jq -er '.inputsSha256' "$info")
 wasm_name=$(jq -er '.wasm' "$info")
 glue_name=$(jq -er '.glue' "$info")
 tag="gallery-${key:0:16}"
-json_name="herogpui-gallery-${key:0:16}.json"
+json_name="poraui-gpui-gallery-${key:0:16}.json"
 title="Web gallery ${key:0:16}"
 
 # Run a `gh api` call; on failure print its error, and name an immutability
@@ -77,14 +77,14 @@ if [ -n "$id" ]; then
 else
     staging=$(mktemp -d "${TMPDIR:-/tmp}/gallery-publish.XXXXXX")
     trap 'rm -rf "$staging"' EXIT
-    cp "$dir/herogpui_web_bg.wasm" "$staging/$wasm_name"
-    cp "$dir/herogpui_web.js" "$staging/$glue_name"
+    cp "$dir/poraui_gpui_web_bg.wasm" "$staging/$wasm_name"
+    cp "$dir/poraui_gpui_web.js" "$staging/$glue_name"
     cp "$info" "$staging/$json_name"
 
     draft=$(api "repos/$repo/releases" -X POST \
         -f tag_name="$tag" -f target_commitish="${HEAD_SHA:-${DEFAULT_BRANCH:-master}}" \
         -f name="$title" -F draft=true -F prerelease=true -f make_latest=false \
-        -f body="Web gallery artifact built by CI (inputs ${key}). Downloaded by the website build (web/scripts/gallery-artifact.mjs); not a HeroGPUI release, nothing here is installed by cargo. See web/DEPLOYMENT.md." \
+        -f body="Web gallery artifact built by CI (inputs ${key}). Downloaded by the website build (web/scripts/gallery-artifact.mjs); not a PoraUI release, nothing here is installed by cargo. See web/DEPLOYMENT.md." \
         --jq '.id')
     # The build-info goes last: a draft never serves downloads anyway, but a
     # partial upload then fails before anything is published.

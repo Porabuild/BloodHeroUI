@@ -71,10 +71,10 @@ impl CalendarSystem {
     /// Resolve a year-cell formatter applying optional `DateFormatOptions`.
     pub(crate) fn year_labels_with_format<'a>(
         &'a self,
-        format: Option<&herogpui_core::DateFormatOptions>,
+        format: Option<&poraui_gpui_core::DateFormatOptions>,
     ) -> impl Fn(i32) -> String + 'a {
-        use herogpui_core::{DateEraStyle, DateYearStyle};
         use icu_datetime::{fieldsets, options::YearStyle, DateTimeFormatter};
+        use poraui_gpui_core::{DateEraStyle, DateYearStyle};
 
         let active = format.filter(|opts| !opts.is_empty());
         let locale = apply_date_format_locale(&self.locale, active);
@@ -294,7 +294,7 @@ impl CalendarSystem {
 /// Applies optional `-u-ca-<calendar>` override onto a parsed locale tag.
 pub(crate) fn apply_date_format_locale(
     base_locale: &str,
-    options: Option<&herogpui_core::DateFormatOptions>,
+    options: Option<&poraui_gpui_core::DateFormatOptions>,
 ) -> Option<IcuLocale> {
     let mut parsed = base_locale.parse::<IcuLocale>().ok()?;
     if let Some(cal) = options
@@ -566,7 +566,7 @@ mod tests {
 
     #[test]
     fn year_labels_with_format_apply_two_digit_era_and_calendar_override() {
-        use herogpui_core::{DateEraStyle, DateFormatOptions, DateYearStyle};
+        use poraui_gpui_core::{DateEraStyle, DateFormatOptions, DateYearStyle};
         let english = CalendarSystem::for_locale("en-US").unwrap();
 
         let two_digit = english.year_labels_with_format(Some(

@@ -12,15 +12,15 @@ use crate::harness;
 
 use gpui::{point, prelude::*, px, Modifiers, ScrollHandle, TestAppContext};
 #[cfg(any(feature = "gallery-source", feature = "test-support"))]
-use herogpui_components::a11y::{observer, Role};
-use herogpui_components::{
+use poraui_gpui_components::a11y::{observer, Role};
+use poraui_gpui_components::{
     Accordion, AccordionItem, AccordionVariant, Autocomplete, Button, Checkbox, CloseButton, Input,
     InputGroup, InputOTP, InputState, ListBox, ListBoxItem, NumberField, NumberState, OtpState,
     Pagination, PickerItem, Scrollbar, Select, Switch, TabItem, Tabs, Tag, TagGroup, TimeField,
     TimeState, ToggleButton,
 };
 #[cfg(any(feature = "gallery-source", feature = "test-support"))]
-use herogpui_components::{
+use poraui_gpui_components::{
     Calendar, CalendarState, ComboBox, DateRangeState, Dropdown, MenuItem, RangeCalendar,
 };
 

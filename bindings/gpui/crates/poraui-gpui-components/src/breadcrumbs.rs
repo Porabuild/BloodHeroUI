@@ -1,12 +1,12 @@
-//! Breadcrumbs — port of `@heroui/breadcrumbs`.
+//! Breadcrumbs — port of `@poraui/breadcrumbs`.
 
 use crate::a11y::{ControlA11y as _, ControlState};
 use gpui::{
     prelude::*, px, App, ClickEvent, FontWeight, InteractiveElement, IntoElement, Pixels,
     RenderOnce, SharedString, Styled, Window,
 };
-use herogpui_core::element_id;
-use herogpui_theme::ActiveTheme;
+use poraui_gpui_core::element_id;
+use poraui_gpui_theme::ActiveTheme;
 
 use crate::{
     a11y::{self, A11y as _},
@@ -58,7 +58,7 @@ type OnNavigate =
 /// crumb, painted inside the 12px `breadcrumbs__separator` slot.
 type SeparatorRender = std::sync::Arc<dyn Fn(usize) -> gpui::AnyElement + 'static>;
 
-/// HeroUI Breadcrumbs.
+/// PoraUI Breadcrumbs.
 #[must_use = "a component does nothing until it is rendered: add it as a child or return it from `render`"]
 #[derive(IntoElement)]
 pub struct Breadcrumbs {
@@ -204,7 +204,7 @@ impl RenderOnce for Breadcrumbs {
                     // Each item is an RAC `Breadcrumb`, which
                     // `react-aria-components/dist/private/Breadcrumbs.mjs`
                     // renders as a `<li>` — role `listitem` — holding a
-                    // `<Link>` (`@heroui/react/.../breadcrumbs/breadcrumbs.js`
+                    // `<Link>` (`@poraui/react/.../breadcrumbs/breadcrumbs.js`
                     // composes exactly that) and, when it is not the current
                     // page, the separator. The link carries the current state.
                     .map(|el| a11y::observe(el, cx, None, |el| el.a11y(a11y::Role::ListItem)))

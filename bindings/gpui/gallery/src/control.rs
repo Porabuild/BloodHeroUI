@@ -1,4 +1,4 @@
-//! `HEROGPUI_CONTROL=<file>` — drive the running gallery from a file.
+//! `PORAUI_GPUI_CONTROL=<file>` — drive the running gallery from a file.
 //!
 //! Publish each complete UTF-8 request by atomic replacement, using a new `seq`:
 //!
@@ -48,8 +48,8 @@ use std::sync::atomic::{AtomicU64, Ordering};
 use std::time::Duration;
 
 use gpui::{App, AsyncApp, ElementId, Global, Window, WindowHandle};
-use herogpui_components::a11y::observer::{Observer, PaintedControl};
-use herogpui_theme::ActiveTheme;
+use poraui_gpui_components::a11y::observer::{Observer, PaintedControl};
+use poraui_gpui_theme::ActiveTheme;
 
 use crate::app::Gallery;
 use crate::pages::Page;
@@ -57,33 +57,33 @@ use crate::pages::Page;
 #[cfg(all(target_os = "macos", feature = "native-capture"))]
 pub mod fixed_clock;
 
-/// Use the same local time as the pinned HeroUI fixture for recorded
+/// Use the same local time as the pinned PoraUI fixture for recorded
 /// TimeField examples. This never advances or freezes the animation clock.
-pub(crate) struct CaptureTime(pub herogpui_components::Time);
+pub(crate) struct CaptureTime(pub poraui_gpui_components::Time);
 impl Global for CaptureTime {}
 
-/// Deterministic calendar reference date used when `HEROGPUI_CONTROL` /
+/// Deterministic calendar reference date used when `PORAUI_GPUI_CONTROL` /
 /// web capture installs fixed reference timing (`2025-12-25`).
-pub const REFERENCE_TODAY: herogpui_components::Date = herogpui_components::Date {
+pub const REFERENCE_TODAY: poraui_gpui_components::Date = poraui_gpui_components::Date {
     year: 2025,
     month: 12,
     day: 25,
 };
 
-pub(crate) struct CaptureDate(pub herogpui_components::Date);
+pub(crate) struct CaptureDate(pub poraui_gpui_components::Date);
 impl Global for CaptureDate {}
 
 pub fn use_reference_date(cx: &mut App) {
     cx.set_global(CaptureDate(REFERENCE_TODAY));
 }
 
-pub(crate) fn gallery_today(cx: &App) -> herogpui_components::Date {
+pub(crate) fn gallery_today(cx: &App) -> poraui_gpui_components::Date {
     cx.try_global::<CaptureDate>()
-        .map_or_else(herogpui_components::Date::today, |date| date.0)
+        .map_or_else(poraui_gpui_components::Date::today, |date| date.0)
 }
 
 pub fn use_reference_time(cx: &mut App) {
-    cx.set_global(CaptureTime(herogpui_components::Time::new(12, 0)));
+    cx.set_global(CaptureTime(poraui_gpui_components::Time::new(12, 0)));
     use_reference_date(cx);
 }
 
@@ -123,9 +123,9 @@ pub struct SpecimenFilter {
 
 impl Global for SpecimenFilter {}
 
-/// `HEROGPUI_SECTION` seeds it; the control file replaces it.
+/// `PORAUI_GPUI_SECTION` seeds it; the control file replaces it.
 pub fn init_section_filter(cx: &mut App) {
-    let raw = std::env::var("HEROGPUI_SECTION").unwrap_or_default();
+    let raw = std::env::var("PORAUI_GPUI_SECTION").unwrap_or_default();
     set_section_filter(&raw, cx);
 }
 
@@ -165,8 +165,8 @@ pub fn switch_preview(
         gallery.prompt_submission = None;
         gallery.table_load = None;
         gallery.table_batches = 1;
-        herogpui_components::clear_toasts(cx);
-        herogpui_components::pause_toasts(false, cx);
+        poraui_gpui_components::clear_toasts(cx);
+        poraui_gpui_components::pause_toasts(false, cx);
         crate::app::reset_toast_closed(cx);
     }
     install_sections(sections, cx);
@@ -179,7 +179,7 @@ pub fn set_preview_only(preview: bool, cx: &mut App) {
 }
 
 pub fn init_specimen_filter(cx: &mut App) {
-    let key = std::env::var("HEROGPUI_SPECIMEN").ok();
+    let key = std::env::var("PORAUI_GPUI_SPECIMEN").ok();
     set_specimen_filter(key.as_deref(), cx);
 }
 
@@ -1181,7 +1181,7 @@ fn report_error(path: &Path, text: &str, message: &str) {
 // pauses. Read the scene back through the platform Metal renderer.
 #[cfg(all(target_os = "macos", feature = "native-capture"))]
 pub fn capture_ms() -> Option<u64> {
-    std::env::var("HEROGPUI_CAPTURE_MS").ok()?.parse().ok()
+    std::env::var("PORAUI_GPUI_CAPTURE_MS").ok()?.parse().ok()
 }
 
 #[cfg(not(all(target_os = "macos", feature = "native-capture")))]
@@ -1281,9 +1281,9 @@ async fn drive_frames(
     }
 }
 
-/// Starts the poll loop, if `HEROGPUI_CONTROL` names a file.
+/// Starts the poll loop, if `PORAUI_GPUI_CONTROL` names a file.
 pub fn spawn(window: WindowHandle<Gallery>, cx: &mut App) {
-    let Ok(path) = std::env::var("HEROGPUI_CONTROL") else {
+    let Ok(path) = std::env::var("PORAUI_GPUI_CONTROL") else {
         return;
     };
     let path = PathBuf::from(path);
@@ -1297,7 +1297,7 @@ pub fn spawn(window: WindowHandle<Gallery>, cx: &mut App) {
         return;
     }
     if path == ack || path == error {
-        eprintln!("HEROGPUI_CONTROL must use a different extension from .ack and .error");
+        eprintln!("PORAUI_GPUI_CONTROL must use a different extension from .ack and .error");
         return;
     }
     // Record the painted controls so `@id` steps and `state=1` can use them.
@@ -1333,7 +1333,8 @@ pub fn spawn(window: WindowHandle<Gallery>, cx: &mut App) {
                         #[cfg(all(target_os = "macos", feature = "native-capture"))]
                         {
                             trace = (capture.is_some()
-                                && std::env::var("HEROGPUI_CAPTURE_FRAMES").as_deref() == Ok("1"))
+                                && std::env::var("PORAUI_GPUI_CAPTURE_FRAMES").as_deref()
+                                    == Ok("1"))
                             .then(FrameTrace::new);
                         }
                         let completion = FrameAck::default();
@@ -1485,7 +1486,7 @@ pub(crate) fn apply(
             // left active.
             let base = if request.dark { "dark" } else { "light" };
             if cx.theme().id != base {
-                let _ = herogpui_theme::use_theme(base, cx);
+                let _ = poraui_gpui_theme::use_theme(base, cx);
             }
             if let Some(preview) = request.preview {
                 set_preview_only(preview, cx);
@@ -1495,7 +1496,7 @@ pub(crate) fn apply(
             }
             if request.reset {
                 window.blur(cx);
-                herogpui_components::extend::set_focus_visible(false, cx);
+                poraui_gpui_components::extend::set_focus_visible(false, cx);
                 gallery.reset_demo_toasts();
                 gallery.picker_loads.clear();
                 gallery.order_submission = None;
@@ -1525,7 +1526,7 @@ pub(crate) fn apply(
 mod tests {
     use super::*;
     use gpui::{prelude::*, Focusable, TestAppContext};
-    use herogpui_theme::ThemeProvider;
+    use poraui_gpui_theme::ThemeProvider;
 
     #[test]
     fn scroll_steps_preserve_axis_and_direction() {
@@ -1841,7 +1842,10 @@ mod tests {
                     .unwrap();
             assert!(apply(request, window, FrameAck::default(), cx));
             window.entity(cx).unwrap().read_with(cx, |gallery, cx| {
-                assert_eq!(gallery.demo_now(cx), herogpui_components::Time::new(12, 0));
+                assert_eq!(
+                    gallery.demo_now(cx),
+                    poraui_gpui_components::Time::new(12, 0)
+                );
                 assert_eq!(gallery.demo_today(cx), REFERENCE_TODAY);
             });
         });
@@ -2293,7 +2297,7 @@ mod tests {
         let window = open_gallery(cx);
         // Positive: the Modal "Controlled State" specimen constructed under
         // `overlays=1` starts open -- the same selection the native
-        // `HEROGPUI_OPEN_OVERLAYS` seeds `Gallery::new` with, and the state a
+        // `PORAUI_GPUI_OPEN_OVERLAYS` seeds `Gallery::new` with, and the state a
         // `?overlays=1` deep link reaches on the web.
         let completion = FrameAck::default();
         cx.update(|cx| {
@@ -2371,7 +2375,7 @@ mod tests {
 
     #[gpui::test]
     fn toast_observer_does_not_inflate_measured_height(cx: &mut TestAppContext) {
-        use herogpui_components::{a11y::observer::Observer, Toast};
+        use poraui_gpui_components::{a11y::observer::Observer, Toast};
         let window = open_gallery(cx);
         let id = cx.update(|cx| {
             cx.set_global(Observer(|_, _| {}));
@@ -2390,7 +2394,7 @@ mod tests {
 
     #[gpui::test]
     fn toast_placements_survive_rerenders_and_reset_on_navigation(cx: &mut TestAppContext) {
-        use herogpui_components::{Toast, ToastPlacement};
+        use poraui_gpui_components::{Toast, ToastPlacement};
         let window = open_gallery(cx);
         window.entity(cx).unwrap().update(cx, |gallery, cx| {
             switch_preview(gallery, Some(Page::Toast), "Placements", cx);
@@ -2419,12 +2423,12 @@ mod tests {
         let window = open_gallery(cx);
         window.entity(cx).unwrap().update(cx, |gallery, cx| {
             switch_preview(gallery, Some(Page::Avatar), "Custom Image Component", cx);
-            herogpui_components::Toast::new("Loaded").push(None, cx);
+            poraui_gpui_components::Toast::new("Loaded").push(None, cx);
             switch_preview(gallery, None, "Custom Image Component", cx);
             assert_eq!(gallery.toasts.read(cx).visible_toasts(10).len(), 1);
             switch_preview(gallery, None, "Usage", cx);
             assert!(gallery.toasts.read(cx).visible_toasts(10).is_empty());
-            herogpui_components::Toast::new("Loaded").push(None, cx);
+            poraui_gpui_components::Toast::new("Loaded").push(None, cx);
             switch_preview(gallery, Some(Page::Button), "Usage", cx);
             assert!(gallery.toasts.read(cx).visible_toasts(10).is_empty());
         });
@@ -2437,11 +2441,11 @@ mod tests {
                 record_toast_closed, reset_toast_closed, toast_history, toasts_closed,
             };
             for title in ["A", "B", "C", "D", "E", "F"] {
-                let id = herogpui_components::Toast::new(title)
+                let id = poraui_gpui_components::Toast::new(title)
                     .on_close(move |cx| record_toast_closed(title, cx))
                     .push(Some(Duration::ZERO), cx);
-                herogpui_components::dismiss_toast(id, cx);
-                herogpui_components::dismiss_toast(id, cx);
+                poraui_gpui_components::dismiss_toast(id, cx);
+                poraui_gpui_components::dismiss_toast(id, cx);
             }
             assert_eq!(toasts_closed(cx), 6);
             let messages: Vec<_> = toast_history(cx).iter().map(|entry| entry.0).collect();
@@ -2466,7 +2470,7 @@ mod tests {
                 .update(cx, |input, _| input.set_value("old value"));
             gallery.demo_toast_queue(
                 "expanded",
-                herogpui_components::ToastPlacement::Bottom,
+                poraui_gpui_components::ToastPlacement::Bottom,
                 3,
                 true,
                 cx,
@@ -2476,11 +2480,15 @@ mod tests {
         cx.update(|cx| {
             crate::app::bump_toast_closed(cx);
             for title in ["First", "Second"] {
-                herogpui_components::Toast::new(title).push_to(&expanded, Some(Duration::ZERO), cx);
+                poraui_gpui_components::Toast::new(title).push_to(
+                    &expanded,
+                    Some(Duration::ZERO),
+                    cx,
+                );
             }
-            herogpui_components::Toast::new("Old toast").push(None, cx);
-            herogpui_components::Toast::new("Another old toast").push(None, cx);
-            herogpui_components::extend::set_focus_visible(true, cx);
+            poraui_gpui_components::Toast::new("Old toast").push(None, cx);
+            poraui_gpui_components::Toast::new("Another old toast").push(None, cx);
+            poraui_gpui_components::extend::set_focus_visible(true, cx);
             window
                 .update(cx, |gallery, window, cx| {
                     assert_eq!(gallery.toasts.read(cx).visible_toasts(10).len(), 2);
@@ -2506,7 +2514,7 @@ mod tests {
             assert!(gallery.input_name.read(cx).value().is_empty());
             assert_eq!(crate::app::toasts_closed(cx), 0);
             assert!(gallery.toasts.read(cx).visible_toasts(10).is_empty());
-            assert!(!herogpui_components::extend::focus_visible(cx));
+            assert!(!poraui_gpui_components::extend::focus_visible(cx));
         });
         // Even a late callback which keeps the old owner alive cannot change
         // the replacement. A field-only reset would share that owner.
@@ -2531,7 +2539,7 @@ mod tests {
         old.update(cx, |gallery, cx| {
             let completed = completed.clone();
             let executor = cx.background_executor().clone();
-            let (_, task) = herogpui_components::Toast::promise_task(
+            let (_, task) = poraui_gpui_components::Toast::promise_task(
                 async move {
                     executor.timer(Duration::from_millis(1500)).await;
                     completed.set(true);
@@ -2564,7 +2572,7 @@ mod tests {
     #[test]
     fn result_replacement_preserves_the_previous_file_on_failure() {
         let directory = std::env::temp_dir().join(format!(
-            "herogpui-control-test-{}-{}",
+            "poraui-gpui-control-test-{}-{}",
             std::process::id(),
             std::time::SystemTime::now()
                 .duration_since(std::time::UNIX_EPOCH)
@@ -2922,7 +2930,7 @@ mod tests {
 
     #[gpui::test]
     fn controlled_calendar_presets_keep_selection_and_navigation_separate(cx: &mut TestAppContext) {
-        use herogpui_components::Date;
+        use poraui_gpui_components::Date;
         let window = open_gallery(cx);
         let mut vcx = gpui::VisualTestContext::from_window(window.into(), cx);
         for (page, panel) in [
@@ -2984,7 +2992,7 @@ mod tests {
 
     #[gpui::test]
     fn appointment_form_submits_today_and_resets_the_calendar(cx: &mut TestAppContext) {
-        use herogpui_components::{add_days, Date};
+        use poraui_gpui_components::{add_days, Date};
         let window = open_gallery(cx);
         let mut vcx = gpui::VisualTestContext::from_window(window.into(), cx);
         window
@@ -3032,7 +3040,7 @@ mod tests {
 
     #[gpui::test]
     fn trip_form_checks_both_dates_and_clears_after_submission(cx: &mut TestAppContext) {
-        use herogpui_components::{add_days, Date};
+        use poraui_gpui_components::{add_days, Date};
         let window = open_gallery(cx);
         let mut vcx = gpui::VisualTestContext::from_window(window.into(), cx);
         window

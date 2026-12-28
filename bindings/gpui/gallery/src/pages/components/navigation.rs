@@ -43,15 +43,15 @@ fn order_questions(id: &'static str, hide_separator: bool) -> h::Accordion {
     h::Accordion::new(items)
         .id(id)
         .hide_separator(hide_separator)
-        .indicator_icon(|_, _| "herogpui/icons/accordion-chevron-down.svg".into())
+        .indicator_icon(|_, _| "poraui/icons/accordion-chevron-down.svg".into())
         .trigger_content(|item, _, _, cx| {
             let path = match item.key.as_ref() {
-                "1" => "herogpui/icons/accordion-shopping-bag.svg",
-                "2" => "herogpui/icons/accordion-receipt.svg",
-                "3" => "herogpui/icons/accordion-credit-card.svg",
-                "4" => "herogpui/icons/accordion-box.svg",
-                "5" => "herogpui/icons/accordion-planet-earth.svg",
-                _ => "herogpui/icons/accordion-arrows-rotate-left.svg",
+                "1" => "poraui/icons/accordion-shopping-bag.svg",
+                "2" => "poraui/icons/accordion-receipt.svg",
+                "3" => "poraui/icons/accordion-credit-card.svg",
+                "4" => "poraui/icons/accordion-box.svg",
+                "5" => "poraui/icons/accordion-planet-earth.svg",
+                _ => "poraui/icons/accordion-arrows-rotate-left.svg",
             };
             gpui::div()
                 .flex()
@@ -72,9 +72,9 @@ fn order_questions(id: &'static str, hide_separator: bool) -> h::Accordion {
 fn guide_items() -> Vec<h::AccordionItem> {
     vec![
         h::AccordionItem::new("getting-started", "Getting Started").content(gpui::div().child(
-            "Learn the basics of HeroUI and how to integrate it into your React project. This section covers installation, setup, and your first component.")),
+            "Learn the basics of PoraUI and how to integrate it into your React project. This section covers installation, setup, and your first component.")),
         h::AccordionItem::new("core-concepts", "Core Concepts").content(gpui::div().child(
-            "Understand the fundamental concepts behind HeroUI, including the compound component pattern, styling with Tailwind CSS, and accessibility features.")),
+            "Understand the fundamental concepts behind PoraUI, including the compound component pattern, styling with Tailwind CSS, and accessibility features.")),
         h::AccordionItem::new("advanced-usage", "Advanced Usage").content(gpui::div().child(
             "Explore advanced features like custom variants, theme customization, and integration with other libraries in your React ecosystem.")),
     ]
@@ -89,12 +89,12 @@ fn controlled_accordion(open: &HashSet<SharedString>, cx: &mut Context<'_, Galle
     for (label, icon, target) in [
         (
             "Previous item",
-            "herogpui/icons/accordion-chevron-up.svg",
+            "poraui/icons/accordion-chevron-up.svg",
             index.checked_sub(1),
         ),
         (
             "Next item",
-            "herogpui/icons/accordion-chevron-down.svg",
+            "poraui/icons/accordion-chevron-down.svg",
             Some(index + 1),
         ),
     ] {
@@ -407,8 +407,8 @@ fn labeled_pager(
             .size(px(16.))
             .text_color(cx.colors().foreground)
     };
-    let previous = chevron("herogpui/icons/group-chevron-left.svg");
-    let next = chevron("herogpui/icons/group-chevron-right.svg");
+    let previous = chevron("poraui/icons/group-chevron-left.svg");
+    let next = chevron("poraui/icons/group-chevron-right.svg");
     pager(gallery, id, total, cx)
         .full_width(true)
         .previous_icon(previous)
@@ -455,7 +455,7 @@ impl Gallery {
     pub fn page_accordion(&mut self, cx: &mut Context<'_, Self>) -> AnyElement {
         let items = || {
             vec![
-                h::AccordionItem::new("1", "What is HeroGPUI?")
+                h::AccordionItem::new("1", "What is PoraUI?")
                     .content(gpui::div().child("A native Rust component library for GPUI.")),
                 h::AccordionItem::new("2", "Does it support dark mode?")
                     .content(gpui::div().child("Yes — every token has a light and dark value.")),
@@ -490,7 +490,7 @@ impl Gallery {
                     specimen_body("acc-multiple", accordion_column().child({
                         let mut guides = guide_items();
                         guides.push(h::AccordionItem::new("best-practices", "Best Practices").content(gpui::div().child(
-                            "Follow our recommended best practices for building performant, accessible, and maintainable applications with HeroUI components.")));
+                            "Follow our recommended best practices for building performant, accessible, and maintainable applications with PoraUI components.")));
                         h::Accordion::new(guides).id("acc-multi").allows_multiple_expanded(true)
                     }).into_any_element(), cx),
                 ),
@@ -512,10 +512,10 @@ impl Gallery {
                         h::AccordionItem::new("3", "Using Arrow Icon")
                             .content(gpui::div().child("This item uses an arrow icon. Any icon you pass will receive the rotation animation when the item expands.")),
                     ]).indicator_icon(|item, state| match item.key.as_ref() {
-                        "1" if state.is_expanded => "herogpui/icons/accordion-minus.svg",
-                        "1" => "herogpui/icons/accordion-plus.svg",
-                        "2" => "herogpui/icons/accordion-circle-chevron-down.svg",
-                        _ => "herogpui/icons/accordion-chevrons-down.svg",
+                        "1" if state.is_expanded => "poraui/icons/accordion-minus.svg",
+                        "1" => "poraui/icons/accordion-plus.svg",
+                        "2" => "poraui/icons/accordion-circle-chevron-down.svg",
+                        _ => "poraui/icons/accordion-chevrons-down.svg",
                     }.into()).id("acc-indicator").variant(h::AccordionVariant::Surface)).into_any_element(), cx),
                 ),
                 (
@@ -734,7 +734,7 @@ impl Gallery {
             crate::pages::Page::Disclosure.import_line(),
             vec![
                 // v3's Usage is a controlled Disclosure (`isExpanded` +
-                // `onExpandedChange`) titled "Preview HeroUI Native" whose
+                // `onExpandedChange`) titled "Preview PoraUI Native" whose
                 // trigger is a secondary Button (QrCode glyph, label,
                 // Disclosure indicator) and whose body carries a QR image,
                 // two muted paragraphs and a primary App Store button. The
@@ -753,12 +753,12 @@ impl Gallery {
                             .justify_center()
                             .child(h::Disclosure::new(
                                 "disclosure-usage",
-                                "Preview HeroUI Native",
+                                "Preview PoraUI Native",
                             )
                             .trigger_child(
                                 h::Button::new("disclosure-usage-trigger")
                                     .variant(Variant::Secondary)
-                                    .aria_label("Preview HeroUI Native")
+                                    .aria_label("Preview PoraUI Native")
                                     // Lucide qr-code inline: adding it to the
                                     // embedded IconName enum would renumber every
                                     // later variant (a semver break), so the
@@ -767,7 +767,7 @@ impl Gallery {
                                         .data(b"<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><rect width='5' height='5' x='3' y='3' rx='1'/><rect width='5' height='5' x='16' y='3' rx='1'/><rect width='5' height='5' x='3' y='16' rx='1'/><path d='M21 16h-3a2 2 0 0 0-2 2v3'/><path d='M21 21v.01'/><path d='M12 7v3a2 2 0 0 1-2 2H7'/><path d='M3 12h.01'/><path d='M12 3h.01'/><path d='M12 16v.01'/><path d='M16 12h1'/><path d='M21 12v.01'/><path d='M12 21v-1'/></svg>")
                                         .size(px(16.)).flex_shrink_0()
                                         .text_color(cx.colors().role(Color::Accent).soft_foreground(cx.colors().foreground)))
-                                    .child(gpui::div().child("Preview HeroUI Native"))
+                                    .child(gpui::div().child("Preview PoraUI Native"))
                                     .child(if self.disclosure_usage_expanded {
                                         gpui::svg()
                                             .data(b"<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='m6 9 6 6 6-6' transform='rotate(180 12 12)'/></svg>")
@@ -798,14 +798,14 @@ impl Gallery {
                                     // v3's `shadow-panel` on the body.
                                     .shadow(cx.layout().surface_shadow.clone())
                                     .child(muted_para(
-                                        "Scan this QR code with your camera app to preview the HeroUI native components.",
+                                        "Scan this QR code with your camera app to preview the PoraUI native components.",
                                         cx,
                                     ))
                                     // Upstream's QR image, bundled so the demo
                                     // renders offline like the reference captures'
                                     // blocked-network fallback cannot.
                                     .child(
-                                        gpui::img("herogpui/qr-code-native.png")
+                                        gpui::img("poraui/qr-code-native.png")
                                             .size(px(216.))
                                             .flex_shrink_0(),
                                     )
@@ -1141,13 +1141,13 @@ impl Gallery {
                             .previous_icon(
                                 gpui::svg()
                                     .size(px(14.))
-                                    .path("herogpui/icons/pagination-left.svg")
+                                    .path("poraui/icons/pagination-left.svg")
                                     .text_color(cx.colors().foreground)
                             )
                             .next_icon(
                                 gpui::svg()
                                     .size(px(14.))
-                                    .path("herogpui/icons/pagination-right.svg")
+                                    .path("poraui/icons/pagination-right.svg")
                                     .text_color(cx.colors().foreground)
                             )
                             .into_any_element(),
@@ -1521,7 +1521,7 @@ impl Gallery {
                         .into_any_element()]), cx),
                 ),
                 (
-                    "Sidebar", "HeroGPUI extension, not a HeroUI v3 example: `Sidebar` is an application sidebar with a header, groups of menu items (icon, label, badge) and a footer. The menu is one tab stop: Up and Down move over the items and the Projects heading (skipping the disabled Archive), Right and Left expand and collapse a group, Enter selects. The footer button collapses it to icons, each named by a tooltip.",
+                    "Sidebar", "PoraUI extension, not a PoraUI example: `Sidebar` is an application sidebar with a header, groups of menu items (icon, label, badge) and a footer. The menu is one tab stop: Up and Down move over the items and the Projects heading (skipping the disabled Archive), Right and Left expand and collapse a group, Enter selects. The footer button collapses it to icons, each named by a tooltip.",
                     specimen_body("tabs-sidebar", col(vec![
                         gpui::div()
                             .h(px(420.))

@@ -22,7 +22,7 @@
 
 # Upstream: `gpui_web` shift+wheel horizontal scroll and IME mirror resync after paste
 
-HeroGPUI forks the published `gpui-pre-web` 0.3.3 crate. No fork source is
+PoraUI forks the published `gpui-pre-web` 0.3.3 crate. No fork source is
 checked in: the deviation lives in
 `docs/upstream/patches/gpui-pre-web-0.3.3.patch`, and
 `python3 .shots/gpui_patches.py --materialize` applies it to the pinned
@@ -34,8 +34,8 @@ and cargo aborts at manifest load with `failed to load source for dependency`.
 
 The source fork is **two changes, +9/-5 lines of code** (+26/-5 counting the 17
 lines of comment that explain them), both in `src/events.rs`, both marked
-`HeroGPUI fork:` at the site and recorded in
-`[package.metadata.herogpui-vendor]` in the patched manifest.
+`PoraUI fork:` at the site and recorded in
+`[package.metadata.poraui-gpui-vendor]` in the patched manifest.
 
 The patch carries three further things that are configuration rather than
 source, and all three have to survive any rebase:
@@ -48,7 +48,7 @@ source, and all three have to survive any rebase:
   measurements.
 - an empty `[workspace]` table, so the materialized tree is a workspace root of
   its own and keeps upstream's lint configuration.
-- the `[package.metadata.herogpui-vendor]` and `[package.metadata.cargo-shear]`
+- the `[package.metadata.poraui-gpui-vendor]` and `[package.metadata.cargo-shear]`
   tables that document and exempt the fork.
 
 This file exists so the fork can disappear. It carries the isolated patch and a
@@ -95,7 +95,7 @@ Unlike the 1.18.1 crate this replaced, 0.3.3 ships no `assets/` tree and no
 `README.md` — its published file list is `Cargo.toml`, `Cargo.toml.orig`,
 `Cargo.lock`, `LICENSE-APACHE` and the ten files under `src/`. Its
 `WebPlatform` starts with an empty font database, and
-`crates/herogpui-web` supplies the gallery's fonts through
+`crates/poraui-gpui-web` supplies the gallery's fonts through
 `App::text_system().add_fonts(..)`.
 
 ## Change 1 — map shift+wheel to horizontal scroll

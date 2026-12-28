@@ -7,7 +7,7 @@ Patch: [`01-gpui-aria-current.patch`](01-gpui-aria-current.patch). Base:
 `zed@d89e9c2`. Tested with `cargo test -p gpui-pre --lib --features
 test-support`: 324 passed, including the new test.
 
-Still needed at `zed@d89e9c2` and HeroGPUI's pinned `gpui = "=0.3.0"` (`zed@d68056d`):
+Still needed at `zed@d89e9c2` and PoraUI's pinned `gpui = "=0.3.0"` (`zed@d68056d`):
 yes. `AriaProperties` has no `current` field, `StatefulInteractiveElement` has no
 setter, and `Interactivity::write_a11y_info` (`gpui-0.3.0/src/elements/div.rs:3654`)
 never calls `Node::set_aria_current` (`aria_current` appears nowhere in
@@ -36,7 +36,7 @@ setters, following their exact pattern:
 
 It includes a unit test alongside the other `write_a11y_info` tests.
 
-Motivation: HeroGPUI (a GPUI port of the HeroUI component library) exposes
+Motivation: PoraUI (a GPUI port of the PoraUI component library) exposes
 `aria-current="page"` on its Pagination and Breadcrumbs components, matching
 React Aria. It carried this exact change as a local fork of GPUI, and
 documents the state as unsupported on vanilla GPUI.
@@ -51,6 +51,6 @@ Release Notes:
 
 ---
 
-HeroGPUI follow-up once released: implement `a11y_current` in
-`crates/herogpui-components/src/a11y.rs` (currently deliberately unwritten)
+PoraUI follow-up once released: implement `a11y_current` in
+`crates/poraui-gpui-components/src/a11y.rs` (currently deliberately unwritten)
 and drop the `aria-current` row from its omissions table.

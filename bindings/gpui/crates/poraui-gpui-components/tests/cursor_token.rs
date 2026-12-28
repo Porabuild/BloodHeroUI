@@ -11,8 +11,8 @@
 use std::path::{Path, PathBuf};
 
 use gpui::{div, CursorStyle, Styled, TestAppContext};
-use herogpui_components::extend::{cursor_interactive, interactive_cursor};
-use herogpui_theme::{set_theme, ActiveTheme, Theme, ThemeProvider};
+use poraui_gpui_components::extend::{cursor_interactive, interactive_cursor};
+use poraui_gpui_theme::{set_theme, ActiveTheme, Theme, ThemeProvider};
 
 /// Style readback through the exact helper the components call: a theme built
 /// with `cursor_interactive(Arrow)` and installed with `set_theme` has to come

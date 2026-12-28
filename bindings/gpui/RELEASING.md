@@ -1,6 +1,6 @@
-# Releasing HeroGPUI
+# Releasing PoraUI
 
-HeroGPUI uses one version for four crates.io libraries, the crates.io gallery
+PoraUI uses one version for four crates.io libraries, the crates.io gallery
 CLI, the native gallery binaries, and the Git tag.
 
 This flow only became real once the workspace stopped depending on a Zed GPUI
@@ -23,13 +23,13 @@ step below runs on a fresh clone with plain `cargo`.
 
 `[workspace.dependencies]` pins `gpui` and `gpui_platform` at `=0.3.0`.
 GPUI is a 0.x crate whose point releases can change renderer or API behavior,
-so a caret would let a downstream build resolve GPUI code no HeroGPUI release
+so a caret would let a downstream build resolve GPUI code no PoraUI release
 was tested against. `package_audit.py` rejects a non-`=` requirement and fails
 the release if the lockfile drifts off the pinned version.
 
 ## One-time setup
 
-1. Confirm the public `Porabuild/HeroGPUI` GitHub repository is in place and
+1. Confirm the public `Porabuild/PoraUI` GitHub repository is in place and
    the working tree is pushed to it.
 2. Create a protected `release` GitHub environment and protect `v*` tags.
 3. Enable immutable GitHub Releases. This is safe for the website: its
@@ -49,9 +49,9 @@ is stored in GitHub.
 5. The first release of every crate is published by hand (see the checklist
    below), because crates.io only lets an existing crate declare a trusted
    publisher. 0.9.0 was published that way on 2026-09-16.
-6. On crates.io, for each of `herogpui`, `herogpui-core`, `herogpui-theme`,
-   `herogpui-components` and `herogpui-gallery`: Settings -> Trusted
-   Publishing -> GitHub, repository `Porabuild/HeroGPUI`, workflow
+6. On crates.io, for each of `poraui-gpui`, `poraui-gpui-core`, `poraui-gpui-theme`,
+   `poraui-gpui-components` and `poraui-gpui-gallery`: Settings -> Trusted
+   Publishing -> GitHub, repository `Porabuild/PoraUI`, workflow
    `release.yml`, environment `release`.
 7. From then on a pushed `vX.Y.Z` tag publishes automatically. The job skips
    any version the registry already has, so a re-run after a partial
@@ -66,7 +66,7 @@ is stored in GitHub.
    with the actual release date, point `[Unreleased]` at `vX.Y.Z...HEAD` and
    add the `[X.Y.Z]` compare link. Bump `"version"` in `web/package.json` to
    the same value. Update the version in the `llms.txt` introduction and
-   `skills/herogpui/SKILL.md` frontmatter. On minor or major bumps, also update
+   `skills/poraui/SKILL.md` frontmatter. On minor or major bumps, also update
    the install lines in both files and `README.md`. Check the pins with
    `python3 .shots/agent_docs_audit.py` and `python3 .shots/package_audit.py`.
    Then run `bash .shots/regen.sh` so
@@ -77,7 +77,7 @@ is stored in GitHub.
    visual changes an app could rely on. List the API breaks with
 
    ```powershell
-   cargo semver-checks -p herogpui-core -p herogpui-theme -p herogpui-components -p herogpui --baseline-version <previous> --release-type patch
+   cargo semver-checks -p poraui-gpui-core -p poraui-gpui-theme -p poraui-gpui-components -p poraui-gpui --baseline-version <previous> --release-type patch
    ```
 
    — a 0.x minor bump passes the normal `semver` check, so this baseline form is
@@ -88,15 +88,15 @@ is stored in GitHub.
 4. Run the complete local gate from `AGENTS.md`, plus:
 
    ```powershell
-   cargo package -p herogpui-core --allow-dirty --no-verify --list
-   cargo package -p herogpui-theme --allow-dirty --no-verify --list
-   cargo package -p herogpui-components --allow-dirty --no-verify --list
-   cargo package -p herogpui --allow-dirty --no-verify --list
-   cargo package -p herogpui-gallery --allow-dirty --no-verify --list
+   cargo package -p poraui-gpui-core --allow-dirty --no-verify --list
+   cargo package -p poraui-gpui-theme --allow-dirty --no-verify --list
+   cargo package -p poraui-gpui-components --allow-dirty --no-verify --list
+   cargo package -p poraui-gpui --allow-dirty --no-verify --list
+   cargo package -p poraui-gpui-gallery --allow-dirty --no-verify --list
    cargo publish --workspace --dry-run --allow-dirty --locked --no-verify
    # What the release's `semver` job runs (install: cargo install
    # cargo-semver-checks --locked --version 0.51.0, the version CI pins):
-   cargo semver-checks -p herogpui-core -p herogpui-theme -p herogpui-components -p herogpui
+   cargo semver-checks -p poraui-gpui-core -p poraui-gpui-theme -p poraui-gpui-components -p poraui-gpui
    ```
 
 5. Commit, create an annotated `vX.Y.Z` tag, and push the commit and tag.
@@ -112,11 +112,11 @@ is stored in GitHub.
    tagged commit and in dependency order:
 
    ```powershell
-   cargo publish -p herogpui-core --locked
-   cargo publish -p herogpui-theme --locked
-   cargo publish -p herogpui-components --locked
-   cargo publish -p herogpui --locked
-   cargo publish -p herogpui-gallery --locked
+   cargo publish -p poraui-gpui-core --locked
+   cargo publish -p poraui-gpui-theme --locked
+   cargo publish -p poraui-gpui-components --locked
+   cargo publish -p poraui-gpui --locked
+   cargo publish -p poraui-gpui-gallery --locked
    ```
 
 8. The release is created with GitHub's generated PR list only. Put an
@@ -124,8 +124,8 @@ is stored in GitHub.
    release's Breaking list, above the generated notes, and write it back with
    `gh release edit vX.Y.Z --notes-file <notes>`.
 
-9. Verify a new project with `cargo add herogpui`, and install the gallery
-   with `cargo install herogpui-gallery` on at least one clean machine.
+9. Verify a new project with `cargo add poraui-gpui`, and install the gallery
+   with `cargo install poraui-gpui-gallery` on at least one clean machine.
 
 The web gallery (the WebAssembly build the website embeds) is **not** a
 release asset. CI builds it when wasm inputs change on pull requests and on
@@ -138,7 +138,7 @@ permission even when that job is skipped on a tag; every running tag CI job
 remains read-only. The master push has already published its artifact.
 Those prereleases are never marked Latest and their `gallery-*` tags do not
 match the `v*` pattern this workflow triggers on, so they neither show as a
-HeroGPUI version nor start a release.
+PoraUI version nor start a release.
 
 If a registry publish partially succeeds, never reuse or overwrite a published
 version. Retry only the missing packages when safe; otherwise increment the

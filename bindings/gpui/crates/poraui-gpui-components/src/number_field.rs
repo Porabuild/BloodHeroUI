@@ -1,4 +1,4 @@
-//! NumberField — port of `@heroui/number-field` (v3).
+//! NumberField — port of `@poraui/number-field` (v3).
 
 use crate::a11y::{ControlA11y as _, ControlState};
 use std::{sync::Arc, time::Duration};
@@ -7,8 +7,8 @@ use gpui::{
     prelude::*, px, App, Entity, IntoElement, MouseDownEvent, MouseUpEvent, RenderOnce,
     SharedString, Styled, Window,
 };
-use herogpui_core::{element_id, FieldVariant, NumberFormat};
-use herogpui_theme::ActiveTheme;
+use poraui_gpui_core::{element_id, FieldVariant, NumberFormat};
+use poraui_gpui_theme::ActiveTheme;
 
 use crate::a11y::A11y as _;
 
@@ -117,7 +117,7 @@ impl NumberState {
             return;
         }
         if !self.explicit_step {
-            self.step = if format.style == herogpui_core::NumberStyle::Percent {
+            self.step = if format.style == poraui_gpui_core::NumberStyle::Percent {
                 0.01
             } else {
                 1.
@@ -187,7 +187,7 @@ impl NumberState {
         } else if let Some(v) = parse_number(draft) {
             // The editor contains a display percentage. The number exposed
             // to application code and bounds checks is a fraction.
-            let value = if self.format.style == herogpui_core::NumberStyle::Percent {
+            let value = if self.format.style == poraui_gpui_core::NumberStyle::Percent {
                 v / 100.
             } else {
                 v
@@ -310,7 +310,7 @@ fn format_number(v: f64, format: &NumberFormat) -> String {
 
 type OnChange = Arc<dyn Fn(&f64, &mut Window, &mut App) + 'static>;
 
-/// Values HeroUI supplies to a NumberField root render function.
+/// Values PoraUI supplies to a NumberField root render function.
 #[derive(Clone, Copy, Debug)]
 #[non_exhaustive]
 pub struct NumberFieldRenderState {
@@ -338,7 +338,7 @@ pub struct NumberFieldRenderState {
     pub step: f64,
 }
 
-/// HeroUI NumberField.
+/// PoraUI NumberField.
 #[must_use = "a component does nothing until it is rendered: add it as a child or return it from `render`"]
 #[derive(IntoElement)]
 pub struct NumberField {
@@ -453,7 +453,7 @@ impl NumberField {
     ///
     /// ```
     /// # use gpui::{prelude::*, Window};
-    /// # use herogpui_components::{NumberField, NumberFormat, NumberState};
+    /// # use poraui_gpui_components::{NumberField, NumberFormat, NumberState};
     /// # struct Demo;
     /// # impl Render for Demo {
     /// #     fn render(&mut self, _window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
@@ -462,7 +462,7 @@ impl NumberField {
     /// #     }
     /// # }
     /// # let mut tcx = gpui::TestAppContext::single();
-    /// # tcx.update(herogpui_theme::ThemeProvider::init);
+    /// # tcx.update(poraui_gpui_theme::ThemeProvider::init);
     /// # let _ = tcx.add_window_view(|_, _| Demo);
     /// ```
     pub fn format_options(mut self, format: NumberFormat) -> Self {
@@ -477,7 +477,7 @@ impl NumberField {
         self
     }
 
-    /// Named theme overlay from [`herogpui_theme::ComponentThemes::text_field`].
+    /// Named theme overlay from [`poraui_gpui_theme::ComponentThemes::text_field`].
     /// Stackable; a missing name adds no override.
     pub fn recipe(mut self, name: impl Into<SharedString>) -> Self {
         self.recipes.push(name.into());
@@ -1435,7 +1435,7 @@ impl ValiditySources {
 
 /// A stepper cell's theme metrics and geometry.
 struct StepperLook<'a> {
-    colors: &'a herogpui_theme::ThemeColors,
+    colors: &'a poraui_gpui_theme::ThemeColors,
     field_border_width: gpui::Pixels,
     corner_radius: gpui::Pixels,
     outer_corners: StepperCorners,
@@ -1520,7 +1520,7 @@ fn stepper_btn(
         .flex_shrink_0()
         .w(btn_px)
         .h(h)
-        // HeroUI gives each spin button the field border token. The default
+        // PoraUI gives each spin button the field border token. The default
         // theme keeps this at zero, while custom themes can opt into a visible
         // field border; carrying it here prevents the stepper cells from
         // losing the shared shell's border treatment in that configuration.
@@ -1753,8 +1753,8 @@ mod hover_tokens {
     #[gpui::test]
     fn secondary_group_uses_the_pinned_default_hover_token(cx: &mut gpui::TestAppContext) {
         cx.update(|cx| {
-            herogpui_theme::ThemeProvider::init(cx);
-            herogpui_theme::set_reduce_motion(true, cx);
+            poraui_gpui_theme::ThemeProvider::init(cx);
+            poraui_gpui_theme::set_reduce_motion(true, cx);
         });
         let state = cx.new(|cx| NumberState::new(cx, 5.0));
         let (_, vcx) = render_in(cx, move |_, _| {
@@ -1811,10 +1811,10 @@ mod hover_tokens {
     fn stepper_cells_carry_the_shared_field_border_token(cx: &mut gpui::TestAppContext) {
         let border_color = gpui::hsla(0.55, 0.7, 0.45, 1.0);
         let border_width = 2.0_f32;
-        let mut theme = herogpui_theme::Theme::light();
+        let mut theme = poraui_gpui_theme::Theme::light();
         theme.layout.field_border_width = px(border_width);
         theme.colors.field.border = border_color;
-        cx.update(|cx| herogpui_theme::ThemeProvider::init_with(theme, cx));
+        cx.update(|cx| poraui_gpui_theme::ThemeProvider::init_with(theme, cx));
 
         let state = cx.new(|cx| NumberState::new(cx, 5.0));
         let (_, vcx) = render_in(cx, move |_, _| {

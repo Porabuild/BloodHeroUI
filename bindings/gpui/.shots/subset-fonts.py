@@ -1,8 +1,8 @@
-"""Build the small offline font set `crates/herogpui-web` embeds in the wasm gallery.
+"""Build the small offline font set `crates/poraui-gpui-web` embeds in the wasm gallery.
 
-The web platform pinned by this port has no system fonts, so `herogpui-web`
+The web platform pinned by this port has no system fonts, so `poraui-gpui-web`
 registers its typefaces with `include_bytes!` -- every byte of every TTF lands
-in `web/public/gallery/herogpui_web_bg.wasm`. Shipped whole, the OFL
+in `web/public/gallery/poraui_gpui_web_bg.wasm`. Shipped whole, the OFL
 faces are ~13.0 MiB of a ~29.1 MiB artifact, and `NotoSansSC-Regular.ttf`
 alone is 10.1 MiB of CJK the gallery never draws: the pages need the handful of
 ideographs their own labels spell, not the whole standard.
@@ -62,7 +62,7 @@ a locally installed FontTools is used only when it matches that pin.
 
 What a developer needs installed: nothing, if `uv`/`uvx` is on PATH -- FontTools
 is fetched into uvx's own cache at the pinned version. Otherwise install that
-exact version (`pip install 'fonttools[woff]==4.68.0'`). `HEROGPUI_PYFTSUBSET`
+exact version (`pip install 'fonttools[woff]==4.68.0'`). `PORAUI_GPUI_PYFTSUBSET`
 overrides the command outright for an unusual environment.
 
 Usage:
@@ -87,7 +87,7 @@ import tempfile
 
 _HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(_HERE)
-FONTS = os.path.join(ROOT, 'crates', 'herogpui-web', 'fonts')
+FONTS = os.path.join(ROOT, 'crates', 'poraui-gpui-web', 'fonts')
 SUBSETS = os.path.join(ROOT, 'gallery', 'assets', 'fonts')
 
 # Pinned so `--check` compares against the same compiler that produced the
@@ -97,9 +97,9 @@ FONTTOOLS = '4.68.0'
 # The wasm payload is the gallery, so the gallery's own sources are as much a
 # glyph source as the components they demonstrate.
 SOURCE_ROOTS = (
-    os.path.join('crates', 'herogpui-components', 'src'),
-    os.path.join('crates', 'herogpui-core', 'src'),
-    os.path.join('crates', 'herogpui-web', 'src'),
+    os.path.join('crates', 'poraui-gpui-components', 'src'),
+    os.path.join('crates', 'poraui-gpui-core', 'src'),
+    os.path.join('crates', 'poraui-gpui-web', 'src'),
     os.path.join('gallery', 'src'),
 )
 
@@ -130,7 +130,7 @@ KNOWN_UNAVAILABLE = {
 }
 
 # (source face, embedded name). The embedded names are exactly the paths
-# `crates/herogpui-web/src/lib.rs` passes to `include_bytes!`.
+# `crates/poraui-gpui-web/src/lib.rs` passes to `include_bytes!`.
 FACES = (
     ('Inter-Regular.source.ttf', 'Inter-Regular.ttf'),
     ('Inter-Regular.source.ttf', 'Inter-Body.ttf'),
@@ -199,9 +199,9 @@ def glyph_set():
 
 def _subset_command():
     """The pyftsubset invocation to use, and how it was resolved."""
-    override = os.environ.get('HEROGPUI_PYFTSUBSET')
+    override = os.environ.get('PORAUI_GPUI_PYFTSUBSET')
     if override:
-        return shlex.split(override), 'HEROGPUI_PYFTSUBSET'
+        return shlex.split(override), 'PORAUI_GPUI_PYFTSUBSET'
     try:
         import fontTools
     except ImportError:
@@ -217,7 +217,7 @@ def _subset_command():
     _fail(
         'need FontTools %s; local is %s and uvx is not on PATH.\n'
         "  Install it (pip install 'fonttools[woff]==%s'), install uv, or set\n"
-        '  HEROGPUI_PYFTSUBSET to the pyftsubset command to use.'
+        '  PORAUI_GPUI_PYFTSUBSET to the pyftsubset command to use.'
         % (FONTTOOLS, have, FONTTOOLS)
     )
 
@@ -350,12 +350,12 @@ from fontTools.varLib.instancer import instantiateVariableFont
 font = TTFont(sys.argv[1], recalcTimestamp=False)
 if sys.argv[2] == 'Inter-Body.ttf':
     instantiateVariableFont(font, {'opsz': 16, 'wght': 400}, inplace=True)
-    family, style = 'HeroGPUI Body', 'Regular'
+    family, style = 'PoraUI Body', 'Regular'
 else:
     # Tailwind tracking-tight is -0.025em. GPUI lacks letter-spacing.
     # Limit the approximation to the gallery's Latin heading face and
     # preserve zero-advance marks and the missing-glyph advance.
-    family, style = 'HeroGPUI Tight', 'Semibold'
+    family, style = 'PoraUI Tight', 'Semibold'
     metrics = font['hmtx'].metrics
     tracking = round(font['head'].unitsPerEm / 40)
     for name in set(font.getBestCmap().values()):
@@ -386,7 +386,7 @@ def build(destination, text):
                 _fail(
                     '%s is missing. The source faces are kept in-repo so the\n'
                     '  subsetting is re-runnable; restore it before rebuilding.'
-                    % os.path.join('crates/herogpui-web/fonts', source_name)
+                    % os.path.join('crates/poraui-gpui-web/fonts', source_name)
                 )
             output = os.path.join(destination, output_name)
             subset(command, source, output, text_file)
@@ -436,7 +436,7 @@ def main(argv):
     destination = SUBSETS
     temp = None
     if check or only_coverage:
-        temp = tempfile.mkdtemp(prefix='herogpui-fonts-')
+        temp = tempfile.mkdtemp(prefix='poraui-gpui-fonts-')
         destination = temp
     try:
         rows = build(destination, text)

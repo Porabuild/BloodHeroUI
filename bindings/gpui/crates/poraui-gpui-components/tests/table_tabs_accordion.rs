@@ -48,7 +48,7 @@ use gpui::{
     point, prelude::*, px, Font, FontFeatures, FontStyle, FontWeight, ScrollDelta, ScrollEvent,
     SharedString, TestAppContext, VisualTestContext,
 };
-use herogpui_components::{
+use poraui_gpui_components::{
     Accordion, AccordionItem, DisclosureGroup, Orientation, Pagination, SelectionMode,
     SortDescriptor, SortDirection, TabItem, Table, TableColumn, Tabs,
 };
@@ -293,7 +293,7 @@ fn table_header_down_enables_focus_visible_after_pointer_click(cx: &mut TestAppC
 
     // Click header to focus it via pointer (clears focus-visible).
     click(cx, 60., 18.);
-    let visible_after_click = cx.read(herogpui_components::extend::focus_visible);
+    let visible_after_click = cx.read(poraui_gpui_components::extend::focus_visible);
     assert!(
         !visible_after_click,
         "pointer clicking a header must keep focus_visible false"
@@ -302,7 +302,7 @@ fn table_header_down_enables_focus_visible_after_pointer_click(cx: &mut TestAppC
     // Down from the focused header stops propagation while entering row 0,
     // so the Table must turn focus_visible back on itself.
     press(cx, "down");
-    let visible_after_down = cx.read(herogpui_components::extend::focus_visible);
+    let visible_after_down = cx.read(poraui_gpui_components::extend::focus_visible);
     assert!(
         visible_after_down,
         "Down from a clicked header must enable focus_visible for the focused body row"
@@ -572,7 +572,7 @@ fn table_footer_hosts_pagination_and_reports(cx: &mut TestAppContext) {
     );
 }
 
-/// HeroUI's `Table.Content` forwards React Aria's inherited `disabledKeys`.
+/// PoraUI's `Table.Content` forwards React Aria's inherited `disabledKeys`.
 /// The default `disabledBehavior="all"` removes that row from every
 /// interaction: the roving cursor skips it and its pointer checkbox is inert,
 /// while enabled siblings keep reporting the controlled selection.
@@ -1012,7 +1012,7 @@ fn tabs_keyboard_entry_scrolls_selected_tab_into_view(cx: &mut TestAppContext) {
 
     flush_frame(cx);
     flush_frame(cx);
-    cx.update(|_, cx| herogpui_components::extend::set_focus_visible(true, cx));
+    cx.update(|_, cx| poraui_gpui_components::extend::set_focus_visible(true, cx));
     press(cx, "tab");
     flush_frame(cx);
 
@@ -1161,7 +1161,7 @@ fn accordion_and_disclosure_panels_ease_open_and_closed(cx: &mut TestAppContext)
             .into_any_element()
         }),
         ("Disclosure", || {
-            herogpui_components::Disclosure::new("dis-ease", "Details")
+            poraui_gpui_components::Disclosure::new("dis-ease", "Details")
                 .child(gpui::div().h(px(120.)))
                 .into_any_element()
         }),
@@ -1492,7 +1492,7 @@ fn horizontal_components_keep_vertical_wheels_on_the_page(cx: &mut TestAppContex
                     "0",
                 )
                 .into_any_element(),
-                _ => herogpui_components::ScrollShadow::new("axis-shadow")
+                _ => poraui_gpui_components::ScrollShadow::new("axis-shadow")
                     .orientation(Orientation::Horizontal)
                     .max_w(px(240.))
                     .child(

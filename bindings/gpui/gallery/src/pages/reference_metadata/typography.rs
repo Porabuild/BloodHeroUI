@@ -161,12 +161,12 @@ const KBD_STYLING: &[StyleDoc] = &[
 
 pub(super) const KBD: ReferenceMetadata = ReferenceMetadata {
     page: "Kbd",
-    import_line: "use herogpui::components::kbd::{Kbd, KbdAbbr, KbdContent, KbdKey};",
+    import_line: "use poraui_gpui::components::kbd::{Kbd, KbdAbbr, KbdContent, KbdKey};",
     source_module: "kbd",
     version: "3.2.7",
-    docs_source: "https://github.com/heroui-inc/heroui/blob/v3.2.7/apps/docs/content/docs/en/react/components/(typography)/kbd.mdx",
-    api_source: "https://github.com/heroui-inc/heroui/blob/v3.2.7/packages/react/src/components/kbd/kbd.tsx",
-    style_source: "https://github.com/heroui-inc/heroui/blob/v3.2.7/packages/styles/components/kbd.css",
+    docs_source: "https://github.com/poraui-inc/poraui/blob/v3.2.7/apps/docs/content/docs/en/react/components/(typography)/kbd.mdx",
+    api_source: "https://github.com/poraui-inc/poraui/blob/v3.2.7/packages/react/src/components/kbd/kbd.tsx",
+    style_source: "https://github.com/poraui-inc/poraui/blob/v3.2.7/packages/styles/components/kbd.css",
     required_parts: KBD_REQUIRED_PARTS,
     api: KBD_API,
     parts: KBD_PARTS,
@@ -479,12 +479,12 @@ const TYPOGRAPHY_STYLING: &[StyleDoc] = &[
 
 pub(super) const TYPOGRAPHY: ReferenceMetadata = ReferenceMetadata {
     page: "Typography",
-    import_line: "use herogpui::components::typography::{Typography, TypographyType};",
+    import_line: "use poraui_gpui::components::typography::{Typography, TypographyType};",
     source_module: "typography",
     version: "3.2.7",
-    docs_source: "https://github.com/heroui-inc/heroui/blob/v3.2.7/apps/docs/content/docs/en/react/components/(typography)/typography.mdx",
-    api_source: "https://github.com/heroui-inc/heroui/blob/v3.2.7/packages/react/src/components/typography/typography.tsx",
-    style_source: "https://github.com/heroui-inc/heroui/blob/v3.2.7/packages/styles/components/typography.css",
+    docs_source: "https://github.com/poraui-inc/poraui/blob/v3.2.7/apps/docs/content/docs/en/react/components/(typography)/typography.mdx",
+    api_source: "https://github.com/poraui-inc/poraui/blob/v3.2.7/packages/react/src/components/typography/typography.tsx",
+    style_source: "https://github.com/poraui-inc/poraui/blob/v3.2.7/packages/styles/components/typography.css",
     required_parts: TYPOGRAPHY_REQUIRED_PARTS,
     api: TYPOGRAPHY_API,
     parts: TYPOGRAPHY_PARTS,

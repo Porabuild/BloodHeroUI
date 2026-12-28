@@ -1,4 +1,4 @@
-//! `ResizablePanelGroup` (HeroGPUI extension): panels share the group's
+//! `ResizablePanelGroup` (PoraUI extension): panels share the group's
 //! length by percentage; a handle drag (holding the pointer capture) or the arrow,
 //! Home and End keys on a focused handle resize the two panels beside it
 //! within their limits, controlled or uncontrolled.
@@ -7,7 +7,7 @@ use crate::harness;
 
 use gpui::{point, prelude::*, px, Modifiers, MouseButton, TestAppContext, VisualTestContext};
 use harness::{events, open_host, press, Events};
-use herogpui_components::{Orientation, ResizablePanel, ResizablePanelGroup};
+use poraui_gpui_components::{Orientation, ResizablePanel, ResizablePanelGroup};
 
 /// 500px shared by the panels plus two 8px handles.
 const WIDTH: f32 = 516.;

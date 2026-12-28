@@ -211,7 +211,7 @@ const PROGRESS_BAR_STYLING: &[StyleDoc] = &[
     StyleDoc {
         class_or_token: "[data-slot=label] / .progress-bar__output",
         value: "text-sm font-medium; output tabular-nums",
-        description: "Text size, 20px line height and weight match; the output wrapper requests HeroUI's tabular numeral feature without changing the label metrics.",
+        description: "Text size, 20px line height and weight match; the output wrapper requests PoraUI's tabular numeral feature without changing the label metrics.",
         rust: "text_size(px(14.)) + line_height(px(20.)) + FontWeight::MEDIUM + tabular_font_features",
         status: ImplementationStatus::Implemented,
     },
@@ -261,12 +261,12 @@ const PROGRESS_BAR_STYLING: &[StyleDoc] = &[
 
 pub(super) const PROGRESS_BAR: ReferenceMetadata = ReferenceMetadata {
     page: "ProgressBar",
-    import_line: "use herogpui::components::progress::ProgressBar;",
+    import_line: "use poraui_gpui::components::progress::ProgressBar;",
     source_module: "progress",
     version: "3.2.7",
-    docs_source: "https://github.com/heroui-inc/heroui/blob/v3.2.7/apps/docs/content/docs/en/react/components/(feedback)/progress-bar.mdx",
-    api_source: "https://github.com/heroui-inc/heroui/blob/v3.2.7/packages/react/src/components/progress-bar/progress-bar.tsx + https://github.com/adobe/react-spectrum/blob/react-aria-components@1.22.1/packages/react-aria-components/src/ProgressBar.tsx + https://github.com/adobe/react-spectrum/blob/react-aria@3.53.1/packages/react-aria/src/progress/useProgressBar.ts",
-    style_source: "https://github.com/heroui-inc/heroui/blob/v3.2.7/packages/styles/components/progress-bar.css",
+    docs_source: "https://github.com/poraui-inc/poraui/blob/v3.2.7/apps/docs/content/docs/en/react/components/(feedback)/progress-bar.mdx",
+    api_source: "https://github.com/poraui-inc/poraui/blob/v3.2.7/packages/react/src/components/progress-bar/progress-bar.tsx + https://github.com/adobe/react-spectrum/blob/react-aria-components@1.22.1/packages/react-aria-components/src/ProgressBar.tsx + https://github.com/adobe/react-spectrum/blob/react-aria@3.53.1/packages/react-aria/src/progress/useProgressBar.ts",
+    style_source: "https://github.com/poraui-inc/poraui/blob/v3.2.7/packages/styles/components/progress-bar.css",
     required_parts: PROGRESS_BAR_REQUIRED_PARTS,
     api: PROGRESS_BAR_API,
     parts: PROGRESS_BAR_PARTS,
@@ -531,12 +531,12 @@ const PROGRESS_CIRCLE_STYLING: &[StyleDoc] = &[
 
 pub(super) const PROGRESS_CIRCLE: ReferenceMetadata = ReferenceMetadata {
     page: "ProgressCircle",
-    import_line: "use herogpui::components::progress::ProgressCircle;",
+    import_line: "use poraui_gpui::components::progress::ProgressCircle;",
     source_module: "progress",
     version: "3.2.7",
-    docs_source: "https://github.com/heroui-inc/heroui/blob/v3.2.7/apps/docs/content/docs/en/react/components/(feedback)/progress-circle.mdx",
-    api_source: "https://github.com/heroui-inc/heroui/blob/v3.2.7/packages/react/src/components/progress-circle/progress-circle.tsx + https://github.com/adobe/react-spectrum/blob/react-aria-components@1.22.1/packages/react-aria-components/src/ProgressBar.tsx",
-    style_source: "https://github.com/heroui-inc/heroui/blob/v3.2.7/packages/styles/components/progress-circle.css",
+    docs_source: "https://github.com/poraui-inc/poraui/blob/v3.2.7/apps/docs/content/docs/en/react/components/(feedback)/progress-circle.mdx",
+    api_source: "https://github.com/poraui-inc/poraui/blob/v3.2.7/packages/react/src/components/progress-circle/progress-circle.tsx + https://github.com/adobe/react-spectrum/blob/react-aria-components@1.22.1/packages/react-aria-components/src/ProgressBar.tsx",
+    style_source: "https://github.com/poraui-inc/poraui/blob/v3.2.7/packages/styles/components/progress-circle.css",
     required_parts: PROGRESS_CIRCLE_REQUIRED_PARTS,
     api: PROGRESS_CIRCLE_API,
     parts: PROGRESS_CIRCLE_PARTS,
@@ -755,12 +755,12 @@ const ALERT_STYLING: &[StyleDoc] = &[
 
 pub(super) const ALERT: ReferenceMetadata = ReferenceMetadata {
     page: "Alert",
-    import_line: "use herogpui::components::alert::Alert;",
+    import_line: "use poraui_gpui::components::alert::Alert;",
     source_module: "alert",
     version: "3.2.7",
-    docs_source: "https://github.com/heroui-inc/heroui/blob/v3.2.7/apps/docs/content/docs/en/react/components/(feedback)/alert.mdx",
-    api_source: "https://github.com/heroui-inc/heroui/blob/v3.2.7/packages/react/src/components/alert/alert.tsx",
-    style_source: "https://github.com/heroui-inc/heroui/blob/v3.2.7/packages/styles/components/alert.css",
+    docs_source: "https://github.com/poraui-inc/poraui/blob/v3.2.7/apps/docs/content/docs/en/react/components/(feedback)/alert.mdx",
+    api_source: "https://github.com/poraui-inc/poraui/blob/v3.2.7/packages/react/src/components/alert/alert.tsx",
+    style_source: "https://github.com/poraui-inc/poraui/blob/v3.2.7/packages/styles/components/alert.css",
     required_parts: ALERT_REQUIRED_PARTS,
     api: ALERT_API,
     parts: ALERT_PARTS,
@@ -859,12 +859,12 @@ const METER_STYLING: &[StyleDoc] = &[
 
 pub(super) const METER: ReferenceMetadata = ReferenceMetadata {
     page: "Meter",
-    import_line: "use herogpui::components::meter::Meter;",
+    import_line: "use poraui_gpui::components::meter::Meter;",
     source_module: "meter",
     version: "3.2.7",
-    docs_source: "https://github.com/heroui-inc/heroui/blob/v3.2.7/apps/docs/content/docs/en/react/components/(feedback)/meter.mdx",
-    api_source: "https://github.com/heroui-inc/heroui/blob/v3.2.7/packages/react/src/components/meter/meter.tsx + https://github.com/adobe/react-spectrum/blob/react-aria-components@1.22.1/packages/react-aria-components/src/Meter.tsx",
-    style_source: "https://github.com/heroui-inc/heroui/blob/v3.2.7/packages/styles/components/meter.css",
+    docs_source: "https://github.com/poraui-inc/poraui/blob/v3.2.7/apps/docs/content/docs/en/react/components/(feedback)/meter.mdx",
+    api_source: "https://github.com/poraui-inc/poraui/blob/v3.2.7/packages/react/src/components/meter/meter.tsx + https://github.com/adobe/react-spectrum/blob/react-aria-components@1.22.1/packages/react-aria-components/src/Meter.tsx",
+    style_source: "https://github.com/poraui-inc/poraui/blob/v3.2.7/packages/styles/components/meter.css",
     required_parts: METER_REQUIRED_PARTS,
     api: METER_API,
     parts: METER_PARTS,
@@ -957,12 +957,12 @@ const SKELETON_STYLING: &[StyleDoc] = &[
 
 pub(super) const SKELETON: ReferenceMetadata = ReferenceMetadata {
     page: "Skeleton",
-    import_line: "use herogpui::components::skeleton::Skeleton;",
+    import_line: "use poraui_gpui::components::skeleton::Skeleton;",
     source_module: "skeleton",
     version: "3.2.7",
-    docs_source: "https://github.com/heroui-inc/heroui/blob/v3.2.7/apps/docs/content/docs/en/react/components/(feedback)/skeleton.mdx",
-    api_source: "https://github.com/heroui-inc/heroui/blob/v3.2.7/packages/react/src/components/skeleton/skeleton.tsx",
-    style_source: "https://github.com/heroui-inc/heroui/blob/v3.2.7/packages/styles/components/skeleton.css",
+    docs_source: "https://github.com/poraui-inc/poraui/blob/v3.2.7/apps/docs/content/docs/en/react/components/(feedback)/skeleton.mdx",
+    api_source: "https://github.com/poraui-inc/poraui/blob/v3.2.7/packages/react/src/components/skeleton/skeleton.tsx",
+    style_source: "https://github.com/poraui-inc/poraui/blob/v3.2.7/packages/styles/components/skeleton.css",
     required_parts: SKELETON_REQUIRED_PARTS,
     api: SKELETON_API,
     parts: SKELETON_PARTS,
@@ -1009,7 +1009,7 @@ const SPINNER_PARTS: &[PartDoc] = &[PartDoc {
     name: "Spinner",
     slot: "spinner",
     description:
-        "Rotating indicator (the HeroUI arc or a caller glyph) with semantic color and fixed size.",
+        "Rotating indicator (the PoraUI arc or a caller glyph) with semantic color and fixed size.",
     rust_owner: "Spinner",
     status: ImplementationStatus::Implemented,
 }];
@@ -1023,7 +1023,7 @@ const SPINNER_STATES: &[StateDoc] = &[StateDoc {
 }];
 
 const SPINNER_STYLING: &[StyleDoc] = &[
-    StyleDoc { class_or_token: ".spinner", value: "size-6 animate-spin-fast (750ms linear)", description: "The default indicator keeps its 24px diameter in flex layouts and follows HeroUI's 750ms linear spin token; duration_ms provides the gallery's speed customization point.", rust: "SpinnerSize::Md + duration_ms(u64) + repeated linear rotation", status: ImplementationStatus::Implemented },
+    StyleDoc { class_or_token: ".spinner", value: "size-6 animate-spin-fast (750ms linear)", description: "The default indicator keeps its 24px diameter in flex layouts and follows PoraUI's 750ms linear spin token; duration_ms provides the gallery's speed customization point.", rust: "SpinnerSize::Md + duration_ms(u64) + repeated linear rotation", status: ImplementationStatus::Implemented },
     StyleDoc { class_or_token: ".spinner--sm / --md / --lg / --xl", value: "16px / 24px / 32px / 40px", description: "All four documented diameters map directly.", rust: "SpinnerSize::px", status: ImplementationStatus::Implemented },
     StyleDoc { class_or_token: "size-3.5 / size-5 / … (Tailwind size utilities)", value: "arbitrary pixel diameter", description: "v3 names in-between diameters with size utility classes; the port takes the pixels directly, and the explicit override wins over the size step in either builder order.", rust: "size_px(impl Into<Pixels>)", status: ImplementationStatus::Implemented },
     StyleDoc { class_or_token: "spinner glyph (children)", value: "caller-owned rotating glyph", description: "The arc mark is fixed upstream; the port swaps in a caller element while the spinner keeps the box, applies the resolved color to the glyph, and keeps the rotation and the reduced-motion suppression. Pass the svg() element itself: gpui transforms only svgs.", rust: "glyph(impl IntoElement)", status: ImplementationStatus::Implemented },
@@ -1032,12 +1032,12 @@ const SPINNER_STYLING: &[StyleDoc] = &[
 
 pub(super) const SPINNER: ReferenceMetadata = ReferenceMetadata {
     page: "Spinner",
-    import_line: "use herogpui::components::spinner::Spinner;",
+    import_line: "use poraui_gpui::components::spinner::Spinner;",
     source_module: "spinner",
     version: "3.2.7",
-    docs_source: "https://github.com/heroui-inc/heroui/blob/v3.2.7/apps/docs/content/docs/en/react/components/(feedback)/spinner.mdx",
-    api_source: "https://github.com/heroui-inc/heroui/blob/v3.2.7/packages/react/src/components/spinner/spinner.tsx",
-    style_source: "https://github.com/heroui-inc/heroui/blob/v3.2.7/packages/styles/components/spinner.css",
+    docs_source: "https://github.com/poraui-inc/poraui/blob/v3.2.7/apps/docs/content/docs/en/react/components/(feedback)/spinner.mdx",
+    api_source: "https://github.com/poraui-inc/poraui/blob/v3.2.7/packages/react/src/components/spinner/spinner.tsx",
+    style_source: "https://github.com/poraui-inc/poraui/blob/v3.2.7/packages/styles/components/spinner.css",
     required_parts: SPINNER_REQUIRED_PARTS,
     api: SPINNER_API,
     parts: SPINNER_PARTS,

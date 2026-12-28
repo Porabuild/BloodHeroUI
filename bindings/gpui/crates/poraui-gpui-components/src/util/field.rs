@@ -32,7 +32,7 @@ pub(crate) fn field_value_family(
         && window.text_style().font_family.as_ref() == "Inter Variable"
         && window.text_style().font_weight == gpui::FontWeight::NORMAL
     {
-        return Some("HeroGPUI Body".into());
+        return Some("PoraUI Body".into());
     }
     explicit.clone()
 }
@@ -90,7 +90,7 @@ pub const FIELD_HEIGHT: Pixels = gpui::px(36.);
 /// Type size inside a form field.
 pub const FIELD_TEXT: Pixels = gpui::px(14.);
 
-/// HeroUI's date and time segments share placeholder, invalid and focus colors.
+/// PoraUI's date and time segments share placeholder, invalid and focus colors.
 /// A disabled group and each segment have distinct opacity rules.
 pub(crate) fn date_segment_chrome<T: Styled>(
     mut segment: T,
@@ -151,7 +151,7 @@ impl FieldBox {
         self.height.unwrap_or(FIELD_HEIGHT)
     }
 
-    /// HeroUI py-2 leaves breathing room on both edges of a wrapped value.
+    /// PoraUI py-2 leaves breathing room on both edges of a wrapped value.
     /// Preserve custom heights and bare layouts unless explicitly padded.
     pub(crate) fn picker_padding_y(&self, invalid: bool, cx: &App) -> Option<Pixels> {
         self.padding_y.or_else(|| {

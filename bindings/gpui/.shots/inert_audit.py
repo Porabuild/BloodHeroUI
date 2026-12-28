@@ -39,7 +39,7 @@ from gallery_pages import page_sources
 
 sys.stdout.reconfigure(encoding='utf-8', errors='replace')
 
-SRC = 'crates/herogpui-components/src/'
+SRC = 'crates/poraui-gpui-components/src/'
 PAGES = page_sources()
 
 # The calls that put a piece of state in the window's keyed store. Each one needs
@@ -222,7 +222,7 @@ def callbacks(struct, builder, methods):
         return {'on_change_all'}
     if builder in ('value', 'is_selected'):
         return {'on_change'}
-    # HeroGPUI extensions (not HeroUI v3 props): the Sidebar reports its
+    # PoraUI extensions (not PoraUI props): the Sidebar reports its
     # active item through `on_select` and its icon mode through
     # `on_collapsed_change`.
     if struct == 'Sidebar' and builder == 'active_key':
@@ -289,7 +289,7 @@ def shared_keys():
     `Dropdown` keyed its open flag by the constant `"dropdown-open"`, so pressing
     any trigger on a page opened *every* menu on it. Modal, Drawer and
     AlertDialog shared one exit phase, one focus handle and one drag offset the
-    same way, which `HEROGPUI_OPEN_OVERLAYS=1` puts on screen at once. The fix is
+    same way, which `PORAUI_GPUI_OPEN_OVERLAYS=1` puts on screen at once. The fix is
     an `id` builder and a key derived structurally from it
     (`element_id::keyed_state(window, cx, &self.id, "open", ..)`; raw
     `use_keyed_state` is a clippy `disallowed-methods` error); the check is that

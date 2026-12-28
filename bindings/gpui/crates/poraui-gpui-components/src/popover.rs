@@ -1,19 +1,19 @@
-//! Popover — port of `@heroui/popover`.
+//! Popover — port of `@poraui/popover`.
 
 use gpui::{
     point, prelude::*, px, AnyElement, App, Bounds, ClickEvent, Display, Element, GlobalElementId,
     InspectorElementId, IntoElement, LayoutId, ParentElement, Pixels, Position, RenderOnce,
     SharedString, Size, StatefulInteractiveElement, Style, Styled, Window,
 };
-use herogpui_core::element_id;
-use herogpui_theme::ActiveTheme;
+use poraui_gpui_core::element_id;
+use poraui_gpui_theme::ActiveTheme;
 
 use crate::a11y::{self, A11y as _};
 
 /// `placement` on `Popover.Content`.
 ///
 /// Shares the one placement vocabulary with the pickers and dropdown.
-pub use herogpui_core::Placement as PopoverPlacement;
+pub use poraui_gpui_core::Placement as PopoverPlacement;
 
 type OnOpenChange = std::sync::Arc<dyn Fn(&bool, &mut Window, &mut App) + 'static>;
 
@@ -439,7 +439,7 @@ impl PopoverPositioner {
         popup: Size<Pixels>,
         viewport: Size<Pixels>,
     ) -> gpui::Point<Pixels> {
-        use herogpui_core::PlacementAlign;
+        use poraui_gpui_core::PlacementAlign;
 
         let gap = self.offset;
         let align = self.placement.align();
@@ -694,7 +694,7 @@ pub(crate) fn field_placement_feedback(
     (resolved_placement, entry_placement)
 }
 
-/// HeroUI's placement-specific `slide-in-from-*` entry offsets for popovers.
+/// PoraUI's placement-specific `slide-in-from-*` entry offsets for popovers.
 /// The positioner feeds the resolved physical side back into the composing
 /// component, so a viewport flip animates from the side actually painted.
 ///
@@ -824,7 +824,7 @@ pub(crate) fn scrollable_submenu_popover(
     positioner.child(panel)
 }
 
-/// HeroUI Popover (controlled).
+/// PoraUI Popover (controlled).
 #[must_use = "a component does nothing until it is rendered: add it as a child or return it from `render`"]
 #[derive(IntoElement)]
 pub struct Popover {
@@ -942,7 +942,7 @@ impl Popover {
         self
     }
 
-    /// Named theme overlay from [`herogpui_theme::ComponentThemes::popover`].
+    /// Named theme overlay from [`poraui_gpui_theme::ComponentThemes::popover`].
     /// Stackable; a missing name adds no override.
     pub fn recipe(mut self, name: impl Into<SharedString>) -> Self {
         self.recipes.push(name.into());

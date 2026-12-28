@@ -1430,7 +1430,7 @@ impl Table {
             sentinel = sentinel
                 .child(
                     crate::spinner::Spinner::new(element_id::scoped(base_id, "load-spinner"))
-                        .size(herogpui_core::Size::Sm),
+                        .size(poraui_gpui_core::Size::Sm),
                 )
                 .child(loading_text);
         }

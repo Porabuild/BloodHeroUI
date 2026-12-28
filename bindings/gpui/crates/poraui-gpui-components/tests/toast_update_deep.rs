@@ -1,4 +1,4 @@
-//! HeroUI v3.2.5 `toast.update`: in-place content replacement.
+//! PoraUI.2.5 `toast.update`: in-place content replacement.
 //!
 //! Title and visual fields replace the existing card. `timeout` and `onClose`
 //! are inherited unless the builder set them. A missing id falls back to a
@@ -9,7 +9,7 @@ use std::sync::Arc;
 use std::time::Duration;
 
 use gpui::TestAppContext;
-use herogpui_components::{toast_store, Color, Toast};
+use poraui_gpui_components::{toast_store, Color, Toast};
 
 fn titles(cx: &mut TestAppContext) -> Vec<String> {
     cx.update(|cx| {
@@ -123,7 +123,7 @@ fn omitted_on_close_is_inherited_and_replaced_on_close_is_not(cx: &mut TestAppCo
     cx.update(|cx| {
         Toast::new("Two").update(first, cx);
     });
-    cx.update(|cx| herogpui_components::dismiss_toast(first, cx));
+    cx.update(|cx| poraui_gpui_components::dismiss_toast(first, cx));
     assert_eq!(inherited.load(Ordering::SeqCst), 1);
 
     let second = cx.update(|cx| {
@@ -143,7 +143,7 @@ fn omitted_on_close_is_inherited_and_replaced_on_close_is_not(cx: &mut TestAppCo
             })
             .update(second, cx);
     });
-    cx.update(|cx| herogpui_components::dismiss_toast(second, cx));
+    cx.update(|cx| poraui_gpui_components::dismiss_toast(second, cx));
     assert_eq!(inherited.load(Ordering::SeqCst), 1);
     assert_eq!(replaced.load(Ordering::SeqCst), 1);
 }

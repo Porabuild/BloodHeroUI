@@ -1,5 +1,5 @@
-//! Calendar & RangeCalendar — port of `@heroui/calendar` and
-//! `@heroui/date-picker`'s range grid (std-only date math).
+//! Calendar & RangeCalendar — port of `@poraui/calendar` and
+//! `@poraui/date-picker`'s range grid (std-only date math).
 
 use gpui::{
     prelude::*, px, App, Entity, IntoElement, RenderOnce, SharedString, StatefulInteractiveElement,
@@ -7,8 +7,8 @@ use gpui::{
 };
 use std::sync::OnceLock;
 
-use herogpui_core::element_id;
-use herogpui_theme::ActiveTheme;
+use poraui_gpui_core::element_id;
+use poraui_gpui_theme::ActiveTheme;
 
 use crate::a11y::{self, A11y as _, ControlA11y as _};
 use crate::calendar_keys;
@@ -207,15 +207,15 @@ pub(crate) fn date_heading_for_locale(locale: &str, date: Date) -> Option<String
 pub(crate) fn date_heading_with_options(
     locale: &str,
     date: Date,
-    options: Option<&herogpui_core::DateFormatOptions>,
+    options: Option<&poraui_gpui_core::DateFormatOptions>,
 ) -> Option<String> {
-    use herogpui_core::{DateMonthStyle, DateYearStyle};
     use icu_datetime::{
         fieldsets,
         input::Date as IcuDate,
         options::{Alignment, YearStyle},
         DateTimeFormatter,
     };
+    use poraui_gpui_core::{DateMonthStyle, DateYearStyle};
     use unicode_segmentation::UnicodeSegmentation as _;
 
     let active = options.filter(|opts| !opts.is_empty());
@@ -558,14 +558,14 @@ impl CalendarState {
 
     /// Toggles `date` under `mode`, keeping `selected` pointing at the most
     /// recent pick so single-selection callers keep working.
-    pub fn toggle(&mut self, date: Date, mode: herogpui_core::SelectionMode) {
+    pub fn toggle(&mut self, date: Date, mode: poraui_gpui_core::SelectionMode) {
         match mode {
-            herogpui_core::SelectionMode::None => {}
-            herogpui_core::SelectionMode::Single => {
+            poraui_gpui_core::SelectionMode::None => {}
+            poraui_gpui_core::SelectionMode::Single => {
                 self.selected = Some(date);
                 self.selected_dates = vec![date];
             }
-            herogpui_core::SelectionMode::Multiple => {
+            poraui_gpui_core::SelectionMode::Multiple => {
                 match self.selected_dates.iter().position(|d| *d == date) {
                     Some(i) => {
                         self.selected_dates.remove(i);
@@ -621,7 +621,7 @@ pub struct CalendarCellState {
     pub is_disabled: bool,
 }
 
-/// HeroUI Calendar, with controlled selection through the entity.
+/// PoraUI Calendar, with controlled selection through the entity.
 #[must_use = "a component does nothing until it is rendered: add it as a child or return it from `render`"]
 #[derive(IntoElement)]
 pub struct Calendar {
@@ -663,7 +663,7 @@ pub struct Calendar {
     nav_icons: Option<(&'static str, &'static str)>,
     is_invalid: bool,
     focused_value: Option<Date>,
-    selection_mode: herogpui_core::SelectionMode,
+    selection_mode: poraui_gpui_core::SelectionMode,
     duration: VisibleDuration,
     page_behavior: PageBehavior,
     selection_alignment: SelectionAlignment,
@@ -680,7 +680,7 @@ pub struct Calendar {
     /// `Calendar.YearPickerTriggerHeading.offset.months`.
     year_heading_offset_months: i32,
     /// `Calendar.YearPickerTriggerHeading.format` / `Calendar.YearPickerGrid.format`.
-    format: Option<herogpui_core::DateFormatOptions>,
+    format: Option<poraui_gpui_core::DateFormatOptions>,
     on_year_picker_open_change:
         Option<std::sync::Arc<dyn Fn(&bool, &mut Window, &mut App) + 'static>>,
     on_focus_change: Option<std::sync::Arc<dyn Fn(&Date, &mut Window, &mut App) + 'static>>,
@@ -792,7 +792,7 @@ impl Calendar {
             nav_icons: None,
             is_invalid: false,
             focused_value: None,
-            selection_mode: herogpui_core::SelectionMode::Single,
+            selection_mode: poraui_gpui_core::SelectionMode::Single,
             duration: VisibleDuration::default(),
             page_behavior: PageBehavior::default(),
             selection_alignment: SelectionAlignment::default(),
@@ -935,7 +935,7 @@ impl Calendar {
     ///
     /// `Multiple` marks every date in
     /// [`CalendarState::selected_dates`] and toggles on click.
-    pub fn selection_mode(mut self, mode: herogpui_core::SelectionMode) -> Self {
+    pub fn selection_mode(mut self, mode: poraui_gpui_core::SelectionMode) -> Self {
         self.selection_mode = mode;
         self
     }
@@ -1000,7 +1000,7 @@ impl Calendar {
     }
 
     /// `Calendar.YearPickerTriggerHeading.format` / `Calendar.YearPickerGrid.format` — customizes month/year/era formatting.
-    pub fn format(mut self, format: herogpui_core::DateFormatOptions) -> Self {
+    pub fn format(mut self, format: poraui_gpui_core::DateFormatOptions) -> Self {
         self.format = Some(format);
         self
     }
@@ -1102,7 +1102,7 @@ impl Calendar {
         let selectable = eligible && !self.is_read_only && !self.inert;
         // In the multiple mode membership of the set is what marks a date.
         let is_sel = eligible
-            && if self.selection_mode == herogpui_core::SelectionMode::Multiple {
+            && if self.selection_mode == poraui_gpui_core::SelectionMode::Multiple {
                 frame.selected_dates.contains(&date)
             } else {
                 frame.selected == Some(date)
@@ -2017,7 +2017,7 @@ impl RenderOnce for Calendar {
                         b,
                         element_id::scoped(&button_id, "hover-fade"),
                         crate::anim::HoverFadeSpec::new((
-                            herogpui_core::with_alpha(colors.default.color, 0.0),
+                            poraui_gpui_core::with_alpha(colors.default.color, 0.0),
                             hover_bg,
                         ))
                         .suppressed(disabled)
@@ -2909,7 +2909,7 @@ mod tests {
     #[gpui::test]
     fn the_day_and_today_cells_use_the_pinned_tokens(cx: &mut gpui::TestAppContext) {
         use crate::test_probe::{painted_quads, paints_fill};
-        use herogpui_theme::ActiveTheme as _;
+        use poraui_gpui_theme::ActiveTheme as _;
         // Pinned to a day that is neither today nor the selection, in
         // today's month, so the calendar need not be taken at its word about
         // which month it opens on.
@@ -2944,7 +2944,7 @@ mod tests {
     fn day_cells_merge_press_background_and_scale_and_nav_buttons_only_scale(
         cx: &mut gpui::TestAppContext,
     ) {
-        use herogpui_theme::ActiveTheme as _;
+        use poraui_gpui_theme::ActiveTheme as _;
         let (rendered, window, _, _, _) = open_month(cx);
         let colors = window.update(|_, cx| cx.colors().clone());
         let backgrounds: Vec<_> = rendered
@@ -2979,7 +2979,7 @@ mod tests {
             assert_eq!(fade.hovered, colors.default.color);
             assert_eq!(
                 fade.idle,
-                herogpui_core::with_alpha(colors.default.color, 0.0)
+                poraui_gpui_core::with_alpha(colors.default.color, 0.0)
             );
             assert_eq!(fade.duration_ms, Some(100));
         }
@@ -3062,7 +3062,7 @@ mod tests {
 
     #[test]
     fn date_heading_with_options_formats_month_year_era_and_calendar() {
-        use herogpui_core::{DateEraStyle, DateFormatOptions, DateMonthStyle, DateYearStyle};
+        use poraui_gpui_core::{DateEraStyle, DateFormatOptions, DateMonthStyle, DateYearStyle};
         let jan = Date::new(2026, 1, 1);
 
         let short = date_heading_with_options(

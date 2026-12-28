@@ -1,7 +1,7 @@
-//! A headless UI test kit for applications built on HeroGPUI (HeroGPUI
+//! A headless UI test kit for applications built on PoraUI (PoraUI
 //! extension; `test-support` feature).
 //!
-//! It is the public form of the harness HeroGPUI's own behaviour tests use:
+//! It is the public form of the harness PoraUI's own behaviour tests use:
 //! open one real window on GPUI's headless test platform with the theme
 //! installed, find elements by their **debug selector**, and drive them with
 //! simulated clicks, keys and text.
@@ -14,8 +14,8 @@
 //!
 //! ```
 //! # #[cfg(feature = "components")] {
-//! use herogpui::test::{open_window, TestWindowExt};
-//! use herogpui::*;
+//! use poraui_gpui::test::{open_window, TestWindowExt};
+//! use poraui_gpui::*;
 //!
 //! struct Counter(usize);
 //!
@@ -77,7 +77,7 @@ fn intern(selector: &str) -> &'static str {
     })
 }
 
-/// Initializes HeroGPUI ([`crate::init`]), opens one window whose root view
+/// Initializes PoraUI ([`crate::init`]), opens one window whose root view
 /// `build` returns, draws it, and parks the pointer outside the window so
 /// nothing starts hovered. Returns the view and the window's context.
 pub fn open_window<V, F>(
@@ -98,7 +98,7 @@ where
 #[cfg(feature = "components")]
 pub use gpui::accesskit::{HasPopup, Role, SortDirection, Toggled};
 
-/// A semantic control captured from a rendered HeroGPUI frame (`components` feature).
+/// A semantic control captured from a rendered PoraUI frame (`components` feature).
 #[cfg(feature = "components")]
 #[derive(Clone, Debug)]
 pub struct SemanticNode {
@@ -130,7 +130,7 @@ pub struct SemanticNode {
 
 #[cfg(feature = "components")]
 impl SemanticNode {
-    fn from_painted(painted: herogpui_components::a11y::observer::PaintedControl) -> Self {
+    fn from_painted(painted: poraui_gpui_components::a11y::observer::PaintedControl) -> Self {
         let node = &painted.node;
         Self {
             role: node.role(),
@@ -258,7 +258,7 @@ impl TestWindowExt for VisualTestContext {
     fn semantic_nodes(&mut self) -> Vec<SemanticNode> {
         self.settle();
         self.update(|window, cx| {
-            herogpui_components::a11y::observer::snapshot_window(window, cx)
+            poraui_gpui_components::a11y::observer::snapshot_window(window, cx)
                 .into_iter()
                 .map(SemanticNode::from_painted)
                 .collect()

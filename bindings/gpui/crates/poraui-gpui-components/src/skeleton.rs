@@ -1,4 +1,4 @@
-//! Skeleton — port of `@heroui/skeleton` (v3).
+//! Skeleton — port of `@poraui/skeleton` (v3).
 //!
 //! `animationType` selects between the sweeping shimmer, a pulse, and no
 //! motion; it defaults to the theme's `--skeleton-animation` token.
@@ -12,7 +12,7 @@ use gpui::{
     div, prelude::*, px, Animation, AnimationExt, AnyElement, App, ElementId, IntoElement,
     ParentElement, Pixels, RenderOnce, Styled, Window,
 };
-use herogpui_theme::{ActiveTheme, SkeletonAnimation};
+use poraui_gpui_theme::{ActiveTheme, SkeletonAnimation};
 
 /// Loading placeholder (`Skeleton`).
 #[must_use = "a component does nothing until it is rendered: add it as a child or return it from `render`"]
@@ -232,7 +232,7 @@ fn pulse_opacity(delta: f32) -> f32 {
 
 /// v3's shimmer band is `transparent → surface-tertiary → transparent`.
 /// Returns the transparent end and the peak.
-fn sheen_colors(colors: &herogpui_theme::ThemeColors) -> (gpui::Hsla, gpui::Hsla) {
+fn sheen_colors(colors: &poraui_gpui_theme::ThemeColors) -> (gpui::Hsla, gpui::Hsla) {
     let surface = colors.surface_tertiary;
     (surface.alpha(0.), surface)
 }
@@ -491,7 +491,7 @@ mod tests {
     /// surface-tertiary → transparent`, travelling two box widths over 2s.
     #[gpui::test]
     fn the_shimmer_band_matches_v3s_sheen(cx: &mut gpui::TestAppContext) {
-        cx.update(herogpui_theme::ThemeProvider::init);
+        cx.update(poraui_gpui_theme::ThemeProvider::init);
         let colors = cx.update(|cx| cx.colors().clone());
         let (transparent, peak) = sheen_colors(&colors);
         assert_eq!(peak, colors.surface_tertiary, "not the page background");

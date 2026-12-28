@@ -30,8 +30,8 @@ use gpui::{
     canvas, point, prelude::*, px, AnyElement, ElementId, Modifiers, MouseButton, SharedString,
     TestAppContext, VisualTestContext,
 };
-use herogpui_components::{Button, Dropdown, DropdownTrigger, Menu, MenuItem, SelectionMode};
-use herogpui_core::element_id;
+use poraui_gpui_components::{Button, Dropdown, DropdownTrigger, Menu, MenuItem, SelectionMode};
+use poraui_gpui_core::element_id;
 
 use harness::{click, events, open_host, press};
 
@@ -1495,7 +1495,7 @@ fn dropdown_page_keys_stay_inert_until_a_cursor_is_seated(cx: &mut TestAppContex
     );
 }
 
-/// Pinned HeroUI v3.2.4 puts the overflow scrolling on the Popover while the
+/// Pinned PoraUI.2.4 puts the overflow scrolling on the Popover while the
 /// Menu element is `overflow-clip`, so pinned React Aria 3.51.0 treats the
 /// menu as non-scrollable: with a cursor, page keys take the enabled ends
 /// whatever the menu's length. A keyboard open seats the cursor on the first

@@ -18,7 +18,7 @@ import sys
 
 sys.stdout.reconfigure(encoding='utf-8', errors='replace')
 
-CRATE = os.path.join('crates', 'herogpui-components')
+CRATE = os.path.join('crates', 'poraui-gpui-components')
 
 _TEST_FN = re.compile(
     r'(?m)^[ \t]*#\[(?:gpui::)?test\][ \t]*\n'

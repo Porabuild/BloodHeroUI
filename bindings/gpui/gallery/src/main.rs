@@ -1,32 +1,32 @@
-//! HeroGPUI Gallery — living documentation for the HeroGPUI component
-//! library, mirroring heroui.com/docs.
+//! PoraUI Gallery — living documentation for the PoraUI component
+//! library, mirroring poraui.com/docs.
 //!
-//! The native entry point of the `herogpui_gallery` library: it owns only the
+//! The native entry point of the `poraui_gpui_gallery` library: it owns only the
 //! window, environment variables and theme watcher, and compiles none of the
 //! gallery's modules a second time.
 
 use gpui::{prelude::*, px, size, App, Bounds, TitlebarOptions, WindowBounds, WindowOptions};
-use herogpui_theme::ThemeProvider;
+use poraui_gpui_theme::ThemeProvider;
 
-use herogpui_gallery::app::Gallery;
-use herogpui_gallery::pages::Page;
-use herogpui_gallery::{assets, control, page_named};
+use poraui_gpui_gallery::app::Gallery;
+use poraui_gpui_gallery::pages::Page;
+use poraui_gpui_gallery::{assets, control, page_named};
 
 fn initial_page() -> Page {
-    std::env::var("HEROGPUI_PAGE")
+    std::env::var("PORAUI_GPUI_PAGE")
         .ok()
         .and_then(|arg| page_named(&arg))
         .unwrap_or(Page::Introduction)
 }
 
-fn initial_theme() -> herogpui_theme::Theme {
-    match std::env::var("HEROGPUI_THEME").as_deref() {
-        Ok("dark") => herogpui_theme::Theme::dark(),
-        _ => herogpui_theme::Theme::light(),
+fn initial_theme() -> poraui_gpui_theme::Theme {
+    match std::env::var("PORAUI_GPUI_THEME").as_deref() {
+        Ok("dark") => poraui_gpui_theme::Theme::dark(),
+        _ => poraui_gpui_theme::Theme::light(),
     }
 }
 
-/// Whether an `HEROGPUI_REDUCE_MOTION` value asks for reduced motion: set and
+/// Whether an `PORAUI_GPUI_REDUCE_MOTION` value asks for reduced motion: set and
 /// not `0` or `false`.
 ///
 /// The library reads no environment variable (GPUI surfaces no OS
@@ -36,47 +36,47 @@ fn reduce_motion_requested(value: Option<&str>) -> bool {
     value.is_some_and(|v| v != "0" && !v.eq_ignore_ascii_case("false"))
 }
 
-/// Keeps the `HEROGPUI_THEME_DIR` watcher alive for the life of the app.
+/// Keeps the `PORAUI_GPUI_THEME_DIR` watcher alive for the life of the app.
 struct ThemeDirWatch(
     #[expect(
         dead_code,
         reason = "held only so the watcher's Drop runs with the app; nothing reads the field"
     )]
-    herogpui_theme::ThemeWatcher,
+    poraui_gpui_theme::ThemeWatcher,
 );
 
 impl gpui::Global for ThemeDirWatch {}
 
-/// `HEROGPUI_THEME_DIR=<dir>`: registers every theme file there, activates
-/// the first, and reloads edits live (`herogpui-theme`'s `watch` feature), so
+/// `PORAUI_GPUI_THEME_DIR=<dir>`: registers every theme file there, activates
+/// the first, and reloads edits live (`poraui-gpui-theme`'s `watch` feature), so
 /// a theme can be tuned against every gallery page without a rebuild.
 fn watch_theme_dir(cx: &mut App) {
-    let Ok(dir) = std::env::var("HEROGPUI_THEME_DIR") else {
+    let Ok(dir) = std::env::var("PORAUI_GPUI_THEME_DIR") else {
         return;
     };
-    match herogpui_theme::load_themes_dir(&dir, cx) {
+    match poraui_gpui_theme::load_themes_dir(&dir, cx) {
         Ok(ids) => {
             if let Some(first) = ids.first() {
-                let _ = herogpui_theme::use_theme(first.clone(), cx);
+                let _ = poraui_gpui_theme::use_theme(first.clone(), cx);
             }
         }
-        Err(err) => eprintln!("HEROGPUI_THEME_DIR: {err}"),
+        Err(err) => eprintln!("PORAUI_GPUI_THEME_DIR: {err}"),
     }
-    match herogpui_theme::watch_themes_dir(
+    match poraui_gpui_theme::watch_themes_dir(
         &dir,
         |reload, _| {
             for err in &reload.errors {
-                eprintln!("HEROGPUI_THEME_DIR: {err}");
+                eprintln!("PORAUI_GPUI_THEME_DIR: {err}");
             }
         },
         cx,
     ) {
         Ok(watcher) => cx.set_global(ThemeDirWatch(watcher)),
-        Err(err) => eprintln!("HEROGPUI_THEME_DIR: {err}"),
+        Err(err) => eprintln!("PORAUI_GPUI_THEME_DIR: {err}"),
     }
 }
 
-fn setup(cx: &mut App, theme: herogpui_theme::Theme, reduce_motion: bool) -> (f32, f32) {
+fn setup(cx: &mut App, theme: poraui_gpui_theme::Theme, reduce_motion: bool) -> (f32, f32) {
     // Use the same faces as the canvas for matching text advances,
     // line wraps and intrinsic control sizes. Register only in GPUI.
     #[cfg(target_os = "macos")]
@@ -105,27 +105,27 @@ fn setup(cx: &mut App, theme: herogpui_theme::Theme, reduce_motion: bool) -> (f3
         .expect("bundled gallery fonts must load");
     ThemeProvider::init_with(theme, cx);
     if reduce_motion {
-        herogpui_theme::set_reduce_motion(true, cx);
+        poraui_gpui_theme::set_reduce_motion(true, cx);
     }
     if control::capture_ms().is_some() {
         control::use_reference_time(cx);
     }
-    if std::env::var("HEROGPUI_STAGE").as_deref() == Ok("plain") {
+    if std::env::var("PORAUI_GPUI_STAGE").as_deref() == Ok("plain") {
         control::use_plain_stage(cx);
     }
     control::init_section_filter(cx);
     control::init_specimen_filter(cx);
     control::set_preview_only(
-        std::env::var("HEROGPUI_PREVIEW").as_deref() == Ok("component"),
+        std::env::var("PORAUI_GPUI_PREVIEW").as_deref() == Ok("component"),
         cx,
     );
 
-    // `HEROGPUI_WINDOW_SIZE=1200x2000` opens the window at that size.
+    // `PORAUI_GPUI_WINDOW_SIZE=1200x2000` opens the window at that size.
     // A capture is one PrintWindow of the whole window, so a taller
     // window is more of a page per screenshot -- and a window created
     // oversized keeps its size where a *resize* of a visible one is
     // clamped to the monitor.
-    let (w, h) = std::env::var("HEROGPUI_WINDOW_SIZE")
+    let (w, h) = std::env::var("PORAUI_GPUI_WINDOW_SIZE")
         .ok()
         .and_then(|v| {
             let (w, h) = v.split_once(['x', 'X'])?;
@@ -155,10 +155,10 @@ fn main() {
     let page = initial_page();
     let theme = initial_theme();
     let reduce_motion =
-        reduce_motion_requested(std::env::var("HEROGPUI_REDUCE_MOTION").ok().as_deref());
+        reduce_motion_requested(std::env::var("PORAUI_GPUI_REDUCE_MOTION").ok().as_deref());
 
     #[cfg(all(target_os = "macos", feature = "native-capture"))]
-    if let Ok(fps) = std::env::var("HEROGPUI_CAPTURE_FPS") {
+    if let Ok(fps) = std::env::var("PORAUI_GPUI_CAPTURE_FPS") {
         let fps = fps.parse::<u32>().expect("integer capture rate");
         control::fixed_clock::run(fps, page, |cx| setup(cx, theme, reduce_motion))
             .expect("fixed-clock Metal capture");
@@ -173,7 +173,7 @@ fn main() {
             // Centring clamps to the display, which is exactly what a taller
             // window is trying to escape, so an explicit size gets explicit
             // bounds parked at the top-left.
-            let bounds = if std::env::var("HEROGPUI_WINDOW_SIZE").is_ok() {
+            let bounds = if std::env::var("PORAUI_GPUI_WINDOW_SIZE").is_ok() {
                 Bounds {
                     origin: gpui::point(px(0.), px(0.)),
                     size: size(px(w), px(h)),
@@ -182,11 +182,11 @@ fn main() {
                 Bounds::centered(None, size(px(w), px(h)), cx)
             };
             let start_page = page;
-            // `HEROGPUI_UNFOCUSED=1` opens the window without taking focus, so
+            // `PORAUI_GPUI_UNFOCUSED=1` opens the window without taking focus, so
             // the screenshot and smoke scripts do not interrupt whatever you are
             // doing. The window still renders, which is what those scripts need;
             // only the activation is skipped.
-            let unfocused = std::env::var("HEROGPUI_UNFOCUSED").is_ok_and(|v| v == "1");
+            let unfocused = std::env::var("PORAUI_GPUI_UNFOCUSED").is_ok_and(|v| v == "1");
             cx.spawn(async move |cx: &mut gpui::AsyncApp| {
                 let window = cx
                     .open_window(
@@ -195,7 +195,7 @@ fn main() {
                             focus: !unfocused,
                             show: control::capture_ms().is_none(),
                             titlebar: control::capture_ms().is_none().then_some(TitlebarOptions {
-                                title: Some("HeroGPUI — Gallery".into()),
+                                title: Some("PoraUI — Gallery".into()),
                                 ..Default::default()
                             }),
                             ..Default::default()
@@ -211,13 +211,13 @@ fn main() {
                     .await
                     .unwrap();
                 cx.update(|cx| {
-                    // `HEROGPUI_CONTROL=<file>` lets one process serve a whole batch of
+                    // `PORAUI_GPUI_CONTROL=<file>` lets one process serve a whole batch of
                     // checks: the page, section, specimen, theme and overlay state all
                     // come from that file while the app runs.
                     control::spawn(window, cx);
 
                     // Activating raises the window and takes the focus, which is the
-                    // one thing `HEROGPUI_UNFOCUSED=1` is asked not to do: a capture run
+                    // one thing `PORAUI_GPUI_UNFOCUSED=1` is asked not to do: a capture run
                     // would interrupt whatever the user is doing, once per page.
                     if !unfocused {
                         cx.activate(true);

@@ -1,4 +1,4 @@
-//! `TitleBar` and `WindowBorder` (HeroGPUI extension): drawn controls report
+//! `TitleBar` and `WindowBorder` (PoraUI extension): drawn controls report
 //! their window actions through the hook, a press-and-move on the empty bar
 //! is one window move, a plain click is none, a double-click zooms, presses
 //! on the bar's children stay theirs, the platform `Auto` controls, and the
@@ -15,7 +15,7 @@ use gpui::{
     TestAppContext, VisualTestContext,
 };
 use harness::{events, open_host, still, Events};
-use herogpui_components::{Button, TitleBar, TitleBarControls, WindowBorder};
+use poraui_gpui_components::{Button, TitleBar, TitleBarControls, WindowBorder};
 
 fn host(cx: &mut TestAppContext, controls: TitleBarControls) -> (Events, &mut VisualTestContext) {
     still();
@@ -184,7 +184,7 @@ fn auto_controls_follow_the_host_platform(cx: &mut TestAppContext) {
     let bar = cx.debug_bounds("chrome-title-bar").unwrap();
     let share = cx.debug_bounds("share").unwrap();
     if cfg!(target_os = "macos") {
-        assert!(share.left() - bar.left() > herogpui_components::TRAFFIC_LIGHTS_WIDTH);
+        assert!(share.left() - bar.left() > poraui_gpui_components::TRAFFIC_LIGHTS_WIDTH);
     }
 }
 
@@ -197,5 +197,5 @@ fn hidden_controls_draw_nothing_and_the_border_passes_through(cx: &mut TestAppCo
     // at the window's top-left corner and spans it.
     let bar = cx.debug_bounds("chrome-title-bar").unwrap();
     assert_eq!(bar.origin, point(px(0.), px(0.)));
-    assert_eq!(bar.size.height, herogpui_components::TITLE_BAR_HEIGHT);
+    assert_eq!(bar.size.height, poraui_gpui_components::TITLE_BAR_HEIGHT);
 }

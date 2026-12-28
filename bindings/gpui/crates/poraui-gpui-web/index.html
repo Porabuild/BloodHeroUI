@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>HeroGPUI</title>
+    <title>PoraUI</title>
     <style>
       * {
         margin: 0;
@@ -119,10 +119,10 @@
   <body>
     <div id="loading">
       <div class="spinner"></div>
-      <p>Loading HeroGPUI...</p>
+      <p>Loading PoraUI...</p>
     </div>
     <script type="module">
-      // Resolve sibling assets (herogpui_web.js, and the .wasm it loads)
+      // Resolve sibling assets (poraui_gpui_web.js, and the .wasm it loads)
       // against the directory holding this document, whatever URL form
       // served it: "/gallery/index.html?story=x" or the rewritten bare
       // "/gallery?story=x". Strip a trailing index.html first, then ensure
@@ -165,22 +165,22 @@
       }
 
       // The host drives one live instance over this bridge:
-      //   { type: 'herogpui:preview-section', section, story? }  switch example
+      //   { type: 'poraui-gpui:preview-section', section, story? }  switch example
       //     (and component, when `story` is given) without rebooting wasm;
-      //   { type: 'herogpui:set-theme', dark }  follow the host's appearance,
+      //   { type: 'poraui-gpui:set-theme', dark }  follow the host's appearance,
       //     which a cross-origin host cannot otherwise share.
       window.addEventListener('message', (event) => {
         if (event.source !== window.parent) return;
         const message = event.data;
         if (!message || typeof message.type !== 'string') return;
-        if (message.type === 'herogpui:preview-section' && typeof message.section === 'string') {
+        if (message.type === 'poraui-gpui:preview-section' && typeof message.section === 'string') {
           const preview = {
             section: message.section,
             story: typeof message.story === 'string' ? message.story : undefined,
           };
           if (wasmSetPreviewSection) applyPreview(preview);
           else pendingPreview = preview;
-        } else if (message.type === 'herogpui:set-theme' && typeof message.dark === 'boolean') {
+        } else if (message.type === 'poraui-gpui:set-theme' && typeof message.dark === 'boolean') {
           if (wasmSetTheme) wasmSetTheme(message.dark);
           else pendingDark = message.dark;
           reflectTheme(message.dark);
@@ -422,7 +422,7 @@
       // Once the reader is working inside the frame, the host's site-search
       // shortcut would otherwise stop at GPUI. Forward it instead: the host
       // (web/src/components/site/command-palette.tsx) opens its palette on
-      // { type: 'herogpui:shortcut', shortcut: 'search' } from its own frame.
+      // { type: 'poraui-gpui:shortcut', shortcut: 'search' } from its own frame.
       function forwardHostShortcuts() {
         if (window.parent === window) return;
         window.addEventListener(
@@ -436,7 +436,7 @@
             if (!search) return;
             event.preventDefault();
             event.stopImmediatePropagation();
-            window.parent.postMessage({ type: 'herogpui:shortcut', shortcut: 'search' }, '*');
+            window.parent.postMessage({ type: 'poraui-gpui:shortcut', shortcut: 'search' }, '*');
           },
           true,
         );
@@ -477,7 +477,7 @@
         try {
           // Dynamic import: the URL form serving this page varies (see
           // assetUrl), so the module URL is computed at boot time.
-          const wasmUrl = assetUrl('herogpui_web_bg.wasm');
+          const wasmUrl = assetUrl('poraui_gpui_web_bg.wasm');
           const {
             default: init,
             run,
@@ -487,7 +487,7 @@
             set_preview_section,
             set_preview_story,
             set_theme,
-          } = await import(assetUrl('herogpui_web.js'));
+          } = await import(assetUrl('poraui_gpui_web.js'));
           await init({ module_or_path: wasmUrl });
           connectControls(observe_controls, control_action);
           wasmSetPreviewSection = set_preview_section;
@@ -524,10 +524,10 @@
           // Tell the host the instance is live, so it can drop its own
           // loading state without polling this document.
           if (window.parent !== window) {
-            window.parent.postMessage({ type: 'herogpui:ready' }, '*');
+            window.parent.postMessage({ type: 'poraui-gpui:ready' }, '*');
           }
         } catch (error) {
-          console.error('Failed to initialize HeroGPUI:', error);
+          console.error('Failed to initialize PoraUI:', error);
           const missing = (await buildInfo)?.status === 'missing';
           if (loading) {
             // Built with text nodes: the error message is not markup.

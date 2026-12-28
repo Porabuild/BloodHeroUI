@@ -1,6 +1,6 @@
 //! Slider paint geometry: the 12px start/end border inset.
 //!
-//! HeroUI v3.2.4's track draws transparent `border-x-[0.75rem]` (horizontal)
+//! PoraUI.2.4's track draws transparent `border-x-[0.75rem]` (horizontal)
 //! or `border-y-[0.75rem]` (vertical) borders — half the 24px inner thumb —
 //! so the full border box stays the pointer range while the fill and the
 //! thumb percentages resolve against the content box that border leaves.
@@ -18,7 +18,7 @@ use std::cell::RefCell;
 use std::rc::Rc;
 
 use gpui::{canvas, point, prelude::*, px, Bounds, Modifiers, TestAppContext, VisualTestContext};
-use herogpui_components::Slider;
+use poraui_gpui_components::Slider;
 
 use harness::open_host;
 
@@ -181,7 +181,7 @@ fn vertical_thumb_center_mirrors_the_inset(cx: &mut TestAppContext) {
             .w(px(600.))
             .child(
                 Slider::new("geo-vert", 0.)
-                    .orientation(herogpui_core::Orientation::Vertical)
+                    .orientation(poraui_gpui_core::Orientation::Vertical)
                     .thumb(move |i, v| probe_thumb(&probe)(i, v))
                     .into_any_element(),
             )
@@ -241,7 +241,7 @@ fn vertical_pointer_values_reach_the_full_border_box(cx: &mut TestAppContext) {
             .child(
                 Slider::new("geo-vert-pointer", 50.)
                     .default_value(50.)
-                    .orientation(herogpui_core::Orientation::Vertical)
+                    .orientation(poraui_gpui_core::Orientation::Vertical)
                     .on_change(move |value, _, _| {
                         recorded.borrow_mut().push(format!("{value}"));
                     })
@@ -311,7 +311,7 @@ fn track_cross_axis(cx: &mut VisualTestContext) -> gpui::Pixels {
 
 #[gpui::test]
 fn medium_is_the_default_and_keeps_the_pinned_geometry(cx: &mut TestAppContext) {
-    for size in [None, Some(herogpui_components::SliderSize::Md)] {
+    for size in [None, Some(poraui_gpui_components::SliderSize::Md)] {
         let probe: Probe = Rc::new(RefCell::new(Vec::new()));
         let for_view = probe.clone();
         let cx = open_host(cx, move || {
@@ -358,7 +358,7 @@ fn small_shrinks_the_rail_the_inset_and_the_knob(cx: &mut TestAppContext) {
             .child(
                 gpui::div().debug_selector(|| "sized-slider".into()).child(
                     Slider::new("geo-sm", 0.)
-                        .size(herogpui_components::SliderSize::Sm)
+                        .size(poraui_gpui_components::SliderSize::Sm)
                         .thumb(move |i, v| probe_thumb(&probe)(i, v)),
                 ),
             )
@@ -387,7 +387,7 @@ fn small_pointer_hits_the_overhanging_handle_outside_the_rail(cx: &mut TestAppCo
             .w(px(600.))
             .child(
                 Slider::new("geo-sm-hit", 50.)
-                    .size(herogpui_components::SliderSize::Sm)
+                    .size(poraui_gpui_components::SliderSize::Sm)
                     .default_value(50.)
                     .on_change(move |value, _, _| {
                         recorded.borrow_mut().push(format!("{value}"));
@@ -451,8 +451,8 @@ fn vertical_small_pointer_hits_the_overhanging_handle_outside_the_rail(cx: &mut 
             .w(px(600.))
             .child(
                 Slider::new("geo-sm-vert-hit", 50.)
-                    .size(herogpui_components::SliderSize::Sm)
-                    .orientation(herogpui_core::Orientation::Vertical)
+                    .size(poraui_gpui_components::SliderSize::Sm)
+                    .orientation(poraui_gpui_core::Orientation::Vertical)
                     .default_value(50.)
                     .on_change(move |value, _, _| {
                         recorded.borrow_mut().push(format!("{value}"));
@@ -513,8 +513,8 @@ fn vertical_small_pointer_hits_the_overhanging_handle_outside_the_rail(cx: &mut 
 #[gpui::test]
 fn small_default_thumb_is_a_single_pill_layer(cx: &mut TestAppContext) {
     for (size, layers) in [
-        (herogpui_components::SliderSize::Sm, 1usize),
-        (herogpui_components::SliderSize::Md, 2),
+        (poraui_gpui_components::SliderSize::Sm, 1usize),
+        (poraui_gpui_components::SliderSize::Md, 2),
     ] {
         harness::still();
         let cx = open_host(cx, move || {
@@ -526,7 +526,7 @@ fn small_default_thumb_is_a_single_pill_layer(cx: &mut TestAppContext) {
         });
         let scene = harness::painted(cx);
         let foreground = cx.update(|_, cx| {
-            use herogpui_theme::ActiveTheme;
+            use poraui_gpui_theme::ActiveTheme;
             cx.colors().foreground
         });
         // The knob layers are the quads narrower than the rail but at least
@@ -598,9 +598,9 @@ fn md_sx_corners_reach_inner_mark_and_clipped_caps(cx: &mut TestAppContext) {
         for rounding in 0..3 {
             let cx = open_host(cx, move || {
                 let slider = Slider::new("painted-corners", 100.).orientation(if vertical {
-                    herogpui_core::Orientation::Vertical
+                    poraui_gpui_core::Orientation::Vertical
                 } else {
-                    herogpui_core::Orientation::Horizontal
+                    poraui_gpui_core::Orientation::Horizontal
                 });
                 let slider = match rounding {
                     1 => slider.sx(|el| el.rounded_full()),
@@ -613,7 +613,7 @@ fn md_sx_corners_reach_inner_mark_and_clipped_caps(cx: &mut TestAppContext) {
                 (
                     harness::coalesce_split_quads(window.painted_quads()),
                     window.scale_factor(),
-                    f32::from(herogpui_components::extend::key_radius(cx)),
+                    f32::from(poraui_gpui_components::extend::key_radius(cx)),
                 )
             });
             let close = |a: f32, b: f32| (a - b).abs() < 0.05;
@@ -730,14 +730,14 @@ fn single_thumb_fill_cap_joins_are_square_only_with_sx_corners(cx: &mut TestAppC
                         let cx = open_host(cx, move || {
                             let mut slider = Slider::new("fill-joins", value)
                                 .size(if small {
-                                    herogpui_components::SliderSize::Sm
+                                    poraui_gpui_components::SliderSize::Sm
                                 } else {
-                                    herogpui_components::SliderSize::Md
+                                    poraui_gpui_components::SliderSize::Md
                                 })
                                 .orientation(if vertical {
-                                    herogpui_core::Orientation::Vertical
+                                    poraui_gpui_core::Orientation::Vertical
                                 } else {
-                                    herogpui_core::Orientation::Horizontal
+                                    poraui_gpui_core::Orientation::Horizontal
                                 });
                             if range {
                                 slider = slider.values([0., value]);
@@ -898,7 +898,7 @@ fn clicking_thumb_does_not_move_value_and_still_focuses(cx: &mut TestAppContext)
             )
             .child(
                 Slider::new("thumb-click-sm", 50.)
-                    .size(herogpui_components::SliderSize::Sm)
+                    .size(poraui_gpui_components::SliderSize::Sm)
                     .default_value(50.)
                     .on_change(move |v, _, _| b.borrow_mut().push(format!("sm:{v}"))),
             )
@@ -911,7 +911,7 @@ fn clicking_thumb_does_not_move_value_and_still_focuses(cx: &mut TestAppContext)
             .child(
                 Slider::new("thumb-click-vert", 0.)
                     .default_value(0.)
-                    .orientation(herogpui_core::Orientation::Vertical)
+                    .orientation(poraui_gpui_core::Orientation::Vertical)
                     .on_change(move |v, _, _| d.borrow_mut().push(format!("vert:{v}"))),
             )
             .into_any_element()
@@ -1020,7 +1020,7 @@ fn dragging_off_center_on_thumb_moves_by_delta_without_initial_jump(cx: &mut Tes
             .child(
                 Slider::new("thumb-drag-v", 50.)
                     .default_value(50.)
-                    .orientation(herogpui_core::Orientation::Vertical)
+                    .orientation(poraui_gpui_core::Orientation::Vertical)
                     .on_change(move |v, _, _| on_change.borrow_mut().push(format!("{v}"))),
             )
             .into_any_element()
@@ -1061,7 +1061,7 @@ fn dragging_off_center_on_thumb_moves_by_delta_without_initial_jump(cx: &mut Tes
             .into_any_element()
     });
     cx.update(|window, cx| {
-        herogpui_components::i18n::set_locale("ar", cx);
+        poraui_gpui_components::i18n::set_locale("ar", cx);
         window.refresh();
     });
     cx.simulate_mouse_down(
@@ -1088,7 +1088,7 @@ fn dragging_off_center_on_thumb_moves_by_delta_without_initial_jump(cx: &mut Tes
     flush_frame(cx);
     assert_eq!(recorded.borrow().as_slice(), ["30"]);
     cx.update(|window, cx| {
-        herogpui_components::i18n::set_locale("en", cx);
+        poraui_gpui_components::i18n::set_locale("en", cx);
         window.refresh();
     });
 

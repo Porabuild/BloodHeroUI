@@ -1,4 +1,4 @@
-//! Layout tokens — a faithful port of HeroUI v3's non-color custom properties
+//! Layout tokens — a faithful port of PoraUI's non-color custom properties
 //! from `packages/styles/themes/default/variables.css`.
 //!
 //! v3 replaced v2's size-named tokens (`radius-small`, `box-shadow-medium`)
@@ -8,7 +8,7 @@
 
 use gpui::{point, px, BoxShadow, Pixels};
 
-/// How a [`Skeleton`](../herogpui_components/struct.Skeleton.html) animates by
+/// How a [`Skeleton`](../poraui_gpui_components/struct.Skeleton.html) animates by
 /// default (`--skeleton-animation`).
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum SkeletonAnimation {

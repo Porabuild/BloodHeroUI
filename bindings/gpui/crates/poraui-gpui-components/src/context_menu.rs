@@ -1,5 +1,5 @@
-//! `ContextMenu` — a right-click menu over an area (HeroGPUI extension;
-//! HeroUI v3 has no context menu, only the trigger-anchored `Dropdown`).
+//! `ContextMenu` — a right-click menu over an area (PoraUI extension;
+//! PoraUI has no context menu, only the trigger-anchored `Dropdown`).
 //!
 //! It reuses the Dropdown's [`Menu`] panel unchanged — rows, sections,
 //! submenus, typeahead, keyboard navigation, disabled keys, the enter/exit
@@ -11,7 +11,7 @@
 //!
 //! The keyboard opens it too: Shift+F10 or the ContextMenu key (`menu` on
 //! Windows and Linux, `contextmenu` on the web) while the focus is anywhere
-//! inside the area opens the menu below the focused HeroGPUI control when
+//! inside the area opens the menu below the focused PoraUI control when
 //! its bounds were painted, or at the area's top-left corner otherwise. The
 //! first item receives focus, and dismissing the menu returns it to the
 //! previous control. The area owns a focus handle outside the tab order: a
@@ -19,14 +19,14 @@
 //! focuses the area, so an area with no focusable content is reachable too.
 //!
 //! The panel takes the same styling surface as a [`crate::Dropdown`]'s:
-//! [`ContextMenu::recipe`] names a [`herogpui_theme::ComponentThemes::menu`]
+//! [`ContextMenu::recipe`] names a [`poraui_gpui_theme::ComponentThemes::menu`]
 //! overlay (row fill, panel width, padding, radius and the rest of
 //! `MenuStyle`), and [`ContextMenu::item_content`] and
 //! [`ContextMenu::item_start_content`] draw the rows' label and leading
 //! element.
 //!
 //! ```
-//! use herogpui_components::{ContextMenu, MenuItem};
+//! use poraui_gpui_components::{ContextMenu, MenuItem};
 //! use gpui::{div, prelude::*, px};
 //!
 //! let menu = ContextMenu::new(
@@ -50,7 +50,7 @@ use gpui::{
     px, size, AnyElement, App, Bounds, InteractiveElement, IntoElement, MouseButton, ParentElement,
     Pixels, RenderOnce, SharedString, Styled, Window,
 };
-use herogpui_core::{element_id, Placement};
+use poraui_gpui_core::{element_id, Placement};
 
 use crate::{Menu, MenuItem};
 
@@ -95,7 +95,7 @@ impl ContextMenu {
         }
     }
 
-    /// Named theme overlay from [`herogpui_theme::ComponentThemes::menu`],
+    /// Named theme overlay from [`poraui_gpui_theme::ComponentThemes::menu`],
     /// forwarded onto the painted [`Menu`] as [`crate::Dropdown::recipe`]
     /// forwards it. Stackable; a missing name adds no override.
     pub fn recipe(mut self, name: impl Into<SharedString>) -> Self {

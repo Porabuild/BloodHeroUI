@@ -558,12 +558,12 @@ const SLIDER_STYLING: &[StyleDoc] = &[
 
 pub(super) const SLIDER: ReferenceMetadata = ReferenceMetadata {
     page: "Slider",
-    import_line: "use herogpui::components::slider::Slider;",
+    import_line: "use poraui_gpui::components::slider::Slider;",
     source_module: "slider",
     version: "3.2.7",
-    docs_source: "https://github.com/heroui-inc/heroui/blob/v3.2.7/apps/docs/content/docs/en/react/components/(controls)/slider.mdx",
-    api_source: "https://github.com/heroui-inc/heroui/blob/v3.2.7/packages/react/src/components/slider/slider.tsx",
-    style_source: "https://github.com/heroui-inc/heroui/blob/v3.2.7/packages/styles/components/slider.css",
+    docs_source: "https://github.com/poraui-inc/poraui/blob/v3.2.7/apps/docs/content/docs/en/react/components/(controls)/slider.mdx",
+    api_source: "https://github.com/poraui-inc/poraui/blob/v3.2.7/packages/react/src/components/slider/slider.tsx",
+    style_source: "https://github.com/poraui-inc/poraui/blob/v3.2.7/packages/styles/components/slider.css",
     required_parts: SLIDER_REQUIRED_PARTS,
     api: SLIDER_API,
     parts: SLIDER_PARTS,
@@ -1104,12 +1104,12 @@ const SWITCH_STYLING: &[StyleDoc] = &[
 
 pub(super) const SWITCH: ReferenceMetadata = ReferenceMetadata {
     page: "Switch",
-    import_line: "use herogpui::components::switch::Switch;",
+    import_line: "use poraui_gpui::components::switch::Switch;",
     source_module: "switch",
     version: "3.2.7",
-    docs_source: "https://github.com/heroui-inc/heroui/blob/v3.2.7/apps/docs/content/docs/en/react/components/(controls)/switch.mdx",
-    api_source: "https://github.com/heroui-inc/heroui/blob/v3.2.7/packages/react/src/components/switch/switch.tsx",
-    style_source: "https://github.com/heroui-inc/heroui/blob/v3.2.7/packages/styles/components/switch.css",
+    docs_source: "https://github.com/poraui-inc/poraui/blob/v3.2.7/apps/docs/content/docs/en/react/components/(controls)/switch.mdx",
+    api_source: "https://github.com/poraui-inc/poraui/blob/v3.2.7/packages/react/src/components/switch/switch.tsx",
+    style_source: "https://github.com/poraui-inc/poraui/blob/v3.2.7/packages/styles/components/switch.css",
     required_parts: SWITCH_REQUIRED_PARTS,
     api: SWITCH_API,
     parts: SWITCH_PARTS,

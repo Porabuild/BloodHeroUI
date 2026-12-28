@@ -1,11 +1,11 @@
 [workspace]
 resolver = "3"
 members = [
-    "crates/herogpui-core",
-    "crates/herogpui-theme",
-    "crates/herogpui-components",
-    "crates/herogpui",
-    "crates/herogpui-web",
+    "crates/poraui-gpui-core",
+    "crates/poraui-gpui-theme",
+    "crates/poraui-gpui-components",
+    "crates/poraui-gpui",
+    "crates/poraui-gpui-web",
     "gallery",
     "examples/hello-button",
     "examples/form",
@@ -23,14 +23,14 @@ edition = "2024"
 rust-version = "1.101"
 license = "Apache-2.0"
 readme = "README.md"
-repository = "https://github.com/Porabuild/HeroGPUI"
-keywords = ["gpui", "gui", "components", "heroui", "desktop"]
+repository = "https://github.com/Porabuild/PoraUI"
+keywords = ["gpui", "gui", "components", "poraui", "desktop"]
 categories = ["gui"]
 
 [workspace.dependencies]
 # GPUI comes from the official published `gpui` and `gpui_platform` crates;
 # `0.3.0` snapshots `zed@d68056d`. A git dependency can never be published to
-# crates.io, so a Zed git rev would make `herogpui` structurally unpublishable.
+# crates.io, so a Zed git rev would make `poraui-gpui` structurally unpublishable.
 #
 # The pin is exact (`=`): GPUI is a 0.x crate whose point releases can change
 # renderer or API behavior, so a caret would let a downstream build resolve
@@ -38,8 +38,8 @@ categories = ["gui"]
 # non-`=` requirement. Deliberately no patched renderer, accessibility, or
 # web-platform forks -- see `docs/upstream/retired-patches/` for what was
 # carried before and why it moved into component-level workarounds plus
-# upstream PRs instead. An ordinary downstream application using HeroGPUI
-# components and `herogpui::actions!` therefore needs nothing but `herogpui`
+# upstream PRs instead. An ordinary downstream application using PoraUI
+# components and `poraui-gpui::actions!` therefore needs nothing but `poraui-gpui`
 # itself (crates invoking GPUI proc-macros like `#[gpui::test]` or
 # `#[derive(IntoElement)]` also list `gpui = "=0.3.0"`): no materialization
 # step, no hooks.
@@ -69,7 +69,7 @@ icu_locale = "=2.4.0"
 # as optional dependencies that jiff itself gates to wasm targets internally,
 # so it is a no-op on native.
 jiff = { version = "0.2", features = ["js"] }
-# The platform's date/time locale (`herogpui-components/src/system_locale.rs`),
+# The platform's date/time locale (`poraui-gpui-components/src/system_locale.rs`),
 # which replaced `locale_config` and its `objc`/`objc-foundation` -> `block`
 # 0.1.6 chain. All three are already in the GPUI graph at these versions:
 # objc2-foundation (macOS region, `NSLocale`), windows-registry (Windows
@@ -83,18 +83,18 @@ web-time = "=1.1.0"
 # Already in the graph through GPUI; MIT OR Apache-2.0.
 unicode-segmentation = "1.13"
 # Property tests for the pure list-navigation and selection cores
-# (`herogpui-components/src/{list_nav,selection}.rs`). Dev-only. Default
+# (`poraui-gpui-components/src/{list_nav,selection}.rs`). Dev-only. Default
 # features (`std`, `fork`, `timeout`, `bit-set`) are off except `std`: the
 # cores are pure functions, so neither process forking nor a timeout thread
 # is needed, and the rusty-fork/tempfile chain stays out of the graph.
 proptest = { version = "1", default-features = false, features = ["std"] }
 prettyplease = "0.3.0"
 syn = { version = "3.0.9", features = ["full", "parsing"] }
-herogpui-core = { version = "0.17.1", path = "crates/herogpui-core" }
-herogpui-theme = { version = "0.17.1", path = "crates/herogpui-theme" }
-herogpui-components = { version = "0.17.1", path = "crates/herogpui-components" }
-herogpui = { version = "0.17.1", path = "crates/herogpui" }
-herogpui-gallery = { version = "0.17.1", path = "gallery" }
+poraui-gpui-core = { version = "0.17.1", path = "crates/poraui-gpui-core" }
+poraui-gpui-theme = { version = "0.17.1", path = "crates/poraui-gpui-theme" }
+poraui-gpui-components = { version = "0.17.1", path = "crates/poraui-gpui-components" }
+poraui-gpui = { version = "0.17.1", path = "crates/poraui-gpui" }
+poraui-gpui-gallery = { version = "0.17.1", path = "gallery" }
 
 # Lint policy lives here so every crate gets the same one via
 # `lints.workspace = true`; a crate that forgets that line is the only way to
@@ -176,9 +176,9 @@ lto = "fat"
 codegen-units = 1
 strip = "symbols"
 
-# No `[patch.crates-io]` table: HeroGPUI builds on the published `gpui` and
+# No `[patch.crates-io]` table: PoraUI builds on the published `gpui` and
 # `gpui_platform` crates as-is, so an ordinary downstream app needs only
-# `herogpui` and `cargo` works in a fresh clone with no setup step. The retired
+# `poraui-gpui` and `cargo` works in a fresh clone with no setup step. The retired
 # renderer, accessibility, and web-platform deviations live under
 # `docs/upstream/retired-patches/` for the upstream-PR effort only; they are
 # not wired into any build.

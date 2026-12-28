@@ -114,7 +114,7 @@ pub struct DateRangePickerRenderState {
     pub is_open: bool,
 }
 
-/// HeroUI DateRangePicker.
+/// PoraUI DateRangePicker.
 #[must_use = "a component does nothing until it is rendered: add it as a child or return it from `render`"]
 #[derive(IntoElement)]
 pub struct DateRangePicker {
@@ -140,7 +140,7 @@ pub struct DateRangePicker {
     default_open: bool,
     should_close_on_select: bool,
     /// Popover placement, matching `DateRangePicker.Popover`'s placement prop.
-    placement: herogpui_core::Placement,
+    placement: poraui_gpui_core::Placement,
     label: Option<SharedString>,
     trigger_indicator: Option<gpui::AnyElement>,
     range_separator: Option<gpui::AnyElement>,
@@ -321,7 +321,7 @@ impl DateRangePicker {
             is_open: None,
             default_open: false,
             should_close_on_select: true,
-            placement: herogpui_core::Placement::Bottom,
+            placement: poraui_gpui_core::Placement::Bottom,
             label: None,
             trigger_indicator: None,
             range_separator: None,
@@ -466,8 +466,8 @@ impl DateRangePicker {
     }
 
     /// `DateRangePicker.Popover.placement` — positions the range calendar
-    /// relative to the trigger. HeroUI defaults to `bottom`.
-    pub fn placement(mut self, placement: herogpui_core::Placement) -> Self {
+    /// relative to the trigger. PoraUI defaults to `bottom`.
+    pub fn placement(mut self, placement: poraui_gpui_core::Placement) -> Self {
         self.placement = placement;
         self
     }
@@ -951,7 +951,7 @@ impl RenderOnce for DateRangePicker {
             cx,
             element_id::scoped(&base_id, "overlay"),
             open,
-            // HeroUI keeps the popover alive for its 100ms fade/zoom exit.
+            // PoraUI keeps the popover alive for its 100ms fade/zoom exit.
             // The calendar callback below is gated by `panel_open` so a
             // retained cell cannot receive the same press again.
             true,
@@ -1054,7 +1054,7 @@ impl RenderOnce for DateRangePicker {
         let start_field = configure_field(DateField::new(start_field_state.clone()))
             .embedded(true)
             .label(crate::i18n::ui_string(crate::i18n::UiString::StartDate, cx))
-            // HeroUI's [slot=start] takes its intrinsic width. Only the end
+            // PoraUI's [slot=start] takes its intrinsic width. Only the end
             // date should receive spare space after the separator.
             .sx(|field| field.flex_none())
             .is_disabled(self.is_disabled)
@@ -1198,7 +1198,7 @@ impl RenderOnce for DateRangePicker {
         // blurred and stuck at the element's own radius.
         field = crate::util::apply_field_chrome_overlay(
             field,
-            herogpui_core::FieldVariant::Primary,
+            poraui_gpui_core::FieldVariant::Primary,
             start_display.is_invalid || end_display.is_invalid,
             start_focus.is_focused(window)
                 || end_focus.is_focused(window)
@@ -1512,7 +1512,7 @@ impl RenderOnce for DateRangePicker {
                                 let notify = self.on_change.clone();
                                 TimeField::new(state)
                                     .label(label)
-                                    .variant(herogpui_core::FieldVariant::Secondary)
+                                    .variant(poraui_gpui_core::FieldVariant::Secondary)
                                     .granularity(clock.precision)
                                     .hour_cycle(clock.cycle)
                                     .should_force_leading_zeros(self.force_zeros)

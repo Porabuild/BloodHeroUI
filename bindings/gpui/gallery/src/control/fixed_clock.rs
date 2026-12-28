@@ -112,7 +112,7 @@ pub fn run(fps: u32, page: Page, setup: impl FnOnce(&mut App) -> (f32, f32)) -> 
     if !(1..=240).contains(&fps) {
         return Err("capture fps must be 1..=240".into());
     }
-    let path = PathBuf::from(std::env::var("HEROGPUI_CONTROL").map_err(|e| e.to_string())?);
+    let path = PathBuf::from(std::env::var("PORAUI_GPUI_CONTROL").map_err(|e| e.to_string())?);
     let settle = capture_ms().ok_or("missing settle duration")?;
     let mut app = VisualTestAppContext::with_asset_source(
         gpui_platform::current_platform(false),

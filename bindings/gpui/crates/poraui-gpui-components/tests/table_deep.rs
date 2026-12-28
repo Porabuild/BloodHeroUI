@@ -7,7 +7,7 @@ use std::cell::{Cell, RefCell};
 use std::rc::Rc;
 
 use gpui::{prelude::*, px, SharedString, TestAppContext, VisualTestContext};
-use herogpui_components::{SelectionBehavior, SelectionMode, Table, TableColumn, TableRow};
+use poraui_gpui_components::{SelectionBehavior, SelectionMode, Table, TableColumn, TableRow};
 
 use harness::{click, events, open_host, press};
 
@@ -419,7 +419,7 @@ fn a_narrow_table_still_walks_and_selects_rows_with_the_keyboard(cx: &mut TestAp
     );
 }
 
-/// HeroUI's tree-column rule replaces the normal start padding with one rem
+/// PoraUI's tree-column rule replaces the normal start padding with one rem
 /// for each 1-based row level. A deep tree must therefore advance by one 16px
 /// step per level; the old `12 + 20 * depth` approximation drifted four pixels
 /// too far by the grandchild and made nested labels visibly misalign.
@@ -574,10 +574,10 @@ fn table_tree_right_expands_and_left_collapses_the_focused_parent(cx: &mut TestA
 
     press(cx, "tab");
     press(cx, "down");
-    cx.update(|_, cx| herogpui_components::extend::set_focus_visible(false, cx));
+    cx.update(|_, cx| poraui_gpui_components::extend::set_focus_visible(false, cx));
     press(cx, "right");
     assert!(
-        cx.update(|_, cx| herogpui_components::extend::focus_visible(cx)),
+        cx.update(|_, cx| poraui_gpui_components::extend::focus_visible(cx)),
         "a handled tree key must still record keyboard focus visibility"
     );
     flush_frame(cx);
@@ -658,7 +658,7 @@ fn callbackless_table_tree_consumes_an_expand_key(cx: &mut TestAppContext) {
     press(cx, "tab");
     press(cx, "down");
     recorded.borrow_mut().clear();
-    cx.update(|_, cx| herogpui_components::extend::set_focus_visible(false, cx));
+    cx.update(|_, cx| poraui_gpui_components::extend::set_focus_visible(false, cx));
     press(cx, "right");
 
     assert!(
@@ -666,7 +666,7 @@ fn callbackless_table_tree_consumes_an_expand_key(cx: &mut TestAppContext) {
         "Right on a collapsed parent must not escape a callbackless controlled tree"
     );
     assert!(
-        cx.update(|_, cx| herogpui_components::extend::focus_visible(cx)),
+        cx.update(|_, cx| poraui_gpui_components::extend::focus_visible(cx)),
         "a consumed tree key must still record keyboard focus visibility"
     );
 }
@@ -1919,7 +1919,7 @@ fn secondary_table_rows_stack_when_the_last_row_rounds_the_wrapper(cx: &mut Test
             .child(rounding_rows(
                 Table::new(vec!["Name".into(), "Value".into()])
                     .id("table-round-secondary")
-                    .variant(herogpui_components::TableVariant::Secondary),
+                    .variant(poraui_gpui_components::TableVariant::Secondary),
             ))
             .into_any_element()
     });
@@ -1935,7 +1935,7 @@ fn secondary_table_with_a_footer_keeps_its_rows_square(cx: &mut TestAppContext) 
                 rounding_rows(
                     Table::new(vec!["Name".into(), "Value".into()])
                         .id("table-round-secondary-footer")
-                        .variant(herogpui_components::TableVariant::Secondary),
+                        .variant(poraui_gpui_components::TableVariant::Secondary),
                 )
                 .footer(gpui::div().child("total")),
             )

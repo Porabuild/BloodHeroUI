@@ -1,6 +1,6 @@
 # Migrating from 0.10 to 0.11
 
-0.11.0 moves the parity target to HeroUI v3.2.6 and hardens the public API.
+0.11.0 moves the parity target to PoraUI.2.6 and hardens the public API.
 This guide covers only the changes that can break a 0.10 build or change
 what a callback receives. The full list, including additions, is in
 [`CHANGELOG.md`](../CHANGELOG.md#0110---2026-09-22).
@@ -8,7 +8,7 @@ what a callback receives. The full list, including additions, is in
 Update the dependency first:
 
 ```toml
-herogpui = "0.11"
+poraui-gpui = "0.11"
 ```
 
 ## `use_theme` and `ThemeProvider::set_active` return `Result`
@@ -57,7 +57,7 @@ Modal::new("m").on_close(|reason: &DismissReason, window, cx| {
 `SwitchStyle`, `SelectStyle`, `MenuStyle`, `TextFieldStyle`), `TabItem` and
 every render-prop payload (`InteractiveState`, `FieldFocus`,
 `SelectionValue`, the `*State` / `*RenderState` structs) can no longer be
-built with a struct literal outside HeroGPUI, not even with
+built with a struct literal outside PoraUI, not even with
 `..Default::default()`. Start from a constructor, builder or `Default`, then
 assign fields. Reading fields and destructuring with `..` still work.
 
@@ -79,18 +79,18 @@ A `match` or `let` on a payload needs a trailing `..`:
 let CheckboxState { is_selected, .. } = state;
 ```
 
-## `herogpui_components::util` is private
+## `poraui_gpui_components::util` is private
 
 The helpers supported for custom widgets move to `extend`
-(`herogpui::extend`). The render-prop payloads move to the crate root.
+(`poraui_gpui::extend`). The render-prop payloads move to the crate root.
 
 ```rust
 // 0.10
-use herogpui_components::util::{control_radius, focus_visible, FieldFocus};
+use poraui_gpui_components::util::{control_radius, focus_visible, FieldFocus};
 
 // 0.11
-use herogpui::extend::{control_radius, focus_visible};
-use herogpui::FieldFocus;
+use poraui_gpui::extend::{control_radius, focus_visible};
+use poraui_gpui::FieldFocus;
 ```
 
 `extend` holds `control_radius`, `soft_radius`, `small_radius`,
@@ -108,10 +108,10 @@ deleted.
 
 ```rust
 // 0.10
-use herogpui::TRANSITION_MS;
+use poraui_gpui::TRANSITION_MS;
 
 // 0.11
-use herogpui::anim::TRANSITION_MS;
+use poraui_gpui::anim::TRANSITION_MS;
 ```
 
 ## `Separator` takes no children
@@ -139,5 +139,5 @@ div()
   so an emoji, a flag or a letter with combining marks is one caret stop.
 - Component chrome strings resolve through `i18n`. The en-US output is
   unchanged unless you call `i18n::set_locale`.
-- `herogpui::gpui` is documented as the stable path to GPUI items.
-  `use herogpui::*;` still carries all of GPUI.
+- `poraui_gpui::gpui` is documented as the stable path to GPUI items.
+  `use poraui_gpui::*;` still carries all of GPUI.

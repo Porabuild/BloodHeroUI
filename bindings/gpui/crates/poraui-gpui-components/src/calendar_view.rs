@@ -6,7 +6,7 @@
 //! anchor date. Date calculations are pure; the shared year-grid render state
 //! also lives here.
 
-use herogpui_core::element_id;
+use poraui_gpui_core::element_id;
 
 use crate::calendar::{add_days, bump_month, days_from_civil, days_in_month, Date};
 use crate::date_constraints::Weekday;
@@ -545,7 +545,7 @@ pub(crate) fn spoken_range(cells: &[Date]) -> String {
 
 /// The sliding year-picker window around `view_year`.
 ///
-/// HeroUI defaults to 20 visible years, except when both date bounds are set:
+/// PoraUI defaults to 20 visible years, except when both date bounds are set:
 /// then it shows their full inclusive year span. An explicit `visibleYears`
 /// wins, and the window stays inside either bound.
 pub(crate) fn year_window(

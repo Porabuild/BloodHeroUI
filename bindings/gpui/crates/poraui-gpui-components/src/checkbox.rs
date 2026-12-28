@@ -1,4 +1,4 @@
-//! Checkbox — port of `@heroui/checkbox`.
+//! Checkbox — port of `@poraui/checkbox`.
 
 use crate::a11y::{ControlA11y as _, ControlState};
 use std::{cell::RefCell, rc::Rc, time::Duration};
@@ -7,8 +7,8 @@ use gpui::{
     prelude::*, px, AnimationExt, AnyElement, App, IntoElement, ParentElement, Pixels, RenderOnce,
     StatefulInteractiveElement, Styled, Window,
 };
-use herogpui_core::{element_id, Color};
-use herogpui_theme::ActiveTheme;
+use poraui_gpui_core::{element_id, Color};
+use poraui_gpui_theme::ActiveTheme;
 
 use crate::a11y::{self, A11y as _};
 use crate::anim::Tween;
@@ -66,7 +66,7 @@ const CHECK_DRAW_DELAY_MS: u64 = 15;
 const CHECK_UNDRAW_MS: u64 = 200;
 
 /// The pinned checkmark geometry: viewBox `0 0 17 18` and polyline
-/// `1 9 7 14 15 4` from `@heroui/react` 3.2.4's `checkbox.js`, stroked at the
+/// `1 9 7 14 15 4` from `@poraui/react` 3.2.4's `checkbox.js`, stroked at the
 /// `stroke-[2.5px]` its stylesheet lays on the checkmark slot — the JSX
 /// itself says 2. The dash reveal needs exactly this polyline — its length
 /// stays under the 22-unit `strokeDasharray`, so the drawn state shows the
@@ -124,7 +124,7 @@ fn fill_layer(
             let value = if delta >= 1.0 {
                 color_to
             } else {
-                herogpui_core::mix_oklab(color_from, color_to, delta)
+                poraui_gpui_core::mix_oklab(color_from, color_to, delta)
             };
             color.set(value);
             el.bg(value)
@@ -194,7 +194,7 @@ fn easing_bg_layer(
             let next = if delta >= 1.0 {
                 to
             } else {
-                herogpui_core::mix_oklab(from, to, delta)
+                poraui_gpui_core::mix_oklab(from, to, delta)
             };
             color.set(next);
             el.bg(next)
@@ -352,7 +352,7 @@ fn lerp_point(a: (f32, f32), b: (f32, f32), t: f32) -> (f32, f32) {
     (a.0 + (b.0 - a.0) * t, a.1 + (b.1 - a.1) * t)
 }
 
-/// HeroGPUI-only compact size for a [`Checkbox`].
+/// PoraUI-only compact size for a [`Checkbox`].
 ///
 /// | Metric (pixels) | Sm | Md (pinned default) |
 /// | --- | --- | --- |
@@ -370,7 +370,7 @@ fn lerp_point(a: (f32, f32), b: (f32, f32), t: f32) -> (f32, f32) {
 ///
 /// v3.2.4 removed the field `size` prop (the control is `size-4` through
 /// Tailwind), so this is additive: `Md` is byte-identical to the pinned
-/// default and `Sm` is HeroGPUI's own 14px step. Not a v3 prop.
+/// default and `Sm` is PoraUI's own 14px step. Not a v3 prop.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum CheckboxSize {
     /// The small step (14px control).
@@ -401,7 +401,7 @@ impl CheckboxSize {
     }
 }
 
-/// HeroUI Checkbox.
+/// PoraUI Checkbox.
 #[must_use = "a component does nothing until it is rendered: add it as a child or return it from `render`"]
 #[derive(IntoElement)]
 pub struct Checkbox {
@@ -427,7 +427,7 @@ pub struct Checkbox {
     /// `validationErrors` — messages from a server round-trip.
     validation_errors: Vec<gpui::SharedString>,
     is_invalid: bool,
-    variant: herogpui_core::FieldVariant,
+    variant: poraui_gpui_core::FieldVariant,
     /// `Checkbox.Indicator` children — v3 swaps the glyph per field state,
     /// which is its "Custom Indicator" example.
     indicator: Option<Box<dyn Fn(CheckboxState) -> AnyElement + 'static>>,
@@ -575,7 +575,7 @@ impl Checkbox {
     }
 
     /// `variant` — `Secondary` drops the shadow for use on a surface.
-    pub fn variant(mut self, variant: herogpui_core::FieldVariant) -> Self {
+    pub fn variant(mut self, variant: poraui_gpui_core::FieldVariant) -> Self {
         self.variant = variant;
         self
     }
@@ -595,7 +595,7 @@ impl Checkbox {
         self
     }
 
-    /// Named theme overlay from [`herogpui_theme::ComponentThemes::checkbox`].
+    /// Named theme overlay from [`poraui_gpui_theme::ComponentThemes::checkbox`].
     /// Stackable; a missing name adds no override.
     pub fn recipe(mut self, name: impl Into<gpui::SharedString>) -> Self {
         self.recipes.push(name.into());
@@ -618,7 +618,7 @@ impl Checkbox {
             validate: None,
             validation_errors: Vec::new(),
             is_invalid: false,
-            variant: herogpui_core::FieldVariant::Primary,
+            variant: poraui_gpui_core::FieldVariant::Primary,
             indicator: None,
             content: None,
             option_layout: None,
@@ -680,7 +680,7 @@ impl Checkbox {
     ///
     /// ```
     /// # use gpui::{prelude::*, Window};
-    /// # use herogpui_components::{Checkbox, Form};
+    /// # use poraui_gpui_components::{Checkbox, Form};
     /// # struct Demo;
     /// # impl Render for Demo {
     /// #     fn render(&mut self, _window: &mut Window, _cx: &mut Context<Self>) -> impl IntoElement {
@@ -691,7 +691,7 @@ impl Checkbox {
     /// #     }
     /// # }
     /// # let mut tcx = gpui::TestAppContext::single();
-    /// # tcx.update(herogpui_theme::ThemeProvider::init);
+    /// # tcx.update(poraui_gpui_theme::ThemeProvider::init);
     /// # let _ = tcx.add_window_view(|_, _| Demo);
     /// ```
     pub fn form_field(&self) -> Option<crate::form::FormField> {
@@ -977,8 +977,8 @@ impl RenderOnce for Checkbox {
             }
         } else {
             match self.variant {
-                herogpui_core::FieldVariant::Primary => cx.colors().field.background,
-                herogpui_core::FieldVariant::Secondary => cx.colors().default.color,
+                poraui_gpui_core::FieldVariant::Primary => cx.colors().field.background,
+                poraui_gpui_core::FieldVariant::Secondary => cx.colors().default.color,
             }
         };
         let fill_hover = self.hover_bg.unwrap_or(accent_hover);
@@ -1051,8 +1051,8 @@ impl RenderOnce for Checkbox {
             // listener-free layers below, which is what makes the swap a
             // `background-color` transition the eye can follow.
             .bg(match self.variant {
-                herogpui_core::FieldVariant::Primary => cx.colors().field.background,
-                herogpui_core::FieldVariant::Secondary => cx.colors().default.color,
+                poraui_gpui_core::FieldVariant::Primary => cx.colors().field.background,
+                poraui_gpui_core::FieldVariant::Secondary => cx.colors().default.color,
             });
 
         // `Primary` carries the field shadow; `Secondary` is the flat variant
@@ -1060,7 +1060,7 @@ impl RenderOnce for Checkbox {
         // because the focus ring is applied to the same slot and `shadow()`
         // replaces: a focused checkbox would otherwise lose its shadow.
         let box_shadow: Vec<gpui::BoxShadow> =
-            if self.variant == herogpui_core::FieldVariant::Primary {
+            if self.variant == poraui_gpui_core::FieldVariant::Primary {
                 cx.layout().field_shadow.clone()
             } else {
                 Vec::new()
@@ -1305,7 +1305,7 @@ impl CheckboxOption {
 type OnGroupChange =
     std::sync::Arc<dyn Fn(&std::collections::HashSet<gpui::SharedString>, &mut Window, &mut App)>;
 
-/// CheckboxGroup — port of `@heroui/checkbox-group` (v3).
+/// CheckboxGroup — port of `@poraui/checkbox-group` (v3).
 ///
 /// A set of checkboxes sharing a label, orientation, validation state and
 /// selected-value set.
@@ -1322,8 +1322,8 @@ pub struct CheckboxGroup {
     error_message: Option<gpui::SharedString>,
     value: Option<std::collections::HashSet<gpui::SharedString>>,
     default_value: std::collections::HashSet<gpui::SharedString>,
-    orientation: herogpui_core::Orientation,
-    variant: herogpui_core::FieldVariant,
+    orientation: poraui_gpui_core::Orientation,
+    variant: poraui_gpui_core::FieldVariant,
     is_disabled: bool,
     is_read_only: bool,
     is_invalid: bool,
@@ -1392,8 +1392,8 @@ impl CheckboxGroup {
             error_message: None,
             value: None,
             default_value: std::collections::HashSet::new(),
-            orientation: herogpui_core::Orientation::Vertical,
-            variant: herogpui_core::FieldVariant::Primary,
+            orientation: poraui_gpui_core::Orientation::Vertical,
+            variant: poraui_gpui_core::FieldVariant::Primary,
             is_disabled: false,
             is_read_only: false,
             is_invalid: false,
@@ -1431,7 +1431,7 @@ impl CheckboxGroup {
     ///
     /// ```
     /// # use gpui::{prelude::*, Window};
-    /// # use herogpui_components::{CheckboxGroup, CheckboxOption, Form};
+    /// # use poraui_gpui_components::{CheckboxGroup, CheckboxOption, Form};
     /// # struct Demo;
     /// # impl Render for Demo {
     /// #     fn render(&mut self, _window: &mut Window, _cx: &mut Context<Self>) -> impl IntoElement {
@@ -1443,7 +1443,7 @@ impl CheckboxGroup {
     /// #     }
     /// # }
     /// # let mut tcx = gpui::TestAppContext::single();
-    /// # tcx.update(herogpui_theme::ThemeProvider::init);
+    /// # tcx.update(poraui_gpui_theme::ThemeProvider::init);
     /// # let _ = tcx.add_window_view(|_, _| Demo);
     /// ```
     pub fn form_field(&self) -> Option<crate::form::FormField> {
@@ -1504,13 +1504,13 @@ impl CheckboxGroup {
     }
 
     /// Sets the layout direction of the options.
-    pub fn orientation(mut self, orientation: herogpui_core::Orientation) -> Self {
+    pub fn orientation(mut self, orientation: poraui_gpui_core::Orientation) -> Self {
         self.orientation = orientation;
         self
     }
 
     /// Sets the field variant.
-    pub fn variant(mut self, variant: herogpui_core::FieldVariant) -> Self {
+    pub fn variant(mut self, variant: poraui_gpui_core::FieldVariant) -> Self {
         self.variant = variant;
         self
     }
@@ -1667,10 +1667,10 @@ impl RenderOnce for CheckboxGroup {
         // The label and group description are adjacent without that gap.
         let mut list = gpui::div().flex().gap(px(16.));
         list = match self.orientation {
-            herogpui_core::Orientation::Vertical => list
+            poraui_gpui_core::Orientation::Vertical => list
                 .flex_col()
                 .when(!self.options.is_empty(), |list| list.mt(px(16.))),
-            herogpui_core::Orientation::Horizontal => list.flex_row().flex_wrap(),
+            poraui_gpui_core::Orientation::Horizontal => list.flex_row().flex_wrap(),
         };
 
         for (index, option) in self.options.iter().enumerate() {

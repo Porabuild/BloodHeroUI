@@ -4,7 +4,7 @@
 //! and let every hover / soft / surface-level value derive from them.
 
 use gpui::{Hsla, Pixels, SharedString, WindowAppearance};
-use herogpui_core::Color;
+use poraui_gpui_core::Color;
 
 use crate::layout::LayoutTheme;
 use crate::semantic::{SurfaceColor, ThemeColors};
@@ -37,7 +37,7 @@ impl From<WindowAppearance> for Appearance {
     }
 }
 
-/// A complete HeroUI v3 theme: semantic colors plus layout tokens.
+/// A complete PoraUI theme: semantic colors plus layout tokens.
 #[derive(Clone, Debug)]
 #[non_exhaustive]
 pub struct Theme {
@@ -215,7 +215,7 @@ impl ThemeBuilder {
     /// Sets `--foreground`; the scrollbar color is re-derived from it at 15% alpha.
     pub fn foreground(mut self, c: Hsla) -> Self {
         self.theme.colors.foreground = c;
-        self.theme.colors.scrollbar = herogpui_core::with_alpha(c, 0.15);
+        self.theme.colors.scrollbar = poraui_gpui_core::with_alpha(c, 0.15);
         self
     }
 
@@ -313,7 +313,7 @@ impl ThemeBuilder {
         self
     }
 
-    /// HeroUI's opt-in `[data-vibrant-palette="true"]` block
+    /// PoraUI's opt-in `[data-vibrant-palette="true"]` block
     /// (variables.css:317-330): the accent, success, warning and danger
     /// `*-soft-foreground` mixes become `92%` role over `8%` page foreground in
     /// both appearances, for more saturated soft text with less contrast.
@@ -327,7 +327,7 @@ impl ThemeBuilder {
     /// Sets `--accent` and `--accent-foreground`, deriving the foreground for
     /// readability when it is not supplied.
     pub fn accent(self, color: Hsla) -> Self {
-        let fg = herogpui_core::readable_color(color);
+        let fg = poraui_gpui_core::readable_color(color);
         self.role(Color::Accent, color, fg)
     }
 
@@ -383,7 +383,7 @@ impl ThemeBuilder {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use herogpui_core::{mix_oklab, oklch, with_alpha};
+    use poraui_gpui_core::{mix_oklab, oklch, with_alpha};
 
     #[test]
     fn the_builder_overrides_the_interactive_cursor_and_nothing_else() {

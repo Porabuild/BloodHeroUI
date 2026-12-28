@@ -3,7 +3,7 @@
 # `drive.ps1` launches, waits for the first frame, acts, captures and kills --
 # about four seconds of startup per step, which is most of the wall-clock of a
 # verification round and five minutes for a 73-page sweep. The app can be told
-# which page and section to show while it runs (`HEROGPUI_CONTROL`, see
+# which page and section to show while it runs (`PORAUI_GPUI_CONTROL`, see
 # `gallery/src/control.rs`), so one launch serves the whole batch: write the
 # control file, wait for the app's ack, post the input, capture, repeat.
 #
@@ -180,7 +180,7 @@ function Invoke-Step($h, [string]$do, [int]$wheelX = 600, [int]$wheelY = 400) {
 }
 
 # -- one process for the whole batch ----------------------------------------
-$control = Join-Path $env:TEMP "herogpui-control-$([Guid]::NewGuid().ToString('N')).txt"
+$control = Join-Path $env:TEMP "poraui-gpui-control-$([Guid]::NewGuid().ToString('N')).txt"
 $ack = [System.IO.Path]::ChangeExtension($control, ".ack")
 $errorPath = [System.IO.Path]::ChangeExtension($control, ".error")
 $p = $null
@@ -199,10 +199,10 @@ try {
     $psi.WorkingDirectory = $repo
     $psi.UseShellExecute = $false
     $psi.CreateNoWindow = $true
-    $psi.Environment['HEROGPUI_UNFOCUSED'] = '1'
-    $psi.Environment['HEROGPUI_CONTROL'] = $control
-    $psi.Environment['HEROGPUI_WINDOW_SIZE'] = "${Width}x${Height}"
-    foreach ($name in @('HEROGPUI_PAGE', 'HEROGPUI_SECTION', 'HEROGPUI_THEME', 'HEROGPUI_OPEN_OVERLAYS')) {
+    $psi.Environment['PORAUI_GPUI_UNFOCUSED'] = '1'
+    $psi.Environment['PORAUI_GPUI_CONTROL'] = $control
+    $psi.Environment['PORAUI_GPUI_WINDOW_SIZE'] = "${Width}x${Height}"
+    foreach ($name in @('PORAUI_GPUI_PAGE', 'PORAUI_GPUI_SECTION', 'PORAUI_GPUI_THEME', 'PORAUI_GPUI_OPEN_OVERLAYS')) {
         [void]$psi.Environment.Remove($name)
     }
     # `Process::Start(psi)` returns null in pwsh for a console-subsystem binary

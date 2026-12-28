@@ -8,7 +8,7 @@
 //! - **The derivations.** `a11y::Name::field`'s description join, `Range`'s
 //!   clamp and its indeterminate case, and the mixed-checkbox mapping are pure
 //!   functions with unit tests beside them in
-//!   `crates/herogpui-components/src/a11y.rs`.
+//!   `crates/poraui-gpui-components/src/a11y.rs`.
 //! - **The id paths.** An AccessKit node id is a hash of the element's
 //!   `GlobalElementId`, so several components had to acquire ids they did not
 //!   have: `CheckboxGroup` and `RadioGroup` roots, `Slider`'s group and each of
@@ -31,7 +31,7 @@ use crate::harness;
 use std::collections::HashSet;
 
 use gpui::{prelude::*, px, SharedString, TestAppContext};
-use herogpui_components::{
+use poraui_gpui_components::{
     Checkbox, CheckboxGroup, CheckboxOption, InputState, NumberField, NumberState, RadioGroup,
     RadioOption, SearchField, Slider, ToggleButton, ToggleButtonGroup,
 };
@@ -110,7 +110,7 @@ fn screen_reader_activation_reports_independent_checkbox_nodes(cx: &mut TestAppC
 
 #[gpui::test]
 fn linear_tracks_expose_names_without_visible_labels(cx: &mut TestAppContext) {
-    use herogpui_components::{Meter, ProgressBar};
+    use poraui_gpui_components::{Meter, ProgressBar};
     let cx = open_host(cx, || {
         gpui::div()
             .flex()
@@ -192,7 +192,7 @@ fn search_field_aria_label_names_the_box_without_a_visible_label(cx: &mut TestAp
 
 #[gpui::test]
 fn rings_with_the_same_label_keep_separate_progress_nodes(cx: &mut TestAppContext) {
-    use herogpui_components::ProgressCircle;
+    use poraui_gpui_components::ProgressCircle;
     let cx = open_host(cx, || {
         side_by_side(
             ProgressCircle::new()
@@ -464,7 +464,7 @@ fn two_toggle_button_groups_select_independently(cx: &mut TestAppContext) {
 #[cfg(feature = "gallery-source")]
 #[gpui::test]
 fn gallery_semantics_track_identity_geometry_and_live_state(cx: &mut TestAppContext) {
-    use herogpui_components::a11y::{
+    use poraui_gpui_components::a11y::{
         observer::{self, Observer, PaintedControl},
         Role, Toggled,
     };
@@ -514,7 +514,7 @@ fn gallery_semantics_track_identity_geometry_and_live_state(cx: &mut TestAppCont
 
 #[gpui::test]
 fn static_text_captions_expose_distinct_values_without_focus(cx: &mut TestAppContext) {
-    use herogpui_components::a11y;
+    use poraui_gpui_components::a11y;
     struct Captions;
     impl Render for Captions {
         fn render(&mut self, _: &mut gpui::Window, cx: &mut Context<'_, Self>) -> impl IntoElement {
@@ -575,7 +575,7 @@ fn static_text_captions_expose_distinct_values_without_focus(cx: &mut TestAppCon
 
 #[gpui::test]
 fn password_accessibility_value_excludes_plaintext(cx: &mut TestAppContext) {
-    use herogpui_components::{Input, InputState, InputType};
+    use poraui_gpui_components::{Input, InputState, InputType};
     let state = cx.new(|cx| InputState::with_value(cx, "😀secret"));
     let cx = open_host(cx, move || {
         Input::new(state.clone())
@@ -596,8 +596,8 @@ fn password_accessibility_value_excludes_plaintext(cx: &mut TestAppContext) {
 
 #[gpui::test]
 fn group_names_are_distinct_from_option_names(cx: &mut TestAppContext) {
-    use herogpui_components::{ColorSwatchPicker, ListBox, ListBoxItem, PickerColor};
-    use herogpui_core::SelectionMode;
+    use poraui_gpui_components::{ColorSwatchPicker, ListBox, ListBoxItem, PickerColor};
+    use poraui_gpui_core::SelectionMode;
     let cx = open_host(cx, || {
         gpui::div()
             .flex()
@@ -658,7 +658,7 @@ fn group_names_are_distinct_from_option_names(cx: &mut TestAppContext) {
 
 #[gpui::test]
 fn editable_color_field_and_swatch_keep_their_accessible_names(cx: &mut TestAppContext) {
-    use herogpui_components::{ColorField, ColorSwatch, InputState, PickerColor};
+    use poraui_gpui_components::{ColorField, ColorSwatch, InputState, PickerColor};
     let state = cx.new(|cx| InputState::with_value(cx, "#0485F7"));
     let cx = open_host(cx, move || {
         let color = PickerColor::from_hex("#0485F7").unwrap();

@@ -1,6 +1,6 @@
 //! `VirtualList` — a vertical list that renders only the rows in (and just
-//! around) the viewport, with programmatic scrolling to a row (HeroGPUI
-//! extension; HeroUI v3 has no such component). It has two modes, chosen by
+//! around) the viewport, with programmatic scrolling to a row (PoraUI
+//! extension; PoraUI has no such component). It has two modes, chosen by
 //! the [`VirtualListHandle`] it is built over:
 //!
 //! - **Measured** ([`VirtualListHandle::new`]): **variable row heights**.
@@ -22,7 +22,7 @@
 //! collection changed (`set_item_count`, `splice`):
 //!
 //! ```
-//! use herogpui_components::{VirtualListScroll, VirtualList, VirtualListHandle};
+//! use poraui_gpui_components::{VirtualListScroll, VirtualList, VirtualListHandle};
 //! use gpui::{div, prelude::*, px};
 //!
 //! struct Log {

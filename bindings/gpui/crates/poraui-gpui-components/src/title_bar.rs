@@ -1,5 +1,5 @@
 //! `TitleBar` and `WindowBorder` — custom window chrome for frameless windows
-//! (HeroGPUI extension; HeroUI v3 is a web library and has no window chrome).
+//! (PoraUI extension; PoraUI is a web library and has no window chrome).
 //! The platform split follows gpui-kit's `title_bar.rs` and
 //! `window_border.rs`, checked against the pinned `gpui-pre` 0.3.11 platform
 //! sources.
@@ -62,8 +62,8 @@ use gpui::{
     ResizeEdge, SharedString, StatefulInteractiveElement, Styled, Tiling, TitlebarOptions, Window,
     WindowControlArea, WindowDecorations, WindowOptions,
 };
-use herogpui_core::element_id;
-use herogpui_theme::ActiveTheme;
+use poraui_gpui_core::element_id;
+use poraui_gpui_theme::ActiveTheme;
 
 use crate::a11y::{self, A11y as _};
 use crate::{util, IconName};

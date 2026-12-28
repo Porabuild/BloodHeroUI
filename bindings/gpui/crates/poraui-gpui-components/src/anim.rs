@@ -1,6 +1,6 @@
 //! Motion primitives shared by every animated component.
 //!
-//! HeroUI v3 drives animation from data attributes: overlays fade in on
+//! PoraUI drives animation from data attributes: overlays fade in on
 //! `[data-entering]`, buttons scale on `[data-pressed]`, and everything is
 //! suppressed when the user asks for reduced motion — with no opt-in required
 //! from the caller.
@@ -54,8 +54,8 @@ use gpui::{
     px, AnimationExt, AnyElement, App, ElementId, InteractiveElement, IntoElement, ParentElement,
     StatefulInteractiveElement, StyleRefinement, Styled, Window,
 };
-use herogpui_core::element_id;
-use herogpui_theme::ActiveTheme;
+use poraui_gpui_core::element_id;
+use poraui_gpui_theme::ActiveTheme;
 
 /// `[data-entering]` duration for the common case — most overlays are
 /// `duration-150`. Panels and `Autocomplete` are 250; see [`Motion`].
@@ -382,17 +382,17 @@ pub(crate) fn tailwind_default_ease() -> impl Fn(f32) -> f32 {
 /// the two components share this keyed implementation so a quick reversal
 /// resumes from the frame that was actually painted. The bare Tailwind
 /// `transition` utility uses the pinned default curve, rather than the named
-/// `ease-smooth` token used by several other HeroUI transitions.
+/// `ease-smooth` token used by several other PoraUI transitions.
 pub(crate) const INDICATOR_ROTATION_MS: u64 = 250;
 
-/// HeroUI's calendar year-picker indicator uses the same transition timing
+/// PoraUI's calendar year-picker indicator uses the same transition timing
 /// as its trigger heading color and rotates the down chevron through one
 /// quarter turn when the picker opens.
 pub(crate) const YEAR_PICKER_INDICATOR_MS: u64 = 150;
 pub(crate) const YEAR_PICKER_INDICATOR_ANGLE: f32 = std::f32::consts::FRAC_PI_2;
 
 /// Render a 16px indicator SVG with the same state-driven rotation used by
-/// HeroUI's `.accordion__indicator` and `.disclosure__indicator` rules.
+/// PoraUI's `.accordion__indicator` and `.disclosure__indicator` rules.
 ///
 /// `svg` must already carry its path and visual styling. The wrapper animates
 /// only the SVG transform, so its layout box stays fixed while the angle moves
@@ -410,7 +410,7 @@ pub(crate) fn rotating_indicator(
 
 /// Render a rotating SVG indicator with an owner-specific transition length.
 ///
-/// HeroUI's disclosure indicators use the bare 250ms transition, while the
+/// PoraUI's disclosure indicators use the bare 250ms transition, while the
 /// field/picker indicators use the same transform with a 150ms duration. Keep
 /// the keyed/live-frame behavior shared so both families reverse from the
 /// frame that was actually painted.
@@ -435,7 +435,7 @@ pub(crate) fn rotating_indicator_with_duration(
 
 /// Render an indicator with an owner-specific rotation angle.
 ///
-/// Most HeroUI disclosure-like indicators turn a down chevron through 180°.
+/// Most PoraUI disclosure-like indicators turn a down chevron through 180°.
 /// Calendar year-picker indicators are the exception: the pinned stylesheet
 /// turns the same glyph through 90° over 150ms. Keeping the angle in this
 /// shared helper preserves keyed reversal and reduced-motion behavior without
@@ -463,7 +463,7 @@ pub(crate) fn rotating_indicator_with_angle(
     )
 }
 
-/// Render an indicator with HeroUI's explicit `--ease-out` curve.
+/// Render an indicator with PoraUI's explicit `--ease-out` curve.
 ///
 /// Calendar year-picker CSS names this curve directly, unlike the bare
 /// transition used by Accordion and Disclosure. Its keyed state is shared
@@ -1219,7 +1219,7 @@ pub(crate) fn pressed_with_background_ramp(
                             let color = if delta >= 1.0 {
                                 color_to
                             } else {
-                                herogpui_core::mix_oklab(color_from, color_to, delta)
+                                poraui_gpui_core::mix_oklab(color_from, color_to, delta)
                             };
                             color_value.set(color);
                             skin.bg(color)
@@ -1799,7 +1799,7 @@ pub fn hover_fade(
                     let color = if delta >= 1.0 {
                         to
                     } else {
-                        herogpui_core::mix_oklab(from, to, delta)
+                        poraui_gpui_core::mix_oklab(from, to, delta)
                     };
                     value.set(color);
                     fill.bg(color)
@@ -1961,7 +1961,7 @@ impl PressFill {
             let seconds = full.as_secs_f32() * self.factor;
             if elapsed < seconds {
                 progress = easing.at(elapsed / seconds);
-                color = herogpui_core::mix_oklab(self.from, self.target, progress);
+                color = poraui_gpui_core::mix_oklab(self.from, self.target, progress);
             } else {
                 self.from = color;
             }
@@ -2031,7 +2031,7 @@ pub(crate) fn input_ring_transition(
                         target
                     } else {
                         (
-                            herogpui_core::mix_oklab(from.0, target.0, delta),
+                            poraui_gpui_core::mix_oklab(from.0, target.0, delta),
                             from.1 + (target.1 - from.1) * delta,
                         )
                     };
@@ -2078,8 +2078,8 @@ impl FieldRing {
     /// zero: where a ring fades out to.
     fn faded(self) -> Self {
         Self {
-            ring: (herogpui_core::with_alpha(self.ring.0, 0.0), 0.0),
-            gap: (herogpui_core::with_alpha(self.gap.0, 0.0), 0.0),
+            ring: (poraui_gpui_core::with_alpha(self.ring.0, 0.0), 0.0),
+            gap: (poraui_gpui_core::with_alpha(self.gap.0, 0.0), 0.0),
         }
     }
 
@@ -2100,11 +2100,11 @@ impl FieldRing {
         let lerp = |a: f32, b: f32| a + (b - a) * delta;
         Self {
             ring: (
-                herogpui_core::mix_oklab(self.ring.0, to.ring.0, delta),
+                poraui_gpui_core::mix_oklab(self.ring.0, to.ring.0, delta),
                 lerp(self.ring.1, to.ring.1),
             ),
             gap: (
-                herogpui_core::mix_oklab(self.gap.0, to.gap.0, delta),
+                poraui_gpui_core::mix_oklab(self.gap.0, to.gap.0, delta),
                 lerp(self.gap.1, to.gap.1),
             ),
         }
@@ -2335,7 +2335,7 @@ where
                     let next = if delta >= 1.0 {
                         bg_to
                     } else {
-                        herogpui_core::mix_oklab(bg_from, bg_to, delta)
+                        poraui_gpui_core::mix_oklab(bg_from, bg_to, delta)
                     };
                     bg_value.set(next);
                     fill.bg(next)
@@ -2365,7 +2365,7 @@ where
                     let next = if delta >= 1.0 {
                         border_to
                     } else {
-                        herogpui_core::mix_oklab(border_from, border_to, delta)
+                        poraui_gpui_core::mix_oklab(border_from, border_to, delta)
                     };
                     border_value.set(next);
                     layer.border(border_width).border_color(next)
@@ -2874,7 +2874,7 @@ pub enum Edge {
 mod tests {
     use super::*;
     use gpui::px;
-    use herogpui_theme::{set_reduce_motion, set_theme, Theme, ThemeProvider};
+    use poraui_gpui_theme::{set_reduce_motion, set_theme, Theme, ThemeProvider};
 
     #[test]
     fn disclosure_separates_panel_tracks_from_indicator_rotation() {
@@ -2898,7 +2898,7 @@ mod tests {
         let released = fade.sample(at(40), hover, duration, ease);
         assert_eq!(
             released,
-            herogpui_core::mix_oklab(idle, hover, ease.at(0.04_f32 / 0.1))
+            poraui_gpui_core::mix_oklab(idle, hover, ease.at(0.04_f32 / 0.1))
         );
         assert_eq!(fade.sample(at(40), idle, duration, ease), released);
         assert_ne!(fade.sample(at(50), idle, duration, ease), idle);

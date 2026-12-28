@@ -3,7 +3,7 @@
 Read this guide before adding an animation, doing work inside `render`, changing CI
 caches or test steps, or making anything "faster". The general rules and the
 measuring method are in the
-[performance skill](../../skills/herogpui-performance/SKILL.md); this guide adds
+[performance skill](../../skills/poraui-gpui-performance/SKILL.md); this guide adds
 what is specific to this repository.
 
 ## Rules and the check behind each
@@ -38,7 +38,7 @@ A new rule needs its own check and an entry in [misses.json](misses.json).
   script keeps the window active.
 - **Never start the gallery directly from a script or a tool call.** It opens
   mid-screen, and its console window takes the user's focus;
-  `HEROGPUI_UNFOCUSED=1` prevents neither. `idle_cpu.ps1` uses a hidden desktop.
+  `PORAUI_GPUI_UNFOCUSED=1` prevents neither. `idle_cpu.ps1` uses a hidden desktop.
   For captures use the drivers in [gallery](gallery.md).
 - Compare what CI steps ran, not only how long they took, before removing one.
 - State what was not measured: other hosts, GPU load, other refresh rates.

@@ -10,7 +10,7 @@
 
 # gpui rounded overflow patch
 
-HeroGPUI uses `gpui-pre` 0.3.3 from the registry. That release's
+PoraUI uses `gpui-pre` 0.3.3 from the registry. That release's
 `overflow_hidden()` content mask is rectangular even when the element has
 rounded corners, so a child gradient or image can paint square pixels through
 the corner. The fix belongs in the renderer because every component shares
@@ -59,7 +59,7 @@ The intentional fork delta:
 
 Each patch also adds an empty `[workspace]` table to the package manifest, so a
 materialized tree is a workspace root of its own rather than a member of
-HeroGPUI's and keeps upstream's lint configuration.
+PoraUI's and keeps upstream's lint configuration.
 
 Styled backgrounds, borders, and overflow masks derive from the same snapped
 outer rectangle, normalized radii, and device-pixel border widths. Unequal
@@ -128,14 +128,14 @@ When upgrading gpui-pre, keep the patch workflow explicit:
 
 The regular component suite includes the actual WGPU shader assembly module
 for Naga validation on every host platform --
-`crates/herogpui-components/tests/rounded_clip_shaders.rs` includes
+`crates/poraui-gpui-components/tests/rounded_clip_shaders.rs` includes
 `.vendor/gpui-pre-wgpu-0.3.3/src/shaders.rs` by `#[path]`, so it validates the
 patched shaders themselves rather than a copy that can drift, and it is one more
 thing that needs `--materialize` to have run. macOS also runs real Metal pixel
 tests through `MetalHeadlessRenderer` with runtime shader compilation:
 
 ```sh
-cargo test -p herogpui-components --test rounded_clip_geometry \
+cargo test -p poraui-gpui-components --test rounded_clip_geometry \
   --test rounded_clip_pixels --test rounded_clip_shaders \
   --test rounded_content_mask --test color_geometry_deep
 ```
@@ -162,7 +162,7 @@ Hue caps and the ramp use the same fully saturated display spectrum; other
 channels share their ramp endpoint colors. This prevents a color jump where a
 cap meets its gradient. The extra solid track outline has been removed: it
 left colored pixels beneath its independently antialiased rim. Like the pinned
-HeroUI CSS, the complete track and caps use one-pixel, zero-blur inset edge
+PoraUI CSS, the complete track and caps use one-pixel, zero-blur inset edge
 shadows, painted before the thumb.
 
 The same `gpui-pre` patch also carries one small accessibility extension:

@@ -19,11 +19,11 @@ use crate::harness;
 
 use gpui::{prelude::*, px, AnyElement, TestAppContext};
 use harness::{open_host, painted, press, settle, still, Painted};
-use herogpui_components::{
+use poraui_gpui_components::{
     Checkbox, DateField, Input, InputState, NumberField, NumberState, Switch, TextArea,
     ToggleButton,
 };
-use herogpui_theme::ActiveTheme;
+use poraui_gpui_theme::ActiveTheme;
 
 /// Renders `build()` 24px in, optionally Tabs into it, and returns the scene
 /// with the page background and ring gap it was painted under.
@@ -130,7 +130,7 @@ fn assert_field_focus_ring_unclipped(
     name: &str,
     build: impl Fn() -> AnyElement + 'static,
 ) {
-    use herogpui_components::__private::capture_painted_focus_rings;
+    use poraui_gpui_components::__private::capture_painted_focus_rings;
 
     let vcx = open_host(cx, move || {
         gpui::div()

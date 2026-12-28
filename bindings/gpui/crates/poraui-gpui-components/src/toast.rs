@@ -1,4 +1,4 @@
-//! Toast — port of `@heroui/toast` (v3).
+//! Toast — port of `@poraui/toast` (v3).
 //!
 //! Create the store once (`toast_store(cx)`), render [`ToastViewport`] — the
 //! equivalent of `Toast.Provider` — from your root view, and fire toasts
@@ -17,8 +17,8 @@ use gpui::{
     prelude::*, px, AnimationExt, AnyElement, App, ElementId, Entity, Global, IntoElement,
     Keystroke, Pixels, RenderOnce, SharedString, Styled, Subscription, Window,
 };
-use herogpui_core::{element_id, Color};
-use herogpui_theme::ActiveTheme;
+use poraui_gpui_core::{element_id, Color};
+use poraui_gpui_theme::ActiveTheme;
 
 use crate::a11y::{self, A11y as _};
 use crate::icons;
@@ -36,7 +36,7 @@ pub const DEFAULT_TOAST_HOTKEY: ToastHotkey = ToastHotkey::ALT_T;
 
 /// `hotkey` on `Toast.Provider` — a modifier set plus one key.
 ///
-/// HeroUI matches `KeyboardEvent` modifier booleans exactly and the remaining
+/// PoraUI matches `KeyboardEvent` modifier booleans exactly and the remaining
 /// entries against `event.code`. An empty key disables the shortcut.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct ToastHotkey {
@@ -135,7 +135,7 @@ impl ToastPlacement {
 pub type ToastHandler = std::sync::Arc<dyn Fn(&mut App) + 'static>;
 
 /// Toast's placement translation and opacity use separate CSS timelines in
-/// HeroUI. Keep the card itself stable and put the opacity animation inside a
+/// PoraUI. Keep the card itself stable and put the opacity animation inside a
 /// small wrapper so a 150ms fade does not shorten the 350ms edge translation.
 fn toast_entering<E>(
     el: E,
@@ -275,7 +275,7 @@ pub struct ToastStore {
     /// `pauseAll` / `resumeAll`. Every toast's timer reads this on each tick,
     /// which is why the timer ticks rather than sleeping once.
     paused: bool,
-    /// Hover or focus-within on the region. Pinned HeroUI suspends timers on
+    /// Hover or focus-within on the region. Pinned PoraUI suspends timers on
     /// interaction and documents that a forced `isExpanded` does not.
     interaction_paused: bool,
     /// Timeout configured for each queued toast.
@@ -638,7 +638,7 @@ impl Toast {
     }
 
     /// Replaces the variant glyph with caller-owned content while retaining
-    /// HeroUI's shared indicator box. The closure runs for each mounted-card
+    /// PoraUI's shared indicator box. The closure runs for each mounted-card
     /// render, which keeps queued and exiting toasts cloneable and lets the
     /// content read the live theme through `App`.
     pub fn indicator_content<E, F>(mut self, render: F) -> Self
@@ -718,7 +718,7 @@ impl Toast {
         self
     }
 
-    /// Named theme overlay from [`herogpui_theme::ComponentThemes::toast`].
+    /// Named theme overlay from [`poraui_gpui_theme::ComponentThemes::toast`].
     /// Stackable; a missing name adds no override.
     pub fn recipe(mut self, name: impl Into<SharedString>) -> Self {
         self.recipes.push(name.into());
@@ -788,7 +788,7 @@ impl Toast {
     /// The card keeps its key and stack position. Title, description, variant,
     /// indicator, loading, action and chrome come from this builder. `timeout`
     /// and `onClose` are inherited unless this builder set them; a missing id
-    /// falls back to a new toast, the way HeroUI does.
+    /// falls back to a new toast, the way PoraUI does.
     pub fn update(self, id: u64, cx: &mut App) -> u64 {
         let store = toast_store(cx);
         self.update_in(&store, id, cx)
@@ -1079,7 +1079,7 @@ impl ToastViewport {
         self
     }
 
-    /// Named theme overlay from [`herogpui_theme::ComponentThemes::toast`].
+    /// Named theme overlay from [`poraui_gpui_theme::ComponentThemes::toast`].
     /// Stackable; a missing name adds no override.
     pub fn recipe(mut self, name: impl Into<SharedString>) -> Self {
         self.recipes.push(name.into());
@@ -1195,7 +1195,7 @@ impl RenderOnce for ToastViewport {
         })
         .read(cx)
         .clone();
-        // HeroUI measures every mounted card and uses those heights for both
+        // PoraUI measures every mounted card and uses those heights for both
         // the expanded offsets and the collapsed front-height overlap. Keep
         // the cache in a keyed slot so a rerender of the viewport or a queue
         // update does not throw away measurements that still belong to the
@@ -1264,7 +1264,7 @@ impl RenderOnce for ToastViewport {
         } else {
             px(0.)
         };
-        // HeroUI keeps a 16px inline inset and switches to
+        // PoraUI keeps a 16px inline inset and switches to
         // `calc(100vw - 2rem)` below its small breakpoint. GPUI has no media
         // query breakpoint here, so clamp the configured desktop width to the
         // live viewport on every platform. This prevents a 460px toast from
@@ -1533,7 +1533,7 @@ struct ToastCardEl {
     queue: Entity<ToastStore>,
     region_id: ElementId,
     t: ToastData,
-    viewport_theme: herogpui_theme::ToastStyle,
+    viewport_theme: poraui_gpui_theme::ToastStyle,
     toast_recipes: Vec<SharedString>,
     width: Pixels,
     depth: usize,
@@ -1774,7 +1774,7 @@ impl RenderOnce for ToastCardEl {
                     .when(collapsed_behind, |c| c.opacity(0.))
                     .child(
                         crate::spinner::Spinner::new(element_id::scoped(&base_id, "spinner"))
-                            .size(herogpui_core::Size::Sm)
+                            .size(poraui_gpui_core::Size::Sm)
                             .current_color(indicator_color),
                     ),
             );
@@ -1830,7 +1830,7 @@ impl RenderOnce for ToastCardEl {
                 .line_height(px(20.))
                 .font_weight(gpui::FontWeight::MEDIUM)
                 .text_color(title_color)
-                // HeroUI's title slot has no truncation utility. Let a long
+                // PoraUI's title slot has no truncation utility. Let a long
                 // notification grow naturally inside the width-constrained
                 // content column, just like the description beneath it.
                 .whitespace_normal()
@@ -1856,8 +1856,8 @@ impl RenderOnce for ToastCardEl {
             let id = self.t.id;
             let mut action = crate::button::Button::new(element_id::scoped(&base_id, "action"))
                 .label(label)
-                .variant(herogpui_core::Variant::Secondary)
-                .size(herogpui_core::Size::Sm)
+                .variant(poraui_gpui_core::Variant::Secondary)
+                .size(poraui_gpui_core::Size::Sm)
                 .is_disabled(!interactive);
             if interactive {
                 let queue = self.queue.clone();
@@ -1999,7 +1999,7 @@ impl RenderOnce for ToastCardEl {
                 .copied()
                 .unwrap_or(self.front_height)
         };
-        // HeroUI's `--toast-enter: -100%` uses the card's own extent. The
+        // PoraUI's `--toast-enter: -100%` uses the card's own extent. The
         // measured height is available after the first layout; keep a small
         // line-height-based fallback for the first frame so a new toast still
         // starts from the correct edge before its height is cached.
@@ -2137,7 +2137,7 @@ mod tests {
         cx: &mut gpui::TestAppContext,
     ) {
         cx.update(|cx| {
-            herogpui_theme::ThemeProvider::init(cx);
+            poraui_gpui_theme::ThemeProvider::init(cx);
             let colors = cx.colors().clone();
             for color in [Color::Default, Color::Accent] {
                 assert_eq!(
@@ -2169,7 +2169,7 @@ mod tests {
             Color::Danger,
         ] {
             let store = cx.update(|cx| {
-                herogpui_theme::ThemeProvider::init(cx);
+                poraui_gpui_theme::ThemeProvider::init(cx);
                 let store = ToastStore::create(cx);
                 Toast::loading("Working")
                     .variant(color)
@@ -2193,8 +2193,8 @@ mod tests {
         cx: &mut gpui::TestAppContext,
     ) {
         let store = cx.update(|cx| {
-            herogpui_theme::ThemeProvider::init(cx);
-            herogpui_theme::set_reduce_motion(true, cx);
+            poraui_gpui_theme::ThemeProvider::init(cx);
+            poraui_gpui_theme::set_reduce_motion(true, cx);
             ToastStore::create(cx)
         });
         let immediate_id = cx.update(|cx| {
@@ -2209,7 +2209,7 @@ mod tests {
             "immediate close with exit = None must remove stored per-toast recipes right away"
         );
 
-        cx.update(|cx| herogpui_theme::set_reduce_motion(false, cx));
+        cx.update(|cx| poraui_gpui_theme::set_reduce_motion(false, cx));
         let animated_id = cx.update(|cx| {
             Toast::new("Animated")
                 .recipe("accent-toast")

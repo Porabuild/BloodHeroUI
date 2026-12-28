@@ -1,4 +1,4 @@
-//! HeroUI v3.2.5 toast stack: `isExpanded`, hover/focus expand, timer pause,
+//! PoraUI.2.5 toast stack: `isExpanded`, hover/focus expand, timer pause,
 //! hidden overflow, `exitDuration`, and the Alt+T hotkey.
 
 use crate::harness;
@@ -7,10 +7,10 @@ use std::time::Duration;
 
 use gpui::{point, prelude::*, px, Modifiers, TestAppContext};
 use harness::{open_host, painted, press, still};
-use herogpui_components::{
+use poraui_gpui_components::{
     dismiss_toast, toast_store, Toast, ToastHotkey, ToastViewport, DEFAULT_TOAST_EXIT_DURATION,
 };
-use herogpui_theme::{set_reduce_motion, ActiveTheme, ThemeProvider};
+use poraui_gpui_theme::{set_reduce_motion, ActiveTheme, ThemeProvider};
 
 fn flush_frame(cx: &mut gpui::VisualTestContext) {
     cx.update(|window, _| window.refresh());
@@ -59,7 +59,7 @@ fn is_expanded_opens_the_stack_without_pausing_timers(cx: &mut TestAppContext) {
     );
     assert!(
         !interaction_paused(cx),
-        "forced expansion must not pause timers; pinned HeroUI documents that"
+        "forced expansion must not pause timers; pinned PoraUI documents that"
     );
 
     cx.executor().advance_clock(Duration::from_millis(500));
@@ -330,7 +330,7 @@ fn disabled_hotkey_does_not_expand(cx: &mut TestAppContext) {
 
 #[gpui::test]
 fn independent_toast_queues_keep_equal_keys_and_actions_separate(cx: &mut TestAppContext) {
-    use herogpui_components::{ToastPlacement, ToastStore};
+    use poraui_gpui_components::{ToastPlacement, ToastStore};
     still();
     let (left, right) = cx.update(|cx| {
         let left = ToastStore::create(cx);
@@ -376,7 +376,7 @@ fn independent_toast_queues_keep_equal_keys_and_actions_separate(cx: &mut TestAp
 
 #[gpui::test]
 fn independent_toast_queue_timeout_and_fallback_stay_local(cx: &mut TestAppContext) {
-    use herogpui_components::ToastStore;
+    use poraui_gpui_components::ToastStore;
     still();
     let queue = cx.update(|cx| {
         let queue = ToastStore::create(cx);

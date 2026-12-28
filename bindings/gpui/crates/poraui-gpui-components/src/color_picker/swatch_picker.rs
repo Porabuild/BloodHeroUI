@@ -224,7 +224,7 @@ impl RenderOnce for ColorSwatchPicker {
             .find(|i| *i >= at)
             .or_else(|| enabled.first().copied());
         // The built-in swatch uses the same interaction slot as render props:
-        // HeroUI animates hover geometry even when callers do not provide a
+        // PoraUI animates hover geometry even when callers do not provide a
         // custom item renderer, so every enabled item needs a live hover bit.
         let interactions: Vec<util::Interaction> = (0..self.swatches.len())
             .map(|index| {
@@ -463,7 +463,7 @@ impl RenderOnce for ColorSwatchPicker {
                         Animation::new(Duration::from_millis(SWATCH_SCALE_TRANSITION_MS))
                             .with_easing(crate::anim::ease_out()),
                         move |el, delta| {
-                            let next = herogpui_core::mix_oklab(from, target_border, delta);
+                            let next = poraui_gpui_core::mix_oklab(from, target_border, delta);
                             value.set(next);
                             el.border_color(next)
                         },

@@ -1,4 +1,4 @@
-//! Collection contracts inherited from HeroUI v3.2.4's pinned React Aria
+//! Collection contracts inherited from PoraUI.2.4's pinned React Aria
 //! 3.51.0 and React Stately 3.49.0 releases.
 //!
 //! These are deliberately interaction tests. The prop and anatomy audits
@@ -16,7 +16,7 @@ use gpui::{
     point, prelude::*, px, ScrollDelta, ScrollEvent, SharedString, TestAppContext,
     VisualTestContext,
 };
-use herogpui_components::{
+use poraui_gpui_components::{
     Button, EscapeKeyBehavior, ListBox, ListBoxItem, SelectionMode, TabItem, Table, TableColumn,
     TableRow, Tabs, Tag, TagGroup, VirtualTreeMetadata,
 };
@@ -60,7 +60,7 @@ fn tall_cell(text: impl Into<SharedString>) -> gpui::AnyElement {
 }
 
 /// React Stately's `SelectionManager::toggleSelection` removes an already
-/// selected key unless `disallowEmptySelection` is true. HeroUI does not
+/// selected key unless `disallowEmptySelection` is true. PoraUI does not
 /// repeat that inherited prop in its v3 table, so this pins its default false
 /// behavior alongside the explicit builder tests below.
 #[gpui::test]
@@ -1616,7 +1616,7 @@ fn tag_group_body_pointer_seats_cursor_and_focus(cx: &mut TestAppContext) {
         .into_any_element()
     });
     cx.update(|window, _| window.activate_window());
-    cx.update(|_, cx| herogpui_components::extend::set_focus_visible(true, cx));
+    cx.update(|_, cx| poraui_gpui_components::extend::set_focus_visible(true, cx));
     flush_frame(cx);
 
     // Alpha's body centre: the 12px remove button spans x 52..64, so x=28 is
@@ -2632,7 +2632,7 @@ fn table_passive_non_div_cell_content_activates_its_row(cx: &mut TestAppContext)
                 "alpha",
                 vec![gpui::svg()
                     .size(px(20.))
-                    .path(herogpui_components::icons::CHECK)
+                    .path(poraui_gpui_components::icons::CHECK)
                     .into_any_element()],
             )
             .on_row_click(move |index, _, _, _| {

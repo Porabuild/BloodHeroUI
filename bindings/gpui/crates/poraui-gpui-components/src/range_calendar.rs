@@ -1,4 +1,4 @@
-//! RangeCalendar — port of `@heroui/range-calendar` (v3).
+//! RangeCalendar — port of `@poraui/range-calendar` (v3).
 //!
 //! A month grid for selecting a start and end date. Selection is a two-step
 //! anchor/extend interaction; the days between the anchor and the hovered day
@@ -10,8 +10,8 @@ use gpui::{
     div, prelude::*, px, App, ElementId, Entity, InteractiveElement, IntoElement, RenderOnce,
     Styled, Window,
 };
-use herogpui_core::element_id;
-use herogpui_theme::ActiveTheme;
+use poraui_gpui_core::element_id;
+use poraui_gpui_theme::ActiveTheme;
 
 use crate::{
     a11y::{self, A11y as _, ControlA11y as _},
@@ -26,7 +26,7 @@ use crate::{
 type OnRangeChange = Arc<dyn Fn(&Date, &Date, &mut Window, &mut App) + 'static>;
 type RangeDateUnavailable = Arc<dyn Fn(Date, Option<Date>) -> bool + 'static>;
 
-/// HeroUI RangeCalendar.
+/// PoraUI RangeCalendar.
 #[must_use = "a component does nothing until it is rendered: add it as a child or return it from `render`"]
 #[derive(IntoElement)]
 pub struct RangeCalendar {
@@ -70,7 +70,7 @@ pub struct RangeCalendar {
     /// `RangeCalendar.YearPickerTriggerHeading.offset.months`.
     year_heading_offset_months: i32,
     /// `RangeCalendar.YearPickerTriggerHeading.format` / `RangeCalendar.YearPickerGrid.format`.
-    format: Option<herogpui_core::DateFormatOptions>,
+    format: Option<poraui_gpui_core::DateFormatOptions>,
     on_year_picker_open_change: Option<Arc<dyn Fn(&bool, &mut Window, &mut App) + 'static>>,
     on_focus_change: Option<Arc<dyn Fn(&Date, &mut Window, &mut App) + 'static>>,
     /// `allowsNonContiguousRanges` — lets a range span unavailable dates.
@@ -282,7 +282,7 @@ impl RangeCalendar {
     }
 
     /// `RangeCalendar.YearPickerTriggerHeading.format` / `RangeCalendar.YearPickerGrid.format` — customizes month/year/era formatting.
-    pub fn format(mut self, format: herogpui_core::DateFormatOptions) -> Self {
+    pub fn format(mut self, format: poraui_gpui_core::DateFormatOptions) -> Self {
         self.format = Some(format);
         self
     }
@@ -1679,7 +1679,7 @@ impl RenderOnce for RangeCalendar {
                         b,
                         element_id::scoped(&button_id, "hover-fade"),
                         crate::anim::HoverFadeSpec::new((
-                            herogpui_core::with_alpha(colors.default.color, 0.0),
+                            poraui_gpui_core::with_alpha(colors.default.color, 0.0),
                             hover_bg,
                         ))
                         .suppressed(disabled)

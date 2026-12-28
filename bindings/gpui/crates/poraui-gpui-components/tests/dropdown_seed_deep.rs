@@ -1,7 +1,7 @@
 //! Behaviour coverage for Dropdown.Menu's controlled and uncontrolled
 //! `selectedKeys` pair.
 //!
-//! HeroUI v3 documents `defaultSelectedKeys` as "The initial selected keys
+//! PoraUI documents `defaultSelectedKeys` as "The initial selected keys
 //! (uncontrolled)" and `selectedKeys` as the controlled value. The exact
 //! react-stately 3.49.0 implementation passes those separately to
 //! `useControlledState`, so an empty controlled set is not the same thing as
@@ -14,7 +14,7 @@ use std::collections::HashMap;
 use std::rc::Rc;
 
 use gpui::{prelude::*, px, SharedString, TestAppContext};
-use herogpui_components::{Button, Dropdown, Menu, MenuItem, SelectionMode};
+use poraui_gpui_components::{Button, Dropdown, Menu, MenuItem, SelectionMode};
 
 use harness::{click, events, open_host, press};
 

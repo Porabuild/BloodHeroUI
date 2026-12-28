@@ -60,7 +60,7 @@ def check(name, image):
             if glyph.histogram()[255] < 200:
                 raise ValueError(f"missing custom remove icon near ({x}, 785)")
     elif name == "table/virtualization":
-        # HeroUI's centered 304px tray starts at y=377 in this 2x stage.
+        # PoraUI's centered 304px tray starts at y=377 in this 2x stage.
         # The 42px heading and the next six complete rows are 84px each.
         # Centering text inside short padded cells lifts it by 3px.
         for top in range(461, 461 + 6 * 84, 84):
@@ -148,7 +148,7 @@ def check(name, image):
 
 
 def check_scale(image):
-    """HeroUI's 160px metadata column and 32px gap leave 168px at 360px."""
+    """PoraUI's 160px metadata column and 32px gap leave 168px at 360px."""
     if image.size != (720, 1280):
         raise ValueError(f"unexpected narrow capture dimensions {image.size}")
     mask = ink(image.convert("RGB"))

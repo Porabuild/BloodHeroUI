@@ -6,13 +6,13 @@ use std::sync::{
 };
 
 use gpui::{prelude::*, AnyElement, Context, Entity, Render, TestAppContext, Window};
-use herogpui_components::{
+use poraui_gpui_components::{
     Autocomplete, CalendarState, Checkbox, CheckboxGroup, CheckboxOption, ColorChannel, ColorField,
     ColorSlider, ComboBox, Date, DateField, DatePicker, DateRangePicker, DateRangeState, Form,
     InputState, PickerColor, PickerItem, RadioGroup, RadioOption, Select, Slider, Switch, Time,
     TimeField, TimeState,
 };
-use herogpui_theme::ThemeProvider;
+use poraui_gpui_theme::ThemeProvider;
 
 #[derive(Clone, Copy, Debug)]
 enum Control {

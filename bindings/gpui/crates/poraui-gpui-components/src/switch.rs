@@ -1,4 +1,4 @@
-//! Switch — port of `@heroui/switch`.
+//! Switch — port of `@poraui/switch`.
 
 use crate::a11y::{ControlA11y as _, ControlState};
 use std::{
@@ -11,8 +11,8 @@ use gpui::{
     prelude::*, px, Animation, AnimationExt, AnyElement, App, IntoElement, ParentElement,
     RenderOnce, StatefulInteractiveElement, Styled, Window,
 };
-use herogpui_core::{element_id, Color, Size};
-use herogpui_theme::ActiveTheme;
+use poraui_gpui_core::{element_id, Color, Size};
+use poraui_gpui_theme::ActiveTheme;
 
 use crate::a11y::{self, A11y as _};
 
@@ -133,7 +133,7 @@ impl TrackMotionFrame {
             Animation::new(Duration::from_millis(self.duration_ms))
                 .with_easing(move |t| self.curve.at(t)),
             move |fill, delta| {
-                let next = herogpui_core::mix_oklab(from, to, delta);
+                let next = poraui_gpui_core::mix_oklab(from, to, delta);
                 color.set(next);
                 fill.bg(next)
             },
@@ -280,7 +280,7 @@ fn thumb_color_motion(
     )
 }
 
-/// HeroUI Switch (`<Switch>`).
+/// PoraUI Switch (`<Switch>`).
 #[must_use = "a component does nothing until it is rendered: add it as a child or return it from `render`"]
 #[derive(IntoElement)]
 pub struct Switch {
@@ -459,7 +459,7 @@ impl Switch {
     ///
     /// ```
     /// # use gpui::{prelude::*, Window};
-    /// # use herogpui_components::{Form, Switch};
+    /// # use poraui_gpui_components::{Form, Switch};
     /// # struct Demo;
     /// # impl Render for Demo {
     /// #     fn render(&mut self, _window: &mut Window, _cx: &mut Context<Self>) -> impl IntoElement {
@@ -470,7 +470,7 @@ impl Switch {
     /// #     }
     /// # }
     /// # let mut tcx = gpui::TestAppContext::single();
-    /// # tcx.update(herogpui_theme::ThemeProvider::init);
+    /// # tcx.update(poraui_gpui_theme::ThemeProvider::init);
     /// # let _ = tcx.add_window_view(|_, _| Demo);
     /// ```
     pub fn form_field(&self) -> Option<crate::form::FormField> {
@@ -546,7 +546,7 @@ impl Switch {
         self
     }
 
-    /// Named theme overlay from [`herogpui_theme::ComponentThemes::switch`].
+    /// Named theme overlay from [`poraui_gpui_theme::ComponentThemes::switch`].
     /// Stackable; a missing name adds no override.
     pub fn recipe(mut self, name: impl Into<gpui::SharedString>) -> Self {
         self.recipes.push(name.into());
@@ -816,7 +816,7 @@ impl RenderOnce for Switch {
             .h(h)
             .rounded(track_r)
             .map(|track| crate::util::round_sx_corners(track, &sx_corners))
-            // HeroUI clips the animated fill, thumb shadow and custom icon to
+            // PoraUI clips the animated fill, thumb shadow and custom icon to
             // the rounded control perimeter. Vanilla GPUI clips
             // `overflow_hidden()` to the track's rectangle, so each descendant
             // layer carries the track radius itself (see
@@ -900,7 +900,7 @@ impl RenderOnce for Switch {
         } else if self.is_disabled {
             default_foreground.alpha(0.2)
         } else {
-            herogpui_theme::white()
+            poraui_gpui_theme::white()
         };
         let thumb_color_frame = thumb_color_motion(&self.id, thumb_bg, window, cx);
         // Keep the animated color on the painted thumb while the outer slot
@@ -1096,7 +1096,7 @@ impl RenderOnce for Switch {
 #[must_use = "a component does nothing until it is rendered: add it as a child or return it from `render`"]
 #[derive(IntoElement)]
 pub struct SwitchGroup {
-    orientation: herogpui_core::Orientation,
+    orientation: poraui_gpui_core::Orientation,
     items: Vec<AnyElement>,
     /// The `sx` slot, refined over the root style at the end of render.
     sx: Option<Box<gpui::StyleRefinement>>,
@@ -1107,14 +1107,14 @@ impl SwitchGroup {
     pub fn new() -> Self {
         Self {
             // v3 documents `vertical` as the default.
-            orientation: herogpui_core::Orientation::Vertical,
+            orientation: poraui_gpui_core::Orientation::Vertical,
             items: Vec::new(),
             sx: None,
         }
     }
 
     /// Sets the layout direction of the items (v3 `orientation`).
-    pub fn orientation(mut self, orientation: herogpui_core::Orientation) -> Self {
+    pub fn orientation(mut self, orientation: poraui_gpui_core::Orientation) -> Self {
         self.orientation = orientation;
         self
     }
@@ -1149,7 +1149,7 @@ impl ParentElement for SwitchGroup {
 
 impl RenderOnce for SwitchGroup {
     fn render(self, _window: &mut Window, _cx: &mut App) -> impl IntoElement {
-        let vertical = self.orientation == herogpui_core::Orientation::Vertical;
+        let vertical = self.orientation == poraui_gpui_core::Orientation::Vertical;
         let root = gpui::div().flex().flex_col().gap(px(24.)).child(
             gpui::div()
                 .flex()

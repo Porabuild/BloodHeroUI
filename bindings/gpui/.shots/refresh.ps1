@@ -19,7 +19,7 @@ param(
 $repo = Split-Path $PSScriptRoot -Parent
 
 $metadata = cargo metadata --manifest-path (Join-Path $repo 'Cargo.toml') --no-deps --format-version 1 | ConvertFrom-Json
-$workspaceVersion = ($metadata.packages | Where-Object name -eq "herogpui-gallery").version
+$workspaceVersion = ($metadata.packages | Where-Object name -eq "poraui-gpui-gallery").version
 $currentVersionPage = "v$workspaceVersion"
 $all = @(
     "All Components", "Releases", $currentVersionPage,

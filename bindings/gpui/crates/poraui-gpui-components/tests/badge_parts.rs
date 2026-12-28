@@ -18,7 +18,7 @@ use crate::harness;
 
 use gpui::{prelude::*, px, AnyElement, Bounds, Pixels, TestAppContext, VisualTestContext};
 use harness::open_host;
-use herogpui_components::{Badge, BadgeAnchor, BadgeLabel, BadgePlacement, Size};
+use poraui_gpui_components::{Badge, BadgeAnchor, BadgeLabel, BadgePlacement, Size};
 
 /// The box a debug selector painted, last match wins (the harness selector
 /// map keeps only the most recent paint of a name).

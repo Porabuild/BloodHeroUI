@@ -36,8 +36,8 @@ use gpui::{
     canvas, point, prelude::*, px, AnyElement, Context, KeyUpEvent, Keystroke, Modifiers, Render,
     TestAppContext, VisualTestContext, Window,
 };
-use herogpui_components::{extend, Date, DateSegment, Tooltip, TooltipHover};
-use herogpui_theme::{set_reduce_motion, ThemeProvider};
+use poraui_gpui_components::{extend, Date, DateSegment, Tooltip, TooltipHover};
+use poraui_gpui_theme::{set_reduce_motion, ThemeProvider};
 
 thread_local! {
     static REDUCE_MOTION: Cell<bool> = const { Cell::new(false) };
@@ -71,7 +71,7 @@ pub fn tooltip_open_probe(id: &'static str, seen: Events, focus_open: bool) -> A
     canvas(
         move |_, window, cx| {
             let open = window.with_id(std::any::type_name::<Tooltip>(), |window| {
-                let state = herogpui_core::element_id::own_state(
+                let state = poraui_gpui_core::element_id::own_state(
                     window,
                     cx,
                     &gpui::ElementId::Name(id.into()),
@@ -200,7 +200,7 @@ fn date_order_for_locale(locale: &str) -> Option<[DateSegment; 3]> {
 pub fn system_date_order() -> [DateSegment; 3] {
     static ORDER: OnceLock<[DateSegment; 3]> = OnceLock::new();
     *ORDER.get_or_init(|| {
-        herogpui_components::__private::time_locale_tags()
+        poraui_gpui_components::__private::time_locale_tags()
             .iter()
             .find_map(|tag| date_order_for_locale(tag))
             .unwrap_or(DateSegment::ALL)
@@ -937,10 +937,10 @@ pub fn seen_style(sink: &StyleSink, what: &str) -> gpui::TextStyle {
 /// First semantic control in `nodes` matching `(role, label)`.
 #[cfg(any(feature = "gallery-source", feature = "test-support"))]
 pub fn find_semantic<'a>(
-    nodes: &'a [herogpui_components::a11y::observer::PaintedControl],
-    role: herogpui_components::a11y::Role,
+    nodes: &'a [poraui_gpui_components::a11y::observer::PaintedControl],
+    role: poraui_gpui_components::a11y::Role,
     label: &str,
-) -> &'a herogpui_components::a11y::observer::PaintedControl {
+) -> &'a poraui_gpui_components::a11y::observer::PaintedControl {
     nodes
         .iter()
         .find(|c| c.node.role() == role && c.node.label() == Some(label))

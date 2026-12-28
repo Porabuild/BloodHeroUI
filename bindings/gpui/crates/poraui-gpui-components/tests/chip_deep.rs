@@ -22,8 +22,8 @@ use crate::harness;
 
 use gpui::{div, prelude::*, px, Bounds, Pixels, TestAppContext, VisualTestContext};
 use harness::{click, events, open_host};
-use herogpui_components::{Chip, ChipLabel, ChipVariant, CloseButton};
-use herogpui_core::Size;
+use poraui_gpui_components::{Chip, ChipLabel, ChipVariant, CloseButton};
+use poraui_gpui_core::Size;
 
 /// Pushes the pending frame through before `debug_bounds` reads it.
 fn flush_frame(cx: &mut VisualTestContext) {

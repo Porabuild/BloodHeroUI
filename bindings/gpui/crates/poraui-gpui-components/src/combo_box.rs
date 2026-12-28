@@ -1,4 +1,4 @@
-//! ComboBox — port of `@heroui/combo-box` (v3).
+//! ComboBox — port of `@poraui/combo-box` (v3).
 //!
 //! A text input combined with a selectable list. Unlike
 //! [`Select`](crate::select::Select) the value is typed, and unlike
@@ -12,7 +12,7 @@
 //! by key, while filtering and the visible text use the label. Items are
 //! therefore [`crate::PickerItem`]s; using a label as the key made duplicate
 //! labels alias each other's selection, disabled state and row identity.
-//! Pinned HeroUI's ComboBox composition adds only slots, trigger and popover
+//! Pinned PoraUI's ComboBox composition adds only slots, trigger and popover
 //! chrome on the RAC primitive, so it overrides none of this.
 //!
 //! The input text is the query and the selected item's label, never the key:
@@ -39,8 +39,8 @@ use gpui::{
     div, prelude::*, px, App, Entity, InteractiveElement, IntoElement, Pixels, RenderOnce,
     SharedString, Styled, Window,
 };
-use herogpui_core::{element_id, FieldVariant, Placement, SelectionMode};
-use herogpui_theme::ActiveTheme;
+use poraui_gpui_core::{element_id, FieldVariant, Placement, SelectionMode};
+use poraui_gpui_theme::ActiveTheme;
 
 use crate::{
     a11y::{self, A11y as _, ControlA11y as _, ControlState},
@@ -179,7 +179,7 @@ fn compute_matches(
         .collect()
 }
 
-/// HeroUI ComboBox (controlled open state).
+/// PoraUI ComboBox (controlled open state).
 #[must_use = "a component does nothing until it is rendered: add it as a child or return it from `render`"]
 #[derive(IntoElement)]
 pub struct ComboBox {
@@ -640,7 +640,7 @@ impl ComboBox {
         self
     }
 
-    /// Named theme overlay from [`herogpui_theme::ComponentThemes::select`].
+    /// Named theme overlay from [`poraui_gpui_theme::ComponentThemes::select`].
     /// Stackable; a missing name adds no override.
     pub fn recipe(mut self, name: impl Into<SharedString>) -> Self {
         self.recipes.push(name.into());
@@ -859,8 +859,8 @@ struct ComboFrame {
     resolved_placement: Rc<Cell<Option<Placement>>>,
     entry_placement: Placement,
     anchor_bounds: Rc<Cell<Option<gpui::Bounds<Pixels>>>>,
-    colors: herogpui_theme::ThemeColors,
-    layout: herogpui_theme::LayoutTheme,
+    colors: poraui_gpui_theme::ThemeColors,
+    layout: poraui_gpui_theme::LayoutTheme,
     container_radius: Pixels,
     close_open: ComboAction,
     raw_query: String,
@@ -2350,7 +2350,7 @@ impl ComboBox {
         let panel = a11y::observe_viewport(panel, cx, None, Some(&panel_scroll_now), |el| {
             el.a11y(a11y::Role::ListBox)
                 .a11y_multiselectable(multiple)
-                .a11y_orientation(herogpui_core::Orientation::Vertical)
+                .a11y_orientation(poraui_gpui_core::Orientation::Vertical)
         });
         let (slide_x, slide_y) = crate::popover::placement_entry_offset(entry_placement);
         let zoom = crate::anim::ZoomBox::panel(px(4.), container_radius).padding_x(px(4.));
@@ -2617,7 +2617,7 @@ impl ComboKeys {
         // a mouse-opened, selection-less ComboBox has a null cursor
         // and must answer nothing until an arrow establishes one (the
         // core's page keys answer only with a cursor). With a cursor
-        // the list is non-scrollable -- HeroUI v3.2.4 puts the
+        // the list is non-scrollable -- PoraUI.2.4 puts the
         // overflow scrolling on the Popover while the ListBox element
         // is `overflow-clip` -- so a page takes the enabled end
         // (`PageKeys::Ends`): `stops` already omits disabled rows,
@@ -2770,7 +2770,7 @@ struct ComboRows {
     entity_id: u64,
     multiple: bool,
     cursor_at: Option<usize>,
-    colors: herogpui_theme::ThemeColors,
+    colors: poraui_gpui_theme::ThemeColors,
     row_hover_bg: Option<gpui::Hsla>,
     row_foreground: Option<gpui::Hsla>,
     row_hover_foreground: Option<gpui::Hsla>,
@@ -2901,7 +2901,7 @@ impl ComboRows {
             .justify_between()
             .text_size(util::FIELD_TEXT)
             .line_height(px(20.))
-            // HeroUI's list-box item reserves `pe-7` whenever its
+            // PoraUI's list-box item reserves `pe-7` whenever its
             // indicator slot is present; the indicator itself is
             // absolute at the inline end. Keeping it out of flex
             // flow prevents long labels from pushing the checkmark.
@@ -2944,7 +2944,7 @@ impl ComboRows {
             row = row.border_2().border_color(row_focus);
         }
 
-        // HeroUI's ListBox.Item does not add an ellipsis rule. Keep
+        // PoraUI's ListBox.Item does not add an ellipsis rule. Keep
         // normal text flow in both natural and virtual rows; the
         // caller owns the fixed row geometry when `row_height` is
         // supplied, just as the upstream Virtualizer owns its
@@ -3157,8 +3157,8 @@ mod hover_tokens {
     #[gpui::test]
     fn the_trigger_hover_recolours_the_text_and_fills_nothing(cx: &mut gpui::TestAppContext) {
         cx.update(|cx| {
-            herogpui_theme::ThemeProvider::init(cx);
-            herogpui_theme::set_reduce_motion(true, cx);
+            poraui_gpui_theme::ThemeProvider::init(cx);
+            poraui_gpui_theme::set_reduce_motion(true, cx);
         });
         let state = cx.new(|cx| InputState::new(cx));
         let trigger_bounds: Rc<RefCell<Option<gpui::Bounds<Pixels>>>> = Rc::default();

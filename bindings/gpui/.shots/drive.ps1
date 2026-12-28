@@ -13,7 +13,7 @@
 # shift/ctrl state for real input and gpui asks it. A step list that uses a
 # modifier chord (`key:shift+tab`, `key:ctrl+a`) or an `@id` target therefore
 # goes through the gallery's own control `input=` request instead
-# (`HEROGPUI_CONTROL`, see gallery/src/control.rs), which needs no foreground
+# (`PORAUI_GPUI_CONTROL`, see gallery/src/control.rs), which needs no foreground
 # either. Capitals and shifted symbols typed with `type:` are still posted;
 # chord them (`key:shift+a`) when the case matters.
 #
@@ -201,7 +201,7 @@ function Send-Drag($h, [int]$x1, [int]$y1, [int]$x2, [int]$y2) {
 # Steps that need the gallery's own input (an `@id` target, a modifier chord) and
 # `-State` use a control file; plain coordinate steps are posted as Win32 input.
 $useControl = ($State -ne "") -or (Test-GalleryNeedsControlInput $Do)
-$control = Join-Path $env:TEMP "herogpui-drive-$([Guid]::NewGuid().ToString('N')).txt"
+$control = Join-Path $env:TEMP "poraui-gpui-drive-$([Guid]::NewGuid().ToString('N')).txt"
 $ack = [System.IO.Path]::ChangeExtension($control, ".ack")
 $errorPath = [System.IO.Path]::ChangeExtension($control, ".error")
 $stateFile = [System.IO.Path]::ChangeExtension($control, ".state.json")
@@ -212,17 +212,17 @@ $psi.FileName = $exe
 $psi.WorkingDirectory = $repo
 $psi.UseShellExecute = $false
 $psi.CreateNoWindow = $true
-foreach ($name in @('HEROGPUI_PAGE', 'HEROGPUI_SECTION', 'HEROGPUI_THEME', 'HEROGPUI_OPEN_OVERLAYS', 'HEROGPUI_REDUCE_MOTION', 'HEROGPUI_CONTROL')) {
+foreach ($name in @('PORAUI_GPUI_PAGE', 'PORAUI_GPUI_SECTION', 'PORAUI_GPUI_THEME', 'PORAUI_GPUI_OPEN_OVERLAYS', 'PORAUI_GPUI_REDUCE_MOTION', 'PORAUI_GPUI_CONTROL')) {
     [void]$psi.Environment.Remove($name)
 }
-if ($Page) { $psi.Environment['HEROGPUI_PAGE'] = $Page }
-if ($Section) { $psi.Environment['HEROGPUI_SECTION'] = $Section }
-$psi.Environment['HEROGPUI_UNFOCUSED'] = "1"
-$psi.Environment['HEROGPUI_WINDOW_SIZE'] = "${Width}x${Height}"
-if ($Dark) { $psi.Environment['HEROGPUI_THEME'] = "dark" }
-if ($Overlays) { $psi.Environment['HEROGPUI_OPEN_OVERLAYS'] = "1" }
-if ($ReduceMotion) { $psi.Environment['HEROGPUI_REDUCE_MOTION'] = "1" }
-if ($useControl) { $psi.Environment['HEROGPUI_CONTROL'] = $control }
+if ($Page) { $psi.Environment['PORAUI_GPUI_PAGE'] = $Page }
+if ($Section) { $psi.Environment['PORAUI_GPUI_SECTION'] = $Section }
+$psi.Environment['PORAUI_GPUI_UNFOCUSED'] = "1"
+$psi.Environment['PORAUI_GPUI_WINDOW_SIZE'] = "${Width}x${Height}"
+if ($Dark) { $psi.Environment['PORAUI_GPUI_THEME'] = "dark" }
+if ($Overlays) { $psi.Environment['PORAUI_GPUI_OPEN_OVERLAYS'] = "1" }
+if ($ReduceMotion) { $psi.Environment['PORAUI_GPUI_REDUCE_MOTION'] = "1" }
+if ($useControl) { $psi.Environment['PORAUI_GPUI_CONTROL'] = $control }
 # `Process::Start(psi)` returns null in pwsh for a console-subsystem binary
 # launched with `CreateNoWindow`; constructing the object and calling `Start()`
 # on it always hands back something to poll.

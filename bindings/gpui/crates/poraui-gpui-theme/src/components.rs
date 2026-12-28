@@ -10,7 +10,7 @@ use std::sync::{Arc, RwLock};
 use gpui::{Div, Hsla, Pixels, SharedString, StyleRefinement, Styled};
 
 use crate::ThemeColors;
-use herogpui_core::{Backdrop, ChipVariant, Color, FieldVariant, Size, ToggleVariant, Variant};
+use poraui_gpui_core::{Backdrop, ChipVariant, Color, FieldVariant, Size, ToggleVariant, Variant};
 
 /// Diagnostic report emitted when a component requests a recipe name that is
 /// absent from [`ComponentTheme::recipes`] while a diagnostic handler is
@@ -1355,7 +1355,7 @@ mod tests {
     use super::*;
     use crate::ThemeColors;
     use gpui::px;
-    use herogpui_core::oklch;
+    use poraui_gpui_core::oklch;
     use std::sync::Mutex;
 
     static DIAGNOSTIC_TEST_LOCK: Mutex<()> = Mutex::new(());

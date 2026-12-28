@@ -1,19 +1,19 @@
 ---
-name: herogpui-performance
-description: "Keep HeroGPUI and GPUI apps cheap to redraw, and prove speedups before keeping them. Use when adding or reviewing an animation, spinner, skeleton, progress indicator or caret; when code in render() formats, parses or highlights; when an idle GPUI window uses CPU; when changing CI caches or test steps in the HeroGPUI repository; or when asked to optimise, profile or benchmark. Keywords: GPUI performance, idle CPU, request_animation_frame, Animation repeat, with_max_fps, TimedTransformation, re-render, benchmark."
+name: poraui-gpui-performance
+description: "Keep PoraUI and GPUI apps cheap to redraw, and prove speedups before keeping them. Use when adding or reviewing an animation, spinner, skeleton, progress indicator or caret; when code in render() formats, parses or highlights; when an idle GPUI window uses CPU; when changing CI caches or test steps in the PoraUI repository; or when asked to optimise, profile or benchmark. Keywords: GPUI performance, idle CPU, request_animation_frame, Animation repeat, with_max_fps, TimedTransformation, re-render, benchmark."
 metadata:
-  author: herogpui
-  source: https://github.com/Porabuild/HeroGPUI/blob/master/skills/herogpui-performance/SKILL.md
+  author: poraui-gpui
+  source: https://github.com/Porabuild/PoraUI/blob/master/skills/poraui-gpui-performance/SKILL.md
 ---
 
-# HeroGPUI performance
+# PoraUI performance
 
-HeroGPUI components are `RenderOnce` builders. They have no view of their own, so
+PoraUI components are `RenderOnce` builders. They have no view of their own, so
 anything that asks for a new frame renders the **whole enclosing view** again.
 Most avoidable cost is a cheap-looking line that runs on every one of those
 renders.
 
-Working in the HeroGPUI repository itself? Also read
+Working in the PoraUI repository itself? Also read
 `docs/agents/performance.md`: it names the check behind each rule.
 
 ## Endless animations

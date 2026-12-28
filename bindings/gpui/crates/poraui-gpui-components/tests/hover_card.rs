@@ -1,4 +1,4 @@
-//! `HoverCard` (HeroGPUI extension): the open delay, the close delay that the
+//! `HoverCard` (PoraUI extension): the open delay, the close delay that the
 //! pointer reaching the card cancels, Escape and outside-press dismissal,
 //! keyboard focus opening at once, and the controlled open state.
 
@@ -8,7 +8,7 @@ use std::time::Duration;
 
 use gpui::{point, prelude::*, px, Modifiers, MouseMoveEvent, TestAppContext, VisualTestContext};
 use harness::{events, open_host, press, still, Events};
-use herogpui_components::{Button, HoverCard};
+use poraui_gpui_components::{Button, HoverCard};
 
 #[derive(Clone, Copy, Default)]
 struct Config {

@@ -21,17 +21,17 @@ import sys
 import time
 
 ROOT = Path(__file__).resolve().parent.parent
-TESTS = 'crates/herogpui-components/tests/'
-COMPONENTS = 'herogpui-components'
-EXAMPLES = ['herogpui-example-' + name for name in ('desktop-workbench', 'form', 'hello-button', 'theme-switch')]
+TESTS = 'crates/poraui-gpui-components/tests/'
+COMPONENTS = 'poraui-gpui-components'
+EXAMPLES = ['poraui-gpui-example-' + name for name in ('desktop-workbench', 'form', 'hello-button', 'theme-switch')]
 # Each library crate, then the workspace crates whose tests exercise it. The
 # gallery, the facade and the examples compile against all of them.
 DEPENDENTS = {
-    'herogpui-core': ['herogpui-core', 'herogpui-theme', COMPONENTS, 'herogpui', 'herogpui-gallery', *EXAMPLES],
-    'herogpui-theme': ['herogpui-theme', COMPONENTS, 'herogpui', 'herogpui-gallery', *EXAMPLES],
-    COMPONENTS: [COMPONENTS, 'herogpui', 'herogpui-gallery', *EXAMPLES],
-    'herogpui': ['herogpui', 'herogpui-gallery', *EXAMPLES],
-    'herogpui-web': [],
+    'poraui-gpui-core': ['poraui-gpui-core', 'poraui-gpui-theme', COMPONENTS, 'poraui-gpui', 'poraui-gpui-gallery', *EXAMPLES],
+    'poraui-gpui-theme': ['poraui-gpui-theme', COMPONENTS, 'poraui-gpui', 'poraui-gpui-gallery', *EXAMPLES],
+    COMPONENTS: [COMPONENTS, 'poraui-gpui', 'poraui-gpui-gallery', *EXAMPLES],
+    'poraui-gpui': ['poraui-gpui', 'poraui-gpui-gallery', *EXAMPLES],
+    'poraui-gpui-web': [],
 }
 SWEEP = 'sweep_shard_'
 # Scans every crate's sources and the gallery's, not only its own package's.
@@ -56,7 +56,7 @@ def plan(paths, suite_sources, sweep=False):
 
     def everything():
         checks.update(('fmt', 'clippy', 'deny', 'isolation', 'regen', 'parity', 'scripts'))
-        packages.update(DEPENDENTS['herogpui-core'])
+        packages.update(DEPENDENTS['poraui-gpui-core'])
 
     for path in paths:
         if BUILD_INPUT.match(path):
@@ -77,14 +77,14 @@ def plan(paths, suite_sources, sweep=False):
             suites.update(Path(s).stem for s in suites_of(SOURCE_SCAN, suite_sources))
         elif path.startswith('gallery/') or path == 'web/src/data/rust-examples.json':
             checks.update(('fmt', 'clippy', 'regen', 'parity'))
-            packages.add('herogpui-gallery')
+            packages.add('poraui-gpui-gallery')
             suites.update(Path(s).stem for s in suites_of(SOURCE_SCAN, suite_sources))
-        elif path.startswith('examples/') and 'herogpui-example-' + path.split('/')[1] in EXAMPLES:
+        elif path.startswith('examples/') and 'poraui-gpui-example-' + path.split('/')[1] in EXAMPLES:
             checks.update(('fmt', 'clippy'))
-            packages.add('herogpui-example-' + path.split('/')[1])
+            packages.add('poraui-gpui-example-' + path.split('/')[1])
         elif path == 'llms.txt':  # its fences are the facade's doctests
             checks.update(('regen', 'parity'))
-            packages.add('herogpui')
+            packages.add('poraui-gpui')
         elif path.startswith('.shots/isolation/'):
             checks.add('isolation')
         elif path.startswith('.shots/') or path.startswith('.github/'):
@@ -97,7 +97,7 @@ def plan(paths, suite_sources, sweep=False):
             everything()
     if COMPONENTS in packages:
         suites.clear()
-    tests = [(name, None) for name in DEPENDENTS['herogpui-core'] if name in packages]
+    tests = [(name, None) for name in DEPENDENTS['poraui-gpui-core'] if name in packages]
     if suites:
         tests.append((COMPONENTS, sorted(suites)))
     order = ('fmt', 'scripts', 'parity', 'regen', 'web', 'isolation', 'deny', 'clippy')
@@ -114,7 +114,7 @@ def self_tests(paths, read):
 def not_run(paths, tests, sweep, web_ready=True):
     """What CI covers for these paths and this script does not."""
     missing = []
-    if any(name == 'herogpui-gallery' for name, _ in tests) and not sweep:
+    if any(name == 'poraui-gpui-gallery' for name, _ in tests) and not sweep:
         missing.append('the gallery interaction sweep (--sweep runs it)')
     if any(p.startswith(('crates/', 'gallery/')) or BUILD_INPUT.match(p) for p in paths):
         missing.append('the wasm32 build, rustdoc, semver, each-feature and other-OS jobs')
@@ -162,7 +162,7 @@ def commands(checks, tests, sweep, bash='bash'):
     whole = [name for name, suites in tests if suites is None]
     if whole:
         argv = run + [arg for name in whole for arg in ('-p', name)] + ['--locked']
-        if 'herogpui-gallery' in whole and not sweep:
+        if 'poraui-gpui-gallery' in whole and not sweep:
             argv += ['--', '--skip', SWEEP]
         builds.append(('tests: ' + ', '.join(whole), argv, '.'))
     for name, suites in tests:

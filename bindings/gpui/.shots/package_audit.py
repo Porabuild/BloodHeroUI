@@ -8,19 +8,19 @@ import tomllib
 
 ROOT = Path(__file__).resolve().parent.parent
 PACKAGES = {
-    "herogpui-core": ROOT / "crates/herogpui-core",
-    "herogpui-theme": ROOT / "crates/herogpui-theme",
-    "herogpui-components": ROOT / "crates/herogpui-components",
-    "herogpui": ROOT / "crates/herogpui",
-    "herogpui-gallery": ROOT / "gallery",
+    "poraui-gpui-core": ROOT / "crates/poraui-gpui-core",
+    "poraui-gpui-theme": ROOT / "crates/poraui-gpui-theme",
+    "poraui-gpui-components": ROOT / "crates/poraui-gpui-components",
+    "poraui-gpui": ROOT / "crates/poraui-gpui",
+    "poraui-gpui-gallery": ROOT / "gallery",
 }
 
 
 # Crates whose own `license` replaces the inherited Apache-2.0 because they
 # package third-party assets under other licenses.
 OWN_LICENSES = {
-    "herogpui-gallery": "Apache-2.0 AND OFL-1.1 AND MIT",
-    "herogpui-components": "Apache-2.0 AND ISC AND MIT",
+    "poraui-gpui-gallery": "Apache-2.0 AND OFL-1.1 AND MIT",
+    "poraui-gpui-components": "Apache-2.0 AND ISC AND MIT",
 }
 
 
@@ -47,7 +47,7 @@ def inherited(package, key):
     return isinstance(value, dict) and value.get("workspace") is True
 
 
-SKILL = ROOT / "skills/herogpui/SKILL.md"
+SKILL = ROOT / "skills/poraui-gpui/SKILL.md"
 LLMS = ROOT / "llms.txt"
 
 
@@ -56,13 +56,13 @@ def skill_version_errors(skill_text, package_version):
     `version` must equal `[workspace.package].version`."""
     match = re.match(r"---\r?\n(.*?)\r?\n---\r?\n", skill_text, re.S)
     if match is None:
-        return ["skills/herogpui/SKILL.md has no YAML frontmatter"], None
+        return ["skills/poraui-gpui/SKILL.md has no YAML frontmatter"], None
     found = re.search(r'(?m)^\s+version:\s*"?([^"\s]+)"?\s*$', match.group(1))
     if found is None:
-        return ["skills/herogpui/SKILL.md frontmatter has no metadata version"], None
+        return ["skills/poraui-gpui/SKILL.md frontmatter has no metadata version"], None
     if found.group(1) != package_version:
         return [
-            f"skills/herogpui/SKILL.md version {found.group(1)!r} differs from "
+            f"skills/poraui-gpui/SKILL.md version {found.group(1)!r} differs from "
             f"[workspace.package] version {package_version!r}"
         ], found.group(1)
     return [], found.group(1)
@@ -71,8 +71,8 @@ def skill_version_errors(skill_text, package_version):
 def llms_install_errors(llms_text, package_version):
     """`llms.txt`'s install snippet must name the current minor version."""
     major, minor = package_version.split(".")[:2]
-    expected = f'herogpui = "{major}.{minor}"'
-    pattern = re.compile(rf'^herogpui\s*=\s*"{re.escape(major)}\.{re.escape(minor)}(?:\.\d+)?"$', re.M)
+    expected = f'poraui-gpui = "{major}.{minor}"'
+    pattern = re.compile(rf'^poraui-gpui\s*=\s*"{re.escape(major)}\.{re.escape(minor)}(?:\.\d+)?"$', re.M)
     if not pattern.search(llms_text):
         return [f"llms.txt does not document `{expected}`"]
     return []
@@ -103,8 +103,8 @@ def self_test():
         "empty license never matches": (b"head\n", b"\r\n", False),
     }
     llms_cases = {
-        "llms matching minor": ('```toml\nherogpui = "1.2"\n```\n', "1.2.3", False),
-        "llms stale minor": ('```toml\nherogpui = "1.1.0"\n```\n', "1.2.3", True),
+        "llms matching minor": ('```toml\nporaui-gpui = "1.2"\n```\n', "1.2.3", False),
+        "llms stale minor": ('```toml\nporaui-gpui = "1.1.0"\n```\n', "1.2.3", True),
     }
     failures += [
         name for name, (notice, text, expected) in notice_cases.items()
@@ -129,7 +129,7 @@ def main():
         "edition": "2024",
         "rust-version": "1.101",
         "license": "Apache-2.0",
-        "repository": "https://github.com/Porabuild/HeroGPUI",
+        "repository": "https://github.com/Porabuild/PoraUI",
     }
     for key, value in expected.items():
         if shared.get(key) != value:
@@ -190,7 +190,7 @@ def main():
     # published dependencies) or break fresh clones.
     if "patch" in workspace:
         errors.append("workspace carries a [patch] table; vanilla registry GPUI only")
-    for name in ("herogpui-core", "herogpui-theme", "herogpui-components", "herogpui"):
+    for name in ("poraui-gpui-core", "poraui-gpui-theme", "poraui-gpui-components", "poraui-gpui"):
         dependency = internal.get(name, {})
         if not dependency.get("version") or not dependency.get("path"):
             errors.append(f"workspace dependency {name} needs both version and path")
@@ -200,7 +200,7 @@ def main():
         package = data["package"]
         if package.get("name") != name:
             errors.append(f"{directory}: package name is not {name}")
-        # herogpui-components packages the Lucide SVGs (ISC, the Feather-derived
+        # poraui-gpui-components packages the Lucide SVGs (ISC, the Feather-derived
         # icons MIT). The gallery packages OFL fonts and MIT Gravity UI icons.
         own_license = OWN_LICENSES.get(name)
         if own_license is not None:
@@ -236,37 +236,37 @@ def main():
     # The Lucide license travels with everything that embeds the icons: the
     # components crate packages it beside the SVGs, the release attaches it
     # as LICENSE-lucide, and the website serves a byte-identical copy.
-    lucide = PACKAGES["herogpui-components"] / "assets/lucide/LICENSE"
+    lucide = PACKAGES["poraui-gpui-components"] / "assets/lucide/LICENSE"
     site_copy = ROOT / "web/public/LICENSE-lucide.txt"
     if not lucide.is_file():
-        errors.append("herogpui-components: assets/lucide/LICENSE is missing")
+        errors.append("poraui-gpui-components: assets/lucide/LICENSE is missing")
     elif not site_copy.is_file() or read_lf(site_copy) != read_lf(lucide):
         errors.append("web/public/LICENSE-lucide.txt is not a copy of the Lucide license")
 
-    components = manifest(PACKAGES["herogpui-components"] / "Cargo.toml")
+    components = manifest(PACKAGES["poraui-gpui-components"] / "Cargo.toml")
     if "gallery-source" not in components.get("features", {}):
-        errors.append("herogpui-components: gallery-source feature is missing")
+        errors.append("poraui-gpui-components: gallery-source feature is missing")
 
-    gallery = manifest(PACKAGES["herogpui-gallery"] / "Cargo.toml")
+    gallery = manifest(PACKAGES["poraui-gpui-gallery"] / "Cargo.toml")
     binaries = gallery.get("bin", [])
-    if not any(binary.get("name") == "herogpui-gallery" for binary in binaries):
-        errors.append("herogpui-gallery: installable herogpui-gallery binary is missing")
-    gallery_components = gallery.get("dependencies", {}).get("herogpui-components", {})
+    if not any(binary.get("name") == "poraui-gpui-gallery" for binary in binaries):
+        errors.append("poraui-gpui-gallery: installable poraui-gpui-gallery binary is missing")
+    gallery_components = gallery.get("dependencies", {}).get("poraui-gpui-components", {})
     if "gallery-source" not in gallery_components.get("features", []):
-        errors.append("herogpui-gallery: gallery-source feature is not enabled")
+        errors.append("poraui-gpui-gallery: gallery-source feature is not enabled")
 
     gallery_sources = "\n".join(
         path.read_text(encoding="utf-8")
-        for path in (PACKAGES["herogpui-gallery"] / "src").rglob("*.rs")
+        for path in (PACKAGES["poraui-gpui-gallery"] / "src").rglob("*.rs")
     )
-    if "../crates/herogpui-" in gallery_sources:
-        errors.append("herogpui-gallery: source still reaches outside its package")
+    if "../crates/poraui-gpui-" in gallery_sources:
+        errors.append("poraui-gpui-gallery: source still reaches outside its package")
 
     ci = (ROOT / ".github/workflows/ci.yml").read_text(encoding="utf-8")
     release = (ROOT / ".github/workflows/release.yml").read_text(encoding="utf-8")
     if "cargo install --path gallery" not in ci:
         errors.append("CI does not exercise Cargo installation of the gallery CLI")
-    if "cargo build --locked --release -p herogpui-gallery" not in release:
+    if "cargo build --locked --release -p poraui-gpui-gallery" not in release:
         errors.append("release workflow does not build the gallery binary")
     # Nothing ships unless the full CI gate passed for the tagged commit.
     if "workflow_call:" not in ci or "uses: ./.github/workflows/ci.yml" not in release:
@@ -277,11 +277,11 @@ def main():
     if not gravity.is_file() or b"Copyright (c) 2022 YANDEX LLC" not in read_lf(gravity):
         errors.append("website is missing the Gravity UI license")
     else:
-        for directory in (ROOT, PACKAGES["herogpui-gallery"]):
+        for directory in (ROOT, PACKAGES["poraui-gpui-gallery"]):
             notice = directory / "NOTICE"
             if not notice.is_file() or not contains_license(notice.read_bytes(), gravity.read_bytes()):
                 errors.append(f"{directory}: NOTICE must include the Gravity UI license")
-    fonts = PACKAGES["herogpui-gallery"] / "assets/fonts/OFL.txt"
+    fonts = PACKAGES["poraui-gpui-gallery"] / "assets/fonts/OFL.txt"
     web_fonts = ROOT / "web/public/LICENSE-fonts.txt"
     if not fonts.is_file() or not web_fonts.is_file() or read_lf(fonts) != read_lf(web_fonts):
         errors.append("gallery and website must ship the same font license")
@@ -321,48 +321,48 @@ def main():
     if clippy_msrv != msrv:
         errors.append(f"clippy.toml msrv {clippy_msrv!r} differs from rust-version {msrv!r}")
 
-    # The facade contract: `herogpui` must carry GPUI itself, so a consumer's
+    # The facade contract: `poraui-gpui` must carry GPUI itself, so a consumer's
     # dependency list is one line. Both GPUI crates are therefore mandatory --
     # not optional, not behind a feature -- and every layer below the facade is
     # optional so the crate still compiles with `--no-default-features`.
-    facade = manifest(PACKAGES["herogpui"] / "Cargo.toml")
+    facade = manifest(PACKAGES["poraui-gpui"] / "Cargo.toml")
     facade_features = facade.get("features", {})
     facade_deps = facade.get("dependencies", {})
     for name in ("gpui", "gpui_platform"):
         dependency = facade_deps.get(name)
         if dependency is None:
-            errors.append(f"herogpui: {name} must be a direct dependency of the facade")
+            errors.append(f"poraui-gpui: {name} must be a direct dependency of the facade")
         elif isinstance(dependency, dict) and dependency.get("optional"):
             errors.append(
-                f"herogpui: {name} must not be optional; the facade exists so a "
+                f"poraui-gpui: {name} must not be optional; the facade exists so a "
                 "consumer never names it"
             )
     if facade_features.get("default") != ["components"]:
-        errors.append('herogpui: default features must be ["components"]')
+        errors.append('poraui-gpui: default features must be ["components"]')
     for feature, requires in (
         ("components", "theme"),
         ("theme", "core"),
     ):
         if requires not in facade_features.get(feature, []):
-            errors.append(f"herogpui: feature {feature} must imply {requires}")
-    for name in ("herogpui-core", "herogpui-theme", "herogpui-components"):
+            errors.append(f"poraui-gpui: feature {feature} must imply {requires}")
+    for name in ("poraui-gpui-core", "poraui-gpui-theme", "poraui-gpui-components"):
         dependency = facade_deps.get(name, {})
         if not (isinstance(dependency, dict) and dependency.get("optional")):
             errors.append(
-                f"herogpui: {name} must be optional so --no-default-features compiles"
+                f"poraui-gpui: {name} must be optional so --no-default-features compiles"
             )
     for feature, forwarded in (
         (
             "test-support",
-            ("gpui/test-support", "gpui_platform/test-support", "herogpui-components?/test-support"),
+            ("gpui/test-support", "gpui_platform/test-support", "poraui-gpui-components?/test-support"),
         ),
         ("profiler", ("gpui/profiler",)),
-        ("serde", ("theme", "herogpui-theme/serde")),
+        ("serde", ("theme", "poraui-gpui-theme/serde")),
     ):
         enabled = facade_features.get(feature, [])
         for target in forwarded:
             if target not in enabled:
-                errors.append(f"herogpui: feature {feature} must forward {target}")
+                errors.append(f"poraui-gpui: feature {feature} must forward {target}")
 
     readme = (ROOT / "README.md").read_text(encoding="utf-8")
     if "cargo install --path gallery --locked" not in readme:
@@ -370,11 +370,11 @@ def main():
     # The facade is on crates.io; the documented install is the registry
     # dependency at the current minor version, the only line a consumer adds.
     major, minor = workspace["workspace"]["package"]["version"].split(".")[:2]
-    registry_dep = f'herogpui = "{major}.{minor}"'
+    registry_dep = f'poraui-gpui = "{major}.{minor}"'
     if registry_dep not in readme:
         errors.append(f"README does not document `{registry_dep}`")
     if "not on crates.io" in readme:
-        errors.append("README still says herogpui is not on crates.io")
+        errors.append("README still says poraui-gpui is not on crates.io")
     # One dependency is a claim a reader can check, so check it. A README that
     # tells a basic app consumer to add `gpui-pre*` or `gpui`/`gpui_platform`
     # inside `[dependencies]` has reintroduced the multi-dependency install the
@@ -386,7 +386,7 @@ def main():
         if command in readme:
             errors.append(
                 f"README instructs consumers to run `{command}`; the facade re-exports "
-                "GPUI so herogpui is the only dependency a consumer adds"
+                "GPUI so poraui-gpui is the only dependency a consumer adds"
             )
     for block in readme.split("```")[1::2]:
         if not block.lstrip().startswith("toml"):
@@ -404,7 +404,7 @@ def main():
             if name in ("gpui", "gpui_platform"):
                 errors.append(
                     f"README's [dependencies] block names {name}; the facade re-exports "
-                    "GPUI so herogpui is the only dependency a consumer adds"
+                    "GPUI so poraui-gpui is the only dependency a consumer adds"
                 )
 
     skill_errors, skill_version = skill_version_errors(

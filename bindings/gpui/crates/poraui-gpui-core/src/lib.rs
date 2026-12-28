@@ -1,6 +1,6 @@
-//! Core utilities and shared types for [HeroGPUI].
+//! Core utilities and shared types for [PoraUI].
 //!
-//! [HeroGPUI]: https://github.com/Porabuild/HeroGPUI
+//! [PoraUI]: https://github.com/Porabuild/PoraUI
 
 #![warn(missing_docs)]
 

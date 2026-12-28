@@ -34,11 +34,11 @@ use crate::harness;
 use std::collections::HashSet;
 
 use gpui::{prelude::*, px, SharedString, TestAppContext};
-use herogpui_components::{
+use poraui_gpui_components::{
     Accordion, AccordionItem, Button, Disclosure, DisclosureGroup, Dropdown, MenuItem, Popover,
     Toast, ToastViewport,
 };
-use herogpui_core::SelectionMode;
+use poraui_gpui_core::SelectionMode;
 
 use harness::{click, events, open_host, press};
 
@@ -441,7 +441,7 @@ fn two_stacked_toasts_close_one_at_a_time(cx: &mut TestAppContext) {
 
     let titles = |cx: &mut gpui::VisualTestContext| {
         cx.update(|_, cx| {
-            herogpui_components::toast_store(cx)
+            poraui_gpui_components::toast_store(cx)
                 .read(cx)
                 .toasts()
                 .iter()
@@ -504,7 +504,7 @@ fn assert_dialog_focus(cx: &mut gpui::VisualTestContext, role: &str) {
 fn modal_focus_is_on_the_named_dialog(cx: &mut TestAppContext) {
     harness::still();
     let cx = open_host(cx, || {
-        herogpui_components::Modal::new()
+        poraui_gpui_components::Modal::new()
             .id("settings")
             .title("Settings")
             .is_open(true)
@@ -517,7 +517,7 @@ fn modal_focus_is_on_the_named_dialog(cx: &mut TestAppContext) {
 fn alert_dialog_focus_is_on_the_named_dialog(cx: &mut TestAppContext) {
     harness::still();
     let cx = open_host(cx, || {
-        herogpui_components::AlertDialog::new("Settings")
+        poraui_gpui_components::AlertDialog::new("Settings")
             .id("settings")
             .is_open(true)
             .into_any_element()
@@ -529,7 +529,7 @@ fn alert_dialog_focus_is_on_the_named_dialog(cx: &mut TestAppContext) {
 fn drawer_focus_is_on_the_named_dialog(cx: &mut TestAppContext) {
     harness::still();
     let cx = open_host(cx, || {
-        herogpui_components::Drawer::new()
+        poraui_gpui_components::Drawer::new()
             .id("settings")
             .title("Settings")
             .is_open(true)
@@ -542,7 +542,7 @@ fn drawer_focus_is_on_the_named_dialog(cx: &mut TestAppContext) {
 fn sheet_focus_is_on_the_named_dialog(cx: &mut TestAppContext) {
     harness::still();
     let cx = open_host(cx, || {
-        herogpui_components::Sheet::new("settings")
+        poraui_gpui_components::Sheet::new("settings")
             .title("Settings")
             .is_open(true)
             .into_any_element()
@@ -560,27 +560,27 @@ fn modal_drawer_sheet_and_alert_dialog_honour_dialog_role_overrides(cx: &mut Tes
         ("alert", "Dialog"),
     ] {
         let host = open_host(cx, move || match kind {
-            "modal" => herogpui_components::Modal::new()
+            "modal" => poraui_gpui_components::Modal::new()
                 .id("role-modal")
                 .title("Settings")
-                .role(herogpui_core::DialogRole::AlertDialog)
+                .role(poraui_gpui_core::DialogRole::AlertDialog)
                 .is_open(true)
                 .into_any_element(),
-            "drawer" => herogpui_components::Drawer::new()
+            "drawer" => poraui_gpui_components::Drawer::new()
                 .id("role-drawer")
                 .title("Settings")
-                .role(herogpui_core::DialogRole::AlertDialog)
+                .role(poraui_gpui_core::DialogRole::AlertDialog)
                 .is_open(true)
                 .into_any_element(),
-            "sheet" => herogpui_components::Sheet::new("role-sheet")
+            "sheet" => poraui_gpui_components::Sheet::new("role-sheet")
                 .title("Settings")
-                .role(herogpui_core::DialogRole::AlertDialog)
+                .role(poraui_gpui_core::DialogRole::AlertDialog)
                 .is_open(true)
                 .into_any_element(),
-            _ => herogpui_components::AlertDialog::new("Settings")
+            _ => poraui_gpui_components::AlertDialog::new("Settings")
                 .id("role-alert")
                 .description("Ignored when plain Dialog")
-                .role(herogpui_core::DialogRole::Dialog)
+                .role(poraui_gpui_core::DialogRole::Dialog)
                 .is_open(true)
                 .into_any_element(),
         });
@@ -592,8 +592,8 @@ fn modal_drawer_sheet_and_alert_dialog_honour_dialog_role_overrides(cx: &mut Tes
 #[gpui::test]
 fn sheet_menu_and_menubar_triggers_report_expected_has_popup(cx: &mut TestAppContext) {
     use gpui::accesskit::HasPopup;
-    use herogpui_components::a11y::{observer, Role};
-    use herogpui_components::{Menu, MenuBar, MenuBarMenu, Sheet};
+    use poraui_gpui_components::a11y::{observer, Role};
+    use poraui_gpui_components::{Menu, MenuBar, MenuBarMenu, Sheet};
 
     harness::still();
     let cx = open_host(cx, || {
@@ -619,10 +619,10 @@ fn sheet_menu_and_menubar_triggers_report_expected_has_popup(cx: &mut TestAppCon
                 vec![MenuItem::new("share", "Share").submenu(vec![MenuItem::new("mail", "Mail")])],
             ))
             .child(
-                herogpui_components::AlertDialog::new("Confirm delete")
+                poraui_gpui_components::AlertDialog::new("Confirm delete")
                     .id("popup-alert-dialog-desc")
                     .description("Permanent")
-                    .role(herogpui_core::DialogRole::Dialog)
+                    .role(poraui_gpui_core::DialogRole::Dialog)
                     .is_open(true),
             )
             .into_any_element()

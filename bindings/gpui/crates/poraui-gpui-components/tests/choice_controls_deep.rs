@@ -1,8 +1,8 @@
 //! Deeper keyboard and read-only behaviour for Switch, RadioGroup and
 //! ToggleButtonGroup.
 //!
-//! The prop surface comes from HeroUI v3's API tables. Inherited behaviour is
-//! pinned to the versions HeroUI v3.2.4 uses: react-aria 3.51.0,
+//! The prop surface comes from PoraUI's API tables. Inherited behaviour is
+//! pinned to the versions PoraUI.2.4 uses: react-aria 3.51.0,
 //! react-stately 3.49.0 and React Aria Components 1.20.0. In those sources:
 //!
 //! - `useToggleState` ignores updates while read-only, but `useToggle` keeps
@@ -26,7 +26,7 @@ use std::cell::RefCell;
 use std::rc::Rc;
 
 use gpui::{prelude::*, px, SharedString, TestAppContext, VisualTestContext};
-use herogpui_components::{
+use poraui_gpui_components::{
     Button, Form, Orientation, RadioGroup, RadioOption, SelectionMode, Size, Switch, ToggleButton,
     ToggleButtonGroup, Toolbar, ValidationBehavior,
 };
@@ -1889,7 +1889,7 @@ fn choice_content_keeps_twenty_pixel_lines(cx: &mut TestAppContext) {
         for leading in [None, Some(48.)] {
             let cx = open_host(cx, move || {
                 let control = match kind {
-                    0 => herogpui_components::Checkbox::new("leading-checkbox")
+                    0 => poraui_gpui_components::Checkbox::new("leading-checkbox")
                         .label("First\nSecond")
                         .into_any_element(),
                     1 => RadioGroup::new("leading-radio", vec![RadioOption::new("First\nSecond")])
@@ -1897,10 +1897,12 @@ fn choice_content_keeps_twenty_pixel_lines(cx: &mut TestAppContext) {
                     2 => Switch::new("leading-switch")
                         .content(|_| gpui::div().child("First\nSecond").into_any_element())
                         .into_any_element(),
-                    3 => herogpui_components::CheckboxGroup::new(
+                    3 => poraui_gpui_components::CheckboxGroup::new(
                         "leading-checkbox-group",
-                        vec![herogpui_components::CheckboxOption::new("option", "Label")
-                            .description("First\nSecond")],
+                        vec![
+                            poraui_gpui_components::CheckboxOption::new("option", "Label")
+                                .description("First\nSecond"),
+                        ],
                     )
                     .into_any_element(),
                     _ => Switch::new("leading-switch-label")

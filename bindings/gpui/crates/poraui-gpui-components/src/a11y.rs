@@ -1,6 +1,6 @@
 //! What each control tells assistive technology, stated once per control.
 //!
-//! HeroUI v3 owns almost none of this itself: every in-scope component
+//! PoraUI owns almost none of this itself: every in-scope component
 //! delegates to React Aria Components 1.22.1, which delegates to React Aria
 //! 3.53.1's hooks, and the hooks are where the role and the aria attributes
 //! are decided. So the contract this module carries is *their* contract, read
@@ -34,7 +34,7 @@
 //! "focused element has no accessibility node"). Hanging the helpers off
 //! `StatefulInteractiveElement` means a decorative wrapper cannot accidentally
 //! acquire a contract, and a control that wants one has to have earned an id
-//! first — which, per [`herogpui_core::element_id`], must be derived from the
+//! first — which, per [`poraui_gpui_core::element_id`], must be derived from the
 //! caller's id rather than a constant, or two instances collide into one node.
 //!
 //! The role method is spelled [`A11y::a11y`] rather than gpui's own `role`
@@ -537,32 +537,32 @@ pub(crate) trait ControlA11y: StatefulInteractiveElement + Sized {
 
 impl<E: StatefulInteractiveElement> ControlA11y for E {}
 
-/// Maps [`herogpui_core::DialogRole`] to GPUI's native AccessKit [`Role`].
-pub(crate) fn dialog_role(role: herogpui_core::DialogRole) -> Role {
+/// Maps [`poraui_gpui_core::DialogRole`] to GPUI's native AccessKit [`Role`].
+pub(crate) fn dialog_role(role: poraui_gpui_core::DialogRole) -> Role {
     match role {
-        herogpui_core::DialogRole::Dialog => Role::Dialog,
-        herogpui_core::DialogRole::AlertDialog => Role::AlertDialog,
+        poraui_gpui_core::DialogRole::Dialog => Role::Dialog,
+        poraui_gpui_core::DialogRole::AlertDialog => Role::AlertDialog,
     }
 }
 
 /// Role accepted by [`crate::sheet::Sheet::role`] (`DialogRole` or `a11y::Role`).
 pub trait IntoDialogRole {
-    /// Converts `self` into [`herogpui_core::DialogRole`].
-    fn into_dialog_role(self) -> herogpui_core::DialogRole;
+    /// Converts `self` into [`poraui_gpui_core::DialogRole`].
+    fn into_dialog_role(self) -> poraui_gpui_core::DialogRole;
 }
 
-impl IntoDialogRole for herogpui_core::DialogRole {
-    fn into_dialog_role(self) -> herogpui_core::DialogRole {
+impl IntoDialogRole for poraui_gpui_core::DialogRole {
+    fn into_dialog_role(self) -> poraui_gpui_core::DialogRole {
         self
     }
 }
 
 impl IntoDialogRole for Role {
-    fn into_dialog_role(self) -> herogpui_core::DialogRole {
+    fn into_dialog_role(self) -> poraui_gpui_core::DialogRole {
         if self == Role::AlertDialog {
-            herogpui_core::DialogRole::AlertDialog
+            poraui_gpui_core::DialogRole::AlertDialog
         } else {
-            herogpui_core::DialogRole::Dialog
+            poraui_gpui_core::DialogRole::Dialog
         }
     }
 }
@@ -670,10 +670,10 @@ pub trait A11y: StatefulInteractiveElement + Sized {
 
     /// `aria-orientation`, translated from the port's own v3 prop enum so a
     /// call site never has to name two orientation types at once.
-    fn a11y_orientation(self, orientation: herogpui_core::Orientation) -> Self {
+    fn a11y_orientation(self, orientation: poraui_gpui_core::Orientation) -> Self {
         let orientation = match orientation {
-            herogpui_core::Orientation::Horizontal => gpui::accesskit::Orientation::Horizontal,
-            herogpui_core::Orientation::Vertical => gpui::accesskit::Orientation::Vertical,
+            poraui_gpui_core::Orientation::Horizontal => gpui::accesskit::Orientation::Horizontal,
+            poraui_gpui_core::Orientation::Vertical => gpui::accesskit::Orientation::Vertical,
         };
         record(|node| node.set_orientation(orientation));
         self.aria_orientation(orientation)

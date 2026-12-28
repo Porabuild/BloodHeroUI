@@ -68,7 +68,7 @@ use gpui::{
     point, prelude::*, px, Font, FontFeatures, FontStyle, FontWeight, KeyDownEvent, KeyUpEvent,
     Keystroke, Modifiers, MouseButton, TestAppContext, VisualTestContext,
 };
-use herogpui_components::{
+use poraui_gpui_components::{
     extend, Alert, Button, ButtonGroup, Chip, ChipLabel, CloseButton, Dropdown, InteractiveState,
     Link, MenuItem, Orientation, SelectionMode, ToggleButton, ToggleButtonGroup,
 };
@@ -1496,7 +1496,7 @@ fn button_content_render_prop_tracks_interleaved_keyboard_presses(cx: &mut TestA
 #[gpui::test]
 fn button_keyboard_press_releases_when_activation_moves_focus_out_of_root(cx: &mut TestAppContext) {
     let pressed = Rc::new(RefCell::new(false));
-    cx.update(herogpui_theme::ThemeProvider::init);
+    cx.update(poraui_gpui_theme::ThemeProvider::init);
     let observed_pressed = pressed.clone();
     let (view, cx) = cx.add_window_view(move |_, cx| FocusTransferHost {
         target: cx.focus_handle(),
@@ -1533,7 +1533,7 @@ fn button_keyboard_press_releases_when_activation_moves_focus_out_of_root(cx: &m
 #[gpui::test]
 fn button_keyboard_press_releases_when_keydown_moves_focus_before_key_up(cx: &mut TestAppContext) {
     let pressed = Rc::new(RefCell::new(false));
-    cx.update(herogpui_theme::ThemeProvider::init);
+    cx.update(poraui_gpui_theme::ThemeProvider::init);
     let observed_pressed = pressed.clone();
     let (view, cx) = cx.add_window_view(move |_, cx| FocusTransferHost {
         target: cx.focus_handle(),
@@ -1673,7 +1673,7 @@ fn button_keyboard_press_releases_when_focus_leaves_app_root_or_window_deactivat
     }
 
     let pressed = Rc::new(RefCell::new(false));
-    cx.update(herogpui_theme::ThemeProvider::init);
+    cx.update(poraui_gpui_theme::ThemeProvider::init);
     let observed_pressed = pressed.clone();
     let (view, vcx) = cx.add_window_view(move |_, cx| ExternalSiblingFocusHost {
         root_target: cx.focus_handle(),
@@ -2305,7 +2305,7 @@ fn toggle_button_reads_the_hover_override_and_the_sx_background(cx: &mut TestApp
         "the hover endpoint must be the named override, painted {hovered:?}"
     );
     let stock_rest = cx.update(|cx| {
-        use herogpui_theme::ActiveTheme;
+        use poraui_gpui_theme::ActiveTheme;
         cx.colors().default.color
     });
     assert!(
@@ -2440,7 +2440,7 @@ fn toggle_button_press_rides_the_pinned_ramp(cx: &mut TestAppContext) {
             .into_any_element()
     });
     let hovered_bg = vcx.update(|_, cx| {
-        use herogpui_theme::ActiveTheme;
+        use poraui_gpui_theme::ActiveTheme;
         cx.colors().default.hover()
     });
     let resting_scene = harness::painted(vcx);
@@ -2469,8 +2469,8 @@ fn toggle_button_press_rides_the_pinned_ramp(cx: &mut TestAppContext) {
 /// `bg-default`, distinct from its hover wash.
 #[gpui::test]
 fn button_press_uses_the_pinned_background_endpoint(cx: &mut TestAppContext) {
-    use herogpui_components::Variant;
-    use herogpui_theme::ActiveTheme;
+    use poraui_gpui_components::Variant;
+    use poraui_gpui_theme::ActiveTheme;
     harness::still();
     let vcx = open_host(cx, || {
         gpui::div()
@@ -2613,7 +2613,7 @@ fn identical_button_ids_in_distinct_windows_measure_independently(cx: &mut TestA
 
 #[gpui::test]
 fn explicit_button_metrics_override_theme_style_metrics(cx: &mut TestAppContext) {
-    use herogpui_theme::{ActiveTheme, ButtonStyle, ComponentTheme, ComponentThemes, Theme};
+    use poraui_gpui_theme::{ActiveTheme, ButtonStyle, ComponentTheme, ComponentThemes, Theme};
     let color = gpui::hsla(0.67, 0.83, 0.42, 1.);
     let vcx = open_host(cx, move || {
         Button::new("metric-precedence")
@@ -2629,7 +2629,7 @@ fn explicit_button_metrics_override_theme_style_metrics(cx: &mut TestAppContext)
     });
     vcx.update(|_, cx| {
         let base = cx.theme().clone();
-        herogpui_theme::set_theme(
+        poraui_gpui_theme::set_theme(
             Theme::builder("metrics", base)
                 .components(ComponentThemes::default().button(
                     ComponentTheme::new(ButtonStyle::default()).recipe(
@@ -2679,7 +2679,7 @@ fn reduced_motion_keeps_the_button_skin_content_sized_in_a_column(cx: &mut TestA
         "unrequested stretch: {still:?}"
     );
     cx.update(|window, cx| {
-        herogpui_theme::set_reduce_motion(false, cx);
+        poraui_gpui_theme::set_reduce_motion(false, cx);
         window.refresh();
     });
     assert_eq!(still, skin(&harness::painted(cx)));

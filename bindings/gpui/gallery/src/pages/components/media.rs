@@ -175,7 +175,7 @@ impl Gallery {
             use gpui::AnimationExt as _;
             let colors = cx.colors();
             let danger = colors.danger.color;
-            let base = herogpui_core::mix_oklab(colors.surface.background, danger, 0.06);
+            let base = poraui_gpui_core::mix_oklab(colors.surface.background, danger, 0.06);
             // Tint opaque masks against the known backdrop. The web and
             // Metal renderers apply different gamma to low-alpha SVG fills.
             let stripes = gpui::div()
@@ -186,8 +186,8 @@ impl Gallery {
                 .h(px(120.))
                 .children(
                     [
-                        ("herogpui/icons/group-stripes-light.svg", 0.12),
-                        ("herogpui/icons/group-stripes.svg", 0.28),
+                        ("poraui/icons/group-stripes-light.svg", 0.12),
+                        ("poraui/icons/group-stripes.svg", 0.28),
                     ]
                     .into_iter()
                     .map(|(path, strength)| {
@@ -330,7 +330,7 @@ impl Gallery {
                                 .children(users("ag-custom-user", 3))
                                 .child(
                                     h::Avatar::new("ag-custom-icon")
-                                        .fallback(icon("herogpui/icons/person.svg", cx)),
+                                        .fallback(icon("poraui/icons/person.svg", cx)),
                                 )
                                 .count(h::AvatarGroupCount::new("ag-custom-count").child("+3")),
                         )

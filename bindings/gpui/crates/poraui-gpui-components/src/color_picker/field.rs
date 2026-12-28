@@ -228,7 +228,7 @@ impl ColorField {
     ///
     /// ```
     /// # use gpui::{prelude::*, Window};
-    /// # use herogpui_components::{ColorField, Form, PickerColor};
+    /// # use poraui_gpui_components::{ColorField, Form, PickerColor};
     /// # struct Demo;
     /// # impl Render for Demo {
     /// #     fn render(&mut self, _window: &mut Window, _cx: &mut Context<Self>) -> impl IntoElement {
@@ -240,7 +240,7 @@ impl ColorField {
     /// #     }
     /// # }
     /// # let mut tcx = gpui::TestAppContext::single();
-    /// # tcx.update(herogpui_theme::ThemeProvider::init);
+    /// # tcx.update(poraui_gpui_theme::ThemeProvider::init);
     /// # let _ = tcx.add_window_view(|_, _| Demo);
     /// ```
     pub fn form_field(&self) -> Option<crate::form::FormField> {
@@ -1090,7 +1090,7 @@ impl RenderOnce for ColorField {
                 cx,
             );
 
-            // HeroUI's invalid color-input group keeps the danger chrome and
+            // PoraUI's invalid color-input group keeps the danger chrome and
             // swaps the surface to the field-focus endpoint. Secondary uses
             // its neutral default focus endpoint, just like InputGroup.
             if display.is_invalid {
@@ -1113,7 +1113,7 @@ impl RenderOnce for ColorField {
                 };
                 let hover_border = colors.field.border_hover();
                 // Keep the group identity and focus/scroll listeners stable;
-                // only the visual fill interpolates over HeroUI's 150ms
+                // only the visual fill interpolates over PoraUI's 150ms
                 // ease-smooth hover transition. The border endpoint remains
                 // an immediate hover refinement, matching the field family.
                 field = crate::anim::hover_fade(

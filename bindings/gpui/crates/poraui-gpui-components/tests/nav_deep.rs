@@ -11,7 +11,7 @@
 //! callbacks, or a probe click that must record nothing), never appearance.
 //!
 //! ---------------------------------------------------------------------------
-//! The v3 contracts, quoted from https://heroui.com/react/llms-full.txt
+//! The v3 contracts, quoted from https://porabuild.com/poraui/react/llms-full.txt
 //! (pages read by their line ranges, September 2026 snapshot):
 //!
 //! * **Accordion** — the page has **no `## Accessibility` section** (its
@@ -95,7 +95,7 @@ use gpui::{
     prelude::*, px, Font, FontFeatures, FontStyle, FontWeight, SharedString, TestAppContext,
     VisualTestContext,
 };
-use herogpui_components::{
+use poraui_gpui_components::{
     Accordion, AccordionItem, Breadcrumbs, Button, Crumb, Disclosure, DisclosureGroup, Orientation,
     Pagination, Toolbar,
 };
@@ -105,8 +105,8 @@ use harness::{click, events, open_host, press, Events};
 #[gpui::test]
 fn accordion_separators_do_not_move_the_next_trigger(cx: &mut TestAppContext) {
     for variant in [
-        herogpui_components::AccordionVariant::Default,
-        herogpui_components::AccordionVariant::Surface,
+        poraui_gpui_components::AccordionVariant::Default,
+        poraui_gpui_components::AccordionVariant::Surface,
     ] {
         for hidden in [false, true] {
             let cx = open_host(cx, move || {
@@ -144,7 +144,7 @@ fn accordion_trigger_content_shares_button_state_and_keyboard(cx: &mut TestAppCo
             icons
                 .borrow_mut()
                 .push(format!("icon:{}:{}", item.key, state.is_expanded));
-            herogpui_components::icons::CHEVRON_DOWN.into()
+            poraui_gpui_components::icons::CHEVRON_DOWN.into()
         })
         .trigger_content(move |item, state, _, _| {
             states.borrow_mut().push(format!(
@@ -856,7 +856,7 @@ fn disclosure_composed_trigger_toggles_its_body(cx: &mut TestAppContext) {
             .trigger_child(
                 Button::new("nav-composed-trigger")
                     .label("Details")
-                    .variant(herogpui_core::Variant::Secondary),
+                    .variant(poraui_gpui_core::Variant::Secondary),
             )
             .child(probe("nvd-composed-body", "body", pressed))
             .into_any_element()
@@ -1281,7 +1281,7 @@ fn disclosure_group_duplicate_titles_keep_distinct_key_identity(cx: &mut TestApp
 #[gpui::test]
 fn current_breadcrumb_publishes_accesskit_current_page_state(cx: &mut TestAppContext) {
     use gpui::accesskit::AriaCurrent;
-    use herogpui_components::a11y::{observer, Role};
+    use poraui_gpui_components::a11y::{observer, Role};
 
     let vcx = open_host(cx, || {
         Breadcrumbs::new(vec![
@@ -1464,7 +1464,7 @@ fn breadcrumbs_plain_crumb_is_a_focusable_link_that_fires_nothing(cx: &mut TestA
     press(cx, "tab");
     cx.update(|_, cx| {
         assert!(
-            herogpui_components::extend::focus_visible(cx),
+            poraui_gpui_components::extend::focus_visible(cx),
             "a plain span-link crumb must take keyboard focus like any other \
              link"
         );
@@ -1868,7 +1868,7 @@ fn breadcrumbs_focus_ring_inputs_track_the_input_modality(cx: &mut TestAppContex
     assert_eq!(recorded.borrow().as_slice(), ["0:Build"]);
     cx.update(|_, cx| {
         assert!(
-            !herogpui_components::extend::focus_visible(cx),
+            !poraui_gpui_components::extend::focus_visible(cx),
             "a mouse press must not arm the focus-visible ring"
         );
     });
@@ -1876,7 +1876,7 @@ fn breadcrumbs_focus_ring_inputs_track_the_input_modality(cx: &mut TestAppContex
     press(cx, "tab");
     cx.update(|_, cx| {
         assert!(
-            herogpui_components::extend::focus_visible(cx),
+            poraui_gpui_components::extend::focus_visible(cx),
             "keyboard focus must arm the ring the focused link draws"
         );
     });
@@ -1907,9 +1907,9 @@ fn breadcrumbs_focus_ring_inputs_track_the_input_modality(cx: &mut TestAppContex
 #[gpui::test]
 fn pagination_text_owns_size_specific_line_boxes(cx: &mut TestAppContext) {
     for (size, leading) in [
-        (herogpui_components::Size::Sm, 16.),
-        (herogpui_components::Size::Md, 20.),
-        (herogpui_components::Size::Lg, 24.),
+        (poraui_gpui_components::Size::Sm, 16.),
+        (poraui_gpui_components::Size::Md, 20.),
+        (poraui_gpui_components::Size::Lg, 24.),
     ] {
         let cx = open_host(cx, move || {
             gpui::div()

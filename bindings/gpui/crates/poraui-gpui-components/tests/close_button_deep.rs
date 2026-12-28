@@ -1,4 +1,4 @@
-//! CloseButton geometry and press against pinned HeroUI v3.2.4
+//! CloseButton geometry and press against pinned PoraUI.2.4
 //! `packages/styles/components/close-button.css`.
 //!
 //! The stylesheet's interactive contract is:
@@ -23,7 +23,7 @@ use gpui::{
     VisualTestContext,
 };
 use harness::{events, open_host, press};
-use herogpui_components::CloseButton;
+use poraui_gpui_components::CloseButton;
 
 /// Pinned `.close-button--default:active { transform: scale(0.93) }`.
 const PRESS_SCALE: f32 = 0.93;
@@ -388,7 +388,7 @@ fn close_button_reads_the_hover_override_and_the_sx_background(cx: &mut TestAppC
     harness::wait_ms(cx, 300);
     let left = harness::painted(cx).solids();
     let stock = cx.update(|_, cx| {
-        use herogpui_theme::ActiveTheme;
+        use poraui_gpui_theme::ActiveTheme;
         cx.colors().default.color
     });
     assert!(

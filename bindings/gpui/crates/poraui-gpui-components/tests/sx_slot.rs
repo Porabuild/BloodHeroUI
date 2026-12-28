@@ -12,10 +12,10 @@
 use crate::harness;
 
 use gpui::{point, prelude::*, px, Modifiers, MouseMoveEvent, TestAppContext};
-use herogpui_components::Button;
+use poraui_gpui_components::Button;
 
 use harness::{click, events, open_host};
-use herogpui_components::{Chip, ChipLabel};
+use poraui_gpui_components::{Chip, ChipLabel};
 
 #[gpui::test]
 fn sx_pixel_size_replaces_the_control_footprint(cx: &mut TestAppContext) {
@@ -148,7 +148,7 @@ fn sx_background_with_hover_bg_keeps_the_press_path_through_the_hover_fade(
 }
 
 fn surface_accordion(sx: Option<gpui::Hsla>) -> gpui::AnyElement {
-    use herogpui_components::{Accordion, AccordionItem, AccordionVariant};
+    use poraui_gpui_components::{Accordion, AccordionItem, AccordionVariant};
     let accordion = Accordion::new(vec![
         AccordionItem::new("one", "Item one"),
         AccordionItem::new("two", "Item two"),
@@ -165,7 +165,7 @@ fn surface_accordion(sx: Option<gpui::Hsla>) -> gpui::AnyElement {
 /// lets the override case below fail.
 #[gpui::test]
 fn accordion_surface_triggers_rest_on_the_stock_card_fill(cx: &mut TestAppContext) {
-    use herogpui_theme::ActiveTheme;
+    use poraui_gpui_theme::ActiveTheme;
     let cx = open_host(cx, || surface_accordion(None));
     let surface = cx.update(|_, cx| cx.colors().surface.background);
     assert!(
@@ -181,7 +181,7 @@ fn accordion_surface_triggers_rest_on_the_stock_card_fill(cx: &mut TestAppContex
 #[gpui::test]
 fn accordion_surface_triggers_rest_on_the_sx_card_fill(cx: &mut TestAppContext) {
     use harness::{has_color, painted, wait_ms};
-    use herogpui_theme::ActiveTheme;
+    use poraui_gpui_theme::ActiveTheme;
 
     let card = gpui::hsla(0.33, 0.6, 0.45, 1.0);
     let cx = open_host(cx, move || surface_accordion(Some(card)));
@@ -222,8 +222,8 @@ fn accordion_surface_triggers_rest_on_the_sx_card_fill(cx: &mut TestAppContext) 
 /// the box keeps its own chrome.
 #[gpui::test]
 fn color_field_sx_refines_the_column_on_both_paths(cx: &mut TestAppContext) {
-    use herogpui_components::{ColorField, InputState, PickerColor};
-    use herogpui_theme::ActiveTheme;
+    use poraui_gpui_components::{ColorField, InputState, PickerColor};
+    use poraui_gpui_theme::ActiveTheme;
 
     let column = gpui::hsla(0.61, 0.55, 0.5, 1.0);
     let state = cx.new(|cx| InputState::new(cx));

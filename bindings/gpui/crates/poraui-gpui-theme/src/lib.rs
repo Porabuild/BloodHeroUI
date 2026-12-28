@@ -1,6 +1,6 @@
-//! HeroUI design tokens and theming for GPUI.
+//! PoraUI design tokens and theming for GPUI.
 //!
-//! This crate is a faithful port of HeroUI v3's `packages/styles`: the semantic
+//! This crate is a faithful port of PoraUI's `packages/styles`: the semantic
 //! OKLCH color tokens for the light and dark appearances, the layout tokens
 //! (radius, border width, shadows), and a global [`ThemeProvider`] with an
 //! [`ActiveTheme`] accessor trait.

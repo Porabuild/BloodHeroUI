@@ -1,44 +1,44 @@
-//! # HeroGPUI
+//! # PoraUI
 //!
 //! Beautiful, fast and modern cross-platform Rust UI library — a faithful port
-//! of [HeroUI v3](https://github.com/heroui-inc/heroui) to
+//! of [PoraUI](https://github.com/poraui-inc/poraui) to
 //! [GPUI](https://gpui.rs).
 //!
 //! This crate is the single dependency an application needs. GPUI itself ships
 //! as a family of crates that move together (`gpui`, `gpui_platform`, and
 //! their per-platform backends, `=0.3.0`); this
 //! crate depends on the matching set and re-exports it, so `Cargo.toml` names
-//! `herogpui` alone and nothing else for ordinary apps using HeroGPUI
+//! `poraui-gpui` alone and nothing else for ordinary apps using PoraUI
 //! components and [`actions!`]. Downstream crates that directly invoke GPUI
 //! proc-macros (`#[gpui::test]`, `#[derive(IntoElement)]`, `#[derive(Action)]`,
 //! etc.) must also list `gpui = "=0.3.0"` in `[dev-dependencies]` or
 //! `[dependencies]` because `gpui-macros 0.3.0` expands to `::gpui::...`.
-//! `use herogpui::*;` **is** GPUI, and each layer is reachable by name:
+//! `use poraui_gpui::*;` **is** GPUI, and each layer is reachable by name:
 //!
 //! | Path                        | Crate                 | Feature                    |
 //! | --------------------------- | --------------------- | -------------------------- |
-//! | `herogpui::*`, [`gpui`]     | `gpui`                | always                     |
+//! | `poraui_gpui::*`, [`gpui`]     | `gpui`                | always                     |
 //! | [`platform`], [`application`] | `gpui_platform`     | always                     |
 //! | `web`                       | `gpui_platform`       | always, `cfg(wasm)` only   |
-//! | [`core`]                    | `herogpui-core`       | `core` (via `theme`)       |
-//! | [`theme`]                   | `herogpui-theme`      | `theme` (via `components`) |
-//! | [`components`], `herogpui::*` | `herogpui-components` | `components` (**on**)    |
-//! | [`anim`], [`extend`]        | `herogpui-components` | `components` (**on**)      |
+//! | [`core`]                    | `poraui-gpui-core`       | `core` (via `theme`)       |
+//! | [`theme`]                   | `poraui-gpui-theme`      | `theme` (via `components`) |
+//! | [`components`], `poraui_gpui::*` | `poraui-gpui-components` | `components` (**on**)    |
+//! | [`anim`], [`extend`]        | `poraui-gpui-components` | `components` (**on**)      |
 //!
 //! The remaining features carry no layer of their own and only forward:
 //!
 //! | Feature        | Forwards to                                          |
 //! | -------------- | ---------------------------------------------------- |
-//! | `test-support` | `gpui/test-support`, `gpui_platform/test-support`; adds `herogpui::test` |
+//! | `test-support` | `gpui/test-support`, `gpui_platform/test-support`; adds `poraui_gpui::test` |
 //! | `profiler`     | `gpui/profiler`                                      |
-//! | `serde`        | `herogpui-theme/serde` (`ThemeDocument`, theme files) |
-//! | `watch`        | `herogpui-theme/watch` (`watch_themes_dir`, theme hot reload; implies `serde`) |
+//! | `serde`        | `poraui-gpui-theme/serde` (`ThemeDocument`, theme files) |
+//! | `watch`        | `poraui-gpui-theme/watch` (`watch_themes_dir`, theme hot reload; implies `serde`) |
 //! | `multithreaded` | `gpui_platform/multithreaded` (GPUI's multi-threaded web platform; wasm32 only, needs nightly + cross-origin isolation) |
 //!
-//! There is no separate assets or icons feature: the SVG icons HeroGPUI's own
+//! There is no separate assets or icons feature: the SVG icons PoraUI's own
 //! component chrome draws (the [`components::icons`] paths) and the public
 //! Lucide set ([`IconName`], drawn with [`Icon`]) are embedded in
-//! `herogpui-components` (see [`components::assets`]), not a separable crate,
+//! `poraui-gpui-components` (see [`components::assets`]), not a separable crate,
 //! so they arrive with the `components` feature and cost nothing to a build
 //! that leaves that feature off.
 //!
@@ -51,7 +51,7 @@
 //! add `gpui = "=0.3.0"`):
 //!
 //! ```
-//! use herogpui::*;
+//! use poraui_gpui::*;
 //!
 //! actions!(demo, [Quit]);
 //!
@@ -73,7 +73,7 @@
 //!
 //! fn open() {
 //!     application().with_assets(HeroGpuiAssets).run(|cx: &mut App| {
-//!         herogpui::init(cx);
+//!         poraui_gpui::init(cx);
 //!         let bounds = Bounds::centered(None, size(px(1280.), px(820.)), cx);
 //!         cx.open_window(
 //!             WindowOptions {
@@ -96,16 +96,16 @@
 //!
 //! The root re-exports GPUI *and* the component library, and eight names exist
 //! in both: `ColorSpace`, `FontWeight`, `Menu`, `MenuItem`, `Orientation`,
-//! [`Size`], `Surface` and `TextAlign`. At this crate's root the HeroUI v3
+//! [`Size`], `Surface` and `TextAlign`. At this crate's root the PoraUI
 //! spelling wins, because that is the one the component builders take —
-//! [`Size`] is HeroUI's `sm`/`md`/`lg` scale, not a geometric width/height
+//! [`Size`] is PoraUI's `sm`/`md`/`lg` scale, not a geometric width/height
 //! pair. GPUI's eight keep the `gpui::` path they already have everywhere
 //! else: `gpui::Size`, `gpui::FontWeight`, and so on.
 //!
 //! ```
-//! use herogpui::*;
+//! use poraui_gpui::*;
 //!
-//! // HeroUI's scale at the root...
+//! // PoraUI's scale at the root...
 //! assert_eq!(Size::default(), Size::Md);
 //! // ...and GPUI's geometry a path away.
 //! let extent: gpui::Size<Pixels> = size(px(320.), px(240.));
@@ -116,14 +116,14 @@
 //! all of GPUI, so nothing in it collides with anything else in it.
 //!
 //! ```
-//! use herogpui::prelude::*;
+//! use poraui_gpui::prelude::*;
 //!
 //! assert_eq!(Size::default(), Size::Md);
 //! ```
 
 #![warn(missing_docs)]
 
-// Everything in GPUI itself, so `use herogpui::*;` is enough to get started.
+// Everything in GPUI itself, so `use poraui_gpui::*;` is enough to get started.
 // With the `test-support` feature the glob also carries GPUI's `test`
 // attribute macro, so a test module has to import explicitly (or add
 // `use core::prelude::v1::test;`) to keep the built-in `#[test]`.
@@ -133,13 +133,13 @@ pub use ::gpui::*;
 // and re-exports only `FutureExt` and `Timeout` out of the same module. Its
 // blanket `impl<T: IntoElement> FluentBuilder for T` therefore already covers
 // every component here, but `.when(..)`, `.when_some(..)` and `.map(..)` were
-// unreachable after `use herogpui::*;`, and a call site had to spell out an
+// unreachable after `use poraui_gpui::*;`, and a call site had to spell out an
 // if/else duplicating the whole builder chain instead. Re-exported by name so
-// the root glob and `herogpui::prelude` agree on what a builder can do.
+// the root glob and `poraui_gpui::prelude` agree on what a builder can do.
 /// ```
 /// // The root glob alone must carry the conditional builders, or a call site
 /// // has to duplicate the whole chain in an if/else.
-/// use herogpui::*;
+/// use poraui_gpui::*;
 ///
 /// fn shortcut_button(is_recording: bool) -> Button {
 ///     Button::new("shortcut")
@@ -157,44 +157,44 @@ pub use ::gpui::prelude::FluentBuilder;
 // `#[derive(VisualContext)]`, `register_action`) expand to leading-`::`
 // `::gpui::...` paths, so a downstream crate invoking those GPUI proc-macros
 // directly must also list `gpui = "=0.3.0"` in `[dev-dependencies]` or
-// `[dependencies]`; ordinary apps using HeroGPUI components and
-// `herogpui::actions!` need only `herogpui` with `use herogpui::*;` (or
-// `use herogpui::gpui;`).
-/// GPUI itself, by name: `herogpui::gpui::Size`, `herogpui::gpui::div`, and
+// `[dependencies]`; ordinary apps using PoraUI components and
+// `poraui_gpui::actions!` need only `poraui-gpui` with `use poraui_gpui::*;` (or
+// `use poraui_gpui::gpui;`).
+/// GPUI itself, by name: `poraui_gpui::gpui::Size`, `poraui_gpui::gpui::div`, and
 /// so on. This is the stable spelling for a GPUI item — it also names the
-/// eight GPUI types the HeroUI vocabulary shadows at this crate's root.
+/// eight GPUI types the PoraUI vocabulary shadows at this crate's root.
 pub use ::gpui;
 pub use ::gpui_platform as platform;
 pub use ::gpui_platform::application;
 
-/// The layer this facade adds on top of GPUI: HeroUI v3's components.
+/// The layer this facade adds on top of GPUI: PoraUI's components.
 ///
 /// Every item here is also re-exported at the crate root.
 #[cfg(feature = "components")]
-pub use ::herogpui_components as components;
+pub use ::poraui_gpui_components as components;
 #[cfg(feature = "components")]
-pub use ::herogpui_components::*;
-// The eight names GPUI and HeroUI v3 both spell. Two globs would leave each of
+pub use ::poraui_gpui_components::*;
+// The eight names GPUI and PoraUI both spell. Two globs would leave each of
 // these an ambiguous re-export that silently resolves to whichever glob rustc
 // read first (GPUI's), so every one is named explicitly here -- an explicit
-// re-export shadows a glob -- and HeroGPUI wins at HeroGPUI's own root. That is
+// re-export shadows a glob -- and PoraUI wins at PoraUI's own root. That is
 // the direction the component builders need: `Button::new("x").size(Size::Sm)`
-// takes HeroUI's `sm`/`md`/`lg` scale, not a geometric width/height pair. GPUI's
+// takes PoraUI's `sm`/`md`/`lg` scale, not a geometric width/height pair. GPUI's
 // counterparts keep the `gpui::` path they already have in GPUI's own docs and
 // in every source file in this repository: `gpui::Size`, `gpui::FontWeight`,
 // `gpui::TextAlign`, `gpui::Menu`, `gpui::MenuItem`, `gpui::Surface`,
 // `gpui::ColorSpace`, `gpui::Orientation`.
 #[cfg(feature = "components")]
-pub use ::herogpui_components::{ColorSpace, FontWeight, Menu, MenuItem, Surface, TextAlign};
-/// HeroUI v3's shared vocabularies and OKLCH colour math. No GPUI state.
+pub use ::poraui_gpui_components::{ColorSpace, FontWeight, Menu, MenuItem, Surface, TextAlign};
+/// PoraUI's shared vocabularies and OKLCH colour math. No GPUI state.
 #[cfg(feature = "core")]
-pub use ::herogpui_core as core;
+pub use ::poraui_gpui_core as core;
 // The v3 vocabulary at the root. `Size` and `Orientation` are two of the eight
 // shadowed names above and are listed here rather than beside the other six
-// because they live in `herogpui-core`, so they reach the root with the `core`
+// because they live in `poraui-gpui-core`, so they reach the root with the `core`
 // feature and without any of the components.
 #[cfg(feature = "core")]
-pub use ::herogpui_core::{
+pub use ::poraui_gpui_core::{
     Backdrop, ChipVariant, Color, CurrencySign, FieldVariant, NumberFormat, NumberStyle,
     Orientation, Placement, Prominence, SelectionBehavior, SelectionMode, Size, SizeXl,
     ToggleVariant, UnitDisplay, Variant,
@@ -202,12 +202,12 @@ pub use ::herogpui_core::{
 /// The semantic and layout token layer. [`ThemeProvider`] is a GPUI global;
 /// read it through [`ActiveTheme`].
 #[cfg(feature = "theme")]
-pub use ::herogpui_theme as theme;
+pub use ::poraui_gpui_theme as theme;
 // `cx.colors()` is a trait method, so `ActiveTheme` has to be in scope for the
 // root glob to be usable at all; the rest is what an application calls to
 // install or switch a theme.
 #[cfg(feature = "theme")]
-pub use ::herogpui_theme::{
+pub use ::poraui_gpui_theme::{
     follow_system_appearance, set_reduce_motion, set_theme, set_unknown_recipe_diagnostic_handler,
     stop_following_system_appearance, toggle_light_dark, toggle_reduce_motion, use_theme,
     with_unknown_recipe_diagnostic_handler, ActiveTheme, Appearance, BadgeStyle, ButtonStyle,
@@ -218,7 +218,7 @@ pub use ::herogpui_theme::{
     UnknownRecipeDiagnosticHandler,
 };
 #[cfg(feature = "serde")]
-pub use ::herogpui_theme::{
+pub use ::poraui_gpui_theme::{
     load_themes_dir, presets, register_theme_json, BadgeStyleDocument, ButtonStyleDocument,
     CheckboxStyleDocument, ChipStyleDocument, ComponentColorValue, ComponentThemeDocument,
     ComponentThemesDocument, MenuStyleDocument, ModalStyleDocument, PopoverStyleDocument,
@@ -228,19 +228,19 @@ pub use ::herogpui_theme::{
     ToastStyleDocument, ToggleButtonStyleDocument, TooltipStyleDocument, THEME_SCHEMA,
 };
 #[cfg(feature = "watch")]
-pub use ::herogpui_theme::{watch_themes_dir, ThemeReload, ThemeWatcher, THEME_WATCH_INTERVAL};
+pub use ::poraui_gpui_theme::{watch_themes_dir, ThemeReload, ThemeWatcher, THEME_WATCH_INTERVAL};
 
 /// GPUI's web platform entry points, on `wasm32` only.
 ///
 /// `gpui_platform` grows these items under `cfg(target_family = "wasm")` and
 /// pulls in GPUI's web backend itself, so this module is a rename rather than
 /// a dependency of its own — it is inert on every native target, and it does
-/// not depend on the in-progress `herogpui-web` browser entry crate.
+/// not depend on the in-progress `poraui-gpui-web` browser entry crate.
 ///
 /// The multi-threaded platform — `application_with_web_backend`'s web workers
 /// over shared wasm memory — is compiled only with the `multithreaded`
 /// feature, which needs a nightly toolchain and a cross-origin-isolated page;
-/// `herogpui-web` starts `single_threaded_web()` regardless.
+/// `poraui-gpui-web` starts `single_threaded_web()` regardless.
 #[cfg(target_family = "wasm")]
 pub mod web {
     pub use ::gpui_platform::{
@@ -250,17 +250,17 @@ pub mod web {
 
 /// Defines unit-struct actions and registers them with GPUI.
 ///
-/// Simple actions need only HeroGPUI, including when selectively imported.
+/// Simple actions need only PoraUI, including when selectively imported.
 /// Explicit GPUI `#[action(...)]` attributes delegate to GPUI's own derive
 /// and therefore require a direct `gpui = "=0.3.0"` dependency.
 ///
 /// ```
-/// use herogpui::actions;
+/// use poraui_gpui::actions;
 ///
 /// actions!(editor, [Save, Quit]);
 ///
 /// # fn main() {
-/// use herogpui::Action as _;
+/// use poraui_gpui::Action as _;
 /// assert_eq!(Save.name(), "editor::Save");
 /// # }
 /// ```
@@ -366,7 +366,7 @@ pub fn __unit_action_data<A: Action>() -> MacroActionData {
 #[cfg_attr(not(feature = "theme"), expect(unused_variables))]
 pub fn init(cx: &mut App) {
     #[cfg(feature = "theme")]
-    ::herogpui_theme::ThemeProvider::init(cx);
+    ::poraui_gpui_theme::ThemeProvider::init(cx);
 }
 
 /// Headless UI test helpers for downstream applications: open a themed
@@ -377,20 +377,20 @@ pub mod test;
 /// Convenience prelude re-exporting the most-used items.
 ///
 /// This is the narrow import: GPUI's own prelude (its traits, `div`, and the
-/// styling methods) plus HeroGPUI's components and vocabulary — but not the
+/// styling methods) plus PoraUI's components and vocabulary — but not the
 /// whole of GPUI, so nothing here is ambiguous with anything else here.
 pub mod prelude {
     pub use gpui::prelude::*;
     #[cfg(feature = "components")]
-    pub use herogpui_components::*;
+    pub use poraui_gpui_components::*;
     #[cfg(feature = "core")]
-    pub use herogpui_core::{
+    pub use poraui_gpui_core::{
         Backdrop, ChipVariant, Color, CurrencySign, FieldVariant, NumberFormat, NumberStyle,
         Orientation, Placement, Prominence, SelectionBehavior, SelectionMode, Size, SizeXl,
         ToggleVariant, UnitDisplay, Variant,
     };
     #[cfg(feature = "theme")]
-    pub use herogpui_theme::{
+    pub use poraui_gpui_theme::{
         follow_system_appearance, set_reduce_motion, set_theme,
         set_unknown_recipe_diagnostic_handler, stop_following_system_appearance, toggle_light_dark,
         toggle_reduce_motion, use_theme, with_unknown_recipe_diagnostic_handler, ActiveTheme,
@@ -403,9 +403,9 @@ pub mod prelude {
 }
 
 /// Compile gate for the public API reference. `llms.txt` is the text LLM
-/// agents read to write HeroGPUI code, and nothing else builds its ```rust
+/// agents read to write PoraUI code, and nothing else builds its ```rust
 /// fences; including it here turns each fence into a doctest, so `cargo test
-/// --doc -p herogpui` fails when an example stops matching the real API.
+/// --doc -p poraui-gpui` fails when an example stops matching the real API.
 /// `.shots/llms_audit.py` checks the inline `Type::method` references.
 /// Doctest-only, so no normal build reads the file (a packaged crate has none).
 #[cfg(all(doctest, feature = "components"))]

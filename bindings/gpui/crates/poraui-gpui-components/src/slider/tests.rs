@@ -15,7 +15,7 @@ mod suite {
         ] {
             assert_eq!(slider_decimal(value), expected);
         }
-        let format = herogpui_core::NumberFormat::decimal().maximum_fraction_digits(12);
+        let format = poraui_gpui_core::NumberFormat::decimal().maximum_fraction_digits(12);
         assert_eq!(
             format_value_labels(&[0.4, 0.8], Some(&format)),
             ["0.4", "0.8"]
@@ -24,7 +24,7 @@ mod suite {
 
     #[test]
     fn range_output_formats_every_thumb_and_joins_the_labels() {
-        let format = herogpui_core::NumberFormat::currency("USD");
+        let format = poraui_gpui_core::NumberFormat::currency("USD");
         let labels = format_value_labels(&[20., 80.], Some(&format));
         assert_eq!(default_output(&labels), "$20.00 \u{2013} $80.00");
     }
@@ -54,7 +54,7 @@ mod suite {
         use gpui::{
             point, px, IntoElement as _, Modifiers, MouseButton, ParentElement as _, Styled as _,
         };
-        use herogpui_theme::ActiveTheme as _;
+        use poraui_gpui_theme::ActiveTheme as _;
         use std::{
             cell::{Cell, RefCell},
             rc::Rc,
@@ -180,7 +180,7 @@ mod suite {
         );
 
         // 3. Reduced motion skips the drag scale animation altogether.
-        cx.update(|cx| herogpui_theme::set_reduce_motion(true, cx));
+        cx.update(|cx| poraui_gpui_theme::set_reduce_motion(true, cx));
         let (_, still_vcx) = render_in(cx, |_, _| {
             gpui::div()
                 .w(px(300.))

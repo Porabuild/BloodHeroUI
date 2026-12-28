@@ -1,4 +1,4 @@
-//! CloseButton — port of `@heroui/close-button`.
+//! CloseButton — port of `@poraui/close-button`.
 //!
 //! A button for dismissing dialogs, modals and inline content. Mirrors the
 //! React API: `variant`, `isDisabled`, `onPress` and a custom-icon slot that
@@ -9,8 +9,8 @@ use gpui::{
     div, prelude::*, px, AnyElement, App, ClickEvent, ElementId, InteractiveElement, IntoElement,
     ParentElement, Pixels, RenderOnce, Styled, Window,
 };
-use herogpui_core::element_id;
-use herogpui_theme::ActiveTheme;
+use poraui_gpui_core::element_id;
+use poraui_gpui_theme::ActiveTheme;
 
 use crate::a11y::{self, A11y as _};
 use crate::icons;
@@ -27,7 +27,7 @@ pub enum CloseButtonVariant {
 /// pointer's `on_click` and the keyboard's Enter/Space both run it.
 type OnPress = std::sync::Arc<dyn Fn(&ClickEvent, &mut Window, &mut App) + 'static>;
 
-/// HeroUI CloseButton.
+/// PoraUI CloseButton.
 #[must_use = "a component does nothing until it is rendered: add it as a child or return it from `render`"]
 #[derive(IntoElement)]
 pub struct CloseButton {

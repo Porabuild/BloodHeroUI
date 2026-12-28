@@ -1,4 +1,4 @@
-//! ButtonGroup — port of `@heroui/button-group` (v3).
+//! ButtonGroup — port of `@poraui/button-group` (v3).
 //!
 //! Joined buttons sharing one outer radius. The pinned root hands `variant`,
 //! `size`, `isDisabled` and `fullWidth` to its direct `Button` children through
@@ -12,7 +12,7 @@ use gpui::{
     div, prelude::*, px, AnyElement, App, ElementId, IntoElement, ParentElement, RenderOnce,
     Styled, Window,
 };
-use herogpui_core::{Orientation, Size, Variant};
+use poraui_gpui_core::{Orientation, Size, Variant};
 
 use crate::{
     a11y::{self, A11y as _},
@@ -32,7 +32,7 @@ pub(crate) fn separator_variant(member: Option<Variant>, group: Variant) -> Vari
     member.unwrap_or(group)
 }
 
-/// HeroUI ButtonGroup.
+/// PoraUI ButtonGroup.
 #[must_use = "a component does nothing until it is rendered: add it as a child or return it from `render`"]
 #[derive(IntoElement)]
 pub struct ButtonGroup {

@@ -1,4 +1,4 @@
-//! `IconName` / `Icon` (HeroGPUI extension): every name resolves through
+//! `IconName` / `Icon` (PoraUI extension): every name resolves through
 //! `HeroGpuiAssets` to an embedded Lucide SVG that gpui's own renderer
 //! rasterizes to visible pixels, the names, paths and files agree one to one,
 //! and `Icon` lays out at its size inside a real window.
@@ -9,7 +9,7 @@ use std::{collections::BTreeSet, sync::Arc};
 
 use gpui::{prelude::*, px, AssetSource as _, SharedString, SvgRenderer, TestAppContext};
 use harness::open_host;
-use herogpui_components::{
+use poraui_gpui_components::{
     icons, HeroGpuiAssets, Icon, IconName, IconSize, Sizable, DEFAULT_ICON_SIZE,
     LUCIDE_ICON_PREFIX, LUCIDE_VERSION,
 };
@@ -37,7 +37,7 @@ fn names_are_sorted_unique_and_round_trip() {
         assert_eq!(SharedString::from(icon).as_ref(), icon.path());
     }
     assert_eq!(IconName::from_name("not-an-icon"), None);
-    assert_eq!(IconName::from_path("herogpui/icons/check.svg"), None);
+    assert_eq!(IconName::from_path("poraui/icons/check.svg"), None);
     assert_eq!(IconName::from_path(icons::CHECK), None);
 }
 

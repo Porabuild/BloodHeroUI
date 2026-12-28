@@ -1,7 +1,7 @@
-//! HeroUI v3.2.7 indicator bounds, decimal steps and RTL input.
+//! PoraUI indicator bounds, decimal steps and RTL input.
 use crate::harness::{self, click, open_host, press};
 use gpui::{prelude::*, px, TestAppContext};
-use herogpui_components::{i18n, Slider, SliderMark};
+use poraui_gpui_components::{i18n, Slider, SliderMark};
 use std::{cell::Cell, rc::Rc};
 
 #[gpui::test]
@@ -143,8 +143,8 @@ fn compact_vertical_marks_match_the_usable_track_span(cx: &mut TestAppContext) {
     harness::still();
     let cx = open_host(cx, || {
         Slider::new("small-vertical", 50.)
-            .size(herogpui_components::SliderSize::Sm)
-            .orientation(herogpui_core::Orientation::Vertical)
+            .size(poraui_gpui_components::SliderSize::Sm)
+            .orientation(poraui_gpui_core::Orientation::Vertical)
             .marks([
                 SliderMark::new(0.).child(harness::probe("low-mark")),
                 SliderMark::new(100.).child(harness::probe("high-mark")),
@@ -229,7 +229,7 @@ fn vertical_marks_reserve_custom_label_width(cx: &mut TestAppContext) {
             .items_start()
             .child(
                 Slider::new("wide-vertical", 50.)
-                    .orientation(herogpui_core::Orientation::Vertical)
+                    .orientation(poraui_gpui_core::Orientation::Vertical)
                     .marks([SliderMark::new(50.).child(
                         gpui::div()
                             .w(px(100.))
@@ -250,7 +250,7 @@ fn vertical_marks_reserve_custom_label_width(cx: &mut TestAppContext) {
 
 #[gpui::test]
 fn decimal_endpoint_dots_use_the_selected_interval_color(cx: &mut TestAppContext) {
-    use herogpui_theme::ActiveTheme;
+    use poraui_gpui_theme::ActiveTheme;
     for range in [false, true] {
         harness::still();
         let cx = open_host(cx, move || {
@@ -348,7 +348,7 @@ fn vertical_captions_frame_the_configured_track_and_follow_its_input(cx: &mut Te
                     .step(0.1)
                     .label("Volume")
                     .show_value(true)
-                    .orientation(herogpui_core::Orientation::Vertical)
+                    .orientation(poraui_gpui_core::Orientation::Vertical)
                     .vertical_track_height(px(200.))
                     .show_steps(true)
                     .marks([

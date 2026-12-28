@@ -1,11 +1,11 @@
-//! RadioGroup — port of `@heroui/radio`.
+//! RadioGroup — port of `@poraui/radio`.
 
 use crate::a11y::{ControlA11y as _, ControlState};
 use std::{cell::RefCell, rc::Rc};
 
 use gpui::{prelude::*, px, App, IntoElement, Pixels, RenderOnce, SharedString, Styled, Window};
-use herogpui_core::{element_id, Color, FieldVariant, Orientation};
-use herogpui_theme::ActiveTheme;
+use poraui_gpui_core::{element_id, Color, FieldVariant, Orientation};
+use poraui_gpui_theme::ActiveTheme;
 
 use crate::a11y::{self, A11y as _};
 
@@ -92,7 +92,7 @@ pub struct RadioOptionState {
     pub is_required: bool,
 }
 
-/// HeroGPUI-only compact size for a [`RadioGroup`].
+/// PoraUI-only compact size for a [`RadioGroup`].
 ///
 /// | Metric (pixels) | Sm | Md (pinned default) |
 /// | --- | --- | --- |
@@ -108,7 +108,7 @@ pub struct RadioOptionState {
 /// motion is enabled; the selected dot's pressed size remains 8px in both steps.
 ///
 /// v3.2.4 removed the field `size` prop, so this is additive: `Md` is
-/// byte-identical to the pinned default and `Sm` is HeroGPUI's own 14px step.
+/// byte-identical to the pinned default and `Sm` is PoraUI's own 14px step.
 /// Not a v3 prop.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum RadioSize {
@@ -140,7 +140,7 @@ impl RadioSize {
     }
 }
 
-/// HeroUI RadioGroup.
+/// PoraUI RadioGroup.
 #[must_use = "a component does nothing until it is rendered: add it as a child or return it from `render`"]
 #[derive(IntoElement)]
 pub struct RadioGroup {
@@ -330,7 +330,7 @@ impl RadioGroup {
         }
     }
 
-    /// Named theme overlay from [`herogpui_theme::ComponentThemes::radio`].
+    /// Named theme overlay from [`poraui_gpui_theme::ComponentThemes::radio`].
     /// Stackable; a missing name adds no override.
     pub fn recipe(mut self, name: impl Into<SharedString>) -> Self {
         self.recipes.push(name.into());
@@ -370,7 +370,7 @@ impl RadioGroup {
     ///
     /// ```
     /// # use gpui::{prelude::*, Window};
-    /// # use herogpui_components::{Form, RadioGroup, RadioOption};
+    /// # use poraui_gpui_components::{Form, RadioGroup, RadioOption};
     /// # struct Demo;
     /// # impl Render for Demo {
     /// #     fn render(&mut self, _window: &mut Window, _cx: &mut Context<Self>) -> impl IntoElement {
@@ -381,7 +381,7 @@ impl RadioGroup {
     /// #     }
     /// # }
     /// # let mut tcx = gpui::TestAppContext::single();
-    /// # tcx.update(herogpui_theme::ThemeProvider::init);
+    /// # tcx.update(poraui_gpui_theme::ThemeProvider::init);
     /// # let _ = tcx.add_window_view(|_, _| Demo);
     /// ```
     pub fn form_field(&self) -> Option<crate::form::FormField> {
@@ -738,7 +738,7 @@ impl RenderOnce for RadioGroup {
                 } else {
                     px(0.)
                 })
-                // HeroUI removes the field border from the selected control;
+                // PoraUI removes the field border from the selected control;
                 // the accent fill owns that edge. An enabled custom theme can
                 // expose a nonzero field border, so keep the selected state
                 // transparent instead of letting the base border show through.
@@ -1111,12 +1111,12 @@ mod tests {
         use std::collections::HashMap;
 
         let field_border = gpui::hsla(0.55, 0.7, 0.45, 1.0);
-        let mut theme = herogpui_theme::Theme::light();
+        let mut theme = poraui_gpui_theme::Theme::light();
         theme.layout.field_border_width = px(2.);
         theme.colors.field.border = field_border;
         cx.update(|cx| {
-            herogpui_theme::ThemeProvider::init_with(theme, cx);
-            herogpui_theme::set_reduce_motion(true, cx);
+            poraui_gpui_theme::ThemeProvider::init_with(theme, cx);
+            poraui_gpui_theme::set_reduce_motion(true, cx);
         });
 
         for variant in [FieldVariant::Primary, FieldVariant::Secondary] {

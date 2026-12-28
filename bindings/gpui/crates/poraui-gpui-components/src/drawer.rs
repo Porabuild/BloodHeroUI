@@ -1,4 +1,4 @@
-//! Drawer — port of `@heroui/drawer`.
+//! Drawer — port of `@poraui/drawer`.
 //!
 //! Window-edge overlay panel, including when composed inside a clipped or
 //! positioned container, like [`Modal`](crate::modal::Modal).
@@ -7,10 +7,10 @@ use gpui::{
     prelude::*, px, AnyElement, App, Bounds, IntoElement, ParentElement, RenderOnce, SharedString,
     Styled, Window,
 };
-use herogpui_theme::ActiveTheme;
+use poraui_gpui_theme::ActiveTheme;
 use web_time::Instant;
 
-use herogpui_core::{element_id, Backdrop, DialogRole};
+use poraui_gpui_core::{element_id, Backdrop, DialogRole};
 
 use crate::a11y::{self, A11y as _};
 use crate::modal::{DismissReason, OnClose, OnOpenChange};
@@ -218,7 +218,7 @@ impl Element for DrawerHandle {
     }
 }
 
-/// HeroUI Drawer (controlled).
+/// PoraUI Drawer (controlled).
 #[must_use = "a component does nothing until it is rendered: add it as a child or return it from `render`"]
 #[derive(IntoElement)]
 pub struct Drawer {
@@ -245,7 +245,7 @@ impl Drawer {
     /// Not a v3 prop: gpui needs an explicit id, and the exit phase, the focus
     /// handle and the drag offset are all keyed by it. Two dialogs on screen
     /// with the same key share all three -- which is what
-    /// `HEROGPUI_OPEN_OVERLAYS=1` puts on screen.
+    /// `PORAUI_GPUI_OPEN_OVERLAYS=1` puts on screen.
     pub fn id(mut self, id: impl Into<gpui::ElementId>) -> Self {
         self.id = id.into();
         self

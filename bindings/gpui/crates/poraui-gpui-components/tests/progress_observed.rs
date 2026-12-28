@@ -5,7 +5,7 @@ use crate::harness;
 
 use gpui::{prelude::*, TestAppContext};
 use harness::{open_host, seen_style, style_probe, style_sink};
-use herogpui_components::ProgressBar;
+use poraui_gpui_components::ProgressBar;
 
 #[gpui::test]
 fn the_value_output_uses_tabular_numbers(cx: &mut TestAppContext) {

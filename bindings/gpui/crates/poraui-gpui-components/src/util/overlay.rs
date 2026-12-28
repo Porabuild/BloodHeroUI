@@ -207,7 +207,7 @@ pub fn dismiss_on_press_outside_with_token<E: InteractiveElement>(
 ///
 /// That is React Aria's `isNonModal` popover contract — no underlay div, so
 /// `useInteractOutside` lets the same press activate whatever it lands on.
-/// HeroUI's ComboBox is the non-modal surface (`ComboBox` passes
+/// PoraUI's ComboBox is the non-modal surface (`ComboBox` passes
 /// `isNonModal: true` to its `Popover`); Select, MenuTrigger and the dialog
 /// popovers render the full-window underlay instead and keep the consuming
 /// form above.

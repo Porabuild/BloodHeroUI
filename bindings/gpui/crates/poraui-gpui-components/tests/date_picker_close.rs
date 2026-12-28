@@ -15,7 +15,7 @@
 //!   The single trigger centres at (124, 18), and the range trigger at
 //!   (300, 18).
 //! - The geometry probes below opt into `placement(BottomStart)` so the
-//!   calendar cell coordinates stay stable while the default remains HeroUI's
+//!   calendar cell coordinates stay stable while the default remains PoraUI's
 //!   centered `bottom`: top =
 //!   36 + 8 = 44, then `picker_panel` padding p-3 (12) brings the calendar to
 //!   y = 56. The 24px header, 16px bottom padding, 24px weekday block and
@@ -35,7 +35,7 @@
 use crate::harness;
 
 use gpui::{prelude::*, Focusable, TestAppContext};
-use herogpui_components::{
+use poraui_gpui_components::{
     calendar::{CalendarState, Date, CALENDAR_WIDTH},
     Calendar, DateConstraints, DatePicker, DateRangePicker, DateRangeState, Input, InputState,
 };
@@ -134,7 +134,7 @@ fn date_picker_closes_when_a_day_is_picked(cx: &mut TestAppContext) {
         let picks = picks.clone();
         let opens = opens.clone();
         DatePicker::new(state_for_view.clone())
-            .placement(herogpui_core::Placement::BottomStart)
+            .placement(poraui_gpui_core::Placement::BottomStart)
             .on_change(move |date, _, _| {
                 let iso = date.map_or_default(|d| d.format_iso());
                 picks.borrow_mut().push(iso);
@@ -204,7 +204,7 @@ fn date_picker_can_remain_open_after_a_day_is_picked(cx: &mut TestAppContext) {
         let picks = picks.clone();
         let opens = opens.clone();
         DatePicker::new(state_for_view.clone())
-            .placement(herogpui_core::Placement::BottomStart)
+            .placement(poraui_gpui_core::Placement::BottomStart)
             .should_close_on_select(false)
             .on_change(move |date, _, _| {
                 picks
@@ -237,7 +237,7 @@ fn date_picker_custom_indicator_preserves_trigger_behavior(cx: &mut TestAppConte
     let cx = open_host(cx, move || {
         let opens = opens.clone();
         DatePicker::new(state_for_view.clone())
-            .placement(herogpui_core::Placement::BottomStart)
+            .placement(poraui_gpui_core::Placement::BottomStart)
             .trigger_indicator(gpui::div().child("custom"))
             .on_open_change(move |open, _, _| {
                 opens.borrow_mut().push(format!("open:{open}"));
@@ -266,7 +266,7 @@ fn date_picker_change_records_the_pick_once(cx: &mut TestAppContext) {
     let cx = open_host(cx, move || {
         let picks = picks.clone();
         DatePicker::new(state_for_view.clone())
-            .placement(herogpui_core::Placement::BottomStart)
+            .placement(poraui_gpui_core::Placement::BottomStart)
             .on_change(move |date, _, _| {
                 let iso = date.map_or_default(|d| d.format_iso());
                 picks.borrow_mut().push(iso);
@@ -318,7 +318,7 @@ fn date_range_picker_stays_open_until_the_end_is_chosen(cx: &mut TestAppContext)
         let opens = opens.clone();
         let state = state_for_view.clone();
         DateRangePicker::new(state.clone())
-            .placement(herogpui_core::Placement::BottomStart)
+            .placement(poraui_gpui_core::Placement::BottomStart)
             .on_open_change(move |open, _, _| {
                 opens.borrow_mut().push(format!("open:{open}"));
             })
@@ -405,7 +405,7 @@ fn date_range_picker_can_remain_open_after_completion(cx: &mut TestAppContext) {
     let cx = open_host(cx, move || {
         let opens = opens.clone();
         DateRangePicker::new(state_for_view.clone())
-            .placement(herogpui_core::Placement::BottomStart)
+            .placement(poraui_gpui_core::Placement::BottomStart)
             .should_close_on_select(false)
             .on_open_change(move |open, _, _| {
                 opens.borrow_mut().push(format!("open:{open}"));

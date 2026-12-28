@@ -1,12 +1,12 @@
-//! Pagination — port of `@heroui/pagination`.
+//! Pagination — port of `@poraui/pagination`.
 
 use crate::a11y::{ControlA11y as _, ControlState};
 use gpui::{
     prelude::*, px, App, InteractiveElement, IntoElement, RenderOnce, StatefulInteractiveElement,
     Styled, Window,
 };
-use herogpui_core::{element_id, Size};
-use herogpui_theme::ActiveTheme;
+use poraui_gpui_core::{element_id, Size};
+use poraui_gpui_theme::ActiveTheme;
 
 use crate::{
     a11y::{self, A11y as _},
@@ -17,7 +17,7 @@ type OnChange = std::sync::Arc<dyn Fn(&usize, &mut Window, &mut App) + 'static>;
 
 type Link = std::sync::Arc<dyn Fn(usize, bool) -> gpui::AnyElement + 'static>;
 
-/// Tailwind's pinned `sm` breakpoint used by HeroUI's responsive pagination
+/// Tailwind's pinned `sm` breakpoint used by PoraUI's responsive pagination
 /// root. Below it the summary and controls stack in one column.
 const PAGINATION_SM_BREAKPOINT: f32 = 640.;
 
@@ -25,7 +25,7 @@ fn pagination_stacks_for_width(width: gpui::Pixels) -> bool {
     f32::from(width) < PAGINATION_SM_BREAKPOINT
 }
 
-/// HeroUI Pagination (controlled).
+/// PoraUI Pagination (controlled).
 #[must_use = "a component does nothing until it is rendered: add it as a child or return it from `render`"]
 #[derive(IntoElement)]
 pub struct Pagination {
@@ -367,7 +367,7 @@ impl RenderOnce for Pagination {
                     let link_disabled = self.is_disabled || self.disabled_keys.contains(&n);
                     let mut btn = gpui::div()
                         .id(element_id::indexed(&base, "page", n))
-                        // `@heroui/react/dist/components/pagination/
+                        // `@poraui/react/dist/components/pagination/
                         // pagination.js`'s `PaginationLink` is an RAC
                         // `Button` — a native `<button>` — carrying
                         // `"aria-current": isActive ? "page" : undefined`.
@@ -431,7 +431,7 @@ impl RenderOnce for Pagination {
                     let idle_bg = if active {
                         colors.default.color
                     } else {
-                        herogpui_core::with_alpha(colors.foreground, 0.0)
+                        poraui_gpui_core::with_alpha(colors.foreground, 0.0)
                     };
                     let radius = crate::util::control_radius(cx);
                     // Keep the fade mounted across disabled transitions so
@@ -721,7 +721,7 @@ fn nav_button(
         .id(id)
         // `PaginationPrevious` / `PaginationNext` are RAC `Button`s whose only
         // child is an `"aria-hidden"` icon, so upstream leaves them unnamed.
-        // HeroGPUI names them from the same i18n strings the Calendar arrows
+        // PoraUI names them from the same i18n strings the Calendar arrows
         // use, since a control a screen reader cannot name is worse than a
         // name upstream does not ship.
         .map(|el| {
@@ -751,7 +751,7 @@ fn nav_button(
     btn = crate::anim::hover_fade(
         btn,
         hover_id,
-        crate::anim::HoverFadeSpec::new((herogpui_core::with_alpha(foreground, 0.0), hover_bg))
+        crate::anim::HoverFadeSpec::new((poraui_gpui_core::with_alpha(foreground, 0.0), hover_bg))
             .suppressed(!enabled),
         move |fill| fill.rounded(radius_for_hover),
         window,

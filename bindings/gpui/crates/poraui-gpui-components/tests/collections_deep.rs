@@ -30,7 +30,7 @@ use std::collections::HashSet;
 use std::rc::Rc;
 
 use gpui::{prelude::*, px, TestAppContext};
-use herogpui_components::{
+use poraui_gpui_components::{
     extend::FIELD_HEIGHT, Button, ListBox, ListBoxItem, Menu, MenuItem, SelectionMode, Tag,
     TagGroup,
 };

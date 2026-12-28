@@ -23,7 +23,7 @@ use std::rc::Rc;
 use std::time::Duration;
 
 use gpui::{prelude::*, Focusable, TestAppContext};
-use herogpui_components::{Button, ComboBox, Input, InputState, MenuTrigger, PickerItem};
+use poraui_gpui_components::{Button, ComboBox, Input, InputState, MenuTrigger, PickerItem};
 
 use harness::{click, events, open_host, press};
 
@@ -563,7 +563,7 @@ fn combo_box_page_keys_ignore_a_closed_field(cx: &mut TestAppContext) {
     );
 }
 
-/// Pinned HeroUI v3.2.4 scrolls the *popover*, with the ListBox element
+/// Pinned PoraUI.2.4 scrolls the *popover*, with the ListBox element
 /// itself `overflow-clip`, so pinned React Aria 3.51.0 never sees a
 /// scrollable list behind a ComboBox: with a cursor, page keys take the
 /// enabled ends whatever the list's length. Those handlers require a focused

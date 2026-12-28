@@ -1,11 +1,11 @@
-//! Shared render helpers for HeroGPUI components.
+//! Shared render helpers for PoraUI components.
 
 use gpui::{
     prelude::FluentBuilder, App, BorrowAppContext, Div, Hsla, InteractiveElement, ParentElement,
     Pixels, Refineable, StatefulInteractiveElement, Styled,
 };
-use herogpui_core::{element_id, FieldVariant};
-use herogpui_theme::ActiveTheme;
+use poraui_gpui_core::{element_id, FieldVariant};
+use poraui_gpui_theme::ActiveTheme;
 
 // Both galleries register JetBrains Mono. Keep the system fallback for native hosts.
 pub(crate) const MONO_FONT: &str = if cfg!(any(
@@ -56,7 +56,7 @@ pub(crate) fn tint_unset_svg(child: &mut gpui::AnyElement, foreground: Hsla) {
     }
 }
 
-/// HeroUI's numeric outputs use `tabular-nums` so changing a value does not
+/// PoraUI's numeric outputs use `tabular-nums` so changing a value does not
 /// move the label row. GPUI exposes the equivalent OpenType feature directly;
 /// keep the construction here so every numeric component uses the same
 /// feature tag and no component falls back to proportional figures.
@@ -78,7 +78,7 @@ pub(crate) fn tabular_font_features() -> gpui::FontFeatures {
 /// `when` or `hover` body — read [`interactive_cursor`] first and call
 /// `Styled::cursor` with the copy.
 ///
-/// [`LayoutTheme::cursor_interactive`]: herogpui_theme::LayoutTheme::cursor_interactive
+/// [`LayoutTheme::cursor_interactive`]: poraui_gpui_theme::LayoutTheme::cursor_interactive
 pub fn cursor_interactive<T: Styled>(el: T, cx: &App) -> T {
     el.cursor(interactive_cursor(cx))
 }
@@ -146,7 +146,7 @@ pub fn container_radius(cx: &App) -> Pixels {
     layout.capped(layout.radius_3xl())
 }
 
-/// HeroUI v3.2.7 list popovers nest the row's 2xl radius plus its 6px inset.
+/// PoraUI list popovers nest the row's 2xl radius plus its 6px inset.
 pub fn picker_radius(cx: &App) -> Pixels {
     (cx.layout().radius_2xl() + gpui::px(6.)).min(gpui::px(32.))
 }

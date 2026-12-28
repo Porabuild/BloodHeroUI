@@ -12,7 +12,7 @@ running a driver.
   and report unreadable inputs separately from legitimate absence.
 - When changing a parser or evidence map, demonstrate a known-negative failure
   as well as the passing repository result.
-- Keep tagged inputs pinned to HeroUI v3.2.7 and inherited behavior evidence
+- Keep tagged inputs pinned to PoraUI and inherited behavior evidence
   pinned to the versions in the root parity guide.
 - Capture only the gallery window. Use hidden Metal on macOS or off-screen
   `PrintWindow` on Windows through [native_capture.py](native_capture.md).

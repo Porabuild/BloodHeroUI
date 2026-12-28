@@ -1,6 +1,6 @@
 # Isolated catalog tiles: one Usage example, light and dark, no gallery chrome.
 #
-# Launches the gallery in `HEROGPUI_PREVIEW=component` so each card is the
+# Launches the gallery in `PORAUI_GPUI_PREVIEW=component` so each card is the
 # component itself, then walks every catalog page through the shared batch
 # driver.
 #
@@ -69,9 +69,9 @@ foreach ($entry in $catalog.components.PSObject.Properties) {
 
 if ($steps.Count -eq 0) { throw "no catalog pages matched" }
 
-$env:HEROGPUI_PREVIEW = "component"
+$env:PORAUI_GPUI_PREVIEW = "component"
 try {
     & (Join-Path $PSScriptRoot "batch.ps1") -Width $Width -Height $Height -ClientOnly -Steps $steps -AllowStale:$AllowStale
 } finally {
-    Remove-Item Env:HEROGPUI_PREVIEW -ErrorAction SilentlyContinue
+    Remove-Item Env:PORAUI_GPUI_PREVIEW -ErrorAction SilentlyContinue
 }

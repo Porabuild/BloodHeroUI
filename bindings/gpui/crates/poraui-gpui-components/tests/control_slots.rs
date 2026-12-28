@@ -1,6 +1,6 @@
 use crate::harness;
 use gpui::{prelude::*, px, TestAppContext};
-use herogpui_components::{ColorSwatchPicker, PickerColor, PickerItem, Select, SizeXl};
+use poraui_gpui_components::{ColorSwatchPicker, PickerColor, PickerItem, Select, SizeXl};
 use std::{cell::RefCell, rc::Rc};
 
 #[gpui::test]
@@ -260,7 +260,7 @@ fn icon_select_popover_respects_minimum_width_and_centred_placement(cx: &mut Tes
                     .padding_y(px(0.))
                     .is_open(true)
                     .panel_min_width(px(64.))
-                    .placement(herogpui_core::Placement::Bottom)
+                    .placement(poraui_gpui_core::Placement::Bottom)
                     .value_content(|_| gpui::div().size(px(16.)).into_any_element())
                     .item_content(|_, _, _, _| gpui::div().size(px(16.)).into_any_element()),
             )
@@ -274,7 +274,7 @@ fn icon_select_popover_respects_minimum_width_and_centred_placement(cx: &mut Tes
 
 #[gpui::test]
 fn popover_panel_width_and_padding_constrain_its_content(cx: &mut TestAppContext) {
-    use herogpui_components::{Button, Popover};
+    use poraui_gpui_components::{Button, Popover};
     harness::still();
     let cx = harness::open_host(cx, || {
         Popover::new(Button::new("width-trigger").label("Options"))
@@ -297,7 +297,7 @@ fn popover_panel_width_and_padding_constrain_its_content(cx: &mut TestAppContext
 
 #[gpui::test]
 fn popover_panel_width_stays_inside_a_narrow_viewport(cx: &mut TestAppContext) {
-    use herogpui_components::{Button, Popover};
+    use poraui_gpui_components::{Button, Popover};
     harness::still();
     let cx = harness::open_host(cx, || {
         Popover::new(Button::new("narrow-trigger").label("Options"))
@@ -331,7 +331,7 @@ fn popover_panel_width_stays_inside_a_narrow_viewport(cx: &mut TestAppContext) {
 
 #[gpui::test]
 fn modal_panel_width_and_padding_constrain_its_content(cx: &mut TestAppContext) {
-    use herogpui_components::Modal;
+    use poraui_gpui_components::Modal;
     harness::still();
     let cx = harness::open_host(cx, || {
         Modal::new()
@@ -354,8 +354,8 @@ fn modal_panel_width_and_padding_constrain_its_content(cx: &mut TestAppContext) 
 
 #[gpui::test]
 fn scaled_switch_keeps_its_layout_and_activation_target(cx: &mut TestAppContext) {
-    use herogpui_components::{Size, Switch};
-    use herogpui_theme::ActiveTheme;
+    use poraui_gpui_components::{Size, Switch};
+    use poraui_gpui_theme::ActiveTheme;
     harness::still();
     let changes = Rc::new(RefCell::new(Vec::new()));
     let recorded = changes.clone();

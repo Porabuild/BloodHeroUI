@@ -1,16 +1,16 @@
-# Proposal: Serializable Component Recipes in `herogpui-theme`
+# Proposal: Serializable Component Recipes in `poraui-gpui-theme`
 
 **Status:** Implemented in 0.17.0 (all 19 `ComponentThemes` families are serializable under `ThemeDocument::components` behind `serde`)  
 **Starting points:**
-- `crates/herogpui-theme/src/components.rs` (`ComponentThemes`, `ComponentTheme<T>`, `ComponentStyle`, `ComponentColor`, and typed `*Style` structs)
-- `crates/herogpui-theme/src/theme_document.rs` (`ThemeDocument`, `#[serde(deny_unknown_fields)]`, `oklch()` / `oklcha()` / hex color parsing)
+- `crates/poraui-gpui-theme/src/components.rs` (`ComponentThemes`, `ComponentTheme<T>`, `ComponentStyle`, `ComponentColor`, and typed `*Style` structs)
+- `crates/poraui-gpui-theme/src/theme_document.rs` (`ThemeDocument`, `#[serde(deny_unknown_fields)]`, `oklch()` / `oklcha()` / hex color parsing)
 - Consumer bridge reference: Poratake's `src/main/app-gpui/src/theme/bridge.rs` and `src/main/app-gpui/src/editor/toolbar_select.rs`
 
 ---
 
 ## 1. Motivation & What Already Exists
 
-HeroGPUI's customization surface already separates two concerns:
+PoraUI's customization surface already separates two concerns:
 
 1. **Theme tokens & JSON documents (`ThemeDocument`, `--features serde`):** sparse overrides for `ThemeColors` and `LayoutTheme` (`radius`, `field_radius`, `tooltip_delay_ms`, roles, surfaces) that compose cleanly with `Theme::builder(..)` and live reload (`theme_watch`).
 2. **Typed component defaults and named recipes (`Theme.components: ComponentThemes`):**
@@ -151,7 +151,7 @@ Consumers often load palette + standard data recipes from JSON while still attac
    - Unknown component keys or unknown style property names fail fast via `#[serde(deny_unknown_fields)]`.
    - Invalid numeric ranges (for example, negative `padding`/`radius`, `opacity` outside `0.0..=1.0`, `alpha` outside `0.0..=1.0`) return structured errors with field paths (e.g. `components.tooltip.recipes.compact.padding`).
 2. **Runtime unknown-recipe diagnostics:**
-   - The opt-in `set_unknown_recipe_diagnostic_handler` already ships on `herogpui-theme`. In dev/CI builds, JSON-loaded themes automatically surface misspelled recipe names (`requested` vs `available`) at first render.
+   - The opt-in `set_unknown_recipe_diagnostic_handler` already ships on `poraui-gpui-theme`. In dev/CI builds, JSON-loaded themes automatically surface misspelled recipe names (`requested` vs `available`) at first render.
 3. **Round-trip / export semantics:**
    - Exporting a `ButtonStyle` that contains a Rust `StyleRefinement` (`style.is_some()`) should return an explicit `Err(ThemeSerializeError::NonSerializableClosureStyle { component: "button", recipe })` rather than silently omitting rules. Pure-data styles round-trip losslessly.
 4. **Serde parity audit:**

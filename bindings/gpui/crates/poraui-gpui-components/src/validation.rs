@@ -25,7 +25,7 @@ fn next_record_revision() -> u64 {
     NEXT_RECORD_REVISION.fetch_add(1, Ordering::Relaxed)
 }
 
-/// HeroUI v3's `ValidationErrors` — `Record<string, string | string[]>`, the
+/// PoraUI's `ValidationErrors` — `Record<string, string | string[]>`, the
 /// server-side errors [`Form`](crate::form::Form) maps by field name.
 ///
 /// The record is a *name-keyed mapping*, not a message list: the form routes
@@ -324,7 +324,7 @@ pub(crate) fn left_focus<V: Clone + PartialEq + 'static>(
     window: &mut Window,
     cx: &mut App,
 ) -> Option<V> {
-    let held = herogpui_core::element_id::own_state(window, cx, &id, |_, _| None::<V>);
+    let held = poraui_gpui_core::element_id::own_state(window, cx, &id, |_, _| None::<V>);
     if focus_within {
         if held.read(cx).is_none() {
             // Focus gained: remember the value — the blur below commits only

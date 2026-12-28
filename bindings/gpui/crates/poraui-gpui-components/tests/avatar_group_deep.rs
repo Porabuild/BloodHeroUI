@@ -10,10 +10,10 @@ use crate::harness;
 
 use gpui::{prelude::*, px, TestAppContext, VisualTestContext};
 use harness::{open_host, probe};
-use herogpui_components::{
+use poraui_gpui_components::{
     Avatar, AvatarGroup, AvatarGroupCount, AvatarGroupOverlap, AvatarVariant,
 };
-use herogpui_core::{Color, Size};
+use poraui_gpui_core::{Color, Size};
 
 fn letter(name: &'static str) -> Avatar {
     Avatar::new(name).fallback(probe(name))

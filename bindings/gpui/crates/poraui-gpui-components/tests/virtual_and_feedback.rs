@@ -56,7 +56,7 @@ use gpui::{
 };
 
 use harness::{click, events, open_host, press, Events};
-use herogpui_components::{
+use poraui_gpui_components::{
     pause_toasts, toast_store, ListBox, ListBoxItem, ScrollShadow, ScrollShadowVisibility,
     SelectionMode, SortDescriptor, SortDirection, Table, TableColumn, TableRow, Toast,
     ToastPlacement, ToastViewport, VirtualTreeMetadata,
@@ -538,7 +538,7 @@ fn list_box_sections_keep_only_top_level_gaps(cx: &mut TestAppContext) {
 #[cfg(feature = "gallery-source")]
 #[gpui::test]
 fn list_box_virtual_positions_count_disabled_options_and_skip_headings(cx: &mut TestAppContext) {
-    use herogpui_components::a11y::{
+    use poraui_gpui_components::a11y::{
         observer::{self, Observer, PaintedControl},
         Role,
     };
@@ -603,7 +603,7 @@ fn list_box_virtual_positions_count_disabled_options_and_skip_headings(cx: &mut 
 fn list_box_web_observer_keeps_row_indices_and_reports_the_revealed_option(
     cx: &mut TestAppContext,
 ) {
-    use herogpui_components::a11y::{
+    use poraui_gpui_components::a11y::{
         observer::{self, Observer, PaintedControl},
         Role,
     };
@@ -1510,7 +1510,7 @@ fn toast_queue_respects_its_limit(cx: &mut TestAppContext) {
         );
     });
 
-    cx.update(|cx| herogpui_components::dismiss_toast(ids[4], cx));
+    cx.update(|cx| poraui_gpui_components::dismiss_toast(ids[4], cx));
     cx.update(|cx| {
         let store = toast_store(cx);
         let toasts = store.read(cx);

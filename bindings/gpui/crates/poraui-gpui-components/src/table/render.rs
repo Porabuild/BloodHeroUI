@@ -257,7 +257,7 @@ impl RenderOnce for Table {
     fn render(mut self, window: &mut Window, cx: &mut App) -> impl IntoElement {
         // The caller's id, as the root every part of this table hangs off.
         let base_id: gpui::ElementId = self.id.clone().into();
-        // HeroGPUI extension: put the columns and cells in display order
+        // PoraUI extension: put the columns and cells in display order
         // first, so everything below works in display positions.
         let column_order = self.apply_column_order(&base_id, window, cx);
         // Flexbox can leave space unused for weights below one. Stately's
@@ -983,7 +983,7 @@ impl Table {
     /// The table's root, including the primary variant's tray.
     pub(super) fn wrapper_tray(
         &self,
-        colors: &herogpui_theme::ThemeColors,
+        colors: &poraui_gpui_theme::ThemeColors,
         secondary: bool,
         cx: &App,
     ) -> gpui::Div {

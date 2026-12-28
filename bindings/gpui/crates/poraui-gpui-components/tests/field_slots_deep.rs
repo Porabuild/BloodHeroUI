@@ -1,4 +1,4 @@
-//! Focused slot tests for `field.rs` — the composition parts HeroUI v3's
+//! Focused slot tests for `field.rs` — the composition parts PoraUI's
 //! field components assemble: `Label`, `Description`, `ErrorMessage`,
 //! `FieldError`, `Fieldset.Legend`, `Fieldset.Group` and `Fieldset.Actions`.
 //!
@@ -25,13 +25,13 @@
 //! leading-5) and a bare `Input` is `util::FIELD_HEIGHT` = 36px.
 //!
 //! ```text
-//! cargo test -p herogpui-components --test field_slots_deep
+//! cargo test -p poraui-gpui-components --test field_slots_deep
 //! ```
 
 use crate::harness;
 
 use gpui::{prelude::*, px, Focusable, TestAppContext};
-use herogpui_components::{
+use poraui_gpui_components::{
     Button, Description, ErrorMessage, FieldError, FieldGroup, Fieldset, FieldsetActions,
     FieldsetLegend, Input, InputState, Label,
 };
@@ -125,7 +125,7 @@ fn a_long_description_wraps_inside_its_field(cx: &mut TestAppContext) {
 #[cfg(feature = "gallery-source")]
 #[gpui::test]
 fn standalone_description_exposes_one_label_without_changing_line_height(cx: &mut TestAppContext) {
-    use herogpui_components::a11y::{
+    use poraui_gpui_components::a11y::{
         observer::{self, Observer, PaintedControl},
         Role,
     };

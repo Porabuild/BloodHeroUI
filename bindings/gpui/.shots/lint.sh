@@ -58,7 +58,7 @@ inherits_lints() {
     ' "$1"
 }
 
-# Every workspace member crate under the three member directories. HeroGPUI's
+# Every workspace member crate under the three member directories. PoraUI's
 # own crates live under crates/, gallery/ and examples/ (see the root
 # Cargo.toml `members`), so a new member lands in one of these globs.
 member_manifests() {
@@ -93,7 +93,7 @@ check_inheritance() {
 # known-negative shapes it exists to catch (.shots/AGENTS.md requires one).
 # ---------------------------------------------------------------------------
 self_test() {
-    dir=$(mktemp -d "${TMPDIR:-/tmp}/herogpui-lint-selftest.XXXXXX")
+    dir=$(mktemp -d "${TMPDIR:-/tmp}/poraui-gpui-lint-selftest.XXXXXX")
     trap 'rm -rf "${dir:-}"' EXIT INT TERM
     local pass=0 fail=0
 
@@ -177,10 +177,10 @@ fi
 
 # 2. Warnings are failures here. `--all-targets` covers tests, which is where
 #    float comparisons and unused imports usually hide. Twice: the default
-#    features, which is what a downstream `herogpui = "..."` compiles, and
+#    features, which is what a downstream `poraui-gpui = "..."` compiles, and
 #    `--all-features`, because a lint (`missing_docs` above all) only fires on
-#    code that is compiled, and the feature-gated modules -- herogpui-theme's
-#    `serde` and `watch`, herogpui-components' `gallery-source`, the facade's
+#    code that is compiled, and the feature-gated modules -- poraui-gpui-theme's
+#    `serde` and `watch`, poraui-gpui-components' `gallery-source`, the facade's
 #    feature split -- are compiled by neither run otherwise. No two features
 #    in the workspace exclude each other, so the union is a valid build (the
 #    `lint` job's `cargo hack --each-feature` covers each one alone).

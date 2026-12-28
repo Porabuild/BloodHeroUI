@@ -1,4 +1,4 @@
-//! `MenuBar` (HeroGPUI extension): a horizontal bar of Dropdown menus with
+//! `MenuBar` (PoraUI extension): a horizontal bar of Dropdown menus with
 //! roving arrow-key focus between the top-level items, keyboard and pointer
 //! opening, Left/Right and hover switching while a menu is open, and Escape.
 
@@ -6,7 +6,7 @@ use crate::harness;
 
 use gpui::{point, prelude::*, px, Modifiers, MouseButton, TestAppContext, VisualTestContext};
 use harness::{events, open_host, press, still, Events};
-use herogpui_components::{MenuBar, MenuBarMenu, MenuItem};
+use poraui_gpui_components::{MenuBar, MenuBarMenu, MenuItem};
 
 const PANEL: &str = "menu-bar-menu";
 

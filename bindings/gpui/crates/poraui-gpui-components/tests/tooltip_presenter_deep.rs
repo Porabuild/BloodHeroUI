@@ -17,11 +17,11 @@ use gpui::{
     VisualTestContext, Window,
 };
 use harness::{open_host, press, settle, still, wait_ms, Host};
-use herogpui_components::{
+use poraui_gpui_components::{
     position_tooltip_popup, Button, Tooltip, TooltipPlacement, TooltipPresentationRequest,
     TooltipPresenter, TooltipPresenterMode, TooltipTrigger,
 };
-use herogpui_theme::{set_reduce_motion, ThemeProvider};
+use poraui_gpui_theme::{set_reduce_motion, ThemeProvider};
 
 #[derive(Clone, Debug, PartialEq)]
 enum PresenterEvent {

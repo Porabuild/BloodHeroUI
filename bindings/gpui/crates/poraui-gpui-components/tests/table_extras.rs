@@ -1,4 +1,4 @@
-//! Data-table extras on `Table` (HeroGPUI extension, after gpui-kit's
+//! Data-table extras on `Table` (PoraUI extension, after gpui-kit's
 //! table): column reordering by header drag and Alt+Left/Alt+Right,
 //! controlled and uncontrolled order, and single-cell selection with a
 //! press, Left/Right/Home/End and the row keys, reported by the columns'
@@ -14,7 +14,9 @@ use gpui::{
     TestAppContext, VisualTestContext,
 };
 use harness::{events, open_host, press, still, Events};
-use herogpui_components::{SelectionMode, SortDescriptor, Table, TableCell, TableColumn, TableRow};
+use poraui_gpui_components::{
+    SelectionMode, SortDescriptor, Table, TableCell, TableColumn, TableRow,
+};
 
 const COLUMNS: [&str; 3] = ["Name", "Role", "Status"];
 
@@ -177,7 +179,7 @@ fn table_names_belong_to_the_grid_and_tree_grid(cx: &mut TestAppContext) {
 #[cfg(any(feature = "gallery-source", feature = "test-support"))]
 #[gpui::test]
 fn table_observer_counts_siblings_and_exposes_responsive_tree_controls(cx: &mut TestAppContext) {
-    use herogpui_components::a11y::{
+    use poraui_gpui_components::a11y::{
         observer::{self, Observer, PaintedControl},
         Role,
     };
@@ -243,7 +245,7 @@ fn table_observer_counts_siblings_and_exposes_responsive_tree_controls(cx: &mut 
 #[cfg(any(feature = "gallery-source", feature = "test-support"))]
 #[gpui::test]
 fn table_observer_keeps_loaded_rows_without_offscreen_hit_targets(cx: &mut TestAppContext) {
-    use herogpui_components::a11y::{
+    use poraui_gpui_components::a11y::{
         observer::{self, Observer, PaintedControl},
         Role,
     };
@@ -285,7 +287,7 @@ fn table_observer_keeps_loaded_rows_without_offscreen_hit_targets(cx: &mut TestA
 #[cfg(any(feature = "gallery-source", feature = "test-support"))]
 #[gpui::test]
 fn table_observer_retains_offscreen_column_names_and_grid_indices(cx: &mut TestAppContext) {
-    use herogpui_components::a11y::{
+    use poraui_gpui_components::a11y::{
         observer::{self, Observer, PaintedControl},
         Role,
     };
@@ -302,7 +304,7 @@ fn table_observer_retains_offscreen_column_names_and_grid_indices(cx: &mut TestA
                     .aria_label("People")
                     .sort_descriptor(SortDescriptor::new(
                         "Name",
-                        herogpui_components::SortDirection::Ascending,
+                        poraui_gpui_components::SortDirection::Ascending,
                     ))
                     .on_sort_change(|_, _, _| {})
                     .column(

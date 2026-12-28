@@ -12,8 +12,8 @@ use gpui::{
     VisualTestContext,
 };
 use harness::{open_host, painted, press, settle, still, Painted};
-use herogpui_components::{Menu, MenuItem, PickerItem, Select, SelectionMode};
-use herogpui_theme::ActiveTheme;
+use poraui_gpui_components::{Menu, MenuItem, PickerItem, Select, SelectionMode};
+use poraui_gpui_theme::ActiveTheme;
 
 /// Full radial reach outside a row's border-box required for the painted overlay
 /// ring: `ring_offset_width (2px) + RING_WIDTH (2px) + RING_CANVAS_PADDING (3px)`.

@@ -191,7 +191,7 @@ impl RegionalDateFormat {
             literals.push(std::mem::take(&mut literal));
             order.push(segment);
         }
-        // HeroUI's hi-IN Indian field uses the browser's trailing era
+        // PoraUI's hi-IN Indian field uses the browser's trailing era
         // even when the bundled CLDR pattern puts it before the day.
         if indian && hindi && !literals.first()?.trim().is_empty() {
             literal = format!(" {}", std::mem::take(&mut literals[0]).trim());
@@ -423,7 +423,7 @@ pub struct DateField {
     /// `validationErrors` — messages from a server round-trip.
     validation_errors: Vec<SharedString>,
     is_invalid: bool,
-    variant: herogpui_core::FieldVariant,
+    variant: poraui_gpui_core::FieldVariant,
     constraints: DateConstraints,
     placeholder_value: Option<Date>,
     /// `granularity` — `day`, or a time unit, in which case the field grows the
@@ -611,7 +611,7 @@ impl DateField {
     }
 
     /// `variant` — `Secondary` drops the field shadow.
-    pub fn variant(mut self, variant: herogpui_core::FieldVariant) -> Self {
+    pub fn variant(mut self, variant: poraui_gpui_core::FieldVariant) -> Self {
         self.variant = variant;
         self
     }
@@ -725,7 +725,7 @@ impl DateField {
             validate: None,
             validation_errors: Vec::new(),
             is_invalid: false,
-            variant: herogpui_core::FieldVariant::Primary,
+            variant: poraui_gpui_core::FieldVariant::Primary,
             constraints: DateConstraints::new(),
             placeholder_value: None,
             prefix: None,
@@ -1546,12 +1546,12 @@ impl RenderOnce for DateField {
             let focused = focus_handle.is_focused(window);
             if !self.embedded && !self.is_disabled && !is_invalid && !focused {
                 let idle_bg = match self.variant {
-                    herogpui_core::FieldVariant::Primary => colors.field.background,
-                    herogpui_core::FieldVariant::Secondary => colors.default.color,
+                    poraui_gpui_core::FieldVariant::Primary => colors.field.background,
+                    poraui_gpui_core::FieldVariant::Secondary => colors.default.color,
                 };
                 let hover_bg = match self.variant {
-                    herogpui_core::FieldVariant::Primary => colors.field.hover(),
-                    herogpui_core::FieldVariant::Secondary => colors.default.hover(),
+                    poraui_gpui_core::FieldVariant::Primary => colors.field.hover(),
+                    poraui_gpui_core::FieldVariant::Secondary => colors.default.hover(),
                 };
                 let hover_border = colors.field.border_hover();
                 group = crate::anim::hover_fade(
@@ -1915,7 +1915,7 @@ mod tests {
 
     #[gpui::test]
     fn date_field_hour_cycle_follows_the_system_time_locale(cx: &mut gpui::TestAppContext) {
-        const CHILD: &str = "HEROGPUI_DATE_FIELD_TIME_LOCALE_TEST";
+        const CHILD: &str = "PORAUI_GPUI_DATE_FIELD_TIME_LOCALE_TEST";
         if std::env::var_os(CHILD).is_none() {
             let output = Command::new(std::env::current_exe().unwrap())
                 .args([

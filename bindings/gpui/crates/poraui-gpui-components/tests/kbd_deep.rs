@@ -15,7 +15,7 @@ use crate::harness;
 
 use gpui::{prelude::*, px, Bounds, Pixels, TestAppContext};
 use harness::open_host;
-use herogpui_components::Kbd;
+use poraui_gpui_components::Kbd;
 
 fn square(name: &'static str, size: f32) -> gpui::Div {
     gpui::div()
@@ -197,7 +197,7 @@ fn kbd_keeps_content_on_one_line(cx: &mut TestAppContext) {
 /// port's `KbdKey` must answer both maps exactly for all 22 keys.
 #[test]
 fn kbd_key_symbols_and_labels_match_v3() {
-    use herogpui_components::KbdKey;
+    use poraui_gpui_components::KbdKey;
 
     let expected: [(KbdKey, &str, &str); 22] = [
         (KbdKey::Command, "⌘", "Command"),
@@ -238,7 +238,7 @@ fn kbd_key_symbols_and_labels_match_v3() {
 fn kbd_abbr_renders_the_key_symbol(cx: &mut TestAppContext) {
     use std::{cell::Cell, rc::Rc};
 
-    use herogpui_components::{KbdAbbr, KbdKey};
+    use poraui_gpui_components::{KbdAbbr, KbdKey};
 
     let active = Rc::new(Cell::new(KbdKey::Command));
     let for_view = active.clone();
@@ -323,7 +323,7 @@ fn kbd_abbr_renders_the_key_symbol(cx: &mut TestAppContext) {
 /// abbreviation's symbol takes real layout space inside the 24px key.
 #[gpui::test]
 fn kbd_abbr_contributes_the_symbol_width(cx: &mut TestAppContext) {
-    use herogpui_components::{KbdAbbr, KbdContent, KbdKey};
+    use poraui_gpui_components::{KbdAbbr, KbdContent, KbdKey};
 
     let cx = open_host(cx, || {
         gpui::div()

@@ -769,7 +769,7 @@ impl Gallery {
                 ),
                 (
                     "Controlled State",
-                    "The two HeroUI examples use independent open flags in GPUI. Opening or closing either panel updates its status.",
+                    "The two PoraUI examples use independent open flags in GPUI. Opening or closing either panel updates its status.",
                     controlled_examples(self, ["ad-controlled", "ad-overlay-state"], "Dialog", cx),
                 ),
                 (
@@ -844,13 +844,13 @@ impl Gallery {
                 ),
                 (
                     "Backdrop Variants",
-                    overlay_row(herogpui_core::Backdrop::ALL
+                    overlay_row(poraui_gpui_core::Backdrop::ALL
                         .iter()
                         .map(|backdrop| {
                             let key: &'static str = match backdrop {
-                                herogpui_core::Backdrop::Opaque => "ad-bd-opaque",
-                                herogpui_core::Backdrop::Blur => "ad-bd-blur",
-                                herogpui_core::Backdrop::Transparent => "ad-bd-transparent",
+                                poraui_gpui_core::Backdrop::Opaque => "ad-bd-opaque",
+                                poraui_gpui_core::Backdrop::Blur => "ad-bd-blur",
+                                poraui_gpui_core::Backdrop::Transparent => "ad-bd-transparent",
                             };
                             let open = self.demo_overlay(key);
                             overlay_frame(
@@ -1159,7 +1159,7 @@ impl Gallery {
                 ),
                 (
                     "Controlled State",
-                    "The two HeroUI examples use independent open flags in GPUI. Opening or closing either panel updates its status.",
+                    "The two PoraUI examples use independent open flags in GPUI. Opening or closing either panel updates its status.",
                     controlled_examples(self, ["dr-controlled", "dr-overlay-state"], "Drawer", cx),
                 ),
                 (
@@ -1235,13 +1235,13 @@ impl Gallery {
                 (
                     "Backdrop Variants",
                     overlay_row(
-                        herogpui_core::Backdrop::ALL
+                        poraui_gpui_core::Backdrop::ALL
                             .iter()
                             .map(|backdrop| {
                                 let key: &'static str = match backdrop {
-                                    herogpui_core::Backdrop::Opaque => "dr-bd-opaque",
-                                    herogpui_core::Backdrop::Blur => "dr-bd-blur",
-                                    herogpui_core::Backdrop::Transparent => "dr-bd-transparent",
+                                    poraui_gpui_core::Backdrop::Opaque => "dr-bd-opaque",
+                                    poraui_gpui_core::Backdrop::Blur => "dr-bd-blur",
+                                    poraui_gpui_core::Backdrop::Transparent => "dr-bd-transparent",
                                 };
                                 let open = self.demo_overlay(key);
                                 overlay_frame(
@@ -1291,7 +1291,7 @@ impl Gallery {
             crate::pages::Page::Modal.import_line(),
             vec![
                 // v3's Usage: secondary "Open Modal" trigger, a rocket
-                // icon over the "Welcome to HeroUI" heading, the library
+                // icon over the "Welcome to PoraUI" heading, the library
                 // description, and a full-width Continue that closes.
                 (
                     "Usage",
@@ -1317,7 +1317,7 @@ impl Gallery {
                                 .is_open(is_open)
                                 // `Modal.Icon` sits above the heading.
                                 .icon(h::IconName::Rocket.path())
-                                .title("Welcome to HeroUI")
+                                .title("Welcome to PoraUI")
                                 .is_dismissible(true)
                                 .child(h::ModalCloseTrigger::new())
                                 .child(gpui::div().child(
@@ -1439,7 +1439,7 @@ impl Gallery {
                 ),
                 (
                     "Controlled State",
-                    "The two HeroUI examples use independent open flags in GPUI. Opening or closing either panel updates its status.",
+                    "The two PoraUI examples use independent open flags in GPUI. Opening or closing either panel updates its status.",
                     controlled_examples(self, ["md-controlled", "md-overlay-state"], "Modal", cx),
                 ),
                 (
@@ -1535,13 +1535,13 @@ impl Gallery {
                 ),
                 (
                     "Backdrop Variants",
-                    overlay_row(herogpui_core::Backdrop::ALL
+                    overlay_row(poraui_gpui_core::Backdrop::ALL
                         .iter()
                         .map(|backdrop| {
                             let key: &'static str = match backdrop {
-                                herogpui_core::Backdrop::Opaque => "md-bd-opaque",
-                                herogpui_core::Backdrop::Blur => "md-bd-blur",
-                                herogpui_core::Backdrop::Transparent => "md-bd-transparent",
+                                poraui_gpui_core::Backdrop::Opaque => "md-bd-opaque",
+                                poraui_gpui_core::Backdrop::Blur => "md-bd-blur",
+                                poraui_gpui_core::Backdrop::Transparent => "md-bd-transparent",
                             };
                             let open = self.demo_overlay(key);
                             overlay_frame(
@@ -1627,7 +1627,7 @@ impl Gallery {
                     ]),
                 ),
                 (
-                    "Command Palette", "HeroGPUI extension, not a HeroUI v3 example: `CommandPalette` is a modal command search on the same overlay stack as `Modal`. Press Cmd-K (Ctrl-K off macOS) anywhere in the gallery, or the button below: type to filter every page and two appearance commands (each query word must match a label, keyword or group), Up and Down move the highlight, Enter runs it and Escape closes. The shell binds the shortcut in a root `on_key_down` with `is_command_palette_shortcut`.",
+                    "Command Palette", "PoraUI extension, not a PoraUI example: `CommandPalette` is a modal command search on the same overlay stack as `Modal`. Press Cmd-K (Ctrl-K off macOS) anywhere in the gallery, or the button below: type to filter every page and two appearance commands (each query word must match a label, keyword or group), Up and Down move the highlight, Enter runs it and Escape closes. The shell binds the shortcut in a root `on_key_down` with `is_command_palette_shortcut`.",
                     specimen_body("md-command-palette", col(vec![
                         h::Button::new("md-command-palette-open")
                             .label("Open command palette")
@@ -2156,7 +2156,7 @@ impl Gallery {
                                 let action_slot = slot.clone();
                                 let id = h::Toast::new("You have been invited to join a team")
                                     .description(
-                                        "Bob sent you an invitation to join HeroUI team",
+                                        "Bob sent you an invitation to join PoraUI team",
                                     )
                                     .indicator(Some(h::IconName::Users.path().into()))
                                     .action("Dismiss", move |cx| {
@@ -2173,9 +2173,9 @@ impl Gallery {
                 (
                     "Variants",
                     toast_group(576., 0.).child(toast_buttons().children([
-                        (Color::Default, Variant::Tertiary, "You have been invited to join a team", "Bob sent you an invitation to join HeroUI team", "Dismiss"),
+                        (Color::Default, Variant::Tertiary, "You have been invited to join a team", "Bob sent you an invitation to join PoraUI team", "Dismiss"),
                         (Color::Accent, Variant::Secondary, "You have 2 credits left", "Get a paid plan for more credits", "Upgrade"),
-                        (Color::Success, Variant::Tertiary, "You have upgraded your plan", "You can continue using HeroUI Chat", "Billing"),
+                        (Color::Success, Variant::Tertiary, "You have upgraded your plan", "You can continue using PoraUI Chat", "Billing"),
                         (Color::Warning, Variant::Tertiary, "You have no credits left", "Upgrade to a paid plan to continue", "Upgrade"),
                         (Color::Danger, Variant::DangerSoft, "Storage is full", "Remove files to release space. Adding more text to demonstrate longer content display", "Remove"),
                     ].into_iter().map(|(color, variant, title, detail, action)| {
@@ -2258,7 +2258,7 @@ impl Gallery {
                         .label("Custom indicator").variant(Variant::Secondary).size(Size::Sm)
                         .on_press(|_, _, cx| {
                             h::Toast::new("Custom icon indicator")
-                                .indicator(SharedString::from("herogpui/icons/group-star.svg"))
+                                .indicator(SharedString::from("poraui/icons/group-star.svg"))
                                 .push(None, cx);
                         }).into_any_element(),
                 ),
@@ -2721,7 +2721,7 @@ impl Gallery {
                     ]),
                 ),
                 (
-                    "Hover Card", "HeroGPUI extension, not a HeroUI v3 example: `HoverCard` previews rich content while its trigger is hovered (after `open_delay`, 700ms by default) or focused from the keyboard (at once). Moving the pointer onto the card keeps it open so its content can be read and pressed; leaving both starts `close_delay`, and Escape or a press outside closes it. The card is a labelled group, not a tooltip.",
+                    "Hover Card", "PoraUI extension, not a PoraUI example: `HoverCard` previews rich content while its trigger is hovered (after `open_delay`, 700ms by default) or focused from the keyboard (at once). Moving the pointer onto the card keeps it open so its content can be read and pressed; leaving both starts `close_delay`, and Escape or a press outside closes it. The card is a labelled group, not a tooltip.",
                     specimen_body("tt-hover-card", row(vec![
                         h::HoverCard::new("tt-hover-card-profile")
                             .label("Jane Doe's profile")
@@ -2765,7 +2765,7 @@ impl Gallery {
                 ),
                 (
                     "Presenter Boundary",
-                    "HeroGPUI extension, not a HeroUI v3 example: `presenter_mode(TooltipPresenterMode::SeparateWindow)` routes the tooltip into a non-activating secondary GPUI popup window for compact hosts, while `.presenter(Arc<dyn TooltipPresenter>)` attaches a custom native presenter; `exclude_from_capture` is advisory metadata ignored by the built-in GPUI popup.",
+                    "PoraUI extension, not a PoraUI example: `presenter_mode(TooltipPresenterMode::SeparateWindow)` routes the tooltip into a non-activating secondary GPUI popup window for compact hosts, while `.presenter(Arc<dyn TooltipPresenter>)` attaches a custom native presenter; `exclude_from_capture` is advisory metadata ignored by the built-in GPUI popup.",
                     specimen_body("tt-presenter-boundary", row(vec![
                         h::Tooltip::new("Shown in a separate non-focusing GPUI popup window")
                             .id("tip-separate-window")

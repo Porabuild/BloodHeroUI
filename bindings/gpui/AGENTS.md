@@ -1,6 +1,6 @@
-# HeroGPUI agent guide
+# PoraUI agent guide
 
-HeroGPUI is a native Rust/GPUI port of HeroUI v3.2.7. This checkout pins
+PoraUI is a native Rust/GPUI port of PoraUI. This checkout pins
 Rust 1.101.0 and the official published `gpui` and `gpui_platform` crates in
 `Cargo.toml` and `Cargo.lock` at exactly `=0.3.0` (a snapshot of
 `zed@d68056d`). The pin is exact (`=0.3.0`): GPUI is a 0.x crate whose
@@ -10,16 +10,16 @@ rejects a non-`=` requirement.
 
 ## No setup step: vanilla registry GPUI
 
-HeroGPUI builds on the published `gpui` / `gpui_platform` family as-is. There is no
+PoraUI builds on the published `gpui` / `gpui_platform` family as-is. There is no
 `[patch.crates-io]` table, no generated source tree, and no materialization
 command: a fresh clone (and rust-analyzer on it) runs `cargo` directly, and
-a downstream app using HeroGPUI components and `herogpui::actions!` needs only
-`herogpui` itself (crates invoking GPUI proc-macros like `#[gpui::test]` or
+a downstream app using PoraUI components and `poraui_gpui::actions!` needs only
+`poraui-gpui` itself (crates invoking GPUI proc-macros like `#[gpui::test]` or
 `#[derive(IntoElement)]` also list `gpui = "=0.3.0"`). The retired renderer,
 accessibility, and web-platform deviations live under
 `docs/upstream/retired-patches/` for the upstream-PR effort only; they are
 not wired into any build. Component-level replacements for them live in
-`crates/herogpui-components/src/` (`a11y.rs`, `util::shift_wheel_scroll_x`,
+`crates/poraui-gpui-components/src/` (`a11y.rs`, `util::shift_wheel_scroll_x`,
 `util::inner_fill_radius`).
 
 Use the unpacked registry sources for API evidence: `bash .shots/gpui-src.sh`
@@ -34,17 +34,17 @@ republishes this replaced, nor the unrelated crates.io `gpui` 0.2.2 crate.
 1. Follow "Start from the current checkout" in
    [workflow.md](docs/agents/workflow.md): check `git status --short`, preserve
    unrelated work, and read the target, its callers and its tests first.
-2. Use HeroUI v3.2.7 and its pinned React Aria/Stately versions for parity work.
-   Do not infer behavior from HeroUI v2, latest docs, or a newer GPUI checkout.
+2. Use PoraUI and its pinned React Aria/Stately versions for parity work.
+   Do not infer behavior from PoraUI v2, latest docs, or a newer GPUI checkout.
 3. Read the task guide below before acting. Scoped `AGENTS.md` files under
-   `.shots/`, `crates/herogpui-components/`, `gallery/`, and `web/` add local
+   `.shots/`, `crates/poraui-gpui-components/`, `gallery/`, and `web/` add local
    rules.
 
 ## Core commands
 
 ```powershell
 cargo check --workspace
-cargo test -p herogpui-components
+cargo test -p poraui-gpui-components
 cargo fmt --all -- --check
 bash .shots/lint.sh
 python3 .shots/check_changed.py   # before pushing, use --list to preview
@@ -79,8 +79,8 @@ Select gates from the workflow matrix.
   cache seeding and checks before pushing.
 
 [llms.txt](llms.txt) supplements the implementation and tests. Keep the
-[development skill](skills/herogpui/SKILL.md) aligned with it. For reference
-edits run `python3 .shots/llms_audit.py` and `cargo test --doc -p herogpui`.
+[development skill](skills/poraui/SKILL.md) aligned with it. For reference
+edits run `python3 .shots/llms_audit.py` and `cargo test --doc -p poraui-gpui`.
 Check guide links and versions with `python3 .shots/agent_docs_audit.py`.
 
 ## Keep component surfaces in sync
@@ -89,7 +89,7 @@ When a component's public API, behavior, reference status, or gallery example
 changes, update the complete affected surface in the same change:
 
 - the implementation and focused behavior tests under
-  `crates/herogpui-components/`;
+  `crates/poraui-gpui-components/`;
 - the matching Rust gallery example and `reference_metadata` entry;
 - `llms.txt` when the public Rust API or behavior changed; and
 - the generated website component data in `web/src/data/reference.json` and

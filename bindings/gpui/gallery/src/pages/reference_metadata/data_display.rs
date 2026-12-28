@@ -113,7 +113,7 @@ const TABLE_API: &[ApiDoc] = &[
 
 const TABLE_PARTS: &[PartDoc] = &[
     PartDoc { name: "Table", slot: "table", description: "Root tray that owns variant, selection, sort, fixed or variable row virtualization and load-more state.", rust_owner: "Table", status: ImplementationStatus::Implemented },
-    PartDoc { name: "Table.ScrollContainer", slot: "table-scroll-container", description: "Horizontal overflow wrapper around the content column so a wide table can scroll without stretching the footer. HeroGPUI's frozen-column extension splits the header and each row into a fixed leading part and a scrolling part.", rust_owner: "Table", status: ImplementationStatus::Implemented },
+    PartDoc { name: "Table.ScrollContainer", slot: "table-scroll-container", description: "Horizontal overflow wrapper around the content column so a wide table can scroll without stretching the footer. PoraUI's frozen-column extension splits the header and each row into a fixed leading part and a scrolling part.", rust_owner: "Table", status: ImplementationStatus::Implemented },
     PartDoc { name: "Table.Content", slot: "table-content", description: "Flex column standing in for the HTML table: one set of track widths and fractional weights per column is shared by the header cells, their wrappers and every body row, so a table narrower than its columns overflows the scroll container as one grid. Both targets measure intrinsic content. CSS table layout is approximated with flex tracks.", rust_owner: "Table", status: ImplementationStatus::Partial },
     PartDoc { name: "Table.Header", slot: "table-header", description: "Header row of column cells, including the optional select-all checkbox.", rust_owner: "Table", status: ImplementationStatus::Implemented },
     PartDoc { name: "Table.Column", slot: "table-column", description: "Configured header cell with sort, resize and row-header flags.", rust_owner: "TableColumn", status: ImplementationStatus::Implemented },
@@ -167,12 +167,12 @@ const TABLE_STYLING: &[StyleDoc] = &[
 
 pub(super) const TABLE: ReferenceMetadata = ReferenceMetadata {
     page: "Table",
-    import_line: "use herogpui::components::table::Table;",
+    import_line: "use poraui_gpui::components::table::Table;",
     source_module: "table",
     version: "3.2.7",
-    docs_source: "https://github.com/heroui-inc/heroui/blob/v3.2.7/apps/docs/content/docs/en/react/components/(data-display)/table.mdx",
-    api_source: "https://github.com/heroui-inc/heroui/blob/v3.2.7/packages/react/src/components/table/table.tsx + https://github.com/adobe/react-spectrum/blob/react-aria-components@1.22.1/packages/react-aria-components/src/Table.tsx",
-    style_source: "https://github.com/heroui-inc/heroui/blob/v3.2.7/packages/styles/components/table.css",
+    docs_source: "https://github.com/poraui-inc/poraui/blob/v3.2.7/apps/docs/content/docs/en/react/components/(data-display)/table.mdx",
+    api_source: "https://github.com/poraui-inc/poraui/blob/v3.2.7/packages/react/src/components/table/table.tsx + https://github.com/adobe/react-spectrum/blob/react-aria-components@1.22.1/packages/react-aria-components/src/Table.tsx",
+    style_source: "https://github.com/poraui-inc/poraui/blob/v3.2.7/packages/styles/components/table.css",
     required_parts: TABLE_REQUIRED_PARTS,
     api: TABLE_API,
     parts: TABLE_PARTS,
@@ -409,12 +409,12 @@ const BADGE_STYLING: &[StyleDoc] = &[
 
 pub(super) const BADGE: ReferenceMetadata = ReferenceMetadata {
     page: "Badge",
-    import_line: "use herogpui::components::badge::{Badge, BadgeAnchor, BadgeLabel};",
+    import_line: "use poraui_gpui::components::badge::{Badge, BadgeAnchor, BadgeLabel};",
     source_module: "badge",
     version: "3.2.7",
-    docs_source: "https://github.com/heroui-inc/heroui/blob/v3.2.7/apps/docs/content/docs/en/react/components/(data-display)/badge.mdx",
-    api_source: "https://github.com/heroui-inc/heroui/blob/v3.2.7/packages/react/src/components/badge/badge.tsx",
-    style_source: "https://github.com/heroui-inc/heroui/blob/v3.2.7/packages/styles/components/badge.css",
+    docs_source: "https://github.com/poraui-inc/poraui/blob/v3.2.7/apps/docs/content/docs/en/react/components/(data-display)/badge.mdx",
+    api_source: "https://github.com/poraui-inc/poraui/blob/v3.2.7/packages/react/src/components/badge/badge.tsx",
+    style_source: "https://github.com/poraui-inc/poraui/blob/v3.2.7/packages/styles/components/badge.css",
     required_parts: BADGE_REQUIRED_PARTS,
     api: BADGE_API,
     parts: BADGE_PARTS,
@@ -593,12 +593,12 @@ const CHIP_STYLING: &[StyleDoc] = &[
 
 pub(super) const CHIP: ReferenceMetadata = ReferenceMetadata {
     page: "Chip",
-    import_line: "use herogpui::components::chip::{Chip, ChipLabel};",
+    import_line: "use poraui_gpui::components::chip::{Chip, ChipLabel};",
     source_module: "chip",
     version: "3.2.7",
-    docs_source: "https://github.com/heroui-inc/heroui/blob/v3.2.7/apps/docs/content/docs/en/react/components/(data-display)/chip.mdx",
-    api_source: "https://github.com/heroui-inc/heroui/blob/v3.2.7/packages/react/src/components/chip/chip.tsx",
-    style_source: "https://github.com/heroui-inc/heroui/blob/v3.2.7/packages/styles/components/chip.css",
+    docs_source: "https://github.com/poraui-inc/poraui/blob/v3.2.7/apps/docs/content/docs/en/react/components/(data-display)/chip.mdx",
+    api_source: "https://github.com/poraui-inc/poraui/blob/v3.2.7/packages/react/src/components/chip/chip.tsx",
+    style_source: "https://github.com/poraui-inc/poraui/blob/v3.2.7/packages/styles/components/chip.css",
     required_parts: CHIP_REQUIRED_PARTS,
     api: CHIP_API,
     parts: CHIP_PARTS,

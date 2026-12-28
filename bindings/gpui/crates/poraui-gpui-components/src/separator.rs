@@ -1,4 +1,4 @@
-//! Separator — port of `@heroui/separator` (v3, formerly `Divider`).
+//! Separator — port of `@poraui/separator` (v3, formerly `Divider`).
 //!
 //! `variant` pairs with the surrounding [`Surface`](crate::surface::Surface)
 //! prominence so the line stays visible as the container gets more prominent.
@@ -7,8 +7,8 @@ use gpui::{
     div, AnyElement, App, ElementId, InteractiveElement, IntoElement, ParentElement, Pixels,
     RenderOnce, Styled, Window,
 };
-use herogpui_core::Orientation;
-use herogpui_theme::ActiveTheme;
+use poraui_gpui_core::Orientation;
+use poraui_gpui_theme::ActiveTheme;
 
 /// Visual variant of a separator.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
@@ -40,7 +40,7 @@ impl SeparatorVariant {
     }
 }
 
-/// HeroUI Separator.
+/// PoraUI Separator.
 #[must_use = "a component does nothing until it is rendered: add it as a child or return it from `render`"]
 #[derive(IntoElement)]
 pub struct Separator {

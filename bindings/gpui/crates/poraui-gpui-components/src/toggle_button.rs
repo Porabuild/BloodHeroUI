@@ -1,4 +1,4 @@
-//! ToggleButton & ToggleButtonGroup — port of `@heroui/toggle-button` v3.
+//! ToggleButton & ToggleButtonGroup — port of `@poraui/toggle-button` v3.
 //!
 //! Toggle between selected/unselected. Supports all button variants, sizes,
 //! icon-only, controlled `isSelected` and group selection modes.
@@ -8,8 +8,8 @@ use gpui::{
     div, prelude::*, px, AnyElement, App, ClickEvent, ElementId, IntoElement, ParentElement,
     Pixels, RenderOnce, SharedString, Styled, Window,
 };
-use herogpui_core::{element_id, Orientation as SelectionOrientation, SelectionMode, Size};
-use herogpui_theme::ActiveTheme;
+use poraui_gpui_core::{element_id, Orientation as SelectionOrientation, SelectionMode, Size};
+use poraui_gpui_theme::ActiveTheme;
 
 use crate::a11y::{self, A11y as _};
 
@@ -17,7 +17,7 @@ use crate::a11y::{self, A11y as _};
 // ToggleButton
 // ---------------------------------------------------------------------------
 
-pub use herogpui_core::ToggleVariant;
+pub use poraui_gpui_core::ToggleVariant;
 
 #[derive(Clone, Default)]
 struct ToggleGroupFocusState {
@@ -45,7 +45,7 @@ pub struct ToggleButton {
     variant: ToggleVariant,
     variant_explicit: bool,
     size: Size,
-    /// Whether the child explicitly set `size`. HeroUI's group context only
+    /// Whether the child explicitly set `size`. PoraUI's group context only
     /// supplies a size when the child did not override it.
     size_explicit: bool,
     /// `isSelected` — `None` leaves the button holding the state, seeded from
@@ -162,7 +162,7 @@ impl ToggleButton {
         self
     }
 
-    /// Named theme overlay from [`herogpui_theme::ComponentThemes::toggle_button`].
+    /// Named theme overlay from [`poraui_gpui_theme::ComponentThemes::toggle_button`].
     /// Stackable; a missing name adds no override.
     pub fn recipe(mut self, name: impl Into<SharedString>) -> Self {
         self.recipes.push(name.into());
@@ -841,7 +841,7 @@ impl ToggleButtonGroup {
         self
     }
 
-    /// Named theme overlay from [`herogpui_theme::ComponentThemes::toggle_button`]
+    /// Named theme overlay from [`poraui_gpui_theme::ComponentThemes::toggle_button`]
     /// forwarded to every button in the group before its own recipes.
     pub fn recipe(mut self, name: impl Into<SharedString>) -> Self {
         self.recipes.push(name.into());
@@ -1243,7 +1243,7 @@ mod tests {
     /// hover actually paints. A disabled toggle mounts no fade.
     #[gpui::test]
     fn the_pressed_fill_is_the_hover_endpoint(cx: &mut gpui::TestAppContext) {
-        use herogpui_theme::ActiveTheme as _;
+        use poraui_gpui_theme::ActiveTheme as _;
         let custom = gpui::hsla(0.3, 0.6, 0.5, 1.);
         for (selected, variant, over) in [
             (false, ToggleVariant::Default, None),

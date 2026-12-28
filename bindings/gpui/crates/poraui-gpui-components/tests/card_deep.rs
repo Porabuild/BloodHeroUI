@@ -16,7 +16,7 @@ use crate::harness;
 
 use gpui::{prelude::*, px, Bounds, Pixels, TestAppContext};
 use harness::open_host;
-use herogpui_components::{
+use poraui_gpui_components::{
     Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle, CardVariant,
 };
 

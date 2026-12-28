@@ -1,4 +1,4 @@
-//! Checked-in, build-time reference data sourced from HeroUI v3.
+//! Checked-in, build-time reference data sourced from PoraUI.
 //!
 //! This module is intentionally data-only. A later metadata wave can add a
 //! `ReferenceMetadata` value without changing the renderer in `reference.rs`.

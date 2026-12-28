@@ -1,4 +1,4 @@
-//! Tabs — port of `@heroui/tabs`.
+//! Tabs — port of `@poraui/tabs`.
 
 use std::{cell::Cell, rc::Rc, time::Duration};
 
@@ -6,8 +6,8 @@ use gpui::{
     prelude::*, px, Animation, AnimationExt, AnyElement, App, InteractiveElement, IntoElement,
     RenderOnce, SharedString, StatefulInteractiveElement, Styled, Window,
 };
-use herogpui_core::{element_id, Orientation};
-use herogpui_theme::ActiveTheme;
+use poraui_gpui_core::{element_id, Orientation};
+use poraui_gpui_theme::ActiveTheme;
 
 use crate::a11y::{self, A11y as _, ControlA11y as _};
 
@@ -586,7 +586,7 @@ struct TabFocusState {
     enabled_keys: Vec<SharedString>,
 }
 
-/// HeroGPUI-only compact step for [`Tabs`].
+/// PoraUI-only compact step for [`Tabs`].
 ///
 /// | Metric (pixels) | Sm | Md (pinned default) |
 /// | --- | --- | --- |
@@ -604,7 +604,7 @@ struct TabFocusState {
 ///
 /// v3.2.4 has no Tabs `size` prop (the box is `h-8 px-4 text-sm` through
 /// classes), so this is additive: `Md` is byte-identical to the pinned box and
-/// `Sm` is HeroGPUI's own 28px step. The secondary underline keeps its 2px
+/// `Sm` is PoraUI's own 28px step. The secondary underline keeps its 2px
 /// thickness at both steps. Not a v3 prop.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum TabsSize {
@@ -637,7 +637,7 @@ impl TabsSize {
     }
 }
 
-/// HeroUI Tabs (controlled).
+/// PoraUI Tabs (controlled).
 #[must_use = "a component does nothing until it is rendered: add it as a child or return it from `render`"]
 #[derive(IntoElement)]
 pub struct Tabs {
@@ -755,7 +755,7 @@ impl Tabs {
         }
     }
 
-    /// Named theme overlay from [`herogpui_theme::ComponentThemes::tabs`].
+    /// Named theme overlay from [`poraui_gpui_theme::ComponentThemes::tabs`].
     /// Stackable; a missing name adds no override.
     pub fn recipe(mut self, name: impl Into<SharedString>) -> Self {
         self.recipes.push(name.into());
@@ -1154,9 +1154,9 @@ impl RenderOnce for Tabs {
         let sx_background = crate::util::sx_background(self.sx.as_deref());
         let tray_backdrop = match (sx_background, list_bg) {
             (Some(sx_bg), Some(list)) if list.a < 1.0 - f32::EPSILON => {
-                herogpui_core::composite_over(
+                poraui_gpui_core::composite_over(
                     list,
-                    herogpui_core::composite_over(sx_bg, colors.background),
+                    poraui_gpui_core::composite_over(sx_bg, colors.background),
                 )
             }
             _ => {
@@ -1165,7 +1165,7 @@ impl RenderOnce for Tabs {
                 } else {
                     sx_background.or(list_bg).unwrap_or(colors.default.color)
                 };
-                herogpui_core::composite_over(raw_tray, colors.background)
+                poraui_gpui_core::composite_over(raw_tray, colors.background)
             }
         };
         let tab_overlay = tray_backdrop.alpha(1.0 - tabs_hover_opacity);

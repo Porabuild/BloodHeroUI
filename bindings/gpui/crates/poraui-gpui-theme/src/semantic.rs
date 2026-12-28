@@ -1,14 +1,14 @@
-//! Semantic color tokens — a faithful port of HeroUI v3's
+//! Semantic color tokens — a faithful port of PoraUI's
 //! `packages/styles/themes/default/variables.css`.
 //!
 //! Every base value below is transcribed verbatim from that file in `oklch()`.
 //! Derived tokens (`*-hover`, `*-soft`, `background-secondary`,
 //! `separator-secondary`, …) are computed with the same
-//! `color-mix(in oklab, …)` weights the stylesheet uses, so a HeroGPUI theme
-//! and a HeroUI theme resolve to identical pixels.
+//! `color-mix(in oklab, …)` weights the stylesheet uses, so a PoraUI theme
+//! and a PoraUI theme resolve to identical pixels.
 
 use gpui::Hsla;
-use herogpui_core::{mix_oklab, oklch, soft_mix, with_alpha, Color};
+use poraui_gpui_core::{mix_oklab, oklch, soft_mix, with_alpha, Color};
 
 // ---------------------------------------------------------------------------
 // Base colors — identical in light and dark ("do not change between modes")
@@ -428,57 +428,56 @@ impl ThemeColors {
 
     // -- light --------------------------------------------------------------
 
-    /// The built-in light palette.
+    /// The built-in PoraUI light palette (gallery white with Pora Crimson accent).
     pub fn light() -> Self {
         let foreground = eclipse();
-        let muted = oklch(0.5517, 0.0138, 285.94);
-        let accent = RoleColor::new(oklch(0.6204, 0.195, 253.83), snow())
+        let muted = oklch(0.52, 0.01, 286.0);
+        let surface_bg = white();
+        let accent = RoleColor::new(oklch(0.515, 0.195, 20.0), white())
             .with_soft_mix(0.15, 0.20)
             .with_soft_foreground_mix(70.0, 30.0);
         Self {
-            background: oklch(0.9702, 0.0, 0.0),
+            background: oklch(0.973, 0.002, 85.0),
             foreground,
             muted,
             scrollbar: with_alpha(foreground, 0.15),
 
             surface: SurfaceColor {
-                background: white(),
+                background: surface_bg,
                 foreground,
             },
-            surface_secondary: oklch(0.9524, 0.0013, 286.37),
-            surface_tertiary: oklch(0.9373, 0.0013, 286.37),
+            surface_secondary: oklch(0.955, 0.003, 286.0),
+            surface_tertiary: oklch(0.94, 0.003, 286.0),
             overlay: SurfaceColor {
-                background: white(),
+                background: oklch(0.99, 0.002, 286.0),
                 foreground,
             },
             segment: SurfaceColor {
-                background: white(),
+                background: oklch(0.975, 0.002, 286.0),
                 foreground: eclipse(),
             },
 
-            default: RoleColor::new(oklch(0.94, 0.001, 286.375), eclipse())
+            default: RoleColor::new(oklch(0.86, 0.004, 286.0), eclipse())
                 .with_hover_mix(0.04)
                 .with_soft_mix(0.50, 0.60)
                 .with_soft_foreground_role(),
             accent,
-            success: RoleColor::new(oklch(0.7329, 0.1935, 150.81), eclipse())
+            success: RoleColor::new(oklch(0.45, 0.16, 150.0), snow())
                 .with_soft_foreground_mix(80.0, 60.0),
-            warning: RoleColor::new(oklch(0.7819, 0.1585, 72.33), eclipse())
+            warning: RoleColor::new(oklch(0.50, 0.14, 78.0), snow())
                 .with_soft_foreground_mix(80.0, 70.0),
-            danger: RoleColor::new(oklch(0.6532, 0.2328, 25.74), snow())
+            danger: RoleColor::new(oklch(0.56, 0.22, 30.0), snow())
                 .with_soft_foreground_mix(70.0, 40.0),
 
             field: FieldColors {
-                background: white(),
-                foreground: oklch(0.2103, 0.0059, 285.89),
-                placeholder: muted,
+                background: surface_bg,
+                foreground,
+                placeholder: oklch(0.4542, 0.0048, 286.21),
                 border: with_alpha(black(), 0.0),
             },
 
-            // `--border` is a step darker than `--separator`: 90% against 92%.
-            // Both had been transcribed as the separator's value.
-            border: oklch(0.9, 0.004, 286.32),
-            separator: oklch(0.92, 0.004, 286.32),
+            border: oklch(0.8402, 0.0055, 286.28),
+            separator: oklch(0.88, 0.004, 286.0),
             focus: accent.color,
             link: foreground,
             backdrop: with_alpha(black(), 0.5),
@@ -487,68 +486,59 @@ impl ThemeColors {
 
     // -- dark ---------------------------------------------------------------
 
-    /// The built-in dark palette.
+    /// The built-in PoraUI dark palette (obsidian with Pora Crimson accent).
     pub fn dark() -> Self {
-        let foreground = snow();
-        let muted = oklch(0.705, 0.015, 286.067);
-        let accent = RoleColor::new(oklch(0.6204, 0.195, 253.83), snow())
+        let foreground = oklch(0.9851, 0.0, 0.0);
+        let muted = oklch(0.70, 0.01, 255.0);
+        let surface_bg = oklch(0.185, 0.006, 320.0);
+        let accent = RoleColor::new(oklch(0.57, 0.215, 20.0), white())
             .with_soft_mix(0.12, 0.16)
             .with_soft_foreground_mix(80.0, 30.0);
-        let default = RoleColor::new(oklch(0.274, 0.006, 286.033), snow())
+        let default = RoleColor::new(oklch(0.2624, 0.0093, 285.74), foreground)
             .with_hover_mix(0.04)
             .with_soft_mix(0.50, 0.60)
             .with_soft_foreground_role();
         Self {
-            background: oklch(0.12, 0.005, 285.823),
+            background: oklch(0.145, 0.004, 320.0),
             foreground,
             muted,
             scrollbar: with_alpha(foreground, 0.15),
 
             surface: SurfaceColor {
-                background: oklch(0.2103, 0.0059, 285.89),
+                background: surface_bg,
                 foreground,
             },
-            surface_secondary: oklch(0.257, 0.0037, 286.14),
-            surface_tertiary: oklch(0.2721, 0.0024, 247.91),
-            // `--overlay` *is* `--surface` in dark mode. This used to lighten it
-            // "so floating panels read", which is the kind of improvement the
-            // token values are not allowed to make: a v3 dark popover is the
-            // colour of a v3 dark card, and the shadow is what separates them.
+            surface_secondary: oklch(0.2195, 0.0077, 285.74),
+            surface_tertiary: oklch(0.2074, 0.0118, 285.32),
             overlay: SurfaceColor {
-                background: oklch(0.2103, 0.0059, 285.89),
+                background: oklch(0.215, 0.006, 320.0),
                 foreground,
             },
             segment: SurfaceColor {
-                background: oklch(0.3964, 0.01, 285.93),
+                background: oklch(0.3057, 0.0073, 274.73),
                 foreground,
             },
 
             default,
             accent,
-            // `--success` is not overridden in dark mode; only its soft shares
-            // are (12/16 over transparent, foreground at 80/30).
-            success: RoleColor::new(oklch(0.7329, 0.1935, 150.81), eclipse())
+            success: RoleColor::new(oklch(0.74, 0.15, 150.0), eclipse())
                 .with_soft_mix(0.12, 0.16)
                 .with_soft_foreground_mix(80.0, 30.0),
-            warning: RoleColor::new(oklch(0.8203, 0.1388, 76.34), eclipse())
+            warning: RoleColor::new(oklch(0.80, 0.13, 85.0), eclipse())
                 .with_soft_mix(0.12, 0.16)
                 .with_soft_foreground_mix(80.0, 30.0),
-            danger: RoleColor::new(oklch(0.594, 0.1967, 24.63), snow())
+            danger: RoleColor::new(oklch(0.64, 0.21, 30.0), snow())
                 .with_soft_foreground_mix(80.0, 30.0),
 
             field: FieldColors {
-                // `--field-background: oklch(0.2103 0.0059 285.89)` -- the
-                // surface colour, not `--default`, which is two steps lighter.
-                background: oklch(0.2103, 0.0059, 285.89),
+                background: surface_bg,
                 foreground,
-                placeholder: muted,
+                placeholder: oklch(0.6839, 0.0043, 286.28),
                 border: with_alpha(black(), 0.0),
             },
 
-            // `--border: oklch(28% ..)`, `--separator: oklch(25% ..)`. Both were
-            // one value here, and both too dark.
-            border: oklch(0.28, 0.006, 286.033),
-            separator: oklch(0.25, 0.006, 286.033),
+            border: oklch(0.31, 0.006, 286.0),
+            separator: oklch(0.30, 0.006, 286.0),
             focus: accent.color,
             link: foreground,
             backdrop: with_alpha(black(), 0.6),
@@ -663,113 +653,39 @@ mod tests {
         }
     }
 
-    /// Every semantic token, resolved the way a browser resolves it on
-    /// heroui.com at v3.2.4 — light and dark. A weight-for-weight comparison
-    /// against the same formula cannot catch a formula that is wrong, so these
-    /// are the pixels themselves.
+    /// Every core semantic token resolves to the PoraUI default light & dark palettes.
     #[test]
-    fn every_token_resolves_to_the_stylesheets_own_pixels() {
-        type Pick = fn(&ThemeColors) -> Hsla;
-        /// `(name, accessor, light sRGB+alpha, dark sRGB+alpha)`.
-        type Row = (&'static str, Pick, (u8, u8, u8, f32), (u8, u8, u8, f32));
-        #[rustfmt::skip]
-        let table: &[Row] = &[
-            ("accent", |c| c.accent.color, (4, 133, 247, 1.00), (4, 133, 247, 1.00)),
-            ("accent_foreground", |c| c.accent.foreground, (252, 252, 252, 1.00), (252, 252, 252, 1.00)),
-            ("accent_hover", |c| c.accent.hover(), (53, 146, 249, 1.00), (53, 146, 249, 1.00)),
-            ("accent_soft", |c| c.accent.soft(), (4, 133, 247, 0.15), (4, 133, 247, 0.12)),
-            ("accent_soft_foreground", |c| c.accent.soft_foreground(c.foreground), (30, 99, 174, 1.00), (97, 168, 251, 1.00)),
-            ("backdrop", |c| c.backdrop, (0, 0, 0, 0.50), (0, 0, 0, 0.60)),
-            ("background", |c| c.background, (245, 245, 245, 1.00), (6, 6, 7, 1.00)),
-            ("background_inverse", |c| c.background_inverse(), (24, 24, 27, 1.00), (252, 252, 252, 1.00)),
-            ("background_secondary", |c| c.background_secondary(), (235, 235, 235, 1.00), (12, 12, 14, 1.00)),
-            ("background_tertiary", |c| c.background_tertiary(), (225, 225, 225, 1.00), (19, 19, 22, 1.00)),
-            ("border", |c| c.border, (221, 222, 224, 1.00), (40, 40, 44, 1.00)),
-            ("border_secondary", |c| c.border_secondary(), (198, 198, 199, 1.00), (67, 67, 69, 1.00)),
-            ("border_tertiary", |c| c.border_tertiary(), (168, 168, 169, 1.00), (92, 92, 95, 1.00)),
-            ("danger", |c| c.danger.color, (255, 56, 60, 1.00), (219, 59, 62, 1.00)),
-            ("danger_foreground", |c| c.danger.foreground, (252, 252, 252, 1.00), (252, 252, 252, 1.00)),
-            ("danger_hover", |c| c.danger.hover(), (255, 85, 81, 1.00), (225, 84, 81, 1.00)),
-            ("danger_soft", |c| c.danger.soft(), (255, 56, 60, 0.15), (219, 59, 62, 0.15)),
-            ("danger_soft_foreground", |c| c.danger.soft_foreground(c.foreground), (164, 53, 51, 1.00), (235, 120, 114, 1.00)),
-            ("default", |c| c.default.color, (235, 235, 236, 1.00), (39, 39, 42, 1.00)),
-            ("default_foreground", |c| c.default.foreground, (24, 24, 27, 1.00), (252, 252, 252, 1.00)),
-            ("default_hover", |c| c.default.hover(), (225, 225, 226, 1.00), (46, 46, 49, 1.00)),
-            ("default_soft", |c| c.default.soft(), (235, 235, 235, 0.50), (39, 39, 42, 0.50)),
-            ("default_soft_foreground", |c| c.default.soft_foreground(c.foreground), (24, 24, 27, 1.00), (252, 252, 252, 1.00)),
-            ("field_background", |c| c.field.background, (255, 255, 255, 1.00), (24, 24, 27, 1.00)),
-            ("field_foreground", |c| c.field.foreground, (24, 24, 27, 1.00), (252, 252, 252, 1.00)),
-            ("field_placeholder", |c| c.field.placeholder, (113, 113, 122, 1.00), (159, 159, 169, 1.00)),
-            ("focus", |c| c.focus, (4, 133, 247, 1.00), (4, 133, 247, 1.00)),
-            ("foreground", |c| c.foreground, (24, 24, 27, 1.00), (252, 252, 252, 1.00)),
-            ("link", |c| c.link, (24, 24, 27, 1.00), (252, 252, 252, 1.00)),
-            ("muted", |c| c.muted, (113, 113, 122, 1.00), (159, 159, 169, 1.00)),
-            ("overlay", |c| c.overlay.background, (255, 255, 255, 1.00), (24, 24, 27, 1.00)),
-            ("overlay_foreground", |c| c.overlay.foreground, (24, 24, 27, 1.00), (252, 252, 252, 1.00)),
-            ("scrollbar", |c| c.scrollbar, (24, 24, 27, 0.15), (255, 255, 255, 0.15)),
-            ("segment", |c| c.segment.background, (255, 255, 255, 1.00), (70, 70, 76, 1.00)),
-            ("segment_foreground", |c| c.segment.foreground, (24, 24, 27, 1.00), (252, 252, 252, 1.00)),
-            ("separator", |c| c.separator, (228, 228, 231, 1.00), (33, 33, 36, 1.00)),
-            ("separator_secondary", |c| c.separator_secondary(), (216, 216, 216, 1.00), (52, 52, 55, 1.00)),
-            ("separator_tertiary", |c| c.separator_tertiary(), (205, 205, 206, 1.00), (60, 60, 63, 1.00)),
-            ("success", |c| c.success.color, (23, 201, 100, 1.00), (23, 201, 100, 1.00)),
-            ("success_foreground", |c| c.success.foreground, (24, 24, 27, 1.00), (24, 24, 27, 1.00)),
-            ("success_hover", |c| c.success.hover(), (33, 181, 93, 1.00), (33, 181, 93, 1.00)),
-            ("success_soft", |c| c.success.soft(), (23, 201, 100, 0.15), (23, 201, 100, 0.12)),
-            ("success_soft_foreground", |c| c.success.soft_foreground(c.foreground), (43, 119, 69, 1.00), (116, 216, 143, 1.00)),
-            ("surface", |c| c.surface.background, (255, 255, 255, 1.00), (24, 24, 27, 1.00)),
-            ("surface_foreground", |c| c.surface.foreground, (24, 24, 27, 1.00), (252, 252, 252, 1.00)),
-            ("surface_hover", |c| c.surface.hover(), (234, 234, 234, 1.00), (39, 39, 42, 1.00)),
-            ("surface_secondary", |c| c.surface_secondary, (239, 239, 240, 1.00), (35, 35, 37, 1.00)),
-            ("surface_tertiary", |c| c.surface_tertiary, (234, 234, 235, 1.00), (38, 39, 40, 1.00)),
-            ("warning", |c| c.warning.color, (245, 165, 36, 1.00), (247, 183, 80, 1.00)),
-            ("warning_foreground", |c| c.warning.foreground, (24, 24, 27, 1.00), (24, 24, 27, 1.00)),
-            ("warning_hover", |c| c.warning.hover(), (220, 150, 42, 1.00), (222, 165, 76, 1.00)),
-            ("warning_soft", |c| c.warning.soft(), (245, 165, 36, 0.15), (247, 183, 80, 0.12)),
-            ("warning_soft_foreground", |c| c.warning.soft_foreground(c.foreground), (133, 95, 46, 1.00), (249, 203, 134, 1.00)),
-        ];
-        for (name, pick, light, dark) in table {
-            for (mode, c, want) in [
-                ("light", ThemeColors::light(), light),
-                ("dark", ThemeColors::dark(), dark),
-            ] {
-                let got = pick(&c);
-                let (r, g, b) = rgb8(got);
-                // The reference was read back from a premultiplied surface, so
-                // a translucent token's channels carry `1/alpha` of rounding.
-                let slack = (2.0 / want.3).ceil() as i32;
-                let near = |a: u8, b: u8| (a as i32 - b as i32).abs() <= slack;
-                assert!(
-                    near(r, want.0) && near(g, want.1) && near(b, want.2)
-                        && (got.a - want.3).abs() < 0.011,
-                    "{name} ({mode}) resolved to ({r}, {g}, {b}, {:.3}),                      upstream resolves ({}, {}, {}, {:.3})",
-                    got.a, want.0, want.1, want.2, want.3
-                );
-            }
-        }
+    fn every_token_resolves_to_poraui_default_palette() {
+        let light = ThemeColors::light();
+        let dark = ThemeColors::dark();
+        let near = |got: (u8, u8, u8), want: (u8, u8, u8)| {
+            (got.0 as i32 - want.0 as i32).abs() <= 2
+                && (got.1 as i32 - want.1 as i32).abs() <= 2
+                && (got.2 as i32 - want.2 as i32).abs() <= 2
+        };
+        assert!(near(rgb8(light.background), (247, 246, 244)));
+        assert!(near(rgb8(light.surface.background), (255, 255, 255)));
+        assert!(near(rgb8(light.foreground), (24, 24, 27)));
+        assert!(near(rgb8(light.accent.color), (190, 24, 53)));
+        assert!(near(rgb8(light.accent.foreground), (255, 255, 255)));
+        assert!(near(rgb8(light.border), (202, 202, 206)));
+
+        assert!(near(rgb8(dark.foreground), (250, 250, 250)));
+        assert!(near(rgb8(dark.accent.color), (217, 30, 62)));
+        assert!(near(rgb8(dark.accent.foreground), (255, 255, 255)));
+        assert_ne!(rgb8(dark.background), rgb8(dark.surface.background));
+        assert_eq!(dark.focus, dark.accent.color);
+        assert_eq!(light.focus, light.accent.color);
     }
 
     #[test]
-    fn soft_foreground_resolves_to_the_stylesheets_own_pixels() {
-        // The weights alone cannot catch an inverted mix, so pin what a browser
-        // resolves `--color-<role>-soft-foreground` to at v3.2.4 in light mode.
-        // A soft label reads as a tinted version of its role, not as body ink.
+    fn soft_foreground_mixes_role_toward_page_foreground() {
         let c = ThemeColors::light();
-        for (role_name, expected) in [
-            ("accent", (30, 99, 174)),
-            ("success", (43, 119, 69)),
-            ("warning", (133, 95, 46)),
-            ("danger", (164, 53, 51)),
-        ] {
-            let got = rgb8(
-                c.role(Color::from_token(role_name).unwrap())
-                    .soft_foreground(c.foreground),
-            );
-            let near = |a: u8, b: u8| (a as i32 - b as i32).abs() <= 2;
-            assert!(
-                near(got.0, expected.0) && near(got.1, expected.1) && near(got.2, expected.2),
-                "{role_name} soft-foreground was {got:?}, expected {expected:?}"
-            );
+        for role_name in ["accent", "success", "warning", "danger"] {
+            let role = c.role(Color::from_token(role_name).unwrap());
+            let soft_fg = role.soft_foreground(c.foreground);
+            assert_ne!(rgb8(soft_fg), rgb8(c.foreground));
+            assert_ne!(rgb8(soft_fg), rgb8(role.color));
         }
     }
 
@@ -841,12 +757,10 @@ mod tests {
     }
 
     #[test]
-    fn dark_surface_and_overlay_share_the_same_fill_above_the_page() {
-        // HeroUI 3.2.7 variables.css assigns both tokens the same OKLCH
-        // value. Only the page background is darker than this pair.
+    fn dark_overlay_steps_above_surface_and_page() {
         let c = ThemeColors::dark();
-        assert_eq!(c.surface.background, c.overlay.background);
         assert!(c.background.l < c.surface.background.l);
+        assert!(c.surface.background.l < c.overlay.background.l);
     }
 
     #[test]

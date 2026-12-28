@@ -1,7 +1,7 @@
-//! Form field primitives — port of `@heroui/label`, `@heroui/description`,
-//! `@heroui/error-message`, `@heroui/field-error` and `@heroui/fieldset`.
+//! Form field primitives — port of `@poraui/label`, `@poraui/description`,
+//! `@poraui/error-message`, `@poraui/field-error` and `@poraui/fieldset`.
 //!
-//! These are the composition-friendly slots that HeroUI v3 field components
+//! These are the composition-friendly slots that PoraUI field components
 //! assemble internally, exposed here so applications can build custom fields
 //! with the same typography and states.
 //!
@@ -19,9 +19,9 @@ use gpui::{
 };
 
 use crate::a11y::{self, A11y as _};
-use herogpui_theme::ActiveTheme;
+use poraui_gpui_theme::ActiveTheme;
 
-/// HeroUI Label — `slot="label"`.
+/// PoraUI Label — `slot="label"`.
 ///
 /// Mirrors the React API: `isRequired`, `isDisabled`, `isInvalid`. The
 /// `htmlFor` prop has no gpui analogue (there is no DOM id graph), so labels
@@ -118,7 +118,7 @@ impl RenderOnce for Label {
     }
 }
 
-/// HeroUI Description — `slot="description"`. De-emphasised helper copy shown
+/// PoraUI Description — `slot="description"`. De-emphasised helper copy shown
 /// beneath a field.
 #[must_use = "a component does nothing until it is rendered: add it as a child or return it from `render`"]
 #[derive(IntoElement)]
@@ -163,7 +163,7 @@ impl RenderOnce for Description {
     }
 }
 
-/// HeroUI ErrorMessage — `slot="errorMessage"`. Always rendered when present.
+/// PoraUI ErrorMessage — `slot="errorMessage"`. Always rendered when present.
 #[must_use = "a component does nothing until it is rendered: add it as a child or return it from `render`"]
 #[derive(IntoElement)]
 pub struct ErrorMessage {
@@ -189,7 +189,7 @@ impl RenderOnce for ErrorMessage {
     }
 }
 
-/// HeroUI FieldError — validation-driven error text.
+/// PoraUI FieldError — validation-driven error text.
 ///
 /// Unlike [`ErrorMessage`], a `FieldError` manages its own visibility from the
 /// validation state: it renders nothing unless the field is invalid and a
@@ -261,7 +261,7 @@ impl RenderOnce for FieldError {
     }
 }
 
-/// HeroUI Fieldset — groups related form controls under a legend.
+/// PoraUI Fieldset — groups related form controls under a legend.
 ///
 /// Compose with [`FieldsetLegend`], [`FieldGroup`] and [`FieldsetActions`],
 /// mirroring `Fieldset.Legend` / `.Group` / `.Actions` in React.

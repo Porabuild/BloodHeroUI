@@ -30,7 +30,7 @@ OLD = 1_600_000_000
 
 class IsolationTests(unittest.TestCase):
     def setUp(self):
-        temp = tempfile.TemporaryDirectory(prefix='herogpui-isolation-')
+        temp = tempfile.TemporaryDirectory(prefix='poraui-gpui-isolation-')
         self.addCleanup(temp.cleanup)
         self.root = Path(temp.name)
 

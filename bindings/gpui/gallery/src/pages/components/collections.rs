@@ -29,9 +29,9 @@ fn tag_selection_order(
 /// are unavailable. Keep the same accessible descriptions as the visual rows.
 fn user_list(id: &'static str, cx: &gpui::App) -> h::ListBox {
     let users = [
-        ("1", "Bob", "bob@heroui.com", "B"),
-        ("2", "Fred", "fred@heroui.com", "F"),
-        ("3", "Martha", "martha@heroui.com", "M"),
+        ("1", "Bob", "bob@poraui.com", "B"),
+        ("2", "Fred", "fred@poraui.com", "F"),
+        ("3", "Martha", "martha@poraui.com", "M"),
     ];
     let muted = cx.colors().muted;
     let items = users
@@ -698,7 +698,7 @@ impl Gallery {
                     ]), cx),
                 ),
                 (
-                    "Context Menu", "HeroGPUI extension, not a HeroUI v3 example: a secondary press opens at the pointer. Focus the Button and press Shift+F10 or the ContextMenu key to open below it; keyboard focus on unrecorded content falls back to the area's corner. The first item receives focus, and dismissal restores the previous focus.",
+                    "Context Menu", "PoraUI extension, not a PoraUI example: a secondary press opens at the pointer. Focus the Button and press Shift+F10 or the ContextMenu key to open below it; keyboard focus on unrecorded content falls back to the area's corner. The first item receives focus, and dismissal restores the previous focus.",
                     specimen_body("dd-context-menu", col(vec![
                         h::ContextMenu::new(
                             "dd-context",
@@ -734,7 +734,7 @@ impl Gallery {
                     ]), cx),
                 ),
                 (
-                    "Menu Bar", "HeroGPUI extension, not a HeroUI v3 example: `MenuBar` is a horizontal bar of the same menu panels. Left and Right rove between the top-level items (skipping the disabled Help), Enter, Space or Down opens one with its first item focused, and while a menu is open Left, Right or hovering another item switches menus. Escape closes it and returns the focus to its item.",
+                    "Menu Bar", "PoraUI extension, not a PoraUI example: `MenuBar` is a horizontal bar of the same menu panels. Left and Right rove between the top-level items (skipping the disabled Help), Enter, Space or Down opens one with its first item focused, and while a menu is open Left, Right or hovering another item switches menus. Escape closes it and returns the focus to its item.",
                     specimen_body("dd-menu-bar", col(vec![
                         h::MenuBar::new(
                             "dd-menu-bar-bar",
@@ -886,7 +886,7 @@ impl Gallery {
                             "Giraffe", "Kangaroo", "Koala", "Lemur", "Otter", "Panda",
                             "Penguin", "Rabbit", "Snake", "Turtle", "Wombat", "Zebra",
                         ];
-                        let modes = [("heroui", "HeroUI thin", Some(6.)), ("browser", "Browser default", Some(8.)), ("hidden", "Hidden", None)];
+                        let modes = [("poraui", "PoraUI thin", Some(6.)), ("browser", "Browser default", Some(8.)), ("hidden", "Hidden", None)];
                         gpui::div().id("animal-lists").w_full().min_h_0().max_h_full().overflow_y_scroll()
                             .child(gpui::div().w_full().flex().flex_wrap().justify_center().gap(px(16.))
                             .children(modes.into_iter().enumerate().map(|(index, (mode, title, thickness))| {
@@ -997,7 +997,7 @@ impl Gallery {
                     ]), cx),
                 ),
                 (
-                    "Virtual List", "HeroGPUI extension, not a HeroUI v3 example: `VirtualList` is the standalone variable-height virtual list. Rows are measured as they are built (every fifth row here is taller) and only rows near the viewport exist; its `VirtualListHandle` scrolls to a row from outside.",
+                    "Virtual List", "PoraUI extension, not a PoraUI example: `VirtualList` is the standalone variable-height virtual list. Rows are measured as they are built (every fifth row here is taller) and only rows near the viewport exist; its `VirtualListHandle` scrolls to a row from outside.",
                     specimen_body("lb-virtual-list", col(vec![
                         row(vec![
                             h::Button::new("vl-jump")
@@ -1047,7 +1047,7 @@ impl Gallery {
                     ]), cx),
                 ),
                 (
-                    "Tree View", "HeroGPUI extension, not a HeroUI v3 example: `TreeView` is a hierarchy of `TreeItem`s with one tab stop. Up and Down move over the visible rows (skipping the disabled Secrets), Right expands a folder and then enters it, Left collapses it and then returns to the parent, and the chevron toggles a folder under the pointer. Selection follows the `ListBox` model.",
+                    "Tree View", "PoraUI extension, not a PoraUI example: `TreeView` is a hierarchy of `TreeItem`s with one tab stop. Up and Down move over the visible rows (skipping the disabled Secrets), Right expands a folder and then enters it, Left collapses it and then returns to the parent, and the chevron toggles a folder under the pointer. Selection follows the `ListBox` model.",
                     specimen_body("lb-tree-view", col(vec![
                         gpui::div()
                             .w(px(280.))
@@ -1093,7 +1093,7 @@ impl Gallery {
                     ]), cx),
                 ),
                 (
-                    "Large Tree View", "HeroGPUI extension: two thousand open rows under `max_h`. Only the rows in view are built, and the keyboard cursor scrolls into view. With `SelectionMode::Multiple`, a press or Space seats the anchor and Shift+Up/Down or a Shift press selects the visible rows between it and the target. Each row reports its level and its position among its siblings to assistive technology.",
+                    "Large Tree View", "PoraUI extension: two thousand open rows under `max_h`. Only the rows in view are built, and the keyboard cursor scrolls into view. With `SelectionMode::Multiple`, a press or Space seats the anchor and Shift+Up/Down or a Shift press selects the visible rows between it and the target. Each row reports its level and its position among its siblings to assistive technology.",
                     specimen_body("lb-tree-large", col(vec![
                         gpui::div()
                             .w(px(280.))
@@ -1290,13 +1290,13 @@ impl Gallery {
                         "tg-usage",
                         vec![
                             h::Tag::new("default-news", "News")
-                                .icon("herogpui/icons/tag-square-article.svg"),
+                                .icon("poraui/icons/tag-square-article.svg"),
                             h::Tag::new("default-travel", "Travel")
-                                .icon("herogpui/icons/accordion-planet-earth.svg"),
+                                .icon("poraui/icons/accordion-planet-earth.svg"),
                             h::Tag::new("default-gaming", "Gaming")
-                                .icon("herogpui/icons/tag-rocket.svg"),
+                                .icon("poraui/icons/tag-rocket.svg"),
                             h::Tag::new("default-shopping", "Shopping")
-                                .icon("herogpui/icons/accordion-shopping-bag.svg"),
+                                .icon("poraui/icons/accordion-shopping-bag.svg"),
                         ],
                     )
                     .aria_label("Tags")
@@ -1465,10 +1465,10 @@ impl Gallery {
                     "With Prefix",
                     specimen_body("tg-prefix", gpui::div().flex().flex_col().gap(px(32.))
                         .child(h::TagGroup::new("tg-prefix", vec![
-                            h::Tag::new("news", "News").icon("herogpui/icons/tag-square-article.svg"),
-                            h::Tag::new("travel", "Travel").icon("herogpui/icons/accordion-planet-earth.svg"),
-                            h::Tag::new("gaming", "Gaming").icon("herogpui/icons/tag-rocket.svg"),
-                            h::Tag::new("shopping", "Shopping").icon("herogpui/icons/accordion-shopping-bag.svg"),
+                            h::Tag::new("news", "News").icon("poraui/icons/tag-square-article.svg"),
+                            h::Tag::new("travel", "Travel").icon("poraui/icons/accordion-planet-earth.svg"),
+                            h::Tag::new("gaming", "Gaming").icon("poraui/icons/tag-rocket.svg"),
+                            h::Tag::new("shopping", "Shopping").icon("poraui/icons/accordion-shopping-bag.svg"),
                         ])
                         .selection_mode(SelectionMode::Single)
                         .label("With Icons")
@@ -1511,7 +1511,7 @@ impl Gallery {
                                         .remove_content(move || gpui::svg()
                                             .size(px(12.))
                                             .text_color(ink)
-                                            .path("herogpui/icons/tag-circle-xmark-fill.svg")
+                                            .path("poraui/icons/tag-circle-xmark-fill.svg")
                                             .into_any_element())
                                 })
                                 .filter(|tag| !removed_frameworks.contains(tag.key()))

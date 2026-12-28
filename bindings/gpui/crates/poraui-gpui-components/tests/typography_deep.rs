@@ -26,10 +26,10 @@ use gpui::{
     VisualTestContext, WhiteSpace,
 };
 use harness::open_host;
-use herogpui_components::{
+use poraui_gpui_components::{
     FontWeight, ParagraphSize, Prose, TextAlign as Align, TextColor, Typography, TypographyType,
 };
-use herogpui_theme::ActiveTheme;
+use poraui_gpui_theme::ActiveTheme;
 
 /// What the merged text style looks like inside a rendered `Typography`.
 #[derive(Clone, Debug)]

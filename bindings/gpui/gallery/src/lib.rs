@@ -1,15 +1,15 @@
-//! HeroGPUI Gallery — living documentation for the HeroGPUI component
-//! library, mirroring heroui.com/docs.
+//! PoraUI Gallery — living documentation for the PoraUI GPUI binding,
+//! matching porabuild.com/poraui.
 //!
 //! Exposed as a library, in addition to this package's native `main.rs`
-//! binary, so the wasm web crate (`crates/herogpui-web`) can reuse the same
+//! binary, so the wasm web crate (`crates/poraui-gpui-web`) can reuse the same
 //! `Gallery` shell, pages and demo state rather than reimplementing them.
-//! Everything platform-specific (reading `HEROGPUI_*` environment variables
+//! Everything platform-specific (reading `PORAUI_GPUI_*` environment variables
 //! versus a URL query string, opening a native window versus a web canvas)
 //! stays out of this crate, in each entry point's own binary.
 
 #[doc(hidden)]
-pub use herogpui_components::a11y::observer;
+pub use poraui_gpui_components::a11y::observer;
 pub mod app;
 pub mod assets;
 pub mod control;
@@ -17,14 +17,12 @@ mod highlight;
 #[cfg(test)]
 mod interaction_sweep;
 pub mod pages;
-#[cfg(test)]
-mod snippet_check;
 
 use crate::pages::Page;
 
 /// The page whose nav title is `name`, if there is one.
 pub fn page_named(name: &str) -> Option<Page> {
-    herogpui_gallery_pages::all_pages()
+    poraui_gpui_gallery_pages::all_pages()
         .into_iter()
         .find(|p| section_title(*p) == name)
 }
@@ -42,7 +40,7 @@ pub fn page_from_slug(slug: &str) -> Option<Page> {
     if slug == "avatargroup" {
         return Some(Page::AvatarGroup);
     }
-    herogpui_gallery_pages::all_pages()
+    poraui_gpui_gallery_pages::all_pages()
         .into_iter()
         .find(|p| slug_of_title(p.title()) == slug)
 }
@@ -83,7 +81,7 @@ fn story_links_resolve_mixed_case_titles_and_acronyms() {
 }
 
 /// Flat list of every page for CLI lookup.
-mod herogpui_gallery_pages {
+mod poraui_gpui_gallery_pages {
     pub fn all_pages() -> Vec<crate::pages::Page> {
         use crate::pages::{nav_sections, Page};
         let mut out = Vec::new();

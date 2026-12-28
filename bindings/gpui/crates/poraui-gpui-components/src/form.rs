@@ -1,4 +1,4 @@
-//! Form — port of `@heroui/form` (v3).
+//! Form — port of `@poraui/form` (v3).
 //!
 //! v3's `Form` is a `<form>`: `name` on each field is what makes a submission
 //! carry that field's value, and `onSubmit` receives the collected `FormData`.
@@ -38,7 +38,7 @@
 //! validation bars them — neither a missing value nor a stored error on a
 //! read-only field can block a submission, as a native form has it.
 //!
-//! `validationErrors` is HeroUI v3's `ValidationErrors` record —
+//! `validationErrors` is PoraUI's `ValidationErrors` record —
 //! `Record<string, string | string[]>` — a *name-keyed* mapping of server
 //! errors, not a form-level message stack. The form routes it: every named
 //! field's own state receives its messages and displays them in its own
@@ -974,7 +974,7 @@ pub enum ValidationBehavior {
     Allow,
 }
 
-/// HeroUI Form: a vertical field stack that collects a named submission.
+/// PoraUI Form: a vertical field stack that collects a named submission.
 #[must_use = "a component does nothing until it is rendered: add it as a child or return it from `render`"]
 #[derive(IntoElement)]
 pub struct Form {
@@ -1003,7 +1003,7 @@ impl Form {
         }
     }
 
-    /// `validationErrors` — HeroUI v3's `ValidationErrors` record:
+    /// `validationErrors` — PoraUI's `ValidationErrors` record:
     /// server-side errors mapped by field name
     /// (`Record<string, string | string[]>`).
     ///
@@ -1334,7 +1334,7 @@ impl RenderOnce for Form {
         // (only entity-backed fields — text, number, OTP — can submit on
         // Enter, so a form without one never arms the latch).
         let latch = fields.iter().find_map(|f| f.state_id).map(|id| {
-            herogpui_core::element_id::own_state(
+            poraui_gpui_core::element_id::own_state(
                 window,
                 cx,
                 &gpui::ElementId::named_usize("form-enter-latch", id.as_u64() as usize),

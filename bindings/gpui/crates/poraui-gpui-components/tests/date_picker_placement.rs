@@ -1,6 +1,6 @@
 //! Placement contracts for the DatePicker family.
 //!
-//! HeroUI v3 exposes the composed calendar popover's `placement` prop and
+//! PoraUI exposes the composed calendar popover's `placement` prop and
 //! defaults it to `bottom`. These tests measure the rendered panel relative to
 //! its trigger so a future refactor cannot silently flatten the builder back
 //! to the old bottom-start-only behavior, and they exercise the shared
@@ -9,7 +9,7 @@
 use crate::harness;
 
 use gpui::{prelude::*, px, size, TestAppContext};
-use herogpui_components::{CalendarState, DatePicker, DateRangePicker, DateRangeState};
+use poraui_gpui_components::{CalendarState, DatePicker, DateRangePicker, DateRangeState};
 
 use harness::{open_host, still};
 
@@ -72,7 +72,7 @@ fn date_picker_accepts_top_placement(cx: &mut TestAppContext) {
                     .debug_selector(|| "date-placement-anchor".into())
                     .child(
                         DatePicker::new(state.clone())
-                            .placement(herogpui_core::Placement::Top)
+                            .placement(poraui_gpui_core::Placement::Top)
                             .default_open(true),
                     ),
             )
@@ -96,7 +96,7 @@ fn date_range_picker_accepts_top_placement(cx: &mut TestAppContext) {
                     .debug_selector(|| "date-range-placement-anchor".into())
                     .child(
                         DateRangePicker::new(state.clone())
-                            .placement(herogpui_core::Placement::Top)
+                            .placement(poraui_gpui_core::Placement::Top)
                             .default_open(true),
                     ),
             )
@@ -222,7 +222,7 @@ fn date_picker_end_top_hangs_beside_the_trigger_top_aligned(cx: &mut TestAppCont
                     .debug_selector(|| "date-side-anchor".into())
                     .child(
                         DatePicker::new(state.clone())
-                            .placement(herogpui_core::Placement::EndTop)
+                            .placement(poraui_gpui_core::Placement::EndTop)
                             .default_open(true),
                     ),
             )
@@ -264,8 +264,8 @@ fn date_picker_end_top_hangs_beside_the_trigger_top_aligned(cx: &mut TestAppCont
 #[gpui::test]
 fn date_range_picker_start_bottom_matches_left_bottom(cx: &mut TestAppContext) {
     for placement in [
-        herogpui_core::Placement::LeftBottom,
-        herogpui_core::Placement::StartBottom,
+        poraui_gpui_core::Placement::LeftBottom,
+        poraui_gpui_core::Placement::StartBottom,
     ] {
         still();
         let state = cx.new(|cx| DateRangeState::new(cx));
@@ -298,7 +298,7 @@ fn date_range_picker_start_bottom_matches_left_bottom(cx: &mut TestAppContext) {
              panel={panel:?} anchor={anchor:?}"
         );
 
-        if placement == herogpui_core::Placement::LeftBottom {
+        if placement == poraui_gpui_core::Placement::LeftBottom {
             LEFT_BOTTOM_PANEL.with(|cell| *cell.borrow_mut() = Some(panel));
         } else {
             LEFT_BOTTOM_PANEL.with(|cell| {

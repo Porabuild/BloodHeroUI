@@ -168,5 +168,5 @@ Chrome's Metal ANGLE backend on macOS. Omit it for software rendering.
 
 A nonblank screenshot proves neither pixel parity nor a particular interaction
 outcome. Differences in date values, asynchronous content, active animations
-and glyph rasterization need separate review. The HeroUI React fixtures in
+and glyph rasterization need separate review. The PoraUI React fixtures in
 `docs/parity/fixtures.md` have their own compositions and stage dimensions.

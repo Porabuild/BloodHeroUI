@@ -71,7 +71,7 @@ use gpui::{App, Context, ElementId, Entity, SharedString, Window};
 ///
 /// ```
 /// use gpui::ElementId;
-/// use herogpui_core::element_id::scoped;
+/// use poraui_gpui_core::element_id::scoped;
 ///
 /// let dialog: ElementId = "confirm".into();
 /// let close = scoped(&dialog, "close");
@@ -101,7 +101,7 @@ pub fn scoped(parent: &ElementId, part: impl Into<SharedString>) -> ElementId {
 /// `EntityId`, say — where there is no parent id to keep.
 ///
 /// ```
-/// use herogpui_core::element_id::{indexed, scoped};
+/// use poraui_gpui_core::element_id::{indexed, scoped};
 ///
 /// let tabs = "settings".into();
 ///

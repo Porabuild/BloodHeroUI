@@ -10,7 +10,7 @@
 # This is a thin orchestrator: each generator keeps its own script and its own
 # --check. The order below is the dependency order, read from the generators:
 #
-#   lucide    -> writes crates/herogpui-components assets + icon.rs, which are
+#   lucide    -> writes crates/poraui-gpui-components assets + icon.rs, which are
 #                wasm build inputs
 #   fonts     -> reads gallery/crates *.rs and llms.txt, writes the embedded font
 #                subsets (wasm build inputs, hashed by the inventory)
@@ -55,11 +55,11 @@ describe() {
     lucide)
       echo "tools:   python (regenerate also needs network)"
       echo "inputs:  .shots/lucide-icons.txt, lucide-static tarball (regenerate only)"
-      echo "outputs: crates/herogpui-components/assets/lucide/, src/icon.rs, NOTICE, web/public/LICENSE-lucide.txt" ;;
+      echo "outputs: crates/poraui-gpui-components/assets/lucide/, src/icon.rs, NOTICE, web/public/LICENSE-lucide.txt" ;;
     fonts)
       echo "tools:   python, uv"
       echo "inputs:  crates/ and gallery/ *.rs, llms.txt, *.source.ttf"
-      echo "outputs: embedded font subsets (gallery/assets/fonts, crates/herogpui-web/fonts)" ;;
+      echo "outputs: embedded font subsets (gallery/assets/fonts, crates/poraui-gpui-web/fonts)" ;;
     web-data)
       echo "tools:   node, pnpm"
       echo "inputs:  gallery/src/pages, llms.txt, CHANGELOG.md, docs/migration-*.md, .shots shots"

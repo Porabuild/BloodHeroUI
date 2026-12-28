@@ -1,4 +1,4 @@
-//! `Sidebar` (HeroGPUI extension): pressing and keyboard-activating items,
+//! `Sidebar` (PoraUI extension): pressing and keyboard-activating items,
 //! the roving cursor over items and collapsible group headers (skipping
 //! disabled items and closed groups), group expansion by press and
 //! Right/Left, typeahead, and the collapse-to-icons toggle and icon mode.
@@ -9,7 +9,7 @@ use std::collections::HashSet;
 
 use gpui::{prelude::*, px, Modifiers, SharedString, TestAppContext, VisualTestContext};
 use harness::{events, open_host, press, still, Events};
-use herogpui_components::{IconName, Sidebar, SidebarGroup, SidebarItem};
+use poraui_gpui_components::{IconName, Sidebar, SidebarGroup, SidebarItem};
 
 #[derive(Clone, Copy, Default)]
 struct Config {

@@ -18,7 +18,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from bundle import resolve as _resolve_bundle
 
 # The pinned v3.2.7 bundle. See .shots/bundle.py: reading upstream live would
-# measure this port against whatever HeroUI shipped most recently.
+# measure this port against whatever PoraUI shipped most recently.
 BUNDLE = _resolve_bundle()
 
 

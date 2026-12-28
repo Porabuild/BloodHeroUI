@@ -11,7 +11,7 @@ exception this plan asked for), not here.
 
 Authority: [workflow](agents/workflow.md), [component guide](agents/components.md),
 [parity policy](agents/parity.md), and the root [AGENTS.md](../AGENTS.md).
-Upstream evidence comes from the checked-in HeroUI **v3.2.4** bundle/CSS and
+Upstream evidence comes from the checked-in PoraUI **v3.2.4** bundle/CSS and
 the unpacked **gpui-pre 0.3.11** registry sources. Recheck source symbols when
 starting each phase; line numbers are not durable contracts.
 
@@ -20,7 +20,7 @@ starting each phase; line numbers are not durable contracts.
 Cross-checked against the tree on 2026-09-29. "Done" gives the first release
 that shipped the item (from `git tag --contains` on the commit that
 introduced it); "0.13" is this close-out; "declined" gives the policy or
-evidence that decided it. Every new builder is a HeroGPUI extension recorded
+evidence that decided it. Every new builder is a PoraUI extension recorded
 in `.shots/extra_audit.py`, kept out of `reference_metadata`, documented in
 `llms.txt` and shown in a gallery section.
 
@@ -31,7 +31,7 @@ in `.shots/extra_audit.py`, kept out of `reference_metadata`, documented in
 | 0.1 | Part-scoped `sx` ownership inventory with scoped scanner fixtures | Done 0.9.0 (`tests/sx_ownership.rs`) |
 | 0.1 | The inventory's 18 pending parts | **0.13**: Accordion's Surface triggers wired (their fade rested on the stock surface over an `sx` card); the other 17 ruled *independent* — the root `sx` refines a wrapper they do not paint over (own control fill, field chrome, transparent rest, detached panel), principle 2 forbids forwarding it, and each has a named hover seam. An independent part that starts reading the extractor now fails the test |
 | 0.2 | `tabs_hover_opacity`, `tooltip_cooldown_ms`, `long_press_ms`, `hover_fade_ms`; builder and document keys for `tooltip_delay_ms` / `tooltip_close_delay_ms` | Done 0.9.0 (layout field, `ThemeBuilder`, `ThemeDocument`, consumer) |
-| 0.2 | Tests that a themed token changes the consumer's behaviour | **0.13** (`tests/theme_tokens.rs`: delays, cooldown, long press, fade duration, Tabs wash); document keys → layout stay in `herogpui-theme --features serde` |
+| 0.2 | Tests that a themed token changes the consumer's behaviour | **0.13** (`tests/theme_tokens.rs`: delays, cooldown, long press, fade duration, Tabs wash); document keys → layout stay in `poraui-gpui-theme --features serde` |
 | 0.2 | `overlay_zoom_offset` | Declined — `ZoomBox::panel` takes resting padding, not a motion amplitude (§0.2); padding is Phase 3's seam |
 | 0.3 | Crate-internal `FieldBox` | Done 0.9.0 |
 | 1 | `height` / `padding_x` / `is_bare` on NumberField, Select, ComboBox, Autocomplete, DateField, TimeField, ColorField, InputGroup, SearchField | Done 0.9.0 |
@@ -93,7 +93,7 @@ remains on the 0.13 integration queue.
 - Generated website data must accompany the API/gallery change. Batching the
   artifact is valid within one mergeable integration change, not by merging
   independently incomplete PRs and promising to synchronise them later.
-- `demo_audit.py` unpacks `.shots/heroui-demos-v3.2.6.tar.gz` on a routine run
+- `demo_audit.py` unpacks `.shots/poraui-demos-v3.2.6.tar.gz` on a routine run
   and only fetches on `--fetch`. A clean machine stays offline.
   The current CI test command uses `.shots/run-tests.sh`; the lint script runs
   Clippy with the default features and again with `--all-features` (0.13).
@@ -123,7 +123,7 @@ remains on the 0.13 integration queue.
    Document why an extension belongs on its owner regardless of that bucket.
 5. Never add invented upstream rows to `reference_metadata`. Review the
    matching entry for accuracy; add examples and Rust API documentation for
-   extensions without presenting them as HeroUI props.
+   extensions without presenting them as PoraUI props.
 6. Distinguish evidence: bounds probes prove layout; resolver/style-refinement
    tests prove their outputs; source checks prove wiring; screenshots prove
    drawn pixels. None alone proves all of these.
@@ -204,7 +204,7 @@ the component guide with the settled extraction and ownership contract.
 
 ### 0.2 Theme tokens
 
-These are proposed HeroGPUI configuration tokens unless already present;
+These are proposed PoraUI configuration tokens unless already present;
 do not invent corresponding upstream CSS variables.
 
 | Token | Default | Consumer and constraints |
@@ -326,7 +326,7 @@ do not describe source-shape checks as pixel measurements.
 ## Phase 3 — opt-in sizing and overlay padding
 
 Policy-gated work: CheckboxSize, RadioSize and TabsSize require a documented
-HeroGPUI-only extension policy. SliderSize is precedent, not automatic
+PoraUI-only extension policy. SliderSize is precedent, not automatic
 permission. Before implementation, specify every Sm/Md metric: control,
 indicator, hitbox, gap, padding, typography, radius and orientation behavior.
 Keep Md equal to the pinned default; do not claim an upstream compact recipe
@@ -447,7 +447,7 @@ to regenerate against (`web/DEPLOYMENT.md`, section 6).
   and theme-serde. Run the complete audit set for broad contract or parser
   changes, including known-negative parser checks where applicable.
 - Current CI uses `bash .shots/run-tests.sh --workspace --locked` and a
-  separate `bash .shots/run-tests.sh -p herogpui-theme --features serde --locked`.
+  separate `bash .shots/run-tests.sh -p poraui-gpui-theme --features serde --locked`.
   Format check is `cargo fmt --all -- --check`. `bash .shots/lint.sh` runs on
   any host and includes `cargo clippy --workspace --all-targets -- -D warnings`;
   its cargo-deny check depends on the tool being installed (CI passes
@@ -468,16 +468,16 @@ to regenerate against (`web/DEPLOYMENT.md`, section 6).
 
 | Claim | Local source |
 |---|---|
-| `sx`, field chrome, pixel extraction | [util.rs](../crates/herogpui-components/src/util.rs) |
-| Existing endpoint precedence and tests | [button.rs](../crates/herogpui-components/src/button.rs) |
-| Public fade API and real overlay geometry | [anim.rs](../crates/herogpui-components/src/anim.rs), [exports](../crates/herogpui-components/src/lib.rs) |
-| Field height/group/custom font behavior | [input.rs](../crates/herogpui-components/src/input.rs), [textarea.rs](../crates/herogpui-components/src/textarea.rs), [input_group.rs](../crates/herogpui-components/src/input_group.rs) |
-| ColorField's two render paths | [color field](../crates/herogpui-components/src/color_picker/field.rs) |
-| Select minimum and row ownership | [select.rs](../crates/herogpui-components/src/select.rs) |
-| Selected-row hover precedence | [table.rs](../crates/herogpui-components/src/table.rs) |
-| Theme fields and sparse serialization | [layout.rs](../crates/herogpui-theme/src/layout.rs), [theme.rs](../crates/herogpui-theme/src/theme.rs), [theme_document.rs](../crates/herogpui-theme/src/theme_document.rs) |
+| `sx`, field chrome, pixel extraction | [util.rs](../crates/poraui-gpui-components/src/util.rs) |
+| Existing endpoint precedence and tests | [button.rs](../crates/poraui-gpui-components/src/button.rs) |
+| Public fade API and real overlay geometry | [anim.rs](../crates/poraui-gpui-components/src/anim.rs), [exports](../crates/poraui-gpui-components/src/lib.rs) |
+| Field height/group/custom font behavior | [input.rs](../crates/poraui-gpui-components/src/input.rs), [textarea.rs](../crates/poraui-gpui-components/src/textarea.rs), [input_group.rs](../crates/poraui-gpui-components/src/input_group.rs) |
+| ColorField's two render paths | [color field](../crates/poraui-gpui-components/src/color_picker/field.rs) |
+| Select minimum and row ownership | [select.rs](../crates/poraui-gpui-components/src/select.rs) |
+| Selected-row hover precedence | [table.rs](../crates/poraui-gpui-components/src/table.rs) |
+| Theme fields and sparse serialization | [layout.rs](../crates/poraui-gpui-theme/src/layout.rs), [theme.rs](../crates/poraui-gpui-theme/src/theme.rs), [theme_document.rs](../crates/poraui-gpui-theme/src/theme_document.rs) |
 | Scope/classification and metric readers | [extra audit](../.shots/extra_audit.py), [design audit](../.shots/design_audit.py), [theme serde audit](../.shots/theme_serde_audit.py) |
-| Bounds versus source/refinement evidence | [slider tests](../crates/herogpui-components/tests/slider_geometry_deep.rs), [cursor tests](../crates/herogpui-components/tests/cursor_token.rs) |
+| Bounds versus source/refinement evidence | [slider tests](../crates/poraui-gpui-components/tests/slider_geometry_deep.rs), [cursor tests](../crates/poraui-gpui-components/tests/cursor_token.rs) |
 | Artifact check coverage | [manifest tests](../web/scripts/extract-rust-examples.test.mjs), [website commands](../web/package.json) |
 | Current verification and network behavior | [CI](../.github/workflows/ci.yml), [lint](../.shots/lint.sh), [demo audit](../.shots/demo_audit.py) |
 
@@ -493,7 +493,7 @@ Source: `tmp/review/gpui-kit-comparison.md` §4. Landed in 0.11.0 (Phase 4):
 `CONTRIBUTING.md` and the pull request template, the `examples/` crates, the
 `Disableable`/`Sizable`/`Selectable` traits, the `i18n` chrome-string
 catalogue, theme files with a checked-in schema and presets, the
-`herogpui::test` kit, `VirtualList` and `ContextMenu`. Landed in 0.12.0:
+`poraui_gpui::test` kit, `VirtualList` and `ContextMenu`. Landed in 0.12.0:
 `MenuBar`, `ResizablePanelGroup` (split panels with keyed drag state,
 per-frame pointer capture, keyboard resizing and per-panel limits),
 `TreeView` (on `list_nav` and the shared selection rules, with the same
@@ -501,8 +501,8 @@ open-parents-only walk as `Table`'s tree rows), keyboard opening for `ContextMen
 key, anchored at the area's corner because GPUI reports no bounds for the
 focused element), and `VirtualList` behind the `estimated_row_height` bodies
 of `ListBox` and `Table`; a public Lucide icon set (`IconName` and `Icon`,
-245 icons from `lucide-static` 1.31.0) as a module of `herogpui-components`
-rather than the `herogpui-icons` crate §4 #8 proposed — `HeroGpuiAssets`
+245 icons from `lucide-static` 1.31.0) as a module of `poraui-gpui-components`
+rather than the `poraui-gpui-icons` crate §4 #8 proposed — `HeroGpuiAssets`
 already embeds the chrome icons, so a second crate would only add a sixth
 crates.io name and release step for no build-graph saving — and a gallery
 theme picker over the light/dark bases and the presets. 34 source-text radius assertions (the store and
@@ -555,7 +555,7 @@ Deliberately not done, and next in this order:
 
 ### Extensions from the gpui-kit gap list (0.13, unreleased)
 
-Landed on the 0.13 line, each a labelled HeroGPUI extension outside
+Landed on the 0.13 line, each a labelled PoraUI extension outside
 `reference_metadata`, with a focused behaviour binary, a gallery section on a
 related component page, an `llms.txt` entry and an `a11y_audit.py` row:
 `Sidebar` (groups, collapsible headings on `Disclosure`'s panel motion, one
@@ -587,7 +587,7 @@ Not done, with the reason:
 
 Status: reviewed on 2026-09-29, after the 0.12.0 release, against this
 document, the review reports (`tmp/review/*.md`: gallery-website,
-gpui-kit-comparison, heroui-3.2.6-upgrade, library-architecture) and the
+gpui-kit-comparison, poraui-3.2.6-upgrade, library-architecture) and the
 release run. Each item was re-checked in the tree; items the reports raise
 that 0.10.2–0.12.0 already closed are left out. Effort: S under a day, M one
 to five days, L over a week.
@@ -600,15 +600,15 @@ to five days, L over a week.
 | P1 | ~~Website SEO and links: canonical URLs, sitemap, robots, per-page OG metadata, docs.rs and source links on component pages~~ Done in 0.13 (the parent zone's `robots.txt` should list the zone sitemap; see `web/DEPLOYMENT.md`) | Discoverability and a path from the site to rustdoc | M | 0.12.1 |
 | P1 | ~~Wasm cold load: `wasm-opt` pass and a lazily mounted hero embed~~ **Done (0.13):** binaryen version_133 `wasm-opt -O1` in `.shots/build-wasm.sh` and CI (-3.6% raw, -0.5% brotli; `-Oz` shrinks raw 10.7% but compresses 3.8% worse, measured in `web/DEPLOYMENT.md` section 6); the hero already mounts on demand, with an intent prefetch of the versioned artifact | The ~19 MB artifact is the slowest thing on the site | S | 0.13 |
 | P1 | ~~Cross-platform lint gate: port `.shots/lint.ps1` to bash (like `run-tests.sh`) and make `demo_audit` runnable offline~~ **Done (0.13):** `.shots/lint.sh` (CI calls it; `lint.ps1` forwards to it); `demo_audit` already ran offline from the checked-in archive since #15, and its self-test now runs in CI | The documented gate cannot run on macOS or Linux without pwsh | M | 0.13 |
-| P2 | ~~Remaining ~116 source-text assertions (overlay panels, fields, wiring) to painted-scene or behaviour tests~~ Done in 0.13: `include_str!` 115 → 0; the 63 source-reading tests in those 21 files → 19, each kept one listed with its reason in `crates/herogpui-components/tests/README.md` (svg/sprite, shadow, cursor and AccessKit output, and text with no probe slot are not exposed headlessly) | They pinned source shape and blocked refactoring the large render functions | L | 0.13 |
+| P2 | ~~Remaining ~116 source-text assertions (overlay panels, fields, wiring) to painted-scene or behaviour tests~~ Done in 0.13: `include_str!` 115 → 0; the 63 source-reading tests in those 21 files → 19, each kept one listed with its reason in `crates/poraui-gpui-components/tests/README.md` (svg/sprite, shadow, cursor and AccessKit output, and text with no probe slot are not exposed headlessly) | They pinned source shape and blocked refactoring the large render functions | L | 0.13 |
 | P2 | VirtualList uniform mode for the fixed `row_height` paths of ListBox, Table and ComboBox (see item 2 above) | Removes the last `uniform_list` split without losing centred scrolling, paging or load-more | M | done (0.13) |
 | P2 | TreeView: Shift range selection, virtualisation, `aria-posinset`/`aria-setsize` | Large trees build every visible row; set position is missing for assistive technology | M | done (0.13) |
 | P2 | ResizablePanel: pixel min/max, collapsible panels, `on_resize_end` | The common split-pane needs beyond percentages | M | done (0.13) |
 | P2 | Icon: `Sizable` steps, stroke width, a Lucide sync script, a gallery Icons page | The set cannot grow or be browsed without hand work | M | done (0.13) |
-| P2 | Theme API safety: typed roles for `ThemeBuilder::role` (a typo silently recolours the accent); stop reading `HEROGPUI_REDUCE_MOTION` from the environment inside the library | Silent misconfiguration in a library API | S | **Done** (0.13): `ThemeBuilder::role`/`role_hover` and `ThemeColors::role` take `Color` (`FromStr` fails on an unknown name); `set_reduce_motion` is the only setter, the gallery maps the variable |
+| P2 | Theme API safety: typed roles for `ThemeBuilder::role` (a typo silently recolours the accent); stop reading `PORAUI_GPUI_REDUCE_MOTION` from the environment inside the library | Silent misconfiguration in a library API | S | **Done** (0.13): `ThemeBuilder::role`/`role_hover` and `ThemeColors::role` take `Color` (`FromStr` fails on an unknown name); `set_reduce_motion` is the only setter, the gallery maps the variable |
 | P2 | `#[must_use]` on builders (none today) and a `missing_docs` ratchet | A dropped builder does nothing, silently; public docs have gaps | S / M | **Done** (0.13): type-level `#[must_use]` on every component and builder type; `missing_docs` warns (so `clippy -D warnings` fails) in core, theme, components and the facade. Every public item is documented |
 | P2 | i18n: more locales, the hard-coded NumberField/ColorPicker/DateField strings, non-Latin web font subsets | Localisation is incomplete for real users | M | **Done** (0.13): ja-JP, zh-CN, ko-KR, ru-RU; steppers, segments, channels, DatePicker trigger, selected day, Autocomplete clear, Pagination; Noto Sans KR subset and a wider SC pre-reduction; `Table`'s "Loading…" row (`UiString::LoadingMore`) |
-| P2 | Theme hot reload (`watch_dir`; `ThemeRegistry` has `load_dir` only) | Faster theming workflow | S–M | **Done** (0.13): `watch_themes_dir` behind the `watch` feature (polling, no new dependency); the native gallery watches `HEROGPUI_THEME_DIR` |
+| P2 | Theme hot reload (`watch_dir`; `ThemeRegistry` has `load_dir` only) | Faster theming workflow | S–M | **Done** (0.13): `watch_themes_dir` behind the `watch` feature (polling, no new dependency); the native gallery watches `PORAUI_GPUI_THEME_DIR` |
 | P2 | ~~Website hardening: CSP and `frame-ancestors`, remove the unused `web/public/shots/` images, PR preview deploys~~ Done in 0.13 (previews were already on through Vercel's Git integration) | Security headers and deploy size | M | 0.13 |
 | P3 | ~~Stop committing the wasm artifact; build it in CI and publish it with the site~~ **Done (0.13):** CI publishes it as a `gallery-<key16>` prerelease per wasm build-input hash (assets attached while a draft, so immutable releases are fine); the Vercel build downloads and verifies the one for its checkout (previews fall back to master's with a banner; production waits, then fails rather than ship a mismatch). No secrets, no manual step; `web/DEPLOYMENT.md` section 6 | Repository weight grows ~19 MB per gallery change | L | 0.13 |
 | P3 | ~~`Styled` on components~~ **Done (0.13):** all components with an `sx` root slot implement GPUI `Styled`, backed by that slot; `sx` and direct methods compose in builder order | GPUI's full root style API is available without duplicating per-prop builders | L | 0.13 |
@@ -617,8 +617,8 @@ to five days, L over a week.
 | P3 | ~~Opt-in -O1/-O3 (`Cargo.toml` profile) test job on pull requests, by label or path filter~~ **Done (0.13):** `ci:opt-levels` label, or a PR touching build configuration | It is push-only by design, so an optimisation-level regression first shows on master or at tag time | S | 0.13 |
 | P3 | Extensions from the gpui-kit gap list: Sidebar, TitleBar, CommandPalette, HoverCard, Toolbar extras, data-table extras | Done on the 0.13 line, including frozen table columns (see "Extensions from the gpui-kit gap list" above) | L | 0.13 |
 | P3 | ~~Frozen table columns~~ **Done (0.13):** `TableColumn::frozen` keeps the leading columns and selection column fixed with split header and row parts; plain and virtual paths are covered by `table_extras` | GPUI has no sticky positioning, so the table uses clipped scroll parts | M | 0.13 |
-| P3 | ~~Keyboard ContextMenu anchored at the focused element~~ **Done (0.13):** a focused-bounds registry anchors Shift+F10 below supported HeroGPUI controls, collection rows, MenuBar triggers and calendar grids; unrecorded application content and overlay scopes retain the area's corner fallback (design: [`docs/upstream/prs/context-menu-focus-anchor.md`](upstream/prs/context-menu-focus-anchor.md)) | M | 0.13 |
-| P3 | Upstream GPUI work: IME-mirror resync after paste, the retired patches; multithreaded wasm. **0.13:** ready-to-submit patches and PR texts for the IME resync and the retired patches against zed@d89e9c2 in [`docs/upstream/prs/`](upstream/prs/README.md) (submission needs a maintainer with a Zed CLA); HeroGPUI's own `locale_config` edge to `block` is gone (replaced by `system_locale.rs`); multithreaded wasm evaluated and not adopted ([`docs/upstream/gpui-web-multithreaded.md`](upstream/gpui-web-multithreaded.md)). **0.15:** `gpui-pre` 0.3.11 drops `metal`/`cocoa`/`block` from the macOS graph, so the `block` 0.1.6 future-incompatibility warning is gone and its note is deleted | External dependencies | M each | later |
+| P3 | ~~Keyboard ContextMenu anchored at the focused element~~ **Done (0.13):** a focused-bounds registry anchors Shift+F10 below supported PoraUI controls, collection rows, MenuBar triggers and calendar grids; unrecorded application content and overlay scopes retain the area's corner fallback (design: [`docs/upstream/prs/context-menu-focus-anchor.md`](upstream/prs/context-menu-focus-anchor.md)) | M | 0.13 |
+| P3 | Upstream GPUI work: IME-mirror resync after paste, the retired patches; multithreaded wasm. **0.13:** ready-to-submit patches and PR texts for the IME resync and the retired patches against zed@d89e9c2 in [`docs/upstream/prs/`](upstream/prs/README.md) (submission needs a maintainer with a Zed CLA); PoraUI's own `locale_config` edge to `block` is gone (replaced by `system_locale.rs`); multithreaded wasm evaluated and not adopted ([`docs/upstream/gpui-web-multithreaded.md`](upstream/gpui-web-multithreaded.md)). **0.15:** `gpui-pre` 0.3.11 drops `metal`/`cocoa`/`block` from the macOS graph, so the `block` 0.1.6 future-incompatibility warning is gone and its note is deleted | External dependencies | M each | later |
 
 Ordering: P1 is cheap, user-visible or process-critical and safe for a patch
 release; P2 is the 0.12.0 follow-ups and library-quality debt sized for one

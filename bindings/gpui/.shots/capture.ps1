@@ -18,7 +18,7 @@ public class Win {
 "@
 
 foreach ($pg in $Pages) {
-    $env:HEROGPUI_PAGE = $pg
+    $env:PORAUI_GPUI_PAGE = $pg
     $p = Start-Process -FilePath $exe -PassThru -WorkingDirectory $repo
     $ok = $false
     for ($try = 0; $try -lt 20 -and -not $ok; $try++) {
@@ -50,5 +50,5 @@ foreach ($pg in $Pages) {
     elseif (-not $ok) { "$pg : NO WINDOW" ; Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue }
     else { "$pg : captured"; Stop-Process -Id $p.Id -Force }
 }
-Remove-Item Env:HEROGPUI_PAGE -ErrorAction SilentlyContinue
+Remove-Item Env:PORAUI_GPUI_PAGE -ErrorAction SilentlyContinue
 

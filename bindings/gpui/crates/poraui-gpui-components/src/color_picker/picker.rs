@@ -309,7 +309,7 @@ impl RenderOnce for ColorPicker {
         // preserving the same endpoint while interpolating into and out of it.
         trigger = util::ring_if_focused(trigger, &trigger_focus, true, Vec::new(), window, cx);
 
-        // HeroUI transitions the trigger's focus shadow over 150ms. Keep the
+        // PoraUI transitions the trigger's focus shadow over 150ms. Keep the
         // trigger as the stable behavior/a11y owner and animate only its
         // listener-free visual child so open/close and pointer dismissal do
         // not lose identity.

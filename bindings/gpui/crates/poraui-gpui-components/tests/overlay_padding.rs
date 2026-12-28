@@ -20,7 +20,7 @@
 use crate::harness;
 
 use gpui::{prelude::*, px, TestAppContext, VisualTestContext};
-use herogpui_components::Popover;
+use poraui_gpui_components::Popover;
 
 use harness::open_host;
 
@@ -164,7 +164,7 @@ fn popover_entry_zoom_lands_on_the_resolved_padding(cx: &mut TestAppContext) {
 fn toast_stack_exit_zoom_starts_from_the_resolved_padding(cx: &mut TestAppContext) {
     use std::time::Duration;
 
-    use herogpui_components::{toast_store, Toast, ToastStore, ToastViewport};
+    use poraui_gpui_components::{toast_store, Toast, ToastStore, ToastViewport};
 
     let older = cx.update(|cx| {
         let older = Toast::new("Older")

@@ -1,6 +1,6 @@
 //! Deep pointer-geometry tests for ColorArea and ColorSlider.
 //!
-//! HeroUI v3.2.4 pins react-aria 3.51.0 and react-stately 3.49.0. In those
+//! PoraUI.2.4 pins react-aria 3.51.0 and react-stately 3.49.0. In those
 //! exact releases, `useColorArea` and `useSlider` subtract the target's
 //! `getBoundingClientRect()` origin before converting a pointer position,
 //! `useMove` applies every drag delta, and state reports `onChangeEnd` only
@@ -16,11 +16,11 @@ use gpui::{
     point, prelude::*, px, Modifiers, MouseButton, MouseDownEvent, MouseMoveEvent, MouseUpEvent,
     ScrollDelta, ScrollEvent, TestAppContext, VisualTestContext,
 };
-use herogpui_components::{
+use poraui_gpui_components::{
     Button, ColorArea, ColorAreaThumbState, ColorChannel, ColorField, ColorSlider,
     ColorSliderThumbState, ColorSpace, ColorSwatch, Form, FormData, InputState, PickerColor,
 };
-use herogpui_core::Orientation;
+use poraui_gpui_core::Orientation;
 
 use harness::{click, events, open_host, press};
 
@@ -1188,7 +1188,7 @@ fn color_slider_saturation_form_uses_percent_units(cx: &mut TestAppContext) {
         assert_eq!(
             submit_text(&form.data(cx), "saturation"),
             "25",
-            "HeroUI's hidden range input submits saturation on its 0..100 scale"
+            "PoraUI's hidden range input submits saturation on its 0..100 scale"
         );
     });
 }
@@ -1612,7 +1612,7 @@ fn null_color_field_is_an_empty_required_form_value(cx: &mut TestAppContext) {
             form.data(cx)
                 .missing_required(&[gpui::SharedString::from("brand")]),
             vec![gpui::SharedString::from("brand")],
-            "HeroUI's null Color value must fail native required validation"
+            "PoraUI's null Color value must fail native required validation"
         );
     });
 }
@@ -1714,7 +1714,7 @@ fn color_text_metrics_do_not_inherit_host_leading(cx: &mut TestAppContext) {
                     PickerColor::hsb(0., 1., 1.),
                     ColorChannel::Hue,
                 ))
-                .child(herogpui_components::ColorPicker::new(
+                .child(poraui_gpui_components::ColorPicker::new(
                     "leading-picker",
                     PickerColor::hsb(0., 1., 1.),
                 ))
@@ -1750,7 +1750,7 @@ fn color_text_metrics_do_not_inherit_host_leading(cx: &mut TestAppContext) {
     }
 }
 
-/// HeroUI's `colorName` must replace the generated hex accessible name on a
+/// PoraUI's `colorName` must replace the generated hex accessible name on a
 /// named swatch, compose before `aria_label`, fall back to hex when empty, and
 /// announce `"Transparent"` at zero alpha in the active AccessKit tree.
 #[gpui::test]
@@ -2139,7 +2139,7 @@ fn opaque_hsb_area_bases_the_alpha_ramp_on_white(cx: &mut TestAppContext) {
 
 #[gpui::test]
 fn color_slider_output_inherits_foreground_and_dims_once(cx: &mut TestAppContext) {
-    use herogpui_theme::ActiveTheme;
+    use poraui_gpui_theme::ActiveTheme;
     let style = harness::style_sink();
     let record = style.clone();
     let marker = gpui::hsla(0.127, 0.86, 0.64, 1.);

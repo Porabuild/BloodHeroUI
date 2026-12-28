@@ -1,13 +1,13 @@
 """Sync the embedded Lucide icon set with `.shots/lucide-icons.txt`.
 
 The list pins a `lucide-static` npm release (version and tarball integrity)
-and names the icons `herogpui-components` embeds. Without flags this script
+and names the icons `poraui-gpui-components` embeds. Without flags this script
 downloads that tarball (or reads `--tarball PATH`), verifies its integrity,
 copies each listed `icons/<name>.svg` byte for byte into
-`crates/herogpui-components/assets/lucide/` (deleting SVGs no longer listed),
+`crates/poraui-gpui-components/assets/lucide/` (deleting SVGs no longer listed),
 copies the package LICENSE there and to `web/public/LICENSE-lucide.txt`, and
 regenerates the `lucide_icons!` variant list and `LUCIDE_VERSION` in
-`crates/herogpui-components/src/icon.rs`.
+`crates/poraui-gpui-components/src/icon.rs`.
 
 `--check` changes nothing and needs no network: it fails when the list, the
 files, the enum, `LUCIDE_VERSION` and the NOTICE disagree, or when a file is
@@ -33,7 +33,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 MANIFEST = ROOT / ".shots/lucide-icons.txt"
-COMPONENTS = ROOT / "crates/herogpui-components"
+COMPONENTS = ROOT / "crates/poraui-gpui-components"
 ASSET_DIR = COMPONENTS / "assets/lucide"
 ICON_RS = COMPONENTS / "src/icon.rs"
 NOTICES = [ROOT / "NOTICE", COMPONENTS / "NOTICE"]

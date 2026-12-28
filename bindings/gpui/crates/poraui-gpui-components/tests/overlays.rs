@@ -59,7 +59,7 @@ use gpui::{
     VisualTestContext,
 };
 use harness::{click, events, open_host, press, tooltip_open_probe};
-use herogpui_components::{
+use poraui_gpui_components::{
     dismiss_toast, extend, toast_store, AlertDialog, AlertDialogCloseTrigger, AlertDialogSize,
     Button, Drawer, DrawerHandle, DrawerPlacement, Modal, ModalCloseTrigger, ModalScroll, Popover,
     Toast, Tooltip, TooltipTrigger, Variant,
@@ -1938,10 +1938,10 @@ fn menu_description_wraps_at_the_panel_width(cx: &mut TestAppContext) {
             .flex_col()
             .items_start()
             .child(gpui::div().debug_selector(|| "menu-wrap".into()).child(
-                herogpui_components::Menu::new(
+                poraui_gpui_components::Menu::new(
                     "wrap-menu",
                     vec![
-                    herogpui_components::MenuItem::new("item", "Label")
+                    poraui_gpui_components::MenuItem::new("item", "Label")
                         .description(rendered.borrow().clone()),
                 ],
                 ),
@@ -2472,7 +2472,7 @@ fn dialog_close_returns_the_focus_to_the_trigger(cx: &mut TestAppContext) {
 
 #[gpui::test]
 fn collection_text_uses_pinned_line_boxes(cx: &mut TestAppContext) {
-    use herogpui_components::{ListBox, ListBoxItem, Menu, MenuItem};
+    use poraui_gpui_components::{ListBox, ListBoxItem, Menu, MenuItem};
     for menu in [false, true] {
         for leading in [None, Some(48.)] {
             for kind in 0..3 {

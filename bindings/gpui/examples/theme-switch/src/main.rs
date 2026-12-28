@@ -1,12 +1,12 @@
 //! Runtime theme switching: a Switch toggles the built-in light and dark
 //! themes, and a row of buttons activates the preset JSON themes that ship
-//! with the `serde` feature (`herogpui::presets`).
+//! with the `serde` feature (`poraui_gpui::presets`).
 //!
 //! ```sh
-//! cargo run -p herogpui-example-theme-switch
+//! cargo run -p poraui-gpui-example-theme-switch
 //! ```
 
-use herogpui::*;
+use poraui_gpui::*;
 
 struct ThemeSwitch;
 

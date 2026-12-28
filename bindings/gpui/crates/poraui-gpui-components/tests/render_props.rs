@@ -67,7 +67,7 @@ use gpui::{
     point, prelude::*, px, Font, FontFeatures, FontStyle, FontWeight, KeyUpEvent, Keystroke,
     Modifiers, MouseButton, SharedString, TestAppContext, VisualTestContext,
 };
-use herogpui_components::{
+use poraui_gpui_components::{
     calendar::{Date, CALENDAR_WIDTH},
     Button, Calendar, CalendarCellState, CalendarState, DateConstraints, DateRangeState, Dropdown,
     InteractiveState, ListBox, ListBoxItem, Menu, MenuItem, RadioGroup, RadioOption,
@@ -308,7 +308,7 @@ fn list_box_item_content_tracks_selection_and_cursor(cx: &mut TestAppContext) {
             .into_any_element()
     });
     cx.update(|window, _| window.activate_window());
-    cx.update(|_, cx| herogpui_components::extend::set_focus_visible(true, cx));
+    cx.update(|_, cx| poraui_gpui_components::extend::set_focus_visible(true, cx));
     flush_frame(cx);
 
     // The list is the window's one tab stop: Tab focuses the first enabled row,
@@ -596,7 +596,7 @@ fn dropdown_forwards_item_content_to_its_composed_menu(cx: &mut TestAppContext) 
 }
 
 /// `Dropdown.ItemIndicator` has its own render function. It receives selected
-/// state independently of `Dropdown.Item` children. The pinned HeroUI source
+/// state independently of `Dropdown.Item` children. The pinned PoraUI source
 /// forwards raw React Aria item state, where `isIndeterminate` is absent and
 /// therefore always falsy.
 #[gpui::test]
@@ -1091,7 +1091,7 @@ fn tag_group_tag_content_tracks_hover_press_and_selection(cx: &mut TestAppContex
             .into_any_element()
     });
     cx.update(|window, _| window.activate_window());
-    cx.update(|_, cx| herogpui_components::extend::set_focus_visible(true, cx));
+    cx.update(|_, cx| poraui_gpui_components::extend::set_focus_visible(true, cx));
     flush_frame(cx);
 
     // Move the pointer onto chip 0: the slot hears the hover, and the forced

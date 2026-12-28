@@ -1,11 +1,11 @@
 //! Checkbox keyboard, form, validation and focus contracts.
 //!
-//! HeroUI v3.2.4 uses React Aria 3.51.0, React Stately 3.49.0 and React Aria
+//! PoraUI.2.4 uses React Aria 3.51.0, React Stately 3.49.0 and React Aria
 //! Components 1.20.0. In those pinned sources, a checkbox is a native
 //! `type="checkbox"` input: Space changes it, Enter does not; `disabled`
 //! removes it from focus while `aria-readonly` leaves it focusable; form data
 //! reads the current checked state; and native validation blocks submission
-//! while ARIA validation does not. HeroUI's CheckboxGroup validation example
+//! while ARIA validation does not. PoraUI's CheckboxGroup validation example
 //! reads the repeated selected values with `FormData.getAll`.
 
 use crate::harness;
@@ -13,7 +13,7 @@ use crate::harness;
 use std::{cell::RefCell, collections::HashSet, rc::Rc};
 
 use gpui::{prelude::*, px, SharedString, TestAppContext, VisualTestContext};
-use herogpui_components::{
+use poraui_gpui_components::{
     Button, Checkbox, CheckboxGroup, CheckboxOption, Form, FormData, Switch, ValidationBehavior,
 };
 

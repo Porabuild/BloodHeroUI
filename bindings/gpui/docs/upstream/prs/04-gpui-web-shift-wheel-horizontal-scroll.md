@@ -7,7 +7,7 @@ Base: `zed@d89e9c2`. Patch path: `crates/gpui_web/src/events.rs` (+11/-5; rename
 `cargo +nightly check -p gpui-pre-web --target wasm32-unknown-unknown`
 passes. `rustfmt --check` is clean.
 
-Still needed at `zed@d89e9c2` and HeroGPUI's pinned `gpui_platform = "=0.3.0"` (`zed@d68056d`):
+Still needed at `zed@d89e9c2` and PoraUI's pinned `gpui_platform = "=0.3.0"` (`zed@d68056d`):
 yes. `register_wheel` (`gpui_platform_web-0.3.0/src/events.rs:651-670`) still builds
 `ScrollDelta` from raw `delta_x()`/`delta_y()` regardless of modifiers.
 
@@ -42,11 +42,11 @@ except the wheel-only case. It applies to both `DOM_DELTA_LINE` and
 `DOM_DELTA_PIXEL`. `modifiers` is already computed a few lines above
 (`modifiers_from_wheel_event`), so no new helper or import is needed.
 
-Motivation: HeroGPUI, a GPUI component library whose browser gallery runs on
+Motivation: PoraUI, a GPUI component library whose browser gallery runs on
 `gpui_web`. Its Tabs overflow, Table and code-block regions were unreachable
 with a mouse wheel in the browser. It carried this change in a local fork of
 `gpui_web`, and now works around it per component
-(`crates/herogpui-components/src/util.rs`, `shift_wheel_scroll_x`, compiled
+(`crates/poraui-gpui-components/src/util.rs`, `shift_wheel_scroll_x`, compiled
 only for wasm32).
 
 Testing: in a browser build of a GPUI app with a horizontal
@@ -65,5 +65,5 @@ Release Notes:
 
 ---
 
-HeroGPUI follow-up once released: delete `util::shift_wheel_scroll_x` and
+PoraUI follow-up once released: delete `util::shift_wheel_scroll_x` and
 its call sites.

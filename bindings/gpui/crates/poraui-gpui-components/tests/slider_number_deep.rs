@@ -1,4 +1,4 @@
-//! Deep contracts inherited from HeroUI v3.2.4's pinned React Aria/Stately.
+//! Deep contracts inherited from PoraUI.2.4's pinned React Aria/Stately.
 //!
 //! Slider tracks are fixed at 600px. With `minValue=0` and `maxValue=100`,
 //! x=120/300/540 map to 20/50/90. NumberField is 220x36 with its 40px
@@ -15,7 +15,7 @@ use gpui::{
     point, prelude::*, px, Focusable, Modifiers, MouseButton, MouseDownEvent, MouseMoveEvent,
     MouseUpEvent, ScrollDelta, ScrollEvent, TestAppContext, VisualTestContext,
 };
-use herogpui_components::{NumberField, NumberState, Slider};
+use poraui_gpui_components::{NumberField, NumberState, Slider};
 
 use harness::{click, events, open_host, press};
 
@@ -387,7 +387,7 @@ fn number_field_allows_ungrouped_values(cx: &mut TestAppContext) {
     let field = state.clone();
     let cx = open_host(cx, move || {
         NumberField::new(field.clone())
-            .format_options(herogpui_core::NumberFormat::decimal().use_grouping(false))
+            .format_options(poraui_gpui_core::NumberFormat::decimal().use_grouping(false))
             .into_any_element()
     });
     assert_eq!(
@@ -700,7 +700,7 @@ fn nf_height(cx: &mut VisualTestContext, name: &'static str) -> f32 {
 fn nf_validate_field(
     cx: &mut TestAppContext,
     value: f64,
-    behavior: Option<herogpui_components::ValidationBehavior>,
+    behavior: Option<poraui_gpui_components::ValidationBehavior>,
 ) -> &mut VisualTestContext {
     let state = cx.new(|cx| NumberState::new(cx, value));
     let state_for_view = state;
@@ -788,7 +788,7 @@ fn number_field_blur_without_edit_does_not_commit(cx: &mut TestAppContext) {
 fn number_field_type_then_blur_commits(cx: &mut TestAppContext) {
     let state = cx.new(|cx| NumberState::new(cx, 20.));
     let state_for_view = state;
-    let other = cx.new(|cx| herogpui_components::InputState::new(cx));
+    let other = cx.new(|cx| poraui_gpui_components::InputState::new(cx));
     let plain = other.clone();
     let cx = open_host(cx, move || {
         gpui::div()
@@ -806,7 +806,7 @@ fn number_field_type_then_blur_commits(cx: &mut TestAppContext) {
             .child(
                 gpui::div()
                     .debug_selector(|| "other".to_owned())
-                    .child(herogpui_components::Input::new(plain.clone()).label("Other")),
+                    .child(poraui_gpui_components::Input::new(plain.clone()).label("Other")),
             )
             .into_any_element()
     });
@@ -861,7 +861,11 @@ fn number_field_typing_after_commit_keeps_display_until_enter(cx: &mut TestAppCo
 
 #[gpui::test]
 fn number_field_allow_validate_shows_live_at_rest(cx: &mut TestAppContext) {
-    let cx = nf_validate_field(cx, 5., Some(herogpui_components::ValidationBehavior::Allow));
+    let cx = nf_validate_field(
+        cx,
+        5.,
+        Some(poraui_gpui_components::ValidationBehavior::Allow),
+    );
     cx.run_until_parked();
     harness::wait_ms(cx, 800);
     assert!(
@@ -878,7 +882,7 @@ fn number_field_percentage_and_empty_edits_round_trip(cx: &mut TestAppContext) {
         NumberField::new(field.clone())
             .min_value(0.)
             .max_value(1.)
-            .format_options(herogpui_core::NumberFormat::percent())
+            .format_options(poraui_gpui_core::NumberFormat::percent())
             .into_any_element()
     });
     click(cx, 200., 18.);
@@ -905,7 +909,7 @@ fn number_field_explicit_percent_step_and_empty_first_click(cx: &mut TestAppCont
             .min_value(0.1)
             .max_value(1.)
             .step(0.1)
-            .format_options(herogpui_core::NumberFormat::percent())
+            .format_options(poraui_gpui_core::NumberFormat::percent())
             .into_any_element()
     });
     click(cx, 200., 18.);

@@ -3,7 +3,7 @@
 //! most recent painted controls. Never accept coordinates from the document.
 use super::{APPLICATION, WINDOW};
 use gpui::{App, ElementId, Window};
-use herogpui_gallery::observer::{Observer, PaintedControl};
+use poraui_gpui_gallery::observer::{Observer, PaintedControl};
 use serde_json::json;
 use std::cell::RefCell;
 use std::hash::{DefaultHasher, Hash, Hasher};
@@ -130,7 +130,7 @@ pub fn control_action(key: String, click: bool) {
                     // invoke a listener that needs to update that same entity.
                     let _ = gpui::AnyWindowHandle::from(*handle).update(cx, |_, window, cx| {
                         if click {
-                            herogpui_gallery::activate_at(position, window, cx);
+                            poraui_gpui_gallery::activate_at(position, window, cx);
                         } else if let Some(focus) = focus {
                             focus.focus(window, cx);
                         }

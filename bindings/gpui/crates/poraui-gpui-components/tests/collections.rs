@@ -50,7 +50,7 @@ use std::{rc::Rc, time::Duration};
 use gpui::{
     prelude::*, px, Font, FontFeatures, FontStyle, FontWeight, TestAppContext, VisualTestContext,
 };
-use herogpui_components::{
+use poraui_gpui_components::{
     extend::FIELD_HEIGHT, Accordion, AccordionItem, Breadcrumbs, Crumb, ListBox, ListBoxItem,
     Pagination, SelectionMode, TabItem, Tabs, Tag, TagGroup,
 };
@@ -302,7 +302,7 @@ fn list_box_disabled_key_cannot_be_chosen(cx: &mut TestAppContext) {
 
 /// A plain ListBox is nonselecting. Pinned `useListState`
 /// (`useMultipleSelectionState`) defaults `selectionMode` to `none` and
-/// HeroUI's v3 ListBox wrapper forwards props to React Aria untouched, so
+/// PoraUI's v3 ListBox wrapper forwards props to React Aria untouched, so
 /// clicks and activation keys must neither report a selection nor seat one —
 /// which is also what withholds the item indicator (`isSelected` drives both).
 /// The same list with an explicit `single` mode still selects.
@@ -633,8 +633,8 @@ fn fills_over(scene: &harness::Painted, target: gpui::Bounds<gpui::Pixels>) -> V
 #[gpui::test]
 fn tag_group_uses_the_pinned_smooth_hover_transition(cx: &mut TestAppContext) {
     use gpui::Modifiers;
-    use herogpui_components::Button;
-    use herogpui_theme::{set_theme, ActiveTheme, Theme};
+    use poraui_gpui_components::Button;
+    use poraui_gpui_theme::{set_theme, ActiveTheme, Theme};
 
     let cx = open_host(cx, || {
         gpui::div()
@@ -657,7 +657,7 @@ fn tag_group_uses_the_pinned_smooth_hover_transition(cx: &mut TestAppContext) {
         window.refresh();
     });
     let resting = harness::painted(cx);
-    let radius = cx.update(|_, cx| f32::from(herogpui_components::extend::small_radius(cx)));
+    let radius = cx.update(|_, cx| f32::from(poraui_gpui_components::extend::small_radius(cx)));
     let default = cx.update(|_, cx| cx.colors().default.color);
     let chip = resting
         .filled(default)

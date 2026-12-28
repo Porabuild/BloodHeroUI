@@ -10,8 +10,8 @@ use crate::harness;
 
 use gpui::{prelude::*, px, size, Bounds, Modifiers, Pixels, Size, TestAppContext};
 use harness::{open_host, painted, press, settle, still, wait_ms};
-use herogpui_components::{Button, Popover, Tooltip, TooltipPlacement, TooltipTrigger};
-use herogpui_theme::{
+use poraui_gpui_components::{Button, Popover, Tooltip, TooltipPlacement, TooltipTrigger};
+use poraui_gpui_theme::{
     set_theme, ActiveTheme, ComponentTheme, ComponentThemes, Theme, TooltipStyle,
 };
 

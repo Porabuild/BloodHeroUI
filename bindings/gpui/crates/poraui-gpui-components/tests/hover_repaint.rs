@@ -23,7 +23,7 @@ use std::cell::Cell;
 use std::rc::Rc;
 
 use gpui::{point, prelude::*, px, AnyElement, Modifiers, TestAppContext};
-use herogpui_components::{Input, InputState, NumberField, NumberState, Pagination};
+use poraui_gpui_components::{Input, InputState, NumberField, NumberState, Pagination};
 
 use harness::open_host;
 
@@ -99,7 +99,7 @@ fn pagination_button_repaints_when_the_pointer_crosses_it(cx: &mut TestAppContex
 #[gpui::test]
 fn pagination_nav_button_disabling_and_reenabling_clears_stale_hover(cx: &mut TestAppContext) {
     use gpui::{MouseButton, ScaledPixels};
-    use herogpui_theme::ActiveTheme;
+    use poraui_gpui_theme::ActiveTheme;
 
     let page = Rc::new(Cell::new(1usize));
     let page_for_view = page.clone();

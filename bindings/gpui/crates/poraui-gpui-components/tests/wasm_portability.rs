@@ -6,11 +6,11 @@
 use std::path::{Path, PathBuf};
 
 const ROOTS: &[&str] = &[
-    "crates/herogpui-core/src",
-    "crates/herogpui-theme/src",
-    "crates/herogpui-components/src",
-    "crates/herogpui/src",
-    "crates/herogpui-web/src",
+    "crates/poraui-gpui-core/src",
+    "crates/poraui-gpui-theme/src",
+    "crates/poraui-gpui-components/src",
+    "crates/poraui-gpui/src",
+    "crates/poraui-gpui-web/src",
     "gallery/src",
 ];
 

@@ -54,13 +54,13 @@ use gpui::{
     TestAppContext, VisualTestContext,
 };
 use harness::{click, events, open_host, press, Events};
-use herogpui_components::{
+use poraui_gpui_components::{
     clear_toasts, dismiss_toast, pause_toasts, toast_store, Alert, Avatar, AvatarVariant, Badge,
     BadgeAnchor, BadgeLabel, BadgePlacement, BadgeVariant, Color, Meter, NumberFormat, ProgressBar,
     ProgressCircle, Size, Skeleton, Spinner, SpinnerSize, Toast, ToastData, ToastPlacement,
     ToastViewport,
 };
-use herogpui_theme::SkeletonAnimation;
+use poraui_gpui_theme::SkeletonAnimation;
 
 /// Pins the toast card layout by enabling reduced motion **before** the first
 /// frame: a toast wraps itself in `entering_zoom`, whose animation runs on
@@ -192,7 +192,7 @@ fn toast_custom_indicator_content_renders_from_the_queue(cx: &mut TestAppContext
             .indicator_content(|_| {
                 gpui::svg()
                     .size(px(12.))
-                    .path(herogpui_components::icons::INFO_CIRCLE)
+                    .path(poraui_gpui_components::icons::INFO_CIRCLE)
             })
             .push(None, cx)
     });
@@ -434,7 +434,7 @@ fn toast_viewport_reveals_the_newest_next_as_toasts_leave(cx: &mut TestAppContex
     });
 }
 
-/// HeroUI's `maxVisibleToasts` is visual only. Its queue gives React Aria every
+/// PoraUI's `maxVisibleToasts` is visual only. Its queue gives React Aria every
 /// toast and marks overflow hidden, so covered entries still spend their clock.
 #[gpui::test]
 fn toast_overflow_auto_dismisses_while_visually_hidden(cx: &mut TestAppContext) {
@@ -656,7 +656,7 @@ fn toast_store_close_reports_on_close_once(cx: &mut TestAppContext) {
 
     cx.update(|cx| {
         let store = toast_store(cx);
-        herogpui_components::ToastStore::close(&store, id, cx);
+        poraui_gpui_components::ToastStore::close(&store, id, cx);
     });
     assert_eq!(*closed.borrow(), 1);
     cx.executor().advance_clock(Duration::from_millis(500));
@@ -673,7 +673,7 @@ fn toast_store_close_reports_on_close_once(cx: &mut TestAppContext) {
 fn toast_store_add_keeps_generated_keys_unique(cx: &mut TestAppContext) {
     let explicit = cx.update(|cx| {
         let store = toast_store(cx);
-        herogpui_components::ToastStore::add(
+        poraui_gpui_components::ToastStore::add(
             &store,
             ToastData {
                 id: 7,
@@ -1338,7 +1338,7 @@ struct Caret;
 
 impl RenderOnce for Caret {
     fn render(self, _: &mut gpui::Window, cx: &mut gpui::App) -> impl IntoElement {
-        herogpui_components::anim::caret_blink(gpui::div().size(px(10.)), "caret", cx)
+        poraui_gpui_components::anim::caret_blink(gpui::div().size(px(10.)), "caret", cx)
     }
 }
 
@@ -1510,7 +1510,7 @@ fn spinner_glyph_replaces_the_arc(cx: &mut TestAppContext) {
                         .glyph(
                             gpui::svg()
                                 .size(px(10.))
-                                .path(herogpui_components::icons::PLUS)
+                                .path(poraui_gpui_components::icons::PLUS)
                                 .debug_selector(|| "spin-glyph-svg".into()),
                         ),
                 )

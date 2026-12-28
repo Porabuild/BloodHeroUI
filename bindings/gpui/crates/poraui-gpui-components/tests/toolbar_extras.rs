@@ -1,4 +1,4 @@
-//! Toolbar extras (HeroGPUI extension, after gpui-kit's toolbar): `size`
+//! Toolbar extras (PoraUI extension, after gpui-kit's toolbar): `size`
 //! reaches every `sized_child` whatever the order of the builder calls,
 //! plain `child` elements keep their own size, and a sized child keeps its
 //! own size when the toolbar sets none.
@@ -7,7 +7,7 @@ use crate::harness;
 
 use gpui::{prelude::*, px, TestAppContext, VisualTestContext};
 use harness::open_host;
-use herogpui_components::{Button, Size, Toolbar};
+use poraui_gpui_components::{Button, Size, Toolbar};
 
 /// Renders each toolbar in its own measured row.
 fn host(cx: &mut TestAppContext, bars: fn() -> Vec<Toolbar>) -> &mut VisualTestContext {

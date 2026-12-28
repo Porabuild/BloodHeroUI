@@ -17,8 +17,8 @@ use gpui::{
     hsla, point, prelude::*, px, AnyElement, Hsla, Modifiers, Quad, ScrollHandle, TestAppContext,
     VisualTestContext,
 };
-use herogpui_components::{Orientation, Scrollbar};
-use herogpui_theme::ActiveTheme;
+use poraui_gpui_components::{Orientation, Scrollbar};
+use poraui_gpui_theme::ActiveTheme;
 
 use harness::open_host;
 

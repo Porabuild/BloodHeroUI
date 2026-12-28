@@ -19,7 +19,7 @@ use crate::harness;
 
 use gpui::{div, prelude::*, px, Div, TestAppContext, VisualTestContext};
 use harness::open_host;
-use herogpui_components::{Surface, SurfaceVariant};
+use poraui_gpui_components::{Surface, SurfaceVariant};
 
 /// Pushes the pending frame through before `debug_bounds` reads it.
 fn flush_frame(cx: &mut VisualTestContext) {

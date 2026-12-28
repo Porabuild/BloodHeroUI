@@ -2,7 +2,7 @@
 
 This indexes the integration test modules under this directory by feature
 area. Cargo links them into nine `suite_*` binaries declared in
-`crates/herogpui-components/Cargo.toml`; each suite file lists its modules.
+`crates/poraui-gpui-components/Cargo.toml`; each suite file lists its modules.
 The `suite_foundations` integrity test fails if a new `.rs` source is left
 out. Unit tests for internals (`#[cfg(test)]` modules) live alongside the
 implementation under `src/` instead, and are not listed here.
@@ -25,7 +25,7 @@ implementation under `src/` instead, and are not listed here.
 |---|---|
 | `button_geometry` | Button size ladder, box overrides, `grow`, and `font_weight` (style probe). |
 | `buttons` | Button, ButtonGroup, ToggleButton, CloseButton, Link, Chip-close, Alert-close press behavior and focus-transfer keyboard press ownership. |
-| `close_button_deep` | CloseButton geometry, press and hover endpoints against the pinned HeroUI metrics. |
+| `close_button_deep` | CloseButton geometry, press and hover endpoints against the pinned PoraUI metrics. |
 | `choice_controls_deep` | Deeper keyboard/read-only behaviour for Switch, RadioGroup and ToggleButtonGroup. |
 | `checkbox_form_deep` | Checkbox keyboard, form, validation and focus contracts. |
 | `checkbox_motion` | Checkbox selection motion (fill/scale/fade) contracts. |
@@ -36,7 +36,7 @@ implementation under `src/` instead, and are not listed here.
 |---|---|
 | `text_fields` | TextField, TextArea, SearchField and related text component behaviour. |
 | `fields` | FIELD/FORM group components: checkbox/radio/switch groups, number field, form submit/validation. |
-| `field_keyboard_contracts` | Keyboard/pointer contracts inherited by HeroUI v3's field family (search, date, time, number fields). |
+| `field_keyboard_contracts` | Keyboard/pointer contracts inherited by PoraUI's field family (search, date, time, number fields). |
 | `field_slots_deep` | Focused slot tests for `field.rs` composition parts (label, error, fieldset). |
 | `forms_deep` | Form, InputOTP and Fieldset edge cases: validation, server errors, submit/reset, autofocus. |
 | `form_state_lifecycle` | Form reset callbacks must not retain the fields that store them (no leak). |
@@ -116,10 +116,10 @@ implementation under `src/` instead, and are not listed here.
 | `nav_deep` | Navigation family keyboard and edge cases (tabs, breadcrumbs, pagination, links). |
 | `tabs_deep` | Deeper Tabs keyboard behaviour (vertical axis, ends) and the paint/toolbar overrides on the painted scene. |
 | `parts_pagination` | Per-part disabling added to Pagination. |
-| `link_deep` | Deep behaviour tests for `Link` against the pinned HeroUI Link contract. |
+| `link_deep` | Deep behaviour tests for `Link` against the pinned PoraUI Link contract. |
 | `focus_ring_overlay` | Offset focus rings (Switch, ToggleButton, Checkbox) read through their painted gap band; field rings as scoped source checks. |
 | `focus_root` | `app_focus_root` claims the focus only when nothing holds it: a handle focused before its first paint keeps it, and a released or unmounted focus returns to the root. |
-| `focus_visible_deep` | Focus rings follow keyboard-control modality, not HeroUI's Escape restore. |
+| `focus_visible_deep` | Focus rings follow keyboard-control modality, not PoraUI's Escape restore. |
 
 ## Data display (table/avatar/badge/chip/skeleton/progress)
 
@@ -130,13 +130,13 @@ implementation under `src/` instead, and are not listed here.
 | `table_observed` | Table chrome, row hover/selection washes, header hover text colour, rounded edge cells and split focus ring observed on the painted scene. |
 | `table_tabs_accordion` | Three surfaces (Table, Tabs, Accordion) left half-driven by earlier suites. |
 | `progress_observed` | Progress bar/circle fill, track and indeterminate animation observed on the painted scene. |
-| `avatar_deep` | Avatar runtime behavior against the pinned HeroUI contract (load/error/fallback lifecycle). |
+| `avatar_deep` | Avatar runtime behavior against the pinned PoraUI contract (load/error/fallback lifecycle). |
 | `badge_parts` | Badge part-composition: `BadgeAnchor`, `Badge`, `BadgeLabel`. |
 | `chip_deep` | Headless coverage for the measurable half of `Chip`. |
 | `alert_deep` | Alert anatomy and geometry against pinned `alert.css`/`alert.tsx`. |
 | `card_deep` | Card anatomy and geometry against pinned `card.css`. |
 | `kbd_deep` | Kbd anatomy and geometry against pinned `kbd.css`. |
-| `tag_geometry_deep` | Tag line boxes match the pinned HeroUI metrics outside the gallery's default text root. |
+| `tag_geometry_deep` | Tag line boxes match the pinned PoraUI metrics outside the gallery's default text root. |
 | `parts_thumbs` | `Slider.Thumb` and `ColorSwatchPicker.Item` per-part state. |
 | `slider_indicators` | Slider dots, mark layout, decimal bounds, RTL locale/input, decimal endpoint colors and painted corners. |
 | `slider_geometry_deep` | Slider paint geometry: the 12px start/end border inset. |
@@ -216,19 +216,19 @@ implementation under `src/` instead, and are not listed here.
 Run one suite:
 
 ```
-cargo test -p herogpui-components --test suite_collections
+cargo test -p poraui-gpui-components --test suite_collections
 ```
 
 Run one former test module within its suite:
 
 ```
-cargo test -p herogpui-components --test suite_collections collections::
+cargo test -p poraui-gpui-components --test suite_collections collections::
 ```
 
 Run the full suite:
 
 ```
-cargo test -p herogpui-components
+cargo test -p poraui-gpui-components
 ```
 
 Local workaround: on this machine, an Xcode license/toolchain issue sometimes
@@ -236,7 +236,7 @@ requires pointing `DEVELOPER_DIR` at the command-line tools before running
 tests. This is a local workaround, not a repository requirement:
 
 ```
-DEVELOPER_DIR=/Library/Developer/CommandLineTools cargo test -p herogpui-components
+DEVELOPER_DIR=/Library/Developer/CommandLineTools cargo test -p poraui-gpui-components
 ```
 
 ## Conventions
@@ -273,10 +273,10 @@ DEVELOPER_DIR=/Library/Developer/CommandLineTools cargo test -p herogpui-compone
   or `Window::debug_a11y_tree_json()`.
 - **`test-support` feature.** `gpui`'s own `test-support` feature is
   enabled only under `[dev-dependencies]` in
-  `crates/herogpui-components/Cargo.toml` (supplying the headless platform,
-  `VisualTestContext`, and simulated input). `herogpui-components`'s
+  `crates/poraui-gpui-components/Cargo.toml` (supplying the headless platform,
+  `VisualTestContext`, and simulated input). `poraui-gpui-components`'s
   `test-support` feature enables the `a11y::observer` semantic snapshot
-  adapter for `herogpui::test` and `a11y` integration tests.
+  adapter for `poraui_gpui::test` and `a11y` integration tests.
 
 `radius_builders::autocomplete_panel_override_does_not_reach_the_trigger_box`
 guards a defect the conversion found and 0.13 fixed: `Autocomplete::radius`

@@ -1,7 +1,7 @@
-//! Keep this in a package with only herogpui, including dev-dependencies.
+//! Keep this in a package with only poraui-gpui, including dev-dependencies.
 //! Facade doctests also have gpui in their extern prelude and miss broken paths.
 
-use herogpui::{actions, Action};
+use poraui_gpui::{actions, Action};
 
 actions!(
     form,
@@ -15,7 +15,7 @@ actions!(
         AlsoNotCompiled,
     ]
 );
-herogpui::actions!([ResetForm]);
+poraui_gpui::actions!([ResetForm]);
 
 #[test]
 fn facade_actions_register_without_a_direct_gpui_dependency() {
@@ -23,7 +23,7 @@ fn facade_actions_register_without_a_direct_gpui_dependency() {
     assert_eq!(ResetForm.name(), "ResetForm");
     assert_eq!(Submit::documentation(), Some("Submit the current form."));
     assert_eq!(Cancel::documentation(), None);
-    let data = herogpui::generate_list_of_all_registered_actions()
+    let data = poraui_gpui::generate_list_of_all_registered_actions()
         .find(|entry| entry.name == Submit.name())
         .expect("registered unit action");
     assert_eq!(data.type_id, std::any::TypeId::of::<Submit>());

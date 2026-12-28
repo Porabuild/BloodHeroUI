@@ -81,7 +81,7 @@ Revisit when either holds, and then implement standalone-first:
 The implementation then is: a second `.shots/build-wasm.sh` target with the
 atomics `rustflags` in a dedicated cargo profile or `--config` (never the
 `RUSTFLAGS` variable), `gpui_platform`'s multi-threaded init in
-`crates/herogpui-web` behind a runtime `crossOriginIsolated` check,
+`crates/poraui-gpui-web` behind a runtime `crossOriginIsolated` check,
 `Cross-Origin-Opener-Policy`/`Cross-Origin-Embedder-Policy` headers and the
 `worker-src blob:` CSP on the `/gallery` routes in `web/next.config.ts`, and
 a second artifact pair in each `gallery-<key16>` release.

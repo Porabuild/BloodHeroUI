@@ -6,7 +6,7 @@ use std::{cell::Cell, cell::RefCell, collections::HashMap, rc::Rc};
 
 use gpui::{prelude::*, px, TestAppContext};
 use harness::{click, events, open_host};
-use herogpui_components::{Button, Dropdown, Menu, MenuItem, Popover, SelectionMode};
+use poraui_gpui_components::{Button, Dropdown, Menu, MenuItem, Popover, SelectionMode};
 
 fn same_call_site_dropdown(
     trigger_id: &'static str,

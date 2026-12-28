@@ -1,15 +1,15 @@
-//! Alert — port of `@heroui/alert`.
+//! Alert — port of `@poraui/alert`.
 
 use gpui::{
     px, AnyElement, App, InteractiveElement, IntoElement, ParentElement, Pixels, RenderOnce,
     SharedString, Styled, Window,
 };
-use herogpui_core::Color;
-use herogpui_theme::ActiveTheme;
+use poraui_gpui_core::Color;
+use poraui_gpui_theme::ActiveTheme;
 
 use crate::icons;
 
-/// HeroUI Alert.
+/// PoraUI Alert.
 ///
 /// v3.2.4's API table carries only `status`/`className`/`children`: the
 /// migration guide explicitly removes `isClosable`, `onClose` and
@@ -67,7 +67,7 @@ impl Alert {
     }
 
     /// Replaces the default status glyph inside the indicator slot. The
-    /// caller owns the child content; the surrounding box keeps HeroUI's
+    /// caller owns the child content; the surrounding box keeps PoraUI's
     /// 4px inset and fixed 16px glyph footprint.
     pub fn indicator(mut self, content: impl IntoElement) -> Self {
         self.indicator = Some(content.into_any_element());

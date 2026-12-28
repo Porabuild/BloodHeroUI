@@ -12,12 +12,12 @@ default there) launches this checkout's stamped launcher off-screen and reads
 the window's client area with `PrintWindow(PW_RENDERFULLCONTENT)`. The
 protocol, in order:
 
-1. Build `herogpui-gallery` through Cargo when stale (Cargo itself is the
+1. Build `poraui-gpui-gallery` through Cargo when stale (Cargo itself is the
    staleness oracle; a fresh build is a no-op) and resolve the image from
    `gallery/Cargo.toml`'s `[[bin]]` plus `cargo metadata`'s target directory
    -- never from an assumed path.
 2. Launch detached (unfocused unless --foreground) with a per-run
-   `HEROGPUI_CONTROL` file, without touching the caller's environment.
+   `PORAUI_GPUI_CONTROL` file, without touching the caller's environment.
 3. Publish complete UTF-8 requests by atomic replacement -- the exact
    semantics of `.shots/control.ps1` -- and wait for the case-sensitive
    `seq` in `.ack`, or surface the matching `seq`/`error` record from
@@ -51,10 +51,18 @@ import tomllib
 import uuid
 import zlib
 
-from interaction_inventory import CATALOG, EXAMPLES, ROOT, gallery_section_id, write_json_atomic
+ROOT = Path(__file__).resolve().parent.parent
+
+
+def write_json_atomic(path, value):
+    path = Path(path)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    tmp = path.with_name(f".{path.name}.{uuid.uuid4().hex}.tmp")
+    tmp.write_text(json.dumps(value, indent=2) + "\n", encoding="utf-8", newline="\n")
+    tmp.replace(path)
 
 DRIVER = ".shots/native_capture.py"
-PROVENANCE_SCHEMA = "herogpui-native-capture/1"
+PROVENANCE_SCHEMA = "poraui-gpui-native-capture/1"
 METHOD_METAL = "GPUI Metal render_to_image"
 METHOD_SCREENCAPTURE = "screencapture -l<window-id> -x -o"
 METHOD_PRINTWINDOW = "PrintWindow(PW_RENDERFULLCONTENT) client area"
@@ -196,13 +204,13 @@ def resolve_binary(repo=ROOT, release=False, manifest=GALLERY_MANIFEST):
     if not binary.is_file():
         raise DriverError(
             f"gallery binary missing at {binary} -- build it first: "
-            "cargo build -p herogpui-gallery --target-dir target")
+            "cargo build -p poraui-gpui-gallery --target-dir target")
     return binary
 
 
 def build_gallery(repo=ROOT, release=False, metal=True):
     """Build the gallery package; Cargo decides what is stale."""
-    command = ["cargo", "build", "-p", "herogpui-gallery",
+    command = ["cargo", "build", "-p", "poraui-gpui-gallery",
                "--target-dir", str(cargo_target_dir(repo))]
     if metal:
         command.extend(["--features", "native-capture"])
@@ -458,7 +466,7 @@ def capture_metal(control, out_path, pid):
     if summary["uniform"]:
         raise CaptureError("Metal capture is uniform/blank")
     width, height = summary["width"] / dpr, summary["height"] / dpr
-    window = {"id": None, "pid": pid, "owner": "herogpui-gallery", "title": None,
+    window = {"id": None, "pid": pid, "owner": "poraui-gpui-gallery", "title": None,
               "bounds": {"w": width, "h": height}}
     out_path.parent.mkdir(parents=True, exist_ok=True)
     # The temporary directory and output can live on different volumes.
@@ -663,7 +671,7 @@ def windows_gallery_windows(pid):
             dpr = measured["dpr"]
             width, height = measured["client_px"]
             found.append({
-                "id": hwnd or 0, "pid": pid, "owner": "herogpui-gallery",
+                "id": hwnd or 0, "pid": pid, "owner": "poraui-gpui-gallery",
                 "title": title.value or None, "layer": 0,
                 "client_px": (width, height), "dpr": dpr,
                 "bounds": {"x": 0.0, "y": 0.0, "w": width / dpr, "h": height / dpr},
@@ -781,7 +789,7 @@ def windows_launcher(repo=ROOT, rebuild=True, allow_stale=False):
         cwd=repo, capture_output=True, text=True, encoding='utf-8', errors='replace')
     if result.returncode != 0:
         raise DriverError(f"gallery launcher refused: {(result.stderr or result.stdout).strip()}")
-    return Path(repo) / "target" / "gallery" / "herogpui-gallery.exe"
+    return Path(repo) / "target" / "gallery" / "poraui-gpui-gallery.exe"
 
 
 def launcher_profile(binary):
@@ -836,7 +844,7 @@ def provenance(request_lines, window, captured, binary_sha256, binary_path,
             "path": str(binary_path),
             "sha256": binary_sha256,
             "profile": profile,
-            "package": "herogpui-gallery",
+            "package": "poraui-gpui-gallery",
         },
         "window": {
             # CGWindowNumber on macOS, the HWND on Windows; None for Metal readback.
@@ -928,28 +936,28 @@ def collect_frames(control, output, fps=None, input_steps=None, settle_ms=0):
 def launch_gallery(binary, repo, control_path, window_size, log_file, capture_ms=None, frames=False, fps=None, plain_stage=False, *, foreground=False):
     """Start the gallery detached; its environment overrides are the child's own.
 
-    Every HEROGPUI_* variable of the caller is stripped first, so a stray
-    HEROGPUI_SECTION in the shell cannot quietly win over the control file.
+    Every PORAUI_GPUI_* variable of the caller is stripped first, so a stray
+    PORAUI_GPUI_SECTION in the shell cannot quietly win over the control file.
     """
     environment = {
         name: value for name, value in os.environ.items()
-        if not name.startswith("HEROGPUI_")
+        if not name.startswith("PORAUI_GPUI_")
     }
-    environment["HEROGPUI_CONTROL"] = str(control_path)
+    environment["PORAUI_GPUI_CONTROL"] = str(control_path)
     if plain_stage:
-        environment["HEROGPUI_STAGE"] = "plain"
+        environment["PORAUI_GPUI_STAGE"] = "plain"
     if capture_ms is not None:
-        environment["HEROGPUI_CAPTURE_MS"] = str(capture_ms)
+        environment["PORAUI_GPUI_CAPTURE_MS"] = str(capture_ms)
         if frames:
-            environment["HEROGPUI_CAPTURE_FRAMES"] = "1"
+            environment["PORAUI_GPUI_CAPTURE_FRAMES"] = "1"
             if fps is not None:
-                environment["HEROGPUI_CAPTURE_FPS"] = str(fps)
+                environment["PORAUI_GPUI_CAPTURE_FPS"] = str(fps)
     if foreground and capture_ms is not None:
         raise DriverError("a hidden Metal window cannot take foreground focus")
     if not foreground:
-        environment["HEROGPUI_UNFOCUSED"] = "1"
+        environment["PORAUI_GPUI_UNFOCUSED"] = "1"
     if window_size:
-        environment["HEROGPUI_WINDOW_SIZE"] = window_size
+        environment["PORAUI_GPUI_WINDOW_SIZE"] = window_size
     # The child's output goes to a file handle, so no text decoding happens here.
     if sys.platform == "win32":
         return subprocess.Popen(
@@ -1100,7 +1108,7 @@ def parse_args(argv=None, host="darwin"):
                         help="path template with {n}, {theme}, {page}, {section} "
                              f"(default {DEFAULT_OUT_TEMPLATE})")
     parser.add_argument("--window-size", metavar="WxH",
-                        help="HEROGPUI_WINDOW_SIZE; macOS may clamp a size larger "
+                        help="PORAUI_GPUI_WINDOW_SIZE; macOS may clamp a size larger "
                              "than the display (unlike the Windows drivers)")
     parser.add_argument("--ack-timeout-ms", type=int, default=DEFAULT_ACK_TIMEOUT_MS)
     parser.add_argument("--settle-ms", type=int, default=500,
@@ -1188,9 +1196,9 @@ def main(argv=None):
     profile = (launcher_profile(binary) if args.method == "printwindow"
                else "release" if args.release else "debug")
 
-    control = Path(tempfile.gettempdir()) / f"herogpui-native-{uuid.uuid4().hex}.txt"
+    control = Path(tempfile.gettempdir()) / f"poraui-gpui-native-{uuid.uuid4().hex}.txt"
     ack, error = result_paths(control)
-    log_path = Path(tempfile.gettempdir()) / f"herogpui-native-{uuid.uuid4().hex}.log"
+    log_path = Path(tempfile.gettempdir()) / f"poraui-gpui-native-{uuid.uuid4().hex}.log"
     child = None
     started = False
     captures = []

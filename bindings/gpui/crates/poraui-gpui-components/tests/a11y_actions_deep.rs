@@ -16,7 +16,7 @@ use std::{cell::RefCell, rc::Rc};
 
 use gpui::{prelude::*, px, TestAppContext};
 use harness::{click, open_host, press, settle, still, wait_ms};
-use herogpui_components::{PickerItem, Select, Slider};
+use poraui_gpui_components::{PickerItem, Select, Slider};
 
 /// The AccessKit nodes of the active tree whose element id contains `needle`,
 /// as `(element_id, node)` pairs.

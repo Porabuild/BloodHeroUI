@@ -1,4 +1,4 @@
-//! Spinner — port of `@heroui/spinner` (v3).
+//! Spinner — port of `@poraui/spinner` (v3).
 //!
 //! `size` is `sm | md | lg | xl` and `color` is
 //! `current | accent | success | warning | danger`, where `current` inherits
@@ -13,8 +13,8 @@ use gpui::{
     prelude::*, px, svg, AnyElement, App, IntoElement, RenderOnce, Svg, TimedTransformation,
     Transformation, Window,
 };
-use herogpui_core::Color;
-use herogpui_theme::ActiveTheme;
+use poraui_gpui_core::Color;
+use poraui_gpui_theme::ActiveTheme;
 
 use crate::a11y::A11y as _;
 use crate::icons;
@@ -63,12 +63,12 @@ impl SpinnerSize {
     }
 }
 
-impl From<herogpui_core::Size> for SpinnerSize {
-    fn from(size: herogpui_core::Size) -> Self {
+impl From<poraui_gpui_core::Size> for SpinnerSize {
+    fn from(size: poraui_gpui_core::Size) -> Self {
         match size {
-            herogpui_core::Size::Sm => SpinnerSize::Sm,
-            herogpui_core::Size::Md => SpinnerSize::Md,
-            herogpui_core::Size::Lg => SpinnerSize::Lg,
+            poraui_gpui_core::Size::Sm => SpinnerSize::Sm,
+            poraui_gpui_core::Size::Md => SpinnerSize::Md,
+            poraui_gpui_core::Size::Lg => SpinnerSize::Lg,
         }
     }
 }
@@ -90,7 +90,7 @@ pub struct Spinner {
     color: Color,
     /// Set by `color="current"`: the resolved colour of the surrounding text.
     current_color: Option<gpui::Hsla>,
-    /// One full turn, in milliseconds. HeroUI's default `animate-spin-fast`
+    /// One full turn, in milliseconds. PoraUI's default `animate-spin-fast`
     /// token is 750ms; the local setter also gives the gallery a deterministic
     /// equivalent of its speed utility examples.
     duration_ms: u64,
@@ -127,7 +127,7 @@ impl Spinner {
         self
     }
 
-    /// Overrides the diameter `size` derives. HeroUI names the arc's box with
+    /// Overrides the diameter `size` derives. PoraUI names the arc's box with
     /// Tailwind size utilities, so a caller needing an in-between diameter
     /// (12, 14, 20px…) names it in pixels instead. The explicit diameter wins
     /// whether it is set before or after [`Spinner::size`].
@@ -252,7 +252,7 @@ impl RenderOnce for Spinner {
 
         // The node sits on a box *around* the glyph rather than on the glyph
         // itself, which is upstream's own anatomy:
-        // `@heroui/react/dist/components/spinner/spinner.js` imports no
+        // `@poraui/react/dist/components/spinner/spinner.js` imports no
         // `react-aria-components` primitive at all and hard-codes
         // `role: "status"` with `"aria-label": "Loading"` on its `dom.span`
         // root, giving the `SpinnerPrimitive` svg inside it `aria-hidden: true`.
@@ -312,14 +312,14 @@ mod tests {
         };
         let rendered = crate::test_probe::render(cx, spinners);
         assert!(rendered.spinner_turns.ends_with(&[turn(1500), turn(750)]));
-        cx.update(|cx| herogpui_theme::set_reduce_motion(true, cx));
+        cx.update(|cx| poraui_gpui_theme::set_reduce_motion(true, cx));
         let still = crate::test_probe::render(cx, spinners);
         assert!(still.spinner_turns.ends_with(&[None, None]));
         assert!(still.spinner_turns.iter().all(Option::is_none));
     }
 
     #[test]
-    fn default_speed_matches_heroui_spin_fast_token() {
+    fn default_speed_matches_poraui_spin_fast_token() {
         assert_eq!(Spinner::new("spinner").duration_ms, 750);
     }
 }

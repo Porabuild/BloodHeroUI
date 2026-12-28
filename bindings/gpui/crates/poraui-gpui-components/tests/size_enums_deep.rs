@@ -35,7 +35,7 @@ use gpui::{
     canvas, point, prelude::*, px, size, Bounds, Font, FontFeatures, FontStyle, FontWeight, Pixels,
     TestAppContext, VisualTestContext, WindowTextSystem,
 };
-use herogpui_components::{
+use poraui_gpui_components::{
     Checkbox, CheckboxSize, RadioGroup, RadioOption, RadioOptionState, RadioSize, TabItem, Tabs,
     TabsSize,
 };
@@ -354,7 +354,7 @@ fn compact_supporting_text_tracks_the_control_and_label_gap(cx: &mut TestAppCont
         host.child(
             gpui::div()
                 .debug_selector(|| "support-reference".to_owned())
-                .child(herogpui_components::Description::new(SUPPORT)),
+                .child(poraui_gpui_components::Description::new(SUPPORT)),
         )
         .into_any_element()
     });

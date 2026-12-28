@@ -6,7 +6,7 @@ use std::{cell::RefCell, rc::Rc};
 
 use gpui::{prelude::*, px, TestAppContext};
 use harness::{events, open_host, press};
-use herogpui_components::{Button, Dropdown, MenuItem, Popover, Tooltip};
+use poraui_gpui_components::{Button, Dropdown, MenuItem, Popover, Tooltip};
 
 fn still() {
     harness::still();

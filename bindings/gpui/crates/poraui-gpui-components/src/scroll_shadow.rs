@@ -1,4 +1,4 @@
-//! ScrollShadow — port of `@heroui/scroll-shadow` (v3).
+//! ScrollShadow — port of `@poraui/scroll-shadow` (v3).
 //!
 //! A scrollable container with soft fading edges. Mirrors the React API:
 //! `orientation`, `variant`, `size`, `offset`, `hideScrollBar`, `isEnabled`
@@ -8,8 +8,8 @@ use gpui::{
     canvas, div, prelude::*, px, AnyElement, App, ElementId, IntoElement, ParentElement, Pixels,
     RenderOnce, ScrollHandle, Styled, Window,
 };
-use herogpui_core::{element_id, Orientation};
-use herogpui_theme::ActiveTheme;
+use poraui_gpui_core::{element_id, Orientation};
+use poraui_gpui_theme::ActiveTheme;
 
 /// The shadow effect style. v3 ships one.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
@@ -148,7 +148,7 @@ fn fade_corners(
     }
 }
 
-/// HeroUI ScrollShadow.
+/// PoraUI ScrollShadow.
 #[must_use = "a component does nothing until it is rendered: add it as a child or return it from `render`"]
 #[derive(IntoElement)]
 pub struct ScrollShadow {
@@ -329,7 +329,7 @@ impl RenderOnce for ScrollShadow {
             .fade_color
             .or_else(|| crate::util::sx_background(self.sx.as_deref()))
             .unwrap_or(cx.colors().background);
-        let bg = herogpui_core::composite_over(raw_bg, cx.colors().background);
+        let bg = poraui_gpui_core::composite_over(raw_bg, cx.colors().background);
         let horizontal = self.orientation.is_horizontal();
 
         let mut scroller = div()

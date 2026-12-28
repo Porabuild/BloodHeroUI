@@ -11,7 +11,7 @@ use std::{cell::Cell, rc::Rc};
 
 use gpui::{point, prelude::*, px, Modifiers, MouseButton, TestAppContext};
 use harness::{click, events, open_host, press};
-use herogpui_components::{Button, ColorPicker, PickerColor, Popover};
+use poraui_gpui_components::{Button, ColorPicker, PickerColor, Popover};
 
 fn reduced_motion() {
     harness::still();
@@ -29,7 +29,7 @@ fn color_picker_readout_does_not_flip_a_fitting_panel(cx: &mut TestAppContext) {
             .line_height(px(32.))
             .child(
                 ColorPicker::new("fitting-picker", PickerColor::hsb(210., 0.5, 0.6))
-                    .placement(herogpui_components::Placement::BottomStart)
+                    .placement(poraui_gpui_components::Placement::BottomStart)
                     .label("Accent")
                     .is_open(true)
                     .show_alpha(true),

@@ -24,7 +24,7 @@ pub struct TextFieldRenderState {
     pub is_focus_visible: bool,
 }
 
-/// TextField — port of `@heroui/text-field` (v3).
+/// TextField — port of `@poraui/text-field` (v3).
 ///
 /// The composition-friendly field: a label, an [`Input`], and a description or
 /// validation message. `Input` is the bare control; `TextField` is the labelled

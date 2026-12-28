@@ -1,4 +1,4 @@
-//! `ContextMenu` (HeroGPUI extension): a secondary press opens the shared
+//! `ContextMenu` (PoraUI extension): a secondary press opens the shared
 //! Dropdown `Menu` at the pointer; choosing an item, Escape or a press
 //! outside closes it; a disabled context menu ignores the press.
 
@@ -9,7 +9,7 @@ use gpui::{
     VisualTestContext,
 };
 use harness::{events, open_host, press, still, Events};
-use herogpui_components::{
+use poraui_gpui_components::{
     extend, Breadcrumbs, Button, Calendar, CalendarState, ColorArea, ContextMenu, Crumb, Date,
     DateRangeState, ListBox, ListBoxItem, MenuBar, MenuBarMenu, MenuItem, PickerColor,
     RangeCalendar, Table, TreeItem, TreeView,
@@ -208,7 +208,7 @@ fn shift_f10_opens_at_the_area_with_the_first_item_focused(cx: &mut TestAppConte
 }
 
 #[gpui::test]
-fn shift_f10_opens_below_a_focused_herogpui_button(cx: &mut TestAppContext) {
+fn shift_f10_opens_below_a_focused_poraui_gpui_button(cx: &mut TestAppContext) {
     still();
     let cx = open_host(cx, move || {
         gpui::div()
@@ -543,7 +543,9 @@ fn styled_host(cx: &mut TestAppContext, seen: Events) -> &mut VisualTestContext 
 
 #[gpui::test]
 fn a_recipe_styles_the_context_menu_panel(cx: &mut TestAppContext) {
-    use herogpui_theme::{set_theme, ComponentColor, ComponentTheme, ComponentThemes, MenuStyle};
+    use poraui_gpui_theme::{
+        set_theme, ComponentColor, ComponentTheme, ComponentThemes, MenuStyle,
+    };
 
     let cx = styled_host(cx, events());
     right_click(cx, 10., 10.);
@@ -556,7 +558,7 @@ fn a_recipe_styles_the_context_menu_panel(cx: &mut TestAppContext) {
     let hover = gpui::rgb(0x2255aa).into();
     cx.update(|window, cx| {
         set_theme(
-            herogpui_theme::Theme::builder("app", herogpui_theme::Theme::light())
+            poraui_gpui_theme::Theme::builder("app", poraui_gpui_theme::Theme::light())
                 .components(
                     ComponentThemes::default().menu(
                         ComponentTheme::default().recipe(

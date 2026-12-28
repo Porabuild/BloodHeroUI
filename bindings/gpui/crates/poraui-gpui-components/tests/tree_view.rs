@@ -1,4 +1,4 @@
-//! `TreeView` (HeroGPUI extension): expandable rows with chevron and
+//! `TreeView` (PoraUI extension): expandable rows with chevron and
 //! Right/Left expansion, Up/Down/Home/End over the visible rows, Right to the
 //! first child and Left to the parent, typeahead, single and multiple
 //! selection, and disabled rows that the cursor skips.
@@ -12,7 +12,7 @@ use gpui::{
     Window,
 };
 use harness::{events, open_host, press, Events};
-use herogpui_components::{SelectionMode, TreeItem, TreeView};
+use poraui_gpui_components::{SelectionMode, TreeItem, TreeView};
 
 #[derive(Clone, Copy)]
 struct Config {
@@ -300,17 +300,17 @@ impl Render for BareTree {
 
 #[gpui::test]
 fn a_row_press_after_keyboard_use_hides_the_focus_ring(cx: &mut TestAppContext) {
-    cx.update(herogpui_theme::ThemeProvider::init);
+    cx.update(poraui_gpui_theme::ThemeProvider::init);
     let (_view, cx) = cx.add_window_view(|_, _| BareTree);
     frame(cx);
     let visible = |cx: &mut VisualTestContext| {
-        cx.update(|_, cx| herogpui_components::extend::focus_visible(cx))
+        cx.update(|_, cx| poraui_gpui_components::extend::focus_visible(cx))
     };
     // As the chevron does, a row press leaves keyboard modality.
-    cx.update(|_, cx| herogpui_components::extend::set_focus_visible(true, cx));
+    cx.update(|_, cx| poraui_gpui_components::extend::set_focus_visible(true, cx));
     click(cx, "tree-toggle-docs");
     assert!(!visible(cx), "the chevron press hides the ring");
-    cx.update(|_, cx| herogpui_components::extend::set_focus_visible(true, cx));
+    cx.update(|_, cx| poraui_gpui_components::extend::set_focus_visible(true, cx));
     click(cx, "tree-row-readme");
     assert!(!visible(cx), "a row press hides the ring");
 }

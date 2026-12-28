@@ -1,5 +1,5 @@
 use gpui::{prelude::*, px, AnyElement, Context};
-use herogpui_theme::ActiveTheme;
+use poraui_gpui_theme::ActiveTheme;
 
 use crate::app::Gallery;
 use crate::pages::{doc_page_shell, Page};
@@ -77,7 +77,7 @@ fn release_card(show_version: bool, cx: &Context<'_, Gallery>) -> AnyElement {
                 .line_height(px(23.))
                 .text_color(colors.muted)
                 .child(
-                    "The current development line delivers the full HeroGPUI component system as native GPUI builders, with shared theming tokens and live documentation.",
+                    "The current development line delivers the full PoraUI component system as native GPUI builders, with shared theming tokens and live documentation.",
                 ),
         )
         .child(

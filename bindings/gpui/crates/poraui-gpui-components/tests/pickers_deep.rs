@@ -75,7 +75,7 @@ use gpui::{
     VisualTestContext,
 };
 use harness::{click, events, open_host, press, probe as part_probe, Events};
-use herogpui_components::{
+use poraui_gpui_components::{
     Autocomplete, Button, ComboBox, Drawer, DrawerCloseTrigger, DrawerHandle, DrawerPlacement,
     Form, FormData, Input, InputState, MenuTrigger, PickerItem, Select, SelectionMode,
 };
@@ -5658,7 +5658,7 @@ fn select_option_visuals_follow_the_pinned_indicator_only_contract(cx: &mut Test
         .debug_bounds(row)
         .expect("the second row must be laid out");
     let (bg, gap) = cx.update(|_, cx| {
-        use herogpui_theme::ActiveTheme;
+        use poraui_gpui_theme::ActiveTheme;
         (
             cx.colors().background,
             f32::from(cx.layout().ring_offset_width),
@@ -5924,7 +5924,7 @@ fn picker_indicators_sit_in_the_pinned_absolute_end_slot(cx: &mut TestAppContext
         cx.debug_bounds("auto-row-ind").unwrap(),
     );
 }
-/// HeroUI's Select value and natural-height list rows use `wrap-break-word`.
+/// PoraUI's Select value and natural-height list rows use `wrap-break-word`.
 /// Keep a long label visible in both places instead of silently clipping it
 /// with the one-line trigger/row ellipsis used by the virtualized path.
 #[gpui::test]
@@ -5951,7 +5951,8 @@ fn select_long_values_wrap_the_trigger_and_natural_option_row(cx: &mut TestAppCo
         .debug_bounds("select-trigger-sel-wrap")
         .expect("the selected value trigger must be laid out");
     assert!(
-        f32::from(trigger.size.height) > f32::from(herogpui_components::extend::FIELD_HEIGHT) + 8.,
+        f32::from(trigger.size.height)
+            > f32::from(poraui_gpui_components::extend::FIELD_HEIGHT) + 8.,
         "a long selected value must wrap and grow the trigger, got {trigger:?}"
     );
 
@@ -5959,12 +5960,13 @@ fn select_long_values_wrap_the_trigger_and_natural_option_row(cx: &mut TestAppCo
         .debug_bounds("select-list-sel-wrap-opt-0")
         .expect("the long option must be laid out");
     assert!(
-        f32::from(option.size.height) > f32::from(herogpui_components::extend::FIELD_HEIGHT) + 8.,
+        f32::from(option.size.height)
+            > f32::from(poraui_gpui_components::extend::FIELD_HEIGHT) + 8.,
         "a natural-height long option must wrap instead of truncating, got {option:?}"
     );
 }
 
-/// HeroUI's Autocomplete trigger value uses `wrap-break-word`, so a selected
+/// PoraUI's Autocomplete trigger value uses `wrap-break-word`, so a selected
 /// label grows the field instead of being clipped by a one-line ellipsis.
 #[gpui::test]
 fn autocomplete_long_selected_value_wraps_the_trigger(cx: &mut TestAppContext) {
@@ -5995,12 +5997,13 @@ fn autocomplete_long_selected_value_wraps_the_trigger(cx: &mut TestAppContext) {
         .debug_bounds(auto_trigger(&base))
         .expect("the Autocomplete trigger must be laid out");
     assert!(
-        f32::from(trigger.size.height) > f32::from(herogpui_components::extend::FIELD_HEIGHT) + 8.,
+        f32::from(trigger.size.height)
+            > f32::from(poraui_gpui_components::extend::FIELD_HEIGHT) + 8.,
         "a long selected Autocomplete value must wrap and grow the trigger, got {trigger:?}"
     );
 }
 
-/// HeroUI's optional ComboBox.Value slot uses `wrap-break-word`; the default
+/// PoraUI's optional ComboBox.Value slot uses `wrap-break-word`; the default
 /// render-prop children must grow the value row instead of clipping it.
 #[gpui::test]
 fn combo_box_long_value_content_wraps_the_value_row(cx: &mut TestAppContext) {
@@ -6089,7 +6092,7 @@ fn select_without_row_height_keeps_the_thirty_six_pixel_option_floor(cx: &mut Te
     assert!(
         near_px(
             first.size.height,
-            f32::from(herogpui_components::extend::FIELD_HEIGHT)
+            f32::from(poraui_gpui_components::extend::FIELD_HEIGHT)
         ),
         "a plain option must keep the field-height floor, got {first:?}"
     );
@@ -6132,7 +6135,7 @@ fn select_trigger_height_replaces_the_min_height(cx: &mut TestAppContext) {
     assert!(
         near_px(
             default.size.height,
-            f32::from(herogpui_components::extend::FIELD_HEIGHT)
+            f32::from(poraui_gpui_components::extend::FIELD_HEIGHT)
         ),
         "an untouched trigger must keep the 36px floor, got {default:?}"
     );
@@ -6243,7 +6246,7 @@ fn collection_triggers_gate_or_forward_the_bare_flag(cx: &mut TestAppContext) {
         });
         let scene = harness::painted(cx);
         let field = cx.update(|_, cx| {
-            use herogpui_theme::ActiveTheme;
+            use poraui_gpui_theme::ActiveTheme;
             cx.colors().field.background
         });
         let boxes = scene

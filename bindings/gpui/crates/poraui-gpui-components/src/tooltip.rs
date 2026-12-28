@@ -1,4 +1,4 @@
-//! Tooltip — port of `@heroui/tooltip` (v3).
+//! Tooltip — port of `@poraui/tooltip` (v3).
 //!
 //! The tip is state-driven rather than a pure hover style, because v3's `delay`
 //! and `closeDelay` need to know *when* the hover began. State lives in a
@@ -8,7 +8,7 @@
 //! By default the floating tip renders inside the owning GPUI window. Callers
 //! whose owner window is too compact for the tip (for example toolbar palettes
 //! or floating HUDs) can supply a [`TooltipPresenter`] or choose
-//! [`TooltipPresenterMode::SeparateWindow`] while retaining HeroGPUI's hover,
+//! [`TooltipPresenterMode::SeparateWindow`] while retaining PoraUI's hover,
 //! focus, delay, warmup, cooldown, Escape, and unmount dismissal lifecycle.
 
 use std::{
@@ -23,8 +23,8 @@ use gpui::{
     Pixels, Point, Render, RenderOnce, SharedString, Size, StatefulInteractiveElement, Styled,
     Window, WindowBackgroundAppearance, WindowBounds, WindowId, WindowKind, WindowOptions,
 };
-use herogpui_core::{element_id, PlacementAlign};
-use herogpui_theme::ActiveTheme;
+use poraui_gpui_core::{element_id, PlacementAlign};
+use poraui_gpui_theme::ActiveTheme;
 
 use crate::{
     a11y::{self, A11y as _},
@@ -35,7 +35,7 @@ use crate::{
 /// side when `show_arrow` is enabled (`ARROW_SIZE` matches `.size(px(12.))`).
 const TOOLTIP_ARROW_SIZE: Pixels = px(12.);
 
-/// HeroUI's default tooltip width cap (`max-w-xs` = 320px).
+/// PoraUI's default tooltip width cap (`max-w-xs` = 320px).
 const TOOLTIP_MAX_WIDTH: Pixels = px(320.);
 
 /// Minimum inset kept between an in-window tooltip and the window viewport edges.
@@ -51,7 +51,7 @@ const TOOLTIP_DEFERRED_PRIORITY: usize = 10;
 /// full 22-value React Aria union. The logical `start`/`end` aliases resolve
 /// to the same pixels as their `left`/`right` spellings because this port has
 /// no RTL mode.
-pub use herogpui_core::Placement as TooltipPlacement;
+pub use poraui_gpui_core::Placement as TooltipPlacement;
 
 /// Controls which surface presents an open [`Tooltip`].
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
@@ -64,7 +64,7 @@ pub enum TooltipPresenterMode {
     /// when one is supplied via [`Tooltip::presenter`].
     ///
     /// If opening the popup window fails (for example on backends without
-    /// secondary popup windows), HeroGPUI falls back to [`Self::InWindow`] for
+    /// secondary popup windows), PoraUI falls back to [`Self::InWindow`] for
     /// that open session so the tooltip still displays.
     SeparateWindow,
 }
@@ -113,9 +113,9 @@ pub struct TooltipPresentationRequest {
     pub padding: Pixels,
     /// Text size resolved for the tip surface.
     pub text_size: Pixels,
-    /// Optional surface background override resolved from [`herogpui_theme::TooltipStyle`].
+    /// Optional surface background override resolved from [`poraui_gpui_theme::TooltipStyle`].
     pub background: Option<gpui::Hsla>,
-    /// Optional text foreground override resolved from [`herogpui_theme::TooltipStyle`].
+    /// Optional text foreground override resolved from [`poraui_gpui_theme::TooltipStyle`].
     pub foreground: Option<gpui::Hsla>,
     /// Whether the presenter is asked to exclude the popup surface from screen
     /// capture and recordings.
@@ -135,7 +135,7 @@ pub struct TooltipPresentationRequest {
 
 /// Boundary for presenting [`Tooltip`] surfaces outside the owning window.
 ///
-/// HeroGPUI continues to own hover/focus triggers, open/close delays, global
+/// PoraUI continues to own hover/focus triggers, open/close delays, global
 /// warmup and cooldown, stale-timer `generation` checks, Escape and press
 /// dismissal, and unmount cleanup. Implementations only show, reposition, and
 /// close the surface for a given `key`.
@@ -372,7 +372,7 @@ fn arrow_rotation(placement: TooltipPlacement) -> f32 {
     }
 }
 
-/// HeroUI's `slide-in-from-*` entry offset for the physical side. Aligned
+/// PoraUI's `slide-in-from-*` entry offset for the physical side. Aligned
 /// top/bottom placements share the same motion as their centered form.
 fn entry_offset(placement: TooltipPlacement) -> (f32, f32) {
     if placement.is_above() {
@@ -389,7 +389,7 @@ fn entry_offset(placement: TooltipPlacement) -> (f32, f32) {
 }
 
 /// GPUI's pinned text wrapper breaks normal prose at spaces but has no
-/// `overflow-wrap: anywhere` style. HeroUI applies that rule to tooltip text
+/// `overflow-wrap: anywhere` style. PoraUI applies that rule to tooltip text
 /// so a long URL or token still fits the 320px cap. Zero-width break
 /// opportunities preserve the visible and accessible text while allowing the
 /// existing normal wrapper to split an unbroken token when it reaches the cap.
@@ -1723,7 +1723,7 @@ impl TooltipTrigger {
     }
 }
 
-/// HeroUI Tooltip: wraps a trigger and reveals a tip on hover.
+/// PoraUI Tooltip: wraps a trigger and reveals a tip on hover.
 #[must_use = "a component does nothing until it is rendered: add it as a child or return it from `render`"]
 #[derive(IntoElement)]
 pub struct Tooltip {
@@ -1797,7 +1797,7 @@ impl Tooltip {
     }
 
     /// Attaches a custom [`TooltipPresenter`] to render the tip outside the
-    /// owning window while retaining HeroGPUI's hover, focus, delay, cooldown,
+    /// owning window while retaining PoraUI's hover, focus, delay, cooldown,
     /// Escape, and unmount lifecycle.
     pub fn presenter(mut self, presenter: Arc<dyn TooltipPresenter>) -> Self {
         self.presenter = Some(presenter);
@@ -1830,7 +1830,7 @@ impl Tooltip {
     /// tooltip, and it runs again on each frame of the reveal.
     ///
     /// ```
-    /// # use herogpui_components::tooltip::Tooltip;
+    /// # use poraui_gpui_components::tooltip::Tooltip;
     /// # use gpui::{div, IntoElement, ParentElement};
     /// Tooltip::new("Tokens: name, kind, scope")
     ///     .body(|_, _| {
@@ -1910,7 +1910,7 @@ impl Tooltip {
         self
     }
 
-    /// Named theme overlay from [`herogpui_theme::ComponentThemes::tooltip`].
+    /// Named theme overlay from [`poraui_gpui_theme::ComponentThemes::tooltip`].
     /// Stackable; a missing name adds no override.
     pub fn recipe(mut self, name: impl Into<SharedString>) -> Self {
         self.recipes.push(name.into());
@@ -2410,7 +2410,7 @@ impl RenderOnce for Tooltip {
         });
 
         // When an external presenter is active, the surface renders outside this
-        // window while HeroGPUI retains all lifecycle timing and dismissal.
+        // window while PoraUI retains all lifecycle timing and dismissal.
         if using_external_presenter {
             return util::apply_sx(wrapper, self.sx.as_deref()).into_any_element();
         }
@@ -2786,7 +2786,7 @@ mod tests {
             }
         }
 
-        cx.update(herogpui_theme::ThemeProvider::init);
+        cx.update(poraui_gpui_theme::ThemeProvider::init);
         cx.update(|cx| set_force_open_failure_for_test(cx, true));
 
         let (_, vcx) = cx.add_window_view(|_, _| {
@@ -2874,7 +2874,7 @@ mod tests {
             }
         }
 
-        cx.update(herogpui_theme::ThemeProvider::init);
+        cx.update(poraui_gpui_theme::ThemeProvider::init);
         let (_, vcx) = cx.add_window_view(|_, _| EmptyView);
         vcx.run_until_parked();
 

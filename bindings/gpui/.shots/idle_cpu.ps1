@@ -52,7 +52,7 @@ public static class HiddenDesktop {
     static IntPtr desktop;
     static string name;
     public static void Open() {
-        name = "herogpui-idle-" + Guid.NewGuid().ToString("N");
+        name = "poraui-gpui-idle-" + Guid.NewGuid().ToString("N");
         desktop = CreateDesktopW(name, IntPtr.Zero, IntPtr.Zero, 0, GENERIC_ALL, IntPtr.Zero);
         if (desktop == IntPtr.Zero) throw new Win32Exception();
     }
@@ -71,14 +71,14 @@ public static class HiddenDesktop {
 
 $builds = @($Exe | ForEach-Object { (Resolve-Path -LiteralPath $_).Path })
 $saved = @{}
-foreach ($name in 'HEROGPUI_PAGE', 'HEROGPUI_UNFOCUSED') { $saved[$name] = [Environment]::GetEnvironmentVariable($name) }
+foreach ($name in 'PORAUI_GPUI_PAGE', 'PORAUI_GPUI_UNFOCUSED') { $saved[$name] = [Environment]::GetEnvironmentVariable($name) }
 $rows = [System.Collections.Generic.List[object]]::new()
 [HiddenDesktop]::Open()
 try {
-    $env:HEROGPUI_UNFOCUSED = if ($Inactive) { '1' } else { $null }
+    $env:PORAUI_GPUI_UNFOCUSED = if ($Inactive) { '1' } else { $null }
     foreach ($run in 1..$Runs) {
         foreach ($title in $Page) {
-            $env:HEROGPUI_PAGE = $title
+            $env:PORAUI_GPUI_PAGE = $title
             $order = @($builds); if ($run % 2 -eq 0) { [array]::Reverse($order) }
             foreach ($build in $order) {
                 $p = [Diagnostics.Process]::GetProcessById([HiddenDesktop]::Start($build))

@@ -589,7 +589,7 @@ impl RenderOnce for Slider {
                         gpui::Animation::new(std::time::Duration::from_millis(200))
                             .with_easing(|t| crate::anim::Curve::Smooth.at(t)),
                         move |mark, t| {
-                            let next = herogpui_core::mix_oklab(from, target, t);
+                            let next = poraui_gpui_core::mix_oklab(from, target, t);
                             live.set(next);
                             mark.text_color(next)
                         },
@@ -1199,7 +1199,7 @@ fn fill_cap(vertical: bool, at_start: bool, shape: CapShape<'_>, color: gpui::Hs
     // `inset` is the cap's length along the slider axis, not its thickness.
     // Limiting an ordinary cap by it made the medium 20px rail use a 6px
     // radius (12px inset / 2), leaving the filled start visibly squarer than
-    // the HeroUI rounded-xl track. The cross-axis half thickness is the
+    // the PoraUI rounded-xl track. The cross-axis half thickness is the
     // geometric limit; an explicit partial `sx` shape keeps the old 6px
     // fallback for its unspecified corners so the caller's corner remains
     // the only custom edge.

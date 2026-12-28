@@ -1,4 +1,4 @@
-//! `MenuBar` — a horizontal application menu bar (HeroGPUI extension; HeroUI
+//! `MenuBar` — a horizontal application menu bar (PoraUI extension; PoraUI
 //! v3 has no menu bar, only the trigger-anchored `Dropdown`).
 //!
 //! Each top-level item opens the Dropdown's [`Menu`] panel unchanged — rows,
@@ -20,7 +20,7 @@
 //!   open trigger again closes the menu, and the focus returns to its trigger.
 //!
 //! ```
-//! use herogpui_components::{MenuBar, MenuBarMenu, MenuItem};
+//! use poraui_gpui_components::{MenuBar, MenuBarMenu, MenuItem};
 //!
 //! let bar = MenuBar::new(
 //!     "app-menu",
@@ -45,8 +45,8 @@ use gpui::{
     MouseButton, ParentElement, Pixels, RenderOnce, SharedString, StatefulInteractiveElement,
     Styled, Window,
 };
-use herogpui_core::{element_id, Placement};
-use herogpui_theme::ActiveTheme;
+use poraui_gpui_core::{element_id, Placement};
+use poraui_gpui_theme::ActiveTheme;
 
 use crate::a11y::{self, A11y as _, ControlA11y as _, ControlState};
 use crate::{Menu, MenuItem};

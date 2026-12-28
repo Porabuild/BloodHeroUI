@@ -1,23 +1,23 @@
 #![cfg(target_family = "wasm")]
 
-//! Browser entry point for the HeroGPUI gallery, compiled to WebAssembly.
+//! Browser entry point for the PoraUI gallery, compiled to WebAssembly.
 //!
-//! Reuses `herogpui_gallery`'s pages, demo state and asset source (see
+//! Reuses `poraui_gpui_gallery`'s pages, demo state and asset source (see
 //! `gallery/src/lib.rs`) so the web build shows the same gallery as the
 //! native one, rather than a separate reimplementation. This crate supplies
 //! only what a browser needs instead of an environment:
 //!
-//! - **Deep linking.** The native binary reads `HEROGPUI_PAGE` from the
+//! - **Deep linking.** The native binary reads `PORAUI_GPUI_PAGE` from the
 //!   environment; a browser has no environment. [`run`] takes the page name
 //!   as an ordinary argument, so a host page can call `wasm.run("Button")`
 //!   directly, and otherwise falls back to this page's own query string:
 //!   `?story=<slug>` (the website's catalog slug, e.g. `date-picker`) or
-//!   `?page=<Nav Title>` (the same spelling as the native `HEROGPUI_PAGE`
-//!   value), both resolved through `herogpui_gallery`. Component previews also
+//!   `?page=<Nav Title>` (the same spelling as the native `PORAUI_GPUI_PAGE`
+//!   value), both resolved through `poraui_gpui_gallery`. Component previews also
 //!   accept `?specimen=<stable-key>` alongside their section; the shared
 //!   gallery renderer claims that key and leaves unknown previews blank rather
 //!   than selecting a neighbor. `?overlays=1` starts overlay demos open, the
-//!   web spelling of the native `HEROGPUI_OPEN_OVERLAYS` variable.
+//!   web spelling of the native `PORAUI_GPUI_OPEN_OVERLAYS` variable.
 //! - **The `wasm-bindgen`/GPUI web platform wiring** `gpui_web` needs
 //!   (`gpui_platform::web_init`), which does not exist -- and is not
 //!   needed -- on the native target.
@@ -34,7 +34,7 @@
 //! wasm-only anyway, and gating the crate once is what lets it be an ordinary
 //! workspace member: a native `cargo check --workspace` compiles it as an
 //! empty library rather than skipping it, so the manifest, the workspace
-//! dependency versions and this file's callers into `herogpui_gallery` stay
+//! dependency versions and this file's callers into `poraui_gpui_gallery` stay
 //! under the native gate too.
 //!
 //! Modelled on `longbridge/gpui-component`'s `crates/story-web` (a working,
@@ -46,9 +46,9 @@ mod accessibility;
 use std::cell::{Cell, RefCell};
 
 use gpui::{prelude::*, App, ApplicationHandle, TitlebarOptions, WindowHandle, WindowOptions};
-use herogpui_gallery::pages::Page;
-use herogpui_gallery::{app::Gallery, assets, control, page_from_slug, page_named};
-use herogpui_theme::{Theme, ThemeProvider};
+use poraui_gpui_gallery::pages::Page;
+use poraui_gpui_gallery::{app::Gallery, assets, control, page_from_slug, page_named};
+use poraui_gpui_theme::{Theme, ThemeProvider};
 use wasm_bindgen::prelude::*;
 
 thread_local! {
@@ -72,7 +72,7 @@ thread_local! {
 
 /// One `key` from this page's URL query string (`?key=value`), if present.
 ///
-/// Native reads `HEROGPUI_PAGE`/`HEROGPUI_THEME` from the environment; a
+/// Native reads `PORAUI_GPUI_PAGE`/`PORAUI_GPUI_THEME` from the environment; a
 /// browser has no environment, so the query string is the equivalent input
 /// channel for a plain page load (as opposed to the `run` argument, which
 /// covers a host page embedding this gallery and choosing the story itself).
@@ -93,13 +93,13 @@ fn follow_reduced_motion(cx: &mut App) {
     else {
         return;
     };
-    herogpui_theme::set_reduce_motion(media.matches(), cx);
+    poraui_gpui_theme::set_reduce_motion(media.matches(), cx);
     let changed = Closure::<dyn Fn(web_sys::MediaQueryListEvent)>::new(
         |event: web_sys::MediaQueryListEvent| {
             APPLICATION.with_borrow(|app| {
                 if let Some(app) = app {
                     app.update(|cx| {
-                        herogpui_theme::set_reduce_motion(event.matches(), cx);
+                        poraui_gpui_theme::set_reduce_motion(event.matches(), cx);
                         // Wake an idle gallery as well as any running animation.
                         WINDOW.with_borrow(|window| {
                             if let Some(window) = window {
@@ -117,9 +117,9 @@ fn follow_reduced_motion(cx: &mut App) {
 /// The page selected by this page's own query string.
 ///
 /// The website embeds the gallery with `?story=<catalog slug>`
-/// (`herogpui_gallery::page_from_slug`); `?page=<Nav Title>` is kept as the
-/// native-parity spelling of the same lookup (`herogpui_gallery::page_named`,
-/// the exact match `HEROGPUI_PAGE` uses). Either spelling deep-links.
+/// (`poraui_gpui_gallery::page_from_slug`); `?page=<Nav Title>` is kept as the
+/// native-parity spelling of the same lookup (`poraui_gpui_gallery::page_named`,
+/// the exact match `PORAUI_GPUI_PAGE` uses). Either spelling deep-links.
 fn page_from_query() -> Option<Page> {
     if let Some(slug) = query_param("story") {
         if let Some(page) = page_from_slug(&slug) {
@@ -129,7 +129,7 @@ fn page_from_query() -> Option<Page> {
     query_param("page").as_deref().and_then(page_named)
 }
 
-/// `?theme=dark`, matching the native `HEROGPUI_THEME` value.
+/// `?theme=dark`, matching the native `PORAUI_GPUI_THEME` value.
 fn theme_from_query() -> Theme {
     if query_param("theme").as_deref() == Some("dark") {
         Theme::dark()
@@ -139,7 +139,7 @@ fn theme_from_query() -> Theme {
 }
 
 /// `?overlays=1` (or `?overlays=true`), the web spelling of the native
-/// `HEROGPUI_OPEN_OVERLAYS` environment variable: overlay demos start open so
+/// `PORAUI_GPUI_OPEN_OVERLAYS` environment variable: overlay demos start open so
 /// a capture sees the panel, not just the trigger that opens it. Any other
 /// value -- absent, `0`, a typo -- reads closed, the same way unknown
 /// `?theme=` values fall back to light rather than being rejected.
@@ -150,7 +150,7 @@ fn overlays_from_query() -> bool {
 /// Runs the gallery in the page's `<canvas>`.
 ///
 /// `page`, if given, is looked up by nav title the same way as the native
-/// `HEROGPUI_PAGE` environment variable (e.g. `"Button"`, `"Date Picker"`),
+/// `PORAUI_GPUI_PAGE` environment variable (e.g. `"Button"`, `"Date Picker"`),
 /// falling back to the website's catalog slug for the same page (e.g.
 /// `"date-picker"`), so a host page embedding this gallery can deep-link
 /// without relying on its own URL.
@@ -260,7 +260,7 @@ pub fn run(page: Option<String>, dark: Option<bool>) {
                 .open_window(
                     WindowOptions {
                         titlebar: Some(TitlebarOptions {
-                            title: Some("HeroGPUI — Gallery".into()),
+                            title: Some("PoraUI — Gallery".into()),
                             ..Default::default()
                         }),
                         ..Default::default()
@@ -271,7 +271,7 @@ pub fn run(page: Option<String>, dark: Option<bool>) {
                             g.set_initial_page(page);
                             // Applied before the first frame, so the constructed
                             // examples start open exactly as `Gallery::new` seeds
-                            // them under the native `HEROGPUI_OPEN_OVERLAYS`.
+                            // them under the native `PORAUI_GPUI_OPEN_OVERLAYS`.
                             g.set_overlays_open(overlays_open);
                             g
                         })
@@ -282,7 +282,7 @@ pub fn run(page: Option<String>, dark: Option<bool>) {
             WINDOW.with(|current| {
                 *current.borrow_mut() = Some(window);
             });
-            // `HEROGPUI_CONTROL` is unset on the web -- `std::env::var`
+            // `PORAUI_GPUI_CONTROL` is unset on the web -- `std::env::var`
             // returns `Err` there, and `control::spawn` already treats that
             // as "no control file", so this is the same no-op it is when a
             // native run omits the variable.
@@ -321,7 +321,7 @@ pub fn is_ready() -> bool {
 }
 
 fn activate_theme(dark: bool, cx: &mut App) {
-    let _ = herogpui_theme::use_theme(if dark { "dark" } else { "light" }, cx);
+    let _ = poraui_gpui_theme::use_theme(if dark { "dark" } else { "light" }, cx);
 }
 
 /// Switches the gallery between light and dark after it is running.

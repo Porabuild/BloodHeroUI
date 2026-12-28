@@ -1,4 +1,4 @@
-//! Localizable component chrome strings (HeroGPUI extension).
+//! Localizable component chrome strings (PoraUI extension).
 //!
 //! Dates, times and numbers already format per locale through ICU4X (each
 //! picker's `.locale(..)`). This module covers the *fixed* strings the
@@ -13,15 +13,15 @@
 //! its language) → en-US. Without any call, every component renders the same
 //! en-US text it always has.
 //!
-//! The built-in translations are copied from the dictionaries HeroUI v3.2.6
-//! pins, which is where HeroUI's own strings come from: `react-aria` 3.52.1
+//! The built-in translations are copied from the dictionaries PoraUI.2.6
+//! pins, which is where PoraUI's own strings come from: `react-aria` 3.52.1
 //! `dist/private/intl/<package>/<locale>.mjs`, `react-stately` 3.50.0
 //! `dist/private/intl/color/<locale>.mjs` (the colour channel names) and
 //! `react-aria-components` 1.21.1 `dist/private/intl/<locale>.mjs`. Six
-//! strings HeroUI hard-codes in English with no dictionary entry
+//! strings PoraUI hard-codes in English with no dictionary entry
 //! ([`UiString::NoResults`], [`UiString::Loading`], [`UiString::Search`],
 //! [`UiString::ClearSelection`], [`UiString::Pagination`],
-//! [`UiString::LoadingMore`]) carry HeroGPUI's own translations; reword any
+//! [`UiString::LoadingMore`]) carry PoraUI's own translations; reword any
 //! of them with [`set_ui_string`].
 //!
 //! A few strings are templates with one `{..}` placeholder, as in React
@@ -29,7 +29,7 @@
 //! `"{fieldLabel} erhöhen"`); [`ui_string_with`] fills it.
 //!
 //! ```
-//! use herogpui_components::i18n::{self, UiString};
+//! use poraui_gpui_components::i18n::{self, UiString};
 //!
 //! assert_eq!(i18n::lookup("de-DE", UiString::Next), "Weiter");
 //! // A region the table lacks falls back to its language...
@@ -50,11 +50,11 @@ use gpui::{App, Global, SharedString};
 pub enum UiString {
     /// Select / Autocomplete placeholder (`selectPlaceholder`, RAC).
     SelectPlaceholder,
-    /// Autocomplete's empty-collection message (HeroUI; HeroGPUI translations).
+    /// Autocomplete's empty-collection message (PoraUI; PoraUI translations).
     NoResults,
     /// CloseButton's accessible name (`close`, React Aria toast).
     Close,
-    /// Spinner's accessible name (HeroUI; HeroGPUI translations).
+    /// Spinner's accessible name (PoraUI; PoraUI translations).
     Loading,
     /// Calendar previous-page button (`previous`, React Aria calendar).
     Previous,
@@ -64,7 +64,7 @@ pub enum UiString {
     Remove,
     /// Breadcrumbs list name (`breadcrumbs`, React Aria breadcrumbs).
     Breadcrumbs,
-    /// SearchField placeholder (HeroUI; HeroGPUI translations).
+    /// SearchField placeholder (PoraUI; PoraUI translations).
     Search,
     /// NumberField / TimeField increment stepper, a `{fieldLabel}` template
     /// (`increase`, React Aria numberfield).
@@ -107,11 +107,11 @@ pub enum UiString {
     Blue,
     /// The alpha channel (`alpha`, React Stately color).
     Alpha,
-    /// Autocomplete's clear button (HeroUI; HeroGPUI translations).
+    /// Autocomplete's clear button (PoraUI; PoraUI translations).
     ClearSelection,
-    /// Pagination's navigation name (HeroUI; HeroGPUI translations).
+    /// Pagination's navigation name (PoraUI; PoraUI translations).
     Pagination,
-    /// Table's load-more row text while `is_pending` (HeroUI; HeroGPUI
+    /// Table's load-more row text while `is_pending` (PoraUI; PoraUI
     /// translations: [`UiString::Loading`] with an ellipsis).
     LoadingMore,
     /// ComboBox trigger button (`buttonLabel`, React Aria combobox).
@@ -122,7 +122,7 @@ pub enum UiString {
     SelectAll,
     /// SearchField's clear action (React Aria searchfield).
     ClearSearch,
-    /// A clearable text input (HeroGPUI translations).
+    /// A clearable text input (PoraUI translations).
     ClearInput,
     /// The first group of segments in a date range (React Aria datepicker).
     StartDate,
@@ -948,7 +948,7 @@ mod tests {
     }
 
     /// Table's pending row reads the Spinner's word with an ellipsis in every
-    /// locale, so the two HeroGPUI-owned strings cannot drift apart.
+    /// locale, so the two PoraUI-owned strings cannot drift apart.
     #[test]
     fn loading_more_is_the_loading_word_with_an_ellipsis() {
         for locale in LOCALES {

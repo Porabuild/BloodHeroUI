@@ -24,7 +24,7 @@ pub struct DatePickerRenderState {
     pub is_open: bool,
 }
 
-/// HeroUI DatePicker (controlled open state; selection lives in the entity).
+/// PoraUI DatePicker (controlled open state; selection lives in the entity).
 #[must_use = "a component does nothing until it is rendered: add it as a child or return it from `render`"]
 #[derive(IntoElement)]
 pub struct DatePicker {
@@ -58,7 +58,7 @@ pub struct DatePicker {
     default_open: bool,
     should_close_on_select: bool,
     /// Popover placement, matching `DatePicker.Popover`'s placement prop.
-    placement: herogpui_core::Placement,
+    placement: poraui_gpui_core::Placement,
     label: Option<SharedString>,
     trigger_indicator: Option<gpui::AnyElement>,
     on_change: Option<OnChange>,
@@ -300,7 +300,7 @@ impl DatePicker {
             is_open: None,
             default_open: false,
             should_close_on_select: true,
-            placement: herogpui_core::Placement::Bottom,
+            placement: poraui_gpui_core::Placement::Bottom,
             label: None,
             trigger_indicator: None,
             on_change: None,
@@ -396,9 +396,9 @@ impl DatePicker {
     }
 
     /// `DatePicker.Popover.placement` — positions the calendar relative to
-    /// the trigger. The default is HeroUI's `bottom`; start/end and side
+    /// the trigger. The default is PoraUI's `bottom`; start/end and side
     /// placements use the shared GPUI placement vocabulary.
-    pub fn placement(mut self, placement: herogpui_core::Placement) -> Self {
+    pub fn placement(mut self, placement: poraui_gpui_core::Placement) -> Self {
         self.placement = placement;
         self
     }
@@ -685,7 +685,7 @@ impl RenderOnce for DatePicker {
             cx,
             element_id::scoped(&base_id, "overlay"),
             open,
-            // HeroUI keeps the popover alive for its 100ms fade/zoom exit.
+            // PoraUI keeps the popover alive for its 100ms fade/zoom exit.
             // The calendar callback below is gated by `panel_open` so a
             // retained cell cannot receive the same press again.
             true,
@@ -1054,7 +1054,7 @@ impl RenderOnce for DatePicker {
                         panel.flex().flex_col().gap(px(12.)).child(
                             crate::time_field::TimeField::new(clock.times[0].clone())
                                 .label(label)
-                                .variant(herogpui_core::FieldVariant::Secondary)
+                                .variant(poraui_gpui_core::FieldVariant::Secondary)
                                 .granularity(clock.precision)
                                 .hour_cycle(clock.cycle)
                                 .should_force_leading_zeros(self.force_zeros)

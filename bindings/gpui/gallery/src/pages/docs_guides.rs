@@ -1,15 +1,15 @@
 //! The getting-started guides that describe *how* to use the library: v3's
 //! Styling page and its Design Principles page, and the Icons page (a
-//! HeroGPUI extension: v3 documents no icon set of its own).
+//! PoraUI extension: v3 documents no icon set of its own).
 //!
 //! Both are ported rather than paraphrased. Where a principle cannot hold in a
 //! gpui port — there is no accessibility tree, so React Aria's ARIA layer has
 //! no analogue — the page says so instead of claiming it.
 
 use gpui::{prelude::*, px, App, Context};
-use herogpui_components as h;
-use herogpui_core::{Size, Variant};
-use herogpui_theme::ActiveTheme;
+use poraui_gpui_components as h;
+use poraui_gpui_core::{Size, Variant};
+use poraui_gpui_theme::ActiveTheme;
 
 use crate::app::Gallery;
 use crate::pages::{code_block, doc_page, para};
@@ -98,7 +98,7 @@ impl Gallery {
 
         doc_page(
             "Styling",
-            "HeroGPUI styles a component three ways: typed props for the documented variants, \
+            "PoraUI styles a component three ways: typed props for the documented variants, \
              theme tokens for shared values, and render closures for state. There are no CSS \
              classes in gpui — this page is where each styling route comes out.",
             "",
@@ -208,7 +208,7 @@ impl Gallery {
                              builders such as `CardHeader` place the pieces, and theme tokens \
                              supply the values. The map is one module per component, one struct \
                              per component, and a builder per documented prop — \
-                             `herogpui::components::button::Button`, `Button::variant`, \
+                             `poraui_gpui::components::button::Button`, `Button::variant`, \
                              `Card::header`.",
                         cx,
                     )]),
@@ -260,7 +260,7 @@ impl Gallery {
         doc_page(
             "Design Principles",
             "Use these ten principles when choosing components, structuring state and shaping an \
-             interface. They cover the decisions that keep a HeroGPUI application clear as it \
+             interface. They cover the decisions that keep a PoraUI application clear as it \
              grows.",
             "",
             vec![
@@ -354,8 +354,8 @@ impl Gallery {
                     stack(vec![
                         para(
                             "Keep shared vocabulary, theme tokens and component implementations \
-                              apart: `herogpui-core` for the prop vocabularies and colour maths, \
-                              `herogpui-theme` for the tokens, `herogpui-components` for the \
+                              apart: `poraui-gpui-core` for the prop vocabularies and colour maths, \
+                              `poraui-gpui-theme` for the tokens, `poraui-gpui-components` for the \
                               components. The theme crate has no component code in it, so a \
                               different widget set can read the same tokens.",
                             cx,
@@ -493,14 +493,14 @@ match variant {
     Variant::DangerSoft => ..,
 }"#;
 
-const DP_SEPARATION: &str = r#"herogpui-core        // Color, Variant, Size, oklch(), mix_oklab()
-herogpui-theme       // the tokens + ThemeProvider (no component code)
-herogpui-components  // the components
-herogpui             // umbrella re-export
+const DP_SEPARATION: &str = r#"poraui-gpui-core        // Color, Variant, Size, oklch(), mix_oklab()
+poraui-gpui-theme       // the tokens + ThemeProvider (no component code)
+poraui-gpui-components  // the components
+poraui-gpui             // umbrella re-export
 
 // Read a token without touching a component:
 let accent = cx.role(Color::Accent).color;
-let radius = herogpui::extend::field_radius(cx);"#;
+let radius = poraui_gpui::extend::field_radius(cx);"#;
 
 const DP_CUSTOM: &str = r#"// Override one base token; every derived value follows.
 let violet = Theme::builder("violet", Theme::light())
@@ -510,7 +510,7 @@ let violet = Theme::builder("violet", Theme::light())
 // `accent.hover()` and `accent.soft()` are the same color-mix
 // expressions, so they move with the base color."#;
 
-const ICONS_USAGE: &str = r#"use herogpui::components::{Icon, IconName, IconSize};
+const ICONS_USAGE: &str = r#"use poraui_gpui::components::{Icon, IconName, IconSize};
 
 // 16px in the theme foreground by default.
 Icon::new(IconName::Search);
@@ -659,10 +659,10 @@ impl Gallery {
 
         doc_page(
             "Icons",
-            "HeroGPUI extension: a curated Lucide icon set embedded in herogpui-components \
+            "PoraUI extension: a curated Lucide icon set embedded in poraui-gpui-components \
              and served by HeroGpuiAssets with no setup. IconName names each icon and Icon \
              draws it at a size step or pixel length, in any colour, at any stroke width.",
-            "use herogpui::components::{Icon, IconName, IconSize};",
+            "use poraui_gpui::components::{Icon, IconName, IconSize};",
             vec![
                 ("Usage", code_block(ICONS_USAGE, cx)),
                 ("Sizes", steps),

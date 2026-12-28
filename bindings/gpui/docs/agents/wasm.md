@@ -1,12 +1,12 @@
 # Web gallery (wasm32) build
 
-Read this guide when a task touches `crates/herogpui-web`, `.shots/build-wasm.sh`,
+Read this guide when a task touches `crates/poraui-gpui-web`, `.shots/build-wasm.sh`,
 the wasm CI jobs, or `web/` gallery embedding. Other tasks do not need it.
 
 ## One copy of every component
 
-`crates/herogpui-web` is an ordinary workspace member that links the
-`herogpui-gallery` library (`gallery/src/lib.rs`, also used by
+`crates/poraui-gpui-web` is an ordinary workspace member that links the
+`poraui-gpui-gallery` library (`gallery/src/lib.rs`, also used by
 `gallery/src/main.rs`) and compiles for `wasm32-unknown-unknown`. The browser
 runs the same sources as the native binary; do not add wasm-specific component
 code.
@@ -39,9 +39,9 @@ builds and publishes the artifact for the new key.
 - The wasm32 target builds on `rust-toolchain.toml`'s stable. The workspace sets
   `default-features = false` on the `gpui_platform` edge, which keeps
   `gpui_platform_web`'s `multithreaded` default (and with it the
-  `#![feature]` crate `wasm_thread`) out of the graph. `crates/herogpui-web`
+  `#![feature]` crate `wasm_thread`) out of the graph. `crates/poraui-gpui-web`
   starts the app with `gpui_platform::single_threaded_web()`.
-- The opt-in `multithreaded` feature on the `herogpui` facade brings
+- The opt-in `multithreaded` feature on the `poraui-gpui` facade brings
   `wasm_thread` back and with it a nightly requirement; it is off by default.
   Nothing uses the multi-threaded platform: it needs web workers over shared
   wasm memory, which a browser grants only in a cross-origin-isolated context,

@@ -333,7 +333,7 @@ impl Gallery {
                 h::TypographyType::Code,
                 "code",
                 "14px / mono",
-                "pnpm add @heroui/react",
+                "pnpm add @poraui/react",
             ),
         ];
         let muted = cx.colors().muted;
@@ -375,7 +375,7 @@ impl Gallery {
                         h::Typography::new("Small heading")
                             .kind(h::TypographyType::H4).font_family(crate::app::HEADING_FONT)
                             .into_any_element(),
-                        paragraph("HeroUI Typography uses React Aria Components Text as the \
+                        paragraph("PoraUI Typography uses React Aria Components Text as the \
                              primitive, with semantic typography types and render-prop \
                              polymorphism.")
                         .into_any_element(),
@@ -383,7 +383,7 @@ impl Gallery {
                             .kind(h::TypographyType::BodySm)
                             .color(h::TextColor::Muted)
                             .into_any_element(),
-                        h::Typography::new("pnpm add @heroui/react")
+                        h::Typography::new("pnpm add @poraui/react")
                             .kind(h::TypographyType::Code)
                             .into_any_element(),
                     ]),
@@ -441,7 +441,7 @@ impl Gallery {
                     h::Prose::new()
                         .sx(|el| el.w_full().max_w(px(576.)).flex().flex_col().gap(px(12.)))
                         .child(h::Typography::heading(1, "Prose title").font_family(crate::app::HEADING_FONT))
-                        .child(paragraph("Prose is for authored content where the markup is already semantic and HeroUI applies the default typography rhythm."))
+                        .child(paragraph("Prose is for authored content where the markup is already semantic and PoraUI applies the default typography rhythm."))
                         .child(h::Typography::heading(2, "Section title").font_family(crate::app::HEADING_FONT))
                         .child(
                             BodyCopy(gpui::div().flex().flex_wrap().items_center().gap_x(px(4.))
@@ -460,7 +460,7 @@ impl Gallery {
                     "Render Props", "In GPUI the parent supplies semantics separately from the visual type.",
                     wide_col(vec![
                         h::Typography::heading(1, "H1 visual style, h2 semantic element").font_family(crate::app::HEADING_FONT).into_any_element(),
-                        paragraph("The render prop can swap the underlying element while preserving HeroUI props and styles.").into_any_element(),
+                        paragraph("The render prop can swap the underlying element while preserving PoraUI props and styles.").into_any_element(),
                     ]),
                 ),
                 (

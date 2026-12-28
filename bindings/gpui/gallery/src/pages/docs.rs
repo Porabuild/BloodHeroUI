@@ -1,15 +1,15 @@
 //! Getting Started documentation pages.
 
 use gpui::{prelude::*, px, App, Context};
-use herogpui_core::Color;
-use herogpui_theme::ActiveTheme;
+use poraui_gpui_core::Color;
+use poraui_gpui_theme::ActiveTheme;
 
 use crate::app::Gallery;
 use crate::pages::{code_block, doc_page, nav_sections, para, Page};
 
-const INSTALL_MAIN_RS: &str = r#"// Cargo.toml: herogpui = "0.17.1"
-// `herogpui` re-exports GPUI itself, so this glob is GPUI too.
-use herogpui::*;
+const INSTALL_MAIN_RS: &str = r#"// Cargo.toml: poraui-gpui = "0.17.1"
+// `poraui-gpui` re-exports GPUI itself, so this glob is GPUI too.
+use poraui_gpui::*;
 
 const FONT_FAMILY: &str = if cfg!(any(target_arch = "wasm32", target_os = "macos")) {
     "Inter Variable"
@@ -30,7 +30,7 @@ impl Render for HelloWorld {
             .flex().items_center().justify_center()
             .child(
                 Button::new("hi")
-                    .label("Hello HeroGPUI")
+                    .label("Hello PoraUI")
                     .variant(Variant::Primary)
             ), window, cx)
     }
@@ -38,7 +38,7 @@ impl Render for HelloWorld {
 
 fn main() {
     application().with_assets(HeroGpuiAssets).run(|cx: &mut App| {
-        herogpui::init(cx); // registers light + dark
+        poraui_gpui::init(cx); // registers light + dark
         let bounds = Bounds::centered(None, size(px(800.), px(600.)), cx);
         cx.open_window(WindowOptions {
             window_bounds: Some(WindowBounds::Windowed(bounds)),
@@ -52,9 +52,9 @@ const THEMING_TOKENS: &str = r#"fn my_view(cx: &App) -> impl IntoElement {
     div().bg(primary.color).text_color(primary.foreground)
 }"#;
 
-const DARK_MODE_SWITCH: &str = r#"herogpui::theme::use_theme("dark", cx);
+const DARK_MODE_SWITCH: &str = r#"poraui_gpui::theme::use_theme("dark", cx);
 // or
-herogpui::theme::set_theme(my_custom_dark_theme, cx);"#;
+poraui_gpui::theme::set_theme(my_custom_dark_theme, cx);"#;
 
 /// Component pages in the nav registry — the doc and release shell pages are
 /// the rest. Derived so the introduction cannot drift from the registry.
@@ -87,7 +87,7 @@ impl Gallery {
         let _ = colors;
         doc_page(
             "Introduction",
-            "HeroGPUI is a beautiful, fast and modern cross-platform UI library for Rust. \
+            "PoraUI is a beautiful, fast and modern cross-platform UI library for Rust. \
              Components are native builders for GPUI — Zed's GPU-accelerated UI framework — \
              sharing one design language, theming tokens and capabilities across \
              Windows, macOS and Linux.",
@@ -125,8 +125,8 @@ impl Gallery {
     pub fn page_installation(&mut self, cx: &mut Context<'_, Self>) -> gpui::AnyElement {
         doc_page(
             "Installation",
-            "Add one dependency. HeroGPUI re-exports GPUI, so `herogpui` is the whole install; then register its embedded assets and initialize the theme provider.",
-            r#"herogpui = "0.17.1""#,
+            "Add one dependency. PoraUI re-exports GPUI, so `poraui-gpui` is the whole install; then register its embedded assets and initialize the theme provider.",
+            r#"poraui-gpui = "0.17.1""#,
             vec![
                 ("Setup GPUI", code_block(INSTALL_MAIN_RS, cx)),
                 (
@@ -186,10 +186,10 @@ impl Gallery {
 
         doc_page(
             "Theming",
-            "Every color in HeroGPUI is a semantic token resolved from the active Theme global. Base values are \
+            "Every color in PoraUI is a semantic token resolved from the active Theme global. Base values are \
              defined in oklch(); hover and soft variants are derived with \
              color-mix(in oklab) weights.",
-            "use herogpui::theme::{ThemeProvider, ActiveTheme};",
+            "use poraui_gpui::theme::{ThemeProvider, ActiveTheme};",
             vec![
                 ("Semantic palette (active appearance)", palette.into_any_element()),
                 (
@@ -206,7 +206,7 @@ impl Gallery {
             "Dark Mode",
             "ThemeProvider registers both `light` and `dark`. Toggle at runtime from any handler — \
              every themed component re-renders automatically on the next frame.",
-            "herogpui::theme::toggle_light_dark(cx);",
+            "poraui_gpui::theme::toggle_light_dark(cx);",
             vec![
                 (
                     "Try it",
@@ -229,8 +229,8 @@ impl Gallery {
         // Live violet custom theme preview
         // v3 themes override a base token and let every derived value follow.
         let preview_theme =
-            herogpui_theme::Theme::builder("violet-preview", herogpui_theme::Theme::light())
-                .accent(herogpui_core::oklch(0.55, 0.23, 295.0))
+            poraui_gpui_theme::Theme::builder("violet-preview", poraui_gpui_theme::Theme::light())
+                .accent(poraui_gpui_core::oklch(0.55, 0.23, 295.0))
                 .build();
 
         let mut chips = gpui::div().flex().flex_wrap().gap(px(10.));
@@ -271,8 +271,8 @@ impl Gallery {
 }
 
 const CUSTOM_THEME_SNIPPET: &str = r#"use gpui::{px, CursorStyle};
-use herogpui::core::{oklch, Color, FieldVariant};
-use herogpui::theme::{
+use poraui_gpui::core::{oklch, Color, FieldVariant};
+use poraui_gpui::theme::{
     snow, ButtonStyle, ComponentTheme, ComponentThemes, SelectStyle, SliderStyle,
     Theme,
 };
@@ -300,7 +300,7 @@ let violet = Theme::builder("violet", Theme::light())
     )
     .build();
 
-herogpui::theme::set_theme(violet, cx);
+poraui_gpui::theme::set_theme(violet, cx);
 Button::new("ok").label("OK").recipe("compact");"#;
 
 fn feature_row(title: &str, desc: &str, cx: &App) -> gpui::AnyElement {
@@ -333,15 +333,15 @@ fn feature_row(title: &str, desc: &str, cx: &App) -> gpui::AnyElement {
 pub(super) fn doc_code_blocks() -> Vec<(&'static str, &'static str)> {
     vec![
         ("Installation/main.rs", INSTALL_MAIN_RS),
-        ("Installation/import", r#"herogpui = "0.17.1""#),
+        ("Installation/import", r#"poraui-gpui = "0.17.1""#),
         (
             "Theming/import",
-            "use herogpui::theme::{ThemeProvider, ActiveTheme};",
+            "use poraui_gpui::theme::{ThemeProvider, ActiveTheme};",
         ),
         ("Theming/tokens", THEMING_TOKENS),
         (
             "Dark Mode/import",
-            "herogpui::theme::toggle_light_dark(cx);",
+            "poraui_gpui::theme::toggle_light_dark(cx);",
         ),
         ("Dark Mode/switch", DARK_MODE_SWITCH),
         ("Customization/theme", CUSTOM_THEME_SNIPPET),

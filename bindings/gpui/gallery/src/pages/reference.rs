@@ -2,7 +2,7 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::sync::OnceLock;
 
 use gpui::{prelude::*, px, AnyElement, App};
-use herogpui_theme::ActiveTheme;
+use poraui_gpui_theme::ActiveTheme;
 
 #[path = "reference_metadata/mod.rs"]
 mod reference_metadata;
@@ -222,7 +222,7 @@ fn metadata_panels(
 // ---------------------------------------------------------------------------
 // Display translation
 //
-// The checked-in metadata deliberately mirrors the pinned HeroUI v3.2.7
+// The checked-in metadata deliberately mirrors the pinned PoraUI
 // contract, including the React/TypeScript spellings the audits verify. These
 // helpers are the only place that metadata reaches a user, and they translate
 // it at render time: Rust owners and builders are the actionable names,
@@ -347,7 +347,7 @@ fn contract_display_row(
     DetailRow {
         cells: [
             "Pinned contract".to_owned(),
-            format!("HeroUI v{}", metadata.version),
+            format!("PoraUI v{}", metadata.version),
             format!("{source_count} pinned source links"),
             format!(
                 "{} · source module {} · {} required compound {} · pinned upstream: {}",
@@ -1888,7 +1888,7 @@ fn empty_panel(message: &str, cx: &App) -> AnyElement {
 }
 
 fn source_for(import_line: &str) -> Option<&'static str> {
-    let module = if import_line.contains("herogpui::prelude") {
+    let module = if import_line.contains("poraui_gpui::prelude") {
         "button"
     } else {
         import_line
@@ -1901,7 +1901,7 @@ fn source_for(import_line: &str) -> Option<&'static str> {
 }
 
 fn source_for_module(module: &str) -> Option<&'static str> {
-    herogpui_components::gallery_source::source_for(module)
+    poraui_gpui_components::gallery_source::source_for(module)
 }
 
 #[cfg(test)]
@@ -2004,7 +2004,7 @@ mod tests {
     #[test]
     fn form_metadata_tracks_pinned_submission_contract() {
         let metadata =
-            reference_metadata::for_route("Form", "use herogpui::components::form::Form;")
+            reference_metadata::for_route("Form", "use poraui_gpui::components::form::Form;")
                 .expect("Form metadata is registered");
 
         // Exactly the pinned v3.2.7 API table — 14 rows, and v3 documents no
@@ -2156,7 +2156,7 @@ mod tests {
     fn button_metadata_tracks_render_state_and_pinned_style_limits() {
         let metadata = reference_metadata::for_route(
             "Button",
-            "use herogpui::prelude::{Button, Size, Variant};",
+            "use poraui_gpui::prelude::{Button, Size, Variant};",
         )
         .expect("Button metadata is registered");
 
@@ -2207,7 +2207,7 @@ mod tests {
     fn close_button_metadata_tracks_render_state_and_press_geometry() {
         let metadata = reference_metadata::for_route(
             "CloseButton",
-            "use herogpui::components::close_button::CloseButton;",
+            "use poraui_gpui::components::close_button::CloseButton;",
         )
         .expect("CloseButton metadata is registered");
 
@@ -2262,7 +2262,7 @@ mod tests {
     fn button_group_metadata_tracks_child_precedence_and_outline_collapse() {
         let metadata = reference_metadata::for_route(
             "ButtonGroup",
-            "use herogpui::components::button_group::ButtonGroup;",
+            "use poraui_gpui::components::button_group::ButtonGroup;",
         )
         .expect("ButtonGroup metadata is registered");
 
@@ -2312,7 +2312,7 @@ mod tests {
     fn input_group_metadata_tracks_field_propagation_and_pinned_hover() {
         let metadata = reference_metadata::for_route(
             "InputGroup",
-            "use herogpui::components::input_group::InputGroup;",
+            "use poraui_gpui::components::input_group::InputGroup;",
         )
         .expect("InputGroup metadata is registered");
 
@@ -2454,7 +2454,7 @@ mod tests {
     fn referenced_types_include_companions_used_by_examples() {
         let examples = ["h::Table::new().column(h::TableColumn::new())"];
         let owners = referenced_types(
-            "use herogpui::components::table::Table;",
+            "use poraui_gpui::components::table::Table;",
             examples.into_iter(),
         );
 
@@ -2528,7 +2528,7 @@ impl Widget {
     #[test]
     fn dropdown_metadata_keeps_compound_part_ownership() {
         let metadata = reference_metadata::for_import(
-            "use herogpui::components::dropdown::{Dropdown, MenuItem};",
+            "use poraui_gpui::components::dropdown::{Dropdown, MenuItem};",
         )
         .expect("Dropdown metadata is registered");
 
@@ -2577,7 +2577,7 @@ impl Widget {
     fn input_metadata_tracks_native_limits_and_desktop_substitutions() {
         let metadata = reference_metadata::for_route(
             "Input",
-            "use herogpui::components::input::{Input, InputState};",
+            "use poraui_gpui::components::input::{Input, InputState};",
         )
         .expect("Input metadata is registered");
 
@@ -2614,7 +2614,7 @@ impl Widget {
     fn text_area_metadata_tracks_multiline_limits_and_wrap_substitution() {
         let metadata = reference_metadata::for_route(
             "TextArea",
-            "use herogpui::components::textarea::TextArea;",
+            "use poraui_gpui::components::textarea::TextArea;",
         )
         .expect("Text Area metadata is registered");
 
@@ -2652,7 +2652,7 @@ impl Widget {
     fn input_otp_metadata_tracks_slot_state_precedence_and_motion_limit() {
         let metadata = reference_metadata::for_route(
             "InputOtp",
-            "use herogpui::components::input_otp::{InputOTP, OtpState};",
+            "use poraui_gpui::components::input_otp::{InputOTP, OtpState};",
         )
         .expect("Input OTP metadata is registered");
 
@@ -2679,7 +2679,7 @@ impl Widget {
     fn text_field_metadata_tracks_complete_render_state_and_composition() {
         let metadata = reference_metadata::for_route(
             "TextField",
-            "use herogpui::components::input::TextField;",
+            "use poraui_gpui::components::input::TextField;",
         )
         .expect("TextField metadata is registered");
 
@@ -2713,7 +2713,7 @@ impl Widget {
     fn search_field_metadata_tracks_complete_render_state_and_compound_parts() {
         let metadata = reference_metadata::for_route(
             "SearchField",
-            "use herogpui::components::input::SearchField;",
+            "use poraui_gpui::components::input::SearchField;",
         )
         .expect("SearchField metadata is registered");
 
@@ -2751,7 +2751,7 @@ impl Widget {
     fn date_picker_metadata_tracks_inherited_behavior_and_compound_parts() {
         let metadata = reference_metadata::for_route(
             "DatePicker",
-            "use herogpui::components::date_picker::DatePicker;",
+            "use poraui_gpui::components::date_picker::DatePicker;",
         )
         .expect("DatePicker metadata is registered");
 
@@ -2784,7 +2784,7 @@ impl Widget {
     fn date_range_picker_metadata_tracks_inherited_behavior_and_compound_parts() {
         let metadata = reference_metadata::for_route(
             "DateRangePicker",
-            "use herogpui::components::date_picker::{DateRangePicker, DateRangeState};",
+            "use poraui_gpui::components::date_picker::{DateRangePicker, DateRangeState};",
         )
         .expect("DateRangePicker metadata is registered");
 
@@ -2824,7 +2824,7 @@ impl Widget {
     fn list_box_metadata_tracks_inherited_selection_and_compound_parts() {
         let metadata = reference_metadata::for_route(
             "ListBox",
-            "use herogpui::components::list_box::{ListBox, ListBoxItem};",
+            "use poraui_gpui::components::list_box::{ListBox, ListBoxItem};",
         )
         .expect("ListBox metadata is registered");
 
@@ -2857,7 +2857,7 @@ impl Widget {
     fn tag_group_metadata_tracks_inherited_selection_and_compound_parts() {
         let metadata = reference_metadata::for_route(
             "TagGroup",
-            "use herogpui::components::tag_group::{Tag, TagGroup};",
+            "use poraui_gpui::components::tag_group::{Tag, TagGroup};",
         )
         .expect("TagGroup metadata is registered");
 
@@ -2890,7 +2890,7 @@ impl Widget {
     fn color_picker_metadata_tracks_compound_parts_and_internal_open_state() {
         let metadata = reference_metadata::for_route(
             "ColorPicker",
-            "use herogpui::components::color_picker::ColorPicker;",
+            "use poraui_gpui::components::color_picker::ColorPicker;",
         )
         .expect("ColorPicker metadata is registered");
 
@@ -2927,7 +2927,7 @@ impl Widget {
     fn color_area_metadata_tracks_thumb_state_and_pinned_motion() {
         let metadata = reference_metadata::for_route(
             "ColorArea",
-            "use herogpui::components::color_picker::ColorArea;",
+            "use poraui_gpui::components::color_picker::ColorArea;",
         )
         .expect("ColorArea metadata is registered");
 
@@ -2965,7 +2965,7 @@ impl Widget {
     fn color_slider_metadata_tracks_compound_parts_and_thumb_state() {
         let metadata = reference_metadata::for_route(
             "ColorSlider",
-            "use herogpui::components::color_picker::{ColorChannel, ColorSlider};",
+            "use poraui_gpui::components::color_picker::{ColorChannel, ColorSlider};",
         )
         .expect("ColorSlider metadata is registered");
 
@@ -3011,7 +3011,7 @@ impl Widget {
     fn color_swatch_picker_metadata_tracks_item_state_and_size_geometry() {
         let metadata = reference_metadata::for_route(
             "ColorSwatchPicker",
-            "use herogpui::components::color_picker::ColorSwatchPicker;",
+            "use poraui_gpui::components::color_picker::ColorSwatchPicker;",
         )
         .expect("ColorSwatchPicker metadata is registered");
 
@@ -3065,7 +3065,7 @@ impl Widget {
     fn toast_metadata_tracks_queue_lifecycle_and_frontmost_interaction() {
         let metadata = reference_metadata::for_route(
             "Toast",
-            "use herogpui::components::toast::{Toast, ToastViewport};",
+            "use poraui_gpui::components::toast::{Toast, ToastViewport};",
         )
         .expect("Toast metadata is registered");
 
@@ -3123,7 +3123,7 @@ impl Widget {
     fn color_field_metadata_tracks_complete_render_state_and_compound_parts() {
         let metadata = reference_metadata::for_route(
             "ColorField",
-            "use herogpui::components::color_picker::ColorField;",
+            "use poraui_gpui::components::color_picker::ColorField;",
         )
         .expect("ColorField metadata is registered");
 
@@ -3168,7 +3168,7 @@ impl Widget {
     #[test]
     fn dropdown_metadata_does_not_classify_behavior_as_styling() {
         let metadata = reference_metadata::for_import(
-            "use herogpui::components::dropdown::{Dropdown, MenuItem};",
+            "use poraui_gpui::components::dropdown::{Dropdown, MenuItem};",
         )
         .expect("Dropdown metadata is registered");
 
@@ -3189,7 +3189,7 @@ impl Widget {
     #[test]
     fn dropdown_metadata_records_contextual_css_overrides_as_implemented() {
         let metadata = reference_metadata::for_import(
-            "use herogpui::components::dropdown::{Dropdown, MenuItem};",
+            "use poraui_gpui::components::dropdown::{Dropdown, MenuItem};",
         )
         .expect("Dropdown metadata is registered");
 
@@ -3277,7 +3277,7 @@ impl Widget {
     fn tabs_metadata_keeps_parts_and_remaining_style_gaps_explicit() {
         let metadata = reference_metadata::for_route(
             "Tabs",
-            "use herogpui::components::tabs::{TabItem, Tabs};",
+            "use poraui_gpui::components::tabs::{TabItem, Tabs};",
         )
         .expect("Tabs metadata is registered");
 
@@ -3316,7 +3316,7 @@ impl Widget {
     fn separator_metadata_keeps_declared_surface_honest() {
         let metadata = reference_metadata::for_route(
             "Separator",
-            "use herogpui::components::separator::Separator;",
+            "use poraui_gpui::components::separator::Separator;",
         )
         .expect("Separator metadata is registered");
 
@@ -3343,9 +3343,11 @@ impl Widget {
 
     #[test]
     fn toolbar_metadata_tracks_focus_on_children_and_attached_chrome() {
-        let metadata =
-            reference_metadata::for_route("Toolbar", "use herogpui::components::toolbar::Toolbar;")
-                .expect("Toolbar metadata is registered");
+        let metadata = reference_metadata::for_route(
+            "Toolbar",
+            "use poraui_gpui::components::toolbar::Toolbar;",
+        )
+        .expect("Toolbar metadata is registered");
 
         // The root is the only declared part.
         assert_eq!(metadata.parts.len(), metadata.required_parts.len());
@@ -3435,7 +3437,7 @@ impl Widget {
     fn calendar_metadata_keeps_defaults_parts_and_style_gaps_explicit() {
         let metadata = reference_metadata::for_route(
             "Calendar",
-            "use herogpui::components::calendar::{Calendar, CalendarState};",
+            "use poraui_gpui::components::calendar::{Calendar, CalendarState};",
         )
         .expect("Calendar metadata is registered");
 
@@ -3499,7 +3501,7 @@ impl Widget {
     fn date_field_metadata_keeps_compound_anatomy_and_limits_explicit() {
         let metadata = reference_metadata::for_route(
             "DateField",
-            "use herogpui::components::date_picker::DateField;",
+            "use poraui_gpui::components::date_picker::DateField;",
         )
         .expect("DateField metadata is registered");
 
@@ -3550,7 +3552,7 @@ impl Widget {
     fn time_field_metadata_keeps_render_state_and_style_limits_explicit() {
         let metadata = reference_metadata::for_route(
             "TimeField",
-            "use herogpui::components::time_field::{TimeField, TimeState};",
+            "use poraui_gpui::components::time_field::{TimeField, TimeState};",
         )
         .expect("TimeField metadata is registered");
 
@@ -3598,7 +3600,7 @@ impl Widget {
     fn number_field_metadata_tracks_compound_buttons_render_state_and_style_limits() {
         let metadata = reference_metadata::for_route(
             "NumberField",
-            "use herogpui::components::number_field::{NumberField, NumberState};",
+            "use poraui_gpui::components::number_field::{NumberField, NumberState};",
         )
         .expect("NumberField metadata is registered");
 
@@ -3652,7 +3654,7 @@ impl Widget {
     fn range_calendar_metadata_keeps_range_state_and_style_gaps_explicit() {
         let metadata = reference_metadata::for_route(
             "RangeCalendar",
-            "use herogpui::components::range_calendar::RangeCalendar;",
+            "use poraui_gpui::components::range_calendar::RangeCalendar;",
         )
         .expect("RangeCalendar metadata is registered");
 
@@ -3743,7 +3745,7 @@ impl Widget {
     fn drawer_metadata_keeps_drag_contract_and_style_gaps_explicit() {
         let metadata = reference_metadata::for_route(
             "Drawer",
-            "use herogpui::components::drawer::{Drawer, DrawerCloseTrigger, DrawerHandle, DrawerPlacement};",
+            "use poraui_gpui::components::drawer::{Drawer, DrawerCloseTrigger, DrawerHandle, DrawerPlacement};",
         )
         .expect("Drawer metadata is registered");
 
@@ -3793,7 +3795,7 @@ impl Widget {
     fn modal_metadata_tracks_compound_parts_and_full_size_parity() {
         let metadata = reference_metadata::for_route(
             "Modal",
-            "use herogpui::components::modal::{Modal, ModalCloseTrigger, ModalSize};",
+            "use poraui_gpui::components::modal::{Modal, ModalCloseTrigger, ModalSize};",
         )
         .expect("Modal metadata is registered");
 
@@ -3848,7 +3850,7 @@ impl Widget {
     fn alert_dialog_metadata_tracks_placement_entry_motion() {
         let metadata = reference_metadata::for_route(
             "AlertDialog",
-            "use herogpui::components::alert_dialog::{AlertDialog, AlertDialogCloseTrigger};",
+            "use poraui_gpui::components::alert_dialog::{AlertDialog, AlertDialogCloseTrigger};",
         )
         .expect("AlertDialog metadata is registered");
 
@@ -3872,9 +3874,11 @@ impl Widget {
 
     #[test]
     fn tooltip_metadata_tracks_parts_states_and_visual_limits() {
-        let metadata =
-            reference_metadata::for_route("Tooltip", "use herogpui::components::tooltip::Tooltip;")
-                .expect("Tooltip metadata is registered");
+        let metadata = reference_metadata::for_route(
+            "Tooltip",
+            "use poraui_gpui::components::tooltip::Tooltip;",
+        )
+        .expect("Tooltip metadata is registered");
 
         assert_eq!(metadata.parts.len(), metadata.required_parts.len());
         for required in metadata.required_parts {
@@ -3933,7 +3937,7 @@ impl Widget {
     fn popover_metadata_tracks_compound_anatomy_and_true_flipping() {
         let metadata = reference_metadata::for_route(
             "Popover",
-            "use herogpui::components::popover::{Popover, PopoverArrow, PopoverPlacement};",
+            "use poraui_gpui::components::popover::{Popover, PopoverArrow, PopoverPlacement};",
         )
         .expect("Popover metadata is registered");
 
@@ -3984,7 +3988,7 @@ impl Widget {
     #[test]
     fn select_metadata_tracks_compound_ownership_and_visual_limits() {
         let metadata =
-            reference_metadata::for_route("Select", "use herogpui::components::select::Select;")
+            reference_metadata::for_route("Select", "use poraui_gpui::components::select::Select;")
                 .expect("Select metadata is registered");
 
         assert_eq!(metadata.parts.len(), metadata.required_parts.len());
@@ -4072,7 +4076,7 @@ impl Widget {
     fn autocomplete_metadata_tracks_filter_control_indicator_and_motion() {
         let metadata = reference_metadata::for_route(
             "Autocomplete",
-            "use herogpui::components::autocomplete::Autocomplete;",
+            "use poraui_gpui::components::autocomplete::Autocomplete;",
         )
         .expect("Autocomplete metadata is registered");
 
@@ -4122,7 +4126,7 @@ impl Widget {
     fn combo_box_metadata_tracks_value_wrapping() {
         let metadata = reference_metadata::for_route(
             "ComboBox",
-            "use herogpui::components::combo_box::ComboBox;",
+            "use poraui_gpui::components::combo_box::ComboBox;",
         )
         .expect("ComboBox metadata is registered");
         assert!(metadata.styling.iter().any(|entry| {
@@ -4153,7 +4157,7 @@ impl Widget {
     #[test]
     fn table_metadata_tracks_compound_parts_and_honest_gaps() {
         let metadata =
-            reference_metadata::for_route("Table", "use herogpui::components::table::Table;")
+            reference_metadata::for_route("Table", "use poraui_gpui::components::table::Table;")
                 .expect("Table metadata is registered");
 
         assert_eq!(metadata.required_parts.len(), 15);
@@ -4350,7 +4354,7 @@ impl Widget {
     fn accordion_metadata_tracks_item_ownership_custom_indicator_and_panel_motion() {
         let metadata = reference_metadata::for_route(
             "Accordion",
-            "use herogpui::components::accordion::{Accordion, AccordionItem};",
+            "use poraui_gpui::components::accordion::{Accordion, AccordionItem};",
         )
         .expect("Accordion metadata is registered");
 
@@ -4385,7 +4389,7 @@ impl Widget {
     fn disclosure_metadata_tracks_live_render_state() {
         let metadata = reference_metadata::for_route(
             "Disclosure",
-            "use herogpui::components::disclosure::{Disclosure, DisclosureGroup};",
+            "use poraui_gpui::components::disclosure::{Disclosure, DisclosureGroup};",
         )
         .expect("Disclosure route is registered");
         for prop in ["isExpanded", "isDisabled"] {
@@ -4430,7 +4434,7 @@ impl Widget {
     fn metadata_validation_rejects_bogus_method_owner_and_page() {
         let metadata = reference_metadata::for_route(
             "Dropdown",
-            "use herogpui::components::dropdown::{Dropdown, MenuItem};",
+            "use poraui_gpui::components::dropdown::{Dropdown, MenuItem};",
         )
         .expect("Dropdown route is registered");
         let source = source_for_module(metadata.source_module).expect("Dropdown source exists");
@@ -4464,7 +4468,7 @@ impl Widget {
     #[test]
     fn alert_metadata_tracks_status_pinning_and_no_close_seam() {
         let metadata =
-            reference_metadata::for_route("Alert", "use herogpui::components::alert::Alert;")
+            reference_metadata::for_route("Alert", "use poraui_gpui::components::alert::Alert;")
                 .expect("Alert route is registered");
         assert_eq!(metadata.parts.len(), metadata.required_parts.len());
         assert_eq!(
@@ -4498,7 +4502,7 @@ impl Widget {
     #[test]
     fn link_metadata_tracks_render_state_and_dom_only_props() {
         let metadata =
-            reference_metadata::for_route("Link", "use herogpui::components::link::Link;")
+            reference_metadata::for_route("Link", "use poraui_gpui::components::link::Link;")
                 .expect("Link route is registered");
         let row = |prop: &str, owner: &str| {
             metadata
@@ -4546,7 +4550,7 @@ impl Widget {
     #[test]
     fn link_metadata_records_the_childless_builtin_arrow_omission() {
         let metadata =
-            reference_metadata::for_route("Link", "use herogpui::components::link::Link;")
+            reference_metadata::for_route("Link", "use poraui_gpui::components::link::Link;")
                 .expect("Link route is registered");
         let children = metadata
             .api
@@ -4586,7 +4590,7 @@ impl Widget {
     #[test]
     fn avatar_metadata_tracks_load_events_and_fallback_color() {
         let metadata =
-            reference_metadata::for_route("Avatar", "use herogpui::components::avatar::Avatar;")
+            reference_metadata::for_route("Avatar", "use poraui_gpui::components::avatar::Avatar;")
                 .expect("Avatar route is registered");
         assert_eq!(metadata.parts.len(), metadata.required_parts.len());
         assert_eq!(
@@ -4622,7 +4626,7 @@ impl Widget {
     fn fieldset_metadata_tracks_parts_and_disabled_limitation() {
         let metadata = reference_metadata::for_route(
             "Fieldset",
-            "use herogpui::components::field::{Fieldset, FieldGroup, FieldsetLegend, FieldsetActions};",
+            "use poraui_gpui::components::field::{Fieldset, FieldGroup, FieldsetLegend, FieldsetActions};",
         )
         .expect("Fieldset route is registered");
         assert_eq!(metadata.parts.len(), metadata.required_parts.len());
@@ -4656,7 +4660,7 @@ impl Widget {
     fn field_slots_metadata_covers_all_four_slots_and_label_states() {
         let metadata = reference_metadata::for_route(
             "FieldSlots",
-            "use herogpui::components::field::{Description, ErrorMessage, FieldError, Label};",
+            "use poraui_gpui::components::field::{Description, ErrorMessage, FieldError, Label};",
         )
         .expect("FieldSlots route is registered");
         assert_eq!(metadata.parts.len(), metadata.required_parts.len());
@@ -4858,7 +4862,7 @@ impl Widget {
     fn display_keeps_rust_builders_and_pinned_source_links() {
         let metadata = reference_metadata::for_route(
             "Button",
-            "use herogpui::prelude::{Button, Size, Variant};",
+            "use poraui_gpui::prelude::{Button, Size, Variant};",
         )
         .expect("Button metadata is registered");
         let variant = metadata
@@ -4897,7 +4901,7 @@ impl Widget {
 
         let metadata = reference_metadata::for_route(
             "NumberField",
-            "use herogpui::components::number_field::{NumberField, NumberState};",
+            "use poraui_gpui::components::number_field::{NumberField, NumberState};",
         )
         .expect("NumberField metadata is registered");
         let icon = metadata
@@ -4917,7 +4921,7 @@ impl Widget {
     #[test]
     fn display_metadata_is_translated_once_and_reused() {
         let metadata =
-            reference_metadata::for_route("Avatar", "use herogpui::components::avatar::Avatar;")
+            reference_metadata::for_route("Avatar", "use poraui_gpui::components::avatar::Avatar;")
                 .expect("Avatar metadata is registered");
         let first = cached_display_metadata(metadata) as *const DisplayMetadata;
         let second = cached_display_metadata(metadata) as *const DisplayMetadata;
@@ -4981,7 +4985,7 @@ impl Widget {
             rows.into_iter().count()
         }
         let metadata =
-            reference_metadata::for_route("Slider", "use herogpui::components::slider::Slider;")
+            reference_metadata::for_route("Slider", "use poraui_gpui::components::slider::Slider;")
                 .expect("Slider metadata is registered");
         let display = cached_display_metadata(metadata);
         assert!(accept_borrowed_rows(display.api.iter()) > 0);
@@ -4998,7 +5002,7 @@ impl Widget {
     #[test]
     fn slider_track_row_records_axis_inset_as_implemented() {
         let metadata =
-            reference_metadata::for_route("Slider", "use herogpui::components::slider::Slider;")
+            reference_metadata::for_route("Slider", "use poraui_gpui::components::slider::Slider;")
                 .expect("Slider metadata is registered");
         let track = metadata
             .styling
@@ -5051,7 +5055,7 @@ impl Widget {
             "so the link URL opens through the OS handler"
         );
         let metadata =
-            reference_metadata::for_route("Link", "use herogpui::components::link::Link;")
+            reference_metadata::for_route("Link", "use poraui_gpui::components::link::Link;")
                 .expect("Link route is registered");
         let href = metadata
             .api

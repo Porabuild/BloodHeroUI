@@ -7,11 +7,11 @@ use crate::harness;
 
 use gpui::{prelude::*, px, AnyElement, App, Pixels, TestAppContext};
 use harness::{open_host, still};
-use herogpui_components::extend::{
+use poraui_gpui_components::extend::{
     container_radius, control_radius, hairline_radius, key_radius, mark_radius, small_radius,
     soft_radius,
 };
-use herogpui_components::{
+use poraui_gpui_components::{
     Accordion, AccordionItem, AccordionVariant, Alert, Avatar, Badge, Button, Card, Checkbox, Chip,
     CloseButton, Kbd, Meter, ProgressBar, RadioGroup, RadioOption, Skeleton, Tag, TagGroup,
     ToggleButton, Typography,

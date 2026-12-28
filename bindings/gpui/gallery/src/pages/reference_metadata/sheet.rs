@@ -1,4 +1,4 @@
-//! Sheet's pinned HeroUI v3.2.7 surface and native limitations.
+//! Sheet's pinned PoraUI surface and native limitations.
 use super::*;
 const SHEET_REQUIRED_PARTS: &[&str] = &[
     "Sheet",
@@ -175,10 +175,10 @@ const SHEET_STYLING: &[StyleDoc] = &[
     },
 ];
 pub(super) const SHEET: ReferenceMetadata = ReferenceMetadata {
-    page: "Sheet", import_line: "use herogpui::components::sheet::{Sheet, SheetSnapPoint};",
+    page: "Sheet", import_line: "use poraui_gpui::components::sheet::{Sheet, SheetSnapPoint};",
     source_module: "sheet", version: "3.2.7",
-    docs_source: "https://github.com/heroui-inc/heroui/blob/v3.2.7/apps/docs/content/docs/en/react/components/(overlays)/sheet.mdx",
-    api_source: "https://github.com/heroui-inc/heroui/blob/v3.2.7/packages/react/src/components/sheet/sheet.tsx",
-    style_source: "https://github.com/heroui-inc/heroui/blob/v3.2.7/packages/styles/components/sheet.css",
+    docs_source: "https://github.com/poraui-inc/poraui/blob/v3.2.7/apps/docs/content/docs/en/react/components/(overlays)/sheet.mdx",
+    api_source: "https://github.com/poraui-inc/poraui/blob/v3.2.7/packages/react/src/components/sheet/sheet.tsx",
+    style_source: "https://github.com/poraui-inc/poraui/blob/v3.2.7/packages/styles/components/sheet.css",
     required_parts: SHEET_REQUIRED_PARTS, api: SHEET_API, parts: SHEET_PARTS, states: SHEET_STATES, styling: SHEET_STYLING,
 };

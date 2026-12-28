@@ -36,7 +36,7 @@ use gpui::{
     TestAppContext, VisualTestContext,
 };
 use harness::{click, events, open_host, press, Events};
-use herogpui_components::{
+use poraui_gpui_components::{
     Button, Drawer, DrawerHandle, DrawerPlacement, Modal, ModalPlacement, ModalScroll, ModalSize,
     Placement, Popover, PopoverArrow,
 };

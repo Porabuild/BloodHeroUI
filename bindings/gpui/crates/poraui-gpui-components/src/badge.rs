@@ -1,12 +1,12 @@
-//! Badge — port of `@heroui/badge`.
+//! Badge — port of `@poraui/badge`.
 
 use gpui::{
     point, prelude::*, px, AbsoluteLength, AnyElement, App, Bounds, DefiniteLength, Display, Edges,
     Element, GlobalElementId, Hsla, InspectorElementId, IntoElement, LayoutId, Length,
     ParentElement, Pixels, Position, RenderOnce, Style, Styled, Window,
 };
-use herogpui_core::{Color, Size};
-use herogpui_theme::{ActiveTheme, ThemeColors};
+use poraui_gpui_core::{Color, Size};
+use poraui_gpui_theme::{ActiveTheme, ThemeColors};
 
 /// Where the badge is anchored on its child (`placement`).
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
@@ -58,7 +58,7 @@ impl BadgeVariant {
 ///
 /// ```
 /// # use gpui::{prelude::*, px, Window};
-/// # use herogpui_components::{Badge, BadgeAnchor, BadgeLabel};
+/// # use poraui_gpui_components::{Badge, BadgeAnchor, BadgeLabel};
 /// # struct Demo;
 /// # impl Render for Demo {
 /// #     fn render(&mut self, _window: &mut Window, _cx: &mut Context<Self>) -> impl IntoElement {
@@ -69,7 +69,7 @@ impl BadgeVariant {
 /// #     }
 /// # }
 /// # let mut tcx = gpui::TestAppContext::single();
-/// # tcx.update(herogpui_theme::ThemeProvider::init);
+/// # tcx.update(poraui_gpui_theme::ThemeProvider::init);
 /// # let _ = tcx.add_window_view(|_, _| Demo);
 /// ```
 ///
@@ -186,7 +186,7 @@ impl RenderOnce for BadgeLabel {
     }
 }
 
-/// HeroUI Badge — v3's `Badge.Root`, the indicator positioned against a
+/// PoraUI Badge — v3's `Badge.Root`, the indicator positioned against a
 /// [`BadgeAnchor`]. Its [`ParentElement`] children are the badge's own
 /// content: text goes through [`BadgeLabel`], and a badge with no children
 /// renders as a dot — the dot is the omitted label, not a separate mode.
@@ -247,7 +247,7 @@ impl Badge {
         self
     }
 
-    /// Named theme overlay from [`herogpui_theme::ComponentThemes::badge`].
+    /// Named theme overlay from [`poraui_gpui_theme::ComponentThemes::badge`].
     /// Stackable; a missing name adds no override.
     pub fn recipe(mut self, name: impl Into<gpui::SharedString>) -> Self {
         self.recipes.push(name.into());

@@ -1,4 +1,4 @@
-//! Accordion — port of `@heroui/accordion`.
+//! Accordion — port of `@poraui/accordion`.
 
 use std::collections::HashSet;
 
@@ -6,8 +6,8 @@ use gpui::{
     prelude::*, px, AnyElement, App, IntoElement, Pixels, RenderOnce, SharedString,
     StatefulInteractiveElement, Styled, Window,
 };
-use herogpui_core::element_id;
-use herogpui_theme::ActiveTheme;
+use poraui_gpui_core::element_id;
+use poraui_gpui_theme::ActiveTheme;
 
 use crate::a11y::{self, A11y as _, ControlA11y as _};
 use crate::icons;
@@ -140,7 +140,7 @@ type TriggerContent = std::sync::Arc<
 
 type OnToggle = std::sync::Arc<dyn Fn(&SharedString, &mut Window, &mut App) + 'static>;
 
-/// HeroUI Accordion (controlled).
+/// PoraUI Accordion (controlled).
 #[must_use = "a component does nothing until it is rendered: add it as a child or return it from `render`"]
 #[derive(IntoElement)]
 pub struct Accordion {
@@ -463,7 +463,7 @@ impl RenderOnce for Accordion {
                 // overrides that with the full `bg-default`.
                 let hover_bg = self.hover_bg.unwrap_or_else(|| match self.variant {
                     AccordionVariant::Default => {
-                        herogpui_core::soft_mix(colors.foreground, 3.0 / 93.0)
+                        poraui_gpui_core::soft_mix(colors.foreground, 3.0 / 93.0)
                     }
                     AccordionVariant::Surface => colors.default.color,
                 });
@@ -479,7 +479,9 @@ impl RenderOnce for Accordion {
                 // over it. The hover endpoint stays a state wash (`hover_bg`
                 // or `bg-default`); `sx` recolours the card, not the wash.
                 let idle_bg = match self.variant {
-                    AccordionVariant::Default => herogpui_core::with_alpha(colors.foreground, 0.0),
+                    AccordionVariant::Default => {
+                        poraui_gpui_core::with_alpha(colors.foreground, 0.0)
+                    }
                     AccordionVariant::Surface => crate::util::sx_background(self.sx.as_deref())
                         .unwrap_or(colors.surface.background),
                 };
@@ -677,7 +679,7 @@ impl RenderOnce for Accordion {
                 section = section.child(if surface {
                     line.left(gpui::relative(0.03))
                         .w(gpui::relative(0.94))
-                        .bg(herogpui_core::soft_mix(colors.surface.foreground, 0.06))
+                        .bg(poraui_gpui_core::soft_mix(colors.surface.foreground, 0.06))
                 } else {
                     line.left_0().w_full().bg(colors.separator)
                 });
@@ -775,7 +777,7 @@ mod tests {
     // trigger actually requests.
     #[gpui::test]
     fn the_trigger_hover_uses_the_exact_pinned_tokens(cx: &mut gpui::TestAppContext) {
-        use herogpui_theme::ActiveTheme as _;
+        use poraui_gpui_theme::ActiveTheme as _;
 
         for variant in [AccordionVariant::Default, AccordionVariant::Surface] {
             let rendered = crate::test_probe::render(cx, move |_, _| {
@@ -786,7 +788,9 @@ mod tests {
             let fade = rendered.fade("hover-fade");
             let colors = cx.update(|cx| cx.colors().clone());
             let expected = match variant {
-                AccordionVariant::Default => herogpui_core::soft_mix(colors.foreground, 3.0 / 93.0),
+                AccordionVariant::Default => {
+                    poraui_gpui_core::soft_mix(colors.foreground, 3.0 / 93.0)
+                }
                 AccordionVariant::Surface => colors.default.color,
             };
             assert_eq!(fade.hovered, expected, "{variant:?} hover wash");

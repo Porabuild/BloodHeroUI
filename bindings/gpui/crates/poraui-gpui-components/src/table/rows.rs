@@ -72,7 +72,7 @@ pub(super) struct RowCtx {
     /// The caller's unselected-row hover fill, when one was named. Selected
     /// rows keep their selection fill regardless.
     pub(super) row_hover_bg: Option<gpui::Hsla>,
-    /// Prefix for per-row hover groups. HeroUI paints hover and selected
+    /// Prefix for per-row hover groups. PoraUI paints hover and selected
     /// surfaces on each cell, allowing the cell's radius/clip to own the
     /// resulting geometry instead of leaking a row-level fill through gaps.
     pub(super) hover_group_prefix: SharedString,
@@ -93,9 +93,9 @@ pub(super) struct RowCtx {
     /// Whether the collection is a tree, which is what makes
     /// `useTableRow.mjs` add `aria-level` and `aria-expanded` to a row.
     pub(super) is_tree: bool,
-    /// Cell selection (HeroGPUI extension), when enabled.
+    /// Cell selection (PoraUI extension), when enabled.
     pub(super) cell: Option<CellCtx>,
-    /// Frozen leading columns (HeroGPUI extension), when any scroll.
+    /// Frozen leading columns (PoraUI extension), when any scroll.
     pub(super) frozen: Option<FrozenColumns>,
     pub(super) cell_padding_x: Option<Pixels>,
     pub(super) cell_padding_y: Option<Pixels>,
@@ -421,7 +421,7 @@ impl RowCtx {
             None => select,
         };
         let mut box_el = Checkbox::new(element_id::indexed(&self.id, "select", i))
-            .variant(herogpui_core::FieldVariant::Secondary)
+            .variant(poraui_gpui_core::FieldVariant::Secondary)
             .is_selected(is_selected)
             .is_disabled(is_disabled)
             .aria_label(label);
@@ -656,8 +656,8 @@ impl RowCtx {
         let mut button = crate::button::Button::new(id.clone())
             .row_trigger()
             .aria_label("Toggle row")
-            .variant(herogpui_core::Variant::Ghost)
-            .size(herogpui_core::Size::Sm)
+            .variant(poraui_gpui_core::Variant::Ghost)
+            .size(poraui_gpui_core::Size::Sm)
             .is_icon_only(true)
             .is_disabled(paint.is_disabled || self.on_expanded_change.is_none());
         if let Some(cb) = self.on_expanded_change.clone() {

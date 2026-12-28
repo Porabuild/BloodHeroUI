@@ -1,4 +1,4 @@
-# The Lucide icons embedded in herogpui-components (`IconName`).
+# The Lucide icons embedded in poraui-gpui-components (`IconName`).
 #
 # `version` and `integrity` pin the lucide-static npm tarball the SVGs are
 # copied from (`integrity` is the registry's `dist.integrity`, checked before

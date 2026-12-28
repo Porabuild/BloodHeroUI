@@ -1,8 +1,8 @@
 # Builds the workspace and publishes this checkout's gallery launcher.
 #
-# Every driver launches `<repo>\target\gallery\herogpui-gallery.exe`, a COPY of
+# Every driver launches `<repo>\target\gallery\poraui-gpui-gallery.exe`, a COPY of
 # the image cargo wrote for THIS checkout, with a stamp beside it
-# (`herogpui-gallery.stamp.json`: repo root, git HEAD, a hash of the working
+# (`poraui-gpui-gallery.stamp.json`: repo root, git HEAD, a hash of the working
 # tree, build time). A copy, not a link: a later `cargo build` overwrites the
 # cargo image, and a link would then silently serve code the stamp does not
 # describe. The drivers refuse a launcher whose
@@ -30,8 +30,8 @@ try {
     # This checkout's own folder, whatever CARGO_TARGET_DIR says: in a shared one,
     # two rebuilds would move and overwrite each other's image.
     $targetDir = Join-Path $repo "target"
-    $exe = Join-Path $targetDir "debug\herogpui-gallery.exe"
-    $moved = Join-Path $targetDir "debug\herogpui-gallery.locked.exe"
+    $exe = Join-Path $targetDir "debug\poraui-gpui-gallery.exe"
+    $moved = Join-Path $targetDir "debug\poraui-gpui-gallery.locked.exe"
 
     Stop-GalleryLauncher -Repo $repo
 
@@ -46,7 +46,7 @@ try {
             catch { Start-Sleep -Milliseconds 300 }
         }
         if (Test-Path $exe) {
-            Write-Host "could not move herogpui-gallery.exe aside; the build will likely fail" -ForegroundColor Yellow
+            Write-Host "could not move poraui-gpui-gallery.exe aside; the build will likely fail" -ForegroundColor Yellow
         }
     }
 

@@ -1,6 +1,6 @@
 //! Checkbox selection motion contracts.
 //!
-//! HeroUI v3.2.4 animates a checkbox toggle in three layers, read from the
+//! PoraUI.2.4 animates a checkbox toggle in three layers, read from the
 //! pinned `checkbox.css` / `checkbox.js`: the `::before` accent fill scales
 //! (`100ms linear` from `scale-70`) and fades (`200ms linear` from
 //! `opacity-0`), its background eases to the accent over `200ms`, and the
@@ -27,7 +27,7 @@ use crate::harness;
 use std::{cell::Cell, rc::Rc, time::Duration};
 
 use gpui::{point, prelude::*, px, Modifiers, TestAppContext, VisualTestContext};
-use herogpui_components::{Checkbox, CheckboxState};
+use poraui_gpui_components::{Checkbox, CheckboxState};
 
 use harness::{click, events, open_host, press, still};
 

@@ -21,7 +21,7 @@ use crate::harness;
 
 use gpui::{prelude::*, AnyElement, TestAppContext};
 use harness::{open_host, seen_style, settle, still, style_probe, style_sink, StyleSink};
-use herogpui_components::{
+use poraui_gpui_components::{
     Autocomplete, ComboBox, DateField, Input, InputGroup, InputState, PickerItem, Select,
     TimeField, TimeState, Typography,
 };
@@ -185,7 +185,7 @@ fn picker_rows_consume_row_font_family(cx: &mut TestAppContext) {
 /// metadata.
 #[gpui::test]
 fn color_picker_readout_keeps_mono_and_accepts_a_family(cx: &mut TestAppContext) {
-    use herogpui_components::{ColorPicker, PickerColor};
+    use poraui_gpui_components::{ColorPicker, PickerColor};
 
     let hex = PickerColor::from_hex("#336699").expect("hex");
     still();
@@ -238,7 +238,7 @@ fn color_picker_readout_keeps_mono_and_accepts_a_family(cx: &mut TestAppContext)
 /// the group that holds the field).
 #[gpui::test]
 fn field_family_builders_reach_the_text_part(cx: &mut TestAppContext) {
-    use herogpui_components::{ColorField, NumberField, NumberState, PickerColor, SearchField};
+    use poraui_gpui_components::{ColorField, NumberField, NumberState, PickerColor, SearchField};
     type Build = Box<
         dyn Fn(Option<&'static str>, &mut TestAppContext) -> Box<dyn Fn(StyleSink) -> AnyElement>,
     >;

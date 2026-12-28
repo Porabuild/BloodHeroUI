@@ -1,4 +1,4 @@
-//! Focus rings follow keyboard-control modality, not HeroUI's Escape restore.
+//! Focus rings follow keyboard-control modality, not PoraUI's Escape restore.
 //!
 //! Pointer open/close, pointer picks, and Escape after a pointer session must
 //! leave the ring off. Tab, arrows, and Enter/Space turn it on; a later
@@ -8,7 +8,7 @@ use crate::harness;
 
 use gpui::{prelude::*, px, TestAppContext};
 use harness::{click, events, open_host, press, still};
-use herogpui_components::{
+use poraui_gpui_components::{
     extend, Button, ColorSwatchPicker, Dropdown, MenuItem, PickerColor, PickerItem, Select,
 };
 

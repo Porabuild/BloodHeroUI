@@ -1,13 +1,13 @@
-//! Dropdown & Menu — port of `@heroui/dropdown`, `@heroui/menu` and
-//! `@heroui/listbox`.
+//! Dropdown & Menu — port of `@poraui/dropdown`, `@poraui/menu` and
+//! `@poraui/listbox`.
 
 use gpui::{
     prelude::FluentBuilder as _, px, AnyElement, App, Bounds, ClickEvent, InteractiveElement,
     IntoElement, ParentElement, Pixels, RenderOnce, SharedString, StatefulInteractiveElement,
     Styled, Window,
 };
-use herogpui_core::{element_id, SelectionMode};
-use herogpui_theme::ActiveTheme;
+use poraui_gpui_core::{element_id, SelectionMode};
+use poraui_gpui_theme::ActiveTheme;
 
 use crate::a11y::{self, A11y as _, ControlA11y as _};
 use crate::icons;
@@ -72,7 +72,7 @@ impl MenuItem {
     /// Hands the row's interaction to the element `Menu::item_content` draws
     /// for it, in place of the row behaving as one button.
     ///
-    /// HeroUI composes rows that carry an inline secondary control — a small
+    /// PoraUI composes rows that carry an inline secondary control — a small
     /// select, a stepper — on the trailing edge, where pressing that control
     /// must not also pick the row and close the menu. A stock row attaches an
     /// unconditional click that reports the action and dismisses, plus the
@@ -406,7 +406,7 @@ impl Menu {
         self
     }
 
-    /// Named theme overlay from [`herogpui_theme::ComponentThemes::menu`].
+    /// Named theme overlay from [`poraui_gpui_theme::ComponentThemes::menu`].
     /// Stackable; a missing name adds no override.
     pub fn recipe(mut self, name: impl Into<SharedString>) -> Self {
         self.recipes.push(name.into());
@@ -503,7 +503,7 @@ impl Menu {
     /// The leading element of each row, drawn where [`MenuItem::icon`]'s
     /// asset goes and in its place.
     ///
-    /// HeroGPUI extension: v3 composes a leading icon as an ordered child of
+    /// PoraUI extension: v3 composes a leading icon as an ordered child of
     /// `Dropdown.Item`, and an asset path cannot carry an element the caller
     /// draws. The closure receives the item's key and the same row state as
     /// [`Menu::item_content`]; `None` keeps the item's own icon, if any. The
@@ -1357,7 +1357,7 @@ impl RenderOnce for Menu {
                         cx,
                     );
 
-                    // HeroUI passes React Aria's raw MenuItem state to the
+                    // PoraUI passes React Aria's raw MenuItem state to the
                     // indicator. The pinned 1.20.0 state has no indeterminate
                     // member, so the documented value is always falsy.
                     let is_indeterminate = false;
@@ -1953,7 +1953,7 @@ pub struct Dropdown {
 ///
 /// Shares the one placement vocabulary with the pickers and popover; it
 /// previously offered only the two bottom-aligned values.
-pub use herogpui_core::Placement as DropdownPlacement;
+pub use poraui_gpui_core::Placement as DropdownPlacement;
 
 impl Dropdown {
     /// The element id this dropdown's state is keyed by.
@@ -2100,7 +2100,7 @@ impl Dropdown {
     }
 
     /// The leading element of each row, forwarded onto the painted [`Menu`].
-    /// See [`Menu::item_start_content`]; a HeroGPUI extension.
+    /// See [`Menu::item_start_content`]; a PoraUI extension.
     pub fn item_start_content(
         mut self,
         render: impl Fn(&SharedString, crate::util::InteractiveState) -> Option<AnyElement> + 'static,
@@ -2536,10 +2536,10 @@ mod hover_tokens {
         override_bg: Option<gpui::Hsla>,
     ) -> (Vec<gpui::Quad>, Vec<gpui::Quad>, gpui::Hsla, gpui::Hsla) {
         cx.update(|cx| {
-            if !cx.has_global::<herogpui_theme::ThemeProvider>() {
-                herogpui_theme::ThemeProvider::init(cx);
+            if !cx.has_global::<poraui_gpui_theme::ThemeProvider>() {
+                poraui_gpui_theme::ThemeProvider::init(cx);
             }
-            herogpui_theme::set_reduce_motion(true, cx);
+            poraui_gpui_theme::set_reduce_motion(true, cx);
         });
         let row_bounds: Rc<RefCell<Option<Bounds<Pixels>>>> = Rc::default();
         let sink = row_bounds.clone();

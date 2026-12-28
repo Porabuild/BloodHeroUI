@@ -1,13 +1,13 @@
-//! Shared builder traits (HeroGPUI extension, not a HeroUI v3 API).
+//! Shared builder traits (PoraUI extension, not a PoraUI API).
 //!
-//! HeroUI v3 spells `isDisabled`, `size` and `isSelected` on every component
+//! PoraUI spells `isDisabled`, `size` and `isSelected` on every component
 //! that has them, and this port keeps those spellings as **inherent** builder
 //! methods — the parity audits read them there. These traits add a common
 //! name on top, so generic code can configure any component that supports the
 //! prop without naming its concrete type:
 //!
 //! ```
-//! use herogpui_components::{Button, Disableable, Sizable, Size, Switch};
+//! use poraui_gpui_components::{Button, Disableable, Sizable, Size, Switch};
 //!
 //! fn compact<T: Disableable + Sizable<Size = Size>>(component: T, busy: bool) -> T {
 //!     component.is_disabled(busy).size(Size::Sm)
@@ -20,7 +20,7 @@
 //! Every implementation delegates to the inherent builder of the same name,
 //! so a call through the trait and a direct call are the same code path.
 //! The pattern follows gpui-kit's `Disableable`/`Sizable`/`Selectable`
-//! (Apache-2.0, Longbridge), rewritten for HeroUI's `is_*` naming.
+//! (Apache-2.0, Longbridge), rewritten for PoraUI's `is_*` naming.
 
 use crate::*;
 
@@ -31,7 +31,7 @@ pub trait Disableable: Sized {
 }
 
 /// A component with a `size` prop. [`Sizable::Size`] is the component's own
-/// scale: HeroUI's [`Size`] for most, a component-specific enum where v3
+/// scale: PoraUI's [`Size`] for most, a component-specific enum where v3
 /// defines one (for example [`ModalSize`]).
 pub trait Sizable: Sized {
     /// The size scale this component accepts.

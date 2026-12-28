@@ -1,6 +1,6 @@
 # Component implementation
 
-Read this guide before changing `crates/herogpui-components`. It records
+Read this guide before changing `crates/poraui-gpui-components`. It records
 pinned GPUI constraints and test patterns that often produce incorrect ports.
 
 ## Component model
@@ -32,7 +32,7 @@ reason in the parity audit.
   state (`window.use_keyed_state` through the local helpers). An `Rc<Cell<_>>`
   created during `render` lasts one frame; a press itself may repaint before the
   move or release arrives.
-- Keyed-state keys and element ids come from `herogpui_core::element_id`;
+- Keyed-state keys and element ids come from `poraui_gpui_core::element_id`;
   `element_id_audit.py` and clippy reject the bare forms. Two controls made by
   one helper or loop still need distinct ids.
 - Live form state must survive builder reconstruction. Render-time snapshots do
@@ -49,7 +49,7 @@ reason in the parity audit.
 - A root key handler must verify that its own focus handle owns the event before
   acting; keys from focused descendants bubble.
 - Gate `track_focus` for disabled controls so they leave the tab order.
-- Focus rings follow keyboard-control modality, not HeroUI's Escape restore.
+- Focus rings follow keyboard-control modality, not PoraUI's Escape restore.
   `util::app_focus_root` turns the ring on for Tab, arrows, Enter/Space and
   editing keys, never for Escape or a pointer press. Collection and calendar
   cursors may move under the pointer; paint the ring only through
@@ -107,19 +107,19 @@ The compiler and clippy enforce type and conversion rules; read their messages.
   Test the rendered reduced-motion path, including changes during an exit.
 - GPUI SVGs need explicit color. When tinting a direct SVG child, preserve
   any explicit color the caller supplied.
-- A new chrome icon needs a constant in `crates/herogpui-components/src/icons.rs`, an inline
-  SVG in `crates/herogpui-components/src/assets.rs` (`assets::tests` fails without it) and a
+- A new chrome icon needs a constant in `crates/poraui-gpui-components/src/icons.rs`, an inline
+  SVG in `crates/poraui-gpui-components/src/assets.rs` (`assets::tests` fails without it) and a
   file registration in `gallery/src/assets.rs`. A new Lucide icon is one
   name in `.shots/lucide-icons.txt` followed by
   `bash .shots/regen.sh --only lucide`, which copies the verbatim `lucide-static`
-  file into `crates/herogpui-components/assets/lucide/` and regenerates `IconName` (see
+  file into `crates/poraui-gpui-components/assets/lucide/` and regenerates `IconName` (see
   `src/icon.rs`); the gallery serves those through `HeroGpuiAssets`.
 - Custom components that hold children need an explicit `ParentElement::extend`
   implementation.
 - Clone theme tokens before a nested `render(window, cx)` call rather than
   holding a borrow from `cx.colors()`.
 - Divs are block layout by default. Put controls in a flex parent when they
-  should hug content like HeroUI's `inline-flex` elements.
+  should hug content like PoraUI's `inline-flex` elements.
 - GPUI has no ancestor context propagation. Composite owners such as `Form`
   receive child state explicitly instead of discovering it through the tree.
 - `overflow_y_scroll()` requires an id. A `w_full` child gives a scroller no
@@ -164,13 +164,13 @@ The compiler and clippy enforce type and conversion rules; read their messages.
   Test that root overrides reach the parts that paint the root surface
   (such as the Tabs tray). Check that independent control fills and hover
   states still use their own tokens. Run
-  `cargo test -p herogpui-components --test suite_styling sx_ownership::`.
+  `cargo test -p poraui-gpui-components --test suite_styling sx_ownership::`.
 
 ## Accessibility
 
 - A control is in the accessibility tree only when it has *both* an `.id(..)`
   and a role. `element_id_audit.py` guards the id; `a11y_audit.py` guards the
-  role, and `crates/herogpui-components/src/a11y.rs` holds the contract.
+  role, and `crates/poraui-gpui-components/src/a11y.rs` holds the contract.
 - Do not call gpui's own `aria_*` / `role` builders from a component. Use the
   `a11y::A11y` extension — `a11y`, `a11y_named`, `a11y_checked`, `a11y_pressed`,
   `a11y_range`, `a11y_orientation`, `a11y_text` — so the conditions React Aria
@@ -213,9 +213,9 @@ opens a GPUI test window, rebuilds one `RenderOnce` component per frame, and
 records callbacks.
 
 ```powershell
-cargo test -p herogpui-components --test suite_overlays overlays::
-cargo test -p herogpui-components <test_name>
-cargo test -p herogpui-components
+cargo test -p poraui-gpui-components --test suite_overlays overlays::
+cargo test -p poraui-gpui-components <test_name>
+cargo test -p poraui-gpui-components
 ```
 
 Harness rules:

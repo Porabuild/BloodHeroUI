@@ -1,7 +1,7 @@
 [package]
-name = "herogpui-components"
+name = "poraui-gpui-components"
 autotests = false
-description = "HeroUI-style component library for GPUI"
+description = "PoraUI-style component library for GPUI"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
@@ -19,8 +19,8 @@ test-support = []
 
 [dependencies]
 gpui.workspace = true
-herogpui-core.workspace = true
-herogpui-theme.workspace = true
+poraui-gpui-core.workspace = true
+poraui-gpui-theme.workspace = true
 image.workspace = true
 icu_calendar.workspace = true
 icu_datetime.workspace = true
@@ -93,7 +93,7 @@ path = "tests/suite_tables_layout.rs"
 workspace = true
 
 # docs.rs builds every crate with only its default features unless told
-# otherwise, so a docs.rs page for herogpui-components would omit
+# otherwise, so a docs.rs page for poraui-gpui-components would omit
 # `gallery-source`-gated items entirely. `--cfg docsrs` matches the flag CI's
 # own rustdoc job now sets (see .github/workflows/ci.yml), so a `#[cfg(docsrs)]`
 # doc-only annotation behaves identically in both places.
