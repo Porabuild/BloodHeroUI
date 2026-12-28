@@ -240,5 +240,11 @@ if __name__ == "__main__":
     parser.add_argument(
         "--reuse", action="store_true", help="Recompute metrics on existing captures"
     )
-    parser.add_argument("--jobs", type=int, choices=(1, 2, 3), default=1)
+    parser.add_argument(
+        "--jobs",
+        type=int,
+        choices=range(1, 7),
+        default=1,
+        help="Parallel renders. CI stays at 1 or 2; use up to 6 on a local workstation",
+    )
     run(parser.parse_args())

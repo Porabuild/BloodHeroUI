@@ -35,6 +35,7 @@ None.
 
 ## Fixed
 
+- **`scripts/build_wasm.py`:** Fixed text in fields being nearly invisible in light mode when the web host runs inside a page. The host used one fixed light color for typed text. It now follows the theme, and the caret follows the preset.
 - **`hero.command_palette`:** Fixed long descriptions in `command_palette`, `dropdown`, `select` and `list_box` running into the next row in a narrow window. They now stay on one line, and still wrap when `row_height` is 60 or more.
 
 ## Public API Diff (`v0.1.6` → `v0.2.0`)

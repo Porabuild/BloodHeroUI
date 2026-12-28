@@ -159,6 +159,11 @@
   ],
   "fixed": [
     {
+      "scope": "scripts/build_wasm.py",
+      "symbols": [],
+      "text": "Fixed text in fields being nearly invisible in light mode when the web host runs inside a page. The host used one fixed light color for typed text. It now follows the theme, and the caret follows the preset."
+    },
+    {
       "scope": "hero.command_palette",
       "symbols": [
         "hero.command_palette",

@@ -370,6 +370,23 @@ def audit(sources, api):
     return programs
 
 
+def parse_shard(value):
+    """Read a one-based I/N shard such as 2/4."""
+    match = re.fullmatch(r"([1-9]\d*)/([1-9]\d*)", value)
+    if not match or int(match[1]) > int(match[2]):
+        raise argparse.ArgumentTypeError(f"Expected I/N with 1 <= I <= N, got {value}")
+    return int(match[1]), int(match[2])
+
+
+def shard_programs(programs, shard):
+    """Deal sorted names round-robin so every program lands in exactly one shard."""
+    index, total = shard
+    names = sorted(programs)[index - 1 :: total]
+    if not names:
+        raise ValueError(f"Shard {index}/{total} has no programs")
+    return {name: programs[name] for name in names}
+
+
 def compile_programs(programs, link):
     with TemporaryDirectory(prefix="blood-hero-docs-") as tmp:
         base = Path(tmp) / "source"
@@ -450,11 +467,19 @@ def main():
         help="Link every example as a standalone executable",
     )
     parser.add_argument(
+        "--shard",
+        type=parse_shard,
+        metavar="I/N",
+        help="With --link, compile and link one slice of the examples in its own Blood store",
+    )
+    parser.add_argument(
         "--site",
         type=Path,
         help="Synchronize generated catalog and public agent text into a website checkout",
     )
     args = parser.parse_args()
+    if args.shard and not args.link:
+        parser.error("--shard needs --link")
     api = compiler()
     site = website(api)
     files = outputs(api, site)
@@ -482,7 +507,12 @@ def main():
             *sorted((ROOT / "docs/agents").glob("*.md")),
         ]:
             audit_symbols(guide, api)
-        compile_programs(audit(sources, api), args.link)
+        programs = audit(sources, api)
+        if args.shard:
+            total = len(programs)
+            programs = shard_programs(programs, args.shard)
+            print(f"Shard {args.shard[0]}/{args.shard[1]}: {len(programs)} of {total} programs")
+        compile_programs(programs, args.link)
     if args.site:
         product = args.site.resolve() / "app/bloodheroui"
         target = product / "agent-files"

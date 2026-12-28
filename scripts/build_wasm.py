@@ -233,7 +233,7 @@ def adapt_host(src):
   :is(#access, #access-overlay, [data-blood-access], [data-blood-access-overlay]) button { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
   :is(#access, #access-overlay, [data-blood-access], [data-blood-access-overlay]) button { margin: 0; background: none; border: 0; padding: 0; color: transparent; border-radius: 6px; }
   :is(#access, #access-overlay, [data-blood-access], [data-blood-access-overlay]) button:focus-visible { outline: 1.5px solid #dee2e7; outline-offset: -5px; border-radius: 12px; }
-  :is(#access, #access-overlay, [data-blood-access], [data-blood-access-overlay]) :is(input, textarea) { position: absolute; top: 0; left: 0; margin: 0; pointer-events: auto; user-select: text; touch-action: auto; cursor: text; background: transparent; border: 0; padding: 0 10px; font: 14px BloodInter,system-ui,sans-serif; color: #efeff1; caret-color: #b9d5ff; border-radius: 6px; min-width: 0; box-sizing: border-box; outline: none; resize: none; }
+  :is(#access, #access-overlay, [data-blood-access], [data-blood-access-overlay]) :is(input, textarea) { position: absolute; top: 0; left: 0; margin: 0; pointer-events: auto; user-select: text; touch-action: auto; cursor: text; background: transparent; border: 0; padding: 0 10px; font: 14px BloodInter,system-ui,sans-serif; color: var(--blood-field-ink, #efeff1); caret-color: var(--blood-field-caret, #b9d5ff); border-radius: 6px; min-width: 0; box-sizing: border-box; outline: none; resize: none; }
   :is(#access, #access-overlay, [data-blood-access], [data-blood-access-overlay]) :is(input, textarea):disabled { cursor: default; }
   :is(#access, #access-overlay, [data-blood-access], [data-blood-access-overlay]) :is(input, textarea)[data-hidden-ink="1"] { color: transparent !important; caret-color: transparent !important; }
   :is(#access, #access-overlay, [data-blood-access], [data-blood-access-overlay]):not(.blood-focus) :is(input, textarea):focus-visible,
@@ -448,6 +448,15 @@ export async function start(opts = {}) {
     const policy = opts?.cursorPolicy ?? frame?.cursorPolicy ?? 'auto'
     const next = resolveCursor(frame ?? lastFrame, lastPointerLx, lastPointerLy, width, height, policy)
     if (next !== appliedCursor) { appliedCursor = next; surface.style.cursor = next }
+  }
+  // Fields are real inputs over the canvas, so they need the theme's own text and focus colors.
+  let fieldInk = ''
+  const paintFieldInk = frame => {
+    const ink = frame.dark ? '#fcfcfc' : '#18181b', caret = '#' + (frame.focusRGB >>> 0).toString(16).padStart(6, '0')
+    if (ink + caret === fieldInk) return
+    fieldInk = ink + caret
+    surface.style.setProperty('--blood-field-ink', ink)
+    surface.style.setProperty('--blood-field-caret', caret)
   }
   function applyShapesVis() {
     const vis = showShapes ? 'visible' : 'hidden'
@@ -705,6 +714,7 @@ export async function start(opts = {}) {
         sync(frame, type === ev.down)
       }
       updateCursor(frame)
+      paintFieldInk(frame)
       opts.onFrame?.(frame, kind)
     } catch (err) {
       failRuntime(err, serial === 0)

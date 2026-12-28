@@ -1,17 +1,24 @@
 #!/usr/bin/env python3
 """Reject per-row work that scales with the source, selection or query on a redraw."""
 
+import argparse
+import copy
 import re
+import sys
 import unittest
 from pathlib import Path
 from unittest.mock import patch
 
+import docs
 import yaml
 from frame_bench import host_samples
 from measure import windows_hardware
 from performance_report import windows_backend
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "scripts/ci"))
+import verify
+
 COMPONENTS = ROOT / "packages/components"
 SOURCES = (
     "collection.blood",
@@ -83,6 +90,84 @@ def problems(text):
                 if fn in funcs and fn not in seen:
                     todo.append(funcs[fn])
                     seen.add(fn)
+    return errors
+
+
+# Full-tier jobs may skip pull requests and nothing else.
+FULL_TIER = "github.event_name != 'pull_request'"
+# Steps that run checks may only choose between the two host shells.
+CHECK = re.compile(r"verify\.py|check_webgpu\.mjs|compare_live\.mjs")
+HOSTS = ("", "runner.os != 'Windows'", "runner.os == 'Windows'")
+
+
+def split_problems(ci):
+    """Work the Linux job hands off with --split must run elsewhere, completely."""
+    rows = []
+    for job in ci["jobs"].values():
+        if any("verify.py ${{ matrix.run }}" in s.get("run", "") for s in job["steps"]):
+            rows += [row["run"] for row in job["strategy"]["matrix"]["include"]]
+    errors = []
+    if rows.count("consumer") != 1:
+        errors.append("consumer install is not covered once")
+    shards = [
+        tuple(map(int, row.rsplit(" ", 1)[1].split("/")))
+        for row in rows
+        if row.startswith("docs-link --shard ")
+    ]
+    totals = {total for _, total in shards}
+    if len(totals) != 1 or sorted(i for i, _ in shards) != list(
+        range(1, max(totals, default=0) + 1)
+    ):
+        errors.append(f"sample shards are incomplete: {sorted(shards)}")
+    return errors
+
+
+def plan(*argv, ref="branch"):
+    """List the commands verify.py would run, without running them."""
+    commands, out = set(), ROOT / "unused"
+    cpu = "x86_64" if argv[0] in ("windows", "linux") else "arm64"
+
+    def record(*cmd):
+        text = " ".join(map(str, cmd)).replace(sys.executable, "python")
+        text = text.replace("\\", "/").replace(f"{out.as_posix()}/", "")
+        commands.add(text.replace(f"{ROOT.as_posix()}/scripts/", ""))
+
+    with (
+        patch.object(verify, "run", record),
+        patch.object(verify, "archive", return_value=""),
+        patch.object(verify.sp, "check_output", return_value='{"count": 0}'),
+        patch.object(verify.platform, "machine", return_value=cpu),
+        patch.object(Path, "mkdir"),
+        patch.dict(
+            "os.environ", BLOODHERO_ACCESSKIT_TARGET="target", GITHUB_REF_TYPE=ref
+        ),
+        patch.object(sys, "argv", ["verify.py", *argv, "--out", str(out)]),
+    ):
+        verify.main()
+    return commands
+
+
+def release_problems(ci, release):
+    """Publishing must wait for every CI job, with none skipped or tolerated."""
+    errors = []
+    for name, job in ci["jobs"].items():
+        if job.get("if", FULL_TIER) != FULL_TIER:
+            errors.append(f"{name} can be skipped in a release")
+        if any("continue-on-error" in part for part in (job, *job["steps"])):
+            errors.append(f"{name} tolerates failures")
+        for step in job["steps"]:
+            if CHECK.search(step.get("run", "")) and step.get("if", "") not in HOSTS:
+                errors.append(f"{name} can skip its checks")
+    if release["jobs"]["build"].get("uses") != "./.github/workflows/ci.yml":
+        errors.append("the release does not call the CI workflow")
+    if "pull_request" in release.get("on", release.get(True, {})):
+        errors.append("a release could run the pull-request tier")
+    publish = release["jobs"]["publish"]
+    if (
+        "build" not in publish["needs"]
+        or publish["if"] != "!cancelled() && needs.build.result == 'success'"
+    ):
+        errors.append("publish does not require a successful build")
     return errors
 
 
@@ -240,15 +325,63 @@ class Regressions(unittest.TestCase):
         pipeline = (ROOT / ".github/workflows/ci.yml").read_text()
         self.assertIn("name: release-wasm", pipeline)
         self.assertIn("node check_webgpu.mjs", pipeline)
+        for gate in ("compare_live.mjs web --pages", "compare_live.mjs --must-fail --pages"):
+            self.assertIn(gate, pipeline)
         ci_cfg = yaml.safe_load(pipeline)
         self.assertEqual(ci_cfg["jobs"]["browser"]["needs"], "wasm")
         self.assertIn("github.event_name == 'pull_request' && '--pr'", pipeline)
+        for name in ("verify", "samples", "wasm"):
+            runs = [step.get("run") for step in ci_cfg["jobs"][name]["steps"]]
+            self.assertIn("scripts/ci/apt.sh", runs)
+        self.assertNotIn("apt-get", pipeline)
+        self.assertEqual(split_problems(ci_cfg), [])
+        release = yaml.safe_load((ROOT / ".github/workflows/release.yml").read_text())
+        self.assertEqual(release_problems(ci_cfg, release), [])
         workflows = sorted((ROOT / ".github/workflows").glob("*.y*ml"))
         self.assertIn("ci.yml", [file.name for file in workflows])
         for file in workflows:
             self.assertEqual(
                 cache_problems(yaml.safe_load(file.read_text())), [], str(file)
             )
+
+    def test_ci_split_loses_nothing(self):
+        jobs = yaml.safe_load((ROOT / ".github/workflows/ci.yml").read_text())["jobs"]
+        self.assertNotIn("if", jobs["wasm"])
+        for name, count in (("verify", 2), ("wasm", 1)):
+            calls = [
+                step["run"]
+                for step in jobs[name]["steps"]
+                if "verify.py" in step.get("run", "").replace("\\", "/")
+            ]
+            self.assertEqual(len(calls), count)
+            self.assertTrue(all("--split" in call for call in calls))
+        native = [row["target"] for row in jobs["verify"]["strategy"]["matrix"]["include"]]
+        targets = [*native, "wasm"]
+        self.assertEqual(sorted(targets), ["linux", "linux-arm", "macos", "wasm", "windows"])
+        # The browser job compares with HeroUI. The samples job links the programs, and
+        # its consumer install builds and renders the same four example applications.
+        browser = {"node browser/compare_live.mjs web", "node browser/compare_live.mjs --must-fail"}
+        apps = ("hello", "form", "theme_switch", "workspace")
+        samples = {"python docs.py --check --link", "python check_consumer.py"}
+        samples |= {f"blood build {app}.main -o {app}" for app in apps}
+        samples |= {f"{app} --theme dark --snap evidence/{app}.png" for app in apps}
+        for tier, elsewhere in ((["--pr"], browser), ([], browser | samples)):
+            full = {t: plan(t, *tier) for t in targets}
+            split = {t: plan(t, *tier, "--split") for t in targets}
+            missing = set().union(*full.values()) - set().union(*split.values())
+            self.assertEqual({re.sub(r"^node scripts/", "node ", m) for m in missing}, elsewhere)
+            # Builds, guarded tests and rendering stay on every platform.
+            shared = split["wasm"] | elsewhere
+            for target in native:
+                dropped = full[target] - split[target]
+                if target == "linux-arm":
+                    dropped -= split["linux"]
+                self.assertEqual(dropped - shared, set(), target)
+                self.assertIn("blood test --guard", split[target])
+
+    def test_tag_installs_the_published_package(self):
+        self.assertIn("python check_consumer.py --published", plan("consumer", ref="tag"))
+        self.assertIn("python check_consumer.py", plan("consumer"))
 
     def test_detector_negative_cases(self):
         for operation, kind in [
@@ -269,6 +402,38 @@ class Regressions(unittest.TestCase):
                 'v.style(bg)\nfor i in range { v.text("v.style(bg) }") // selected.items()\n }'
             )
         )
+        ci = yaml.safe_load((ROOT / ".github/workflows/ci.yml").read_text())
+        release = yaml.safe_load((ROOT / ".github/workflows/release.yml").read_text())
+        for index in range(5):
+            broken = copy.deepcopy(ci)
+            del broken["jobs"]["samples"]["strategy"]["matrix"]["include"][index]
+            self.assertTrue(split_problems(broken))
+        broken = copy.deepcopy(ci)
+        del broken["jobs"]["samples"]
+        self.assertEqual(len(split_problems(broken)), 2)
+        for key, value in (("if", "false"), ("continue-on-error", True)):
+            broken = copy.deepcopy(ci)
+            broken["jobs"]["samples"][key] = value
+            self.assertTrue(release_problems(broken, release))
+        for job in ci["jobs"]:
+            broken = copy.deepcopy(ci)
+            for step in broken["jobs"][job]["steps"]:
+                if CHECK.search(step.get("run", "")):
+                    step["if"] = "github.event_name == 'pull_request'"
+            self.assertTrue(release_problems(broken, release), job)
+        broken = copy.deepcopy(release)
+        broken["jobs"]["publish"]["if"] = "always()"
+        self.assertTrue(release_problems(ci, broken))
+        names = [f"sample_{i:02}" for i in range(74)]
+        for total in (1, 4, 7):
+            parts = [
+                docs.shard_programs(dict.fromkeys(names), (i, total))
+                for i in range(1, total + 1)
+            ]
+            self.assertEqual(sorted(n for part in parts for n in part), names)
+        for bad in ("0/4", "5/4", "1", "1/0", "a/b"):
+            with self.assertRaises(argparse.ArgumentTypeError):
+                docs.parse_shard(bad)
         for gate in ("", "github.event_name == 'pull_request'", GATE + " || always()"):
             step = {"uses": "actions/cache/save@v6", "if": gate}
             self.assertTrue(cache_problems({"jobs": {"build": {"steps": [step]}}}))
