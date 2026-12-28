@@ -1,26 +1,83 @@
 //! Engine-agnostic Blood-canonical POD display-list surface bridge for Pora.UI.
 //!
 //! Blood's `poraui.surface_ffi` renders Pora.UI's canonical components (`Button`, `Select`,
-//! `BarChart`, and composite layouts) into flat scalar POD planes (`Quad`, `Tri`, `Stroke`,
-//! `TextRun`, `ClipRect`, `A11yNode`, UTF-8 text & names). Both Rune and GPUI paint these
-//! exact frames directly onto their native GPU pipelines without duplicating component
-//! layout, styling, or state.
+//! `BarChart`, `Switch`, retained dynamic widget trees, and `NativeSlot` embeds) into flat
+//! scalar POD planes (`Quad`, `Tri`, `Stroke`, `ClipRect`, `TextRun`, `A11yNode`,
+//! `NativeSlotRect`, UTF-8 text & names) and drains typed [`ActionEvent`] callbacks back
+//! to the host. Both Rune and GPUI paint these exact frames directly onto their native GPU
+//! pipelines and forward real host pointer & keyboard input into Blood.
 //!
 //! Two execution modes share one typed Rust API:
 //! - **Live Blood FFI (`--features blood-ffi` + `PORAUI_BLOOD_SURFACE_LIB_DIR`)**: drives
 //!   Blood's compiled `poraui_surface_ffi` in-process (`BloodSurface::try_open` / `open`,
-//!   `step`, `click`, `read_frame`). When `--all-features` or `docs.rs` builds without
-//!   `PORAUI_BLOOD_SURFACE_LIB_DIR`, `ffi::IS_LINKED` is `false` and `try_open` returns `None`.
+//!   `commit_tree`, `pointer_move/down/up`, `key_down`, `drain_actions`, `read_frame`).
+//!   When `--all-features` or `docs.rs` builds without `PORAUI_BLOOD_SURFACE_LIB_DIR`,
+//!   `ffi::IS_LINKED` is `false` and `try_open` returns `None`.
 //! - **Zero-toolchain default mode**: loads canonical Blood-exported POD frame fixtures
 //!   (`vectors/blood_surface_frames.json`) so Rune and GPUI painters can be compiled and tested
 //!   on hosts without the Blood compiler installed.
 
 #![forbid(missing_docs)]
 
+pub mod tree;
+
 use serde::{Deserialize, Serialize};
+pub use tree::{
+    ActionEvent, ActionKind, BoxAlign, ButtonVariant, ControlSize, MAX_TREE_NODES, NodeId,
+    NodeKind, TextRole, TreeNodeSpec, WidgetTree,
+};
+
+/// `Quad::flags` bit indicating the quad belongs to Blood's overlay layer (`ui.engine.QUAD_OVERLAY`).
+pub const QUAD_OVERLAY: u32 = 4;
+
+/// Host-normalized pointer, scroll, and keyboard input forwarded from Rune or GPUI into Blood.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub enum BloodInput {
+    /// Pointer move in surface-local logical points.
+    PointerMove {
+        /// Surface-local X coordinate.
+        x: f32,
+        /// Surface-local Y coordinate.
+        y: f32,
+    },
+    /// Primary pointer press in surface-local logical points.
+    PointerDown {
+        /// Surface-local X coordinate.
+        x: f32,
+        /// Surface-local Y coordinate.
+        y: f32,
+        /// Blood modifier mask (`keys::MOD_*`).
+        mods: u32,
+    },
+    /// Primary pointer release in surface-local logical points.
+    PointerUp {
+        /// Surface-local X coordinate.
+        x: f32,
+        /// Surface-local Y coordinate.
+        y: f32,
+        /// Blood modifier mask (`keys::MOD_*`).
+        mods: u32,
+    },
+    /// Wheel scroll delta in logical points (Blood scroll-offset sign: `+dy` scrolls down).
+    Scroll {
+        /// Horizontal scroll delta.
+        dx: f32,
+        /// Vertical scroll delta.
+        dy: f32,
+        /// Blood modifier mask (`keys::MOD_*`).
+        mods: u32,
+    },
+    /// Key press translated to Blood's `keys::KEY_*` or Unicode scalar + `keys::MOD_*`.
+    KeyDown {
+        /// Blood key code (`keys::KEY_*` or Unicode scalar).
+        key_code: u32,
+        /// Blood modifier mask (`keys::MOD_*`).
+        mods: u32,
+    },
+}
 
 /// Canonical C-ABI version shared with `bindings/blood/packages/surface_ffi/surface.blood`.
-pub const ABI_VERSION: u32 = 1;
+pub const ABI_VERSION: u32 = 2;
 
 /// Scalar `f32` stride per exported [`Quad`].
 pub const QUAD_STRIDE_F32: usize = 23;
@@ -42,6 +99,64 @@ pub const CLIP_STRIDE_F32: usize = 8;
 pub const A11Y_STRIDE_F32: usize = 4;
 /// Scalar `u32` stride per exported [`A11yNode`].
 pub const A11Y_STRIDE_U32: usize = 6;
+/// Scalar `f32` stride per exported [`NativeSlotRect`].
+pub const SLOT_STRIDE_F32: usize = 12;
+/// Scalar `u32` stride per exported [`NativeSlotRect`] (`[slot_id, flags]`).
+pub const SLOT_STRIDE_U32: usize = 2;
+/// Scalar `u32` stride per drained [`ActionEvent`].
+pub const ACTION_STRIDE_U32: usize = 6;
+
+/// `NativeSlotRect::flags` bit indicating the slot is visible inside its clip rect.
+pub const SURFACE_VISIBLE: u32 = 1;
+/// `NativeSlotRect::flags` bit indicating the slot belongs to an overlay layer.
+pub const SURFACE_OVERLAY: u32 = 2;
+
+/// Shared Blood `ui.tokens` key and modifier wire codes for `HostEventKind::Key`.
+pub mod keys {
+    /// Tab key.
+    pub const KEY_TAB: u32 = 9;
+    /// Enter / Return key.
+    pub const KEY_ENTER: u32 = 13;
+    /// Escape key.
+    pub const KEY_ESCAPE: u32 = 27;
+    /// ASCII Space key.
+    pub const KEY_SPACE: u32 = 32;
+    /// Backspace key.
+    pub const KEY_BACKSPACE: u32 = 127;
+    /// Insert key.
+    pub const KEY_INSERT: u32 = 57_348;
+    /// Delete key.
+    pub const KEY_DELETE: u32 = 57_349;
+    /// Left arrow key.
+    pub const KEY_LEFT: u32 = 57_350;
+    /// Right arrow key.
+    pub const KEY_RIGHT: u32 = 57_351;
+    /// Up arrow key.
+    pub const KEY_UP: u32 = 57_352;
+    /// Down arrow key.
+    pub const KEY_DOWN: u32 = 57_353;
+    /// Page Up key.
+    pub const KEY_PAGE_UP: u32 = 57_354;
+    /// Page Down key.
+    pub const KEY_PAGE_DOWN: u32 = 57_355;
+    /// Home key.
+    pub const KEY_HOME: u32 = 57_356;
+    /// End key.
+    pub const KEY_END: u32 = 57_357;
+    /// Context menu key.
+    pub const KEY_MENU: u32 = 57_363;
+    /// F1 key (`F2..F35` follow sequentially).
+    pub const KEY_F1: u32 = 57_364;
+
+    /// Shift modifier bit.
+    pub const MOD_SHIFT: u32 = 1;
+    /// Alt / Option modifier bit.
+    pub const MOD_ALT: u32 = 2;
+    /// Control modifier bit.
+    pub const MOD_CTRL: u32 = 4;
+    /// Super / Command / Windows modifier bit.
+    pub const MOD_SUPER: u32 = 8;
+}
 
 /// Canonical Blood component scenes exported by `poraui.surface_ffi`.
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
@@ -55,6 +170,8 @@ pub enum Scene {
     BarChart = 2,
     /// Composite page combining `poraui.button` actions and `poraui.bar_chart`.
     Composite = 3,
+    /// Host-composed dynamic retained widget tree (`poraui_tree_begin/push_node/commit`).
+    Dynamic = 4,
 }
 
 impl Scene {
@@ -66,6 +183,7 @@ impl Scene {
             1 => Some(Self::Select),
             2 => Some(Self::BarChart),
             3 => Some(Self::Composite),
+            4 => Some(Self::Dynamic),
             _ => None,
         }
     }
@@ -89,7 +207,7 @@ pub enum HostEventKind {
     Up = 5,
     /// Wheel scroll (`EV_SCROLL = 6`, delta in 1/16 pt fixed point).
     Scroll = 6,
-    /// Key press (`EV_KEY = 7`).
+    /// Key press (`EV_KEY = 7`, `a` = Unicode scalar or `keys::KEY_*`).
     Key = 7,
 }
 
@@ -208,6 +326,12 @@ impl Quad {
     pub fn has_clip(&self) -> bool {
         self.clip[2] > 0.0 && self.clip[3] > 0.0
     }
+
+    /// Whether this quad belongs to Blood's overlay layer (`QUAD_OVERLAY`).
+    #[must_use]
+    pub const fn is_overlay(&self) -> bool {
+        (self.flags & QUAD_OVERLAY) != 0
+    }
 }
 
 /// One Gouraud-shaded triangle emitted by Blood (charts, icons, decorative flowers).
@@ -274,6 +398,74 @@ pub struct ClipRect {
     pub rect: [f32; 4],
     /// Corner radii `[tl, tr, br, bl]` in logical points.
     pub radii: [f32; 4],
+}
+
+/// One laid-out host native embed slot (`ui.web.SurfaceWire`) emitted by Blood.
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+pub struct NativeSlotRect {
+    /// Host-chosen slot identifier from [`WidgetTree::native_slot`].
+    pub slot_id: u32,
+    /// Visibility/overlay flags (`SURFACE_VISIBLE`, `SURFACE_OVERLAY`).
+    pub flags: u32,
+    /// Laid-out slot rectangle `[x, y, w, h]` in logical points.
+    pub rect: [f32; 4],
+    /// Corner radii `[tl, tr, br, bl]` in logical points.
+    pub radii: [f32; 4],
+    /// Ancestor clip rectangle `[x, y, w, h]` (`[0; 4]` if unclipped).
+    pub clip: [f32; 4],
+}
+
+impl NativeSlotRect {
+    /// Whether Blood marked this slot visible inside the viewport/clip stack.
+    #[must_use]
+    pub const fn is_visible(&self) -> bool {
+        (self.flags & SURFACE_VISIBLE) != 0
+    }
+
+    /// Whether this slot resides in an overlay layer above normal flow.
+    #[must_use]
+    pub const fn is_overlay(&self) -> bool {
+        (self.flags & SURFACE_OVERLAY) != 0
+    }
+
+    /// Whether Blood supplied a positive ancestor clip rectangle.
+    #[must_use]
+    pub fn has_clip(&self) -> bool {
+        self.clip[2] > 0.0 && self.clip[3] > 0.0
+    }
+
+    /// Effective clip bounds for mounting a native child view (`self.clip` if positive, else `self.rect`).
+    #[must_use]
+    pub fn effective_clip(&self) -> [f32; 4] {
+        if self.has_clip() {
+            self.clip
+        } else {
+            self.rect
+        }
+    }
+
+    /// Intersect `self.rect` with `self.clip` (when positive). Returns `None` if the slot
+    /// is invisible or clipped down to an empty area (`w <= 0` or `h <= 0`).
+    #[must_use]
+    pub fn clipped_bounds(&self) -> Option<[f32; 4]> {
+        if !self.is_visible() || self.rect[2] <= 0.0 || self.rect[3] <= 0.0 {
+            return None;
+        }
+        if !self.has_clip() {
+            return Some(self.rect);
+        }
+        let x0 = self.rect[0].max(self.clip[0]);
+        let y0 = self.rect[1].max(self.clip[1]);
+        let x1 = (self.rect[0] + self.rect[2]).min(self.clip[0] + self.clip[2]);
+        let y1 = (self.rect[1] + self.rect[3]).min(self.clip[1] + self.clip[3]);
+        let w = x1 - x0;
+        let h = y1 - y0;
+        if w > 0.0 && h > 0.0 {
+            Some([x0, y0, w, h])
+        } else {
+            None
+        }
+    }
 }
 
 /// One shaped text run referencing a slice of [`Frame::text`].
@@ -379,6 +571,9 @@ pub struct Frame {
     pub clicks: u32,
     /// Currently selected picker index (`u32::MAX` if none).
     pub selected_index: u32,
+    /// Whether Blood's animation/spring clock requested another frame (`hdr.wakeup is .Now`).
+    #[serde(default)]
+    pub wants_frame: bool,
     /// Rounded rectangle primitives.
     pub quads: Vec<Quad>,
     /// Gouraud triangle primitives.
@@ -388,6 +583,9 @@ pub struct Frame {
     /// Clip stack rectangles referenced by 1-based clip indices.
     #[serde(default)]
     pub clips: Vec<ClipRect>,
+    /// Laid-out host native child embed slots (`NativeSlot`).
+    #[serde(default)]
+    pub slots: Vec<NativeSlotRect>,
     /// Shaped text runs referencing [`Self::text`].
     pub runs: Vec<TextRun>,
     /// Accessibility / interactive target nodes referencing [`Self::names`].
@@ -430,6 +628,26 @@ impl Frame {
         self.clips.get(idx)
     }
 
+    /// Look up a laid-out [`NativeSlotRect`] by host `slot_id`.
+    #[must_use]
+    pub fn slot(&self, slot_id: u32) -> Option<&NativeSlotRect> {
+        self.slots.iter().find(|s| s.slot_id == slot_id)
+    }
+
+    /// Whether a text run sits inside any Blood overlay quad (popups, select menus, dialogs).
+    #[must_use]
+    pub fn is_run_in_overlay(&self, run: &TextRun) -> bool {
+        let cx = run.x() + run.rect[2] * 0.5;
+        let cy = run.y() + run.rect[3] * 0.5;
+        self.quads.iter().any(|q| {
+            q.is_overlay()
+                && cx >= q.rect[0]
+                && cx <= q.rect[0] + q.rect[2]
+                && cy >= q.rect[1]
+                && cy <= q.rect[1] + q.rect[3]
+        })
+    }
+
     /// Load a canonical Blood-exported POD frame fixture (zero-toolchain mode).
     #[must_use]
     pub fn canonical_fixture(scene: Scene) -> Self {
@@ -456,7 +674,7 @@ impl Frame {
 pub mod ffi {
     use std::marker::PhantomData;
 
-    use super::{Frame, HostEventKind, Scene};
+    use super::{ActionEvent, BloodInput, Frame, HostEventKind, Scene, WidgetTree};
 
     /// Whether `poraui_surface_ffi` was linked at build time via `PORAUI_BLOOD_SURFACE_LIB_DIR`.
     pub const IS_LINKED: bool = cfg!(poraui_blood_surface_linked);
@@ -467,9 +685,11 @@ pub mod ffi {
         use std::ffi::{CStr, c_char};
 
         use super::super::{
-            A11Y_STRIDE_F32, A11Y_STRIDE_U32, A11yNode, CLIP_STRIDE_F32, ClipRect, Frame,
-            HostEventKind, QUAD_STRIDE_F32, QUAD_STRIDE_U32, Quad, RUN_STRIDE_F32, RUN_STRIDE_U32,
-            STROKE_STRIDE_F32, STROKE_STRIDE_U32, Scene, Stroke, TRI_STRIDE_F32, TextRun, Tri,
+            A11Y_STRIDE_F32, A11Y_STRIDE_U32, A11yNode, ACTION_STRIDE_U32, ActionEvent, ActionKind,
+            CLIP_STRIDE_F32, ClipRect, Frame, HostEventKind, NativeSlotRect, QUAD_STRIDE_F32,
+            QUAD_STRIDE_U32, Quad, RUN_STRIDE_F32, RUN_STRIDE_U32, SLOT_STRIDE_F32,
+            SLOT_STRIDE_U32, STROKE_STRIDE_F32, STROKE_STRIDE_U32, Scene, Stroke, TRI_STRIDE_F32,
+            TextRun, Tri, WidgetTree,
         };
 
         thread_local! {
@@ -481,6 +701,19 @@ pub mod ffi {
                 v
             } else {
                 fallback
+            }
+        }
+
+        fn try_fixed_16(v: f32) -> Option<i32> {
+            v.is_finite()
+                .then(|| (v * 16.0).round().clamp(i32::MIN as f32, i32::MAX as f32) as i32)
+        }
+
+        fn sanitize_clip(c: [f32; 4]) -> [f32; 4] {
+            if c.iter().all(|v| v.is_finite()) && c[2] > 0.0 && c[3] > 0.0 {
+                c
+            } else {
+                [0.0; 4]
             }
         }
 
@@ -506,6 +739,22 @@ pub mod ffi {
                 dark: u32,
                 preset_id: u32,
             ) -> bool;
+            fn poraui_tree_begin(handle: u64) -> bool;
+            fn poraui_tree_push_node(
+                handle: u64,
+                kind: u32,
+                parent_id: u32,
+                flags: u32,
+                aux_a: u32,
+                aux_b: u32,
+                f0: f32,
+                f1: f32,
+                f2: f32,
+                f3: f32,
+                text_ptr: *const u8,
+                text_len: usize,
+            ) -> u32;
+            fn poraui_tree_commit(handle: u64) -> bool;
             fn poraui_surface_step(
                 handle: u64,
                 now_ns: u64,
@@ -547,6 +796,20 @@ pub mod ffi {
                 out_f32_len: usize,
                 out_u32_ptr: *mut u32,
                 out_u32_len: usize,
+            ) -> u32;
+            fn poraui_surface_read_slots(
+                handle: u64,
+                out_f32_ptr: *mut f32,
+                out_f32_len: usize,
+                out_u32_ptr: *mut u32,
+                out_u32_len: usize,
+            ) -> u32;
+            fn poraui_surface_drain_actions(
+                handle: u64,
+                out_u32_ptr: *mut u32,
+                out_u32_len: usize,
+                out_payload_ptr: *mut u8,
+                out_payload_len: usize,
             ) -> u32;
         }
 
@@ -599,7 +862,7 @@ pub mod ffi {
             height: f32,
             dark: bool,
             preset_id: u32,
-            last_counts: [u32; 11],
+            last_counts: [u32; 14],
         }
 
         impl InnerSurface {
@@ -623,7 +886,7 @@ pub mod ffi {
                     height: h,
                     dark,
                     preset_id,
-                    last_counts: [0; 11],
+                    last_counts: [0; 14],
                 }
             }
 
@@ -654,7 +917,49 @@ pub mod ffi {
                 self.scene = scene;
                 self.dark = dark;
                 self.preset_id = preset_id;
-                self.last_counts = [0; 11];
+                let pending = [self.last_counts[12], self.last_counts[13]];
+                self.last_counts = [0; 14];
+                self.last_counts[12] = pending[0];
+                self.last_counts[13] = pending[1];
+            }
+
+            pub(super) fn commit_tree(&mut self, tree: &WidgetTree) {
+                let began = unsafe { poraui_tree_begin(self.handle) };
+                assert_no_trap("poraui_tree_begin");
+                assert!(began, "poraui_tree_begin rejected handle");
+                for (idx, n) in tree.nodes().iter().enumerate() {
+                    let bytes = n.text.as_bytes();
+                    let id = unsafe {
+                        poraui_tree_push_node(
+                            self.handle,
+                            n.kind as u32,
+                            n.parent.raw(),
+                            n.flags,
+                            n.aux_a,
+                            n.aux_b,
+                            n.f0,
+                            n.f1,
+                            n.f2,
+                            n.f3,
+                            bytes.as_ptr(),
+                            bytes.len(),
+                        )
+                    };
+                    assert_no_trap("poraui_tree_push_node");
+                    assert_eq!(
+                        id as usize,
+                        idx + 1,
+                        "poraui_tree_push_node returned unexpected node_id {id} at index {idx}"
+                    );
+                }
+                let committed = unsafe { poraui_tree_commit(self.handle) };
+                assert_no_trap("poraui_tree_commit");
+                assert!(committed, "poraui_tree_commit rejected tree");
+                self.scene = Scene::Dynamic;
+                let pending = [self.last_counts[12], self.last_counts[13]];
+                self.last_counts = [0; 14];
+                self.last_counts[12] = pending[0];
+                self.last_counts[13] = pending[1];
             }
 
             pub(super) fn step(
@@ -681,28 +986,105 @@ pub mod ffi {
                 assert_eq!(ok, 1, "poraui_surface_step failed");
             }
 
-            pub(super) fn click(&mut self, now_ns: u64, x: f32, y: f32) {
-                assert!(
-                    x.is_finite() && y.is_finite(),
-                    "click coordinates must be finite, got ({x}, {y})"
-                );
-                let fx = (x * 16.0).round().clamp(i32::MIN as f32, i32::MAX as f32) as i32;
-                let fy = (y * 16.0).round().clamp(i32::MIN as f32, i32::MAX as f32) as i32;
+            pub(super) fn pointer_move(&mut self, now_ns: u64, x: f32, y: f32) {
+                let (Some(fx), Some(fy)) = (try_fixed_16(x), try_fixed_16(y)) else {
+                    return;
+                };
                 self.step(now_ns, HostEventKind::Move, 0, fx, fy);
-                self.step(
-                    now_ns.saturating_add(1_000_000),
-                    HostEventKind::Down,
-                    0,
-                    fx,
-                    fy,
-                );
-                self.step(
-                    now_ns.saturating_add(2_000_000),
-                    HostEventKind::Up,
-                    0,
-                    fx,
-                    fy,
-                );
+            }
+
+            pub(super) fn pointer_down(&mut self, now_ns: u64, x: f32, y: f32, mods: u32) {
+                let (Some(fx), Some(fy)) = (try_fixed_16(x), try_fixed_16(y)) else {
+                    return;
+                };
+                self.step(now_ns, HostEventKind::Down, mods, fx, fy);
+            }
+
+            pub(super) fn pointer_up(&mut self, now_ns: u64, x: f32, y: f32, mods: u32) {
+                let (Some(fx), Some(fy)) = (try_fixed_16(x), try_fixed_16(y)) else {
+                    return;
+                };
+                self.step(now_ns, HostEventKind::Up, mods, fx, fy);
+            }
+
+            pub(super) fn scroll(&mut self, now_ns: u64, dx: f32, dy: f32, mods: u32) {
+                let (Some(fdx), Some(fdy)) = (try_fixed_16(dx), try_fixed_16(dy)) else {
+                    return;
+                };
+                self.step(now_ns, HostEventKind::Scroll, mods, fdx, fdy);
+            }
+
+            pub(super) fn wants_frame(&self) -> bool {
+                self.last_counts[9] != 0
+            }
+
+            pub(super) fn scene(&self) -> Scene {
+                self.scene
+            }
+
+            pub(super) fn dark(&self) -> bool {
+                self.dark
+            }
+
+            pub(super) fn preset_id(&self) -> u32 {
+                self.preset_id
+            }
+
+            pub(super) fn key_down(&mut self, now_ns: u64, key_code: u32, mods: u32) {
+                self.step(now_ns, HostEventKind::Key, mods, key_code as i32, 0);
+            }
+
+            pub(super) fn click(&mut self, now_ns: u64, x: f32, y: f32) {
+                self.pointer_move(now_ns, x, y);
+                self.pointer_down(now_ns.saturating_add(1_000_000), x, y, 0);
+                self.pointer_up(now_ns.saturating_add(2_000_000), x, y, 0);
+            }
+
+            pub(super) fn drain_actions(&mut self) -> Vec<ActionEvent> {
+                let count = self.last_counts[12] as usize;
+                let payload_len = self.last_counts[13] as usize;
+                if count == 0 {
+                    return Vec::new();
+                }
+                let u_len = count
+                    .checked_mul(ACTION_STRIDE_U32)
+                    .expect("action buffer overflow");
+                let mut ubuf = vec![0u32; u_len];
+                let mut pbuf = vec![0u8; payload_len.max(1)];
+                let got = (unsafe {
+                    poraui_surface_drain_actions(
+                        self.handle,
+                        ubuf.as_mut_ptr(),
+                        ubuf.len(),
+                        pbuf.as_mut_ptr(),
+                        payload_len,
+                    )
+                } as usize)
+                    .min(count);
+                assert_no_trap("poraui_surface_drain_actions");
+                self.last_counts[12] = 0;
+                self.last_counts[13] = 0;
+
+                let mut out = Vec::with_capacity(got);
+                for i in 0..got {
+                    let uo = i * ACTION_STRIDE_U32;
+                    let off = ubuf[uo + 3] as usize;
+                    let len = ubuf[uo + 4] as usize;
+                    let end = off.saturating_add(len).min(payload_len);
+                    let payload = if off <= end && len > 0 {
+                        String::from_utf8_lossy(&pbuf[off..end]).into_owned()
+                    } else {
+                        String::new()
+                    };
+                    out.push(ActionEvent {
+                        node_id: ubuf[uo],
+                        action_id: ubuf[uo + 1],
+                        kind: ActionKind::from_wire(ubuf[uo + 2]),
+                        value: ubuf[uo + 5] as i32,
+                        payload,
+                    });
+                }
+                out
             }
 
             pub(super) fn read_frame(&self) -> Frame {
@@ -714,6 +1096,7 @@ pub mod ffi {
                 let na = self.last_counts[5] as usize;
                 let ntb = self.last_counts[6] as usize;
                 let nnb = self.last_counts[10] as usize;
+                let nsl = self.last_counts[11] as usize;
 
                 let mut quads = Vec::with_capacity(nq);
                 if nq > 0 {
@@ -740,7 +1123,12 @@ pub mod ffi {
                         let o = i * QUAD_STRIDE_F32;
                         quads.push(Quad {
                             rect: [fbuf[o], fbuf[o + 1], fbuf[o + 2], fbuf[o + 3]],
-                            clip: [fbuf[o + 4], fbuf[o + 5], fbuf[o + 6], fbuf[o + 7]],
+                            clip: sanitize_clip([
+                                fbuf[o + 4],
+                                fbuf[o + 5],
+                                fbuf[o + 6],
+                                fbuf[o + 7],
+                            ]),
                             radii: [fbuf[o + 8], fbuf[o + 9], fbuf[o + 10], fbuf[o + 11]],
                             border_w: fbuf[o + 12],
                             fill: [fbuf[o + 13], fbuf[o + 14], fbuf[o + 15], fbuf[o + 16]],
@@ -832,6 +1220,45 @@ pub mod ffi {
                     }
                 }
 
+                let mut slots = Vec::with_capacity(nsl);
+                if nsl > 0 {
+                    let f_len = nsl
+                        .checked_mul(SLOT_STRIDE_F32)
+                        .expect("slot f32 buffer overflow");
+                    let u_len = nsl
+                        .checked_mul(SLOT_STRIDE_U32)
+                        .expect("slot u32 buffer overflow");
+                    let mut fbuf = vec![0.0f32; f_len];
+                    let mut ubuf = vec![0u32; u_len];
+                    let got = (unsafe {
+                        poraui_surface_read_slots(
+                            self.handle,
+                            fbuf.as_mut_ptr(),
+                            fbuf.len(),
+                            ubuf.as_mut_ptr(),
+                            ubuf.len(),
+                        )
+                    } as usize)
+                        .min(nsl);
+                    assert_no_trap("poraui_surface_read_slots");
+                    for i in 0..got {
+                        let o = i * SLOT_STRIDE_F32;
+                        let uo = i * SLOT_STRIDE_U32;
+                        slots.push(NativeSlotRect {
+                            slot_id: ubuf[uo],
+                            flags: ubuf[uo + 1],
+                            rect: [fbuf[o], fbuf[o + 1], fbuf[o + 2], fbuf[o + 3]],
+                            radii: [fbuf[o + 4], fbuf[o + 5], fbuf[o + 6], fbuf[o + 7]],
+                            clip: sanitize_clip([
+                                fbuf[o + 8],
+                                fbuf[o + 9],
+                                fbuf[o + 10],
+                                fbuf[o + 11],
+                            ]),
+                        });
+                    }
+                }
+
                 let mut runs = Vec::with_capacity(nr);
                 if nr > 0 {
                     let f_len = nr
@@ -858,7 +1285,7 @@ pub mod ffi {
                         let uo = i * RUN_STRIDE_U32;
                         runs.push(TextRun {
                             rect: [fb[fo], fb[fo + 1], fb[fo + 2], fb[fo + 3]],
-                            clip: [fb[fo + 4], fb[fo + 5], fb[fo + 6], fb[fo + 7]],
+                            clip: sanitize_clip([fb[fo + 4], fb[fo + 5], fb[fo + 6], fb[fo + 7]]),
                             shift: [fb[fo + 8], fb[fo + 9]],
                             size_pt: fb[fo + 10],
                             byte_off: ub[uo],
@@ -940,10 +1367,12 @@ pub mod ffi {
                     preset_id: self.preset_id,
                     clicks: self.last_counts[7],
                     selected_index: self.last_counts[8],
+                    wants_frame: self.last_counts[9] != 0,
                     quads,
                     tris,
                     strokes,
                     clips,
+                    slots,
                     runs,
                     a11y,
                     text,
@@ -1082,12 +1511,60 @@ pub mod ffi {
             let _ = (width, height, scene, dark, preset_id);
         }
 
+        /// Commit a dynamic [`WidgetTree`] into Blood's retained tree runtime and activate `Scene::Dynamic`.
+        pub fn commit_tree(&mut self, tree: &WidgetTree) {
+            #[cfg(poraui_blood_surface_linked)]
+            self.inner.commit_tree(tree);
+            #[cfg(not(poraui_blood_surface_linked))]
+            let _ = tree;
+        }
+
         /// Dispatch one host event and advance Blood's layout/paint frame.
         pub fn step(&mut self, now_ns: u64, kind: HostEventKind, mods: u32, a: i32, b: i32) {
             #[cfg(poraui_blood_surface_linked)]
             self.inner.step(now_ns, kind, mods, a, b);
             #[cfg(not(poraui_blood_surface_linked))]
             let _ = (now_ns, kind, mods, a, b);
+        }
+
+        /// Forward a host pointer move event at logical point `(x, y)`.
+        pub fn pointer_move(&mut self, now_ns: u64, x: f32, y: f32) {
+            #[cfg(poraui_blood_surface_linked)]
+            self.inner.pointer_move(now_ns, x, y);
+            #[cfg(not(poraui_blood_surface_linked))]
+            let _ = (now_ns, x, y);
+        }
+
+        /// Forward a host primary pointer press event at logical point `(x, y)`.
+        pub fn pointer_down(&mut self, now_ns: u64, x: f32, y: f32, mods: u32) {
+            #[cfg(poraui_blood_surface_linked)]
+            self.inner.pointer_down(now_ns, x, y, mods);
+            #[cfg(not(poraui_blood_surface_linked))]
+            let _ = (now_ns, x, y, mods);
+        }
+
+        /// Forward a host primary pointer release event at logical point `(x, y)`.
+        pub fn pointer_up(&mut self, now_ns: u64, x: f32, y: f32, mods: u32) {
+            #[cfg(poraui_blood_surface_linked)]
+            self.inner.pointer_up(now_ns, x, y, mods);
+            #[cfg(not(poraui_blood_surface_linked))]
+            let _ = (now_ns, x, y, mods);
+        }
+
+        /// Forward a host wheel scroll delta `(dx, dy)` in logical points.
+        pub fn scroll(&mut self, now_ns: u64, dx: f32, dy: f32, mods: u32) {
+            #[cfg(poraui_blood_surface_linked)]
+            self.inner.scroll(now_ns, dx, dy, mods);
+            #[cfg(not(poraui_blood_surface_linked))]
+            let _ = (now_ns, dx, dy, mods);
+        }
+
+        /// Forward a host key-down event (`key_code` = Unicode scalar or `keys::KEY_*`).
+        pub fn key_down(&mut self, now_ns: u64, key_code: u32, mods: u32) {
+            #[cfg(poraui_blood_surface_linked)]
+            self.inner.key_down(now_ns, key_code, mods);
+            #[cfg(not(poraui_blood_surface_linked))]
+            let _ = (now_ns, key_code, mods);
         }
 
         /// Dispatch a full pointer move + down + up click at logical point `(x, y)`.
@@ -1098,7 +1575,35 @@ pub mod ffi {
             let _ = (now_ns, x, y);
         }
 
+        /// Drain all queued semantic [`ActionEvent`]s emitted by Blood since the last drain.
+        pub fn drain_actions(&mut self) -> Vec<ActionEvent> {
+            #[cfg(poraui_blood_surface_linked)]
+            {
+                self.inner.drain_actions()
+            }
+            #[cfg(not(poraui_blood_surface_linked))]
+            {
+                Vec::new()
+            }
+        }
+
+        /// Whether Blood's spring/animation scheduler requested another frame after the last step.
+        #[must_use]
+        pub fn wants_frame(&self) -> bool {
+            #[cfg(poraui_blood_surface_linked)]
+            {
+                self.inner.wants_frame()
+            }
+            #[cfg(not(poraui_blood_surface_linked))]
+            {
+                false
+            }
+        }
+
         /// Read the complete committed POD [`Frame`] out of Blood's frame buffers.
+        ///
+        /// Call [`Self::step`] (or an input method) after [`Self::open`], [`Self::configure`],
+        /// or [`Self::commit_tree`] before reading a fresh frame.
         #[must_use]
         pub fn read_frame(&self) -> Frame {
             #[cfg(poraui_blood_surface_linked)]
@@ -1111,6 +1616,133 @@ pub mod ffi {
             }
         }
     }
+
+    /// Unified stateful live Blood surface controller shared across Rune and GPUI hosts.
+    ///
+    /// Manages monotonic frame timestamps, retained [`WidgetTree`] commits, viewport
+    /// resizing, spring animation ticks (`wants_frame`), [`BloodInput`] dispatch,
+    /// semantic [`ActionEvent`] draining, and the latest painted [`Frame`].
+    pub struct LiveBloodSurface {
+        surface: BloodSurface,
+        frame: Frame,
+        now_ns: u64,
+    }
+
+    impl LiveBloodSurface {
+        /// Open a live Blood surface if `poraui_surface_ffi` was linked at build time.
+        #[must_use]
+        pub fn try_open(
+            width: f32,
+            height: f32,
+            scene: Scene,
+            dark: bool,
+            preset_id: u32,
+        ) -> Option<Self> {
+            let mut surface = BloodSurface::try_open(width, height, scene, dark, preset_id)?;
+            surface.step(1_000_000, HostEventKind::Tick, 0, 0, 0);
+            let frame = surface.read_frame();
+            Some(Self {
+                surface,
+                frame,
+                now_ns: 1_000_000,
+            })
+        }
+
+        /// Open a live Blood surface, panicking if `PORAUI_BLOOD_SURFACE_LIB_DIR` was not set.
+        #[must_use]
+        pub fn open(width: f32, height: f32, scene: Scene, dark: bool, preset_id: u32) -> Self {
+            Self::try_open(width, height, scene, dark, preset_id).expect(
+                "poraui_surface_ffi is not linked; set PORAUI_BLOOD_SURFACE_LIB_DIR at build time",
+            )
+        }
+
+        /// Resize the surface viewport (preserving current scene, dark mode, and preset) and refresh [`Frame`].
+        pub fn resize(&mut self, width: f32, height: f32) {
+            #[cfg(poraui_blood_surface_linked)]
+            {
+                let scene = self.surface.inner.scene();
+                let dark = self.surface.inner.dark();
+                let preset_id = self.surface.inner.preset_id();
+                self.surface
+                    .configure(width, height, scene, dark, preset_id);
+                self.tick(self.now_ns.saturating_add(1_000_000));
+            }
+            #[cfg(not(poraui_blood_surface_linked))]
+            let _ = (width, height);
+        }
+
+        /// Reconfigure viewport, scene, dark appearance, or theme preset and refresh [`Frame`].
+        pub fn configure(
+            &mut self,
+            width: f32,
+            height: f32,
+            scene: Scene,
+            dark: bool,
+            preset_id: u32,
+        ) {
+            self.surface
+                .configure(width, height, scene, dark, preset_id);
+            self.tick(self.now_ns.saturating_add(1_000_000));
+        }
+
+        /// Commit a dynamic [`WidgetTree`] and refresh the cached [`Frame`].
+        pub fn commit_tree(&mut self, tree: &WidgetTree) {
+            self.surface.commit_tree(tree);
+            self.tick(self.now_ns.saturating_add(1_000_000));
+        }
+
+        /// Advance Blood's frame clock to `now_ns` (monotonic) for spring animations and refresh [`Frame`].
+        pub fn tick(&mut self, now_ns: u64) -> Vec<ActionEvent> {
+            self.now_ns = now_ns.max(self.now_ns);
+            self.surface.step(self.now_ns, HostEventKind::Tick, 0, 0, 0);
+            let actions = self.surface.drain_actions();
+            self.frame = self.surface.read_frame();
+            actions
+        }
+
+        /// Forward a [`BloodInput`] event at an explicit monotonic timestamp `now_ns`,
+        /// drain semantic [`ActionEvent`]s, and refresh [`Frame`].
+        pub fn apply_input_at(&mut self, now_ns: u64, input: BloodInput) -> Vec<ActionEvent> {
+            self.now_ns = now_ns.max(self.now_ns);
+            match input {
+                BloodInput::PointerMove { x, y } => self.surface.pointer_move(self.now_ns, x, y),
+                BloodInput::PointerDown { x, y, mods } => {
+                    self.surface.pointer_down(self.now_ns, x, y, mods);
+                }
+                BloodInput::PointerUp { x, y, mods } => {
+                    self.surface.pointer_up(self.now_ns, x, y, mods);
+                }
+                BloodInput::Scroll { dx, dy, mods } => {
+                    self.surface.scroll(self.now_ns, dx, dy, mods);
+                }
+                BloodInput::KeyDown { key_code, mods } => {
+                    self.surface.key_down(self.now_ns, key_code, mods);
+                }
+            }
+            let actions = self.surface.drain_actions();
+            self.frame = self.surface.read_frame();
+            actions
+        }
+
+        /// Forward a [`BloodInput`] event using an internal +1 ms monotonic tick,
+        /// drain semantic [`ActionEvent`]s, and refresh [`Frame`].
+        pub fn apply_input(&mut self, input: BloodInput) -> Vec<ActionEvent> {
+            let next = self.now_ns.saturating_add(1_000_000);
+            self.apply_input_at(next, input)
+        }
+
+        /// Whether Blood's animation/spring scheduler wants another [`Self::tick`] frame.
+        #[must_use]
+        pub fn wants_frame(&self) -> bool {
+            self.surface.wants_frame()
+        }
+
+        /// Borrow the latest committed Blood [`Frame`].
+        #[must_use]
+        pub fn frame(&self) -> &Frame {
+            &self.frame
+        }
+    }
 }
 
 #[cfg(test)]
@@ -1118,7 +1750,7 @@ mod tests {
     use super::*;
 
     #[test]
-    fn canonical_fixtures_contain_real_blood_button_select_barchart_and_composite_frames() {
+    fn canonical_fixtures_contain_real_blood_scenes_and_dynamic_native_slot_tree() {
         let btn = Frame::canonical_fixture(Scene::Button);
         assert!(btn.quads.len() >= 4, "Button scene has page + 3 buttons");
         assert!(btn.runs.len() >= 3, "Button scene has 3 labels");
@@ -1159,6 +1791,25 @@ mod tests {
             comp_a11y.contains(&"Deploy Pora.UI"),
             "got a11y {comp_a11y:?}"
         );
+
+        let dyn_frame = Frame::canonical_fixture(Scene::Dynamic);
+        assert!(
+            dyn_frame.quads.len() >= 14,
+            "Dynamic dashboard emits Button + Switch + Select + BarChart quads"
+        );
+        let dyn_labels: Vec<&str> = dyn_frame
+            .runs
+            .iter()
+            .map(|r| dyn_frame.text_of(r))
+            .collect();
+        assert!(dyn_labels.contains(&"Run build"), "got {dyn_labels:?}");
+        assert!(dyn_labels.contains(&"Orders"), "got {dyn_labels:?}");
+        let slot = dyn_frame
+            .slot(77)
+            .expect("Dynamic dashboard exports NativeSlot 77");
+        assert!(slot.is_visible());
+        assert!((slot.rect[2] - 240.0).abs() < 0.5);
+        assert!((slot.rect[3] - 64.0).abs() < 0.5);
     }
 
     #[test]
@@ -1173,70 +1824,171 @@ mod tests {
 
     #[cfg(feature = "blood-ffi")]
     #[test]
-    fn live_blood_surface_dll_renders_all_scenes_and_handles_real_pointer_clicks() {
+    fn live_blood_surface_dll_renders_dynamic_tree_drains_actions_and_exports_native_slots() {
         if std::env::var_os("PORAUI_BLOOD_SURFACE_LIB_DIR").is_some() {
             assert!(
                 ffi::BloodSurface::is_linked(),
                 "PORAUI_BLOOD_SURFACE_LIB_DIR is set but poraui_surface_ffi was not linked"
             );
         }
-        let Some(mut surface) = ffi::BloodSurface::try_open(520.0, 120.0, Scene::Button, false, 0)
+        let Some(mut surface) = ffi::BloodSurface::try_open(680.0, 520.0, Scene::Dynamic, false, 0)
         else {
             return;
         };
 
+        let tree = WidgetTree::demo_dashboard(0, "blood");
+        surface.commit_tree(&tree);
         surface.step(1_000_000, HostEventKind::Tick, 0, 0, 0);
-        let before = surface.read_frame();
-        assert_eq!(before.clicks, 0);
-        assert!(
-            before
-                .runs
-                .iter()
-                .any(|r| before.text_of(r) == "Save changes")
-        );
-        assert!(
-            before
-                .a11y
-                .iter()
-                .any(|n| before.a11y_label(n) == "Save changes"),
-            "expected 'Save changes' in A11y names plane"
-        );
+        let frame = surface.read_frame();
 
-        // Click the primary button directly via Blood's A11y bounds!
-        let primary = before.a11y.first().expect("primary button a11y node");
+        assert!(frame.runs.iter().any(|r| frame.text_of(r) == "Run build"));
+        assert!(frame.runs.iter().any(|r| frame.text_of(r) == "Q1"));
+        let slot = frame.slot(77).expect("NativeSlot 77 laid out by Blood");
+        assert!(slot.is_visible());
+        assert!((slot.rect[2] - 240.0).abs() < 0.5);
+        assert!((slot.rect[3] - 64.0).abs() < 0.5);
+
+        // Click the dynamic primary button and verify drained action + dynamic re-commit!
+        let run_btn = frame
+            .a11y
+            .iter()
+            .find(|n| frame.a11y_label(n) == "Run build")
+            .expect("Run build a11y target");
         surface.click(
             2_000_000,
-            primary.rect[0] + primary.rect[2] * 0.5,
-            primary.rect[1] + primary.rect[3] * 0.5,
+            run_btn.rect[0] + run_btn.rect[2] * 0.5,
+            run_btn.rect[1] + run_btn.rect[3] * 0.5,
         );
-        let after = surface.read_frame();
-        assert_eq!(after.clicks, 1);
+        let actions = surface.drain_actions();
+        assert_eq!(actions.len(), 1, "expected 1 drained button action");
+        assert_eq!(actions[0].action_id, 101);
+        assert_eq!(actions[0].kind, ActionKind::ButtonPress);
+
+        // Forward keyboard Enter to activate the focused button again!
+        surface.key_down(5_000_000, keys::KEY_ENTER, 0);
+        let key_actions = surface.drain_actions();
+        assert_eq!(key_actions.len(), 1, "expected Enter key button activation");
+        assert_eq!(key_actions[0].action_id, 101);
+        assert_eq!(key_actions[0].kind, ActionKind::ButtonPress);
+
+        // Toggle the dynamic Switch via pointer click
+        let sw_node = frame
+            .a11y
+            .iter()
+            .find(|n| frame.a11y_label(n) == "Live reload")
+            .expect("Live reload switch a11y target");
+        surface.click(
+            6_000_000,
+            sw_node.rect[0] + sw_node.rect[2] * 0.5,
+            sw_node.rect[1] + sw_node.rect[3] * 0.5,
+        );
+        let sw_actions = surface.drain_actions();
         assert!(
-            after.runs.iter().any(|r| after.text_of(r) == "Saved (1)"),
-            "expected Blood button label to update to 'Saved (1)', got {:?}",
-            after
-                .runs
+            sw_actions
                 .iter()
-                .map(|r| after.text_of(r))
-                .collect::<Vec<_>>()
+                .any(|a| a.action_id == 201 && a.kind == ActionKind::SwitchToggle && a.value == 0),
+            "expected SwitchToggle(checked=0), got {sw_actions:?}"
         );
 
-        // Live BarChart in Dark Poracode theme — verify EV_RESIZE applied full 640x320 viewport!
-        surface.configure(640.0, 320.0, Scene::BarChart, true, 1);
-        surface.step(6_000_000, HostEventKind::Tick, 0, 0, 0);
-        let chart = surface.read_frame();
-        assert!(chart.quads.len() >= 10);
-        assert!(
-            (chart.quads[0].rect[2] - 640.0).abs() < 0.5
-                && (chart.quads[0].rect[3] - 320.0).abs() < 0.5,
-            "expected resized 640x320 root quad, got {:?}",
-            chart.quads[0].rect
+        // Toggle a BarChart legend series ("Orders") via pointer click -> drains ChartToggle!
+        let orders_legend = frame
+            .a11y
+            .iter()
+            .find(|n| frame.a11y_label(n) == "Orders")
+            .expect("Orders chart legend a11y target");
+        surface.click(
+            7_000_000,
+            orders_legend.rect[0] + orders_legend.rect[2] * 0.5,
+            orders_legend.rect[1] + orders_legend.rect[3] * 0.5,
         );
-        assert!(chart.runs.iter().any(|r| chart.text_of(r) == "Q1"));
-        assert!(chart.runs.iter().any(|r| chart.text_of(r) == "Orders"));
+        let chart_actions = surface.drain_actions();
         assert!(
-            chart.a11y.iter().any(|n| chart.a11y_label(n) == "Returns"),
-            "expected clean 'Returns' label in Blood A11y names plane"
+            chart_actions.iter().any(|a| a.action_id == 401
+                && a.kind == ActionKind::ChartToggle
+                && a.value == 0
+                && a.payload == "Orders"),
+            "expected ChartToggle(0, 'Orders'), got {chart_actions:?}"
+        );
+
+        // Open the dynamic Select trigger, settle 1 tick, locate the rendered "Rune Binding" popup row, and click it!
+        let sel_trigger = frame
+            .a11y
+            .iter()
+            .find(|n| {
+                let lbl = frame.a11y_label(n);
+                lbl.contains("Target engine") || lbl.contains("Blood (Canonical)")
+            })
+            .expect("Select trigger a11y target");
+        surface.click(
+            20_000_000,
+            sel_trigger.rect[0] + sel_trigger.rect[2] * 0.5,
+            sel_trigger.rect[1] + sel_trigger.rect[3] * 0.5,
+        );
+        let _ = surface.drain_actions();
+        surface.step(300_000_000, HostEventKind::Tick, 0, 0, 0);
+        let opened = surface.read_frame();
+        assert!(
+            opened.quads.iter().any(Quad::is_overlay),
+            "expected opened Select popup to emit QUAD_OVERLAY primitives"
+        );
+        let rune_option = opened
+            .runs
+            .iter()
+            .find(|r| opened.text_of(r) == "Rune Binding")
+            .expect("opened Select popup renders 'Rune Binding' text run");
+        surface.click(
+            310_000_000,
+            rune_option.rect[0] + rune_option.rect[2] * 0.5,
+            rune_option.rect[1] + rune_option.rect[3] * 0.5,
+        );
+        let sel_actions = surface.drain_actions();
+        assert!(
+            sel_actions.iter().any(|a| a.action_id == 301
+                && a.kind == ActionKind::SelectChange
+                && a.payload == "rune"),
+            "expected SelectChange('rune'), got {sel_actions:?}"
+        );
+
+        // Verify >64 series cap & empty series do not trap Blood, and non-finite coords don't panic!
+        surface.pointer_move(320_000_000, f32::NAN, f32::INFINITY);
+        let mut stress = WidgetTree::new();
+        let col = stress.col(
+            NodeId::ROOT,
+            8.0,
+            8.0,
+            BoxAlign::Start,
+            0.0,
+            0.0,
+            true,
+            false,
+        );
+        let big_chart = stress.bar_chart(col, 999, "Stress", &["A", "B"], f32::INFINITY, 180.0);
+        stress.chart_series(big_chart, "Empty", &[]);
+        for idx in 0..70 {
+            stress.chart_series(big_chart, &format!("S{idx}"), &[1.0, 2.0]);
+        }
+        surface.commit_tree(&stress);
+        surface.step(330_000_000, HostEventKind::Tick, 0, 0, 0);
+        assert!(!surface.read_frame().quads.is_empty());
+
+        // Re-commit updated dynamic dashboard ("Built (2)") and verify updated text renders cleanly!
+        let updated_tree = WidgetTree::demo_dashboard(2, "rune");
+        surface.commit_tree(&updated_tree);
+        surface.step(340_000_000, HostEventKind::Tick, 0, 0, 0);
+        let updated = surface.read_frame();
+        assert!(
+            updated
+                .runs
+                .iter()
+                .any(|r| updated.text_of(r) == "Built (2)"),
+            "expected re-committed tree label 'Built (2)'"
+        );
+        assert!(
+            updated
+                .runs
+                .iter()
+                .any(|r| updated.text_of(r) == "Rune Binding"),
+            "expected Select label 'Rune Binding' after tree re-commit"
         );
     }
 
@@ -1255,12 +2007,17 @@ mod tests {
             (Scene::BarChart, 640.0, 320.0, true, 1),
             (Scene::Composite, 640.0, 360.0, false, 0),
         ];
-        let mut scenes = Vec::with_capacity(specs.len());
+        let mut scenes = Vec::with_capacity(specs.len() + 1);
         for (scene, w, h, dark, preset) in specs {
             let mut surf = ffi::BloodSurface::open(w, h, scene, dark, preset);
             surf.step(1_000_000, HostEventKind::Tick, 0, 0, 0);
             scenes.push(surf.read_frame());
         }
+        let mut dyn_surf = ffi::BloodSurface::open(680.0, 520.0, Scene::Dynamic, false, 0);
+        dyn_surf.commit_tree(&WidgetTree::demo_dashboard(0, "blood"));
+        dyn_surf.step(1_000_000, HostEventKind::Tick, 0, 0, 0);
+        scenes.push(dyn_surf.read_frame());
+
         let bundle = FixtureBundle {
             abi_version: ABI_VERSION,
             scenes,

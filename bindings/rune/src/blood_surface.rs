@@ -1,14 +1,99 @@
-//! Phase 1 Blood-canonical POD display-list painter for Rune.
+//! Blood-canonical POD display-list painter, `NativeSlot` mounter, and
+//! interactive host event forwarder for Rune.
 //!
 //! Translates a [`poraui_surface_rs::Frame`] emitted by Blood's canonical
-//! `poraui.surface_ffi` (`Quad`, `Stroke`, `TextRun`, `A11yNode`, UTF-8 text &
-//! names) directly into a native [`rune::El`] scene tree — zero duplicated
-//! component layout, styling, or theme math.
+//! `poraui.surface_ffi` (`Quad`, `Stroke`, `TextRun`, `A11yNode`, `NativeSlotRect`,
+//! UTF-8 text & names) directly into a native [`rune::El`] scene tree with proper
+//! base/overlay Z-ordering and two-axis clipping, mounts host-owned native Rune
+//! children into Blood-computed `NativeSlot` clip rects, and forwards Rune pointer
+//! and keyboard events into Blood's runtime.
 
 pub use poraui_surface_rs as surface;
+pub use poraui_surface_rs::BloodInput;
+#[cfg(feature = "blood-surface-ffi")]
+pub use poraui_surface_rs::ffi::LiveBloodSurface;
 
-use poraui_surface_rs::{Frame, Quad, Stroke, TextRun};
-use rune::{Color, El, TextStyle, el, text};
+use poraui_surface_rs::{Frame, NativeSlotRect, Quad, Stroke, TextRun, keys};
+use rune::{
+    Align, Color, Drag, El, Key, KeyEvent, Mods, Phase, PointerEvent, TextStyle, Tx, el, text,
+};
+
+/// Convert Rune modifier flags into Blood's `ui.tokens.MOD_*` wire bitmask.
+#[must_use]
+pub const fn rune_mods_to_blood(mods: Mods) -> u32 {
+    let mut out = 0u32;
+    if mods.shift {
+        out |= keys::MOD_SHIFT;
+    }
+    if mods.alt {
+        out |= keys::MOD_ALT;
+    }
+    if mods.ctrl {
+        out |= keys::MOD_CTRL;
+    }
+    if mods.logo {
+        out |= keys::MOD_SUPER;
+    }
+    if mods.cmd && !mods.ctrl && !mods.logo {
+        #[cfg(target_os = "macos")]
+        {
+            out |= keys::MOD_SUPER;
+        }
+        #[cfg(not(target_os = "macos"))]
+        {
+            out |= keys::MOD_CTRL;
+        }
+    }
+    out
+}
+
+/// Translate a Rune [`KeyEvent`] into one or more Blood `(key_code, mods)` pairs
+/// (preserving all characters on multi-character IME/composed commits).
+#[must_use]
+pub fn rune_key_events_to_blood(ev: &KeyEvent) -> Vec<(u32, u32)> {
+    let mods = rune_mods_to_blood(ev.mods);
+    match &ev.key {
+        Key::Tab => vec![(keys::KEY_TAB, mods)],
+        Key::Enter => vec![(keys::KEY_ENTER, mods)],
+        Key::Escape => vec![(keys::KEY_ESCAPE, mods)],
+        Key::Backspace => vec![(keys::KEY_BACKSPACE, mods)],
+        Key::Delete => vec![(keys::KEY_DELETE, mods)],
+        Key::Insert => vec![(keys::KEY_INSERT, mods)],
+        Key::Left => vec![(keys::KEY_LEFT, mods)],
+        Key::Right => vec![(keys::KEY_RIGHT, mods)],
+        Key::Up => vec![(keys::KEY_UP, mods)],
+        Key::Down => vec![(keys::KEY_DOWN, mods)],
+        Key::Home => vec![(keys::KEY_HOME, mods)],
+        Key::End => vec![(keys::KEY_END, mods)],
+        Key::PageUp => vec![(keys::KEY_PAGE_UP, mods)],
+        Key::PageDown => vec![(keys::KEY_PAGE_DOWN, mods)],
+        Key::ContextMenu => vec![(keys::KEY_MENU, mods)],
+        Key::Function(n) if (1..=35).contains(n) => vec![(keys::KEY_F1 + u32::from(*n - 1), mods)],
+        Key::Text(s) => s.chars().map(|ch| (ch as u32, mods)).collect(),
+        Key::Command(c) => {
+            let cmd_mods = if mods == 0 {
+                #[cfg(target_os = "macos")]
+                {
+                    keys::MOD_SUPER
+                }
+                #[cfg(not(target_os = "macos"))]
+                {
+                    keys::MOD_CTRL
+                }
+            } else {
+                mods
+            };
+            vec![(*c as u32, cmd_mods)]
+        }
+        _ => Vec::new(),
+    }
+}
+
+/// Translate a Rune [`KeyEvent`] into a single Blood `(key_code, mods)` pair for `HostEventKind::Key`.
+#[must_use]
+pub fn rune_key_to_blood(ev: &KeyEvent) -> Option<(u32, u32)> {
+    rune_key_events_to_blood(ev).into_iter().next()
+}
 
 fn linear_color(rgba: [f32; 4]) -> Color {
     Color {
@@ -17,6 +102,15 @@ fn linear_color(rgba: [f32; 4]) -> Color {
         b: rgba[2],
         a: rgba[3],
     }
+}
+
+fn wrap_clipped(key: String, clip: [f32; 4], child: El) -> El {
+    el().key(key)
+        .size(clip[2].max(0.0), clip[3].max(0.0))
+        .absolute(clip[0], clip[1])
+        .clip_rounded(0.0)
+        .a11y_hidden()
+        .child(child)
 }
 
 fn paint_quad(index: usize, q: &Quad) -> Option<El> {
@@ -31,10 +125,15 @@ fn paint_quad(index: usize, q: &Quad) -> Option<El> {
     if !has_fill && !has_border {
         return None;
     }
+    let (local_x, local_y) = if q.has_clip() {
+        (x - q.clip[0], y - q.clip[1])
+    } else {
+        (x, y)
+    };
     let mut node = el()
         .key(format!("blood-quad-{index}"))
         .size(w, h)
-        .absolute(x, y)
+        .absolute(local_x, local_y)
         .a11y_hidden();
     if has_fill {
         node = node.fill(linear_color(fill));
@@ -45,14 +144,27 @@ fn paint_quad(index: usize, q: &Quad) -> Option<El> {
     if q.radii.iter().any(|&r| r > 0.0) {
         node = node.corners(q.radii);
     }
-    Some(node)
+    if q.has_clip() {
+        Some(wrap_clipped(
+            format!("blood-quad-clip-{index}"),
+            q.clip,
+            node,
+        ))
+    } else {
+        Some(node)
+    }
 }
 
-fn paint_stroke(index: usize, st: &Stroke) -> Option<El> {
+fn paint_stroke(index: usize, frame: &Frame, st: &Stroke) -> Option<El> {
     let ink = st.ink_linear();
     if ink[3] <= 0.001 {
         return None;
     }
+    let clip = frame
+        .clip_rect(st.clip_ix)
+        .filter(|c| c.rect[2] > 0.0 && c.rect[3] > 0.0)
+        .map(|c| c.rect);
+    let (ox, oy) = clip.map_or((0.0, 0.0), |c| (c[0], c[1]));
     let color = linear_color(ink);
     let thickness = st.width();
     let half = thickness * 0.5;
@@ -60,66 +172,74 @@ fn paint_stroke(index: usize, st: &Stroke) -> Option<El> {
     let dy = st.p1[1] - st.p0[1];
 
     // Fast path for axis-aligned straight lines (dividers, gridlines, axes).
-    if st.kind == 0 && (dx.abs() < 0.5 || dy.abs() < 0.5) {
+    let rendered = if st.kind == 0 && (dx.abs() < 0.5 || dy.abs() < 0.5) {
         let min_x = st.p0[0].min(st.p1[0]);
         let max_x = st.p0[0].max(st.p1[0]);
         let min_y = st.p0[1].min(st.p1[1]);
         let max_y = st.p0[1].max(st.p1[1]);
         let (x, y, w, h) = if dy.abs() < 0.5 {
             (
-                min_x,
-                min_y - half,
+                min_x - ox,
+                min_y - half - oy,
                 (max_x - min_x).max(thickness),
                 thickness,
             )
         } else {
             (
-                min_x - half,
-                min_y,
+                min_x - half - ox,
+                min_y - oy,
                 thickness,
                 (max_y - min_y).max(thickness),
             )
         };
-        return Some(
-            el().key(format!("blood-stroke-{index}"))
-                .size(w, h)
-                .absolute(x, y)
-                .fill(color)
-                .radius(half)
-                .a11y_hidden(),
-        );
-    }
+        el().key(format!("blood-stroke-{index}"))
+            .size(w, h)
+            .absolute(x, y)
+            .fill(color)
+            .radius(half)
+            .a11y_hidden()
+    } else {
+        // Sample diagonal lines and quadratic/arc curves along the stroke path so
+        // chevrons and icons render as crisp strokes rather than filled AABBs.
+        let chord = dx.hypot(dy);
+        let steps = ((chord / (thickness * 0.6).max(0.75)).ceil() as usize).clamp(3, 32);
+        let mut group = el()
+            .key(format!("blood-stroke-{index}"))
+            .size(0.0, 0.0)
+            .absolute(0.0, 0.0)
+            .a11y_hidden();
+        for s in 0..=steps {
+            let t = s as f32 / steps as f32;
+            let (px, py) = if st.kind == 0 {
+                (st.p0[0] + dx * t, st.p0[1] + dy * t)
+            } else {
+                let u = 1.0 - t;
+                (
+                    u * u * st.p0[0] + 2.0 * u * t * st.ctrl[0] + t * t * st.p1[0],
+                    u * u * st.p0[1] + 2.0 * u * t * st.ctrl[1] + t * t * st.p1[1],
+                )
+            };
+            group = group.child(
+                el().key(format!("blood-stroke-{index}-{s}"))
+                    .size(thickness, thickness)
+                    .absolute(px - half - ox, py - half - oy)
+                    .fill(color)
+                    .radius(half)
+                    .a11y_hidden(),
+            );
+        }
+        group
+    };
 
-    // Sample diagonal lines and quadratic/arc curves along the stroke path so
-    // chevrons and icons render as crisp strokes rather than filled AABBs.
-    let chord = dx.hypot(dy);
-    let steps = ((chord / (thickness * 0.6).max(0.75)).ceil() as usize).clamp(3, 32);
-    let mut group = el()
-        .key(format!("blood-stroke-{index}"))
-        .size(0.0, 0.0)
-        .absolute(0.0, 0.0)
-        .a11y_hidden();
-    for s in 0..=steps {
-        let t = s as f32 / steps as f32;
-        let (px, py) = if st.kind == 0 {
-            (st.p0[0] + dx * t, st.p0[1] + dy * t)
-        } else {
-            let u = 1.0 - t;
-            (
-                u * u * st.p0[0] + 2.0 * u * t * st.ctrl[0] + t * t * st.p1[0],
-                u * u * st.p0[1] + 2.0 * u * t * st.ctrl[1] + t * t * st.p1[1],
-            )
-        };
-        group = group.child(
-            el().key(format!("blood-stroke-{index}-{s}"))
-                .size(thickness, thickness)
-                .absolute(px - half, py - half)
-                .fill(color)
-                .radius(half)
-                .a11y_hidden(),
-        );
+    if let Some(c) = clip {
+        Some(wrap_clipped(
+            format!("blood-stroke-clip-{index}"),
+            c,
+            rendered,
+        ))
+    } else {
+        Some(rendered)
     }
-    Some(group)
 }
 
 fn paint_text_run(index: usize, frame: &Frame, run: &TextRun) -> Option<El> {
@@ -137,14 +257,36 @@ fn paint_text_run(index: usize, frame: &Frame, run: &TextRun) -> Option<El> {
         3 => 700.0,
         _ => 400.0,
     };
-    let style = TextStyle::new(run.size_pt.max(1.0), weight);
-    Some(
-        el().key(format!("blood-run-{index}"))
-            .size(run.rect[2].max(1.0), run.rect[3].max(1.0))
-            .absolute(run.x(), run.y())
-            .a11y_hidden()
-            .child(text(slice).font(style).color(color)),
-    )
+    let mut style = TextStyle::new(run.size_pt.max(1.0), weight);
+    if run.face() == 4 {
+        style = style.mono();
+    }
+    let (local_x, local_y) = if run.has_clip() {
+        (run.x() - run.clip[0], run.y() - run.clip[1])
+    } else {
+        (run.x(), run.y())
+    };
+    let mut txt = text(slice).font(style).color(color);
+    txt = match run.align() {
+        1 => txt.align(Align::Center),
+        2 => txt.align(Align::End),
+        _ => txt,
+    };
+    let node = el()
+        .key(format!("blood-run-{index}"))
+        .size(run.rect[2].max(1.0), run.rect[3].max(1.0))
+        .absolute(local_x, local_y)
+        .a11y_hidden()
+        .child(txt);
+    if run.has_clip() {
+        Some(wrap_clipped(
+            format!("blood-run-clip-{index}"),
+            run.clip,
+            node,
+        ))
+    } else {
+        Some(node)
+    }
 }
 
 fn a11y_role_name(role: u32) -> &'static str {
@@ -165,38 +307,100 @@ fn a11y_role_name(role: u32) -> &'static str {
     }
 }
 
-/// Render a Blood-canonical POD [`Frame`] into a native [`rune::El`] subtree.
-#[must_use]
-pub fn render_frame(frame: &Frame) -> El {
+fn mount_native_slot(slot: &NativeSlotRect, child: El) -> Option<El> {
+    let [cx, cy, cw, ch] = slot.clipped_bounds()?;
+    let [x, y, w, h] = slot.rect;
+    let mut inner = el()
+        .key(format!("blood-slot-inner-{}", slot.slot_id))
+        .size(w, h)
+        .absolute(x - cx, y - cy);
+    inner = if slot.radii.iter().any(|&r| r > 0.0) {
+        inner.clip_corners(slot.radii)
+    } else {
+        inner.clip_rounded(0.0)
+    };
+    Some(
+        el().key(format!("blood-slot-{}", slot.slot_id))
+            .size(cw, ch)
+            .absolute(cx, cy)
+            .clip_rounded(0.0)
+            .child(inner.child(child)),
+    )
+}
+
+fn build_frame_tree(
+    root_key: &str,
+    frame: &Frame,
+    mut slots: impl FnMut(&NativeSlotRect) -> Option<El>,
+) -> El {
     let mut root = el()
-        .key(format!("blood-surface-{}", frame.name))
+        .key(root_key)
         .size(frame.width.max(1.0), frame.height.max(1.0))
-        .clip_x();
+        .clip_rounded(0.0);
 
+    // 1. Base Blood primitives (non-overlay quads, strokes, base text runs).
     for (i, q) in frame.quads.iter().enumerate() {
-        if let Some(node) = paint_quad(i, q) {
-            root = root.child(node);
+        if !q.is_overlay() {
+            if let Some(node) = paint_quad(i, q) {
+                root = root.child(node);
+            }
         }
     }
-
     for (i, st) in frame.strokes.iter().enumerate() {
-        if let Some(node) = paint_stroke(i, st) {
+        if let Some(node) = paint_stroke(i, frame, st) {
             root = root.child(node);
         }
     }
-
     for (i, run) in frame.runs.iter().enumerate() {
-        if let Some(node) = paint_text_run(i, frame, run) {
-            root = root.child(node);
+        if !frame.is_run_in_overlay(run) {
+            if let Some(node) = paint_text_run(i, frame, run) {
+                root = root.child(node);
+            }
         }
     }
 
+    // 2. Non-overlay NativeSlots (sit beneath Blood dropdown/modal overlays).
+    for slot in frame.slots.iter().filter(|s| !s.is_overlay()) {
+        if let Some(child) = slots(slot) {
+            if let Some(mounted) = mount_native_slot(slot, child) {
+                root = root.child(mounted);
+            }
+        }
+    }
+
+    // 3. Overlay Blood primitives (open Select popups, menus, dialogs).
+    for (i, q) in frame.quads.iter().enumerate() {
+        if q.is_overlay() {
+            if let Some(node) = paint_quad(i, q) {
+                root = root.child(node);
+            }
+        }
+    }
+    for (i, run) in frame.runs.iter().enumerate() {
+        if frame.is_run_in_overlay(run) {
+            if let Some(node) = paint_text_run(i, frame, run) {
+                root = root.child(node);
+            }
+        }
+    }
+
+    // 4. Overlay NativeSlots (sit above Blood overlay layer).
+    for slot in frame.slots.iter().filter(|s| s.is_overlay()) {
+        if let Some(child) = slots(slot) {
+            if let Some(mounted) = mount_native_slot(slot, child) {
+                root = root.child(mounted);
+            }
+        }
+    }
+
+    // 5. Blood semantic accessibility targets.
     for (i, a11y) in frame.a11y.iter().enumerate() {
         let [x, y, w, h] = a11y.rect;
         if w <= 0.0 || h <= 0.0 {
             continue;
         }
         let label = frame.a11y_label(a11y);
+        let value = frame.a11y_value(a11y);
         let mut target = el()
             .key(format!("blood-a11y-{i}"))
             .size(w, h)
@@ -205,8 +409,118 @@ pub fn render_frame(frame: &Frame) -> El {
         if !label.is_empty() {
             target = target.label(label);
         }
+        if !value.is_empty() {
+            target = target.a11y_value(value);
+        }
         root = root.child(target);
     }
 
     root
+}
+
+/// Render a Blood-canonical POD [`Frame`] into a native [`rune::El`] subtree.
+#[must_use]
+pub fn render_frame(frame: &Frame) -> El {
+    let key = format!("blood-surface-{}", frame.name);
+    build_frame_tree(&key, frame, |_| None)
+}
+
+/// Render a Blood-canonical POD [`Frame`] and mount native Rune children into
+/// any visible [`NativeSlotRect`] emitted by Blood.
+#[must_use]
+pub fn render_frame_with_slots(
+    frame: &Frame,
+    slots: impl FnMut(&NativeSlotRect) -> Option<El>,
+) -> El {
+    let key = format!("blood-surface-{}", frame.name);
+    build_frame_tree(&key, frame, slots)
+}
+
+/// Render an interactive Blood-canonical [`Frame`] inside Rune with a unique
+/// element key, native `NativeSlot` child mounting, and host pointer + keyboard
+/// forwarding.
+#[must_use]
+pub fn render_interactive_frame_with_key<S: 'static>(
+    surface_key: impl Into<String>,
+    frame: &Frame,
+    slots: impl FnMut(&NativeSlotRect) -> Option<El>,
+    on_input: impl Fn(&mut S, BloodInput) + Clone + 'static,
+) -> El {
+    let root_key = surface_key.into();
+    let move_cb = on_input.clone();
+    let drag_cb = on_input.clone();
+    let drag_focus_key = root_key.clone();
+    let key_cb = on_input;
+
+    build_frame_tree(&root_key, frame, slots)
+        .focusable(true)
+        .on_pointer_move_local(move |s: &mut S, p: PointerEvent, _tx: &mut Tx| {
+            move_cb(s, BloodInput::PointerMove { x: p.x, y: p.y });
+        })
+        .on_drag(
+            move |s: &mut S, drag: &mut Drag, tx: &mut Tx| match drag.phase {
+                Phase::Down => {
+                    tx.focus(drag_focus_key.clone(), false);
+                    drag_cb(
+                        s,
+                        BloodInput::PointerDown {
+                            x: drag.x,
+                            y: drag.y,
+                            mods: rune_mods_to_blood(drag.press_mods),
+                        },
+                    );
+                }
+                Phase::Move => {
+                    drag_cb(
+                        s,
+                        BloodInput::PointerMove {
+                            x: drag.x,
+                            y: drag.y,
+                        },
+                    );
+                }
+                Phase::Up => {
+                    // Always emit PointerUp even if cancelled so Blood's pointer capture never sticks.
+                    drag_cb(
+                        s,
+                        BloodInput::PointerUp {
+                            x: drag.x,
+                            y: drag.y,
+                            mods: rune_mods_to_blood(drag.press_mods),
+                        },
+                    );
+                }
+            },
+        )
+        .on_key(move |s: &mut S, ev: &KeyEvent, _tx: &mut Tx| {
+            // Leave Tab focus traversal and OS Command chords available to Rune / app shell.
+            if matches!(ev.key, Key::Tab | Key::Command(_)) {
+                return false;
+            }
+            let mapped = rune_key_events_to_blood(ev);
+            if mapped.is_empty() {
+                return false;
+            }
+            for (key_code, mods) in mapped {
+                key_cb(s, BloodInput::KeyDown { key_code, mods });
+            }
+            true
+        })
+}
+
+/// Render an interactive Blood-canonical [`Frame`] inside Rune using the default
+/// surface key (`blood-surface-{frame.name}`). Use [`render_interactive_frame_with_key`]
+/// when mounting multiple surfaces simultaneously.
+#[must_use]
+pub fn render_interactive_frame<S: 'static>(
+    frame: &Frame,
+    slots: impl FnMut(&NativeSlotRect) -> Option<El>,
+    on_input: impl Fn(&mut S, BloodInput) + Clone + 'static,
+) -> El {
+    render_interactive_frame_with_key(
+        format!("blood-surface-{}", frame.name),
+        frame,
+        slots,
+        on_input,
+    )
 }
