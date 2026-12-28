@@ -19,6 +19,7 @@ pub use poraui_surface_rs::BloodInput;
 
 use std::cell::Cell;
 use std::rc::Rc;
+use std::sync::Arc;
 
 use gpui::{
     bounds, canvas, div, linear_color_stop, linear_gradient, point, prelude::*, px, size,
@@ -388,17 +389,17 @@ type InputCallback = Rc<dyn Fn(BloodInput, &mut Window, &mut App)>;
 #[must_use]
 #[derive(IntoElement)]
 pub struct BloodSurfaceView {
-    frame: Frame,
+    frame: Arc<Frame>,
     focus_handle: Option<FocusHandle>,
     on_input: Option<InputCallback>,
     slots: Vec<(u32, AnyElement)>,
 }
 
 impl BloodSurfaceView {
-    /// Construct a GPUI view backed by a Blood-canonical POD [`Frame`].
-    pub fn new(frame: Frame) -> Self {
+    /// Construct a GPUI view backed by a Blood-canonical POD [`Frame`] (or shared `Arc<Frame>`).
+    pub fn new(frame: impl Into<Arc<Frame>>) -> Self {
         Self {
-            frame,
+            frame: frame.into(),
             focus_handle: None,
             on_input: None,
             slots: Vec::new(),
@@ -465,8 +466,8 @@ impl RenderOnce for BloodSurfaceView {
                 Some((i, [x, y, nw, nh], node.role, node.flags, name, value))
             })
             .collect();
-        let frame_rc = Rc::new(self.frame);
-        let base_frame = Rc::clone(&frame_rc);
+        let frame_arc = self.frame;
+        let base_frame = Arc::clone(&frame_arc);
         let capture_cb = self.on_input.clone();
         let capture_pressed = pressed_state.clone();
         let capture_origin = Rc::clone(&origin_cell);
@@ -668,7 +669,7 @@ impl RenderOnce for BloodSurfaceView {
         // 2. Partition host NativeSlot children into base vs overlay layers.
         let mut overlay_slots = Vec::new();
         for (slot_id, child) in self.slots {
-            if let Some(slot_rect) = frame_rc.slots.iter().find(|s| s.slot_id == slot_id) {
+            if let Some(slot_rect) = frame_arc.slots.iter().find(|s| s.slot_id == slot_id) {
                 if slot_rect.is_overlay() {
                     overlay_slots.push((slot_rect.clone(), child));
                 } else if let Some(mounted) = mount_native_slot(slot_rect, child) {
@@ -681,7 +682,7 @@ impl RenderOnce for BloodSurfaceView {
         // so popups/modals intercept clicks instead of letting them fall through to slots).
         if has_overlay_primitives {
             if let Some(ref cb) = self.on_input {
-                for q in frame_rc.quads.iter().filter(|q| q.is_overlay()) {
+                for q in frame_arc.quads.iter().filter(|q| q.is_overlay()) {
                     let [qx, qy, qw, qh] = q.rect;
                     if qw <= 0.0 || qh <= 0.0 {
                         continue;
@@ -751,7 +752,7 @@ impl RenderOnce for BloodSurfaceView {
                 }
             }
 
-            let overlay_frame = Rc::clone(&frame_rc);
+            let overlay_frame = Arc::clone(&frame_arc);
             let overlay_layer = canvas(
                 move |b, _, _| b,
                 move |b, _, window, cx| {

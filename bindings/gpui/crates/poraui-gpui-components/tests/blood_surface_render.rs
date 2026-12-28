@@ -3,6 +3,8 @@
 //! paint natively inside GPUI's headless `TestAppContext` with real mouse and
 //! keyboard forwarding.
 
+use std::sync::Arc;
+
 use gpui::{
     div, point, prelude::*, px, Context, FocusHandle, Modifiers, MouseButton, Render,
     TestAppContext, Window,
@@ -12,12 +14,12 @@ use poraui_gpui_components::blood_surface::{BloodInput, BloodSurfaceView};
 use poraui_gpui_theme::ThemeProvider;
 
 struct SurfaceHost {
-    frame: Frame,
+    frame: Arc<Frame>,
 }
 
 impl Render for SurfaceHost {
     fn render(&mut self, _window: &mut Window, _cx: &mut Context<'_, Self>) -> impl IntoElement {
-        BloodSurfaceView::new(self.frame.clone())
+        BloodSurfaceView::new(Arc::clone(&self.frame))
     }
 }
 
@@ -38,7 +40,9 @@ fn gpui_paints_blood_canonical_button_select_barchart_composite_and_dynamic_fram
         assert!(!frame.quads.is_empty(), "{scene:?} has Blood quads");
         assert!(!frame.runs.is_empty(), "{scene:?} has Blood text runs");
 
-        let (view, visual_cx) = cx.add_window_view(|_window, _cx| SurfaceHost { frame });
+        let (view, visual_cx) = cx.add_window_view(|_window, _cx| SurfaceHost {
+            frame: Arc::new(frame),
+        });
         visual_cx.run_until_parked();
         visual_cx.update(|window, cx| {
             window.refresh();
@@ -51,7 +55,9 @@ fn gpui_paints_blood_canonical_button_select_barchart_composite_and_dynamic_fram
     let five = Frame::canonical_five_families_fixture();
     assert!(five.quads.len() >= 20);
     assert!(!five.strokes.is_empty());
-    let (view, visual_cx) = cx.add_window_view(|_window, _cx| SurfaceHost { frame: five });
+    let (view, visual_cx) = cx.add_window_view(|_window, _cx| SurfaceHost {
+        frame: Arc::new(five),
+    });
     visual_cx.run_until_parked();
     visual_cx.update(|window, cx| {
         window.refresh();
@@ -62,7 +68,9 @@ fn gpui_paints_blood_canonical_button_select_barchart_composite_and_dynamic_fram
     // Also paint the Phase 4 specialized showcase fixture (Colors, Dates, and Table).
     let spec = Frame::canonical_specialized_families_fixture();
     assert!(spec.quads.len() >= 40);
-    let (view, visual_cx) = cx.add_window_view(|_window, _cx| SurfaceHost { frame: spec });
+    let (view, visual_cx) = cx.add_window_view(|_window, _cx| SurfaceHost {
+        frame: Arc::new(spec),
+    });
     visual_cx.run_until_parked();
     visual_cx.update(|window, cx| {
         window.refresh();
@@ -329,7 +337,7 @@ fn gpui_drives_live_dynamic_blood_tree_with_mouse_keyboard_actions_and_native_sl
         fn render(&mut self, _window: &mut Window, cx: &mut Context<'_, Self>) -> impl IntoElement {
             let entity = cx.entity().downgrade();
             let slot_entity = cx.entity().downgrade();
-            BloodSurfaceView::new(self.live.frame().clone())
+            BloodSurfaceView::new(self.live.frame_arc())
                 .focus_handle(self.focus.clone())
                 .on_input(move |input, _window, cx| {
                     let _ = entity.update(cx, |this, cx| {
@@ -576,7 +584,7 @@ fn gpui_drives_phase3_five_families_generated_builders_end_to_end(cx: &mut TestA
     impl Render for FiveFamilyGpuiHost {
         fn render(&mut self, _window: &mut Window, cx: &mut Context<'_, Self>) -> impl IntoElement {
             let entity = cx.entity().downgrade();
-            BloodSurfaceView::new(self.live.frame().clone())
+            BloodSurfaceView::new(self.live.frame_arc())
                 .focus_handle(self.focus.clone())
                 .on_input(move |input, _window, cx| {
                     let _ = entity.update(cx, |this, cx| {
@@ -730,7 +738,7 @@ fn gpui_drives_phase4_colors_dates_and_table_end_to_end(cx: &mut TestAppContext)
     impl Render for SpecializedGpuiHost {
         fn render(&mut self, _window: &mut Window, cx: &mut Context<'_, Self>) -> impl IntoElement {
             let entity = cx.entity().downgrade();
-            BloodSurfaceView::new(self.live.frame().clone())
+            BloodSurfaceView::new(self.live.frame_arc())
                 .focus_handle(self.focus.clone())
                 .on_input(move |input, _window, cx| {
                     let _ = entity.update(cx, |this, cx| {

@@ -1903,10 +1903,12 @@ pub mod ffi {
     ///
     /// Manages monotonic frame timestamps, retained [`WidgetTree`] commits, viewport
     /// resizing, spring animation ticks (`wants_frame`), [`BloodInput`] dispatch,
-    /// semantic [`ActionEvent`] draining, and the latest painted [`Frame`].
+    /// semantic [`ActionEvent`] draining, and the latest painted `Arc<Frame>` with
+    /// monotonic revision tracking.
     pub struct LiveBloodSurface {
         surface: BloodSurface,
-        frame: Frame,
+        frame: std::sync::Arc<Frame>,
+        frame_rev: u64,
         now_ns: u64,
     }
 
@@ -1922,10 +1924,11 @@ pub mod ffi {
         ) -> Option<Self> {
             let mut surface = BloodSurface::try_open(width, height, scene, dark, preset_id)?;
             surface.step(1_000_000, HostEventKind::Tick, 0, 0, 0);
-            let frame = surface.read_frame();
+            let frame = std::sync::Arc::new(surface.read_frame());
             Some(Self {
                 surface,
                 frame,
+                frame_rev: 1,
                 now_ns: 1_000_000,
             })
         }
@@ -1938,8 +1941,9 @@ pub mod ffi {
             )
         }
 
-        /// Resize the surface viewport (preserving current scene, dark mode, and preset) and refresh [`Frame`].
-        pub fn resize(&mut self, width: f32, height: f32) {
+        /// Resize the surface viewport (preserving current scene, dark mode, and preset),
+        /// refresh [`Frame`], and return any drained semantic [`ActionEvent`]s.
+        pub fn resize(&mut self, width: f32, height: f32) -> Vec<ActionEvent> {
             #[cfg(poraui_blood_surface_linked)]
             {
                 let scene = self.surface.inner.scene();
@@ -1947,13 +1951,17 @@ pub mod ffi {
                 let preset_id = self.surface.inner.preset_id();
                 self.surface
                     .configure(width, height, scene, dark, preset_id);
-                self.tick(self.now_ns.saturating_add(1_000_000));
+                self.tick(self.now_ns.saturating_add(1_000_000))
             }
             #[cfg(not(poraui_blood_surface_linked))]
-            let _ = (width, height);
+            {
+                let _ = (width, height);
+                Vec::new()
+            }
         }
 
-        /// Reconfigure viewport, scene, dark appearance, or theme preset and refresh [`Frame`].
+        /// Reconfigure viewport, scene, dark appearance, or theme preset, refresh [`Frame`],
+        /// and return any drained semantic [`ActionEvent`]s.
         pub fn configure(
             &mut self,
             width: f32,
@@ -1961,16 +1969,17 @@ pub mod ffi {
             scene: Scene,
             dark: bool,
             preset_id: u32,
-        ) {
+        ) -> Vec<ActionEvent> {
             self.surface
                 .configure(width, height, scene, dark, preset_id);
-            self.tick(self.now_ns.saturating_add(1_000_000));
+            self.tick(self.now_ns.saturating_add(1_000_000))
         }
 
-        /// Commit a dynamic [`WidgetTree`] and refresh the cached [`Frame`].
-        pub fn commit_tree(&mut self, tree: &WidgetTree) {
+        /// Commit a dynamic [`WidgetTree`], refresh the cached [`Frame`], and return any
+        /// drained semantic [`ActionEvent`]s.
+        pub fn commit_tree(&mut self, tree: &WidgetTree) -> Vec<ActionEvent> {
             self.surface.commit_tree(tree);
-            self.tick(self.now_ns.saturating_add(1_000_000));
+            self.tick(self.now_ns.saturating_add(1_000_000))
         }
 
         /// Advance Blood's frame clock to `now_ns` (monotonic) for spring animations and refresh [`Frame`].
@@ -1978,7 +1987,8 @@ pub mod ffi {
             self.now_ns = now_ns.max(self.now_ns);
             self.surface.step(self.now_ns, HostEventKind::Tick, 0, 0, 0);
             let actions = self.surface.drain_actions();
-            self.frame = self.surface.read_frame();
+            self.frame = std::sync::Arc::new(self.surface.read_frame());
+            self.frame_rev = self.frame_rev.wrapping_add(1);
             actions
         }
 
@@ -2002,7 +2012,8 @@ pub mod ffi {
                 }
             }
             let actions = self.surface.drain_actions();
-            self.frame = self.surface.read_frame();
+            self.frame = std::sync::Arc::new(self.surface.read_frame());
+            self.frame_rev = self.frame_rev.wrapping_add(1);
             actions
         }
 
@@ -2023,6 +2034,18 @@ pub mod ffi {
         #[must_use]
         pub fn frame(&self) -> &Frame {
             &self.frame
+        }
+
+        /// Cheaply share the latest committed Blood [`Frame`] without cloning its planes.
+        #[must_use]
+        pub fn frame_arc(&self) -> std::sync::Arc<Frame> {
+            std::sync::Arc::clone(&self.frame)
+        }
+
+        /// Monotonic revision incremented every time [`Self::frame`] is refreshed.
+        #[must_use]
+        pub fn frame_rev(&self) -> u64 {
+            self.frame_rev
         }
     }
 }
@@ -2875,6 +2898,37 @@ mod tests {
                     .any(|r| ctrl_frame.text_of(r) == "45"),
             "expected controlled TimeField re-commit to render 14:45"
         );
+    }
+
+    #[cfg(feature = "blood-ffi")]
+    #[test]
+    fn live_blood_surface_shares_arc_frame_tracks_rev_and_returns_actions() {
+        let Some(mut live) = ffi::LiveBloodSurface::try_open(520.0, 240.0, Scene::Button, false, 0)
+        else {
+            return;
+        };
+        assert_eq!(live.frame_rev(), 1);
+        let f1 = live.frame_arc();
+        let f1_again = live.frame_arc();
+        assert!(
+            std::sync::Arc::ptr_eq(&f1, &f1_again),
+            "repeated frame_arc() calls must share the same Arc<Frame> without cloning"
+        );
+
+        let resize_actions = live.resize(640.0, 320.0);
+        assert!(resize_actions.is_empty());
+        assert_eq!(live.frame_rev(), 2);
+        let f2 = live.frame_arc();
+        assert!(!std::sync::Arc::ptr_eq(&f1, &f2));
+        assert!((f2.width - 640.0).abs() < 0.5 && (f2.height - 320.0).abs() < 0.5);
+
+        let cfg_actions = live.configure(680.0, 480.0, Scene::Dynamic, false, 0);
+        assert!(cfg_actions.is_empty());
+        assert_eq!(live.frame_rev(), 3);
+
+        let commit_actions = live.commit_tree(&WidgetTree::demo_dashboard(0, "blood"));
+        assert!(commit_actions.is_empty());
+        assert_eq!(live.frame_rev(), 4);
     }
 
     #[cfg(all(feature = "blood-ffi", poraui_blood_surface_linked))]
