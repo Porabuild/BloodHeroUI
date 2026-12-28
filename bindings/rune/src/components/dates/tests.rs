@@ -1,4 +1,4 @@
-//! Headless `rune::{Env, Runtime}` behavior and ARIA tests for HeroUI date and
+//! Headless `rune::{Env, Runtime}` behavior and ARIA tests for PoraUI date and
 //! time components.
 
 use rune::rune_json::Value;

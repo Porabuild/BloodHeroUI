@@ -1,4 +1,4 @@
-//! HeroUI v3 `NumberField` wrapping `rune_kit::NumberField` with HeroUI
+//! PoraUI `NumberField` wrapping `rune_kit::NumberField` with PoraUI
 //! `FieldVariant`, `Size`, invalid styling, and flanked `− | value | +` stepper
 //! buttons inside a single field shell (`number_field.rs:925-932`).
 
@@ -49,7 +49,7 @@ fn clamp_and_round(v: f64, min: Option<f64>, max: Option<f64>, decimals: Option<
     next
 }
 
-/// A numeric spinbutton input wrapping [`rune_kit::NumberField`] with HeroUI
+/// A numeric spinbutton input wrapping [`rune_kit::NumberField`] with PoraUI
 /// [`FieldVariant`], [`Size`], invalid border/ring, and flanked `− | value | +`
 /// stepper buttons.
 pub struct NumberField {
@@ -110,7 +110,7 @@ impl NumberField {
         self
     }
 
-    /// Sets the HeroUI size scale (`Sm`, `Md`, or `Lg`).
+    /// Sets the PoraUI size scale (`Sm`, `Md`, or `Lg`).
     pub fn size(mut self, size: Size) -> Self {
         self.size = size;
         self
@@ -413,7 +413,7 @@ impl NumberField {
         btn
     }
 
-    /// Builds the number field element using HeroUI tokens from `k`.
+    /// Builds the number field element using PoraUI tokens from `k`.
     pub fn build(self, k: &Kit) -> El {
         let tokens = hero_tokens(k);
         let theme = &tokens.theme;
@@ -447,7 +447,7 @@ impl NumberField {
             return out;
         }
 
-        // Flanked `− | value | +` layout matching HeroUI v3 `number_field.rs:925-932`.
+        // Flanked `− | value | +` layout matching PoraUI `number_field.rs:925-932`.
         themed.c.icon_muted = theme.colors.foreground;
         themed.c.icon_faint = theme.colors.muted;
         let mut field = self

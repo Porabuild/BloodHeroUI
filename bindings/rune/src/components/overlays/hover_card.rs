@@ -1,4 +1,4 @@
-//! HeroUI v3 [`HoverCard`] wrapping `rune_kit::HoverCard`.
+//! PoraUI [`HoverCard`] wrapping `rune_kit::HoverCard`.
 
 use crate::core::Placement;
 use rune::{El, Tx, col};
@@ -8,7 +8,7 @@ use crate::components::common::hero_tokens;
 
 use super::to_kit_placement;
 
-/// Rich preview card anchored beside its trigger and styled with HeroUI overlay tokens.
+/// Rich preview card anchored beside its trigger and styled with PoraUI overlay tokens.
 ///
 /// Returns the keyed trigger in place and pushes the card surface into `layer`
 /// when open.

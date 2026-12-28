@@ -1,12 +1,12 @@
 //! Shared layout shell, top toolbar, sidebar navigation, and section cards.
 
-use rune::{Current, Cursor, Cx, El, ScrollSpec, TextStyle, col, el, row, text};
-use rune_heroui::kit::{Kit, ScrollBar};
-use rune_heroui::{
+use poraui_rune::kit::{Kit, ScrollBar};
+use poraui_rune::{
     Button, Card, CardContent, CardDescription, CardHeader, CardTitle, CardVariant, Chip,
-    ChipVariant, Color, Heading, HeadingLevel, HeroIcon, Kbd, KbdKey, Size, Text, TextColor,
+    ChipVariant, Color, Heading, HeadingLevel, Kbd, KbdKey, PoraIcon, Size, Text, TextColor,
     TextSize, Variant,
 };
+use rune::{Current, Cursor, Cx, El, ScrollSpec, TextStyle, col, el, row, text};
 
 use crate::focused::{FocusedDemo, StageAlign};
 use crate::state::{AccentPreset, Category, GalleryState};
@@ -192,9 +192,9 @@ pub fn focused_shell(
     if !s.embedded {
         let theme_label = if dark { "Light" } else { "Dark" };
         let theme_icon = if dark {
-            rune_heroui::IconName::Sun
+            poraui_rune::IconName::Sun
         } else {
-            rune_heroui::IconName::Moon
+            poraui_rune::IconName::Moon
         };
         controls = controls.child(
             Button::icon_only(theme_icon, theme_label)
@@ -211,7 +211,7 @@ pub fn focused_shell(
             .key("focused-full-category")
             .variant(Variant::Tertiary)
             .size(Size::Sm)
-            .trailing_icon(rune_heroui::IconName::ArrowUpRight)
+            .trailing_icon(poraui_rune::IconName::ArrowUpRight)
             .on_press(|st: &mut GalleryState| st.component = None)
             .build(k),
     );
@@ -231,7 +231,7 @@ pub fn focused_shell(
                 .fill(k.c.bg_accent)
                 .center()
                 .child(
-                    HeroIcon::new(rune_heroui::IconName::Sparkles)
+                    PoraIcon::new(poraui_rune::IconName::Sparkles)
                         .size_px(14.0)
                         .color(k.c.submit_fg)
                         .build(k),
@@ -296,7 +296,7 @@ fn topbar(s: &GalleryState, k: &Kit, dark: bool, compact: bool, narrow: bool) ->
     let mut heading_row = row().gap(8.0).center_y().shrink().min_w(0.0);
     if !narrow {
         heading_row = heading_row.child(
-            text("RuneHeroUI")
+            text("PoraUI")
                 .font(TextStyle::new(14.5, 700.0).lh(18.0))
                 .color(k.c.text_base)
                 .single_line(),
@@ -343,7 +343,7 @@ fn topbar(s: &GalleryState, k: &Kit, dark: bool, compact: bool, narrow: bool) ->
                 .fill(k.c.bg_accent)
                 .center()
                 .child(
-                    HeroIcon::new(rune_heroui::IconName::Sparkles)
+                    PoraIcon::new(poraui_rune::IconName::Sparkles)
                         .size_px(if compact { 14.0 } else { 16.0 })
                         .color(k.c.submit_fg)
                         .build(k),
@@ -399,7 +399,7 @@ fn topbar(s: &GalleryState, k: &Kit, dark: bool, compact: bool, narrow: bool) ->
     }
 
     let palette_btn = if narrow {
-        Button::icon_only(rune_heroui::IconName::Search, "Search")
+        Button::icon_only(poraui_rune::IconName::Search, "Search")
             .key("topbar-command-palette")
             .variant(Variant::Tertiary)
             .size(Size::Sm)
@@ -411,7 +411,7 @@ fn topbar(s: &GalleryState, k: &Kit, dark: bool, compact: bool, narrow: bool) ->
             .key("topbar-command-palette")
             .variant(Variant::Tertiary)
             .size(Size::Sm)
-            .leading_icon(rune_heroui::IconName::Search)
+            .leading_icon(poraui_rune::IconName::Search)
             .trailing(
                 Kbd::new()
                     .size(Size::Sm)
@@ -432,9 +432,9 @@ fn topbar(s: &GalleryState, k: &Kit, dark: bool, compact: bool, narrow: bool) ->
     if !s.embedded {
         let theme_label = if dark { "Light" } else { "Dark" };
         let theme_icon = if dark {
-            rune_heroui::IconName::Sun
+            poraui_rune::IconName::Sun
         } else {
-            rune_heroui::IconName::Moon
+            poraui_rune::IconName::Moon
         };
         let theme_btn = if compact {
             Button::icon_only(theme_icon, theme_label)
@@ -507,7 +507,7 @@ fn sidebar(s: &GalleryState, k: &Kit, dark: bool, narrow: bool) -> El {
                 st.category = cat;
                 st.subview = crate::state::SubView::Default;
             })
-            .child(HeroIcon::new(cat.icon()).size_px(16.0).color(fg).build(k))
+            .child(PoraIcon::new(cat.icon()).size_px(16.0).color(fg).build(k))
             .child(
                 text(cat.label())
                     .font(TextStyle::new(13.0, if active { 600.0 } else { 500.0 }).lh(18.0))
@@ -644,7 +644,7 @@ pub fn page_header(key: &str, title: &str, subtitle: &str, k: &Kit) -> El {
         )
 }
 
-/// Rounded HeroUI section card wrapping a group of related component demos.
+/// Rounded PoraUI section card wrapping a group of related component demos.
 pub fn section_card(key: &str, title: &str, description: &str, content: El, k: &Kit) -> El {
     Card::new()
         .key(key)

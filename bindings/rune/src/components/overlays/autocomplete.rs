@@ -1,4 +1,4 @@
-//! HeroUI v3 [`Autocomplete`] and [`AutocompleteOption`] picker overlay.
+//! PoraUI [`Autocomplete`] and [`AutocompleteOption`] picker overlay.
 //!
 //! Renders a field-styled trigger button that opens an anchored popover
 //! containing an embedded search filter input and filterable listbox,
@@ -239,7 +239,7 @@ impl<'a> Autocomplete<'a> {
         self
     }
 
-    /// Sets the HeroUI [`FieldVariant`] (`Primary` or `Secondary`).
+    /// Sets the PoraUI [`FieldVariant`] (`Primary` or `Secondary`).
     pub fn variant(mut self, variant: FieldVariant) -> Self {
         self.variant = variant;
         self

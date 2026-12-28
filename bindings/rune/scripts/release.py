@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Release metadata validator, bumper, and changelog extractor for RuneHeroUI."""
+"""Release metadata validator, bumper, and changelog extractor for PoraUI."""
 
 from __future__ import annotations
 
@@ -11,7 +11,7 @@ import subprocess
 import sys
 
 ROOT = Path(__file__).resolve().parent.parent
-REPO_URL = "https://github.com/Porabuild/RuneHeroUI"
+REPO_URL = "https://github.com/Porabuild/PoraUI"
 SEMVER_RE = re.compile(r"^(\d+)\.(\d+)\.(\d+)$")
 
 CARGO_TOML = ROOT / "Cargo.toml"
@@ -49,12 +49,12 @@ def read_cargo_toml_version(text: str) -> str:
 
 def read_cargo_lock_version(text: str) -> str:
     match = re.search(
-        r'^\[\[package\]\]\nname = "rune-heroui"\nversion = "([^"]+)"$',
+        r'^\[\[package\]\]\nname = "poraui-rune"\nversion = "([^"]+)"$',
         text,
         re.MULTILINE,
     )
     if not match:
-        raise ValueError("could not find rune-heroui package version in Cargo.lock")
+        raise ValueError("could not find poraui-rune package version in Cargo.lock")
     return match.group(1)
 
 
@@ -86,10 +86,10 @@ def collect_mismatches() -> tuple[str, list[str]]:
 
     lock_ver = read_cargo_lock_version(CARGO_LOCK.read_text(encoding="utf-8"))
     if lock_ver != cargo_ver:
-        errors.append(f"Cargo.lock: rune-heroui is {lock_ver}, expected {cargo_ver}")
+        errors.append(f"Cargo.lock: poraui-rune is {lock_ver}, expected {cargo_ver}")
 
     readme = README_MD.read_text(encoding="utf-8")
-    readme_overview = re.search(r"RuneHeroUI `([^`]+)`", readme)
+    readme_overview = re.search(r"PoraUI `([^`]+)`", readme)
     if not readme_overview or readme_overview.group(1) != cargo_ver:
         found = readme_overview.group(1) if readme_overview else "<missing>"
         errors.append(f"README.md overview: found {found}, expected {cargo_ver}")
@@ -101,11 +101,11 @@ def collect_mismatches() -> tuple[str, list[str]]:
             errors.append(f"README.md tag: found v{found}, expected v{cargo_ver}")
 
     llms = LLMS_TXT.read_text(encoding="utf-8")
-    llms_overview = re.search(r"`rune-heroui` \(`([^`]+)`,", llms)
+    llms_overview = re.search(r"`poraui-rune` \(`([^`]+)`,", llms)
     if not llms_overview or llms_overview.group(1) != cargo_ver:
         found = llms_overview.group(1) if llms_overview else "<missing>"
         errors.append(f"llms.txt overview: found {found}, expected {cargo_ver}")
-    llms_tags = re.findall(r'Porabuild/RuneHeroUI", tag = "v([^"]+)"', llms)
+    llms_tags = re.findall(r'Porabuild/PoraUI", tag = "v([^"]+)"', llms)
     if not llms_tags:
         errors.append('llms.txt Installation: missing `tag = "v..."` example')
     for found in llms_tags:
@@ -238,11 +238,11 @@ def cmd_bump(target: str, release_date: str) -> int:
     )
     CARGO_TOML.write_text(new_cargo, encoding="utf-8")
 
-    # 2. Cargo.lock (rune-heroui package entry only)
+    # 2. Cargo.lock (poraui-rune package entry only)
     lock_text = CARGO_LOCK.read_text(encoding="utf-8")
     new_lock = replace_exact_once(
         lock_text,
-        rf'(\[\[package\]\]\nname = "rune-heroui"\nversion = "){re.escape(current_str)}(")',
+        rf'(\[\[package\]\]\nname = "poraui-rune"\nversion = "){re.escape(current_str)}(")',
         rf"\g<1>{new_ver}\g<2>",
         "Cargo.lock",
     )
@@ -252,7 +252,7 @@ def cmd_bump(target: str, release_date: str) -> int:
     readme_text = README_MD.read_text(encoding="utf-8")
     new_readme = replace_exact_once(
         readme_text,
-        rf"(RuneHeroUI `){re.escape(current_str)}(`)",
+        rf"(PoraUI `){re.escape(current_str)}(`)",
         rf"\g<1>{new_ver}\g<2>",
         "README.md overview",
     )
@@ -269,12 +269,12 @@ def cmd_bump(target: str, release_date: str) -> int:
     llms_text = LLMS_TXT.read_text(encoding="utf-8")
     new_llms = replace_exact_once(
         llms_text,
-        rf"(`rune-heroui` \(`){re.escape(current_str)}(`,)",
+        rf"(`poraui-rune` \(`){re.escape(current_str)}(`,)",
         rf"\g<1>{new_ver}\g<2>",
         "llms.txt overview",
     )
     new_llms, llms_tag_count = re.subn(
-        rf'(Porabuild/RuneHeroUI", tag = "v){re.escape(current_str)}(")',
+        rf'(Porabuild/PoraUI", tag = "v){re.escape(current_str)}(")',
         rf"\g<1>{new_ver}\g<2>",
         new_llms,
     )

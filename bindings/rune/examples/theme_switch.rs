@@ -1,4 +1,4 @@
-//! Live Light/Dark and OKLCH accent theme switcher driving both HeroUI v3
+//! Live Light/Dark and OKLCH accent theme switcher driving both PoraUI
 //! components and native `rune-kit` widgets from a single shared `Kit`.
 //!
 //! `cargo run --example theme_switch` opens the window;
@@ -6,14 +6,15 @@
 
 use std::borrow::Cow;
 
-use rune::{Align, AppSpec, Cx, El, ScrollSpec, col, row, spacer};
-use rune_heroui::core::oklch;
-use rune_heroui::theme::{Appearance, Theme, kit_theme, kit_theme_pair};
-use rune_heroui::{
+use poraui_rune::core::oklch;
+use poraui_rune::theme::{Appearance, Theme, kit_theme, kit_theme_pair};
+use poraui_rune::{
     Alert, AlertStatus, Button, ButtonGroup, Card, CardContent, CardDescription, CardHeader,
-    CardTitle, Chip, ChipVariant, Color, Heading, HeroIcon, HeroIconSize, IconName, KitCx,
-    KitTheme, ProgressBar, Separator, Size, Switch, Text, TextColor, TextSize, Variant, kit, root,
+    CardTitle, Chip, ChipVariant, Color, Heading, IconName, KitCx, KitTheme, PoraIcon,
+    PoraIconSize, ProgressBar, Separator, Size, Switch, Text, TextColor, TextSize, Variant, kit,
+    root,
 };
+use rune::{Align, AppSpec, Cx, El, ScrollSpec, col, row, spacer};
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 enum Preset {
@@ -38,7 +39,7 @@ impl Preset {
 
     const fn label(self) -> &'static str {
         match self {
-            Preset::Blue => "Default Blue",
+            Preset::Blue => "Poracode",
             Preset::Emerald => "Emerald",
             Preset::Rose => "Rose",
             Preset::Amber => "Amber",
@@ -115,7 +116,7 @@ impl Default for State {
             .map(|p| TokenRow {
                 id: p.key(),
                 name: p.label(),
-                layer: "HeroTokens + Kit",
+                layer: "PoraTokens + Kit",
                 accent: p.oklch_label(),
             })
             .collect();
@@ -195,8 +196,8 @@ fn view(s: &State, cx: &mut Cx<State>) -> El {
                     .items_center()
                     .gap(12.0)
                     .child(
-                        HeroIcon::new(IconName::Palette)
-                            .size(HeroIconSize::Lg)
+                        PoraIcon::new(IconName::Palette)
+                            .size(PoraIconSize::Lg)
                             .role_color(Color::Accent)
                             .build(k),
                     )
@@ -208,7 +209,7 @@ fn view(s: &State, cx: &mut Cx<State>) -> El {
                             .child(Heading::h4("Shared Theme Switcher").build(k))
                             .child(
                                 Text::new(
-                                    "One OKLCH KitTheme drives HeroUI v3 and native rune-kit widgets.",
+                                    "One OKLCH KitTheme drives PoraUI and native rune-kit widgets.",
                                 )
                                 .size(TextSize::Sm)
                                 .color(TextColor::Muted)
@@ -249,16 +250,16 @@ fn view(s: &State, cx: &mut Cx<State>) -> El {
             )
             .build(k);
 
-        let heroui_card = Card::new()
-            .key("heroui-card")
+        let poraui_card = Card::new()
+            .key("poraui-card")
             .padding(20.0)
             .gap(14.0)
             .header(
                 CardHeader::new()
                     .gap(2.0)
-                    .child(CardTitle::new("HeroUI Components").build(k))
+                    .child(CardTitle::new("PoraUI Components").build(k))
                     .child(
-                        CardDescription::new("Reads full HeroTokens attached to the active Kit.")
+                        CardDescription::new("Reads full PoraTokens attached to the active Kit.")
                             .build(k),
                     )
                     .build(k),
@@ -322,8 +323,8 @@ fn view(s: &State, cx: &mut Cx<State>) -> El {
                             .build(k),
                     )
                     .child(
-                        Alert::new("HeroUI Alert")
-                            .key("heroui-alert")
+                        Alert::new("PoraUI Alert")
+                            .key("poraui-alert")
                             .status(AlertStatus::Accent)
                             .description("Indicator and title track the active accent role.")
                             .build(k),
@@ -441,7 +442,7 @@ fn view(s: &State, cx: &mut Cx<State>) -> El {
                     .w_full()
                     .gap(16.0)
                     .items_stretch()
-                    .child(heroui_card)
+                    .child(poraui_card)
                     .child(kit_card),
             );
 
@@ -461,7 +462,7 @@ fn main() {
             }),
         ],
         ..AppSpec::new(
-            "Theme Switch — RuneHeroUI",
+            "Theme Switch — PoraUI",
             (980.0, 660.0),
             State::default,
             view,
@@ -498,7 +499,7 @@ mod tests {
     }
 
     #[test]
-    fn appearance_switch_updates_heroui_and_kit_surfaces() {
+    fn appearance_switch_updates_poraui_and_kit_surfaces() {
         let mut rt = Runtime::new(State::default(), view, (980.0, 660.0), Env::new(false, 1.0));
         settle(&mut rt);
 
@@ -559,7 +560,7 @@ mod tests {
 
         assert_eq!(rt.state.appearance, None);
         assert!(rt.state.resolved_dark(true));
-        assert!(rt.find("heroui-alert").is_some());
+        assert!(rt.find("poraui-alert").is_some());
         assert!(rt.find("kit-callout").is_some());
         assert!(rt.find("kit-table-frame").is_some());
 

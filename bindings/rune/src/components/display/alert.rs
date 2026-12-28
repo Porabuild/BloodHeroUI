@@ -1,6 +1,6 @@
-//! Alert — HeroUI v3 status alert banner (`role="alert"` by default).
+//! Alert — PoraUI status alert banner (`role="alert"` by default).
 //!
-//! Matches `@heroui/alert` v3.2.7 styling: the container always paints
+//! Matches `@poraui/alert` v3.2.7 styling: the container always paints
 //! `theme.colors.surface.background` with `theme.layout.surface_shadow`, while
 //! the semantic status tints only the indicator icon and title text
 //! (`theme.colors.foreground` for [`AlertStatus::Default`], and
@@ -44,7 +44,7 @@ impl AlertStatus {
         AlertStatus::Danger,
     ];
 
-    /// Converts this status to the corresponding HeroUI semantic [`Color`] role.
+    /// Converts this status to the corresponding PoraUI semantic [`Color`] role.
     pub const fn to_color(self) -> Color {
         match self {
             AlertStatus::Default => Color::Default,
@@ -95,7 +95,7 @@ enum Indicator {
     Hidden,
 }
 
-/// HeroUI v3 alert banner exposing `role="alert"` by default.
+/// PoraUI alert banner exposing `role="alert"` by default.
 pub struct Alert {
     key: Option<String>,
     status: AlertStatus,
@@ -268,7 +268,7 @@ impl Alert {
         self
     }
 
-    /// Builds the alert element using HeroUI tokens from `k`.
+    /// Builds the alert element using PoraUI tokens from `k`.
     pub fn build(self, k: &Kit) -> El {
         let tokens = hero_tokens(k);
         let theme = &tokens.theme;

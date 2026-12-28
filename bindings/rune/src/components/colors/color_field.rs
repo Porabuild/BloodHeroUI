@@ -1,4 +1,4 @@
-//! HeroUI v3 `ColorField` for editing a hex color or individual [`ColorChannel`]
+//! PoraUI `ColorField` for editing a hex color or individual [`ColorChannel`]
 //! inside a [`FieldVariant`] surface with an optional leading [`ColorSwatch`].
 
 use crate::components::common::{control_height, hero_tokens, nonblank};
@@ -112,13 +112,13 @@ impl ColorField {
         self
     }
 
-    /// Sets the HeroUI [`FieldVariant`] (`Primary` or `Secondary`).
+    /// Sets the PoraUI [`FieldVariant`] (`Primary` or `Secondary`).
     pub fn variant(mut self, variant: FieldVariant) -> Self {
         self.variant = variant;
         self
     }
 
-    /// Sets the HeroUI [`Size`] scale (`Sm`, `Md`, or `Lg`).
+    /// Sets the PoraUI [`Size`] scale (`Sm`, `Md`, or `Lg`).
     pub fn size(mut self, size: Size) -> Self {
         self.size = size;
         self
@@ -308,7 +308,7 @@ impl ColorField {
         parse_color_input(base, channel, space, text)
     }
 
-    /// Builds the color field element using HeroUI tokens from `k`.
+    /// Builds the color field element using PoraUI tokens from `k`.
     pub fn build(self, k: &Kit) -> El {
         let tokens = hero_tokens(k);
         let theme = &tokens.theme;

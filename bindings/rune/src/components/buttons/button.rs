@@ -1,4 +1,4 @@
-//! HeroUI v3 `Button` wrapping [`rune_kit::Button`] and [`rune_kit::IconButton`].
+//! PoraUI `Button` wrapping [`rune_kit::Button`] and [`rune_kit::IconButton`].
 
 use crate::core::{Size, Variant};
 use crate::theme::{IconName, button_skin, control_size};
@@ -14,11 +14,11 @@ enum Slot {
     El(El),
 }
 
-/// Action button with all seven HeroUI v3 [`Variant`]s, desktop [`Size`] tiers,
+/// Action button with all seven PoraUI [`Variant`]s, desktop [`Size`] tiers,
 /// full-width, icon-only, pending spinner, and disabled-safe press handling.
 ///
 /// Built on [`rune_kit::Button`] (or [`rune_kit::IconButton`] when
-/// [`Self::is_icon_only`] is set) using [`button_skin`] so HeroUI v3.2.7 fills,
+/// [`Self::is_icon_only`] is set) using [`button_skin`] so PoraUI fills,
 /// hover washes, focus rings, and pill radii flow directly from the active
 /// [`crate::components::common::hero_tokens`].
 pub struct Button {
@@ -86,7 +86,7 @@ impl Button {
         self
     }
 
-    /// Sets the HeroUI emphasis [`Variant`].
+    /// Sets the PoraUI emphasis [`Variant`].
     pub fn variant(mut self, variant: Variant) -> Self {
         self.variant = variant;
         self.variant_set = true;
@@ -235,7 +235,7 @@ impl Button {
         self.is_disabled || self.state == State::Disabled
     }
 
-    /// Builds the button element using HeroUI v3 tokens from `k`.
+    /// Builds the button element using PoraUI tokens from `k`.
     pub fn build(self, k: &Kit) -> El {
         let tokens = hero_tokens(k);
         let mut skin = button_skin(&tokens.theme, self.variant);

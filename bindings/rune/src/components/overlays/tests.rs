@@ -1,4 +1,4 @@
-//! Headless runtime behavior tests for all HeroUI v3 overlay components.
+//! Headless runtime behavior tests for all PoraUI overlay components.
 
 use crate::core::{Backdrop, Color, FieldVariant, Filter, Placement, Sensitivity, Size};
 use crate::theme::{IconName, Theme, kit};

@@ -1,4 +1,4 @@
-//! HeroUI v3 `Slider` built on `rune_headless::Slider` with HeroUI thick
+//! PoraUI `Slider` built on `rune_headless::Slider` with PoraUI thick
 //! rounded pill track, capsule pill thumb, `Color`, `Size`, medium foreground
 //! label/readout, and disabled-safe change callbacks.
 
@@ -15,7 +15,7 @@ use crate::components::common::{
 use crate::components::forms::active_role_fill;
 
 fn slider_dimensions(size: Size) -> (f32, f32, f32, f32) {
-    // (hit_height, knob_width, knob_height, track_height) — matches HeroGPUI `slider/motion.rs:28`.
+    // (hit_height, knob_width, knob_height, track_height) — matches PoraUI GPUI `slider/motion.rs:28`.
     match size {
         Size::Sm => (20.0, 20.0, 14.0, 14.0),
         Size::Md => (20.0, 24.0, 16.0, 16.0),
@@ -23,7 +23,7 @@ fn slider_dimensions(size: Size) -> (f32, f32, f32, f32) {
     }
 }
 
-/// A range slider built on [`rune_headless::Slider`] with HeroUI v3 thick
+/// A range slider built on [`rune_headless::Slider`] with PoraUI thick
 /// rounded pill track geometry, capsule pill thumb, semantic colors, size
 /// scale, optional visible label, and live output readout.
 pub struct Slider {
@@ -133,7 +133,7 @@ impl Slider {
         self
     }
 
-    /// Sets the HeroUI size scale (`Sm`, `Md`, or `Lg`).
+    /// Sets the PoraUI size scale (`Sm`, `Md`, or `Lg`).
     pub fn size(mut self, size: Size) -> Self {
         self.size = size;
         self
@@ -190,7 +190,7 @@ impl Slider {
         self
     }
 
-    /// Builds the slider element using HeroUI tokens from `k`.
+    /// Builds the slider element using PoraUI tokens from `k`.
     pub fn build(self, k: &Kit) -> El {
         let tokens = hero_tokens(k);
         let theme = &tokens.theme;

@@ -1,4 +1,4 @@
-//! HeroUI v3 `Kbd` and `KbdKey` rendering keyboard shortcut keycaps.
+//! PoraUI `Kbd` and `KbdKey` rendering keyboard shortcut keycaps.
 
 use crate::core::Size;
 use rune::{Direction, El, TextStyle, row, text};
@@ -31,7 +31,7 @@ impl KbdVariant {
     }
 }
 
-/// Named special key matching HeroUI v3's `KbdKey` vocabulary.
+/// Named special key matching PoraUI's `KbdKey` vocabulary.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub enum KbdKey {
     /// `"command"` — ⌘.
@@ -167,7 +167,7 @@ enum KeyEntry {
     Text(String),
 }
 
-/// Displays one or more keyboard shortcut keycaps using HeroUI `theme.layout.radius`.
+/// Displays one or more keyboard shortcut keycaps using PoraUI `theme.layout.radius`.
 pub struct Kbd {
     key: Option<String>,
     variant: KbdVariant,
@@ -239,7 +239,7 @@ impl Kbd {
         self
     }
 
-    /// Builds the keyboard shortcut keycap cluster using HeroUI v3 tokens from `k`.
+    /// Builds the keyboard shortcut keycap cluster using PoraUI tokens from `k`.
     pub fn build(self, k: &Kit) -> El {
         let tokens = hero_tokens(k);
         let theme = &tokens.theme;

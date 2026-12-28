@@ -1,4 +1,4 @@
-//! HeroUI v3 date and time components backed by `rune_headless::date_time` and
+//! PoraUI date and time components backed by `rune_headless::date_time` and
 //! `rune_kit::Popover`.
 //!
 //! Includes [`Calendar`], [`RangeCalendar`], [`DateField`], [`TimeField`],
@@ -47,9 +47,9 @@ use crate::components::overlays::{overlay_shadows, to_kit_placement};
 #[cfg(test)]
 mod tests;
 
-/// Width of one 7-column HeroUI month grid (`7 * 36.0`).
+/// Width of one 7-column PoraUI month grid (`7 * 36.0`).
 pub(crate) const CALENDAR_WIDTH: f32 = 252.0;
-/// Diameter of one circular HeroUI day cell.
+/// Diameter of one circular PoraUI day cell.
 pub(crate) const DAY_CELL_SIZE: f32 = 36.0;
 /// Corner radius of a circular day cell (`DAY_CELL_SIZE * 0.5`).
 pub(crate) const DAY_CELL_RADIUS: f32 = 18.0;
@@ -101,7 +101,7 @@ pub(crate) struct CalendarStyleTokens {
 }
 
 impl CalendarStyleTokens {
-    /// Captures HeroUI calendar colors, radii, typography, and interaction
+    /// Captures PoraUI calendar colors, radii, typography, and interaction
     /// metrics from `k` and `theme`.
     pub(crate) fn from_kit(k: &Kit, theme: &Theme) -> Self {
         let blend = theme.colors.surface.background;
@@ -215,7 +215,7 @@ fn day_number_text(day: u8, font: TextStyle, color: Rgba) -> El {
     label.font(font).color(color).unselectable().a11y_hidden()
 }
 
-/// Renders a single-date calendar day cell matching HeroUI v3 styling.
+/// Renders a single-date calendar day cell matching PoraUI styling.
 pub(crate) fn style_calendar_day(tok: CalendarStyleTokens, d: HeadlessDayState) -> El {
     let mut cell = row()
         .size(tok.cell_size, tok.cell_size)
@@ -457,7 +457,7 @@ pub(crate) struct DateSegmentLook {
 }
 
 impl DateSegmentLook {
-    /// Captures HeroUI segmented field colors, radius, and typography from `k` and `theme`.
+    /// Captures PoraUI segmented field colors, radius, and typography from `k` and `theme`.
     pub(crate) fn from_kit(k: &Kit, theme: &Theme, size: Size) -> Self {
         let style = match size {
             Size::Sm => k.ty.small,
@@ -479,7 +479,7 @@ impl DateSegmentLook {
         }
     }
 
-    /// Renders one editable `role="spinbutton"` segment pill matching HeroUI's
+    /// Renders one editable `role="spinbutton"` segment pill matching PoraUI's
     /// `date_segment_chrome`.
     pub(crate) fn render<Seg: Copy + Eq>(
         self,
@@ -533,7 +533,7 @@ impl DateSegmentLook {
     }
 
     /// Renders a compact date separator (`"/"` with `1.5` pt side padding)
-    /// matching HeroGPUI's `DateField` / `DatePicker` slash spacing.
+    /// matching PoraUI GPUI's `DateField` / `DatePicker` slash spacing.
     pub(crate) fn date_separator(self, glyph: &str, muted: bool) -> El {
         let color = if muted { self.placeholder_fg } else { self.fg };
         let trimmed = glyph.trim();
@@ -547,7 +547,7 @@ impl DateSegmentLook {
     }
 }
 
-/// Applies HeroUI [`FieldVariant`] shell chrome (fill, shadow/hairline, focus
+/// Applies PoraUI [`FieldVariant`] shell chrome (fill, shadow/hairline, focus
 /// ring, invalid outline, disabled opacity) to a segmented date/time box.
 pub(crate) fn date_field_shell(
     k: &Kit,
@@ -563,7 +563,7 @@ pub(crate) fn date_field_shell(
     apply_field_surface(k, el, variant, radius, is_invalid, is_focused, state)
 }
 
-/// Builds a HeroUI-styled [`KitPopover`] for [`DatePicker`] and
+/// Builds a PoraUI-styled [`KitPopover`] for [`DatePicker`] and
 /// [`DateRangePicker`] calendar dropdowns.
 pub(crate) fn styled_calendar_popover(
     k: &Kit,

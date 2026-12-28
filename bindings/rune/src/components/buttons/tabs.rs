@@ -1,4 +1,4 @@
-//! HeroUI v3 `Tabs` built on [`rune_headless::Tabs`] with pill or underline indicators.
+//! PoraUI `Tabs` built on [`rune_headless::Tabs`] with pill or underline indicators.
 
 use std::rc::Rc;
 

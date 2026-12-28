@@ -1,4 +1,4 @@
-//! HeroUI v3 `InputOtp` segmented one-time-passcode control with keyboard
+//! PoraUI `InputOtp` segmented one-time-passcode control with keyboard
 //! entry, backspace handling, masking, validation state, and completion callback.
 
 use std::rc::Rc;
@@ -16,7 +16,7 @@ use crate::components::forms::{apply_field_surface, field_text_style};
 type StrTxCb = Rc<dyn Fn(StateAccess<'_>, &str, &mut Tx)>;
 
 fn slot_dimensions(size: Size) -> (f32, f32, f32) {
-    // (width, height, gap) — Md matches HeroGPUI `input_otp.rs:882`.
+    // (width, height, gap) — Md matches PoraUI GPUI `input_otp.rs:882`.
     match size {
         Size::Sm => (32.0, 34.0, 6.0),
         Size::Md => (38.0, 40.0, 8.0),
@@ -109,7 +109,7 @@ impl InputOtp {
         self
     }
 
-    /// Sets the HeroUI size scale (`Sm`, `Md`, or `Lg`).
+    /// Sets the PoraUI size scale (`Sm`, `Md`, or `Lg`).
     pub fn size(mut self, size: Size) -> Self {
         self.size = size;
         self
@@ -228,7 +228,7 @@ impl InputOtp {
         self
     }
 
-    /// Builds the segmented OTP input element using HeroUI tokens from `k`.
+    /// Builds the segmented OTP input element using PoraUI tokens from `k`.
     pub fn build(self, k: &Kit) -> El {
         let tokens = hero_tokens(k);
         let theme = &tokens.theme;

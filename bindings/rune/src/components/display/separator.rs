@@ -1,4 +1,4 @@
-//! Separator — HeroUI v3 horizontal or vertical divider rule (`role="separator"`).
+//! Separator — PoraUI horizontal or vertical divider rule (`role="separator"`).
 //!
 //! `variant` pairs with the surrounding [`Surface`](crate::components::display::Surface)
 //! prominence so hairlines remain distinct on secondary and tertiary containers.
@@ -39,7 +39,7 @@ impl SeparatorVariant {
     }
 }
 
-/// HeroUI v3 separator rule exposing `role="separator"` and `aria-orientation`.
+/// PoraUI separator rule exposing `role="separator"` and `aria-orientation`.
 pub struct Separator {
     key: Option<String>,
     orientation: Orientation,
@@ -110,7 +110,7 @@ impl Separator {
         self
     }
 
-    /// Builds the separator element using HeroUI tokens from `k`.
+    /// Builds the separator element using PoraUI tokens from `k`.
     pub fn build(self, k: &Kit) -> El {
         let tokens = hero_tokens(k);
         let theme = &tokens.theme;

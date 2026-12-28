@@ -1,6 +1,6 @@
 ---
 name: performance
-description: Rules and a measuring procedure for RuneHeroUI speed, memory and CI cache work. Use when adding or changing a list, picker, selection or search component, when asked to optimise, profile or benchmark anything, before claiming that something is slow or faster, and when editing rust-cache steps in CI.
+description: Rules and a measuring procedure for PoraUI speed, memory and CI cache work. Use when adding or changing a list, picker, selection or search component, when asked to optimise, profile or benchmark anything, before claiming that something is slow or faster, and when editing rust-cache steps in CI.
 ---
 
 # Performance
@@ -72,8 +72,8 @@ edition = "2024"
 [workspace]
 
 [dependencies]
-old = { package = "rune-heroui", path = "../old" }
-new = { package = "rune-heroui", path = "<this checkout>" }
+old = { package = "poraui-rune", path = "../old" }
+new = { package = "poraui-rune", path = "<this checkout>" }
 rune = { git = "https://github.com/anomalyco/rune", rev = "<rev>" }
 ```
 

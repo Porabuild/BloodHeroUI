@@ -1,4 +1,4 @@
-//! HeroUI v3 color selection components: [`ColorSwatch`],
+//! PoraUI color selection components: [`ColorSwatch`],
 //! [`ColorSwatchPicker`], [`ColorArea`], [`ColorSlider`], [`ColorField`], and
 //! [`ColorPicker`], all sharing [`PickerColor`], [`ColorChannel`], and
 //! [`ColorSpace`].
@@ -29,9 +29,9 @@ use std::rc::Rc;
 use rune::color::srgb_decode;
 use rune::{Color as Rgba, El, Shadow, StateAccess, Tx, col, el, row};
 
-/// Light checkerboard cell value (`#F7F7F7`), matching HeroUI v3.
+/// Light checkerboard cell value (`#F7F7F7`), matching PoraUI.
 const CHECKER_LIGHT_U8: u8 = 0xF7;
-/// Dark checkerboard cell value (`#EFEFEF`), matching HeroUI v3.
+/// Dark checkerboard cell value (`#EFEFEF`), matching PoraUI.
 const CHECKER_DARK_U8: u8 = 0xEF;
 
 /// Type-erased callback fired when a color component emits a [`PickerColor`].
@@ -149,7 +149,7 @@ pub(crate) fn color_track_shadow(dark: bool) -> Shadow {
 
 /// Builds a 13-stop saturated hue ramp (`0°..=360°`, every `30°`) across the
 /// full track width so Rune's linear sRGB interpolation closely matches
-/// HeroGPUI's gamma-encoded sRGB hue slider.
+/// PoraUI GPUI's gamma-encoded sRGB hue slider.
 pub(crate) fn hue_gradient_stops() -> [(f32, Rgba); 13] {
     std::array::from_fn(|i| {
         let t = i as f32 / 12.0;

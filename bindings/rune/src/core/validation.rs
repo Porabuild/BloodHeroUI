@@ -27,7 +27,7 @@ fn next_record_revision() -> u64 {
     NEXT_RECORD_REVISION.fetch_add(1, Ordering::Relaxed)
 }
 
-/// HeroUI v3's `ValidationErrors` — `Record<string, string | string[]>`, the
+/// PoraUI's `ValidationErrors` — `Record<string, string | string[]>`, the
 /// server-side errors a `Form` routes by field name.
 ///
 /// Identity is carried by [`Self::revision`], not structural equality:

@@ -1,4 +1,4 @@
-//! Component skin and token-resolution helpers mapping HeroUI v3 vocabularies
+//! Component skin and token-resolution helpers mapping PoraUI vocabularies
 //! onto `rune-kit-core` types and [`rune::Color`] values.
 
 use crate::core::{
@@ -10,7 +10,7 @@ use rune_kit_core::{ButtonSkin, ControlSize};
 use crate::theme::builder::Theme;
 use crate::theme::semantic::{RoleColor, black};
 
-/// Maps a HeroUI v3 [`Size`] (`sm | md | lg`) onto [`ControlSize`].
+/// Maps a PoraUI [`Size`] (`sm | md | lg`) onto [`ControlSize`].
 pub const fn control_size(size: Size) -> ControlSize {
     match size {
         Size::Sm => ControlSize::Small,
@@ -19,7 +19,7 @@ pub const fn control_size(size: Size) -> ControlSize {
     }
 }
 
-/// Returns the [`RoleColor`] backing a HeroUI v3 semantic [`ColorRole`].
+/// Returns the [`RoleColor`] backing a PoraUI semantic [`ColorRole`].
 pub fn role_color(theme: &Theme, color: ColorRole) -> &RoleColor {
     theme.colors.role(color)
 }
@@ -51,10 +51,10 @@ pub fn field_bg(theme: &Theme, variant: FieldVariant) -> Color {
     }
 }
 
-/// Resolves `(background, foreground)` for a HeroUI v3.2.7 `Chip` from its
+/// Resolves `(background, foreground)` for a PoraUI `Chip` from its
 /// [`ChipVariant`] and semantic [`ColorRole`].
 ///
-/// Matches HeroUI v3.2.7's `.chip` cascade (and HeroGPUI's `chip.rs` /
+/// Matches PoraUI's `.chip` cascade (and PoraUI GPUI's `chip.rs` /
 /// `chip_deep.rs`): `Secondary` fills with `--default`, `Soft` fills with
 /// `--role-soft`, and `Tertiary` clears `--chip-bg` with no border (all four
 /// variants share one borderless box; older `chip-v3.png` captures predate that
@@ -73,7 +73,7 @@ pub fn chip_colors(theme: &Theme, variant: ChipVariant, color: ColorRole) -> (Co
     }
 }
 
-/// Resolves a [`ButtonSkin`] matching HeroUI v3.2.7 for all seven [`Variant`]s.
+/// Resolves a [`ButtonSkin`] matching PoraUI for all seven [`Variant`]s.
 ///
 /// Translucent fills and hover overlays (`Outline` hover, `DangerSoft` fill and
 /// hover) are resolved with [`rune::theme::for_blend`] over
@@ -98,7 +98,7 @@ pub fn button_skin(theme: &Theme, variant: Variant) -> ButtonSkin {
             icon_pressed: None,
             disabled_opacity,
         },
-        // Matches HeroUI v3.2.7 / HeroGPUI `button.rs:558-560`: `--button-secondary-fg`
+        // Matches PoraUI / PoraUI GPUI `button.rs:558-560`: `--button-secondary-fg`
         // resolves to `--accent-soft-foreground` in both light and dark modes
         // (older `button-dark-v3.png` captures predate that parity fix).
         Variant::Secondary => ButtonSkin {
@@ -187,7 +187,7 @@ mod tests {
     use super::*;
 
     #[test]
-    fn all_seven_button_skins_match_heroui_v3() {
+    fn all_seven_button_skins_match_poraui_v3() {
         for theme in [Theme::light(), Theme::dark()] {
             let c = &theme.colors;
             for variant in Variant::ALL {
@@ -289,7 +289,7 @@ mod tests {
     }
 
     #[test]
-    fn resolvers_map_heroui_vocabularies() {
+    fn resolvers_map_poraui_vocabularies() {
         assert_eq!(control_size(Size::Sm), ControlSize::Small);
         assert_eq!(control_size(Size::Md), ControlSize::Regular);
         assert_eq!(control_size(Size::Lg), ControlSize::Large);

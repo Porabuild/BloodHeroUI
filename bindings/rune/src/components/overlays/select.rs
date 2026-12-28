@@ -1,4 +1,4 @@
-//! HeroUI v3 [`Select`] and [`SelectOption`] dropdown picker overlay.
+//! PoraUI [`Select`] and [`SelectOption`] dropdown picker overlay.
 
 use crate::core::{Color, FieldVariant, Placement, Size};
 use crate::theme::IconName;
@@ -69,7 +69,7 @@ impl SelectOption {
     }
 }
 
-/// Form select control styled with HeroUI [`FieldVariant`] and [`Size`] tokens.
+/// Form select control styled with PoraUI [`FieldVariant`] and [`Size`] tokens.
 ///
 /// Returns the field trigger in place and pushes the scrim and floating listbox
 /// into `layer` when open.
@@ -173,7 +173,7 @@ impl Select {
         self
     }
 
-    /// Sets the HeroUI [`FieldVariant`] (`Primary` or `Secondary`).
+    /// Sets the PoraUI [`FieldVariant`] (`Primary` or `Secondary`).
     pub fn variant(mut self, variant: FieldVariant) -> Self {
         self.variant = variant;
         self
@@ -219,7 +219,7 @@ impl Select {
         self
     }
 
-    /// Disables interaction and applies HeroUI disabled opacity.
+    /// Disables interaction and applies PoraUI disabled opacity.
     pub fn disabled(mut self, disabled: bool) -> Self {
         self.disabled = disabled;
         self

@@ -1,4 +1,4 @@
-//! HeroUI v3 `SearchField` combining a leading search icon, live `TextEdit`,
+//! PoraUI `SearchField` combining a leading search icon, live `TextEdit`,
 //! trailing clear `CloseButton` when non-empty, `Escape` clear, and optional
 //! `Field` label/description/error chrome.
 
@@ -18,7 +18,7 @@ use rune_kit::{Kit, State};
 type ClearLens = Rc<dyn Fn(StateAccess<'_>, &mut Tx)>;
 type ActionCb = Rc<dyn Fn(StateAccess<'_>, &mut Tx)>;
 
-/// A HeroUI v3 search input (`role="searchbox"`) with leading magnifying glass,
+/// A PoraUI search input (`role="searchbox"`) with leading magnifying glass,
 /// trailing clear [`CloseButton`] when non-empty, and `Escape` clearing.
 pub struct SearchField {
     key: Option<String>,
@@ -82,7 +82,7 @@ impl SearchField {
         self
     }
 
-    /// Sets the HeroUI size scale (`Sm`, `Md`, or `Lg`).
+    /// Sets the PoraUI size scale (`Sm`, `Md`, or `Lg`).
     pub fn size(mut self, size: Size) -> Self {
         self.size = size;
         self
@@ -265,7 +265,7 @@ impl SearchField {
         self
     }
 
-    /// Builds the search field element using HeroUI tokens from `k`.
+    /// Builds the search field element using PoraUI tokens from `k`.
     pub fn build(self, k: &Kit) -> El {
         let tokens = hero_tokens(k);
         let theme = &tokens.theme;

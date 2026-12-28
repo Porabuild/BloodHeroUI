@@ -1,4 +1,4 @@
-//! HeroUI v3 `CloseButton` rendering a compact circular dismiss control with `IconName::X`.
+//! PoraUI `CloseButton` rendering a compact circular dismiss control with `IconName::X`.
 
 use crate::core::{Size, Variant};
 use crate::theme::{IconName, button_skin, control_size};
@@ -11,7 +11,7 @@ use super::{apply_opt_key, chain_press_handlers};
 
 /// Icon-only dismiss button displaying Lucide `X` with an accessible `"Close"` default label.
 ///
-/// Defaults to HeroUI v3's `24×24` circular [`Variant::Tertiary`] pill (`p-1`, `16 pt` icon).
+/// Defaults to PoraUI's `24×24` circular [`Variant::Tertiary`] pill (`p-1`, `16 pt` icon).
 /// Calling [`Self::size`] explicitly scales to the matching [`rune_kit::IconButton`] box
 /// (`32 / 36 / 40 pt`).
 pub struct CloseButton {
@@ -60,7 +60,7 @@ impl CloseButton {
         self
     }
 
-    /// Sets the HeroUI emphasis [`Variant`] (defaults to [`Variant::Tertiary`]).
+    /// Sets the PoraUI emphasis [`Variant`] (defaults to [`Variant::Tertiary`]).
     pub fn variant(mut self, variant: Variant) -> Self {
         self.variant = variant;
         self
@@ -68,7 +68,7 @@ impl CloseButton {
 
     /// Overrides the square button [`Size`] (`Sm` 32 pt, `Md` 36 pt, `Lg` 40 pt).
     ///
-    /// Leave unset to keep HeroUI v3's default `24×24` close-button box.
+    /// Leave unset to keep PoraUI's default `24×24` close-button box.
     pub fn size(mut self, size: Size) -> Self {
         self.size = Some(size);
         self
@@ -104,7 +104,7 @@ impl CloseButton {
         self
     }
 
-    /// Builds the close button element using HeroUI v3 tokens from `k`.
+    /// Builds the close button element using PoraUI tokens from `k`.
     pub fn build(self, k: &Kit) -> El {
         let tokens = hero_tokens(k);
         let theme = &tokens.theme;

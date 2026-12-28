@@ -1,44 +1,44 @@
-//! Interop page: side-by-side native `rune-kit` widgets and HeroUI v3 components sharing one `Kit`.
+//! Interop page: side-by-side native `rune-kit` widgets and PoraUI components sharing one `Kit`.
 
 use std::borrow::Cow;
 
-use rune::{Align, El, col, row};
-use rune_heroui::kit::{self, Kit};
-use rune_heroui::{
+use poraui_rune::kit::{self, Kit};
+use poraui_rune::{
     Alert, AlertStatus, Badge, BadgeVariant, Button, Chip, ChipVariant, Color, Kbd, KbdKey, Size,
     Switch, Text, TextColor, TextSize, TextWeight, Variant,
 };
+use rune::{Align, El, col, row};
 
 use crate::state::GalleryState;
 use crate::ui::{page_header, section_card, wrap_row};
 
 const CRATE_ROWS: [(&str, &str, &str, &str); 5] = [
     (
-        "rune-heroui::core",
+        "poraui-rune::core",
         env!("CARGO_PKG_VERSION"),
         "Pure",
         "Enums, OKLCH math, filter, selection, validation",
     ),
     (
-        "rune-heroui::theme",
+        "poraui-rune::theme",
         env!("CARGO_PKG_VERSION"),
         "Tokens",
         "OKLCH palette, Lucide glyphs, Kit adapter",
     ),
     (
-        "rune-heroui::components",
+        "poraui-rune::components",
         env!("CARGO_PKG_VERSION"),
         "UI",
         "Display, buttons, forms, overlays, colors, dates",
     ),
     (
-        "rune-heroui::kit",
+        "poraui-rune::kit",
         env!("CARGO_PKG_VERSION"),
         "Interop",
         "Native rune-kit controls sharing the same Kit",
     ),
     (
-        "rune-heroui-gallery",
+        "poraui-rune-gallery",
         env!("CARGO_PKG_VERSION"),
         "App",
         "Interactive desktop, headless & WebAssembly showcase",
@@ -46,27 +46,27 @@ const CRATE_ROWS: [(&str, &str, &str, &str); 5] = [
 ];
 
 pub fn view(s: &GalleryState, k: &Kit) -> El {
-    let heroui_side = col()
-        .key("interop-heroui-col")
+    let poraui_side = col()
+        .key("interop-poraui-col")
         .w(0.0)
         .grow(1.0)
         .min_w(280.0)
         .gap(12.0)
         .child(
-            Text::new("RuneHeroUI Components")
+            Text::new("PoraUI Components")
                 .size(TextSize::Sm)
                 .weight(TextWeight::Semibold)
                 .build(k),
         )
         .child(
-            Alert::new("RuneHeroUI Alert")
-                .key("interop-heroui-alert")
+            Alert::new("PoraUI Alert")
+                .key("interop-poraui-alert")
                 .status(AlertStatus::Success)
-                .description("Styled from HeroTokens attached via Kit::with_ext.")
+                .description("Styled from PoraTokens attached via Kit::with_ext.")
                 .build(k),
         )
         .child(
-            wrap_row("interop-heroui-chips", 8.0)
+            wrap_row("interop-poraui-chips", 8.0)
                 .child(
                     Chip::new("Accent")
                         .variant(ChipVariant::Soft)
@@ -90,17 +90,17 @@ pub fn view(s: &GalleryState, k: &Kit) -> El {
                 ),
         )
         .child(
-            wrap_row("interop-heroui-actions", 10.0)
+            wrap_row("interop-poraui-actions", 10.0)
                 .child(
                     Switch::new(s.interop_switch)
-                        .key("interop-heroui-switch")
+                        .key("interop-poraui-switch")
                         .label("Sync Kit")
                         .on_change(|st: &mut GalleryState, on: bool| st.interop_switch = on)
                         .build(k),
                 )
                 .child(
-                    Button::new("RuneHeroUI Primary")
-                        .key("interop-heroui-btn")
+                    Button::new("PoraUI Primary")
+                        .key("interop-poraui-btn")
                         .variant(Variant::Primary)
                         .size(Size::Sm)
                         .build(k),
@@ -178,12 +178,12 @@ pub fn view(s: &GalleryState, k: &Kit) -> El {
     let side_by_side = section_card(
         "interop-compare-card",
         "Side-by-Side Token Parity",
-        "RuneHeroUI components and native rune-kit widgets styled by the exact same to_kit(&theme).",
+        "PoraUI components and native rune-kit widgets styled by the exact same to_kit(&theme).",
         row()
             .w_full()
             .gap(20.0)
             .flex_wrap()
-            .child(heroui_side)
+            .child(poraui_side)
             .child(kit_side),
         k,
     );
@@ -194,7 +194,7 @@ pub fn view(s: &GalleryState, k: &Kit) -> El {
         |_| CRATE_ROWS.len(),
         |_, i| Cow::Owned(format!("crate-{i}")),
     )
-    .name("RuneHeroUI modules")
+    .name("PoraUI modules")
     .column(kit::TableColumn::new("name", "Module").width(210.0))
     .column(
         kit::TableColumn::new("ver", "Version")
@@ -229,7 +229,7 @@ pub fn view(s: &GalleryState, k: &Kit) -> El {
     let table_card = section_card(
         "interop-table-card",
         "Native rune-kit Table",
-        "High-density virtualized table inheriting RuneHeroUI surfaces, borders, accent focus, and typography.",
+        "High-density virtualized table inheriting PoraUI surfaces, borders, accent focus, and typography.",
         table,
         k,
     );
@@ -239,7 +239,7 @@ pub fn view(s: &GalleryState, k: &Kit) -> El {
         |st: &mut GalleryState| &mut st.interop_files,
         kit::FileNode::label,
     )
-    .name("RuneHeroUI source files")
+    .name("PoraUI source files")
     .row(kit::TreeItem::file)
     .on_select(|st: &mut GalleryState, id: &str, _| {
         st.interop_selected_file = id.to_owned();
@@ -269,7 +269,7 @@ pub fn view(s: &GalleryState, k: &Kit) -> El {
         .child(page_header(
             "interop-header",
             "rune-kit Interop",
-            "Compose RuneHeroUI components and rich rune-kit desktop primitives inside one unified Kit.",
+            "Compose PoraUI components and rich rune-kit desktop primitives inside one unified Kit.",
             k,
         ))
         .child(side_by_side)

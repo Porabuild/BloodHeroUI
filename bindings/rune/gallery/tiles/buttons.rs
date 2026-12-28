@@ -1,19 +1,19 @@
 //! Parity tiles for the 14 button, navigation, disclosure, badge, chip, and kbd components.
 
-use rune::{El, col, row};
-use rune_heroui::kit::Kit;
-use rune_heroui::theme::Theme;
-use rune_heroui::{
+use poraui_rune::kit::Kit;
+use poraui_rune::theme::Theme;
+use poraui_rune::{
     Accordion, AccordionItem, AccordionVariant, Avatar, AvatarSize, Badge, BadgeAnchor,
     BadgePlacement, BreadcrumbItem, Breadcrumbs, Button, ButtonGroup, Chip, ChipVariant,
     CloseButton, Color, Disclosure, IconName, Kbd, Link, LinkUnderline, Pagination, Size, TabItem,
     Tabs, TabsVariant, TagGroup, TagItem, Text, TextColor, TextSize, TextWeight, ToggleButton,
     ToggleVariant, Toolbar, Variant,
 };
+use rune::{El, col, row};
 
 use crate::state::GalleryState;
 
-/// Renders the bare HeroGPUI v3 parity tile for any button/navigation `slug`.
+/// Renders the bare PoraUI GPUI v3 parity tile for any button/navigation `slug`.
 pub fn render(
     slug: &str,
     _s: &GalleryState,
@@ -28,7 +28,7 @@ pub fn render(
             .width(310.0)
             .expanded("1")
             .item(
-                AccordionItem::new("1", "What is RuneHeroUI?").content(
+                AccordionItem::new("1", "What is PoraUI?").content(
                     Text::new("A Rust component library built on Rune and rune-kit.")
                         .size(TextSize::Sm)
                         .color(TextColor::Muted)

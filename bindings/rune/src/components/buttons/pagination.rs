@@ -1,4 +1,4 @@
-//! HeroUI v3 `Pagination` with page windowing, ellipsis, and previous/next controls.
+//! PoraUI `Pagination` with page windowing, ellipsis, and previous/next controls.
 
 use std::rc::Rc;
 
@@ -187,7 +187,7 @@ impl Pagination {
         self
     }
 
-    /// Builds the pagination navigation bar using HeroUI v3 tokens from `k`.
+    /// Builds the pagination navigation bar using PoraUI tokens from `k`.
     pub fn build(self, k: &Kit) -> El {
         let tokens = hero_tokens(k);
         let theme = &tokens.theme;

@@ -1,4 +1,4 @@
-//! HeroUI v3 `Disclosure` standalone collapsible trigger and animated body.
+//! PoraUI `Disclosure` standalone collapsible trigger and animated body.
 
 use std::f32::consts::PI;
 
@@ -104,7 +104,7 @@ impl Disclosure {
         self
     }
 
-    /// Builds the disclosure element using HeroUI v3 tokens from `k`.
+    /// Builds the disclosure element using PoraUI tokens from `k`.
     pub fn build(self, k: &Kit) -> El {
         let tokens = hero_tokens(k);
         let theme = &tokens.theme;

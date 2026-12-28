@@ -1,4 +1,4 @@
-//! Overlay and disclosure components styled with HeroUI v3 semantic tokens.
+//! Overlay and disclosure components styled with PoraUI semantic tokens.
 //!
 //! Every floating overlay follows Rune's two-part layer contract:
 //! `.build(&kit, &mut layer) -> El` returns the trigger (or an empty placeholder
@@ -51,7 +51,7 @@ pub(crate) type ActionFn = Rc<dyn Fn(StateAccess<'_>, &str, &mut Tx)>;
 /// Blur sigma used by [`Backdrop::Blur`] scrims (matching `backdrop-blur-md`).
 pub(crate) const BACKDROP_BLUR_SIGMA: f32 = 12.0;
 
-/// Maps HeroUI's 22-value [`Placement`] onto `rune-kit`'s 12-value [`KitPlacement`].
+/// Maps PoraUI's 22-value [`Placement`] onto `rune-kit`'s 12-value [`KitPlacement`].
 pub(crate) const fn to_kit_placement(placement: Placement) -> KitPlacement {
     match placement {
         Placement::Bottom => KitPlacement::Bottom,
@@ -69,7 +69,7 @@ pub(crate) const fn to_kit_placement(placement: Placement) -> KitPlacement {
     }
 }
 
-/// Builds a full-window modal backdrop element matching HeroUI's [`Backdrop`] variant.
+/// Builds a full-window modal backdrop element matching PoraUI's [`Backdrop`] variant.
 pub(crate) fn backdrop_scrim(theme: &Theme, backdrop: Backdrop) -> El {
     let page = theme.colors.background;
     let raw = theme.colors.backdrop;
@@ -84,7 +84,7 @@ pub(crate) fn backdrop_scrim(theme: &Theme, backdrop: Backdrop) -> El {
     }
 }
 
-/// Collects HeroUI's overlay drop shadows (light mode) and dark-mode inset
+/// Collects PoraUI's overlay drop shadows (light mode) and dark-mode inset
 /// hairline, solved for the active blend mode over `theme.colors.surface.background`.
 pub(crate) fn overlay_shadows(theme: &Theme) -> Vec<Shadow> {
     let solve = |c: Rgba| rune::theme::for_blend(c, theme.colors.surface.background);
@@ -111,7 +111,7 @@ pub(crate) fn overlay_shadows(theme: &Theme) -> Vec<Shadow> {
     layers
 }
 
-/// Styles a floating panel with HeroUI overlay fill, corner radius, shadow stack,
+/// Styles a floating panel with PoraUI overlay fill, corner radius, shadow stack,
 /// and dark-mode inset hairline.
 pub(crate) fn apply_overlay_surface(k: &Kit, panel: El, radius: f32) -> El {
     let theme = hero_tokens(k).theme.clone();
@@ -121,7 +121,7 @@ pub(crate) fn apply_overlay_surface(k: &Kit, panel: El, radius: f32) -> El {
 }
 
 /// Styles a floating panel with explicit per-corner radii (`[tl, tr, br, bl]`),
-/// HeroUI overlay fill, shadow stack, and dark-mode inset hairline.
+/// PoraUI overlay fill, shadow stack, and dark-mode inset hairline.
 pub(crate) fn apply_overlay_corners(k: &Kit, panel: El, corners: [f32; 4]) -> El {
     let theme = hero_tokens(k).theme.clone();
     let layers = overlay_shadows(&theme);
@@ -193,7 +193,7 @@ pub(crate) fn close_button_el(k: &Kit, key: &str, label: &str, on_close: Option<
     btn
 }
 
-/// Builds a HeroUI-skinned `rune-kit` action [`Button`] at `size`.
+/// Builds a PoraUI-skinned `rune-kit` action [`Button`] at `size`.
 pub(crate) fn action_button_el(
     k: &Kit,
     label: &str,
@@ -213,7 +213,7 @@ pub(crate) fn action_button_el(
     btn.build(k)
 }
 
-/// Builds a horizontal hairline divider matching HeroUI's `--separator` token.
+/// Builds a horizontal hairline divider matching PoraUI's `--separator` token.
 pub(crate) fn separator_line(theme: &Theme) -> El {
     el().w_full()
         .h(theme.layout.border_width)
@@ -238,7 +238,7 @@ pub(crate) fn shortcut_chip(k: &Kit, theme: &Theme, shortcut: &str) -> El {
         )
 }
 
-/// Styles a form-field trigger shell matching HeroUI [`FieldVariant`] tokens.
+/// Styles a form-field trigger shell matching PoraUI [`FieldVariant`] tokens.
 pub(crate) fn apply_field_trigger_shell(
     k: &Kit,
     theme: &Theme,

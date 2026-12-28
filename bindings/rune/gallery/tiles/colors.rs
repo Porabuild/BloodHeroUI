@@ -1,11 +1,11 @@
-//! HeroGPUI pixel-parity tile scenes for the 6 color components.
+//! PoraUI GPUI pixel-parity tile scenes for the 6 color components.
 
-use rune::{El, TextEdit, col, text};
-use rune_heroui::components::common::hero_tokens;
-use rune_heroui::{
+use poraui_rune::components::common::hero_tokens;
+use poraui_rune::{
     ColorArea, ColorChannel, ColorField, ColorPicker, ColorSlider, ColorSwatch, ColorSwatchPicker,
     FieldVariant, PickerColor,
 };
+use rune::{El, TextEdit, col, text};
 use rune_kit::Kit;
 
 use crate::state::GalleryState;
@@ -14,7 +14,7 @@ const TILE_PALETTE: [&str; 8] = [
     "#0085F5", "#17C964", "#F5A524", "#F31260", "#7828C8", "#0E8AAA", "#71717A", "#18181B",
 ];
 
-/// Renders a bare, centered HeroUI v3 color tile matching HeroGPUI's
+/// Renders a bare, centered PoraUI color tile matching PoraUI GPUI's
 /// `.shots/<slug>-tile-{v3|dark-v3}.png` reference.
 pub fn render(
     slug: &str,

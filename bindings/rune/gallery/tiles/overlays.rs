@@ -1,13 +1,13 @@
-//! Overlay component parity tiles matching HeroGPUI's `.shots/*-tile-*.png` references.
+//! Overlay component parity tiles matching PoraUI GPUI's `.shots/*-tile-*.png` references.
 
-use rune::{El, TextStyle, col, el, icon, row, text};
-use rune_heroui::kit::Kit;
-use rune_heroui::{
+use poraui_rune::kit::Kit;
+use poraui_rune::{
     Autocomplete, AutocompleteOption, Avatar, Backdrop, Button, Color, ComboBox, ComboBoxOption,
     CommandGroup, CommandItem, CommandPalette, DialogRole, Drawer, DrawerSide, Dropdown,
     DropdownItem, HoverCard, IconName, Modal, ModalSize, Placement, Popover, Select, SelectOption,
     Size, Text, TextColor, TextSize, TextWeight, ToastRegion, Tooltip, Variant,
 };
+use rune::{El, TextStyle, col, el, icon, row, text};
 
 use crate::state::GalleryState;
 
@@ -244,7 +244,7 @@ pub fn render(
                     ),
                 )
                 .child(
-                    text("Sign up to get started with RuneHeroUI.")
+                    text("Sign up to get started with PoraUI.")
                         .font(k.ty.ui)
                         .color(theme.colors.muted)
                         .wrap()

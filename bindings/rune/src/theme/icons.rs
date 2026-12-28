@@ -12,7 +12,7 @@
 //! [`kit_glyphs`] maps every field of [`rune_kit_core::Glyphs`] onto Lucide icons.
 //! Because this curated subset contains no filled disclosure triangles, `caret_right`
 //! and `triangle_right` map to [`CHEVRON_RIGHT`] and `triangle_down` maps to
-//! [`CHEVRON_DOWN`] (matching HeroUI v3's chevron disclosure language; rotating
+//! [`CHEVRON_DOWN`] (matching PoraUI's chevron disclosure language; rotating
 //! `chevron-right` 90 degrees clockwise yields `chevron-down`). `dash` maps to [`MINUS`].
 //! Callers wanting solid filled triangles can override those fields from
 //! `rune_kit_core::glyphs`.

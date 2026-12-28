@@ -1,7 +1,7 @@
-//! Skeleton — HeroUI v3 loading placeholder supporting shimmer, pulse, and static modes.
+//! Skeleton — PoraUI loading placeholder supporting shimmer, pulse, and static modes.
 //!
 //! Defaults to `theme.layout.skeleton_animation` (`SkeletonAnimation::Shimmer`),
-//! using HeroUI's `surface-tertiary` fill at 70% alpha solved for the current
+//! using PoraUI's `surface-tertiary` fill at 70% alpha solved for the current
 //! blend mode. Shimmer sweeps a linear gradient band inside a rounded clip;
 //! pulse rides a shared wall-clock opacity [`Cycle`]. All bars are hidden from
 //! assistive technology.
@@ -60,7 +60,7 @@ fn non_neg(value: f32) -> f32 {
     }
 }
 
-/// HeroUI v3 loading skeleton placeholder.
+/// PoraUI loading skeleton placeholder.
 pub struct Skeleton {
     key: Option<String>,
     width: Option<f32>,
@@ -173,7 +173,7 @@ impl Skeleton {
         self
     }
 
-    /// Builds the skeleton element using HeroUI tokens from `k`.
+    /// Builds the skeleton element using PoraUI tokens from `k`.
     pub fn build(self, k: &Kit) -> El {
         let tokens = hero_tokens(k);
         let theme = &tokens.theme;

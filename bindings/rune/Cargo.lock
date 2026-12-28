@@ -80,6 +80,19 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "f120c8d5021b34abd2f2ffd7ee96687cbcd6c54a3e68d86b6169f4a5cd480ffe"
 
 [[package]]
+name = "poraui-rune"
+version = "0.20.3"
+dependencies = [
+ "rune",
+ "rune-headless",
+ "rune-kit",
+ "rune-kit-core",
+ "serde",
+ "serde_json",
+ "wasm-bindgen",
+]
+
+[[package]]
 name = "proc-macro2"
 version = "1.0.107"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -324,19 +337,6 @@ version = "0.0.1"
 source = "git+https://github.com/anomalyco/rune?rev=cd842ba4d8ebfe06e99ce02c7d44a562d170eea7#cd842ba4d8ebfe06e99ce02c7d44a562d170eea7"
 dependencies = [
  "rune",
-]
-
-[[package]]
-name = "rune-heroui"
-version = "0.20.3"
-dependencies = [
- "rune",
- "rune-headless",
- "rune-kit",
- "rune-kit-core",
- "serde",
- "serde_json",
- "wasm-bindgen",
 ]
 
 [[package]]

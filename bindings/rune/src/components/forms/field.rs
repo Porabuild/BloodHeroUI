@@ -1,4 +1,4 @@
-//! HeroUI v3 `Field`, `Label`, `Description`, and `FieldError` form primitives.
+//! PoraUI `Field`, `Label`, `Description`, and `FieldError` form primitives.
 
 use crate::core::Size;
 use rune::{El, col, row, text};
@@ -7,7 +7,7 @@ use rune_kit::Kit;
 use crate::components::common::{control_font, hero_tokens, nonblank};
 use crate::components::forms::danger_ink;
 
-/// A HeroUI v3 form label with an optional required asterisk.
+/// A PoraUI form label with an optional required asterisk.
 pub struct Label {
     key: Option<String>,
     text: String,
@@ -52,7 +52,7 @@ impl Label {
         self
     }
 
-    /// Builds the label element using HeroUI tokens from `k`.
+    /// Builds the label element using PoraUI tokens from `k`.
     pub fn build(self, k: &Kit) -> El {
         let tokens = hero_tokens(k);
         let theme = &tokens.theme;
@@ -104,7 +104,7 @@ impl Description {
         self
     }
 
-    /// Builds the wrapped description element using HeroUI tokens from `k`.
+    /// Builds the wrapped description element using PoraUI tokens from `k`.
     pub fn build(self, k: &Kit) -> El {
         let tokens = hero_tokens(k);
         let mut el = text(self.text)
@@ -139,7 +139,7 @@ impl FieldError {
         self
     }
 
-    /// Builds the assertive live-region error element using HeroUI tokens from `k`.
+    /// Builds the assertive live-region error element using PoraUI tokens from `k`.
     pub fn build(self, k: &Kit) -> El {
         let tokens = hero_tokens(k);
         let mut el = text(self.message)
@@ -153,12 +153,12 @@ impl FieldError {
     }
 }
 
-/// A HeroUI v3 labelled form field wrapper combining [`Label`], optional
+/// A PoraUI labelled form field wrapper combining [`Label`], optional
 /// [`Description`], a control element, and an assertive [`FieldError`].
 ///
 /// Delegates accessible grouping and control error attachment to
 /// [`rune_headless::FieldGroup`] (matching [`rune_kit::Field`]) while honoring
-/// HeroUI's required asterisk, typography, and `--danger` error color.
+/// PoraUI's required asterisk, typography, and `--danger` error color.
 pub struct Field {
     key: Option<String>,
     label: Option<String>,
@@ -239,7 +239,7 @@ impl Field {
         self
     }
 
-    /// Builds the field wrapper element using HeroUI tokens from `k`.
+    /// Builds the field wrapper element using PoraUI tokens from `k`.
     pub fn build(self, k: &Kit) -> El {
         let trailing_desc = match (&self.error, &self.control) {
             (Some(err), None) => Some(err.as_str()),

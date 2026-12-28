@@ -1,5 +1,5 @@
-//! HeroUI v3 `Input` and `TextArea` wrapping `rune_kit::TextInput` and
-//! `rune_kit::TextArea` with HeroUI `FieldVariant`, `Size`, and invalid styling.
+//! PoraUI `Input` and `TextArea` wrapping `rune_kit::TextInput` and
+//! `rune_kit::TextArea` with PoraUI `FieldVariant`, `Size`, and invalid styling.
 
 use crate::core::{FieldVariant, Size};
 use rune::{El, Icon, TextEdit, Tx};
@@ -8,7 +8,7 @@ use rune_kit::{Kit, State};
 use crate::components::common::nonblank;
 use crate::components::forms::{field_text_style, themed_field_kit};
 
-/// A single-line text input wrapping [`rune_kit::TextInput`] with HeroUI
+/// A single-line text input wrapping [`rune_kit::TextInput`] with PoraUI
 /// [`FieldVariant`], [`Size`], focus ring, and invalid styling.
 ///
 /// [`Self::label`] and [`Self::description`] are accessibility-only, matching
@@ -53,7 +53,7 @@ impl Input {
         self
     }
 
-    /// Sets the HeroUI size scale (`Sm`, `Md`, or `Lg`).
+    /// Sets the PoraUI size scale (`Sm`, `Md`, or `Lg`).
     pub fn size(mut self, size: Size) -> Self {
         self.size = size;
         self
@@ -221,7 +221,7 @@ impl Input {
         self
     }
 
-    /// Builds the input element using HeroUI tokens from `k`.
+    /// Builds the input element using PoraUI tokens from `k`.
     pub fn build(self, k: &Kit) -> El {
         let themed = themed_field_kit(k, self.variant, self.size, self.is_invalid);
         let style = field_text_style(&themed, self.size);
@@ -245,11 +245,11 @@ impl Input {
     }
 }
 
-/// A multi-line text area wrapping [`rune_kit::TextArea`] with HeroUI
+/// A multi-line text area wrapping [`rune_kit::TextArea`] with PoraUI
 /// [`FieldVariant`], [`Size`], and newline-on-Return defaults.
 ///
 /// Unlike `rune_kit::TextArea` (which defaults to submit-on-Return for chat
-/// composers), HeroUI `TextArea` defaults to `.return_inserts_newline(true)`.
+/// composers), PoraUI `TextArea` defaults to `.return_inserts_newline(true)`.
 pub struct TextArea {
     key: Option<String>,
     variant: FieldVariant,
@@ -289,7 +289,7 @@ impl TextArea {
         self
     }
 
-    /// Sets the HeroUI size scale (`Sm`, `Md`, or `Lg`).
+    /// Sets the PoraUI size scale (`Sm`, `Md`, or `Lg`).
     pub fn size(mut self, size: Size) -> Self {
         self.size = size;
         self
@@ -444,7 +444,7 @@ impl TextArea {
         self
     }
 
-    /// Builds the text area element using HeroUI tokens from `k`.
+    /// Builds the text area element using PoraUI tokens from `k`.
     pub fn build(self, k: &Kit) -> El {
         let themed = themed_field_kit(k, self.variant, self.size, self.is_invalid);
         let mut el = self

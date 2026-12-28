@@ -1,4 +1,4 @@
-//! HeroUI v3 `DateField` — segmented civil date input backed by
+//! PoraUI `DateField` — segmented civil date input backed by
 //! `rune_headless::DateField`.
 
 use std::ops::RangeInclusive;
@@ -15,7 +15,7 @@ use crate::components::dates::{DateSegmentLook, date_field_shell, en_us_date_for
 use crate::components::forms::{Description, FieldError, Label, field_padding_x};
 use crate::core::{FieldVariant, Size};
 
-/// Segmented local civil date input styled with HeroUI v3 field chrome.
+/// Segmented local civil date input styled with PoraUI field chrome.
 ///
 /// Wraps [`rune_headless::date_time::DateField`] (`show_picker(false)`) for full
 /// `role="group"` / `role="spinbutton"` keyboard segment navigation, digit
@@ -42,10 +42,10 @@ pub struct DateField {
 }
 
 impl DateField {
-    /// Creates a HeroUI segmented date field displaying `state`.
+    /// Creates a PoraUI segmented date field displaying `state`.
     ///
     /// Defaults to en-US `M / D / YYYY` order without forced leading zeros
-    /// (matching HeroUI v3), [`FieldVariant::Primary`], and [`Size::Md`].
+    /// (matching PoraUI), [`FieldVariant::Primary`], and [`Size::Md`].
     pub fn new(state: &DateFieldState) -> Self {
         Self {
             inner: HeadlessDateField::new(state)
@@ -113,7 +113,7 @@ impl DateField {
         self
     }
 
-    /// Sets the HeroUI size scale (`Sm`, `Md`, or `Lg`).
+    /// Sets the PoraUI size scale (`Sm`, `Md`, or `Lg`).
     pub fn size(mut self, size: Size) -> Self {
         self.size = size;
         self
@@ -333,7 +333,7 @@ impl DateField {
         self
     }
 
-    /// Builds the date field element using HeroUI tokens from `k`.
+    /// Builds the date field element using PoraUI tokens from `k`.
     pub fn build(mut self, k: &Kit) -> El {
         let tokens = hero_tokens(k);
         let theme = &tokens.theme;

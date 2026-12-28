@@ -1,5 +1,5 @@
-//! HeroUI v3 `DatePicker` — segmented `DateField` with trailing calendar
-//! trigger opening a HeroUI-styled `Popover` containing `Calendar`.
+//! PoraUI `DatePicker` — segmented `DateField` with trailing calendar
+//! trigger opening a PoraUI-styled `Popover` containing `Calendar`.
 
 use std::ops::RangeInclusive;
 use std::rc::Rc;
@@ -22,7 +22,7 @@ use crate::theme::IconName;
 type PopoverBinder = Box<dyn FnOnce(KitPopover, String) -> KitPopover>;
 
 /// Segmented date input paired with a trailing calendar trigger that opens a
-/// HeroUI-styled floating [`Calendar`] popover.
+/// PoraUI-styled floating [`Calendar`] popover.
 ///
 /// Wraps [`rune_headless::date_time::DateField::build_parts`] for keyboard
 /// segment editing, `Alt+Down` opening, day selection closing, and focus
@@ -50,7 +50,7 @@ pub struct DatePicker {
 }
 
 impl DatePicker {
-    /// Creates a HeroUI date picker displaying `state`.
+    /// Creates a PoraUI date picker displaying `state`.
     ///
     /// Defaults to en-US `M / D / YYYY` order without forced leading zeros,
     /// [`FieldVariant::Primary`], [`Size::Md`], and [`Placement::BottomStart`].
@@ -124,7 +124,7 @@ impl DatePicker {
         self
     }
 
-    /// Sets the HeroUI size scale (`Sm`, `Md`, or `Lg`).
+    /// Sets the PoraUI size scale (`Sm`, `Md`, or `Lg`).
     pub fn size(mut self, size: Size) -> Self {
         self.size = size;
         self

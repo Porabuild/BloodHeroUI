@@ -1,15 +1,15 @@
 [package]
-name = "rune-heroui"
-description = "Hybrid HeroUI v3.2.7 design system (66 components) built on Rune (`rune-kit` + `rune-headless`)"
+name = "poraui-rune"
+description = "PoraUI design system (66 components) built on Rune (`rune-kit` + `rune-headless`)"
 version = "0.20.3"
 edition = "2024"
 rust-version = "1.101"
 license = "Apache-2.0 AND ISC AND MIT"
 readme = "README.md"
-repository = "https://github.com/Porabuild/RuneHeroUI"
-homepage = "https://porabuild.com/runeheroui"
-documentation = "https://porabuild.github.io/RuneHeroUI/"
-keywords = ["rune", "gui", "components", "heroui", "desktop"]
+repository = "https://github.com/Porabuild/PoraUI"
+homepage = "https://porabuild.com/poraui/rune"
+documentation = "https://porabuild.com/poraui/rune/"
+keywords = ["rune", "gui", "components", "poraui", "desktop"]
 categories = ["gui"]
 exclude = [".cargo/*", ".claude/*", ".github/*", "docs/images/*", "scripts/video_scripts/*"]
 
@@ -37,7 +37,7 @@ serde_json = { version = "1.0", optional = true }
 wasm-bindgen = "0.2"
 
 [[bin]]
-name = "rune-heroui-gallery"
+name = "poraui-rune-gallery"
 path = "gallery/main.rs"
 required-features = ["components"]
 
@@ -69,7 +69,7 @@ unused_qualifications = "warn"
 [lints.clippy]
 all = { level = "warn", priority = -1 }
 
-# Prop builders are named after HeroUI v3 props and consume `self`.
+# Prop builders are named after PoraUI props and consume `self`.
 wrong_self_convention = "allow"
 redundant_closure_for_method_calls = "allow"
 collapsible_if = "allow"

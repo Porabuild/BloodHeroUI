@@ -1,14 +1,14 @@
-//! Minimal RuneHeroUI app: a HeroUI v3 card, switch, button, chip, icon, and typography.
+//! Minimal PoraUI app: a PoraUI card, switch, button, chip, icon, and typography.
 //!
 //! `cargo run --example hello` opens the window;
 //! `-- --snap hello.png --scene on` renders it headless.
 
-use rune::{AppSpec, Cx, El, col, row, spacer};
-use rune_heroui::{
+use poraui_rune::{
     Button, Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle, Chip,
-    ChipVariant, Color, Heading, HeroIcon, HeroIconSize, IconName, Size, Switch, Text, TextColor,
+    ChipVariant, Color, Heading, IconName, PoraIcon, PoraIconSize, Size, Switch, Text, TextColor,
     TextSize, Variant, root, theme,
 };
+use rune::{AppSpec, Cx, El, col, row, spacer};
 
 #[derive(Default)]
 struct State {
@@ -31,14 +31,13 @@ fn view(s: &State, cx: &mut Cx<State>) -> El {
         .gap(4.0)
         .child(
             CardTitle::empty()
-                .child(Heading::h5("RuneHeroUI").key("title").build(k))
+                .child(Heading::h5("PoraUI").key("title").build(k))
                 .child(spacer())
                 .child(status_chip)
                 .build(k),
         )
         .child(
-            CardDescription::new("HeroUI v3 components rendered on Rune's reactive engine.")
-                .build(k),
+            CardDescription::new("PoraUI components rendered on Rune's reactive engine.").build(k),
         )
         .build(k);
 
@@ -47,9 +46,9 @@ fn view(s: &State, cx: &mut Cx<State>) -> El {
         .items_center()
         .gap(10.0)
         .child(
-            HeroIcon::new(if s.on { IconName::Sun } else { IconName::Moon })
+            PoraIcon::new(if s.on { IconName::Sun } else { IconName::Moon })
                 .key("mode-icon")
-                .size(HeroIconSize::Lg)
+                .size(PoraIconSize::Lg)
                 .role_color(if s.on { Color::Warning } else { Color::Accent })
                 .build(k),
         )
@@ -126,7 +125,7 @@ fn view(s: &State, cx: &mut Cx<State>) -> El {
 fn main() {
     rune::run(AppSpec::<State> {
         scenes: &[("on", |s| s.on = true)],
-        ..AppSpec::new("Hello — RuneHeroUI", (460.0, 340.0), State::default, view)
+        ..AppSpec::new("Hello — PoraUI", (460.0, 340.0), State::default, view)
     });
 }
 

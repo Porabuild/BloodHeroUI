@@ -1,6 +1,6 @@
-//! Card — HeroUI v3 elevated surface card container and section slots.
+//! Card — PoraUI elevated surface card container and section slots.
 //!
-//! Unlike `rune-kit`'s left-rule `Card`, this matches `@heroui/card` v3.2.7:
+//! Unlike `rune-kit`'s left-rule `Card`, this matches `@poraui/card` v3.2.7:
 //! a rounded surface container (`bg-surface`, `bg-surface-secondary`,
 //! `bg-surface-tertiary`, or transparent) carrying `theme.layout.surface_shadow`
 //! in light mode and flat surface layering in dark mode, with
@@ -15,7 +15,7 @@ use rune_kit::Kit;
 use crate::components::common::{hero_tokens, nonblank};
 use crate::components::display::surface::apply_shadows;
 
-/// Card prominence level matching HeroUI v3's `Card` variant vocabulary.
+/// Card prominence level matching PoraUI's `Card` variant vocabulary.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]
 pub enum CardVariant {
     /// No background fill or shadow — for cards with custom painting.
@@ -76,7 +76,7 @@ impl From<CardVariant> for Prominence {
     }
 }
 
-/// HeroUI v3 elevated surface card container.
+/// PoraUI elevated surface card container.
 ///
 /// Upstream `.card` uses `flex flex-col gap-3 p-4 rounded-3xl` with its parts
 /// carrying zero outer padding so insets never double up.
@@ -238,7 +238,7 @@ impl Card {
         self
     }
 
-    /// Builds the card element using HeroUI tokens from `k`.
+    /// Builds the card element using PoraUI tokens from `k`.
     pub fn build(self, k: &Kit) -> El {
         let tokens = hero_tokens(k);
         let theme = &tokens.theme;
@@ -400,7 +400,7 @@ impl CardTitle {
         self
     }
 
-    /// Builds the card title element using HeroUI tokens from `k`.
+    /// Builds the card title element using PoraUI tokens from `k`.
     pub fn build(self, k: &Kit) -> El {
         let tokens = hero_tokens(k);
         let style = TextStyle::new(14.0, 500.0).lh(24.0);
@@ -465,7 +465,7 @@ impl CardDescription {
         self
     }
 
-    /// Builds the card description element using HeroUI tokens from `k`.
+    /// Builds the card description element using PoraUI tokens from `k`.
     pub fn build(self, k: &Kit) -> El {
         let tokens = hero_tokens(k);
         let style = TextStyle::new(14.0, 400.0).lh(20.0);

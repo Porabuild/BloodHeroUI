@@ -1,8 +1,8 @@
-//! Spinner — HeroUI v3 rotating arc activity indicator (`role="status"`).
+//! Spinner — PoraUI rotating arc activity indicator (`role="status"`).
 //!
 //! Wraps [`rune_kit::Loader`] so it renders a crisp rotating circular arc
-//! (matching HeroUI v3 rather than OpenCode's dot radar) tinted with the
-//! requested HeroUI semantic [`Color`] role or explicit `current_color`.
+//! (matching PoraUI rather than OpenCode's dot radar) tinted with the
+//! requested PoraUI semantic [`Color`] role or explicit `current_color`.
 
 use crate::core::{Color, Size, SizeXl};
 use crate::theme::role_color;
@@ -76,7 +76,7 @@ impl From<SizeXl> for SpinnerSize {
     }
 }
 
-/// HeroUI v3 rotating arc spinner exposing `role="status"`.
+/// PoraUI rotating arc spinner exposing `role="status"`.
 pub struct Spinner {
     key: Option<String>,
     size: SpinnerSize,
@@ -91,7 +91,7 @@ pub struct Spinner {
 
 impl Spinner {
     /// Creates a medium accent spinner rotating once every `750 ms`
-    /// (HeroUI v3's `animate-spin-fast` token).
+    /// (PoraUI's `animate-spin-fast` token).
     pub fn new() -> Self {
         Self {
             key: None,
@@ -129,14 +129,14 @@ impl Spinner {
         self
     }
 
-    /// Sets the HeroUI semantic [`Color`] role (`Color::Default` resolves to `muted`).
+    /// Sets the PoraUI semantic [`Color`] role (`Color::Default` resolves to `muted`).
     pub fn color(mut self, color: Color) -> Self {
         self.color = color;
         self.current_color = None;
         self
     }
 
-    /// Sets an explicit linear-sRGB color (HeroUI's `color="current"`).
+    /// Sets an explicit linear-sRGB color (PoraUI's `color="current"`).
     pub fn current_color(mut self, color: rune::Color) -> Self {
         self.current_color = Some(color);
         self
@@ -166,7 +166,7 @@ impl Spinner {
         self
     }
 
-    /// Builds the spinner element using HeroUI tokens from `k`.
+    /// Builds the spinner element using PoraUI tokens from `k`.
     pub fn build(self, k: &Kit) -> El {
         let tokens = hero_tokens(k);
         let theme = &tokens.theme;

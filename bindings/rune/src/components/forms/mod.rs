@@ -1,9 +1,9 @@
-//! HeroUI v3 form, selection, input, and progress components built on `rune-kit`
+//! PoraUI form, selection, input, and progress components built on `rune-kit`
 //! and `rune-headless`.
 //!
 //! Non-overlay form builders follow `rune-kit` conventions (`.key(...)`,
 //! `.state(State)`, callbacks mutating `&mut S`, disabled controls dropping
-//! handlers, finishing in `.build(&k) -> El`) while reading HeroUI v3 semantic
+//! handlers, finishing in `.build(&k) -> El`) while reading PoraUI semantic
 //! tokens through [`crate::components::common::hero_tokens`].
 
 mod checkbox;
@@ -66,7 +66,7 @@ pub(crate) fn active_role_fg(theme: &Theme, role: Color) -> rune::Color {
     }
 }
 
-/// Maps a HeroUI [`Size`] onto the horizontal padding used inside text fields.
+/// Maps a PoraUI [`Size`] onto the horizontal padding used inside text fields.
 pub(crate) fn field_padding_x(size: Size) -> f32 {
     match size {
         Size::Sm => 10.0,
@@ -75,7 +75,7 @@ pub(crate) fn field_padding_x(size: Size) -> f32 {
     }
 }
 
-/// Maps a HeroUI [`Size`] onto the control's text style (`12 / 14 / 16` pt).
+/// Maps a PoraUI [`Size`] onto the control's text style (`12 / 14 / 16` pt).
 pub(crate) fn field_text_style(k: &Kit, size: Size) -> TextStyle {
     match size {
         Size::Sm => k.ty.small,
@@ -126,7 +126,7 @@ pub(crate) fn field_shadows(theme: &Theme, variant: FieldVariant) -> Vec<Shadow>
 /// `NumberField`, `InputGroup`, `InputOtp`, and `Select`.
 pub(crate) const INVALID_BORDER_WIDTH: f32 = 1.0;
 
-/// Clones `k` and applies HeroUI [`FieldVariant`], [`Size`], and `is_invalid`
+/// Clones `k` and applies PoraUI [`FieldVariant`], [`Size`], and `is_invalid`
 /// field metrics for wrapped `rune-kit` inputs (`TextInput`, `TextArea`, `NumberField`).
 pub(crate) fn themed_field_kit(
     k: &Kit,
@@ -189,7 +189,7 @@ pub(crate) fn themed_field_kit(
     out
 }
 
-/// Styles a HeroUI field surface container directly (used by `InputGroup` and
+/// Styles a PoraUI field surface container directly (used by `InputGroup` and
 /// `InputOtp`), sharing `FieldVariant` fill, shadow, invalid border, focus ring,
 /// and disabled opacity with wrapped `rune-kit` fields.
 pub(crate) fn apply_field_surface(
@@ -262,7 +262,7 @@ pub(crate) fn apply_field_surface(
     }
 }
 
-/// Ensures invalid error text color matches HeroUI's `--danger`.
+/// Ensures invalid error text color matches PoraUI's `--danger`.
 pub(crate) fn danger_ink(theme: &Theme) -> rune::Color {
     theme.colors.danger.color
 }

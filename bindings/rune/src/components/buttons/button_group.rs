@@ -1,4 +1,4 @@
-//! HeroUI v3 `ButtonGroup` joining adjacent buttons with outer pill radii and dividers.
+//! PoraUI `ButtonGroup` joining adjacent buttons with outer pill radii and dividers.
 
 use crate::core::{Orientation, Size, Variant};
 use crate::theme::{button_skin, control_size};

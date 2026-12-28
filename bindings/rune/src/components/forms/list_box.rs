@@ -1,4 +1,4 @@
-//! HeroUI v3 `ListBox`, `ListBoxItem`, and `ListBoxSection` supporting single
+//! PoraUI `ListBox`, `ListBoxItem`, and `ListBoxSection` supporting single
 //! and multiple selection via `crate::core::SelectionMode`, keyboard
 //! navigation, sections, icons, descriptions, shortcuts, and `aria-selected`.
 
@@ -151,7 +151,7 @@ struct NavItem {
     disabled: bool,
 }
 
-/// A HeroUI v3 listbox built on `rune` and `rune-headless` ARIA primitives.
+/// A PoraUI listbox built on `rune` and `rune-headless` ARIA primitives.
 ///
 /// Supports [`SelectionMode::None`], [`SelectionMode::Single`], and
 /// [`SelectionMode::Multiple`], [`SelectionBehavior`], `disallow_empty_selection`,
@@ -418,7 +418,7 @@ impl ListBox {
         option
     }
 
-    /// Builds the listbox element using HeroUI tokens from `k`.
+    /// Builds the listbox element using PoraUI tokens from `k`.
     pub fn build(self, k: &Kit) -> El {
         let tokens = hero_tokens(k);
         let theme = &tokens.theme;

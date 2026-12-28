@@ -1,4 +1,4 @@
-//! HeroUI v3 `InputGroup` combining prefix/suffix addons and an embedded
+//! PoraUI `InputGroup` combining prefix/suffix addons and an embedded
 //! `TextEdit` input inside one shared `FieldVariant` surface, focus ring, and
 //! invalid border.
 
@@ -16,7 +16,7 @@ enum Addon {
     Element(El),
 }
 
-/// A composite input group sharing one HeroUI [`FieldVariant`] surface, focus
+/// A composite input group sharing one PoraUI [`FieldVariant`] surface, focus
 /// ring, and invalid border across optional prefix/suffix addons and an
 /// embedded [`TextEdit`] input.
 pub struct InputGroup {
@@ -79,7 +79,7 @@ impl InputGroup {
         self
     }
 
-    /// Sets the HeroUI size scale (`Sm`, `Md`, or `Lg`).
+    /// Sets the PoraUI size scale (`Sm`, `Md`, or `Lg`).
     pub fn size(mut self, size: Size) -> Self {
         self.size = size;
         self
@@ -257,7 +257,7 @@ impl InputGroup {
         self
     }
 
-    /// Builds the input group element using HeroUI tokens from `k`.
+    /// Builds the input group element using PoraUI tokens from `k`.
     pub fn build(self, k: &Kit) -> El {
         let tokens = hero_tokens(k);
         let theme = &tokens.theme;

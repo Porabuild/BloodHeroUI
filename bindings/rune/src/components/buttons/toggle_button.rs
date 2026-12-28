@@ -1,4 +1,4 @@
-//! HeroUI v3 `ToggleButton` with `aria-pressed` semantics and accent active styling.
+//! PoraUI `ToggleButton` with `aria-pressed` semantics and accent active styling.
 
 use crate::core::{Color as Role, Size, Variant};
 use crate::theme::{IconName, button_skin, control_size};
@@ -14,7 +14,7 @@ use crate::components::common::{
 use super::{apply_opt_key, chain_press_handlers};
 
 /// Pressable toggle button exposing `aria-pressed` through [`rune_kit::Button::pressed`]
-/// (or [`rune_kit::IconButton::pressed`]) with HeroUI accent styling when selected.
+/// (or [`rune_kit::IconButton::pressed`]) with PoraUI accent styling when selected.
 pub struct ToggleButton {
     label: String,
     key: Option<String>,
@@ -66,7 +66,7 @@ impl ToggleButton {
         self
     }
 
-    /// Sets the HeroUI [`ToggleVariant`] (`Default` or `Ghost`).
+    /// Sets the PoraUI [`ToggleVariant`] (`Default` or `Ghost`).
     pub fn variant(mut self, variant: ToggleVariant) -> Self {
         self.variant = variant;
         self
@@ -166,7 +166,7 @@ impl ToggleButton {
         self
     }
 
-    /// Builds the toggle button element using HeroUI v3 tokens from `k`.
+    /// Builds the toggle button element using PoraUI tokens from `k`.
     pub fn build(self, k: &Kit) -> El {
         let tokens = hero_tokens(k);
         let theme = &tokens.theme;

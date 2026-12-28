@@ -1,13 +1,13 @@
 //! Overview page: hero banner, quick stats, live interactive preview, and theme guide.
 
-use rune::{El, TextStyle, col, el, row, text};
-use rune_heroui::kit::Kit;
-use rune_heroui::{
+use poraui_rune::kit::Kit;
+use poraui_rune::{
     Alert, AlertStatus, Avatar, AvatarGroup, AvatarGroupCount, AvatarGroupOverlap, AvatarSize,
     Button, Card, CardContent, CardDescription, CardFooter, CardHeader, CardVariant, Chip,
-    ChipVariant, Code, Color, Heading, HeadingLevel, HeroIcon, IconName, Kbd, KbdKey, Size, Switch,
+    ChipVariant, Code, Color, Heading, HeadingLevel, IconName, Kbd, KbdKey, PoraIcon, Size, Switch,
     Text, TextColor, TextSize, TextWeight, Variant,
 };
+use rune::{El, TextStyle, col, el, row, text};
 
 use crate::state::{AccentPreset, Category, GalleryState};
 use crate::ui::{page_header, section_card, wrap_row};
@@ -44,7 +44,7 @@ pub fn view(s: &GalleryState, k: &Kit, dark: bool) -> El {
                                 .build(k),
                         ),
                 )
-                .child(Heading::new(HeadingLevel::H1, "RuneHeroUI Gallery").build(k))
+                .child(Heading::new(HeadingLevel::H1, "PoraUI Gallery").build(k))
                 .child(
                     Text::new(
                         "Native Rust desktop, headless, and WebAssembly UI components with OKLCH semantic tokens, accessibility semantics, and shared rune-kit interop.",
@@ -131,7 +131,7 @@ pub fn view(s: &GalleryState, k: &Kit, dark: bool) -> El {
             "stat-interop",
             "Hybrid Layer",
             "1 Kit",
-            "RuneHeroUI + native rune-kit",
+            "PoraUI + native rune-kit",
             IconName::Puzzle,
             Color::Default,
             k,
@@ -192,7 +192,7 @@ pub fn view(s: &GalleryState, k: &Kit, dark: bool) -> El {
                 .key("overview-alert")
                 .status(AlertStatus::Accent)
                 .description(
-                    "Switch the accent preset or Light/Dark mode in the top toolbar to see both RuneHeroUI components and native rune-kit widgets update immediately.",
+                    "Switch the accent preset or Light/Dark mode in the top toolbar to see both PoraUI components and native rune-kit widgets update immediately.",
                 )
                 .on_dismiss(|st: &mut GalleryState| st.overview_alert_visible = false)
                 .build(k),
@@ -274,7 +274,7 @@ pub fn view(s: &GalleryState, k: &Kit, dark: bool) -> El {
         .child(page_header(
             "overview-header",
             "Overview",
-            "Welcome to the interactive RuneHeroUI component showcase.",
+            "Welcome to the interactive PoraUI component showcase.",
             k,
         ))
         .child(hero)
@@ -311,7 +311,7 @@ fn stat_card(
                                 .build(k),
                         )
                         .child(
-                            HeroIcon::new(icon_name)
+                            PoraIcon::new(icon_name)
                                 .size_px(16.0)
                                 .role_color(role)
                                 .build(k),

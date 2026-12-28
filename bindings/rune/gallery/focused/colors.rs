@@ -1,12 +1,12 @@
 //! Focused 1-to-1 interactive demos for the 6 Color components.
 
-use rune::{El, TextEdit, col, row};
-use rune_heroui::kit::Kit;
-use rune_heroui::{
+use poraui_rune::kit::Kit;
+use poraui_rune::{
     ColorArea, ColorChannel, ColorField, ColorPicker, ColorSlider, ColorSwatch, ColorSwatchLayout,
     ColorSwatchPicker, ColorSwatchShape, FieldVariant, PickerColor, SizeXl, Text, TextColor,
     TextSize, TextWeight,
 };
+use rune::{El, TextEdit, col, row};
 
 use crate::state::GalleryState;
 

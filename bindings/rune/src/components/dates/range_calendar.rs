@@ -1,4 +1,4 @@
-//! HeroUI v3 `RangeCalendar` — two-pick inclusive date-range month grid backed
+//! PoraUI `RangeCalendar` — two-pick inclusive date-range month grid backed
 //! by `rune_headless::DatePicker`.
 
 use std::ops::RangeInclusive;
@@ -18,7 +18,7 @@ use crate::components::dates::{
     style_calendar_weekday, style_range_calendar_day,
 };
 
-/// Two-pick inclusive date-range calendar styled with HeroUI v3 tokens.
+/// Two-pick inclusive date-range calendar styled with PoraUI tokens.
 ///
 /// Pass a [`DatePickerState`] created with [`DatePickerState::new_range`],
 /// [`DatePickerState::for_month_range`], or
@@ -37,7 +37,7 @@ pub struct RangeCalendar {
 }
 
 impl RangeCalendar {
-    /// Creates a HeroUI range calendar displaying `state`.
+    /// Creates a PoraUI range calendar displaying `state`.
     pub fn new(state: &DatePickerState) -> Self {
         Self {
             inner: HeadlessDatePicker::new(state)
@@ -234,7 +234,7 @@ impl RangeCalendar {
         self
     }
 
-    /// Builds the range calendar element using HeroUI tokens from `k`.
+    /// Builds the range calendar element using PoraUI tokens from `k`.
     pub fn build(mut self, k: &Kit) -> El {
         let tokens = hero_tokens(k);
         let theme = &tokens.theme;

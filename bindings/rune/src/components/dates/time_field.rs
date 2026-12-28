@@ -1,4 +1,4 @@
-//! HeroUI v3 `TimeField` — segmented civil time input backed by
+//! PoraUI `TimeField` — segmented civil time input backed by
 //! `rune_headless::TimeField`.
 
 use std::ops::RangeInclusive;
@@ -19,7 +19,7 @@ use crate::theme::IconName;
 
 type StepLens = Rc<dyn Fn(rune::StateAccess<'_>, i32, u8, u8, &mut Tx)>;
 
-/// Segmented local wall-clock time input styled with HeroUI v3 field chrome.
+/// Segmented local wall-clock time input styled with PoraUI field chrome.
 ///
 /// Wraps [`rune_headless::date_time::TimeField`] for full `role="group"` /
 /// `role="spinbutton"` keyboard segment navigation, 12-hour and 24-hour cycles,
@@ -50,7 +50,7 @@ pub struct TimeField {
 }
 
 impl TimeField {
-    /// Creates a HeroUI segmented time field displaying `state`.
+    /// Creates a PoraUI segmented time field displaying `state`.
     ///
     /// Defaults to 12-hour mode (`HH : MM AM/PM`) without forced leading zeros
     /// on the hour segment, showing the trailing up/down chevron stepper.
@@ -123,7 +123,7 @@ impl TimeField {
         self
     }
 
-    /// Sets the HeroUI size scale (`Sm`, `Md`, or `Lg`).
+    /// Sets the PoraUI size scale (`Sm`, `Md`, or `Lg`).
     pub fn size(mut self, size: Size) -> Self {
         self.size = size;
         self
@@ -360,7 +360,7 @@ impl TimeField {
         self
     }
 
-    /// Builds the time field element using HeroUI tokens from `k`.
+    /// Builds the time field element using PoraUI tokens from `k`.
     pub fn build(self, k: &Kit) -> El {
         let tokens = hero_tokens(k);
         let theme = &tokens.theme;

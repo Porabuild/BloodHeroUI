@@ -1,4 +1,4 @@
-//! HeroUI v3 `Breadcrumbs` navigation trail with chevron separators and `aria-current="page"`.
+//! PoraUI `Breadcrumbs` navigation trail with chevron separators and `aria-current="page"`.
 
 use std::rc::Rc;
 
@@ -130,7 +130,7 @@ impl Breadcrumbs {
         self
     }
 
-    /// Builds the breadcrumbs navigation landmark using HeroUI v3 tokens from `k`.
+    /// Builds the breadcrumbs navigation landmark using PoraUI tokens from `k`.
     pub fn build(self, k: &Kit) -> El {
         let tokens = hero_tokens(k);
         let theme = &tokens.theme;

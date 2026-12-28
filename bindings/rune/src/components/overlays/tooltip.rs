@@ -1,4 +1,4 @@
-//! HeroUI v3 [`Tooltip`] wrapping `rune_kit::Tooltip` with a dark inverse surface.
+//! PoraUI [`Tooltip`] wrapping `rune_kit::Tooltip` with a dark inverse surface.
 
 use crate::core::Placement;
 use rune::{Color as Rgba, El, Shadow, Shape, Side, Transition, Tx, TxHandler, el, row, text};
@@ -12,7 +12,7 @@ use super::to_kit_placement;
 /// Pointer arrow height in logical points when [`Tooltip::show_arrow`] is enabled.
 const TOOLTIP_ARROW_SIZE: f32 = 5.0;
 
-/// Anchored tooltip with HeroUI's inverse surface, concise label, and optional arrow/content.
+/// Anchored tooltip with PoraUI's inverse surface, concise label, and optional arrow/content.
 ///
 /// Returns the keyed trigger in place and pushes the tooltip surface into
 /// `layer` when open.

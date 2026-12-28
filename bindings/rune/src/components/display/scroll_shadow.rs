@@ -1,4 +1,4 @@
-//! ScrollShadow — HeroUI v3 scrollable container with edge fade hints.
+//! ScrollShadow — PoraUI scrollable container with edge fade hints.
 //!
 //! In [`ScrollShadowVisibility::Auto`] mode (the default), uses Rune's native
 //! [`El::scroll_fade`] alpha-mask fade so edges fade dynamically only while
@@ -53,7 +53,7 @@ impl ScrollShadowVisibility {
     ];
 }
 
-/// HeroUI v3 scrollable container with soft edge fade hints.
+/// PoraUI scrollable container with soft edge fade hints.
 pub struct ScrollShadow {
     key: Option<String>,
     orientation: Orientation,
@@ -225,7 +225,7 @@ impl ScrollShadow {
         self
     }
 
-    /// Builds the scroll shadow element using HeroUI tokens from `k`.
+    /// Builds the scroll shadow element using PoraUI tokens from `k`.
     pub fn build(self, k: &Kit) -> El {
         let tokens = hero_tokens(k);
         let bg = self.fade_color.unwrap_or(tokens.theme.colors.background);

@@ -161,7 +161,7 @@ fn card_supports_slots_variants_and_elevated_metrics() {
             .header(
                 CardHeader::new()
                     .key("header")
-                    .child(CardTitle::new("RuneHeroUI").key("title").build(k))
+                    .child(CardTitle::new("PoraUI").key("title").build(k))
                     .child(
                         CardDescription::new("Elevated surface card.")
                             .key("desc")
@@ -206,7 +206,7 @@ fn card_supports_slots_variants_and_elevated_metrics() {
 
         let title = by_path(&els, "card/header/title");
         let desc = by_path(&els, "card/header/desc");
-        assert_eq!(title.text.as_deref(), Some("RuneHeroUI"));
+        assert_eq!(title.text.as_deref(), Some("PoraUI"));
         assert!(approx_color(
             title.text_color.expect("title color"),
             theme.colors.foreground
@@ -397,7 +397,7 @@ fn skeleton_sizes_lines_and_animation_modes() {
 }
 
 #[test]
-fn spinner_and_hero_icon_expose_roles_sizes_and_colors() {
+fn spinner_and_pora_icon_expose_roles_sizes_and_colors() {
     fn view(_: &(), _: &mut Cx<()>) -> El {
         let k = kit(false);
         row()
@@ -411,7 +411,7 @@ fn spinner_and_hero_icon_expose_roles_sizes_and_colors() {
                     .build(k),
             )
             .child(
-                HeroIcon::new(IconName::Bell)
+                PoraIcon::new(IconName::Bell)
                     .key("icon-labelled")
                     .size(Size::Lg)
                     .role_color(Color::Warning)
@@ -419,7 +419,7 @@ fn spinner_and_hero_icon_expose_roles_sizes_and_colors() {
                     .build(k),
             )
             .child(
-                HeroIcon::new(IconName::Check)
+                PoraIcon::new(IconName::Check)
                     .key("icon-decor")
                     .size_px(22.0)
                     .build(k),

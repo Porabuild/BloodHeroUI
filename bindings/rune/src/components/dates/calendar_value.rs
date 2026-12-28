@@ -9,7 +9,7 @@ pub use rune_headless::date_time::{
     TimeSegment, TimeSeparator, TimeValue, Weekday,
 };
 
-/// Returns the default HeroUI en-US segmented date format (`M / D / YYYY`,
+/// Returns the default PoraUI en-US segmented date format (`M / D / YYYY`,
 /// space-slash-space separators, no forced leading zeros on month or day).
 pub fn en_us_date_format() -> DateFieldFormat {
     DateFieldFormat::custom(DateOrder::Mdy, " / ", " / ", "", false, false)

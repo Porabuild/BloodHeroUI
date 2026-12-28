@@ -1,4 +1,4 @@
-//! HeroUI v3 edge-anchored [`Drawer`] overlay built on `rune_headless::Dialog`.
+//! PoraUI edge-anchored [`Drawer`] overlay built on `rune_headless::Dialog`.
 
 use crate::core::{Backdrop, DialogRole};
 use rune::{Edge, El, ScrollSpec, TextStyle, Transition, Tx, TxHandler, col, el, row, text};
@@ -56,7 +56,7 @@ impl DrawerSide {
     }
 }
 
-/// Edge-anchored drawer / sheet overlay supporting all four window edges and HeroUI [`Backdrop`].
+/// Edge-anchored drawer / sheet overlay supporting all four window edges and PoraUI [`Backdrop`].
 ///
 /// Pushes the backdrop scrim and edge-anchored panel into `layer` when open and
 /// returns the optional trigger (or an empty placeholder) in place.

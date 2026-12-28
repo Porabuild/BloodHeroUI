@@ -1,4 +1,4 @@
-//! HeroUI v3 `TagGroup` and `TagItem` for selectable and removable chip collections.
+//! PoraUI `TagGroup` and `TagItem` for selectable and removable chip collections.
 
 use std::rc::Rc;
 
@@ -173,7 +173,7 @@ impl TagGroup {
         self
     }
 
-    /// Builds the tag group element using HeroUI v3 tokens from `k`.
+    /// Builds the tag group element using PoraUI tokens from `k`.
     pub fn build(self, k: &Kit) -> El {
         let tokens = hero_tokens(k);
         let theme = &tokens.theme;

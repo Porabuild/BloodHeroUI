@@ -1,4 +1,4 @@
-//! Headless `rune::{Env, Runtime}` behavior and ARIA tests for HeroUI form
+//! Headless `rune::{Env, Runtime}` behavior and ARIA tests for PoraUI form
 //! components.
 
 use crate::core::{
@@ -330,10 +330,10 @@ fn slider_changes_value_with_keyboard() {
         .iter()
         .find(|e| e.key.as_deref() == Some("knob"))
         .expect("slider knob");
-    assert!(track.rect[3] >= 15.5, "HeroUI Md slider track is 16pt tall");
+    assert!(track.rect[3] >= 15.5, "PoraUI Md slider track is 16pt tall");
     assert!(
         (knob.rect[2] - 24.0).abs() < 0.5 && (knob.rect[3] - 16.0).abs() < 0.5,
-        "HeroUI Md slider thumb is a 24x16 capsule, got {:?}",
+        "PoraUI Md slider thumb is a 24x16 capsule, got {:?}",
         knob.rect
     );
 

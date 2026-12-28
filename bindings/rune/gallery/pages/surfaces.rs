@@ -1,16 +1,16 @@
-//! Surfaces page: Surface, Card, Typography, Separator, Skeleton, Spinner, ScrollShadow, HeroIcon, Alert, Avatar.
+//! Surfaces page: Surface, Card, Typography, Separator, Skeleton, Spinner, ScrollShadow, PoraIcon, Alert, Avatar.
 
-use rune::{El, col, row};
-use rune_heroui::kit::Kit;
-use rune_heroui::theme::SkeletonAnimation;
-use rune_heroui::{
+use poraui_rune::kit::Kit;
+use poraui_rune::theme::SkeletonAnimation;
+use poraui_rune::{
     Alert, AlertStatus, Avatar, AvatarGroup, AvatarGroupCount, AvatarGroupOverlap, AvatarSize,
     AvatarVariant, Button, Card, CardContent, CardDescription, CardHeader, CardTitle, CardVariant,
-    Chip, ChipVariant, Code, Color, Heading, HeadingLevel, HeroIcon, IconName, Orientation,
+    Chip, ChipVariant, Code, Color, Heading, HeadingLevel, IconName, Orientation, PoraIcon,
     ProgressCircle, Prominence, ScrollShadow, ScrollShadowVisibility, SelectionMode, Separator,
     SeparatorVariant, Size, Skeleton, Spinner, SpinnerSize, Surface, Table, TableAlign,
     TableColumn, TableRow, TableSortDirection, Text, TextColor, TextSize, TextWeight, Variant,
 };
+use rune::{El, col, row};
 
 use crate::state::GalleryState;
 use crate::ui::{page_header, section_card, wrap_row};
@@ -253,7 +253,7 @@ fn progress_table_card(s: &GalleryState, k: &Kit) -> El {
             .build(k)
     };
     let mut table_builder = Table::new()
-        .key("surfaces-heroui-table")
+        .key("surfaces-poraui-table")
         .label("Team members")
         .w_full()
         .selection_mode(SelectionMode::Single)
@@ -300,7 +300,7 @@ fn progress_table_card(s: &GalleryState, k: &Kit) -> El {
                 }
                 _ => TableSortDirection::Ascending,
             };
-            st.table_sort = Some(rune_heroui::TableSort::new(col_name, next_dir));
+            st.table_sort = Some(poraui_rune::TableSort::new(col_name, next_dir));
         })
         .on_selection_change(|st: &mut GalleryState, row_key: &str| {
             st.table_selected = Some(row_key.to_owned());
@@ -367,7 +367,7 @@ fn sep_card(k: &Kit) -> El {
     )
 }
 
-/// Above-the-fold view showing `Separator`, `Skeleton`, `Spinner`, `ScrollShadow`, `HeroIcon`, `Alert`, and `Avatar`.
+/// Above-the-fold view showing `Separator`, `Skeleton`, `Spinner`, `ScrollShadow`, `PoraIcon`, `Alert`, and `Avatar`.
 pub fn view_extras(s: &GalleryState, k: &Kit) -> El {
     let sep_card = sep_card(k);
     let (feedback_card, icon_card, alert_card, avatar_card) = extras_cards(s, k);
@@ -527,7 +527,7 @@ fn extras_cards(s: &GalleryState, k: &Kit) -> (El, El, El, El) {
                 .gap(6.0)
                 .child(
                     row().w_full().justify_center().child(
-                        HeroIcon::new(name)
+                        PoraIcon::new(name)
                             .size_px(20.0)
                             .role_color(Color::Accent)
                             .build(k),
@@ -546,7 +546,7 @@ fn extras_cards(s: &GalleryState, k: &Kit) -> (El, El, El, El) {
 
     let icon_card = section_card(
         "surfaces-icons-card",
-        "HeroIcon (Lucide Subset)",
+        "PoraIcon (Lucide Subset)",
         "Showing 24 of 245 bundled Lucide icons rendered directly as Rune vector icons.",
         icon_grid,
         k,

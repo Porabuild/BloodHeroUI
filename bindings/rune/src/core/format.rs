@@ -1,4 +1,4 @@
-//! Number and date formatting options matching HeroUI v3's `formatOptions`.
+//! Number and date formatting options matching PoraUI's `formatOptions`.
 //!
 //! Uses `en-US` conventions (`,` between digit groups and `.` before the
 //! fraction) without requiring an `Intl` or CLDR number dependency.

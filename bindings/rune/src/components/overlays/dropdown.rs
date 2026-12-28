@@ -1,4 +1,4 @@
-//! HeroUI v3 [`Dropdown`], [`DropdownItem`], and [`DropdownSection`] menu overlay.
+//! PoraUI [`Dropdown`], [`DropdownItem`], and [`DropdownSection`] menu overlay.
 
 use crate::core::{Color, Placement, Size, Variant};
 use crate::theme::IconName;
@@ -192,7 +192,7 @@ impl Dropdown {
         self
     }
 
-    /// Replaces the default HeroUI trigger button with a custom element.
+    /// Replaces the default PoraUI trigger button with a custom element.
     pub fn trigger(mut self, trigger: El) -> Self {
         self.trigger = Some(trigger);
         self

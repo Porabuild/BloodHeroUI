@@ -1,4 +1,4 @@
-//! HeroUI v3 `ColorArea` 2D gradient surface for picking two color channels at once.
+//! PoraUI `ColorArea` 2D gradient surface for picking two color channels at once.
 
 use std::f32::consts::FRAC_PI_2;
 
@@ -23,7 +23,7 @@ const FALLBACK_ROWS: usize = 16;
 /// Two-dimensional gradient surface for selecting two channels simultaneously
 /// (by default HSB saturation on X and brightness on Y).
 ///
-/// Renders native Rune gradients clipped to HeroUI's `radius-2xl` corner curve,
+/// Renders native Rune gradients clipped to PoraUI's `radius-2xl` corner curve,
 /// keeping the outer element unclipped so the white-ringed thumb can overhang
 /// edges cleanly.
 pub struct ColorArea {
@@ -149,7 +149,7 @@ impl ColorArea {
         self
     }
 
-    /// Builds the color area element using HeroUI tokens from `k`.
+    /// Builds the color area element using PoraUI tokens from `k`.
     pub fn build(self, k: &Kit) -> El {
         let tokens = hero_tokens(k);
         let theme = &tokens.theme;

@@ -1,5 +1,5 @@
-//! HeroUI v3.2.7 design tokens, `rune-kit` theme adapter, and embedded Lucide
-//! icon set for RuneHeroUI.
+//! PoraUI design tokens, `rune-kit` theme adapter, and embedded Lucide
+//! icon set for PoraUI.
 //!
 //! All colors use [`rune::Color`] in linear sRGB with straight alpha; derived
 //! shades (`hover`, `soft`, `soft_foreground`, secondary/tertiary surfaces,
@@ -16,7 +16,7 @@ mod theme_document;
 
 pub use builder::{Appearance, Theme, ThemeBuilder};
 pub use icons::{IconName, LUCIDE_VERSION, kit_glyphs};
-pub use kit_adapter::{HeroTokens, kit, kit_theme, kit_theme_pair, to_kit};
+pub use kit_adapter::{PoraTokens, kit, kit_theme, kit_theme_pair, to_kit};
 pub use layout::{LayoutTheme, SkeletonAnimation};
 pub use semantic::{
     FieldColors, RoleColor, SoftForeground, SurfaceColor, ThemeColors, black, eclipse, snow, white,

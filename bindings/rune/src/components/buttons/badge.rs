@@ -1,4 +1,4 @@
-//! HeroUI v3 `Badge` and `BadgeAnchor` for status dots and count overlays.
+//! PoraUI `Badge` and `BadgeAnchor` for status dots and count overlays.
 
 use crate::core::{Color, Size};
 use crate::theme::ThemeColors;
@@ -201,7 +201,7 @@ impl Badge {
         apply_opt_key(badge, self.key.clone())
     }
 
-    /// Builds a standalone badge element using HeroUI v3 tokens from `k`.
+    /// Builds a standalone badge element using PoraUI tokens from `k`.
     pub fn build(self, k: &Kit) -> El {
         self.build_el(k, false, None)
     }

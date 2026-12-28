@@ -1,4 +1,4 @@
-//! Multi-view Release & Workspace Console demonstrating RuneHeroUI navigation,
+//! Multi-view Release & Workspace Console demonstrating PoraUI navigation,
 //! `Tabs`, `SearchField`, `Select`, `Drawer`, `Modal`, `ToastRegion`,
 //! `CommandPalette`, and shared `rune-kit` widgets under a single `KitTheme`.
 //!
@@ -8,16 +8,16 @@
 
 use std::borrow::Cow;
 
-use rune::{Align, AppSpec, Cx, El, ScrollSpec, TextEdit, col, el, row, spacer};
-use rune_heroui::core::oklch;
-use rune_heroui::theme::{Appearance, Theme, kit_theme, kit_theme_pair};
-use rune_heroui::{
+use poraui_rune::core::oklch;
+use poraui_rune::theme::{Appearance, Theme, kit_theme, kit_theme_pair};
+use poraui_rune::{
     Button, ButtonGroup, Card, CardContent, CardDescription, CardHeader, CardTitle, Chip,
     ChipVariant, Color, CommandGroup, CommandItem, CommandPalette, Drawer, DrawerSide, Heading,
-    HeroIcon, HeroIconSize, IconName, Input, KitCx, KitTheme, Modal, ModalSize, ProgressBar,
+    IconName, Input, KitCx, KitTheme, Modal, ModalSize, PoraIcon, PoraIconSize, ProgressBar,
     SearchField, Select, SelectOption, Separator, Size, Switch, TabItem, Tabs, TabsVariant, Text,
     TextColor, TextSize, ToastItem, ToastPlacement, ToastRegion, Variant, kit, root,
 };
+use rune::{Align, AppSpec, Cx, El, ScrollSpec, TextEdit, col, el, row, spacer};
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 enum NavView {
@@ -324,7 +324,7 @@ fn status_color(status: &str) -> Color {
     }
 }
 
-fn overview_page(s: &State, k: &rune_heroui::Kit) -> El {
+fn overview_page(s: &State, k: &poraui_rune::Kit) -> El {
     let active_count = s.deployments.iter().filter(|d| d.active).count();
     let healthy_count = s
         .deployments
@@ -495,7 +495,7 @@ fn overview_page(s: &State, k: &rune_heroui::Kit) -> El {
                 .child(
                     kit::Callout::info()
                         .title("Unified tokens")
-                        .description("HeroUI cards, tabs, and overlays share tokens with rune-kit.")
+                        .description("PoraUI cards, tabs, and overlays share tokens with rune-kit.")
                         .build(k),
                 )
                 .child(col().w_full().h(180.0).min_h(0.0).child(table))
@@ -511,7 +511,7 @@ fn overview_page(s: &State, k: &rune_heroui::Kit) -> El {
         .child(kit_card)
 }
 
-fn deployments_page(s: &State, k: &rune_heroui::Kit, layer: &mut Vec<El>) -> El {
+fn deployments_page(s: &State, k: &poraui_rune::Kit, layer: &mut Vec<El>) -> El {
     let filtered = s.filtered_deployments();
     let toolbar = row()
         .w_full()
@@ -619,7 +619,7 @@ fn deployments_page(s: &State, k: &rune_heroui::Kit, layer: &mut Vec<El>) -> El 
     col().w_full().gap(14.0).child(toolbar).child(list)
 }
 
-fn settings_page(s: &State, k: &rune_heroui::Kit) -> El {
+fn settings_page(s: &State, k: &poraui_rune::Kit) -> El {
     let mut preset_group = ButtonGroup::new()
         .key("workspace-preset-group")
         .label("Accent preset")
@@ -648,7 +648,7 @@ fn settings_page(s: &State, k: &rune_heroui::Kit) -> El {
                 .gap(2.0)
                 .child(CardTitle::new("Workspace preferences").build(k))
                 .child(
-                    CardDescription::new("Changes apply immediately to HeroUI and rune-kit.")
+                    CardDescription::new("Changes apply immediately to PoraUI and rune-kit.")
                         .build(k),
                 )
                 .build(k),
@@ -723,8 +723,8 @@ fn view(s: &State, cx: &mut Cx<State>) -> El {
                     .gap(8.0)
                     .items_center()
                     .child(
-                        HeroIcon::new(IconName::Layers)
-                            .size(HeroIconSize::Md)
+                        PoraIcon::new(IconName::Layers)
+                            .size(PoraIconSize::Md)
                             .role_color(Color::Accent)
                             .build(k),
                     )
@@ -970,7 +970,7 @@ fn main() {
             ("dark", |s| s.set_appearance(Some(Appearance::Dark))),
         ],
         ..AppSpec::new(
-            "Workspace Console — RuneHeroUI",
+            "Workspace Console — PoraUI",
             (1080.0, 720.0),
             State::default,
             view,

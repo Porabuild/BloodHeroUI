@@ -1,4 +1,4 @@
-//! HeroUI v3 [`Toast`], [`ToastRegion`], [`ToastItem`], and [`ToastPlacement`].
+//! PoraUI [`Toast`], [`ToastRegion`], [`ToastItem`], and [`ToastPlacement`].
 
 use crate::core::{Color, Size, Variant};
 use rune::{El, LiveRegion, Transition, Tx, TxHandler, col, el, icon, row, text};
@@ -155,7 +155,7 @@ impl ToastItem {
     }
 }
 
-/// Single notification card wrapping `rune_headless::Toast` with HeroUI status styling.
+/// Single notification card wrapping `rune_headless::Toast` with PoraUI status styling.
 pub struct Toast {
     key: String,
     title: String,

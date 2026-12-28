@@ -1,13 +1,13 @@
 //! Focused 1-to-1 interactive demos for the 12 Overlays & Layers components.
 
-use rune::{El, col, row};
-use rune_heroui::kit::Kit;
-use rune_heroui::{
+use poraui_rune::kit::Kit;
+use poraui_rune::{
     AlertDialog, Autocomplete, AutocompleteOption, Avatar, Backdrop, Button, Color, ComboBox,
     ComboBoxOption, Drawer, DrawerSide, Dropdown, DropdownItem, DropdownSection, HoverCard,
     IconName, Kbd, KbdKey, KbdVariant, Modal, ModalSize, Placement, Popover, Select, SelectOption,
     Size, Text, TextColor, TextSize, TextWeight, Tooltip, Variant,
 };
+use rune::{El, col, row};
 
 use crate::state::GalleryState;
 use crate::ui::wrap_row;

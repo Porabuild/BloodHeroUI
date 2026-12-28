@@ -1,4 +1,4 @@
-//! HeroUI v3 `ProgressBar` (wrapping `rune_kit::Progress` / `ProgressCircle`)
+//! PoraUI `ProgressBar` (wrapping `rune_kit::Progress` / `ProgressCircle`)
 //! and semantic `Meter` (`role="meter"` with range and threshold colors).
 
 use crate::core::{Color, NumberFormat, Size};
@@ -56,7 +56,7 @@ fn format_readout(
     format!("{}%", (frac * 100.0).round())
 }
 
-/// A HeroUI v3 progress bar wrapping [`rune_kit::Progress`] (or
+/// A PoraUI progress bar wrapping [`rune_kit::Progress`] (or
 /// [`rune_kit::ProgressCircle`] when [`Self::circle`] is enabled).
 pub struct ProgressBar {
     key: Option<String>,
@@ -163,7 +163,7 @@ impl ProgressBar {
         self
     }
 
-    /// Formats the numeric value using a HeroUI [`NumberFormat`] when no explicit
+    /// Formats the numeric value using a PoraUI [`NumberFormat`] when no explicit
     /// [`Self::value_label`] is supplied.
     pub fn format_options(mut self, format: NumberFormat) -> Self {
         self.format = Some(format);
@@ -176,7 +176,7 @@ impl ProgressBar {
         self
     }
 
-    /// Sets the HeroUI size scale (`Sm`, `Md`, or `Lg`).
+    /// Sets the PoraUI size scale (`Sm`, `Md`, or `Lg`).
     pub fn size(mut self, size: Size) -> Self {
         self.size = size;
         self
@@ -188,7 +188,7 @@ impl ProgressBar {
         self
     }
 
-    /// Builds the progress indicator element using HeroUI tokens from `k`.
+    /// Builds the progress indicator element using PoraUI tokens from `k`.
     pub fn build(self, k: &Kit) -> El {
         let tokens = hero_tokens(k);
         let theme = &tokens.theme;
@@ -439,7 +439,7 @@ impl Meter {
         self
     }
 
-    /// Formats the numeric value using a HeroUI [`NumberFormat`] when no explicit
+    /// Formats the numeric value using a PoraUI [`NumberFormat`] when no explicit
     /// [`Self::value_label`] is supplied.
     pub fn format_options(mut self, format: NumberFormat) -> Self {
         self.format = Some(format);
@@ -462,7 +462,7 @@ impl Meter {
         self
     }
 
-    /// Sets the HeroUI size scale (`Sm`, `Md`, or `Lg`).
+    /// Sets the PoraUI size scale (`Sm`, `Md`, or `Lg`).
     pub fn size(mut self, size: Size) -> Self {
         self.size = size;
         self
@@ -481,7 +481,7 @@ impl Meter {
         }
     }
 
-    /// Builds the semantic meter element using HeroUI tokens from `k`.
+    /// Builds the semantic meter element using PoraUI tokens from `k`.
     pub fn build(self, k: &Kit) -> El {
         let tokens = hero_tokens(k);
         let theme = &tokens.theme;

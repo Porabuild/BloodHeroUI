@@ -1,19 +1,19 @@
-//! HeroGPUI pixel-parity tile scenes for the 16 form and selection components.
+//! PoraUI GPUI pixel-parity tile scenes for the 16 form and selection components.
 
-use rune::{El, TextEdit, col, row, text};
-use rune_heroui::components::common::hero_tokens;
-use rune_heroui::{
+use poraui_rune::components::common::hero_tokens;
+use poraui_rune::{
     Button, Checkbox, CheckboxGroup, CheckboxItem, Color, Description, Field, FieldError, Fieldset,
     FieldsetActions, FieldsetFieldGroup, FieldsetLegend, Form, Input, InputGroup, InputOtp, Label,
     Link, ListBox, ListBoxItem, Meter, NumberField, NumberFieldState, ProgressBar, Prominence,
     RadioGroup, RadioItem, SearchField, SelectionMode, Size, Slider, Surface, Switch, TextArea,
     Variant,
 };
+use rune::{El, TextEdit, col, row, text};
 use rune_kit::Kit;
 
 use crate::state::GalleryState;
 
-/// Renders a bare, centered HeroUI v3 form tile matching HeroGPUI's
+/// Renders a bare, centered PoraUI form tile matching PoraUI GPUI's
 /// `.shots/<slug>-tile-{v3|dark-v3}.png` reference.
 pub fn render(
     slug: &str,

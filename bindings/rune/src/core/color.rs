@@ -1,6 +1,6 @@
-//! Color math for RuneHeroUI targeting [`rune::Color`].
+//! Color math for PoraUI targeting [`rune::Color`].
 //!
-//! HeroUI v3 defines every theme token in `oklch()` and derives hover, soft,
+//! PoraUI defines every theme token in `oklch()` and derives hover, soft,
 //! and surface-level variants with `color-mix(in oklab, ...)`.
 //!
 //! **Important:** [`rune::Color`] stores **linear sRGB** channels with straight
@@ -65,7 +65,7 @@ pub fn mix_oklab(a: Color, b: Color, t: f32) -> Color {
     ])
 }
 
-/// CSS `color-mix(in oklab, color percent, transparent)` — the HeroUI `*-soft` family.
+/// CSS `color-mix(in oklab, color percent, transparent)` — the PoraUI `*-soft` family.
 ///
 /// `percent` is a fraction in `0.0..=1.0` (for example `0.15` for `15%`).
 pub fn soft_mix(color: Color, percent: f32) -> Color {
@@ -81,7 +81,7 @@ pub fn mix(a: Color, b: Color, t: f32) -> Color {
 }
 
 /// Picks [`Color::BLACK`] or [`Color::WHITE`] for maximal WCAG contrast against
-/// `background`, matching `readableColor` from `color2k` as used by HeroUI.
+/// `background`, matching `readableColor` from `color2k` as used by PoraUI.
 ///
 /// Because [`Color`] is already stored in linear sRGB, relative luminance comes
 /// directly from [`Color::luminance`] without decoding gamma again.

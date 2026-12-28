@@ -1,11 +1,11 @@
-//! Hybrid HeroUI v3 component library built on `rune-kit` and `rune-headless`.
+//! Hybrid PoraUI component library built on `rune-kit` and `rune-headless`.
 //!
 //! Components follow `rune-kit` builder conventions (`.key(...)`,
 //! `.state(State)`, ending in `.build(&kit) -> El` or
-//! `.build(&kit, &mut layer) -> El`) while reading HeroUI v3 semantic tokens
+//! `.build(&kit, &mut layer) -> El`) while reading PoraUI semantic tokens
 //! through [`common::hero_tokens`].
 //!
-//! Note: [`crate::core::Color`] (re-exported here) is the HeroUI semantic
+//! Note: [`crate::core::Color`] (re-exported here) is the PoraUI semantic
 //! role enum (`Default | Accent | Success | Warning | Danger`), while
 //! [`rune::Color`] is a linear-sRGB RGBA color.
 

@@ -1,9 +1,9 @@
-//! Adapter mapping a HeroUI v3 [`Theme`] onto Rune's [`Kit`] and [`KitTheme`].
+//! Adapter mapping a PoraUI [`Theme`] onto Rune's [`Kit`] and [`KitTheme`].
 //!
 //! [`to_kit`] translates semantic colors, layout metrics, shadows, typography,
 //! motion, and the Lucide [`crate::theme::icons::kit_glyphs`] table onto [`Kit`],
-//! attaching [`HeroTokens`] via [`Kit::with_ext`] so HeroUI-native components
-//! read full HeroUI tokens without forking `rune-kit`.
+//! attaching [`PoraTokens`] via [`Kit::with_ext`] so PoraUI-native components
+//! read full PoraUI tokens without forking `rune-kit`.
 
 use std::sync::OnceLock;
 
@@ -22,20 +22,20 @@ use crate::theme::builder::Theme;
 use crate::theme::icons::kit_glyphs;
 use crate::theme::semantic::{RoleColor, black, white};
 
-/// Typed HeroUI v3 token payload carried inside [`Kit::extensions`].
+/// Typed PoraUI token payload carried inside [`Kit::extensions`].
 ///
-/// Components read the active HeroUI [`Theme`] via `kit.ext::<HeroTokens>()`.
+/// Components read the active PoraUI [`Theme`] via `kit.ext::<PoraTokens>()`.
 /// When a plain `rune-kit` [`Kit`] has no attached override, [`KitExt::derive`]
 /// falls back to [`Theme::dark`] or [`Theme::light`] matching `kit.dark`.
 #[derive(Clone, Debug, PartialEq)]
-pub struct HeroTokens {
-    /// The full HeroUI v3 [`Theme`] attached to the [`Kit`].
+pub struct PoraTokens {
+    /// The full PoraUI [`Theme`] attached to the [`Kit`].
     pub theme: Theme,
 }
 
-impl KitExt for HeroTokens {
+impl KitExt for PoraTokens {
     fn derive(kit: &Kit) -> Self {
-        HeroTokens {
+        PoraTokens {
             theme: if kit.dark {
                 Theme::dark()
             } else {
@@ -45,7 +45,7 @@ impl KitExt for HeroTokens {
     }
 }
 
-/// Returns the cached default HeroUI v3 [`Kit`] for `dark`, resolved for the
+/// Returns the cached default PoraUI [`Kit`] for `dark`, resolved for the
 /// current thread's blend mode (`rune::theme::blends_srgb`).
 ///
 /// Retrieve this inside view construction rather than caching it across a
@@ -81,7 +81,7 @@ pub fn kit_theme_pair(light: Theme, dark: Theme) -> KitTheme {
     })
 }
 
-/// Maps a HeroUI v3 [`Theme`] onto a [`Kit`] with [`HeroTokens`] attached.
+/// Maps a PoraUI [`Theme`] onto a [`Kit`] with [`PoraTokens`] attached.
 ///
 /// Translucent palette entries and elevation shadows are resolved through
 /// [`rune::theme::for_blend`] over `theme.colors.surface.background`, matching
@@ -124,7 +124,7 @@ pub fn to_kit(theme: &Theme) -> Kit {
         // `rune-kit` pairs `BadgeVariant::Accent` with `(bg_accent, text_contrast)`
         // and `ButtonVariant::Contrast` with `(bg_contrast, text_contrast)`.
         // Align both to `colors.accent` so custom OKLCH accents (e.g. Emerald
-        // light) agree with HeroUI `Primary` ink via `readable_color`.
+        // light) agree with PoraUI `Primary` ink via `readable_color`.
         bg_contrast: colors.accent.color,
         bg_button_neutral: colors.default.color,
         bg_icon_button_contrast: colors.accent.color,
@@ -583,7 +583,7 @@ pub fn to_kit(theme: &Theme) -> Kit {
         selected_fill: Some(solve(colors.default.soft())),
     });
 
-    kit.set_ext(HeroTokens {
+    kit.set_ext(PoraTokens {
         theme: theme.clone(),
     });
     kit
@@ -603,15 +603,15 @@ mod tests {
     fn hero_tokens_ext_attaches_and_derives_fallback() {
         let neutral_light = Kit::neutral(false);
         let neutral_dark = Kit::neutral(true);
-        assert!(matches!(neutral_light.ext::<HeroTokens>(), Cow::Owned(_)));
-        assert!(!neutral_light.ext::<HeroTokens>().theme.is_dark());
-        assert!(neutral_dark.ext::<HeroTokens>().theme.is_dark());
+        assert!(matches!(neutral_light.ext::<PoraTokens>(), Cow::Owned(_)));
+        assert!(!neutral_light.ext::<PoraTokens>().theme.is_dark());
+        assert!(neutral_dark.ext::<PoraTokens>().theme.is_dark());
         assert_eq!(
-            neutral_light.ext::<HeroTokens>().theme.colors.background,
+            neutral_light.ext::<PoraTokens>().theme.colors.background,
             Theme::light().colors.background
         );
         assert_eq!(
-            neutral_dark.ext::<HeroTokens>().theme.colors.background,
+            neutral_dark.ext::<PoraTokens>().theme.colors.background,
             Theme::dark().colors.background
         );
 
@@ -619,7 +619,7 @@ mod tests {
             .accent(oklch(0.55, 0.2, 220.0))
             .build();
         let k = to_kit(&custom);
-        let ext = k.ext::<HeroTokens>();
+        let ext = k.ext::<PoraTokens>();
         assert!(matches!(ext, Cow::Borrowed(_)));
         assert_eq!(&*ext.theme.id, "ocean");
         assert_eq!(ext.theme.colors.accent.color, custom.colors.accent.color);
@@ -670,11 +670,11 @@ mod tests {
         let env_light = KitEnv::new(false);
         let env_dark = KitEnv::new(true);
         assert_eq!(
-            &*single.kit(&env_light).ext::<HeroTokens>().theme.id,
+            &*single.kit(&env_light).ext::<PoraTokens>().theme.id,
             "brand-light"
         );
         assert_eq!(
-            &*single.kit(&env_dark).ext::<HeroTokens>().theme.id,
+            &*single.kit(&env_dark).ext::<PoraTokens>().theme.id,
             "brand-light"
         );
 
@@ -684,11 +684,11 @@ mod tests {
         assert!(!built_light.dark);
         assert!(built_dark.dark);
         assert_eq!(
-            built_light.ext::<HeroTokens>().theme.colors.accent.color,
+            built_light.ext::<PoraTokens>().theme.colors.accent.color,
             light.colors.accent.color
         );
         assert_eq!(
-            built_dark.ext::<HeroTokens>().theme.colors.accent.color,
+            built_dark.ext::<PoraTokens>().theme.colors.accent.color,
             dark.colors.accent.color
         );
 
@@ -697,7 +697,7 @@ mod tests {
     }
 
     #[test]
-    fn metrics_and_glyphs_match_heroui_v3_and_lucide_catalog() {
+    fn metrics_and_glyphs_match_poraui_v3_and_lucide_catalog() {
         let k = kit(false);
         assert!(k.popover_escape);
         assert!(!k.invalid_text);
@@ -771,7 +771,7 @@ mod tests {
         let k = to_kit(&emerald);
         let accent = &emerald.colors.accent;
         // `readable_color` picks black on Emerald light; every rune-kit accent
-        // surface/ink pair must agree with HeroUI `Primary`.
+        // surface/ink pair must agree with PoraUI `Primary`.
         assert_eq!(accent.foreground, Color::BLACK);
         assert_eq!(k.c.bg_accent, accent.color);
         assert_eq!(k.c.bg_contrast, accent.color);

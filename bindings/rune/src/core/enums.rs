@@ -1,6 +1,6 @@
-//! Shared enums for RuneHeroUI — the HeroUI v3 prop vocabularies.
+//! Shared enums for PoraUI — the PoraUI prop vocabularies.
 //!
-//! HeroUI v3 uses a small number of distinct vocabularies rather than one
+//! PoraUI uses a small number of distinct vocabularies rather than one
 //! catch-all variant enum, each modelled separately so invalid combinations
 //! cannot be expressed:
 //!
@@ -14,7 +14,7 @@ use std::error::Error;
 use std::fmt::{Display, Formatter, Result as FmtResult};
 use std::str::FromStr;
 
-/// Semantic color roles — HeroUI v3.
+/// Semantic color roles — PoraUI.
 ///
 /// `Accent` is the brand color (v2 `primary`). `Secondary` as a *color* was
 /// removed in v3; the `secondary` *variant* uses `default`.
@@ -490,7 +490,7 @@ impl SelectionBehavior {
 
 /// `placement` — where a floating panel sits relative to its trigger.
 ///
-/// The full 22-value React Aria union forwarded by HeroUI v3, including both
+/// The full 22-value React Aria union forwarded by PoraUI, including both
 /// physical spellings (`"bottom left"`, `"bottom right"`) and logical aliases
 /// (`"start"`, `"end top"`, …).
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]
@@ -699,7 +699,7 @@ mod tests {
     }
 
     #[test]
-    fn sizes_match_heroui_v3_desktop_metrics() {
+    fn sizes_match_poraui_v3_desktop_metrics() {
         assert!((Size::Sm.control_height() - 32.0).abs() < f32::EPSILON);
         assert!((Size::Md.control_height() - 36.0).abs() < f32::EPSILON);
         assert!((Size::Lg.control_height() - 40.0).abs() < f32::EPSILON);

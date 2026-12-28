@@ -1,11 +1,11 @@
-//! RuneHeroUI interactive desktop and headless component gallery.
+//! PoraUI interactive desktop and headless component gallery.
 //!
 //! Run with `cargo run`, or inspect scenes headlessly:
 //!
 //! ```sh
-//! rune-heroui-gallery --list-scenes
-//! rune-heroui-gallery --scene overview --theme dark --snap overview-dark.png
-//! rune-heroui-gallery --scene overlays --theme light --tree overlays.json
+//! poraui-rune-gallery --list-scenes
+//! poraui-rune-gallery --scene overview --theme dark --snap overview-dark.png
+//! poraui-rune-gallery --scene overlays --theme light --tree overlays.json
 //! ```
 
 mod focused;
@@ -20,9 +20,9 @@ mod tests;
 #[cfg(target_arch = "wasm32")]
 mod web;
 
+use poraui_rune::kit;
+use poraui_rune::theme::to_kit;
 use rune::{App, AppSpec, Cx, El, Key, KeyEvent, Tx, col};
-use rune_heroui::kit;
-use rune_heroui::theme::to_kit;
 
 use state::{Category, GalleryState};
 
@@ -172,7 +172,7 @@ const SCENES: &[Scene] = &[
         s.category = Category::Overlays;
         s.command_palette_open = true;
     }),
-    // 66 HeroGPUI pixel-parity tile scenes (alphabetical)
+    // 66 PoraUI GPUI pixel-parity tile scenes (alphabetical)
     tile_scene!("accordion"),
     tile_scene!("alert"),
     tile_scene!("alertdialog"),
@@ -239,9 +239,9 @@ const SCENES: &[Scene] = &[
     tile_scene!("toolbar"),
     tile_scene!("tooltip"),
     tile_scene!("typography"),
-    // 3 extra RuneHeroUI tile scenes (outside HeroGPUI's 66-tile parity set)
+    // 3 extra PoraUI tile scenes (outside PoraUI GPUI's 66-tile parity set)
     tile_scene!("commandpalette"),
-    tile_scene!("heroicon"),
+    tile_scene!("poraicon"),
     tile_scene!("hovercard"),
     // 18 interactive/open/forced-state scenes (624×361)
     state_scene!("dropdown-open"),
@@ -294,7 +294,7 @@ const SCENES: &[Scene] = &[
     focused_scene!("dropdown"),
     focused_scene!("fieldset"),
     focused_scene!("form"),
-    focused_scene!("heroicon"),
+    focused_scene!("poraicon"),
     focused_scene!("hovercard"),
     focused_scene!("input"),
     focused_scene!("inputgroup"),
@@ -398,12 +398,7 @@ pub fn build_app() -> App<GalleryState> {
     App::new(AppSpec {
         scenes: SCENES,
         on_key: Some(on_key),
-        ..AppSpec::new(
-            "RuneHeroUI Gallery",
-            (1200.0, 800.0),
-            GalleryState::new,
-            view,
-        )
+        ..AppSpec::new("PoraUI Gallery", (1200.0, 800.0), GalleryState::new, view)
     })
 }
 

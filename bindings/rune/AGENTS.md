@@ -1,6 +1,6 @@
-# RuneHeroUI agent guide
+# PoraUI agent guide
 
-RuneHeroUI (`rune-heroui`) is a single-crate Rust UI component library built on
+PoraUI (`poraui-rune`) is a single-crate Rust UI component library built on
 [`anomalyco/rune`](https://github.com/anomalyco/rune) (`rune-kit` and
 `rune-headless`). The repository targets Rust `1.101`, edition `2024`,
 `unsafe_code = "deny"`, and pins every Rune git dependency in `Cargo.toml` at
@@ -47,7 +47,7 @@ python3 scripts/release.py check
 ```
 
 Run focused tests while iterating (`cargo test --lib <module>` or
-`cargo test --bin rune-heroui-gallery`) and match final verification to the
+`cargo test --bin poraui-rune-gallery`) and match final verification to the
 matrix in [`docs/agents/workflow.md`](docs/agents/workflow.md).
 
 ## Task guides

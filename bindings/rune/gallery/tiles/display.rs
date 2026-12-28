@@ -1,13 +1,13 @@
-//! Parity tile renderers for the 9 display components vs HeroGPUI's `.shots/*-tile*-v3.png`.
+//! Parity tile renderers for the 9 display components vs PoraUI GPUI's `.shots/*-tile*-v3.png`.
 
-use rune::{El, TextStyle, col, row, text};
-use rune_heroui::kit::Kit;
-use rune_heroui::{
+use poraui_rune::kit::Kit;
+use poraui_rune::{
     Alert, AlertStatus, Avatar, AvatarSize, Card, CardDescription, CardFooter, CardHeader,
-    CardTitle, Chip, ChipVariant, Color, HeroIcon, IconName, Link, ProgressCircle, Prominence,
+    CardTitle, Chip, ChipVariant, Color, IconName, Link, PoraIcon, ProgressCircle, Prominence,
     ScrollShadow, ScrollShadowVisibility, Separator, Size, Skeleton, Spinner, SpinnerSize, Surface,
     Table, TableAlign, TableColumn, TableRow, Text, TextSize,
 };
+use rune::{El, TextStyle, col, row, text};
 
 use crate::state::GalleryState;
 
@@ -41,7 +41,7 @@ pub fn render(
             .w(400.0)
             .radius(24.0)
             .child(
-                HeroIcon::new(IconName::Key)
+                PoraIcon::new(IconName::Key)
                     .size_px(24.0)
                     .role_color(Color::Accent)
                     .build(k),
@@ -61,7 +61,7 @@ pub fn render(
                 CardFooter::new()
                     .child(
                         Link::new("Creator Hub")
-                            .href("https://porabuild.com/runeheroui")
+                            .href("https://porabuild.com/poraui/rune")
                             .is_external(true)
                             .color(Color::Default)
                             .size(Size::Md)
@@ -70,7 +70,7 @@ pub fn render(
                     .build(k),
             )
             .build(k),
-        "heroicon" => {
+        "poraicon" => {
             const ICONS: [(&str, IconName); 12] = [
                 ("Sparkles", IconName::Sparkles),
                 ("Rocket", IconName::Rocket),
@@ -85,20 +85,20 @@ pub fn render(
                 ("Zap", IconName::Zap),
                 ("Globe", IconName::Globe),
             ];
-            let mut grid = col().key("tile-heroicon").gap(12.0).items_center();
+            let mut grid = col().key("tile-poraicon").gap(12.0).items_center();
             for chunk in ICONS.chunks(4) {
                 let mut r = row().gap(12.0).items_center();
                 for &(label, icon_name) in chunk {
                     r = r.child(
                         Surface::new()
-                            .key(format!("tile-heroicon-{label}"))
+                            .key(format!("tile-poraicon-{label}"))
                             .variant(Prominence::Secondary)
                             .w(118.0)
                             .padding(12.0)
                             .gap(6.0)
                             .child(
                                 row().w_full().justify_center().child(
-                                    HeroIcon::new(icon_name)
+                                    PoraIcon::new(icon_name)
                                         .size_px(20.0)
                                         .role_color(Color::Accent)
                                         .build(k),
@@ -108,7 +108,7 @@ pub fn render(
                                 row().w_full().justify_center().child(
                                     Text::new(label)
                                         .size(TextSize::Xs)
-                                        .color(rune_heroui::TextColor::Muted)
+                                        .color(poraui_rune::TextColor::Muted)
                                         .truncate(true)
                                         .build(k),
                                 ),

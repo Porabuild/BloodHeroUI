@@ -1,5 +1,5 @@
-//! HeroUI v3 `DateRangePicker` — segmented start/end date range field with a
-//! trailing calendar trigger opening a HeroUI-styled `Popover` containing
+//! PoraUI `DateRangePicker` — segmented start/end date range field with a
+//! trailing calendar trigger opening a PoraUI-styled `Popover` containing
 //! `RangeCalendar`.
 
 use std::any::Any;
@@ -134,7 +134,7 @@ struct RangeWire {
 }
 
 /// Start–end segmented date range field paired with a trailing calendar trigger
-/// that opens a HeroUI-styled floating [`RangeCalendar`] popover.
+/// that opens a PoraUI-styled floating [`RangeCalendar`] popover.
 pub struct DateRangePicker {
     state: DateRangePickerState,
     key: Option<String>,
@@ -168,7 +168,7 @@ pub struct DateRangePicker {
 }
 
 impl DateRangePicker {
-    /// Creates a HeroUI date range picker displaying `state`.
+    /// Creates a PoraUI date range picker displaying `state`.
     pub fn new(state: &DateRangePickerState) -> Self {
         Self {
             state: state.clone(),
@@ -233,7 +233,7 @@ impl DateRangePicker {
         self
     }
 
-    /// Sets the HeroUI size scale (`Sm`, `Md`, or `Lg`).
+    /// Sets the PoraUI size scale (`Sm`, `Md`, or `Lg`).
     pub fn size(mut self, size: Size) -> Self {
         self.size = size;
         self

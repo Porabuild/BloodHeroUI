@@ -1,15 +1,15 @@
 //! Forms page: Switch, Checkbox, RadioGroup, Slider, ProgressBar, Meter, Input, TextArea,
 //! InputGroup, InputOtp, NumberField, Field, Form, and ListBox.
 
-use rune::{El, col, row};
-use rune_heroui::kit::Kit;
-use rune_heroui::{
+use poraui_rune::kit::Kit;
+use poraui_rune::{
     Alert, AlertStatus, Button, Checkbox, CheckboxGroup, CheckboxItem, Color, Field, FieldVariant,
     Fieldset, FieldsetActions, FieldsetDescription, FieldsetFieldGroup, FieldsetLegend, Form,
     IconName, Input, InputGroup, InputOtp, ListBox, ListBoxItem, ListBoxSection, Meter,
     NumberField, ProgressBar, RadioGroup, RadioItem, SearchField, SelectionMode, SharedString,
     Size, Slider, Switch, Text, TextArea, TextColor, TextSize, Variant,
 };
+use rune::{El, col, row};
 
 use crate::state::GalleryState;
 use crate::ui::{page_header, section_card, wrap_row};
@@ -75,19 +75,19 @@ fn toggles_card(s: &GalleryState, k: &Kit) -> El {
             CheckboxGroup::new()
                 .key("form-checkbox-group")
                 .label("Enabled modules")
-                .description("Select features enabled in rune-heroui.")
+                .description("Select features enabled in poraui-rune.")
                 .item(
-                    CheckboxItem::new("rune_heroui::core", s.form_cb_group[0])
+                    CheckboxItem::new("poraui_rune::core", s.form_cb_group[0])
                         .key("cb-core")
                         .on_change(|st: &mut GalleryState, on: bool| st.form_cb_group[0] = on),
                 )
                 .item(
-                    CheckboxItem::new("rune_heroui::theme", s.form_cb_group[1])
+                    CheckboxItem::new("poraui_rune::theme", s.form_cb_group[1])
                         .key("cb-theme")
                         .on_change(|st: &mut GalleryState, on: bool| st.form_cb_group[1] = on),
                 )
                 .item(
-                    CheckboxItem::new("rune_heroui::components", s.form_cb_group[2])
+                    CheckboxItem::new("poraui_rune::components", s.form_cb_group[2])
                         .key("cb-components")
                         .on_change(|st: &mut GalleryState, on: bool| st.form_cb_group[2] = on),
                 )
@@ -123,7 +123,7 @@ fn toggles_card(s: &GalleryState, k: &Kit) -> El {
     section_card(
         "forms-toggles-card",
         "Switch, CheckboxGroup & RadioGroup",
-        "Boolean and single-choice controls built on rune-kit with HeroUI v3 styling.",
+        "Boolean and single-choice controls built on rune-kit with PoraUI styling.",
         toggles_row,
         k,
     )
@@ -390,7 +390,7 @@ fn input_cards(s: &GalleryState, k: &Kit) -> (El, El) {
                                         "Prefix and suffix addons inside one unified field shell.",
                                     )
                                     .prefix_text("https://")
-                                    .suffix_text(".runeheroui.dev")
+                                    .suffix_text(".poraui-rune.dev")
                                     .width(340.0)
                                     .on_edit(|st: &mut GalleryState| &mut st.form_domain)
                                     .build(k),
@@ -513,17 +513,17 @@ fn input_cards(s: &GalleryState, k: &Kit) -> (El, El) {
         .section(
             ListBoxSection::new("Core Modules")
                 .item(
-                    ListBoxItem::new("core", "rune_heroui::core")
+                    ListBoxItem::new("core", "poraui_rune::core")
                         .description("Enums, OKLCH math, selection & validation")
                         .icon(IconName::Box),
                 )
                 .item(
-                    ListBoxItem::new("theme", "rune_heroui::theme")
+                    ListBoxItem::new("theme", "poraui_rune::theme")
                         .description("OKLCH semantic tokens & Kit adapter")
                         .icon(IconName::Palette),
                 )
                 .item(
-                    ListBoxItem::new("components", "rune_heroui::components")
+                    ListBoxItem::new("components", "poraui_rune::components")
                         .description("Display, buttons, forms, and overlays")
                         .icon(IconName::Layers),
                 ),

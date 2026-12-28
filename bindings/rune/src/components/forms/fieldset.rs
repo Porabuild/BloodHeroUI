@@ -1,6 +1,6 @@
-//! HeroUI v3 `Fieldset` layout primitives (`Fieldset`, `FieldsetLegend`,
+//! PoraUI `Fieldset` layout primitives (`Fieldset`, `FieldsetLegend`,
 //! `FieldsetDescription`, `FieldsetFieldGroup`, and `FieldsetActions`) matching
-//! HeroGPUI `field.rs:270-458`.
+//! PoraUI GPUI `field.rs:270-458`.
 
 use crate::components::common::{hero_tokens, nonblank};
 use rune::{El, TextStyle, col, row, text};
@@ -18,7 +18,7 @@ pub struct Fieldset {
 }
 
 impl Fieldset {
-    /// Creates an empty plain fieldset with HeroUI v3's `24 pt` section gap.
+    /// Creates an empty plain fieldset with PoraUI's `24 pt` section gap.
     pub fn new() -> Self {
         Self {
             key: None,
@@ -72,7 +72,7 @@ impl Fieldset {
         self
     }
 
-    /// Builds the fieldset element using HeroUI tokens from `k`.
+    /// Builds the fieldset element using PoraUI tokens from `k`.
     pub fn build(self, k: &Kit) -> El {
         let tokens = hero_tokens(k);
         let theme = &tokens.theme;
@@ -138,7 +138,7 @@ impl FieldsetLegend {
         self
     }
 
-    /// Builds the legend element using HeroUI tokens from `k`.
+    /// Builds the legend element using PoraUI tokens from `k`.
     pub fn build(self, k: &Kit) -> El {
         let tokens = hero_tokens(k);
         let style = TextStyle::new(16.0, 500.0).lh(24.0);
@@ -174,7 +174,7 @@ impl FieldsetDescription {
         self
     }
 
-    /// Builds the description element using HeroUI tokens from `k`.
+    /// Builds the description element using PoraUI tokens from `k`.
     pub fn build(self, k: &Kit) -> El {
         let tokens = hero_tokens(k);
         let mut out = text(self.text)

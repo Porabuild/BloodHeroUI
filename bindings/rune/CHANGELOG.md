@@ -1,6 +1,6 @@
 # Changelog
 
-All notable changes to RuneHeroUI are documented in this file.
+All notable changes to PoraUI are documented in this file.
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
@@ -42,10 +42,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ### Added
 
-- WebAssembly interactive gallery bundle (`gallery/web.rs`, `scripts/build_wasm.py`, `rune-heroui-gallery-0.19.0-wasm32-web.tar.gz` release asset) with Binaryen `version_133` optimization, externref table-export validation, V8 module validation, `--no-typescript`, preload hints, and pre-paint light-theme support (#7, #9).
+- WebAssembly interactive gallery bundle (`gallery/web.rs`, `scripts/build_wasm.py`, `poraui-rune-gallery-0.19.0-wasm32-web.tar.gz` release asset) with Binaryen `version_133` optimization, externref table-export validation, V8 module validation, `--no-typescript`, preload hints, and pre-paint light-theme support (#7, #9).
 - Multi-view `examples/workspace.rs` console demonstrating sidebar navigation, `Tabs`, `SearchField`, `Select`, `Drawer`, `Modal`, `ToastRegion`, `CommandPalette`, and `kit::Table` with 6 scenes and 3 headless tests (#11).
 - Headless keyboard navigation and focus trap/return tests for `Modal`, `Drawer`, `Select`, `CommandPalette`, and `Tabs` (automatic, manual, disabled-skip, and vertical roving) (#11).
-- Optional `WEBSITE_DISPATCH_TOKEN`-gated `runeheroui-sync` repository dispatch step in `.github/workflows/release.yml` (#11).
+- Optional `WEBSITE_DISPATCH_TOKEN`-gated `poraui-rune-sync` repository dispatch step in `.github/workflows/release.yml` (#11).
 - Grouped Dependabot configuration by ecosystem (`github-actions`, `cargo`) with `dtolnay/rust-toolchain` ignored to prevent nonexistent future Rust version bumps (#7, #8, #10).
 
 ### Changed
@@ -74,18 +74,18 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ### Added
 
-- Single-crate `rune-heroui` library (edition `2024`, MSRV `1.100`, `unsafe_code = "deny"`) pinned to `anomalyco/rune` rev `30eb8ce4f3965912c540d740fb3c599c7a5e50e8` with zero `[patch.crates-io]` entries.
-- 66 component tiles across six modules (`display`, `buttons`, `forms`, `overlays`, `colors`, `dates`) plus `HeroIcon`, `HoverCard`, and `CommandPalette`.
-- OKLCH/OKLab theme engine (`Theme`, `ThemeBuilder`, `HeroTokens`, `Kit::with_ext` adapter), optional `serde` `ThemeDocument`, and 245 embedded Lucide icons (`lucide-static` v1.31.0).
-- Headless component gallery (`rune-heroui-gallery`) with 109 scenes, runnable examples (`hello`, `form`, `theme_switch`), 3-OS release binaries, `SHA256SUMS.txt`, and GitHub Pages rustdoc.
+- Single-crate `poraui-rune` library (edition `2024`, MSRV `1.100`, `unsafe_code = "deny"`) pinned to `anomalyco/rune` rev `30eb8ce4f3965912c540d740fb3c599c7a5e50e8` with zero `[patch.crates-io]` entries.
+- 66 component tiles across six modules (`display`, `buttons`, `forms`, `overlays`, `colors`, `dates`) plus `PoraIcon`, `HoverCard`, and `CommandPalette`.
+- OKLCH/OKLab theme engine (`Theme`, `ThemeBuilder`, `PoraTokens`, `Kit::with_ext` adapter), optional `serde` `ThemeDocument`, and 245 embedded Lucide icons (`lucide-static` v1.31.0).
+- Headless component gallery (`poraui-rune-gallery`) with 109 scenes, runnable examples (`hello`, `form`, `theme_switch`), 3-OS release binaries, `SHA256SUMS.txt`, and GitHub Pages rustdoc.
 
-[Unreleased]: https://github.com/Porabuild/RuneHeroUI/compare/v0.20.3...HEAD
-[0.20.3]: https://github.com/Porabuild/RuneHeroUI/compare/v0.20.2...v0.20.3
-[0.20.2]: https://github.com/Porabuild/RuneHeroUI/compare/v0.20.1...v0.20.2
-[0.20.1]: https://github.com/Porabuild/RuneHeroUI/compare/v0.20.0...v0.20.1
-[0.20.0]: https://github.com/Porabuild/RuneHeroUI/compare/v0.19.1...v0.20.0
-[0.19.1]: https://github.com/Porabuild/RuneHeroUI/compare/v0.19.0...v0.19.1
-[0.19.0]: https://github.com/Porabuild/RuneHeroUI/compare/v0.18.0...v0.19.0
-[0.18.0]: https://github.com/Porabuild/RuneHeroUI/compare/v0.17.1...v0.18.0
-[0.17.1]: https://github.com/Porabuild/RuneHeroUI/compare/v0.17.0...v0.17.1
-[0.17.0]: https://github.com/Porabuild/RuneHeroUI/releases/tag/v0.17.0
+[Unreleased]: https://github.com/Porabuild/PoraUI/compare/v0.20.3...HEAD
+[0.20.3]: https://github.com/Porabuild/PoraUI/compare/v0.20.2...v0.20.3
+[0.20.2]: https://github.com/Porabuild/PoraUI/compare/v0.20.1...v0.20.2
+[0.20.1]: https://github.com/Porabuild/PoraUI/compare/v0.20.0...v0.20.1
+[0.20.0]: https://github.com/Porabuild/PoraUI/compare/v0.19.1...v0.20.0
+[0.19.1]: https://github.com/Porabuild/PoraUI/compare/v0.19.0...v0.19.1
+[0.19.0]: https://github.com/Porabuild/PoraUI/compare/v0.18.0...v0.19.0
+[0.18.0]: https://github.com/Porabuild/PoraUI/compare/v0.17.1...v0.18.0
+[0.17.1]: https://github.com/Porabuild/PoraUI/compare/v0.17.0...v0.17.1
+[0.17.0]: https://github.com/Porabuild/PoraUI/releases/tag/v0.17.0

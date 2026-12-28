@@ -1,4 +1,4 @@
-//! Layout tokens — a faithful port of HeroUI v3.2.7's non-color custom
+//! Layout tokens — a faithful port of PoraUI's non-color custom
 //! properties from `packages/styles/themes/default/variables.css`.
 //!
 //! v3 replaced v2's size-named tokens (`radius-small`, `box-shadow-medium`)
@@ -69,7 +69,7 @@ pub struct LayoutTheme {
     /// [`Cursor::Pointer`].
     pub cursor_interactive: Cursor,
 
-    /// The opacity a hovered `Tabs` item drops to (`0.7` in HeroUI v3).
+    /// The opacity a hovered `Tabs` item drops to (`0.7` in PoraUI).
     pub tabs_hover_opacity: f32,
 
     /// The warm window (ms) after leaving a tooltip during which the next tip
@@ -216,7 +216,7 @@ mod tests {
     use super::*;
 
     #[test]
-    fn light_and_dark_shadows_match_heroui_v3() {
+    fn light_and_dark_shadows_match_poraui_v3() {
         let light = LayoutTheme::light();
         assert_eq!(light.surface_shadow.len(), 3);
         assert_eq!(light.overlay_shadow.len(), 3);
@@ -232,7 +232,7 @@ mod tests {
     }
 
     #[test]
-    fn radius_ladder_and_cap_match_heroui_v3() {
+    fn radius_ladder_and_cap_match_poraui_v3() {
         let layout = LayoutTheme::light();
         assert!((layout.radius_xs() - 2.0).abs() < f32::EPSILON);
         assert!((layout.radius_sm() - 4.0).abs() < f32::EPSILON);
@@ -247,7 +247,7 @@ mod tests {
     }
 
     #[test]
-    fn defaults_match_heroui_v3_literals() {
+    fn defaults_match_poraui_v3_literals() {
         for layout in [LayoutTheme::light(), LayoutTheme::dark()] {
             assert_eq!(layout.cursor_interactive, Cursor::Pointer);
             assert!((layout.tabs_hover_opacity - 0.7).abs() < f32::EPSILON);

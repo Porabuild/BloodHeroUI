@@ -4,7 +4,7 @@
 /// `sensitivity` — which differences make two strings distinct.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]
 pub enum Sensitivity {
-    /// Only base letters differ: `a`, `A` and `á` all match. HeroUI v3's default.
+    /// Only base letters differ: `a`, `A` and `á` all match. PoraUI's default.
     #[default]
     Base,
     /// Accents count, case does not: `a` matches `A` but not `á`.

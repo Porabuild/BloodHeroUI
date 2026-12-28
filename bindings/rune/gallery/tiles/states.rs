@@ -1,8 +1,7 @@
 //! 18 interactive/open/non-default state scenes rendered bare at `624×361`.
 
-use rune::{El, TextEdit, col, row};
-use rune_heroui::kit::Kit;
-use rune_heroui::{
+use poraui_rune::kit::Kit;
+use poraui_rune::{
     Alert, AlertStatus, Autocomplete, AutocompleteOption, Badge, BadgeAnchor, BadgePlacement,
     BadgeVariant, Button, Checkbox, Chip, ChipVariant, Color, ColorPicker, ComboBox,
     ComboBoxOption, DateFieldState, DatePicker, DateRange, DateRangePicker, DateRangePickerState,
@@ -10,6 +9,7 @@ use rune_heroui::{
     Select, SelectOption, Size, Slider, State, Switch, TabItem, Tabs, TabsVariant, Text, TextColor,
     TextSize, TextWeight, ToastItem, ToastPlacement, ToastRegion, Tooltip, Variant,
 };
+use rune::{El, TextEdit, col, row};
 
 use crate::state::GalleryState;
 
@@ -62,10 +62,10 @@ pub fn render(
                 .section(
                     DropdownSection::new([
                         DropdownItem::new("new", "New File")
-                            .icon(rune_heroui::IconName::FilePlus)
+                            .icon(poraui_rune::IconName::FilePlus)
                             .shortcut("⌘N"),
                         DropdownItem::new("dup", "Duplicate")
-                            .icon(rune_heroui::IconName::Copy)
+                            .icon(poraui_rune::IconName::Copy)
                             .shortcut("⌘D"),
                         DropdownItem::new("wrap", "Word Wrap").checked(true),
                     ])
@@ -73,7 +73,7 @@ pub fn render(
                 )
                 .section(
                     DropdownSection::new([DropdownItem::new("del", "Delete")
-                        .icon(rune_heroui::IconName::Trash2)
+                        .icon(poraui_rune::IconName::Trash2)
                         .danger(true)])
                     .show_divider(true),
                 )
@@ -90,13 +90,13 @@ pub fn render(
                 .options([
                     SelectOption::new("rust", "Rune Native")
                         .description("GPU wgpu + headless")
-                        .icon(rune_heroui::IconName::Cpu),
+                        .icon(poraui_rune::IconName::Cpu),
                     SelectOption::new("wasm", "WebAssembly")
                         .description("Browser canvas")
-                        .icon(rune_heroui::IconName::Globe),
+                        .icon(poraui_rune::IconName::Globe),
                     SelectOption::new("mobile", "Mobile")
                         .description("iOS / Android")
-                        .icon(rune_heroui::IconName::Smartphone),
+                        .icon(poraui_rune::IconName::Smartphone),
                 ])
                 .build(k, layer);
             top_anchor("st-select-wrap", 24.0, sel)
@@ -511,7 +511,7 @@ pub fn render(
             )
             .child(
                 BadgeAnchor::new(
-                    Button::icon_only(rune_heroui::IconName::Bell, "Alerts")
+                    Button::icon_only(poraui_rune::IconName::Bell, "Alerts")
                         .key("st-badge-bell")
                         .variant(Variant::Secondary)
                         .build(k),
@@ -524,7 +524,7 @@ pub fn render(
             )
             .child(
                 BadgeAnchor::new(
-                    Button::icon_only(rune_heroui::IconName::MessageSquare, "Chat")
+                    Button::icon_only(poraui_rune::IconName::MessageSquare, "Chat")
                         .key("st-badge-chat")
                         .variant(Variant::Secondary)
                         .build(k),

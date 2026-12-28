@@ -1,12 +1,12 @@
 //! States page: side-by-side matrix of forced interaction and validation states.
 
-use rune::{El, col, row};
-use rune_heroui::kit::Kit;
-use rune_heroui::{
+use poraui_rune::kit::Kit;
+use poraui_rune::{
     Button, Checkbox, Chip, ChipVariant, CloseButton, Color, Disclosure, IconName, Input,
     InputGroup, Link, LinkUnderline, RadioGroup, RadioItem, Select, SelectOption, Size, Slider,
     State, Switch, Text, TextColor, TextSize, TextWeight, ToggleButton, Variant,
 };
+use rune::{El, col, row};
 
 use crate::state::GalleryState;
 use crate::ui::{page_header, section_card, wrap_row};
@@ -440,7 +440,7 @@ pub fn view(s: &GalleryState, k: &Kit) -> El {
         .child(page_header(
             "states-header",
             "Interaction States",
-            "Side-by-side forced states matrix across core RuneHeroUI controls.",
+            "Side-by-side forced states matrix across core PoraUI controls.",
             k,
         ))
         .child(row().w_full().child(buttons_card))

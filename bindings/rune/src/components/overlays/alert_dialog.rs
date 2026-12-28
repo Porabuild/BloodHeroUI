@@ -1,4 +1,4 @@
-//! HeroUI v3 [`AlertDialog`] built on [`Modal`] for critical confirmations.
+//! PoraUI [`AlertDialog`] built on [`Modal`] for critical confirmations.
 
 use crate::core::{Backdrop, Color, DialogRole, Size, Variant};
 use rune::{El, TextStyle, Tx, TxHandler, col, icon, row, text};

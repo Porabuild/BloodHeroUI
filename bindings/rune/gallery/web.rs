@@ -13,10 +13,10 @@ export function installHostBridge(onUpdate, onThemeDoc, onAccent, onState) {
         if (event.origin !== window.location.origin) return;
         const data = event.data;
         if (!data || typeof data !== "object") return;
-        if (data.type === "runeheroui:set-theme" && typeof data.dark === "boolean") {
+        if (data.type === "poraui-rune:set-theme" && typeof data.dark === "boolean") {
             document.documentElement.dataset.theme = data.dark ? "dark" : "light";
             onUpdate(data.dark ? "dark" : "light", "", "", "", "");
-        } else if (data.type === "runeheroui:set-theme-doc") {
+        } else if (data.type === "poraui-rune:set-theme-doc") {
             if (typeof data.dark === "boolean") {
                 document.documentElement.dataset.theme = data.dark ? "dark" : "light";
             }
@@ -34,15 +34,15 @@ export function installHostBridge(onUpdate, onThemeDoc, onAccent, onState) {
                 num(data.borderWidth),
                 vibrant,
             );
-        } else if (data.type === "runeheroui:set-accent" && typeof data.accent === "string") {
+        } else if (data.type === "poraui-rune:set-accent" && typeof data.accent === "string") {
             onAccent(data.accent);
-        } else if (data.type === "runeheroui:set-state") {
+        } else if (data.type === "poraui-rune:set-state") {
             onState(
                 typeof data.disabled === "boolean" ? data.disabled : undefined,
                 typeof data.invalid === "boolean" ? data.invalid : undefined,
                 typeof data.pending === "boolean" ? data.pending : undefined,
             );
-        } else if (data.type === "runeheroui:set-view") {
+        } else if (data.type === "poraui-rune:set-view") {
             if (data.theme === "dark" || data.theme === "light") {
                 document.documentElement.dataset.theme = data.theme;
             }
@@ -56,7 +56,7 @@ export function installHostBridge(onUpdate, onThemeDoc, onAccent, onState) {
         }
     });
     if (window.parent && window.parent !== window) {
-        window.parent.postMessage({ type: "runeheroui:ready" }, window.location.origin);
+        window.parent.postMessage({ type: "poraui-rune:ready" }, window.location.origin);
     }
 }
 "#)]

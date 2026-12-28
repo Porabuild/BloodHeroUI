@@ -1,12 +1,12 @@
 //! Colors page: ColorSwatch, ColorSwatchPicker, ColorArea, ColorSlider, ColorField, and ColorPicker.
 
-use rune::{El, TextEdit, col, row};
-use rune_heroui::kit::Kit;
-use rune_heroui::{
+use poraui_rune::kit::Kit;
+use poraui_rune::{
     ColorArea, ColorChannel, ColorField, ColorPicker, ColorSlider, ColorSwatch, ColorSwatchLayout,
     ColorSwatchPicker, ColorSwatchShape, FieldVariant, PickerColor, SizeXl, Text, TextColor,
     TextSize, TextWeight,
 };
+use rune::{El, TextEdit, col, row};
 
 use crate::state::GalleryState;
 use crate::ui::{page_header, section_card, wrap_row};

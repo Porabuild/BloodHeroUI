@@ -1,6 +1,6 @@
-//! HeroIcon — draws any embedded Lucide [`IconName`] via [`rune::icon`].
+//! PoraIcon — draws any embedded Lucide [`IconName`] via [`rune::icon`].
 //!
-//! Decorative by default (`.a11y_hidden()`). Supply [`HeroIcon::label`] to
+//! Decorative by default (`.a11y_hidden()`). Supply [`PoraIcon::label`] to
 //! expose `role="img"` with an accessible name.
 
 use crate::core::{Color, Size, SizeXl};
@@ -10,9 +10,9 @@ use rune_kit::Kit;
 
 use crate::components::common::{hero_tokens, nonblank};
 
-/// Square icon size preset for [`HeroIcon`].
+/// Square icon size preset for [`PoraIcon`].
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]
-pub enum HeroIconSize {
+pub enum PoraIconSize {
     /// `12` pt (`size-3`).
     Xs,
     /// `14` pt (`size-3.5`).
@@ -26,46 +26,46 @@ pub enum HeroIconSize {
     Xl,
 }
 
-impl HeroIconSize {
+impl PoraIconSize {
     /// Every icon size preset, smallest first.
-    pub const ALL: [HeroIconSize; 5] = [
-        HeroIconSize::Xs,
-        HeroIconSize::Sm,
-        HeroIconSize::Md,
-        HeroIconSize::Lg,
-        HeroIconSize::Xl,
+    pub const ALL: [PoraIconSize; 5] = [
+        PoraIconSize::Xs,
+        PoraIconSize::Sm,
+        PoraIconSize::Md,
+        PoraIconSize::Lg,
+        PoraIconSize::Xl,
     ];
 
     /// Edge length in logical points.
     pub const fn px(self) -> f32 {
         match self {
-            HeroIconSize::Xs => 12.0,
-            HeroIconSize::Sm => 14.0,
-            HeroIconSize::Md => 16.0,
-            HeroIconSize::Lg => 20.0,
-            HeroIconSize::Xl => 24.0,
+            PoraIconSize::Xs => 12.0,
+            PoraIconSize::Sm => 14.0,
+            PoraIconSize::Md => 16.0,
+            PoraIconSize::Lg => 20.0,
+            PoraIconSize::Xl => 24.0,
         }
     }
 }
 
-impl From<Size> for HeroIconSize {
+impl From<Size> for PoraIconSize {
     fn from(size: Size) -> Self {
         match size {
-            Size::Sm => HeroIconSize::Sm,
-            Size::Md => HeroIconSize::Md,
-            Size::Lg => HeroIconSize::Lg,
+            Size::Sm => PoraIconSize::Sm,
+            Size::Md => PoraIconSize::Md,
+            Size::Lg => PoraIconSize::Lg,
         }
     }
 }
 
-impl From<SizeXl> for HeroIconSize {
+impl From<SizeXl> for PoraIconSize {
     fn from(size: SizeXl) -> Self {
         match size {
-            SizeXl::Xs => HeroIconSize::Xs,
-            SizeXl::Sm => HeroIconSize::Sm,
-            SizeXl::Md => HeroIconSize::Md,
-            SizeXl::Lg => HeroIconSize::Lg,
-            SizeXl::Xl => HeroIconSize::Xl,
+            SizeXl::Xs => PoraIconSize::Xs,
+            SizeXl::Sm => PoraIconSize::Sm,
+            SizeXl::Md => PoraIconSize::Md,
+            SizeXl::Lg => PoraIconSize::Lg,
+            SizeXl::Xl => PoraIconSize::Xl,
         }
     }
 }
@@ -77,23 +77,23 @@ enum IconTint {
 }
 
 /// Renders an embedded Lucide icon from [`crate::theme::IconName`].
-pub struct HeroIcon {
+pub struct PoraIcon {
     key: Option<String>,
     name: IconName,
-    size: HeroIconSize,
+    size: PoraIconSize,
     size_px: Option<f32>,
     tint: IconTint,
     stroke_scale: Option<f32>,
     label: Option<String>,
 }
 
-impl HeroIcon {
+impl PoraIcon {
     /// Creates an icon builder for `name` at `16` pt in `theme.colors.foreground`.
     pub fn new(name: IconName) -> Self {
         Self {
             key: None,
             name,
-            size: HeroIconSize::Md,
+            size: PoraIconSize::Md,
             size_px: None,
             tint: IconTint::Foreground,
             stroke_scale: None,
@@ -107,8 +107,8 @@ impl HeroIcon {
         self
     }
 
-    /// Sets the icon size preset (`HeroIconSize`, `Size`, or `SizeXl`).
-    pub fn size(mut self, size: impl Into<HeroIconSize>) -> Self {
+    /// Sets the icon size preset (`PoraIconSize`, `Size`, or `SizeXl`).
+    pub fn size(mut self, size: impl Into<PoraIconSize>) -> Self {
         self.size = size.into();
         self.size_px = None;
         self
@@ -119,7 +119,7 @@ impl HeroIcon {
         self.size_px = Some(if px.is_finite() && px > 0.0 {
             px
         } else {
-            HeroIconSize::Md.px()
+            PoraIconSize::Md.px()
         });
         self
     }
@@ -130,7 +130,7 @@ impl HeroIcon {
         self
     }
 
-    /// Tints the icon using a HeroUI semantic [`Color`] role.
+    /// Tints the icon using a PoraUI semantic [`Color`] role.
     pub fn role_color(mut self, role: Color) -> Self {
         self.tint = IconTint::Role(role);
         self
@@ -149,7 +149,7 @@ impl HeroIcon {
         self
     }
 
-    /// Builds the icon element using HeroUI tokens from `k`.
+    /// Builds the icon element using PoraUI tokens from `k`.
     pub fn build(self, k: &Kit) -> El {
         let tokens = hero_tokens(k);
         let theme = &tokens.theme;

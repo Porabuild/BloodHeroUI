@@ -1,4 +1,4 @@
-//! HeroUI v3 `Checkbox`, `CheckboxItem`, and `CheckboxGroup` wrapping
+//! PoraUI `Checkbox`, `CheckboxItem`, and `CheckboxGroup` wrapping
 //! `rune_kit::Checkbox` with semantic `Color`, `Size`, indeterminate, and
 //! invalid states.
 
@@ -12,7 +12,7 @@ use crate::components::forms::{active_role_fg, active_role_fill, danger_ink};
 type CheckboxOp = Box<dyn FnOnce(rune_kit::Checkbox, bool) -> rune_kit::Checkbox>;
 
 fn checkbox_size_metrics(size: Size) -> (f32, f32, f32) {
-    // (box_side, gap, label_line_height) — matches HeroUI v3 `size-4` (16pt) Md
+    // (box_side, gap, label_line_height) — matches PoraUI `size-4` (16pt) Md
     // with 12pt control-to-label gap.
     match size {
         Size::Sm => (14.0, 10.0, 18.0),
@@ -21,7 +21,7 @@ fn checkbox_size_metrics(size: Size) -> (f32, f32, f32) {
     }
 }
 
-/// A HeroUI v3 checkbox wrapping [`rune_kit::Checkbox`] with semantic role
+/// A PoraUI checkbox wrapping [`rune_kit::Checkbox`] with semantic role
 /// colors, sizing, indeterminate dash, and invalid border styling.
 pub struct Checkbox {
     key: Option<String>,
@@ -89,7 +89,7 @@ impl Checkbox {
         self
     }
 
-    /// Sets the HeroUI size scale (`Sm`, `Md`, or `Lg`).
+    /// Sets the PoraUI size scale (`Sm`, `Md`, or `Lg`).
     pub fn size(mut self, size: Size) -> Self {
         self.size = size;
         self
@@ -167,7 +167,7 @@ impl Checkbox {
         self
     }
 
-    /// Builds the checkbox element using HeroUI tokens from `k`.
+    /// Builds the checkbox element using PoraUI tokens from `k`.
     pub fn build(self, k: &Kit) -> El {
         let tokens = hero_tokens(k);
         let theme = &tokens.theme;
@@ -468,7 +468,7 @@ impl CheckboxGroup {
         self
     }
 
-    /// Sets the shared HeroUI size scale for items.
+    /// Sets the shared PoraUI size scale for items.
     pub fn size(mut self, size: Size) -> Self {
         self.size = size;
         self
@@ -498,7 +498,7 @@ impl CheckboxGroup {
         self
     }
 
-    /// Builds the checkbox group element using HeroUI tokens from `k`.
+    /// Builds the checkbox group element using PoraUI tokens from `k`.
     pub fn build(self, k: &Kit) -> El {
         let tokens = hero_tokens(k);
         let theme = &tokens.theme;

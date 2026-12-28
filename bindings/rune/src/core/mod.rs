@@ -1,6 +1,6 @@
-//! Core utilities and shared types for RuneHeroUI.
+//! Core utilities and shared types for PoraUI.
 //!
-//! This crate holds the pure HeroUI v3 prop vocabularies, OKLCH/OKLab color
+//! This crate holds the pure PoraUI prop vocabularies, OKLCH/OKLab color
 //! helpers targeting [`rune::Color`], number/date formatting options,
 //! validation state machines, selection semantics, and string filtering.
 

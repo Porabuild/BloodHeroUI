@@ -30,17 +30,17 @@ Use `?component=button&embed=1&theme=dark` for the interactive stage. Omit
 Studio. Pass one of `component`, `tile`, `state` or `category` with a bare slug.
 `gallery/state.rs` resolves those selectors in that order.
 
-The iframe sends `runeheroui:ready` to its same-origin parent. Send messages
+The iframe sends `poraui-rune:ready` to its same-origin parent. Send messages
 to the iframe's `contentWindow` with the same target origin. Put `type` and
 the fields below on one object. See `gallery/web.rs` for parsing.
 
 | Message type | Fields | Effect |
 | --- | --- | --- |
-| `runeheroui:set-theme` | `dark` (boolean) | Changes appearance and the document theme attribute |
-| `runeheroui:set-theme-doc` | Optional `dark`, `reset`, `l`, `c`, `h`, `radius`, `borderWidth`, `vibrant` | Updates custom tokens or clears overrides with `reset: true` |
-| `runeheroui:set-accent` | `accent` set to `default-blue`, `emerald`, `rose` or `amber` | Applies a preset and clears the custom theme |
-| `runeheroui:set-view` | Optional `theme`, `component`, `tile`, `state`, `category` | Selecting a view clears overlays and state flags while preserving the accent and custom theme |
-| `runeheroui:set-state` | Optional booleans `disabled`, `invalid`, `pending` | Updates supported component states. Send after selecting a view |
+| `poraui-rune:set-theme` | `dark` (boolean) | Changes appearance and the document theme attribute |
+| `poraui-rune:set-theme-doc` | Optional `dark`, `reset`, `l`, `c`, `h`, `radius`, `borderWidth`, `vibrant` | Updates custom tokens or clears overrides with `reset: true` |
+| `poraui-rune:set-accent` | `accent` set to `default-blue`, `emerald`, `rose` or `amber` | Applies a preset and clears the custom theme |
+| `poraui-rune:set-view` | Optional `theme`, `component`, `tile`, `state`, `category` | Selecting a view clears overlays and state flags while preserving the accent and custom theme |
+| `poraui-rune:set-state` | Optional booleans `disabled`, `invalid`, `pending` | Updates supported component states. Send after selecting a view |
 
 ## Headless CLI flags
 
@@ -68,19 +68,19 @@ using the JSON trees. Both run in light and dark mode.
 
 ```sh
 export CARGO_TARGET_DIR=target
-cargo build --bin rune-heroui-gallery --all-features
+cargo build --bin poraui-rune-gallery --all-features
 python3 scripts/pixel_parity.py --mode states \
-  --bin target/debug/rune-heroui-gallery --out-dir target/parity/states --jobs 4
+  --bin target/debug/poraui-rune-gallery --out-dir target/parity/states --jobs 4
 python3 scripts/pixel_parity.py --mode focused \
-  --bin target/debug/rune-heroui-gallery --out-dir target/parity/focused --jobs 4
+  --bin target/debug/poraui-rune-gallery --out-dir target/parity/focused --jobs 4
 ```
 
-For tile comparisons, supply `--ref-dir` pointing to the HeroGPUI `.shots`
+For tile comparisons, supply `--ref-dir` pointing to the PoraUI GPUI `.shots`
 directory. For scripted videos, `scripts/record_parity_videos.py` needs
 ffmpeg and the `keys-overlay` feature for `--keys` and `--pointer`.
 
 For icon verification, the default source is
-`../HeroGPUI/crates/herogpui-components/assets/lucide`. If it lives elsewhere,
+`../gpui/crates/poraui-gpui-components/assets/lucide`. If it lives elsewhere,
 pass `--lucide-dir` with the actual directory. Without the SVGs, run the
 catalog test and report that the source comparison was unavailable.
 

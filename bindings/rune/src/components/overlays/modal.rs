@@ -1,4 +1,4 @@
-//! HeroUI v3 [`Modal`] dialog built on `rune_headless::Dialog`.
+//! PoraUI [`Modal`] dialog built on `rune_headless::Dialog`.
 
 use crate::core::{Backdrop, DialogRole};
 use rune::{El, KeyEvent, KeyHandler, ScrollSpec, TextStyle, Tx, TxHandler, col, el, row, text};
@@ -62,7 +62,7 @@ impl ModalSize {
     }
 }
 
-/// Modal dialog surface with HeroUI [`Backdrop`], [`DialogRole`], and [`ModalSize`] styling.
+/// Modal dialog surface with PoraUI [`Backdrop`], [`DialogRole`], and [`ModalSize`] styling.
 ///
 /// Pushes the scrim and modal panel into `layer` when open and returns the
 /// optional trigger (or an empty placeholder element) in place.

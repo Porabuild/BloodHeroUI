@@ -1,12 +1,12 @@
 //! Compact live Theme Studio preview stage for `?component=theme-preview`.
 
-use rune::{col, row};
-use rune_heroui::kit::Kit;
-use rune_heroui::{
+use poraui_rune::kit::Kit;
+use poraui_rune::{
     Alert, AlertStatus, Badge, BadgeVariant, Button, Card, CardContent, CardDescription,
     CardHeader, CardTitle, CardVariant, Chip, ChipVariant, Color, Input, ProgressBar, Size, Switch,
     Variant,
 };
+use rune::{col, row};
 
 use crate::state::GalleryState;
 use crate::ui::wrap_row;
@@ -22,7 +22,7 @@ pub fn render(s: &GalleryState, k: &Kit) -> FocusedDemo {
             spec.l, spec.c, spec.h, spec.radius, spec.border_width
         )
     } else {
-        format!("Preset: {} · live HeroUI tokens", s.accent.label())
+        format!("Preset: {} · live PoraUI tokens", s.accent.label())
     };
     let palette_label = if s.custom_theme.is_some_and(|spec| spec.vibrant) {
         "Vibrant"

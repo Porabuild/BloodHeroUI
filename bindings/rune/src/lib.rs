@@ -1,33 +1,33 @@
-//! Hybrid HeroUI v3.2.7 design system for [Rune](https://github.com/anomalyco/rune).
+//! PoraUI design system for [Rune](https://github.com/anomalyco/rune).
 //!
-//! `rune-heroui` is a single crate bundling HeroUI v3 prop vocabularies and
+//! `poraui-rune` is a single crate bundling PoraUI prop vocabularies and
 //! OKLCH/OKLab math, design tokens and 245 Lucide icons, 66 hybrid components,
 //! and native `rune-kit` interop under one `Kit`.
 //!
 //! # Feature flags
 //!
 //! - `components` *(default)* — enables `theme`, `core`, `headless`, `kit`, and
-//!   re-exports every HeroUI v3 component at the crate root alongside `Kit`,
+//!   re-exports every PoraUI component at the crate root alongside `Kit`,
 //!   `KitCx`, `KitEnv`, `KitExt`, `KitTheme`, `State`, and `root`.
 //! - `theme` — enables `core`, `kit_core`, and `theme` (`Theme`, `ThemeBuilder`,
-//!   `HeroTokens`, `kit_theme`, `kit_theme_pair`, `to_kit`, and 245 Lucide
+//!   `PoraTokens`, `kit_theme`, `kit_theme_pair`, `to_kit`, and 245 Lucide
 //!   icons).
-//! - `core` — enables `core` (HeroUI v3 enums, OKLCH/OKLab color math,
+//! - `core` — enables `core` (PoraUI enums, OKLCH/OKLab color math,
 //!   formatting, validation, selection, and filtering).
 //! - `serde` — enables `theme` plus JSON `ThemeDocument` serialization.
 //!
 //! # Coexisting with `rune::Color` and `rune-kit`
 //!
 //! - `Color` (from `core`, re-exported at the root under `components`) is the
-//!   HeroUI semantic role enum (`Default | Accent | Success | Warning | Danger`).
+//!   PoraUI semantic role enum (`Default | Accent | Success | Warning | Danger`).
 //! - [`RgbaColor`] (an alias for [`rune::Color`]) is a linear-sRGB RGBA color.
 //! - Under `components`, `kit` re-exports the full `rune_kit` crate so native
 //!   controls such as `kit::Callout`, `kit::Table`, `kit::Badge`, `kit::Keybind`,
-//!   `kit::Button`, or `kit::Card` stay accessible without colliding with HeroUI
+//!   `kit::Button`, or `kit::Card` stay accessible without colliding with PoraUI
 //!   components at the crate root.
 //! - When `components` is enabled, `kit` also resolves to the default theme
 //!   helper function `theme::kit(dark)` in value/call position (Rust separates
-//!   module and function namespaces). Prefer `rune_heroui::theme::kit(dark)`
+//!   module and function namespaces). Prefer `poraui_rune::theme::kit(dark)`
 //!   for readability.
 //!
 //! # Example
@@ -35,8 +35,8 @@
 //! ```
 //! # #[cfg(feature = "components")]
 //! # {
-//! use rune_heroui::rune::col;
-//! use rune_heroui::{
+//! use poraui_rune::rune::col;
+//! use poraui_rune::{
 //!     Button, Card, CardContent, CardHeader, CardTitle, Color, RgbaColor,
 //!     Select, SelectOption, Variant, kit, root, theme,
 //! };
@@ -51,7 +51,7 @@
 //! let card = Card::new()
 //!     .header(
 //!         CardHeader::new()
-//!             .child(CardTitle::new("RuneHeroUI").build(k))
+//!             .child(CardTitle::new("PoraUI").build(k))
 //!             .build(k),
 //!     )
 //!     .content(
@@ -82,17 +82,17 @@ pub use rune_kit as kit;
 #[cfg(feature = "theme")]
 pub use rune_kit_core as kit_core;
 
-/// Pure HeroUI v3 vocabularies, OKLCH/OKLab color helpers, formatting,
+/// Pure PoraUI vocabularies, OKLCH/OKLab color helpers, formatting,
 /// validation, selection, and string filtering.
 #[cfg(feature = "core")]
 pub mod core;
 
-/// HeroUI v3.2.7 design tokens, `ThemeBuilder`, `rune-kit` theme adapters, and
+/// PoraUI design tokens, `ThemeBuilder`, `rune-kit` theme adapters, and
 /// embedded Lucide icons.
 #[cfg(feature = "theme")]
 pub mod theme;
 
-/// Hybrid HeroUI v3 components grouped into `display`, `buttons`, `forms`,
+/// Hybrid PoraUI components grouped into `display`, `buttons`, `forms`,
 /// `overlays`, `colors`, `dates`, and shared `common` helpers.
 #[cfg(feature = "components")]
 pub mod components;

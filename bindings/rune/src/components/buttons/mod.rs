@@ -2,7 +2,7 @@
 //!
 //! All builders follow `rune-kit` conventions (`.key(...)`, `.state(State)`,
 //! callbacks mutating `&mut S`, disabled controls dropping handlers, and
-//! `.build(&k) -> El`) while resolving HeroUI v3.2.7 tokens through
+//! `.build(&k) -> El`) while resolving PoraUI tokens through
 //! [`crate::components::common::hero_tokens`].
 
 mod accordion;
@@ -43,7 +43,7 @@ pub use toolbar::{Toolbar, ToolbarSeparator};
 use crate::core::Orientation;
 use rune::El;
 
-/// Converts a HeroUI [`Orientation`] into Rune's accessibility/layout orientation.
+/// Converts a PoraUI [`Orientation`] into Rune's accessibility/layout orientation.
 pub(crate) const fn to_rune_orientation(orientation: Orientation) -> rune::Orientation {
     match orientation {
         Orientation::Horizontal => rune::Orientation::Horizontal,

@@ -1,4 +1,4 @@
-//! HeroUI v3 `Link` wrapping [`rune_kit::Link`] with semantic colors and external icon.
+//! PoraUI `Link` wrapping [`rune_kit::Link`] with semantic colors and external icon.
 
 use crate::core::{Color, Size};
 use crate::theme::{IconName, control_size, role_color};
@@ -11,7 +11,7 @@ use crate::components::common::{hero_tokens, nonblank};
 
 use super::{apply_opt_key, chain_press_handlers};
 
-/// Inline hyperlink control exposing `role="link"`, HeroUI color roles,
+/// Inline hyperlink control exposing `role="link"`, PoraUI color roles,
 /// underline mode, external link indicator, `href`, and disabled-safe press handling.
 pub struct Link {
     label: String,
@@ -135,7 +135,7 @@ impl Link {
         self
     }
 
-    /// Builds the link element using HeroUI v3 tokens from `k`.
+    /// Builds the link element using PoraUI tokens from `k`.
     pub fn build(self, k: &Kit) -> El {
         let tokens = hero_tokens(k);
         let theme = &tokens.theme;

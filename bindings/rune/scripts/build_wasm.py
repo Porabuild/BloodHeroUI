@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build the RuneHeroUI Gallery for wasm32-unknown-unknown (browser WebGPU + CPU fallback)."""
+"""Build the PoraUI Gallery for wasm32-unknown-unknown (browser WebGPU + CPU fallback)."""
 
 from __future__ import annotations
 
@@ -253,7 +253,7 @@ def write_index_html(out_dir: Path, js_hash16: str, wasm_hash16: str) -> None:
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="color-scheme" content="dark light">
-  <title>RuneHeroUI Gallery</title>
+  <title>PoraUI Gallery</title>
   <link rel="modulepreload" href="./app.js?v={js_hash16}">
   <link rel="preload" as="fetch" href="./app_bg.wasm?v={wasm_hash16}" crossorigin>
   <script>
@@ -304,7 +304,7 @@ def write_index_html(out_dir: Path, js_hash16: str, wasm_hash16: str) -> None:
   </style>
 </head>
 <body>
-  <div id="status" role="status" aria-live="polite">Loading RuneHeroUI Gallery…</div>
+  <div id="status" role="status" aria-live="polite">Loading PoraUI Gallery…</div>
   <script type="module">
     import init from "./app.js?v={js_hash16}";
     try {{
@@ -367,7 +367,7 @@ def main() -> int:
         "--target",
         "wasm32-unknown-unknown",
         "--bin",
-        "rune-heroui-gallery",
+        "poraui-rune-gallery",
     ]
     if args.dev:
         profile = "debug"
@@ -376,7 +376,7 @@ def main() -> int:
         cargo_args.extend(["--profile", profile])
 
     subprocess.run(cargo_args, cwd=ROOT, env=env, check=True)
-    raw_wasm = cargo_target_directory() / "wasm32-unknown-unknown" / profile / "rune-heroui-gallery.wasm"
+    raw_wasm = cargo_target_directory() / "wasm32-unknown-unknown" / profile / "poraui-rune-gallery.wasm"
     if not raw_wasm.is_file():
         raise RuntimeError(f"expected wasm artifact missing: {raw_wasm}")
 

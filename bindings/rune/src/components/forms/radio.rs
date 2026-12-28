@@ -1,5 +1,5 @@
-//! HeroUI v3 `RadioGroup` and `RadioItem` wrapping `rune_kit::RadioGroup` and
-//! `rune_kit::RadioItem` with HeroUI `Orientation`, `Color`, `Size`, and invalid
+//! PoraUI `RadioGroup` and `RadioItem` wrapping `rune_kit::RadioGroup` and
+//! `rune_kit::RadioItem` with PoraUI `Orientation`, `Color`, `Size`, and invalid
 //! state styling.
 
 use crate::core::{Color, Size};
@@ -10,7 +10,7 @@ use crate::components::common::{hero_tokens, nonblank};
 use crate::components::forms::{active_role_fg, active_role_fill, danger_ink};
 
 fn radio_dimensions(size: Size) -> (f32, f32) {
-    // (outer_diameter, inner_dot_diameter) — matches HeroGPUI `radio_group.rs:129-131`.
+    // (outer_diameter, inner_dot_diameter) — matches PoraUI GPUI `radio_group.rs:129-131`.
     match size {
         Size::Sm => (14.0, 5.0),
         Size::Md => (16.0, 6.0),
@@ -78,13 +78,13 @@ impl RadioItem {
         self
     }
 
-    /// Builds this option standalone using HeroUI tokens from `k`.
+    /// Builds this option standalone using PoraUI tokens from `k`.
     pub fn build(self, k: &Kit) -> El {
         self.inner.build(k)
     }
 }
 
-/// A HeroUI v3 radio group wrapping [`rune_kit::RadioGroup`] with semantic
+/// A PoraUI radio group wrapping [`rune_kit::RadioGroup`] with semantic
 /// `Color`, `Size`, `Orientation`, and invalid styling.
 pub struct RadioGroup {
     key: Option<String>,
@@ -166,7 +166,7 @@ impl RadioGroup {
         self
     }
 
-    /// Sets the HeroUI size scale (`Sm`, `Md`, or `Lg`).
+    /// Sets the PoraUI size scale (`Sm`, `Md`, or `Lg`).
     pub fn size(mut self, size: Size) -> Self {
         self.size = size;
         self
@@ -206,7 +206,7 @@ impl RadioGroup {
         self
     }
 
-    /// Builds the radio group element using HeroUI tokens from `k`.
+    /// Builds the radio group element using PoraUI tokens from `k`.
     pub fn build(self, k: &Kit) -> El {
         let tokens = hero_tokens(k);
         let theme = &tokens.theme;

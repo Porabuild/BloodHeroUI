@@ -1,14 +1,14 @@
 //! Overlays page: Modal, AlertDialog, Drawer, Popover, Tooltip, HoverCard, Dropdown, Select,
 //! ComboBox, ToastRegion triggers, and CommandPalette trigger.
 
-use rune::{El, col, row};
-use rune_heroui::kit::Kit;
-use rune_heroui::{
+use poraui_rune::kit::Kit;
+use poraui_rune::{
     Alert, AlertDialog, AlertStatus, Autocomplete, AutocompleteOption, Avatar, Backdrop, Button,
     Color, ComboBox, ComboBoxOption, Drawer, DrawerSide, Dropdown, DropdownItem, DropdownSection,
     HoverCard, IconName, Modal, ModalSize, Placement, Popover, Select, SelectOption, Size, Text,
     TextColor, TextSize, TextWeight, Tooltip, Variant,
 };
+use rune::{El, col, row};
 
 use crate::state::GalleryState;
 use crate::ui::{page_header, section_card, wrap_row};
@@ -32,7 +32,7 @@ pub fn view(s: &GalleryState, k: &Kit, layer: &mut Vec<El>) -> El {
         .child(page_header(
             "overlays-header",
             "Overlays & Layers",
-            "Every overlay renders cleanly via layer: Vec<El> passed into rune_heroui::kit::root(body, layer).",
+            "Every overlay renders cleanly via layer: Vec<El> passed into poraui_rune::kit::root(body, layer).",
             k,
         ))
         .child(status_banner)

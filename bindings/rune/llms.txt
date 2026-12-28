@@ -1,19 +1,19 @@
-# RuneHeroUI — llms.txt
+# PoraUI — llms.txt
 
 > Single-crate Rust UI component library built on [`anomalyco/rune`](https://github.com/anomalyco/rune) (`rune-kit` + `rune-headless`).
-> 66 component tiles plus 3 module extras (`HeroIcon`, `HoverCard`, `CommandPalette`), OKLCH/OKLab semantic tokens, 245 embedded Lucide icons, and a headless runtime.
+> 66 component tiles plus 3 module extras (`PoraIcon`, `HoverCard`, `CommandPalette`), OKLCH/OKLab semantic tokens, 245 embedded Lucide icons, and a headless runtime.
 
 ## Overview
 
-- **Crate:** `rune-heroui` (`0.20.3`, edition `2024`, MSRV `1.101`, `unsafe_code = "deny"`)
+- **Crate:** `poraui-rune` (`0.20.3`, edition `2024`, MSRV `1.101`, `unsafe_code = "deny"`)
 - **Upstream runtime:** `https://github.com/anomalyco/rune` pinned at `rev = "cd842ba4d8ebfe06e99ce02c7d44a562d170eea7"` with zero `[patch.crates-io]` entries
-- **Repository:** `https://github.com/Porabuild/RuneHeroUI`
-- **Website & docs:** `https://porabuild.com/runeheroui/docs/getting-started`
-- [Current guide on main](https://raw.githubusercontent.com/Porabuild/RuneHeroUI/main/llms.txt)
-- **API docs (rustdoc):** `https://porabuild.github.io/RuneHeroUI/`
+- **Repository:** `https://github.com/Porabuild/PoraUI`
+- **Website & docs:** `https://porabuild.com/poraui/rune/docs/getting-started`
+- [Current guide on main](https://raw.githubusercontent.com/Porabuild/PoraUI/main/bindings/rune/llms.txt)
+- **API docs (rustdoc):** `https://porabuild.com/poraui/rune/`
 - **License:** `Apache-2.0 AND ISC AND MIT` (see `LICENSE` and `NOTICE`)
 
-**Scope note.** This file documents `rune-heroui` on `anomalyco/rune` only. Do **not** emit GPUI APIs (`gpui::*`, `Render`, `IntoElement`, `app_focus_root`, `cx.listener`, `ThemeProvider`) or legacy design-token names (`content1..4`, numbered 50–900 color scales, `primary`/`secondary` as `Color`, or components `Navbar`, `Image`, `User`, `Spacer`, `Snippet`).
+**Scope note.** This file documents `poraui-rune` on `anomalyco/rune` only. Do **not** emit GPUI APIs (`gpui::*`, `Render`, `IntoElement`, `app_focus_root`, `cx.listener`, `ThemeProvider`) or legacy design-token names (`content1..4`, numbered 50–900 color scales, `primary`/`secondary` as `Color`, or components `Navbar`, `Image`, `User`, `Spacer`, `Snippet`).
 
 ## Installation
 
@@ -22,17 +22,17 @@ For a new Rust 2024 binary, put these dependencies in `Cargo.toml` and the minim
 ```toml
 [dependencies]
 rune = { git = "https://github.com/anomalyco/rune", rev = "cd842ba4d8ebfe06e99ce02c7d44a562d170eea7" }
-rune-heroui = { git = "https://github.com/Porabuild/RuneHeroUI", tag = "v0.20.3" }
+poraui-rune = { git = "https://github.com/Porabuild/PoraUI", tag = "v0.20.3" }
 ```
 
-If you only use Rune through this library, omit the direct `rune` dependency and add `use rune_heroui::rune;` to the app. Keep a single Rune revision so both libraries use the same `El` and `Cx` types.
+If you only use Rune through this library, omit the direct `rune` dependency and add `use poraui_rune::rune;` to the app. Keep a single Rune revision so both libraries use the same `El` and `Cx` types.
 
 ### Cargo Features
 
 | Feature | Default | Enables | Purpose |
 | --- | --- | --- | --- |
 | `components` | Yes | `theme`, `dep:rune-headless`, `dep:rune-kit` | All components, `kit`, `headless`, root re-exports, gallery binary, and examples |
-| `theme` | via `components` | `core`, `dep:rune-kit-core` | `Theme` / `ThemeBuilder`, `kit_adapter`, `HeroTokens`, skins, and 245 Lucide icons |
+| `theme` | via `components` | `core`, `dep:rune-kit-core` | `Theme` / `ThemeBuilder`, `kit_adapter`, `PoraTokens`, skins, and 245 Lucide icons |
 | `core` | via `theme` | — | Pure vocabularies, OKLCH/OKLab math, formatting, validation, selection, and filtering |
 | `serde` | No | `theme`, `dep:serde`, `dep:serde_json` | Sparse JSON `ThemeDocument` serialization/deserialization |
 | `keys-overlay` | No | `rune/keys-overlay` | Keycap and click-ripple overlays (`--keys`, `--pointer`) for headless video capture |
@@ -41,28 +41,28 @@ If you only use Rune through this library, omit the direct `rune` dependency and
 
 | Path | Feature | What it provides |
 | --- | --- | --- |
-| `rune_heroui::rune` | always | Re-export of `rune` |
-| `rune_heroui::RgbaColor` | always | Alias for linear-sRGB `rune::Color` |
-| `rune_heroui::core` | `core` | Semantic role/variant/size enums, OKLCH/OKLab helpers, formatting, validation, selection, filtering |
-| `rune_heroui::theme` | `theme` | `Appearance`, `Theme`, `ThemeBuilder`, `HeroTokens`, `kit`, `to_kit`, `kit_theme`, `kit_theme_pair`, `IconName`, `kit_glyphs`, skins, and `ThemeDocument` (`serde`) |
-| `rune_heroui::kit_core` | `theme` | Re-export of `rune_kit_core` |
-| `rune_heroui::components` | `components` | `display`, `buttons`, `forms`, `overlays`, `colors`, `dates`, and `common` (also re-exported at crate root) |
-| `rune_heroui::kit` | `components` | Re-export of `rune_kit` (`kit::Callout`, `kit::Table`, `kit::Badge`, `kit::Keybind`, `kit::Tree`, `kit::Button`, `kit::Card`) |
-| `rune_heroui::headless` | `components` | Re-export of `rune_headless` |
-| `rune_heroui::{Kit, KitCx, KitEnv, KitExt, KitTheme, State, root}` | `components` | Re-exported `rune_kit` runtime types and root layer mounter |
+| `poraui_rune::rune` | always | Re-export of `rune` |
+| `poraui_rune::RgbaColor` | always | Alias for linear-sRGB `rune::Color` |
+| `poraui_rune::core` | `core` | Semantic role/variant/size enums, OKLCH/OKLab helpers, formatting, validation, selection, filtering |
+| `poraui_rune::theme` | `theme` | `Appearance`, `Theme`, `ThemeBuilder`, `PoraTokens`, `kit`, `to_kit`, `kit_theme`, `kit_theme_pair`, `IconName`, `kit_glyphs`, skins, and `ThemeDocument` (`serde`) |
+| `poraui_rune::kit_core` | `theme` | Re-export of `rune_kit_core` |
+| `poraui_rune::components` | `components` | `display`, `buttons`, `forms`, `overlays`, `colors`, `dates`, and `common` (also re-exported at crate root) |
+| `poraui_rune::kit` | `components` | Re-export of `rune_kit` (`kit::Callout`, `kit::Table`, `kit::Badge`, `kit::Keybind`, `kit::Tree`, `kit::Button`, `kit::Card`) |
+| `poraui_rune::headless` | `components` | Re-export of `rune_headless` |
+| `poraui_rune::{Kit, KitCx, KitEnv, KitExt, KitTheme, State, root}` | `components` | Re-exported `rune_kit` runtime types and root layer mounter |
 
 ## Core Conventions
 
 - **Pure view functions** `AppSpec::new` takes a view of type `fn(&S, &mut Cx<S>) -> El`. Use `fn view(_: &(), cx: &mut Cx<()>) -> El` for unit state. Keep mutable data in the app state and update it in typed callbacks.
 - **Shared theme** Call `let k = theme::kit(cx.system_dark());` inside the view to get a cached `&Kit` for the current appearance and blend mode. For a custom theme, `let k = theme::to_kit(&theme);` returns an owned `Kit`, so pass `&k` to builders. `theme::kit_theme(theme)` and `theme::kit_theme_pair(light, dark)` return a subtree `KitTheme`.
 - **`Color` vs `RgbaColor`:** At the crate root, `Color` is the semantic role enum (`Default | Accent | Success | Warning | Danger`). Use `RgbaColor` (`rune::Color`) for linear-sRGB RGBA values.
-- **Two-part overlay layer contract:** Inline widgets end in `.build(k) -> El`. Overlays and picker popovers (`AlertDialog`, `Autocomplete`, `ComboBox`, `CommandPalette`, `DatePicker`, `DateRangePicker`, `Drawer`, `Dropdown`, `HoverCard`, `Modal`, `Popover`, `Select`, `ToastRegion`, `Tooltip`, `ColorPicker`) take `.build(k, &mut layer) -> El`, returning the trigger inline and pushing floating surfaces into `layer: Vec<El>`. Mount once at the root with `rune_heroui::root(body, layer)`.
+- **Two-part overlay layer contract:** Inline widgets end in `.build(k) -> El`. Overlays and picker popovers (`AlertDialog`, `Autocomplete`, `ComboBox`, `CommandPalette`, `DatePicker`, `DateRangePicker`, `Drawer`, `Dropdown`, `HoverCard`, `Modal`, `Popover`, `Select`, `ToastRegion`, `Tooltip`, `ColorPicker`) take `.build(k, &mut layer) -> El`, returning the trigger inline and pushing floating surfaces into `layer: Vec<El>`. Mount once at the root with `poraui_rune::root(body, layer)`.
 
 ### Minimal App
 
 ```rust,no_run
 use rune::{AppSpec, Cx, El, col, row, spacer};
-use rune_heroui::{
+use poraui_rune::{
     Button, Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle, Color, Switch,
     Text, TextColor, TextSize, Variant, root, theme,
 };
@@ -83,7 +83,7 @@ fn view(s: &State, cx: &mut Cx<State>) -> El {
         .gap(16.0)
         .header(
             CardHeader::new()
-                .child(CardTitle::new("RuneHeroUI").build(k))
+                .child(CardTitle::new("PoraUI").build(k))
                 .child(CardDescription::new("Native Rust UI components on Rune.").build(k))
                 .build(k),
         )
@@ -128,7 +128,7 @@ fn view(s: &State, cx: &mut Cx<State>) -> El {
 fn main() {
     rune::run(AppSpec::<State> {
         scenes: &[("on", |s| s.on = true)],
-        ..AppSpec::new("Hello — RuneHeroUI", (460.0, 340.0), State::default, view)
+        ..AppSpec::new("Hello — PoraUI", (460.0, 340.0), State::default, view)
     });
 }
 
@@ -164,8 +164,8 @@ Check that the switch is on and the button is visible. Check the bounds of `swit
 ### `rune-kit` Interop
 
 ```rust,no_run
-use rune_heroui::rune::{Cx, El, col};
-use rune_heroui::{Button, Color, RgbaColor, Variant, kit, root, theme};
+use poraui_rune::rune::{Cx, El, col};
+use poraui_rune::{Button, Color, RgbaColor, Variant, kit, root, theme};
 
 fn view(_: &(), cx: &mut Cx<()>) -> El {
     let k = theme::kit(cx.system_dark());
@@ -181,7 +181,7 @@ fn view(_: &(), cx: &mut Cx<()>) -> El {
         .child(
             kit::Callout::info()
                 .title("Shared tokens")
-                .description("RuneHeroUI and native rune-kit widgets switch themes together.")
+                .description("PoraUI and native rune-kit widgets switch themes together.")
                 .build(k),
         );
 
@@ -192,20 +192,20 @@ fn view(_: &(), cx: &mut Cx<()>) -> El {
 ## Theming, Color Math & Icons
 
 - **Themes:** `Theme::light()`, `Theme::dark()`, `Theme::builder(id, base)` with setters including `appearance`, `radius`, `field_radius`, `border_width`, `disabled_opacity`, `cursor_interactive`, `tabs_hover_opacity`, `tooltip_cooldown_ms`, `long_press_ms`, `hover_fade_ms`, `tooltip_delay_ms`, `tooltip_close_delay_ms`, `background`, `foreground`, `muted`, `border`, `separator`, `focus`, `link`, `backdrop`, `surface`, `surface_levels`, `overlay`, `segment`, `role`, `role_hover`, `accent`, `accent_hover`, `vibrant_palette`, `field`, `field_placeholder`, `field_border`, and `.build()`.
-- **Color math (`rune_heroui::core`):** `oklch(l, c, h)`, `oklcha(l, c, h, alpha)`, `with_alpha(color, alpha)`, `mix_oklab(a, b, t)`, `soft_mix(color, percent)`, `mix(a, b, t)`, `readable_color(background)`.
+- **Color math (`poraui_rune::core`):** `oklch(l, c, h)`, `oklcha(l, c, h, alpha)`, `with_alpha(color, alpha)`, `mix_oklab(a, b, t)`, `soft_mix(color, percent)`, `mix(a, b, t)`, `readable_color(background)`.
 - **JSON themes (`serde` feature):** `ThemeDocument::from_json(json)`, `ThemeDocument::theme_from_json(json)`, `doc.to_json()`, `ThemeDocument::from_theme(id, base, &theme)`, `doc.to_theme()`. Sparse override documents keep derived hover and soft mixes live.
-- **Icons (`rune_heroui::theme::icons`):** `IconName` (245 embedded icons from `lucide-static` v1.31.0), `LUCIDE_VERSION`, `kit_glyphs`. No runtime asset loader required.
+- **Icons (`poraui_rune::theme::icons`):** `IconName` (245 embedded icons from `lucide-static` v1.31.0), `LUCIDE_VERSION`, `kit_glyphs`. No runtime asset loader required.
 
 ## Component Inventory
 
-66 tiles plus 3 extras (`HeroIcon`, `HoverCard`, `CommandPalette`) across 6 Rust modules (all re-exported at the crate root under `components`).
+66 tiles plus 3 extras (`PoraIcon`, `HoverCard`, `CommandPalette`) across 6 Rust modules (all re-exported at the crate root under `components`).
 
-### `display` (`rune_heroui::components::display`) — 11 tiles + `HeroIcon`
+### `display` (`poraui_rune::components::display`) — 11 tiles + `PoraIcon`
 
 - Alert: `Alert`, `AlertStatus`
 - Avatar: `Avatar`, `AvatarGroup`, `AvatarGroupCount`, `AvatarGroupOverlap`, `AvatarSize`, `AvatarVariant`
 - Card: `Card`, `CardContent`, `CardDescription`, `CardFooter`, `CardHeader`, `CardTitle`, `CardVariant`
-- HeroIcon *(extra)*: `HeroIcon`, `HeroIconSize`
+- PoraIcon *(extra)*: `PoraIcon`, `PoraIconSize`
 - ProgressCircle: `ProgressCircle`
 - ScrollShadow: `ScrollShadow`, `ScrollShadowVisibility`
 - Separator: `Separator`, `SeparatorVariant`
@@ -215,7 +215,7 @@ fn view(_: &(), cx: &mut Cx<()>) -> El {
 - Table: `Table`, `TableAlign`, `TableCell`, `TableColumn`, `TableRow`, `TableSort`, `TableSortDirection`, `TableVariant`
 - Typography: `Code`, `Heading`, `HeadingLevel`, `Text`, `TextAlign`, `TextColor`, `TextSize`, `TextWeight`
 
-### `buttons` (`rune_heroui::components::buttons`) — 15 tiles
+### `buttons` (`poraui_rune::components::buttons`) — 15 tiles
 
 - Accordion: `Accordion`, `AccordionItem`, `AccordionVariant`
 - Badge: `Badge`, `BadgeAnchor`, `BadgePlacement`, `BadgeVariant`
@@ -233,7 +233,7 @@ fn view(_: &(), cx: &mut Cx<()>) -> El {
 - ToggleButton: `ToggleButton`, `ToggleVariant`
 - Toolbar: `Toolbar`, `ToolbarSeparator`
 
-### `forms` (`rune_heroui::components::forms`) — 18 tiles
+### `forms` (`poraui_rune::components::forms`) — 18 tiles
 
 - Checkbox: `Checkbox`
 - CheckboxGroup: `CheckboxGroup`, `CheckboxItem`
@@ -254,7 +254,7 @@ fn view(_: &(), cx: &mut Cx<()>) -> El {
 - Switch: `Switch`
 - TextArea: `TextArea`
 
-### `overlays` (`rune_heroui::components::overlays`) — 10 tiles + `HoverCard`, `CommandPalette`
+### `overlays` (`poraui_rune::components::overlays`) — 10 tiles + `HoverCard`, `CommandPalette`
 
 All floating surfaces take `&mut layer` and mount via `root(body, layer)`:
 
@@ -271,7 +271,7 @@ All floating surfaces take `&mut layer` and mount via `root(body, layer)`:
 - Toast: `Toast`, `ToastItem`, `ToastPlacement`, `ToastRegion`
 - Tooltip: `Tooltip`
 
-### `colors` (`rune_heroui::components::colors`) — 6 tiles
+### `colors` (`poraui_rune::components::colors`) — 6 tiles
 
 - ColorArea: `ColorArea`
 - ColorField: `ColorField`
@@ -282,7 +282,7 @@ All floating surfaces take `&mut layer` and mount via `root(body, layer)`:
 
 Shared helpers: `ColorChannel`, `ColorSpace`, `HsbCoordinates`, `PickerColor`, `format_channel_value`, `parse_color_input`.
 
-### `dates` (`rune_heroui::components::dates`) — 6 tiles
+### `dates` (`poraui_rune::components::dates`) — 6 tiles
 
 - Calendar: `Calendar`
 - DateField: `DateField`
@@ -293,14 +293,14 @@ Shared helpers: `ColorChannel`, `ColorSpace`, `HsbCoordinates`, `PickerColor`, `
 
 Re-exported civil date/time types come from `rune_headless::date_time` (`DateValue`, `TimeValue`, `DateTimeValue`, `DateRange`, `MonthGrid`, `Weekday`, `HourCycle`, etc.).
 
-## Gallery and examples in the RuneHeroUI checkout
+## Gallery and examples in the PoraUI checkout
 
 Run `cargo run -- --list-scenes` for the current registry in `gallery/main.rs`. Each binary registers its own scenes.
 
 ### 182 gallery scenes
 
 - 25 shell scenes show categories, subviews and open overlays, including `overview` and `dropdown-open`.
-- 69 `tile:<slug>` scenes show 66 parity tiles plus `commandpalette`, `heroicon` and `hovercard`.
+- 69 `tile:<slug>` scenes show 66 parity tiles plus `commandpalette`, `poraicon` and `hovercard`.
 - 18 `state:<name>` scenes isolate open overlays and forced states, including `state:dropdown-open`.
 - 70 `focused:<slug>` scenes show interactive embeds for the 69 components and `theme-preview`.
 
@@ -321,7 +321,7 @@ For working apps, see `examples/hello.rs` for interaction tests, `form.rs` for v
 
 Use `?component=button&embed=1&theme=dark` for the focused stage without a header. Use `component=theme-preview` for Theme Studio. Other selectors are `tile`, `state` and `category`. Use bare slugs in URLs.
 
-The same-origin parent can wait for `runeheroui:ready` and send `runeheroui:set-theme`, `runeheroui:set-theme-doc`, `runeheroui:set-accent`, `runeheroui:set-view` and `runeheroui:set-state`. Send state flags after changing views because a view change resets them. See [the bridge payloads](https://github.com/Porabuild/RuneHeroUI/blob/main/docs/agents/headless-gallery.md) and `gallery/web.rs`.
+The same-origin parent can wait for `poraui-rune:ready` and send `poraui-rune:set-theme`, `poraui-rune:set-theme-doc`, `poraui-rune:set-accent`, `poraui-rune:set-view` and `poraui-rune:set-state`. Send state flags after changing views because a view change resets them. See [the bridge payloads](https://github.com/Porabuild/PoraUI/blob/main/docs/agents/headless-gallery.md) and `gallery/web.rs`.
 
 ## Verification Commands
 

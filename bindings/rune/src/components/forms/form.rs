@@ -1,4 +1,4 @@
-//! HeroUI v3 `Form` container routing `ValidationErrors` summaries and
+//! PoraUI `Form` container routing `ValidationErrors` summaries and
 //! handling form submission triggers cleanly.
 
 use crate::core::{Color, ValidationBehavior, ValidationErrors};
@@ -10,7 +10,7 @@ use crate::components::common::{
     border_color_for_role, hero_tokens, nonblank, scoped_key, soft_bg_for_role, soft_fg_for_role,
 };
 
-/// A HeroUI v3 form layout container that accepts server-side
+/// A PoraUI form layout container that accepts server-side
 /// [`ValidationErrors`], optionally renders an assertive validation summary,
 /// and invokes [`Self::on_submit`] on unhandled `Enter` / primary+`Enter` keys
 /// when submission is allowed.
@@ -120,7 +120,7 @@ impl Form {
         self
     }
 
-    /// Builds the form container element using HeroUI tokens from `k`.
+    /// Builds the form container element using PoraUI tokens from `k`.
     pub fn build(self, k: &Kit) -> El {
         let tokens = hero_tokens(k);
         let theme = &tokens.theme;

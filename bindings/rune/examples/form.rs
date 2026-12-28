@@ -1,15 +1,15 @@
-//! Validated workspace sign-up form showcasing HeroUI v3 form controls and overlays.
+//! Validated workspace sign-up form showcasing PoraUI form controls and overlays.
 //!
 //! `cargo run --example form` opens the window;
 //! `-- --list-scenes` lists `error`, `filled`, and `submitted`.
 
-use rune::{AppSpec, Cx, El, ScrollSpec, TextEdit, col, row, spacer};
-use rune_heroui::{
+use poraui_rune::{
     Alert, AlertStatus, Button, Card, CardContent, CardDescription, CardFooter, CardHeader,
     CardTitle, Checkbox, Color, Field, Form, Heading, IconName, Input, InputGroup, Select,
     SelectOption, Size, Switch, Text, TextColor, TextSize, ValidationBehavior, ValidationErrors,
     Variant, root, theme,
 };
+use rune::{AppSpec, Cx, El, ScrollSpec, TextEdit, col, row, spacer};
 
 const PLANS: [(&str, &str, &str); 3] = [
     ("starter", "Starter", "For personal projects and prototypes"),
@@ -126,7 +126,7 @@ fn view(s: &State, cx: &mut Cx<State>) -> El {
                 .build(k),
         )
         .child(
-            CardDescription::new("Configure your team workspace and review HeroUI validation.")
+            CardDescription::new("Configure your team workspace and review PoraUI validation.")
                 .build(k),
         )
         .build(k);
@@ -268,7 +268,7 @@ fn view(s: &State, cx: &mut Cx<State>) -> El {
     let updates_switch = Switch::new(s.updates)
         .key("updates-sw")
         .label("Product updates")
-        .description("Receive release notes for RuneHeroUI.")
+        .description("Receive release notes for PoraUI.")
         .color(Color::Success)
         .on_change(|s: &mut State, next| s.updates = next)
         .build(k);
@@ -354,7 +354,7 @@ fn main() {
                 s.submit();
             }),
         ],
-        ..AppSpec::new("Form — RuneHeroUI", (580.0, 760.0), State::default, view)
+        ..AppSpec::new("Form — PoraUI", (580.0, 760.0), State::default, view)
     });
 }
 

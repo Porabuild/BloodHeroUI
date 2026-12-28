@@ -1,4 +1,4 @@
-//! HeroUI v3 `ColorSlider` for adjusting a single [`ColorChannel`] along a
+//! PoraUI `ColorSlider` for adjusting a single [`ColorChannel`] along a
 //! rounded multi-stop gradient track.
 
 use std::f32::consts::FRAC_PI_2;
@@ -137,7 +137,7 @@ impl ColorSlider {
         self
     }
 
-    /// Builds the color slider element using HeroUI tokens from `k`.
+    /// Builds the color slider element using PoraUI tokens from `k`.
     pub fn build(self, k: &Kit) -> El {
         let tokens = hero_tokens(k);
         let theme = &tokens.theme;

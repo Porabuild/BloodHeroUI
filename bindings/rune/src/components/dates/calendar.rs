@@ -1,4 +1,4 @@
-//! HeroUI v3 `Calendar` — single-date month grid backed by
+//! PoraUI `Calendar` — single-date month grid backed by
 //! `rune_headless::DatePicker`.
 
 use std::ops::RangeInclusive;
@@ -18,7 +18,7 @@ use crate::components::dates::{
     style_calendar_weekday,
 };
 
-/// Single-date month calendar styled with HeroUI v3 tokens.
+/// Single-date month calendar styled with PoraUI tokens.
 ///
 /// Wraps [`rune_headless::date_time::DatePicker`] for full WAI-ARIA `grid` /
 /// `columnheader` / `gridcell` semantics, roving focus, arrow/Page/Home/End
@@ -36,10 +36,10 @@ pub struct Calendar {
 }
 
 impl Calendar {
-    /// Creates a HeroUI calendar displaying `state`.
+    /// Creates a PoraUI calendar displaying `state`.
     ///
     /// Uses en-US three-letter weekday headers (`Sun`..`Sat`) and hides the
-    /// extra year-navigation double-chevron buttons by default to match HeroUI
+    /// extra year-navigation double-chevron buttons by default to match PoraUI
     /// v3; call [`Self::year_navigation`] or [`Self::labels`] to customize.
     pub fn new(state: &DatePickerState) -> Self {
         Self {
@@ -228,7 +228,7 @@ impl Calendar {
         self
     }
 
-    /// Builds the calendar element using HeroUI tokens from `k`.
+    /// Builds the calendar element using PoraUI tokens from `k`.
     pub fn build(mut self, k: &Kit) -> El {
         let tokens = hero_tokens(k);
         let theme = &tokens.theme;

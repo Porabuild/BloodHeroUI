@@ -14,17 +14,17 @@ adapters.
 - Call `theme::kit(cx.system_dark())` inside the view to get a cached `&Kit`
   for the active blend mode. `theme::to_kit(&theme)` returns an owned `Kit`.
   Pass it to builders by reference.
-- Read semantic tokens from `common::hero_tokens(k)`. `HeroTokens` attaches to
+- Read semantic tokens from `common::hero_tokens(k)`. `PoraTokens` attaches to
   Rune's standard `Kit` via `Kit::with_ext` in `src/theme/kit_adapter.rs`.
-- Never fork `rune-kit` widgets; compose them under `rune_heroui::kit::*`
+- Never fork `rune-kit` widgets; compose them under `poraui_rune::kit::*`
   (`kit::Callout`, `kit::Table`, `kit::Badge`, `kit::Keybind`, `kit::Tree`) so
   both widget families switch light/dark and OKLCH themes together.
 
 ## `Color` vs `RgbaColor`
 
-- `rune_heroui::Color` (re-exported from `core`) is the semantic role enum:
+- `poraui_rune::Color` (re-exported from `core`) is the semantic role enum:
   `Default | Accent | Success | Warning | Danger`.
-- `rune_heroui::RgbaColor` aliases linear-sRGB `rune::Color`.
+- `poraui_rune::RgbaColor` aliases linear-sRGB `rune::Color`.
 - Derive hover, soft, and foreground mixes live via `mix_oklab`, `soft_mix`, and
   `rune::theme::for_blend` rather than hard-coding static hex shades.
 
@@ -37,7 +37,7 @@ adapters.
   floating surfaces into `layer`.
 - Build a single `Toast` inline with `.build(k)`. A floating `ToastRegion`
   takes `.build(k, &mut layer)`.
-- Root views mount both parts once with `rune_heroui::root(body, layer)`.
+- Root views mount both parts once with `poraui_rune::root(body, layer)`.
 
 ## Accessibility, keyboard & motion
 

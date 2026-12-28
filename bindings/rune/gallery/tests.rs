@@ -1,7 +1,7 @@
 //! Headless runtime tests covering all gallery scenes, navigation, theming, and overlays.
 
+use poraui_rune::theme::Appearance;
 use rune::{Env, Key, KeyEvent, Mods, Runtime};
-use rune_heroui::theme::Appearance;
 
 use crate::state::{AccentPreset, Category, GalleryState};
 use crate::{SCENES, build_app};
@@ -306,7 +306,7 @@ fn interactive_controls_and_overlays_work() {
 
     // Push toast notification.
     rt.update(|s, _| {
-        s.push_toast("Saved", "Ready for inspection", rune_heroui::Color::Success);
+        s.push_toast("Saved", "Ready for inspection", poraui_rune::Color::Success);
     });
     settle(&mut rt);
     assert_eq!(rt.state.toasts.len(), 1);

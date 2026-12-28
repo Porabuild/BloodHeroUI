@@ -1,12 +1,12 @@
 //! Navigation page: Tabs, Accordion, Disclosure, Breadcrumbs, Pagination, TagGroup.
 
-use rune::{El, col};
-use rune_heroui::kit::Kit;
-use rune_heroui::{
+use poraui_rune::kit::Kit;
+use poraui_rune::{
     Accordion, AccordionItem, AccordionVariant, BreadcrumbItem, Breadcrumbs, Button, Color,
     Disclosure, IconName, Pagination, SelectionMode, Separator, Size, TabItem, Tabs, TabsVariant,
     TagGroup, TagItem, Text, TextColor, TextSize, TextWeight, Variant,
 };
+use rune::{El, col};
 
 use crate::state::{DEFAULT_TAGS, GalleryState};
 use crate::ui::{page_header, section_card, wrap_row};
@@ -124,11 +124,11 @@ fn accordions_card(s: &GalleryState, k: &Kit) -> El {
         .expanded_keys(&s.nav_accordion_open)
         .item(
             AccordionItem::new("what", "How does hybrid rune-kit theming work?")
-                .subtitle("Single Kit carries both Rune and RuneHeroUI tokens")
+                .subtitle("Single Kit carries both Rune and PoraUI tokens")
                 .leading_icon(IconName::Palette)
                 .content(
                     Text::new(
-                        "to_kit(&theme) populates rune-kit Palette, Elevation, Glyphs, Metrics, and attaches HeroTokens via Kit::with_ext so RuneHeroUI and native rune-kit widgets match effortlessly.",
+                        "to_kit(&theme) populates rune-kit Palette, Elevation, Glyphs, Metrics, and attaches PoraTokens via Kit::with_ext so PoraUI and native rune-kit widgets match effortlessly.",
                     )
                     .size(TextSize::Sm)
                     .color(TextColor::Muted)

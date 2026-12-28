@@ -1,17 +1,17 @@
 //! Focused 1-to-1 interactive demos for the 12 Display & Surfaces components.
 
-use rune::{El, col, row};
-use rune_heroui::kit::Kit;
-use rune_heroui::theme::SkeletonAnimation;
-use rune_heroui::{
+use poraui_rune::kit::Kit;
+use poraui_rune::theme::SkeletonAnimation;
+use poraui_rune::{
     Alert, AlertStatus, Avatar, AvatarGroup, AvatarGroupCount, AvatarGroupOverlap, AvatarSize,
     AvatarVariant, Button, Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle,
-    CardVariant, Chip, ChipVariant, Code, Color, Heading, HeadingLevel, HeroIcon, IconName,
-    Orientation, ProgressCircle, Prominence, ScrollShadow, ScrollShadowVisibility, SelectionMode,
+    CardVariant, Chip, ChipVariant, Code, Color, Heading, HeadingLevel, IconName, Orientation,
+    PoraIcon, ProgressCircle, Prominence, ScrollShadow, ScrollShadowVisibility, SelectionMode,
     Separator, SeparatorVariant, Size, Skeleton, Spinner, SpinnerSize, Surface, Table, TableAlign,
     TableColumn, TableRow, TableSort, TableSortDirection, Text, TextColor, TextSize, TextWeight,
     Variant,
 };
+use rune::{El, col, row};
 
 use crate::state::GalleryState;
 use crate::ui::wrap_row;
@@ -44,7 +44,7 @@ pub fn render(slug: &str, s: &GalleryState, k: &Kit) -> Option<FocusedDemo> {
         "alert" => alert_demo(s, k),
         "avatar" => avatar_demo(k),
         "card" => card_demo(s, k),
-        "heroicon" => heroicon_demo(k),
+        "poraicon" => poraicon_demo(k),
         "progresscircle" => progress_circle_demo(s, k),
         "scrollshadow" => scroll_shadow_demo(k),
         "separator" => separator_demo(k),
@@ -225,10 +225,10 @@ fn card_demo(s: &GalleryState, k: &Kit) -> El {
     )
 }
 
-fn heroicon_demo(k: &Kit) -> El {
-    let mut grid = col().key("focused-heroicon-grid").gap(10.0).items_center();
+fn poraicon_demo(k: &Kit) -> El {
+    let mut grid = col().key("focused-poraicon-grid").gap(10.0).items_center();
     for (idx, chunk) in HERO_ICONS.chunks(6).enumerate() {
-        let mut r = wrap_row(&format!("focused-heroicon-row-{idx}"), 10.0).justify_center();
+        let mut r = wrap_row(&format!("focused-poraicon-row-{idx}"), 10.0).justify_center();
         for &(label, name) in chunk {
             r = r.child(
                 Surface::new()
@@ -239,7 +239,7 @@ fn heroicon_demo(k: &Kit) -> El {
                     .gap(6.0)
                     .child(
                         row().w_full().justify_center().child(
-                            HeroIcon::new(name)
+                            PoraIcon::new(name)
                                 .size_px(20.0)
                                 .role_color(Color::Accent)
                                 .build(k),
@@ -561,7 +561,7 @@ fn table_demo(s: &GalleryState, k: &Kit) -> El {
             .build(k)
     };
     let mut table_builder = Table::new()
-        .key("surfaces-heroui-table")
+        .key("surfaces-poraui-table")
         .label("Team members")
         .w_full()
         .selection_mode(SelectionMode::Single)

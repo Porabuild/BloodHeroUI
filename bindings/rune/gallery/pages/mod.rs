@@ -11,21 +11,21 @@ mod overview;
 mod states;
 mod surfaces;
 
-use rune::El;
-use rune_heroui::kit::Kit;
-use rune_heroui::{
+use poraui_rune::kit::Kit;
+use poraui_rune::{
     Backdrop, CommandGroup, CommandItem, CommandPalette, IconName, ToastPlacement, ToastRegion,
 };
+use rune::El;
 
 use crate::state::{AccentPreset, Category, GalleryState, SubView};
 
-/// All 69 RuneHeroUI component docs mapped to `(doc_slug, display_name, category)`.
+/// All 69 PoraUI component docs mapped to `(doc_slug, display_name, category)`.
 pub const COMPONENT_SPECS: &[(&str, &str, Category)] = &[
     // Surfaces & Display (12)
     ("alert", "Alert", Category::Surfaces),
     ("avatar", "Avatar", Category::Surfaces),
     ("card", "Card", Category::Surfaces),
-    ("heroicon", "HeroIcon", Category::Surfaces),
+    ("poraicon", "PoraIcon", Category::Surfaces),
     ("progresscircle", "ProgressCircle", Category::Surfaces),
     ("scrollshadow", "ScrollShadow", Category::Surfaces),
     ("separator", "Separator", Category::Surfaces),

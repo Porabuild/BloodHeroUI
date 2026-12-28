@@ -1,4 +1,4 @@
-//! HeroUI v3 [`ComboBox`] and [`ComboBoxOption`] filterable input + dropdown overlay.
+//! PoraUI [`ComboBox`] and [`ComboBoxOption`] filterable input + dropdown overlay.
 
 use crate::core::{Color, FieldVariant, Filter, FilterQuery, Placement, Sensitivity, Size};
 use crate::theme::IconName;
@@ -83,7 +83,7 @@ impl ComboBoxOption {
     }
 }
 
-/// Filterable input with anchored option listbox styled with HeroUI [`FieldVariant`]
+/// Filterable input with anchored option listbox styled with PoraUI [`FieldVariant`]
 /// and [`Size`] tokens, backed by `&rune::TextEdit` and `crate::core::Filter`.
 ///
 /// Uses non-blocking outside dismissal so the input stays editable while the
@@ -186,7 +186,7 @@ impl<'a> ComboBox<'a> {
         self
     }
 
-    /// Sets the HeroUI [`FieldVariant`] (`Primary` or `Secondary`).
+    /// Sets the PoraUI [`FieldVariant`] (`Primary` or `Secondary`).
     pub fn variant(mut self, variant: FieldVariant) -> Self {
         self.variant = variant;
         self

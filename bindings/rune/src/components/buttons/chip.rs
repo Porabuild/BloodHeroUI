@@ -1,4 +1,4 @@
-//! HeroUI v3 `Chip` with semantic roles, icons, and optional dismiss trigger.
+//! PoraUI `Chip` with semantic roles, icons, and optional dismiss trigger.
 
 use crate::core::{Color, Size};
 use crate::theme::{IconName, chip_colors};
@@ -130,7 +130,7 @@ impl Chip {
         self
     }
 
-    /// Builds the chip element using HeroUI v3 tokens from `k`.
+    /// Builds the chip element using PoraUI tokens from `k`.
     pub fn build(self, k: &Kit) -> El {
         let tokens = hero_tokens(k);
         let theme = &tokens.theme;

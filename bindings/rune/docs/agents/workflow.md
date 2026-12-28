@@ -6,12 +6,12 @@ Read this guide before every implementation task.
 
 - `src/core/` — pure vocabularies, OKLCH/OKLab color math, formatting,
   selection, validation, and string filtering (`core` feature).
-- `src/theme/` — `Theme` / `ThemeBuilder`, `HeroTokens`, `kit_adapter`, skins,
+- `src/theme/` — `Theme` / `ThemeBuilder`, `PoraTokens`, `kit_adapter`, skins,
   245 embedded Lucide icons (`icons.rs`), and sparse JSON `ThemeDocument`
   (`serde` feature).
 - `src/components/` — six modules (`display`, `buttons`, `forms`, `overlays`,
   `colors`, `dates`) plus shared `common.rs` helpers (`components` feature).
-- `gallery/` — `rune-heroui-gallery` registers shell, tile, state and focused
+- `gallery/` — `poraui-rune-gallery` registers shell, tile, state and focused
   scenes in `gallery/main.rs`. See [headless and gallery](headless-gallery.md)
   for captures, WebAssembly embeds and the tests in `gallery/tests.rs`.
 - `examples/` — runnable `hello`, `form`, `theme_switch`, and `workspace` examples.
@@ -33,7 +33,7 @@ Read this guide before every implementation task.
   a changed `build-dir` in `.cargo/config.toml`). Cargo can then run the other
   checkout's code without an error.
 - `CARGO_TARGET_DIR` still decides where finished binaries go. When it names a
-  shared folder, the last worktree to build owns `rune-heroui-gallery`. Set
+  shared folder, the last worktree to build owns `poraui-rune-gallery`. Set
   `CARGO_TARGET_DIR=target` for a build whose binary you run by path. `doc/` is
   shared the same way, and `cargo clean` deletes the whole shared folder,
   including other projects' output.
@@ -52,7 +52,7 @@ Read this guide before every implementation task.
 4. Only `main` saves CI caches (`save-if` on every `rust-cache` step in
    `ci.yml`); pull requests read them.
 5. Keep `rune-kit` unmodified — attach custom tokens through
-   `Kit::with_ext(HeroTokens)` instead of forking upstream widgets.
+   `Kit::with_ext(PoraTokens)` instead of forking upstream widgets.
 
 ## Keeping agent instructions current
 
@@ -66,7 +66,7 @@ Read this guide before every implementation task.
   tags, the changelog and Rune pins. Check the Rust minimum separately in
   `AGENTS.md`, `llms.txt`, `README.md` and the workflow toolchains.
 - Use `cargo run -- --list-scenes` to verify scene IDs. Run
-  `cargo test --bin rune-heroui-gallery agent_guide_matches_registered_scenes`
+  `cargo test --bin poraui-rune-gallery agent_guide_matches_registered_scenes`
   to compare the counts in `llms.txt` with the live registry.
 
 ## Verification by change type
@@ -76,7 +76,7 @@ Read this guide before every implementation task.
 | `src/core/` logic | `cargo check --no-default-features --features core` | `cargo fmt --all -- --check`, feature checks (`core`, `theme`, `theme,serde`), `cargo test --lib --all-features` |
 | `src/theme/` tokens or `serde` | `cargo check --no-default-features --features theme,serde` | Feature matrix, `cargo clippy --all-targets --all-features -- -D warnings`, `cargo test --all-targets --all-features`, `RUSTDOCFLAGS="-D warnings" cargo doc --no-deps --all-features` |
 | `src/components/` builder or overlay | `cargo test --lib components::<module>` | Full `fmt`, `clippy`, `test --all-targets`, `test --doc`, `doc --no-deps`, and affected state and focused captures. For pickers or search, run `python3 scripts/test_hot_paths.py` |
-| `gallery/` or `examples/` | `cargo test --bin rune-heroui-gallery` | Full `fmt`, `clippy`, `test --all-targets`, and `--snap` / `--tree` for changed scenes. For WebAssembly, also run `cargo check --locked --target wasm32-unknown-unknown --bin rune-heroui-gallery` |
+| `gallery/` or `examples/` | `cargo test --bin poraui-rune-gallery` | Full `fmt`, `clippy`, `test --all-targets`, and `--snap` / `--tree` for changed scenes. For WebAssembly, also run `cargo check --locked --target wasm32-unknown-unknown --bin poraui-rune-gallery` |
 | Icons (`scripts/sync_lucide.py`) | `python3 -m py_compile scripts/sync_lucide.py` | `python3 scripts/sync_lucide.py --check` (when sibling icon source is present) and `cargo test --lib theme` |
 | `.cargo/config.toml`, `scripts/seed_worktree.py`, or `scripts/build_wasm.py` | `python3 scripts/test_worktrees.py` | The same tests, plus `cargo test --all-targets --all-features` |
 | Docs, `llms.txt`, or agent guides | Inspect links, paths, and commands against source | Run the relevant checks above and compile changed Rust snippets. Prose-only edits need no Rust build |

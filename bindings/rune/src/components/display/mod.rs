@@ -5,7 +5,7 @@
 mod alert;
 mod avatar;
 mod card;
-mod hero_icon;
+mod pora_icon;
 mod progress_circle;
 mod scroll_shadow;
 mod separator;
@@ -25,7 +25,7 @@ pub use avatar::{
 pub use card::{
     Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle, CardVariant,
 };
-pub use hero_icon::{HeroIcon, HeroIconSize};
+pub use pora_icon::{PoraIcon, PoraIconSize};
 pub use progress_circle::ProgressCircle;
 pub use scroll_shadow::{ScrollShadow, ScrollShadowVisibility};
 pub use separator::{Separator, SeparatorVariant};

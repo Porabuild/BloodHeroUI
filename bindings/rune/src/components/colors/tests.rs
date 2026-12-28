@@ -1,4 +1,4 @@
-//! Headless unit and `rune::{Env, Runtime}` behavior tests for HeroUI color
+//! Headless unit and `rune::{Env, Runtime}` behavior tests for PoraUI color
 //! components.
 
 use crate::core::{FieldVariant, Orientation, SizeXl};
@@ -82,7 +82,7 @@ fn picker_color_round_trips_hex_rune_hsv_and_hsl() {
         assert!((updated.hue - base.hue).abs() < 1e-3);
     }
 
-    // Channel formatting and parsing match HeroUI v3 conventions.
+    // Channel formatting and parsing match PoraUI conventions.
     let accent = PickerColor::from_hex("#0085F5").unwrap();
     assert_eq!(
         format_channel_value(accent, ColorChannel::Hue, ColorSpace::Hsb),

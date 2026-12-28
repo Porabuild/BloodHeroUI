@@ -1,13 +1,13 @@
 //! Buttons page: Button matrix, ButtonGroup, CloseButton, ToggleButton, Chip, Badge, Kbd, Link.
 
-use rune::{El, col, row};
-use rune_heroui::kit::Kit;
-use rune_heroui::{
+use poraui_rune::kit::Kit;
+use poraui_rune::{
     Badge, BadgeAnchor, BadgePlacement, BadgeVariant, Button, ButtonGroup, Chip, ChipVariant,
-    CloseButton, Color, HeroIcon, IconName, Kbd, KbdKey, KbdVariant, Link, LinkUnderline,
-    Orientation, Size, Text, TextColor, TextSize, TextWeight, ToggleButton, ToggleVariant, Toolbar,
+    CloseButton, Color, IconName, Kbd, KbdKey, KbdVariant, Link, LinkUnderline, Orientation,
+    PoraIcon, Size, Text, TextColor, TextSize, TextWeight, ToggleButton, ToggleVariant, Toolbar,
     Variant,
 };
+use rune::{El, col, row};
 
 use crate::state::{DEFAULT_CHIPS, GalleryState};
 use crate::ui::{page_header, section_card, wrap_row};
@@ -475,7 +475,7 @@ fn extras_cards(s: &GalleryState, k: &Kit) -> (El, El) {
             row()
                 .gap(6.0)
                 .center_y()
-                .child(HeroIcon::new(IconName::Keyboard).size_px(15.0).build(k))
+                .child(PoraIcon::new(IconName::Keyboard).size_px(15.0).build(k))
                 .child(
                     Text::new("Press")
                         .size(TextSize::Xs)
@@ -513,7 +513,7 @@ fn extras_cards(s: &GalleryState, k: &Kit) -> (El, El) {
                 .key("link-external")
                 .color(Color::Default)
                 .is_external(true)
-                .href("https://github.com/Porabuild/RuneHeroUI")
+                .href("https://github.com/Porabuild/PoraUI")
                 .build(k),
         )
         .child(

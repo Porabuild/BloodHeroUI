@@ -1,6 +1,6 @@
-//! Typography — HeroUI v3 semantic headings, body copy, and inline code pill.
+//! Typography — PoraUI semantic headings, body copy, and inline code pill.
 //!
-//! Matches `@heroui/typography` v3.2.7 metrics:
+//! Matches `@poraui/typography` v3.2.7 metrics:
 //! - `H1`..`H6`: `36/40`, `30/36`, `24/32`, `20/28`, `18/28`, `16/24` semibold with tight tracking.
 //! - [`Text`]: `Base` (`16/28`), `Sm` (`14/24`), `Xs` (`12/20`).
 //! - [`Code`]: monospace `14/20` chip with `bg-default` and `radius_md`.
@@ -135,7 +135,7 @@ pub enum TextColor {
     Default,
     /// Secondary muted foreground (`theme.colors.muted`).
     Muted,
-    /// Soft foreground ink derived from a semantic HeroUI [`Color`] role.
+    /// Soft foreground ink derived from a semantic PoraUI [`Color`] role.
     Role(Color),
 }
 
@@ -281,7 +281,7 @@ impl Heading {
         self
     }
 
-    /// Builds the heading element using HeroUI tokens from `k`.
+    /// Builds the heading element using PoraUI tokens from `k`.
     pub fn build(self, k: &Kit) -> El {
         let tokens = hero_tokens(k);
         let (size, lh) = self.level.metrics();
@@ -310,7 +310,7 @@ impl Heading {
     }
 }
 
-/// Body text primitive matching HeroUI v3 typography roles.
+/// Body text primitive matching PoraUI typography roles.
 pub struct Text {
     key: Option<String>,
     content: String,
@@ -412,7 +412,7 @@ impl Text {
         self
     }
 
-    /// Builds the text element using HeroUI tokens from `k`.
+    /// Builds the text element using PoraUI tokens from `k`.
     pub fn build(self, k: &Kit) -> El {
         let tokens = hero_tokens(k);
         let (size, lh) = self.size.metrics();
@@ -506,7 +506,7 @@ impl Code {
         self
     }
 
-    /// Builds the inline code pill element using HeroUI tokens from `k`.
+    /// Builds the inline code pill element using PoraUI tokens from `k`.
     pub fn build(self, k: &Kit) -> El {
         let tokens = hero_tokens(k);
         let theme = &tokens.theme;

@@ -1,11 +1,11 @@
 //! Focused 1-to-1 interactive demos for the 6 Dates & Time components.
 
-use rune::{El, text};
-use rune_heroui::kit::Kit;
-use rune_heroui::{
+use poraui_rune::kit::Kit;
+use poraui_rune::{
     Calendar, DateField, DatePicker, DateRange, DateRangePicker, DateValue, HourCycle,
     RangeCalendar, TimeField, TimeValue, format_date_range, format_short_date,
 };
+use rune::{El, text};
 
 use crate::state::GalleryState;
 

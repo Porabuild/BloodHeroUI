@@ -1,4 +1,4 @@
-//! HeroUI v3 `Accordion` with single or multiple expansion and rotating chevron.
+//! PoraUI `Accordion` with single or multiple expansion and rotating chevron.
 
 use std::f32::consts::PI;
 use std::rc::Rc;
@@ -233,7 +233,7 @@ impl Accordion {
         self
     }
 
-    /// Builds the accordion element using HeroUI v3 tokens from `k`.
+    /// Builds the accordion element using PoraUI tokens from `k`.
     pub fn build(self, k: &Kit) -> El {
         let tokens = hero_tokens(k);
         let theme = &tokens.theme;

@@ -1,4 +1,4 @@
-//! HeroUI v3 [`Popover`] wrapping `rune_kit::Popover` with HeroUI header close pill.
+//! PoraUI [`Popover`] wrapping `rune_kit::Popover` with PoraUI header close pill.
 
 use crate::core::Placement;
 use rune::{Color as Rgba, El, Shadow, Tx, TxHandler, col, row, text};
@@ -8,7 +8,7 @@ use crate::components::common::{hero_tokens, nonblank};
 
 use super::{close_button_el, to_kit_placement};
 
-/// Anchored floating popover card styled with HeroUI v3 overlay tokens.
+/// Anchored floating popover card styled with PoraUI overlay tokens.
 ///
 /// Returns the keyed trigger in place and pushes the scrim and floating card
 /// into `layer` when open.
@@ -45,7 +45,7 @@ impl Popover {
         self
     }
 
-    /// Sets the header title (renders a circular HeroUI close pill when `on_close` is set).
+    /// Sets the header title (renders a circular PoraUI close pill when `on_close` is set).
     pub fn title(mut self, title: impl Into<String>) -> Self {
         self.title = nonblank(title);
         self
@@ -190,7 +190,7 @@ impl Popover {
             .shadows(shadows);
 
         if let Some(title) = self.title {
-            // Omit `KitPopover::title` so the header close button renders as HeroUI's circular
+            // Omit `KitPopover::title` so the header close button renders as PoraUI's circular
             // pill (`close_button_el`) rather than `rune-kit`'s bare ghost glyph.
             popover = popover.label(self.label.unwrap_or_else(|| title.clone()));
             let mut content = col().w_full().shrink().min_h(0.0);

@@ -1,12 +1,12 @@
 //! Focused 1-to-1 interactive demos for the 6 Navigation & Collections components.
 
-use rune::{El, col};
-use rune_heroui::kit::Kit;
-use rune_heroui::{
+use poraui_rune::kit::Kit;
+use poraui_rune::{
     Accordion, AccordionItem, AccordionVariant, BreadcrumbItem, Breadcrumbs, Button, Color,
     Disclosure, IconName, Pagination, SelectionMode, Size, TabItem, Tabs, TabsVariant, TagGroup,
     TagItem, Text, TextColor, TextSize, Variant,
 };
+use rune::{El, col};
 
 use crate::state::{DEFAULT_TAGS, GalleryState};
 use crate::ui::wrap_row;
@@ -35,11 +35,11 @@ fn accordion_demo(s: &GalleryState, k: &Kit) -> El {
             .expanded_keys(&s.nav_accordion_open)
             .item(
                 AccordionItem::new("what", "How does hybrid rune-kit theming work?")
-                    .subtitle("Single Kit carries both Rune and RuneHeroUI tokens")
+                    .subtitle("Single Kit carries both Rune and PoraUI tokens")
                     .leading_icon(IconName::Palette)
                     .content(
                         Text::new(
-                            "to_kit(&theme) populates rune-kit Palette, Elevation, Glyphs, and Metrics while attaching HeroTokens via Kit::with_ext.",
+                            "to_kit(&theme) populates rune-kit Palette, Elevation, Glyphs, and Metrics while attaching PoraTokens via Kit::with_ext.",
                         )
                         .size(TextSize::Sm)
                         .color(TextColor::Muted)

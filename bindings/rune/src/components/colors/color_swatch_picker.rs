@@ -1,4 +1,4 @@
-//! HeroUI v3 `ColorSwatchPicker` for selecting from a predefined palette with
+//! PoraUI `ColorSwatchPicker` for selecting from a predefined palette with
 //! roving keyboard focus, selection ring, and checkmark indicator.
 
 use std::collections::HashSet;
@@ -156,7 +156,7 @@ impl ColorSwatchPicker {
         self
     }
 
-    /// Builds the swatch picker element using HeroUI tokens from `k`.
+    /// Builds the swatch picker element using PoraUI tokens from `k`.
     pub fn build(self, k: &Kit) -> El {
         let tokens = hero_tokens(k);
         let theme = &tokens.theme;
@@ -307,7 +307,7 @@ impl ColorSwatchPicker {
 }
 
 /// Computes the checkmark ink color using sRGB-encoded luminance, matching
-/// HeroGPUI's `color_swatch_indicator_color` (white on `#0085F5`).
+/// PoraUI GPUI's `color_swatch_indicator_color` (white on `#0085F5`).
 fn swatch_indicator_color(swatch: PickerColor) -> Rgba {
     let (r, g, b) = swatch.to_rgb();
     let luminance = 0.2126 * r + 0.7152 * g + 0.0722 * b;

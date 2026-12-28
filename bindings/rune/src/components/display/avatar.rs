@@ -1,4 +1,4 @@
-//! Avatar and AvatarGroup — HeroUI v3 user representation and stacked group.
+//! Avatar and AvatarGroup — PoraUI user representation and stacked group.
 //!
 //! Supports optional raster [`rune::Image`] or [`rune::Pixels`] portraits
 //! (`SurfaceFit::Fill`), automatic two-letter uppercase initials fallback,
@@ -126,7 +126,7 @@ struct GroupDecor {
     seam: Option<(f32, rune::Color)>,
 }
 
-/// HeroUI v3 avatar displaying a portrait image or initials fallback.
+/// PoraUI avatar displaying a portrait image or initials fallback.
 pub struct Avatar {
     key: Option<String>,
     name: String,
@@ -302,7 +302,7 @@ impl Avatar {
         self
     }
 
-    /// Builds the avatar element using HeroUI tokens from `k`.
+    /// Builds the avatar element using PoraUI tokens from `k`.
     pub fn build(self, k: &Kit) -> El {
         let tokens = hero_tokens(k);
         let theme = &tokens.theme;
@@ -635,7 +635,7 @@ impl AvatarGroup {
         self
     }
 
-    /// Builds the avatar group element using HeroUI tokens from `k`.
+    /// Builds the avatar group element using PoraUI tokens from `k`.
     pub fn build(self, k: &Kit) -> El {
         let tokens = hero_tokens(k);
         let seam_bg = self.seam_color.unwrap_or(tokens.theme.colors.background);

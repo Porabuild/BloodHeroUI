@@ -1,4 +1,4 @@
-//! HeroUI v3 [`CommandPalette`], [`CommandGroup`], and [`CommandItem`] search dialog.
+//! PoraUI [`CommandPalette`], [`CommandGroup`], and [`CommandItem`] search dialog.
 
 use crate::core::{Backdrop, Filter, FilterQuery, Sensitivity};
 use crate::theme::IconName;

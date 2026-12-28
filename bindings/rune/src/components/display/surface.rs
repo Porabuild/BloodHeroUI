@@ -1,7 +1,7 @@
-//! Surface — HeroUI v3 container prominence primitive.
+//! Surface — PoraUI container prominence primitive.
 //!
-//! Applies a HeroUI v3 surface fill and paired foreground color resolved from
-//! [`HeroTokens`](crate::theme::HeroTokens) via [`surface_bg`] and
+//! Applies a PoraUI surface fill and paired foreground color resolved from
+//! [`PoraTokens`](crate::theme::PoraTokens) via [`surface_bg`] and
 //! [`surface_fg`], with optional elevation shadow (`theme.layout.surface_shadow`),
 //! border (with [`El::border_layout`] so it occupies layout space), corner radius,
 //! padding, and gap.
@@ -13,7 +13,7 @@ use rune_kit::Kit;
 
 use crate::components::common::{hero_tokens, nonblank};
 
-/// Alias for [`Prominence`], matching HeroGPUI's `SurfaceVariant` naming.
+/// Alias for [`Prominence`], matching PoraUI GPUI's `SurfaceVariant` naming.
 pub type SurfaceVariant = Prominence;
 
 /// Applies a stack of elevation shadows to `el`, solving translucent shadow
@@ -28,11 +28,11 @@ pub(crate) fn apply_shadows(mut el: El, shadows: &[Shadow], blend_bg: rune::Colo
     el
 }
 
-/// HeroUI v3 surface container builder.
+/// PoraUI surface container builder.
 ///
 /// ```
-/// use rune_heroui::theme::kit;
-/// use rune_heroui::{Prominence, Surface};
+/// use poraui_rune::theme::kit;
+/// use poraui_rune::{Prominence, Surface};
 ///
 /// let k = kit(false);
 /// let _el = Surface::new()
@@ -187,7 +187,7 @@ impl Surface {
         self
     }
 
-    /// Builds the surface element using HeroUI tokens from `k`.
+    /// Builds the surface element using PoraUI tokens from `k`.
     pub fn build(self, k: &Kit) -> El {
         let tokens = hero_tokens(k);
         let theme = &tokens.theme;

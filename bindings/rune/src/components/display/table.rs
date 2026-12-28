@@ -1,4 +1,4 @@
-//! Table — HeroUI v3 data table with rounded tray header, inset body card,
+//! Table — PoraUI data table with rounded tray header, inset body card,
 //! row hairlines, sorting headers, row selection, and custom cell elements.
 
 use std::collections::HashSet;
@@ -18,7 +18,7 @@ type KeyHandler = Rc<dyn Fn(StateAccess<'_>, &str, &mut Tx)>;
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]
 pub enum TableVariant {
     /// Outer `surface_secondary` rounded tray housing an inset elevated body card
-    /// (HeroUI v3 default).
+    /// (PoraUI default).
     #[default]
     Primary,
     /// Flat header strip above borderless rows separated by hairlines.
@@ -221,7 +221,7 @@ impl TableRow {
     }
 }
 
-/// HeroUI v3 data table (`role="grid"`).
+/// PoraUI data table (`role="grid"`).
 pub struct Table {
     key: Option<String>,
     variant: TableVariant,
@@ -368,7 +368,7 @@ impl Table {
         self
     }
 
-    /// Builds the table element using HeroUI tokens from `k`.
+    /// Builds the table element using PoraUI tokens from `k`.
     pub fn build(self, k: &Kit) -> El {
         let tokens = hero_tokens(k);
         let theme = &tokens.theme;

@@ -1,13 +1,13 @@
 //! Gallery state, categories, scenes, and OKLCH accent theme presets.
 
-use rune::TextEdit;
-use rune_heroui::kit;
-use rune_heroui::theme::{Appearance, Theme};
-use rune_heroui::{
+use poraui_rune::kit;
+use poraui_rune::theme::{Appearance, Theme};
+use poraui_rune::{
     DateFieldState, DatePickerState, DateRange, DateRangePickerState, DateValue, DrawerSide,
     IconName, PickerColor, SharedString, TableSort, TimeFieldState, TimeValue, ToastItem,
     ValidationErrors, oklch,
 };
+use rune::TextEdit;
 
 /// Top-level gallery navigation categories.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]
@@ -31,7 +31,7 @@ pub enum Category {
     Overlays,
     /// Forced interaction and validation states matrix.
     States,
-    /// Side-by-side native `rune-kit` widgets styled by the exact same HeroUI `Kit`.
+    /// Side-by-side native `rune-kit` widgets styled by the exact same PoraUI `Kit`.
     Interop,
 }
 
@@ -43,7 +43,7 @@ pub enum SubView {
     Default,
     /// Buttons extras: `Chip`, `Badge`/`BadgeAnchor`, `Kbd`, and `Link`.
     ButtonsExtras,
-    /// Surfaces extras: `Separator`, `Skeleton`, `Spinner`, `ScrollShadow`, `HeroIcon`, `Alert`, `Avatar`.
+    /// Surfaces extras: `Separator`, `Skeleton`, `Spinner`, `ScrollShadow`, `PoraIcon`, `Alert`, `Avatar`.
     SurfacesExtras,
     /// Forms inputs: `Field`, `Input`, `TextArea`, `InputGroup`, `InputOtp`, `NumberField`, `Form`, `ListBox`.
     FormsInputs,
@@ -134,7 +134,7 @@ impl Category {
 /// Four custom OKLCH accent theme presets built with [`Theme::builder`].
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]
 pub enum AccentPreset {
-    /// Stock HeroUI v3.2.7 blue accent.
+    /// Stock PoraUI blue accent.
     #[default]
     DefaultBlue,
     /// Emerald green accent preset.
@@ -167,7 +167,7 @@ impl AccentPreset {
     /// Short display label.
     pub const fn label(self) -> &'static str {
         match self {
-            AccentPreset::DefaultBlue => "Default Blue",
+            AccentPreset::DefaultBlue => "Poracode",
             AccentPreset::Emerald => "Emerald",
             AccentPreset::Rose => "Rose",
             AccentPreset::Amber => "Amber",
@@ -188,7 +188,7 @@ impl AccentPreset {
         }
     }
 
-    /// Builds a complete HeroUI [`Theme`] for this preset and appearance.
+    /// Builds a complete PoraUI [`Theme`] for this preset and appearance.
     pub fn build_theme(self, dark: bool) -> Theme {
         let base = if dark { Theme::dark() } else { Theme::light() };
         if self == AccentPreset::DefaultBlue {
@@ -200,7 +200,7 @@ impl AccentPreset {
 }
 
 /// Default removable chips shown on the Buttons page.
-pub const DEFAULT_CHIPS: [&str; 4] = ["Rust 1.100", "Rune", "HeroUI v3", "OKLCH"];
+pub const DEFAULT_CHIPS: [&str; 4] = ["Rust 1.100", "Rune", "PoraUI", "OKLCH"];
 
 /// Default removable tags shown on the Navigation page.
 pub const DEFAULT_TAGS: [&str; 5] = ["Design", "Rust", "Desktop", "A11y", "Themes"];
@@ -264,7 +264,7 @@ impl CustomThemeSpec {
     }
 }
 
-/// Complete interactive application state for the RuneHeroUI Gallery.
+/// Complete interactive application state for the PoraUI Gallery.
 pub struct GalleryState {
     // Shell & theming
     pub category: Category,
@@ -452,8 +452,8 @@ impl GalleryState {
             form_slider: 64.0,
             form_name: TextEdit::new("Ada Lovelace"),
             form_email: TextEdit::new("ada@example.com"),
-            form_bio: TextEdit::new("Exploring hybrid HeroUI v3 components rendered by Rune."),
-            form_domain: TextEdit::new("runeheroui"),
+            form_bio: TextEdit::new("Exploring hybrid PoraUI components rendered by Rune."),
+            form_domain: TextEdit::new("poraui-rune"),
             form_otp: "42".to_owned(),
             form_otp_done: false,
             form_qty: kit::NumberFieldState::new(Some(3.0)),
@@ -556,7 +556,7 @@ impl GalleryState {
     }
 
     /// Pushes a notification toast into the region.
-    pub fn push_toast(&mut self, title: &str, description: &str, color: rune_heroui::Color) {
+    pub fn push_toast(&mut self, title: &str, description: &str, color: poraui_rune::Color) {
         let id = format!("toast-{}", self.next_toast_id);
         self.next_toast_id += 1;
         let item = ToastItem::new(id, title)
@@ -603,12 +603,12 @@ impl GalleryState {
         self.push_toast(
             "Snapshot captured",
             "Rendered cleanly in 1200×900 headless mode.",
-            rune_heroui::Color::Success,
+            poraui_rune::Color::Success,
         );
         self.push_toast(
             "Theme contrast check",
             "Verified OKLCH accent foreground parity.",
-            rune_heroui::Color::Warning,
+            poraui_rune::Color::Warning,
         );
     }
 
@@ -628,7 +628,7 @@ impl GalleryState {
         }
     }
 
-    /// Applies partial Theme Studio overrides (`runeheroui:set-theme-doc`).
+    /// Applies partial Theme Studio overrides (`poraui-rune:set-theme-doc`).
     #[expect(
         clippy::too_many_arguments,
         reason = "mirrors the flat JS postMessage bridge payload without requiring serde"
@@ -685,7 +685,7 @@ impl GalleryState {
         }
     }
 
-    /// Selects a named accent preset (`runeheroui:set-accent`) and clears any custom theme.
+    /// Selects a named accent preset (`poraui-rune:set-accent`) and clears any custom theme.
     pub fn apply_accent(&mut self, accent: &str) {
         if let Some(preset) = AccentPreset::ALL.into_iter().find(|p| p.id() == accent) {
             self.custom_theme = None;
@@ -693,7 +693,7 @@ impl GalleryState {
         }
     }
 
-    /// Updates live focused-component state flags (`runeheroui:set-state`).
+    /// Updates live focused-component state flags (`poraui-rune:set-state`).
     pub fn apply_focused_state(
         &mut self,
         disabled: Option<bool>,

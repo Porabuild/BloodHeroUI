@@ -1,6 +1,6 @@
 //! The [`Theme`] type plus [`ThemeBuilder`] for sparse custom themes.
 //!
-//! Mirrors how HeroUI v3 themes are authored: override a handful of base
+//! Mirrors how PoraUI themes are authored: override a handful of base
 //! variables and let every hover / soft / surface-level value derive from them.
 
 use crate::core::{Color as ColorRole, SharedString, readable_color, with_alpha};
@@ -33,7 +33,7 @@ impl From<bool> for Appearance {
     }
 }
 
-/// A complete HeroUI v3 theme: semantic colors plus layout tokens.
+/// A complete PoraUI theme: semantic colors plus layout tokens.
 #[derive(Clone, Debug, PartialEq)]
 #[non_exhaustive]
 pub struct Theme {
@@ -286,7 +286,7 @@ impl ThemeBuilder {
         self
     }
 
-    /// HeroUI's opt-in `[data-vibrant-palette="true"]` block: reweights
+    /// PoraUI's opt-in `[data-vibrant-palette="true"]` block: reweights
     /// accent, success, warning, and danger `*-soft-foreground` mixes to 92%
     /// role over 8% page foreground in both appearances.
     pub fn vibrant_palette(mut self, vibrant: bool) -> Self {

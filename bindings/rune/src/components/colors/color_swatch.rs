@@ -1,4 +1,4 @@
-//! HeroUI v3 `ColorSwatch` previewing a single [`PickerColor`] with an alpha
+//! PoraUI `ColorSwatch` previewing a single [`PickerColor`] with an alpha
 //! checkerboard underneath translucent fills.
 
 use crate::components::common::{disabled_opacity, hero_tokens, nonblank};
@@ -34,7 +34,7 @@ impl ColorSwatchShape {
 /// Previews a single [`PickerColor`], drawing a clipped checkerboard behind
 /// translucent colors.
 ///
-/// Uses [`SizeXl`] (`16 / 24 / 32 / 36 / 40` pt) matching HeroUI v3's swatch
+/// Uses [`SizeXl`] (`16 / 24 / 32 / 36 / 40` pt) matching PoraUI's swatch
 /// scale. When [`Self::key`] is provided, the swatch exposes `role="img"` with
 /// its resolved color name; otherwise it is decorative (`a11y_hidden`).
 pub struct ColorSwatch {
@@ -123,7 +123,7 @@ impl ColorSwatch {
         }
     }
 
-    /// Builds the swatch element using HeroUI tokens from `k`.
+    /// Builds the swatch element using PoraUI tokens from `k`.
     pub fn build(self, k: &Kit) -> El {
         let tokens = hero_tokens(k);
         let theme = &tokens.theme;

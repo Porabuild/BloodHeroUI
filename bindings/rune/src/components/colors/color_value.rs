@@ -111,9 +111,9 @@ enum ColorModel {
     Hsl { saturation: f32, lightness: f32 },
 }
 
-/// Color value shared by every RuneHeroUI color component.
+/// Color value shared by every PoraUI color component.
 ///
-/// Stores HSB coordinates and straight alpha (matching HeroUI v3 and React Aria)
+/// Stores HSB coordinates and straight alpha (matching PoraUI and React Aria)
 /// while preserving HSL saturation/lightness across achromatic endpoints and
 /// interoperating directly with [`rune::Color`], [`Hsv`], and [`Hsva`].
 #[derive(Clone, Copy, Debug)]

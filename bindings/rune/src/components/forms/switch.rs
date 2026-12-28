@@ -1,4 +1,4 @@
-//! HeroUI v3 `Switch` built on `rune_headless::Switch` with HeroUI anatomy
+//! PoraUI `Switch` built on `rune_headless::Switch` with PoraUI anatomy
 //! (leading track on the left, label stacked above muted description on the
 //! right), `Size`, `Color`, spring physics, and disabled-safe toggle callbacks.
 
@@ -16,7 +16,7 @@ type SwitchHandlerFn = Box<dyn FnOnce(bool) -> TxHandler>;
 
 fn switch_dimensions(size: Size) -> (f32, f32, f32, f32, f32, f32, f32, f32) {
     // (track_w, track_h, thumb_w, thumb_h, track_r, thumb_r, inset, label_lh)
-    // Matches HeroGPUI `switch.rs:735-738`.
+    // Matches PoraUI GPUI `switch.rs:735-738`.
     match size {
         Size::Sm => (32.0, 16.0, 16.5, 12.0, 8.0, 6.0, 2.0, 20.0),
         Size::Md => (40.0, 20.0, 22.0, 16.0, 12.0, 8.0, 2.0, 20.0),
@@ -24,7 +24,7 @@ fn switch_dimensions(size: Size) -> (f32, f32, f32, f32, f32, f32, f32, f32) {
     }
 }
 
-/// A HeroUI v3 toggle switch built on [`rune_headless::Switch`] with semantic
+/// A PoraUI toggle switch built on [`rune_headless::Switch`] with semantic
 /// colors, sizing (`sm | md | lg`), leading track placement, and vertically
 /// stacked label + muted description.
 pub struct Switch {
@@ -67,7 +67,7 @@ impl Switch {
         self
     }
 
-    /// Sets the HeroUI size scale (`Sm`, `Md`, or `Lg`).
+    /// Sets the PoraUI size scale (`Sm`, `Md`, or `Lg`).
     pub fn size(mut self, size: Size) -> Self {
         self.size = size;
         self
@@ -140,7 +140,7 @@ impl Switch {
         self
     }
 
-    /// Builds the switch element using HeroUI tokens from `k`.
+    /// Builds the switch element using PoraUI tokens from `k`.
     pub fn build(self, k: &Kit) -> El {
         let tokens = hero_tokens(k);
         let theme = &tokens.theme;

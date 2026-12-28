@@ -1,6 +1,6 @@
-//! ProgressCircle — HeroUI v3 circular progress indicator (`role="progressbar"`).
+//! ProgressCircle — PoraUI circular progress indicator (`role="progressbar"`).
 //!
-//! Renders a circular track and arc matching HeroUI v3's full-diameter
+//! Renders a circular track and arc matching PoraUI's full-diameter
 //! `36`-unit viewBox (`Sm` `20` / `Md` `28` / `Lg` `36` pt, `stroke = size * 4 / 36`),
 //! with semantic [`Color`] roles, determinate `range_value` reporting, and
 //! rotating indeterminate quarter-arcs.
@@ -78,7 +78,7 @@ fn progress_ring_shape(
     shape
 }
 
-/// HeroUI v3 circular progress indicator (`role="progressbar"`).
+/// PoraUI circular progress indicator (`role="progressbar"`).
 pub struct ProgressCircle {
     key: Option<String>,
     value: f32,
@@ -231,7 +231,7 @@ impl ProgressCircle {
         ((self.value - self.min_value) / span).clamp(0.0, 1.0)
     }
 
-    /// Builds the progress circle element using HeroUI tokens from `k`.
+    /// Builds the progress circle element using PoraUI tokens from `k`.
     pub fn build(self, k: &Kit) -> El {
         let tokens = hero_tokens(k);
         let theme = &tokens.theme;

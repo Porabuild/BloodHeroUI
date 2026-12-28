@@ -1,4 +1,4 @@
-//! HeroUI v3 `Toolbar` and `ToolbarSeparator` with roving arrow-key navigation.
+//! PoraUI `Toolbar` and `ToolbarSeparator` with roving arrow-key navigation.
 
 use crate::core::Orientation;
 use rune::{El, FocusGroupAxis, col, el, row};
@@ -49,7 +49,7 @@ impl ToolbarSeparator {
         self
     }
 
-    /// Builds the toolbar divider element using HeroUI v3 tokens from `k`.
+    /// Builds the toolbar divider element using PoraUI tokens from `k`.
     pub fn build(self, k: &Kit) -> El {
         let tokens = hero_tokens(k);
         let theme = &tokens.theme;
@@ -173,7 +173,7 @@ impl Toolbar {
         self
     }
 
-    /// Builds the toolbar element using HeroUI v3 tokens from `k`.
+    /// Builds the toolbar element using PoraUI tokens from `k`.
     pub fn build(self, k: &Kit) -> El {
         let tokens = hero_tokens(k);
         let theme = &tokens.theme;

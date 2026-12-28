@@ -1,4 +1,4 @@
-//! Shared helpers for RuneHeroUI component builders.
+//! Shared helpers for PoraUI component builders.
 //!
 //! All four component modules (`display`, `buttons`, `forms`, `overlays`) reuse
 //! these helpers so token lookups, key scoping, sizing metrics, focus rings,
@@ -8,14 +8,14 @@ use std::borrow::Cow;
 use std::collections::HashSet;
 
 use crate::core::{Color, Size};
-use crate::theme::{HeroTokens, Theme, role_color};
+use crate::theme::{PoraTokens, Theme, role_color};
 use rune::{El, TextStyle};
 use rune_kit::Kit;
 
-/// Reads the active HeroUI [`HeroTokens`] from `k`, falling back to
+/// Reads the active PoraUI [`PoraTokens`] from `k`, falling back to
 /// [`Theme::light`] or [`Theme::dark`] matching `k.dark`.
-pub fn hero_tokens(k: &Kit) -> Cow<'_, HeroTokens> {
-    k.ext::<HeroTokens>()
+pub fn hero_tokens(k: &Kit) -> Cow<'_, PoraTokens> {
+    k.ext::<PoraTokens>()
 }
 
 /// Returns `Some(s)` if `s` contains non-whitespace characters, else `None`.
@@ -61,7 +61,7 @@ pub fn control_height(size: Size) -> f32 {
     size.control_height()
 }
 
-/// Horizontal padding in logical points for HeroUI buttons (`12 / 16 / 16`).
+/// Horizontal padding in logical points for PoraUI buttons (`12 / 16 / 16`).
 pub fn button_px(size: Size) -> f32 {
     match size {
         Size::Sm => 12.0,
@@ -95,7 +95,7 @@ pub fn control_font(k: &Kit, size: Size) -> TextStyle {
     }
 }
 
-/// Attaches the HeroUI keyboard focus ring to `el` with an explicit outer
+/// Attaches the PoraUI keyboard focus ring to `el` with an explicit outer
 /// `radius`, painting the ring immediately when `focused` is `true` (for
 /// example under `State::Focus`).
 pub fn apply_focus_ring(k: &Kit, el: El, radius: f32, focused: bool) -> El {
@@ -107,7 +107,7 @@ pub fn apply_focus_ring(k: &Kit, el: El, radius: f32, focused: bool) -> El {
         .focus_ring_radius(radius)
 }
 
-/// Applies HeroUI's disabled layer opacity when `disabled` is `true`.
+/// Applies PoraUI's disabled layer opacity when `disabled` is `true`.
 pub fn disabled_opacity(k: &Kit, el: El, disabled: bool) -> El {
     let alpha = hero_tokens(k).theme.layout.disabled_opacity;
     k.disabled_dim_alpha(el, disabled, alpha)
@@ -173,7 +173,7 @@ mod tests {
     }
 
     #[test]
-    fn size_metrics_match_heroui_kit_adapter() {
+    fn size_metrics_match_poraui_kit_adapter() {
         let k = kit(false);
         assert!((control_height(Size::Sm) - 32.0).abs() < f32::EPSILON);
         assert!((control_height(Size::Md) - 36.0).abs() < f32::EPSILON);

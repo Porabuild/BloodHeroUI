@@ -9,8 +9,8 @@ mod overlays;
 mod surfaces;
 mod theme_preview;
 
+use poraui_rune::kit::Kit;
 use rune::El;
-use rune_heroui::kit::Kit;
 
 use crate::state::GalleryState;
 

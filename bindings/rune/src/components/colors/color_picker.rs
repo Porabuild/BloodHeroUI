@@ -1,4 +1,4 @@
-//! HeroUI v3 `ColorPicker` combining a swatch + hex trigger with a floating
+//! PoraUI `ColorPicker` combining a swatch + hex trigger with a floating
 //! [`Popover`] hosting [`ColorArea`], [`ColorSlider`]s, optional [`ColorField`],
 //! and optional [`ColorSwatchPicker`].
 

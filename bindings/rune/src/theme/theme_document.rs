@@ -1,6 +1,6 @@
 //! Sparse theme documents, applied through [`ThemeBuilder`].
 //!
-//! A document records only the tokens a caller overrode, the same way HeroUI v3
+//! A document records only the tokens a caller overrode, the same way PoraUI
 //! authors a `[data-theme]` block: everything else derives from the named
 //! `base` (`"light"` or `"dark"`). Serializing a complete [`Theme`] would
 //! freeze every derived hover / soft mix; going through the builder keeps those
@@ -118,7 +118,7 @@ pub struct ThemeDocument {
     /// Overrides [`ThemeBuilder::field_border`]; color string.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub field_border: Option<String>,
-    /// HeroUI's `[data-vibrant-palette="true"]`.
+    /// PoraUI's `[data-vibrant-palette="true"]`.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub vibrant_palette: Option<bool>,
 }

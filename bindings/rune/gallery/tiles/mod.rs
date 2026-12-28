@@ -1,4 +1,4 @@
-//! 66-component pixel-parity tile registry mirroring HeroGPUI's `.shots/*-tile-*.png` grid.
+//! 66-component pixel-parity tile registry mirroring PoraUI GPUI's `.shots/*-tile-*.png` grid.
 
 mod buttons;
 mod colors;
@@ -8,8 +8,8 @@ mod forms;
 mod overlays;
 mod states;
 
+use poraui_rune::kit::Kit;
 use rune::El;
-use rune_heroui::kit::Kit;
 
 use crate::state::GalleryState;
 
@@ -35,7 +35,7 @@ pub const STATE_SLUGS: &[&str] = &[
     "slider-states",
 ];
 
-/// All 66 component slugs with HeroGPUI v3 light and dark tile references (alphabetical).
+/// All 66 component slugs with PoraUI GPUI v3 light and dark tile references (alphabetical).
 pub const TILE_SLUGS: &[&str] = &[
     "accordion",
     "alert",
@@ -105,10 +105,10 @@ pub const TILE_SLUGS: &[&str] = &[
     "typography",
 ];
 
-/// Extra RuneHeroUI tile scenes outside the 66 HeroGPUI parity set (alphabetical).
-pub const EXTRA_TILE_SLUGS: &[&str] = &["commandpalette", "heroicon", "hovercard"];
+/// Extra PoraUI tile scenes outside the 66 PoraUI GPUI parity set (alphabetical).
+pub const EXTRA_TILE_SLUGS: &[&str] = &["commandpalette", "poraicon", "hovercard"];
 
-/// Resolves a tile slug from either the 66 parity tiles or the 3 extra RuneHeroUI tiles.
+/// Resolves a tile slug from either the 66 parity tiles or the 3 extra PoraUI tiles.
 pub fn match_tile_slug(slug: &str) -> Option<&'static str> {
     TILE_SLUGS
         .iter()
