@@ -413,10 +413,13 @@ fn rune_bridge_82_of_82_catalog_components_live_end_to_end() {
         sel_evs.iter().any(|e| matches!(
             ModuleEvent::decode(e),
             Some(ModuleEvent::SelectChange { action_id: 920, payload })
-                if payload.active_index == Some(0) && payload.selected_keys == vec!["us".to_string()]
+                if payload.active_index == Some(0) && payload.selected_keys == vec!["us".to_owned()]
         )),
         "expected repeated Select activation to emit SelectChange with active_index=Some(0), got {:?}",
-        sel_evs.iter().filter_map(ModuleEvent::decode).collect::<Vec<_>>()
+        sel_evs
+            .iter()
+            .filter_map(ModuleEvent::decode)
+            .collect::<Vec<_>>()
     );
 
     // Prove RangeCalendar first click emits DateRangeChange { start, end: None }
