@@ -112,7 +112,7 @@ if __name__ == "__main__":
     if sep and "\n---\n" in rest:
         _, tail_sep, tail_body = rest.partition("\n---\n")
         tail = tail_sep + tail_body
-    updated = generate(head) + tail
+    updated = (generate(head).rstrip("\n") + tail) if tail else generate(head)
     if args.check:
         if current != updated:
             raise SystemExit("Run python3 scripts/linux/notices.py after cargo build")

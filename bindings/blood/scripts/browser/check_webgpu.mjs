@@ -70,8 +70,8 @@ async function verify(browser, base, scale) {
       : (r,g,b) => r > 165 && g > 165 && b > 165;
     const red = (r,g,b) => r > 160 && g < 72 && b < 114;
     // Inactive categories use the muted token, including on the native hosts.
-    const [gray,blueChannel] = mode === "light" ? [113,122] : [159,169];
-    const muted = (r,g,b) => Math.abs(r-gray)<=2 && Math.abs(g-gray)<=2 && Math.abs(b-blueChannel)<=2;
+    const [mr,mg,mb] = mode === "light" ? [104,104,111] : [154,159,165];
+    const muted = (r,g,b) => Math.abs(r-mr)<=3 && Math.abs(g-mg)<=3 && Math.abs(b-mb)<=3;
     const ink = {
       title: count(image,scale,rects.title,text),
       action: count(image,scale,rects.action,red),
@@ -85,15 +85,16 @@ async function verify(browser, base, scale) {
     for (const [region, min] of Object.entries({title:1100,action:2600,metrics:650,sidebar:480})) {
       assert.ok(ink[region] >= min, nameOf(region,mode,scale) + ": " + ink[region] + " pixels");
     }
-    const blue = page.getByRole("button", {name:"Blue",exact:true});
-    const box = await blue.boundingBox();
+    const poracode = page.getByRole("button", {name:"Poracode",exact:true});
+    const box = await poracode.boundingBox();
     assert.ok(box);
     await page.mouse.click(box.x + box.width/2, box.y + box.height/2);
     await page.mouse.move(1,1);
-    await page.waitForFunction(() => document.documentElement.style.getPropertyValue("--accent") === "#0485f7");
-    assert.equal(await blue.getAttribute("aria-pressed"), "true");
-    const switched = await capture(page,"blue-"+mode,scale);
-    const primary = count(switched,scale,rects.action,(r,g,b)=>r<60 && g>80 && b>180);
+    const expectedAccent = mode === "light" ? "#5f6cd9" : "#8892ef";
+    await page.waitForFunction(want => document.documentElement.style.getPropertyValue("--accent") === want, expectedAccent);
+    assert.equal(await poracode.getAttribute("aria-pressed"), "true");
+    const switched = await capture(page,"poracode-"+mode,scale);
+    const primary = count(switched,scale,rects.action,(r,g,b)=>r<160 && g>80 && g<175 && b>190);
     assert.ok(primary > 1800, "New accent did not paint after input: " + primary);
   }
   await page.setViewportSize({width:624,height:361});
