@@ -183,6 +183,8 @@ def main():
         pe = int.from_bytes(data[0x3C:0x40], "little")
         if data[pe : pe + 6] != b"PE\0\0\x64\x86":
             raise RuntimeError(f"Expected Windows x86-64 PE cdylib: {bridge_lib}")
+        for sidecar in (".lib", ".exp", ".pdb"):
+            bridge_lib.with_suffix(sidecar).unlink(missing_ok=True)
     icons = base / ("icons" + ext)
     if args.target == "macos":
         script(
