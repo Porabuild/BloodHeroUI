@@ -3,6 +3,8 @@
 //! interactive typed binary events, intrinsic measurement + `OverlayTarget` portal escape,
 //! and Tier 1 GPU pixel surfaces live inside Rune.
 
+#![cfg(feature = "components")]
+
 use std::sync::Arc;
 
 use blood_bridge::{
@@ -413,10 +415,13 @@ fn rune_bridge_82_of_82_catalog_components_live_end_to_end() {
         sel_evs.iter().any(|e| matches!(
             ModuleEvent::decode(e),
             Some(ModuleEvent::SelectChange { action_id: 920, payload })
-                if payload.active_index == Some(0) && payload.selected_keys == vec!["us".to_string()]
+                if payload.active_index == Some(0) && payload.selected_keys == vec!["us".to_owned()]
         )),
         "expected repeated Select activation to emit SelectChange with active_index=Some(0), got {:?}",
-        sel_evs.iter().filter_map(ModuleEvent::decode).collect::<Vec<_>>()
+        sel_evs
+            .iter()
+            .filter_map(ModuleEvent::decode)
+            .collect::<Vec<_>>()
     );
 
     // Prove RangeCalendar first click emits DateRangeChange { start, end: None }
@@ -493,4 +498,89 @@ fn rune_bridge_82_of_82_catalog_components_live_end_to_end() {
         assert_eq!((px.width, px.height), (760, 560));
         assert!(surf.pixels_handle().rgba().iter().any(|&b| b != 0));
     }
+}
+
+#[test]
+fn rune_pora_surface_facade_tier1_commit_and_interactive_view() {
+    let Ok(lib_path) = std::env::var("BLOOD_BRIDGE_PORAUI_LIB") else {
+        return;
+    };
+    struct AppState {
+        surface: poraui_rune::PoraSurface,
+    }
+    let mut surface =
+        poraui_rune::PoraSurface::open(&lib_path, 480.0, 320.0, 1.0, RenderTier::GpuPixels, 99)
+            .expect("open PoraSurface in Tier 1 GPU mode")
+            .with_overlay_target(OverlayTarget::new("facade-portal"))
+            .with_intrinsic_measure(true);
+
+    // Committing a Mode B tree must immediately sync Tier 1 rune::Pixels without an extra Tick!
+    let tree = poraui_rune::Button::new(404, "Facade Click")
+        .variant(poraui_rune::ButtonVariant::Primary)
+        .into_tree();
+    let count = surface.commit(&tree).expect("commit through PoraSurface");
+    assert_eq!(count, 1);
+    assert!(surface.measure().0 > 40.0 && surface.measure().1 > 20.0);
+    if let Some(px) = surface.session().pixels() {
+        assert_eq!((px.width, px.height), (480, 320));
+        assert_eq!(surface.pixels_handle().size(), (480, 320));
+        assert!(surface.pixels_handle().rgba().iter().any(|&b| b != 0));
+    }
+
+    // Reconfigure dark mode + Blood Red preset (7) and verify `&self` view + view_interactive
+    let _ = surface
+        .configure(true, 7, 1.0, RenderTier::GpuPixels, None)
+        .expect("configure preset 7 dark");
+    let state = AppState { surface };
+    let _static_el = state.surface.view("facade-root", |_| None);
+    let _interactive_el =
+        state
+            .surface
+            .view_interactive("facade-root", |s: &mut AppState| &mut s.surface, |_| None);
+
+    // Click through dispatch_typed and verify typed ButtonPressEvent decoding
+    let mut state = state;
+    let btn = state
+        .surface
+        .frame()
+        .a11y
+        .iter()
+        .find(|a| {
+            a.label(&state.surface.frame().names)
+                .contains("Facade Click")
+        })
+        .copied()
+        .expect("Facade Click in a11y");
+    let bx = btn.rect[0] + btn.rect[2] * 0.5;
+    let by = btn.rect[1] + btn.rect[3] * 0.5;
+    let _ = state
+        .surface
+        .dispatch_typed(
+            10_000_000,
+            &BloodInput::PointerDown {
+                x: bx,
+                y: by,
+                button: 0,
+                mods: 0,
+            },
+            None,
+        )
+        .expect("down");
+    let evs = state
+        .surface
+        .dispatch_typed(
+            20_000_000,
+            &BloodInput::PointerUp {
+                x: bx,
+                y: by,
+                button: 0,
+                mods: 0,
+            },
+            None,
+        )
+        .expect("up");
+    assert!(evs.iter().any(|e| matches!(
+        e,
+        ModuleEvent::ButtonPress { action_id: 404, payload } if payload.label == "Facade Click"
+    )));
 }
