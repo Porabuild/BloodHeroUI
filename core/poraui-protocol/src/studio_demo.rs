@@ -38,30 +38,30 @@ pub struct StudioStats {
 
 impl StudioStats {
     /// Encode into a little-endian [`blood_bridge::BinWriter`].
-    pub fn encode(&self, w: &mut blood_bridge::BinWriter) {
-        w.write_u32(self.total);
-        w.write_u32(self.filtered);
-        w.write_u32(self.avg_latency_ms);
-        w.write_u32(self.p95_latency_ms);
-        w.write_u32(self.unhealthy);
+    pub fn encode(&self, bin_w: &mut blood_bridge::BinWriter) {
+        bin_w.write_u32(self.total);
+        bin_w.write_u32(self.filtered);
+        bin_w.write_u32(self.avg_latency_ms);
+        bin_w.write_u32(self.p95_latency_ms);
+        bin_w.write_u32(self.unhealthy);
     }
 
     /// Encode to a freshly allocated byte vector.
     #[must_use]
     pub fn to_bytes(&self) -> Vec<u8> {
-        let mut w = blood_bridge::BinWriter::new();
-        self.encode(&mut w);
-        w.into_bytes()
+        let mut bin_w = blood_bridge::BinWriter::new();
+        self.encode(&mut bin_w);
+        bin_w.into_bytes()
     }
 
     /// Decode from a little-endian [`blood_bridge::BinReader`].
     #[must_use]
-    pub fn decode(r: &mut blood_bridge::BinReader<'_>) -> Option<Self> {
-        let total = r.read_u32()?;
-        let filtered = r.read_u32()?;
-        let avg_latency_ms = r.read_u32()?;
-        let p95_latency_ms = r.read_u32()?;
-        let unhealthy = r.read_u32()?;
+    pub fn decode(bin_r: &mut blood_bridge::BinReader<'_>) -> Option<Self> {
+        let total = bin_r.read_u32()?;
+        let filtered = bin_r.read_u32()?;
+        let avg_latency_ms = bin_r.read_u32()?;
+        let p95_latency_ms = bin_r.read_u32()?;
+        let unhealthy = bin_r.read_u32()?;
         Some(Self {
             total,
             filtered,
@@ -74,9 +74,9 @@ impl StudioStats {
     /// Decode directly from a complete byte slice (rejecting trailing bytes).
     #[must_use]
     pub fn from_bytes(bytes: &[u8]) -> Option<Self> {
-        let mut r = blood_bridge::BinReader::new(bytes);
-        let out = Self::decode(&mut r)?;
-        r.is_eof().then_some(out)
+        let mut bin_r = blood_bridge::BinReader::new(bytes);
+        let out = Self::decode(&mut bin_r)?;
+        bin_r.is_eof().then_some(out)
     }
 }
 
@@ -89,31 +89,31 @@ pub struct SetQueryRequest {
 
 impl SetQueryRequest {
     /// Encode into a little-endian [`blood_bridge::BinWriter`].
-    pub fn encode(&self, w: &mut blood_bridge::BinWriter) {
-        w.write_str(&self.query);
+    pub fn encode(&self, bin_w: &mut blood_bridge::BinWriter) {
+        bin_w.write_str(&self.query);
     }
 
     /// Encode to a freshly allocated byte vector.
     #[must_use]
     pub fn to_bytes(&self) -> Vec<u8> {
-        let mut w = blood_bridge::BinWriter::new();
-        self.encode(&mut w);
-        w.into_bytes()
+        let mut bin_w = blood_bridge::BinWriter::new();
+        self.encode(&mut bin_w);
+        bin_w.into_bytes()
     }
 
     /// Decode from a little-endian [`blood_bridge::BinReader`].
     #[must_use]
-    pub fn decode(r: &mut blood_bridge::BinReader<'_>) -> Option<Self> {
-        let query = r.read_string()?;
+    pub fn decode(bin_r: &mut blood_bridge::BinReader<'_>) -> Option<Self> {
+        let query = bin_r.read_string()?;
         Some(Self { query })
     }
 
     /// Decode directly from a complete byte slice (rejecting trailing bytes).
     #[must_use]
     pub fn from_bytes(bytes: &[u8]) -> Option<Self> {
-        let mut r = blood_bridge::BinReader::new(bytes);
-        let out = Self::decode(&mut r)?;
-        r.is_eof().then_some(out)
+        let mut bin_r = blood_bridge::BinReader::new(bytes);
+        let out = Self::decode(&mut bin_r)?;
+        bin_r.is_eof().then_some(out)
     }
 }
 
@@ -126,31 +126,31 @@ pub struct SetQueryReply {
 
 impl SetQueryReply {
     /// Encode into a little-endian [`blood_bridge::BinWriter`].
-    pub fn encode(&self, w: &mut blood_bridge::BinWriter) {
-        self.stats.encode(w);
+    pub fn encode(&self, bin_w: &mut blood_bridge::BinWriter) {
+        self.stats.encode(bin_w);
     }
 
     /// Encode to a freshly allocated byte vector.
     #[must_use]
     pub fn to_bytes(&self) -> Vec<u8> {
-        let mut w = blood_bridge::BinWriter::new();
-        self.encode(&mut w);
-        w.into_bytes()
+        let mut bin_w = blood_bridge::BinWriter::new();
+        self.encode(&mut bin_w);
+        bin_w.into_bytes()
     }
 
     /// Decode from a little-endian [`blood_bridge::BinReader`].
     #[must_use]
-    pub fn decode(r: &mut blood_bridge::BinReader<'_>) -> Option<Self> {
-        let stats = StudioStats::decode(r)?;
+    pub fn decode(bin_r: &mut blood_bridge::BinReader<'_>) -> Option<Self> {
+        let stats = StudioStats::decode(bin_r)?;
         Some(Self { stats })
     }
 
     /// Decode directly from a complete byte slice (rejecting trailing bytes).
     #[must_use]
     pub fn from_bytes(bytes: &[u8]) -> Option<Self> {
-        let mut r = blood_bridge::BinReader::new(bytes);
-        let out = Self::decode(&mut r)?;
-        r.is_eof().then_some(out)
+        let mut bin_r = blood_bridge::BinReader::new(bytes);
+        let out = Self::decode(&mut bin_r)?;
+        bin_r.is_eof().then_some(out)
     }
 }
 
@@ -171,31 +171,31 @@ impl Default for SetRegionRequest {
 
 impl SetRegionRequest {
     /// Encode into a little-endian [`blood_bridge::BinWriter`].
-    pub fn encode(&self, w: &mut blood_bridge::BinWriter) {
-        w.write_str(&self.zone);
+    pub fn encode(&self, bin_w: &mut blood_bridge::BinWriter) {
+        bin_w.write_str(&self.zone);
     }
 
     /// Encode to a freshly allocated byte vector.
     #[must_use]
     pub fn to_bytes(&self) -> Vec<u8> {
-        let mut w = blood_bridge::BinWriter::new();
-        self.encode(&mut w);
-        w.into_bytes()
+        let mut bin_w = blood_bridge::BinWriter::new();
+        self.encode(&mut bin_w);
+        bin_w.into_bytes()
     }
 
     /// Decode from a little-endian [`blood_bridge::BinReader`].
     #[must_use]
-    pub fn decode(r: &mut blood_bridge::BinReader<'_>) -> Option<Self> {
-        let zone = r.read_string()?;
+    pub fn decode(bin_r: &mut blood_bridge::BinReader<'_>) -> Option<Self> {
+        let zone = bin_r.read_string()?;
         Some(Self { zone })
     }
 
     /// Decode directly from a complete byte slice (rejecting trailing bytes).
     #[must_use]
     pub fn from_bytes(bytes: &[u8]) -> Option<Self> {
-        let mut r = blood_bridge::BinReader::new(bytes);
-        let out = Self::decode(&mut r)?;
-        r.is_eof().then_some(out)
+        let mut bin_r = blood_bridge::BinReader::new(bytes);
+        let out = Self::decode(&mut bin_r)?;
+        bin_r.is_eof().then_some(out)
     }
 }
 
@@ -208,31 +208,31 @@ pub struct SetRegionReply {
 
 impl SetRegionReply {
     /// Encode into a little-endian [`blood_bridge::BinWriter`].
-    pub fn encode(&self, w: &mut blood_bridge::BinWriter) {
-        self.stats.encode(w);
+    pub fn encode(&self, bin_w: &mut blood_bridge::BinWriter) {
+        self.stats.encode(bin_w);
     }
 
     /// Encode to a freshly allocated byte vector.
     #[must_use]
     pub fn to_bytes(&self) -> Vec<u8> {
-        let mut w = blood_bridge::BinWriter::new();
-        self.encode(&mut w);
-        w.into_bytes()
+        let mut bin_w = blood_bridge::BinWriter::new();
+        self.encode(&mut bin_w);
+        bin_w.into_bytes()
     }
 
     /// Decode from a little-endian [`blood_bridge::BinReader`].
     #[must_use]
-    pub fn decode(r: &mut blood_bridge::BinReader<'_>) -> Option<Self> {
-        let stats = StudioStats::decode(r)?;
+    pub fn decode(bin_r: &mut blood_bridge::BinReader<'_>) -> Option<Self> {
+        let stats = StudioStats::decode(bin_r)?;
         Some(Self { stats })
     }
 
     /// Decode directly from a complete byte slice (rejecting trailing bytes).
     #[must_use]
     pub fn from_bytes(bytes: &[u8]) -> Option<Self> {
-        let mut r = blood_bridge::BinReader::new(bytes);
-        let out = Self::decode(&mut r)?;
-        r.is_eof().then_some(out)
+        let mut bin_r = blood_bridge::BinReader::new(bytes);
+        let out = Self::decode(&mut bin_r)?;
+        bin_r.is_eof().then_some(out)
     }
 }
 
@@ -262,28 +262,28 @@ impl Default for AddRecordRequest {
 
 impl AddRecordRequest {
     /// Encode into a little-endian [`blood_bridge::BinWriter`].
-    pub fn encode(&self, w: &mut blood_bridge::BinWriter) {
-        w.write_str(&self.name);
-        w.write_str(&self.zone);
-        w.write_u32(self.latency_ms);
-        w.write_bool(self.healthy);
+    pub fn encode(&self, bin_w: &mut blood_bridge::BinWriter) {
+        bin_w.write_str(&self.name);
+        bin_w.write_str(&self.zone);
+        bin_w.write_u32(self.latency_ms);
+        bin_w.write_bool(self.healthy);
     }
 
     /// Encode to a freshly allocated byte vector.
     #[must_use]
     pub fn to_bytes(&self) -> Vec<u8> {
-        let mut w = blood_bridge::BinWriter::new();
-        self.encode(&mut w);
-        w.into_bytes()
+        let mut bin_w = blood_bridge::BinWriter::new();
+        self.encode(&mut bin_w);
+        bin_w.into_bytes()
     }
 
     /// Decode from a little-endian [`blood_bridge::BinReader`].
     #[must_use]
-    pub fn decode(r: &mut blood_bridge::BinReader<'_>) -> Option<Self> {
-        let name = r.read_string()?;
-        let zone = r.read_string()?;
-        let latency_ms = r.read_u32()?;
-        let healthy = r.read_bool()?;
+    pub fn decode(bin_r: &mut blood_bridge::BinReader<'_>) -> Option<Self> {
+        let name = bin_r.read_string()?;
+        let zone = bin_r.read_string()?;
+        let latency_ms = bin_r.read_u32()?;
+        let healthy = bin_r.read_bool()?;
         Some(Self {
             name,
             zone,
@@ -295,9 +295,9 @@ impl AddRecordRequest {
     /// Decode directly from a complete byte slice (rejecting trailing bytes).
     #[must_use]
     pub fn from_bytes(bytes: &[u8]) -> Option<Self> {
-        let mut r = blood_bridge::BinReader::new(bytes);
-        let out = Self::decode(&mut r)?;
-        r.is_eof().then_some(out)
+        let mut bin_r = blood_bridge::BinReader::new(bytes);
+        let out = Self::decode(&mut bin_r)?;
+        bin_r.is_eof().then_some(out)
     }
 }
 
@@ -310,31 +310,31 @@ pub struct AddRecordReply {
 
 impl AddRecordReply {
     /// Encode into a little-endian [`blood_bridge::BinWriter`].
-    pub fn encode(&self, w: &mut blood_bridge::BinWriter) {
-        self.stats.encode(w);
+    pub fn encode(&self, bin_w: &mut blood_bridge::BinWriter) {
+        self.stats.encode(bin_w);
     }
 
     /// Encode to a freshly allocated byte vector.
     #[must_use]
     pub fn to_bytes(&self) -> Vec<u8> {
-        let mut w = blood_bridge::BinWriter::new();
-        self.encode(&mut w);
-        w.into_bytes()
+        let mut bin_w = blood_bridge::BinWriter::new();
+        self.encode(&mut bin_w);
+        bin_w.into_bytes()
     }
 
     /// Decode from a little-endian [`blood_bridge::BinReader`].
     #[must_use]
-    pub fn decode(r: &mut blood_bridge::BinReader<'_>) -> Option<Self> {
-        let stats = StudioStats::decode(r)?;
+    pub fn decode(bin_r: &mut blood_bridge::BinReader<'_>) -> Option<Self> {
+        let stats = StudioStats::decode(bin_r)?;
         Some(Self { stats })
     }
 
     /// Decode directly from a complete byte slice (rejecting trailing bytes).
     #[must_use]
     pub fn from_bytes(bytes: &[u8]) -> Option<Self> {
-        let mut r = blood_bridge::BinReader::new(bytes);
-        let out = Self::decode(&mut r)?;
-        r.is_eof().then_some(out)
+        let mut bin_r = blood_bridge::BinReader::new(bytes);
+        let out = Self::decode(&mut bin_r)?;
+        bin_r.is_eof().then_some(out)
     }
 }
 
@@ -344,31 +344,31 @@ pub struct QueryStatsRequest {}
 
 impl QueryStatsRequest {
     /// Encode into a little-endian [`blood_bridge::BinWriter`].
-    pub fn encode(&self, w: &mut blood_bridge::BinWriter) {
-        let _ = w;
+    pub fn encode(&self, bin_w: &mut blood_bridge::BinWriter) {
+        let _ = bin_w;
     }
 
     /// Encode to a freshly allocated byte vector.
     #[must_use]
     pub fn to_bytes(&self) -> Vec<u8> {
-        let mut w = blood_bridge::BinWriter::new();
-        self.encode(&mut w);
-        w.into_bytes()
+        let mut bin_w = blood_bridge::BinWriter::new();
+        self.encode(&mut bin_w);
+        bin_w.into_bytes()
     }
 
     /// Decode from a little-endian [`blood_bridge::BinReader`].
     #[must_use]
-    pub fn decode(r: &mut blood_bridge::BinReader<'_>) -> Option<Self> {
-        let _ = r;
+    pub fn decode(bin_r: &mut blood_bridge::BinReader<'_>) -> Option<Self> {
+        let _ = bin_r;
         Some(Self {})
     }
 
     /// Decode directly from a complete byte slice (rejecting trailing bytes).
     #[must_use]
     pub fn from_bytes(bytes: &[u8]) -> Option<Self> {
-        let mut r = blood_bridge::BinReader::new(bytes);
-        let out = Self::decode(&mut r)?;
-        r.is_eof().then_some(out)
+        let mut bin_r = blood_bridge::BinReader::new(bytes);
+        let out = Self::decode(&mut bin_r)?;
+        bin_r.is_eof().then_some(out)
     }
 }
 
@@ -381,31 +381,31 @@ pub struct QueryStatsReply {
 
 impl QueryStatsReply {
     /// Encode into a little-endian [`blood_bridge::BinWriter`].
-    pub fn encode(&self, w: &mut blood_bridge::BinWriter) {
-        self.stats.encode(w);
+    pub fn encode(&self, bin_w: &mut blood_bridge::BinWriter) {
+        self.stats.encode(bin_w);
     }
 
     /// Encode to a freshly allocated byte vector.
     #[must_use]
     pub fn to_bytes(&self) -> Vec<u8> {
-        let mut w = blood_bridge::BinWriter::new();
-        self.encode(&mut w);
-        w.into_bytes()
+        let mut bin_w = blood_bridge::BinWriter::new();
+        self.encode(&mut bin_w);
+        bin_w.into_bytes()
     }
 
     /// Decode from a little-endian [`blood_bridge::BinReader`].
     #[must_use]
-    pub fn decode(r: &mut blood_bridge::BinReader<'_>) -> Option<Self> {
-        let stats = StudioStats::decode(r)?;
+    pub fn decode(bin_r: &mut blood_bridge::BinReader<'_>) -> Option<Self> {
+        let stats = StudioStats::decode(bin_r)?;
         Some(Self { stats })
     }
 
     /// Decode directly from a complete byte slice (rejecting trailing bytes).
     #[must_use]
     pub fn from_bytes(bytes: &[u8]) -> Option<Self> {
-        let mut r = blood_bridge::BinReader::new(bytes);
-        let out = Self::decode(&mut r)?;
-        r.is_eof().then_some(out)
+        let mut bin_r = blood_bridge::BinReader::new(bytes);
+        let out = Self::decode(&mut bin_r)?;
+        bin_r.is_eof().then_some(out)
     }
 }
 
@@ -418,31 +418,31 @@ pub struct ToggleModalRequest {
 
 impl ToggleModalRequest {
     /// Encode into a little-endian [`blood_bridge::BinWriter`].
-    pub fn encode(&self, w: &mut blood_bridge::BinWriter) {
-        w.write_bool(self.open);
+    pub fn encode(&self, bin_w: &mut blood_bridge::BinWriter) {
+        bin_w.write_bool(self.open);
     }
 
     /// Encode to a freshly allocated byte vector.
     #[must_use]
     pub fn to_bytes(&self) -> Vec<u8> {
-        let mut w = blood_bridge::BinWriter::new();
-        self.encode(&mut w);
-        w.into_bytes()
+        let mut bin_w = blood_bridge::BinWriter::new();
+        self.encode(&mut bin_w);
+        bin_w.into_bytes()
     }
 
     /// Decode from a little-endian [`blood_bridge::BinReader`].
     #[must_use]
-    pub fn decode(r: &mut blood_bridge::BinReader<'_>) -> Option<Self> {
-        let open = r.read_bool()?;
+    pub fn decode(bin_r: &mut blood_bridge::BinReader<'_>) -> Option<Self> {
+        let open = bin_r.read_bool()?;
         Some(Self { open })
     }
 
     /// Decode directly from a complete byte slice (rejecting trailing bytes).
     #[must_use]
     pub fn from_bytes(bytes: &[u8]) -> Option<Self> {
-        let mut r = blood_bridge::BinReader::new(bytes);
-        let out = Self::decode(&mut r)?;
-        r.is_eof().then_some(out)
+        let mut bin_r = blood_bridge::BinReader::new(bytes);
+        let out = Self::decode(&mut bin_r)?;
+        bin_r.is_eof().then_some(out)
     }
 }
 
@@ -455,31 +455,31 @@ pub struct ToggleModalReply {
 
 impl ToggleModalReply {
     /// Encode into a little-endian [`blood_bridge::BinWriter`].
-    pub fn encode(&self, w: &mut blood_bridge::BinWriter) {
-        self.stats.encode(w);
+    pub fn encode(&self, bin_w: &mut blood_bridge::BinWriter) {
+        self.stats.encode(bin_w);
     }
 
     /// Encode to a freshly allocated byte vector.
     #[must_use]
     pub fn to_bytes(&self) -> Vec<u8> {
-        let mut w = blood_bridge::BinWriter::new();
-        self.encode(&mut w);
-        w.into_bytes()
+        let mut bin_w = blood_bridge::BinWriter::new();
+        self.encode(&mut bin_w);
+        bin_w.into_bytes()
     }
 
     /// Decode from a little-endian [`blood_bridge::BinReader`].
     #[must_use]
-    pub fn decode(r: &mut blood_bridge::BinReader<'_>) -> Option<Self> {
-        let stats = StudioStats::decode(r)?;
+    pub fn decode(bin_r: &mut blood_bridge::BinReader<'_>) -> Option<Self> {
+        let stats = StudioStats::decode(bin_r)?;
         Some(Self { stats })
     }
 
     /// Decode directly from a complete byte slice (rejecting trailing bytes).
     #[must_use]
     pub fn from_bytes(bytes: &[u8]) -> Option<Self> {
-        let mut r = blood_bridge::BinReader::new(bytes);
-        let out = Self::decode(&mut r)?;
-        r.is_eof().then_some(out)
+        let mut bin_r = blood_bridge::BinReader::new(bytes);
+        let out = Self::decode(&mut bin_r)?;
+        bin_r.is_eof().then_some(out)
     }
 }
 
@@ -566,33 +566,33 @@ pub struct FilterChangedEvent {
 
 impl FilterChangedEvent {
     /// Encode into a little-endian [`blood_bridge::BinWriter`].
-    pub fn encode(&self, w: &mut blood_bridge::BinWriter) {
-        w.write_str(&self.summary);
-        w.write_u32(self.filtered);
+    pub fn encode(&self, bin_w: &mut blood_bridge::BinWriter) {
+        bin_w.write_str(&self.summary);
+        bin_w.write_u32(self.filtered);
     }
 
     /// Encode to a freshly allocated byte vector.
     #[must_use]
     pub fn to_bytes(&self) -> Vec<u8> {
-        let mut w = blood_bridge::BinWriter::new();
-        self.encode(&mut w);
-        w.into_bytes()
+        let mut bin_w = blood_bridge::BinWriter::new();
+        self.encode(&mut bin_w);
+        bin_w.into_bytes()
     }
 
     /// Decode from a little-endian [`blood_bridge::BinReader`].
     #[must_use]
-    pub fn decode(r: &mut blood_bridge::BinReader<'_>) -> Option<Self> {
-        let summary = r.read_string()?;
-        let filtered = r.read_u32()?;
+    pub fn decode(bin_r: &mut blood_bridge::BinReader<'_>) -> Option<Self> {
+        let summary = bin_r.read_string()?;
+        let filtered = bin_r.read_u32()?;
         Some(Self { summary, filtered })
     }
 
     /// Decode directly from a complete byte slice (rejecting trailing bytes).
     #[must_use]
     pub fn from_bytes(bytes: &[u8]) -> Option<Self> {
-        let mut r = blood_bridge::BinReader::new(bytes);
-        let out = Self::decode(&mut r)?;
-        r.is_eof().then_some(out)
+        let mut bin_r = blood_bridge::BinReader::new(bytes);
+        let out = Self::decode(&mut bin_r)?;
+        bin_r.is_eof().then_some(out)
     }
 }
 
@@ -605,31 +605,31 @@ pub struct ActionClickedEvent {
 
 impl ActionClickedEvent {
     /// Encode into a little-endian [`blood_bridge::BinWriter`].
-    pub fn encode(&self, w: &mut blood_bridge::BinWriter) {
-        w.write_str(&self.action_name);
+    pub fn encode(&self, bin_w: &mut blood_bridge::BinWriter) {
+        bin_w.write_str(&self.action_name);
     }
 
     /// Encode to a freshly allocated byte vector.
     #[must_use]
     pub fn to_bytes(&self) -> Vec<u8> {
-        let mut w = blood_bridge::BinWriter::new();
-        self.encode(&mut w);
-        w.into_bytes()
+        let mut bin_w = blood_bridge::BinWriter::new();
+        self.encode(&mut bin_w);
+        bin_w.into_bytes()
     }
 
     /// Decode from a little-endian [`blood_bridge::BinReader`].
     #[must_use]
-    pub fn decode(r: &mut blood_bridge::BinReader<'_>) -> Option<Self> {
-        let action_name = r.read_string()?;
+    pub fn decode(bin_r: &mut blood_bridge::BinReader<'_>) -> Option<Self> {
+        let action_name = bin_r.read_string()?;
         Some(Self { action_name })
     }
 
     /// Decode directly from a complete byte slice (rejecting trailing bytes).
     #[must_use]
     pub fn from_bytes(bytes: &[u8]) -> Option<Self> {
-        let mut r = blood_bridge::BinReader::new(bytes);
-        let out = Self::decode(&mut r)?;
-        r.is_eof().then_some(out)
+        let mut bin_r = blood_bridge::BinReader::new(bytes);
+        let out = Self::decode(&mut bin_r)?;
+        bin_r.is_eof().then_some(out)
     }
 }
 
@@ -642,31 +642,31 @@ pub struct RecordAddedEvent {
 
 impl RecordAddedEvent {
     /// Encode into a little-endian [`blood_bridge::BinWriter`].
-    pub fn encode(&self, w: &mut blood_bridge::BinWriter) {
-        self.stats.encode(w);
+    pub fn encode(&self, bin_w: &mut blood_bridge::BinWriter) {
+        self.stats.encode(bin_w);
     }
 
     /// Encode to a freshly allocated byte vector.
     #[must_use]
     pub fn to_bytes(&self) -> Vec<u8> {
-        let mut w = blood_bridge::BinWriter::new();
-        self.encode(&mut w);
-        w.into_bytes()
+        let mut bin_w = blood_bridge::BinWriter::new();
+        self.encode(&mut bin_w);
+        bin_w.into_bytes()
     }
 
     /// Decode from a little-endian [`blood_bridge::BinReader`].
     #[must_use]
-    pub fn decode(r: &mut blood_bridge::BinReader<'_>) -> Option<Self> {
-        let stats = StudioStats::decode(r)?;
+    pub fn decode(bin_r: &mut blood_bridge::BinReader<'_>) -> Option<Self> {
+        let stats = StudioStats::decode(bin_r)?;
         Some(Self { stats })
     }
 
     /// Decode directly from a complete byte slice (rejecting trailing bytes).
     #[must_use]
     pub fn from_bytes(bytes: &[u8]) -> Option<Self> {
-        let mut r = blood_bridge::BinReader::new(bytes);
-        let out = Self::decode(&mut r)?;
-        r.is_eof().then_some(out)
+        let mut bin_r = blood_bridge::BinReader::new(bytes);
+        let out = Self::decode(&mut bin_r)?;
+        bin_r.is_eof().then_some(out)
     }
 }
 
@@ -679,31 +679,31 @@ pub struct ModalDismissedEvent {
 
 impl ModalDismissedEvent {
     /// Encode into a little-endian [`blood_bridge::BinWriter`].
-    pub fn encode(&self, w: &mut blood_bridge::BinWriter) {
-        w.write_str(&self.reason);
+    pub fn encode(&self, bin_w: &mut blood_bridge::BinWriter) {
+        bin_w.write_str(&self.reason);
     }
 
     /// Encode to a freshly allocated byte vector.
     #[must_use]
     pub fn to_bytes(&self) -> Vec<u8> {
-        let mut w = blood_bridge::BinWriter::new();
-        self.encode(&mut w);
-        w.into_bytes()
+        let mut bin_w = blood_bridge::BinWriter::new();
+        self.encode(&mut bin_w);
+        bin_w.into_bytes()
     }
 
     /// Decode from a little-endian [`blood_bridge::BinReader`].
     #[must_use]
-    pub fn decode(r: &mut blood_bridge::BinReader<'_>) -> Option<Self> {
-        let reason = r.read_string()?;
+    pub fn decode(bin_r: &mut blood_bridge::BinReader<'_>) -> Option<Self> {
+        let reason = bin_r.read_string()?;
         Some(Self { reason })
     }
 
     /// Decode directly from a complete byte slice (rejecting trailing bytes).
     #[must_use]
     pub fn from_bytes(bytes: &[u8]) -> Option<Self> {
-        let mut r = blood_bridge::BinReader::new(bytes);
-        let out = Self::decode(&mut r)?;
-        r.is_eof().then_some(out)
+        let mut bin_r = blood_bridge::BinReader::new(bytes);
+        let out = Self::decode(&mut bin_r)?;
+        bin_r.is_eof().then_some(out)
     }
 }
 

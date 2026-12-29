@@ -93,6 +93,7 @@ def compiler():
             "packages/compat_vectors/",
             "packages/bridge/",
             "packages/studio_demo/",
+            "packages/poraui_bridge/",
         )):
             continue
         if not entry.get("doc", "").strip():

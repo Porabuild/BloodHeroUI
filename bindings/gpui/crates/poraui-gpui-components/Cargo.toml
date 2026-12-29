@@ -99,6 +99,10 @@ path = "tests/suite_tables_layout.rs"
 name = "suite_blood_bridge"
 path = "tests/suite_blood_bridge.rs"
 
+[[test]]
+name = "suite_blood_bridge_82"
+path = "tests/suite_blood_bridge_82.rs"
+
 [lints]
 workspace = true
 

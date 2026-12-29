@@ -1,0 +1,426 @@
+/// Canonical Mode B 82/82 Pora.UI Blood Bridge cdylib host (`poraui.bridge`).
+///
+/// Accepts `BWT1` binary widget trees over `blood.bridge.OP_COMMIT_TREE`,
+/// renders all 82/82 catalog Pora.UI components through Blood's single source of
+/// truth (`bindings/blood/packages/components/`), and exports both Tier 1 GPU
+/// pixel surfaces and Tier 2 POD display lists + `HostVTable` + typed events
+/// over the standard 20-export `blood_bridge_*` C-ABI.
+namespace poraui.bridge
+
+priv const MAX_DRAW_DEPTH: u32 = 32u32
+
+priv struct BridgeSessionBox {
+    host: blood.bridge.BridgeHost<BridgeMsg>
+    model: BridgeModel
+}
+
+priv fn sync_tree_state(mut m: BridgeModel) {
+    let force = (m.tree.flags & blood.bridge.TREE_FLAG_FORCE_PROPS) != 0u16
+    let n = m.tree.nodes.len()
+    let active_keys = Vec.with_capacity<str>(n)
+    for i in 0..n {
+        let kind = m.tree.nodes[i].kind
+        let key = m.tree.node_key(i)
+        active_keys.push(key.clone())
+        let payload = m.tree.payload_of(i)
+        if sync_display_buttons_node(mut m, kind, key, payload, force) { continue }
+        if sync_forms_overlays_node(mut m, kind, key, payload, force) { continue }
+        let _ = sync_colors_dates_charts_node(mut m, kind, key, payload, force)
+    }
+    prune_unmounted_slots(mut m, active_keys)
+}
+
+priv fn map_box_align(a: u8) -> ui.Align {
+    match a {
+        1u8 => .Center
+        2u8 => .End
+        3u8 => .Baseline
+        _ => .Start
+    }
+}
+
+priv fn draw_node(m: BridgeModel, idx: u64, mut v: ui.View<BridgeMsg>, depth: u32) {
+    if depth > MAX_DRAW_DEPTH || idx >= m.tree.nodes.len() { return }
+    let node = m.tree.nodes[idx]
+    let key = m.tree.node_key(idx)
+    let payload = m.tree.payload_of(idx)
+    let kind = node.kind
+
+    // Built-in structural containers (`blood.bridge`).
+    if kind == blood.bridge.KIND_STACK {
+        let p = blood.bridge.decode_container_props(payload) ?? blood.bridge.ContainerProps {}
+        let bx = ui.Box {
+            w: if p.width > 0.0 { .Fixed(p.width) } else { .Hug }
+            h: if p.height > 0.0 { .Fixed(p.height) } else { .Hug }
+            pad: ui.Insets.xy(p.pad_x, p.pad_y)
+            gap: p.gap
+            align: map_box_align(p.align)
+        }
+        v.col(key, bx) { mut v => draw_children(m, idx, mut v, depth + 1u32) }
+        return
+    }
+    if kind == blood.bridge.KIND_ROW {
+        let p = blood.bridge.decode_container_props(payload) ?? blood.bridge.ContainerProps {}
+        let bx = ui.Box {
+            w: if p.width > 0.0 { .Fixed(p.width) } else { .Hug }
+            h: if p.height > 0.0 { .Fixed(p.height) } else { .Hug }
+            pad: ui.Insets.xy(p.pad_x, p.pad_y)
+            gap: p.gap
+            align: map_box_align(p.align)
+        }
+        v.row(key, bx) { mut v => draw_children(m, idx, mut v, depth + 1u32) }
+        return
+    }
+    if kind == blood.bridge.KIND_NATIVE_SLOT {
+        let p = blood.bridge.decode_native_slot_props(payload) ?? blood.bridge.NativeSlotProps {}
+        v.surface(key, p.slot_id, .Fixed(p.width), .Fixed(p.height))
+        return
+    }
+    if kind == blood.bridge.KIND_SCROLL {
+        let p = blood.bridge.decode_scroll_props(payload) ?? blood.bridge.ScrollProps {}
+        let w = if p.width > 0.0 { p.width } else { 320.0 }
+        let h = if p.height > 0.0 { p.height } else { 240.0 }
+        poraui.scroll_shadow(mut v, key, m.theme, ui.Size { w, h }, 20.0) { mut v =>
+            v.col("inner", ui.Box { w: .Fill, h: .Hug, pad: ui.Insets.all(p.pad), gap: p.gap }) { mut v =>
+                draw_children(m, idx, mut v, depth + 1u32)
+            }
+        }
+        return
+    }
+
+    if draw_display_buttons_node(m, idx, node, key, payload, mut v, depth) { return }
+    if draw_forms_overlays_node(m, idx, node, key, payload, mut v, depth) { return }
+    let _ = draw_colors_dates_charts_node(m, node, key, payload, mut v)
+}
+
+priv fn draw_children(m: BridgeModel, parent_idx: u64, mut v: ui.View<BridgeMsg>, depth: u32) {
+    if depth > MAX_DRAW_DEPTH || parent_idx >= m.links.first_child.len() { return }
+    let cur = m.links.first_child[parent_idx]
+    while cur != blood.bridge.ROOT_PARENT {
+        let ci = cur.to_u64()
+        draw_node(m, ci, mut v, depth)
+        cur = if ci < m.links.next_sibling.len() { m.links.next_sibling[ci] } else { blood.bridge.ROOT_PARENT }
+    }
+}
+
+priv fn draw_bridge_tree(m: BridgeModel, mut v: ui.View<BridgeMsg>) {
+    // Viewport-sized `v.stack` satisfies Pora.UI's overlay layering contract so
+    // page content and sibling overlays (modals, drawers, popovers, tooltips) stack cleanly.
+    v.stack("poraui-bridge-root", ui.Box { w: .Fill, h: .Fill }) { mut v =>
+        for i in 0..m.links.roots.len() {
+            draw_node(m, m.links.roots[i].to_u64(), mut v, 0u32)
+        }
+    }
+}
+
+priv fn step_bridge(
+    mut s: BridgeSessionBox,
+    now_ns: u64,
+    kind: u32,
+    mods: u32,
+    a: i32,
+    b: i32,
+    mut hdr_out: [u32],
+) -> u32 needs { ui.WindowHost } {
+    let outbox = std.mem.replace(mut s.host.outbox, blood.bridge.EventOutbox.new())
+    let hdr = if s.host.tier == blood.bridge.TIER_GPU_PIXELS {
+        s.host.step_gpu(mut s.model, now_ns, kind, mods, a, b, draw_bridge_tree, { mut m, move msg, move cmds =>
+            on_bridge_msg(mut m, mut outbox, move msg, move cmds)
+        })
+    } else {
+        s.host.step_pod(mut s.model, now_ns, kind, mods, a, b, draw_bridge_tree, { mut m, move msg, move cmds =>
+            on_bridge_msg(mut m, mut outbox, move msg, move cmds)
+        })
+    }
+    s.host.outbox = move outbox
+    hdr.events = s.host.outbox.items.len().to_u32()
+    hdr.event_bytes = s.host.outbox.payload.len().to_u32()
+    s.host.last_header = move hdr
+    blood.bridge.write_header(s.host.last_header, mut hdr_out)
+}
+
+// ---------------------------------------------------------------------------
+// Standard 20-export `blood_bridge_*` C-ABI surface
+// ---------------------------------------------------------------------------
+
+@export("blood_bridge_abi_version")
+pub fn blood_bridge_abi_version() -> u32 {
+    blood.bridge.BRIDGE_ABI_VERSION
+}
+
+@export("blood_bridge_create")
+pub fn blood_bridge_create(
+    width: f32, height: f32, scale: f32, flags: u32, init_payload: [u8],
+) -> u64 {
+    let dark = false
+    let preset_id: u32 = 0u32
+    if init_payload.len() >= 5u64 {
+        let r = blood.bridge.BinReader.new()
+        if r.read_bool(init_payload) is .Some(d) { dark = d }
+        if r.read_u32(init_payload) is .Some(p) { preset_id = p }
+    }
+    let host = blood.bridge.BridgeHost.open<BridgeMsg>(width, height, scale, true)
+    poraui.scene.reserve_motion(mut host.surface.win)
+    let tier = if flags == blood.bridge.TIER_GPU_PIXELS {
+        blood.bridge.TIER_GPU_PIXELS
+    } else {
+        blood.bridge.TIER_VECTOR_POD
+    }
+    host.configure(dark, scale, tier)
+    let model = BridgeModel {
+        theme: make_theme(dark, preset_id)
+        preset_id
+    }
+    std.hot.box_new<BridgeSessionBox>(BridgeSessionBox {
+        host: move host
+        model: move model
+    })
+}
+
+@export("blood_bridge_destroy")
+pub fn blood_bridge_destroy(handle: u64) -> bool {
+    let .Some(s) = std.hot.try_box_take<BridgeSessionBox>(handle) else { return false }
+    provide { ui.WindowHost } { s.host.close() }
+    std.hot.box_put<BridgeSessionBox>(handle, move s)
+    std.hot.try_box_drop<BridgeSessionBox>(handle)
+}
+
+@export("blood_bridge_configure")
+pub fn blood_bridge_configure(
+    handle: u64, dark: u32, scale: f32, tier: u32, cfg_payload: [u8],
+) -> bool {
+    let .Some(s) = std.hot.try_box_take<BridgeSessionBox>(handle) else { return false }
+    defer { std.hot.box_put<BridgeSessionBox>(handle, move s) }
+    let is_dark = dark != 0u32
+    let preset = s.model.preset_id
+    if cfg_payload.len() >= 4u64 {
+        let r = blood.bridge.BinReader.new()
+        if r.read_u32(cfg_payload) is .Some(p) { preset = p }
+    }
+    s.model.preset_id = preset
+    s.model.theme = make_theme(is_dark, preset)
+    s.host.configure(is_dark, scale, tier)
+    if s.host.tier != blood.bridge.TIER_GPU_PIXELS && s.host.gpu_win.is_some() {
+        provide { ui.WindowHost } { s.host.close_gpu() }
+    }
+    true
+}
+
+@export("blood_bridge_resize")
+pub fn blood_bridge_resize(handle: u64, width: f32, height: f32) -> bool {
+    let .Some(s) = std.hot.try_box_take<BridgeSessionBox>(handle) else { return false }
+    defer { std.hot.box_put<BridgeSessionBox>(handle, move s) }
+    s.host.resize(width, height)
+    true
+}
+
+@export("blood_bridge_step")
+pub fn blood_bridge_step(
+    handle: u64, now_ns: u64, kind: u32, mods: u32, a: i32, b: i32, mut hdr_out: [u32],
+) -> u32 {
+    let .Some(s) = std.hot.try_box_take<BridgeSessionBox>(handle) else { return 0u32 }
+    defer { std.hot.box_put<BridgeSessionBox>(handle, move s) }
+    provide { ui.WindowHost } { step_bridge(mut s, now_ns, kind, mods, a, b, mut hdr_out) }
+}
+
+@export("blood_bridge_edit")
+pub fn blood_bridge_edit(
+    handle: u64, id: u64, now_ns: u64, basis: u64, cmd: u32, anchor: u32, caret: u32, data: [u8], mut hdr_out: [u32],
+) -> u32 {
+    let .Some(s) = std.hot.try_box_take<BridgeSessionBox>(handle) else { return 0u32 }
+    defer { std.hot.box_put<BridgeSessionBox>(handle, move s) }
+    let outbox = std.mem.replace(mut s.host.outbox, blood.bridge.EventOutbox.new())
+    let ok = s.host.edit(mut s.model, id, now_ns, basis, cmd, anchor, caret, data, draw_bridge_tree, { mut m, move msg, move cmds =>
+        on_bridge_msg(mut m, mut outbox, move msg, move cmds)
+    })
+    s.host.outbox = move outbox
+    if !ok { return 0u32 }
+    provide { ui.WindowHost } { step_bridge(mut s, now_ns, 0u32, 0u32, 0, 0, mut hdr_out) }
+}
+
+@export("blood_bridge_set_preedit")
+pub fn blood_bridge_set_preedit(handle: u64, utf8: [u8], cursor_start: u32, cursor_end: u32) -> bool {
+    let .Some(s) = std.hot.try_box_take<BridgeSessionBox>(handle) else { return false }
+    defer { std.hot.box_put<BridgeSessionBox>(handle, move s) }
+    s.host.set_preedit(utf8, cursor_start, cursor_end)
+}
+
+@export("blood_bridge_clear_preedit")
+pub fn blood_bridge_clear_preedit(handle: u64) -> bool {
+    let .Some(s) = std.hot.try_box_take<BridgeSessionBox>(handle) else { return false }
+    defer { std.hot.box_put<BridgeSessionBox>(handle, move s) }
+    s.host.clear_preedit()
+}
+
+@export("blood_bridge_set_clipboard")
+pub fn blood_bridge_set_clipboard(handle: u64, utf8: [u8]) -> bool {
+    let .Some(s) = std.hot.try_box_take<BridgeSessionBox>(handle) else { return false }
+    defer { std.hot.box_put<BridgeSessionBox>(handle, move s) }
+    s.host.set_clipboard(std.text.from_utf8_lossy(utf8))
+    true
+}
+
+@export("blood_bridge_take_clipboard")
+pub fn blood_bridge_take_clipboard(handle: u64, mut out: [u8]) -> u32 {
+    let .Some(s) = std.hot.try_box_take<BridgeSessionBox>(handle) else { return 0u32 }
+    defer { std.hot.box_put<BridgeSessionBox>(handle, move s) }
+    s.host.copy_clipboard(mut out)
+}
+
+@export("blood_bridge_dispatch_rpc")
+pub fn blood_bridge_dispatch_rpc(
+    handle: u64, op: u32, req: [u8], mut reply_out: [u8], mut hdr_out: [u32],
+) -> u32 {
+    let .Some(s) = std.hot.try_box_take<BridgeSessionBox>(handle) else { return 0u32 }
+    defer { std.hot.box_put<BridgeSessionBox>(handle, move s) }
+    if op != blood.bridge.OP_COMMIT_TREE { return 0u32 }
+    let .Some(decoded) = blood.bridge.decode_tree_envelope(req) else { return 0u32 }
+    let node_count = decoded.nodes.len().to_u32()
+    s.model.links = build_child_links(decoded)
+    s.model.tree = move decoded
+    sync_tree_state(mut s.model)
+    s.host.surface.win.invalidate()
+    s.host.gpu_dirty = true
+    let next_t = s.host.last_now_ns + 1000000u64
+    let _ = provide { ui.WindowHost } { step_bridge(mut s, next_t, 0u32, 0u32, 0, 0, mut hdr_out) }
+    let w = blood.bridge.BinWriter.with_capacity(4u64)
+    w.write_u32(node_count)
+    if reply_out.len() < 4u64 { return 4u32 }
+    for i in 0..4u64 { reply_out[i] = w.bytes[i] }
+    4u32
+}
+
+@export("blood_bridge_read_quads")
+pub fn blood_bridge_read_quads(handle: u64, mut out_f32: [f32], mut out_u32: [u32]) -> u32 {
+    let .Some(s) = std.hot.try_box_take<BridgeSessionBox>(handle) else { return 0u32 }
+    defer { std.hot.box_put<BridgeSessionBox>(handle, move s) }
+    s.host.read_quads(mut out_f32, mut out_u32)
+}
+
+@export("blood_bridge_read_tris")
+pub fn blood_bridge_read_tris(handle: u64, mut out_f32: [f32], mut out_u32: [u32]) -> u32 {
+    let .Some(s) = std.hot.try_box_take<BridgeSessionBox>(handle) else { return 0u32 }
+    defer { std.hot.box_put<BridgeSessionBox>(handle, move s) }
+    s.host.read_tris(mut out_f32, mut out_u32)
+}
+
+@export("blood_bridge_read_strokes")
+pub fn blood_bridge_read_strokes(handle: u64, mut out_f32: [f32], mut out_u32: [u32]) -> u32 {
+    let .Some(s) = std.hot.try_box_take<BridgeSessionBox>(handle) else { return 0u32 }
+    defer { std.hot.box_put<BridgeSessionBox>(handle, move s) }
+    s.host.read_strokes(mut out_f32, mut out_u32)
+}
+
+@export("blood_bridge_read_clips")
+pub fn blood_bridge_read_clips(handle: u64, mut out_f32: [f32]) -> u32 {
+    let .Some(s) = std.hot.try_box_take<BridgeSessionBox>(handle) else { return 0u32 }
+    defer { std.hot.box_put<BridgeSessionBox>(handle, move s) }
+    s.host.read_clips(mut out_f32)
+}
+
+@export("blood_bridge_read_runs")
+pub fn blood_bridge_read_runs(handle: u64, mut out_f32: [f32], mut out_u32: [u32]) -> u32 {
+    let .Some(s) = std.hot.try_box_take<BridgeSessionBox>(handle) else { return 0u32 }
+    defer { std.hot.box_put<BridgeSessionBox>(handle, move s) }
+    s.host.read_runs(mut out_f32, mut out_u32)
+}
+
+@export("blood_bridge_read_text")
+pub fn blood_bridge_read_text(handle: u64, mut out: [u8]) -> u32 {
+    let .Some(s) = std.hot.try_box_take<BridgeSessionBox>(handle) else { return 0u32 }
+    defer { std.hot.box_put<BridgeSessionBox>(handle, move s) }
+    s.host.read_text(mut out)
+}
+
+@export("blood_bridge_read_names")
+pub fn blood_bridge_read_names(handle: u64, mut out: [u8]) -> u32 {
+    let .Some(s) = std.hot.try_box_take<BridgeSessionBox>(handle) else { return 0u32 }
+    defer { std.hot.box_put<BridgeSessionBox>(handle, move s) }
+    s.host.read_names(mut out)
+}
+
+@export("blood_bridge_read_a11y")
+pub fn blood_bridge_read_a11y(handle: u64, mut out_f32: [f32], mut out_u32: [u32]) -> u32 {
+    let .Some(s) = std.hot.try_box_take<BridgeSessionBox>(handle) else { return 0u32 }
+    defer { std.hot.box_put<BridgeSessionBox>(handle, move s) }
+    s.host.read_a11y(mut out_f32, mut out_u32)
+}
+
+@export("blood_bridge_read_slots")
+pub fn blood_bridge_read_slots(handle: u64, mut out_f32: [f32], mut out_u32: [u32]) -> u32 {
+    let .Some(s) = std.hot.try_box_take<BridgeSessionBox>(handle) else { return 0u32 }
+    defer { std.hot.box_put<BridgeSessionBox>(handle, move s) }
+    s.host.read_slots(mut out_f32, mut out_u32)
+}
+
+@export("blood_bridge_drain_events")
+pub fn blood_bridge_drain_events(handle: u64, mut out_u32: [u32], mut out_payload: [u8]) -> u32 {
+    let .Some(s) = std.hot.try_box_take<BridgeSessionBox>(handle) else { return 0u32 }
+    defer { std.hot.box_put<BridgeSessionBox>(handle, move s) }
+    s.host.outbox.drain(mut out_u32, mut out_payload)
+}
+
+@export("blood_bridge_copy_pixels")
+pub fn blood_bridge_copy_pixels(handle: u64, format: u32, mut out: [u8]) -> u32 {
+    let .Some(s) = std.hot.try_box_take<BridgeSessionBox>(handle) else { return 0u32 }
+    defer { std.hot.box_put<BridgeSessionBox>(handle, move s) }
+    s.host.copy_pixels(format, mut out)
+}
+
+test "poraui.bridge decodes BWT1 binary tree, renders Button + Select overlay, and emits ButtonPress" {
+    let empty: [u8; 0] = []
+    let h = blood_bridge_create(640.0, 420.0, 1.0, blood.bridge.TIER_VECTOR_POD, empty)
+    assert h != 0u64
+
+    // Build a 3-node BWT1 binary tree: Root Stack -> Button(action=42) + Select(open=true)
+    let w = blood.bridge.BinWriter.new()
+    w.write_u32(blood.bridge.BWT1_MAGIC)
+    w.write_u16(blood.bridge.BWT1_VERSION)
+    w.write_u16(0u16)
+    w.write_u32(3u32)
+
+    let p0 = blood.bridge.BinWriter.new()
+    p0.write_f32(12.0)
+    p0.write_f32(16.0)
+    p0.write_f32(16.0)
+    p0.write_f32(0.0)
+    p0.write_f32(0.0)
+    p0.write_u8(0u8)
+    w.write_u32(blood.bridge.ROOT_PARENT)
+    w.write_u16(blood.bridge.KIND_STACK)
+    w.write_u16(0u16)
+    w.write_u32(0u32)
+    w.write_str("root")
+    w.write_bytes(p0.bytes.view_of())
+
+    let p1 = blood.bridge.BinWriter.new()
+    let bp = ButtonProps { label: "Launch" }
+    bp.encode(mut p1)
+    w.write_u32(0u32)
+    w.write_u16(KIND_BUTTON)
+    w.write_u16(0u16)
+    w.write_u32(42u32)
+    w.write_str("launch-btn")
+    w.write_bytes(p1.bytes.view_of())
+
+    let p2 = blood.bridge.BinWriter.new()
+    let sp = SelectProps {
+        label: "Target"
+        items: [ItemSpec { key: "a", label: "Alpha" }, ItemSpec { key: "b", label: "Beta" }]
+        open: true
+    }
+    sp.encode(mut p2)
+    w.write_u32(0u32)
+    w.write_u16(KIND_SELECT)
+    w.write_u16(0u16)
+    w.write_u32(43u32)
+    w.write_str("target-sel")
+    w.write_bytes(p2.bytes.view_of())
+
+    let rep = [0u8; 16]
+    let hdr = [0u32; 48]
+    assert blood_bridge_dispatch_rpc(h, blood.bridge.OP_COMMIT_TREE, w.bytes.view_of(), mut rep, mut hdr) == 4u32
+    assert hdr[2u64] > 2u32 // quads
+    assert hdr[5u64] > 1u32 // runs
+    assert blood_bridge_destroy(h)
+}
