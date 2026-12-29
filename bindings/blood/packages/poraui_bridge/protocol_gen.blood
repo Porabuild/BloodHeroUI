@@ -2,7 +2,7 @@
 /// Generated binary bridge protocol for `poraui_widgets`.
 namespace poraui.bridge
 
-// Semantic event tags emitted through `blood.bridge.EventOutbox`.
+// Semantic event tags emitted through `blood_bridge.EventOutbox`.
 /// Fired when a button, close button, link, or form submit activates.
 pub const EV_BUTTON_PRESS: u32 = 1u32
 /// Fired when a switch, checkbox, toggle button, or disclosure toggles.
@@ -727,8 +727,8 @@ pub struct ItemSpec {
     pub danger: bool = false
 }
 
-/// Encode `ItemSpec` into a little-endian `blood.bridge.BinWriter`.
-pub fn ItemSpec.encode(v: ItemSpec, mut w: blood.bridge.BinWriter) {
+/// Encode `ItemSpec` into a little-endian `blood_bridge.BinWriter`.
+pub fn ItemSpec.encode(v: ItemSpec, mut w: blood_bridge.BinWriter) {
     w.write_str(v.key)
     w.write_str(v.label)
     w.write_str(v.detail)
@@ -749,8 +749,8 @@ pub fn ItemSpec.encode(v: ItemSpec, mut w: blood.bridge.BinWriter) {
     w.write_bool(v.danger)
 }
 
-/// Decode `ItemSpec` from a `blood.bridge.BinReader` over `data`.
-pub fn ItemSpec.decode(mut r: blood.bridge.BinReader, data: [u8]) -> Option<ItemSpec> {
+/// Decode `ItemSpec` from a `blood_bridge.BinReader` over `data`.
+pub fn ItemSpec.decode(mut r: blood_bridge.BinReader, data: [u8]) -> Option<ItemSpec> {
     let .Some(__bg_f_key) = r.read_str(data) else { return .None }
     let .Some(__bg_f_label) = r.read_str(data) else { return .None }
     let .Some(__bg_f_detail) = r.read_str(data) else { return .None }
@@ -793,15 +793,15 @@ pub struct TableColumnSpec {
     pub sortable: bool = true
 }
 
-/// Encode `TableColumnSpec` into a little-endian `blood.bridge.BinWriter`.
-pub fn TableColumnSpec.encode(v: TableColumnSpec, mut w: blood.bridge.BinWriter) {
+/// Encode `TableColumnSpec` into a little-endian `blood_bridge.BinWriter`.
+pub fn TableColumnSpec.encode(v: TableColumnSpec, mut w: blood_bridge.BinWriter) {
     w.write_str(v.title)
     w.write_f32(v.width)
     w.write_bool(v.sortable)
 }
 
-/// Decode `TableColumnSpec` from a `blood.bridge.BinReader` over `data`.
-pub fn TableColumnSpec.decode(mut r: blood.bridge.BinReader, data: [u8]) -> Option<TableColumnSpec> {
+/// Decode `TableColumnSpec` from a `blood_bridge.BinReader` over `data`.
+pub fn TableColumnSpec.decode(mut r: blood_bridge.BinReader, data: [u8]) -> Option<TableColumnSpec> {
     let .Some(__bg_f_title) = r.read_str(data) else { return .None }
     let .Some(__bg_f_width) = r.read_f32(data) else { return .None }
     let .Some(__bg_f_sortable) = r.read_bool(data) else { return .None }
@@ -825,8 +825,8 @@ pub struct ChartSeriesSpec {
     pub dashed: bool = false
 }
 
-/// Encode `ChartSeriesSpec` into a little-endian `blood.bridge.BinWriter`.
-pub fn ChartSeriesSpec.encode(v: ChartSeriesSpec, mut w: blood.bridge.BinWriter) {
+/// Encode `ChartSeriesSpec` into a little-endian `blood_bridge.BinWriter`.
+pub fn ChartSeriesSpec.encode(v: ChartSeriesSpec, mut w: blood_bridge.BinWriter) {
     w.write_str(v.label)
     let __bg_n_0 = std.num.min(v.values.len(), 0xFFFFFFFFu64)
     w.write_u32(__bg_n_0.to_u32())
@@ -837,8 +837,8 @@ pub fn ChartSeriesSpec.encode(v: ChartSeriesSpec, mut w: blood.bridge.BinWriter)
     w.write_bool(v.dashed)
 }
 
-/// Decode `ChartSeriesSpec` from a `blood.bridge.BinReader` over `data`.
-pub fn ChartSeriesSpec.decode(mut r: blood.bridge.BinReader, data: [u8]) -> Option<ChartSeriesSpec> {
+/// Decode `ChartSeriesSpec` from a `blood_bridge.BinReader` over `data`.
+pub fn ChartSeriesSpec.decode(mut r: blood_bridge.BinReader, data: [u8]) -> Option<ChartSeriesSpec> {
     let .Some(__bg_f_label) = r.read_str(data) else { return .None }
     let .Some(__bg_len_0___bg_f_values) = r.read_u32(data) else { return .None }
     if __bg_len_0___bg_f_values.to_u64() > r.remaining(data) { return .None }
@@ -871,16 +871,16 @@ pub struct RectSpec {
     pub height: f32 = 0.0
 }
 
-/// Encode `RectSpec` into a little-endian `blood.bridge.BinWriter`.
-pub fn RectSpec.encode(v: RectSpec, mut w: blood.bridge.BinWriter) {
+/// Encode `RectSpec` into a little-endian `blood_bridge.BinWriter`.
+pub fn RectSpec.encode(v: RectSpec, mut w: blood_bridge.BinWriter) {
     w.write_f32(v.x)
     w.write_f32(v.y)
     w.write_f32(v.width)
     w.write_f32(v.height)
 }
 
-/// Decode `RectSpec` from a `blood.bridge.BinReader` over `data`.
-pub fn RectSpec.decode(mut r: blood.bridge.BinReader, data: [u8]) -> Option<RectSpec> {
+/// Decode `RectSpec` from a `blood_bridge.BinReader` over `data`.
+pub fn RectSpec.decode(mut r: blood_bridge.BinReader, data: [u8]) -> Option<RectSpec> {
     let .Some(__bg_f_x) = r.read_f32(data) else { return .None }
     let .Some(__bg_f_y) = r.read_f32(data) else { return .None }
     let .Some(__bg_f_width) = r.read_f32(data) else { return .None }
@@ -907,16 +907,16 @@ pub struct RgbaSpec {
     pub a: f32 = 1.0
 }
 
-/// Encode `RgbaSpec` into a little-endian `blood.bridge.BinWriter`.
-pub fn RgbaSpec.encode(v: RgbaSpec, mut w: blood.bridge.BinWriter) {
+/// Encode `RgbaSpec` into a little-endian `blood_bridge.BinWriter`.
+pub fn RgbaSpec.encode(v: RgbaSpec, mut w: blood_bridge.BinWriter) {
     w.write_f32(v.r)
     w.write_f32(v.g)
     w.write_f32(v.b)
     w.write_f32(v.a)
 }
 
-/// Decode `RgbaSpec` from a `blood.bridge.BinReader` over `data`.
-pub fn RgbaSpec.decode(mut r: blood.bridge.BinReader, data: [u8]) -> Option<RgbaSpec> {
+/// Decode `RgbaSpec` from a `blood_bridge.BinReader` over `data`.
+pub fn RgbaSpec.decode(mut r: blood_bridge.BinReader, data: [u8]) -> Option<RgbaSpec> {
     let .Some(__bg_f_r) = r.read_f32(data) else { return .None }
     let .Some(__bg_f_g) = r.read_f32(data) else { return .None }
     let .Some(__bg_f_b) = r.read_f32(data) else { return .None }
@@ -943,16 +943,16 @@ pub struct ColorHsbSpec {
     pub alpha: f32 = 1.0
 }
 
-/// Encode `ColorHsbSpec` into a little-endian `blood.bridge.BinWriter`.
-pub fn ColorHsbSpec.encode(v: ColorHsbSpec, mut w: blood.bridge.BinWriter) {
+/// Encode `ColorHsbSpec` into a little-endian `blood_bridge.BinWriter`.
+pub fn ColorHsbSpec.encode(v: ColorHsbSpec, mut w: blood_bridge.BinWriter) {
     w.write_f32(v.hue)
     w.write_f32(v.saturation)
     w.write_f32(v.brightness)
     w.write_f32(v.alpha)
 }
 
-/// Decode `ColorHsbSpec` from a `blood.bridge.BinReader` over `data`.
-pub fn ColorHsbSpec.decode(mut r: blood.bridge.BinReader, data: [u8]) -> Option<ColorHsbSpec> {
+/// Decode `ColorHsbSpec` from a `blood_bridge.BinReader` over `data`.
+pub fn ColorHsbSpec.decode(mut r: blood_bridge.BinReader, data: [u8]) -> Option<ColorHsbSpec> {
     let .Some(__bg_f_hue) = r.read_f32(data) else { return .None }
     let .Some(__bg_f_saturation) = r.read_f32(data) else { return .None }
     let .Some(__bg_f_brightness) = r.read_f32(data) else { return .None }
@@ -977,15 +977,15 @@ pub struct DateSpec {
     pub day: u8 = 1u8
 }
 
-/// Encode `DateSpec` into a little-endian `blood.bridge.BinWriter`.
-pub fn DateSpec.encode(v: DateSpec, mut w: blood.bridge.BinWriter) {
+/// Encode `DateSpec` into a little-endian `blood_bridge.BinWriter`.
+pub fn DateSpec.encode(v: DateSpec, mut w: blood_bridge.BinWriter) {
     w.write_i32(v.year)
     w.write_u8(v.month)
     w.write_u8(v.day)
 }
 
-/// Decode `DateSpec` from a `blood.bridge.BinReader` over `data`.
-pub fn DateSpec.decode(mut r: blood.bridge.BinReader, data: [u8]) -> Option<DateSpec> {
+/// Decode `DateSpec` from a `blood_bridge.BinReader` over `data`.
+pub fn DateSpec.decode(mut r: blood_bridge.BinReader, data: [u8]) -> Option<DateSpec> {
     let .Some(__bg_f_year) = r.read_i32(data) else { return .None }
     let .Some(__bg_f_month) = r.read_u8(data) else { return .None }
     let .Some(__bg_f_day) = r.read_u8(data) else { return .None }
@@ -1003,13 +1003,13 @@ pub struct ButtonPressEvent {
     pub label: str = ""
 }
 
-/// Encode `ButtonPressEvent` into a little-endian `blood.bridge.BinWriter`.
-pub fn ButtonPressEvent.encode(v: ButtonPressEvent, mut w: blood.bridge.BinWriter) {
+/// Encode `ButtonPressEvent` into a little-endian `blood_bridge.BinWriter`.
+pub fn ButtonPressEvent.encode(v: ButtonPressEvent, mut w: blood_bridge.BinWriter) {
     w.write_str(v.label)
 }
 
-/// Decode `ButtonPressEvent` from a `blood.bridge.BinReader` over `data`.
-pub fn ButtonPressEvent.decode(mut r: blood.bridge.BinReader, data: [u8]) -> Option<ButtonPressEvent> {
+/// Decode `ButtonPressEvent` from a `blood_bridge.BinReader` over `data`.
+pub fn ButtonPressEvent.decode(mut r: blood_bridge.BinReader, data: [u8]) -> Option<ButtonPressEvent> {
     let .Some(__bg_f_label) = r.read_str(data) else { return .None }
     let out = ButtonPressEvent {
         label: move __bg_f_label
@@ -1019,15 +1019,15 @@ pub fn ButtonPressEvent.decode(mut r: blood.bridge.BinReader, data: [u8]) -> Opt
 
 /// Decode `ButtonPressEvent` from a complete standalone byte slice (rejecting trailing bytes).
 pub fn decode_button_press_event(data: [u8]) -> Option<ButtonPressEvent> {
-    let r = blood.bridge.BinReader.new()
+    let r = blood_bridge.BinReader.new()
     let .Some(out) = ButtonPressEvent.decode(mut r, data) else { return .None }
     if !r.is_eof(data) { return .None }
     .Some(move out)
 }
 
-/// Push `ButtonPressEvent` into a `blood.bridge.EventOutbox`.
-pub fn emit_button_press(mut outbox: blood.bridge.EventOutbox, action_id: u32, payload: ButtonPressEvent) {
-    let w = blood.bridge.BinWriter.new()
+/// Push `ButtonPressEvent` into a `blood_bridge.EventOutbox`.
+pub fn emit_button_press(mut outbox: blood_bridge.EventOutbox, action_id: u32, payload: ButtonPressEvent) {
+    let w = blood_bridge.BinWriter.new()
     payload.encode(mut w)
     outbox.push(EV_BUTTON_PRESS, action_id, w.bytes.view_of())
 }
@@ -1039,13 +1039,13 @@ pub struct ToggleChangeEvent {
     pub checked: bool = false
 }
 
-/// Encode `ToggleChangeEvent` into a little-endian `blood.bridge.BinWriter`.
-pub fn ToggleChangeEvent.encode(v: ToggleChangeEvent, mut w: blood.bridge.BinWriter) {
+/// Encode `ToggleChangeEvent` into a little-endian `blood_bridge.BinWriter`.
+pub fn ToggleChangeEvent.encode(v: ToggleChangeEvent, mut w: blood_bridge.BinWriter) {
     w.write_bool(v.checked)
 }
 
-/// Decode `ToggleChangeEvent` from a `blood.bridge.BinReader` over `data`.
-pub fn ToggleChangeEvent.decode(mut r: blood.bridge.BinReader, data: [u8]) -> Option<ToggleChangeEvent> {
+/// Decode `ToggleChangeEvent` from a `blood_bridge.BinReader` over `data`.
+pub fn ToggleChangeEvent.decode(mut r: blood_bridge.BinReader, data: [u8]) -> Option<ToggleChangeEvent> {
     let .Some(__bg_f_checked) = r.read_bool(data) else { return .None }
     let out = ToggleChangeEvent {
         checked: __bg_f_checked
@@ -1055,15 +1055,15 @@ pub fn ToggleChangeEvent.decode(mut r: blood.bridge.BinReader, data: [u8]) -> Op
 
 /// Decode `ToggleChangeEvent` from a complete standalone byte slice (rejecting trailing bytes).
 pub fn decode_toggle_change_event(data: [u8]) -> Option<ToggleChangeEvent> {
-    let r = blood.bridge.BinReader.new()
+    let r = blood_bridge.BinReader.new()
     let .Some(out) = ToggleChangeEvent.decode(mut r, data) else { return .None }
     if !r.is_eof(data) { return .None }
     .Some(out)
 }
 
-/// Push `ToggleChangeEvent` into a `blood.bridge.EventOutbox`.
-pub fn emit_toggle_change(mut outbox: blood.bridge.EventOutbox, action_id: u32, payload: ToggleChangeEvent) {
-    let w = blood.bridge.BinWriter.new()
+/// Push `ToggleChangeEvent` into a `blood_bridge.EventOutbox`.
+pub fn emit_toggle_change(mut outbox: blood_bridge.EventOutbox, action_id: u32, payload: ToggleChangeEvent) {
+    let w = blood_bridge.BinWriter.new()
     payload.encode(mut w)
     outbox.push(EV_TOGGLE_CHANGE, action_id, w.bytes.view_of())
 }
@@ -1074,13 +1074,13 @@ pub struct TextChangeEvent {
     pub value: str = ""
 }
 
-/// Encode `TextChangeEvent` into a little-endian `blood.bridge.BinWriter`.
-pub fn TextChangeEvent.encode(v: TextChangeEvent, mut w: blood.bridge.BinWriter) {
+/// Encode `TextChangeEvent` into a little-endian `blood_bridge.BinWriter`.
+pub fn TextChangeEvent.encode(v: TextChangeEvent, mut w: blood_bridge.BinWriter) {
     w.write_str(v.value)
 }
 
-/// Decode `TextChangeEvent` from a `blood.bridge.BinReader` over `data`.
-pub fn TextChangeEvent.decode(mut r: blood.bridge.BinReader, data: [u8]) -> Option<TextChangeEvent> {
+/// Decode `TextChangeEvent` from a `blood_bridge.BinReader` over `data`.
+pub fn TextChangeEvent.decode(mut r: blood_bridge.BinReader, data: [u8]) -> Option<TextChangeEvent> {
     let .Some(__bg_f_value) = r.read_str(data) else { return .None }
     let out = TextChangeEvent {
         value: move __bg_f_value
@@ -1090,15 +1090,15 @@ pub fn TextChangeEvent.decode(mut r: blood.bridge.BinReader, data: [u8]) -> Opti
 
 /// Decode `TextChangeEvent` from a complete standalone byte slice (rejecting trailing bytes).
 pub fn decode_text_change_event(data: [u8]) -> Option<TextChangeEvent> {
-    let r = blood.bridge.BinReader.new()
+    let r = blood_bridge.BinReader.new()
     let .Some(out) = TextChangeEvent.decode(mut r, data) else { return .None }
     if !r.is_eof(data) { return .None }
     .Some(move out)
 }
 
-/// Push `TextChangeEvent` into a `blood.bridge.EventOutbox`.
-pub fn emit_text_change(mut outbox: blood.bridge.EventOutbox, action_id: u32, payload: TextChangeEvent) {
-    let w = blood.bridge.BinWriter.new()
+/// Push `TextChangeEvent` into a `blood_bridge.EventOutbox`.
+pub fn emit_text_change(mut outbox: blood_bridge.EventOutbox, action_id: u32, payload: TextChangeEvent) {
+    let w = blood_bridge.BinWriter.new()
     payload.encode(mut w)
     outbox.push(EV_TEXT_CHANGE, action_id, w.bytes.view_of())
 }
@@ -1111,8 +1111,8 @@ pub struct SelectChangeEvent {
     pub active_index: Option<u32> = .None
 }
 
-/// Encode `SelectChangeEvent` into a little-endian `blood.bridge.BinWriter`.
-pub fn SelectChangeEvent.encode(v: SelectChangeEvent, mut w: blood.bridge.BinWriter) {
+/// Encode `SelectChangeEvent` into a little-endian `blood_bridge.BinWriter`.
+pub fn SelectChangeEvent.encode(v: SelectChangeEvent, mut w: blood_bridge.BinWriter) {
     let __bg_n_0 = std.num.min(v.selected_keys.len(), 0xFFFFFFFFu64)
     w.write_u32(__bg_n_0.to_u32())
     for __bg_i_0 in 0..__bg_n_0 {
@@ -1127,8 +1127,8 @@ pub fn SelectChangeEvent.encode(v: SelectChangeEvent, mut w: blood.bridge.BinWri
     }
 }
 
-/// Decode `SelectChangeEvent` from a `blood.bridge.BinReader` over `data`.
-pub fn SelectChangeEvent.decode(mut r: blood.bridge.BinReader, data: [u8]) -> Option<SelectChangeEvent> {
+/// Decode `SelectChangeEvent` from a `blood_bridge.BinReader` over `data`.
+pub fn SelectChangeEvent.decode(mut r: blood_bridge.BinReader, data: [u8]) -> Option<SelectChangeEvent> {
     let .Some(__bg_len_0___bg_f_selected_keys) = r.read_u32(data) else { return .None }
     if __bg_len_0___bg_f_selected_keys.to_u64() > r.remaining(data) { return .None }
     let __bg_f_selected_keys = Vec.with_capacity<str>(__bg_len_0___bg_f_selected_keys.to_u64())
@@ -1151,15 +1151,15 @@ pub fn SelectChangeEvent.decode(mut r: blood.bridge.BinReader, data: [u8]) -> Op
 
 /// Decode `SelectChangeEvent` from a complete standalone byte slice (rejecting trailing bytes).
 pub fn decode_select_change_event(data: [u8]) -> Option<SelectChangeEvent> {
-    let r = blood.bridge.BinReader.new()
+    let r = blood_bridge.BinReader.new()
     let .Some(out) = SelectChangeEvent.decode(mut r, data) else { return .None }
     if !r.is_eof(data) { return .None }
     .Some(move out)
 }
 
-/// Push `SelectChangeEvent` into a `blood.bridge.EventOutbox`.
-pub fn emit_select_change(mut outbox: blood.bridge.EventOutbox, action_id: u32, payload: SelectChangeEvent) {
-    let w = blood.bridge.BinWriter.new()
+/// Push `SelectChangeEvent` into a `blood_bridge.EventOutbox`.
+pub fn emit_select_change(mut outbox: blood_bridge.EventOutbox, action_id: u32, payload: SelectChangeEvent) {
+    let w = blood_bridge.BinWriter.new()
     payload.encode(mut w)
     outbox.push(EV_SELECT_CHANGE, action_id, w.bytes.view_of())
 }
@@ -1171,13 +1171,13 @@ pub struct IndexChangeEvent {
     pub index: u32 = 0u32
 }
 
-/// Encode `IndexChangeEvent` into a little-endian `blood.bridge.BinWriter`.
-pub fn IndexChangeEvent.encode(v: IndexChangeEvent, mut w: blood.bridge.BinWriter) {
+/// Encode `IndexChangeEvent` into a little-endian `blood_bridge.BinWriter`.
+pub fn IndexChangeEvent.encode(v: IndexChangeEvent, mut w: blood_bridge.BinWriter) {
     w.write_u32(v.index)
 }
 
-/// Decode `IndexChangeEvent` from a `blood.bridge.BinReader` over `data`.
-pub fn IndexChangeEvent.decode(mut r: blood.bridge.BinReader, data: [u8]) -> Option<IndexChangeEvent> {
+/// Decode `IndexChangeEvent` from a `blood_bridge.BinReader` over `data`.
+pub fn IndexChangeEvent.decode(mut r: blood_bridge.BinReader, data: [u8]) -> Option<IndexChangeEvent> {
     let .Some(__bg_f_index) = r.read_u32(data) else { return .None }
     let out = IndexChangeEvent {
         index: __bg_f_index
@@ -1187,15 +1187,15 @@ pub fn IndexChangeEvent.decode(mut r: blood.bridge.BinReader, data: [u8]) -> Opt
 
 /// Decode `IndexChangeEvent` from a complete standalone byte slice (rejecting trailing bytes).
 pub fn decode_index_change_event(data: [u8]) -> Option<IndexChangeEvent> {
-    let r = blood.bridge.BinReader.new()
+    let r = blood_bridge.BinReader.new()
     let .Some(out) = IndexChangeEvent.decode(mut r, data) else { return .None }
     if !r.is_eof(data) { return .None }
     .Some(out)
 }
 
-/// Push `IndexChangeEvent` into a `blood.bridge.EventOutbox`.
-pub fn emit_index_change(mut outbox: blood.bridge.EventOutbox, action_id: u32, payload: IndexChangeEvent) {
-    let w = blood.bridge.BinWriter.new()
+/// Push `IndexChangeEvent` into a `blood_bridge.EventOutbox`.
+pub fn emit_index_change(mut outbox: blood_bridge.EventOutbox, action_id: u32, payload: IndexChangeEvent) {
+    let w = blood_bridge.BinWriter.new()
     payload.encode(mut w)
     outbox.push(EV_INDEX_CHANGE, action_id, w.bytes.view_of())
 }
@@ -1207,13 +1207,13 @@ pub struct ValueChangeEvent {
     pub value: f32 = 0.0
 }
 
-/// Encode `ValueChangeEvent` into a little-endian `blood.bridge.BinWriter`.
-pub fn ValueChangeEvent.encode(v: ValueChangeEvent, mut w: blood.bridge.BinWriter) {
+/// Encode `ValueChangeEvent` into a little-endian `blood_bridge.BinWriter`.
+pub fn ValueChangeEvent.encode(v: ValueChangeEvent, mut w: blood_bridge.BinWriter) {
     w.write_f32(v.value)
 }
 
-/// Decode `ValueChangeEvent` from a `blood.bridge.BinReader` over `data`.
-pub fn ValueChangeEvent.decode(mut r: blood.bridge.BinReader, data: [u8]) -> Option<ValueChangeEvent> {
+/// Decode `ValueChangeEvent` from a `blood_bridge.BinReader` over `data`.
+pub fn ValueChangeEvent.decode(mut r: blood_bridge.BinReader, data: [u8]) -> Option<ValueChangeEvent> {
     let .Some(__bg_f_value) = r.read_f32(data) else { return .None }
     let out = ValueChangeEvent {
         value: __bg_f_value
@@ -1223,15 +1223,15 @@ pub fn ValueChangeEvent.decode(mut r: blood.bridge.BinReader, data: [u8]) -> Opt
 
 /// Decode `ValueChangeEvent` from a complete standalone byte slice (rejecting trailing bytes).
 pub fn decode_value_change_event(data: [u8]) -> Option<ValueChangeEvent> {
-    let r = blood.bridge.BinReader.new()
+    let r = blood_bridge.BinReader.new()
     let .Some(out) = ValueChangeEvent.decode(mut r, data) else { return .None }
     if !r.is_eof(data) { return .None }
     .Some(out)
 }
 
-/// Push `ValueChangeEvent` into a `blood.bridge.EventOutbox`.
-pub fn emit_value_change(mut outbox: blood.bridge.EventOutbox, action_id: u32, payload: ValueChangeEvent) {
-    let w = blood.bridge.BinWriter.new()
+/// Push `ValueChangeEvent` into a `blood_bridge.EventOutbox`.
+pub fn emit_value_change(mut outbox: blood_bridge.EventOutbox, action_id: u32, payload: ValueChangeEvent) {
+    let w = blood_bridge.BinWriter.new()
     payload.encode(mut w)
     outbox.push(EV_VALUE_CHANGE, action_id, w.bytes.view_of())
 }
@@ -1242,13 +1242,13 @@ pub struct OverlayDismissEvent {
     pub reason: str = ""
 }
 
-/// Encode `OverlayDismissEvent` into a little-endian `blood.bridge.BinWriter`.
-pub fn OverlayDismissEvent.encode(v: OverlayDismissEvent, mut w: blood.bridge.BinWriter) {
+/// Encode `OverlayDismissEvent` into a little-endian `blood_bridge.BinWriter`.
+pub fn OverlayDismissEvent.encode(v: OverlayDismissEvent, mut w: blood_bridge.BinWriter) {
     w.write_str(v.reason)
 }
 
-/// Decode `OverlayDismissEvent` from a `blood.bridge.BinReader` over `data`.
-pub fn OverlayDismissEvent.decode(mut r: blood.bridge.BinReader, data: [u8]) -> Option<OverlayDismissEvent> {
+/// Decode `OverlayDismissEvent` from a `blood_bridge.BinReader` over `data`.
+pub fn OverlayDismissEvent.decode(mut r: blood_bridge.BinReader, data: [u8]) -> Option<OverlayDismissEvent> {
     let .Some(__bg_f_reason) = r.read_str(data) else { return .None }
     let out = OverlayDismissEvent {
         reason: move __bg_f_reason
@@ -1258,15 +1258,15 @@ pub fn OverlayDismissEvent.decode(mut r: blood.bridge.BinReader, data: [u8]) -> 
 
 /// Decode `OverlayDismissEvent` from a complete standalone byte slice (rejecting trailing bytes).
 pub fn decode_overlay_dismiss_event(data: [u8]) -> Option<OverlayDismissEvent> {
-    let r = blood.bridge.BinReader.new()
+    let r = blood_bridge.BinReader.new()
     let .Some(out) = OverlayDismissEvent.decode(mut r, data) else { return .None }
     if !r.is_eof(data) { return .None }
     .Some(move out)
 }
 
-/// Push `OverlayDismissEvent` into a `blood.bridge.EventOutbox`.
-pub fn emit_overlay_dismiss(mut outbox: blood.bridge.EventOutbox, action_id: u32, payload: OverlayDismissEvent) {
-    let w = blood.bridge.BinWriter.new()
+/// Push `OverlayDismissEvent` into a `blood_bridge.EventOutbox`.
+pub fn emit_overlay_dismiss(mut outbox: blood_bridge.EventOutbox, action_id: u32, payload: OverlayDismissEvent) {
+    let w = blood_bridge.BinWriter.new()
     payload.encode(mut w)
     outbox.push(EV_OVERLAY_DISMISS, action_id, w.bytes.view_of())
 }
@@ -1277,13 +1277,13 @@ pub struct OverlayConfirmEvent {
     pub label: str = ""
 }
 
-/// Encode `OverlayConfirmEvent` into a little-endian `blood.bridge.BinWriter`.
-pub fn OverlayConfirmEvent.encode(v: OverlayConfirmEvent, mut w: blood.bridge.BinWriter) {
+/// Encode `OverlayConfirmEvent` into a little-endian `blood_bridge.BinWriter`.
+pub fn OverlayConfirmEvent.encode(v: OverlayConfirmEvent, mut w: blood_bridge.BinWriter) {
     w.write_str(v.label)
 }
 
-/// Decode `OverlayConfirmEvent` from a `blood.bridge.BinReader` over `data`.
-pub fn OverlayConfirmEvent.decode(mut r: blood.bridge.BinReader, data: [u8]) -> Option<OverlayConfirmEvent> {
+/// Decode `OverlayConfirmEvent` from a `blood_bridge.BinReader` over `data`.
+pub fn OverlayConfirmEvent.decode(mut r: blood_bridge.BinReader, data: [u8]) -> Option<OverlayConfirmEvent> {
     let .Some(__bg_f_label) = r.read_str(data) else { return .None }
     let out = OverlayConfirmEvent {
         label: move __bg_f_label
@@ -1293,15 +1293,15 @@ pub fn OverlayConfirmEvent.decode(mut r: blood.bridge.BinReader, data: [u8]) -> 
 
 /// Decode `OverlayConfirmEvent` from a complete standalone byte slice (rejecting trailing bytes).
 pub fn decode_overlay_confirm_event(data: [u8]) -> Option<OverlayConfirmEvent> {
-    let r = blood.bridge.BinReader.new()
+    let r = blood_bridge.BinReader.new()
     let .Some(out) = OverlayConfirmEvent.decode(mut r, data) else { return .None }
     if !r.is_eof(data) { return .None }
     .Some(move out)
 }
 
-/// Push `OverlayConfirmEvent` into a `blood.bridge.EventOutbox`.
-pub fn emit_overlay_confirm(mut outbox: blood.bridge.EventOutbox, action_id: u32, payload: OverlayConfirmEvent) {
-    let w = blood.bridge.BinWriter.new()
+/// Push `OverlayConfirmEvent` into a `blood_bridge.EventOutbox`.
+pub fn emit_overlay_confirm(mut outbox: blood_bridge.EventOutbox, action_id: u32, payload: OverlayConfirmEvent) {
+    let w = blood_bridge.BinWriter.new()
     payload.encode(mut w)
     outbox.push(EV_OVERLAY_CONFIRM, action_id, w.bytes.view_of())
 }
@@ -1314,14 +1314,14 @@ pub struct ColorChangeEvent {
     pub hex: str = ""
 }
 
-/// Encode `ColorChangeEvent` into a little-endian `blood.bridge.BinWriter`.
-pub fn ColorChangeEvent.encode(v: ColorChangeEvent, mut w: blood.bridge.BinWriter) {
+/// Encode `ColorChangeEvent` into a little-endian `blood_bridge.BinWriter`.
+pub fn ColorChangeEvent.encode(v: ColorChangeEvent, mut w: blood_bridge.BinWriter) {
     v.color.encode(mut w)
     w.write_str(v.hex)
 }
 
-/// Decode `ColorChangeEvent` from a `blood.bridge.BinReader` over `data`.
-pub fn ColorChangeEvent.decode(mut r: blood.bridge.BinReader, data: [u8]) -> Option<ColorChangeEvent> {
+/// Decode `ColorChangeEvent` from a `blood_bridge.BinReader` over `data`.
+pub fn ColorChangeEvent.decode(mut r: blood_bridge.BinReader, data: [u8]) -> Option<ColorChangeEvent> {
     let .Some(__bg_f_color) = ColorHsbSpec.decode(mut r, data) else { return .None }
     let .Some(__bg_f_hex) = r.read_str(data) else { return .None }
     let out = ColorChangeEvent {
@@ -1333,15 +1333,15 @@ pub fn ColorChangeEvent.decode(mut r: blood.bridge.BinReader, data: [u8]) -> Opt
 
 /// Decode `ColorChangeEvent` from a complete standalone byte slice (rejecting trailing bytes).
 pub fn decode_color_change_event(data: [u8]) -> Option<ColorChangeEvent> {
-    let r = blood.bridge.BinReader.new()
+    let r = blood_bridge.BinReader.new()
     let .Some(out) = ColorChangeEvent.decode(mut r, data) else { return .None }
     if !r.is_eof(data) { return .None }
     .Some(move out)
 }
 
-/// Push `ColorChangeEvent` into a `blood.bridge.EventOutbox`.
-pub fn emit_color_change(mut outbox: blood.bridge.EventOutbox, action_id: u32, payload: ColorChangeEvent) {
-    let w = blood.bridge.BinWriter.new()
+/// Push `ColorChangeEvent` into a `blood_bridge.EventOutbox`.
+pub fn emit_color_change(mut outbox: blood_bridge.EventOutbox, action_id: u32, payload: ColorChangeEvent) {
+    let w = blood_bridge.BinWriter.new()
     payload.encode(mut w)
     outbox.push(EV_COLOR_CHANGE, action_id, w.bytes.view_of())
 }
@@ -1353,13 +1353,13 @@ pub struct DateChangeEvent {
     pub date: DateSpec = DateSpec {}
 }
 
-/// Encode `DateChangeEvent` into a little-endian `blood.bridge.BinWriter`.
-pub fn DateChangeEvent.encode(v: DateChangeEvent, mut w: blood.bridge.BinWriter) {
+/// Encode `DateChangeEvent` into a little-endian `blood_bridge.BinWriter`.
+pub fn DateChangeEvent.encode(v: DateChangeEvent, mut w: blood_bridge.BinWriter) {
     v.date.encode(mut w)
 }
 
-/// Decode `DateChangeEvent` from a `blood.bridge.BinReader` over `data`.
-pub fn DateChangeEvent.decode(mut r: blood.bridge.BinReader, data: [u8]) -> Option<DateChangeEvent> {
+/// Decode `DateChangeEvent` from a `blood_bridge.BinReader` over `data`.
+pub fn DateChangeEvent.decode(mut r: blood_bridge.BinReader, data: [u8]) -> Option<DateChangeEvent> {
     let .Some(__bg_f_date) = DateSpec.decode(mut r, data) else { return .None }
     let out = DateChangeEvent {
         date: __bg_f_date
@@ -1369,15 +1369,15 @@ pub fn DateChangeEvent.decode(mut r: blood.bridge.BinReader, data: [u8]) -> Opti
 
 /// Decode `DateChangeEvent` from a complete standalone byte slice (rejecting trailing bytes).
 pub fn decode_date_change_event(data: [u8]) -> Option<DateChangeEvent> {
-    let r = blood.bridge.BinReader.new()
+    let r = blood_bridge.BinReader.new()
     let .Some(out) = DateChangeEvent.decode(mut r, data) else { return .None }
     if !r.is_eof(data) { return .None }
     .Some(out)
 }
 
-/// Push `DateChangeEvent` into a `blood.bridge.EventOutbox`.
-pub fn emit_date_change(mut outbox: blood.bridge.EventOutbox, action_id: u32, payload: DateChangeEvent) {
-    let w = blood.bridge.BinWriter.new()
+/// Push `DateChangeEvent` into a `blood_bridge.EventOutbox`.
+pub fn emit_date_change(mut outbox: blood_bridge.EventOutbox, action_id: u32, payload: DateChangeEvent) {
+    let w = blood_bridge.BinWriter.new()
     payload.encode(mut w)
     outbox.push(EV_DATE_CHANGE, action_id, w.bytes.view_of())
 }
@@ -1391,8 +1391,8 @@ pub struct DateRangeChangeEvent {
     pub end: Option<DateSpec> = .None
 }
 
-/// Encode `DateRangeChangeEvent` into a little-endian `blood.bridge.BinWriter`.
-pub fn DateRangeChangeEvent.encode(v: DateRangeChangeEvent, mut w: blood.bridge.BinWriter) {
+/// Encode `DateRangeChangeEvent` into a little-endian `blood_bridge.BinWriter`.
+pub fn DateRangeChangeEvent.encode(v: DateRangeChangeEvent, mut w: blood_bridge.BinWriter) {
     v.start.encode(mut w)
     match v.end {
         .Some(__bg_opt_0) => {
@@ -1403,8 +1403,8 @@ pub fn DateRangeChangeEvent.encode(v: DateRangeChangeEvent, mut w: blood.bridge.
     }
 }
 
-/// Decode `DateRangeChangeEvent` from a `blood.bridge.BinReader` over `data`.
-pub fn DateRangeChangeEvent.decode(mut r: blood.bridge.BinReader, data: [u8]) -> Option<DateRangeChangeEvent> {
+/// Decode `DateRangeChangeEvent` from a `blood_bridge.BinReader` over `data`.
+pub fn DateRangeChangeEvent.decode(mut r: blood_bridge.BinReader, data: [u8]) -> Option<DateRangeChangeEvent> {
     let .Some(__bg_f_start) = DateSpec.decode(mut r, data) else { return .None }
     let .Some(__bg_has_0___bg_f_end) = r.read_bool(data) else { return .None }
     let __bg_f_end: Option<DateSpec> = .None
@@ -1421,15 +1421,15 @@ pub fn DateRangeChangeEvent.decode(mut r: blood.bridge.BinReader, data: [u8]) ->
 
 /// Decode `DateRangeChangeEvent` from a complete standalone byte slice (rejecting trailing bytes).
 pub fn decode_date_range_change_event(data: [u8]) -> Option<DateRangeChangeEvent> {
-    let r = blood.bridge.BinReader.new()
+    let r = blood_bridge.BinReader.new()
     let .Some(out) = DateRangeChangeEvent.decode(mut r, data) else { return .None }
     if !r.is_eof(data) { return .None }
     .Some(out)
 }
 
-/// Push `DateRangeChangeEvent` into a `blood.bridge.EventOutbox`.
-pub fn emit_date_range_change(mut outbox: blood.bridge.EventOutbox, action_id: u32, payload: DateRangeChangeEvent) {
-    let w = blood.bridge.BinWriter.new()
+/// Push `DateRangeChangeEvent` into a `blood_bridge.EventOutbox`.
+pub fn emit_date_range_change(mut outbox: blood_bridge.EventOutbox, action_id: u32, payload: DateRangeChangeEvent) {
+    let w = blood_bridge.BinWriter.new()
     payload.encode(mut w)
     outbox.push(EV_DATE_RANGE_CHANGE, action_id, w.bytes.view_of())
 }
@@ -1445,15 +1445,15 @@ pub struct TimeChangeEvent {
     pub second: u8 = 0u8
 }
 
-/// Encode `TimeChangeEvent` into a little-endian `blood.bridge.BinWriter`.
-pub fn TimeChangeEvent.encode(v: TimeChangeEvent, mut w: blood.bridge.BinWriter) {
+/// Encode `TimeChangeEvent` into a little-endian `blood_bridge.BinWriter`.
+pub fn TimeChangeEvent.encode(v: TimeChangeEvent, mut w: blood_bridge.BinWriter) {
     w.write_u8(v.hour)
     w.write_u8(v.minute)
     w.write_u8(v.second)
 }
 
-/// Decode `TimeChangeEvent` from a `blood.bridge.BinReader` over `data`.
-pub fn TimeChangeEvent.decode(mut r: blood.bridge.BinReader, data: [u8]) -> Option<TimeChangeEvent> {
+/// Decode `TimeChangeEvent` from a `blood_bridge.BinReader` over `data`.
+pub fn TimeChangeEvent.decode(mut r: blood_bridge.BinReader, data: [u8]) -> Option<TimeChangeEvent> {
     let .Some(__bg_f_hour) = r.read_u8(data) else { return .None }
     let .Some(__bg_f_minute) = r.read_u8(data) else { return .None }
     let .Some(__bg_f_second) = r.read_u8(data) else { return .None }
@@ -1467,15 +1467,15 @@ pub fn TimeChangeEvent.decode(mut r: blood.bridge.BinReader, data: [u8]) -> Opti
 
 /// Decode `TimeChangeEvent` from a complete standalone byte slice (rejecting trailing bytes).
 pub fn decode_time_change_event(data: [u8]) -> Option<TimeChangeEvent> {
-    let r = blood.bridge.BinReader.new()
+    let r = blood_bridge.BinReader.new()
     let .Some(out) = TimeChangeEvent.decode(mut r, data) else { return .None }
     if !r.is_eof(data) { return .None }
     .Some(out)
 }
 
-/// Push `TimeChangeEvent` into a `blood.bridge.EventOutbox`.
-pub fn emit_time_change(mut outbox: blood.bridge.EventOutbox, action_id: u32, payload: TimeChangeEvent) {
-    let w = blood.bridge.BinWriter.new()
+/// Push `TimeChangeEvent` into a `blood_bridge.EventOutbox`.
+pub fn emit_time_change(mut outbox: blood_bridge.EventOutbox, action_id: u32, payload: TimeChangeEvent) {
+    let w = blood_bridge.BinWriter.new()
     payload.encode(mut w)
     outbox.push(EV_TIME_CHANGE, action_id, w.bytes.view_of())
 }
@@ -1487,13 +1487,13 @@ pub struct YearChangeEvent {
     pub year: i32 = 2026
 }
 
-/// Encode `YearChangeEvent` into a little-endian `blood.bridge.BinWriter`.
-pub fn YearChangeEvent.encode(v: YearChangeEvent, mut w: blood.bridge.BinWriter) {
+/// Encode `YearChangeEvent` into a little-endian `blood_bridge.BinWriter`.
+pub fn YearChangeEvent.encode(v: YearChangeEvent, mut w: blood_bridge.BinWriter) {
     w.write_i32(v.year)
 }
 
-/// Decode `YearChangeEvent` from a `blood.bridge.BinReader` over `data`.
-pub fn YearChangeEvent.decode(mut r: blood.bridge.BinReader, data: [u8]) -> Option<YearChangeEvent> {
+/// Decode `YearChangeEvent` from a `blood_bridge.BinReader` over `data`.
+pub fn YearChangeEvent.decode(mut r: blood_bridge.BinReader, data: [u8]) -> Option<YearChangeEvent> {
     let .Some(__bg_f_year) = r.read_i32(data) else { return .None }
     let out = YearChangeEvent {
         year: __bg_f_year
@@ -1503,15 +1503,15 @@ pub fn YearChangeEvent.decode(mut r: blood.bridge.BinReader, data: [u8]) -> Opti
 
 /// Decode `YearChangeEvent` from a complete standalone byte slice (rejecting trailing bytes).
 pub fn decode_year_change_event(data: [u8]) -> Option<YearChangeEvent> {
-    let r = blood.bridge.BinReader.new()
+    let r = blood_bridge.BinReader.new()
     let .Some(out) = YearChangeEvent.decode(mut r, data) else { return .None }
     if !r.is_eof(data) { return .None }
     .Some(out)
 }
 
-/// Push `YearChangeEvent` into a `blood.bridge.EventOutbox`.
-pub fn emit_year_change(mut outbox: blood.bridge.EventOutbox, action_id: u32, payload: YearChangeEvent) {
-    let w = blood.bridge.BinWriter.new()
+/// Push `YearChangeEvent` into a `blood_bridge.EventOutbox`.
+pub fn emit_year_change(mut outbox: blood_bridge.EventOutbox, action_id: u32, payload: YearChangeEvent) {
+    let w = blood_bridge.BinWriter.new()
     payload.encode(mut w)
     outbox.push(EV_YEAR_CHANGE, action_id, w.bytes.view_of())
 }
@@ -1525,14 +1525,14 @@ pub struct ChartInspectEvent {
     pub toggled: bool = false
 }
 
-/// Encode `ChartInspectEvent` into a little-endian `blood.bridge.BinWriter`.
-pub fn ChartInspectEvent.encode(v: ChartInspectEvent, mut w: blood.bridge.BinWriter) {
+/// Encode `ChartInspectEvent` into a little-endian `blood_bridge.BinWriter`.
+pub fn ChartInspectEvent.encode(v: ChartInspectEvent, mut w: blood_bridge.BinWriter) {
     w.write_u32(v.index)
     w.write_bool(v.toggled)
 }
 
-/// Decode `ChartInspectEvent` from a `blood.bridge.BinReader` over `data`.
-pub fn ChartInspectEvent.decode(mut r: blood.bridge.BinReader, data: [u8]) -> Option<ChartInspectEvent> {
+/// Decode `ChartInspectEvent` from a `blood_bridge.BinReader` over `data`.
+pub fn ChartInspectEvent.decode(mut r: blood_bridge.BinReader, data: [u8]) -> Option<ChartInspectEvent> {
     let .Some(__bg_f_index) = r.read_u32(data) else { return .None }
     let .Some(__bg_f_toggled) = r.read_bool(data) else { return .None }
     let out = ChartInspectEvent {
@@ -1544,15 +1544,15 @@ pub fn ChartInspectEvent.decode(mut r: blood.bridge.BinReader, data: [u8]) -> Op
 
 /// Decode `ChartInspectEvent` from a complete standalone byte slice (rejecting trailing bytes).
 pub fn decode_chart_inspect_event(data: [u8]) -> Option<ChartInspectEvent> {
-    let r = blood.bridge.BinReader.new()
+    let r = blood_bridge.BinReader.new()
     let .Some(out) = ChartInspectEvent.decode(mut r, data) else { return .None }
     if !r.is_eof(data) { return .None }
     .Some(out)
 }
 
-/// Push `ChartInspectEvent` into a `blood.bridge.EventOutbox`.
-pub fn emit_chart_inspect(mut outbox: blood.bridge.EventOutbox, action_id: u32, payload: ChartInspectEvent) {
-    let w = blood.bridge.BinWriter.new()
+/// Push `ChartInspectEvent` into a `blood_bridge.EventOutbox`.
+pub fn emit_chart_inspect(mut outbox: blood_bridge.EventOutbox, action_id: u32, payload: ChartInspectEvent) {
+    let w = blood_bridge.BinWriter.new()
     payload.encode(mut w)
     outbox.push(EV_CHART_INSPECT, action_id, w.bytes.view_of())
 }
@@ -1566,14 +1566,14 @@ pub struct TableSortEvent {
     pub descending: bool = false
 }
 
-/// Encode `TableSortEvent` into a little-endian `blood.bridge.BinWriter`.
-pub fn TableSortEvent.encode(v: TableSortEvent, mut w: blood.bridge.BinWriter) {
+/// Encode `TableSortEvent` into a little-endian `blood_bridge.BinWriter`.
+pub fn TableSortEvent.encode(v: TableSortEvent, mut w: blood_bridge.BinWriter) {
     w.write_u32(v.column)
     w.write_bool(v.descending)
 }
 
-/// Decode `TableSortEvent` from a `blood.bridge.BinReader` over `data`.
-pub fn TableSortEvent.decode(mut r: blood.bridge.BinReader, data: [u8]) -> Option<TableSortEvent> {
+/// Decode `TableSortEvent` from a `blood_bridge.BinReader` over `data`.
+pub fn TableSortEvent.decode(mut r: blood_bridge.BinReader, data: [u8]) -> Option<TableSortEvent> {
     let .Some(__bg_f_column) = r.read_u32(data) else { return .None }
     let .Some(__bg_f_descending) = r.read_bool(data) else { return .None }
     let out = TableSortEvent {
@@ -1585,15 +1585,15 @@ pub fn TableSortEvent.decode(mut r: blood.bridge.BinReader, data: [u8]) -> Optio
 
 /// Decode `TableSortEvent` from a complete standalone byte slice (rejecting trailing bytes).
 pub fn decode_table_sort_event(data: [u8]) -> Option<TableSortEvent> {
-    let r = blood.bridge.BinReader.new()
+    let r = blood_bridge.BinReader.new()
     let .Some(out) = TableSortEvent.decode(mut r, data) else { return .None }
     if !r.is_eof(data) { return .None }
     .Some(out)
 }
 
-/// Push `TableSortEvent` into a `blood.bridge.EventOutbox`.
-pub fn emit_table_sort(mut outbox: blood.bridge.EventOutbox, action_id: u32, payload: TableSortEvent) {
-    let w = blood.bridge.BinWriter.new()
+/// Push `TableSortEvent` into a `blood_bridge.EventOutbox`.
+pub fn emit_table_sort(mut outbox: blood_bridge.EventOutbox, action_id: u32, payload: TableSortEvent) {
+    let w = blood_bridge.BinWriter.new()
     payload.encode(mut w)
     outbox.push(EV_TABLE_SORT, action_id, w.bytes.view_of())
 }
@@ -1612,8 +1612,8 @@ pub struct AlertProps {
     pub dismissible: bool = false
 }
 
-/// Encode `AlertProps` into a little-endian `blood.bridge.BinWriter`.
-pub fn AlertProps.encode(v: AlertProps, mut w: blood.bridge.BinWriter) {
+/// Encode `AlertProps` into a little-endian `blood_bridge.BinWriter`.
+pub fn AlertProps.encode(v: AlertProps, mut w: blood_bridge.BinWriter) {
     w.write_str(v.title)
     w.write_str(v.description)
     w.write_u8(v.color.to_u8())
@@ -1627,8 +1627,8 @@ pub fn AlertProps.encode(v: AlertProps, mut w: blood.bridge.BinWriter) {
     w.write_bool(v.dismissible)
 }
 
-/// Decode `AlertProps` from a `blood.bridge.BinReader` over `data`.
-pub fn AlertProps.decode(mut r: blood.bridge.BinReader, data: [u8]) -> Option<AlertProps> {
+/// Decode `AlertProps` from a `blood_bridge.BinReader` over `data`.
+pub fn AlertProps.decode(mut r: blood_bridge.BinReader, data: [u8]) -> Option<AlertProps> {
     let .Some(__bg_f_title) = r.read_str(data) else { return .None }
     let .Some(__bg_f_description) = r.read_str(data) else { return .None }
     let .Some(__bg_tag_0___bg_f_color) = r.read_u8(data) else { return .None }
@@ -1652,7 +1652,7 @@ pub fn AlertProps.decode(mut r: blood.bridge.BinReader, data: [u8]) -> Option<Al
 
 /// Decode `AlertProps` from a complete standalone byte slice (rejecting trailing bytes).
 pub fn decode_alert_props(data: [u8]) -> Option<AlertProps> {
-    let r = blood.bridge.BinReader.new()
+    let r = blood_bridge.BinReader.new()
     let .Some(out) = AlertProps.decode(mut r, data) else { return .None }
     if !r.is_eof(data) { return .None }
     .Some(move out)
@@ -1672,8 +1672,8 @@ pub struct AvatarProps {
     pub soft: bool = false
 }
 
-/// Encode `AvatarProps` into a little-endian `blood.bridge.BinWriter`.
-pub fn AvatarProps.encode(v: AvatarProps, mut w: blood.bridge.BinWriter) {
+/// Encode `AvatarProps` into a little-endian `blood_bridge.BinWriter`.
+pub fn AvatarProps.encode(v: AvatarProps, mut w: blood_bridge.BinWriter) {
     w.write_str(v.name)
     w.write_f32(v.size)
     w.write_u8(v.color.to_u8())
@@ -1681,8 +1681,8 @@ pub fn AvatarProps.encode(v: AvatarProps, mut w: blood.bridge.BinWriter) {
     w.write_bool(v.soft)
 }
 
-/// Decode `AvatarProps` from a `blood.bridge.BinReader` over `data`.
-pub fn AvatarProps.decode(mut r: blood.bridge.BinReader, data: [u8]) -> Option<AvatarProps> {
+/// Decode `AvatarProps` from a `blood_bridge.BinReader` over `data`.
+pub fn AvatarProps.decode(mut r: blood_bridge.BinReader, data: [u8]) -> Option<AvatarProps> {
     let .Some(__bg_f_name) = r.read_str(data) else { return .None }
     let .Some(__bg_f_size) = r.read_f32(data) else { return .None }
     let .Some(__bg_tag_0___bg_f_color) = r.read_u8(data) else { return .None }
@@ -1701,7 +1701,7 @@ pub fn AvatarProps.decode(mut r: blood.bridge.BinReader, data: [u8]) -> Option<A
 
 /// Decode `AvatarProps` from a complete standalone byte slice (rejecting trailing bytes).
 pub fn decode_avatar_props(data: [u8]) -> Option<AvatarProps> {
-    let r = blood.bridge.BinReader.new()
+    let r = blood_bridge.BinReader.new()
     let .Some(out) = AvatarProps.decode(mut r, data) else { return .None }
     if !r.is_eof(data) { return .None }
     .Some(move out)
@@ -1724,8 +1724,8 @@ pub struct CardProps {
     pub clip: bool = false
 }
 
-/// Encode `CardProps` into a little-endian `blood.bridge.BinWriter`.
-pub fn CardProps.encode(v: CardProps, mut w: blood.bridge.BinWriter) {
+/// Encode `CardProps` into a little-endian `blood_bridge.BinWriter`.
+pub fn CardProps.encode(v: CardProps, mut w: blood_bridge.BinWriter) {
     w.write_u8(v.level.to_u8())
     w.write_f32(v.width)
     w.write_f32(v.padding)
@@ -1734,8 +1734,8 @@ pub fn CardProps.encode(v: CardProps, mut w: blood.bridge.BinWriter) {
     w.write_bool(v.clip)
 }
 
-/// Decode `CardProps` from a `blood.bridge.BinReader` over `data`.
-pub fn CardProps.decode(mut r: blood.bridge.BinReader, data: [u8]) -> Option<CardProps> {
+/// Decode `CardProps` from a `blood_bridge.BinReader` over `data`.
+pub fn CardProps.decode(mut r: blood_bridge.BinReader, data: [u8]) -> Option<CardProps> {
     let .Some(__bg_tag_0___bg_f_level) = r.read_u8(data) else { return .None }
     let .Some(__bg_f_level) = SurfaceLevel.from_u8(__bg_tag_0___bg_f_level) else { return .None }
     let .Some(__bg_f_width) = r.read_f32(data) else { return .None }
@@ -1756,7 +1756,7 @@ pub fn CardProps.decode(mut r: blood.bridge.BinReader, data: [u8]) -> Option<Car
 
 /// Decode `CardProps` from a complete standalone byte slice (rejecting trailing bytes).
 pub fn decode_card_props(data: [u8]) -> Option<CardProps> {
-    let r = blood.bridge.BinReader.new()
+    let r = blood_bridge.BinReader.new()
     let .Some(out) = CardProps.decode(mut r, data) else { return .None }
     if !r.is_eof(data) { return .None }
     .Some(out)
@@ -1778,8 +1778,8 @@ pub struct EmptyStateProps {
     pub padding: f32 = 16.0
 }
 
-/// Encode `EmptyStateProps` into a little-endian `blood.bridge.BinWriter`.
-pub fn EmptyStateProps.encode(v: EmptyStateProps, mut w: blood.bridge.BinWriter) {
+/// Encode `EmptyStateProps` into a little-endian `blood_bridge.BinWriter`.
+pub fn EmptyStateProps.encode(v: EmptyStateProps, mut w: blood_bridge.BinWriter) {
     w.write_str(v.title)
     w.write_str(v.description)
     match v.icon {
@@ -1794,8 +1794,8 @@ pub fn EmptyStateProps.encode(v: EmptyStateProps, mut w: blood.bridge.BinWriter)
     w.write_f32(v.padding)
 }
 
-/// Decode `EmptyStateProps` from a `blood.bridge.BinReader` over `data`.
-pub fn EmptyStateProps.decode(mut r: blood.bridge.BinReader, data: [u8]) -> Option<EmptyStateProps> {
+/// Decode `EmptyStateProps` from a `blood_bridge.BinReader` over `data`.
+pub fn EmptyStateProps.decode(mut r: blood_bridge.BinReader, data: [u8]) -> Option<EmptyStateProps> {
     let .Some(__bg_f_title) = r.read_str(data) else { return .None }
     let .Some(__bg_f_description) = r.read_str(data) else { return .None }
     let .Some(__bg_has_0___bg_f_icon) = r.read_bool(data) else { return .None }
@@ -1821,7 +1821,7 @@ pub fn EmptyStateProps.decode(mut r: blood.bridge.BinReader, data: [u8]) -> Opti
 
 /// Decode `EmptyStateProps` from a complete standalone byte slice (rejecting trailing bytes).
 pub fn decode_empty_state_props(data: [u8]) -> Option<EmptyStateProps> {
-    let r = blood.bridge.BinReader.new()
+    let r = blood_bridge.BinReader.new()
     let .Some(out) = EmptyStateProps.decode(mut r, data) else { return .None }
     if !r.is_eof(data) { return .None }
     .Some(move out)
@@ -1839,8 +1839,8 @@ pub struct PoraIconProps {
     pub label: str = ""
 }
 
-/// Encode `PoraIconProps` into a little-endian `blood.bridge.BinWriter`.
-pub fn PoraIconProps.encode(v: PoraIconProps, mut w: blood.bridge.BinWriter) {
+/// Encode `PoraIconProps` into a little-endian `blood_bridge.BinWriter`.
+pub fn PoraIconProps.encode(v: PoraIconProps, mut w: blood_bridge.BinWriter) {
     w.write_str(v.icon)
     w.write_f32(v.size)
     match v.tint {
@@ -1853,8 +1853,8 @@ pub fn PoraIconProps.encode(v: PoraIconProps, mut w: blood.bridge.BinWriter) {
     w.write_str(v.label)
 }
 
-/// Decode `PoraIconProps` from a `blood.bridge.BinReader` over `data`.
-pub fn PoraIconProps.decode(mut r: blood.bridge.BinReader, data: [u8]) -> Option<PoraIconProps> {
+/// Decode `PoraIconProps` from a `blood_bridge.BinReader` over `data`.
+pub fn PoraIconProps.decode(mut r: blood_bridge.BinReader, data: [u8]) -> Option<PoraIconProps> {
     let .Some(__bg_f_icon) = r.read_str(data) else { return .None }
     let .Some(__bg_f_size) = r.read_f32(data) else { return .None }
     let .Some(__bg_has_0___bg_f_tint) = r.read_bool(data) else { return .None }
@@ -1875,7 +1875,7 @@ pub fn PoraIconProps.decode(mut r: blood.bridge.BinReader, data: [u8]) -> Option
 
 /// Decode `PoraIconProps` from a complete standalone byte slice (rejecting trailing bytes).
 pub fn decode_pora_icon_props(data: [u8]) -> Option<PoraIconProps> {
-    let r = blood.bridge.BinReader.new()
+    let r = blood_bridge.BinReader.new()
     let .Some(out) = PoraIconProps.decode(mut r, data) else { return .None }
     if !r.is_eof(data) { return .None }
     .Some(move out)
@@ -1901,8 +1901,8 @@ pub struct ProgressCircleProps {
     pub disabled: bool = false
 }
 
-/// Encode `ProgressCircleProps` into a little-endian `blood.bridge.BinWriter`.
-pub fn ProgressCircleProps.encode(v: ProgressCircleProps, mut w: blood.bridge.BinWriter) {
+/// Encode `ProgressCircleProps` into a little-endian `blood_bridge.BinWriter`.
+pub fn ProgressCircleProps.encode(v: ProgressCircleProps, mut w: blood_bridge.BinWriter) {
     w.write_str(v.label)
     w.write_f32(v.value)
     w.write_f32(v.size)
@@ -1913,8 +1913,8 @@ pub fn ProgressCircleProps.encode(v: ProgressCircleProps, mut w: blood.bridge.Bi
     w.write_bool(v.disabled)
 }
 
-/// Decode `ProgressCircleProps` from a `blood.bridge.BinReader` over `data`.
-pub fn ProgressCircleProps.decode(mut r: blood.bridge.BinReader, data: [u8]) -> Option<ProgressCircleProps> {
+/// Decode `ProgressCircleProps` from a `blood_bridge.BinReader` over `data`.
+pub fn ProgressCircleProps.decode(mut r: blood_bridge.BinReader, data: [u8]) -> Option<ProgressCircleProps> {
     let .Some(__bg_f_label) = r.read_str(data) else { return .None }
     let .Some(__bg_f_value) = r.read_f32(data) else { return .None }
     let .Some(__bg_f_size) = r.read_f32(data) else { return .None }
@@ -1939,7 +1939,7 @@ pub fn ProgressCircleProps.decode(mut r: blood.bridge.BinReader, data: [u8]) -> 
 
 /// Decode `ProgressCircleProps` from a complete standalone byte slice (rejecting trailing bytes).
 pub fn decode_progress_circle_props(data: [u8]) -> Option<ProgressCircleProps> {
-    let r = blood.bridge.BinReader.new()
+    let r = blood_bridge.BinReader.new()
     let .Some(out) = ProgressCircleProps.decode(mut r, data) else { return .None }
     if !r.is_eof(data) { return .None }
     .Some(move out)
@@ -1956,15 +1956,15 @@ pub struct ScrollShadowProps {
     pub fade: f32 = 28.0
 }
 
-/// Encode `ScrollShadowProps` into a little-endian `blood.bridge.BinWriter`.
-pub fn ScrollShadowProps.encode(v: ScrollShadowProps, mut w: blood.bridge.BinWriter) {
+/// Encode `ScrollShadowProps` into a little-endian `blood_bridge.BinWriter`.
+pub fn ScrollShadowProps.encode(v: ScrollShadowProps, mut w: blood_bridge.BinWriter) {
     w.write_f32(v.width)
     w.write_f32(v.height)
     w.write_f32(v.fade)
 }
 
-/// Decode `ScrollShadowProps` from a `blood.bridge.BinReader` over `data`.
-pub fn ScrollShadowProps.decode(mut r: blood.bridge.BinReader, data: [u8]) -> Option<ScrollShadowProps> {
+/// Decode `ScrollShadowProps` from a `blood_bridge.BinReader` over `data`.
+pub fn ScrollShadowProps.decode(mut r: blood_bridge.BinReader, data: [u8]) -> Option<ScrollShadowProps> {
     let .Some(__bg_f_width) = r.read_f32(data) else { return .None }
     let .Some(__bg_f_height) = r.read_f32(data) else { return .None }
     let .Some(__bg_f_fade) = r.read_f32(data) else { return .None }
@@ -1978,7 +1978,7 @@ pub fn ScrollShadowProps.decode(mut r: blood.bridge.BinReader, data: [u8]) -> Op
 
 /// Decode `ScrollShadowProps` from a complete standalone byte slice (rejecting trailing bytes).
 pub fn decode_scroll_shadow_props(data: [u8]) -> Option<ScrollShadowProps> {
-    let r = blood.bridge.BinReader.new()
+    let r = blood_bridge.BinReader.new()
     let .Some(out) = ScrollShadowProps.decode(mut r, data) else { return .None }
     if !r.is_eof(data) { return .None }
     .Some(out)
@@ -1991,13 +1991,13 @@ pub struct SeparatorProps {
     pub orientation: Orientation = .Horizontal
 }
 
-/// Encode `SeparatorProps` into a little-endian `blood.bridge.BinWriter`.
-pub fn SeparatorProps.encode(v: SeparatorProps, mut w: blood.bridge.BinWriter) {
+/// Encode `SeparatorProps` into a little-endian `blood_bridge.BinWriter`.
+pub fn SeparatorProps.encode(v: SeparatorProps, mut w: blood_bridge.BinWriter) {
     w.write_u8(v.orientation.to_u8())
 }
 
-/// Decode `SeparatorProps` from a `blood.bridge.BinReader` over `data`.
-pub fn SeparatorProps.decode(mut r: blood.bridge.BinReader, data: [u8]) -> Option<SeparatorProps> {
+/// Decode `SeparatorProps` from a `blood_bridge.BinReader` over `data`.
+pub fn SeparatorProps.decode(mut r: blood_bridge.BinReader, data: [u8]) -> Option<SeparatorProps> {
     let .Some(__bg_tag_0___bg_f_orientation) = r.read_u8(data) else { return .None }
     let .Some(__bg_f_orientation) = Orientation.from_u8(__bg_tag_0___bg_f_orientation) else { return .None }
     let out = SeparatorProps {
@@ -2008,7 +2008,7 @@ pub fn SeparatorProps.decode(mut r: blood.bridge.BinReader, data: [u8]) -> Optio
 
 /// Decode `SeparatorProps` from a complete standalone byte slice (rejecting trailing bytes).
 pub fn decode_separator_props(data: [u8]) -> Option<SeparatorProps> {
-    let r = blood.bridge.BinReader.new()
+    let r = blood_bridge.BinReader.new()
     let .Some(out) = SeparatorProps.decode(mut r, data) else { return .None }
     if !r.is_eof(data) { return .None }
     .Some(out)
@@ -2023,14 +2023,14 @@ pub struct SkeletonProps {
     pub height: f32 = 20.0
 }
 
-/// Encode `SkeletonProps` into a little-endian `blood.bridge.BinWriter`.
-pub fn SkeletonProps.encode(v: SkeletonProps, mut w: blood.bridge.BinWriter) {
+/// Encode `SkeletonProps` into a little-endian `blood_bridge.BinWriter`.
+pub fn SkeletonProps.encode(v: SkeletonProps, mut w: blood_bridge.BinWriter) {
     w.write_f32(v.width)
     w.write_f32(v.height)
 }
 
-/// Decode `SkeletonProps` from a `blood.bridge.BinReader` over `data`.
-pub fn SkeletonProps.decode(mut r: blood.bridge.BinReader, data: [u8]) -> Option<SkeletonProps> {
+/// Decode `SkeletonProps` from a `blood_bridge.BinReader` over `data`.
+pub fn SkeletonProps.decode(mut r: blood_bridge.BinReader, data: [u8]) -> Option<SkeletonProps> {
     let .Some(__bg_f_width) = r.read_f32(data) else { return .None }
     let .Some(__bg_f_height) = r.read_f32(data) else { return .None }
     let out = SkeletonProps {
@@ -2042,7 +2042,7 @@ pub fn SkeletonProps.decode(mut r: blood.bridge.BinReader, data: [u8]) -> Option
 
 /// Decode `SkeletonProps` from a complete standalone byte slice (rejecting trailing bytes).
 pub fn decode_skeleton_props(data: [u8]) -> Option<SkeletonProps> {
-    let r = blood.bridge.BinReader.new()
+    let r = blood_bridge.BinReader.new()
     let .Some(out) = SkeletonProps.decode(mut r, data) else { return .None }
     if !r.is_eof(data) { return .None }
     .Some(out)
@@ -2058,15 +2058,15 @@ pub struct SpinnerProps {
     pub size: f32 = 20.0
 }
 
-/// Encode `SpinnerProps` into a little-endian `blood.bridge.BinWriter`.
-pub fn SpinnerProps.encode(v: SpinnerProps, mut w: blood.bridge.BinWriter) {
+/// Encode `SpinnerProps` into a little-endian `blood_bridge.BinWriter`.
+pub fn SpinnerProps.encode(v: SpinnerProps, mut w: blood_bridge.BinWriter) {
     w.write_str(v.label)
     w.write_u8(v.color.to_u8())
     w.write_f32(v.size)
 }
 
-/// Decode `SpinnerProps` from a `blood.bridge.BinReader` over `data`.
-pub fn SpinnerProps.decode(mut r: blood.bridge.BinReader, data: [u8]) -> Option<SpinnerProps> {
+/// Decode `SpinnerProps` from a `blood_bridge.BinReader` over `data`.
+pub fn SpinnerProps.decode(mut r: blood_bridge.BinReader, data: [u8]) -> Option<SpinnerProps> {
     let .Some(__bg_f_label) = r.read_str(data) else { return .None }
     let .Some(__bg_tag_0___bg_f_color) = r.read_u8(data) else { return .None }
     let .Some(__bg_f_color) = SemanticColor.from_u8(__bg_tag_0___bg_f_color) else { return .None }
@@ -2081,7 +2081,7 @@ pub fn SpinnerProps.decode(mut r: blood.bridge.BinReader, data: [u8]) -> Option<
 
 /// Decode `SpinnerProps` from a complete standalone byte slice (rejecting trailing bytes).
 pub fn decode_spinner_props(data: [u8]) -> Option<SpinnerProps> {
-    let r = blood.bridge.BinReader.new()
+    let r = blood_bridge.BinReader.new()
     let .Some(out) = SpinnerProps.decode(mut r, data) else { return .None }
     if !r.is_eof(data) { return .None }
     .Some(move out)
@@ -2100,16 +2100,16 @@ pub struct SurfaceProps {
     pub gap: f32 = 8.0
 }
 
-/// Encode `SurfaceProps` into a little-endian `blood.bridge.BinWriter`.
-pub fn SurfaceProps.encode(v: SurfaceProps, mut w: blood.bridge.BinWriter) {
+/// Encode `SurfaceProps` into a little-endian `blood_bridge.BinWriter`.
+pub fn SurfaceProps.encode(v: SurfaceProps, mut w: blood_bridge.BinWriter) {
     w.write_u8(v.level.to_u8())
     w.write_f32(v.width)
     w.write_f32(v.padding)
     w.write_f32(v.gap)
 }
 
-/// Decode `SurfaceProps` from a `blood.bridge.BinReader` over `data`.
-pub fn SurfaceProps.decode(mut r: blood.bridge.BinReader, data: [u8]) -> Option<SurfaceProps> {
+/// Decode `SurfaceProps` from a `blood_bridge.BinReader` over `data`.
+pub fn SurfaceProps.decode(mut r: blood_bridge.BinReader, data: [u8]) -> Option<SurfaceProps> {
     let .Some(__bg_tag_0___bg_f_level) = r.read_u8(data) else { return .None }
     let .Some(__bg_f_level) = SurfaceLevel.from_u8(__bg_tag_0___bg_f_level) else { return .None }
     let .Some(__bg_f_width) = r.read_f32(data) else { return .None }
@@ -2126,7 +2126,7 @@ pub fn SurfaceProps.decode(mut r: blood.bridge.BinReader, data: [u8]) -> Option<
 
 /// Decode `SurfaceProps` from a complete standalone byte slice (rejecting trailing bytes).
 pub fn decode_surface_props(data: [u8]) -> Option<SurfaceProps> {
-    let r = blood.bridge.BinReader.new()
+    let r = blood_bridge.BinReader.new()
     let .Some(out) = SurfaceProps.decode(mut r, data) else { return .None }
     if !r.is_eof(data) { return .None }
     .Some(out)
@@ -2154,8 +2154,8 @@ pub struct TableProps {
     pub disabled: bool = false
 }
 
-/// Encode `TableProps` into a little-endian `blood.bridge.BinWriter`.
-pub fn TableProps.encode(v: TableProps, mut w: blood.bridge.BinWriter) {
+/// Encode `TableProps` into a little-endian `blood_bridge.BinWriter`.
+pub fn TableProps.encode(v: TableProps, mut w: blood_bridge.BinWriter) {
     let __bg_n_0 = std.num.min(v.columns.len(), 0xFFFFFFFFu64)
     w.write_u32(__bg_n_0.to_u32())
     for __bg_i_0 in 0..__bg_n_0 {
@@ -2179,8 +2179,8 @@ pub fn TableProps.encode(v: TableProps, mut w: blood.bridge.BinWriter) {
     w.write_bool(v.disabled)
 }
 
-/// Decode `TableProps` from a `blood.bridge.BinReader` over `data`.
-pub fn TableProps.decode(mut r: blood.bridge.BinReader, data: [u8]) -> Option<TableProps> {
+/// Decode `TableProps` from a `blood_bridge.BinReader` over `data`.
+pub fn TableProps.decode(mut r: blood_bridge.BinReader, data: [u8]) -> Option<TableProps> {
     let .Some(__bg_len_0___bg_f_columns) = r.read_u32(data) else { return .None }
     if __bg_len_0___bg_f_columns.to_u64() > r.remaining(data) { return .None }
     let __bg_f_columns = Vec.with_capacity<TableColumnSpec>(__bg_len_0___bg_f_columns.to_u64())
@@ -2225,7 +2225,7 @@ pub fn TableProps.decode(mut r: blood.bridge.BinReader, data: [u8]) -> Option<Ta
 
 /// Decode `TableProps` from a complete standalone byte slice (rejecting trailing bytes).
 pub fn decode_table_props(data: [u8]) -> Option<TableProps> {
-    let r = blood.bridge.BinReader.new()
+    let r = blood_bridge.BinReader.new()
     let .Some(out) = TableProps.decode(mut r, data) else { return .None }
     if !r.is_eof(data) { return .None }
     .Some(move out)
@@ -2245,8 +2245,8 @@ pub struct TypographyProps {
     pub expression: str = ""
 }
 
-/// Encode `TypographyProps` into a little-endian `blood.bridge.BinWriter`.
-pub fn TypographyProps.encode(v: TypographyProps, mut w: blood.bridge.BinWriter) {
+/// Encode `TypographyProps` into a little-endian `blood_bridge.BinWriter`.
+pub fn TypographyProps.encode(v: TypographyProps, mut w: blood_bridge.BinWriter) {
     w.write_str(v.title)
     w.write_u8(v.level.to_u8())
     w.write_str(v.body)
@@ -2254,8 +2254,8 @@ pub fn TypographyProps.encode(v: TypographyProps, mut w: blood.bridge.BinWriter)
     w.write_str(v.expression)
 }
 
-/// Decode `TypographyProps` from a `blood.bridge.BinReader` over `data`.
-pub fn TypographyProps.decode(mut r: blood.bridge.BinReader, data: [u8]) -> Option<TypographyProps> {
+/// Decode `TypographyProps` from a `blood_bridge.BinReader` over `data`.
+pub fn TypographyProps.decode(mut r: blood_bridge.BinReader, data: [u8]) -> Option<TypographyProps> {
     let .Some(__bg_f_title) = r.read_str(data) else { return .None }
     let .Some(__bg_tag_0___bg_f_level) = r.read_u8(data) else { return .None }
     let .Some(__bg_f_level) = HeadingLevel.from_u8(__bg_tag_0___bg_f_level) else { return .None }
@@ -2274,7 +2274,7 @@ pub fn TypographyProps.decode(mut r: blood.bridge.BinReader, data: [u8]) -> Opti
 
 /// Decode `TypographyProps` from a complete standalone byte slice (rejecting trailing bytes).
 pub fn decode_typography_props(data: [u8]) -> Option<TypographyProps> {
-    let r = blood.bridge.BinReader.new()
+    let r = blood_bridge.BinReader.new()
     let .Some(out) = TypographyProps.decode(mut r, data) else { return .None }
     if !r.is_eof(data) { return .None }
     .Some(move out)
@@ -2292,8 +2292,8 @@ pub struct TextProps {
     pub color: Option<RgbaSpec> = .None
 }
 
-/// Encode `TextProps` into a little-endian `blood.bridge.BinWriter`.
-pub fn TextProps.encode(v: TextProps, mut w: blood.bridge.BinWriter) {
+/// Encode `TextProps` into a little-endian `blood_bridge.BinWriter`.
+pub fn TextProps.encode(v: TextProps, mut w: blood_bridge.BinWriter) {
     w.write_str(v.value)
     w.write_f32(v.size)
     w.write_bool(v.muted)
@@ -2306,8 +2306,8 @@ pub fn TextProps.encode(v: TextProps, mut w: blood.bridge.BinWriter) {
     }
 }
 
-/// Decode `TextProps` from a `blood.bridge.BinReader` over `data`.
-pub fn TextProps.decode(mut r: blood.bridge.BinReader, data: [u8]) -> Option<TextProps> {
+/// Decode `TextProps` from a `blood_bridge.BinReader` over `data`.
+pub fn TextProps.decode(mut r: blood_bridge.BinReader, data: [u8]) -> Option<TextProps> {
     let .Some(__bg_f_value) = r.read_str(data) else { return .None }
     let .Some(__bg_f_size) = r.read_f32(data) else { return .None }
     let .Some(__bg_f_muted) = r.read_bool(data) else { return .None }
@@ -2328,7 +2328,7 @@ pub fn TextProps.decode(mut r: blood.bridge.BinReader, data: [u8]) -> Option<Tex
 
 /// Decode `TextProps` from a complete standalone byte slice (rejecting trailing bytes).
 pub fn decode_text_props(data: [u8]) -> Option<TextProps> {
-    let r = blood.bridge.BinReader.new()
+    let r = blood_bridge.BinReader.new()
     let .Some(out) = TextProps.decode(mut r, data) else { return .None }
     if !r.is_eof(data) { return .None }
     .Some(move out)
@@ -2342,14 +2342,14 @@ pub struct HeadingProps {
     pub level: HeadingLevel = .H2
 }
 
-/// Encode `HeadingProps` into a little-endian `blood.bridge.BinWriter`.
-pub fn HeadingProps.encode(v: HeadingProps, mut w: blood.bridge.BinWriter) {
+/// Encode `HeadingProps` into a little-endian `blood_bridge.BinWriter`.
+pub fn HeadingProps.encode(v: HeadingProps, mut w: blood_bridge.BinWriter) {
     w.write_str(v.value)
     w.write_u8(v.level.to_u8())
 }
 
-/// Decode `HeadingProps` from a `blood.bridge.BinReader` over `data`.
-pub fn HeadingProps.decode(mut r: blood.bridge.BinReader, data: [u8]) -> Option<HeadingProps> {
+/// Decode `HeadingProps` from a `blood_bridge.BinReader` over `data`.
+pub fn HeadingProps.decode(mut r: blood_bridge.BinReader, data: [u8]) -> Option<HeadingProps> {
     let .Some(__bg_f_value) = r.read_str(data) else { return .None }
     let .Some(__bg_tag_0___bg_f_level) = r.read_u8(data) else { return .None }
     let .Some(__bg_f_level) = HeadingLevel.from_u8(__bg_tag_0___bg_f_level) else { return .None }
@@ -2362,7 +2362,7 @@ pub fn HeadingProps.decode(mut r: blood.bridge.BinReader, data: [u8]) -> Option<
 
 /// Decode `HeadingProps` from a complete standalone byte slice (rejecting trailing bytes).
 pub fn decode_heading_props(data: [u8]) -> Option<HeadingProps> {
-    let r = blood.bridge.BinReader.new()
+    let r = blood_bridge.BinReader.new()
     let .Some(out) = HeadingProps.decode(mut r, data) else { return .None }
     if !r.is_eof(data) { return .None }
     .Some(move out)
@@ -2374,13 +2374,13 @@ pub struct CodeProps {
     pub value: str = ""
 }
 
-/// Encode `CodeProps` into a little-endian `blood.bridge.BinWriter`.
-pub fn CodeProps.encode(v: CodeProps, mut w: blood.bridge.BinWriter) {
+/// Encode `CodeProps` into a little-endian `blood_bridge.BinWriter`.
+pub fn CodeProps.encode(v: CodeProps, mut w: blood_bridge.BinWriter) {
     w.write_str(v.value)
 }
 
-/// Decode `CodeProps` from a `blood.bridge.BinReader` over `data`.
-pub fn CodeProps.decode(mut r: blood.bridge.BinReader, data: [u8]) -> Option<CodeProps> {
+/// Decode `CodeProps` from a `blood_bridge.BinReader` over `data`.
+pub fn CodeProps.decode(mut r: blood_bridge.BinReader, data: [u8]) -> Option<CodeProps> {
     let .Some(__bg_f_value) = r.read_str(data) else { return .None }
     let out = CodeProps {
         value: move __bg_f_value
@@ -2390,7 +2390,7 @@ pub fn CodeProps.decode(mut r: blood.bridge.BinReader, data: [u8]) -> Option<Cod
 
 /// Decode `CodeProps` from a complete standalone byte slice (rejecting trailing bytes).
 pub fn decode_code_props(data: [u8]) -> Option<CodeProps> {
-    let r = blood.bridge.BinReader.new()
+    let r = blood_bridge.BinReader.new()
     let .Some(out) = CodeProps.decode(mut r, data) else { return .None }
     if !r.is_eof(data) { return .None }
     .Some(move out)
@@ -2410,8 +2410,8 @@ pub struct AccordionProps {
     pub width: f32 = 0.0
 }
 
-/// Encode `AccordionProps` into a little-endian `blood.bridge.BinWriter`.
-pub fn AccordionProps.encode(v: AccordionProps, mut w: blood.bridge.BinWriter) {
+/// Encode `AccordionProps` into a little-endian `blood_bridge.BinWriter`.
+pub fn AccordionProps.encode(v: AccordionProps, mut w: blood_bridge.BinWriter) {
     let __bg_n_0 = std.num.min(v.items.len(), 0xFFFFFFFFu64)
     w.write_u32(__bg_n_0.to_u32())
     for __bg_i_0 in 0..__bg_n_0 {
@@ -2427,8 +2427,8 @@ pub fn AccordionProps.encode(v: AccordionProps, mut w: blood.bridge.BinWriter) {
     w.write_f32(v.width)
 }
 
-/// Decode `AccordionProps` from a `blood.bridge.BinReader` over `data`.
-pub fn AccordionProps.decode(mut r: blood.bridge.BinReader, data: [u8]) -> Option<AccordionProps> {
+/// Decode `AccordionProps` from a `blood_bridge.BinReader` over `data`.
+pub fn AccordionProps.decode(mut r: blood_bridge.BinReader, data: [u8]) -> Option<AccordionProps> {
     let .Some(__bg_len_0___bg_f_items) = r.read_u32(data) else { return .None }
     if __bg_len_0___bg_f_items.to_u64() > r.remaining(data) { return .None }
     let __bg_f_items = Vec.with_capacity<ItemSpec>(__bg_len_0___bg_f_items.to_u64())
@@ -2458,7 +2458,7 @@ pub fn AccordionProps.decode(mut r: blood.bridge.BinReader, data: [u8]) -> Optio
 
 /// Decode `AccordionProps` from a complete standalone byte slice (rejecting trailing bytes).
 pub fn decode_accordion_props(data: [u8]) -> Option<AccordionProps> {
-    let r = blood.bridge.BinReader.new()
+    let r = blood_bridge.BinReader.new()
     let .Some(out) = AccordionProps.decode(mut r, data) else { return .None }
     if !r.is_eof(data) { return .None }
     .Some(move out)
@@ -2472,14 +2472,14 @@ pub struct BadgeProps {
     pub color: SemanticColor = .Accent
 }
 
-/// Encode `BadgeProps` into a little-endian `blood.bridge.BinWriter`.
-pub fn BadgeProps.encode(v: BadgeProps, mut w: blood.bridge.BinWriter) {
+/// Encode `BadgeProps` into a little-endian `blood_bridge.BinWriter`.
+pub fn BadgeProps.encode(v: BadgeProps, mut w: blood_bridge.BinWriter) {
     w.write_str(v.value)
     w.write_u8(v.color.to_u8())
 }
 
-/// Decode `BadgeProps` from a `blood.bridge.BinReader` over `data`.
-pub fn BadgeProps.decode(mut r: blood.bridge.BinReader, data: [u8]) -> Option<BadgeProps> {
+/// Decode `BadgeProps` from a `blood_bridge.BinReader` over `data`.
+pub fn BadgeProps.decode(mut r: blood_bridge.BinReader, data: [u8]) -> Option<BadgeProps> {
     let .Some(__bg_f_value) = r.read_str(data) else { return .None }
     let .Some(__bg_tag_0___bg_f_color) = r.read_u8(data) else { return .None }
     let .Some(__bg_f_color) = SemanticColor.from_u8(__bg_tag_0___bg_f_color) else { return .None }
@@ -2492,7 +2492,7 @@ pub fn BadgeProps.decode(mut r: blood.bridge.BinReader, data: [u8]) -> Option<Ba
 
 /// Decode `BadgeProps` from a complete standalone byte slice (rejecting trailing bytes).
 pub fn decode_badge_props(data: [u8]) -> Option<BadgeProps> {
-    let r = blood.bridge.BinReader.new()
+    let r = blood_bridge.BinReader.new()
     let .Some(out) = BadgeProps.decode(mut r, data) else { return .None }
     if !r.is_eof(data) { return .None }
     .Some(move out)
@@ -2504,8 +2504,8 @@ pub struct BreadcrumbsProps {
     pub items: Vec<ItemSpec> = []
 }
 
-/// Encode `BreadcrumbsProps` into a little-endian `blood.bridge.BinWriter`.
-pub fn BreadcrumbsProps.encode(v: BreadcrumbsProps, mut w: blood.bridge.BinWriter) {
+/// Encode `BreadcrumbsProps` into a little-endian `blood_bridge.BinWriter`.
+pub fn BreadcrumbsProps.encode(v: BreadcrumbsProps, mut w: blood_bridge.BinWriter) {
     let __bg_n_0 = std.num.min(v.items.len(), 0xFFFFFFFFu64)
     w.write_u32(__bg_n_0.to_u32())
     for __bg_i_0 in 0..__bg_n_0 {
@@ -2513,8 +2513,8 @@ pub fn BreadcrumbsProps.encode(v: BreadcrumbsProps, mut w: blood.bridge.BinWrite
     }
 }
 
-/// Decode `BreadcrumbsProps` from a `blood.bridge.BinReader` over `data`.
-pub fn BreadcrumbsProps.decode(mut r: blood.bridge.BinReader, data: [u8]) -> Option<BreadcrumbsProps> {
+/// Decode `BreadcrumbsProps` from a `blood_bridge.BinReader` over `data`.
+pub fn BreadcrumbsProps.decode(mut r: blood_bridge.BinReader, data: [u8]) -> Option<BreadcrumbsProps> {
     let .Some(__bg_len_0___bg_f_items) = r.read_u32(data) else { return .None }
     if __bg_len_0___bg_f_items.to_u64() > r.remaining(data) { return .None }
     let __bg_f_items = Vec.with_capacity<ItemSpec>(__bg_len_0___bg_f_items.to_u64())
@@ -2530,7 +2530,7 @@ pub fn BreadcrumbsProps.decode(mut r: blood.bridge.BinReader, data: [u8]) -> Opt
 
 /// Decode `BreadcrumbsProps` from a complete standalone byte slice (rejecting trailing bytes).
 pub fn decode_breadcrumbs_props(data: [u8]) -> Option<BreadcrumbsProps> {
-    let r = blood.bridge.BinReader.new()
+    let r = blood_bridge.BinReader.new()
     let .Some(out) = BreadcrumbsProps.decode(mut r, data) else { return .None }
     if !r.is_eof(data) { return .None }
     .Some(move out)
@@ -2562,8 +2562,8 @@ pub struct ButtonProps {
     pub full_width: bool = false
 }
 
-/// Encode `ButtonProps` into a little-endian `blood.bridge.BinWriter`.
-pub fn ButtonProps.encode(v: ButtonProps, mut w: blood.bridge.BinWriter) {
+/// Encode `ButtonProps` into a little-endian `blood_bridge.BinWriter`.
+pub fn ButtonProps.encode(v: ButtonProps, mut w: blood_bridge.BinWriter) {
     w.write_str(v.label)
     w.write_u8(v.variant.to_u8())
     w.write_u8(v.color.to_u8())
@@ -2583,8 +2583,8 @@ pub fn ButtonProps.encode(v: ButtonProps, mut w: blood.bridge.BinWriter) {
     w.write_bool(v.full_width)
 }
 
-/// Decode `ButtonProps` from a `blood.bridge.BinReader` over `data`.
-pub fn ButtonProps.decode(mut r: blood.bridge.BinReader, data: [u8]) -> Option<ButtonProps> {
+/// Decode `ButtonProps` from a `blood_bridge.BinReader` over `data`.
+pub fn ButtonProps.decode(mut r: blood_bridge.BinReader, data: [u8]) -> Option<ButtonProps> {
     let .Some(__bg_f_label) = r.read_str(data) else { return .None }
     let .Some(__bg_tag_0___bg_f_variant) = r.read_u8(data) else { return .None }
     let .Some(__bg_f_variant) = ButtonVariant.from_u8(__bg_tag_0___bg_f_variant) else { return .None }
@@ -2623,7 +2623,7 @@ pub fn ButtonProps.decode(mut r: blood.bridge.BinReader, data: [u8]) -> Option<B
 
 /// Decode `ButtonProps` from a complete standalone byte slice (rejecting trailing bytes).
 pub fn decode_button_props(data: [u8]) -> Option<ButtonProps> {
-    let r = blood.bridge.BinReader.new()
+    let r = blood_bridge.BinReader.new()
     let .Some(out) = ButtonProps.decode(mut r, data) else { return .None }
     if !r.is_eof(data) { return .None }
     .Some(move out)
@@ -2636,13 +2636,13 @@ pub struct ButtonGroupProps {
     pub orientation: Orientation = .Horizontal
 }
 
-/// Encode `ButtonGroupProps` into a little-endian `blood.bridge.BinWriter`.
-pub fn ButtonGroupProps.encode(v: ButtonGroupProps, mut w: blood.bridge.BinWriter) {
+/// Encode `ButtonGroupProps` into a little-endian `blood_bridge.BinWriter`.
+pub fn ButtonGroupProps.encode(v: ButtonGroupProps, mut w: blood_bridge.BinWriter) {
     w.write_u8(v.orientation.to_u8())
 }
 
-/// Decode `ButtonGroupProps` from a `blood.bridge.BinReader` over `data`.
-pub fn ButtonGroupProps.decode(mut r: blood.bridge.BinReader, data: [u8]) -> Option<ButtonGroupProps> {
+/// Decode `ButtonGroupProps` from a `blood_bridge.BinReader` over `data`.
+pub fn ButtonGroupProps.decode(mut r: blood_bridge.BinReader, data: [u8]) -> Option<ButtonGroupProps> {
     let .Some(__bg_tag_0___bg_f_orientation) = r.read_u8(data) else { return .None }
     let .Some(__bg_f_orientation) = Orientation.from_u8(__bg_tag_0___bg_f_orientation) else { return .None }
     let out = ButtonGroupProps {
@@ -2653,7 +2653,7 @@ pub fn ButtonGroupProps.decode(mut r: blood.bridge.BinReader, data: [u8]) -> Opt
 
 /// Decode `ButtonGroupProps` from a complete standalone byte slice (rejecting trailing bytes).
 pub fn decode_button_group_props(data: [u8]) -> Option<ButtonGroupProps> {
-    let r = blood.bridge.BinReader.new()
+    let r = blood_bridge.BinReader.new()
     let .Some(out) = ButtonGroupProps.decode(mut r, data) else { return .None }
     if !r.is_eof(data) { return .None }
     .Some(out)
@@ -2675,8 +2675,8 @@ pub struct ChipProps {
     pub disabled: bool = false
 }
 
-/// Encode `ChipProps` into a little-endian `blood.bridge.BinWriter`.
-pub fn ChipProps.encode(v: ChipProps, mut w: blood.bridge.BinWriter) {
+/// Encode `ChipProps` into a little-endian `blood_bridge.BinWriter`.
+pub fn ChipProps.encode(v: ChipProps, mut w: blood_bridge.BinWriter) {
     w.write_str(v.label)
     w.write_u8(v.color.to_u8())
     w.write_u8(v.variant.to_u8())
@@ -2691,8 +2691,8 @@ pub fn ChipProps.encode(v: ChipProps, mut w: blood.bridge.BinWriter) {
     w.write_bool(v.disabled)
 }
 
-/// Decode `ChipProps` from a `blood.bridge.BinReader` over `data`.
-pub fn ChipProps.decode(mut r: blood.bridge.BinReader, data: [u8]) -> Option<ChipProps> {
+/// Decode `ChipProps` from a `blood_bridge.BinReader` over `data`.
+pub fn ChipProps.decode(mut r: blood_bridge.BinReader, data: [u8]) -> Option<ChipProps> {
     let .Some(__bg_f_label) = r.read_str(data) else { return .None }
     let .Some(__bg_tag_0___bg_f_color) = r.read_u8(data) else { return .None }
     let .Some(__bg_f_color) = SemanticColor.from_u8(__bg_tag_0___bg_f_color) else { return .None }
@@ -2720,7 +2720,7 @@ pub fn ChipProps.decode(mut r: blood.bridge.BinReader, data: [u8]) -> Option<Chi
 
 /// Decode `ChipProps` from a complete standalone byte slice (rejecting trailing bytes).
 pub fn decode_chip_props(data: [u8]) -> Option<ChipProps> {
-    let r = blood.bridge.BinReader.new()
+    let r = blood_bridge.BinReader.new()
     let .Some(out) = ChipProps.decode(mut r, data) else { return .None }
     if !r.is_eof(data) { return .None }
     .Some(move out)
@@ -2732,13 +2732,13 @@ pub struct CloseButtonProps {
     pub label: str = "Close"
 }
 
-/// Encode `CloseButtonProps` into a little-endian `blood.bridge.BinWriter`.
-pub fn CloseButtonProps.encode(v: CloseButtonProps, mut w: blood.bridge.BinWriter) {
+/// Encode `CloseButtonProps` into a little-endian `blood_bridge.BinWriter`.
+pub fn CloseButtonProps.encode(v: CloseButtonProps, mut w: blood_bridge.BinWriter) {
     w.write_str(v.label)
 }
 
-/// Decode `CloseButtonProps` from a `blood.bridge.BinReader` over `data`.
-pub fn CloseButtonProps.decode(mut r: blood.bridge.BinReader, data: [u8]) -> Option<CloseButtonProps> {
+/// Decode `CloseButtonProps` from a `blood_bridge.BinReader` over `data`.
+pub fn CloseButtonProps.decode(mut r: blood_bridge.BinReader, data: [u8]) -> Option<CloseButtonProps> {
     let .Some(__bg_f_label) = r.read_str(data) else { return .None }
     let out = CloseButtonProps {
         label: move __bg_f_label
@@ -2748,7 +2748,7 @@ pub fn CloseButtonProps.decode(mut r: blood.bridge.BinReader, data: [u8]) -> Opt
 
 /// Decode `CloseButtonProps` from a complete standalone byte slice (rejecting trailing bytes).
 pub fn decode_close_button_props(data: [u8]) -> Option<CloseButtonProps> {
-    let r = blood.bridge.BinReader.new()
+    let r = blood_bridge.BinReader.new()
     let .Some(out) = CloseButtonProps.decode(mut r, data) else { return .None }
     if !r.is_eof(data) { return .None }
     .Some(move out)
@@ -2768,8 +2768,8 @@ pub struct DisclosureProps {
     pub width: f32 = 0.0
 }
 
-/// Encode `DisclosureProps` into a little-endian `blood.bridge.BinWriter`.
-pub fn DisclosureProps.encode(v: DisclosureProps, mut w: blood.bridge.BinWriter) {
+/// Encode `DisclosureProps` into a little-endian `blood_bridge.BinWriter`.
+pub fn DisclosureProps.encode(v: DisclosureProps, mut w: blood_bridge.BinWriter) {
     w.write_str(v.title)
     w.write_bool(v.expanded)
     w.write_bool(v.plain)
@@ -2777,8 +2777,8 @@ pub fn DisclosureProps.encode(v: DisclosureProps, mut w: blood.bridge.BinWriter)
     w.write_f32(v.width)
 }
 
-/// Decode `DisclosureProps` from a `blood.bridge.BinReader` over `data`.
-pub fn DisclosureProps.decode(mut r: blood.bridge.BinReader, data: [u8]) -> Option<DisclosureProps> {
+/// Decode `DisclosureProps` from a `blood_bridge.BinReader` over `data`.
+pub fn DisclosureProps.decode(mut r: blood_bridge.BinReader, data: [u8]) -> Option<DisclosureProps> {
     let .Some(__bg_f_title) = r.read_str(data) else { return .None }
     let .Some(__bg_f_expanded) = r.read_bool(data) else { return .None }
     let .Some(__bg_f_plain) = r.read_bool(data) else { return .None }
@@ -2796,7 +2796,7 @@ pub fn DisclosureProps.decode(mut r: blood.bridge.BinReader, data: [u8]) -> Opti
 
 /// Decode `DisclosureProps` from a complete standalone byte slice (rejecting trailing bytes).
 pub fn decode_disclosure_props(data: [u8]) -> Option<DisclosureProps> {
-    let r = blood.bridge.BinReader.new()
+    let r = blood_bridge.BinReader.new()
     let .Some(out) = DisclosureProps.decode(mut r, data) else { return .None }
     if !r.is_eof(data) { return .None }
     .Some(move out)
@@ -2820,8 +2820,8 @@ pub struct DisclosureGroupProps {
     pub width: f32 = 0.0
 }
 
-/// Encode `DisclosureGroupProps` into a little-endian `blood.bridge.BinWriter`.
-pub fn DisclosureGroupProps.encode(v: DisclosureGroupProps, mut w: blood.bridge.BinWriter) {
+/// Encode `DisclosureGroupProps` into a little-endian `blood_bridge.BinWriter`.
+pub fn DisclosureGroupProps.encode(v: DisclosureGroupProps, mut w: blood_bridge.BinWriter) {
     let __bg_n_0 = std.num.min(v.items.len(), 0xFFFFFFFFu64)
     w.write_u32(__bg_n_0.to_u32())
     for __bg_i_0 in 0..__bg_n_0 {
@@ -2839,8 +2839,8 @@ pub fn DisclosureGroupProps.encode(v: DisclosureGroupProps, mut w: blood.bridge.
     w.write_f32(v.width)
 }
 
-/// Decode `DisclosureGroupProps` from a `blood.bridge.BinReader` over `data`.
-pub fn DisclosureGroupProps.decode(mut r: blood.bridge.BinReader, data: [u8]) -> Option<DisclosureGroupProps> {
+/// Decode `DisclosureGroupProps` from a `blood_bridge.BinReader` over `data`.
+pub fn DisclosureGroupProps.decode(mut r: blood_bridge.BinReader, data: [u8]) -> Option<DisclosureGroupProps> {
     let .Some(__bg_len_0___bg_f_items) = r.read_u32(data) else { return .None }
     if __bg_len_0___bg_f_items.to_u64() > r.remaining(data) { return .None }
     let __bg_f_items = Vec.with_capacity<ItemSpec>(__bg_len_0___bg_f_items.to_u64())
@@ -2874,7 +2874,7 @@ pub fn DisclosureGroupProps.decode(mut r: blood.bridge.BinReader, data: [u8]) ->
 
 /// Decode `DisclosureGroupProps` from a complete standalone byte slice (rejecting trailing bytes).
 pub fn decode_disclosure_group_props(data: [u8]) -> Option<DisclosureGroupProps> {
-    let r = blood.bridge.BinReader.new()
+    let r = blood_bridge.BinReader.new()
     let .Some(out) = DisclosureGroupProps.decode(mut r, data) else { return .None }
     if !r.is_eof(data) { return .None }
     .Some(move out)
@@ -2886,13 +2886,13 @@ pub struct KbdProps {
     pub chord: str = ""
 }
 
-/// Encode `KbdProps` into a little-endian `blood.bridge.BinWriter`.
-pub fn KbdProps.encode(v: KbdProps, mut w: blood.bridge.BinWriter) {
+/// Encode `KbdProps` into a little-endian `blood_bridge.BinWriter`.
+pub fn KbdProps.encode(v: KbdProps, mut w: blood_bridge.BinWriter) {
     w.write_str(v.chord)
 }
 
-/// Decode `KbdProps` from a `blood.bridge.BinReader` over `data`.
-pub fn KbdProps.decode(mut r: blood.bridge.BinReader, data: [u8]) -> Option<KbdProps> {
+/// Decode `KbdProps` from a `blood_bridge.BinReader` over `data`.
+pub fn KbdProps.decode(mut r: blood_bridge.BinReader, data: [u8]) -> Option<KbdProps> {
     let .Some(__bg_f_chord) = r.read_str(data) else { return .None }
     let out = KbdProps {
         chord: move __bg_f_chord
@@ -2902,7 +2902,7 @@ pub fn KbdProps.decode(mut r: blood.bridge.BinReader, data: [u8]) -> Option<KbdP
 
 /// Decode `KbdProps` from a complete standalone byte slice (rejecting trailing bytes).
 pub fn decode_kbd_props(data: [u8]) -> Option<KbdProps> {
-    let r = blood.bridge.BinReader.new()
+    let r = blood_bridge.BinReader.new()
     let .Some(out) = KbdProps.decode(mut r, data) else { return .None }
     if !r.is_eof(data) { return .None }
     .Some(move out)
@@ -2918,15 +2918,15 @@ pub struct LinkProps {
     pub disabled: bool = false
 }
 
-/// Encode `LinkProps` into a little-endian `blood.bridge.BinWriter`.
-pub fn LinkProps.encode(v: LinkProps, mut w: blood.bridge.BinWriter) {
+/// Encode `LinkProps` into a little-endian `blood_bridge.BinWriter`.
+pub fn LinkProps.encode(v: LinkProps, mut w: blood_bridge.BinWriter) {
     w.write_str(v.label)
     w.write_u8(v.color.to_u8())
     w.write_bool(v.disabled)
 }
 
-/// Decode `LinkProps` from a `blood.bridge.BinReader` over `data`.
-pub fn LinkProps.decode(mut r: blood.bridge.BinReader, data: [u8]) -> Option<LinkProps> {
+/// Decode `LinkProps` from a `blood_bridge.BinReader` over `data`.
+pub fn LinkProps.decode(mut r: blood_bridge.BinReader, data: [u8]) -> Option<LinkProps> {
     let .Some(__bg_f_label) = r.read_str(data) else { return .None }
     let .Some(__bg_tag_0___bg_f_color) = r.read_u8(data) else { return .None }
     let .Some(__bg_f_color) = SemanticColor.from_u8(__bg_tag_0___bg_f_color) else { return .None }
@@ -2941,7 +2941,7 @@ pub fn LinkProps.decode(mut r: blood.bridge.BinReader, data: [u8]) -> Option<Lin
 
 /// Decode `LinkProps` from a complete standalone byte slice (rejecting trailing bytes).
 pub fn decode_link_props(data: [u8]) -> Option<LinkProps> {
-    let r = blood.bridge.BinReader.new()
+    let r = blood_bridge.BinReader.new()
     let .Some(out) = LinkProps.decode(mut r, data) else { return .None }
     if !r.is_eof(data) { return .None }
     .Some(move out)
@@ -2956,14 +2956,14 @@ pub struct PaginationProps {
     pub total: u32 = 5u32
 }
 
-/// Encode `PaginationProps` into a little-endian `blood.bridge.BinWriter`.
-pub fn PaginationProps.encode(v: PaginationProps, mut w: blood.bridge.BinWriter) {
+/// Encode `PaginationProps` into a little-endian `blood_bridge.BinWriter`.
+pub fn PaginationProps.encode(v: PaginationProps, mut w: blood_bridge.BinWriter) {
     w.write_u32(v.page)
     w.write_u32(v.total)
 }
 
-/// Decode `PaginationProps` from a `blood.bridge.BinReader` over `data`.
-pub fn PaginationProps.decode(mut r: blood.bridge.BinReader, data: [u8]) -> Option<PaginationProps> {
+/// Decode `PaginationProps` from a `blood_bridge.BinReader` over `data`.
+pub fn PaginationProps.decode(mut r: blood_bridge.BinReader, data: [u8]) -> Option<PaginationProps> {
     let .Some(__bg_f_page) = r.read_u32(data) else { return .None }
     let .Some(__bg_f_total) = r.read_u32(data) else { return .None }
     let out = PaginationProps {
@@ -2975,7 +2975,7 @@ pub fn PaginationProps.decode(mut r: blood.bridge.BinReader, data: [u8]) -> Opti
 
 /// Decode `PaginationProps` from a complete standalone byte slice (rejecting trailing bytes).
 pub fn decode_pagination_props(data: [u8]) -> Option<PaginationProps> {
-    let r = blood.bridge.BinReader.new()
+    let r = blood_bridge.BinReader.new()
     let .Some(out) = PaginationProps.decode(mut r, data) else { return .None }
     if !r.is_eof(data) { return .None }
     .Some(out)
@@ -2997,8 +2997,8 @@ pub struct TabsProps {
     pub disabled: bool = false
 }
 
-/// Encode `TabsProps` into a little-endian `blood.bridge.BinWriter`.
-pub fn TabsProps.encode(v: TabsProps, mut w: blood.bridge.BinWriter) {
+/// Encode `TabsProps` into a little-endian `blood_bridge.BinWriter`.
+pub fn TabsProps.encode(v: TabsProps, mut w: blood_bridge.BinWriter) {
     let __bg_n_0 = std.num.min(v.items.len(), 0xFFFFFFFFu64)
     w.write_u32(__bg_n_0.to_u32())
     for __bg_i_0 in 0..__bg_n_0 {
@@ -3011,8 +3011,8 @@ pub fn TabsProps.encode(v: TabsProps, mut w: blood.bridge.BinWriter) {
     w.write_bool(v.disabled)
 }
 
-/// Decode `TabsProps` from a `blood.bridge.BinReader` over `data`.
-pub fn TabsProps.decode(mut r: blood.bridge.BinReader, data: [u8]) -> Option<TabsProps> {
+/// Decode `TabsProps` from a `blood_bridge.BinReader` over `data`.
+pub fn TabsProps.decode(mut r: blood_bridge.BinReader, data: [u8]) -> Option<TabsProps> {
     let .Some(__bg_len_0___bg_f_items) = r.read_u32(data) else { return .None }
     if __bg_len_0___bg_f_items.to_u64() > r.remaining(data) { return .None }
     let __bg_f_items = Vec.with_capacity<ItemSpec>(__bg_len_0___bg_f_items.to_u64())
@@ -3040,7 +3040,7 @@ pub fn TabsProps.decode(mut r: blood.bridge.BinReader, data: [u8]) -> Option<Tab
 
 /// Decode `TabsProps` from a complete standalone byte slice (rejecting trailing bytes).
 pub fn decode_tabs_props(data: [u8]) -> Option<TabsProps> {
-    let r = blood.bridge.BinReader.new()
+    let r = blood_bridge.BinReader.new()
     let .Some(out) = TabsProps.decode(mut r, data) else { return .None }
     if !r.is_eof(data) { return .None }
     .Some(move out)
@@ -3056,8 +3056,8 @@ pub struct TagGroupProps {
     pub selection_mode: SelectionMode = .Multiple
 }
 
-/// Encode `TagGroupProps` into a little-endian `blood.bridge.BinWriter`.
-pub fn TagGroupProps.encode(v: TagGroupProps, mut w: blood.bridge.BinWriter) {
+/// Encode `TagGroupProps` into a little-endian `blood_bridge.BinWriter`.
+pub fn TagGroupProps.encode(v: TagGroupProps, mut w: blood_bridge.BinWriter) {
     let __bg_n_0 = std.num.min(v.items.len(), 0xFFFFFFFFu64)
     w.write_u32(__bg_n_0.to_u32())
     for __bg_i_0 in 0..__bg_n_0 {
@@ -3071,8 +3071,8 @@ pub fn TagGroupProps.encode(v: TagGroupProps, mut w: blood.bridge.BinWriter) {
     w.write_u8(v.selection_mode.to_u8())
 }
 
-/// Decode `TagGroupProps` from a `blood.bridge.BinReader` over `data`.
-pub fn TagGroupProps.decode(mut r: blood.bridge.BinReader, data: [u8]) -> Option<TagGroupProps> {
+/// Decode `TagGroupProps` from a `blood_bridge.BinReader` over `data`.
+pub fn TagGroupProps.decode(mut r: blood_bridge.BinReader, data: [u8]) -> Option<TagGroupProps> {
     let .Some(__bg_len_0___bg_f_items) = r.read_u32(data) else { return .None }
     if __bg_len_0___bg_f_items.to_u64() > r.remaining(data) { return .None }
     let __bg_f_items = Vec.with_capacity<ItemSpec>(__bg_len_0___bg_f_items.to_u64())
@@ -3099,7 +3099,7 @@ pub fn TagGroupProps.decode(mut r: blood.bridge.BinReader, data: [u8]) -> Option
 
 /// Decode `TagGroupProps` from a complete standalone byte slice (rejecting trailing bytes).
 pub fn decode_tag_group_props(data: [u8]) -> Option<TagGroupProps> {
-    let r = blood.bridge.BinReader.new()
+    let r = blood_bridge.BinReader.new()
     let .Some(out) = TagGroupProps.decode(mut r, data) else { return .None }
     if !r.is_eof(data) { return .None }
     .Some(move out)
@@ -3123,8 +3123,8 @@ pub struct ToggleButtonProps {
     pub disabled: bool = false
 }
 
-/// Encode `ToggleButtonProps` into a little-endian `blood.bridge.BinWriter`.
-pub fn ToggleButtonProps.encode(v: ToggleButtonProps, mut w: blood.bridge.BinWriter) {
+/// Encode `ToggleButtonProps` into a little-endian `blood_bridge.BinWriter`.
+pub fn ToggleButtonProps.encode(v: ToggleButtonProps, mut w: blood_bridge.BinWriter) {
     w.write_str(v.label)
     w.write_bool(v.selected)
     w.write_u8(v.variant.to_u8())
@@ -3140,8 +3140,8 @@ pub fn ToggleButtonProps.encode(v: ToggleButtonProps, mut w: blood.bridge.BinWri
     w.write_bool(v.disabled)
 }
 
-/// Decode `ToggleButtonProps` from a `blood.bridge.BinReader` over `data`.
-pub fn ToggleButtonProps.decode(mut r: blood.bridge.BinReader, data: [u8]) -> Option<ToggleButtonProps> {
+/// Decode `ToggleButtonProps` from a `blood_bridge.BinReader` over `data`.
+pub fn ToggleButtonProps.decode(mut r: blood_bridge.BinReader, data: [u8]) -> Option<ToggleButtonProps> {
     let .Some(__bg_f_label) = r.read_str(data) else { return .None }
     let .Some(__bg_f_selected) = r.read_bool(data) else { return .None }
     let .Some(__bg_tag_0___bg_f_variant) = r.read_u8(data) else { return .None }
@@ -3171,7 +3171,7 @@ pub fn ToggleButtonProps.decode(mut r: blood.bridge.BinReader, data: [u8]) -> Op
 
 /// Decode `ToggleButtonProps` from a complete standalone byte slice (rejecting trailing bytes).
 pub fn decode_toggle_button_props(data: [u8]) -> Option<ToggleButtonProps> {
-    let r = blood.bridge.BinReader.new()
+    let r = blood_bridge.BinReader.new()
     let .Some(out) = ToggleButtonProps.decode(mut r, data) else { return .None }
     if !r.is_eof(data) { return .None }
     .Some(move out)
@@ -3199,8 +3199,8 @@ pub struct ToggleButtonGroupProps {
     pub disabled: bool = false
 }
 
-/// Encode `ToggleButtonGroupProps` into a little-endian `blood.bridge.BinWriter`.
-pub fn ToggleButtonGroupProps.encode(v: ToggleButtonGroupProps, mut w: blood.bridge.BinWriter) {
+/// Encode `ToggleButtonGroupProps` into a little-endian `blood_bridge.BinWriter`.
+pub fn ToggleButtonGroupProps.encode(v: ToggleButtonGroupProps, mut w: blood_bridge.BinWriter) {
     let __bg_n_0 = std.num.min(v.items.len(), 0xFFFFFFFFu64)
     w.write_u32(__bg_n_0.to_u32())
     for __bg_i_0 in 0..__bg_n_0 {
@@ -3220,8 +3220,8 @@ pub fn ToggleButtonGroupProps.encode(v: ToggleButtonGroupProps, mut w: blood.bri
     w.write_bool(v.disabled)
 }
 
-/// Decode `ToggleButtonGroupProps` from a `blood.bridge.BinReader` over `data`.
-pub fn ToggleButtonGroupProps.decode(mut r: blood.bridge.BinReader, data: [u8]) -> Option<ToggleButtonGroupProps> {
+/// Decode `ToggleButtonGroupProps` from a `blood_bridge.BinReader` over `data`.
+pub fn ToggleButtonGroupProps.decode(mut r: blood_bridge.BinReader, data: [u8]) -> Option<ToggleButtonGroupProps> {
     let .Some(__bg_len_0___bg_f_items) = r.read_u32(data) else { return .None }
     if __bg_len_0___bg_f_items.to_u64() > r.remaining(data) { return .None }
     let __bg_f_items = Vec.with_capacity<ItemSpec>(__bg_len_0___bg_f_items.to_u64())
@@ -3263,7 +3263,7 @@ pub fn ToggleButtonGroupProps.decode(mut r: blood.bridge.BinReader, data: [u8]) 
 
 /// Decode `ToggleButtonGroupProps` from a complete standalone byte slice (rejecting trailing bytes).
 pub fn decode_toggle_button_group_props(data: [u8]) -> Option<ToggleButtonGroupProps> {
-    let r = blood.bridge.BinReader.new()
+    let r = blood_bridge.BinReader.new()
     let .Some(out) = ToggleButtonGroupProps.decode(mut r, data) else { return .None }
     if !r.is_eof(data) { return .None }
     .Some(move out)
@@ -3275,13 +3275,13 @@ pub struct ToolbarProps {
     pub name: str = "Toolbar"
 }
 
-/// Encode `ToolbarProps` into a little-endian `blood.bridge.BinWriter`.
-pub fn ToolbarProps.encode(v: ToolbarProps, mut w: blood.bridge.BinWriter) {
+/// Encode `ToolbarProps` into a little-endian `blood_bridge.BinWriter`.
+pub fn ToolbarProps.encode(v: ToolbarProps, mut w: blood_bridge.BinWriter) {
     w.write_str(v.name)
 }
 
-/// Decode `ToolbarProps` from a `blood.bridge.BinReader` over `data`.
-pub fn ToolbarProps.decode(mut r: blood.bridge.BinReader, data: [u8]) -> Option<ToolbarProps> {
+/// Decode `ToolbarProps` from a `blood_bridge.BinReader` over `data`.
+pub fn ToolbarProps.decode(mut r: blood_bridge.BinReader, data: [u8]) -> Option<ToolbarProps> {
     let .Some(__bg_f_name) = r.read_str(data) else { return .None }
     let out = ToolbarProps {
         name: move __bg_f_name
@@ -3291,7 +3291,7 @@ pub fn ToolbarProps.decode(mut r: blood.bridge.BinReader, data: [u8]) -> Option<
 
 /// Decode `ToolbarProps` from a complete standalone byte slice (rejecting trailing bytes).
 pub fn decode_toolbar_props(data: [u8]) -> Option<ToolbarProps> {
-    let r = blood.bridge.BinReader.new()
+    let r = blood_bridge.BinReader.new()
     let .Some(out) = ToolbarProps.decode(mut r, data) else { return .None }
     if !r.is_eof(data) { return .None }
     .Some(move out)
@@ -3315,8 +3315,8 @@ pub struct CheckboxProps {
     pub mixed: bool = false
 }
 
-/// Encode `CheckboxProps` into a little-endian `blood.bridge.BinWriter`.
-pub fn CheckboxProps.encode(v: CheckboxProps, mut w: blood.bridge.BinWriter) {
+/// Encode `CheckboxProps` into a little-endian `blood_bridge.BinWriter`.
+pub fn CheckboxProps.encode(v: CheckboxProps, mut w: blood_bridge.BinWriter) {
     w.write_str(v.label)
     w.write_bool(v.checked)
     w.write_u8(v.color.to_u8())
@@ -3326,8 +3326,8 @@ pub fn CheckboxProps.encode(v: CheckboxProps, mut w: blood.bridge.BinWriter) {
     w.write_bool(v.mixed)
 }
 
-/// Decode `CheckboxProps` from a `blood.bridge.BinReader` over `data`.
-pub fn CheckboxProps.decode(mut r: blood.bridge.BinReader, data: [u8]) -> Option<CheckboxProps> {
+/// Decode `CheckboxProps` from a `blood_bridge.BinReader` over `data`.
+pub fn CheckboxProps.decode(mut r: blood_bridge.BinReader, data: [u8]) -> Option<CheckboxProps> {
     let .Some(__bg_f_label) = r.read_str(data) else { return .None }
     let .Some(__bg_f_checked) = r.read_bool(data) else { return .None }
     let .Some(__bg_tag_0___bg_f_color) = r.read_u8(data) else { return .None }
@@ -3351,7 +3351,7 @@ pub fn CheckboxProps.decode(mut r: blood.bridge.BinReader, data: [u8]) -> Option
 
 /// Decode `CheckboxProps` from a complete standalone byte slice (rejecting trailing bytes).
 pub fn decode_checkbox_props(data: [u8]) -> Option<CheckboxProps> {
-    let r = blood.bridge.BinReader.new()
+    let r = blood_bridge.BinReader.new()
     let .Some(out) = CheckboxProps.decode(mut r, data) else { return .None }
     if !r.is_eof(data) { return .None }
     .Some(move out)
@@ -3373,8 +3373,8 @@ pub struct CheckboxGroupProps {
     pub invalid: bool = false
 }
 
-/// Encode `CheckboxGroupProps` into a little-endian `blood.bridge.BinWriter`.
-pub fn CheckboxGroupProps.encode(v: CheckboxGroupProps, mut w: blood.bridge.BinWriter) {
+/// Encode `CheckboxGroupProps` into a little-endian `blood_bridge.BinWriter`.
+pub fn CheckboxGroupProps.encode(v: CheckboxGroupProps, mut w: blood_bridge.BinWriter) {
     let __bg_n_0 = std.num.min(v.items.len(), 0xFFFFFFFFu64)
     w.write_u32(__bg_n_0.to_u32())
     for __bg_i_0 in 0..__bg_n_0 {
@@ -3391,8 +3391,8 @@ pub fn CheckboxGroupProps.encode(v: CheckboxGroupProps, mut w: blood.bridge.BinW
     w.write_bool(v.invalid)
 }
 
-/// Decode `CheckboxGroupProps` from a `blood.bridge.BinReader` over `data`.
-pub fn CheckboxGroupProps.decode(mut r: blood.bridge.BinReader, data: [u8]) -> Option<CheckboxGroupProps> {
+/// Decode `CheckboxGroupProps` from a `blood_bridge.BinReader` over `data`.
+pub fn CheckboxGroupProps.decode(mut r: blood_bridge.BinReader, data: [u8]) -> Option<CheckboxGroupProps> {
     let .Some(__bg_len_0___bg_f_items) = r.read_u32(data) else { return .None }
     if __bg_len_0___bg_f_items.to_u64() > r.remaining(data) { return .None }
     let __bg_f_items = Vec.with_capacity<ItemSpec>(__bg_len_0___bg_f_items.to_u64())
@@ -3426,7 +3426,7 @@ pub fn CheckboxGroupProps.decode(mut r: blood.bridge.BinReader, data: [u8]) -> O
 
 /// Decode `CheckboxGroupProps` from a complete standalone byte slice (rejecting trailing bytes).
 pub fn decode_checkbox_group_props(data: [u8]) -> Option<CheckboxGroupProps> {
-    let r = blood.bridge.BinReader.new()
+    let r = blood_bridge.BinReader.new()
     let .Some(out) = CheckboxGroupProps.decode(mut r, data) else { return .None }
     if !r.is_eof(data) { return .None }
     .Some(move out)
@@ -3440,14 +3440,14 @@ pub struct FieldProps {
     pub required_mark: bool = false
 }
 
-/// Encode `FieldProps` into a little-endian `blood.bridge.BinWriter`.
-pub fn FieldProps.encode(v: FieldProps, mut w: blood.bridge.BinWriter) {
+/// Encode `FieldProps` into a little-endian `blood_bridge.BinWriter`.
+pub fn FieldProps.encode(v: FieldProps, mut w: blood_bridge.BinWriter) {
     w.write_str(v.title)
     w.write_bool(v.required_mark)
 }
 
-/// Decode `FieldProps` from a `blood.bridge.BinReader` over `data`.
-pub fn FieldProps.decode(mut r: blood.bridge.BinReader, data: [u8]) -> Option<FieldProps> {
+/// Decode `FieldProps` from a `blood_bridge.BinReader` over `data`.
+pub fn FieldProps.decode(mut r: blood_bridge.BinReader, data: [u8]) -> Option<FieldProps> {
     let .Some(__bg_f_title) = r.read_str(data) else { return .None }
     let .Some(__bg_f_required_mark) = r.read_bool(data) else { return .None }
     let out = FieldProps {
@@ -3459,7 +3459,7 @@ pub fn FieldProps.decode(mut r: blood.bridge.BinReader, data: [u8]) -> Option<Fi
 
 /// Decode `FieldProps` from a complete standalone byte slice (rejecting trailing bytes).
 pub fn decode_field_props(data: [u8]) -> Option<FieldProps> {
-    let r = blood.bridge.BinReader.new()
+    let r = blood_bridge.BinReader.new()
     let .Some(out) = FieldProps.decode(mut r, data) else { return .None }
     if !r.is_eof(data) { return .None }
     .Some(move out)
@@ -3471,13 +3471,13 @@ pub struct FieldsetProps {
     pub legend: str = ""
 }
 
-/// Encode `FieldsetProps` into a little-endian `blood.bridge.BinWriter`.
-pub fn FieldsetProps.encode(v: FieldsetProps, mut w: blood.bridge.BinWriter) {
+/// Encode `FieldsetProps` into a little-endian `blood_bridge.BinWriter`.
+pub fn FieldsetProps.encode(v: FieldsetProps, mut w: blood_bridge.BinWriter) {
     w.write_str(v.legend)
 }
 
-/// Decode `FieldsetProps` from a `blood.bridge.BinReader` over `data`.
-pub fn FieldsetProps.decode(mut r: blood.bridge.BinReader, data: [u8]) -> Option<FieldsetProps> {
+/// Decode `FieldsetProps` from a `blood_bridge.BinReader` over `data`.
+pub fn FieldsetProps.decode(mut r: blood_bridge.BinReader, data: [u8]) -> Option<FieldsetProps> {
     let .Some(__bg_f_legend) = r.read_str(data) else { return .None }
     let out = FieldsetProps {
         legend: move __bg_f_legend
@@ -3487,7 +3487,7 @@ pub fn FieldsetProps.decode(mut r: blood.bridge.BinReader, data: [u8]) -> Option
 
 /// Decode `FieldsetProps` from a complete standalone byte slice (rejecting trailing bytes).
 pub fn decode_fieldset_props(data: [u8]) -> Option<FieldsetProps> {
-    let r = blood.bridge.BinReader.new()
+    let r = blood_bridge.BinReader.new()
     let .Some(out) = FieldsetProps.decode(mut r, data) else { return .None }
     if !r.is_eof(data) { return .None }
     .Some(move out)
@@ -3499,13 +3499,13 @@ pub struct FormProps {
     pub name: str = "Form"
 }
 
-/// Encode `FormProps` into a little-endian `blood.bridge.BinWriter`.
-pub fn FormProps.encode(v: FormProps, mut w: blood.bridge.BinWriter) {
+/// Encode `FormProps` into a little-endian `blood_bridge.BinWriter`.
+pub fn FormProps.encode(v: FormProps, mut w: blood_bridge.BinWriter) {
     w.write_str(v.name)
 }
 
-/// Decode `FormProps` from a `blood.bridge.BinReader` over `data`.
-pub fn FormProps.decode(mut r: blood.bridge.BinReader, data: [u8]) -> Option<FormProps> {
+/// Decode `FormProps` from a `blood_bridge.BinReader` over `data`.
+pub fn FormProps.decode(mut r: blood_bridge.BinReader, data: [u8]) -> Option<FormProps> {
     let .Some(__bg_f_name) = r.read_str(data) else { return .None }
     let out = FormProps {
         name: move __bg_f_name
@@ -3515,7 +3515,7 @@ pub fn FormProps.decode(mut r: blood.bridge.BinReader, data: [u8]) -> Option<For
 
 /// Decode `FormProps` from a complete standalone byte slice (rejecting trailing bytes).
 pub fn decode_form_props(data: [u8]) -> Option<FormProps> {
-    let r = blood.bridge.BinReader.new()
+    let r = blood_bridge.BinReader.new()
     let .Some(out) = FormProps.decode(mut r, data) else { return .None }
     if !r.is_eof(data) { return .None }
     .Some(move out)
@@ -3543,8 +3543,8 @@ pub struct InputProps {
     pub clearable: bool = false
 }
 
-/// Encode `InputProps` into a little-endian `blood.bridge.BinWriter`.
-pub fn InputProps.encode(v: InputProps, mut w: blood.bridge.BinWriter) {
+/// Encode `InputProps` into a little-endian `blood_bridge.BinWriter`.
+pub fn InputProps.encode(v: InputProps, mut w: blood_bridge.BinWriter) {
     w.write_str(v.hint)
     w.write_str(v.value)
     w.write_f32(v.width)
@@ -3562,8 +3562,8 @@ pub fn InputProps.encode(v: InputProps, mut w: blood.bridge.BinWriter) {
     w.write_bool(v.clearable)
 }
 
-/// Decode `InputProps` from a `blood.bridge.BinReader` over `data`.
-pub fn InputProps.decode(mut r: blood.bridge.BinReader, data: [u8]) -> Option<InputProps> {
+/// Decode `InputProps` from a `blood_bridge.BinReader` over `data`.
+pub fn InputProps.decode(mut r: blood_bridge.BinReader, data: [u8]) -> Option<InputProps> {
     let .Some(__bg_f_hint) = r.read_str(data) else { return .None }
     let .Some(__bg_f_value) = r.read_str(data) else { return .None }
     let .Some(__bg_f_width) = r.read_f32(data) else { return .None }
@@ -3595,7 +3595,7 @@ pub fn InputProps.decode(mut r: blood.bridge.BinReader, data: [u8]) -> Option<In
 
 /// Decode `InputProps` from a complete standalone byte slice (rejecting trailing bytes).
 pub fn decode_input_props(data: [u8]) -> Option<InputProps> {
-    let r = blood.bridge.BinReader.new()
+    let r = blood_bridge.BinReader.new()
     let .Some(out) = InputProps.decode(mut r, data) else { return .None }
     if !r.is_eof(data) { return .None }
     .Some(move out)
@@ -3621,8 +3621,8 @@ pub struct InputGroupProps {
     pub invalid: bool = false
 }
 
-/// Encode `InputGroupProps` into a little-endian `blood.bridge.BinWriter`.
-pub fn InputGroupProps.encode(v: InputGroupProps, mut w: blood.bridge.BinWriter) {
+/// Encode `InputGroupProps` into a little-endian `blood_bridge.BinWriter`.
+pub fn InputGroupProps.encode(v: InputGroupProps, mut w: blood_bridge.BinWriter) {
     w.write_str(v.hint)
     w.write_str(v.value)
     w.write_str(v.prefix)
@@ -3633,8 +3633,8 @@ pub fn InputGroupProps.encode(v: InputGroupProps, mut w: blood.bridge.BinWriter)
     w.write_bool(v.invalid)
 }
 
-/// Decode `InputGroupProps` from a `blood.bridge.BinReader` over `data`.
-pub fn InputGroupProps.decode(mut r: blood.bridge.BinReader, data: [u8]) -> Option<InputGroupProps> {
+/// Decode `InputGroupProps` from a `blood_bridge.BinReader` over `data`.
+pub fn InputGroupProps.decode(mut r: blood_bridge.BinReader, data: [u8]) -> Option<InputGroupProps> {
     let .Some(__bg_f_hint) = r.read_str(data) else { return .None }
     let .Some(__bg_f_value) = r.read_str(data) else { return .None }
     let .Some(__bg_f_prefix) = r.read_str(data) else { return .None }
@@ -3659,7 +3659,7 @@ pub fn InputGroupProps.decode(mut r: blood.bridge.BinReader, data: [u8]) -> Opti
 
 /// Decode `InputGroupProps` from a complete standalone byte slice (rejecting trailing bytes).
 pub fn decode_input_group_props(data: [u8]) -> Option<InputGroupProps> {
-    let r = blood.bridge.BinReader.new()
+    let r = blood_bridge.BinReader.new()
     let .Some(out) = InputGroupProps.decode(mut r, data) else { return .None }
     if !r.is_eof(data) { return .None }
     .Some(move out)
@@ -3677,16 +3677,16 @@ pub struct InputOtpProps {
     pub invalid: bool = false
 }
 
-/// Encode `InputOtpProps` into a little-endian `blood.bridge.BinWriter`.
-pub fn InputOtpProps.encode(v: InputOtpProps, mut w: blood.bridge.BinWriter) {
+/// Encode `InputOtpProps` into a little-endian `blood_bridge.BinWriter`.
+pub fn InputOtpProps.encode(v: InputOtpProps, mut w: blood_bridge.BinWriter) {
     w.write_str(v.value)
     w.write_u32(v.digits)
     w.write_bool(v.disabled)
     w.write_bool(v.invalid)
 }
 
-/// Decode `InputOtpProps` from a `blood.bridge.BinReader` over `data`.
-pub fn InputOtpProps.decode(mut r: blood.bridge.BinReader, data: [u8]) -> Option<InputOtpProps> {
+/// Decode `InputOtpProps` from a `blood_bridge.BinReader` over `data`.
+pub fn InputOtpProps.decode(mut r: blood_bridge.BinReader, data: [u8]) -> Option<InputOtpProps> {
     let .Some(__bg_f_value) = r.read_str(data) else { return .None }
     let .Some(__bg_f_digits) = r.read_u32(data) else { return .None }
     let .Some(__bg_f_disabled) = r.read_bool(data) else { return .None }
@@ -3702,7 +3702,7 @@ pub fn InputOtpProps.decode(mut r: blood.bridge.BinReader, data: [u8]) -> Option
 
 /// Decode `InputOtpProps` from a complete standalone byte slice (rejecting trailing bytes).
 pub fn decode_input_otp_props(data: [u8]) -> Option<InputOtpProps> {
-    let r = blood.bridge.BinReader.new()
+    let r = blood_bridge.BinReader.new()
     let .Some(out) = InputOtpProps.decode(mut r, data) else { return .None }
     if !r.is_eof(data) { return .None }
     .Some(move out)
@@ -3716,14 +3716,14 @@ pub struct LabelProps {
     pub required_mark: bool = false
 }
 
-/// Encode `LabelProps` into a little-endian `blood.bridge.BinWriter`.
-pub fn LabelProps.encode(v: LabelProps, mut w: blood.bridge.BinWriter) {
+/// Encode `LabelProps` into a little-endian `blood_bridge.BinWriter`.
+pub fn LabelProps.encode(v: LabelProps, mut w: blood_bridge.BinWriter) {
     w.write_str(v.value)
     w.write_bool(v.required_mark)
 }
 
-/// Decode `LabelProps` from a `blood.bridge.BinReader` over `data`.
-pub fn LabelProps.decode(mut r: blood.bridge.BinReader, data: [u8]) -> Option<LabelProps> {
+/// Decode `LabelProps` from a `blood_bridge.BinReader` over `data`.
+pub fn LabelProps.decode(mut r: blood_bridge.BinReader, data: [u8]) -> Option<LabelProps> {
     let .Some(__bg_f_value) = r.read_str(data) else { return .None }
     let .Some(__bg_f_required_mark) = r.read_bool(data) else { return .None }
     let out = LabelProps {
@@ -3735,7 +3735,7 @@ pub fn LabelProps.decode(mut r: blood.bridge.BinReader, data: [u8]) -> Option<La
 
 /// Decode `LabelProps` from a complete standalone byte slice (rejecting trailing bytes).
 pub fn decode_label_props(data: [u8]) -> Option<LabelProps> {
-    let r = blood.bridge.BinReader.new()
+    let r = blood_bridge.BinReader.new()
     let .Some(out) = LabelProps.decode(mut r, data) else { return .None }
     if !r.is_eof(data) { return .None }
     .Some(move out)
@@ -3761,8 +3761,8 @@ pub struct ListBoxProps {
     pub disabled: bool = false
 }
 
-/// Encode `ListBoxProps` into a little-endian `blood.bridge.BinWriter`.
-pub fn ListBoxProps.encode(v: ListBoxProps, mut w: blood.bridge.BinWriter) {
+/// Encode `ListBoxProps` into a little-endian `blood_bridge.BinWriter`.
+pub fn ListBoxProps.encode(v: ListBoxProps, mut w: blood_bridge.BinWriter) {
     let __bg_n_0 = std.num.min(v.items.len(), 0xFFFFFFFFu64)
     w.write_u32(__bg_n_0.to_u32())
     for __bg_i_0 in 0..__bg_n_0 {
@@ -3781,8 +3781,8 @@ pub fn ListBoxProps.encode(v: ListBoxProps, mut w: blood.bridge.BinWriter) {
     w.write_bool(v.disabled)
 }
 
-/// Decode `ListBoxProps` from a `blood.bridge.BinReader` over `data`.
-pub fn ListBoxProps.decode(mut r: blood.bridge.BinReader, data: [u8]) -> Option<ListBoxProps> {
+/// Decode `ListBoxProps` from a `blood_bridge.BinReader` over `data`.
+pub fn ListBoxProps.decode(mut r: blood_bridge.BinReader, data: [u8]) -> Option<ListBoxProps> {
     let .Some(__bg_len_0___bg_f_items) = r.read_u32(data) else { return .None }
     if __bg_len_0___bg_f_items.to_u64() > r.remaining(data) { return .None }
     let __bg_f_items = Vec.with_capacity<ItemSpec>(__bg_len_0___bg_f_items.to_u64())
@@ -3819,7 +3819,7 @@ pub fn ListBoxProps.decode(mut r: blood.bridge.BinReader, data: [u8]) -> Option<
 
 /// Decode `ListBoxProps` from a complete standalone byte slice (rejecting trailing bytes).
 pub fn decode_list_box_props(data: [u8]) -> Option<ListBoxProps> {
-    let r = blood.bridge.BinReader.new()
+    let r = blood_bridge.BinReader.new()
     let .Some(out) = ListBoxProps.decode(mut r, data) else { return .None }
     if !r.is_eof(data) { return .None }
     .Some(move out)
@@ -3839,8 +3839,8 @@ pub struct MeterProps {
     pub show_value: bool = true
 }
 
-/// Encode `MeterProps` into a little-endian `blood.bridge.BinWriter`.
-pub fn MeterProps.encode(v: MeterProps, mut w: blood.bridge.BinWriter) {
+/// Encode `MeterProps` into a little-endian `blood_bridge.BinWriter`.
+pub fn MeterProps.encode(v: MeterProps, mut w: blood_bridge.BinWriter) {
     w.write_str(v.label)
     w.write_f32(v.value)
     w.write_f32(v.width)
@@ -3848,8 +3848,8 @@ pub fn MeterProps.encode(v: MeterProps, mut w: blood.bridge.BinWriter) {
     w.write_bool(v.show_value)
 }
 
-/// Decode `MeterProps` from a `blood.bridge.BinReader` over `data`.
-pub fn MeterProps.decode(mut r: blood.bridge.BinReader, data: [u8]) -> Option<MeterProps> {
+/// Decode `MeterProps` from a `blood_bridge.BinReader` over `data`.
+pub fn MeterProps.decode(mut r: blood_bridge.BinReader, data: [u8]) -> Option<MeterProps> {
     let .Some(__bg_f_label) = r.read_str(data) else { return .None }
     let .Some(__bg_f_value) = r.read_f32(data) else { return .None }
     let .Some(__bg_f_width) = r.read_f32(data) else { return .None }
@@ -3868,7 +3868,7 @@ pub fn MeterProps.decode(mut r: blood.bridge.BinReader, data: [u8]) -> Option<Me
 
 /// Decode `MeterProps` from a complete standalone byte slice (rejecting trailing bytes).
 pub fn decode_meter_props(data: [u8]) -> Option<MeterProps> {
-    let r = blood.bridge.BinReader.new()
+    let r = blood_bridge.BinReader.new()
     let .Some(out) = MeterProps.decode(mut r, data) else { return .None }
     if !r.is_eof(data) { return .None }
     .Some(move out)
@@ -3894,8 +3894,8 @@ pub struct NumberFieldProps {
     pub invalid: bool = false
 }
 
-/// Encode `NumberFieldProps` into a little-endian `blood.bridge.BinWriter`.
-pub fn NumberFieldProps.encode(v: NumberFieldProps, mut w: blood.bridge.BinWriter) {
+/// Encode `NumberFieldProps` into a little-endian `blood_bridge.BinWriter`.
+pub fn NumberFieldProps.encode(v: NumberFieldProps, mut w: blood_bridge.BinWriter) {
     w.write_str(v.name)
     w.write_f32(v.value)
     w.write_f32(v.min)
@@ -3906,8 +3906,8 @@ pub fn NumberFieldProps.encode(v: NumberFieldProps, mut w: blood.bridge.BinWrite
     w.write_bool(v.invalid)
 }
 
-/// Decode `NumberFieldProps` from a `blood.bridge.BinReader` over `data`.
-pub fn NumberFieldProps.decode(mut r: blood.bridge.BinReader, data: [u8]) -> Option<NumberFieldProps> {
+/// Decode `NumberFieldProps` from a `blood_bridge.BinReader` over `data`.
+pub fn NumberFieldProps.decode(mut r: blood_bridge.BinReader, data: [u8]) -> Option<NumberFieldProps> {
     let .Some(__bg_f_name) = r.read_str(data) else { return .None }
     let .Some(__bg_f_value) = r.read_f32(data) else { return .None }
     let .Some(__bg_f_min) = r.read_f32(data) else { return .None }
@@ -3931,7 +3931,7 @@ pub fn NumberFieldProps.decode(mut r: blood.bridge.BinReader, data: [u8]) -> Opt
 
 /// Decode `NumberFieldProps` from a complete standalone byte slice (rejecting trailing bytes).
 pub fn decode_number_field_props(data: [u8]) -> Option<NumberFieldProps> {
-    let r = blood.bridge.BinReader.new()
+    let r = blood_bridge.BinReader.new()
     let .Some(out) = NumberFieldProps.decode(mut r, data) else { return .None }
     if !r.is_eof(data) { return .None }
     .Some(move out)
@@ -3953,8 +3953,8 @@ pub struct ProgressBarProps {
     pub disabled: bool = false
 }
 
-/// Encode `ProgressBarProps` into a little-endian `blood.bridge.BinWriter`.
-pub fn ProgressBarProps.encode(v: ProgressBarProps, mut w: blood.bridge.BinWriter) {
+/// Encode `ProgressBarProps` into a little-endian `blood_bridge.BinWriter`.
+pub fn ProgressBarProps.encode(v: ProgressBarProps, mut w: blood_bridge.BinWriter) {
     w.write_str(v.label)
     match v.value {
         .Some(__bg_opt_0) => {
@@ -3969,8 +3969,8 @@ pub fn ProgressBarProps.encode(v: ProgressBarProps, mut w: blood.bridge.BinWrite
     w.write_bool(v.disabled)
 }
 
-/// Decode `ProgressBarProps` from a `blood.bridge.BinReader` over `data`.
-pub fn ProgressBarProps.decode(mut r: blood.bridge.BinReader, data: [u8]) -> Option<ProgressBarProps> {
+/// Decode `ProgressBarProps` from a `blood_bridge.BinReader` over `data`.
+pub fn ProgressBarProps.decode(mut r: blood_bridge.BinReader, data: [u8]) -> Option<ProgressBarProps> {
     let .Some(__bg_f_label) = r.read_str(data) else { return .None }
     let .Some(__bg_has_0___bg_f_value) = r.read_bool(data) else { return .None }
     let __bg_f_value: Option<f32> = .None
@@ -3996,7 +3996,7 @@ pub fn ProgressBarProps.decode(mut r: blood.bridge.BinReader, data: [u8]) -> Opt
 
 /// Decode `ProgressBarProps` from a complete standalone byte slice (rejecting trailing bytes).
 pub fn decode_progress_bar_props(data: [u8]) -> Option<ProgressBarProps> {
-    let r = blood.bridge.BinReader.new()
+    let r = blood_bridge.BinReader.new()
     let .Some(out) = ProgressBarProps.decode(mut r, data) else { return .None }
     if !r.is_eof(data) { return .None }
     .Some(move out)
@@ -4018,8 +4018,8 @@ pub struct RadioGroupProps {
     pub invalid: bool = false
 }
 
-/// Encode `RadioGroupProps` into a little-endian `blood.bridge.BinWriter`.
-pub fn RadioGroupProps.encode(v: RadioGroupProps, mut w: blood.bridge.BinWriter) {
+/// Encode `RadioGroupProps` into a little-endian `blood_bridge.BinWriter`.
+pub fn RadioGroupProps.encode(v: RadioGroupProps, mut w: blood_bridge.BinWriter) {
     let __bg_n_0 = std.num.min(v.items.len(), 0xFFFFFFFFu64)
     w.write_u32(__bg_n_0.to_u32())
     for __bg_i_0 in 0..__bg_n_0 {
@@ -4032,8 +4032,8 @@ pub fn RadioGroupProps.encode(v: RadioGroupProps, mut w: blood.bridge.BinWriter)
     w.write_bool(v.invalid)
 }
 
-/// Decode `RadioGroupProps` from a `blood.bridge.BinReader` over `data`.
-pub fn RadioGroupProps.decode(mut r: blood.bridge.BinReader, data: [u8]) -> Option<RadioGroupProps> {
+/// Decode `RadioGroupProps` from a `blood_bridge.BinReader` over `data`.
+pub fn RadioGroupProps.decode(mut r: blood_bridge.BinReader, data: [u8]) -> Option<RadioGroupProps> {
     let .Some(__bg_len_0___bg_f_items) = r.read_u32(data) else { return .None }
     if __bg_len_0___bg_f_items.to_u64() > r.remaining(data) { return .None }
     let __bg_f_items = Vec.with_capacity<ItemSpec>(__bg_len_0___bg_f_items.to_u64())
@@ -4061,7 +4061,7 @@ pub fn RadioGroupProps.decode(mut r: blood.bridge.BinReader, data: [u8]) -> Opti
 
 /// Decode `RadioGroupProps` from a complete standalone byte slice (rejecting trailing bytes).
 pub fn decode_radio_group_props(data: [u8]) -> Option<RadioGroupProps> {
-    let r = blood.bridge.BinReader.new()
+    let r = blood_bridge.BinReader.new()
     let .Some(out) = RadioGroupProps.decode(mut r, data) else { return .None }
     if !r.is_eof(data) { return .None }
     .Some(move out)
@@ -4081,8 +4081,8 @@ pub struct SearchFieldProps {
     pub disabled: bool = false
 }
 
-/// Encode `SearchFieldProps` into a little-endian `blood.bridge.BinWriter`.
-pub fn SearchFieldProps.encode(v: SearchFieldProps, mut w: blood.bridge.BinWriter) {
+/// Encode `SearchFieldProps` into a little-endian `blood_bridge.BinWriter`.
+pub fn SearchFieldProps.encode(v: SearchFieldProps, mut w: blood_bridge.BinWriter) {
     w.write_str(v.hint)
     w.write_str(v.value)
     w.write_f32(v.width)
@@ -4090,8 +4090,8 @@ pub fn SearchFieldProps.encode(v: SearchFieldProps, mut w: blood.bridge.BinWrite
     w.write_bool(v.disabled)
 }
 
-/// Decode `SearchFieldProps` from a `blood.bridge.BinReader` over `data`.
-pub fn SearchFieldProps.decode(mut r: blood.bridge.BinReader, data: [u8]) -> Option<SearchFieldProps> {
+/// Decode `SearchFieldProps` from a `blood_bridge.BinReader` over `data`.
+pub fn SearchFieldProps.decode(mut r: blood_bridge.BinReader, data: [u8]) -> Option<SearchFieldProps> {
     let .Some(__bg_f_hint) = r.read_str(data) else { return .None }
     let .Some(__bg_f_value) = r.read_str(data) else { return .None }
     let .Some(__bg_f_width) = r.read_f32(data) else { return .None }
@@ -4110,7 +4110,7 @@ pub fn SearchFieldProps.decode(mut r: blood.bridge.BinReader, data: [u8]) -> Opt
 
 /// Decode `SearchFieldProps` from a complete standalone byte slice (rejecting trailing bytes).
 pub fn decode_search_field_props(data: [u8]) -> Option<SearchFieldProps> {
-    let r = blood.bridge.BinReader.new()
+    let r = blood_bridge.BinReader.new()
     let .Some(out) = SearchFieldProps.decode(mut r, data) else { return .None }
     if !r.is_eof(data) { return .None }
     .Some(move out)
@@ -4138,8 +4138,8 @@ pub struct SliderProps {
     pub show_label: bool = true
 }
 
-/// Encode `SliderProps` into a little-endian `blood.bridge.BinWriter`.
-pub fn SliderProps.encode(v: SliderProps, mut w: blood.bridge.BinWriter) {
+/// Encode `SliderProps` into a little-endian `blood_bridge.BinWriter`.
+pub fn SliderProps.encode(v: SliderProps, mut w: blood_bridge.BinWriter) {
     w.write_str(v.label)
     w.write_f32(v.value)
     w.write_f32(v.min)
@@ -4151,8 +4151,8 @@ pub fn SliderProps.encode(v: SliderProps, mut w: blood.bridge.BinWriter) {
     w.write_bool(v.show_label)
 }
 
-/// Decode `SliderProps` from a `blood.bridge.BinReader` over `data`.
-pub fn SliderProps.decode(mut r: blood.bridge.BinReader, data: [u8]) -> Option<SliderProps> {
+/// Decode `SliderProps` from a `blood_bridge.BinReader` over `data`.
+pub fn SliderProps.decode(mut r: blood_bridge.BinReader, data: [u8]) -> Option<SliderProps> {
     let .Some(__bg_f_label) = r.read_str(data) else { return .None }
     let .Some(__bg_f_value) = r.read_f32(data) else { return .None }
     let .Some(__bg_f_min) = r.read_f32(data) else { return .None }
@@ -4179,7 +4179,7 @@ pub fn SliderProps.decode(mut r: blood.bridge.BinReader, data: [u8]) -> Option<S
 
 /// Decode `SliderProps` from a complete standalone byte slice (rejecting trailing bytes).
 pub fn decode_slider_props(data: [u8]) -> Option<SliderProps> {
-    let r = blood.bridge.BinReader.new()
+    let r = blood_bridge.BinReader.new()
     let .Some(out) = SliderProps.decode(mut r, data) else { return .None }
     if !r.is_eof(data) { return .None }
     .Some(move out)
@@ -4199,8 +4199,8 @@ pub struct SwitchProps {
     pub disabled: bool = false
 }
 
-/// Encode `SwitchProps` into a little-endian `blood.bridge.BinWriter`.
-pub fn SwitchProps.encode(v: SwitchProps, mut w: blood.bridge.BinWriter) {
+/// Encode `SwitchProps` into a little-endian `blood_bridge.BinWriter`.
+pub fn SwitchProps.encode(v: SwitchProps, mut w: blood_bridge.BinWriter) {
     w.write_str(v.label)
     w.write_bool(v.checked)
     w.write_u8(v.color.to_u8())
@@ -4208,8 +4208,8 @@ pub fn SwitchProps.encode(v: SwitchProps, mut w: blood.bridge.BinWriter) {
     w.write_bool(v.disabled)
 }
 
-/// Decode `SwitchProps` from a `blood.bridge.BinReader` over `data`.
-pub fn SwitchProps.decode(mut r: blood.bridge.BinReader, data: [u8]) -> Option<SwitchProps> {
+/// Decode `SwitchProps` from a `blood_bridge.BinReader` over `data`.
+pub fn SwitchProps.decode(mut r: blood_bridge.BinReader, data: [u8]) -> Option<SwitchProps> {
     let .Some(__bg_f_label) = r.read_str(data) else { return .None }
     let .Some(__bg_f_checked) = r.read_bool(data) else { return .None }
     let .Some(__bg_tag_0___bg_f_color) = r.read_u8(data) else { return .None }
@@ -4229,7 +4229,7 @@ pub fn SwitchProps.decode(mut r: blood.bridge.BinReader, data: [u8]) -> Option<S
 
 /// Decode `SwitchProps` from a complete standalone byte slice (rejecting trailing bytes).
 pub fn decode_switch_props(data: [u8]) -> Option<SwitchProps> {
-    let r = blood.bridge.BinReader.new()
+    let r = blood_bridge.BinReader.new()
     let .Some(out) = SwitchProps.decode(mut r, data) else { return .None }
     if !r.is_eof(data) { return .None }
     .Some(move out)
@@ -4255,8 +4255,8 @@ pub struct SwitchGroupProps {
     pub disabled: bool = false
 }
 
-/// Encode `SwitchGroupProps` into a little-endian `blood.bridge.BinWriter`.
-pub fn SwitchGroupProps.encode(v: SwitchGroupProps, mut w: blood.bridge.BinWriter) {
+/// Encode `SwitchGroupProps` into a little-endian `blood_bridge.BinWriter`.
+pub fn SwitchGroupProps.encode(v: SwitchGroupProps, mut w: blood_bridge.BinWriter) {
     w.write_str(v.label)
     w.write_str(v.description)
     w.write_str(v.error)
@@ -4275,8 +4275,8 @@ pub fn SwitchGroupProps.encode(v: SwitchGroupProps, mut w: blood.bridge.BinWrite
     w.write_bool(v.disabled)
 }
 
-/// Decode `SwitchGroupProps` from a `blood.bridge.BinReader` over `data`.
-pub fn SwitchGroupProps.decode(mut r: blood.bridge.BinReader, data: [u8]) -> Option<SwitchGroupProps> {
+/// Decode `SwitchGroupProps` from a `blood_bridge.BinReader` over `data`.
+pub fn SwitchGroupProps.decode(mut r: blood_bridge.BinReader, data: [u8]) -> Option<SwitchGroupProps> {
     let .Some(__bg_f_label) = r.read_str(data) else { return .None }
     let .Some(__bg_f_description) = r.read_str(data) else { return .None }
     let .Some(__bg_f_error) = r.read_str(data) else { return .None }
@@ -4314,7 +4314,7 @@ pub fn SwitchGroupProps.decode(mut r: blood.bridge.BinReader, data: [u8]) -> Opt
 
 /// Decode `SwitchGroupProps` from a complete standalone byte slice (rejecting trailing bytes).
 pub fn decode_switch_group_props(data: [u8]) -> Option<SwitchGroupProps> {
-    let r = blood.bridge.BinReader.new()
+    let r = blood_bridge.BinReader.new()
     let .Some(out) = SwitchGroupProps.decode(mut r, data) else { return .None }
     if !r.is_eof(data) { return .None }
     .Some(move out)
@@ -4336,8 +4336,8 @@ pub struct TextAreaProps {
     pub invalid: bool = false
 }
 
-/// Encode `TextAreaProps` into a little-endian `blood.bridge.BinWriter`.
-pub fn TextAreaProps.encode(v: TextAreaProps, mut w: blood.bridge.BinWriter) {
+/// Encode `TextAreaProps` into a little-endian `blood_bridge.BinWriter`.
+pub fn TextAreaProps.encode(v: TextAreaProps, mut w: blood_bridge.BinWriter) {
     w.write_str(v.name)
     w.write_str(v.value)
     w.write_f32(v.width)
@@ -4346,8 +4346,8 @@ pub fn TextAreaProps.encode(v: TextAreaProps, mut w: blood.bridge.BinWriter) {
     w.write_bool(v.invalid)
 }
 
-/// Decode `TextAreaProps` from a `blood.bridge.BinReader` over `data`.
-pub fn TextAreaProps.decode(mut r: blood.bridge.BinReader, data: [u8]) -> Option<TextAreaProps> {
+/// Decode `TextAreaProps` from a `blood_bridge.BinReader` over `data`.
+pub fn TextAreaProps.decode(mut r: blood_bridge.BinReader, data: [u8]) -> Option<TextAreaProps> {
     let .Some(__bg_f_name) = r.read_str(data) else { return .None }
     let .Some(__bg_f_value) = r.read_str(data) else { return .None }
     let .Some(__bg_f_width) = r.read_f32(data) else { return .None }
@@ -4367,7 +4367,7 @@ pub fn TextAreaProps.decode(mut r: blood.bridge.BinReader, data: [u8]) -> Option
 
 /// Decode `TextAreaProps` from a complete standalone byte slice (rejecting trailing bytes).
 pub fn decode_text_area_props(data: [u8]) -> Option<TextAreaProps> {
-    let r = blood.bridge.BinReader.new()
+    let r = blood_bridge.BinReader.new()
     let .Some(out) = TextAreaProps.decode(mut r, data) else { return .None }
     if !r.is_eof(data) { return .None }
     .Some(move out)
@@ -4391,8 +4391,8 @@ pub struct AlertDialogProps {
     pub open: bool = true
 }
 
-/// Encode `AlertDialogProps` into a little-endian `blood.bridge.BinWriter`.
-pub fn AlertDialogProps.encode(v: AlertDialogProps, mut w: blood.bridge.BinWriter) {
+/// Encode `AlertDialogProps` into a little-endian `blood_bridge.BinWriter`.
+pub fn AlertDialogProps.encode(v: AlertDialogProps, mut w: blood_bridge.BinWriter) {
     w.write_str(v.title)
     w.write_str(v.detail)
     w.write_str(v.confirm)
@@ -4402,8 +4402,8 @@ pub fn AlertDialogProps.encode(v: AlertDialogProps, mut w: blood.bridge.BinWrite
     w.write_bool(v.open)
 }
 
-/// Decode `AlertDialogProps` from a `blood.bridge.BinReader` over `data`.
-pub fn AlertDialogProps.decode(mut r: blood.bridge.BinReader, data: [u8]) -> Option<AlertDialogProps> {
+/// Decode `AlertDialogProps` from a `blood_bridge.BinReader` over `data`.
+pub fn AlertDialogProps.decode(mut r: blood_bridge.BinReader, data: [u8]) -> Option<AlertDialogProps> {
     let .Some(__bg_f_title) = r.read_str(data) else { return .None }
     let .Some(__bg_f_detail) = r.read_str(data) else { return .None }
     let .Some(__bg_f_confirm) = r.read_str(data) else { return .None }
@@ -4426,7 +4426,7 @@ pub fn AlertDialogProps.decode(mut r: blood.bridge.BinReader, data: [u8]) -> Opt
 
 /// Decode `AlertDialogProps` from a complete standalone byte slice (rejecting trailing bytes).
 pub fn decode_alert_dialog_props(data: [u8]) -> Option<AlertDialogProps> {
-    let r = blood.bridge.BinReader.new()
+    let r = blood_bridge.BinReader.new()
     let .Some(out) = AlertDialogProps.decode(mut r, data) else { return .None }
     if !r.is_eof(data) { return .None }
     .Some(move out)
@@ -4450,8 +4450,8 @@ pub struct AutocompleteProps {
     pub disabled: bool = false
 }
 
-/// Encode `AutocompleteProps` into a little-endian `blood.bridge.BinWriter`.
-pub fn AutocompleteProps.encode(v: AutocompleteProps, mut w: blood.bridge.BinWriter) {
+/// Encode `AutocompleteProps` into a little-endian `blood_bridge.BinWriter`.
+pub fn AutocompleteProps.encode(v: AutocompleteProps, mut w: blood_bridge.BinWriter) {
     w.write_str(v.label)
     let __bg_n_0 = std.num.min(v.items.len(), 0xFFFFFFFFu64)
     w.write_u32(__bg_n_0.to_u32())
@@ -4471,8 +4471,8 @@ pub fn AutocompleteProps.encode(v: AutocompleteProps, mut w: blood.bridge.BinWri
     w.write_bool(v.disabled)
 }
 
-/// Decode `AutocompleteProps` from a `blood.bridge.BinReader` over `data`.
-pub fn AutocompleteProps.decode(mut r: blood.bridge.BinReader, data: [u8]) -> Option<AutocompleteProps> {
+/// Decode `AutocompleteProps` from a `blood_bridge.BinReader` over `data`.
+pub fn AutocompleteProps.decode(mut r: blood_bridge.BinReader, data: [u8]) -> Option<AutocompleteProps> {
     let .Some(__bg_f_label) = r.read_str(data) else { return .None }
     let .Some(__bg_len_0___bg_f_items) = r.read_u32(data) else { return .None }
     if __bg_len_0___bg_f_items.to_u64() > r.remaining(data) { return .None }
@@ -4505,7 +4505,7 @@ pub fn AutocompleteProps.decode(mut r: blood.bridge.BinReader, data: [u8]) -> Op
 
 /// Decode `AutocompleteProps` from a complete standalone byte slice (rejecting trailing bytes).
 pub fn decode_autocomplete_props(data: [u8]) -> Option<AutocompleteProps> {
-    let r = blood.bridge.BinReader.new()
+    let r = blood_bridge.BinReader.new()
     let .Some(out) = AutocompleteProps.decode(mut r, data) else { return .None }
     if !r.is_eof(data) { return .None }
     .Some(move out)
@@ -4529,8 +4529,8 @@ pub struct ComboBoxProps {
     pub disabled: bool = false
 }
 
-/// Encode `ComboBoxProps` into a little-endian `blood.bridge.BinWriter`.
-pub fn ComboBoxProps.encode(v: ComboBoxProps, mut w: blood.bridge.BinWriter) {
+/// Encode `ComboBoxProps` into a little-endian `blood_bridge.BinWriter`.
+pub fn ComboBoxProps.encode(v: ComboBoxProps, mut w: blood_bridge.BinWriter) {
     w.write_str(v.label)
     let __bg_n_0 = std.num.min(v.items.len(), 0xFFFFFFFFu64)
     w.write_u32(__bg_n_0.to_u32())
@@ -4550,8 +4550,8 @@ pub fn ComboBoxProps.encode(v: ComboBoxProps, mut w: blood.bridge.BinWriter) {
     w.write_bool(v.disabled)
 }
 
-/// Decode `ComboBoxProps` from a `blood.bridge.BinReader` over `data`.
-pub fn ComboBoxProps.decode(mut r: blood.bridge.BinReader, data: [u8]) -> Option<ComboBoxProps> {
+/// Decode `ComboBoxProps` from a `blood_bridge.BinReader` over `data`.
+pub fn ComboBoxProps.decode(mut r: blood_bridge.BinReader, data: [u8]) -> Option<ComboBoxProps> {
     let .Some(__bg_f_label) = r.read_str(data) else { return .None }
     let .Some(__bg_len_0___bg_f_items) = r.read_u32(data) else { return .None }
     if __bg_len_0___bg_f_items.to_u64() > r.remaining(data) { return .None }
@@ -4584,7 +4584,7 @@ pub fn ComboBoxProps.decode(mut r: blood.bridge.BinReader, data: [u8]) -> Option
 
 /// Decode `ComboBoxProps` from a complete standalone byte slice (rejecting trailing bytes).
 pub fn decode_combo_box_props(data: [u8]) -> Option<ComboBoxProps> {
-    let r = blood.bridge.BinReader.new()
+    let r = blood_bridge.BinReader.new()
     let .Some(out) = ComboBoxProps.decode(mut r, data) else { return .None }
     if !r.is_eof(data) { return .None }
     .Some(move out)
@@ -4604,8 +4604,8 @@ pub struct CommandPaletteProps {
     pub backdrop: BackdropKind = .Opaque
 }
 
-/// Encode `CommandPaletteProps` into a little-endian `blood.bridge.BinWriter`.
-pub fn CommandPaletteProps.encode(v: CommandPaletteProps, mut w: blood.bridge.BinWriter) {
+/// Encode `CommandPaletteProps` into a little-endian `blood_bridge.BinWriter`.
+pub fn CommandPaletteProps.encode(v: CommandPaletteProps, mut w: blood_bridge.BinWriter) {
     let __bg_n_0 = std.num.min(v.items.len(), 0xFFFFFFFFu64)
     w.write_u32(__bg_n_0.to_u32())
     for __bg_i_0 in 0..__bg_n_0 {
@@ -4617,8 +4617,8 @@ pub fn CommandPaletteProps.encode(v: CommandPaletteProps, mut w: blood.bridge.Bi
     w.write_u8(v.backdrop.to_u8())
 }
 
-/// Decode `CommandPaletteProps` from a `blood.bridge.BinReader` over `data`.
-pub fn CommandPaletteProps.decode(mut r: blood.bridge.BinReader, data: [u8]) -> Option<CommandPaletteProps> {
+/// Decode `CommandPaletteProps` from a `blood_bridge.BinReader` over `data`.
+pub fn CommandPaletteProps.decode(mut r: blood_bridge.BinReader, data: [u8]) -> Option<CommandPaletteProps> {
     let .Some(__bg_len_0___bg_f_items) = r.read_u32(data) else { return .None }
     if __bg_len_0___bg_f_items.to_u64() > r.remaining(data) { return .None }
     let __bg_f_items = Vec.with_capacity<ItemSpec>(__bg_len_0___bg_f_items.to_u64())
@@ -4643,7 +4643,7 @@ pub fn CommandPaletteProps.decode(mut r: blood.bridge.BinReader, data: [u8]) -> 
 
 /// Decode `CommandPaletteProps` from a complete standalone byte slice (rejecting trailing bytes).
 pub fn decode_command_palette_props(data: [u8]) -> Option<CommandPaletteProps> {
-    let r = blood.bridge.BinReader.new()
+    let r = blood_bridge.BinReader.new()
     let .Some(out) = CommandPaletteProps.decode(mut r, data) else { return .None }
     if !r.is_eof(data) { return .None }
     .Some(move out)
@@ -4665,8 +4665,8 @@ pub struct DrawerProps {
     pub open: bool = true
 }
 
-/// Encode `DrawerProps` into a little-endian `blood.bridge.BinWriter`.
-pub fn DrawerProps.encode(v: DrawerProps, mut w: blood.bridge.BinWriter) {
+/// Encode `DrawerProps` into a little-endian `blood_bridge.BinWriter`.
+pub fn DrawerProps.encode(v: DrawerProps, mut w: blood_bridge.BinWriter) {
     w.write_str(v.title)
     w.write_u8(v.side.to_u8())
     w.write_f32(v.width)
@@ -4675,8 +4675,8 @@ pub fn DrawerProps.encode(v: DrawerProps, mut w: blood.bridge.BinWriter) {
     w.write_bool(v.open)
 }
 
-/// Decode `DrawerProps` from a `blood.bridge.BinReader` over `data`.
-pub fn DrawerProps.decode(mut r: blood.bridge.BinReader, data: [u8]) -> Option<DrawerProps> {
+/// Decode `DrawerProps` from a `blood_bridge.BinReader` over `data`.
+pub fn DrawerProps.decode(mut r: blood_bridge.BinReader, data: [u8]) -> Option<DrawerProps> {
     let .Some(__bg_f_title) = r.read_str(data) else { return .None }
     let .Some(__bg_tag_0___bg_f_side) = r.read_u8(data) else { return .None }
     let .Some(__bg_f_side) = DrawerSide.from_u8(__bg_tag_0___bg_f_side) else { return .None }
@@ -4698,7 +4698,7 @@ pub fn DrawerProps.decode(mut r: blood.bridge.BinReader, data: [u8]) -> Option<D
 
 /// Decode `DrawerProps` from a complete standalone byte slice (rejecting trailing bytes).
 pub fn decode_drawer_props(data: [u8]) -> Option<DrawerProps> {
-    let r = blood.bridge.BinReader.new()
+    let r = blood_bridge.BinReader.new()
     let .Some(out) = DrawerProps.decode(mut r, data) else { return .None }
     if !r.is_eof(data) { return .None }
     .Some(move out)
@@ -4718,8 +4718,8 @@ pub struct DropdownProps {
     pub disabled: bool = false
 }
 
-/// Encode `DropdownProps` into a little-endian `blood.bridge.BinWriter`.
-pub fn DropdownProps.encode(v: DropdownProps, mut w: blood.bridge.BinWriter) {
+/// Encode `DropdownProps` into a little-endian `blood_bridge.BinWriter`.
+pub fn DropdownProps.encode(v: DropdownProps, mut w: blood_bridge.BinWriter) {
     w.write_str(v.label)
     let __bg_n_0 = std.num.min(v.items.len(), 0xFFFFFFFFu64)
     w.write_u32(__bg_n_0.to_u32())
@@ -4731,8 +4731,8 @@ pub fn DropdownProps.encode(v: DropdownProps, mut w: blood.bridge.BinWriter) {
     w.write_bool(v.disabled)
 }
 
-/// Decode `DropdownProps` from a `blood.bridge.BinReader` over `data`.
-pub fn DropdownProps.decode(mut r: blood.bridge.BinReader, data: [u8]) -> Option<DropdownProps> {
+/// Decode `DropdownProps` from a `blood_bridge.BinReader` over `data`.
+pub fn DropdownProps.decode(mut r: blood_bridge.BinReader, data: [u8]) -> Option<DropdownProps> {
     let .Some(__bg_f_label) = r.read_str(data) else { return .None }
     let .Some(__bg_len_0___bg_f_items) = r.read_u32(data) else { return .None }
     if __bg_len_0___bg_f_items.to_u64() > r.remaining(data) { return .None }
@@ -4756,7 +4756,7 @@ pub fn DropdownProps.decode(mut r: blood.bridge.BinReader, data: [u8]) -> Option
 
 /// Decode `DropdownProps` from a complete standalone byte slice (rejecting trailing bytes).
 pub fn decode_dropdown_props(data: [u8]) -> Option<DropdownProps> {
-    let r = blood.bridge.BinReader.new()
+    let r = blood_bridge.BinReader.new()
     let .Some(out) = DropdownProps.decode(mut r, data) else { return .None }
     if !r.is_eof(data) { return .None }
     .Some(move out)
@@ -4777,8 +4777,8 @@ pub struct HoverCardProps {
     pub open: bool = true
 }
 
-/// Encode `HoverCardProps` into a little-endian `blood.bridge.BinWriter`.
-pub fn HoverCardProps.encode(v: HoverCardProps, mut w: blood.bridge.BinWriter) {
+/// Encode `HoverCardProps` into a little-endian `blood_bridge.BinWriter`.
+pub fn HoverCardProps.encode(v: HoverCardProps, mut w: blood_bridge.BinWriter) {
     v.anchor.encode(mut w)
     w.write_u8(v.placement.to_u8())
     w.write_f32(v.width)
@@ -4786,8 +4786,8 @@ pub fn HoverCardProps.encode(v: HoverCardProps, mut w: blood.bridge.BinWriter) {
     w.write_bool(v.open)
 }
 
-/// Decode `HoverCardProps` from a `blood.bridge.BinReader` over `data`.
-pub fn HoverCardProps.decode(mut r: blood.bridge.BinReader, data: [u8]) -> Option<HoverCardProps> {
+/// Decode `HoverCardProps` from a `blood_bridge.BinReader` over `data`.
+pub fn HoverCardProps.decode(mut r: blood_bridge.BinReader, data: [u8]) -> Option<HoverCardProps> {
     let .Some(__bg_f_anchor) = RectSpec.decode(mut r, data) else { return .None }
     let .Some(__bg_tag_0___bg_f_placement) = r.read_u8(data) else { return .None }
     let .Some(__bg_f_placement) = Placement.from_u8(__bg_tag_0___bg_f_placement) else { return .None }
@@ -4806,7 +4806,7 @@ pub fn HoverCardProps.decode(mut r: blood.bridge.BinReader, data: [u8]) -> Optio
 
 /// Decode `HoverCardProps` from a complete standalone byte slice (rejecting trailing bytes).
 pub fn decode_hover_card_props(data: [u8]) -> Option<HoverCardProps> {
-    let r = blood.bridge.BinReader.new()
+    let r = blood_bridge.BinReader.new()
     let .Some(out) = HoverCardProps.decode(mut r, data) else { return .None }
     if !r.is_eof(data) { return .None }
     .Some(out)
@@ -4826,8 +4826,8 @@ pub struct ModalProps {
     pub open: bool = true
 }
 
-/// Encode `ModalProps` into a little-endian `blood.bridge.BinWriter`.
-pub fn ModalProps.encode(v: ModalProps, mut w: blood.bridge.BinWriter) {
+/// Encode `ModalProps` into a little-endian `blood_bridge.BinWriter`.
+pub fn ModalProps.encode(v: ModalProps, mut w: blood_bridge.BinWriter) {
     w.write_str(v.title)
     w.write_f32(v.width)
     w.write_f32(v.height)
@@ -4835,8 +4835,8 @@ pub fn ModalProps.encode(v: ModalProps, mut w: blood.bridge.BinWriter) {
     w.write_bool(v.open)
 }
 
-/// Decode `ModalProps` from a `blood.bridge.BinReader` over `data`.
-pub fn ModalProps.decode(mut r: blood.bridge.BinReader, data: [u8]) -> Option<ModalProps> {
+/// Decode `ModalProps` from a `blood_bridge.BinReader` over `data`.
+pub fn ModalProps.decode(mut r: blood_bridge.BinReader, data: [u8]) -> Option<ModalProps> {
     let .Some(__bg_f_title) = r.read_str(data) else { return .None }
     let .Some(__bg_f_width) = r.read_f32(data) else { return .None }
     let .Some(__bg_f_height) = r.read_f32(data) else { return .None }
@@ -4855,7 +4855,7 @@ pub fn ModalProps.decode(mut r: blood.bridge.BinReader, data: [u8]) -> Option<Mo
 
 /// Decode `ModalProps` from a complete standalone byte slice (rejecting trailing bytes).
 pub fn decode_modal_props(data: [u8]) -> Option<ModalProps> {
-    let r = blood.bridge.BinReader.new()
+    let r = blood_bridge.BinReader.new()
     let .Some(out) = ModalProps.decode(mut r, data) else { return .None }
     if !r.is_eof(data) { return .None }
     .Some(move out)
@@ -4876,8 +4876,8 @@ pub struct PopoverProps {
     pub open: bool = true
 }
 
-/// Encode `PopoverProps` into a little-endian `blood.bridge.BinWriter`.
-pub fn PopoverProps.encode(v: PopoverProps, mut w: blood.bridge.BinWriter) {
+/// Encode `PopoverProps` into a little-endian `blood_bridge.BinWriter`.
+pub fn PopoverProps.encode(v: PopoverProps, mut w: blood_bridge.BinWriter) {
     v.anchor.encode(mut w)
     w.write_u8(v.placement.to_u8())
     w.write_f32(v.width)
@@ -4885,8 +4885,8 @@ pub fn PopoverProps.encode(v: PopoverProps, mut w: blood.bridge.BinWriter) {
     w.write_bool(v.open)
 }
 
-/// Decode `PopoverProps` from a `blood.bridge.BinReader` over `data`.
-pub fn PopoverProps.decode(mut r: blood.bridge.BinReader, data: [u8]) -> Option<PopoverProps> {
+/// Decode `PopoverProps` from a `blood_bridge.BinReader` over `data`.
+pub fn PopoverProps.decode(mut r: blood_bridge.BinReader, data: [u8]) -> Option<PopoverProps> {
     let .Some(__bg_f_anchor) = RectSpec.decode(mut r, data) else { return .None }
     let .Some(__bg_tag_0___bg_f_placement) = r.read_u8(data) else { return .None }
     let .Some(__bg_f_placement) = Placement.from_u8(__bg_tag_0___bg_f_placement) else { return .None }
@@ -4905,7 +4905,7 @@ pub fn PopoverProps.decode(mut r: blood.bridge.BinReader, data: [u8]) -> Option<
 
 /// Decode `PopoverProps` from a complete standalone byte slice (rejecting trailing bytes).
 pub fn decode_popover_props(data: [u8]) -> Option<PopoverProps> {
-    let r = blood.bridge.BinReader.new()
+    let r = blood_bridge.BinReader.new()
     let .Some(out) = PopoverProps.decode(mut r, data) else { return .None }
     if !r.is_eof(data) { return .None }
     .Some(out)
@@ -4929,8 +4929,8 @@ pub struct SelectProps {
     pub disabled: bool = false
 }
 
-/// Encode `SelectProps` into a little-endian `blood.bridge.BinWriter`.
-pub fn SelectProps.encode(v: SelectProps, mut w: blood.bridge.BinWriter) {
+/// Encode `SelectProps` into a little-endian `blood_bridge.BinWriter`.
+pub fn SelectProps.encode(v: SelectProps, mut w: blood_bridge.BinWriter) {
     w.write_str(v.label)
     let __bg_n_0 = std.num.min(v.items.len(), 0xFFFFFFFFu64)
     w.write_u32(__bg_n_0.to_u32())
@@ -4950,8 +4950,8 @@ pub fn SelectProps.encode(v: SelectProps, mut w: blood.bridge.BinWriter) {
     w.write_bool(v.disabled)
 }
 
-/// Decode `SelectProps` from a `blood.bridge.BinReader` over `data`.
-pub fn SelectProps.decode(mut r: blood.bridge.BinReader, data: [u8]) -> Option<SelectProps> {
+/// Decode `SelectProps` from a `blood_bridge.BinReader` over `data`.
+pub fn SelectProps.decode(mut r: blood_bridge.BinReader, data: [u8]) -> Option<SelectProps> {
     let .Some(__bg_f_label) = r.read_str(data) else { return .None }
     let .Some(__bg_len_0___bg_f_items) = r.read_u32(data) else { return .None }
     if __bg_len_0___bg_f_items.to_u64() > r.remaining(data) { return .None }
@@ -4984,7 +4984,7 @@ pub fn SelectProps.decode(mut r: blood.bridge.BinReader, data: [u8]) -> Option<S
 
 /// Decode `SelectProps` from a complete standalone byte slice (rejecting trailing bytes).
 pub fn decode_select_props(data: [u8]) -> Option<SelectProps> {
-    let r = blood.bridge.BinReader.new()
+    let r = blood_bridge.BinReader.new()
     let .Some(out) = SelectProps.decode(mut r, data) else { return .None }
     if !r.is_eof(data) { return .None }
     .Some(move out)
@@ -5000,15 +5000,15 @@ pub struct ToastProps {
     pub color: SemanticColor = .Success
 }
 
-/// Encode `ToastProps` into a little-endian `blood.bridge.BinWriter`.
-pub fn ToastProps.encode(v: ToastProps, mut w: blood.bridge.BinWriter) {
+/// Encode `ToastProps` into a little-endian `blood_bridge.BinWriter`.
+pub fn ToastProps.encode(v: ToastProps, mut w: blood_bridge.BinWriter) {
     w.write_str(v.title)
     w.write_str(v.detail)
     w.write_u8(v.color.to_u8())
 }
 
-/// Decode `ToastProps` from a `blood.bridge.BinReader` over `data`.
-pub fn ToastProps.decode(mut r: blood.bridge.BinReader, data: [u8]) -> Option<ToastProps> {
+/// Decode `ToastProps` from a `blood_bridge.BinReader` over `data`.
+pub fn ToastProps.decode(mut r: blood_bridge.BinReader, data: [u8]) -> Option<ToastProps> {
     let .Some(__bg_f_title) = r.read_str(data) else { return .None }
     let .Some(__bg_f_detail) = r.read_str(data) else { return .None }
     let .Some(__bg_tag_0___bg_f_color) = r.read_u8(data) else { return .None }
@@ -5023,7 +5023,7 @@ pub fn ToastProps.decode(mut r: blood.bridge.BinReader, data: [u8]) -> Option<To
 
 /// Decode `ToastProps` from a complete standalone byte slice (rejecting trailing bytes).
 pub fn decode_toast_props(data: [u8]) -> Option<ToastProps> {
-    let r = blood.bridge.BinReader.new()
+    let r = blood_bridge.BinReader.new()
     let .Some(out) = ToastProps.decode(mut r, data) else { return .None }
     if !r.is_eof(data) { return .None }
     .Some(move out)
@@ -5043,8 +5043,8 @@ pub struct TooltipProps {
     pub open: bool = true
 }
 
-/// Encode `TooltipProps` into a little-endian `blood.bridge.BinWriter`.
-pub fn TooltipProps.encode(v: TooltipProps, mut w: blood.bridge.BinWriter) {
+/// Encode `TooltipProps` into a little-endian `blood_bridge.BinWriter`.
+pub fn TooltipProps.encode(v: TooltipProps, mut w: blood_bridge.BinWriter) {
     w.write_str(v.message)
     v.anchor.encode(mut w)
     w.write_u8(v.placement.to_u8())
@@ -5052,8 +5052,8 @@ pub fn TooltipProps.encode(v: TooltipProps, mut w: blood.bridge.BinWriter) {
     w.write_bool(v.open)
 }
 
-/// Decode `TooltipProps` from a `blood.bridge.BinReader` over `data`.
-pub fn TooltipProps.decode(mut r: blood.bridge.BinReader, data: [u8]) -> Option<TooltipProps> {
+/// Decode `TooltipProps` from a `blood_bridge.BinReader` over `data`.
+pub fn TooltipProps.decode(mut r: blood_bridge.BinReader, data: [u8]) -> Option<TooltipProps> {
     let .Some(__bg_f_message) = r.read_str(data) else { return .None }
     let .Some(__bg_f_anchor) = RectSpec.decode(mut r, data) else { return .None }
     let .Some(__bg_tag_0___bg_f_placement) = r.read_u8(data) else { return .None }
@@ -5072,7 +5072,7 @@ pub fn TooltipProps.decode(mut r: blood.bridge.BinReader, data: [u8]) -> Option<
 
 /// Decode `TooltipProps` from a complete standalone byte slice (rejecting trailing bytes).
 pub fn decode_tooltip_props(data: [u8]) -> Option<TooltipProps> {
-    let r = blood.bridge.BinReader.new()
+    let r = blood_bridge.BinReader.new()
     let .Some(out) = TooltipProps.decode(mut r, data) else { return .None }
     if !r.is_eof(data) { return .None }
     .Some(move out)
@@ -5091,16 +5091,16 @@ pub struct ColorAreaProps {
     pub disabled: bool = false
 }
 
-/// Encode `ColorAreaProps` into a little-endian `blood.bridge.BinWriter`.
-pub fn ColorAreaProps.encode(v: ColorAreaProps, mut w: blood.bridge.BinWriter) {
+/// Encode `ColorAreaProps` into a little-endian `blood_bridge.BinWriter`.
+pub fn ColorAreaProps.encode(v: ColorAreaProps, mut w: blood_bridge.BinWriter) {
     v.color.encode(mut w)
     w.write_f32(v.width)
     w.write_f32(v.height)
     w.write_bool(v.disabled)
 }
 
-/// Decode `ColorAreaProps` from a `blood.bridge.BinReader` over `data`.
-pub fn ColorAreaProps.decode(mut r: blood.bridge.BinReader, data: [u8]) -> Option<ColorAreaProps> {
+/// Decode `ColorAreaProps` from a `blood_bridge.BinReader` over `data`.
+pub fn ColorAreaProps.decode(mut r: blood_bridge.BinReader, data: [u8]) -> Option<ColorAreaProps> {
     let .Some(__bg_f_color) = ColorHsbSpec.decode(mut r, data) else { return .None }
     let .Some(__bg_f_width) = r.read_f32(data) else { return .None }
     let .Some(__bg_f_height) = r.read_f32(data) else { return .None }
@@ -5116,7 +5116,7 @@ pub fn ColorAreaProps.decode(mut r: blood.bridge.BinReader, data: [u8]) -> Optio
 
 /// Decode `ColorAreaProps` from a complete standalone byte slice (rejecting trailing bytes).
 pub fn decode_color_area_props(data: [u8]) -> Option<ColorAreaProps> {
-    let r = blood.bridge.BinReader.new()
+    let r = blood_bridge.BinReader.new()
     let .Some(out) = ColorAreaProps.decode(mut r, data) else { return .None }
     if !r.is_eof(data) { return .None }
     .Some(out)
@@ -5134,16 +5134,16 @@ pub struct ColorFieldProps {
     pub disabled: bool = false
 }
 
-/// Encode `ColorFieldProps` into a little-endian `blood.bridge.BinWriter`.
-pub fn ColorFieldProps.encode(v: ColorFieldProps, mut w: blood.bridge.BinWriter) {
+/// Encode `ColorFieldProps` into a little-endian `blood_bridge.BinWriter`.
+pub fn ColorFieldProps.encode(v: ColorFieldProps, mut w: blood_bridge.BinWriter) {
     w.write_str(v.label)
     v.color.encode(mut w)
     w.write_f32(v.width)
     w.write_bool(v.disabled)
 }
 
-/// Decode `ColorFieldProps` from a `blood.bridge.BinReader` over `data`.
-pub fn ColorFieldProps.decode(mut r: blood.bridge.BinReader, data: [u8]) -> Option<ColorFieldProps> {
+/// Decode `ColorFieldProps` from a `blood_bridge.BinReader` over `data`.
+pub fn ColorFieldProps.decode(mut r: blood_bridge.BinReader, data: [u8]) -> Option<ColorFieldProps> {
     let .Some(__bg_f_label) = r.read_str(data) else { return .None }
     let .Some(__bg_f_color) = ColorHsbSpec.decode(mut r, data) else { return .None }
     let .Some(__bg_f_width) = r.read_f32(data) else { return .None }
@@ -5159,7 +5159,7 @@ pub fn ColorFieldProps.decode(mut r: blood.bridge.BinReader, data: [u8]) -> Opti
 
 /// Decode `ColorFieldProps` from a complete standalone byte slice (rejecting trailing bytes).
 pub fn decode_color_field_props(data: [u8]) -> Option<ColorFieldProps> {
-    let r = blood.bridge.BinReader.new()
+    let r = blood_bridge.BinReader.new()
     let .Some(out) = ColorFieldProps.decode(mut r, data) else { return .None }
     if !r.is_eof(data) { return .None }
     .Some(move out)
@@ -5181,8 +5181,8 @@ pub struct ColorPickerProps {
     pub disabled: bool = false
 }
 
-/// Encode `ColorPickerProps` into a little-endian `blood.bridge.BinWriter`.
-pub fn ColorPickerProps.encode(v: ColorPickerProps, mut w: blood.bridge.BinWriter) {
+/// Encode `ColorPickerProps` into a little-endian `blood_bridge.BinWriter`.
+pub fn ColorPickerProps.encode(v: ColorPickerProps, mut w: blood_bridge.BinWriter) {
     w.write_str(v.label)
     v.color.encode(mut w)
     w.write_bool(v.show_alpha)
@@ -5191,8 +5191,8 @@ pub fn ColorPickerProps.encode(v: ColorPickerProps, mut w: blood.bridge.BinWrite
     w.write_bool(v.disabled)
 }
 
-/// Decode `ColorPickerProps` from a `blood.bridge.BinReader` over `data`.
-pub fn ColorPickerProps.decode(mut r: blood.bridge.BinReader, data: [u8]) -> Option<ColorPickerProps> {
+/// Decode `ColorPickerProps` from a `blood_bridge.BinReader` over `data`.
+pub fn ColorPickerProps.decode(mut r: blood_bridge.BinReader, data: [u8]) -> Option<ColorPickerProps> {
     let .Some(__bg_f_label) = r.read_str(data) else { return .None }
     let .Some(__bg_f_color) = ColorHsbSpec.decode(mut r, data) else { return .None }
     let .Some(__bg_f_show_alpha) = r.read_bool(data) else { return .None }
@@ -5212,7 +5212,7 @@ pub fn ColorPickerProps.decode(mut r: blood.bridge.BinReader, data: [u8]) -> Opt
 
 /// Decode `ColorPickerProps` from a complete standalone byte slice (rejecting trailing bytes).
 pub fn decode_color_picker_props(data: [u8]) -> Option<ColorPickerProps> {
-    let r = blood.bridge.BinReader.new()
+    let r = blood_bridge.BinReader.new()
     let .Some(out) = ColorPickerProps.decode(mut r, data) else { return .None }
     if !r.is_eof(data) { return .None }
     .Some(move out)
@@ -5236,8 +5236,8 @@ pub struct ColorSliderProps {
     pub disabled: bool = false
 }
 
-/// Encode `ColorSliderProps` into a little-endian `blood.bridge.BinWriter`.
-pub fn ColorSliderProps.encode(v: ColorSliderProps, mut w: blood.bridge.BinWriter) {
+/// Encode `ColorSliderProps` into a little-endian `blood_bridge.BinWriter`.
+pub fn ColorSliderProps.encode(v: ColorSliderProps, mut w: blood_bridge.BinWriter) {
     w.write_str(v.label)
     v.color.encode(mut w)
     w.write_u8(v.channel.to_u8())
@@ -5247,8 +5247,8 @@ pub fn ColorSliderProps.encode(v: ColorSliderProps, mut w: blood.bridge.BinWrite
     w.write_bool(v.disabled)
 }
 
-/// Decode `ColorSliderProps` from a `blood.bridge.BinReader` over `data`.
-pub fn ColorSliderProps.decode(mut r: blood.bridge.BinReader, data: [u8]) -> Option<ColorSliderProps> {
+/// Decode `ColorSliderProps` from a `blood_bridge.BinReader` over `data`.
+pub fn ColorSliderProps.decode(mut r: blood_bridge.BinReader, data: [u8]) -> Option<ColorSliderProps> {
     let .Some(__bg_f_label) = r.read_str(data) else { return .None }
     let .Some(__bg_f_color) = ColorHsbSpec.decode(mut r, data) else { return .None }
     let .Some(__bg_tag_0___bg_f_channel) = r.read_u8(data) else { return .None }
@@ -5272,7 +5272,7 @@ pub fn ColorSliderProps.decode(mut r: blood.bridge.BinReader, data: [u8]) -> Opt
 
 /// Decode `ColorSliderProps` from a complete standalone byte slice (rejecting trailing bytes).
 pub fn decode_color_slider_props(data: [u8]) -> Option<ColorSliderProps> {
-    let r = blood.bridge.BinReader.new()
+    let r = blood_bridge.BinReader.new()
     let .Some(out) = ColorSliderProps.decode(mut r, data) else { return .None }
     if !r.is_eof(data) { return .None }
     .Some(move out)
@@ -5287,14 +5287,14 @@ pub struct ColorSwatchProps {
     pub size: f32 = 32.0
 }
 
-/// Encode `ColorSwatchProps` into a little-endian `blood.bridge.BinWriter`.
-pub fn ColorSwatchProps.encode(v: ColorSwatchProps, mut w: blood.bridge.BinWriter) {
+/// Encode `ColorSwatchProps` into a little-endian `blood_bridge.BinWriter`.
+pub fn ColorSwatchProps.encode(v: ColorSwatchProps, mut w: blood_bridge.BinWriter) {
     v.color.encode(mut w)
     w.write_f32(v.size)
 }
 
-/// Decode `ColorSwatchProps` from a `blood.bridge.BinReader` over `data`.
-pub fn ColorSwatchProps.decode(mut r: blood.bridge.BinReader, data: [u8]) -> Option<ColorSwatchProps> {
+/// Decode `ColorSwatchProps` from a `blood_bridge.BinReader` over `data`.
+pub fn ColorSwatchProps.decode(mut r: blood_bridge.BinReader, data: [u8]) -> Option<ColorSwatchProps> {
     let .Some(__bg_f_color) = ColorHsbSpec.decode(mut r, data) else { return .None }
     let .Some(__bg_f_size) = r.read_f32(data) else { return .None }
     let out = ColorSwatchProps {
@@ -5306,7 +5306,7 @@ pub fn ColorSwatchProps.decode(mut r: blood.bridge.BinReader, data: [u8]) -> Opt
 
 /// Decode `ColorSwatchProps` from a complete standalone byte slice (rejecting trailing bytes).
 pub fn decode_color_swatch_props(data: [u8]) -> Option<ColorSwatchProps> {
-    let r = blood.bridge.BinReader.new()
+    let r = blood_bridge.BinReader.new()
     let .Some(out) = ColorSwatchProps.decode(mut r, data) else { return .None }
     if !r.is_eof(data) { return .None }
     .Some(out)
@@ -5320,8 +5320,8 @@ pub struct ColorSwatchPickerProps {
     pub selected: ColorHsbSpec = ColorHsbSpec {}
 }
 
-/// Encode `ColorSwatchPickerProps` into a little-endian `blood.bridge.BinWriter`.
-pub fn ColorSwatchPickerProps.encode(v: ColorSwatchPickerProps, mut w: blood.bridge.BinWriter) {
+/// Encode `ColorSwatchPickerProps` into a little-endian `blood_bridge.BinWriter`.
+pub fn ColorSwatchPickerProps.encode(v: ColorSwatchPickerProps, mut w: blood_bridge.BinWriter) {
     let __bg_n_0 = std.num.min(v.palette.len(), 0xFFFFFFFFu64)
     w.write_u32(__bg_n_0.to_u32())
     for __bg_i_0 in 0..__bg_n_0 {
@@ -5330,8 +5330,8 @@ pub fn ColorSwatchPickerProps.encode(v: ColorSwatchPickerProps, mut w: blood.bri
     v.selected.encode(mut w)
 }
 
-/// Decode `ColorSwatchPickerProps` from a `blood.bridge.BinReader` over `data`.
-pub fn ColorSwatchPickerProps.decode(mut r: blood.bridge.BinReader, data: [u8]) -> Option<ColorSwatchPickerProps> {
+/// Decode `ColorSwatchPickerProps` from a `blood_bridge.BinReader` over `data`.
+pub fn ColorSwatchPickerProps.decode(mut r: blood_bridge.BinReader, data: [u8]) -> Option<ColorSwatchPickerProps> {
     let .Some(__bg_len_0___bg_f_palette) = r.read_u32(data) else { return .None }
     if __bg_len_0___bg_f_palette.to_u64() > r.remaining(data) { return .None }
     let __bg_f_palette = Vec.with_capacity<ColorHsbSpec>(__bg_len_0___bg_f_palette.to_u64())
@@ -5349,7 +5349,7 @@ pub fn ColorSwatchPickerProps.decode(mut r: blood.bridge.BinReader, data: [u8]) 
 
 /// Decode `ColorSwatchPickerProps` from a complete standalone byte slice (rejecting trailing bytes).
 pub fn decode_color_swatch_picker_props(data: [u8]) -> Option<ColorSwatchPickerProps> {
-    let r = blood.bridge.BinReader.new()
+    let r = blood_bridge.BinReader.new()
     let .Some(out) = ColorSwatchPickerProps.decode(mut r, data) else { return .None }
     if !r.is_eof(data) { return .None }
     .Some(move out)
@@ -5370,8 +5370,8 @@ pub struct CalendarProps {
     pub fixed_weeks: bool = false
 }
 
-/// Encode `CalendarProps` into a little-endian `blood.bridge.BinWriter`.
-pub fn CalendarProps.encode(v: CalendarProps, mut w: blood.bridge.BinWriter) {
+/// Encode `CalendarProps` into a little-endian `blood_bridge.BinWriter`.
+pub fn CalendarProps.encode(v: CalendarProps, mut w: blood_bridge.BinWriter) {
     v.focused.encode(mut w)
     match v.selected {
         .Some(__bg_opt_0) => {
@@ -5385,8 +5385,8 @@ pub fn CalendarProps.encode(v: CalendarProps, mut w: blood.bridge.BinWriter) {
     w.write_bool(v.fixed_weeks)
 }
 
-/// Decode `CalendarProps` from a `blood.bridge.BinReader` over `data`.
-pub fn CalendarProps.decode(mut r: blood.bridge.BinReader, data: [u8]) -> Option<CalendarProps> {
+/// Decode `CalendarProps` from a `blood_bridge.BinReader` over `data`.
+pub fn CalendarProps.decode(mut r: blood_bridge.BinReader, data: [u8]) -> Option<CalendarProps> {
     let .Some(__bg_f_focused) = DateSpec.decode(mut r, data) else { return .None }
     let .Some(__bg_has_0___bg_f_selected) = r.read_bool(data) else { return .None }
     let __bg_f_selected: Option<DateSpec> = .None
@@ -5409,7 +5409,7 @@ pub fn CalendarProps.decode(mut r: blood.bridge.BinReader, data: [u8]) -> Option
 
 /// Decode `CalendarProps` from a complete standalone byte slice (rejecting trailing bytes).
 pub fn decode_calendar_props(data: [u8]) -> Option<CalendarProps> {
-    let r = blood.bridge.BinReader.new()
+    let r = blood_bridge.BinReader.new()
     let .Some(out) = CalendarProps.decode(mut r, data) else { return .None }
     if !r.is_eof(data) { return .None }
     .Some(out)
@@ -5432,8 +5432,8 @@ pub struct CalendarYearPickerProps {
     pub disabled: bool = false
 }
 
-/// Encode `CalendarYearPickerProps` into a little-endian `blood.bridge.BinWriter`.
-pub fn CalendarYearPickerProps.encode(v: CalendarYearPickerProps, mut w: blood.bridge.BinWriter) {
+/// Encode `CalendarYearPickerProps` into a little-endian `blood_bridge.BinWriter`.
+pub fn CalendarYearPickerProps.encode(v: CalendarYearPickerProps, mut w: blood_bridge.BinWriter) {
     w.write_i32(v.focused_year)
     match v.selected_year {
         .Some(__bg_opt_0) => {
@@ -5454,8 +5454,8 @@ pub fn CalendarYearPickerProps.encode(v: CalendarYearPickerProps, mut w: blood.b
     w.write_bool(v.disabled)
 }
 
-/// Decode `CalendarYearPickerProps` from a `blood.bridge.BinReader` over `data`.
-pub fn CalendarYearPickerProps.decode(mut r: blood.bridge.BinReader, data: [u8]) -> Option<CalendarYearPickerProps> {
+/// Decode `CalendarYearPickerProps` from a `blood_bridge.BinReader` over `data`.
+pub fn CalendarYearPickerProps.decode(mut r: blood_bridge.BinReader, data: [u8]) -> Option<CalendarYearPickerProps> {
     let .Some(__bg_f_focused_year) = r.read_i32(data) else { return .None }
     let .Some(__bg_has_0___bg_f_selected_year) = r.read_bool(data) else { return .None }
     let __bg_f_selected_year: Option<i32> = .None
@@ -5485,7 +5485,7 @@ pub fn CalendarYearPickerProps.decode(mut r: blood.bridge.BinReader, data: [u8])
 
 /// Decode `CalendarYearPickerProps` from a complete standalone byte slice (rejecting trailing bytes).
 pub fn decode_calendar_year_picker_props(data: [u8]) -> Option<CalendarYearPickerProps> {
-    let r = blood.bridge.BinReader.new()
+    let r = blood_bridge.BinReader.new()
     let .Some(out) = CalendarYearPickerProps.decode(mut r, data) else { return .None }
     if !r.is_eof(data) { return .None }
     .Some(out)
@@ -5502,15 +5502,15 @@ pub struct DateFieldProps {
     pub disabled: bool = false
 }
 
-/// Encode `DateFieldProps` into a little-endian `blood.bridge.BinWriter`.
-pub fn DateFieldProps.encode(v: DateFieldProps, mut w: blood.bridge.BinWriter) {
+/// Encode `DateFieldProps` into a little-endian `blood_bridge.BinWriter`.
+pub fn DateFieldProps.encode(v: DateFieldProps, mut w: blood_bridge.BinWriter) {
     v.date.encode(mut w)
     w.write_f32(v.width)
     w.write_bool(v.disabled)
 }
 
-/// Decode `DateFieldProps` from a `blood.bridge.BinReader` over `data`.
-pub fn DateFieldProps.decode(mut r: blood.bridge.BinReader, data: [u8]) -> Option<DateFieldProps> {
+/// Decode `DateFieldProps` from a `blood_bridge.BinReader` over `data`.
+pub fn DateFieldProps.decode(mut r: blood_bridge.BinReader, data: [u8]) -> Option<DateFieldProps> {
     let .Some(__bg_f_date) = DateSpec.decode(mut r, data) else { return .None }
     let .Some(__bg_f_width) = r.read_f32(data) else { return .None }
     let .Some(__bg_f_disabled) = r.read_bool(data) else { return .None }
@@ -5524,7 +5524,7 @@ pub fn DateFieldProps.decode(mut r: blood.bridge.BinReader, data: [u8]) -> Optio
 
 /// Decode `DateFieldProps` from a complete standalone byte slice (rejecting trailing bytes).
 pub fn decode_date_field_props(data: [u8]) -> Option<DateFieldProps> {
-    let r = blood.bridge.BinReader.new()
+    let r = blood_bridge.BinReader.new()
     let .Some(out) = DateFieldProps.decode(mut r, data) else { return .None }
     if !r.is_eof(data) { return .None }
     .Some(out)
@@ -5544,8 +5544,8 @@ pub struct DatePickerProps {
     pub disabled: bool = false
 }
 
-/// Encode `DatePickerProps` into a little-endian `blood.bridge.BinWriter`.
-pub fn DatePickerProps.encode(v: DatePickerProps, mut w: blood.bridge.BinWriter) {
+/// Encode `DatePickerProps` into a little-endian `blood_bridge.BinWriter`.
+pub fn DatePickerProps.encode(v: DatePickerProps, mut w: blood_bridge.BinWriter) {
     w.write_str(v.label)
     v.date.encode(mut w)
     w.write_bool(v.open)
@@ -5553,8 +5553,8 @@ pub fn DatePickerProps.encode(v: DatePickerProps, mut w: blood.bridge.BinWriter)
     w.write_bool(v.disabled)
 }
 
-/// Decode `DatePickerProps` from a `blood.bridge.BinReader` over `data`.
-pub fn DatePickerProps.decode(mut r: blood.bridge.BinReader, data: [u8]) -> Option<DatePickerProps> {
+/// Decode `DatePickerProps` from a `blood_bridge.BinReader` over `data`.
+pub fn DatePickerProps.decode(mut r: blood_bridge.BinReader, data: [u8]) -> Option<DatePickerProps> {
     let .Some(__bg_f_label) = r.read_str(data) else { return .None }
     let .Some(__bg_f_date) = DateSpec.decode(mut r, data) else { return .None }
     let .Some(__bg_f_open) = r.read_bool(data) else { return .None }
@@ -5572,7 +5572,7 @@ pub fn DatePickerProps.decode(mut r: blood.bridge.BinReader, data: [u8]) -> Opti
 
 /// Decode `DatePickerProps` from a complete standalone byte slice (rejecting trailing bytes).
 pub fn decode_date_picker_props(data: [u8]) -> Option<DatePickerProps> {
-    let r = blood.bridge.BinReader.new()
+    let r = blood_bridge.BinReader.new()
     let .Some(out) = DatePickerProps.decode(mut r, data) else { return .None }
     if !r.is_eof(data) { return .None }
     .Some(move out)
@@ -5594,8 +5594,8 @@ pub struct DateRangePickerProps {
     pub disabled: bool = false
 }
 
-/// Encode `DateRangePickerProps` into a little-endian `blood.bridge.BinWriter`.
-pub fn DateRangePickerProps.encode(v: DateRangePickerProps, mut w: blood.bridge.BinWriter) {
+/// Encode `DateRangePickerProps` into a little-endian `blood_bridge.BinWriter`.
+pub fn DateRangePickerProps.encode(v: DateRangePickerProps, mut w: blood_bridge.BinWriter) {
     w.write_str(v.label)
     v.start.encode(mut w)
     v.end.encode(mut w)
@@ -5604,8 +5604,8 @@ pub fn DateRangePickerProps.encode(v: DateRangePickerProps, mut w: blood.bridge.
     w.write_bool(v.disabled)
 }
 
-/// Decode `DateRangePickerProps` from a `blood.bridge.BinReader` over `data`.
-pub fn DateRangePickerProps.decode(mut r: blood.bridge.BinReader, data: [u8]) -> Option<DateRangePickerProps> {
+/// Decode `DateRangePickerProps` from a `blood_bridge.BinReader` over `data`.
+pub fn DateRangePickerProps.decode(mut r: blood_bridge.BinReader, data: [u8]) -> Option<DateRangePickerProps> {
     let .Some(__bg_f_label) = r.read_str(data) else { return .None }
     let .Some(__bg_f_start) = DateSpec.decode(mut r, data) else { return .None }
     let .Some(__bg_f_end) = DateSpec.decode(mut r, data) else { return .None }
@@ -5625,7 +5625,7 @@ pub fn DateRangePickerProps.decode(mut r: blood.bridge.BinReader, data: [u8]) ->
 
 /// Decode `DateRangePickerProps` from a complete standalone byte slice (rejecting trailing bytes).
 pub fn decode_date_range_picker_props(data: [u8]) -> Option<DateRangePickerProps> {
-    let r = blood.bridge.BinReader.new()
+    let r = blood_bridge.BinReader.new()
     let .Some(out) = DateRangePickerProps.decode(mut r, data) else { return .None }
     if !r.is_eof(data) { return .None }
     .Some(move out)
@@ -5644,8 +5644,8 @@ pub struct RangeCalendarProps {
     pub disabled: bool = false
 }
 
-/// Encode `RangeCalendarProps` into a little-endian `blood.bridge.BinWriter`.
-pub fn RangeCalendarProps.encode(v: RangeCalendarProps, mut w: blood.bridge.BinWriter) {
+/// Encode `RangeCalendarProps` into a little-endian `blood_bridge.BinWriter`.
+pub fn RangeCalendarProps.encode(v: RangeCalendarProps, mut w: blood_bridge.BinWriter) {
     v.start.encode(mut w)
     match v.end {
         .Some(__bg_opt_0) => {
@@ -5658,8 +5658,8 @@ pub fn RangeCalendarProps.encode(v: RangeCalendarProps, mut w: blood.bridge.BinW
     w.write_bool(v.disabled)
 }
 
-/// Decode `RangeCalendarProps` from a `blood.bridge.BinReader` over `data`.
-pub fn RangeCalendarProps.decode(mut r: blood.bridge.BinReader, data: [u8]) -> Option<RangeCalendarProps> {
+/// Decode `RangeCalendarProps` from a `blood_bridge.BinReader` over `data`.
+pub fn RangeCalendarProps.decode(mut r: blood_bridge.BinReader, data: [u8]) -> Option<RangeCalendarProps> {
     let .Some(__bg_f_start) = DateSpec.decode(mut r, data) else { return .None }
     let .Some(__bg_has_0___bg_f_end) = r.read_bool(data) else { return .None }
     let __bg_f_end: Option<DateSpec> = .None
@@ -5680,7 +5680,7 @@ pub fn RangeCalendarProps.decode(mut r: blood.bridge.BinReader, data: [u8]) -> O
 
 /// Decode `RangeCalendarProps` from a complete standalone byte slice (rejecting trailing bytes).
 pub fn decode_range_calendar_props(data: [u8]) -> Option<RangeCalendarProps> {
-    let r = blood.bridge.BinReader.new()
+    let r = blood_bridge.BinReader.new()
     let .Some(out) = RangeCalendarProps.decode(mut r, data) else { return .None }
     if !r.is_eof(data) { return .None }
     .Some(out)
@@ -5705,8 +5705,8 @@ pub struct TimeFieldProps {
     pub disabled: bool = false
 }
 
-/// Encode `TimeFieldProps` into a little-endian `blood.bridge.BinWriter`.
-pub fn TimeFieldProps.encode(v: TimeFieldProps, mut w: blood.bridge.BinWriter) {
+/// Encode `TimeFieldProps` into a little-endian `blood_bridge.BinWriter`.
+pub fn TimeFieldProps.encode(v: TimeFieldProps, mut w: blood_bridge.BinWriter) {
     w.write_u8(v.hour)
     w.write_u8(v.minute)
     w.write_u8(v.second)
@@ -5716,8 +5716,8 @@ pub fn TimeFieldProps.encode(v: TimeFieldProps, mut w: blood.bridge.BinWriter) {
     w.write_bool(v.disabled)
 }
 
-/// Decode `TimeFieldProps` from a `blood.bridge.BinReader` over `data`.
-pub fn TimeFieldProps.decode(mut r: blood.bridge.BinReader, data: [u8]) -> Option<TimeFieldProps> {
+/// Decode `TimeFieldProps` from a `blood_bridge.BinReader` over `data`.
+pub fn TimeFieldProps.decode(mut r: blood_bridge.BinReader, data: [u8]) -> Option<TimeFieldProps> {
     let .Some(__bg_f_hour) = r.read_u8(data) else { return .None }
     let .Some(__bg_f_minute) = r.read_u8(data) else { return .None }
     let .Some(__bg_f_second) = r.read_u8(data) else { return .None }
@@ -5739,7 +5739,7 @@ pub fn TimeFieldProps.decode(mut r: blood.bridge.BinReader, data: [u8]) -> Optio
 
 /// Decode `TimeFieldProps` from a complete standalone byte slice (rejecting trailing bytes).
 pub fn decode_time_field_props(data: [u8]) -> Option<TimeFieldProps> {
-    let r = blood.bridge.BinReader.new()
+    let r = blood_bridge.BinReader.new()
     let .Some(out) = TimeFieldProps.decode(mut r, data) else { return .None }
     if !r.is_eof(data) { return .None }
     .Some(out)
@@ -5767,8 +5767,8 @@ pub struct LineChartProps {
     pub zoom: bool = false
 }
 
-/// Encode `LineChartProps` into a little-endian `blood.bridge.BinWriter`.
-pub fn LineChartProps.encode(v: LineChartProps, mut w: blood.bridge.BinWriter) {
+/// Encode `LineChartProps` into a little-endian `blood_bridge.BinWriter`.
+pub fn LineChartProps.encode(v: LineChartProps, mut w: blood_bridge.BinWriter) {
     w.write_str(v.title)
     let __bg_n_0 = std.num.min(v.categories.len(), 0xFFFFFFFFu64)
     w.write_u32(__bg_n_0.to_u32())
@@ -5788,8 +5788,8 @@ pub fn LineChartProps.encode(v: LineChartProps, mut w: blood.bridge.BinWriter) {
     w.write_bool(v.zoom)
 }
 
-/// Decode `LineChartProps` from a `blood.bridge.BinReader` over `data`.
-pub fn LineChartProps.decode(mut r: blood.bridge.BinReader, data: [u8]) -> Option<LineChartProps> {
+/// Decode `LineChartProps` from a `blood_bridge.BinReader` over `data`.
+pub fn LineChartProps.decode(mut r: blood_bridge.BinReader, data: [u8]) -> Option<LineChartProps> {
     let .Some(__bg_f_title) = r.read_str(data) else { return .None }
     let .Some(__bg_len_0___bg_f_categories) = r.read_u32(data) else { return .None }
     if __bg_len_0___bg_f_categories.to_u64() > r.remaining(data) { return .None }
@@ -5828,7 +5828,7 @@ pub fn LineChartProps.decode(mut r: blood.bridge.BinReader, data: [u8]) -> Optio
 
 /// Decode `LineChartProps` from a complete standalone byte slice (rejecting trailing bytes).
 pub fn decode_line_chart_props(data: [u8]) -> Option<LineChartProps> {
-    let r = blood.bridge.BinReader.new()
+    let r = blood_bridge.BinReader.new()
     let .Some(out) = LineChartProps.decode(mut r, data) else { return .None }
     if !r.is_eof(data) { return .None }
     .Some(move out)
@@ -5854,8 +5854,8 @@ pub struct AreaChartProps {
     pub legend: bool = true
 }
 
-/// Encode `AreaChartProps` into a little-endian `blood.bridge.BinWriter`.
-pub fn AreaChartProps.encode(v: AreaChartProps, mut w: blood.bridge.BinWriter) {
+/// Encode `AreaChartProps` into a little-endian `blood_bridge.BinWriter`.
+pub fn AreaChartProps.encode(v: AreaChartProps, mut w: blood_bridge.BinWriter) {
     w.write_str(v.title)
     let __bg_n_0 = std.num.min(v.categories.len(), 0xFFFFFFFFu64)
     w.write_u32(__bg_n_0.to_u32())
@@ -5874,8 +5874,8 @@ pub fn AreaChartProps.encode(v: AreaChartProps, mut w: blood.bridge.BinWriter) {
     w.write_bool(v.legend)
 }
 
-/// Decode `AreaChartProps` from a `blood.bridge.BinReader` over `data`.
-pub fn AreaChartProps.decode(mut r: blood.bridge.BinReader, data: [u8]) -> Option<AreaChartProps> {
+/// Decode `AreaChartProps` from a `blood_bridge.BinReader` over `data`.
+pub fn AreaChartProps.decode(mut r: blood_bridge.BinReader, data: [u8]) -> Option<AreaChartProps> {
     let .Some(__bg_f_title) = r.read_str(data) else { return .None }
     let .Some(__bg_len_0___bg_f_categories) = r.read_u32(data) else { return .None }
     if __bg_len_0___bg_f_categories.to_u64() > r.remaining(data) { return .None }
@@ -5913,7 +5913,7 @@ pub fn AreaChartProps.decode(mut r: blood.bridge.BinReader, data: [u8]) -> Optio
 
 /// Decode `AreaChartProps` from a complete standalone byte slice (rejecting trailing bytes).
 pub fn decode_area_chart_props(data: [u8]) -> Option<AreaChartProps> {
-    let r = blood.bridge.BinReader.new()
+    let r = blood_bridge.BinReader.new()
     let .Some(out) = AreaChartProps.decode(mut r, data) else { return .None }
     if !r.is_eof(data) { return .None }
     .Some(move out)
@@ -5941,8 +5941,8 @@ pub struct BarChartProps {
     pub legend: bool = true
 }
 
-/// Encode `BarChartProps` into a little-endian `blood.bridge.BinWriter`.
-pub fn BarChartProps.encode(v: BarChartProps, mut w: blood.bridge.BinWriter) {
+/// Encode `BarChartProps` into a little-endian `blood_bridge.BinWriter`.
+pub fn BarChartProps.encode(v: BarChartProps, mut w: blood_bridge.BinWriter) {
     w.write_str(v.title)
     let __bg_n_0 = std.num.min(v.categories.len(), 0xFFFFFFFFu64)
     w.write_u32(__bg_n_0.to_u32())
@@ -5962,8 +5962,8 @@ pub fn BarChartProps.encode(v: BarChartProps, mut w: blood.bridge.BinWriter) {
     w.write_bool(v.legend)
 }
 
-/// Decode `BarChartProps` from a `blood.bridge.BinReader` over `data`.
-pub fn BarChartProps.decode(mut r: blood.bridge.BinReader, data: [u8]) -> Option<BarChartProps> {
+/// Decode `BarChartProps` from a `blood_bridge.BinReader` over `data`.
+pub fn BarChartProps.decode(mut r: blood_bridge.BinReader, data: [u8]) -> Option<BarChartProps> {
     let .Some(__bg_f_title) = r.read_str(data) else { return .None }
     let .Some(__bg_len_0___bg_f_categories) = r.read_u32(data) else { return .None }
     if __bg_len_0___bg_f_categories.to_u64() > r.remaining(data) { return .None }
@@ -6002,7 +6002,7 @@ pub fn BarChartProps.decode(mut r: blood.bridge.BinReader, data: [u8]) -> Option
 
 /// Decode `BarChartProps` from a complete standalone byte slice (rejecting trailing bytes).
 pub fn decode_bar_chart_props(data: [u8]) -> Option<BarChartProps> {
-    let r = blood.bridge.BinReader.new()
+    let r = blood_bridge.BinReader.new()
     let .Some(out) = BarChartProps.decode(mut r, data) else { return .None }
     if !r.is_eof(data) { return .None }
     .Some(move out)
@@ -6026,8 +6026,8 @@ pub struct PieChartProps {
     pub legend: bool = true
 }
 
-/// Encode `PieChartProps` into a little-endian `blood.bridge.BinWriter`.
-pub fn PieChartProps.encode(v: PieChartProps, mut w: blood.bridge.BinWriter) {
+/// Encode `PieChartProps` into a little-endian `blood_bridge.BinWriter`.
+pub fn PieChartProps.encode(v: PieChartProps, mut w: blood_bridge.BinWriter) {
     w.write_str(v.title)
     let __bg_n_0 = std.num.min(v.categories.len(), 0xFFFFFFFFu64)
     w.write_u32(__bg_n_0.to_u32())
@@ -6045,8 +6045,8 @@ pub fn PieChartProps.encode(v: PieChartProps, mut w: blood.bridge.BinWriter) {
     w.write_bool(v.legend)
 }
 
-/// Decode `PieChartProps` from a `blood.bridge.BinReader` over `data`.
-pub fn PieChartProps.decode(mut r: blood.bridge.BinReader, data: [u8]) -> Option<PieChartProps> {
+/// Decode `PieChartProps` from a `blood_bridge.BinReader` over `data`.
+pub fn PieChartProps.decode(mut r: blood_bridge.BinReader, data: [u8]) -> Option<PieChartProps> {
     let .Some(__bg_f_title) = r.read_str(data) else { return .None }
     let .Some(__bg_len_0___bg_f_categories) = r.read_u32(data) else { return .None }
     if __bg_len_0___bg_f_categories.to_u64() > r.remaining(data) { return .None }
@@ -6080,7 +6080,7 @@ pub fn PieChartProps.decode(mut r: blood.bridge.BinReader, data: [u8]) -> Option
 
 /// Decode `PieChartProps` from a complete standalone byte slice (rejecting trailing bytes).
 pub fn decode_pie_chart_props(data: [u8]) -> Option<PieChartProps> {
-    let r = blood.bridge.BinReader.new()
+    let r = blood_bridge.BinReader.new()
     let .Some(out) = PieChartProps.decode(mut r, data) else { return .None }
     if !r.is_eof(data) { return .None }
     .Some(move out)
@@ -6106,8 +6106,8 @@ pub struct DonutChartProps {
     pub legend: bool = true
 }
 
-/// Encode `DonutChartProps` into a little-endian `blood.bridge.BinWriter`.
-pub fn DonutChartProps.encode(v: DonutChartProps, mut w: blood.bridge.BinWriter) {
+/// Encode `DonutChartProps` into a little-endian `blood_bridge.BinWriter`.
+pub fn DonutChartProps.encode(v: DonutChartProps, mut w: blood_bridge.BinWriter) {
     w.write_str(v.title)
     let __bg_n_0 = std.num.min(v.categories.len(), 0xFFFFFFFFu64)
     w.write_u32(__bg_n_0.to_u32())
@@ -6126,8 +6126,8 @@ pub fn DonutChartProps.encode(v: DonutChartProps, mut w: blood.bridge.BinWriter)
     w.write_bool(v.legend)
 }
 
-/// Decode `DonutChartProps` from a `blood.bridge.BinReader` over `data`.
-pub fn DonutChartProps.decode(mut r: blood.bridge.BinReader, data: [u8]) -> Option<DonutChartProps> {
+/// Decode `DonutChartProps` from a `blood_bridge.BinReader` over `data`.
+pub fn DonutChartProps.decode(mut r: blood_bridge.BinReader, data: [u8]) -> Option<DonutChartProps> {
     let .Some(__bg_f_title) = r.read_str(data) else { return .None }
     let .Some(__bg_len_0___bg_f_categories) = r.read_u32(data) else { return .None }
     if __bg_len_0___bg_f_categories.to_u64() > r.remaining(data) { return .None }
@@ -6163,7 +6163,7 @@ pub fn DonutChartProps.decode(mut r: blood.bridge.BinReader, data: [u8]) -> Opti
 
 /// Decode `DonutChartProps` from a complete standalone byte slice (rejecting trailing bytes).
 pub fn decode_donut_chart_props(data: [u8]) -> Option<DonutChartProps> {
-    let r = blood.bridge.BinReader.new()
+    let r = blood_bridge.BinReader.new()
     let .Some(out) = DonutChartProps.decode(mut r, data) else { return .None }
     if !r.is_eof(data) { return .None }
     .Some(move out)
@@ -6191,8 +6191,8 @@ pub struct RadarChartProps {
     pub legend: bool = true
 }
 
-/// Encode `RadarChartProps` into a little-endian `blood.bridge.BinWriter`.
-pub fn RadarChartProps.encode(v: RadarChartProps, mut w: blood.bridge.BinWriter) {
+/// Encode `RadarChartProps` into a little-endian `blood_bridge.BinWriter`.
+pub fn RadarChartProps.encode(v: RadarChartProps, mut w: blood_bridge.BinWriter) {
     w.write_str(v.title)
     let __bg_n_0 = std.num.min(v.categories.len(), 0xFFFFFFFFu64)
     w.write_u32(__bg_n_0.to_u32())
@@ -6212,8 +6212,8 @@ pub fn RadarChartProps.encode(v: RadarChartProps, mut w: blood.bridge.BinWriter)
     w.write_bool(v.legend)
 }
 
-/// Decode `RadarChartProps` from a `blood.bridge.BinReader` over `data`.
-pub fn RadarChartProps.decode(mut r: blood.bridge.BinReader, data: [u8]) -> Option<RadarChartProps> {
+/// Decode `RadarChartProps` from a `blood_bridge.BinReader` over `data`.
+pub fn RadarChartProps.decode(mut r: blood_bridge.BinReader, data: [u8]) -> Option<RadarChartProps> {
     let .Some(__bg_f_title) = r.read_str(data) else { return .None }
     let .Some(__bg_len_0___bg_f_categories) = r.read_u32(data) else { return .None }
     if __bg_len_0___bg_f_categories.to_u64() > r.remaining(data) { return .None }
@@ -6251,7 +6251,7 @@ pub fn RadarChartProps.decode(mut r: blood.bridge.BinReader, data: [u8]) -> Opti
 
 /// Decode `RadarChartProps` from a complete standalone byte slice (rejecting trailing bytes).
 pub fn decode_radar_chart_props(data: [u8]) -> Option<RadarChartProps> {
-    let r = blood.bridge.BinReader.new()
+    let r = blood_bridge.BinReader.new()
     let .Some(out) = RadarChartProps.decode(mut r, data) else { return .None }
     if !r.is_eof(data) { return .None }
     .Some(move out)
@@ -6277,8 +6277,8 @@ pub struct RadialChartProps {
     pub legend: bool = true
 }
 
-/// Encode `RadialChartProps` into a little-endian `blood.bridge.BinWriter`.
-pub fn RadialChartProps.encode(v: RadialChartProps, mut w: blood.bridge.BinWriter) {
+/// Encode `RadialChartProps` into a little-endian `blood_bridge.BinWriter`.
+pub fn RadialChartProps.encode(v: RadialChartProps, mut w: blood_bridge.BinWriter) {
     w.write_str(v.title)
     let __bg_n_0 = std.num.min(v.categories.len(), 0xFFFFFFFFu64)
     w.write_u32(__bg_n_0.to_u32())
@@ -6297,8 +6297,8 @@ pub fn RadialChartProps.encode(v: RadialChartProps, mut w: blood.bridge.BinWrite
     w.write_bool(v.legend)
 }
 
-/// Decode `RadialChartProps` from a `blood.bridge.BinReader` over `data`.
-pub fn RadialChartProps.decode(mut r: blood.bridge.BinReader, data: [u8]) -> Option<RadialChartProps> {
+/// Decode `RadialChartProps` from a `blood_bridge.BinReader` over `data`.
+pub fn RadialChartProps.decode(mut r: blood_bridge.BinReader, data: [u8]) -> Option<RadialChartProps> {
     let .Some(__bg_f_title) = r.read_str(data) else { return .None }
     let .Some(__bg_len_0___bg_f_categories) = r.read_u32(data) else { return .None }
     if __bg_len_0___bg_f_categories.to_u64() > r.remaining(data) { return .None }
@@ -6334,7 +6334,7 @@ pub fn RadialChartProps.decode(mut r: blood.bridge.BinReader, data: [u8]) -> Opt
 
 /// Decode `RadialChartProps` from a complete standalone byte slice (rejecting trailing bytes).
 pub fn decode_radial_chart_props(data: [u8]) -> Option<RadialChartProps> {
-    let r = blood.bridge.BinReader.new()
+    let r = blood_bridge.BinReader.new()
     let .Some(out) = RadialChartProps.decode(mut r, data) else { return .None }
     if !r.is_eof(data) { return .None }
     .Some(move out)
@@ -6360,8 +6360,8 @@ pub struct SparklineProps {
     pub endpoint: bool = true
 }
 
-/// Encode `SparklineProps` into a little-endian `blood.bridge.BinWriter`.
-pub fn SparklineProps.encode(v: SparklineProps, mut w: blood.bridge.BinWriter) {
+/// Encode `SparklineProps` into a little-endian `blood_bridge.BinWriter`.
+pub fn SparklineProps.encode(v: SparklineProps, mut w: blood_bridge.BinWriter) {
     w.write_str(v.label)
     let __bg_n_0 = std.num.min(v.categories.len(), 0xFFFFFFFFu64)
     w.write_u32(__bg_n_0.to_u32())
@@ -6380,8 +6380,8 @@ pub fn SparklineProps.encode(v: SparklineProps, mut w: blood.bridge.BinWriter) {
     w.write_bool(v.endpoint)
 }
 
-/// Decode `SparklineProps` from a `blood.bridge.BinReader` over `data`.
-pub fn SparklineProps.decode(mut r: blood.bridge.BinReader, data: [u8]) -> Option<SparklineProps> {
+/// Decode `SparklineProps` from a `blood_bridge.BinReader` over `data`.
+pub fn SparklineProps.decode(mut r: blood_bridge.BinReader, data: [u8]) -> Option<SparklineProps> {
     let .Some(__bg_f_label) = r.read_str(data) else { return .None }
     let .Some(__bg_len_0___bg_f_categories) = r.read_u32(data) else { return .None }
     if __bg_len_0___bg_f_categories.to_u64() > r.remaining(data) { return .None }
@@ -6418,7 +6418,7 @@ pub fn SparklineProps.decode(mut r: blood.bridge.BinReader, data: [u8]) -> Optio
 
 /// Decode `SparklineProps` from a complete standalone byte slice (rejecting trailing bytes).
 pub fn decode_sparkline_props(data: [u8]) -> Option<SparklineProps> {
-    let r = blood.bridge.BinReader.new()
+    let r = blood_bridge.BinReader.new()
     let .Some(out) = SparklineProps.decode(mut r, data) else { return .None }
     if !r.is_eof(data) { return .None }
     .Some(move out)

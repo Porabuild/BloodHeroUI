@@ -50,6 +50,12 @@ pub use blood_bridge_gpui::{
     ensure_blood_fonts_registered, gpui_key_to_blood, gpui_mods_to_blood, BloodBridgeView,
     EventHandler, SlotBuilder,
 };
+pub use poraui_protocol::runtime::{
+    candidate_bridge_paths, default_cache_dir, expected_lib_filename, expected_release_asset,
+    host_target_triple, query_protocol_info, release_download_url, resolve_bridge_lib,
+    verify_bridge_protocol, BridgeProtocolInfo, BRIDGE_LIB_ENV, EXPECTED_SCHEMA_VERSION,
+    LEGACY_BRIDGE_LIB_ENV, OP_PROTOCOL_INFO, PORAUI_VERSION, PROTOCOL_INFO_MAGIC, RELEASE_BASE_URL,
+};
 pub use poraui_protocol::widgets::facade::*;
 
 /// Shared Pora.UI prop vocabularies from `poraui-gpui-core`.
@@ -115,6 +121,79 @@ impl PoraGpuiView {
     ) -> Result<Self, BridgeError> {
         let transport: Arc<dyn BridgeTransport> = Arc::new(DynamicTransport::load(lib_path)?);
         Self::from_transport(transport, width, height, scale, tier, cx)
+    }
+
+    /// Resolve the matching Mode B `poraui_bridge` cdylib automatically (via
+    /// `PORAUI_BRIDGE_LIB`, `BLOOD_BRIDGE_PORAUI_LIB`, co-located next to the
+    /// executable, or the version-pinned local cache), open a GPUI view, and
+    /// verify the `OP_PROTOCOL_INFO` schema/version handshake.
+    pub fn open_default(
+        width: f32,
+        height: f32,
+        scale: f32,
+        tier: RenderTier,
+        cx: &mut Context<'_, Self>,
+    ) -> Result<Self, BridgeError> {
+        let path = resolve_bridge_lib()?;
+        Self::open_verified(path, width, height, scale, tier, cx)
+    }
+
+    /// Load a Mode B `poraui_bridge` cdylib from `lib_path`, open a GPUI view,
+    /// and verify that its `OP_PROTOCOL_INFO` handshake matches this crate's
+    /// schema version, widget catalog count, and Pora.UI version.
+    pub fn open_verified(
+        lib_path: impl AsRef<Path>,
+        width: f32,
+        height: f32,
+        scale: f32,
+        tier: RenderTier,
+        cx: &mut Context<'_, Self>,
+    ) -> Result<Self, BridgeError> {
+        let transport: Arc<dyn BridgeTransport> = Arc::new(DynamicTransport::load(lib_path)?);
+        let mut session = BridgeSession::open(transport, width, height, scale, tier, &[])?;
+        verify_bridge_protocol(&mut session)?;
+        let inner = cx.new(|cx| BloodBridgeView::new(session, cx));
+        let initial_dark = cx
+            .try_global::<ThemeProvider>()
+            .is_some_and(|provider| provider.theme().is_dark());
+        Ok(Self {
+            inner,
+            preset_id: 0,
+            tier,
+            last_sync: (!initial_dark).then_some((false, 0, tier, scale.to_bits())),
+        })
+    }
+
+    /// Query and verify the loaded Mode B `poraui_bridge` cdylib's protocol metadata.
+    pub fn verify_protocol(
+        &mut self,
+        window: &mut Window,
+        cx: &mut App,
+    ) -> Result<BridgeProtocolInfo, BridgeError> {
+        let bytes = self
+            .inner
+            .update(cx, |view, cx| view.rpc(OP_PROTOCOL_INFO, &[], window, cx))?;
+        let info = BridgeProtocolInfo::decode(&bytes).ok_or(BridgeError::MalformedReply {
+            op: OP_PROTOCOL_INFO,
+        })?;
+        if info.schema_version != EXPECTED_SCHEMA_VERSION
+            || usize::from(info.widget_count) != WIDGET_CATALOG.len()
+            || info.poraui_version != PORAUI_VERSION
+        {
+            return Err(BridgeError::LoadFailed {
+                path: std::path::PathBuf::from("poraui_bridge"),
+                reason: format!(
+                    "protocol mismatch: expected v{PORAUI_VERSION} (schema {EXPECTED_SCHEMA_VERSION}, {} widgets), \
+                     found v{} (schema {}, {} widgets). Fetch matching v{PORAUI_VERSION} with: \
+                     python3 scripts/fetch_runtime.py --version {PORAUI_VERSION}",
+                    WIDGET_CATALOG.len(),
+                    info.poraui_version,
+                    info.schema_version,
+                    info.widget_count
+                ),
+            });
+        }
+        Ok(info)
     }
 
     /// Open a Pora.UI GPUI view over an existing shared [`BridgeTransport`]

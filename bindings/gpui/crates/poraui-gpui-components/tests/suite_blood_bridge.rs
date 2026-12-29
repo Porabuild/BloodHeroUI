@@ -83,6 +83,7 @@ fn gpui_bridge_live_mode_a_studio_demo_end_to_end(cx: &mut TestAppContext) {
     let mounted_slot = Arc::new(std::sync::atomic::AtomicBool::new(false));
     let mounted_flag = Arc::clone(&mounted_slot);
 
+    let test_epoch = std::time::Instant::now();
     let (view, cx) = cx.add_window_view(|_, cx| {
         let mut v = BloodBridgeView::new(session, cx);
         v.set_slot_builder(Arc::new(move |slot, _, _| {
@@ -188,9 +189,10 @@ fn gpui_bridge_live_mode_a_studio_demo_end_to_end(cx: &mut TestAppContext) {
                 .expect("switch back to Tier 2 VectorPod");
             let tier2_cleared = v.session().pixels().is_none();
 
-            // Advance virtual clock past bar-chart glide transition and confirm Wakeup::Idle (0% idle CPU)
+            // Advance virtual clock strictly forward from real elapsed time (in case Tier 1
+            // Vulkan/llvmpipe took >2s) past the bar-chart glide transition to confirm Wakeup::Idle.
             let mut idle = false;
-            let mut ts = 2_000_000_000u64;
+            let mut ts = (test_epoch.elapsed().as_nanos() as u64).max(2_000_000_000u64);
             for _ in 0..20 {
                 ts += 50_000_000;
                 let _ = v

@@ -4,6 +4,7 @@
 //! Mode B widget protocols have a single generated Rust source of truth.
 
 pub mod catalog;
+pub mod runtime;
 pub mod studio_demo;
 pub mod widgets;
 

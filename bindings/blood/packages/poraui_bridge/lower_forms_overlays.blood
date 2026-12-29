@@ -129,7 +129,7 @@ priv fn sync_forms_overlays_node(
 priv fn draw_forms_overlays_node(
     m: BridgeModel,
     idx: u64,
-    node: blood.bridge.TreeNode,
+    node: blood_bridge.TreeNode,
     key: str,
     payload: [u8],
     mut v: ui.View<BridgeMsg>,

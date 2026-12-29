@@ -1,16 +1,24 @@
 # PoraUI for Rune (`poraui-rune`)
 
-Thin Rust binding for [Rune](https://github.com/anomalyco/rune) backed by PoraUI's single canonical Blood component library (`bindings/blood/packages/components`) via `blood-bridge`, `blood-bridge-rune`, and `blood-bindgen`.
+Thin Rust binding for [Rune](https://github.com/anomalyco/rune) backed by PoraUI's single canonical Blood component library (`bindings/blood/packages/components`) via [`Porabuild/blood-bridge`](https://github.com/Porabuild/blood-bridge) (`v0.1.2`).
 
 The single interactive showcase gallery and component documentation live in Blood (`bindings/blood/gallery` and [porabuild.com/poraui](https://porabuild.com/poraui)). `poraui-rune` exposes all **82/82 catalog components** (plus `Text`, `Heading`, `Code`) and whole-module embedding without duplicating component rendering or state logic in Rust.
 
 ## Install
 
-Use Rust 1.101. The crate re-exports the matching `rune` version, so you do not add Rune separately.
+Use Rust 1.101. The crate re-exports the matching `rune` version, so you do not add Rune separately. Add the unified release tag (`v0.3.0`) to `Cargo.toml`:
 
 ```toml
 [dependencies]
-poraui-rune = { git = "https://github.com/Porabuild/PoraUI", rev = "58240250062f8a5f31ebe5f288370c58e74ce4f4" }
+poraui-rune = { git = "https://github.com/Porabuild/PoraUI.git", tag = "v0.3.0" }
+```
+
+### Prebuilt Mode B runtime (no Blood compiler required)
+
+Download the SHA-256-verified `poraui_bridge` cdylib matching `v0.3.0` into your version-pinned local cache (`%LOCALAPPDATA%\poraui\v0.3.0`, `~/Library/Caches/poraui/v0.3.0`, or `~/.cache/poraui/v0.3.0`):
+
+```sh
+python3 scripts/fetch_runtime.py --version 0.3.0
 ```
 
 Save this as `src/main.rs`:
@@ -28,9 +36,8 @@ fn main() {
         .variant(ButtonVariant::Primary)
         .push(&mut tree, root);
 
-    let library = std::env::var("BLOOD_BRIDGE_PORAUI_LIB").expect("path to poraui_bridge");
-    let mut surface = PoraSurface::open(&library, 480.0, 320.0, 1.0, RenderTier::VectorPod, 2)
-        .expect("load poraui_bridge")
+    let mut surface = PoraSurface::open_default(480.0, 320.0, 1.0, RenderTier::VectorPod, 2)
+        .expect("load and verify poraui_bridge")
         .with_intrinsic_measure(true);
     surface.commit(&tree).expect("send the widget tree");
 
@@ -39,19 +46,23 @@ fn main() {
 }
 ```
 
-Build the [bridge library](../../README.md#bridge-library-for-rune-and-gpui) once, then start the app with its path:
+`PoraSurface::open_default(...)` searches `PORAUI_BRIDGE_LIB`, `BLOOD_BRIDGE_PORAUI_LIB`, `<exe_dir>`, and the version-pinned cache, then verifies the `OP_PROTOCOL_INFO` schema and version handshake. See the [root README](../../README.md#bridge-library-for-rune-and-gpui) to build `poraui_bridge` from source instead.
 
-```sh
-# macOS and Linux
-BLOOD_BRIDGE_PORAUI_LIB=/path/to/poraui_bridge cargo run
-```
+For pure-Rust design tokens/core without any cdylib:
 
-```powershell
-# Windows PowerShell
-$env:BLOOD_BRIDGE_PORAUI_LIB = "C:\path\to\poraui_bridge.dll"; cargo run
+```toml
+poraui-rune = { git = "https://github.com/Porabuild/PoraUI.git", tag = "v0.3.0", default-features = false, features = ["theme"] }
 ```
 
 ## Two Execution Modes
+
+### Mode B — Individual PoraUI Components (82/82 Catalog Widgets)
+
+Compose individual Blood-driven PoraUI widgets using generated Rust builders (`Button`, `Select`, `Switch`, `BarChart`, `Calendar`, `Modal`, `Table`, `ColorPicker`, ...) with window-root `OverlayTarget` portal escape and base-layer intrinsic measurement:
+
+```sh
+cargo run --example mode_b_widgets
+```
 
 ### Mode A — Whole-Module Embed (Blood as Fast Backend + UI Driver)
 
@@ -67,20 +78,6 @@ cd ../rune
 BLOOD_BRIDGE_STUDIO_LIB=../blood/poraui_studio_demo.dll cargo run --example mode_a_studio
 ```
 
-### Mode B — Individual PoraUI Components (82/82 Catalog Widgets)
-
-Compose individual Blood-driven PoraUI widgets using generated Rust builders (`Button`, `Select`, `Switch`, `BarChart`, `Calendar`, `Modal`, `Table`, `ColorPicker`, ...) with window-root `OverlayTarget` portal escape and base-layer intrinsic measurement:
-
-```sh
-# 1. Build the 82/82 Blood bridge cdylib
-cd bindings/blood
-blood build poraui.bridge --emit cdylib --release --rt-prefix blood_bridge -o poraui_bridge.dll
-
-# 2. Run the Rune Mode B example
-cd ../rune
-BLOOD_BRIDGE_PORAUI_LIB=../blood/poraui_bridge.dll cargo run --example mode_b_widgets
-```
-
 ## Dual-Tier Rendering & HostVTable
 
 - **Tier 1 (`RenderTier::GpuPixels`)**: Offscreen Blood native GPU pixel buffer piped into Rune's O(1) `El::pixels(&rune::Pixels)` with anchored `El::portal` overlay escape.
@@ -92,7 +89,7 @@ BLOOD_BRIDGE_PORAUI_LIB=../blood/poraui_bridge.dll cargo run --example mode_b_wi
 ```sh
 cargo fmt --all -- --check
 cargo clippy --all-targets --all-features -- -D warnings
-cargo test --all-targets --all-features
+cargo test --all-targets --all-features -- --test-threads=1
 cargo test --doc --all-features
 cargo doc --no-deps --all-features
 cargo check --target wasm32-unknown-unknown --lib

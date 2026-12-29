@@ -86,6 +86,12 @@ def repin_install_docs(tag: str, root: Path = ROOT) -> list[str]:
         if not count:
             raise RuntimeError(f"No install snippet pins the current revision in {name}")
         text = re.sub(rf"^git checkout {ref}$", f"git checkout {tag}", text, flags=re.MULTILINE)
+        old_ref = found[1]
+        if old_ref.startswith("v"):
+            old_ver = re.escape(old_ref.removeprefix("v"))
+            new_ver = tag.removeprefix("v")
+            text = re.sub(rf"(fetch_runtime\.py --version ){old_ver}", rf"\g<1>{new_ver}", text)
+            text = re.sub(rf"(?<![\w.]){ref}(?![\w.])", tag, text)
         path.write_text(text, encoding="utf-8", newline="\n")
         touched.append(name)
     return touched
@@ -127,6 +133,15 @@ def bump_version_files(old_version: str, new_version: str, root: Path = ROOT) ->
         rf"\1v{new_version}\2",
     )
     touched.append("gallery/shell.blood")
+
+    bridge_host = root / "packages/poraui_bridge/host.blood"
+    if bridge_host.is_file():
+        _replace_exact(
+            bridge_host,
+            rf'^(pub const BRIDGE_PROTOCOL_VERSION: str = )"{re.escape(old_version)}"$',
+            rf'\1"{new_version}"',
+        )
+        touched.append("packages/poraui_bridge/host.blood")
 
     return touched
 

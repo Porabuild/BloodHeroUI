@@ -20,6 +20,13 @@ pub use blood_bridge::{
 pub use blood_bridge_rune::{
     RuneBridgeSurface, blood_cursor_to_rune, render_bridge_frame, rune_mods_to_blood,
 };
+pub use poraui_protocol::runtime::{
+    BRIDGE_LIB_ENV, BridgeProtocolInfo, EXPECTED_SCHEMA_VERSION, LEGACY_BRIDGE_LIB_ENV,
+    OP_PROTOCOL_INFO, PORAUI_VERSION, PROTOCOL_INFO_MAGIC, RELEASE_BASE_URL,
+    candidate_bridge_paths, default_cache_dir, expected_lib_filename, expected_release_asset,
+    host_target_triple, query_protocol_info, release_download_url, resolve_bridge_lib,
+    verify_bridge_protocol,
+};
 pub use poraui_protocol::widgets::facade::*;
 
 /// Ergonomic Blood-backed Pora.UI host surface for Rune applications.
@@ -45,6 +52,42 @@ impl PoraSurface {
     ) -> Result<Self, BridgeError> {
         let transport: Arc<dyn BridgeTransport> = Arc::new(DynamicTransport::load(lib_path)?);
         Self::from_transport(transport, width, height, scale, tier, widget_id)
+    }
+
+    /// Resolve the matching Mode B `poraui_bridge` cdylib automatically (via
+    /// `PORAUI_BRIDGE_LIB`, `BLOOD_BRIDGE_PORAUI_LIB`, co-located next to the
+    /// executable, or the version-pinned local cache), open a session, and
+    /// verify the `OP_PROTOCOL_INFO` schema/version handshake.
+    pub fn open_default(
+        width: f32,
+        height: f32,
+        scale: f32,
+        tier: RenderTier,
+        widget_id: u64,
+    ) -> Result<Self, BridgeError> {
+        let path = resolve_bridge_lib()?;
+        Self::open_verified(path, width, height, scale, tier, widget_id)
+    }
+
+    /// Load a Mode B `poraui_bridge` cdylib from `lib_path`, open a session, and
+    /// verify that its `OP_PROTOCOL_INFO` handshake matches this crate's schema
+    /// version, widget catalog count, and Pora.UI version.
+    pub fn open_verified(
+        lib_path: impl AsRef<Path>,
+        width: f32,
+        height: f32,
+        scale: f32,
+        tier: RenderTier,
+        widget_id: u64,
+    ) -> Result<Self, BridgeError> {
+        let mut surface = Self::open(lib_path, width, height, scale, tier, widget_id)?;
+        surface.verify_protocol()?;
+        Ok(surface)
+    }
+
+    /// Query and verify the loaded Mode B `poraui_bridge` cdylib's protocol metadata.
+    pub fn verify_protocol(&mut self) -> Result<BridgeProtocolInfo, BridgeError> {
+        verify_bridge_protocol(self.inner.session_mut())
     }
 
     /// Open a Pora.UI surface over an existing shared [`BridgeTransport`]

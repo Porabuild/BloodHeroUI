@@ -106,7 +106,7 @@ priv fn sync_colors_dates_charts_node(
 
 priv fn draw_colors_dates_charts_node(
     m: BridgeModel,
-    node: blood.bridge.TreeNode,
+    node: blood_bridge.TreeNode,
     key: str,
     payload: [u8],
     mut v: ui.View<BridgeMsg>,

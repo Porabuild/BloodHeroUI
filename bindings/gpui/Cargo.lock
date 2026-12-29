@@ -645,11 +645,13 @@ dependencies = [
 
 [[package]]
 name = "blood-bridge"
-version = "0.1.0"
+version = "0.1.2"
+source = "git+https://github.com/Porabuild/blood-bridge.git?tag=v0.1.2#f2e461e3a19466a313f49d868c061a3c39cba068"
 
 [[package]]
 name = "blood-bridge-gpui"
-version = "0.1.0"
+version = "0.1.2"
+source = "git+https://github.com/Porabuild/blood-bridge.git?tag=v0.1.2#f2e461e3a19466a313f49d868c061a3c39cba068"
 dependencies = [
  "blood-bridge",
  "gpui",
@@ -1515,14 +1517,14 @@ dependencies = [
 
 [[package]]
 name = "example-mode-a-studio"
-version = "0.17.1"
+version = "0.3.0"
 dependencies = [
  "poraui-gpui",
 ]
 
 [[package]]
 name = "example-mode-b-widgets"
-version = "0.17.1"
+version = "0.3.0"
 dependencies = [
  "poraui-gpui",
 ]
@@ -4125,11 +4127,11 @@ dependencies = [
 
 [[package]]
 name = "poraui-blood-compat"
-version = "0.2.0"
+version = "0.3.0"
 
 [[package]]
 name = "poraui-gpui"
-version = "0.17.1"
+version = "0.3.0"
 dependencies = [
  "gpui",
  "gpui_platform",
@@ -4141,7 +4143,7 @@ dependencies = [
 
 [[package]]
 name = "poraui-gpui-components"
-version = "0.17.1"
+version = "0.3.0"
 dependencies = [
  "blood-bridge",
  "blood-bridge-gpui",
@@ -4154,14 +4156,14 @@ dependencies = [
 
 [[package]]
 name = "poraui-gpui-core"
-version = "0.17.1"
+version = "0.3.0"
 dependencies = [
  "gpui",
 ]
 
 [[package]]
 name = "poraui-gpui-theme"
-version = "0.17.1"
+version = "0.3.0"
 dependencies = [
  "gpui",
  "poraui-gpui-core",
@@ -4171,7 +4173,7 @@ dependencies = [
 
 [[package]]
 name = "poraui-protocol"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "blood-bridge",
 ]
@@ -5208,7 +5210,7 @@ version = "0.2.10"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "6c2499c2d826531388872b2268718aed907a39bd785ab0dcfe57fab26283f92e"
 dependencies = [
- "skrifa 0.44.0",
+ "skrifa 0.40.0",
  "yazi",
  "zeno",
 ]

@@ -78,17 +78,15 @@ fn main() {
         WIDGET_CATALOG.len()
     );
 
-    let Ok(lib_path) = std::env::var("BLOOD_BRIDGE_PORAUI_LIB") else {
-        eprintln!(
-            "Set BLOOD_BRIDGE_PORAUI_LIB to a built poraui_bridge cdylib to render live in Rune."
-        );
-        return;
+    let mut surface = match PoraSurface::open_default(800.0, 620.0, 1.0, RenderTier::VectorPod, 2) {
+        Ok(s) => s
+            .with_overlay_target(OverlayTarget::new("rune-window-portal"))
+            .with_intrinsic_measure(true),
+        Err(err) => {
+            eprintln!("Bridge runtime unavailable: {err}");
+            return;
+        }
     };
-
-    let mut surface = PoraSurface::open(&lib_path, 800.0, 620.0, 1.0, RenderTier::VectorPod, 2)
-        .expect("load poraui_bridge cdylib")
-        .with_overlay_target(OverlayTarget::new("rune-window-portal"))
-        .with_intrinsic_measure(true);
 
     let committed = surface.commit(&tree).expect("commit BWT1 widget tree");
     let _el = surface.view("poraui-widgets", |_| None);

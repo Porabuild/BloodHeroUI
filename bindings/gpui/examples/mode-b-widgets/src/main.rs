@@ -5,8 +5,8 @@
 use std::sync::Arc;
 
 use poraui_gpui::{
-    app_focus_root, application, prelude::*, px, size, App, BarChart, Bounds, Button,
-    ButtonVariant, Calendar, ChartSeriesSpec, ContainerProps, Context, DateSpec, Entity,
+    app_focus_root, application, prelude::*, px, resolve_bridge_lib, size, App, BarChart, Bounds,
+    Button, ButtonVariant, Calendar, ChartSeriesSpec, ContainerProps, Context, DateSpec, Entity,
     IntoElement, ItemSpec, ModuleEvent, NodeId, PoraGpuiView, PoraUiGpuiAssets, Render, RenderTier,
     Select, Switch, WidgetTree, Window, WindowBounds, WindowOptions, WIDGET_CATALOG,
 };
@@ -72,12 +72,11 @@ struct WidgetsApp {
 }
 
 impl WidgetsApp {
-    fn new(lib_path: String, window: &mut Window, cx: &mut Context<'_, Self>) -> Self {
+    fn new(window: &mut Window, cx: &mut Context<'_, Self>) -> Self {
         let tree = build_demo_tree();
         let widgets = cx.new(|cx| {
-            let mut view =
-                PoraGpuiView::open(&lib_path, 800.0, 620.0, 1.0, RenderTier::VectorPod, cx)
-                    .expect("load poraui_bridge cdylib");
+            let mut view = PoraGpuiView::open_default(800.0, 620.0, 1.0, RenderTier::VectorPod, cx)
+                .expect("load and verify poraui_bridge cdylib");
             view.set_intrinsic_measure(true, cx);
             view.set_typed_event_handler(
                 Arc::new(|events, _, _| {
@@ -109,24 +108,21 @@ fn main() {
         tree.len(),
         WIDGET_CATALOG.len()
     );
-    let Ok(lib_path) = std::env::var("BLOOD_BRIDGE_PORAUI_LIB") else {
-        eprintln!(
-            "Set BLOOD_BRIDGE_PORAUI_LIB to a built poraui_bridge cdylib to launch Mode B in GPUI."
-        );
+    if let Err(err) = resolve_bridge_lib() {
+        eprintln!("Bridge runtime unavailable: {err}");
         return;
-    };
+    }
     application()
         .with_assets(PoraUiGpuiAssets)
         .run(move |cx: &mut App| {
             poraui_gpui::init(cx);
             let bounds = Bounds::centered(None, size(px(860.), px(680.)), cx);
-            let path = lib_path;
             cx.open_window(
                 WindowOptions {
                     window_bounds: Some(WindowBounds::Windowed(bounds)),
                     ..Default::default()
                 },
-                |window, cx| cx.new(|cx| WidgetsApp::new(path, window, cx)),
+                |window, cx| cx.new(|cx| WidgetsApp::new(window, cx)),
             )
             .detach_and_log_err(cx);
         });

@@ -1,12 +1,12 @@
 # PoraUI (Blood Canonical Core)
 
-Canonical Blood (`0.0.25`) UI component library, `blood.bridge` + `poraui.bridge` 82/82 dual-tier C-ABI host, native gallery, and WebAssembly/WebGPU showcase for **PoraUI**.
+Canonical Blood (`0.0.25`) UI component library, `poraui.bridge` 82/82 dual-tier C-ABI host (backed by standalone [`Porabuild/blood-bridge`](https://github.com/Porabuild/blood-bridge) `blood_bridge` `v0.1.2`), native gallery, and WebAssembly/WebGPU showcase for **PoraUI**.
 
 See the [repository README](../../README.md) for the full monorepo overview (Blood, Rune, and GPUI) and [`docs/platforms.md`](docs/platforms.md) for host prerequisites.
 
 ## Install
 
-Install the [Blood 0.0.25 toolchain](https://github.com/anomalyco/blood/releases/tag/v0.0.25). In a new folder outside this repository, save this as `package.blood`. PoraUI is not on a package registry, so the manifest pins one Git revision. The `v0.2.0` tag and older ones predate this layout and do not work with these paths.
+Install the [Blood 0.0.25 toolchain](https://github.com/anomalyco/blood/releases/tag/v0.0.25). In a new folder outside this repository, save this as `package.blood`. PoraUI is not on a package registry, so the manifest pins the unified release tag. The `v0.2.0` tag and older ones predate this layout and do not work with these paths.
 
 ```blood
 Package {
@@ -15,9 +15,9 @@ Package {
     deps: [
         Dep { name: "ui", source: .Blood, allow_ffi: true, allow_callbacks: ["blood_ui_live_relayout_cb"] }
         Dep { name: "ui.app", source: .Blood, allow_ffi: true }
-        Dep { name: "poraui.core", source: .Git { url: "https://github.com/Porabuild/PoraUI.git", rev: "58240250062f8a5f31ebe5f288370c58e74ce4f4", path: "bindings/blood/packages/core" } }
-        Dep { name: "poraui.theme", source: .Git { url: "https://github.com/Porabuild/PoraUI.git", rev: "58240250062f8a5f31ebe5f288370c58e74ce4f4", path: "bindings/blood/packages/theme" } }
-        Dep { name: "poraui", source: .Git { url: "https://github.com/Porabuild/PoraUI.git", rev: "58240250062f8a5f31ebe5f288370c58e74ce4f4", path: "bindings/blood/packages/components" } }
+        Dep { name: "poraui.core", source: .Git { url: "https://github.com/Porabuild/PoraUI.git", tag: "v0.3.0", path: "bindings/blood/packages/core" } }
+        Dep { name: "poraui.theme", source: .Git { url: "https://github.com/Porabuild/PoraUI.git", tag: "v0.3.0", path: "bindings/blood/packages/theme" } }
+        Dep { name: "poraui", source: .Git { url: "https://github.com/Porabuild/PoraUI.git", tag: "v0.3.0", path: "bindings/blood/packages/components" } }
     ]
 }
 ```
