@@ -186,11 +186,14 @@ fn gpui_bridge_live_mode_a_studio_demo_end_to_end(cx: &mut TestAppContext) {
                 .expect("switch back to Tier 2 VectorPod");
             let tier2_cleared = v.session().pixels().is_none();
 
-            // Settle to Wakeup::Idle (0% idle CPU)
+            // Advance virtual clock past bar-chart glide transition and confirm Wakeup::Idle (0% idle CPU)
             let mut idle = false;
+            let mut ts = 2_000_000_000u64;
             for _ in 0..20 {
+                ts += 50_000_000;
                 let _ = v
-                    .dispatch_input(&BloodInput::Tick, window, cx)
+                    .session_mut()
+                    .step(ts, &BloodInput::Tick)
                     .expect("settle tick");
                 if v.session().wakeup() == Wakeup::Idle {
                     idle = true;
