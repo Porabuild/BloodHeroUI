@@ -43,6 +43,8 @@ jobs:
         run: python scripts/check_bridge_firewall.py
       - name: Check PoraUI visual baselines
         run: python scripts/check_baselines.py
+      - name: Run CI helper script tests
+        run: python -m unittest discover -s scripts -p "test_*.py" -v
       - name: Run blood-bindgen unit & fuzz tests and check generated protocol drift
         run: |
           python -m unittest discover -s tools/blood-bindgen/tests -v
@@ -316,6 +318,8 @@ jobs:
         with:
           workspaces: bindings/rune -> target
           shared-key: poraui-rune-linux
+      - name: Clean restored outside-workspace path-dep artifacts
+        run: python3 ../../scripts/clean_rust_path_deps.py .
       - name: Format, check matrix, clippy, test, doc
         env:
           RUSTDOCFLAGS: "-D warnings"
@@ -329,6 +333,8 @@ jobs:
           cargo test --doc --all-features
           cargo doc --no-deps --all-features
           cargo check --locked --target wasm32-unknown-unknown --lib
+      - name: Clean outside-workspace path-dep artifacts before cache save
+        run: python3 ../../scripts/clean_rust_path_deps.py .
 
   gpui:
     name: GPUI (Rust 1.101)
@@ -361,6 +367,8 @@ jobs:
         with:
           workspaces: bindings/gpui -> target
           shared-key: poraui-gpui-linux
+      - name: Clean restored outside-workspace path-dep artifacts
+        run: python3 ../../scripts/clean_rust_path_deps.py .
       - name: Format, clippy, test, doc
         env:
           RUSTDOCFLAGS: "--cfg docsrs -D warnings"
@@ -372,6 +380,8 @@ jobs:
           cargo test --workspace --locked -- --test-threads=1
           cargo doc --workspace --no-deps --locked
           cargo doc -p poraui-gpui-components --no-deps --locked --all-features
+      - name: Clean outside-workspace path-dep artifacts before cache save
+        run: python3 ../../scripts/clean_rust_path_deps.py .
 
   blood-bridge:
     name: Blood Bridge Runtime, Mode A & 82/82 Mode B E2E (Blood + Rust 1.101)
@@ -414,6 +424,8 @@ jobs:
             bindings/rune -> target
             bindings/gpui -> target
           shared-key: poraui-blood-bridge-linux
+      - name: Clean restored outside-workspace path-dep artifacts
+        run: python3 scripts/clean_rust_path_deps.py bindings/rune bindings/gpui
       - name: Check, lint, test blood.bridge + build studio_demo & 82/82 poraui.bridge cdylibs
         working-directory: bindings/blood
         run: |
@@ -459,3 +471,5 @@ jobs:
           cargo test -p blood-bridge-gpui
           cargo test -p poraui-gpui-components --test suite_blood_bridge -- --test-threads=1
           cargo test -p poraui-gpui-components --test suite_blood_bridge_82 -- --test-threads=1
+      - name: Clean outside-workspace path-dep artifacts before cache save
+        run: python3 scripts/clean_rust_path_deps.py bindings/rune bindings/gpui
