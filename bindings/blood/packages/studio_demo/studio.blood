@@ -38,6 +38,7 @@ priv enum StudioMsg {
     AddSyntheticSpike
     OpenInspectorModal
     DismissModal
+    NativeSlotClick
 }
 
 priv struct StudioModel {
@@ -48,6 +49,8 @@ priv struct StudioModel {
     region_filter: str = "all"
     healthy_only: bool = false
     modal_open: bool = false
+    native_slot_hosted: bool = true
+    native_slot_clicks: u32 = 0u32
     action_clicks: u32 = 0u32
     stats: StatsSnapshot = StatsSnapshot {}
     region_picker: poraui.PickerState
@@ -173,7 +176,7 @@ priv fn make_theme(dark: bool, preset_id: u32) -> poraui.theme.Theme {
     poraui.theme.Theme.skin(app, preset)
 }
 
-priv fn make_model(dark: bool, preset_id: u32) -> StudioModel {
+priv fn make_model(dark: bool, preset_id: u32, native_slot_hosted: bool) -> StudioModel {
     let theme = make_theme(dark, preset_id)
     let items: Vec<poraui.Item> = [
         poraui.Item { key: "all", label: "All Regions" }
@@ -190,6 +193,7 @@ priv fn make_model(dark: bool, preset_id: u32) -> StudioModel {
     let m = StudioModel {
         theme
         preset_id
+        native_slot_hosted
         rows: seed_rows()
         region_picker: move picker
         chart_data: poraui.ChartData.new(move init_cats, move init_series, .Decimal)
@@ -246,7 +250,38 @@ priv fn draw_studio(m: StudioModel, mut v: ui.View<StudioMsg>) {
                     }
                     poraui.card(mut v, "studio-slot-card", t, poraui.Card { width: .Fixed(220.0) }) { mut v =>
                         poraui.text(mut v, "studio-slot-lbl", "Host NativeSlot #1", t, poraui.Text { muted: true })
-                        v.surface("studio-native-slot", INSPECTOR_SLOT_ID, .Fixed(188.0), .Fixed(140.0))
+                        if m.native_slot_hosted {
+                            v.surface("studio-native-slot", INSPECTOR_SLOT_ID, .Fixed(188.0), .Fixed(140.0))
+                        } else {
+                            let active = m.native_slot_clicks > 0u32
+                            let fg = if t.is_dark() { poraui.core.rgba32(0xf8fafcff) } else { poraui.core.rgba32(0x0f172aff) }
+                            let btn_bg = if active { poraui.core.rgba32(0x059669ff) } else { poraui.core.rgba32(0xdc143cff) }
+                            let btn_hover = if active { poraui.core.rgba32(0x047857ff) } else { poraui.core.rgba32(0xb91c1cff) }
+                            let btn_down = if active { poraui.core.rgba32(0x065f46ff) } else { poraui.core.rgba32(0x991b1bff) }
+                            let btn_style = ui.Style {
+                                bg: .Some(poraui.ink(btn_bg))
+                                hover_bg: .Some(poraui.ink(btn_hover))
+                                pressed_bg: .Some(poraui.ink(btn_down))
+                                color: .Some(poraui.ink(poraui.core.rgba32(0xffffffff)))
+                                corners: .Capsule
+                                font: ui.Font { size_pt: t.font_xs, face: ui.FACE_SEMIBOLD, explicit_face: true }
+                                pad: ui.Insets.xy(14.0, 0.0)
+                                text_align: .Some(.Center)
+                                text_trim: .Cap
+                            }
+                            v.col("studio-native-slot", ui.Box {
+                                w: .Fixed(188.0), h: .Fixed(140.0)
+                                align: .Center, justify: .Center, gap: 10.0, pad: ui.Insets.all(10.0)
+                            }) { mut v =>
+                                v.text("native-slot-title", "Native Blood Slot #1 (${m.native_slot_clicks})", v.style(ui.Style {
+                                    color: .Some(poraui.ink(fg))
+                                    font: ui.Font { size_pt: t.font_xs, face: ui.FACE_MEDIUM, explicit_face: true }
+                                    text_trim: .Cap
+                                    text_align: .Some(.Center)
+                                }))
+                                v.button_box("native-slot-action", "Native Action (${m.native_slot_clicks})", .Hug, .Fixed(32.0), v.style(btn_style), StudioMsg.NativeSlotClick)
+                            }
+                        }
                     }
                 }
             }
@@ -323,6 +358,10 @@ priv fn on_studio(
             m.modal_open = false
             emit_modal_dismissed(mut outbox, 11u32, ModalDismissedEvent { reason: "modal_closed" })
         }
+        .NativeSlotClick => {
+            m.native_slot_clicks += 1u32
+            emit_action_clicked(mut outbox, INSPECTOR_SLOT_ID, ActionClickedEvent { action_name: "native_slot" })
+        }
     }
     move cmds
 }
@@ -342,12 +381,16 @@ pub fn blood_bridge_create(
 ) -> u64 {
     let dark = false
     let preset_id: u32 = 0u32
+    let reduced_motion = false
     if init_payload.len() >= 5u64 {
         let r = blood.bridge.BinReader.new()
         if r.read_bool(init_payload) is .Some(d) { dark = d }
         if r.read_u32(init_payload) is .Some(p) { preset_id = p }
+        if init_payload.len() >= 6u64 {
+            if r.read_bool(init_payload) is .Some(rm) { reduced_motion = rm }
+        }
     }
-    let host = blood.bridge.BridgeHost.open<StudioMsg>(width, height, scale, true)
+    let host = blood.bridge.BridgeHost.open<StudioMsg>(width, height, scale, reduced_motion)
     poraui.scene.reserve_motion(mut host.surface.win)
     let tier = if flags == blood.bridge.TIER_GPU_PIXELS {
         blood.bridge.TIER_GPU_PIXELS
@@ -355,7 +398,7 @@ pub fn blood_bridge_create(
         blood.bridge.TIER_VECTOR_POD
     }
     host.configure(dark, scale, tier)
-    let model = make_model(dark, preset_id)
+    let model = make_model(dark, preset_id, true)
     std.hot.box_new<StudioSession>(StudioSession {
         host: move host
         model: move model
@@ -672,7 +715,7 @@ pub fn run_native_window(width: f32, height: f32, title: str, dark: bool) needs 
     let scene = ui.Scene.open<StudioMsg>(512u64, width, height)
     defer scene.close()
     poraui.scene.reserve_motion(mut scene)
-    let app = NativeStudioApp { model: make_model(dark, 0u32) }
+    let app = NativeStudioApp { model: make_model(dark, 0u32, false) }
     sh.run_app(mut scene, mut app, 1000u64)
 }
 
@@ -717,4 +760,40 @@ test "Mode A Telemetry Studio backend filters 1024 rows, exports POD + NativeSlo
     assert rd3.read_u32(rep[0u64..20u64]) == .Some(257u32)
 
     assert blood_bridge_destroy(h)
+}
+
+test "Mode A Telemetry Studio renders clickable Native Blood Slot fallback when unhosted and defaults to full motion" {
+    let empty: [u8; 0] = []
+    let h_full = blood_bridge_create(640.0, 420.0, 1.0, blood.bridge.TIER_VECTOR_POD, empty)
+    assert h_full != 0u64
+    if std.hot.try_box_take<StudioSession>(h_full) is .Some(s) {
+        assert s.host.surface.win.motion.pref is ui.MotionPref.Full
+        assert s.model.native_slot_hosted
+        std.hot.box_put<StudioSession>(h_full, move s)
+    } else { assert false }
+    assert blood_bridge_destroy(h_full)
+
+    let six = blood.bridge.BinWriter.new()
+    six.write_bool(false)
+    six.write_u32(0u32)
+    six.write_bool(true)
+    let h_red = blood_bridge_create(640.0, 420.0, 1.0, blood.bridge.TIER_VECTOR_POD, six.bytes.view_of())
+    assert h_red != 0u64
+    if std.hot.try_box_take<StudioSession>(h_red) is .Some(s) {
+        assert s.host.surface.win.motion.pref is ui.MotionPref.Reduced
+        std.hot.box_put<StudioSession>(h_red, move s)
+    } else { assert false }
+    assert blood_bridge_destroy(h_red)
+
+    let app = NativeStudioApp { model: make_model(false, 0u32, false) }
+    let h = poraui.scene.Harness.open<NativeStudioApp, StudioMsg>(move app, 640.0, 420.0, false)
+    h.redraw()
+    let btn_path = "studio-page/studio-stack/studio-root/studio-body/studio-slot-card/studio-native-slot/native-slot-action"
+    assert h.find("studio-page/studio-stack/studio-root/studio-body/studio-slot-card/studio-native-slot/native-slot-title").is_some()
+    if h.find("studio-page/studio-stack/studio-root/studio-body/studio-slot-card/studio-native-slot") is .Some(slot) {
+        assert (slot.w - 188.0).abs() < 0.5 && (slot.h - 140.0).abs() < 0.5
+    } else { assert false }
+    assert h.click(btn_path)
+    h.redraw()
+    assert h.model.model.native_slot_clicks == 1u32
 }

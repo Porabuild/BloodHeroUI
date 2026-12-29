@@ -165,12 +165,16 @@ pub fn blood_bridge_create(
 ) -> u64 {
     let dark = false
     let preset_id: u32 = 0u32
+    let reduced_motion = false
     if init_payload.len() >= 5u64 {
         let r = blood.bridge.BinReader.new()
         if r.read_bool(init_payload) is .Some(d) { dark = d }
         if r.read_u32(init_payload) is .Some(p) { preset_id = p }
+        if init_payload.len() >= 6u64 {
+            if r.read_bool(init_payload) is .Some(rm) { reduced_motion = rm }
+        }
     }
-    let host = blood.bridge.BridgeHost.open<BridgeMsg>(width, height, scale, true)
+    let host = blood.bridge.BridgeHost.open<BridgeMsg>(width, height, scale, reduced_motion)
     poraui.scene.reserve_motion(mut host.surface.win)
     let tier = if flags == blood.bridge.TIER_GPU_PIXELS {
         blood.bridge.TIER_GPU_PIXELS
@@ -476,4 +480,38 @@ test "poraui.bridge decodes BWT1 binary tree, renders Button + Select overlay, a
     assert hdr[2u64] > 2u32 // quads
     assert hdr[5u64] > 1u32 // runs
     assert blood_bridge_destroy(h)
+}
+
+test "poraui.bridge defaults to full motion and honors optional 6th-byte reduced_motion opt-in" {
+    let empty: [u8; 0] = []
+    let h_full = blood_bridge_create(320.0, 200.0, 1.0, blood.bridge.TIER_VECTOR_POD, empty)
+    assert h_full != 0u64
+    if std.hot.try_box_take<BridgeSessionBox>(h_full) is .Some(s) {
+        assert s.host.surface.win.motion.pref is ui.MotionPref.Full
+        std.hot.box_put<BridgeSessionBox>(h_full, move s)
+    } else { assert false }
+    assert blood_bridge_destroy(h_full)
+
+    let five = blood.bridge.BinWriter.new()
+    five.write_bool(true)
+    five.write_u32(0u32)
+    let h_five = blood_bridge_create(320.0, 200.0, 1.0, blood.bridge.TIER_VECTOR_POD, five.bytes.view_of())
+    assert h_five != 0u64
+    if std.hot.try_box_take<BridgeSessionBox>(h_five) is .Some(s) {
+        assert s.host.surface.win.motion.pref is ui.MotionPref.Full
+        std.hot.box_put<BridgeSessionBox>(h_five, move s)
+    } else { assert false }
+    assert blood_bridge_destroy(h_five)
+
+    let six = blood.bridge.BinWriter.new()
+    six.write_bool(false)
+    six.write_u32(0u32)
+    six.write_bool(true)
+    let h_red = blood_bridge_create(320.0, 200.0, 1.0, blood.bridge.TIER_VECTOR_POD, six.bytes.view_of())
+    assert h_red != 0u64
+    if std.hot.try_box_take<BridgeSessionBox>(h_red) is .Some(s) {
+        assert s.host.surface.win.motion.pref is ui.MotionPref.Reduced
+        std.hot.box_put<BridgeSessionBox>(h_red, move s)
+    } else { assert false }
+    assert blood_bridge_destroy(h_red)
 }
