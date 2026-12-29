@@ -404,3 +404,270 @@ fn gpui_pora_view_facade_theme_sync_presets_and_typed_events(cx: &mut TestAppCon
         "PoraGpuiView typed event handler must receive ButtonPress(505)"
     );
 }
+
+#[gpui::test]
+fn gpui_wave5_ime_scroll_resize_and_tier1_capture_proof(cx: &mut TestAppContext) {
+    use blood_bridge::{keys, CursorKind, ScrollProps, Wakeup};
+    use gpui::EntityInputHandler;
+    use poraui_gpui_components::{Input, Modal, PoraGpuiView, Text};
+
+    let Ok(poraui_lib) = std::env::var("BLOOD_BRIDGE_PORAUI_LIB") else {
+        return;
+    };
+    let poraui_transport: Arc<dyn BridgeTransport> =
+        Arc::new(DynamicTransport::load(&poraui_lib).expect("load poraui_bridge cdylib"));
+
+    // 1. Live GPUI EntityInputHandler UTF-16 IME + Scroll + NativeSlot clip + Modal + Resize + Wakeup::Idle
+    let (view, cx) = cx.add_window_view(|_, cx| {
+        PoraGpuiView::from_transport(
+            Arc::clone(&poraui_transport),
+            720.0,
+            500.0,
+            1.0,
+            RenderTier::VectorPod,
+            cx,
+        )
+        .expect("open Wave 5 GPUI view")
+    });
+    let mut tree = WidgetTree::new();
+    let root = tree.stack(
+        NodeId::ROOT,
+        ContainerProps {
+            gap: 10.0,
+            pad_x: 16.0,
+            pad_y: 16.0,
+            ..ContainerProps::default()
+        },
+    );
+    let _ = ButtonBuilder::new(1, "Verify").push(&mut tree, root);
+    let _ = Input::new(2)
+        .hint("GPUI IME field")
+        .width(260.0)
+        .push(&mut tree, root);
+    let scroll = tree.scroll(
+        root,
+        ScrollProps {
+            width: 300.0,
+            height: 90.0,
+            gap: 6.0,
+            pad: 8.0,
+        },
+    );
+    for i in 0..8 {
+        let _ = Text::new(format!("GPUI log #{i}")).push(&mut tree, scroll);
+    }
+    let _ = tree.native_slot(scroll, 44, 220.0, 48.0);
+
+    let last_text = Arc::new(std::sync::Mutex::new(String::new()));
+    let last_text_cb = Arc::clone(&last_text);
+    view.update_in(cx, |v, window, cx| {
+        v.set_typed_event_handler(
+            Arc::new(move |evs, _, _| {
+                for ev in evs {
+                    if let ModuleEvent::TextChange {
+                        action_id: 2,
+                        payload,
+                    } = ev
+                    {
+                        *last_text_cb.lock().expect("lock") = payload.value.clone();
+                    }
+                }
+            }),
+            cx,
+        );
+        let _ = v.commit(&tree, window, cx).expect("commit GPUI matrix");
+    });
+
+    // Click Input to focus, verify CursorKind::Text, drive GPUI EntityInputHandler IME preedit + commit!
+    view.update_in(cx, |v, window, cx| {
+        let inner = v.inner().clone();
+        inner.update(cx, |bv, cx| {
+            let f = bv.session().frame();
+            let inp = f
+                .a11y
+                .iter()
+                .find(|a| a.role == 8)
+                .copied()
+                .expect("textbox a11y in GPUI");
+            let ix = inp.rect[0] + 20.0;
+            let iy = inp.rect[1] + inp.rect[3] * 0.5;
+            let _ = bv
+                .dispatch_input(
+                    &BloodInput::PointerMove {
+                        x: ix,
+                        y: iy,
+                        mods: 0,
+                    },
+                    window,
+                    cx,
+                )
+                .expect("hover input");
+            assert_eq!(bv.session().cursor(), CursorKind::Text);
+            let _ = bv
+                .dispatch_input(
+                    &BloodInput::PointerDown {
+                        x: ix,
+                        y: iy,
+                        button: 0,
+                        mods: 0,
+                    },
+                    window,
+                    cx,
+                )
+                .expect("down input");
+            let _ = bv
+                .dispatch_input(
+                    &BloodInput::PointerUp {
+                        x: ix,
+                        y: iy,
+                        button: 0,
+                        mods: 0,
+                    },
+                    window,
+                    cx,
+                )
+                .expect("up input");
+            bv.replace_and_mark_text_in_range(None, "かな", Some(0..2), window, cx);
+            assert_eq!(bv.marked_text_range(window, cx), Some(0..2));
+            bv.replace_text_in_range(None, "PoraGPUI", window, cx);
+            assert_eq!(bv.marked_text_range(window, cx), None);
+        });
+    });
+    assert_eq!(last_text.lock().expect("lock").as_str(), "PoraGPUI");
+
+    // Verify NativeSlot #44 clip rect, Modal Escape, resize, and Wakeup::Idle settling in GPUI
+    view.update_in(cx, |v, window, cx| {
+        let inner = v.inner().clone();
+        inner.update(cx, |bv, cx| {
+            let slot44 = bv
+                .session()
+                .frame()
+                .slots
+                .iter()
+                .find(|s| s.slot_id == 44)
+                .copied()
+                .expect("NativeSlot #44 in GPUI");
+            assert!(slot44.clip[2] > 0.0 && slot44.clip[3] <= 95.0);
+            let _ = bv.resize(640.0, 360.0, window, cx).expect("resize GPUI");
+        });
+        let mut mt = WidgetTree::new();
+        let _ = Modal::new(99, "GPUI Modal")
+            .open(true)
+            .push(&mut mt, NodeId::ROOT);
+        let _ = v.commit(&mt, window, cx).expect("commit GPUI modal");
+        inner.update(cx, |bv, cx| {
+            assert!(bv.session().frame().has_overlay());
+            let esc = bv
+                .dispatch_input(
+                    &BloodInput::Key {
+                        code: keys::KEY_ESCAPE,
+                        mods: 0,
+                    },
+                    window,
+                    cx,
+                )
+                .expect("escape modal");
+            assert!(esc.iter().any(|e| matches!(
+                ModuleEvent::decode(e),
+                Some(ModuleEvent::OverlayDismiss { action_id: 99, .. })
+            )));
+            let mut t = 500_000_000u64;
+            let mut idle = false;
+            for _ in 0..30 {
+                t += 50_000_000;
+                let _ = bv.session_mut().step(t, &BloodInput::Tick).expect("settle");
+                if bv.session().wakeup() == Wakeup::Idle {
+                    idle = true;
+                    break;
+                }
+            }
+            assert!(idle, "GPUI session must settle to Wakeup::Idle");
+        });
+    });
+
+    // 2. Always verify Mode B showcase tree in GPUI Tier 1 GPU RenderImage (and dump PNGs when WAVE5_OUT_DIR is set).
+    let out_dir = std::env::var("WAVE5_OUT_DIR").ok();
+    let capture_scale = if out_dir.is_some() { 2.0 } else { 1.0 };
+    if let Some(dir) = &out_dir {
+        std::fs::create_dir_all(dir).expect("create WAVE5_OUT_DIR");
+    }
+    let write_raw = |name: &str, pw: u32, ph: u32, rgba: &[u8]| {
+        if let Some(dir) = &out_dir {
+            let mut buf = Vec::with_capacity(8 + rgba.len());
+            buf.extend_from_slice(&pw.to_le_bytes());
+            buf.extend_from_slice(&ph.to_le_bytes());
+            buf.extend_from_slice(rgba);
+            std::fs::write(std::path::Path::new(dir).join(name), buf).expect("write raw rgba");
+        }
+    };
+
+    let showcase = poraui_protocol::catalog::wave5_showcase_tree();
+    let (gpui_b_view, cx) = cx.add_window_view(|_, cx| {
+        PoraGpuiView::from_transport(
+            Arc::clone(&poraui_transport),
+            720.0,
+            500.0,
+            capture_scale,
+            RenderTier::GpuPixels,
+            cx,
+        )
+        .expect("open GPUI Mode B capture view")
+    });
+    gpui_b_view.update_in(cx, |v, window, cx| {
+        let _ = v
+            .commit(&showcase, window, cx)
+            .expect("commit GPUI showcase");
+        let inner = v.inner().clone();
+        inner.update(cx, |bv, _| {
+            for step in 1..=25u64 {
+                let _ = bv
+                    .session_mut()
+                    .step(step * 40_000_000, &BloodInput::Tick)
+                    .expect("settle GPUI Mode B");
+            }
+            if let Some(px) = bv.session().pixels() {
+                let rgba = px.to_rgba8();
+                assert!(!rgba.is_empty() && rgba.iter().any(|&b| b != 0));
+                write_raw("gpui_mode_b.rgba", px.width, px.height, &rgba);
+            } else if out_dir.is_some() {
+                panic!("GPUI Mode B Tier 1 pixels required when WAVE5_OUT_DIR is set");
+            }
+        });
+    });
+    let _ = cx.refresh();
+
+    if let Ok(studio_lib) = std::env::var("BLOOD_BRIDGE_STUDIO_LIB") {
+        let studio_transport: Arc<dyn BridgeTransport> =
+            Arc::new(DynamicTransport::load(&studio_lib).expect("load studio cdylib"));
+        let (gpui_a_view, cx) = cx.add_window_view(|_, cx| {
+            PoraGpuiView::from_transport(
+                Arc::clone(&studio_transport),
+                720.0,
+                500.0,
+                capture_scale,
+                RenderTier::GpuPixels,
+                cx,
+            )
+            .expect("open GPUI Mode A capture view")
+        });
+        gpui_a_view.update_in(cx, |v, _, cx| {
+            let inner = v.inner().clone();
+            inner.update(cx, |bv, _| {
+                for step in 1..=25u64 {
+                    let _ = bv
+                        .session_mut()
+                        .step(step * 40_000_000, &BloodInput::Tick)
+                        .expect("settle GPUI Mode A");
+                }
+                if let Some(px) = bv.session().pixels() {
+                    let rgba = px.to_rgba8();
+                    assert!(!rgba.is_empty() && rgba.iter().any(|&b| b != 0));
+                    write_raw("gpui_mode_a.rgba", px.width, px.height, &rgba);
+                } else if out_dir.is_some() {
+                    panic!("GPUI Mode A Tier 1 pixels required when WAVE5_OUT_DIR is set");
+                }
+            });
+        });
+        let _ = cx.refresh();
+    }
+}

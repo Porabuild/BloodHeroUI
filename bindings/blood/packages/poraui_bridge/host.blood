@@ -113,6 +113,17 @@ priv fn draw_bridge_tree(m: BridgeModel, mut v: ui.View<BridgeMsg>) {
     }
 }
 
+priv fn draw_bridge_gpu_tree(m: BridgeModel, mut v: ui.View<BridgeMsg>) {
+    // Paint the active Pora.UI theme canvas (`Gallery White` light / `Obsidian` dark) on
+    // the Tier 1 headless GPU render target while keeping the POD/measure pass background-free.
+    let style = v.style(ui.Style { bg: .Some(poraui.ink(m.theme.background)) })
+    v.stack("poraui-bridge-root", ui.Box { w: .Fill, h: .Fill, style }) { mut v =>
+        for i in 0..m.links.roots.len() {
+            draw_node(m, m.links.roots[i].to_u64(), mut v, 0u32)
+        }
+    }
+}
+
 priv fn step_bridge(
     mut s: BridgeSessionBox,
     now_ns: u64,
@@ -124,7 +135,7 @@ priv fn step_bridge(
 ) -> u32 needs { ui.WindowHost } {
     let outbox = std.mem.replace(mut s.host.outbox, blood.bridge.EventOutbox.new())
     let hdr = if s.host.tier == blood.bridge.TIER_GPU_PIXELS {
-        s.host.step_gpu(mut s.model, now_ns, kind, mods, a, b, draw_bridge_tree, { mut m, move msg, move cmds =>
+        s.host.step_gpu_split(mut s.model, now_ns, kind, mods, a, b, draw_bridge_tree, draw_bridge_gpu_tree, { mut m, move msg, move cmds =>
             on_bridge_msg(mut m, mut outbox, move msg, move cmds)
         })
     } else {
@@ -154,12 +165,16 @@ pub fn blood_bridge_create(
 ) -> u64 {
     let dark = false
     let preset_id: u32 = 0u32
+    let reduced_motion = false
     if init_payload.len() >= 5u64 {
         let r = blood.bridge.BinReader.new()
         if r.read_bool(init_payload) is .Some(d) { dark = d }
         if r.read_u32(init_payload) is .Some(p) { preset_id = p }
+        if init_payload.len() >= 6u64 {
+            if r.read_bool(init_payload) is .Some(rm) { reduced_motion = rm }
+        }
     }
-    let host = blood.bridge.BridgeHost.open<BridgeMsg>(width, height, scale, true)
+    let host = blood.bridge.BridgeHost.open<BridgeMsg>(width, height, scale, reduced_motion)
     poraui.scene.reserve_motion(mut host.surface.win)
     let tier = if flags == blood.bridge.TIER_GPU_PIXELS {
         blood.bridge.TIER_GPU_PIXELS
@@ -192,7 +207,8 @@ pub fn blood_bridge_configure(
     let .Some(s) = std.hot.try_box_take<BridgeSessionBox>(handle) else { return false }
     defer { std.hot.box_put<BridgeSessionBox>(handle, move s) }
     let is_dark = dark != 0u32
-    let preset = s.model.preset_id
+    let prev_preset = s.model.preset_id
+    let preset = prev_preset
     if cfg_payload.len() >= 4u64 {
         let r = blood.bridge.BinReader.new()
         if r.read_u32(cfg_payload) is .Some(p) { preset = p }
@@ -200,6 +216,10 @@ pub fn blood_bridge_configure(
     s.model.preset_id = preset
     s.model.theme = make_theme(is_dark, preset)
     s.host.configure(is_dark, scale, tier)
+    if preset != prev_preset {
+        s.host.surface.win.invalidate()
+        s.host.gpu_dirty = true
+    }
     if s.host.tier != blood.bridge.TIER_GPU_PIXELS && s.host.gpu_win.is_some() {
         provide { ui.WindowHost } { s.host.close_gpu() }
     }
@@ -367,6 +387,43 @@ pub fn blood_bridge_copy_pixels(handle: u64, format: u32, mut out: [u8]) -> u32 
     s.host.copy_pixels(format, mut out)
 }
 
+priv struct NativeBridgeApp {
+    model: BridgeModel
+    outbox: blood.bridge.EventOutbox = blood.bridge.EventOutbox.new()
+}
+
+impl ui.App<BridgeMsg> for NativeBridgeApp {
+    fn draw(s: NativeBridgeApp, mut v: ui.View<BridgeMsg>) {
+        draw_bridge_gpu_tree(s.model, mut v)
+    }
+
+    fn on(mut s: NativeBridgeApp, msg: BridgeMsg, mut cmds: ui.Cmds<BridgeMsg>) {
+        let cur = std.mem.replace(mut cmds, ui.Cmds.new<BridgeMsg>())
+        cmds = on_bridge_msg(mut s.model, mut s.outbox, msg.clone(), move cur)
+    }
+}
+
+/// Launch any serialized `BWT1` Mode B widget tree in a real native Blood desktop window.
+pub fn run_native_bwt1_window(bwt1: [u8], width: f32, height: f32, title: str, dark: bool) needs { ui.WindowHost } {
+    let sh = ui.Window.open(width, height, title, if dark { .Dark } else { .Light }, .Standard {})
+    if !sh.is_open() { return }
+    defer sh.close()
+    let scene = ui.Scene.open<BridgeMsg>(512u64, width, height)
+    defer scene.close()
+    poraui.scene.reserve_motion(mut scene)
+    let model = BridgeModel {
+        theme: make_theme(dark, 0u32)
+        preset_id: 0u32
+    }
+    if blood.bridge.decode_tree_envelope(bwt1) is .Some(tree) {
+        model.links = build_child_links(tree)
+        model.tree = move tree
+        sync_tree_state(mut model)
+    }
+    let app = NativeBridgeApp { model: move model }
+    sh.run_app(mut scene, mut app, 1000u64)
+}
+
 test "poraui.bridge decodes BWT1 binary tree, renders Button + Select overlay, and emits ButtonPress" {
     let empty: [u8; 0] = []
     let h = blood_bridge_create(640.0, 420.0, 1.0, blood.bridge.TIER_VECTOR_POD, empty)
@@ -423,4 +480,38 @@ test "poraui.bridge decodes BWT1 binary tree, renders Button + Select overlay, a
     assert hdr[2u64] > 2u32 // quads
     assert hdr[5u64] > 1u32 // runs
     assert blood_bridge_destroy(h)
+}
+
+test "poraui.bridge defaults to full motion and honors optional 6th-byte reduced_motion opt-in" {
+    let empty: [u8; 0] = []
+    let h_full = blood_bridge_create(320.0, 200.0, 1.0, blood.bridge.TIER_VECTOR_POD, empty)
+    assert h_full != 0u64
+    if std.hot.try_box_take<BridgeSessionBox>(h_full) is .Some(s) {
+        assert s.host.surface.win.motion.pref is ui.MotionPref.Full
+        std.hot.box_put<BridgeSessionBox>(h_full, move s)
+    } else { assert false }
+    assert blood_bridge_destroy(h_full)
+
+    let five = blood.bridge.BinWriter.new()
+    five.write_bool(true)
+    five.write_u32(0u32)
+    let h_five = blood_bridge_create(320.0, 200.0, 1.0, blood.bridge.TIER_VECTOR_POD, five.bytes.view_of())
+    assert h_five != 0u64
+    if std.hot.try_box_take<BridgeSessionBox>(h_five) is .Some(s) {
+        assert s.host.surface.win.motion.pref is ui.MotionPref.Full
+        std.hot.box_put<BridgeSessionBox>(h_five, move s)
+    } else { assert false }
+    assert blood_bridge_destroy(h_five)
+
+    let six = blood.bridge.BinWriter.new()
+    six.write_bool(false)
+    six.write_u32(0u32)
+    six.write_bool(true)
+    let h_red = blood_bridge_create(320.0, 200.0, 1.0, blood.bridge.TIER_VECTOR_POD, six.bytes.view_of())
+    assert h_red != 0u64
+    if std.hot.try_box_take<BridgeSessionBox>(h_red) is .Some(s) {
+        assert s.host.surface.win.motion.pref is ui.MotionPref.Reduced
+        std.hot.box_put<BridgeSessionBox>(h_red, move s)
+    } else { assert false }
+    assert blood_bridge_destroy(h_red)
 }

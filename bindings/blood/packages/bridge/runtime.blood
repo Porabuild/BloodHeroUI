@@ -437,8 +437,9 @@ priv fn measure_content_bounds<Msg>(s: ui.web.Surface<Msg>) -> (f32, f32) {
         if ex > base_x { base_x = ex }
         if ey > base_y { base_y = ey }
     }
-    for i in 0..s.runs.len() {
-        let run = s.runs[i]
+    let runs = s.shell.core.fb.runs
+    for i in 0..runs.len() {
+        let run = runs[i]
         if (run.align & 0x80u8) != 0u8 { continue }
         let r = std.simd.f32x4.to_array(run.rect)
         let clip = resolve_run_clip(run, s)
@@ -557,10 +558,10 @@ priv fn build_header<Msg>(
     if hdr.quit {
         flags = flags | FLAG_QUIT
     } else {
-        if hdr.focus_ring { flags = flags | FLAG_RING }
+        if host.surface.win.slab.shown.focus_anchor != ui.NO_NODE { flags = flags | FLAG_RING }
         if hdr.has_focus_value { flags = flags | FLAG_HAS_FOCUS_VALUE }
         if hdr.has_modal { flags = flags | FLAG_MODAL }
-        match hdr.wakeup {
+        match host.surface.wakeup() {
             .Idle => ()
             .At { deadline_ns: due } => {
                 flags = flags | FLAG_BUSY | FLAG_HAS_DEADLINE
@@ -585,24 +586,29 @@ priv fn build_header<Msg>(
     if gpu_ready && host.gpu_pixel_w > 0u32 && host.gpu_pixel_h > 0u32 {
         flags = flags | FLAG_GPU_PIXELS_READY
     }
+    if host.dark {
+        flags = flags | FLAG_DARK
+    }
     let (cw, ch) = measure_content_bounds(host.surface)
     host.frame_seq += 1u32
     let fb = host.surface.shell.core.fb
+    let text_len = if fb.text.len() > 0u64 { fb.text.len() } else { host.surface.win.slab.v.decl.bytes.len() }
+    let name_len = host.surface.win.a11y.curr.name_bytes().len()
     let out = BridgeHeader {
         flags
         quads: fb.quads.len().to_u32()
         tris: fb.tris.len().to_u32()
         strokes: fb.strokes.len().to_u32()
-        runs: host.surface.runs.len().to_u32()
+        runs: fb.runs.len().to_u32()
         clips: fb.clips.len().to_u32()
         a11y: host.surface.controls.len().to_u32()
-        slots: hdr.surfaces
-        text_bytes: hdr.text_bytes
-        name_bytes: hdr.name_bytes
+        slots: host.surface.surfaces.len().to_u32()
+        text_bytes: text_len.to_u32()
+        name_bytes: name_len.to_u32()
         events: host.outbox.items.len().to_u32()
         event_bytes: host.outbox.payload.len().to_u32()
-        glass_layers: hdr.glass_layers
-        glyph_layers: hdr.glyph_layers
+        glass_layers: fb.glass_layers.to_u32()
+        glyph_layers: fb.glyph_layers.to_u32()
         pixel_w: if gpu_ready { host.gpu_pixel_w } else { 0u32 }
         pixel_h: if gpu_ready { host.gpu_pixel_h } else { 0u32 }
         pixel_bytes: if gpu_ready { host.gpu_bgra.len().to_u32() } else { 0u32 }
@@ -630,6 +636,439 @@ priv fn build_header<Msg>(
     host.last_header
 }
 
+// ---------------------------------------------------------------------------
+// Proportional Tier 2 POD text metrics (`PodText`, zero alloc, effect-free)
+// ---------------------------------------------------------------------------
+// Exact design-unit vertical metrics & ASCII 32..126 per-em advances from
+// Windows DirectWrite `Segoe UI Variable Text` (weights 300/400/500/600/700)
+// and `Cascadia Mono` (upm = 2048), eliminating `ui.OutlineText` fixed-width
+// layout distortion in Tier 2 vector POD surfaces without opening an OS window
+// or GPU device.
+
+priv const POD_SANS_ASCENT: f32 = 2210.0 / 2048.0
+priv const POD_SANS_LINE: f32 = 2724.0 / 2048.0
+priv const POD_SANS_CAP: f32 = 1434.0 / 2048.0
+
+priv const POD_MONO_ASCENT: f32 = 1900.0 / 2048.0
+priv const POD_MONO_LINE: f32 = 2380.0 / 2048.0
+priv const POD_MONO_CAP: f32 = 1420.0 / 2048.0
+priv const POD_MONO_ADV: f32 = 1200.0 / 2048.0
+
+priv const POD_ADV_REGULAR: [f32; 95] = [
+    0.2739, 0.2842, 0.3921, 0.5908, 0.5391, 0.8184, 0.8003, 0.2300,
+    0.3018, 0.3018, 0.4170, 0.6841, 0.2168, 0.3999, 0.2168, 0.3896,
+    0.5391, 0.3789, 0.5391, 0.5391, 0.5391, 0.5391, 0.5391, 0.5391,
+    0.5391, 0.5391, 0.2168, 0.2168, 0.6841, 0.6841, 0.6841, 0.4482,
+    0.9551, 0.6450, 0.5732, 0.6191, 0.7012, 0.5059, 0.4883, 0.6860,
+    0.7100, 0.2661, 0.3569, 0.5801, 0.4707, 0.8979, 0.7480, 0.7539,
+    0.5601, 0.7539, 0.5981, 0.5312, 0.5239, 0.6870, 0.6211, 0.9341,
+    0.5898, 0.5527, 0.5703, 0.3018, 0.3789, 0.3018, 0.6841, 0.4150,
+    0.2681, 0.5088, 0.5879, 0.4619, 0.5889, 0.5229, 0.3130, 0.5889,
+    0.5659, 0.2422, 0.2422, 0.4971, 0.2422, 0.8613, 0.5659, 0.5859,
+    0.5879, 0.5889, 0.3477, 0.4243, 0.3389, 0.5659, 0.4790, 0.7227,
+    0.4590, 0.4839, 0.4521, 0.3018, 0.2393, 0.3018, 0.6841,
+]
+
+priv const POD_ADV_MEDIUM: [f32; 95] = [
+    0.2744, 0.2939, 0.4150, 0.5913, 0.5474, 0.8296, 0.7578, 0.2441,
+    0.3169, 0.3169, 0.4258, 0.6895, 0.2290, 0.4009, 0.2290, 0.4019,
+    0.5474, 0.3916, 0.5474, 0.5474, 0.5576, 0.5474, 0.5488, 0.5376,
+    0.5474, 0.5488, 0.2290, 0.2290, 0.6895, 0.6895, 0.6895, 0.4463,
+    0.9551, 0.6582, 0.5889, 0.6201, 0.7095, 0.5117, 0.4956, 0.6919,
+    0.7227, 0.2788, 0.3770, 0.5957, 0.4800, 0.9111, 0.7578, 0.7549,
+    0.5723, 0.7549, 0.6104, 0.5381, 0.5381, 0.6953, 0.6313, 0.9502,
+    0.6045, 0.5649, 0.5786, 0.3169, 0.3921, 0.3169, 0.6895, 0.4150,
+    0.2783, 0.5156, 0.5952, 0.4663, 0.5957, 0.5273, 0.3291, 0.5957,
+    0.5742, 0.2520, 0.2520, 0.5112, 0.2520, 0.8735, 0.5747, 0.5918,
+    0.5952, 0.5957, 0.3589, 0.4277, 0.3501, 0.5747, 0.4932, 0.7397,
+    0.4800, 0.4961, 0.4585, 0.3169, 0.2588, 0.3169, 0.6895,
+]
+
+priv const POD_ADV_SEMIBOLD: [f32; 95] = [
+    0.2749, 0.3037, 0.4375, 0.5913, 0.5552, 0.8403, 0.7153, 0.2583,
+    0.3320, 0.3320, 0.4341, 0.6943, 0.2412, 0.4019, 0.2412, 0.4136,
+    0.5552, 0.4043, 0.5552, 0.5552, 0.5762, 0.5552, 0.5581, 0.5361,
+    0.5552, 0.5581, 0.2412, 0.2412, 0.6943, 0.6943, 0.6943, 0.4438,
+    0.9546, 0.6714, 0.6040, 0.6211, 0.7173, 0.5176, 0.5024, 0.6973,
+    0.7354, 0.2915, 0.3965, 0.6108, 0.4888, 0.9243, 0.7671, 0.7559,
+    0.5845, 0.7559, 0.6226, 0.5444, 0.5518, 0.7031, 0.6416, 0.9658,
+    0.6191, 0.5771, 0.5869, 0.3320, 0.4048, 0.3320, 0.6943, 0.4150,
+    0.2886, 0.5220, 0.6025, 0.4702, 0.6025, 0.5312, 0.3447, 0.6025,
+    0.5820, 0.2612, 0.2612, 0.5249, 0.2612, 0.8857, 0.5835, 0.5972,
+    0.6025, 0.6025, 0.3701, 0.4312, 0.3613, 0.5835, 0.5073, 0.7563,
+    0.5010, 0.5083, 0.4644, 0.3320, 0.2783, 0.3320, 0.6943,
+]
+
+priv const POD_ADV_BOLD: [f32; 95] = [
+    0.2759, 0.3271, 0.4932, 0.5923, 0.5752, 0.8672, 0.8496, 0.2930,
+    0.3691, 0.3691, 0.4551, 0.7070, 0.2710, 0.4043, 0.2710, 0.4434,
+    0.5752, 0.4351, 0.5752, 0.5752, 0.5752, 0.5752, 0.5752, 0.5752,
+    0.5752, 0.5752, 0.2710, 0.2710, 0.7070, 0.7070, 0.7070, 0.4380,
+    0.9541, 0.7031, 0.6411, 0.6240, 0.7373, 0.5322, 0.5200, 0.7109,
+    0.7661, 0.3169, 0.4453, 0.6489, 0.5112, 0.9570, 0.7900, 0.7583,
+    0.6143, 0.7583, 0.6528, 0.5605, 0.5859, 0.7231, 0.6670, 1.0049,
+    0.6553, 0.6069, 0.6069, 0.3691, 0.4360, 0.3691, 0.7070, 0.4150,
+    0.3140, 0.5381, 0.6201, 0.4800, 0.6191, 0.5410, 0.3833, 0.6191,
+    0.6021, 0.2842, 0.2842, 0.5591, 0.2842, 0.9160, 0.6050, 0.6113,
+    0.6201, 0.6191, 0.3979, 0.4399, 0.3892, 0.6050, 0.5420, 0.7974,
+    0.5522, 0.5381, 0.4790, 0.3691, 0.3262, 0.3691, 0.7070,
+]
+
+priv const POD_ADV_LIGHT: [f32; 95] = [
+    0.2739, 0.2842, 0.3350, 0.6040, 0.5151, 0.7842, 0.6968, 0.2139,
+    0.2822, 0.2822, 0.4058, 0.6499, 0.2222, 0.3979, 0.2222, 0.3662,
+    0.5151, 0.3687, 0.5151, 0.5151, 0.5308, 0.5151, 0.5151, 0.4990,
+    0.5151, 0.5151, 0.2222, 0.2222, 0.6499, 0.6499, 0.6499, 0.4302,
+    0.9438, 0.6289, 0.5439, 0.6211, 0.6738, 0.5000, 0.4648, 0.6680,
+    0.6768, 0.2280, 0.3242, 0.5269, 0.4580, 0.8330, 0.7090, 0.7612,
+    0.5439, 0.7539, 0.5552, 0.4971, 0.5112, 0.6479, 0.6040, 0.8950,
+    0.5630, 0.5400, 0.5698, 0.2822, 0.3662, 0.2822, 0.6499, 0.4150,
+    0.2480, 0.4941, 0.5601, 0.4438, 0.5601, 0.5049, 0.2759, 0.5601,
+    0.5352, 0.2051, 0.2051, 0.4438, 0.2051, 0.8218, 0.5352, 0.5610,
+    0.5601, 0.5601, 0.3301, 0.3882, 0.2969, 0.5352, 0.4531, 0.6768,
+    0.4209, 0.4531, 0.4639, 0.2822, 0.2261, 0.2822, 0.6499,
+]
+
+@derive(Copy)
+priv struct PodText {}
+
+priv fn pod_is_mono(face: u8) -> bool {
+    face == ui.FACE_MONO || face == ui.FACE_TABULAR_MONO
+}
+
+priv fn pod_clamp_span(n: u64, at: u32, len: u32) -> (u64, u64) {
+    let raw_from = at.to_u64()
+    let from = if raw_from <= n { raw_from } else { n }
+    let rem = n - from
+    let take = if len.to_u64() <= rem { len.to_u64() } else { rem }
+    (from, from + take)
+}
+
+priv fn pod_ascii_em(face: u8, idx: u64) -> f32 {
+    if face == ui.FACE_MEDIUM {
+        POD_ADV_MEDIUM[idx]
+    } else if face == ui.FACE_SEMIBOLD {
+        POD_ADV_SEMIBOLD[idx]
+    } else if face == ui.FACE_BOLD {
+        POD_ADV_BOLD[idx]
+    } else if face == ui.FACE_LIGHT {
+        POD_ADV_LIGHT[idx]
+    } else {
+        POD_ADV_REGULAR[idx]
+    }
+}
+
+priv fn pod_scalar_advance(bytes: [u8], pos: u64, to: u64, face: u8, em: f32, tracking: f32) -> f32 {
+    let c = bytes[pos]
+    if (c & 0xC0u8) == 0x80u8 { return 0.0 }
+    if pod_is_mono(face) {
+        if c == 9u8 { return (POD_MONO_ADV * em + tracking) * 4.0 }
+        if c < 32u8 { return 0.0 }
+        return POD_MONO_ADV * em + tracking
+    }
+    if c >= 32u8 && c <= 126u8 {
+        return pod_ascii_em(face, (c - 32u8).to_u64()) * em + tracking
+    }
+    if c == 9u8 {
+        return pod_ascii_em(face, 0u64) * em * 4.0 + tracking
+    }
+    if c < 32u8 { return 0.0 }
+    if c >= 0xF0u8 {
+        return 1.05 * em + tracking
+    }
+    if c == 0xE2u8 && pos + 2u64 < to && bytes[pos + 1u64] == 0x80u8 {
+        let b2 = bytes[pos + 2u64]
+        if b2 == 0x94u8 { return 1.0 * em + tracking }
+        if b2 == 0xA6u8 { return 0.73 * em + tracking }
+        if b2 == 0xA2u8 { return 0.40 * em + tracking }
+        return 0.56 * em + tracking
+    }
+    if c >= 0xE4u8 && c <= 0xE9u8 {
+        return 1.0 * em + tracking
+    }
+    if c >= 0xE0u8 {
+        return 0.62 * em + tracking
+    }
+    0.56 * em + tracking
+}
+
+priv fn pod_vertical(face: u8, em: f32) -> (f32, f32, f32) {
+    if pod_is_mono(face) {
+        (POD_MONO_LINE * em, POD_MONO_ASCENT * em, POD_MONO_CAP * em)
+    } else {
+        (POD_SANS_LINE * em, POD_SANS_ASCENT * em, POD_SANS_CAP * em)
+    }
+}
+
+priv fn pod_line_inset(pitch: f32, natural: f32, baseline: f32) -> f32 {
+    if natural <= 0.0 { return 0.0 }
+    let ratio = baseline / natural
+    let extra = pitch - natural
+    extra * (if extra >= 0.0 { ratio } else { 1.0 - ratio })
+}
+
+priv fn pod_set_lines(f: ui.Font, m: ui.engine.GlyphMetrics, lines: u64) -> ui.engine.GlyphMetrics {
+    if !(f.line_height > 0.0) { return m }
+    let natural = m.h / std.num.max<u64>(1u64, lines).to_f32()
+    let raw_lh = if std.f32.is_finite(f.line_height) && f.line_height > 0.0 { f.line_height } else { 0.0 }
+    let pitch = std.f32.round(std.num.min<f32>(raw_lh, 255.9375) * 16.0) / 16.0
+    let base = if f.trim_line_height || natural <= 0.0 { m.base } else { m.base + pod_line_inset(pitch, natural, m.base) }
+    ui.engine.GlyphMetrics { h: f.block_height(natural, lines), base, ..m }
+}
+
+priv fn pod_flush_word(
+    mut cur_w: f32,
+    mut widest: f32,
+    mut lines: u64,
+    mut sp_count: u64,
+    sp_adv: f32,
+    word_w: f32,
+    limit: f32,
+) {
+    if word_w <= 0.0 { return }
+    let sp_w = sp_adv * sp_count.to_f32()
+    if sp_count > 0u64 {
+        if cur_w + sp_w + word_w <= limit {
+            cur_w = cur_w + sp_w
+            sp_count = 0u64
+        } else {
+            if cur_w > widest { widest = cur_w }
+            lines += 1u64
+            let rem = sp_count - 1u64
+            cur_w = sp_adv * rem.to_f32()
+            sp_count = 0u64
+        }
+    }
+    if cur_w > 0.0 && cur_w + word_w > limit {
+        if cur_w > widest { widest = cur_w }
+        lines += 1u64
+        cur_w = 0.0
+    }
+    cur_w = cur_w + word_w
+}
+
+impl ui.engine.TextSystem for PodText {
+    fn line(t: PodText, font: ui.Font, bytes: Vec<u8>, at: u32, len: u32) -> ui.engine.GlyphMetrics {
+        let _ = t
+        let em = font.effective_pt()
+        let (line_h, ascent, cap) = pod_vertical(font.face, em)
+        if !(em > 0.0) {
+            return pod_set_lines(font, ui.engine.GlyphMetrics { w: 0.0, h: 0.0, base: 0.0, cap: 0.0 }, 1u64)
+        }
+        let tracking = if std.f32.is_finite(font.letter_spacing) { font.letter_spacing } else { 0.0 }
+        let (from, to) = pod_clamp_span(bytes.len(), at, len)
+        let view = bytes.view_of()
+        let w: f32 = 0.0
+        for i in from..to {
+            w = w + pod_scalar_advance(view, i, to, font.face, em, tracking)
+        }
+        pod_set_lines(font, ui.engine.GlyphMetrics { w: std.f32.max(w, 0.0), h: line_h, base: ascent, cap }, 1u64)
+    }
+
+    fn wrap(t: PodText, font: ui.Font, bytes: Vec<u8>, at: u32, len: u32, width: f32) -> ui.engine.GlyphMetrics {
+        let _ = t
+        let em = font.effective_pt()
+        let (line_h, ascent, cap) = pod_vertical(font.face, em)
+        if !(em > 0.0) {
+            return pod_set_lines(font, ui.engine.GlyphMetrics { w: 0.0, h: 0.0, base: 0.0, cap: 0.0 }, 1u64)
+        }
+        let tracking = if std.f32.is_finite(font.letter_spacing) { font.letter_spacing } else { 0.0 }
+        let raw_limit = if std.f32.is_finite(width) && width > 0.0 { width } else { 1.0 }
+        // Proportional sans prose shaped by DirectWrite compresses ~1% on average via OpenType
+        // pair kerning compared to raw un-kerned design advances; allowing a 1% kerning margin
+        // during line-fit checks prevents single-line prose (e.g. Popover copy) from falsely
+        // wrapping onto a second line while keeping `PodText.line` widths exact.
+        let limit = if pod_is_mono(font.face) { raw_limit } else { raw_limit * 1.01 }
+        let sp_adv = std.f32.max(
+            (if pod_is_mono(font.face) { POD_MONO_ADV } else { pod_ascii_em(font.face, 0u64) }) * em + tracking,
+            0.0,
+        )
+        let (from, to) = pod_clamp_span(bytes.len(), at, len)
+        let view = bytes.view_of()
+        let breaks = ui.SoftBreaks.new()
+        let cur_w: f32 = 0.0
+        let widest: f32 = 0.0
+        let lines: u64 = 1u64
+        let word_w: f32 = 0.0
+        let sp_count: u64 = 0u64
+        for i in from..to {
+            let c = view[i]
+            if c == 32u8 {
+                pod_flush_word(mut cur_w, mut widest, mut lines, mut sp_count, sp_adv, word_w, limit)
+                word_w = 0.0
+                sp_count += 1u64
+            } else if c == 10u8 {
+                pod_flush_word(mut cur_w, mut widest, mut lines, mut sp_count, sp_adv, word_w, limit)
+                word_w = 0.0
+                if sp_count > 0u64 {
+                    let sp_w = sp_adv * sp_count.to_f32()
+                    if cur_w + sp_w <= limit {
+                        cur_w = cur_w + sp_w
+                    } else {
+                        if cur_w > widest { widest = cur_w }
+                        lines += 1u64
+                        cur_w = sp_adv * (sp_count - 1u64).to_f32()
+                    }
+                    sp_count = 0u64
+                }
+                if cur_w > widest { widest = cur_w }
+                lines += 1u64
+                cur_w = 0.0
+            } else if (c & 0xC0u8) != 0x80u8 {
+                if breaks.at(view, from, i, to) && word_w > 0.0 {
+                    pod_flush_word(mut cur_w, mut widest, mut lines, mut sp_count, sp_adv, word_w, limit)
+                    word_w = 0.0
+                }
+                let cw = std.f32.max(pod_scalar_advance(view, i, to, font.face, em, tracking), 0.0)
+                if word_w > 0.0 && word_w + cw > limit {
+                    pod_flush_word(mut cur_w, mut widest, mut lines, mut sp_count, sp_adv, word_w, limit)
+                    if cur_w > widest { widest = cur_w }
+                    lines += 1u64
+                    cur_w = 0.0
+                    word_w = cw
+                } else {
+                    word_w = word_w + cw
+                }
+            }
+        }
+        pod_flush_word(mut cur_w, mut widest, mut lines, mut sp_count, sp_adv, word_w, limit)
+        if sp_count > 0u64 {
+            let sp_w = sp_adv * sp_count.to_f32()
+            if cur_w + sp_w <= limit {
+                cur_w = cur_w + sp_w
+            } else {
+                if cur_w > widest { widest = cur_w }
+                lines += 1u64
+                cur_w = sp_adv * (sp_count - 1u64).to_f32()
+            }
+        }
+        if cur_w > widest { widest = cur_w }
+        let out_w = if lines == 1u64 && widest > raw_limit && widest <= limit { raw_limit } else { widest }
+        pod_set_lines(
+            font,
+            ui.engine.GlyphMetrics { w: std.f32.max(out_w, 0.0), h: line_h * lines.to_f32(), base: ascent, cap },
+            lines,
+        )
+    }
+
+    fn empty(t: PodText, font: ui.Font) -> ui.engine.GlyphMetrics {
+        let _ = t
+        let em = font.effective_pt()
+        let (line_h, ascent, cap) = pod_vertical(font.face, em)
+        pod_set_lines(font, ui.engine.GlyphMetrics { w: 0.0, h: line_h, base: ascent, cap }, 1u64)
+    }
+}
+
+priv fn is_multiline_field(fields: [ui.engine.FieldBinding], id: ui.Id) -> bool {
+    for field in fields {
+        if field.id == id { return field.kind is .MultiLine }
+    }
+    false
+}
+
+/// Re-project `s.controls` and `s.surfaces` after re-laying out `s.win` with `PodText`.
+priv fn reproject_surface<Msg>(mut s: ui.web.Surface<Msg>) {
+    let has_multiline = false
+    for field in s.win.slab.v.fields {
+        if field.kind is .MultiLine {
+            has_multiline = true
+        }
+    }
+    let hit_cap = std.num.max<u64>(s.win.slab.v.decl.len(), s.win.slab.shown.ghost_cap)
+    s.mirror.hits.clear()
+    if hit_cap > 0u64 { s.mirror.hits.reserve(hit_cap) }
+    s.controls.clear()
+    s.win.project_controls(mut s.mirror)
+    for hit in s.mirror.hits {
+        if hit.kind is .Button && s.win.a11y.node(hit.id) is .Some(sem) {
+            if has_multiline && sem.role is .TextField && is_multiline_field(s.win.slab.v.fields.view_of(), hit.id) {
+                continue
+            }
+            let node = sem.to_abi(sem.label_at, sem.value_at)
+            node.x = hit.at.x
+            node.y = hit.at.y
+            node.w = hit.at.w
+            node.h = hit.at.h
+            node.flags = if hit.overlay { node.flags | ui.web.CTRL_OVERLAY } else { node.flags & (255u8 ^ ui.web.CTRL_OVERLAY) }
+            s.controls.push(node)
+        }
+    }
+    s.surfaces.clear()
+    for place in s.win.surfaces() {
+        let sflags = 0u32
+        if place.visible { sflags = sflags | ui.web.SURFACE_VISIBLE }
+        if place.overlay { sflags = sflags | ui.web.SURFACE_OVERLAY }
+        s.surfaces.push(ui.web.SurfaceWire {
+            slot_id: place.slot_id
+            flags: sflags
+            x: place.rect.x, y: place.rect.y, w: place.rect.w, h: place.rect.h
+            tl: place.radii.tl, tr: place.radii.tr, br: place.radii.br, bl: place.radii.bl
+            clip_x: place.clip.x, clip_y: place.clip.y, clip_w: place.clip.w, clip_h: place.clip.h
+            pad0: 0u32, pad1: 0u32
+        })
+    }
+}
+
+/// Measure single-line UTF-8 text using `PodText` proportional metrics so `View.measure_text`
+/// resolves real DirectWrite-calibrated widths instead of falling back to `ui.OutlineText` /
+/// fixed-table approximations during Tier 2 POD relayout.
+priv fn pod_measure_bytes(text: [u8], size_pt: f32, face_packed: u32) -> f32 {
+    if !(size_pt > 0.0) || text.len() == 0u64 { return 0.0 }
+    let face = (face_packed & 0xFFu32).to_u8()
+    let w: f32 = 0.0
+    for i in 0..text.len() {
+        w = w + pod_scalar_advance(text, i, text.len(), face, size_pt, 0.0)
+    }
+    std.f32.max(w, 0.0)
+}
+
+priv const POD_MEASURE_HANDLE: u64 = 0xFFFFFFFFFFFF0001u64
+priv const POD_MEASURE_FONTSET_REV: u64 = 0xFFFFFFFFFFFF0001u64
+
+layer PodMeasureTextHost: ui.engine.MeasureTextHost {
+    fn measure(handle: u64, text: [u8], size_pt: f32, face: u32) -> f32 {
+        let _ = handle
+        pod_measure_bytes(text, size_pt, face)
+    }
+}
+
+/// Re-layout and re-paint `s.win` using proportional `PodText` metrics (both for
+/// `View.measure_text` and glyph run layout, replacing `ui.web.Surface`'s fixed-width
+/// `ui.OutlineText` pass) and re-project controls & slots.
+@inline
+priv fn relayout_pod<A, Msg: std.Clone + std.Storable>(
+    mut s: ui.web.Surface<Msg>,
+    app: A,
+    draw: |A, mut ui.View<Msg>| -> () from { draw },
+) {
+    s.win.invalidate()
+    let pod_host = ui.engine.HostText {
+        handle: POD_MEASURE_HANDLE
+        fontset_rev: POD_MEASURE_FONTSET_REV
+        fallback_adv: 7.8
+    }
+    provide { PodMeasureTextHost } {
+        ui.prepare_host_measure(mut s.win, pod_host)
+        let ctx = ui.step_begin(mut s.win, mut s.shell)
+        if (ctx.flags & ui.STEP_FLAG_NEED_DRAW) != 0u8 {
+            let drawn = false
+            let pass: u8 = 0u8
+            ui.swap_draw_target(mut s.win)
+            defer { if !drawn { ui.step_abort_draw(mut s.win, ctx.kind) } }
+            loop {
+                draw(app, mut s.win.draft)
+                if !ui.finish_or_retry_measure_draw(mut s.win.draft, pass) { break }
+                pass = pass + 1u8
+            }
+            ui.swap_draw_target(mut s.win)
+            drawn = true
+            ui.step_end_draw(mut s.win, ctx.kind)
+        }
+        let _ = ui.step_finish(mut s.win, mut s.shell, PodText {}, ctx)
+    }
+    reproject_surface(mut s)
+}
+
 /// Step the POD surface (Tier 2 only; requires no `ui.WindowHost`).
 @inline
 pub fn BridgeHost.step_pod<A, Msg: std.Clone + std.Storable>(
@@ -645,6 +1084,7 @@ pub fn BridgeHost.step_pod<A, Msg: std.Clone + std.Storable>(
 ) -> BridgeHeader {
     host.last_now_ns = now_ns
     host.surface.shell.core.theme = if host.dark { .Dark } else { .Light }
+    let prev_pres = host.surface.shell.core.presented
     let hdr = if kind == ui.engine.EV_RESIZE {
         host.width = clamp_dim(a.to_f32() / 16.0, host.width)
         host.height = clamp_dim(b.to_f32() / 16.0, host.height)
@@ -660,6 +1100,9 @@ pub fn BridgeHost.step_pod<A, Msg: std.Clone + std.Storable>(
         if kind == 0u32 { rh } else { host.surface.step_with(mut app, now_ns, kind, mods, a, b, draw, on) }
     } else {
         host.surface.step_with(mut app, now_ns, kind, mods, a, b, draw, on)
+    }
+    if !hdr.quit && (host.surface.shell.core.presented != prev_pres || host.frame_seq == 0u32) {
+        relayout_pod(mut host.surface, app, draw)
     }
     build_header(mut host, hdr, false)
 }
@@ -709,7 +1152,9 @@ pub fn BridgeHost.step_gpu<A, Msg: std.Clone + std.Storable>(
                 if taken is .Some(sh) {
                     let theme: ui.tokens.Theme = if host.dark { .Dark } else { .Light }
                     if (sh.core.theme is .Dark) != host.dark {
-                        let _ = sh.set_theme(theme)
+                        if !sh.set_theme(theme) {
+                            sh.core.theme = theme
+                        }
                     }
                     host.surface.win.invalidate()
                     let fk = host.surface.win.step_host_with(app, mut sh, draw)
@@ -731,8 +1176,96 @@ pub fn BridgeHost.step_gpu<A, Msg: std.Clone + std.Storable>(
             }
             gpu_ready = !host.gpu_dirty && host.gpu_bgra.len() > 0u64
         }
-    } else if host.gpu_win.is_some() {
-        host.close_gpu()
+    } else {
+        if host.gpu_win.is_some() {
+            host.close_gpu()
+        }
+        if !hdr.quit && (host.surface.shell.core.presented != prev_pres || host.frame_seq == 0u32) {
+            relayout_pod(mut host.surface, app, draw)
+        }
+    }
+    build_header(mut host, hdr, gpu_ready)
+}
+
+/// Step the surface with distinct POD/measure (`draw_pod`) and Tier 1 GPU (`draw_gpu`)
+/// view callbacks so Mode B widget hosts can paint an opaque theme canvas on the
+/// headless GPU render target without affecting POD `measure()`.
+@inline
+pub fn BridgeHost.step_gpu_split<A, Msg: std.Clone + std.Storable>(
+    mut host: BridgeHost<Msg>,
+    mut app: A,
+    now_ns: u64,
+    kind: u32,
+    mods: u32,
+    a: i32,
+    b: i32,
+    draw_pod: |A, mut ui.View<Msg>| -> () from { draw_pod },
+    draw_gpu: |A, mut ui.View<Msg>| -> () from { draw_gpu },
+    on: |mut A, move Msg, move ui.Cmds<Msg>| -> ui.Cmds<Msg> from { host, on },
+) -> BridgeHeader needs { ui.WindowHost } {
+    host.last_now_ns = now_ns
+    host.surface.shell.core.theme = if host.dark { .Dark } else { .Light }
+    let prev_pres = host.surface.shell.core.presented
+    let hdr = if kind == ui.engine.EV_RESIZE {
+        host.width = clamp_dim(a.to_f32() / 16.0, host.width)
+        host.height = clamp_dim(b.to_f32() / 16.0, host.height)
+        host.pending_resize = false
+        host.gpu_dirty = true
+        host.surface.step_with(mut app, now_ns, kind, mods, a, b, draw_pod, on)
+    } else if host.pending_resize {
+        host.pending_resize = false
+        let rh = host.surface.step_with(
+            mut app, now_ns, ui.engine.EV_RESIZE, 0u32,
+            (host.width * 16.0).to_i32(), (host.height * 16.0).to_i32(), draw_pod, on,
+        )
+        if kind == 0u32 { rh } else { host.surface.step_with(mut app, now_ns, kind, mods, a, b, draw_pod, on) }
+    } else {
+        host.surface.step_with(mut app, now_ns, kind, mods, a, b, draw_pod, on)
+    }
+    if host.surface.win.clipboard_dirty {
+        host.pending_clipboard = .Some(host.surface.win.clipboard.clone())
+        host.surface.win.clipboard_dirty = false
+    }
+    let gpu_ready = false
+    if host.tier == TIER_GPU_PIXELS && !hdr.quit {
+        if ensure_gpu_window(mut host) {
+            let changed = host.gpu_dirty || host.surface.shell.core.presented != prev_pres || kind != 0u32
+            if changed {
+                let taken = std.mem.replace(mut host.gpu_win, Option<ui.Window>.None)
+                if taken is .Some(sh) {
+                    let theme: ui.tokens.Theme = if host.dark { .Dark } else { .Light }
+                    if (sh.core.theme is .Dark) != host.dark {
+                        if !sh.set_theme(theme) {
+                            sh.core.theme = theme
+                        }
+                    }
+                    host.surface.win.invalidate()
+                    let fk = host.surface.win.step_host_with(app, mut sh, draw_gpu)
+                    let active = !(fk is .Idle)
+                    if active || host.gpu_dirty {
+                        let _ = sh.present_offscreen(mut host.surface.win, fk, host.surface.win.wants_frame())
+                        let count = host.gpu_bgra.len()
+                        if count > 0u64 {
+                            let buf = host.gpu_bgra.items.slice_mut(0u64, count)
+                            let n = sh.read_pixels(mut buf)
+                            if n == count {
+                                host.gpu_dirty = false
+                                host.pixel_seq += 1u32
+                            }
+                        }
+                    }
+                    host.gpu_win = .Some(move sh)
+                }
+            }
+            gpu_ready = !host.gpu_dirty && host.gpu_bgra.len() > 0u64
+        }
+    } else {
+        if host.gpu_win.is_some() {
+            host.close_gpu()
+        }
+        if !hdr.quit && (host.surface.shell.core.presented != prev_pres || host.frame_seq == 0u32) {
+            relayout_pod(mut host.surface, app, draw_pod)
+        }
     }
     build_header(mut host, hdr, gpu_ready)
 }
@@ -799,8 +1332,19 @@ pub fn BridgeHost.read_quads<Msg>(host: BridgeHost<Msg>, mut out_f32: [f32], mut
         out_f32[o + 18u64] = finite_or_zero(sec[1u64].to_f32())
         out_f32[o + 19u64] = finite_or_zero(sec[2u64].to_f32())
         out_f32[o + 20u64] = finite_or_zero(sec[3u64].to_f32())
-        out_f32[o + 21u64] = finite_or_zero(sh[0u64].to_f32())
-        out_f32[o + 22u64] = finite_or_zero(sh[1u64].to_f32())
+        let sh0 = finite_or_zero(sh[0u64].to_f32())
+        let sh1 = finite_or_zero(sh[1u64].to_f32())
+        let sh3 = finite_or_zero(sh[3u64].to_f32())
+        if q.kind == ui.engine.QUAD_GRADIENT {
+            out_f32[o + 21u64] = sh0
+            out_f32[o + 22u64] = sh1
+        } else if sh0 > 0.01 && sh3 > 0.001 {
+            out_f32[o + 21u64] = sh0
+            out_f32[o + 22u64] = sh1
+        } else {
+            out_f32[o + 21u64] = 0.0
+            out_f32[o + 22u64] = 0.0
+        }
         let uo = i * QUAD_STRIDE_U32
         out_u32[uo + 0u64] = q.flags
         out_u32[uo + 1u64] = q.kind
@@ -847,17 +1391,161 @@ pub fn BridgeHost.read_tris<Msg>(host: BridgeHost<Msg>, mut out_f32: [f32], mut 
     n.to_u32()
 }
 
+/// Antiderivative of `sqrt(x^2 + d2)` for exact quadratic Bezier arc length (factor of 2 cancels),
+/// matching `win/shaders.hlsl` `bezier_speed_int`.
+priv fn bezier_speed_int(x: f32, d2: f32, eps: f32) -> f32 {
+    let r = std.f32.sqrt(x * x + d2)
+    let sgn = if x > 0.0 { 1.0 } else if x < 0.0 { -1.0 } else { 0.0 }
+    let lt = if d2 > eps {
+        d2 * sgn * std.f32.ln(std.f32.max((x.abs() + r) / std.f32.sqrt(d2), 1.0))
+    } else {
+        0.0
+    }
+    0.5 * (x * r + lt)
+}
+
+/// Half-arc-length integral `int_0^t |a + x*b| dx` where `a = p1 - p0`, `b = p0 - 2*p1 + p2`,
+/// matching `win/shaders.hlsl` `bezier_arc_len`.
+priv fn bezier_arc_len(ax: f32, ay: f32, bx: f32, by: f32, t: f32) -> f32 {
+    let c2 = ax * ax + ay * ay
+    let a2 = bx * bx + by * by
+    if a2 <= 1.0e-4 * c2 {
+        let mx = ax + (0.5 * t) * bx
+        let my = ay + (0.5 * t) * by
+        return t * std.f32.sqrt(mx * mx + my * my)
+    }
+    let sa = std.f32.sqrt(a2)
+    let u0 = (ax * bx + ay * by) / sa
+    let u1 = u0 + sa * t
+    let d2 = std.f32.max(c2 - u0 * u0, 0.0)
+    let eps = 1.0e-10 * std.f32.max(c2, a2)
+    std.f32.max((bezier_speed_int(u1, d2, eps) - bezier_speed_int(u0, d2, eps)) / sa, 0.0)
+}
+
+/// Safeguarded Newton inversion of normalized arc-length fraction `target` in `(0, 1)` to
+/// quadratic Bezier parameter `t`, matching `win/shaders.hlsl` `bezier_t_for_s`.
+priv fn bezier_t_for_s(ax: f32, ay: f32, bx: f32, by: f32, total: f32, target: f32) -> f32 {
+    if target <= 0.0 || target >= 1.0 || total <= 1.0e-6 {
+        return target
+    }
+    let goal = target * total
+    let lo = 0.0
+    let hi = 1.0
+    let t = target
+    for _ in 0..6u64 {
+        let err = bezier_arc_len(ax, ay, bx, by, t) - goal
+        if err.abs() <= 1.0e-5 * total {
+            return t
+        }
+        if err < 0.0 { lo = t } else { hi = t }
+        let sx = ax + t * bx
+        let sy = ay + t * by
+        let spd = std.f32.sqrt(sx * sx + sy * sy)
+        let mid = 0.5 * (lo + hi)
+        let cand = if spd > 1.0e-5 { t - err / spd } else { mid }
+        t = if cand > lo && cand < hi { cand } else { mid }
+    }
+    t
+}
+
+/// Trim a `StrokeInst` to its `[s0, s1]` arc window (`st.arc[0..2]`),
+/// matching Blood's GPU `stroke_fs` (`Drift.Slide`, `Drift.Fill`, partial strokes)
+/// without changing the wire `STROKE_STRIDE_F32` layout. Returns `ok = false` when
+/// the visible window is collapsed (`s1 <= s0`).
+priv fn trim_stroke_window(
+    kind: u32,
+    ctrl: [f32; 4],
+    end_w: [f32; 4],
+    s0_raw: f32,
+    s1_raw: f32,
+) -> (bool, [f32; 4], [f32; 4]) {
+    let s0 = if s0_raw.is_finite() { ui.clamp01(s0_raw) } else { 0.0 }
+    let s1 = if s1_raw.is_finite() { ui.clamp01(s1_raw) } else { 1.0 }
+    if s0 <= 0.0005 && s1 >= 0.9995 {
+        return (true, ctrl, end_w)
+    }
+    if s1 <= s0 + 0.0001 {
+        return (false, ctrl, end_w)
+    }
+    if kind == ui.engine.STROKE_ARC {
+        let a0 = ctrl[2u64]
+        let sweep = ctrl[3u64] - a0
+        return (true, [ctrl[0u64], ctrl[1u64], a0 + sweep * s0, a0 + sweep * s1], end_w)
+    }
+    if kind == ui.engine.STROKE_BEZIER {
+        // Convert normalized arc-length fractions s0/s1 to curve parameters t0/t1 before
+        // quadratic de Casteljau subdivision, matching `win/shaders.hlsl` stroke_fs.
+        let p0x = ctrl[0u64]
+        let p0y = ctrl[1u64]
+        let p1x = ctrl[2u64]
+        let p1y = ctrl[3u64]
+        let p2x = end_w[0u64]
+        let p2y = end_w[1u64]
+        let bax = p1x - p0x
+        let bay = p1y - p0y
+        let bbx = p0x - 2.0 * p1x + p2x
+        let bby = p0y - 2.0 * p1y + p2y
+        let ba2 = bax * bax + bay * bay
+        let bb2 = bbx * bbx + bby * bby
+        let t0 = s0
+        let t1 = s1
+        if bb2 > 1.0e-4 * ba2 {
+            let total = bezier_arc_len(bax, bay, bbx, bby, 1.0)
+            if total > 1.0e-6 {
+                t0 = bezier_t_for_s(bax, bay, bbx, bby, total, s0)
+                t1 = bezier_t_for_s(bax, bay, bbx, bby, total, s1)
+            }
+        }
+        let q0x = p0x + (p1x - p0x) * t0
+        let q0y = p0y + (p1y - p0y) * t0
+        let r1x = p1x + (p2x - p1x) * t0
+        let r1y = p1y + (p2y - p1y) * t0
+        let ax = q0x + (r1x - q0x) * t0
+        let ay = q0y + (r1y - q0y) * t0
+        let denom = 1.0 - t0
+        let u = if denom > 1.0e-5 { ui.clamp01((t1 - t0) / denom) } else { 1.0 }
+        let cx = ax + (r1x - ax) * u
+        let cy = ay + (r1y - ay) * u
+        let bx = r1x + (p2x - r1x) * u
+        let by = r1y + (p2y - r1y) * u
+        let ex = cx + (bx - cx) * u
+        let ey = cy + (by - cy) * u
+        return (true, [ax, ay, cx, cy], [ex, ey, end_w[2u64], end_w[3u64]])
+    }
+    let x0 = ctrl[0u64]
+    let y0 = ctrl[1u64]
+    let x1 = end_w[0u64]
+    let y1 = end_w[1u64]
+    let ax = x0 + (x1 - x0) * s0
+    let ay = y0 + (y1 - y0) * s0
+    let ex = x0 + (x1 - x0) * s1
+    let ey = y0 + (y1 - y0) * s1
+    let mx = 0.5 * (ax + ex)
+    let my = 0.5 * (ay + ey)
+    (true, [ax, ay, mx, my], [ex, ey, end_w[2u64], end_w[3u64]])
+}
+
 pub fn BridgeHost.read_strokes<Msg>(host: BridgeHost<Msg>, mut out_f32: [f32], mut out_u32: [u32]) -> u32 {
     let strokes = host.surface.shell.core.fb.strokes
     let max_n = std.num.min(out_f32.len() / STROKE_STRIDE_F32, out_u32.len() / STROKE_STRIDE_U32)
-    let n = std.num.min(strokes.len(), max_n)
-    for i in 0..n {
+    let written: u64 = 0u64
+    for i in 0..strokes.len() {
+        if written >= max_n { break }
         let st = strokes[i]
-        let ctrl = std.simd.f32x4.to_array(st.ctrl)
-        let end_w = std.simd.f32x4.to_array(st.end_w)
-        let ink = std.simd.f16x4.to_array(st.ink)
         let meta = std.simd.u32x4.to_array(st.meta)
-        let o = i * STROKE_STRIDE_F32
+        let arc = std.simd.f16x4.to_array(st.arc)
+        let ctrl_raw = std.simd.f32x4.to_array(st.ctrl)
+        let end_raw = std.simd.f32x4.to_array(st.end_w)
+        let (ok, ctrl, end_w) = trim_stroke_window(
+            meta[3u64],
+            ctrl_raw,
+            end_raw,
+            arc[0u64].to_f32(),
+            arc[1u64].to_f32(),
+        )
+        if !ok { continue }
+        let ink = std.simd.f16x4.to_array(st.ink)
+        let o = written * STROKE_STRIDE_F32
         out_f32[o + 0u64] = finite_or_zero(ctrl[0u64])
         out_f32[o + 1u64] = finite_or_zero(ctrl[1u64])
         out_f32[o + 2u64] = finite_or_zero(ctrl[2u64])
@@ -869,12 +1557,78 @@ pub fn BridgeHost.read_strokes<Msg>(host: BridgeHost<Msg>, mut out_f32: [f32], m
         out_f32[o + 8u64] = finite_or_zero(ink[1u64].to_f32())
         out_f32[o + 9u64] = finite_or_zero(ink[2u64].to_f32())
         out_f32[o + 10u64] = finite_or_zero(ink[3u64].to_f32())
-        let uo = i * STROKE_STRIDE_U32
+        let uo = written * STROKE_STRIDE_U32
         out_u32[uo + 0u64] = meta[3u64]
         out_u32[uo + 1u64] = meta[0u64]
         out_u32[uo + 2u64] = meta[2u64]
+        written += 1u64
     }
-    n.to_u32()
+    written.to_u32()
+}
+
+test "trim_stroke_window slices Drift.Slide line, quad, and arc strokes accurately" {
+    let (ok_full, cf, ef) = trim_stroke_window(ui.engine.STROKE_LINE, [0.0, 4.0, 50.0, 4.0], [100.0, 4.0, 4.0, 100.0], 0.0, 1.0)
+    assert ok_full && cf[0u64] == 0.0 && ef[0u64] == 100.0
+
+    let (ok_mid, cm, em) = trim_stroke_window(ui.engine.STROKE_LINE, [0.0, 4.0, 50.0, 4.0], [100.0, 4.0, 4.0, 100.0], 0.25, 0.65)
+    assert ok_mid
+    assert (cm[0u64] - 25.0).abs() < 0.01 && (em[0u64] - 65.0).abs() < 0.01
+    assert (cm[2u64] - 45.0).abs() < 0.01 && em[2u64] == 4.0
+
+    let (ok_empty, _, _) = trim_stroke_window(ui.engine.STROKE_LINE, [0.0, 4.0, 50.0, 4.0], [100.0, 4.0, 4.0, 100.0], 0.0, 0.0)
+    assert !ok_empty
+
+    // NaN / out-of-range windows clamp safely and inverted windows collapse.
+    let nan = 0.0 / 0.0
+    let (ok_nan, cn, en) = trim_stroke_window(ui.engine.STROKE_LINE, [0.0, 4.0, 50.0, 4.0], [100.0, 4.0, 4.0, 100.0], nan, nan)
+    assert ok_nan && cn[0u64] == 0.0 && en[0u64] == 100.0
+    let (ok_oob, co, eo) = trim_stroke_window(ui.engine.STROKE_LINE, [0.0, 4.0, 50.0, 4.0], [100.0, 4.0, 4.0, 100.0], -0.5, 1.5)
+    assert ok_oob && co[0u64] == 0.0 && eo[0u64] == 100.0
+    let (ok_inv, _, _) = trim_stroke_window(ui.engine.STROKE_LINE, [0.0, 4.0, 50.0, 4.0], [100.0, 4.0, 4.0, 100.0], 0.8, 0.2)
+    assert !ok_inv
+
+    // Positive and negative-sweep / wrapped arcs.
+    let (ok_arc, ca, ea) = trim_stroke_window(ui.engine.STROKE_ARC, [50.0, 50.0, 0.0, 4.0], [20.0, 0.0, 3.0, 0.0], 0.25, 0.75)
+    assert ok_arc && (ca[2u64] - 1.0).abs() < 0.01 && (ca[3u64] - 3.0).abs() < 0.01 && ea[0u64] == 20.0
+    let (ok_neg, cneg, _) = trim_stroke_window(ui.engine.STROKE_ARC, [50.0, 50.0, 3.0, -1.0], [20.0, 0.0, 3.0, 0.0], 0.25, 0.75)
+    assert ok_neg && (cneg[2u64] - 2.0).abs() < 0.01 && (cneg[3u64] - 0.0).abs() < 0.01
+
+    // Symmetric quadratic Bezier [0, 0.5] ends at midpoint (50, 50).
+    let (ok_q, cq, eq) = trim_stroke_window(ui.engine.STROKE_BEZIER, [0.0, 0.0, 50.0, 100.0], [100.0, 0.0, 2.0, 0.0], 0.0, 0.5)
+    assert ok_q && (cq[0u64] - 0.0).abs() < 0.01 && (eq[0u64] - 50.0).abs() < 0.01 && (eq[1u64] - 50.0).abs() < 0.01
+
+    // Asymmetric quadratic Bezier p0=(0,0), p1=(0,0), p2=(100,0): arc-length [0.25, 0.75] must
+    // yield (25, 0)..(75, 0), NOT raw parametric (6.25, 0)..(56.25, 0).
+    let (ok_asym, casym, easym) = trim_stroke_window(ui.engine.STROKE_BEZIER, [0.0, 0.0, 0.0, 0.0], [100.0, 0.0, 2.0, 0.0], 0.25, 0.75)
+    assert ok_asym
+    assert (casym[0u64] - 25.0).abs() < 0.05 && casym[1u64].abs() < 0.01
+    assert (easym[0u64] - 75.0).abs() < 0.05 && easym[1u64].abs() < 0.01
+}
+
+test "read_strokes skips collapsed strokes while emitting visible ones" {
+    let host = BridgeHost.open<u32>(120.0, 40.0, 1.0, false)
+    let collapsed = ui.engine.StrokeInst {
+        ctrl: std.simd.f32x4.from_array([0.0, 4.0, 50.0, 4.0])
+        end_w: std.simd.f32x4.from_array([100.0, 4.0, 2.0, 100.0])
+        ink: std.simd.f16x4.from_array([1.0f32.to_f16(), 0.0f32.to_f16(), 0.0f32.to_f16(), 1.0f32.to_f16()])
+        arc: std.simd.f16x4.from_array([0.5f32.to_f16(), 0.5f32.to_f16(), 0.0f32.to_f16(), 0.0f32.to_f16()])
+        meta: std.simd.u32x4.from_array([0xffffffffu32, 0u32, 0u32, ui.engine.STROKE_LINE])
+    }
+    let visible = ui.engine.StrokeInst {
+        ctrl: std.simd.f32x4.from_array([0.0, 8.0, 50.0, 8.0])
+        end_w: std.simd.f32x4.from_array([100.0, 8.0, 2.0, 100.0])
+        ink: std.simd.f16x4.from_array([0.0f32.to_f16(), 1.0f32.to_f16(), 0.0f32.to_f16(), 1.0f32.to_f16()])
+        arc: std.simd.f16x4.from_array([0.2f32.to_f16(), 0.8f32.to_f16(), 0.0f32.to_f16(), 0.0f32.to_f16()])
+        meta: std.simd.u32x4.from_array([0xffffffffu32, 0u32, 0u32, ui.engine.STROKE_LINE])
+    }
+    host.surface.shell.core.fb.strokes.push(collapsed)
+    host.surface.shell.core.fb.strokes.push(visible)
+    let out_f32 = [0.0f32; 44]
+    let out_u32 = [0u32; 12]
+    let count = host.read_strokes(mut out_f32, mut out_u32)
+    assert count == 1u32
+    assert (out_f32[0u64] - 20.0).abs() < 0.1
+    assert (out_f32[4u64] - 80.0).abs() < 0.1
 }
 
 pub fn BridgeHost.read_clips<Msg>(host: BridgeHost<Msg>, mut out_f32: [f32]) -> u32 {
@@ -899,14 +1653,21 @@ pub fn BridgeHost.read_clips<Msg>(host: BridgeHost<Msg>, mut out_f32: [f32]) -> 
 }
 
 pub fn BridgeHost.read_runs<Msg>(host: BridgeHost<Msg>, mut out_f32: [f32], mut out_u32: [u32]) -> u32 {
-    let runs = host.surface.runs
+    let runs = host.surface.shell.core.fb.runs
     let max_n = std.num.min(out_f32.len() / RUN_STRIDE_F32, out_u32.len() / RUN_STRIDE_U32)
     let n = std.num.min(runs.len(), max_n)
     for i in 0..n {
         let r = runs[i]
         let rect = std.simd.f32x4.to_array(r.rect)
+        let clip_raw = std.simd.f32x4.to_array(r.clip)
         let clip = resolve_run_clip(r, host.surface)
         let shift = std.simd.f32x2.to_array(r.shift)
+        let banded_mask = ui.engine.RUN_CLIP_INDEX | 8u8
+        let draw_band: u32 = if (r.align & banded_mask) == banded_mask {
+            std.f32.to_bits(clip_raw[1u64]) & 0xFFu32
+        } else {
+            0u32
+        }
         let fo = i * RUN_STRIDE_F32
         out_f32[fo + 0u64] = finite_or_zero(rect[0u64])
         out_f32[fo + 1u64] = finite_or_zero(rect[1u64])
@@ -923,7 +1684,7 @@ pub fn BridgeHost.read_runs<Msg>(host: BridgeHost<Msg>, mut out_f32: [f32], mut 
         out_u32[uo + 0u64] = r.byte_off
         out_u32[uo + 1u64] = r.byte_len
         out_u32[uo + 2u64] = (r.rgba[0u64].to_u32() << 24u32) | (r.rgba[1u64].to_u32() << 16u32) | (r.rgba[2u64].to_u32() << 8u32) | r.rgba[3u64].to_u32()
-        out_u32[uo + 3u64] = (r.face.to_u32() << 8u32) | r.align.to_u32()
+        out_u32[uo + 3u64] = (draw_band << 16u32) | (r.face.to_u32() << 8u32) | r.align.to_u32()
     }
     n.to_u32()
 }

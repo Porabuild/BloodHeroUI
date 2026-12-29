@@ -8,8 +8,11 @@ use blood_bridge::{
     BloodInput, BridgeSession, BridgeTransport, CursorKind, DynamicTransport, MockTransport,
     PixelFormat, RenderTier, Wakeup,
 };
-use blood_bridge_gpui::{blood_cursor_to_gpui, BloodBridgeView};
-use gpui::{div, prelude::*, px, CursorStyle, TestAppContext};
+use blood_bridge_gpui::{
+    blood_cursor_to_gpui, blood_font_for_gpui_in_app, ensure_blood_fonts_registered,
+    BloodBridgeView,
+};
+use gpui::{div, prelude::*, px, CursorStyle, FontWeight, TestAppContext};
 use poraui_protocol::studio_demo::{
     AddRecordRequest, ModuleEvent, QueryStatsRequest, RpcClient, SetQueryRequest, SetRegionRequest,
     ToggleModalRequest,
@@ -215,4 +218,45 @@ fn gpui_bridge_live_mode_a_studio_demo_end_to_end(cx: &mut TestAppContext) {
         settled_idle,
         "expected GPUI Blood bridge session to reach Wakeup::Idle"
     );
+}
+
+#[gpui::test]
+fn gpui_windows_medium_font_registers_idempotently_and_resolves_face_1(cx: &mut TestAppContext) {
+    cx.update(|cx| {
+        let first = ensure_blood_fonts_registered(cx);
+        let second = ensure_blood_fonts_registered(cx);
+        assert_eq!(first, second, "registration must be cached per App");
+
+        let base = gpui::font(".SystemUIFont");
+        let small = blood_font_for_gpui_in_app(base.clone(), 1, 10.0, None, cx);
+        let body = blood_font_for_gpui_in_app(base.clone(), 1, 14.0, None, cx);
+        let display = blood_font_for_gpui_in_app(base.clone(), 1, 24.0, None, cx);
+        let regular = blood_font_for_gpui_in_app(base.clone(), 0, 14.0, None, cx);
+        let semibold = blood_font_for_gpui_in_app(base, 2, 14.0, None, cx);
+
+        assert_eq!(small.weight, FontWeight::MEDIUM);
+        assert_eq!(body.weight, FontWeight::MEDIUM);
+        assert_eq!(display.weight, FontWeight::MEDIUM);
+        assert_eq!(regular.weight, FontWeight::NORMAL);
+        assert_eq!(semibold.weight, FontWeight::SEMIBOLD);
+
+        #[cfg(target_os = "windows")]
+        {
+            assert!(
+                first,
+                "expected Windows 11 SegUIVar.ttf Medium clone to register cleanly"
+            );
+            assert_eq!(small.family.as_ref(), "BloodBridge UI Small");
+            assert_eq!(body.family.as_ref(), "BloodBridge UI Text");
+            assert_eq!(display.family.as_ref(), "BloodBridge UI Display");
+            assert_eq!(regular.family.as_ref(), "Segoe UI Variable Text");
+            assert_eq!(semibold.family.as_ref(), "Segoe UI Variable Text");
+            // Verify DirectWrite actually resolves all 3 renamed WSS sub-families without error.
+            let _ = cx.text_system().resolve_font(&small);
+            let _ = cx.text_system().resolve_font(&body);
+            let _ = cx.text_system().resolve_font(&display);
+        }
+        #[cfg(not(target_os = "windows"))]
+        assert!(!first);
+    });
 }

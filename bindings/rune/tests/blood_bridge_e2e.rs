@@ -157,11 +157,17 @@ fn rune_bridge_live_mode_a_studio_demo_end_to_end() {
         })
         .expect("reset region");
 
-    // 4. Open Pora.UI modal via generated RPC, verify overlay layer, render into Rune El with NativeSlot + Portal,
-    //    and verify clicking inside the modal reaches Blood rather than being swallowed.
+    // 4. Open Pora.UI modal via generated RPC, advance its fade_enter transition, verify overlay
+    //    layer, render into Rune El with NativeSlot + Portal, and verify clicking Close inside the
+    //    modal reaches Blood rather than being swallowed.
     let _ = RpcClient::new(surf.session_mut())
         .toggle_modal(&ToggleModalRequest { open: true })
         .expect("open modal");
+    for step_idx in 1..=12u64 {
+        let _ = surf
+            .dispatch_input(10_000_000 + step_idx * 30_000_000, &BloodInput::Tick, None)
+            .expect("modal enter tick");
+    }
     assert!(
         surf.frame().has_overlay(),
         "expected modal overlay primitives"
@@ -187,7 +193,7 @@ fn rune_bridge_live_mode_a_studio_demo_end_to_end() {
         .expect("at least one Blood button in a11y tree");
     let _ = surf
         .dispatch_input(
-            5_000_000,
+            400_000_000,
             &BloodInput::PointerMove {
                 x: first_btn.rect[0] + first_btn.rect[2] * 0.5,
                 y: first_btn.rect[1] + first_btn.rect[3] * 0.5,
@@ -204,39 +210,46 @@ fn rune_bridge_live_mode_a_studio_demo_end_to_end() {
         .a11y
         .iter()
         .find(|a| a.role == 7 && a.label(&surf.frame().names).eq_ignore_ascii_case("close"))
-        .copied();
-    if let Some(btn) = close_btn {
-        let cx = btn.rect[0] + btn.rect[2] * 0.5;
-        let cy = btn.rect[1] + btn.rect[3] * 0.5;
+        .copied()
+        .expect("Close button inside settled modal");
+    let cx = close_btn.rect[0] + close_btn.rect[2] * 0.5;
+    let cy = close_btn.rect[1] + close_btn.rect[3] * 0.5;
+    let _ = surf
+        .dispatch_input(
+            410_000_000,
+            &BloodInput::PointerDown {
+                x: cx,
+                y: cy,
+                button: 0,
+                mods: 0,
+            },
+            None,
+        )
+        .expect("modal close down");
+    let _ = surf
+        .dispatch_input(
+            420_000_000,
+            &BloodInput::PointerUp {
+                x: cx,
+                y: cy,
+                button: 0,
+                mods: 0,
+            },
+            None,
+        )
+        .expect("modal close up");
+    for step_idx in 1..=16u64 {
         let _ = surf
-            .dispatch_input(
-                6_000_000,
-                &BloodInput::PointerDown {
-                    x: cx,
-                    y: cy,
-                    button: 0,
-                    mods: 0,
-                },
-                None,
-            )
-            .expect("modal close down");
-        let _ = surf
-            .dispatch_input(
-                7_000_000,
-                &BloodInput::PointerUp {
-                    x: cx,
-                    y: cy,
-                    button: 0,
-                    mods: 0,
-                },
-                None,
-            )
-            .expect("modal close up");
-        assert!(
-            !surf.frame().has_overlay(),
-            "clicking Close button inside modal must dismiss overlay"
-        );
+            .dispatch_input(430_000_000 + step_idx * 30_000_000, &BloodInput::Tick, None)
+            .expect("modal exit tick");
+        if !surf.frame().has_overlay() {
+            break;
+        }
     }
+    assert!(
+        !surf.frame().has_overlay(),
+        "clicking Close button inside modal must dismiss overlay"
+    );
 
     // 5. Verify clipboard + multibyte IME preedit round-trip + Wakeup::Idle settling (0% idle CPU)
     assert!(
@@ -247,7 +260,7 @@ fn rune_bridge_live_mode_a_studio_demo_end_to_end() {
     let _ = surf.session_mut().clear_preedit();
     for step_idx in 1..=20u64 {
         let _ = surf
-            .dispatch_input(20_000_000 + step_idx * 50_000_000, &BloodInput::Tick, None)
+            .dispatch_input(950_000_000 + step_idx * 50_000_000, &BloodInput::Tick, None)
             .expect("settle tick");
         if surf.wakeup() == Wakeup::Idle {
             break;
@@ -264,7 +277,7 @@ fn rune_bridge_live_mode_a_studio_demo_end_to_end() {
         .configure(false, 1.0, RenderTier::GpuPixels, &[])
         .expect("switch to Tier 1 GPU pixels");
     let _ = surf
-        .dispatch_input(1_500_000_000, &BloodInput::Tick, None)
+        .dispatch_input(2_500_000_000, &BloodInput::Tick, None)
         .expect("gpu tick");
     if let Some(px) = surf.session().pixels() {
         assert_eq!(px.width, 720);

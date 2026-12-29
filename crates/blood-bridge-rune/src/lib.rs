@@ -19,16 +19,17 @@ pub use blood_bridge::{
     PixelFrame, RenderTier, Wakeup,
 };
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 use std::f32::consts::{FRAC_PI_2, PI};
 use std::sync::Arc;
 use std::time::Duration;
 
 use blood_bridge::abi::{STROKE_ARC, STROKE_QUAD};
-use blood_bridge::{Quad, TextRun, keys, unpremul_linear};
+use blood_bridge::{ClipRect, Quad, TextRun, keys, linear_premul_to_rune_srgb_blend};
 use rune::{
-    Align, Color, Cursor, Drag, El, Key, KeyEvent, Mods, OverlayTarget, Phase, Pixels,
-    PointerEvent, Shape, Side, TextStyle, Tx, WakeKey, WheelEvent, canvas, el, text,
+    Align, ClipboardContent, Color, Cursor, Drag, El, Family, Key, KeyEvent, LineCap,
+    LineHeightMode, Mods, OverlayTarget, Phase, Pixels, PointerEvent, Shape, Side, Spring,
+    TextEdit, TextStyle, Transition, Tx, WakeKey, WheelEvent, canvas, el, text, text_input,
 };
 
 /// Convert [`CursorKind`] into Rune's OS [`Cursor`].
@@ -44,6 +45,10 @@ pub const fn blood_cursor_to_rune(cursor: CursorKind) -> Cursor {
 }
 
 /// Convert Rune [`Mods`] into Blood's `keys::MOD_*` bitmask (`ui.engine.mac_mods`).
+///
+/// On non-macOS platforms Blood's native hosts map physical `Ctrl` (`mods.cmd` / `mods.ctrl`)
+/// exclusively to `MOD_SUPER` (`ui.Mods.cmd = true, ctrl = false`) and `Logo` to `MOD_CTRL`,
+/// because Blood's `ui.edit_key` requires `mods.cmd && !mods.ctrl`.
 #[must_use]
 pub const fn rune_mods_to_blood(mods: Mods) -> u32 {
     let mut out = 0u32;
@@ -53,19 +58,21 @@ pub const fn rune_mods_to_blood(mods: Mods) -> u32 {
     if mods.alt {
         out |= keys::MOD_ALT;
     }
-    if mods.ctrl {
-        out |= keys::MOD_CTRL;
-    }
-    if mods.logo {
-        out |= keys::MOD_SUPER;
-    }
-    if mods.cmd && !mods.ctrl && !mods.logo {
-        #[cfg(target_os = "macos")]
-        {
+    #[cfg(target_os = "macos")]
+    {
+        if mods.ctrl {
+            out |= keys::MOD_CTRL;
+        }
+        if mods.logo || mods.cmd {
             out |= keys::MOD_SUPER;
         }
-        #[cfg(not(target_os = "macos"))]
-        {
+    }
+    #[cfg(not(target_os = "macos"))]
+    {
+        if mods.ctrl || mods.cmd {
+            out |= keys::MOD_SUPER;
+        }
+        if mods.logo {
             out |= keys::MOD_CTRL;
         }
     }
@@ -96,21 +103,7 @@ pub fn rune_key_events_to_blood(ev: &KeyEvent) -> Vec<(u32, u32)> {
             vec![(keys::KEY_F1 + u32::from(*n - 1), mods)]
         }
         Key::Text(s) => s.chars().map(|ch| (ch as u32, mods)).collect(),
-        Key::Command(c) => {
-            let cmd_mods = if mods == 0 {
-                #[cfg(target_os = "macos")]
-                {
-                    keys::MOD_SUPER
-                }
-                #[cfg(not(target_os = "macos"))]
-                {
-                    keys::MOD_CTRL
-                }
-            } else {
-                mods
-            };
-            vec![(*c as u32, cmd_mods)]
-        }
+        Key::Command(c) => vec![(*c as u32, mods | keys::MOD_SUPER)],
         _ => Vec::new(),
     }
 }
@@ -144,6 +137,7 @@ pub struct RuneBridgeSurface {
     use_intrinsic_measure: bool,
     clipboard_mirror: Option<String>,
     last_now_ns: u64,
+    pending_events: Vec<BridgeEvent>,
 }
 
 impl RuneBridgeSurface {
@@ -159,6 +153,7 @@ impl RuneBridgeSurface {
             use_intrinsic_measure: false,
             clipboard_mirror: None,
             last_now_ns: 1_000_000,
+            pending_events: Vec::new(),
         };
         this.sync_pixels_handle();
         this
@@ -230,6 +225,52 @@ impl RuneBridgeSurface {
     #[must_use]
     pub fn last_clipboard_write(&self) -> Option<&str> {
         self.clipboard_mirror.as_deref()
+    }
+
+    /// Drain all queued [`BridgeEvent`]s captured from [`Self::view_interactive`] /
+    /// [`attach_bridge_input`] handlers plus any unread events still buffered in Blood's outbox.
+    pub fn drain_events(&mut self) -> Vec<BridgeEvent> {
+        let mut out = std::mem::take(&mut self.pending_events);
+        out.extend(self.session.drain_events());
+        out
+    }
+
+    fn queue_interactive_events(&mut self, events: Vec<BridgeEvent>, tx: &mut Tx) {
+        if !events.is_empty() {
+            self.pending_events.extend(events);
+            tx.wake_after_key(self.wake_key, Duration::from_millis(1));
+        }
+    }
+
+    fn dispatch_interactive_input(&mut self, now_ns: u64, input: &BloodInput, tx: &mut Tx) {
+        if let Ok(events) = self.dispatch_input(now_ns, input, Some(tx)) {
+            self.queue_interactive_events(events, tx);
+        }
+    }
+
+    fn handle_interactive_pointer(
+        &mut self,
+        now_ns: u64,
+        ev: &PointerEvent,
+        mods: u32,
+        is_down: Option<bool>,
+        tx: &mut Tx,
+    ) {
+        if let Ok(events) = self.handle_pointer(now_ns, ev, mods, is_down, Some(tx)) {
+            self.queue_interactive_events(events, tx);
+        }
+    }
+
+    fn handle_interactive_wheel(&mut self, now_ns: u64, ev: &WheelEvent, tx: &mut Tx) {
+        if let Ok(events) = self.handle_wheel(now_ns, ev, Some(tx)) {
+            self.queue_interactive_events(events, tx);
+        }
+    }
+
+    fn handle_interactive_key(&mut self, now_ns: u64, ev: &KeyEvent, tx: &mut Tx) {
+        if let Ok(events) = self.handle_key(now_ns, ev, Some(tx)) {
+            self.queue_interactive_events(events, tx);
+        }
     }
 
     /// Reconfigure appearance, scale, render tier, or module payload and sync host state.
@@ -330,8 +371,8 @@ impl RuneBridgeSurface {
         tx: Option<&mut Tx>,
     ) -> Result<Vec<BridgeEvent>, blood_bridge::BridgeError> {
         let input = BloodInput::Scroll {
-            dx: -ev.dx,
-            dy: -ev.dy,
+            dx: ev.dx,
+            dy: ev.dy,
             mods: rune_mods_to_blood(ev.mods),
         };
         self.dispatch_input(now_ns, &input, tx)
@@ -347,7 +388,11 @@ impl RuneBridgeSurface {
         let mut all = Vec::new();
         let pairs = rune_key_events_to_blood(ev);
         let mut t = now_ns;
-        let is_text = matches!(&ev.key, Key::Text(_));
+        let is_text = matches!(&ev.key, Key::Text(_))
+            && !ev.mods.ctrl
+            && !ev.mods.cmd
+            && !ev.mods.logo
+            && !ev.mods.alt;
         let mut tx = tx;
         for (code, mods) in pairs {
             let input = if is_text {
@@ -419,14 +464,14 @@ impl RuneBridgeSurface {
                     .on_press(|_: &mut S| {})
                     .on_pointer_move_local(move |s: &mut S, ev: PointerEvent, tx: &mut Tx| {
                         let now_ns = (tx.clock().max(0.0) * 1_000_000_000.0) as u64;
-                        let _ = get_surface(s).dispatch_input(
+                        get_surface(s).dispatch_interactive_input(
                             now_ns,
                             &BloodInput::PointerMove {
                                 x: qx + ev.x,
                                 y: qy + ev.y,
                                 mods: 0,
                             },
-                            Some(tx),
+                            tx,
                         );
                     })
                     .on_drag(move |s: &mut S, drag: &mut Drag, tx: &mut Tx| {
@@ -454,11 +499,11 @@ impl RuneBridgeSurface {
                                 mods,
                             },
                         };
-                        let _ = get_surface(s).dispatch_input(now_ns, &input, Some(tx));
+                        get_surface(s).dispatch_interactive_input(now_ns, &input, tx);
                     })
                     .on_wheel(move |s: &mut S, ev: WheelEvent, tx: &mut Tx| {
                         let now_ns = (tx.clock().max(0.0) * 1_000_000_000.0) as u64;
-                        let _ = get_surface(s).handle_wheel(now_ns, &ev, Some(tx));
+                        get_surface(s).handle_interactive_wheel(now_ns, &ev, tx);
                         true
                     }),
             )
@@ -488,18 +533,27 @@ impl RuneBridgeSurface {
                 make_overlay_hit,
             )
         };
-        attach_bridge_input(base, get_surface)
+        attach_bridge_input_keyed(base, Some(key.to_owned()), get_surface)
     }
 
-    fn sync_after_step(&mut self, now_ns: u64, tx: Option<&mut Tx>) {
+    fn sync_after_step(&mut self, now_ns: u64, mut tx: Option<&mut Tx>) {
         self.sync_pixels_handle();
         if self.session.header().clipboard_dirty()
             && let Ok(Some(copied)) = self.session.take_clipboard()
         {
+            if let Some(tx) = tx.as_deref_mut() {
+                tx.copy(copied.clone());
+            }
             self.clipboard_mirror = Some(copied);
         }
         if let Some(tx) = tx {
-            apply_wakeup_to_tx(tx, self.wake_key, now_ns, self.session.wakeup());
+            let wakeup = if !self.pending_events.is_empty() && self.session.wakeup() == Wakeup::Idle
+            {
+                Wakeup::Now
+            } else {
+                self.session.wakeup()
+            };
+            apply_wakeup_to_tx(tx, self.wake_key, now_ns, wakeup);
         }
     }
 
@@ -540,6 +594,16 @@ fn clipped_quad_rect(frame: &Frame, q: &Quad) -> Option<[f32; 4]> {
     Some([qx, qy, qw, qh])
 }
 
+/// Disable Rune's implicit layout, color, opacity, and presence animations on Blood-owned
+/// surfaces so positional POD index shifts never fly, spring, or fade across rerenders
+/// while Blood's own internal springs animate smoothly at 60fps.
+fn disable_rune_motion(node: El) -> El {
+    node.instant_changes()
+        .instant_entrances()
+        .motion(Spring::NONE)
+        .transition(Transition::none())
+}
+
 fn surface_layout_size(frame: &Frame, use_intrinsic_measure: bool) -> (f32, f32) {
     if use_intrinsic_measure {
         // Purely overlay or closed widgets report (0, 0) base bounds and reserve 0 inline space.
@@ -552,7 +616,10 @@ fn surface_layout_size(frame: &Frame, use_intrinsic_measure: bool) -> (f32, f32)
     }
 }
 
-#[allow(clippy::too_many_arguments)]
+#[expect(
+    clippy::too_many_arguments,
+    reason = "internal overlay layer builder forwards surface layout, portal target, and render/hit callbacks"
+)]
 fn attach_overlay_layer<F, H>(
     mut root: El,
     key: &str,
@@ -570,54 +637,85 @@ where
     if !(frame.has_overlay() || frame.slots.iter().any(NativeSlotRect::is_overlay)) {
         return root;
     }
-    let mut overlay = el()
-        .key(format!("{key}-overlay-layer"))
-        .size(frame.width.max(1.0), frame.height.max(1.0));
-    if overlay_target.is_some() {
-        // Anchor portal directly at `root`'s resolved window origin `(ox, oy)` regardless
-        // of nesting/scroll offset so Blood local coordinates stay 1:1 with `root`.
-        overlay = overlay
-            .anchored(key.to_owned(), Side::Bottom, Align::Start, -layout_h)
-            .anchored_flip(false)
-            .anchored_flip_align(false)
-            .anchored_shift(false);
-    } else {
-        overlay = overlay.absolute(0.0, 0.0);
+    let anchor_layer = |layer: El| -> El {
+        if overlay_target.is_some() {
+            // Anchor portal directly at `root`'s resolved window origin `(ox, oy)` regardless
+            // of nesting/scroll offset so Blood local coordinates stay 1:1 with `root`.
+            layer
+                .anchored(key.to_owned(), Side::Bottom, Align::Start, -layout_h)
+                .anchored_flip(false)
+                .anchored_flip_align(false)
+                .anchored_shift(false)
+        } else {
+            layer.absolute(0.0, 0.0)
+        }
+    };
+    let mount_layer = |mut r: El, layer: El| -> El {
+        if let Some(target) = overlay_target.clone() {
+            r = r.portal(target, layer);
+        } else {
+            r = r.child(layer);
+        }
+        r
+    };
+
+    if paint_visuals {
+        // Wrap Blood-owned overlay POD visuals in their own `disable_rune_motion` portal/layer
+        // so new overlays mount immediately at opacity 1.0 with zero entrance fade, without
+        // suppressing Rune transitions/entrances inside host-mounted overlay `NativeSlot`s.
+        let mut pod_overlay = disable_rune_motion(
+            el().key(format!("{key}-overlay-layer"))
+                .size(frame.width.max(1.0), frame.height.max(1.0))
+                .a11y_hidden(),
+        );
+        for band in collect_draw_bands(frame, true) {
+            for (idx, q) in frame.quads.iter().enumerate() {
+                if q.is_overlay()
+                    && q.draw_band() == band
+                    && let Some(node) = paint_quad(key, idx, frame, q)
+                {
+                    pod_overlay = pod_overlay.child(node);
+                }
+            }
+            for vec_layer in
+                build_vector_layers(frame, &format!("{key}-vec-overlay-b{band}"), true, band)
+            {
+                pod_overlay = pod_overlay.child(vec_layer);
+            }
+            for (idx, r) in frame.runs.iter().enumerate() {
+                if r.is_overlay()
+                    && r.draw_band() == band
+                    && let Some(node) = paint_text_run(key, idx, r, &frame.text)
+                {
+                    pod_overlay = pod_overlay.child(node);
+                }
+            }
+        }
+        root = mount_layer(root, anchor_layer(pod_overlay));
     }
 
+    let mut has_slot_or_hit = false;
+    let mut slot_overlay = el()
+        .key(format!("{key}-overlay-slots"))
+        .size(frame.width.max(1.0), frame.height.max(1.0));
     for (idx, q) in frame.quads.iter().enumerate() {
-        if q.is_overlay() {
-            if paint_visuals && let Some(node) = paint_quad(key, idx, frame, q) {
-                overlay = overlay.child(node);
-            }
-            if let Some(hit_el) = overlay_hit(idx, q) {
-                overlay = overlay.child(hit_el);
-            }
-        }
-    }
-    if paint_visuals {
-        for vec_layer in build_vector_layers(frame, &format!("{key}-vec-overlay"), true) {
-            overlay = overlay.child(vec_layer);
-        }
-        for (idx, r) in frame.runs.iter().enumerate() {
-            if r.is_overlay()
-                && let Some(node) = paint_text_run(key, idx, r, &frame.text)
-            {
-                overlay = overlay.child(node);
-            }
+        if q.is_overlay()
+            && let Some(hit_el) = overlay_hit(idx, q)
+        {
+            has_slot_or_hit = true;
+            slot_overlay = slot_overlay.child(hit_el);
         }
     }
     for slot in frame.slots.iter().filter(|s| s.is_overlay()) {
         if let Some(child) = slot_builder(slot)
             && let Some(mounted) = mount_native_slot(key, slot, child)
         {
-            overlay = overlay.child(mounted);
+            has_slot_or_hit = true;
+            slot_overlay = slot_overlay.child(mounted);
         }
     }
-    if let Some(target) = overlay_target {
-        root = root.portal(target, overlay);
-    } else {
-        root = root.child(overlay);
+    if has_slot_or_hit {
+        root = mount_layer(root, anchor_layer(slot_overlay));
     }
     root
 }
@@ -647,7 +745,10 @@ where
     )
 }
 
-#[allow(clippy::too_many_arguments)]
+#[expect(
+    clippy::too_many_arguments,
+    reason = "internal Tier 1 GPU surface builder threads portal, measure, slot, and overlay-hit config"
+)]
 fn render_gpu_pixel_surface_inner<F, H>(
     key: &str,
     frame: &Frame,
@@ -672,12 +773,13 @@ where
         root = root.clip_rounded(0.0);
     }
     if layout_w > 0.0 && layout_h > 0.0 {
-        let mut gpu_wrap = el()
-            .key(format!("{key}-gpu-pixels-wrap"))
-            .size(layout_w, layout_h)
-            .absolute(0.0, 0.0)
-            .clip_rounded(0.0)
-            .a11y_hidden();
+        let mut gpu_wrap = disable_rune_motion(
+            el().key(format!("{key}-gpu-pixels-wrap"))
+                .size(layout_w, layout_h)
+                .absolute(0.0, 0.0)
+                .clip_rounded(0.0)
+                .a11y_hidden(),
+        );
         gpu_wrap = gpu_wrap.child(
             el().key(format!("{key}-gpu-pixels"))
                 .size(frame.width.max(1.0), frame.height.max(1.0))
@@ -760,24 +862,37 @@ where
         root = root.clip_rounded(0.0);
     }
 
-    // Base pass: quads, clipped vector tris/strokes, text runs, base NativeSlots.
-    for (idx, q) in frame.quads.iter().enumerate() {
-        if !q.is_overlay()
-            && let Some(node) = paint_quad(key, idx, frame, q)
+    // Base pass: wrap only Blood-owned POD visuals in `disable_rune_motion` so host-mounted
+    // `NativeSlot` children keep their own Rune transitions/entrance fades.
+    let mut pod_base = disable_rune_motion(
+        el().key(format!("{key}-pod-base"))
+            .size(frame.width.max(1.0), frame.height.max(1.0))
+            .absolute(0.0, 0.0)
+            .a11y_hidden(),
+    );
+    for band in collect_draw_bands(frame, false) {
+        for (idx, q) in frame.quads.iter().enumerate() {
+            if !q.is_overlay()
+                && q.draw_band() == band
+                && let Some(node) = paint_quad(key, idx, frame, q)
+            {
+                pod_base = pod_base.child(node);
+            }
+        }
+        for vec_layer in build_vector_layers(frame, &format!("{key}-vec-base-b{band}"), false, band)
         {
-            root = root.child(node);
+            pod_base = pod_base.child(vec_layer);
+        }
+        for (idx, r) in frame.runs.iter().enumerate() {
+            if !r.is_overlay()
+                && r.draw_band() == band
+                && let Some(node) = paint_text_run(key, idx, r, &frame.text)
+            {
+                pod_base = pod_base.child(node);
+            }
         }
     }
-    for vec_layer in build_vector_layers(frame, &format!("{key}-vec-base"), false) {
-        root = root.child(vec_layer);
-    }
-    for (idx, r) in frame.runs.iter().enumerate() {
-        if !r.is_overlay()
-            && let Some(node) = paint_text_run(key, idx, r, &frame.text)
-        {
-            root = root.child(node);
-        }
-    }
+    root = root.child(pod_base);
     for slot in frame.slots.iter().filter(|s| !s.is_overlay()) {
         if let Some(child) = slot_builder(slot)
             && let Some(mounted) = mount_native_slot(key, slot, child)
@@ -822,17 +937,30 @@ fn a11y_role_name(role: u32) -> &'static str {
 }
 
 fn append_a11y_nodes(mut root: El, key: &str, frame: &Frame) -> El {
+    let empty_edit = TextEdit::new("");
     for (idx, a) in frame.a11y.iter().enumerate() {
         if a.rect[2] <= 0.0 || a.rect[3] <= 0.0 {
             continue;
         }
         let label = a.label(&frame.names);
         let value = a.value(&frame.names);
-        let mut target = el()
-            .key(format!("{key}-a11y-{idx}"))
-            .size(a.rect[2], a.rect[3])
-            .absolute(a.rect[0], a.rect[1])
-            .role(a11y_role_name(a.role));
+        // For Blood textboxes (`role == 8`), use Rune's delegated text proxy (`text_input` +
+        // `a11y_text_actions`) so AccessKit advertises `Role::TextInput` without registering an
+        // opaque pointer hit-target that would swallow mouse clicks meant for Blood.
+        let mut target = if a.role == 8 {
+            text_input(&empty_edit, TextStyle::new(1.0, 400.0))
+                .key(format!("{key}-a11y-{idx}"))
+                .size(a.rect[2], a.rect[3])
+                .absolute(a.rect[0], a.rect[1])
+                .color(Color::TRANSPARENT)
+                .focusable(false)
+                .a11y_text_actions(&[rune::a11y::Action::SetValue])
+        } else {
+            el().key(format!("{key}-a11y-{idx}"))
+                .size(a.rect[2], a.rect[3])
+                .absolute(a.rect[0], a.rect[1])
+                .role(a11y_role_name(a.role))
+        };
         if !label.is_empty() {
             target = target.label(label.to_owned());
         }
@@ -853,28 +981,50 @@ fn append_a11y_nodes(mut root: El, key: &str, frame: &Frame) -> El {
     root
 }
 
-/// Wire standard pointer, wheel, drag, and keyboard handlers from a Rune [`El`]
+/// Wire standard pointer, wheel, drag, clipboard, and keyboard handlers from a Rune [`El`]
 /// into a state-held [`RuneBridgeSurface`].
 pub fn attach_bridge_input<S: 'static>(
     surface_el: El,
+    get_surface: impl Fn(&mut S) -> &mut RuneBridgeSurface + Copy + 'static,
+) -> El {
+    attach_bridge_input_keyed(surface_el, None, get_surface)
+}
+
+fn is_rune_paste_shortcut(ev: &KeyEvent) -> bool {
+    let has_cmd = ev.mods.ctrl || ev.mods.cmd || ev.mods.logo;
+    match &ev.key {
+        Key::Command('v' | 'V') => true,
+        Key::Text(s) if has_cmd && s.eq_ignore_ascii_case("v") => true,
+        _ => false,
+    }
+}
+
+fn attach_bridge_input_keyed<S: 'static>(
+    surface_el: El,
+    focus_key: Option<String>,
     get_surface: impl Fn(&mut S) -> &mut RuneBridgeSurface + Copy + 'static,
 ) -> El {
     surface_el
         .focusable(true)
         .on_pointer_move_local(move |s: &mut S, ev: PointerEvent, tx: &mut Tx| {
             let now_ns = (tx.clock().max(0.0) * 1_000_000_000.0) as u64;
-            let _ = get_surface(s).handle_pointer(now_ns, &ev, 0, None, Some(tx));
+            get_surface(s).handle_interactive_pointer(now_ns, &ev, 0, None, tx);
         })
         .on_drag(move |s: &mut S, drag: &mut Drag, tx: &mut Tx| {
             let now_ns = (tx.clock().max(0.0) * 1_000_000_000.0) as u64;
             let mods = rune_mods_to_blood(drag.press_mods);
             let input = match drag.phase {
-                Phase::Down => BloodInput::PointerDown {
-                    x: drag.x,
-                    y: drag.y,
-                    button: keys::BUTTON_LEFT,
-                    mods,
-                },
+                Phase::Down => {
+                    if let Some(fk) = &focus_key {
+                        tx.focus(fk.clone(), false);
+                    }
+                    BloodInput::PointerDown {
+                        x: drag.x,
+                        y: drag.y,
+                        button: keys::BUTTON_LEFT,
+                        mods,
+                    }
+                }
                 Phase::Move => BloodInput::PointerMove {
                     x: drag.x,
                     y: drag.y,
@@ -887,16 +1037,45 @@ pub fn attach_bridge_input<S: 'static>(
                     mods,
                 },
             };
-            let _ = get_surface(s).dispatch_input(now_ns, &input, Some(tx));
+            get_surface(s).dispatch_interactive_input(now_ns, &input, tx);
         })
         .on_wheel(move |s: &mut S, ev: WheelEvent, tx: &mut Tx| {
             let now_ns = (tx.clock().max(0.0) * 1_000_000_000.0) as u64;
-            let _ = get_surface(s).handle_wheel(now_ns, &ev, Some(tx));
+            get_surface(s).handle_interactive_wheel(now_ns, &ev, tx);
             true
+        })
+        .on_paste(move |s: &mut S, pasted: &str, tx: &mut Tx| {
+            let now_ns = (tx.clock().max(0.0) * 1_000_000_000.0) as u64;
+            let surf = get_surface(s);
+            let _ = surf.session_mut().set_clipboard(pasted);
+            surf.dispatch_interactive_input(
+                now_ns,
+                &BloodInput::Key {
+                    code: u32::from(b'v'),
+                    mods: keys::MOD_SUPER,
+                },
+                tx,
+            );
         })
         .on_key(move |s: &mut S, ev: &KeyEvent, tx: &mut Tx| {
             let now_ns = (tx.clock().max(0.0) * 1_000_000_000.0) as u64;
             let surf = get_surface(s);
+            if is_rune_paste_shortcut(ev) {
+                tx.read_clipboard(move |s: &mut S, content: &ClipboardContent, tx: &mut Tx| {
+                    let cb_now_ns = (tx.clock().max(0.0) * 1_000_000_000.0) as u64;
+                    let surf = get_surface(s);
+                    let _ = surf.session_mut().set_clipboard(content.text());
+                    surf.dispatch_interactive_input(
+                        cb_now_ns,
+                        &BloodInput::Key {
+                            code: u32::from(b'v'),
+                            mods: keys::MOD_SUPER,
+                        },
+                        tx,
+                    );
+                });
+                return true;
+            }
             let mapped = rune_key_events_to_blood(ev);
             if mapped.is_empty() {
                 return false;
@@ -905,9 +1084,34 @@ pub fn attach_bridge_input<S: 'static>(
             if matches!(ev.key, Key::Command('q' | 'w')) && !surf.frame().header.has_modal() {
                 return false;
             }
-            let _ = surf.handle_key(now_ns, ev, Some(tx));
+            surf.handle_interactive_key(now_ns, ev, tx);
             true
         })
+}
+
+fn collect_draw_bands(frame: &Frame, overlay: bool) -> Vec<u8> {
+    let mut bands = BTreeSet::new();
+    for q in &frame.quads {
+        if q.is_overlay() == overlay {
+            bands.insert(q.draw_band());
+        }
+    }
+    for t in &frame.tris {
+        if t.is_overlay() == overlay {
+            bands.insert(t.draw_band());
+        }
+    }
+    for s in &frame.strokes {
+        if s.is_overlay() == overlay {
+            bands.insert(s.draw_band());
+        }
+    }
+    for r in &frame.runs {
+        if r.is_overlay() == overlay {
+            bands.insert(r.draw_band());
+        }
+    }
+    bands.into_iter().collect()
 }
 
 fn linear_color(rgba: [f32; 4]) -> Color {
@@ -919,13 +1123,18 @@ fn linear_color(rgba: [f32; 4]) -> Color {
     }
 }
 
-fn wrap_clipped(key: String, clip: [f32; 4], child: El) -> El {
-    el().key(key)
-        .size(clip[2].max(0.0), clip[3].max(0.0))
-        .absolute(clip[0], clip[1])
-        .clip_rounded(0.0)
-        .a11y_hidden()
-        .child(child)
+fn wrap_clipped(key: String, clip: ClipRect, child: El) -> El {
+    let mut box_el = el()
+        .key(key)
+        .size(clip.rect[2].max(0.0), clip.rect[3].max(0.0))
+        .absolute(clip.rect[0], clip.rect[1])
+        .a11y_hidden();
+    box_el = if clip.radii.iter().any(|&r| r > 0.0) {
+        box_el.clip_corners(clip.radii)
+    } else {
+        box_el.clip_rounded(0.0)
+    };
+    box_el.child(child)
 }
 
 fn mount_native_slot(key: &str, slot: &NativeSlotRect, child: El) -> Option<El> {
@@ -949,18 +1158,203 @@ fn mount_native_slot(key: &str, slot: &NativeSlotRect, child: El) -> Option<El> 
     )
 }
 
+fn clamped_radii(rect: [f32; 4], radii: [f32; 4]) -> [f32; 4] {
+    let max_r = rect[2].min(rect[3]).max(0.0) * 0.5;
+    radii.map(|r| {
+        if r.is_finite() && r > 0.0 {
+            r.min(max_r)
+        } else {
+            0.0
+        }
+    })
+}
+
+fn sample_rounded_rect_perimeter(
+    rect: [f32; 4],
+    radii: [f32; 4],
+    corner_steps: usize,
+) -> Vec<[f32; 2]> {
+    let [x, y, w, h] = rect;
+    let [tl, tr, br, bl] = clamped_radii(rect, radii);
+    let mut pts = Vec::with_capacity(4 * (corner_steps + 1));
+    let push_corner = |pts: &mut Vec<[f32; 2]>, cx: f32, cy: f32, r: f32, a0: f32, a1: f32| {
+        if r <= 0.01 {
+            pts.push([cx, cy]);
+            return;
+        }
+        let steps = corner_steps.max(4);
+        for i in 0..=steps {
+            let t = i as f32 / steps as f32;
+            let (s, c) = (a0 + (a1 - a0) * t).sin_cos();
+            pts.push([cx + r * c, cy + r * s]);
+        }
+    };
+    push_corner(&mut pts, x + w - tr, y + tr, tr, -FRAC_PI_2, 0.0);
+    push_corner(&mut pts, x + w - br, y + h - br, br, 0.0, FRAC_PI_2);
+    push_corner(&mut pts, x + bl, y + h - bl, bl, FRAC_PI_2, PI);
+    push_corner(&mut pts, x + tl, y + tl, tl, PI, PI + FRAC_PI_2);
+    pts
+}
+
+/// Build a subpixel-exact rounded border ring matching Blood's inset border SDF without
+/// Rune's `pixel_snap::line_width` truncating fractional widths (e.g. `1.5pt` focus ring -> `1.0px`).
+fn build_rounded_ring_shape(rect: [f32; 4], radii: [f32; 4], border_w: f32, color: Color) -> Shape {
+    let [x, y, w, h] = rect;
+    if w <= 0.0 || h <= 0.0 || border_w <= 0.0 {
+        return Shape::new();
+    }
+    let outer_r = clamped_radii(rect, radii);
+    let corner_steps = 12;
+    let outer = sample_rounded_rect_perimeter(rect, outer_r, corner_steps);
+    let inner_w = w - 2.0 * border_w;
+    let inner_h = h - 2.0 * border_w;
+    let mut tri_pts = Vec::new();
+    let mut tri_colors = Vec::new();
+    if inner_w <= 0.01 || inner_h <= 0.01 {
+        let center = [x + w * 0.5, y + h * 0.5];
+        let n = outer.len();
+        tri_pts.reserve(n * 3);
+        tri_colors.reserve(n);
+        for i in 0..n {
+            tri_pts.push(center);
+            tri_pts.push(outer[i]);
+            tri_pts.push(outer[(i + 1) % n]);
+            tri_colors.push(color);
+        }
+        return Shape::new().triangles(tri_pts, tri_colors);
+    }
+    let inner_rect = [x + border_w, y + border_w, inner_w, inner_h];
+    let inner_r = clamped_radii(inner_rect, outer_r.map(|r| (r - border_w).max(0.0)));
+    // Both perimeters share the exact same vertex count when we match per-corner step choice
+    // against `outer_r`, keeping quad strips aligned cleanly even when `inner_r` hits 0.
+    let mut inner_aligned = Vec::with_capacity(outer.len());
+    let push_aligned_corner =
+        |pts: &mut Vec<[f32; 2]>, cx: f32, cy: f32, ro: f32, ri: f32, a0: f32, a1: f32| {
+            if ro <= 0.01 {
+                pts.push([cx, cy]);
+                return;
+            }
+            let steps = corner_steps.max(4);
+            for i in 0..=steps {
+                let t = i as f32 / steps as f32;
+                let (s, c) = (a0 + (a1 - a0) * t).sin_cos();
+                pts.push([cx + ri * c, cy + ri * s]);
+            }
+        };
+    push_aligned_corner(
+        &mut inner_aligned,
+        inner_rect[0] + inner_rect[2] - inner_r[1],
+        inner_rect[1] + inner_r[1],
+        outer_r[1],
+        inner_r[1],
+        -FRAC_PI_2,
+        0.0,
+    );
+    push_aligned_corner(
+        &mut inner_aligned,
+        inner_rect[0] + inner_rect[2] - inner_r[2],
+        inner_rect[1] + inner_rect[3] - inner_r[2],
+        outer_r[2],
+        inner_r[2],
+        0.0,
+        FRAC_PI_2,
+    );
+    push_aligned_corner(
+        &mut inner_aligned,
+        inner_rect[0] + inner_r[3],
+        inner_rect[1] + inner_rect[3] - inner_r[3],
+        outer_r[3],
+        inner_r[3],
+        FRAC_PI_2,
+        PI,
+    );
+    push_aligned_corner(
+        &mut inner_aligned,
+        inner_rect[0] + inner_r[0],
+        inner_rect[1] + inner_r[0],
+        outer_r[0],
+        inner_r[0],
+        PI,
+        PI + FRAC_PI_2,
+    );
+    let mut dedup_outer: Vec<[f32; 2]> = Vec::with_capacity(outer.len());
+    let mut dedup_inner: Vec<[f32; 2]> = Vec::with_capacity(inner_aligned.len());
+    for (o, i) in outer.into_iter().zip(inner_aligned) {
+        if let (Some(&prev_o), Some(&prev_i)) = (dedup_outer.last(), dedup_inner.last())
+            && (o[0] - prev_o[0]).abs() < 1e-4
+            && (o[1] - prev_o[1]).abs() < 1e-4
+            && (i[0] - prev_i[0]).abs() < 1e-4
+            && (i[1] - prev_i[1]).abs() < 1e-4
+        {
+            continue;
+        }
+        dedup_outer.push(o);
+        dedup_inner.push(i);
+    }
+    if dedup_outer.len() >= 2
+        && let (Some(&first_o), Some(&last_o), Some(&first_i), Some(&last_i)) = (
+            dedup_outer.first(),
+            dedup_outer.last(),
+            dedup_inner.first(),
+            dedup_inner.last(),
+        )
+        && (first_o[0] - last_o[0]).abs() < 1e-4
+        && (first_o[1] - last_o[1]).abs() < 1e-4
+        && (first_i[0] - last_i[0]).abs() < 1e-4
+        && (first_i[1] - last_i[1]).abs() < 1e-4
+    {
+        dedup_outer.pop();
+        dedup_inner.pop();
+    }
+    let n = dedup_outer.len();
+    tri_pts.reserve(n * 6);
+    tri_colors.reserve(n * 2);
+    let mut push_tri = |a: [f32; 2], b: [f32; 2], c: [f32; 2]| {
+        let area2 = (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]);
+        if area2.abs() <= 1e-5 {
+            return;
+        }
+        tri_pts.push(a);
+        tri_pts.push(b);
+        tri_pts.push(c);
+        tri_colors.push(color);
+    };
+    for i in 0..n {
+        let j = (i + 1) % n;
+        let o0 = dedup_outer[i];
+        let o1 = dedup_outer[j];
+        let i0 = dedup_inner[i];
+        let i1 = dedup_inner[j];
+        // Adjacent capsule corner arcs share exact seam vertices at 0/90/180/270 deg; skipping
+        // coincident edges and zero-area triangles prevents Rune's AA edge shader from drawing
+        // 1px dark horizontal ticks at 9/3 o'clock.
+        if (o0[0] - o1[0]).abs() < 1e-4
+            && (o0[1] - o1[1]).abs() < 1e-4
+            && (i0[0] - i1[0]).abs() < 1e-4
+            && (i0[1] - i1[1]).abs() < 1e-4
+        {
+            continue;
+        }
+        push_tri(o0, o1, i1);
+        push_tri(o0, i1, i0);
+    }
+    Shape::new().triangles(tri_pts, tri_colors)
+}
+
 fn paint_quad(prefix: &str, index: usize, frame: &Frame, q: &Quad) -> Option<El> {
     let [x, y, w, h] = q.rect;
     if w <= 0.0 || h <= 0.0 {
         return None;
     }
-    let clip = q.effective_clip(&frame.clips);
+    let dark = frame.header.is_dark();
+    let clip = q.effective_clip_rect(&frame.clips);
     let (local_x, local_y) = if let Some(c) = clip {
-        (x - c[0], y - c[1])
+        (x - c.rect[0], y - c.rect[1])
     } else {
         (x, y)
     };
-    if let Some((start, end, vertical)) = q.gradient_stops_linear() {
+    let eff_radii = clamped_radii(q.rect, q.radii);
+    if let Some((start, end, vertical)) = q.gradient_stops_rune_blended(dark) {
         if start[3] <= 0.001 && end[3] <= 0.001 {
             return None;
         }
@@ -974,8 +1368,8 @@ fn paint_quad(prefix: &str, index: usize, frame: &Frame, q: &Quad) -> Option<El>
                 [(0.0, linear_color(start)), (1.0, linear_color(end))],
             )
             .a11y_hidden();
-        if q.radii.iter().any(|&r| r > 0.0) {
-            node = node.corners(q.radii);
+        if eff_radii.iter().any(|&r| r > 0.0) {
+            node = node.corners(eff_radii);
         }
         return Some(if let Some(c) = clip {
             wrap_clipped(format!("{prefix}-quad-clip-{index}"), c, node)
@@ -983,12 +1377,118 @@ fn paint_quad(prefix: &str, index: usize, frame: &Frame, q: &Quad) -> Option<El>
             node
         });
     }
-    let fill = q.fill_linear();
-    let border = q.border_linear();
+    let fill = q.fill_rune_blended(dark);
+    let border = q.border_rune_blended(dark);
     let has_fill = fill[3] > 0.001;
     let has_border = q.border_w > 0.0 && border[3] > 0.001;
-    if !has_fill && !has_border {
+    let sh_alpha = q.shadow_alpha(dark);
+    let has_shadow = sh_alpha > 0.001;
+    if !has_fill && !has_border && !has_shadow {
         return None;
+    }
+    // Rune's `pixel_snap::line_width` floors fractional border widths (turning Blood's 1.5pt
+    // focus ring or badge border into 1.0px) and snaps `.5pt` origins. Paint any fractional
+    // border as exact subpixel vector geometry, layered over the borderless base fill/shadow
+    // quad when present (e.g. a filled pill badge).
+    if has_border && q.border_w.fract().abs() > 0.01 {
+        let shape = build_rounded_ring_shape(
+            [local_x, local_y, w, h],
+            eff_radii,
+            q.border_w,
+            linear_color(border),
+        );
+        let (cw, ch) = clip.map_or((frame.width.max(1.0), frame.height.max(1.0)), |c| {
+            (c.rect[2].max(1.0), c.rect[3].max(1.0))
+        });
+        if !has_fill && !has_shadow {
+            if shape.is_empty() {
+                return None;
+            }
+            let node = canvas(shape)
+                .key(format!("{prefix}-quad-{index}"))
+                .size(cw, ch)
+                .absolute(0.0, 0.0)
+                .a11y_hidden();
+            return Some(if let Some(c) = clip {
+                wrap_clipped(format!("{prefix}-quad-clip-{index}"), c, node)
+            } else {
+                node
+            });
+        }
+        let mut base = el()
+            .key(format!("{prefix}-quad-base-{index}"))
+            .size(w, h)
+            .absolute(local_x, local_y)
+            .a11y_hidden();
+        if has_fill {
+            base = base.fill(linear_color(fill));
+        }
+        if has_shadow {
+            base = base.shadow(
+                q.shadow[1],
+                q.shadow[0],
+                Color {
+                    r: 0.0,
+                    g: 0.0,
+                    b: 0.0,
+                    a: sh_alpha,
+                },
+            );
+        }
+        if eff_radii.iter().any(|&r| r > 0.0) {
+            base = base.corners(eff_radii);
+        }
+        let mut group = el()
+            .key(format!("{prefix}-quad-{index}"))
+            .size(cw, ch)
+            .absolute(0.0, 0.0)
+            .a11y_hidden()
+            .child(base);
+        if !shape.is_empty() {
+            group = group.child(
+                canvas(shape)
+                    .key(format!("{prefix}-quad-ring-{index}"))
+                    .size(cw, ch)
+                    .absolute(0.0, 0.0)
+                    .a11y_hidden(),
+            );
+        }
+        return Some(if let Some(c) = clip {
+            wrap_clipped(format!("{prefix}-quad-clip-{index}"), c, group)
+        } else {
+            group
+        });
+    }
+    // Rune's `pixel_snap::snap_with` caps out-of-flow thin bars (`0.5 <= dim <= 1.5`) to `1px`
+    // (`pixel_snap.rs:142-145`), turning Blood's `1.5pt` text caret or horizontal rule into `1px`.
+    // Paint narrow fractional-width or fractional-height solid quads as exact vector polygons.
+    let thin_frac_w = (0.5..=2.5).contains(&w) && w.fract().abs() > 0.01;
+    let thin_frac_h = (0.5..=2.5).contains(&h) && h.fract().abs() > 0.01;
+    if has_fill && !has_border && !has_shadow && (thin_frac_w || thin_frac_h) {
+        let pts = if eff_radii.iter().any(|&r| r > 0.01) {
+            sample_rounded_rect_perimeter([local_x, local_y, w, h], eff_radii, 6)
+        } else {
+            vec![
+                [local_x, local_y],
+                [local_x + w, local_y],
+                [local_x + w, local_y + h],
+                [local_x, local_y + h],
+            ]
+        };
+        let shape = Shape::new().fill(pts, linear_color(fill));
+        let (cw, ch) = clip.map_or((frame.width.max(1.0), frame.height.max(1.0)), |c| {
+            (c.rect[2].max(1.0), c.rect[3].max(1.0))
+        });
+        let node = canvas(shape)
+            .key(format!("{prefix}-quad-{index}"))
+            .size(cw, ch)
+            .absolute(0.0, 0.0)
+            .a11y_hidden();
+        return Some(if let Some(c) = clip {
+            wrap_clipped(format!("{prefix}-quad-clip-{index}"), c, node)
+        } else {
+            node
+        });
     }
     let mut node = el()
         .key(format!("{prefix}-quad-{index}"))
@@ -1001,8 +1501,20 @@ fn paint_quad(prefix: &str, index: usize, frame: &Frame, q: &Quad) -> Option<El>
     if has_border {
         node = node.border(q.border_w, linear_color(border));
     }
-    if q.radii.iter().any(|&r| r > 0.0) {
-        node = node.corners(q.radii);
+    if has_shadow {
+        node = node.shadow(
+            q.shadow[1],
+            q.shadow[0],
+            Color {
+                r: 0.0,
+                g: 0.0,
+                b: 0.0,
+                a: sh_alpha,
+            },
+        );
+    }
+    if eff_radii.iter().any(|&r| r > 0.0) {
+        node = node.corners(eff_radii);
     }
     if let Some(c) = clip {
         Some(wrap_clipped(format!("{prefix}-quad-clip-{index}"), c, node))
@@ -1011,30 +1523,78 @@ fn paint_quad(prefix: &str, index: usize, frame: &Frame, q: &Quad) -> Option<El>
     }
 }
 
-/// Group vector tris/strokes by optional `clip_ix` so every clipped group honors `frame.clips`.
-fn build_vector_layers(frame: &Frame, key: &str, overlay: bool) -> Vec<El> {
+fn adaptive_arc_steps(radius: f32, sweep: f32) -> usize {
+    let abs_sweep = sweep.abs();
+    let angle_steps = (abs_sweep / (PI / 32.0)).ceil() as usize;
+    let arc_len_steps = (radius.max(0.0) * abs_sweep / 2.0).ceil() as usize;
+    angle_steps.max(arc_len_steps).clamp(12, 128)
+}
+
+fn tessellate_stroke_polyline(st: &blood_bridge::Stroke) -> (Vec<[f32; 2]>, bool) {
+    match st.kind {
+        STROKE_QUAD => {
+            let p0 = [st.ctrl[0], st.ctrl[1]];
+            let c = [st.ctrl[2], st.ctrl[3]];
+            let p1 = [st.end_w[0], st.end_w[1]];
+            let mut v = Vec::with_capacity(25);
+            for i in 0..=24 {
+                let t = i as f32 / 24.0;
+                let mt = 1.0 - t;
+                v.push([
+                    mt * mt * p0[0] + 2.0 * mt * t * c[0] + t * t * p1[0],
+                    mt * mt * p0[1] + 2.0 * mt * t * c[1] + t * t * p1[1],
+                ]);
+            }
+            (v, false)
+        }
+        STROKE_ARC => {
+            let r = st.end_w[0].max(0.0);
+            let sweep = st.ctrl[3] - st.ctrl[2];
+            let is_full_circle = sweep.abs() >= 2.0 * PI - 1e-3;
+            let steps = adaptive_arc_steps(r, sweep);
+            let mut v = st.sample_arc(steps);
+            if is_full_circle && v.len() >= 2 {
+                v.pop();
+            }
+            (v, is_full_circle)
+        }
+        _ => (
+            vec![[st.ctrl[0], st.ctrl[1]], [st.end_w[0], st.end_w[1]]],
+            false,
+        ),
+    }
+}
+
+/// Group vector tris/strokes for a single draw band by optional `clip_ix` so every
+/// clipped group honors `frame.clips` and exact Blood draw-band z-order.
+fn build_vector_layers(frame: &Frame, key: &str, overlay: bool, band: u8) -> Vec<El> {
+    type StrokeItem = (Vec<[f32; 2]>, bool, f32, LineCap, Color);
     struct Bucket {
         tri_pts: Vec<[f32; 2]>,
         tri_colors: Vec<Color>,
-        strokes: Vec<(Vec<[f32; 2]>, f32, Color)>,
+        strokes: Vec<StrokeItem>,
     }
 
+    let dark = frame.header.is_dark();
     let mut buckets: BTreeMap<Option<usize>, Bucket> = BTreeMap::new();
 
     for tri in &frame.tris {
-        if tri.is_overlay() != overlay {
+        if tri.is_overlay() != overlay || tri.draw_band() != band {
             continue;
         }
         let max_alpha = tri.ink_a[3].max(tri.ink_b[3]).max(tri.ink_c[3]);
         if max_alpha <= 0.001 {
             continue;
         }
-        let avg = unpremul_linear([
-            (tri.ink_a[0] + tri.ink_b[0] + tri.ink_c[0]) / 3.0,
-            (tri.ink_a[1] + tri.ink_b[1] + tri.ink_c[1]) / 3.0,
-            (tri.ink_a[2] + tri.ink_b[2] + tri.ink_c[2]) / 3.0,
-            (tri.ink_a[3] + tri.ink_b[3] + tri.ink_c[3]) / 3.0,
-        ]);
+        let avg = linear_premul_to_rune_srgb_blend(
+            [
+                (tri.ink_a[0] + tri.ink_b[0] + tri.ink_c[0]) / 3.0,
+                (tri.ink_a[1] + tri.ink_b[1] + tri.ink_c[1]) / 3.0,
+                (tri.ink_a[2] + tri.ink_b[2] + tri.ink_c[2]) / 3.0,
+                (tri.ink_a[3] + tri.ink_b[3] + tri.ink_c[3]) / 3.0,
+            ],
+            dark,
+        );
         if avg[3] <= 0.001 {
             continue;
         }
@@ -1059,10 +1619,10 @@ fn build_vector_layers(frame: &Frame, key: &str, overlay: bool) -> Vec<El> {
     }
 
     for st in &frame.strokes {
-        if st.is_overlay() != overlay {
+        if st.is_overlay() != overlay || st.draw_band() != band {
             continue;
         }
-        let col = st.color_linear();
+        let col = st.color_rune_blended(dark);
         if col[3] <= 0.001 || st.end_w[2] <= 0.0 {
             continue;
         }
@@ -1075,36 +1635,76 @@ fn build_vector_layers(frame: &Frame, key: &str, overlay: bool) -> Vec<El> {
         let (ox, oy) = clip_key
             .and_then(|ix| frame.clips.get(ix))
             .map_or((0.0, 0.0), |c| (c.rect[0], c.rect[1]));
-        let mut pts = match st.kind {
-            STROKE_QUAD => {
-                let p0 = [st.ctrl[0], st.ctrl[1]];
-                let c = [st.ctrl[2], st.ctrl[3]];
-                let p1 = [st.end_w[0], st.end_w[1]];
-                let mut v = Vec::with_capacity(13);
-                for i in 0..=12 {
-                    let t = i as f32 / 12.0;
-                    let mt = 1.0 - t;
-                    v.push([
-                        mt * mt * p0[0] + 2.0 * mt * t * c[0] + t * t * p1[0],
-                        mt * mt * p0[1] + 2.0 * mt * t * c[1] + t * t * p1[1],
-                    ]);
+
+        // Butt-capped circular arcs (PieChart, DonutChart) must render as solid annular
+        // sectors rather than unjoined butt polyline chords that leave radial wedge seams.
+        if st.kind == STROKE_ARC && !st.is_round_cap() {
+            let cx = st.ctrl[0] - ox;
+            let cy = st.ctrl[1] - oy;
+            let a0 = st.ctrl[2];
+            let a1 = st.ctrl[3];
+            let r = st.end_w[0].max(0.0);
+            let half_w = st.width() * 0.5;
+            let r_in = (r - half_w).max(0.0);
+            let r_out = r + half_w;
+            if r_out > 0.0 && (a1 - a0).abs() > 1e-5 {
+                let steps = adaptive_arc_steps(r_out, a1 - a0);
+                let bucket = buckets.entry(clip_key).or_insert_with(|| Bucket {
+                    tri_pts: Vec::new(),
+                    tri_colors: Vec::new(),
+                    strokes: Vec::new(),
+                });
+                let c = linear_color(col);
+                for i in 0..steps {
+                    let t0 = i as f32 / steps as f32;
+                    let t1 = (i + 1) as f32 / steps as f32;
+                    let ang0 = a0 + (a1 - a0) * t0;
+                    let ang1 = a0 + (a1 - a0) * t1;
+                    let (s0, c0) = ang0.sin_cos();
+                    let (s1, c1) = ang1.sin_cos();
+                    let o0 = [cx + r_out * c0, cy + r_out * s0];
+                    let o1 = [cx + r_out * c1, cy + r_out * s1];
+                    if r_in <= 1e-3 {
+                        bucket.tri_pts.push([cx, cy]);
+                        bucket.tri_pts.push(o0);
+                        bucket.tri_pts.push(o1);
+                        bucket.tri_colors.push(c);
+                    } else {
+                        let i0 = [cx + r_in * c0, cy + r_in * s0];
+                        let i1 = [cx + r_in * c1, cy + r_in * s1];
+                        bucket.tri_pts.push(i0);
+                        bucket.tri_pts.push(o0);
+                        bucket.tri_pts.push(o1);
+                        bucket.tri_colors.push(c);
+                        bucket.tri_pts.push(i0);
+                        bucket.tri_pts.push(o1);
+                        bucket.tri_pts.push(i1);
+                        bucket.tri_colors.push(c);
+                    }
                 }
-                v
             }
-            STROKE_ARC => st.sample_arc(24),
-            _ => vec![[st.ctrl[0], st.ctrl[1]], [st.end_w[0], st.end_w[1]]],
-        };
+            continue;
+        }
+
+        let (mut pts, closed) = tessellate_stroke_polyline(st);
         for pt in &mut pts {
             pt[0] -= ox;
             pt[1] -= oy;
         }
         if pts.len() >= 2 {
+            let cap = if st.is_round_cap() {
+                LineCap::Round
+            } else {
+                LineCap::Butt
+            };
             let bucket = buckets.entry(clip_key).or_insert_with(|| Bucket {
                 tri_pts: Vec::new(),
                 tri_colors: Vec::new(),
                 strokes: Vec::new(),
             });
-            bucket.strokes.push((pts, st.width(), linear_color(col)));
+            bucket
+                .strokes
+                .push((pts, closed, st.width(), cap, linear_color(col)));
         }
     }
 
@@ -1114,8 +1714,8 @@ fn build_vector_layers(frame: &Frame, key: &str, overlay: bool) -> Vec<El> {
         if !bucket.tri_colors.is_empty() {
             shape = shape.triangles(bucket.tri_pts, bucket.tri_colors);
         }
-        for (pts, w, col) in bucket.strokes {
-            shape = shape.stroke(pts, w, col);
+        for (pts, closed, w, cap, col) in bucket.strokes {
+            shape = shape.stroke_with(pts, closed, w, cap, col);
         }
         if shape.is_empty() {
             continue;
@@ -1128,7 +1728,7 @@ fn build_vector_layers(frame: &Frame, key: &str, overlay: bool) -> Vec<El> {
                 .size(c.rect[2].max(1.0), c.rect[3].max(1.0))
                 .absolute(0.0, 0.0)
                 .a11y_hidden();
-            out.push(wrap_clipped(format!("{key}-clip-box-{ix}"), c.rect, node));
+            out.push(wrap_clipped(format!("{key}-clip-box-{ix}"), *c, node));
         } else {
             out.push(
                 canvas(shape)
@@ -1142,45 +1742,243 @@ fn build_vector_layers(frame: &Frame, key: &str, overlay: bool) -> Vec<El> {
     out
 }
 
-fn paint_text_run(prefix: &str, index: usize, r: &TextRun, text_buf: &str) -> Option<El> {
-    let content = r.text(text_buf);
-    if content.is_empty() || r.rgba[3] == 0 || r.rect[2] <= 0.0 || r.rect[3] <= 0.0 {
-        return None;
+/// `TextRun.align` bit 2 (`UI_RUN_TRIM_CAP` in Blood `ui`): vertically center on cap height.
+const RUN_TRIM_CAP: u8 = 0x04;
+/// Blood's Windows DirectWrite default sans (`Segoe UI Variable Text`) vertical metrics
+/// divided by `unitsPerEm` (`2048`). Identical for `Segoe UI`.
+const BLOOD_SANS_ASCENT_RATIO: f32 = 2210.0 / 2048.0;
+const BLOOD_SANS_DESCENT_RATIO: f32 = 514.0 / 2048.0;
+const BLOOD_SANS_CAP_RATIO: f32 = 1434.0 / 2048.0;
+/// `(ascent 2210 + descent 514) / upm 2048`.
+const BLOOD_SANS_LINE_RATIO: f32 = 2724.0 / 2048.0;
+/// Blood's Windows DirectWrite default mono (`Cascadia Mono`) vertical metrics
+/// divided by `unitsPerEm` (`2048`). Note `1900 - 480 == 1420 == capHeight`.
+const BLOOD_MONO_ASCENT_RATIO: f32 = 1900.0 / 2048.0;
+const BLOOD_MONO_DESCENT_RATIO: f32 = 480.0 / 2048.0;
+const BLOOD_MONO_CAP_RATIO: f32 = 1420.0 / 2048.0;
+/// `(ascent 1900 + descent 480) / upm 2048`.
+const BLOOD_MONO_LINE_RATIO: f32 = 2380.0 / 2048.0;
+
+#[must_use]
+const fn blood_face_is_mono(face: u8) -> bool {
+    face == 4 || face == 6
+}
+
+/// Exact `(ascent, descent, cap_height)` in logical pixels for Blood's Windows default face.
+#[must_use]
+pub const fn blood_face_metrics_px(face: u8, size_pt: f32) -> (f32, f32, f32) {
+    if blood_face_is_mono(face) {
+        (
+            size_pt * BLOOD_MONO_ASCENT_RATIO,
+            size_pt * BLOOD_MONO_DESCENT_RATIO,
+            size_pt * BLOOD_MONO_CAP_RATIO,
+        )
+    } else {
+        (
+            size_pt * BLOOD_SANS_ASCENT_RATIO,
+            size_pt * BLOOD_SANS_DESCENT_RATIO,
+            size_pt * BLOOD_SANS_CAP_RATIO,
+        )
     }
-    let col = Color::srgba(u32::from_be_bytes(r.rgba));
-    let align = match r.align_kind() {
-        1 => Align::Center,
-        2 => Align::End,
-        _ => Align::Start,
-    };
-    let weight = match r.face {
+}
+
+/// Match Blood's `slot_opsz_bucket` (`win/text_win.c:645-650`) for `Segoe UI Variable`:
+/// `< 12 pt` -> `8.0` (Small), `12 ..< 20 pt` -> `10.5` (Text), `>= 20 pt` -> `36.0` (Display).
+#[must_use]
+pub const fn blood_optical_size_pt(size_pt: f32) -> f32 {
+    if size_pt < 12.0 {
+        8.0
+    } else if size_pt < 20.0 {
+        10.5
+    } else {
+        36.0
+    }
+}
+
+#[must_use]
+const fn blood_natural_line_height(face: u8, size_pt: f32) -> f32 {
+    if blood_face_is_mono(face) {
+        size_pt * BLOOD_MONO_LINE_RATIO
+    } else {
+        size_pt * BLOOD_SANS_LINE_RATIO
+    }
+}
+
+/// Difference between Blood's `RUN_TRIM_CAP` baseline `(h + cap)/2` and normal
+/// `(h + asc - desc)/2` in logical pixels. Zero for `Cascadia Mono` (`1900 - 480 == 1420`).
+#[must_use]
+pub const fn blood_cap_trim_offset_y(face: u8, size_pt: f32) -> f32 {
+    let (asc, desc, cap) = blood_face_metrics_px(face, size_pt);
+    (cap - (asc - desc)) * 0.5
+}
+
+/// Exact single-line baseline Y matching Blood's `emit_line` (`win/text_win.c:1857-1861`).
+#[must_use]
+pub const fn blood_single_line_baseline_y(
+    rect_y: f32,
+    rect_h: f32,
+    face: u8,
+    size_pt: f32,
+    is_trim_cap: bool,
+) -> f32 {
+    let (asc, desc, _) = blood_face_metrics_px(face, size_pt);
+    let base = rect_y + (rect_h + asc - desc) * 0.5;
+    if is_trim_cap {
+        base + blood_cap_trim_offset_y(face, size_pt)
+    } else {
+        base
+    }
+}
+
+/// Exact top Y for a single-line Rune `text()` using [`LineHeightMode::FontMetrics`].
+///
+/// With `LineHeightMode::FontMetrics`, Rune sets `half_leading == 0` and places the baseline at
+/// `top_y + ascent.round()`, avoiding the `-1 px` shift caused by `half_leading.floor()` when an
+/// explicit `Absolute` line height is slightly smaller than `ascent.round() + descent.round()`
+/// (`rune-text/src/engine/spans.rs:379-386`).
+#[must_use]
+pub fn blood_single_line_top_y(
+    rect_y: f32,
+    rect_h: f32,
+    face: u8,
+    size_pt: f32,
+    is_trim_cap: bool,
+) -> f32 {
+    let (asc, _, _) = blood_face_metrics_px(face, size_pt);
+    let baseline = blood_single_line_baseline_y(rect_y, rect_h, face, size_pt, is_trim_cap);
+    baseline.round() - asc.round()
+}
+
+/// Map a Blood `ui.FACE_*` slot and point size into a Rune [`TextStyle`] matching Blood's native
+/// host typography (system UI sans + optical size on Windows/macOS/Linux, system mono for
+/// `FACE_MONO`/`FACE_TABULAR_MONO`, and `tnum` for `FACE_TABULAR_MONO`).
+#[must_use]
+pub const fn blood_text_style_for_rune(face: u8, font_size: f32) -> TextStyle {
+    let size = if font_size < 6.0 { 6.0 } else { font_size };
+    let weight = match face {
         1 => 500.0,
         2 => 600.0,
         3 => 700.0,
         5 => 300.0,
         _ => 400.0,
     };
-    let mut style = TextStyle::new(r.font_size.max(8.0), weight);
-    if r.face == 4 {
-        style = style.mono();
+    let mut style = TextStyle::new(size, weight).lh(blood_natural_line_height(face, size));
+    if blood_face_is_mono(face) {
+        style = style.family(Family::SystemMono);
+        if face == 6 {
+            style = style.features("'tnum' 1");
+        }
+    } else {
+        #[cfg(target_os = "windows")]
+        {
+            style = style
+                .family(Family::Named("Segoe UI Variable, Segoe UI, Arial"))
+                .optical_size(blood_optical_size_pt(size));
+        }
+        #[cfg(target_os = "macos")]
+        {
+            style = style.family(Family::Named("System Font"));
+        }
+        #[cfg(not(any(target_os = "windows", target_os = "macos")))]
+        {
+            style = style.family(Family::Named("DejaVu Sans, Noto Sans, Inter"));
+        }
     }
+    style
+}
+
+fn paint_text_run(prefix: &str, index: usize, r: &TextRun, text_buf: &str) -> Option<El> {
+    let content = r.text(text_buf);
+    if content.is_empty()
+        || r.rgba[3] == 0
+        || !r.font_size.is_finite()
+        || r.font_size <= 0.0
+        || r.rect[2] <= 0.0
+        || r.rect[3] <= 0.0
+    {
+        return None;
+    }
+    let size = r.font_size.max(6.0);
+    let col = Color::srgba(u32::from_be_bytes(r.rgba));
+    let align = match r.align_kind() {
+        1 => Align::Center,
+        2 => Align::End,
+        _ => Align::Start,
+    };
+    let style = blood_text_style_for_rune(r.face, size);
+    let is_trim_cap = (r.align & RUN_TRIM_CAP) != 0;
+    let is_multiline = (!is_trim_cap && r.rect[3] > size * 2.2) || content.contains('\n');
     let x = r.rect[0] + r.shift[0];
     let y = r.rect[1] + r.shift[1];
-    let (local_x, local_y) = if r.has_clip() {
-        (x - r.clip[0], y - r.clip[1])
+    let node = if is_multiline {
+        let (local_x, local_y) = if r.has_clip() {
+            (x - r.clip[0], y - r.clip[1])
+        } else {
+            (x, y)
+        };
+        let label = text(content)
+            .w_full()
+            .font(style)
+            .color(col)
+            .align(align)
+            .wrap();
+        el().key(format!("{prefix}-run-{index}"))
+            .size(r.rect[2], r.rect[3])
+            .absolute(local_x, local_y)
+            .a11y_hidden()
+            .child(label)
     } else {
-        (x, y)
+        #[cfg(target_os = "windows")]
+        {
+            let top_y = blood_single_line_top_y(y, r.rect[3], r.face, size, is_trim_cap);
+            let (local_x, local_y) = if r.has_clip() {
+                (x - r.clip[0], top_y - r.clip[1])
+            } else {
+                (x, top_y)
+            };
+            text(content)
+                .key(format!("{prefix}-run-{index}"))
+                .w(r.rect[2])
+                .absolute(local_x, local_y)
+                .font(style)
+                .line_height_mode(LineHeightMode::FontMetrics)
+                .color(col)
+                .align(align)
+                .a11y_hidden()
+        }
+        #[cfg(not(target_os = "windows"))]
+        {
+            let adj_y = if is_trim_cap {
+                y + blood_cap_trim_offset_y(r.face, size)
+            } else {
+                y
+            };
+            let (local_x, local_y) = if r.has_clip() {
+                (x - r.clip[0], adj_y - r.clip[1])
+            } else {
+                (x, adj_y)
+            };
+            let label = text(content)
+                .w_full()
+                .font(style)
+                .line_height_mode(LineHeightMode::FontMetrics)
+                .color(col)
+                .align(align);
+            el().key(format!("{prefix}-run-{index}"))
+                .size(r.rect[2], r.rect[3])
+                .absolute(local_x, local_y)
+                .center_y()
+                .a11y_hidden()
+                .child(label)
+        }
     };
-    let node = el()
-        .key(format!("{prefix}-run-{index}"))
-        .size(r.rect[2], r.rect[3])
-        .absolute(local_x, local_y)
-        .a11y_hidden()
-        .child(text(content).w_full().font(style).color(col).align(align));
     if r.has_clip() {
         Some(wrap_clipped(
             format!("{prefix}-run-clip-{index}"),
-            r.clip,
+            ClipRect {
+                rect: r.clip,
+                radii: [0.0; 4],
+            },
             node,
         ))
     } else {
@@ -1260,5 +2058,912 @@ mod tests {
         let rgba = surf_gpu.pixels_handle().rgba();
         assert_eq!(&rgba[..4], &[120, 80, 40, 255]);
         let _gpu_el = surf_gpu.view("gpu", |_| None);
+    }
+
+    #[test]
+    fn rune_ctrl_maps_to_blood_super_on_non_macos_and_draw_bands_sort() {
+        let mods = Mods {
+            ctrl: true,
+            ..Mods::default()
+        };
+        let mapped = rune_mods_to_blood(mods);
+        #[cfg(target_os = "macos")]
+        assert_eq!(mapped, keys::MOD_CTRL);
+        #[cfg(not(target_os = "macos"))]
+        assert_eq!(mapped, keys::MOD_SUPER);
+
+        let mut frame = Frame::default();
+        frame.quads.push(Quad {
+            rect: [0.0, 0.0, 20.0, 20.0],
+            clip: [0.0; 4],
+            radii: [0.0; 4],
+            border_w: 0.0,
+            fill_premul: [1.0; 4],
+            border_premul: [0.0; 4],
+            shadow: [0.0; 2],
+            flags: 2 << blood_bridge::abi::QUAD_DRAW_BAND_SHIFT,
+            kind: 0,
+        });
+        frame.strokes.push(blood_bridge::Stroke {
+            ctrl: [0.0, 0.0, 0.0, 0.0],
+            end_w: [10.0, 0.0, 2.0],
+            ink_premul: [0.5, 0.5, 0.5, 1.0],
+            kind: 0,
+            clip_ix: u32::MAX,
+            flags: 0,
+        });
+        frame.runs.push(TextRun {
+            rect: [0.0, 0.0, 40.0, 16.0],
+            clip: [0.0; 4],
+            shift: [0.0; 2],
+            font_size: 13.0,
+            byte_off: 0,
+            byte_len: 0,
+            rgba: [0, 0, 0, 255],
+            face: 0,
+            align: 0,
+            draw_band: 1,
+        });
+        assert_eq!(collect_draw_bands(&frame, false), vec![0, 1, 2]);
+    }
+
+    #[test]
+    fn rune_runtime_click_focuses_surface_and_delivers_keys() {
+        struct AppState {
+            surf: RuneBridgeSurface,
+        }
+        let mock = MockTransport::new();
+        // Include a textbox A11yNode directly under the click point to verify delegated
+        // a11y textboxes never steal pointer clicks from the Blood surface!
+        mock.set_a11y(
+            "Filter",
+            vec![blood_bridge::A11yNode {
+                rect: [16.0, 62.0, 200.0, 36.0],
+                label_at: 0,
+                label_len: 6,
+                value_at: 0,
+                value_len: 0,
+                role: 8,
+                flags: 0,
+            }],
+        );
+        let session = BridgeSession::open(
+            Arc::clone(&mock) as Arc<dyn BridgeTransport>,
+            400.0,
+            240.0,
+            1.0,
+            RenderTier::VectorPod,
+            &[],
+        )
+        .unwrap();
+        let state = AppState {
+            surf: RuneBridgeSurface::new(session, 1),
+        };
+        fn view(s: &AppState, _cx: &mut rune::Cx<AppState>) -> El {
+            el().key("root")
+                .w_full()
+                .h_full()
+                .child(s.surf.view_interactive(
+                    "blood-surf",
+                    |st: &mut AppState| &mut st.surf,
+                    |_| None,
+                ))
+        }
+        let mut rt = rune::Runtime::new(state, view, (400.0, 240.0), rune::Env::new(true, 1.0));
+        rt.frame(0.0);
+        rt.pointer_down(115.0, 82.0);
+        rt.pointer_up(115.0, 82.0);
+        rt.frame(0.05);
+        rt.key(KeyEvent {
+            key: Key::Text("a".to_owned()),
+            mods: Mods::default(),
+        });
+        rt.frame(0.10);
+        let steps = mock.recorded_steps();
+        assert!(
+            steps
+                .iter()
+                .any(|&(k, _, _, _)| k == blood_bridge::HostEventKind::Text as u32),
+            "expected Blood Text event after click + Key::Text, steps={steps:?}"
+        );
+    }
+
+    #[test]
+    fn blood_text_style_maps_faces_sizes_optical_buckets_and_tabular_mono() {
+        let regular = blood_text_style_for_rune(0, 14.0);
+        assert_eq!(regular.size, 14.0);
+        assert_eq!(regular.weight, 400.0);
+        assert!((regular.line_height - 14.0 * BLOOD_SANS_LINE_RATIO).abs() < 1e-4);
+        #[cfg(target_os = "windows")]
+        {
+            assert_eq!(
+                regular.family,
+                Family::Named("Segoe UI Variable, Segoe UI, Arial")
+            );
+            assert_eq!(regular.optical_size, rune::OpticalSize::Fixed(10.5));
+        }
+
+        let small = blood_text_style_for_rune(5, 4.0);
+        assert_eq!(small.size, 6.0);
+        assert_eq!(small.weight, 300.0);
+        #[cfg(target_os = "windows")]
+        assert_eq!(small.optical_size, rune::OpticalSize::Fixed(8.0));
+
+        let display = blood_text_style_for_rune(3, 24.0);
+        assert_eq!(display.weight, 700.0);
+        #[cfg(target_os = "windows")]
+        assert_eq!(display.optical_size, rune::OpticalSize::Fixed(36.0));
+
+        assert_eq!(blood_text_style_for_rune(1, 14.0).weight, 500.0);
+        assert_eq!(blood_text_style_for_rune(2, 14.0).weight, 600.0);
+
+        let mono = blood_text_style_for_rune(4, 13.0);
+        assert_eq!(mono.family, Family::SystemMono);
+        assert_eq!(mono.features, "");
+        assert!((mono.line_height - 13.0 * BLOOD_MONO_LINE_RATIO).abs() < 1e-4);
+
+        let tmono = blood_text_style_for_rune(6, 13.0);
+        assert_eq!(tmono.family, Family::SystemMono);
+        assert_eq!(tmono.features, "'tnum' 1");
+    }
+
+    #[test]
+    fn paint_text_run_handles_single_line_trim_cap_wrapped_and_zero_size() {
+        let buf = "Workspace\nAll clusters healthy and wrapped";
+        let zero = TextRun {
+            rect: [0.0, 0.0, 100.0, 20.0],
+            clip: [0.0; 4],
+            shift: [0.0; 2],
+            font_size: 0.0,
+            byte_off: 0,
+            byte_len: 9,
+            rgba: [20, 20, 20, 255],
+            face: 1,
+            align: 0,
+            draw_band: 0,
+        };
+        assert!(paint_text_run("t", 0, &zero, buf).is_none());
+
+        let trim_cap = TextRun {
+            rect: [8.0, 10.0, 90.0, 28.0],
+            clip: [0.0; 4],
+            shift: [0.0; 2],
+            font_size: 14.0,
+            byte_off: 0,
+            byte_len: 9,
+            rgba: [20, 20, 20, 255],
+            face: 1,
+            align: RUN_TRIM_CAP,
+            draw_band: 0,
+        };
+        assert!(paint_text_run("t", 1, &trim_cap, buf).is_some());
+
+        let wrapped = TextRun {
+            rect: [8.0, 44.0, 120.0, 60.0],
+            clip: [0.0; 4],
+            shift: [0.0; 2],
+            font_size: 14.0,
+            byte_off: 10,
+            byte_len: 32,
+            rgba: [80, 80, 80, 255],
+            face: 0,
+            align: 0,
+            draw_band: 0,
+        };
+        assert!(paint_text_run("t", 2, &wrapped, buf).is_some());
+    }
+
+    #[test]
+    fn single_line_baseline_matches_blood_for_normal_trim_cap_sans_and_mono() {
+        // Exact match across small (10/11), text (12..18), and display (20..30) sizes,
+        // both normal and RUN_TRIM_CAP, sans (faces 0..3,5) and mono (faces 4,6).
+        for face in [0u8, 1, 2, 3, 4, 5, 6] {
+            for size in [
+                10.0f32, 11.0, 12.0, 13.0, 14.0, 15.0, 16.0, 18.0, 20.0, 22.0, 24.0, 30.0,
+            ] {
+                let (asc, desc, cap) = blood_face_metrics_px(face, size);
+                for rect_y in [0.0f32, 16.0, 452.0] {
+                    for rect_h in [16.0f32, 20.0, 24.0, 28.0, 32.0, 36.0, 40.0] {
+                        for is_trim_cap in [false, true] {
+                            let expected_base = if is_trim_cap {
+                                rect_y + (rect_h + cap) * 0.5
+                            } else {
+                                rect_y + (rect_h + asc - desc) * 0.5
+                            };
+                            let got_base = blood_single_line_baseline_y(
+                                rect_y,
+                                rect_h,
+                                face,
+                                size,
+                                is_trim_cap,
+                            );
+                            assert!(
+                                (got_base - expected_base).abs() < 1e-4,
+                                "face={face} size={size} h={rect_h} trim={is_trim_cap}: got {got_base}, expected {expected_base}"
+                            );
+                            let top_y =
+                                blood_single_line_top_y(rect_y, rect_h, face, size, is_trim_cap);
+                            let rune_base = top_y + asc.round();
+                            assert_eq!(
+                                rune_base.round(),
+                                expected_base.round(),
+                                "face={face} size={size} y={rect_y} h={rect_h} trim={is_trim_cap}"
+                            );
+                        }
+                    }
+                }
+            }
+        }
+        // Cascadia Mono has ascent - descent == capHeight (1900 - 480 == 1420), so trim offset is 0.
+        assert_eq!(blood_cap_trim_offset_y(4, 13.0), 0.0);
+        assert_eq!(blood_cap_trim_offset_y(6, 14.0), 0.0);
+        // Segoe UI Variable Text at 14pt shifts RUN_TRIM_CAP upward by (1434 - 1696) / 4096 * 14.
+        let sans_shift_14 = blood_cap_trim_offset_y(1, 14.0);
+        assert!((sans_shift_14 - (-262.0 / 4096.0 * 14.0)).abs() < 1e-5);
+    }
+
+    #[test]
+    fn rune_interactive_view_queues_events_and_wheel_preserves_sign() {
+        struct AppState {
+            surf: RuneBridgeSurface,
+        }
+        let mock = MockTransport::new();
+        let session = BridgeSession::open(
+            Arc::clone(&mock) as Arc<dyn BridgeTransport>,
+            400.0,
+            240.0,
+            1.0,
+            RenderTier::VectorPod,
+            &[],
+        )
+        .unwrap();
+        let mut state = AppState {
+            surf: RuneBridgeSurface::new(session, 1),
+        };
+        // Direct dispatch_input returns events without double-queuing into pending_events.
+        mock.push_event(BridgeEvent {
+            tag: 1,
+            action_id: 42,
+            payload: b"direct".to_vec(),
+        });
+        let direct = state
+            .surf
+            .dispatch_input(2_000_000, &BloodInput::Tick, None)
+            .unwrap();
+        assert_eq!(direct.len(), 1);
+        assert_eq!(direct[0].action_id, 42);
+        assert!(state.surf.drain_events().is_empty());
+
+        // Wheel-down (`dy < 0` matching Windows/macOS native scroll delta) forwards negative `dy`
+        // into `BloodInput::Scroll` without double-negating.
+        let _ = state
+            .surf
+            .handle_wheel(
+                3_000_000,
+                &WheelEvent::new(0.0, -36.0).at(100.0, 100.0),
+                None,
+            )
+            .unwrap();
+        let steps = mock.recorded_steps();
+        let scroll = steps
+            .iter()
+            .rev()
+            .find(|&&(k, _, _, _)| k == blood_bridge::HostEventKind::Scroll as u32)
+            .expect("expected recorded Scroll event");
+        assert!(
+            scroll.3 < 0,
+            "expected negative scroll dy for wheel-down, got {scroll:?}"
+        );
+
+        fn view(s: &AppState, _cx: &mut rune::Cx<AppState>) -> El {
+            el().key("root")
+                .w_full()
+                .h_full()
+                .child(s.surf.view_interactive(
+                    "blood-surf",
+                    |st: &mut AppState| &mut st.surf,
+                    |_| None,
+                ))
+        }
+        let mut rt = rune::Runtime::new(state, view, (400.0, 240.0), rune::Env::new(true, 1.0));
+        rt.frame(0.0);
+
+        // Events emitted inside `view_interactive` handlers are queued and returned by `drain_events`.
+        mock.push_event(BridgeEvent {
+            tag: 2,
+            action_id: 1001,
+            payload: b"increment".to_vec(),
+        });
+        rt.pointer_down(120.0, 60.0);
+        rt.pointer_up(120.0, 60.0);
+        rt.frame(0.05);
+        let drained = rt.state.surf.drain_events();
+        assert_eq!(drained.len(), 1);
+        assert_eq!(drained[0].action_id, 1001);
+        assert_eq!(drained[0].payload_str(), Some("increment"));
+        assert!(rt.state.surf.drain_events().is_empty());
+    }
+
+    #[test]
+    fn rune_overlay_target_portal_renders_and_hits_on_frame_1() {
+        struct AppState {
+            surf: RuneBridgeSurface,
+        }
+        let mock = MockTransport::new();
+        mock.set_quads(vec![
+            Quad {
+                rect: [0.0, 0.0, 80.0, 30.0],
+                clip: [0.0; 4],
+                radii: [4.0; 4],
+                border_w: 0.0,
+                fill_premul: [0.2, 0.2, 0.8, 1.0],
+                border_premul: [0.0; 4],
+                shadow: [0.0; 2],
+                flags: 0,
+                kind: 0,
+            },
+            // Overlay extends below the clipped parent (parent height = 50, overlay y = 80..120).
+            Quad {
+                rect: [10.0, 80.0, 120.0, 40.0],
+                clip: [0.0; 4],
+                radii: [8.0; 4],
+                border_w: 1.0,
+                fill_premul: [0.95, 0.95, 0.95, 1.0],
+                border_premul: [0.7, 0.7, 0.7, 1.0],
+                shadow: [0.0; 2],
+                flags: blood_bridge::abi::QUAD_OVERLAY,
+                kind: 0,
+            },
+        ]);
+        let session = BridgeSession::open(
+            Arc::clone(&mock) as Arc<dyn BridgeTransport>,
+            400.0,
+            300.0,
+            1.0,
+            RenderTier::VectorPod,
+            &[],
+        )
+        .unwrap();
+        let state = AppState {
+            surf: RuneBridgeSurface::new(session, 1)
+                .with_overlay_target(OverlayTarget::new("root-overlay"))
+                .with_intrinsic_measure(true),
+        };
+        fn view(s: &AppState, _cx: &mut rune::Cx<AppState>) -> El {
+            el().key("root")
+                .w_full()
+                .h_full()
+                .child(
+                    el().key("clipped-host")
+                        .size(100.0, 50.0)
+                        .absolute(20.0, 40.0)
+                        .clip_rounded(0.0)
+                        .child(s.surf.view_interactive(
+                            "blood-surf",
+                            |st: &mut AppState| &mut st.surf,
+                            |_| None,
+                        )),
+                )
+                .child(
+                    el().key("root-overlay")
+                        .absolute(0.0, 0.0)
+                        .w_full()
+                        .h_full()
+                        .overlay_target(OverlayTarget::new("root-overlay")),
+                )
+        }
+        let mut rt = rune::Runtime::new(state, view, (400.0, 300.0), rune::Env::new(true, 1.0));
+        // Frame 1 only: verify portal resolves cleanly with zero warnings and exact window coords
+        // immediately (before any second frame).
+        rt.frame(0.0);
+        assert!(
+            rt.portal_warnings().is_empty(),
+            "unexpected portal warnings: {:?}",
+            rt.portal_warnings()
+        );
+        // Surface origin is (20, 40) with MockTransport content size (320, 180) -> center (180, 130).
+        assert_eq!(rt.find("blood-surf"), Some((180.0, 130.0)));
+        // Overlay layer matches surface origin (20, 40) with frame size (400, 300) -> center (220, 190).
+        assert_eq!(rt.find("blood-surf-overlay-layer"), Some((220.0, 190.0)));
+        // Overlay quad is blood-local (10, 80, 120, 40) -> window (30..150, 120..160) -> center (90, 140),
+        // completely outside clipped-host (20..120, 40..90).
+        assert_eq!(rt.find("blood-surf-ov-hit-1"), Some((90.0, 140.0)));
+        rt.pointer_down(90.0, 140.0);
+        rt.pointer_up(90.0, 140.0);
+        rt.frame(0.05);
+        let steps = mock.recorded_steps();
+        let down = steps
+            .iter()
+            .find(|&&(k, _, _, _)| k == blood_bridge::HostEventKind::Down as u32)
+            .copied()
+            .expect("expected portaled overlay PointerDown on frame 1");
+        let got_x = down.2 as f32 / 16.0;
+        let got_y = down.3 as f32 / 16.0;
+        assert!(
+            (got_x - 70.0).abs() <= 1.0 && (got_y - 100.0).abs() <= 1.0,
+            "expected Blood-local (70, 100) on frame 1, got ({got_x}, {got_y}), steps={steps:?}"
+        );
+    }
+
+    #[test]
+    fn rune_pod_index_shift_does_not_fly_or_fade_on_animated_commit() {
+        struct AppState {
+            surf: RuneBridgeSurface,
+        }
+        let mock = MockTransport::new();
+        let pill = Quad {
+            rect: [20.0, 20.0, 124.0, 36.0],
+            clip: [0.0; 4],
+            radii: [18.0; 4],
+            border_w: 0.0,
+            fill_premul: [0.6, 0.05, 0.1, 1.0],
+            border_premul: [0.0; 4],
+            shadow: [0.0; 2],
+            flags: 0,
+            kind: 0,
+        };
+        let shifted_pill = Quad {
+            rect: [220.0, 90.0, 124.0, 36.0],
+            fill_premul: [0.05, 0.25, 0.7, 1.0],
+            ..pill
+        };
+        let focus_ring = Quad {
+            rect: [16.5, 16.5, 131.0, 43.0],
+            clip: [0.0; 4],
+            radii: [21.5; 4],
+            border_w: 1.5,
+            fill_premul: [0.0; 4],
+            border_premul: [0.1, 0.1, 0.1, 0.8],
+            shadow: [0.0; 2],
+            flags: 0,
+            kind: 0,
+        };
+        let overlay_quad = Quad {
+            rect: [180.0, 120.0, 100.0, 44.0],
+            flags: blood_bridge::abi::QUAD_OVERLAY,
+            ..pill
+        };
+        mock.set_quads(vec![pill]);
+        let session = BridgeSession::open(
+            Arc::clone(&mock) as Arc<dyn BridgeTransport>,
+            400.0,
+            300.0,
+            1.0,
+            RenderTier::VectorPod,
+            &[],
+        )
+        .unwrap();
+        let state = AppState {
+            surf: RuneBridgeSurface::new(session, 1)
+                .with_overlay_target(OverlayTarget::new("root-overlay")),
+        };
+        fn view(s: &AppState, _cx: &mut rune::Cx<AppState>) -> El {
+            el().key("root")
+                .w_full()
+                .h_full()
+                .child(s.surf.view_interactive(
+                    "blood-surf",
+                    |st: &mut AppState| &mut st.surf,
+                    |_| None,
+                ))
+                .child(
+                    el().key("root-overlay")
+                        .absolute(0.0, 0.0)
+                        .w_full()
+                        .h_full()
+                        .overlay_target(OverlayTarget::new("root-overlay")),
+                )
+        }
+        let mut rt = rune::Runtime::new(state, view, (400.0, 300.0), rune::Env::new(true, 1.0));
+        rt.frame(0.0);
+        // Trigger a normal (non-`tx.instant()`) animated commit inserting a quad at index 0
+        // and shifting `quad-0` to a totally different location + mounting a portaled overlay.
+        mock.set_quads(vec![focus_ring, shifted_pill, overlay_quad]);
+        rt.update(|s, _tx| {
+            let _ = s.surf.dispatch_input(16_000_000, &BloodInput::Tick, None);
+        });
+        rt.frame(0.016);
+        let rects: Vec<[f32; 4]> = rt
+            .instances
+            .iter()
+            .filter(|q| q.kind() == Some(rune::render::Kind::Rect) && q.fill[3] > 0.5)
+            .map(|q| q.rect)
+            .collect();
+        assert!(
+            rects
+                .iter()
+                .any(|r| (r[0] - 220.0).abs() <= 0.5 && (r[1] - 90.0).abs() <= 0.5),
+            "expected shifted pill immediately at (220, 90) with zero interpolation, got rects={rects:?}"
+        );
+        assert!(
+            !rects
+                .iter()
+                .any(|r| (r[0] - 20.0).abs() <= 1.0 && (r[1] - 20.0).abs() <= 1.0),
+            "expected old quad at (20, 20) to unmount immediately with zero lingering fade, got rects={rects:?}"
+        );
+        assert!(
+            rects
+                .iter()
+                .any(|r| (r[0] - 180.0).abs() <= 0.5 && (r[1] - 120.0).abs() <= 0.5),
+            "expected portaled overlay immediately at (180, 120), got rects={rects:?}"
+        );
+        assert!(
+            rt.instances
+                .iter()
+                .filter(|q| q.kind() == Some(rune::render::Kind::Rect) && q.fill[3] > 0.5)
+                .all(|q| (q.fill[3] - 1.0).abs() < 0.01),
+            "expected zero entrance/exit opacity fade on Blood POD quads"
+        );
+        // Remove the overlay and restore the pill in another non-instant commit; verify zero ghost quads.
+        mock.set_quads(vec![pill]);
+        rt.update(|s, _tx| {
+            let _ = s.surf.dispatch_input(32_000_000, &BloodInput::Tick, None);
+        });
+        rt.frame(0.032);
+        let after_remove: Vec<[f32; 4]> = rt
+            .instances
+            .iter()
+            .filter(|q| q.kind() == Some(rune::render::Kind::Rect) && q.fill[3] > 0.1)
+            .map(|q| q.rect)
+            .collect();
+        assert_eq!(
+            after_remove.len(),
+            1,
+            "expected only 1 quad immediately after removal (zero exit ghosts), got {after_remove:?}"
+        );
+        assert!(
+            (after_remove[0][0] - 20.0).abs() <= 0.5 && (after_remove[0][1] - 20.0).abs() <= 0.5
+        );
+    }
+
+    #[test]
+    fn rune_focus_ring_uses_exact_fractional_subpixel_geometry_and_clamped_radii() {
+        assert_eq!(
+            clamped_radii([0.0, 0.0, 100.0, 36.0], [999.0, -5.0, f32::NAN, 12.0]),
+            [18.0, 0.0, 0.0, 12.0]
+        );
+        let color = Color {
+            r: 0.1,
+            g: 0.1,
+            b: 0.1,
+            a: 0.8,
+        };
+        // Capsule focus rings for Button, ToggleButton, and Switch + sharp-inner-corner edge case.
+        let cases = [
+            ([15.5f32, 16.5, 131.0, 43.0], [21.5; 4], 1.5f32), // Button
+            ([28.5, 130.5, 130.0, 35.0], [17.5; 4], 1.5),      // Button at live-QA coords
+            ([172.5, 127.5, 103.0, 42.0], [21.0; 4], 1.5),     // ToggleButton
+            ([206.5, 206.5, 51.0, 31.0], [15.5; 4], 1.5),      // Switch
+            ([10.0, 10.0, 40.0, 40.0], [20.0; 4], 1.5),        // Circle (all 4 seams coincident)
+            ([0.0, 0.0, 20.0, 12.0], [1.0; 4], 1.5),           // inner_r hits 0 while outer_r > 0
+        ];
+        for (rect, radii, bw) in cases {
+            let shape = build_rounded_ring_shape(rect, radii, bw, color);
+            assert!(!shape.is_empty());
+            let (mut min_x, mut max_x, mut min_y, mut max_y) = (
+                f32::INFINITY,
+                f32::NEG_INFINITY,
+                f32::INFINITY,
+                f32::NEG_INFINITY,
+            );
+            let mut tri_count = 0usize;
+            for op in &shape.ops {
+                if let rune::shape::Op::Tris(tris) = op {
+                    let (chunks, rem) = tris.points.as_chunks::<3>();
+                    assert!(rem.is_empty());
+                    for &[a, b, c] in chunks {
+                        let area2 = (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]);
+                        assert!(
+                            area2.abs() > 1e-5,
+                            "degenerate zero-area triangle ({a:?}, {b:?}, {c:?}) for rect={rect:?} radii={radii:?}"
+                        );
+                        for &[px, py] in &[a, b, c] {
+                            min_x = min_x.min(px);
+                            max_x = max_x.max(px);
+                            min_y = min_y.min(py);
+                            max_y = max_y.max(py);
+                        }
+                        tri_count += 1;
+                    }
+                }
+            }
+            assert!(tri_count > 0);
+            assert!((min_x - rect[0]).abs() < 1e-3);
+            assert!((max_x - (rect[0] + rect[2])).abs() < 1e-3);
+            assert!((min_y - rect[1]).abs() < 1e-3);
+            assert!((max_y - (rect[1] + rect[3])).abs() < 1e-3);
+        }
+        // Also check inner cutout symmetry at 9/3/12/6 o'clock on the live-QA Button capsule.
+        let btn = build_rounded_ring_shape([28.5, 130.5, 130.0, 35.0], [17.5; 4], 1.5, color);
+        let mid_y = 148.0f32;
+        let left_xs: Vec<f32> = btn
+            .ops
+            .iter()
+            .filter_map(|op| match op {
+                rune::shape::Op::Tris(t) => Some(&t.points),
+                _ => None,
+            })
+            .flatten()
+            .filter(|p| (p[1] - mid_y).abs() < 0.05 && p[0] < 40.0)
+            .map(|p| p[0])
+            .collect();
+        let left_outer = left_xs.iter().copied().fold(f32::INFINITY, f32::min);
+        let left_inner = left_xs.iter().copied().fold(f32::NEG_INFINITY, f32::max);
+        assert!((left_outer - 28.5).abs() < 1e-3);
+        assert!((left_inner - 30.0).abs() < 1e-3);
+    }
+
+    #[test]
+    fn rune_wakeup_schedules_now_and_at_and_cancels_on_idle() {
+        struct WakeState {
+            mode: u8,
+            key: WakeKey,
+        }
+        let state = WakeState {
+            mode: 0,
+            key: WakeKey::new(77),
+        };
+        fn view(_s: &WakeState, _cx: &mut rune::Cx<WakeState>) -> El {
+            el().key("root").size(100.0, 100.0)
+        }
+        let mut rt = rune::Runtime::new(state, view, (100.0, 100.0), rune::Env::new(true, 1.0));
+        rt.frame(1.0);
+        assert_eq!(rt.wake_deadline(), None);
+
+        rt.update(|s, tx| {
+            s.mode = 1;
+            apply_wakeup_to_tx(tx, s.key, 1_000_000_000, Wakeup::Now);
+        });
+        rt.schedule_pending_wakes();
+        let now_due = rt
+            .wake_deadline()
+            .expect("Wakeup::Now must arm an immediate wake");
+        assert!(now_due <= 1.01, "expected immediate wake, got {now_due}");
+
+        rt.update(|s, tx| {
+            s.mode = 2;
+            apply_wakeup_to_tx(tx, s.key, 1_000_000_000, Wakeup::At(1_250_000_000));
+        });
+        rt.schedule_pending_wakes();
+        let at_due = rt
+            .wake_deadline()
+            .expect("Wakeup::At must arm a deadline wake");
+        assert!(
+            (at_due - 1.25).abs() < 0.02,
+            "expected wake near 1.25s, got {at_due}"
+        );
+
+        rt.update(|s, tx| {
+            s.mode = 3;
+            apply_wakeup_to_tx(tx, s.key, 1_000_000_000, Wakeup::Idle);
+        });
+        rt.schedule_pending_wakes();
+        assert_eq!(
+            rt.wake_deadline(),
+            None,
+            "Wakeup::Idle must cancel pending wake for 0% idle CPU"
+        );
+    }
+
+    #[test]
+    fn rune_narrow_fractional_caret_quad_preserves_full_width() {
+        let mut frame = Frame {
+            width: 240.0,
+            height: 60.0,
+            ..Frame::default()
+        };
+        let caret = Quad {
+            rect: [42.0, 18.0, 1.5, 18.0],
+            clip: [0.0; 4],
+            radii: [0.0; 4],
+            border_w: 0.0,
+            fill_premul: [0.6, 0.05, 0.1, 1.0],
+            border_premul: [0.0; 4],
+            shadow: [0.0; 2],
+            flags: 0,
+            kind: 0,
+        };
+        let hbar = Quad {
+            rect: [10.0, 48.0, 120.0, 1.5],
+            ..caret
+        };
+        let hairline = Quad {
+            rect: [10.0, 54.0, 120.0, 0.5],
+            ..caret
+        };
+        frame.quads.extend([caret, hbar, hairline]);
+        let mut rt = rune::Runtime::new(
+            frame,
+            |f, _| render_bridge_frame("caret-test", f, Cursor::Default, None, |_| None),
+            (240.0, 60.0),
+            rune::Env::new(true, 1.0),
+        );
+        rt.frame(0.0);
+        // Vertical caret AND horizontal 1.5pt / 0.5pt rules must all bypass Rune's `cap_thin` rect path.
+        assert!(paint_quad("caret-test", 0, &rt.state, &caret).is_some());
+        assert!(paint_quad("caret-test", 1, &rt.state, &hbar).is_some());
+        assert!(paint_quad("caret-test", 2, &rt.state, &hairline).is_some());
+        let has_capped_rect = rt.instances.iter().any(|q| {
+            q.kind() == Some(rune::render::Kind::Rect) && (q.rect[3] >= 17.0 || q.rect[2] >= 100.0)
+        });
+        assert!(
+            !has_capped_rect,
+            "expected fractional caret and horizontal bars to bypass Rune's cap_thin box rect path"
+        );
+    }
+
+    #[test]
+    fn rune_filled_fractional_border_badge_layers_ring_over_borderless_fill() {
+        let mut frame = Frame {
+            width: 160.0,
+            height: 60.0,
+            ..Frame::default()
+        };
+        let badge = Quad {
+            rect: [16.0, 16.0, 64.0, 22.0],
+            clip: [0.0; 4],
+            radii: [11.0; 4],
+            border_w: 1.5,
+            fill_premul: [0.8, 0.1, 0.2, 1.0],
+            border_premul: [0.1, 0.1, 0.1, 1.0],
+            shadow: [0.0; 2],
+            flags: 0,
+            kind: 0,
+        };
+        frame.quads.push(badge);
+        let mut rt = rune::Runtime::new(
+            frame,
+            |f, _| render_bridge_frame("badge-test", f, Cursor::Default, None, |_| None),
+            (160.0, 60.0),
+            rune::Env::new(true, 1.0),
+        );
+        rt.frame(0.0);
+        // Base filled rect must NOT emit Rune's floored 1px border (`border_width` stays 0),
+        // while the exact 1.5pt ring renders as triangle geometry spanning the full badge bounds.
+        let fill_rect = rt
+            .instances
+            .iter()
+            .find(|q| q.kind() == Some(rune::render::Kind::Rect) && q.fill[3] > 0.5)
+            .expect("badge fill rect present");
+        assert!(
+            fill_rect.border[3] == 0.0,
+            "expected borderless fill base quad under fractional ring, got border={:?}",
+            fill_rect.border
+        );
+        let has_ring_tris = rt
+            .instances
+            .iter()
+            .any(|q| q.kind() == Some(rune::render::Kind::Triangle));
+        assert!(
+            has_ring_tris,
+            "expected exact subpixel ring triangles over badge fill"
+        );
+    }
+
+    #[test]
+    fn rune_full_circle_arc_closes_without_duplicate_and_quad_uses_24_segments() {
+        let full_arc = blood_bridge::Stroke {
+            ctrl: [100.0, 100.0, 0.0, 2.0 * PI],
+            end_w: [80.0, 0.0, 4.0],
+            ink_premul: [0.4, 0.2, 0.8, 1.0],
+            kind: STROKE_ARC,
+            clip_ix: u32::MAX,
+            flags: blood_bridge::abi::STROKE_CAP_ROUND,
+        };
+        let (arc_pts, closed) = tessellate_stroke_polyline(&full_arc);
+        assert!(closed, "full-circle round-capped arc must pass closed=true");
+        let expected_steps = adaptive_arc_steps(80.0, 2.0 * PI);
+        assert!(expected_steps >= 64);
+        assert_eq!(
+            arc_pts.len(),
+            expected_steps,
+            "closed full-circle arc must drop duplicate closing vertex"
+        );
+
+        let partial_arc = blood_bridge::Stroke {
+            ctrl: [100.0, 100.0, 0.0, PI],
+            ..full_arc
+        };
+        let (partial_pts, partial_closed) = tessellate_stroke_polyline(&partial_arc);
+        assert!(!partial_closed);
+        assert_eq!(partial_pts.len(), adaptive_arc_steps(80.0, PI) + 1);
+
+        let quad = blood_bridge::Stroke {
+            ctrl: [0.0, 0.0, 50.0, 80.0],
+            end_w: [100.0, 0.0, 2.0],
+            kind: STROKE_QUAD,
+            ..full_arc
+        };
+        let (quad_pts, quad_closed) = tessellate_stroke_polyline(&quad);
+        assert!(!quad_closed);
+        assert_eq!(
+            quad_pts.len(),
+            25,
+            "STROKE_QUAD must tessellate into 24 segments"
+        );
+    }
+
+    #[test]
+    fn rune_native_slot_is_not_wrapped_in_disable_rune_motion() {
+        let mut frame = Frame {
+            width: 240.0,
+            height: 120.0,
+            ..Frame::default()
+        };
+        frame.quads.push(Quad {
+            rect: [8.0, 8.0, 40.0, 24.0],
+            clip: [0.0; 4],
+            radii: [0.0; 4],
+            border_w: 0.0,
+            fill_premul: [0.0, 0.0, 1.0, 1.0],
+            border_premul: [0.0; 4],
+            shadow: [0.0; 2],
+            flags: 0,
+            kind: 0,
+        });
+        frame.slots.push(NativeSlotRect {
+            slot_id: 1,
+            rect: [60.0, 10.0, 120.0, 40.0],
+            clip: [0.0; 4],
+            radii: [0.0; 4],
+            flags: blood_bridge::abi::SURFACE_VISIBLE,
+        });
+        // Verify Blood POD quads snap immediately on a normal non-instant commit while the
+        // host `NativeSlot` child retains Rune motion (is NOT inside `disable_rune_motion`).
+        struct MotionSlotState {
+            frame: Frame,
+            slot_x: f32,
+        }
+        let state = MotionSlotState {
+            frame,
+            slot_x: 10.0,
+        };
+        fn view(s: &MotionSlotState, _cx: &mut rune::Cx<MotionSlotState>) -> El {
+            render_bridge_frame("slot-motion-rt", &s.frame, Cursor::Default, None, |slot| {
+                Some(
+                    el().key(format!("host-slot-{}", slot.slot_id))
+                        .size(40.0, 30.0)
+                        .absolute(s.slot_x, 0.0)
+                        .fill(Color {
+                            r: 0.0,
+                            g: 1.0,
+                            b: 0.0,
+                            a: 1.0,
+                        }),
+                )
+            })
+        }
+        let mut rt = rune::Runtime::new(state, view, (240.0, 120.0), rune::Env::new(true, 1.0));
+        rt.frame(0.0);
+        rt.update(|s, _tx| {
+            s.frame.quads[0].rect[0] = 160.0;
+            s.slot_x = 50.0;
+        });
+        rt.frame(0.016);
+        let pod_x = rt
+            .instances
+            .iter()
+            .find(|q| {
+                q.kind() == Some(rune::render::Kind::Rect) && q.fill[2] > 0.9 && q.fill[1] < 0.1
+            })
+            .expect("Blood POD blue quad")
+            .rect[0];
+        let slot_x = rt
+            .instances
+            .iter()
+            .find(|q| {
+                q.kind() == Some(rune::render::Kind::Rect) && q.fill[1] > 0.9 && q.fill[2] < 0.1
+            })
+            .expect("Host slot green rect")
+            .rect[0];
+        assert!(
+            (pod_x - 160.0).abs() <= 0.5,
+            "Blood POD quad must snap immediately to x=160, got {pod_x}"
+        );
+        // Host slot moves from 60 + 10 = 70 toward 60 + 50 = 110 (not suppressed by instant_changes).
+        assert!(
+            slot_x > 70.0 && slot_x < 109.0,
+            "Host NativeSlot must retain Rune motion (interpolating 70 -> 110), got {slot_x}"
+        );
     }
 }

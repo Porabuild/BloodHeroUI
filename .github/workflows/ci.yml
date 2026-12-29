@@ -374,7 +374,7 @@ jobs:
           cargo doc -p poraui-gpui-components --no-deps --locked --all-features
 
   blood-bridge:
-    name: Blood Bridge Runtime & Mode A E2E (Blood + Rust 1.101)
+    name: Blood Bridge Runtime, Mode A & 82/82 Mode B E2E (Blood + Rust 1.101)
     needs: [guard]
     runs-on: ubuntu-24.04
     timeout-minutes: 45
@@ -450,6 +450,7 @@ jobs:
           cargo test -p blood-bridge-rune
           cargo test --test blood_bridge_e2e -- --test-threads=1
           cargo test --test blood_bridge_82_e2e -- --test-threads=1
+          cargo test --test wave5_parity_matrix -- --test-threads=1
       - name: Format, clippy, and live E2E test blood-bridge-gpui (Mode A + 82/82 Mode B)
         working-directory: bindings/gpui
         run: |

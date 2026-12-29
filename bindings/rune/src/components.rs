@@ -9,7 +9,7 @@
 use std::path::Path;
 use std::sync::Arc;
 
-use rune::{Cursor, El, KeyEvent, OverlayTarget, Pixels, PointerEvent, Tx, WheelEvent};
+use rune::{Cursor, El, KeyEvent, OverlayTarget, Pixels, PointerEvent, Tx, WakeKey, WheelEvent};
 
 pub use blood_bridge::{
     BloodInput, BridgeError, BridgeEvent, BridgeSession, BridgeTransport, ContainerProps,
@@ -287,6 +287,34 @@ impl PoraSurface {
     #[must_use]
     pub fn cursor(&self) -> Cursor {
         self.inner.cursor()
+    }
+
+    /// Return the latest UTF-8 clipboard write mirrored from Blood (Copy/Cut).
+    #[must_use]
+    pub fn last_clipboard_write(&self) -> Option<&str> {
+        self.inner.last_clipboard_write()
+    }
+
+    /// Drain all queued raw [`BridgeEvent`]s emitted through [`Self::view_interactive`]
+    /// handlers plus any unread events still buffered in Blood's outbox.
+    pub fn drain_events(&mut self) -> Vec<BridgeEvent> {
+        self.inner.drain_events()
+    }
+
+    /// Drain all queued Mode B semantic [`ModuleEvent`]s emitted through
+    /// [`Self::view_interactive`] handlers plus any unread events in Blood's outbox.
+    pub fn drain_typed_events(&mut self) -> Vec<ModuleEvent> {
+        self.inner
+            .drain_events()
+            .iter()
+            .filter_map(ModuleEvent::decode)
+            .collect()
+    }
+
+    /// Return the keyed Rune [`WakeKey`] used to schedule push-based Blood wakeups.
+    #[must_use]
+    pub fn wake_key(&self) -> WakeKey {
+        self.inner.wake_key()
     }
 
     /// Return the latest push-based [`Wakeup`] schedule reported by Blood.
