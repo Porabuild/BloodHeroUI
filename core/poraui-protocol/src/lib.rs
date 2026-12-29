@@ -3,7 +3,9 @@
 //! Shared by both `bindings/rune` and `bindings/gpui` so Mode A contracts and
 //! Mode B widget protocols have a single generated Rust source of truth.
 
+pub mod catalog;
 pub mod studio_demo;
+pub mod widgets;
 
 #[cfg(test)]
 mod tests {
