@@ -6,13 +6,13 @@ First unified three-framework release aligning Blood, Rune, GPUI, and shared pro
 
 - **Version:** `v0.2.0` → `v0.3.0` ([compare](https://github.com/Porabuild/PoraUI/compare/v0.2.0...v0.3.0))
 - **Blood toolchain:** `0.0.25` (unchanged)
-- **Package manifests (`package.blood`):** Update `tag: "v0.2.0"` → `tag: "v0.3.0"` for all `poraui*` Git dependencies. Manifest changes: added packages: `poraui`, `poraui.bridge`, `poraui.capture`, `poraui.core`, `poraui.core_ffi`, `poraui.scene`, `poraui.studio_demo`, `poraui.terminal`, `poraui.theme`.
+- **Package manifests (`package.blood`):** Pin all `poraui*` Git dependencies to `tag: "v0.3.0"` with `bindings/blood/…` paths, replacing a commit `rev` or `v0.2.0`. Manifest changes: added packages: `poraui`, `poraui.bridge`, `poraui.capture`, `poraui.core`, `poraui.core_ffi`, `poraui.scene`, `poraui.studio_demo`, `poraui.terminal`, `poraui.theme`.
 - **Public API delta:** `1` breaking, `11` added, `0` non-breaking changes.
 
 ## Breaking Changes
 
 - **`poraui.theme.Preset`:** Added the `Poracode` preset variant to `poraui.theme.Preset`. **Migration:** Update exhaustive `match` expressions over `poraui.theme.Preset` to handle `.Poracode`.
-- **poraui_bridge / Porabuild/blood-bridge:** Consolidated Pora.UI packages under the `poraui.*` namespace and extracted the generic runtime (`blood_bridge`, `blood-bridge`, `blood-bridge-rune`, `blood-bridge-gpui`, `blood-bindgen`) into standalone repository `Porabuild/blood-bridge` (`v0.1.2`). **Migration:** Pin `Porabuild/PoraUI` at `tag: "v0.3.0"` (Blood `package.blood` and Rust `Cargo.toml`) and fetch the matching `poraui_bridge` cdylib via `python3 scripts/fetch_runtime.py --version 0.3.0`. Projects referencing the extracted runtime directly should depend on `Porabuild/blood-bridge` at `tag = "v0.1.2"` using Blood package name `blood_bridge` (with `allow_ffi: true`).
+- **poraui_bridge / Porabuild/blood-bridge:** Consolidated PoraUI packages under the `poraui.*` namespace and extracted the generic runtime (`blood_bridge`, `blood-bridge`, `blood-bridge-rune`, `blood-bridge-gpui`, `blood-bindgen`) into standalone repository `Porabuild/blood-bridge` (`v0.1.2`). **Migration:** Pin `Porabuild/PoraUI` at `tag: "v0.3.0"` (Blood `package.blood` and Rust `Cargo.toml`) and fetch the matching `poraui_bridge` cdylib via `python3 scripts/fetch_runtime.py --version 0.3.0`. Projects referencing the extracted runtime directly should depend on `Porabuild/blood-bridge` at `tag = "v0.1.2"` using Blood package name `blood_bridge` (with `allow_ffi: true`).
 
 ## New
 

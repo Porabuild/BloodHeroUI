@@ -14,7 +14,7 @@
     {
       "scope": "poraui_bridge / Porabuild/blood-bridge",
       "symbols": [],
-      "text": "Consolidated Pora.UI packages under the `poraui.*` namespace and extracted the generic runtime (`blood_bridge`, `blood-bridge`, `blood-bridge-rune`, `blood-bridge-gpui`, `blood-bindgen`) into standalone repository `Porabuild/blood-bridge` (`v0.1.2`).",
+      "text": "Consolidated PoraUI packages under the `poraui.*` namespace and extracted the generic runtime (`blood_bridge`, `blood-bridge`, `blood-bridge-rune`, `blood-bridge-gpui`, `blood-bindgen`) into standalone repository `Porabuild/blood-bridge` (`v0.1.2`).",
       "migration": "Pin `Porabuild/PoraUI` at `tag: \"v0.3.0\"` (Blood `package.blood` and Rust `Cargo.toml`) and fetch the matching `poraui_bridge` cdylib via `python3 scripts/fetch_runtime.py --version 0.3.0`. Projects referencing the extracted runtime directly should depend on `Porabuild/blood-bridge` at `tag = \"v0.1.2\"` using Blood package name `blood_bridge` (with `allow_ffi: true`)."
     }
   ],

@@ -2,7 +2,7 @@
 
 ## Single Source of Truth
 
-**Blood** (`bindings/blood/packages/components` — 82/82 components and the single live gallery) is the sole implementation of Pora.UI's component layout, rendering, keyboard/pointer interaction, focus/overlay stacking, calendars, color pickers, charts, and tables.
+**Blood** (`bindings/blood/packages/components` — 82/82 components and the single live gallery) is the sole implementation of PoraUI's component layout, rendering, keyboard/pointer interaction, focus/overlay stacking, calendars, color pickers, charts, and tables.
 
 **Rune** (`bindings/rune`) and **GPUI** (`bindings/gpui`) are thin generated facades powered by the standalone [`Porabuild/blood-bridge`](https://github.com/Porabuild/blood-bridge) (`v0.1.2`) runtime and `blood-bindgen` code generator:
 
@@ -13,7 +13,7 @@
 | `blood-bridge` | `Porabuild/blood-bridge` (`crates/blood-bridge/`) | Zero-dep Rust FFI dynamic loader, `BridgeSession`, `BinReader`/`BinWriter`, `WidgetTree` (`BWT1`), `HostVTable` |
 | `blood-bridge-rune` | `Porabuild/blood-bridge` (`crates/blood-bridge-rune/`) | Generic Rune adapter (Tier 1 O(1) `El::pixels` + Tier 2 POD vector painter, anchored `El::portal`, `WakeKey`) |
 | `blood-bridge-gpui` | `Porabuild/blood-bridge` (`crates/blood-bridge-gpui/`) | Generic GPUI `0.3.0` adapter (Tier 1 `RenderImage` + Tier 2 POD vector painter, `gpui::deferred`, `EntityInputHandler` UTF-16 IME, `request_keyed_measured_layout`) |
-| `poraui.bridge` & `poraui-protocol` | `Porabuild/PoraUI` (`bindings/blood/packages/poraui_bridge/`, `core/poraui-protocol/`) | Pora.UI 82/82 component lowering, `OP_PROTOCOL_INFO` version handshake, and `open_default()` runtime lookup |
+| `poraui.bridge` & `poraui-protocol` | `Porabuild/PoraUI` (`bindings/blood/packages/poraui_bridge/`, `core/poraui-protocol/`) | PoraUI 82/82 component lowering, `OP_PROTOCOL_INFO` version handshake, and `open_default()` runtime lookup |
 
 Enforced in CI on every PR by `scripts/check_bridge_firewall.py` and `scripts/check_versions.py`.
 

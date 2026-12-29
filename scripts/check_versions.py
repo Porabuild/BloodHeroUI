@@ -81,6 +81,12 @@ def check_versions(root: Path = ROOT) -> list[str]:
         version,
         "gallery shell version",
     )
+    expect_regex(
+        "bindings/blood/scripts/installations.py",
+        r'^REF = "(v\d+\.\d+\.\d+)"$',
+        tag,
+        "installations.py REF",
+    )
     for rel in (
         "bindings/blood/README.md",
         "bindings/blood/docs/agents/installation.md",

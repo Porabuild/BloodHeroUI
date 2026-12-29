@@ -1,4 +1,4 @@
-# Pora.UI (Blood)
+# PoraUI (Blood)
 
 Use Blood 0.0.25 and qualified names in the poraui namespace.
 Blood has no import statement. Desktop main provides ui.WindowHost.
@@ -7115,7 +7115,7 @@ pub fn main() -> u8
 
 ### poraui.core_ffi.poraui_core_abi_version
 
-Monotonic ABI version for the Pora.UI Blood canonical core bridge.
+Monotonic ABI version for the PoraUI Blood canonical core bridge.
 
 ```text
 pub fn poraui_core_abi_version() -> u32

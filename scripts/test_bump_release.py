@@ -21,6 +21,7 @@ class RootBumpReleaseTests(unittest.TestCase):
             clone = Path(tmp)
             rels = {
                 "bindings/blood/scripts/docs.py",
+                "bindings/blood/scripts/installations.py",
                 "bindings/blood/README.md",
                 "bindings/blood/docs/agents/installation.md",
                 "bindings/blood/llms.txt",
