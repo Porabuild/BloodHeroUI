@@ -447,25 +447,25 @@ priv struct ChildLinks {
     roots: Vec<u32> = []
 }
 
-priv fn build_child_links(tree: blood.bridge.DecodedTree) -> ChildLinks {
+priv fn build_child_links(tree: blood_bridge.DecodedTree) -> ChildLinks {
     let n = tree.nodes.len()
     let first = Vec.with_capacity<u32>(n)
     let last = Vec.with_capacity<u32>(n)
     let next = Vec.with_capacity<u32>(n)
     let roots: Vec<u32> = []
     for _ in 0..n {
-        first.push(blood.bridge.ROOT_PARENT)
-        last.push(blood.bridge.ROOT_PARENT)
-        next.push(blood.bridge.ROOT_PARENT)
+        first.push(blood_bridge.ROOT_PARENT)
+        last.push(blood_bridge.ROOT_PARENT)
+        next.push(blood_bridge.ROOT_PARENT)
     }
     for i in 0..n {
         let p = tree.nodes[i].parent
         let idx = i.to_u32()
-        if p == blood.bridge.ROOT_PARENT {
+        if p == blood_bridge.ROOT_PARENT {
             roots.push(idx)
         } else if p.to_u64() < n {
             let pu = p.to_u64()
-            if first[pu] == blood.bridge.ROOT_PARENT {
+            if first[pu] == blood_bridge.ROOT_PARENT {
                 first[pu] = idx
                 last[pu] = idx
             } else {
@@ -485,7 +485,7 @@ priv fn build_child_links(tree: blood.bridge.DecodedTree) -> ChildLinks {
 priv struct BridgeModel {
     theme: poraui.theme.Theme
     preset_id: u32 = 0u32
-    tree: blood.bridge.DecodedTree = blood.bridge.DecodedTree {}
+    tree: blood_bridge.DecodedTree = blood_bridge.DecodedTree {}
     links: ChildLinks = ChildLinks {}
     bools: Vec<BoolSlot> = []
     texts: Vec<TextSlot> = []
@@ -1202,7 +1202,7 @@ priv fn sync_time_field(mut m: BridgeModel, key: str, hour: u8, minute: u8, seco
 
 priv fn on_bridge_msg(
     mut m: BridgeModel,
-    mut outbox: blood.bridge.EventOutbox,
+    mut outbox: blood_bridge.EventOutbox,
     move msg: BridgeMsg,
     move cmds: ui.Cmds<BridgeMsg>,
 ) -> ui.Cmds<BridgeMsg> {

@@ -59,7 +59,7 @@ priv struct StudioModel {
 }
 
 priv struct StudioSession {
-    host: blood.bridge.BridgeHost<StudioMsg>
+    host: blood_bridge.BridgeHost<StudioMsg>
     model: StudioModel
 }
 
@@ -300,7 +300,7 @@ priv fn draw_studio(m: StudioModel, mut v: ui.View<StudioMsg>) {
 
 priv fn on_studio(
     mut m: StudioModel,
-    mut outbox: blood.bridge.EventOutbox,
+    mut outbox: blood_bridge.EventOutbox,
     move msg: StudioMsg,
     move cmds: ui.Cmds<StudioMsg>,
 ) -> ui.Cmds<StudioMsg> {
@@ -372,7 +372,7 @@ priv fn on_studio(
 
 @export("blood_bridge_abi_version")
 pub fn blood_bridge_abi_version() -> u32 {
-    blood.bridge.BRIDGE_ABI_VERSION
+    blood_bridge.BRIDGE_ABI_VERSION
 }
 
 @export("blood_bridge_create")
@@ -383,19 +383,19 @@ pub fn blood_bridge_create(
     let preset_id: u32 = 0u32
     let reduced_motion = false
     if init_payload.len() >= 5u64 {
-        let r = blood.bridge.BinReader.new()
+        let r = blood_bridge.BinReader.new()
         if r.read_bool(init_payload) is .Some(d) { dark = d }
         if r.read_u32(init_payload) is .Some(p) { preset_id = p }
         if init_payload.len() >= 6u64 {
             if r.read_bool(init_payload) is .Some(rm) { reduced_motion = rm }
         }
     }
-    let host = blood.bridge.BridgeHost.open<StudioMsg>(width, height, scale, reduced_motion)
+    let host = blood_bridge.BridgeHost.open<StudioMsg>(width, height, scale, reduced_motion)
     poraui.scene.reserve_motion(mut host.surface.win)
-    let tier = if flags == blood.bridge.TIER_GPU_PIXELS {
-        blood.bridge.TIER_GPU_PIXELS
+    let tier = if flags == blood_bridge.TIER_GPU_PIXELS {
+        blood_bridge.TIER_GPU_PIXELS
     } else {
-        blood.bridge.TIER_VECTOR_POD
+        blood_bridge.TIER_VECTOR_POD
     }
     host.configure(dark, scale, tier)
     let model = make_model(dark, preset_id, true)
@@ -423,7 +423,7 @@ pub fn blood_bridge_configure(
     let prev_preset = s.model.preset_id
     let preset = prev_preset
     if cfg_payload.len() >= 4u64 {
-        let r = blood.bridge.BinReader.new()
+        let r = blood_bridge.BinReader.new()
         if r.read_u32(cfg_payload) is .Some(p) { preset = p }
     }
     s.model.preset_id = preset
@@ -434,7 +434,7 @@ pub fn blood_bridge_configure(
         s.host.surface.win.invalidate()
         s.host.gpu_dirty = true
     }
-    if s.host.tier != blood.bridge.TIER_GPU_PIXELS && s.host.gpu_win.is_some() {
+    if s.host.tier != blood_bridge.TIER_GPU_PIXELS && s.host.gpu_win.is_some() {
         provide { ui.WindowHost } { s.host.close_gpu() }
     }
     true
@@ -451,8 +451,8 @@ pub fn blood_bridge_resize(handle: u64, width: f32, height: f32) -> bool {
 priv fn step_session(
     mut s: StudioSession, now_ns: u64, kind: u32, mods: u32, a: i32, b: i32, mut hdr_out: [u32],
 ) -> u32 needs { ui.WindowHost } {
-    let outbox = std.mem.replace(mut s.host.outbox, blood.bridge.EventOutbox.new())
-    let hdr = if s.host.tier == blood.bridge.TIER_GPU_PIXELS {
+    let outbox = std.mem.replace(mut s.host.outbox, blood_bridge.EventOutbox.new())
+    let hdr = if s.host.tier == blood_bridge.TIER_GPU_PIXELS {
         s.host.step_gpu(mut s.model, now_ns, kind, mods, a, b, draw_studio, { mut m, move msg, move cmds =>
             on_studio(mut m, mut outbox, move msg, move cmds)
         })
@@ -465,7 +465,7 @@ priv fn step_session(
     hdr.events = s.host.outbox.items.len().to_u32()
     hdr.event_bytes = s.host.outbox.payload.len().to_u32()
     s.host.last_header = move hdr
-    blood.bridge.write_header(s.host.last_header, mut hdr_out)
+    blood_bridge.write_header(s.host.last_header, mut hdr_out)
 }
 
 @export("blood_bridge_step")
@@ -491,7 +491,7 @@ pub fn blood_bridge_edit(
 ) -> u32 {
     let .Some(s) = std.hot.try_box_take<StudioSession>(handle) else { return 0u32 }
     defer { std.hot.box_put<StudioSession>(handle, move s) }
-    let outbox = std.mem.replace(mut s.host.outbox, blood.bridge.EventOutbox.new())
+    let outbox = std.mem.replace(mut s.host.outbox, blood_bridge.EventOutbox.new())
     let ok = s.host.edit(mut s.model, id, now_ns, basis, cmd, anchor, caret, data, draw_studio, { mut m, move msg, move cmds =>
         on_studio(mut m, mut outbox, move msg, move cmds)
     })
@@ -594,9 +594,9 @@ pub fn blood_bridge_dispatch_rpc(
         s.host.last_header.events = s.host.outbox.items.len().to_u32()
         s.host.last_header.event_bytes = s.host.outbox.payload.len().to_u32()
         if s.host.pending_clipboard.is_none() && !s.host.surface.win.clipboard_dirty {
-            s.host.last_header.flags = s.host.last_header.flags & (0xffffffffu32 ^ blood.bridge.FLAG_CLIPBOARD_DIRTY)
+            s.host.last_header.flags = s.host.last_header.flags & (0xffffffffu32 ^ blood_bridge.FLAG_CLIPBOARD_DIRTY)
         }
-        let _ = blood.bridge.write_header(s.host.last_header, mut hdr_out)
+        let _ = blood_bridge.write_header(s.host.last_header, mut hdr_out)
     }
     let stats = to_studio_stats(s.model.stats)
     if op == RPC_SET_QUERY {
@@ -693,7 +693,7 @@ pub fn blood_bridge_copy_pixels(handle: u64, format: u32, mut out: [u8]) -> u32 
 
 priv struct NativeStudioApp {
     model: StudioModel
-    outbox: blood.bridge.EventOutbox = blood.bridge.EventOutbox.new()
+    outbox: blood_bridge.EventOutbox = blood_bridge.EventOutbox.new()
 }
 
 impl ui.App<StudioMsg> for NativeStudioApp {
@@ -721,11 +721,11 @@ pub fn run_native_window(width: f32, height: f32, title: str, dark: bool) needs 
 
 test "Mode A Telemetry Studio backend filters 1024 rows, exports POD + NativeSlot, and serves binary RPCs" {
     let empty: [u8; 0] = []
-    let h = blood_bridge_create(640.0, 420.0, 1.0, blood.bridge.TIER_VECTOR_POD, empty)
+    let h = blood_bridge_create(640.0, 420.0, 1.0, blood_bridge.TIER_VECTOR_POD, empty)
     assert h != 0u64
     let hdr = [0u32; 48]
     assert blood_bridge_step(h, 1000000u64, 0u32, 0u32, 0, 0, mut hdr) == 1u32
-    assert hdr[0u64] == blood.bridge.BRIDGE_ABI_VERSION
+    assert hdr[0u64] == blood_bridge.BRIDGE_ABI_VERSION
     assert hdr[2u64] > 5u32  // quads
     assert hdr[5u64] > 3u32  // text runs
     assert hdr[8u64] == 1u32 // NativeSlot #1
@@ -734,28 +734,28 @@ test "Mode A Telemetry Studio backend filters 1024 rows, exports POD + NativeSlo
     let rep = [0u8; 64]
     let rn = blood_bridge_dispatch_rpc(h, RPC_QUERY_STATS, empty, mut rep, mut hdr)
     assert rn == 20u32
-    let rd = blood.bridge.BinReader.new()
+    let rd = blood_bridge.BinReader.new()
     assert rd.read_u32(rep[0u64..20u64]) == .Some(1024u32)
     assert rd.read_u32(rep[0u64..20u64]) == .Some(1024u32)
 
     // Binary RPC: filter to "auth-token" (256 matching rows out of 1024).
-    let qw = blood.bridge.BinWriter.new()
+    let qw = blood_bridge.BinWriter.new()
     qw.write_str("auth-token")
     let rn2 = blood_bridge_dispatch_rpc(h, RPC_SET_QUERY, qw.bytes.view_of(), mut rep, mut hdr)
     assert rn2 == 20u32
-    let rd2 = blood.bridge.BinReader.new()
+    let rd2 = blood_bridge.BinReader.new()
     assert rd2.read_u32(rep[0u64..20u64]) == .Some(1024u32)
     assert rd2.read_u32(rep[0u64..20u64]) == .Some(256u32)
 
     // Binary RPC: add a new matching record -> total=1025, filtered=257.
-    let aw = blood.bridge.BinWriter.new()
+    let aw = blood_bridge.BinWriter.new()
     aw.write_str("auth-token-canary")
     aw.write_str("us-east")
     aw.write_u32(12u32)
     aw.write_bool(true)
     let rn3 = blood_bridge_dispatch_rpc(h, RPC_ADD_RECORD, aw.bytes.view_of(), mut rep, mut hdr)
     assert rn3 == 20u32
-    let rd3 = blood.bridge.BinReader.new()
+    let rd3 = blood_bridge.BinReader.new()
     assert rd3.read_u32(rep[0u64..20u64]) == .Some(1025u32)
     assert rd3.read_u32(rep[0u64..20u64]) == .Some(257u32)
 
@@ -764,7 +764,7 @@ test "Mode A Telemetry Studio backend filters 1024 rows, exports POD + NativeSlo
 
 test "Mode A Telemetry Studio renders clickable Native Blood Slot fallback when unhosted and defaults to full motion" {
     let empty: [u8; 0] = []
-    let h_full = blood_bridge_create(640.0, 420.0, 1.0, blood.bridge.TIER_VECTOR_POD, empty)
+    let h_full = blood_bridge_create(640.0, 420.0, 1.0, blood_bridge.TIER_VECTOR_POD, empty)
     assert h_full != 0u64
     if std.hot.try_box_take<StudioSession>(h_full) is .Some(s) {
         assert s.host.surface.win.motion.pref is ui.MotionPref.Full
@@ -773,11 +773,11 @@ test "Mode A Telemetry Studio renders clickable Native Blood Slot fallback when 
     } else { assert false }
     assert blood_bridge_destroy(h_full)
 
-    let six = blood.bridge.BinWriter.new()
+    let six = blood_bridge.BinWriter.new()
     six.write_bool(false)
     six.write_u32(0u32)
     six.write_bool(true)
-    let h_red = blood_bridge_create(640.0, 420.0, 1.0, blood.bridge.TIER_VECTOR_POD, six.bytes.view_of())
+    let h_red = blood_bridge_create(640.0, 420.0, 1.0, blood_bridge.TIER_VECTOR_POD, six.bytes.view_of())
     assert h_red != 0u64
     if std.hot.try_box_take<StudioSession>(h_red) is .Some(s) {
         assert s.host.surface.win.motion.pref is ui.MotionPref.Reduced
