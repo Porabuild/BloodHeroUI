@@ -200,7 +200,7 @@ def consumer(*, published=False, build=True):
                     verify_preview(dark, (width, height))
                     if dark.read_bytes() == png.read_bytes():
                         raise RuntimeError(f"Dark theme was ignored by {name}")
-                    branded = base / (name + "-red.png")
+                    branded = base / (name + "-poracode.png")
                     subprocess.run(
                         [
                             exe,
@@ -209,7 +209,7 @@ def consumer(*, published=False, build=True):
                             "--theme",
                             "light",
                             "--accent",
-                            "blood-red",
+                            "poracode",
                             "--snap",
                             branded,
                         ],
