@@ -4,11 +4,12 @@ version = 4
 
 [[package]]
 name = "blood-bridge"
-version = "0.1.0"
+version = "0.1.2"
+source = "git+https://github.com/Porabuild/blood-bridge.git?tag=v0.1.2#f2e461e3a19466a313f49d868c061a3c39cba068"
 
 [[package]]
 name = "poraui-protocol"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "blood-bridge",
 ]
