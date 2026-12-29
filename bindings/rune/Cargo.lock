@@ -3,6 +3,18 @@
 version = 4
 
 [[package]]
+name = "blood-bridge"
+version = "0.1.0"
+
+[[package]]
+name = "blood-bridge-rune"
+version = "0.1.0"
+dependencies = [
+ "blood-bridge",
+ "rune",
+]
+
+[[package]]
 name = "bumpalo"
 version = "3.20.4"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -87,6 +99,8 @@ version = "0.2.0"
 name = "poraui-rune"
 version = "0.20.3"
 dependencies = [
+ "blood-bridge",
+ "blood-bridge-rune",
  "poraui-blood-compat",
  "poraui-surface-rs",
  "rune",

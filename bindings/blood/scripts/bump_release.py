@@ -54,7 +54,8 @@ def package_manifest_paths(root: Path = ROOT) -> list[Path]:
     found = []
     for path in sorted(root.glob("**/package.blood")):
         rel = path.relative_to(root)
-        if rel.parts[0] in PACKAGE_ROOTS:
+        # Generic `blood.bridge` is an extract-ready runtime with its own semver.
+        if rel.parts[0] in PACKAGE_ROOTS and rel.parts[:2] != ("packages", "bridge"):
             found.append(path)
     return found
 

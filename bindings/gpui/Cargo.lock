@@ -644,6 +644,21 @@ dependencies = [
 ]
 
 [[package]]
+name = "blood-bridge"
+version = "0.1.0"
+
+[[package]]
+name = "blood-bridge-gpui"
+version = "0.1.0"
+dependencies = [
+ "blood-bridge",
+ "gpui",
+ "image",
+ "smallvec",
+ "web-time",
+]
+
+[[package]]
 name = "borsh"
 version = "1.8.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -4286,6 +4301,8 @@ dependencies = [
 name = "poraui-gpui-components"
 version = "0.17.1"
 dependencies = [
+ "blood-bridge",
+ "blood-bridge-gpui",
  "gpui",
  "icu_calendar",
  "icu_datetime",

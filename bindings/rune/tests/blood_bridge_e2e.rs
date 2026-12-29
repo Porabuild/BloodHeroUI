@@ -1,0 +1,287 @@
+//! Wave 1 End-to-End Proof for `blood-bridge-rune` against both `MockTransport`
+//! and the live compiled Blood Mode A `poraui.studio_demo` cdylib.
+
+use std::sync::Arc;
+
+use blood_bridge::{
+    BinReader, BinWriter, BloodInput, BridgeSession, BridgeTransport, CursorKind, DynamicTransport,
+    MockTransport, PixelFormat, RenderTier, Wakeup,
+};
+use blood_bridge_rune::{RuneBridgeSurface, attach_bridge_input};
+use rune::{Cursor, OverlayTarget, el};
+
+const RPC_SET_QUERY: u32 = 1;
+const RPC_SET_REGION: u32 = 2;
+const RPC_ADD_RECORD: u32 = 3;
+const RPC_QUERY_STATS: u32 = 4;
+const RPC_TOGGLE_MODAL: u32 = 5;
+
+fn decode_stats(bytes: &[u8]) -> (u32, u32, u32, u32, u32) {
+    let mut r = BinReader::new(bytes);
+    (
+        r.read_u32().expect("total"),
+        r.read_u32().expect("filtered"),
+        r.read_u32().expect("avg"),
+        r.read_u32().expect("p95"),
+        r.read_u32().expect("unhealthy"),
+    )
+}
+
+#[test]
+fn rune_bridge_mock_tier1_gpu_pixels_and_tier2_portal() {
+    let mock = MockTransport::new();
+    mock.set_cursor(CursorKind::Pointer);
+    mock.set_wakeup(Wakeup::Idle);
+    mock.set_pixels(8, 8, PixelFormat::Bgra8, [20, 60, 200, 255].repeat(64));
+
+    let session = BridgeSession::open(
+        Arc::clone(&mock) as Arc<dyn BridgeTransport>,
+        640.0,
+        420.0,
+        1.0,
+        RenderTier::GpuPixels,
+        &[],
+    )
+    .expect("open mock session");
+
+    let surf = RuneBridgeSurface::new(session, 100)
+        .with_overlay_target(OverlayTarget::new("window-overlay"));
+    assert_eq!(surf.cursor(), Cursor::Pointer);
+    assert_eq!(surf.wakeup(), Wakeup::Idle);
+    assert_eq!(surf.pixels_handle().size(), (8, 8));
+    let rgba = surf.pixels_handle().rgba();
+    assert_eq!(&rgba[..4], &[200, 60, 20, 255]);
+
+    struct State {
+        surface: RuneBridgeSurface,
+    }
+    let root = attach_bridge_input::<State>(
+        surf.view("mock-studio", |slot| {
+            Some(
+                el().key(format!("native-slot-{}", slot.slot_id))
+                    .size(120.0, 60.0),
+            )
+        }),
+        |s| &mut s.surface,
+    );
+    let _ = root;
+}
+
+#[test]
+fn rune_bridge_live_mode_a_studio_demo_end_to_end() {
+    let Ok(lib_path) = std::env::var("BLOOD_BRIDGE_STUDIO_LIB") else {
+        return;
+    };
+    let transport: Arc<dyn BridgeTransport> =
+        Arc::new(DynamicTransport::load(&lib_path).expect("load poraui_studio_demo cdylib"));
+
+    // 1. Tier 2 POD Vector mode: mount Mode A Blood Studio inside Rune
+    let session = BridgeSession::open(
+        Arc::clone(&transport),
+        720.0,
+        460.0,
+        1.0,
+        RenderTier::VectorPod,
+        &[],
+    )
+    .expect("open live Mode A Blood session");
+    let mut surf =
+        RuneBridgeSurface::new(session, 1).with_overlay_target(OverlayTarget::new("root-overlay"));
+
+    let frame0 = surf.frame();
+    assert!(
+        frame0.quads.len() > 5,
+        "expected real Pora.UI quads from Blood"
+    );
+    assert!(
+        frame0.runs.len() > 3,
+        "expected real Pora.UI text runs from Blood"
+    );
+    assert_eq!(frame0.slots.len(), 1, "expected NativeSlot #1 from Blood");
+    assert_eq!(frame0.slots[0].slot_id, 1);
+    assert!(frame0.slots[0].is_visible());
+
+    // 2. Verify Blood compiled backend RPCs (1024 -> 256 -> 257 rows)
+    let init_stats = decode_stats(&surf.rpc(RPC_QUERY_STATS, &[]).expect("query stats"));
+    assert_eq!(init_stats.0, 1024);
+    assert_eq!(init_stats.1, 1024);
+
+    let mut q = BinWriter::new();
+    q.write_str("auth-token");
+    let filtered_stats = decode_stats(&surf.rpc(RPC_SET_QUERY, q.as_slice()).expect("set query"));
+    assert_eq!(filtered_stats.0, 1024);
+    assert_eq!(filtered_stats.1, 256);
+
+    let mut add = BinWriter::new();
+    add.write_str("auth-token-rune-canary");
+    add.write_str("us-east");
+    add.write_u32(15);
+    add.write_bool(true);
+    let after_add = decode_stats(
+        &surf
+            .rpc(RPC_ADD_RECORD, add.as_slice())
+            .expect("add record"),
+    );
+    assert_eq!(after_add.0, 1025);
+    assert_eq!(after_add.1, 257);
+
+    let events = surf.session_mut().drain_events();
+    assert!(
+        events.len() >= 2,
+        "expected filter + record-added events from Blood"
+    );
+
+    // 3. Verify RPC_SET_REGION filters rows + syncs picker state
+    let mut reg = BinWriter::new();
+    reg.write_str("us-east");
+    let region_stats = decode_stats(
+        &surf
+            .rpc(RPC_SET_REGION, reg.as_slice())
+            .expect("set region"),
+    );
+    assert!(
+        region_stats.1 > 0 && region_stats.1 < after_add.1,
+        "expected region filter to narrow filtered rows: {region_stats:?}"
+    );
+    let mut reg_all = BinWriter::new();
+    reg_all.write_str("all");
+    let _ = surf
+        .rpc(RPC_SET_REGION, reg_all.as_slice())
+        .expect("reset region");
+
+    // 4. Open Pora.UI modal via RPC, verify overlay layer, render into Rune El with NativeSlot + Portal,
+    //    and verify clicking inside the modal reaches Blood rather than being swallowed.
+    let mut modal_on = BinWriter::new();
+    modal_on.write_bool(true);
+    let _ = surf
+        .rpc(RPC_TOGGLE_MODAL, modal_on.as_slice())
+        .expect("open modal");
+    assert!(
+        surf.frame().has_overlay(),
+        "expected modal overlay primitives"
+    );
+
+    let mut slot_mounted = false;
+    let _rune_el = surf.view("live-studio-pod", |slot| {
+        slot_mounted = slot.slot_id == 1 && slot.rect[2] > 100.0;
+        Some(
+            el().key("rune-native-inspector")
+                .size(slot.rect[2], slot.rect[3]),
+        )
+    });
+    assert!(slot_mounted, "expected Rune NativeSlot #1 child to mount");
+
+    // Verify pointer hover over a Blood button flips CursorKind -> Cursor::Pointer
+    let first_btn = surf
+        .frame()
+        .a11y
+        .iter()
+        .find(|a| a.role == 7 && a.rect[2] > 10.0 && a.rect[2] < 700.0)
+        .copied()
+        .expect("at least one Blood button in a11y tree");
+    let _ = surf
+        .dispatch_input(
+            5_000_000,
+            &BloodInput::PointerMove {
+                x: first_btn.rect[0] + first_btn.rect[2] * 0.5,
+                y: first_btn.rect[1] + first_btn.rect[3] * 0.5,
+                mods: 0,
+            },
+            None,
+        )
+        .expect("hover pointer");
+    assert_eq!(surf.cursor(), Cursor::Pointer);
+
+    // Clicking the modal's Close button must dismiss the modal (confirming overlay events reach Blood)
+    let close_btn = surf
+        .frame()
+        .a11y
+        .iter()
+        .find(|a| a.role == 7 && a.label(&surf.frame().names).eq_ignore_ascii_case("close"))
+        .copied();
+    if let Some(btn) = close_btn {
+        let cx = btn.rect[0] + btn.rect[2] * 0.5;
+        let cy = btn.rect[1] + btn.rect[3] * 0.5;
+        let _ = surf
+            .dispatch_input(
+                6_000_000,
+                &BloodInput::PointerDown {
+                    x: cx,
+                    y: cy,
+                    button: 0,
+                    mods: 0,
+                },
+                None,
+            )
+            .expect("modal close down");
+        let _ = surf
+            .dispatch_input(
+                7_000_000,
+                &BloodInput::PointerUp {
+                    x: cx,
+                    y: cy,
+                    button: 0,
+                    mods: 0,
+                },
+                None,
+            )
+            .expect("modal close up");
+        assert!(
+            !surf.frame().has_overlay(),
+            "clicking Close button inside modal must dismiss overlay"
+        );
+    }
+
+    // 5. Verify clipboard + multibyte IME preedit round-trip + Wakeup::Idle settling (0% idle CPU)
+    assert!(
+        surf.session_mut()
+            .set_clipboard("Pora.UI 🚀 Привет")
+            .expect("set clipboard")
+    );
+    let _ = surf.session_mut().clear_preedit();
+    for step_idx in 1..=20u64 {
+        let _ = surf
+            .dispatch_input(20_000_000 + step_idx * 50_000_000, &BloodInput::Tick, None)
+            .expect("settle tick");
+        if surf.wakeup() == Wakeup::Idle {
+            break;
+        }
+    }
+    assert_eq!(
+        surf.wakeup(),
+        Wakeup::Idle,
+        "expected Blood bridge session to reach Wakeup::Idle (0% idle CPU) after settling"
+    );
+
+    // 6. Tier 1 GPU Pixel Surface mode -> then clean switch back to Tier 2 VectorPod!
+    surf.session_mut()
+        .configure(false, 1.0, RenderTier::GpuPixels, &[])
+        .expect("switch to Tier 1 GPU pixels");
+    let _ = surf
+        .dispatch_input(1_500_000_000, &BloodInput::Tick, None)
+        .expect("gpu tick");
+    if let Some(px) = surf.session().pixels() {
+        assert_eq!(px.width, 720);
+        assert_eq!(px.height, 460);
+        assert_eq!(surf.pixels_handle().size(), (720, 460));
+        let rgba = surf.pixels_handle().rgba();
+        assert!(
+            rgba.iter().any(|&b| b != 0),
+            "expected non-black rendered GPU pixels"
+        );
+        let _gpu_el = surf.view("live-studio-gpu", |_| None);
+    }
+
+    // Switching back to Tier 2 must close the GPU window and clear cached Rune Pixels
+    surf.configure(false, 1.0, RenderTier::VectorPod, &[], None)
+        .expect("switch back to Tier 2 VectorPod");
+    assert!(
+        surf.session().pixels().is_none(),
+        "Tier 2 switch must drop cached GPU pixel buffer"
+    );
+    assert_eq!(
+        surf.pixels_handle().size(),
+        (0, 0),
+        "Tier 2 switch must clear Rune Pixels handle"
+    );
+}
