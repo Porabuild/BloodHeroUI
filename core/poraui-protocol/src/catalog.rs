@@ -1656,9 +1656,1352 @@ pub fn interactive_qa_tree(clicks: u32, flag_on: bool, modal_open: bool) -> Widg
     t
 }
 
+fn state_section_header(tree: &mut WidgetTree, parent: NodeId, title: &str) {
+    let _ = TextBuilder::new(title).muted(true).push(tree, parent);
+}
+
+fn state_labeled_cell(tree: &mut WidgetTree, parent: NodeId, width: f32, label: &str) -> NodeId {
+    let cell = tree.stack(
+        parent,
+        ContainerProps {
+            gap: 4.0,
+            width,
+            ..ContainerProps::default()
+        },
+    );
+    let _ = TextBuilder::new(label).muted(true).push(tree, cell);
+    cell
+}
+
+fn state_row(tree: &mut WidgetTree, parent: NodeId, gap: f32, align: u8) -> NodeId {
+    tree.row(
+        parent,
+        ContainerProps {
+            gap,
+            align,
+            ..ContainerProps::default()
+        },
+    )
+}
+
+fn state_items_with_states() -> Vec<ItemSpec> {
+    vec![
+        ItemSpec {
+            key: "alpha".to_owned(),
+            label: "Alpha".to_owned(),
+            detail: "Active item".to_owned(),
+            ..ItemSpec::default()
+        },
+        ItemSpec {
+            key: "beta".to_owned(),
+            label: "Beta".to_owned(),
+            detail: "Selected item".to_owned(),
+            ..ItemSpec::default()
+        },
+        ItemSpec {
+            key: "disabled".to_owned(),
+            label: "Disabled".to_owned(),
+            detail: "Unavailable".to_owned(),
+            disabled: true,
+            ..ItemSpec::default()
+        },
+        ItemSpec {
+            key: "danger".to_owned(),
+            label: "Delete".to_owned(),
+            detail: "Destructive".to_owned(),
+            danger: true,
+            ..ItemSpec::default()
+        },
+    ]
+}
+
+fn state_items_short() -> Vec<ItemSpec> {
+    vec![
+        ItemSpec {
+            key: "overview".to_owned(),
+            label: "Overview".to_owned(),
+            ..ItemSpec::default()
+        },
+        ItemSpec {
+            key: "metrics".to_owned(),
+            label: "Metrics".to_owned(),
+            ..ItemSpec::default()
+        },
+        ItemSpec {
+            key: "logs".to_owned(),
+            label: "Logs".to_owned(),
+            ..ItemSpec::default()
+        },
+    ]
+}
+
+fn build_state_variants_buttons() -> QaPage {
+    let mut t = WidgetTree::new();
+    let root = t.stack(
+        NodeId::ROOT,
+        ContainerProps {
+            gap: 18.0,
+            pad_x: 20.0,
+            pad_y: 16.0,
+            ..ContainerProps::default()
+        },
+    );
+    let _ = HeadingBuilder::new("Pora.UI State Matrix · Buttons & Actions")
+        .level(HeadingLevel::H3)
+        .push(&mut t, root);
+
+    // 1. Button variants (Md)
+    let s1 = t.stack(
+        root,
+        ContainerProps {
+            gap: 8.0,
+            ..ContainerProps::default()
+        },
+    );
+    state_section_header(&mut t, s1, "Button · Variants (Md)");
+    let r1 = state_row(&mut t, s1, 12.0, 1);
+    for (idx, (label, variant)) in [
+        ("Primary", ButtonVariant::Primary),
+        ("Secondary", ButtonVariant::Secondary),
+        ("Tertiary", ButtonVariant::Tertiary),
+        ("Outline", ButtonVariant::Outline),
+        ("Ghost", ButtonVariant::Ghost),
+        ("Danger", ButtonVariant::Danger),
+        ("DangerSoft", ButtonVariant::DangerSoft),
+    ]
+    .into_iter()
+    .enumerate()
+    {
+        let _ = ButtonBuilder::new(3001 + idx as u32, label)
+            .key(format!("svb_var_{idx}"))
+            .variant(variant)
+            .size(ControlSize::Md)
+            .push(&mut t, r1);
+    }
+
+    // 2. Button semantic colors (Primary)
+    let s2 = t.stack(
+        root,
+        ContainerProps {
+            gap: 8.0,
+            ..ContainerProps::default()
+        },
+    );
+    state_section_header(&mut t, s2, "Button · Semantic Tones & Outline");
+    let r2a = state_row(&mut t, s2, 12.0, 1);
+    for (idx, (label, color)) in [
+        ("Default", SemanticColor::Default),
+        ("Accent", SemanticColor::Accent),
+        ("Success", SemanticColor::Success),
+        ("Warning", SemanticColor::Warning),
+        ("Danger", SemanticColor::Danger),
+    ]
+    .into_iter()
+    .enumerate()
+    {
+        let _ = ButtonBuilder::new(3020 + idx as u32, label)
+            .key(format!("svb_tone_{idx}"))
+            .variant(ButtonVariant::Primary)
+            .color(color)
+            .push(&mut t, r2a);
+    }
+    let r2b = state_row(&mut t, s2, 12.0, 1);
+    for (idx, (label, color)) in [
+        ("Default", SemanticColor::Default),
+        ("Accent", SemanticColor::Accent),
+        ("Success", SemanticColor::Success),
+        ("Warning", SemanticColor::Warning),
+        ("Danger", SemanticColor::Danger),
+    ]
+    .into_iter()
+    .enumerate()
+    {
+        let _ = ButtonBuilder::new(3030 + idx as u32, label)
+            .key(format!("svb_outline_tone_{idx}"))
+            .variant(ButtonVariant::Outline)
+            .color(color)
+            .push(&mut t, r2b);
+    }
+
+    // 3. Button states (disabled / pending / icon) & sizes (Sm / Md / Lg)
+    let s3 = t.stack(
+        root,
+        ContainerProps {
+            gap: 8.0,
+            ..ContainerProps::default()
+        },
+    );
+    state_section_header(
+        &mut t,
+        s3,
+        "Button · States (Disabled, Loading/Pending) & Sizes",
+    );
+    let r3 = state_row(&mut t, s3, 12.0, 1);
+    let _ = ButtonBuilder::new(3040, "Normal")
+        .key("svb_st_normal")
+        .variant(ButtonVariant::Primary)
+        .push(&mut t, r3);
+    let _ = ButtonBuilder::new(3041, "Disabled")
+        .key("svb_st_disabled")
+        .variant(ButtonVariant::Primary)
+        .disabled(true)
+        .push(&mut t, r3);
+    let _ = ButtonBuilder::new(3042, "Loading")
+        .key("svb_st_pending")
+        .variant(ButtonVariant::Primary)
+        .pending(true)
+        .push(&mut t, r3);
+    let _ = ButtonBuilder::new(3043, "Outline Disabled")
+        .key("svb_st_out_dis")
+        .variant(ButtonVariant::Outline)
+        .disabled(true)
+        .push(&mut t, r3);
+    let _ = ButtonBuilder::new(3044, "Ghost Disabled")
+        .key("svb_st_ghost_dis")
+        .variant(ButtonVariant::Ghost)
+        .disabled(true)
+        .push(&mut t, r3);
+    let _ = ButtonBuilder::new(3045, "Small")
+        .key("svb_sz_sm")
+        .variant(ButtonVariant::Secondary)
+        .size(ControlSize::Sm)
+        .push(&mut t, r3);
+    let _ = ButtonBuilder::new(3046, "Medium")
+        .key("svb_sz_md")
+        .variant(ButtonVariant::Secondary)
+        .size(ControlSize::Md)
+        .push(&mut t, r3);
+    let _ = ButtonBuilder::new(3047, "Large")
+        .key("svb_sz_lg")
+        .variant(ButtonVariant::Secondary)
+        .size(ControlSize::Lg)
+        .push(&mut t, r3);
+
+    // 4. ToggleButton: pressed/selected, disabled, sizes, variants
+    let s4 = t.stack(
+        root,
+        ContainerProps {
+            gap: 8.0,
+            ..ContainerProps::default()
+        },
+    );
+    state_section_header(
+        &mut t,
+        s4,
+        "ToggleButton · Unselected, Selected/Pressed, Disabled, Sizes & Variants",
+    );
+    let r4 = state_row(&mut t, s4, 12.0, 1);
+    let _ = ToggleButtonBuilder::new(3050, "Off")
+        .key("svb_tog_off")
+        .selected(false)
+        .push(&mut t, r4);
+    let _ = ToggleButtonBuilder::new(3051, "Pressed")
+        .key("svb_tog_on")
+        .selected(true)
+        .push(&mut t, r4);
+    let _ = ToggleButtonBuilder::new(3052, "Disabled")
+        .key("svb_tog_dis")
+        .selected(false)
+        .disabled(true)
+        .push(&mut t, r4);
+    let _ = ToggleButtonBuilder::new(3053, "Pressed Dis")
+        .key("svb_tog_on_dis")
+        .selected(true)
+        .disabled(true)
+        .push(&mut t, r4);
+    let _ = ToggleButtonBuilder::new(3054, "Outline")
+        .key("svb_tog_out")
+        .variant(ButtonVariant::Outline)
+        .selected(true)
+        .push(&mut t, r4);
+    let _ = ToggleButtonBuilder::new(3055, "Ghost")
+        .key("svb_tog_ghost")
+        .variant(ButtonVariant::Ghost)
+        .selected(true)
+        .push(&mut t, r4);
+    let _ = ToggleButtonBuilder::new(3056, "Sm")
+        .key("svb_tog_sm")
+        .size(ControlSize::Sm)
+        .selected(true)
+        .push(&mut t, r4);
+    let _ = ToggleButtonBuilder::new(3057, "Lg")
+        .key("svb_tog_lg")
+        .size(ControlSize::Lg)
+        .selected(true)
+        .push(&mut t, r4);
+
+    // 5. Chip: tones, variants, sizes, disabled
+    let s5 = t.stack(
+        root,
+        ContainerProps {
+            gap: 8.0,
+            ..ContainerProps::default()
+        },
+    );
+    state_section_header(&mut t, s5, "Chip · Tones, Variants, Sizes & Disabled");
+    let r5a = state_row(&mut t, s5, 10.0, 1);
+    for (idx, (label, color)) in [
+        ("Default", SemanticColor::Default),
+        ("Accent", SemanticColor::Accent),
+        ("Success", SemanticColor::Success),
+        ("Warning", SemanticColor::Warning),
+        ("Danger", SemanticColor::Danger),
+    ]
+    .into_iter()
+    .enumerate()
+    {
+        let _ = ChipBuilder::new(label)
+            .key(format!("svb_chip_tone_{idx}"))
+            .color(color)
+            .variant(ChipVariant::Soft)
+            .push(&mut t, r5a);
+    }
+    let _ = ChipBuilder::new("Disabled")
+        .key("svb_chip_dis")
+        .color(SemanticColor::Accent)
+        .disabled(true)
+        .push(&mut t, r5a);
+    let r5b = state_row(&mut t, s5, 10.0, 1);
+    for (idx, (label, variant)) in [
+        ("Soft", ChipVariant::Soft),
+        ("Primary", ChipVariant::Primary),
+        ("Secondary", ChipVariant::Secondary),
+        ("Tertiary", ChipVariant::Tertiary),
+    ]
+    .into_iter()
+    .enumerate()
+    {
+        let _ = ChipBuilder::new(label)
+            .key(format!("svb_chip_var_{idx}"))
+            .color(SemanticColor::Accent)
+            .variant(variant)
+            .push(&mut t, r5b);
+    }
+    for (idx, (label, size)) in [
+        ("Sm", ControlSize::Sm),
+        ("Md", ControlSize::Md),
+        ("Lg", ControlSize::Lg),
+    ]
+    .into_iter()
+    .enumerate()
+    {
+        let _ = ChipBuilder::new(label)
+            .key(format!("svb_chip_sz_{idx}"))
+            .color(SemanticColor::Success)
+            .size(size)
+            .push(&mut t, r5b);
+    }
+
+    // 6. Badge, Link & CloseButton
+    let s6 = t.stack(
+        root,
+        ContainerProps {
+            gap: 10.0,
+            ..ContainerProps::default()
+        },
+    );
+    state_section_header(&mut t, s6, "Badge · Tones");
+    let r6 = state_row(&mut t, s6, 28.0, 1);
+    for (idx, (badge_txt, color)) in [
+        ("3", SemanticColor::Default),
+        ("New", SemanticColor::Accent),
+        ("OK", SemanticColor::Success),
+        ("!", SemanticColor::Warning),
+        ("9+", SemanticColor::Danger),
+    ]
+    .into_iter()
+    .enumerate()
+    {
+        let b = BadgeBuilder::new(badge_txt)
+            .key(format!("svb_badge_{idx}"))
+            .color(color)
+            .push(&mut t, r6);
+        let _ = ButtonBuilder::new(3070 + idx as u32, "Inbox")
+            .key(format!("svb_badge_host_{idx}"))
+            .variant(ButtonVariant::Secondary)
+            .size(ControlSize::Sm)
+            .push(&mut t, b);
+    }
+
+    let s7 = t.stack(
+        root,
+        ContainerProps {
+            gap: 8.0,
+            ..ContainerProps::default()
+        },
+    );
+    state_section_header(&mut t, s7, "Link · Tones & Disabled / CloseButton");
+    let r7 = state_row(&mut t, s7, 20.0, 1);
+    for (idx, (label, color)) in [
+        ("Default Link", SemanticColor::Default),
+        ("Accent Link", SemanticColor::Accent),
+        ("Success Link", SemanticColor::Success),
+        ("Warning Link", SemanticColor::Warning),
+        ("Danger Link", SemanticColor::Danger),
+    ]
+    .into_iter()
+    .enumerate()
+    {
+        let _ = LinkBuilder::new(3080 + idx as u32, label)
+            .key(format!("svb_link_{idx}"))
+            .color(color)
+            .push(&mut t, r7);
+    }
+    let _ = LinkBuilder::new(3086, "Disabled Link")
+        .key("svb_link_dis")
+        .color(SemanticColor::Accent)
+        .disabled(true)
+        .push(&mut t, r7);
+    let _ = CloseButtonBuilder::new(3090)
+        .key("svb_close_1")
+        .label("Close")
+        .push(&mut t, r7);
+    let _ = CloseButtonBuilder::new(3091)
+        .key("svb_close_2")
+        .label("Dismiss")
+        .push(&mut t, r7);
+
+    QaPage {
+        id: "state_variants_buttons",
+        title: "Pora.UI State Matrix · Buttons & Actions",
+        widget_names: vec![
+            "Button",
+            "ToggleButton",
+            "Chip",
+            "Badge",
+            "Link",
+            "CloseButton",
+        ],
+        tree: t,
+    }
+}
+
+fn build_state_variants_forms() -> QaPage {
+    let mut t = WidgetTree::new();
+    let root = t.stack(
+        NodeId::ROOT,
+        ContainerProps {
+            gap: 12.0,
+            pad_x: 18.0,
+            pad_y: 14.0,
+            ..ContainerProps::default()
+        },
+    );
+    let _ = HeadingBuilder::new("Pora.UI State Matrix · Forms & Inputs")
+        .level(HeadingLevel::H3)
+        .push(&mut t, root);
+
+    let cols = t.row(
+        root,
+        ContainerProps {
+            gap: 16.0,
+            ..ContainerProps::default()
+        },
+    );
+
+    // Column 1: Input & SearchField
+    let c1 = t.stack(
+        cols,
+        ContainerProps {
+            gap: 10.0,
+            width: 344.0,
+            ..ContainerProps::default()
+        },
+    );
+    state_section_header(&mut t, c1, "Input · Sizes & States");
+    let _ = InputBuilder::new(3201)
+        .key("svf_in_sm")
+        .hint("Small input")
+        .value("Sm value")
+        .size(ControlSize::Sm)
+        .width(320.0)
+        .push(&mut t, c1);
+    let _ = InputBuilder::new(3202)
+        .key("svf_in_md")
+        .hint("Medium input")
+        .value("Md value")
+        .size(ControlSize::Md)
+        .width(320.0)
+        .push(&mut t, c1);
+    let _ = InputBuilder::new(3203)
+        .key("svf_in_lg")
+        .hint("Large input")
+        .value("Lg value")
+        .size(ControlSize::Lg)
+        .width(320.0)
+        .push(&mut t, c1);
+    let _ = InputBuilder::new(3204)
+        .key("svf_in_placeholder")
+        .hint("Active hint placeholder...")
+        .width(320.0)
+        .push(&mut t, c1);
+    let _ = InputBuilder::new(3205)
+        .key("svf_in_secondary")
+        .hint("Secondary surface")
+        .value("Secondary")
+        .secondary(true)
+        .width(320.0)
+        .push(&mut t, c1);
+    let _ = InputBuilder::new(3206)
+        .key("svf_in_invalid")
+        .hint("Invalid email")
+        .value("bad@@example")
+        .invalid(true)
+        .width(320.0)
+        .push(&mut t, c1);
+    let _ = InputBuilder::new(3207)
+        .key("svf_in_disabled")
+        .hint("Disabled input")
+        .value("Read-only")
+        .disabled(true)
+        .width(320.0)
+        .push(&mut t, c1);
+    let _ = InputBuilder::new(3208)
+        .key("svf_in_clearable")
+        .hint("Clearable")
+        .value("Clear me")
+        .clearable(true)
+        .width(320.0)
+        .push(&mut t, c1);
+
+    state_section_header(&mut t, c1, "SearchField · Sizes & Disabled");
+    let _ = SearchFieldBuilder::new(3210)
+        .key("svf_srch_sm")
+        .hint("Search Sm...")
+        .value("blood")
+        .size(ControlSize::Sm)
+        .width(320.0)
+        .push(&mut t, c1);
+    let _ = SearchFieldBuilder::new(3211)
+        .key("svf_srch_md")
+        .hint("Search Md...")
+        .value("poraui")
+        .size(ControlSize::Md)
+        .width(320.0)
+        .push(&mut t, c1);
+    let _ = SearchFieldBuilder::new(3212)
+        .key("svf_srch_lg")
+        .hint("Search Lg...")
+        .value("parity")
+        .size(ControlSize::Lg)
+        .width(320.0)
+        .push(&mut t, c1);
+    let _ = SearchFieldBuilder::new(3213)
+        .key("svf_srch_dis")
+        .hint("Disabled search")
+        .value("locked")
+        .disabled(true)
+        .width(320.0)
+        .push(&mut t, c1);
+
+    // Column 2: TextArea, NumberField, Select
+    let c2 = t.stack(
+        cols,
+        ContainerProps {
+            gap: 10.0,
+            width: 344.0,
+            ..ContainerProps::default()
+        },
+    );
+    state_section_header(&mut t, c2, "TextArea · Normal, Invalid & Disabled");
+    let _ = TextAreaBuilder::new(3220)
+        .key("svf_ta_norm")
+        .name("Notes")
+        .value("Line 1\nLine 2")
+        .width(320.0)
+        .height(68.0)
+        .push(&mut t, c2);
+    let _ = TextAreaBuilder::new(3221)
+        .key("svf_ta_inv")
+        .name("Invalid notes")
+        .value("Required field error")
+        .invalid(true)
+        .width(320.0)
+        .height(68.0)
+        .push(&mut t, c2);
+    let _ = TextAreaBuilder::new(3222)
+        .key("svf_ta_dis")
+        .name("Disabled notes")
+        .value("Locked content")
+        .disabled(true)
+        .width(320.0)
+        .height(68.0)
+        .push(&mut t, c2);
+
+    state_section_header(&mut t, c2, "NumberField · Normal, Invalid & Disabled");
+    let _ = NumberFieldBuilder::new(3230)
+        .key("svf_nf_norm")
+        .name("Retries")
+        .value(3.0)
+        .min(0.0)
+        .max(10.0)
+        .width(240.0)
+        .push(&mut t, c2);
+    let _ = NumberFieldBuilder::new(3231)
+        .key("svf_nf_inv")
+        .name("Invalid count")
+        .value(99.0)
+        .invalid(true)
+        .width(240.0)
+        .push(&mut t, c2);
+    let _ = NumberFieldBuilder::new(3232)
+        .key("svf_nf_dis")
+        .name("Disabled count")
+        .value(7.0)
+        .disabled(true)
+        .width(240.0)
+        .push(&mut t, c2);
+
+    state_section_header(&mut t, c2, "Select · Closed, Selected & Disabled");
+    let sel_items = state_items_short();
+    let _ = SelectBuilder::new(3240, "Region")
+        .key("svf_sel_empty")
+        .items(sel_items.clone())
+        .width(280.0)
+        .open(false)
+        .push(&mut t, c2);
+    let _ = SelectBuilder::new(3241, "Selected")
+        .key("svf_sel_val")
+        .items(sel_items.clone())
+        .selected_key(Some("metrics".into()))
+        .width(280.0)
+        .open(false)
+        .push(&mut t, c2);
+    let _ = SelectBuilder::new(3242, "Disabled")
+        .key("svf_sel_dis")
+        .items(sel_items)
+        .selected_key(Some("overview".into()))
+        .disabled(true)
+        .width(280.0)
+        .open(false)
+        .push(&mut t, c2);
+
+    // Column 3: Checkbox, RadioGroup, Switch, Slider
+    let c3 = t.stack(
+        cols,
+        ContainerProps {
+            gap: 10.0,
+            width: 344.0,
+            ..ContainerProps::default()
+        },
+    );
+    state_section_header(
+        &mut t,
+        c3,
+        "Checkbox · Unchecked, Checked, Mixed, Invalid & Disabled",
+    );
+    let cb_r1 = state_row(&mut t, c3, 18.0, 1);
+    let _ = CheckboxBuilder::new(3250, "Unchecked")
+        .key("svf_cb_off")
+        .checked(false)
+        .push(&mut t, cb_r1);
+    let _ = CheckboxBuilder::new(3251, "Checked")
+        .key("svf_cb_on")
+        .checked(true)
+        .push(&mut t, cb_r1);
+    let cb_r2 = state_row(&mut t, c3, 18.0, 1);
+    let _ = CheckboxBuilder::new(3252, "Mixed")
+        .key("svf_cb_mix")
+        .mixed(true)
+        .push(&mut t, cb_r2);
+    let _ = CheckboxBuilder::new(3253, "Invalid")
+        .key("svf_cb_inv")
+        .invalid(true)
+        .push(&mut t, cb_r2);
+    let cb_r3 = state_row(&mut t, c3, 18.0, 1);
+    let _ = CheckboxBuilder::new(3254, "Disabled")
+        .key("svf_cb_dis")
+        .disabled(true)
+        .push(&mut t, cb_r3);
+    let _ = CheckboxBuilder::new(3255, "Checked Dis")
+        .key("svf_cb_on_dis")
+        .checked(true)
+        .disabled(true)
+        .push(&mut t, cb_r3);
+    let cb_r4 = state_row(&mut t, c3, 18.0, 1);
+    let _ = CheckboxBuilder::new(3256, "Sm")
+        .key("svf_cb_sm")
+        .checked(true)
+        .size(ControlSize::Sm)
+        .push(&mut t, cb_r4);
+    let _ = CheckboxBuilder::new(3257, "Md")
+        .key("svf_cb_md")
+        .checked(true)
+        .size(ControlSize::Md)
+        .push(&mut t, cb_r4);
+    let _ = CheckboxBuilder::new(3258, "Lg")
+        .key("svf_cb_lg")
+        .checked(true)
+        .size(ControlSize::Lg)
+        .push(&mut t, cb_r4);
+
+    state_section_header(&mut t, c3, "RadioGroup · Selected, Invalid & Disabled");
+    let radio_items = vec![
+        ItemSpec {
+            key: "a".to_owned(),
+            label: "Option A".to_owned(),
+            ..ItemSpec::default()
+        },
+        ItemSpec {
+            key: "b".to_owned(),
+            label: "Option B".to_owned(),
+            ..ItemSpec::default()
+        },
+    ];
+    let _ = RadioGroupBuilder::new(3260)
+        .key("svf_rg_norm")
+        .items(radio_items.clone())
+        .selected(1)
+        .push(&mut t, c3);
+    let _ = RadioGroupBuilder::new(3261)
+        .key("svf_rg_inv")
+        .items(radio_items.clone())
+        .selected(0)
+        .invalid(true)
+        .push(&mut t, c3);
+    let _ = RadioGroupBuilder::new(3262)
+        .key("svf_rg_dis")
+        .items(radio_items)
+        .selected(1)
+        .disabled(true)
+        .push(&mut t, c3);
+
+    state_section_header(&mut t, c3, "Switch · States & Sizes");
+    let sw_r1 = state_row(&mut t, c3, 16.0, 1);
+    let _ = SwitchBuilder::new(3270, "Off")
+        .key("svf_sw_off")
+        .checked(false)
+        .push(&mut t, sw_r1);
+    let _ = SwitchBuilder::new(3271, "On")
+        .key("svf_sw_on")
+        .checked(true)
+        .push(&mut t, sw_r1);
+    let sw_r2 = state_row(&mut t, c3, 16.0, 1);
+    let _ = SwitchBuilder::new(3272, "Off Dis")
+        .key("svf_sw_off_dis")
+        .checked(false)
+        .disabled(true)
+        .push(&mut t, sw_r2);
+    let _ = SwitchBuilder::new(3273, "On Dis")
+        .key("svf_sw_on_dis")
+        .checked(true)
+        .disabled(true)
+        .push(&mut t, sw_r2);
+    let sw_r3 = state_row(&mut t, c3, 16.0, 1);
+    let _ = SwitchBuilder::new(3274, "Sm")
+        .key("svf_sw_sm")
+        .checked(true)
+        .size(ControlSize::Sm)
+        .push(&mut t, sw_r3);
+    let _ = SwitchBuilder::new(3275, "Md")
+        .key("svf_sw_md")
+        .checked(true)
+        .size(ControlSize::Md)
+        .push(&mut t, sw_r3);
+    let _ = SwitchBuilder::new(3276, "Lg")
+        .key("svf_sw_lg")
+        .checked(true)
+        .size(ControlSize::Lg)
+        .push(&mut t, sw_r3);
+
+    state_section_header(&mut t, c3, "Slider · Tones & Disabled");
+    let _ = SliderBuilder::new(3280, "Accent")
+        .key("svf_sl_acc")
+        .value(64.0)
+        .width(310.0)
+        .color(SemanticColor::Accent)
+        .push(&mut t, c3);
+    let _ = SliderBuilder::new(3281, "Success")
+        .key("svf_sl_ok")
+        .value(82.0)
+        .width(310.0)
+        .color(SemanticColor::Success)
+        .push(&mut t, c3);
+    let _ = SliderBuilder::new(3282, "Disabled")
+        .key("svf_sl_dis")
+        .value(38.0)
+        .width(310.0)
+        .disabled(true)
+        .push(&mut t, c3);
+
+    QaPage {
+        id: "state_variants_forms",
+        title: "Pora.UI State Matrix · Forms & Inputs",
+        widget_names: vec![
+            "Input",
+            "TextArea",
+            "SearchField",
+            "NumberField",
+            "Select",
+            "Checkbox",
+            "RadioGroup",
+            "Switch",
+            "Slider",
+        ],
+        tree: t,
+    }
+}
+
+fn build_state_variants_display_overlays() -> QaPage {
+    let mut t = WidgetTree::new();
+    let root = t.stack(
+        NodeId::ROOT,
+        ContainerProps {
+            gap: 12.0,
+            pad_x: 18.0,
+            pad_y: 14.0,
+            ..ContainerProps::default()
+        },
+    );
+    let _ = HeadingBuilder::new("Pora.UI State Matrix · Display, Navigation & Overlays")
+        .level(HeadingLevel::H3)
+        .push(&mut t, root);
+
+    let cols = t.row(
+        root,
+        ContainerProps {
+            gap: 16.0,
+            ..ContainerProps::default()
+        },
+    );
+
+    // Column 1: Alert tones, ProgressBar, ProgressCircle, Spinner, Skeleton
+    let c1 = t.stack(
+        cols,
+        ContainerProps {
+            gap: 6.0,
+            width: 344.0,
+            ..ContainerProps::default()
+        },
+    );
+    state_section_header(&mut t, c1, "Alert · Tones");
+    for (idx, (title, desc, color)) in [
+        ("Default", "Neutral notice", SemanticColor::Default),
+        ("Accent", "Action recommended", SemanticColor::Accent),
+        ("Success", "All systems healthy", SemanticColor::Success),
+        ("Warning", "Latency elevated", SemanticColor::Warning),
+        ("Danger", "Deployment blocked", SemanticColor::Danger),
+    ]
+    .into_iter()
+    .enumerate()
+    {
+        let _ = AlertBuilder::new(title)
+            .key(format!("svd_alert_{idx}"))
+            .description(desc)
+            .color(color)
+            .push(&mut t, c1);
+    }
+
+    state_section_header(&mut t, c1, "ProgressBar · Tones, Indeterminate & Disabled");
+    let _ = ProgressBarBuilder::new("Determinate")
+        .key("svd_pb_det")
+        .value(Some(0.65))
+        .width(320.0)
+        .color(SemanticColor::Accent)
+        .show_value(true)
+        .push(&mut t, c1);
+    let _ = ProgressBarBuilder::new("Complete")
+        .key("svd_pb_ok")
+        .value(Some(1.0))
+        .width(320.0)
+        .color(SemanticColor::Success)
+        .show_value(true)
+        .push(&mut t, c1);
+    let _ = ProgressBarBuilder::new("Indeterminate")
+        .key("svd_pb_indet")
+        .value(None)
+        .width(320.0)
+        .color(SemanticColor::Warning)
+        .push(&mut t, c1);
+    let _ = ProgressBarBuilder::new("Disabled")
+        .key("svd_pb_dis")
+        .value(Some(0.4))
+        .width(320.0)
+        .disabled(true)
+        .push(&mut t, c1);
+
+    state_section_header(&mut t, c1, "ProgressCircle, Spinner & Skeleton");
+    let pc_row = state_row(&mut t, c1, 20.0, 1);
+    let _ = ProgressCircleBuilder::new("68%")
+        .key("svd_pc_det")
+        .value(0.68)
+        .color(SemanticColor::Accent)
+        .show_value(true)
+        .push(&mut t, pc_row);
+    let _ = ProgressCircleBuilder::new("Loading")
+        .key("svd_pc_indet")
+        .indeterminate(true)
+        .color(SemanticColor::Success)
+        .push(&mut t, pc_row);
+    let _ = ProgressCircleBuilder::new("Disabled")
+        .key("svd_pc_dis")
+        .value(0.45)
+        .disabled(true)
+        .push(&mut t, pc_row);
+    let sp_row = state_row(&mut t, c1, 18.0, 1);
+    let _ = SpinnerBuilder::new()
+        .key("svd_spin_acc")
+        .label("Sync")
+        .color(SemanticColor::Accent)
+        .push(&mut t, sp_row);
+    let _ = SpinnerBuilder::new()
+        .key("svd_spin_ok")
+        .label("Ready")
+        .color(SemanticColor::Success)
+        .push(&mut t, sp_row);
+    let _ = SpinnerBuilder::new()
+        .key("svd_spin_err")
+        .label("Retry")
+        .color(SemanticColor::Danger)
+        .push(&mut t, sp_row);
+    let skel_row = state_row(&mut t, c1, 12.0, 1);
+    let _ = SkeletonBuilder::new()
+        .key("svd_skel_1")
+        .width(140.0)
+        .height(16.0)
+        .push(&mut t, skel_row);
+    let _ = SkeletonBuilder::new()
+        .key("svd_skel_2")
+        .width(168.0)
+        .height(22.0)
+        .push(&mut t, skel_row);
+
+    // Column 2: Tabs, Accordion, Disclosure, Pagination, Breadcrumbs
+    let c2 = t.stack(
+        cols,
+        ContainerProps {
+            gap: 6.0,
+            width: 344.0,
+            ..ContainerProps::default()
+        },
+    );
+    let tabs_items = state_items_short();
+    state_section_header(&mut t, c2, "Tabs · Primary, Secondary & Disabled");
+    let _ = TabsBuilder::new(3401)
+        .key("svd_tabs_pri")
+        .items(tabs_items.clone())
+        .active(0)
+        .push(&mut t, c2);
+    let _ = TabsBuilder::new(3402)
+        .key("svd_tabs_sec")
+        .items(tabs_items.clone())
+        .active(1)
+        .secondary(true)
+        .push(&mut t, c2);
+    let _ = TabsBuilder::new(3403)
+        .key("svd_tabs_dis")
+        .items(tabs_items.clone())
+        .active(2)
+        .disabled(true)
+        .push(&mut t, c2);
+
+    state_section_header(&mut t, c2, "Accordion · Expanded & Disabled");
+    let acc_items: Vec<ItemSpec> = sample_items().into_iter().take(2).collect();
+    let _ = AccordionBuilder::new(3410)
+        .key("svd_acc_open")
+        .items(acc_items.clone())
+        .expanded_keys(vec!["alpha".into()])
+        .width(320.0)
+        .push(&mut t, c2);
+    let _ = AccordionBuilder::new(3411)
+        .key("svd_acc_dis")
+        .items(acc_items)
+        .disabled(true)
+        .width(320.0)
+        .push(&mut t, c2);
+
+    state_section_header(&mut t, c2, "Disclosure · Closed, Open & Disabled");
+    let _ = DisclosureBuilder::new(3420, "Collapsed section")
+        .key("svd_disc_closed")
+        .expanded(false)
+        .width(320.0)
+        .push(&mut t, c2);
+    let disc_open = DisclosureBuilder::new(3421, "Expanded section")
+        .key("svd_disc_open")
+        .expanded(true)
+        .width(320.0)
+        .push(&mut t, c2);
+    let _ = TextBuilder::new("Visible disclosure body")
+        .key("svd_disc_body")
+        .push(&mut t, disc_open);
+    let _ = DisclosureBuilder::new(3422, "Disabled section")
+        .key("svd_disc_dis")
+        .expanded(false)
+        .disabled(true)
+        .width(320.0)
+        .push(&mut t, c2);
+
+    state_section_header(&mut t, c2, "Pagination & Breadcrumbs");
+    let _ = PaginationBuilder::new(3431)
+        .key("svd_page_3")
+        .page(3)
+        .total(7)
+        .push(&mut t, c2);
+    let _ = BreadcrumbsBuilder::new(3432)
+        .key("svd_bc")
+        .items(tabs_items)
+        .push(&mut t, c2);
+
+    // Column 3: TagGroup, ListBox, Closed Overlays, Menu Triggers
+    let c3 = t.stack(
+        cols,
+        ContainerProps {
+            gap: 10.0,
+            width: 344.0,
+            ..ContainerProps::default()
+        },
+    );
+    let rich_items = state_items_with_states();
+    state_section_header(&mut t, c3, "TagGroup · Selected & Multi");
+    let _ = TagGroupBuilder::new(3440)
+        .key("svd_tag_multi")
+        .items(rich_items.clone())
+        .selected_keys(vec!["alpha".into(), "beta".into()])
+        .selection_mode(SelectionMode::Multiple)
+        .push(&mut t, c3);
+
+    state_section_header(&mut t, c3, "ListBox · Selected, Disabled & Danger Items");
+    let _ = ListBoxBuilder::new(3441)
+        .key("svd_lb_norm")
+        .items(rich_items.clone())
+        .selected_keys(vec!["beta".into()])
+        .checkmarks(true)
+        .visible_rows(4)
+        .width(320.0)
+        .push(&mut t, c3);
+    let _ = ListBoxBuilder::new(3442)
+        .key("svd_lb_dis")
+        .items(rich_items.clone())
+        .selected_keys(vec!["alpha".into()])
+        .disabled(true)
+        .visible_rows(3)
+        .width(320.0)
+        .push(&mut t, c3);
+
+    state_section_header(&mut t, c3, "Menu (Dropdown) · Closed & Disabled");
+    let dd_row = state_row(&mut t, c3, 12.0, 1);
+    let _ = DropdownBuilder::new(3450, "Closed Menu")
+        .key("svd_dd_closed")
+        .items(rich_items.clone())
+        .open(false)
+        .width(154.0)
+        .push(&mut t, dd_row);
+    let _ = DropdownBuilder::new(3451, "Disabled")
+        .key("svd_dd_dis")
+        .items(rich_items.clone())
+        .disabled(true)
+        .open(false)
+        .width(154.0)
+        .push(&mut t, dd_row);
+
+    state_section_header(
+        &mut t,
+        c3,
+        "Closed Overlays (Modal / Popover / Tooltip open=false)",
+    );
+    let _ = TextBuilder::new("Mounted closed below; open Popover/Tooltip/Menu in bottom strip. Open Modal is page8a_modal.")
+        .key("svd_overlay_note")
+        .muted(true)
+        .push(&mut t, c3);
+    // Explicitly verify closed overlay nodes emit no backdrop or panel.
+    let _ = ModalBuilder::new(3460, "Closed Modal")
+        .key("svd_modal_closed")
+        .open(false)
+        .push(&mut t, NodeId::ROOT);
+    let _ = PopoverBuilder::new(3461)
+        .key("svd_pop_closed")
+        .anchor(RectSpec {
+            x: 720.0,
+            y: 720.0,
+            width: 120.0,
+            height: 32.0,
+        })
+        .open(false)
+        .push(&mut t, NodeId::ROOT);
+    let _ = TooltipBuilder::new(3462, "Closed tooltip")
+        .key("svd_tip_closed")
+        .anchor(RectSpec {
+            x: 860.0,
+            y: 720.0,
+            width: 120.0,
+            height: 32.0,
+        })
+        .open(false)
+        .push(&mut t, NodeId::ROOT);
+
+    // Open overlay strip reserved cleanly below c1/c2 (content_h=826) so zero panels overlap columns above.
+    let pop_open = PopoverBuilder::new(3470)
+        .key("svd_pop_open")
+        .anchor(RectSpec {
+            x: 36.0,
+            y: 836.0,
+            width: 120.0,
+            height: 32.0,
+        })
+        .placement(Placement::BottomStart)
+        .width(240.0)
+        .open(true)
+        .push(&mut t, NodeId::ROOT);
+    let _ = TextBuilder::new("Open Popover content")
+        .key("svd_pop_open_text")
+        .push(&mut t, pop_open);
+
+    let _ = TooltipBuilder::new(3471, "Open Tooltip · Ctrl+K")
+        .key("svd_tip_open")
+        .anchor(RectSpec {
+            x: 380.0,
+            y: 836.0,
+            width: 120.0,
+            height: 32.0,
+        })
+        .placement(Placement::BottomStart)
+        .open(true)
+        .push(&mut t, NodeId::ROOT);
+
+    let open_menu_col = t.stack(
+        NodeId::ROOT,
+        ContainerProps {
+            pad_x: 724.0,
+            pad_y: 790.0,
+            ..ContainerProps::default()
+        },
+    );
+    let _ = DropdownBuilder::new(3472, "Open Menu")
+        .key("svd_dd_open")
+        .items(rich_items)
+        .open(true)
+        .width(200.0)
+        .push(&mut t, open_menu_col);
+
+    QaPage {
+        id: "state_variants_display_overlays",
+        title: "Pora.UI State Matrix · Display, Navigation & Overlays",
+        widget_names: vec![
+            "Alert",
+            "ProgressBar",
+            "ProgressCircle",
+            "Spinner",
+            "Skeleton",
+            "Tabs",
+            "Accordion",
+            "Disclosure",
+            "Pagination",
+            "TagGroup",
+            "ListBox",
+            "Dropdown",
+            "Breadcrumbs",
+            "Modal",
+            "Popover",
+            "Tooltip",
+        ],
+        tree: t,
+    }
+}
+
+/// Generously spaced, non-overlapping interactive control grid designed for
+/// deterministic live OS `:hover`, `:pressed`, `:focus-visible` (Tab ring),
+/// open-overlay + hovered menu item, and focused input caret captures in `1120x760`.
+#[must_use]
+pub fn state_interactions_tree() -> WidgetTree {
+    let mut t = WidgetTree::new();
+    let root = t.stack(
+        NodeId::ROOT,
+        ContainerProps {
+            gap: 28.0,
+            pad_x: 32.0,
+            pad_y: 24.0,
+            ..ContainerProps::default()
+        },
+    );
+
+    let hdr = t.stack(
+        root,
+        ContainerProps {
+            gap: 6.0,
+            ..ContainerProps::default()
+        },
+    );
+    let _ = HeadingBuilder::new("Pora.UI Live State Interactions")
+        .key("si_heading")
+        .level(HeadingLevel::H3)
+        .push(&mut t, hdr);
+    let _ = TextBuilder::new(
+        "Non-overlapping targets for :hover, :pressed, :focus-visible (Tab), input caret, and open menu captures",
+    )
+    .key("si_subtitle")
+    .muted(true)
+    .push(&mut t, hdr);
+
+    // Row 1: Actions & toggles (Button, ToggleButton, Chip, Link, CloseButton)
+    let r1 = state_row(&mut t, root, 40.0, 1);
+    let c_btn = state_labeled_cell(&mut t, r1, 156.0, "Button");
+    let _ = ButtonBuilder::new(2001, "Primary Action")
+        .key("si_btn_primary")
+        .variant(ButtonVariant::Primary)
+        .size(ControlSize::Md)
+        .push(&mut t, c_btn);
+
+    let c_tog = state_labeled_cell(&mut t, r1, 136.0, "ToggleButton");
+    let _ = ToggleButtonBuilder::new(2002, "Pin Item")
+        .key("si_toggle")
+        .variant(ButtonVariant::Secondary)
+        .selected(false)
+        .size(ControlSize::Md)
+        .push(&mut t, c_tog);
+
+    let c_chip = state_labeled_cell(&mut t, r1, 128.0, "Chip");
+    let _ = ChipBuilder::new("Filter Chip")
+        .key("si_chip")
+        .action_id(2003)
+        .color(SemanticColor::Accent)
+        .variant(ChipVariant::Soft)
+        .size(ControlSize::Md)
+        .push(&mut t, c_chip);
+
+    let c_link = state_labeled_cell(&mut t, r1, 128.0, "Link");
+    let _ = LinkBuilder::new(2004, "Docs Link")
+        .key("si_link")
+        .color(SemanticColor::Accent)
+        .push(&mut t, c_link);
+
+    let c_close = state_labeled_cell(&mut t, r1, 100.0, "CloseButton");
+    let _ = CloseButtonBuilder::new(2005)
+        .key("si_close")
+        .label("Close")
+        .push(&mut t, c_close);
+
+    // Row 2: Binary choices & Tabs (Checkbox, Switch, Tabs)
+    let r2 = state_row(&mut t, root, 48.0, 1);
+    let c_cb = state_labeled_cell(&mut t, r2, 180.0, "Checkbox");
+    let _ = CheckboxBuilder::new(2006, "Enable checks")
+        .key("si_checkbox")
+        .checked(false)
+        .size(ControlSize::Md)
+        .push(&mut t, c_cb);
+
+    let c_sw = state_labeled_cell(&mut t, r2, 180.0, "Switch");
+    let _ = SwitchBuilder::new(2007, "Dark preview")
+        .key("si_switch")
+        .checked(false)
+        .size(ControlSize::Md)
+        .push(&mut t, c_sw);
+
+    let c_tabs = state_labeled_cell(&mut t, r2, 320.0, "Tabs");
+    let _ = TabsBuilder::new(2008)
+        .key("si_tabs")
+        .items(state_items_short())
+        .active(0)
+        .size(ControlSize::Md)
+        .push(&mut t, c_tabs);
+
+    // Row 3: Input & Slider
+    let r3 = state_row(&mut t, root, 56.0, 1);
+    let c_in = state_labeled_cell(&mut t, r3, 280.0, "Input");
+    let _ = InputBuilder::new(2009)
+        .key("si_input")
+        .hint("Focus me and type...")
+        .value("Parity")
+        .width(260.0)
+        .size(ControlSize::Md)
+        .push(&mut t, c_in);
+
+    let c_sl = state_labeled_cell(&mut t, r3, 300.0, "Slider");
+    let _ = SliderBuilder::new(2010, "Threshold")
+        .key("si_slider")
+        .value(45.0)
+        .width(280.0)
+        .color(SemanticColor::Accent)
+        .push(&mut t, c_sl);
+
+    // Row 4: Overlay triggers with generous clear drop zone below (~300px free canvas)
+    let r4 = state_row(&mut t, root, 64.0, 0);
+    let c_dd = state_labeled_cell(&mut t, r4, 220.0, "Dropdown");
+    let _ = DropdownBuilder::new(2011, "Actions")
+        .key("si_dropdown")
+        .items(vec![
+            ItemSpec {
+                key: "duplicate".to_owned(),
+                label: "Duplicate".to_owned(),
+                ..ItemSpec::default()
+            },
+            ItemSpec {
+                key: "archive".to_owned(),
+                label: "Archive".to_owned(),
+                ..ItemSpec::default()
+            },
+            ItemSpec {
+                key: "delete".to_owned(),
+                label: "Delete".to_owned(),
+                danger: true,
+                ..ItemSpec::default()
+            },
+        ])
+        .open(false)
+        .width(200.0)
+        .push(&mut t, c_dd);
+
+    let c_sel = state_labeled_cell(&mut t, r4, 240.0, "Select");
+    let _ = SelectBuilder::new(2012, "Target")
+        .key("si_select")
+        .items(vec![
+            ItemSpec {
+                key: "dev".to_owned(),
+                label: "Development".to_owned(),
+                ..ItemSpec::default()
+            },
+            ItemSpec {
+                key: "staging".to_owned(),
+                label: "Staging".to_owned(),
+                ..ItemSpec::default()
+            },
+            ItemSpec {
+                key: "prod".to_owned(),
+                label: "Production".to_owned(),
+                ..ItemSpec::default()
+            },
+        ])
+        .selected_key(Some("dev".into()))
+        .open(false)
+        .width(220.0)
+        .push(&mut t, c_sel);
+
+    t
+}
+
+/// Build the 4 state-and-interaction parity QA pages (`state_variants_buttons`,
+/// `state_variants_forms`, `state_variants_display_overlays`, `state_interactions`).
+#[must_use]
+pub fn qa_state_pages() -> Vec<QaPage> {
+    vec![
+        build_state_variants_buttons(),
+        build_state_variants_forms(),
+        build_state_variants_display_overlays(),
+        QaPage {
+            id: "state_interactions",
+            title: "Pora.UI Live State Interactions",
+            widget_names: vec![
+                "Button",
+                "ToggleButton",
+                "Chip",
+                "Link",
+                "CloseButton",
+                "Checkbox",
+                "Switch",
+                "Tabs",
+                "Input",
+                "Slider",
+                "Dropdown",
+                "Select",
+            ],
+            tree: state_interactions_tree(),
+        },
+    ]
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+    use blood_bridge::decode_tree_envelope;
 
     #[test]
     fn qa_catalog_pages_cover_all_85_widgets() {
@@ -1672,5 +3015,63 @@ mod tests {
         let expected: std::collections::BTreeSet<&str> =
             WIDGET_CATALOG.iter().map(|w| w.name).collect();
         assert_eq!(seen, expected, "QA pages must cover 100% of WIDGET_CATALOG");
+    }
+
+    #[test]
+    fn qa_state_pages_build_valid_unique_trees() {
+        let pages = qa_state_pages();
+        let mut page_ids = std::collections::BTreeSet::new();
+        for p in &pages {
+            assert!(page_ids.insert(p.id), "duplicate state page id: {}", p.id);
+            assert!(!p.widget_names.is_empty(), "empty widget_names: {}", p.id);
+            let mut widget_seen = std::collections::BTreeSet::new();
+            for &name in &p.widget_names {
+                assert!(
+                    widget_seen.insert(name),
+                    "duplicate widget name '{name}' in page '{}'",
+                    p.id
+                );
+            }
+
+            let bytes = p.tree.finish();
+            let decoded = decode_tree_envelope(&bytes)
+                .unwrap_or_else(|| panic!("invalid BWT1 envelope for page {}", p.id));
+            assert!(
+                decoded.nodes.len() > p.widget_names.len(),
+                "page {} appears too small ({} nodes)",
+                p.id,
+                decoded.nodes.len()
+            );
+
+            let mut keys = std::collections::BTreeSet::new();
+            let mut action_ids = std::collections::BTreeSet::new();
+            for node in &decoded.nodes {
+                if !node.key.is_empty() {
+                    assert!(
+                        keys.insert(node.key),
+                        "duplicate explicit key '{}' in page '{}'",
+                        node.key,
+                        p.id
+                    );
+                }
+                if node.action_id != 0 {
+                    assert!(
+                        action_ids.insert(node.action_id),
+                        "duplicate action_id {} in page '{}'",
+                        node.action_id,
+                        p.id
+                    );
+                }
+            }
+        }
+        assert_eq!(
+            page_ids,
+            std::collections::BTreeSet::from([
+                "state_variants_buttons",
+                "state_variants_forms",
+                "state_variants_display_overlays",
+                "state_interactions",
+            ])
+        );
     }
 }
