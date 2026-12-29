@@ -1,6 +1,6 @@
 # Pora.UI (Blood Canonical Core)
 
-Canonical Blood (`0.0.25`) UI component library, headless surface FFI exporter (`poraui.surface_ffi`), native gallery, and WebAssembly/WebGPU showcase for **Pora.UI**.
+Canonical Blood (`0.0.25`) UI component library, `blood.bridge` + `poraui.bridge` 82/82 dual-tier C-ABI host, native gallery, and WebAssembly/WebGPU showcase for **Pora.UI**.
 
 See the [repository README](../../README.md) for the full monorepo overview (Blood, Rune, and GPUI) and [`docs/platforms.md`](docs/platforms.md) for host prerequisites.
 

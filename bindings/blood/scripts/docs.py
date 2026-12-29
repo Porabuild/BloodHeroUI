@@ -89,7 +89,6 @@ def compiler():
         name = entry["name"]
         file = entry["file"].replace("\\", "/")
         if file.startswith((
-            "packages/surface_ffi/",
             "packages/compat_vectors/",
             "packages/bridge/",
             "packages/studio_demo/",
@@ -350,7 +349,8 @@ def audit_symbols(path, api, text=None):
             "poraui.terminal",
             "poraui.core",
             "poraui.theme",
-            "poraui.surface_ffi",
+            "poraui.bridge",
+            "poraui.studio_demo",
         ):
             continue
         if (
