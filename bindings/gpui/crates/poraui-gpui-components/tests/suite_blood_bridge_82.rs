@@ -304,3 +304,103 @@ fn gpui_bridge_82_of_82_catalog_components_live_end_to_end(cx: &mut TestAppConte
         assert_eq!(len, 760 * 560 * 4);
     }
 }
+
+#[gpui::test]
+fn gpui_pora_view_facade_theme_sync_presets_and_typed_events(cx: &mut TestAppContext) {
+    let Ok(lib_path) = std::env::var("BLOOD_BRIDGE_PORAUI_LIB") else {
+        return;
+    };
+    // Verify PoraGpuiView renders safely even BEFORE ThemeProvider::init (no panic!)
+    let (view, cx) = cx.add_window_view(|_, cx| {
+        let mut v = poraui_gpui_components::PoraGpuiView::open(
+            &lib_path,
+            480.0,
+            320.0,
+            1.0,
+            RenderTier::VectorPod,
+            cx,
+        )
+        .expect("open PoraGpuiView");
+        v.set_intrinsic_measure(true, cx);
+        v
+    });
+    let _ = cx.refresh();
+
+    // Now initialize ThemeProvider, toggle dark mode + Blood Red preset (7) + Tier 1 GPU pixels,
+    // commit a Mode B widget tree, and verify typed event callback fires on pointer click!
+    let fired = Arc::new(std::sync::atomic::AtomicBool::new(false));
+    let fired_cb = Arc::clone(&fired);
+    cx.update(|_, cx| {
+        poraui_gpui_theme::ThemeProvider::init(cx);
+        poraui_gpui_theme::toggle_light_dark(cx);
+    });
+    view.update_in(cx, |v, window, cx| {
+        v.set_preset(7, cx);
+        v.set_tier(RenderTier::GpuPixels, cx);
+        v.set_typed_event_handler(
+            Arc::new(move |evs, _, _| {
+                if evs.iter().any(|e| {
+                    matches!(
+                        e,
+                        ModuleEvent::ButtonPress { action_id: 505, payload } if payload.label == "GPUI Facade"
+                    )
+                }) {
+                    fired_cb.store(true, std::sync::atomic::Ordering::SeqCst);
+                }
+            }),
+            cx,
+        );
+        let tree = poraui_gpui_components::Button::new(505, "GPUI Facade").into_tree();
+        let count = v.commit(&tree, window, cx).expect("commit via PoraGpuiView");
+        assert_eq!(count, 1);
+    });
+    let _ = cx.refresh();
+
+    let (bx, by) = view.read_with(cx, |v, cx| {
+        assert!(v.measure(cx).0 > 40.0 && v.measure(cx).1 > 20.0);
+        let f = v.inner().read(cx).session().frame();
+        let btn = f
+            .a11y
+            .iter()
+            .find(|a| a.label(&f.names).contains("GPUI Facade"))
+            .copied()
+            .expect("GPUI Facade in a11y");
+        (
+            btn.rect[0] + btn.rect[2] * 0.5,
+            btn.rect[1] + btn.rect[3] * 0.5,
+        )
+    });
+    view.update_in(cx, |v, window, cx| {
+        let inner = v.inner().clone();
+        inner.update(cx, |bv, cx| {
+            let _ = bv
+                .dispatch_input(
+                    &BloodInput::PointerDown {
+                        x: bx,
+                        y: by,
+                        button: 0,
+                        mods: 0,
+                    },
+                    window,
+                    cx,
+                )
+                .expect("down");
+            let _ = bv
+                .dispatch_input(
+                    &BloodInput::PointerUp {
+                        x: bx,
+                        y: by,
+                        button: 0,
+                        mods: 0,
+                    },
+                    window,
+                    cx,
+                )
+                .expect("up");
+        });
+    });
+    assert!(
+        fired.load(std::sync::atomic::Ordering::SeqCst),
+        "PoraGpuiView typed event handler must receive ButtonPress(505)"
+    );
+}

@@ -33,7 +33,8 @@ PACKAGE_NAMESPACES = frozenset(
         "poraui.scene",
         "poraui.capture",
         "poraui.terminal",
-        "poraui.surface_ffi",
+        "poraui.bridge",
+        "poraui.studio_demo",
     }
 )
 

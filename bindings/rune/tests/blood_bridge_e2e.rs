@@ -1,6 +1,8 @@
 //! Wave 1 End-to-End Proof for `blood-bridge-rune` against both `MockTransport`
 //! and the live compiled Blood Mode A `poraui.studio_demo` cdylib.
 
+#![cfg(feature = "components")]
+
 use std::sync::Arc;
 
 use blood_bridge::{

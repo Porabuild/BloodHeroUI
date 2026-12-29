@@ -110,7 +110,6 @@ dependencies = [
  "blood-bridge-rune",
  "poraui-blood-compat",
  "poraui-protocol",
- "poraui-surface-rs",
  "rune",
  "rune-headless",
  "rune-kit",
@@ -118,14 +117,6 @@ dependencies = [
  "serde",
  "serde_json",
  "wasm-bindgen",
-]
-
-[[package]]
-name = "poraui-surface-rs"
-version = "0.2.0"
-dependencies = [
- "serde",
- "serde_json",
 ]
 
 [[package]]
