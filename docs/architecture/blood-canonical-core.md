@@ -2,7 +2,7 @@
 
 ## Single Source of Truth
 
-**Blood** (`bindings/blood/packages/components` — 82/82 components and the single live gallery) is the sole implementation of Pora.UI's component layout, rendering, keyboard/pointer interaction, focus/overlay stacking, calendars, color pickers, charts, and tables.
+**Blood** (`bindings/blood/packages/components` — 82/82 components and the single live gallery) is the sole implementation of PoraUI's component layout, rendering, keyboard/pointer interaction, focus/overlay stacking, calendars, color pickers, charts, and tables.
 
 **Rune** (`bindings/rune`) and **GPUI** (`bindings/gpui`) are thin generated facades powered by the extract-ready, zero-PoraUI-dependency **`blood-bridge`** + **`blood-bindgen`** stack:
 

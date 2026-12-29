@@ -4,7 +4,7 @@ This document records the exact boundary, verification gates, and mechanical ste
 
 ## 1. Firewall-Clean Module Boundary (5 Generic Directories)
 
-Every file inside the five directories below is strictly Pora.UI-free, verified automatically on every PR by `scripts/check_bridge_firewall.py`:
+Every file inside the five directories below is strictly PoraUI-free, verified automatically on every PR by `scripts/check_bridge_firewall.py`:
 
 | Directory | Artifact | Language / Runtime | External Dependencies |
 | --- | --- | --- | --- |
@@ -29,7 +29,7 @@ Every file inside the five directories below is strictly Pora.UI-free, verified 
 - [x] `cargo fmt --check`, `cargo clippy --all-targets -- -D warnings`, `cargo test`, and `RUSTDOCFLAGS="-D warnings" cargo doc --no-deps` clean on `blood-bridge`, `blood-bridge-rune`, and `blood-bridge-gpui`.
 - [x] `blood-bindgen` unit tests + 250-tree randomized binary fuzz & byte-truncation suite + live `blood --json map` `--check` drift enforcement passing.
 - [x] Mode A (whole Blood module + fast native backend + `NativeSlot`) proven live in Blood native, Rune, and GPUI (`poraui.studio_demo`).
-- [x] Mode B (82/82 Pora.UI components) proven live in Blood native, Rune, and GPUI (`poraui.bridge`) with anchored overlay portals, intrinsic sizing, and dual-tier rendering.
+- [x] Mode B (82/82 PoraUI components) proven live in Blood native, Rune, and GPUI (`poraui.bridge`) with anchored overlay portals, intrinsic sizing, and dual-tier rendering.
 - [x] Full interaction matrix verified: pointer, keyboard/Tab/Enter, scroll wheel, modal blocking + Escape, IME preedit + commit, clipboard paste/copy, OS cursor sync, resize, `NativeSlot` clip rects, and `Wakeup::Idle` (0% idle CPU).
 
 ## 4. Exact Extraction Steps (When Approved)
