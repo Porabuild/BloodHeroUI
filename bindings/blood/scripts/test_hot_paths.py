@@ -400,6 +400,33 @@ class Regressions(unittest.TestCase):
             )
             self.assertIn(expected_cmd, plan(target, "--pr", "--split"), target)
 
+    def test_windows_bridge_release_strips_msvc_sidecars(self):
+        fake_pe = b"\0" * 0x3C + (0x40).to_bytes(4, "little") + b"PE\0\0\x64\x86"
+        with tempfile.TemporaryDirectory(prefix="poraui-win-sidecars-") as tmp:
+            out = Path(tmp)
+            release = out / "release"
+            release.mkdir()
+            stem = release / f"poraui-bridge-{docs.VERSION}-x86_64-pc-windows-msvc"
+            dll = Path(f"{stem}.dll")
+            dll.write_bytes(fake_pe)
+            sidecars = [Path(f"{stem}{ext}") for ext in (".lib", ".exp", ".pdb")]
+            for path in sidecars:
+                path.write_bytes(b"msvc-sidecar")
+            with (
+                patch.object(verify, "run"),
+                patch.object(verify, "archive", return_value=""),
+                patch.object(verify.sp, "check_output", return_value='{"count": 0}'),
+                patch.object(verify.platform, "machine", return_value="x86_64"),
+                patch.dict("os.environ", PORAUI_ACCESSKIT_TARGET="target"),
+                patch.object(
+                    sys, "argv", ["verify.py", "windows", "--pr", "--split", "--out", str(out)]
+                ),
+            ):
+                verify.main()
+            self.assertTrue(dll.is_file())
+            for path in sidecars:
+                self.assertFalse(path.exists(), path)
+
     def test_tag_installs_the_published_package(self):
         self.assertIn("python check_consumer.py --published", plan("consumer", ref="tag"))
         self.assertIn("python check_consumer.py", plan("consumer"))
