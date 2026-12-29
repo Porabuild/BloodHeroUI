@@ -316,6 +316,12 @@ jobs:
         with:
           workspaces: bindings/rune -> target
           shared-key: poraui-rune-linux
+      # Swatinem/rust-cache only strips workspace members on save, leaving
+      # outside-workspace path crates in target/ with potentially stale mtimes.
+      - name: Clean cached local path dependencies
+        run: |
+          cargo clean --locked -p blood-bridge -p blood-bridge-rune -p poraui-protocol -p poraui-blood-compat
+          cargo clean --locked --target wasm32-unknown-unknown -p blood-bridge -p blood-bridge-rune -p poraui-protocol -p poraui-blood-compat
       - name: Format, check matrix, clippy, test, doc
         env:
           RUSTDOCFLAGS: "-D warnings"
@@ -361,6 +367,11 @@ jobs:
         with:
           workspaces: bindings/gpui -> target
           shared-key: poraui-gpui-linux
+      # Swatinem/rust-cache only strips workspace members on save, leaving
+      # outside-workspace path crates in target/ with potentially stale mtimes.
+      - name: Clean cached local path dependencies
+        run: |
+          cargo clean --locked -p blood-bridge -p blood-bridge-gpui -p poraui-protocol -p poraui-blood-compat
       - name: Format, clippy, test, doc
         env:
           RUSTDOCFLAGS: "--cfg docsrs -D warnings"
@@ -414,6 +425,12 @@ jobs:
             bindings/rune -> target
             bindings/gpui -> target
           shared-key: poraui-blood-bridge-linux
+      # Swatinem/rust-cache only strips workspace members on save, leaving
+      # outside-workspace path crates in bindings/{rune,gpui}/target with potentially stale mtimes.
+      - name: Clean cached local path dependencies
+        run: |
+          (cd bindings/rune && cargo clean --locked -p blood-bridge -p blood-bridge-rune -p poraui-protocol -p poraui-blood-compat)
+          (cd bindings/gpui && cargo clean --locked -p blood-bridge -p blood-bridge-gpui -p poraui-protocol -p poraui-blood-compat)
       - name: Check, lint, test blood.bridge + build studio_demo & 82/82 poraui.bridge cdylibs
         working-directory: bindings/blood
         run: |
