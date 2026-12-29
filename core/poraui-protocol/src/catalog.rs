@@ -857,3 +857,162 @@ pub fn all_widget_specimens() -> Vec<WidgetSpecimen> {
 
     out
 }
+
+/// Build the rich canonical Wave 5 Mode B multi-component showcase tree shared
+/// across Blood native, Rune, and GPUI for side-by-side visual parity & timing proof.
+#[must_use]
+pub fn wave5_showcase_tree() -> WidgetTree {
+    let mut t = WidgetTree::new();
+    let root = t.stack(
+        NodeId::ROOT,
+        ContainerProps {
+            gap: 14.0,
+            pad_x: 20.0,
+            pad_y: 18.0,
+            ..ContainerProps::default()
+        },
+    );
+
+    // Header row: title + badges + action buttons
+    let header = t.row(
+        root,
+        ContainerProps {
+            gap: 10.0,
+            align: 1,
+            ..ContainerProps::default()
+        },
+    );
+    let _ = HeadingBuilder::new("Pora.UI · Single Blood Core")
+        .level(HeadingLevel::H2)
+        .push(&mut t, header);
+    let _ = BadgeBuilder::new("82 / 82")
+        .color(SemanticColor::Accent)
+        .push(&mut t, header);
+    let _ = ChipBuilder::new("Mode B")
+        .color(SemanticColor::Success)
+        .push(&mut t, header);
+    let _ = ButtonBuilder::new(201, "Deploy")
+        .variant(ButtonVariant::Primary)
+        .push(&mut t, header);
+    let _ = ButtonBuilder::new(202, "Inspect")
+        .variant(ButtonVariant::Secondary)
+        .push(&mut t, header);
+
+    // Middle two-column layout: controls on the left, live BarChart + Calendar on the right
+    let cols = t.row(
+        root,
+        ContainerProps {
+            gap: 16.0,
+            ..ContainerProps::default()
+        },
+    );
+
+    let left = t.stack(
+        cols,
+        ContainerProps {
+            gap: 12.0,
+            width: 310.0,
+            ..ContainerProps::default()
+        },
+    );
+    let _ = SwitchBuilder::new(204, "GPU Pixel Surface (Tier 1)")
+        .checked(true)
+        .push(&mut t, left);
+    let _ = SliderBuilder::new(205, "Scale Quality")
+        .value(84.0)
+        .width(290.0)
+        .push(&mut t, left);
+    let _ = ProgressBarBuilder::new("Catalog Coverage")
+        .value(Some(1.0))
+        .width(290.0)
+        .color(SemanticColor::Accent)
+        .push(&mut t, left);
+    let _ = ColorSwatchPickerBuilder::new(206)
+        .palette(vec![
+            ColorHsbSpec {
+                hue: 350.0,
+                saturation: 0.87,
+                brightness: 0.75,
+                alpha: 1.0,
+            },
+            ColorHsbSpec {
+                hue: 234.0,
+                saturation: 0.56,
+                brightness: 0.85,
+                alpha: 1.0,
+            },
+            ColorHsbSpec {
+                hue: 152.0,
+                saturation: 0.72,
+                brightness: 0.68,
+                alpha: 1.0,
+            },
+            ColorHsbSpec {
+                hue: 36.0,
+                saturation: 0.88,
+                brightness: 0.90,
+                alpha: 1.0,
+            },
+        ])
+        .selected(ColorHsbSpec {
+            hue: 350.0,
+            saturation: 0.87,
+            brightness: 0.75,
+            alpha: 1.0,
+        })
+        .push(&mut t, left);
+    let _ = SelectBuilder::new(203, "Target Engine")
+        .items(vec![
+            ItemSpec {
+                key: "blood".into(),
+                label: "Blood Native (D3D12 / Metal / Vulkan)".into(),
+                ..ItemSpec::default()
+            },
+            ItemSpec {
+                key: "rune".into(),
+                label: "Rune (blood-bridge-rune)".into(),
+                ..ItemSpec::default()
+            },
+            ItemSpec {
+                key: "gpui".into(),
+                label: "GPUI 0.3.0 (blood-bridge-gpui)".into(),
+                ..ItemSpec::default()
+            },
+        ])
+        .selected_key(Some("blood".into()))
+        .width(290.0)
+        .open(true)
+        .push(&mut t, left);
+
+    let right = t.stack(
+        cols,
+        ContainerProps {
+            gap: 12.0,
+            width: 370.0,
+            ..ContainerProps::default()
+        },
+    );
+    let _ = BarChartBuilder::new(207, "Frame Throughput (fps)")
+        .categories(vec!["Blood".into(), "Rune".into(), "GPUI".into()])
+        .series(vec![ChartSeriesSpec {
+            label: "Tier 1 GPU".into(),
+            values: vec![120.0, 120.0, 120.0],
+            ..ChartSeriesSpec::default()
+        }])
+        .height(175.0)
+        .push(&mut t, right);
+    let _ = CalendarBuilder::new(208)
+        .focused(DateSpec {
+            year: 2026,
+            month: 12,
+            day: 29,
+        })
+        .selected(Some(DateSpec {
+            year: 2026,
+            month: 12,
+            day: 29,
+        }))
+        .push(&mut t, right);
+
+    t
+}

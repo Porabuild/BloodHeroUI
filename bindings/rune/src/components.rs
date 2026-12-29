@@ -289,6 +289,12 @@ impl PoraSurface {
         self.inner.cursor()
     }
 
+    /// Return the latest UTF-8 clipboard write mirrored from Blood (Copy/Cut).
+    #[must_use]
+    pub fn last_clipboard_write(&self) -> Option<&str> {
+        self.inner.last_clipboard_write()
+    }
+
     /// Return the latest push-based [`Wakeup`] schedule reported by Blood.
     #[must_use]
     pub fn wakeup(&self) -> Wakeup {
