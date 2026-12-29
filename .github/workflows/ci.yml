@@ -45,6 +45,14 @@ jobs:
         run: python scripts/check_baselines.py
       - name: Check Blood surface Rust codegen sync
         run: python scripts/gen_surface_builders.py --check
+      - name: Run blood-bindgen unit & fuzz tests and check generated protocol drift
+        run: |
+          python -m unittest discover -s tools/blood-bindgen/tests -v
+          PYTHONPATH=tools/blood-bindgen python -m blood_bindgen generate \
+            --schema core/poraui-protocol/schema/studio_demo_schema.json \
+            --blood-out bindings/blood/packages/studio_demo/protocol_gen.blood \
+            --rust-out core/poraui-protocol/src/studio_demo.rs \
+            --check
 
   verify:
     name: Blood (${{ matrix.label }})
@@ -497,20 +505,20 @@ jobs:
           blood pkg fetch
           blood load .
           blood check
-          blood lint packages/bridge packages/studio_demo
-          blood test packages/bridge
-          blood test packages/studio_demo
+          python -c 'import json, subprocess, sys; out = subprocess.check_output(["blood", "--json", "lint", "packages/bridge", "packages/studio_demo"], text=True); d = json.loads(out); assert d["count"] == 0, out; print("ok: 0 blood lint findings")'
+          blood test --guard packages/bridge
+          blood test --guard packages/studio_demo
           blood build poraui.studio_demo --emit cdylib --release \
             --emit-header "${LIB_DIR}/poraui_studio_demo.h" \
             --rt-prefix blood_bridge \
             -o "${LIB_DIR}/libporaui_studio_demo.so"
           echo "BLOOD_BRIDGE_STUDIO_LIB=${LIB_DIR}/libporaui_studio_demo.so" >> "${GITHUB_ENV}"
-      - name: Format, clippy, and test crates/blood-bridge
-        working-directory: crates/blood-bridge
+      - name: Format, clippy, doc, and test crates/blood-bridge and core/poraui-protocol
+        env:
+          RUSTDOCFLAGS: "-D warnings"
         run: |
-          cargo fmt -- --check
-          cargo clippy --all-targets -- -D warnings
-          cargo test
+          (cd crates/blood-bridge && cargo fmt -- --check && cargo clippy --all-targets -- -D warnings && cargo test --locked && cargo doc --no-deps --locked)
+          (cd core/poraui-protocol && cargo fmt -- --check && cargo clippy --all-targets -- -D warnings && cargo test --locked && cargo doc --no-deps --locked)
       - name: Format, clippy, and live E2E test blood-bridge-rune
         working-directory: bindings/rune
         run: |

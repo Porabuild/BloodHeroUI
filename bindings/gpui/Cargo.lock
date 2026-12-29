@@ -4314,6 +4314,7 @@ dependencies = [
  "poraui-blood-compat",
  "poraui-gpui-core",
  "poraui-gpui-theme",
+ "poraui-protocol",
  "poraui-surface-rs",
  "proptest",
  "serde_json",
@@ -4400,6 +4401,13 @@ dependencies = [
  "serde_json",
  "wasm-bindgen",
  "web-sys",
+]
+
+[[package]]
+name = "poraui-protocol"
+version = "0.2.0"
+dependencies = [
+ "blood-bridge",
 ]
 
 [[package]]

@@ -37,6 +37,7 @@ serde_json = { version = "1.0", optional = true }
 poraui-surface-rs = { path = "../../core/poraui-surface-rs", optional = true }
 blood-bridge = { path = "../../crates/blood-bridge" }
 blood-bridge-rune = { path = "../../crates/blood-bridge-rune" }
+poraui-protocol = { path = "../../core/poraui-protocol" }
 
 [dev-dependencies]
 poraui-blood-compat = { path = "../../core/poraui-blood-compat" }

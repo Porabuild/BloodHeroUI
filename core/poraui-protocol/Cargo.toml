@@ -1,0 +1,12 @@
+[package]
+name = "poraui-protocol"
+version = "0.2.0"
+edition = "2024"
+license = "Apache-2.0"
+description = "Schema-generated Pora.UI binary bridge protocols for Blood, Rune, and GPUI."
+
+[dependencies]
+blood-bridge = { path = "../../crates/blood-bridge" }
+
+[lints.rust]
+unsafe_code = "forbid"

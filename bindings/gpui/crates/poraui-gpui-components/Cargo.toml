@@ -34,6 +34,7 @@ unicode-segmentation.workspace = true
 poraui-surface-rs = { path = "../../../../core/poraui-surface-rs" }
 blood-bridge = { path = "../../../../crates/blood-bridge" }
 blood-bridge-gpui = { path = "../../../../crates/blood-bridge-gpui" }
+poraui-protocol = { path = "../../../../core/poraui-protocol" }
 
 # The system date/time locale (`src/system_locale.rs`): the macOS Region and
 # the Windows regional format, with the preferred languages as fallbacks.
