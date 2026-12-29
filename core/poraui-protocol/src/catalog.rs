@@ -1016,3 +1016,661 @@ pub fn wave5_showcase_tree() -> WidgetTree {
 
     t
 }
+
+/// One labeled visual QA page containing a clean non-overlapping grid of Pora.UI widgets.
+pub struct QaPage {
+    pub id: &'static str,
+    pub title: &'static str,
+    pub widget_names: Vec<&'static str>,
+    pub tree: WidgetTree,
+}
+
+fn push_labeled_specimen(
+    tree: &mut WidgetTree,
+    col: NodeId,
+    name: &'static str,
+    specimen: &WidgetTree,
+) {
+    let cell = tree.stack(
+        col,
+        ContainerProps {
+            gap: 4.0,
+            ..ContainerProps::default()
+        },
+    );
+    let _ = TextBuilder::new(name).muted(true).push(tree, cell);
+    let _ = tree.append_subtree(cell, specimen);
+}
+
+fn build_column_page(
+    id: &'static str,
+    title: &'static str,
+    columns: &[(&[&'static str], f32)],
+    by_name: &std::collections::HashMap<&'static str, &WidgetSpecimen>,
+) -> QaPage {
+    let mut t = WidgetTree::new();
+    let root = t.stack(
+        NodeId::ROOT,
+        ContainerProps {
+            gap: 12.0,
+            pad_x: 18.0,
+            pad_y: 14.0,
+            ..ContainerProps::default()
+        },
+    );
+    let _ = HeadingBuilder::new(title)
+        .level(HeadingLevel::H3)
+        .push(&mut t, root);
+    let row = t.row(
+        root,
+        ContainerProps {
+            gap: 16.0,
+            ..ContainerProps::default()
+        },
+    );
+    let mut widget_names = Vec::new();
+    for (names, width) in columns {
+        let col = t.stack(
+            row,
+            ContainerProps {
+                gap: 10.0,
+                width: *width,
+                ..ContainerProps::default()
+            },
+        );
+        for &name in *names {
+            let sp = by_name
+                .get(name)
+                .unwrap_or_else(|| panic!("missing widget specimen {name}"));
+            push_labeled_specimen(&mut t, col, name, &sp.tree);
+            widget_names.push(name);
+        }
+    }
+    QaPage {
+        id,
+        title,
+        widget_names,
+        tree: t,
+    }
+}
+
+/// Build visual QA pages covering 100% — all 85/85 widgets (82/82 Pora.UI catalog
+/// components plus `Text`, `Heading`, `Code`) laid out cleanly for `1120x1040` windows.
+#[must_use]
+pub fn qa_catalog_pages() -> Vec<QaPage> {
+    let specimens = all_widget_specimens();
+    let by_name: std::collections::HashMap<&'static str, &WidgetSpecimen> =
+        specimens.iter().map(|s| (s.name, s)).collect();
+
+    let mut pages = vec![
+        // Page 1: Display (16 widgets)
+        build_column_page(
+            "page1_display",
+            "Pora.UI 82/82 QA · Page 1/8 · Display (16)",
+            &[
+                (
+                    &[
+                        "Alert",
+                        "Avatar",
+                        "Card",
+                        "EmptyState",
+                        "PoraIcon",
+                        "ProgressCircle",
+                    ],
+                    332.0,
+                ),
+                (
+                    &[
+                        "ScrollShadow",
+                        "Separator",
+                        "Skeleton",
+                        "Spinner",
+                        "Surface",
+                        "Typography",
+                    ],
+                    332.0,
+                ),
+                (&["Table", "Text", "Heading", "Code"], 384.0),
+            ],
+            &by_name,
+        ),
+        // Page 2: Buttons & Navigation (17 widgets)
+        build_column_page(
+            "page2_buttons",
+            "Pora.UI 82/82 QA · Page 2/8 · Buttons & Navigation (17)",
+            &[
+                (
+                    &[
+                        "Accordion",
+                        "Badge",
+                        "Breadcrumbs",
+                        "Button",
+                        "ButtonGroup",
+                        "Chip",
+                    ],
+                    344.0,
+                ),
+                (
+                    &[
+                        "CloseButton",
+                        "Disclosure",
+                        "DisclosureGroup",
+                        "Kbd",
+                        "Link",
+                        "Pagination",
+                    ],
+                    344.0,
+                ),
+                (
+                    &[
+                        "Tabs",
+                        "TagGroup",
+                        "ToggleButton",
+                        "ToggleButtonGroup",
+                        "Toolbar",
+                    ],
+                    344.0,
+                ),
+            ],
+            &by_name,
+        ),
+        // Page 3: Forms (19 widgets)
+        build_column_page(
+            "page3_forms",
+            "Pora.UI 82/82 QA · Page 3/8 · Forms (19)",
+            &[
+                (
+                    &[
+                        "Checkbox",
+                        "CheckboxGroup",
+                        "Field",
+                        "Fieldset",
+                        "Form",
+                        "Input",
+                        "InputGroup",
+                    ],
+                    344.0,
+                ),
+                (
+                    &[
+                        "InputOtp",
+                        "Label",
+                        "ListBox",
+                        "Meter",
+                        "NumberField",
+                        "ProgressBar",
+                    ],
+                    344.0,
+                ),
+                (
+                    &[
+                        "RadioGroup",
+                        "SearchField",
+                        "Slider",
+                        "Switch",
+                        "SwitchGroup",
+                        "TextArea",
+                    ],
+                    344.0,
+                ),
+            ],
+            &by_name,
+        ),
+        // Page 4: Colors (5 inline) + Dates (5 inline) + Toast (1) = 11 widgets
+        build_column_page(
+            "page4_colors_dates",
+            "Pora.UI 82/82 QA · Page 4/8 · Colors, Dates & Toast (11)",
+            &[
+                (
+                    &[
+                        "ColorArea",
+                        "ColorField",
+                        "ColorSlider",
+                        "ColorSwatch",
+                        "ColorSwatchPicker",
+                    ],
+                    344.0,
+                ),
+                (&["Calendar", "CalendarYearPicker", "DateField"], 344.0),
+                (&["RangeCalendar", "TimeField", "Toast"], 344.0),
+            ],
+            &by_name,
+        ),
+    ];
+
+    // Page 5: Charts (8 widgets in a 3-column grid)
+    let cats = sample_categories();
+    let series = sample_series();
+    {
+        let mut t = WidgetTree::new();
+        let root = t.stack(
+            NodeId::ROOT,
+            ContainerProps {
+                gap: 12.0,
+                pad_x: 18.0,
+                pad_y: 14.0,
+                ..ContainerProps::default()
+            },
+        );
+        let _ = HeadingBuilder::new("Pora.UI 82/82 QA · Page 5/8 · Charts (8)")
+            .level(HeadingLevel::H3)
+            .push(&mut t, root);
+        let r1 = t.row(
+            root,
+            ContainerProps {
+                gap: 14.0,
+                ..ContainerProps::default()
+            },
+        );
+        let r2 = t.row(
+            root,
+            ContainerProps {
+                gap: 14.0,
+                ..ContainerProps::default()
+            },
+        );
+        let r3 = t.row(
+            root,
+            ContainerProps {
+                gap: 14.0,
+                ..ContainerProps::default()
+            },
+        );
+        let mut add_chart = |row: NodeId, label: &'static str, chart: WidgetTree| {
+            let cell = t.stack(
+                row,
+                ContainerProps {
+                    gap: 4.0,
+                    width: 344.0,
+                    ..ContainerProps::default()
+                },
+            );
+            let _ = TextBuilder::new(label).muted(true).push(&mut t, cell);
+            let _ = t.append_subtree(cell, &chart);
+        };
+        add_chart(
+            r1,
+            "LineChart",
+            LineChartBuilder::new(105, "Line")
+                .categories(cats.clone())
+                .series(series.clone())
+                .height(185.0)
+                .into_tree(),
+        );
+        add_chart(
+            r1,
+            "AreaChart",
+            AreaChartBuilder::new(106, "Area")
+                .categories(cats.clone())
+                .series(series.clone())
+                .height(185.0)
+                .into_tree(),
+        );
+        add_chart(
+            r1,
+            "BarChart",
+            BarChartBuilder::new(107, "Bar")
+                .categories(cats.clone())
+                .series(series.clone())
+                .height(185.0)
+                .into_tree(),
+        );
+        add_chart(r2, "PieChart", by_name["PieChart"].tree.clone());
+        add_chart(r2, "DonutChart", by_name["DonutChart"].tree.clone());
+        add_chart(r2, "RadarChart", by_name["RadarChart"].tree.clone());
+        add_chart(r3, "RadialChart", by_name["RadialChart"].tree.clone());
+        add_chart(
+            r3,
+            "Sparkline",
+            SparklineBuilder::new("Latency")
+                .categories(cats)
+                .series(series)
+                .height(120.0)
+                .into_tree(),
+        );
+        pages.push(QaPage {
+            id: "page5_charts",
+            title: "Pora.UI 82/82 QA · Page 5/8 · Charts (8)",
+            widget_names: vec![
+                "LineChart",
+                "AreaChart",
+                "BarChart",
+                "PieChart",
+                "DonutChart",
+                "RadarChart",
+                "RadialChart",
+                "Sparkline",
+            ],
+            tree: t,
+        });
+    }
+
+    // Page 6: Open Picker & Menu Overlays (6 widgets spaced in 2 non-overlapping rows)
+    {
+        let mut t = WidgetTree::new();
+        let root = t.stack(
+            NodeId::ROOT,
+            ContainerProps {
+                gap: 12.0,
+                pad_x: 18.0,
+                pad_y: 14.0,
+                ..ContainerProps::default()
+            },
+        );
+        let _ = HeadingBuilder::new("Pora.UI 82/82 QA · Page 6/8 · Picker & Menu Overlays (6)")
+            .level(HeadingLevel::H3)
+            .push(&mut t, root);
+        let r1 = t.row(
+            root,
+            ContainerProps {
+                gap: 16.0,
+                height: 360.0,
+                ..ContainerProps::default()
+            },
+        );
+        for name in ["Select", "ComboBox", "Autocomplete"] {
+            let col = t.stack(
+                r1,
+                ContainerProps {
+                    gap: 4.0,
+                    width: 344.0,
+                    ..ContainerProps::default()
+                },
+            );
+            push_labeled_specimen(&mut t, col, name, &by_name[name].tree);
+        }
+        let r2 = t.row(
+            root,
+            ContainerProps {
+                gap: 16.0,
+                height: 520.0,
+                ..ContainerProps::default()
+            },
+        );
+        for name in ["Dropdown", "ColorPicker", "DatePicker"] {
+            let col = t.stack(
+                r2,
+                ContainerProps {
+                    gap: 4.0,
+                    width: 344.0,
+                    ..ContainerProps::default()
+                },
+            );
+            push_labeled_specimen(&mut t, col, name, &by_name[name].tree);
+        }
+        pages.push(QaPage {
+            id: "page6_overlays_pickers",
+            title: "Pora.UI 82/82 QA · Page 6/8 · Picker & Menu Overlays (6)",
+            widget_names: vec![
+                "Select",
+                "ComboBox",
+                "Autocomplete",
+                "Dropdown",
+                "ColorPicker",
+                "DatePicker",
+            ],
+            tree: t,
+        });
+    }
+
+    // Page 7: Anchored Overlays & DateRangePicker (4 widgets in distinct quadrants)
+    {
+        let mut t = WidgetTree::new();
+        let root = t.stack(
+            NodeId::ROOT,
+            ContainerProps {
+                gap: 12.0,
+                pad_x: 18.0,
+                pad_y: 14.0,
+                ..ContainerProps::default()
+            },
+        );
+        let _ = HeadingBuilder::new(
+            "Pora.UI 82/82 QA · Page 7/8 · DateRangePicker, Popover, HoverCard & Tooltip (4)",
+        )
+        .level(HeadingLevel::H3)
+        .push(&mut t, root);
+        let top = t.stack(
+            root,
+            ContainerProps {
+                gap: 4.0,
+                width: 480.0,
+                ..ContainerProps::default()
+            },
+        );
+        push_labeled_specimen(
+            &mut t,
+            top,
+            "DateRangePicker",
+            &by_name["DateRangePicker"].tree,
+        );
+
+        let pop = PopoverBuilder::new(78)
+            .anchor(RectSpec {
+                x: 680.0,
+                y: 90.0,
+                width: 140.0,
+                height: 36.0,
+            })
+            .open(true)
+            .push(&mut t, NodeId::ROOT);
+        let _ = TextBuilder::new("Popover content anchored top-right").push(&mut t, pop);
+
+        let hc = HoverCardBuilder::new(76)
+            .anchor(RectSpec {
+                x: 140.0,
+                y: 560.0,
+                width: 140.0,
+                height: 36.0,
+            })
+            .open(true)
+            .push(&mut t, NodeId::ROOT);
+        let _ = TextBuilder::new("HoverCard anchored bottom-left").push(&mut t, hc);
+
+        let _ = TooltipBuilder::new(81, "Tooltip · Press Ctrl+K")
+            .anchor(RectSpec {
+                x: 680.0,
+                y: 560.0,
+                width: 140.0,
+                height: 36.0,
+            })
+            .open(true)
+            .push(&mut t, NodeId::ROOT);
+
+        pages.push(QaPage {
+            id: "page7_overlays_anchored",
+            title: "Pora.UI 82/82 QA · Page 7/8 · Anchored Overlays (4)",
+            widget_names: vec!["DateRangePicker", "Popover", "HoverCard", "Tooltip"],
+            tree: t,
+        });
+    }
+
+    // Page 8a-8d: Full-backdrop overlays (Modal, AlertDialog, Drawer, CommandPalette)
+    for (id, name, title) in [
+        (
+            "page8a_modal",
+            "Modal",
+            "Pora.UI 82/82 QA · Page 8a · Modal",
+        ),
+        (
+            "page8b_alert_dialog",
+            "AlertDialog",
+            "Pora.UI 82/82 QA · Page 8b · AlertDialog",
+        ),
+        (
+            "page8c_drawer",
+            "Drawer",
+            "Pora.UI 82/82 QA · Page 8c · Drawer",
+        ),
+        (
+            "page8d_command_palette",
+            "CommandPalette",
+            "Pora.UI 82/82 QA · Page 8d · CommandPalette",
+        ),
+    ] {
+        let mut t = WidgetTree::new();
+        let bg = t.stack(
+            NodeId::ROOT,
+            ContainerProps {
+                gap: 12.0,
+                pad_x: 24.0,
+                pad_y: 20.0,
+                ..ContainerProps::default()
+            },
+        );
+        let _ = HeadingBuilder::new(title)
+            .level(HeadingLevel::H3)
+            .push(&mut t, bg);
+        let _ = TextBuilder::new("Underlying page content behind full-viewport overlay backdrop")
+            .muted(true)
+            .push(&mut t, bg);
+        let _ = ButtonBuilder::new(990, "Underlying Action")
+            .variant(ButtonVariant::Secondary)
+            .push(&mut t, bg);
+        let _ = t.append_subtree(NodeId::ROOT, &by_name[name].tree);
+        pages.push(QaPage {
+            id,
+            title,
+            widget_names: vec![name],
+            tree: t,
+        });
+    }
+
+    pages
+}
+
+/// Interactive Mode B QA tree exercising click, toggle, typing/clipboard, slider drag,
+/// select overlay, wheel scroll, native slot embedding, and modal input blocking.
+#[must_use]
+pub fn interactive_qa_tree(clicks: u32, flag_on: bool, modal_open: bool) -> WidgetTree {
+    let mut t = WidgetTree::new();
+    let root = t.stack(
+        NodeId::ROOT,
+        ContainerProps {
+            gap: 14.0,
+            pad_x: 24.0,
+            pad_y: 20.0,
+            ..ContainerProps::default()
+        },
+    );
+    let hdr = t.row(
+        root,
+        ContainerProps {
+            gap: 12.0,
+            align: 1,
+            ..ContainerProps::default()
+        },
+    );
+    let _ = HeadingBuilder::new("Pora.UI Interactive Desktop QA")
+        .level(HeadingLevel::H2)
+        .push(&mut t, hdr);
+    let _ = ChipBuilder::new(format!("Clicks: {clicks}"))
+        .color(SemanticColor::Accent)
+        .push(&mut t, hdr);
+    let _ = ButtonBuilder::new(1001, "Increment")
+        .variant(ButtonVariant::Primary)
+        .push(&mut t, hdr);
+    let _ = ButtonBuilder::new(1006, "Open Modal")
+        .variant(ButtonVariant::Secondary)
+        .push(&mut t, hdr);
+
+    let controls = t.row(
+        root,
+        ContainerProps {
+            gap: 16.0,
+            align: 1,
+            ..ContainerProps::default()
+        },
+    );
+    let _ = InputBuilder::new(1003)
+        .hint("Type or paste here...")
+        .width(260.0)
+        .push(&mut t, controls);
+    let _ = SelectBuilder::new(1005, "Environment")
+        .items(vec![
+            ItemSpec {
+                key: "dev".into(),
+                label: "Development".into(),
+                ..ItemSpec::default()
+            },
+            ItemSpec {
+                key: "staging".into(),
+                label: "Staging".into(),
+                ..ItemSpec::default()
+            },
+            ItemSpec {
+                key: "prod".into(),
+                label: "Production".into(),
+                ..ItemSpec::default()
+            },
+        ])
+        .selected_key(Some("dev".into()))
+        .width(200.0)
+        .push(&mut t, controls);
+    let _ = SwitchBuilder::new(1002, "Auto-sync")
+        .checked(flag_on)
+        .push(&mut t, controls);
+
+    let _ = SliderBuilder::new(1004, "Opacity")
+        .value(35.0)
+        .width(320.0)
+        .push(&mut t, root);
+
+    let bottom = t.row(
+        root,
+        ContainerProps {
+            gap: 18.0,
+            ..ContainerProps::default()
+        },
+    );
+    let scroll = t.scroll(
+        bottom,
+        blood_bridge::ScrollProps {
+            width: 340.0,
+            height: 180.0,
+            gap: 8.0,
+            pad: 12.0,
+        },
+    );
+    for i in 0..14 {
+        let _ =
+            TextBuilder::new(format!("Scrollable log line #{i:02} · Pora.UI")).push(&mut t, scroll);
+    }
+
+    let slot_card = CardBuilder::new().width(280.0).push(&mut t, bottom);
+    let _ = TextBuilder::new("Host NativeSlot #1")
+        .muted(true)
+        .push(&mut t, slot_card);
+    let _ = t.native_slot(slot_card, 1, 240.0, 140.0);
+
+    if modal_open {
+        let modal = ModalBuilder::new(1007, "QA Modal Dialog")
+            .open(true)
+            .push(&mut t, NodeId::ROOT);
+        let _ = TextBuilder::new("Press Escape or click Close to dismiss.").push(&mut t, modal);
+        let _ = ButtonBuilder::new(1008, "Close")
+            .variant(ButtonVariant::Primary)
+            .push(&mut t, modal);
+    }
+
+    t
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn qa_catalog_pages_cover_all_85_widgets() {
+        let pages = qa_catalog_pages();
+        let mut seen = std::collections::BTreeSet::new();
+        for p in &pages {
+            for &name in &p.widget_names {
+                assert!(seen.insert(name), "duplicate widget in QA pages: {name}");
+            }
+        }
+        let expected: std::collections::BTreeSet<&str> =
+            WIDGET_CATALOG.iter().map(|w| w.name).collect();
+        assert_eq!(seen, expected, "QA pages must cover 100% of WIDGET_CATALOG");
+    }
+}

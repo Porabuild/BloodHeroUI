@@ -163,6 +163,14 @@ impl PoraGpuiView {
         });
     }
 
+    /// Synchronize Blood's logical viewport to `window.viewport_size()` automatically on
+    /// render (recommended for full-window Mode A / Mode B apps).
+    pub fn set_fit_viewport(&mut self, enabled: bool, cx: &mut Context<'_, Self>) {
+        self.inner.update(cx, |view, _| {
+            view.set_fit_viewport(enabled);
+        });
+    }
+
     /// Mount native GPUI elements into named Blood `NativeSlot` portals.
     pub fn set_slot_builder(&mut self, builder: SlotBuilder, cx: &mut Context<'_, Self>) {
         self.inner.update(cx, |view, _| {
