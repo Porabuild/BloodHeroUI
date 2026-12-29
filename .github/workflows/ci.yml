@@ -318,6 +318,8 @@ jobs:
         with:
           workspaces: bindings/rune -> target
           shared-key: poraui-rune-linux
+      # Swatinem/rust-cache only strips workspace members on save, leaving
+      # outside-workspace path crates in target/ with potentially stale mtimes.
       - name: Clean restored outside-workspace path-dep artifacts
         run: python3 ../../scripts/clean_rust_path_deps.py .
       - name: Format, check matrix, clippy, test, doc
@@ -367,6 +369,8 @@ jobs:
         with:
           workspaces: bindings/gpui -> target
           shared-key: poraui-gpui-linux
+      # Swatinem/rust-cache only strips workspace members on save, leaving
+      # outside-workspace path crates in target/ with potentially stale mtimes.
       - name: Clean restored outside-workspace path-dep artifacts
         run: python3 ../../scripts/clean_rust_path_deps.py .
       - name: Format, clippy, test, doc
@@ -424,6 +428,8 @@ jobs:
             bindings/rune -> target
             bindings/gpui -> target
           shared-key: poraui-blood-bridge-linux
+      # Swatinem/rust-cache only strips workspace members on save, leaving
+      # outside-workspace path crates in bindings/{rune,gpui}/target with potentially stale mtimes.
       - name: Clean restored outside-workspace path-dep artifacts
         run: python3 scripts/clean_rust_path_deps.py bindings/rune bindings/gpui
       - name: Check, lint, test blood.bridge + build studio_demo & 82/82 poraui.bridge cdylibs
