@@ -52,11 +52,13 @@ def consumer(*, published=False, build=True):
         )
         if not published:
             # Exercise the Git source type and omit workspace privileges.
+            repo_root = ROOT.parent.parent if (ROOT.parent.parent / "workspace.blood").is_file() else ROOT
             blood_root = source / "bindings/blood"
             blood_root.mkdir(parents=True)
             shutil.copytree(ROOT / "packages", blood_root / "packages")
             shutil.copytree(ROOT / "adapters", blood_root / "adapters")
             shutil.copy2(ROOT / "workspace.blood", blood_root)
+            shutil.copy2(repo_root / "workspace.blood", source / "workspace.blood")
 
             def git(*args):
                 subprocess.run(
@@ -77,7 +79,7 @@ def consumer(*, published=False, build=True):
                 )
 
             git("init", "--quiet", "--initial-branch=main")
-            git("add", "--", "bindings/blood")
+            git("add", "--", "workspace.blood", "bindings/blood")
             git("commit", "--quiet", "-m", "Local package installation fixture")
             git("tag", tag)
             package = package.replace(UPSTREAM, source.as_uri())
