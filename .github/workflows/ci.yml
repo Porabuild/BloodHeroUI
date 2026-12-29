@@ -44,17 +44,17 @@ jobs:
       - name: Check Blood surface Rust codegen sync
         run: python scripts/gen_surface_builders.py --check
 
-  blood:
+  verify:
     name: Blood (${{ matrix.label }})
     needs: [guard]
     strategy:
       fail-fast: false
       matrix:
         include:
-          - { label: Linux x64, os: ubuntu-24.04, target: linux, triple: x86_64-unknown-linux-gnu }
-          - { label: Linux ARM64, os: ubuntu-24.04-arm, target: linux-arm, triple: aarch64-unknown-linux-gnu }
-          - { label: Windows x64, os: windows-2025, target: windows, triple: x86_64-pc-windows-msvc.exe }
-          - { label: macOS ARM64, os: macos-15, target: macos, triple: aarch64-apple-darwin }
+          - { label: macOS Metal, os: macos-15, target: macos }
+          - { label: Windows x64 D3D12, os: windows-2025, target: windows }
+          - { label: Linux x64 Vulkan, os: ubuntu-24.04, target: linux }
+          - { label: Linux ARM64 Vulkan, os: ubuntu-24.04-arm, target: linux-arm }
     runs-on: ${{ matrix.os }}
     defaults:
       run:
@@ -74,56 +74,173 @@ jobs:
         env:
           RUNNER_ENVIRONMENT: ${{ runner.environment }}
         run: python scripts/ci/setup.py
-      - name: Blood check, lint, and guarded tests
+      - name: Restore Blood package cache
+        id: packages
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ env.BLOOD_PKG_CACHE }}
+          key: blood-0.0.25-${{ matrix.target }}-${{ hashFiles('bindings/blood/package.lock') }}
+      - name: Install verification tools
+        run: python -m pip install --disable-pip-version-check -r scripts/ci/requirements.txt
+      - name: Check packages, guarded tests, focus, capture, and release renders
+        if: runner.os != 'Windows'
+        run: python scripts/ci/verify.py ${{ matrix.target }} --split ${{ github.event_name == 'pull_request' && '--pr' || '' }} --out "${{ runner.temp }}/verified"
+      - name: Check Windows x64 build in the Visual Studio environment
+        if: runner.os == 'Windows'
+        shell: cmd
         run: |
-          blood --version
-          blood pkg fetch
-          blood load .
-          blood check
-          blood lint
-          blood test --guard
+          call scripts\ci\msvc.cmd || exit /b 1
+          python scripts\ci\verify.py windows --split ${{ github.event_name == 'pull_request' && '--pr' || '' }} --out "%RUNNER_TEMP%\verified"
+          exit /b %errorlevel%
       - name: Check Blood map -> Rust codegen sync
         run: python ../../scripts/gen_surface_builders.py --blood blood --check
-      - name: Build release gallery binary
-        if: inputs.build_release_artifacts
-        shell: python
-        run: |
-          import os, subprocess, sys
-          from pathlib import Path
-          sys.path.insert(0, "scripts")
-          from docs import VERSION
-          out_dir = Path(os.environ["RUNNER_TEMP"]) / "release"
-          out_dir.mkdir(parents=True, exist_ok=True)
-          out_bin = out_dir / f"poraui-blood-gallery-{VERSION}-${{ matrix.triple }}"
-          subprocess.run(["blood", "build", "gallery.main", "--release", "-o", str(out_bin)], check=True)
+      - name: Save Blood package cache on pushes to main only
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main' && steps.packages.outputs.cache-hit != 'true'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ env.BLOOD_PKG_CACHE }}
+          key: ${{ steps.packages.outputs.cache-primary-key }}
+      - name: Save gallery evidence
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: captures-${{ matrix.target }}
+          path: ${{ runner.temp }}/verified/evidence
+          retention-days: 7
+          if-no-files-found: warn
       - name: Upload release gallery artifact
         if: inputs.build_release_artifacts
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: release-${{ matrix.target }}
-          path: ${{ runner.temp }}/release
+          path: ${{ runner.temp }}/verified/release
           if-no-files-found: error
           retention-days: 7
-      - name: Build release WebAssembly bundle
-        if: inputs.build_release_artifacts && matrix.target == 'linux'
-        shell: python
-        run: |
-          import os, subprocess, sys
-          from pathlib import Path
-          sys.path.insert(0, "scripts")
-          from stage_site import archive
-          web_dir = Path(os.environ["RUNNER_TEMP"]) / "web"
-          wasm_dir = Path(os.environ["RUNNER_TEMP"]) / "release-wasm"
-          wasm_dir.mkdir(parents=True, exist_ok=True)
-          subprocess.run([sys.executable, "scripts/build_wasm.py", "--out", str(web_dir)], check=True)
-          archive(web_dir, wasm_dir / "wasm32-web.tar.gz")
+
+  samples:
+    name: Blood (${{ matrix.label }})
+    needs: [guard]
+    if: github.event_name != 'pull_request'
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { label: Sample links 1/4, run: docs-link --shard 1/4 }
+          - { label: Sample links 2/4, run: docs-link --shard 2/4 }
+          - { label: Sample links 3/4, run: docs-link --shard 3/4 }
+          - { label: Sample links 4/4, run: docs-link --shard 4/4 }
+          - { label: Consumer install, run: consumer }
+    runs-on: ubuntu-24.04
+    defaults:
+      run:
+        working-directory: bindings/blood
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ inputs.ref }}
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+      - name: Install Linux headers and Mesa
+        run: scripts/ci/apt.sh
+      - name: Install verified Blood 0.0.25 toolchain
+        env:
+          RUNNER_ENVIRONMENT: ${{ runner.environment }}
+        run: python scripts/ci/setup.py
+      - name: Restore Blood package cache
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ env.BLOOD_PKG_CACHE }}
+          key: blood-0.0.25-linux-${{ hashFiles('bindings/blood/package.lock') }}
+      - name: Install verification tools
+        run: python -m pip install --disable-pip-version-check -r scripts/ci/requirements.txt
+      - name: Link the samples or install the packages in a fresh Blood store
+        run: python scripts/ci/verify.py ${{ matrix.run }}
+
+  wasm:
+    name: Blood WebAssembly & Source Checks
+    needs: [guard]
+    runs-on: ubuntu-24.04
+    defaults:
+      run:
+        working-directory: bindings/blood
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ inputs.ref }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "22"
+          package-manager-cache: false
+      - name: Install Linux headers and Mesa
+        run: scripts/ci/apt.sh
+      - name: Install verified Blood 0.0.25 toolchain
+        env:
+          RUNNER_ENVIRONMENT: ${{ runner.environment }}
+        run: python scripts/ci/setup.py
+      - name: Restore Blood package cache
+        id: packages
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ env.BLOOD_PKG_CACHE }}
+          key: blood-0.0.25-wasm-${{ hashFiles('bindings/blood/package.lock') }}
+      - name: Install verification tools
+        run: python -m pip install --disable-pip-version-check -r scripts/ci/requirements.txt
+      - name: Check source, docs, guarded tests, and Wasm archive
+        run: python scripts/ci/verify.py wasm --split ${{ github.event_name == 'pull_request' && '--pr' || '' }} --out "${{ runner.temp }}/verified"
+      - name: Save Blood package cache on pushes to main only
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main' && steps.packages.outputs.cache-hit != 'true'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ env.BLOOD_PKG_CACHE }}
+          key: ${{ steps.packages.outputs.cache-primary-key }}
       - name: Upload release WebAssembly artifact
-        if: inputs.build_release_artifacts && matrix.target == 'linux'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: release-wasm
-          path: ${{ runner.temp }}/release-wasm
+          path: ${{ runner.temp }}/verified/release
           if-no-files-found: error
+          retention-days: 7
+
+  browser:
+    name: Blood WebKit WebGPU pixels
+    needs: wasm
+    runs-on: macos-26
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ inputs.ref }}
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "22"
+          package-manager-cache: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: release-wasm
+          path: ${{ runner.temp }}/packed
+      - name: Check the release archive in a real WebGPU browser
+        run: |
+          export PLAYWRIGHT_BROWSERS_PATH="$RUNNER_TEMP/web-drivers"
+          cp -R bindings/blood/scripts/browser "$RUNNER_TEMP/browser"
+          cd "$RUNNER_TEMP/browser"
+          npm ci --ignore-scripts --no-audit
+          ./node_modules/.bin/playwright install webkit
+          mkdir web
+          tar -xzf "$RUNNER_TEMP/packed/wasm32-web.tar.gz" -C web
+          node check_webgpu.mjs web "$RUNNER_TEMP/frames" "$GITHUB_WORKSPACE/bindings/blood/docs/api.json"
+      - name: Save WebKit renders
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: captures-webkit
+          path: ${{ runner.temp }}/frames
           retention-days: 7
 
   core-compat:

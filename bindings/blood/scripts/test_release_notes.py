@@ -327,7 +327,7 @@ class ReleaseNotesTests(unittest.TestCase):
             toolchain_changed=True,
             grants_added=['Grant { via: ["ui.terminal"], caps: [.Net] }'],
             packages_changed=[
-                {"package": "hero", "path": "packages/components/package.blood", "reasons": ["caps `[]` → `[.Fs]`"]}
+                {"package": "poraui", "path": "packages/components/package.blood", "reasons": ["caps `[]` → `[.Fs]`"]}
             ],
             has_breaking_changes=True,
         )
@@ -385,7 +385,7 @@ class ReleaseNotesTests(unittest.TestCase):
                 },
                 {
                     "scope": "workspace.blood",
-                    "symbols": ["hero"],
+                    "symbols": ["poraui"],
                     "text": "Blood toolchain moved to `0.0.24`, package `poraui` now requires `.Fs`, and delegated `grants` changed.",
                     "migration": "Update `workspace.blood` to `0.0.24` and refresh `poraui` caps and `grants` in `package.blood`.",
                 },
@@ -407,9 +407,9 @@ class ReleaseNotesTests(unittest.TestCase):
 
         # Code-labeled relative link must still be rejected, and non-string symbols must not crash.
         self.assertTrue(rn.validate_rendered_markdown("See [`guide`](agents/workflow.md)."))
-        self.assertTrue(rn._mentions_package("Updated capabilities for poraui.", "hero"))
-        self.assertFalse(rn._mentions_package("Updated poraui.Alert.", "hero"))
-        non_str_entry = dict(good_entry, breaking=[{"scope": "hero", "symbols": [123], "text": "x", "migration": "y"}])
+        self.assertTrue(rn._mentions_package("Updated capabilities for poraui.", "poraui"))
+        self.assertFalse(rn._mentions_package("Updated poraui.Alert.", "poraui"))
+        non_str_entry = dict(good_entry, breaking=[{"scope": "poraui", "symbols": [123], "text": "x", "migration": "y"}])
         errs = rn.validate_entry(non_str_entry, "0.2.0", "v0.1.5", cur_api, make_manifest_diff(), make_api_diff())
         self.assertTrue(any("symbols must be a list of strings" in e for e in errs), errs)
 
@@ -448,7 +448,7 @@ class ReleaseNotesTests(unittest.TestCase):
             "notice": "**Advisory:** Upgrade to `v0.1.1`.",
             "summary": "Initial release.",
             "breaking": [],
-            "new": [{"scope": "hero", "symbols": ["hero"], "text": "Initial component library."}],
+            "new": [{"scope": "poraui", "symbols": ["poraui"], "text": "Initial component library."}],
             "changed": [],
             "fixed": [],
         }
@@ -584,7 +584,8 @@ class ReleaseNotesTests(unittest.TestCase):
     def test_ci_release_script_enforces_release_notes_check(self):
         release_py = (ROOT / "scripts/ci/release.py").read_text(encoding="utf-8")
         self.assertIn("verify_current(VERSION)", release_py)
-        release_yml = (ROOT / ".github/workflows/release.yml").read_text(encoding="utf-8")
+        repo_root = ROOT.parent.parent if (ROOT.parent.parent / ".github").is_dir() else ROOT
+        release_yml = (repo_root / ".github/workflows/release.yml").read_text(encoding="utf-8")
         self.assertIn("fetch-depth: 0", release_yml)
 
 

@@ -70,8 +70,8 @@ async function verify(browser, base, scale) {
       : (r,g,b) => r > 165 && g > 165 && b > 165;
     const red = (r,g,b) => r > 160 && g < 72 && b < 114;
     // Inactive categories use the muted token, including on the native hosts.
-    const [gray,blueChannel] = mode === "light" ? [113,122] : [159,169];
-    const muted = (r,g,b) => Math.abs(r-gray)<=2 && Math.abs(g-gray)<=2 && Math.abs(b-blueChannel)<=2;
+    const [mr,mg,mb] = mode === "light" ? [104,104,111] : [154,159,165];
+    const muted = (r,g,b) => Math.abs(r-mr)<=3 && Math.abs(g-mg)<=3 && Math.abs(b-mb)<=3;
     const ink = {
       title: count(image,scale,rects.title,text),
       action: count(image,scale,rects.action,red),
@@ -85,27 +85,29 @@ async function verify(browser, base, scale) {
     for (const [region, min] of Object.entries({title:1100,action:2600,metrics:650,sidebar:480})) {
       assert.ok(ink[region] >= min, nameOf(region,mode,scale) + ": " + ink[region] + " pixels");
     }
-    const blue = page.getByRole("button", {name:"Blue",exact:true});
-    const box = await blue.boundingBox();
+    const poracode = page.getByRole("button", {name:"Poracode",exact:true});
+    const box = await poracode.boundingBox();
     assert.ok(box);
     await page.mouse.click(box.x + box.width/2, box.y + box.height/2);
     await page.mouse.move(1,1);
-    await page.waitForFunction(() => document.documentElement.style.getPropertyValue("--accent") === "#0485f7");
-    assert.equal(await blue.getAttribute("aria-pressed"), "true");
-    const switched = await capture(page,"blue-"+mode,scale);
-    const primary = count(switched,scale,rects.action,(r,g,b)=>r<60 && g>80 && b>180);
+    const expectedAccent = mode === "light" ? "#5f6cd9" : "#8892ef";
+    await page.waitForFunction(want => document.documentElement.style.getPropertyValue("--accent") === want, expectedAccent);
+    assert.equal(await poracode.getAttribute("aria-pressed"), "true");
+    const switched = await capture(page,"poracode-"+mode,scale);
+    const primary = count(switched,scale,rects.action,(r,g,b)=>r<160 && g>80 && g<175 && b>190);
     assert.ok(primary > 1800, "New accent did not paint after input: " + primary);
   }
   await page.setViewportSize({width:624,height:361});
   await visit("state=colorpicker-open&theme=light");
   const picker = await capture(page,"picker",scale);
-  const warm = count(picker,scale,[160,40,360,240],(r,g,b)=>r>130 && g<105 && b<135);
-  assert.ok(warm > 1200, "Missing ColorPicker overlay");
+  // Default ColorPicker opens on #0085F5 (hue 207°), painting a vivid blue saturation-brightness plane.
+  const swatch = count(picker,scale,[160,40,360,240],(r,g,b)=>b>130 && b-r>40);
+  assert.ok(swatch > 1200, "Missing ColorPicker overlay: " + swatch);
   await page.setViewportSize({width:1248,height:722});
   await page.waitForFunction(s => document.querySelector("#back").width === 1248*s,scale);
   const resized = await capture(page,"picker-zoom",scale);
-  const enlarged = count(resized,scale*2,[160,40,360,240],(r,g,b)=>r>130 && g<105 && b<135);
-  assert.ok(Math.abs(warm - enlarged) / warm < 0.05, "Resizing changed the overlay geometry");
+  const enlarged = count(resized,scale*2,[160,40,360,240],(r,g,b)=>b>130 && b-r>40);
+  assert.ok(Math.abs(swatch - enlarged) / swatch < 0.05, "Resizing changed the overlay geometry");
   await page.setViewportSize({width:1200,height:800});
   await visit("category=alert-dialog-open&theme=light");
   const alert = await capture(page,"alert",scale);
@@ -119,7 +121,7 @@ async function verify(browser, base, scale) {
   await page.setViewportSize({width:726,height:420});
   await visit("component=areachart&theme=light");
   const area = await capture(page,"areachart",scale);
-  const wash = count(area,scale,[60,120,700,300],(r,g,b)=>r>225 && r<250 && g>200 && g<232 && b>190 && b<235 && r-g>8);
+  const wash = count(area,scale,[60,120,700,300],(r,g,b)=>r>225 && r<=252 && g>200 && g<235 && b>190 && b<235 && r-g>8);
   console.log("Chart area",scale,wash);
   assert.ok(wash > 30000,"The chart area did not paint: "+wash);
   await page.close();

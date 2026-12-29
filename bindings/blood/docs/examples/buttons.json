@@ -116,7 +116,7 @@
       "description": "Small, Medium, and Large button control heights.",
       "scene": "example:button:sizes",
       "fn": "ex_button_sizes",
-      "code": "poraui.button(mut v, \"sm\", \"Small\", t, poraui.Button { size: poraui.core.Size.Sm }, .Click)\nhero.button(mut v, \"md\", \"Medium\", t, poraui.Button { size: poraui.core.Size.Md }, .Click)\nhero.button(mut v, \"lg\", \"Large\", t, poraui.Button { size: poraui.core.Size.Lg }, .Click)"
+      "code": "poraui.button(mut v, \"sm\", \"Small\", t, poraui.Button { size: poraui.core.Size.Sm }, .Click)\nporaui.button(mut v, \"md\", \"Medium\", t, poraui.Button { size: poraui.core.Size.Md }, .Click)\nporaui.button(mut v, \"lg\", \"Large\", t, poraui.Button { size: poraui.core.Size.Lg }, .Click)"
     },
     {
       "id": "with-icons",
@@ -140,7 +140,7 @@
       "description": "Active pending button displaying a spinning progress arc while blocking duplicate submissions, with a toggle control.",
       "scene": "example:button:loading",
       "fn": "ex_button_loading",
-      "code": "poraui.button(mut v, \"upload\", if busy { \"Uploading…\" } else { \"Upload\" }, t, poraui.Button { pending: busy }, .Click)\nhero.button(mut v, \"toggle\", if busy { \"Stop loading\" } else { \"Resume loading\" }, t, poraui.Button { variant: poraui.core.Variant.Ghost, size: poraui.core.Size.Sm }, .Toggle)"
+      "code": "poraui.button(mut v, \"upload\", if busy { \"Uploading…\" } else { \"Upload\" }, t, poraui.Button { pending: busy }, .Click)\nporaui.button(mut v, \"toggle\", if busy { \"Stop loading\" } else { \"Resume loading\" }, t, poraui.Button { variant: poraui.core.Variant.Ghost, size: poraui.core.Size.Sm }, .Toggle)"
     },
     {
       "id": "full-width",
@@ -156,7 +156,7 @@
       "description": "Disabled buttons dimmed and blocked across Primary, Secondary, Tertiary, Outline, Ghost, and Danger.",
       "scene": "example:button:disabled",
       "fn": "ex_button_disabled",
-      "code": "poraui.button(mut v, \"primary\", \"Primary\", t, poraui.Button { disabled: true }, .Click)\nhero.button(mut v, \"secondary\", \"Secondary\", t, poraui.Button { variant: poraui.core.Variant.Secondary, disabled: true }, .Click)\nhero.button(mut v, \"tertiary\", \"Tertiary\", t, poraui.Button { variant: poraui.core.Variant.Tertiary, disabled: true }, .Click)\nhero.button(mut v, \"outline\", \"Outline\", t, poraui.Button { variant: poraui.core.Variant.Outline, disabled: true }, .Click)\nhero.button(mut v, \"ghost\", \"Ghost\", t, poraui.Button { variant: poraui.core.Variant.Ghost, disabled: true }, .Click)\nhero.button(mut v, \"danger\", \"Danger\", t, poraui.Button { variant: poraui.core.Variant.Danger, disabled: true }, .Click)"
+      "code": "poraui.button(mut v, \"primary\", \"Primary\", t, poraui.Button { disabled: true }, .Click)\nporaui.button(mut v, \"secondary\", \"Secondary\", t, poraui.Button { variant: poraui.core.Variant.Secondary, disabled: true }, .Click)\nporaui.button(mut v, \"tertiary\", \"Tertiary\", t, poraui.Button { variant: poraui.core.Variant.Tertiary, disabled: true }, .Click)\nporaui.button(mut v, \"outline\", \"Outline\", t, poraui.Button { variant: poraui.core.Variant.Outline, disabled: true }, .Click)\nporaui.button(mut v, \"ghost\", \"Ghost\", t, poraui.Button { variant: poraui.core.Variant.Ghost, disabled: true }, .Click)\nporaui.button(mut v, \"danger\", \"Danger\", t, poraui.Button { variant: poraui.core.Variant.Danger, disabled: true }, .Click)"
     }
   ],
   "buttongroup": [
@@ -312,7 +312,7 @@
       "description": "Arrow and directional boundary keycaps for list and canvas navigation.",
       "scene": "example:kbd:navigation",
       "fn": "ex_kbd_navigation",
-      "code": "poraui.kbd(mut v, \"up\", \"↑\", t)\nhero.kbd(mut v, \"home\", \"Home\", t)"
+      "code": "poraui.kbd(mut v, \"up\", \"↑\", t)\nporaui.kbd(mut v, \"home\", \"Home\", t)"
     },
     {
       "id": "inline",
@@ -320,7 +320,7 @@
       "description": "Keyboard chords placed inline within instructional sentences.",
       "scene": "example:kbd:inline",
       "fn": "ex_kbd_inline",
-      "code": "poraui.text(mut v, \"a\", \"Press\", t, poraui.Text {})\nhero.kbd(mut v, \"cmd\", \"⌘\", t)\nhero.kbd(mut v, \"k\", \"K\", t)"
+      "code": "poraui.text(mut v, \"a\", \"Press\", t, poraui.Text {})\nporaui.kbd(mut v, \"cmd\", \"⌘\", t)\nporaui.kbd(mut v, \"k\", \"K\", t)"
     },
     {
       "id": "shortcuts",
@@ -336,7 +336,7 @@
       "description": "Modifier chords combining Command, Shift, Control, Option, Delete, and Escape.",
       "scene": "example:kbd:special-keys",
       "fn": "ex_kbd_special_keys",
-      "code": "poraui.kbd(mut v, \"cmd\", \"⌘ ⇧ P\", t)\nhero.kbd(mut v, \"esc\", \"Esc\", t)"
+      "code": "poraui.kbd(mut v, \"cmd\", \"⌘ ⇧ P\", t)\nporaui.kbd(mut v, \"esc\", \"Esc\", t)"
     }
   ],
   "link": [
@@ -354,7 +354,7 @@
       "description": "Inline links paired with trailing external or leading back Lucide icons.",
       "scene": "example:link:with-icon",
       "fn": "ex_link_with_icon",
-      "code": "poraui.link(mut v, \"docs\", \"Read documentation\", poraui.core.Color.Default, false, t, .Click)\nhero.pora_icon(mut v, \"open\", poraui.theme.IconName.ExternalLink, 14.0, t.link, \"\")"
+      "code": "poraui.link(mut v, \"docs\", \"Read documentation\", poraui.core.Color.Default, false, t, .Click)\nporaui.pora_icon(mut v, \"open\", poraui.theme.IconName.ExternalLink, 14.0, t.link, \"\")"
     },
     {
       "id": "disabled",

@@ -457,7 +457,7 @@ poraui.button_with_target(mut v, "open", "Details", t, poraui.Button {}, Msg.Ope
     if name in ("color_field", "color_picker"):
         call = f'poraui.{name}(mut v, "color", "Accent", s.color, t, poraui.Input {{}}) {{ move e => .Color(move e) }}'
         if name == "color_picker":
-            call = 'let opts = poraui.ColorPicker { anchor: .Some(ui.Rect.new(60.0, 20.0, 128.0, 48.0)) }\nhero.color_picker(mut v, "color", "Accent", s.color, t, opts) { move e => .Color(move e) }'
+            call = 'let opts = poraui.ColorPicker { anchor: .Some(ui.Rect.new(60.0, 20.0, 128.0, 48.0)) }\nporaui.color_picker(mut v, "color", "Accent", s.color, t, opts) { move e => .Color(move e) }'
         return app(
             name,
             call,

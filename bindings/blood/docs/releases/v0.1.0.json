@@ -7,7 +7,7 @@
   "new": [
     {
       "scope": "Core, theme, and component packages",
-      "symbols": ["poraui.core", "poraui.theme", "hero"],
+      "symbols": ["poraui.core", "poraui.theme", "poraui"],
       "text": "Shipped `poraui.core`, `poraui.theme`, and `poraui` with 69 typed components, 245 Lucide icons, and 7 semantic color presets (native default blue; web Blood Red via `poraui.theme.Theme.skin`)."
     },
     {

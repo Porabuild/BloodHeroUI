@@ -14,7 +14,7 @@
       "description": "Accent and danger alerts paired with explicit follow-up actions.",
       "scene": "example:alert:with-action",
       "fn": "ex_alert_with_action",
-      "code": "poraui.alert(mut v, \"alert\", t, poraui.Alert { title: \"Update available\", description: \"Refresh to apply updates.\", color: poraui.core.Color.Accent }, .None)\nhero.button(mut v, \"refresh\", \"Refresh\", t, poraui.Button { size: poraui.core.Size.Sm }, .Click)"
+      "code": "poraui.alert(mut v, \"alert\", t, poraui.Alert { title: \"Update available\", description: \"Refresh to apply updates.\", color: poraui.core.Color.Accent }, .None)\nporaui.button(mut v, \"refresh\", \"Refresh\", t, poraui.Button { size: poraui.core.Size.Sm }, .Click)"
     },
     {
       "id": "dismissible",
@@ -140,7 +140,7 @@
       "description": "Live search field connected to an empty state reflecting the current query text.",
       "scene": "example:emptystate:search",
       "fn": "ex_emptystate_search",
-      "code": "poraui.search_field(mut v, \"search\", \"Filter\", s.search, t, poraui.Input {}) { move q => .Search(move q) }\nhero.empty_state(mut v, \"empty\", t, poraui.EmptyState { title: \"Nothing found\", icon: .Some(poraui.theme.IconName.Search), surface: poraui.Surface.Default }) { mut _v => () }"
+      "code": "poraui.search_field(mut v, \"search\", \"Filter\", s.search, t, poraui.Input {}) { move q => .Search(move q) }\nporaui.empty_state(mut v, \"empty\", t, poraui.EmptyState { title: \"Nothing found\", icon: .Some(poraui.theme.IconName.Search), surface: poraui.Surface.Default }) { mut _v => () }"
     }
   ],
   "poraicon": [
@@ -268,7 +268,7 @@
       "description": "Centered divider text placed between two flexible horizontal separator segments.",
       "scene": "example:separator:with-content",
       "fn": "ex_separator_with_content",
-      "code": "poraui.separator(mut v, \"line\", poraui.core.Orientation.Horizontal, t)\nhero.text(mut v, \"label\", \"OR\", t, poraui.Text { muted: true })"
+      "code": "poraui.separator(mut v, \"line\", poraui.core.Orientation.Horizontal, t)\nporaui.text(mut v, \"label\", \"OR\", t, poraui.Text { muted: true })"
     }
   ],
   "skeleton": [
@@ -278,7 +278,7 @@
       "description": "Pulsing heading and paragraph bars matching multi-line text placeholders.",
       "scene": "example:skeleton:text-content",
       "fn": "ex_skeleton_text_content",
-      "code": "poraui.skeleton(mut v, \"heading\", t, 200.0, 18.0)\nhero.skeleton(mut v, \"line1\", t, 360.0, 12.0)"
+      "code": "poraui.skeleton(mut v, \"heading\", t, 200.0, 18.0)\nporaui.skeleton(mut v, \"line1\", t, 360.0, 12.0)"
     },
     {
       "id": "user-profile",
@@ -286,7 +286,7 @@
       "description": "Profile skeleton pairing a square avatar placeholder with name and role bars.",
       "scene": "example:skeleton:user-profile",
       "fn": "ex_skeleton_user_profile",
-      "code": "poraui.skeleton(mut v, \"avatar\", t, 44.0, 44.0)\nhero.skeleton(mut v, \"name\", t, 148.0, 14.0)"
+      "code": "poraui.skeleton(mut v, \"avatar\", t, 44.0, 44.0)\nporaui.skeleton(mut v, \"name\", t, 148.0, 14.0)"
     },
     {
       "id": "list-items",
@@ -294,7 +294,7 @@
       "description": "Repeated list item placeholders arranged inside an elevated card.",
       "scene": "example:skeleton:list-items",
       "fn": "ex_skeleton_list_items",
-      "code": "poraui.skeleton(mut v, \"thumb\", t, 36.0, 36.0)\nhero.skeleton(mut v, \"title\", t, 180.0, 12.0)"
+      "code": "poraui.skeleton(mut v, \"thumb\", t, 36.0, 36.0)\nporaui.skeleton(mut v, \"title\", t, 180.0, 12.0)"
     },
     {
       "id": "card-placeholder",
@@ -328,7 +328,7 @@
       "description": "Spinners composed inline with status text and inside pending action buttons.",
       "scene": "example:spinner:with-label",
       "fn": "ex_spinner_with_label",
-      "code": "poraui.spinner(mut v, \"spin\", \"Loading workspace\", t, poraui.core.Color.Accent, 20.0)\nhero.button(mut v, \"saving\", \"Saving…\", t, poraui.Button { pending: true }, .Click)"
+      "code": "poraui.spinner(mut v, \"spin\", \"Loading workspace\", t, poraui.core.Color.Accent, 20.0)\nporaui.button(mut v, \"saving\", \"Saving…\", t, poraui.Button { pending: true }, .Click)"
     }
   ],
   "surface": [
@@ -382,7 +382,7 @@
       "description": "Semantic H1–H4 headings stacked above body and small muted copy.",
       "scene": "example:typography:scale",
       "fn": "ex_typography_scale",
-      "code": "poraui.heading(mut v, \"h1\", \"Heading H1\", t, poraui.Heading.H1)\nhero.text(mut v, \"body\", \"Readable desktop prose.\", t, poraui.Text { width: .Fill })"
+      "code": "poraui.heading(mut v, \"h1\", \"Heading H1\", t, poraui.Heading.H1)\nporaui.text(mut v, \"body\", \"Readable desktop prose.\", t, poraui.Text { width: .Fill })"
     },
     {
       "id": "prose",
@@ -390,7 +390,7 @@
       "description": "Article layout combining headings, body prose, muted notes, and inline code.",
       "scene": "example:typography:prose",
       "fn": "ex_typography_prose",
-      "code": "poraui.heading(mut v, \"title\", \"Semantic Tokens\", t, poraui.Heading.H3)\nhero.code(mut v, \"command\", \"blood test --guard\", t)"
+      "code": "poraui.heading(mut v, \"title\", \"Semantic Tokens\", t, poraui.Heading.H3)\nporaui.code(mut v, \"command\", \"blood test --guard\", t)"
     },
     {
       "id": "primitives",

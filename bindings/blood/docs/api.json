@@ -53,7 +53,7 @@
           "title": "With Action",
           "description": "Accent and danger alerts paired with explicit follow-up actions.",
           "scene": "example:alert:with-action",
-          "code": "poraui.alert(mut v, \"alert\", t, poraui.Alert { title: \"Update available\", description: \"Refresh to apply updates.\", color: poraui.core.Color.Accent }, .None)\nhero.button(mut v, \"refresh\", \"Refresh\", t, poraui.Button { size: poraui.core.Size.Sm }, .Click)"
+          "code": "poraui.alert(mut v, \"alert\", t, poraui.Alert { title: \"Update available\", description: \"Refresh to apply updates.\", color: poraui.core.Color.Accent }, .None)\nporaui.button(mut v, \"refresh\", \"Refresh\", t, poraui.Button { size: poraui.core.Size.Sm }, .Click)"
         },
         {
           "id": "dismissible",
@@ -284,7 +284,7 @@
           "title": "No Search Results",
           "description": "Live search field connected to an empty state reflecting the current query text.",
           "scene": "example:emptystate:search",
-          "code": "poraui.search_field(mut v, \"search\", \"Filter\", s.search, t, poraui.Input {}) { move q => .Search(move q) }\nhero.empty_state(mut v, \"empty\", t, poraui.EmptyState { title: \"Nothing found\", icon: .Some(poraui.theme.IconName.Search), surface: poraui.Surface.Default }) { mut _v => () }"
+          "code": "poraui.search_field(mut v, \"search\", \"Filter\", s.search, t, poraui.Input {}) { move q => .Search(move q) }\nporaui.empty_state(mut v, \"empty\", t, poraui.EmptyState { title: \"Nothing found\", icon: .Some(poraui.theme.IconName.Search), surface: poraui.Surface.Default }) { mut _v => () }"
         }
       ]
     },
@@ -606,7 +606,7 @@
           "title": "With Content",
           "description": "Centered divider text placed between two flexible horizontal separator segments.",
           "scene": "example:separator:with-content",
-          "code": "poraui.separator(mut v, \"line\", poraui.core.Orientation.Horizontal, t)\nhero.text(mut v, \"label\", \"OR\", t, poraui.Text { muted: true })"
+          "code": "poraui.separator(mut v, \"line\", poraui.core.Orientation.Horizontal, t)\nporaui.text(mut v, \"label\", \"OR\", t, poraui.Text { muted: true })"
         }
       ]
     },
@@ -635,21 +635,21 @@
           "title": "Text Content",
           "description": "Pulsing heading and paragraph bars matching multi-line text placeholders.",
           "scene": "example:skeleton:text-content",
-          "code": "poraui.skeleton(mut v, \"heading\", t, 200.0, 18.0)\nhero.skeleton(mut v, \"line1\", t, 360.0, 12.0)"
+          "code": "poraui.skeleton(mut v, \"heading\", t, 200.0, 18.0)\nporaui.skeleton(mut v, \"line1\", t, 360.0, 12.0)"
         },
         {
           "id": "user-profile",
           "title": "User Profile",
           "description": "Profile skeleton pairing a square avatar placeholder with name and role bars.",
           "scene": "example:skeleton:user-profile",
-          "code": "poraui.skeleton(mut v, \"avatar\", t, 44.0, 44.0)\nhero.skeleton(mut v, \"name\", t, 148.0, 14.0)"
+          "code": "poraui.skeleton(mut v, \"avatar\", t, 44.0, 44.0)\nporaui.skeleton(mut v, \"name\", t, 148.0, 14.0)"
         },
         {
           "id": "list-items",
           "title": "List Items",
           "description": "Repeated list item placeholders arranged inside an elevated card.",
           "scene": "example:skeleton:list-items",
-          "code": "poraui.skeleton(mut v, \"thumb\", t, 36.0, 36.0)\nhero.skeleton(mut v, \"title\", t, 180.0, 12.0)"
+          "code": "poraui.skeleton(mut v, \"thumb\", t, 36.0, 36.0)\nporaui.skeleton(mut v, \"title\", t, 180.0, 12.0)"
         },
         {
           "id": "card-placeholder",
@@ -709,7 +709,7 @@
           "title": "With Label",
           "description": "Spinners composed inline with status text and inside pending action buttons.",
           "scene": "example:spinner:with-label",
-          "code": "poraui.spinner(mut v, \"spin\", \"Loading workspace\", t, poraui.core.Color.Accent, 20.0)\nhero.button(mut v, \"saving\", \"Saving…\", t, poraui.Button { pending: true }, .Click)"
+          "code": "poraui.spinner(mut v, \"spin\", \"Loading workspace\", t, poraui.core.Color.Accent, 20.0)\nporaui.button(mut v, \"saving\", \"Saving…\", t, poraui.Button { pending: true }, .Click)"
         }
       ]
     },
@@ -1079,14 +1079,14 @@
           "title": "Type Scale",
           "description": "Semantic H1–H4 headings stacked above body and small muted copy.",
           "scene": "example:typography:scale",
-          "code": "poraui.heading(mut v, \"h1\", \"Heading H1\", t, poraui.Heading.H1)\nhero.text(mut v, \"body\", \"Readable desktop prose.\", t, poraui.Text { width: .Fill })"
+          "code": "poraui.heading(mut v, \"h1\", \"Heading H1\", t, poraui.Heading.H1)\nporaui.text(mut v, \"body\", \"Readable desktop prose.\", t, poraui.Text { width: .Fill })"
         },
         {
           "id": "prose",
           "title": "Prose",
           "description": "Article layout combining headings, body prose, muted notes, and inline code.",
           "scene": "example:typography:prose",
-          "code": "poraui.heading(mut v, \"title\", \"Semantic Tokens\", t, poraui.Heading.H3)\nhero.code(mut v, \"command\", \"blood test --guard\", t)"
+          "code": "poraui.heading(mut v, \"title\", \"Semantic Tokens\", t, poraui.Heading.H3)\nporaui.code(mut v, \"command\", \"blood test --guard\", t)"
         },
         {
           "id": "primitives",
@@ -1482,7 +1482,7 @@
           "title": "Sizes",
           "description": "Small, Medium, and Large button control heights.",
           "scene": "example:button:sizes",
-          "code": "poraui.button(mut v, \"sm\", \"Small\", t, poraui.Button { size: poraui.core.Size.Sm }, .Click)\nhero.button(mut v, \"md\", \"Medium\", t, poraui.Button { size: poraui.core.Size.Md }, .Click)\nhero.button(mut v, \"lg\", \"Large\", t, poraui.Button { size: poraui.core.Size.Lg }, .Click)"
+          "code": "poraui.button(mut v, \"sm\", \"Small\", t, poraui.Button { size: poraui.core.Size.Sm }, .Click)\nporaui.button(mut v, \"md\", \"Medium\", t, poraui.Button { size: poraui.core.Size.Md }, .Click)\nporaui.button(mut v, \"lg\", \"Large\", t, poraui.Button { size: poraui.core.Size.Lg }, .Click)"
         },
         {
           "id": "with-icons",
@@ -1503,7 +1503,7 @@
           "title": "Loading",
           "description": "Active pending button displaying a spinning progress arc while blocking duplicate submissions, with a toggle control.",
           "scene": "example:button:loading",
-          "code": "poraui.button(mut v, \"upload\", if busy { \"Uploading…\" } else { \"Upload\" }, t, poraui.Button { pending: busy }, .Click)\nhero.button(mut v, \"toggle\", if busy { \"Stop loading\" } else { \"Resume loading\" }, t, poraui.Button { variant: poraui.core.Variant.Ghost, size: poraui.core.Size.Sm }, .Toggle)"
+          "code": "poraui.button(mut v, \"upload\", if busy { \"Uploading…\" } else { \"Upload\" }, t, poraui.Button { pending: busy }, .Click)\nporaui.button(mut v, \"toggle\", if busy { \"Stop loading\" } else { \"Resume loading\" }, t, poraui.Button { variant: poraui.core.Variant.Ghost, size: poraui.core.Size.Sm }, .Toggle)"
         },
         {
           "id": "full-width",
@@ -1517,7 +1517,7 @@
           "title": "Disabled State",
           "description": "Disabled buttons dimmed and blocked across Primary, Secondary, Tertiary, Outline, Ghost, and Danger.",
           "scene": "example:button:disabled",
-          "code": "poraui.button(mut v, \"primary\", \"Primary\", t, poraui.Button { disabled: true }, .Click)\nhero.button(mut v, \"secondary\", \"Secondary\", t, poraui.Button { variant: poraui.core.Variant.Secondary, disabled: true }, .Click)\nhero.button(mut v, \"tertiary\", \"Tertiary\", t, poraui.Button { variant: poraui.core.Variant.Tertiary, disabled: true }, .Click)\nhero.button(mut v, \"outline\", \"Outline\", t, poraui.Button { variant: poraui.core.Variant.Outline, disabled: true }, .Click)\nhero.button(mut v, \"ghost\", \"Ghost\", t, poraui.Button { variant: poraui.core.Variant.Ghost, disabled: true }, .Click)\nhero.button(mut v, \"danger\", \"Danger\", t, poraui.Button { variant: poraui.core.Variant.Danger, disabled: true }, .Click)"
+          "code": "poraui.button(mut v, \"primary\", \"Primary\", t, poraui.Button { disabled: true }, .Click)\nporaui.button(mut v, \"secondary\", \"Secondary\", t, poraui.Button { variant: poraui.core.Variant.Secondary, disabled: true }, .Click)\nporaui.button(mut v, \"tertiary\", \"Tertiary\", t, poraui.Button { variant: poraui.core.Variant.Tertiary, disabled: true }, .Click)\nporaui.button(mut v, \"outline\", \"Outline\", t, poraui.Button { variant: poraui.core.Variant.Outline, disabled: true }, .Click)\nporaui.button(mut v, \"ghost\", \"Ghost\", t, poraui.Button { variant: poraui.core.Variant.Ghost, disabled: true }, .Click)\nporaui.button(mut v, \"danger\", \"Danger\", t, poraui.Button { variant: poraui.core.Variant.Danger, disabled: true }, .Click)"
         }
       ]
     },
@@ -1976,14 +1976,14 @@
           "title": "Navigation Keys",
           "description": "Arrow and directional boundary keycaps for list and canvas navigation.",
           "scene": "example:kbd:navigation",
-          "code": "poraui.kbd(mut v, \"up\", \"↑\", t)\nhero.kbd(mut v, \"home\", \"Home\", t)"
+          "code": "poraui.kbd(mut v, \"up\", \"↑\", t)\nporaui.kbd(mut v, \"home\", \"Home\", t)"
         },
         {
           "id": "inline",
           "title": "Inline Usage",
           "description": "Keyboard chords placed inline within instructional sentences.",
           "scene": "example:kbd:inline",
-          "code": "poraui.text(mut v, \"a\", \"Press\", t, poraui.Text {})\nhero.kbd(mut v, \"cmd\", \"⌘\", t)\nhero.kbd(mut v, \"k\", \"K\", t)"
+          "code": "poraui.text(mut v, \"a\", \"Press\", t, poraui.Text {})\nporaui.kbd(mut v, \"cmd\", \"⌘\", t)\nporaui.kbd(mut v, \"k\", \"K\", t)"
         },
         {
           "id": "shortcuts",
@@ -1997,7 +1997,7 @@
           "title": "Special Keys",
           "description": "Modifier chords combining Command, Shift, Control, Option, Delete, and Escape.",
           "scene": "example:kbd:special-keys",
-          "code": "poraui.kbd(mut v, \"cmd\", \"⌘ ⇧ P\", t)\nhero.kbd(mut v, \"esc\", \"Esc\", t)"
+          "code": "poraui.kbd(mut v, \"cmd\", \"⌘ ⇧ P\", t)\nporaui.kbd(mut v, \"esc\", \"Esc\", t)"
         }
       ]
     },
@@ -2045,7 +2045,7 @@
           "title": "With Icon",
           "description": "Inline links paired with trailing external or leading back Lucide icons.",
           "scene": "example:link:with-icon",
-          "code": "poraui.link(mut v, \"docs\", \"Read documentation\", poraui.core.Color.Default, false, t, .Click)\nhero.pora_icon(mut v, \"open\", poraui.theme.IconName.ExternalLink, 14.0, t.link, \"\")"
+          "code": "poraui.link(mut v, \"docs\", \"Read documentation\", poraui.core.Color.Default, false, t, .Click)\nporaui.pora_icon(mut v, \"open\", poraui.theme.IconName.ExternalLink, 14.0, t.link, \"\")"
         },
         {
           "id": "disabled",
@@ -2833,7 +2833,7 @@
           "title": "With Description",
           "description": "Checkbox paired with muted supporting description text.",
           "scene": "example:checkbox:with-description",
-          "code": "poraui.checkbox(mut v, \"marketing\", \"Email notifications\", s.on, t, poraui.Choice {}, .Toggle)\nhero.description(mut v, \"hint\", \"Get product updates and weekly summaries.\", t)"
+          "code": "poraui.checkbox(mut v, \"marketing\", \"Email notifications\", s.on, t, poraui.Choice {}, .Toggle)\nporaui.description(mut v, \"hint\", \"Get product updates and weekly summaries.\", t)"
         },
         {
           "id": "indeterminate",
@@ -3007,14 +3007,14 @@
           "title": "With Description",
           "description": "Group label, supporting description, and item details.",
           "scene": "example:checkboxgroup:with-description",
-          "code": "poraui.label(mut v, \"label\", \"Packages\", false, t)\nhero.description(mut v, \"desc\", \"Select the packages to include.\", t)\nhero.checkbox_group(mut v, \"choices\", s.modules.view_of(), s.checked, t, poraui.Choice {}) { i => .Check(i) }"
+          "code": "poraui.label(mut v, \"label\", \"Packages\", false, t)\nporaui.description(mut v, \"desc\", \"Select the packages to include.\", t)\nporaui.checkbox_group(mut v, \"choices\", s.modules.view_of(), s.checked, t, poraui.Choice {}) { i => .Check(i) }"
         },
         {
           "id": "invalid",
           "title": "Validation",
           "description": "Invalid group highlighting with an inline field error message.",
           "scene": "example:checkboxgroup:invalid",
-          "code": "poraui.checkbox_group(mut v, \"choices\", s.modules.view_of(), s.checked, t, poraui.Choice { invalid: true }) { i => .Check(i) }\nhero.field_error(mut v, \"error\", \"Select at least two packages.\", t)"
+          "code": "poraui.checkbox_group(mut v, \"choices\", s.modules.view_of(), s.checked, t, poraui.Choice { invalid: true }) { i => .Check(i) }\nporaui.field_error(mut v, \"error\", \"Select at least two packages.\", t)"
         },
         {
           "id": "disabled",
@@ -3174,7 +3174,7 @@
           "title": "Disabled",
           "description": "Locked form fields and submit button while edits are frozen.",
           "scene": "example:form:disabled",
-          "code": "poraui.input(mut v, \"edit\", \"Ada Lovelace\", s.name, t, poraui.Input { disabled: true }) { move val => .Name(move val) }\nhero.button(mut v, \"submit\", \"Submit\", t, poraui.Button { disabled: true }, .Submit)"
+          "code": "poraui.input(mut v, \"edit\", \"Ada Lovelace\", s.name, t, poraui.Input { disabled: true }) { move val => .Name(move val) }\nporaui.button(mut v, \"submit\", \"Submit\", t, poraui.Button { disabled: true }, .Submit)"
         }
       ]
     },
@@ -3242,14 +3242,14 @@
           "title": "Variants",
           "description": "Primary and secondary fills rendered inside a surface card.",
           "scene": "example:input:variants",
-          "code": "poraui.input(mut v, \"primary\", \"Primary input\", s.name, t, poraui.Input {}) { move val => .Name(move val) }\nhero.input(mut v, \"secondary\", \"Secondary input\", s.email, t, poraui.Input { secondary: true }) { move val => .Email(move val) }"
+          "code": "poraui.input(mut v, \"primary\", \"Primary input\", s.name, t, poraui.Input {}) { move val => .Name(move val) }\nporaui.input(mut v, \"secondary\", \"Secondary input\", s.email, t, poraui.Input { secondary: true }) { move val => .Email(move val) }"
         },
         {
           "id": "sizes",
           "title": "Sizes",
           "description": "Small, medium, and large control heights.",
           "scene": "example:input:sizes",
-          "code": "poraui.input(mut v, \"sm\", \"Small input\", s.name, t, poraui.Input { size: .Sm }) { move val => .Name(move val) }\nhero.input(mut v, \"lg\", \"Large input\", s.name, t, poraui.Input { size: .Lg }) { move val => .Name(move val) }"
+          "code": "poraui.input(mut v, \"sm\", \"Small input\", s.name, t, poraui.Input { size: .Sm }) { move val => .Name(move val) }\nporaui.input(mut v, \"lg\", \"Large input\", s.name, t, poraui.Input { size: .Lg }) { move val => .Name(move val) }"
         },
         {
           "id": "with-icons",
@@ -3263,7 +3263,7 @@
           "title": "Disabled & Invalid",
           "description": "Focus ring preview, invalid error state, and disabled input.",
           "scene": "example:input:states",
-          "code": "poraui.input(mut v, \"invalid\", \"Invalid value\", s.email, t, poraui.Input { invalid: true }) { move val => .Email(move val) }\nhero.input(mut v, \"disabled\", \"Disabled field\", s.name, t, poraui.Input { disabled: true }) { move val => .Name(move val) }"
+          "code": "poraui.input(mut v, \"invalid\", \"Invalid value\", s.email, t, poraui.Input { invalid: true }) { move val => .Email(move val) }\nporaui.input(mut v, \"disabled\", \"Disabled field\", s.name, t, poraui.Input { disabled: true }) { move val => .Name(move val) }"
         }
       ]
     },
@@ -3346,7 +3346,7 @@
           "title": "Prefix and Suffix",
           "description": "Both leading scheme and trailing domain affixes on one field.",
           "scene": "example:inputgroup:prefix-and-suffix",
-          "code": "let affixes = poraui.Affixes { prefix: \"https://\", suffix: \".porabuild.com\" }\nhero.input_group(mut v, \"host\", \"subdomain\", s.web, affixes, t, poraui.Input {}) { move val => .Web(move val) }"
+          "code": "let affixes = poraui.Affixes { prefix: \"https://\", suffix: \".porabuild.com\" }\nporaui.input_group(mut v, \"host\", \"subdomain\", s.web, affixes, t, poraui.Input {}) { move val => .Web(move val) }"
         },
         {
           "id": "variants",
@@ -3434,7 +3434,7 @@
           "title": "Disabled & Invalid",
           "description": "Validation error state and locked completed passcode.",
           "scene": "example:inputotp:states",
-          "code": "poraui.input_otp(mut v, \"code\", s.code, 6, t, poraui.Input { invalid: true }) { move val => .Code(move val) }\nhero.input_otp(mut v, \"locked\", \"123456\", 6, t, poraui.Input { disabled: true }) { move val => .Code(move val) }"
+          "code": "poraui.input_otp(mut v, \"code\", s.code, 6, t, poraui.Input { invalid: true }) { move val => .Code(move val) }\nporaui.input_otp(mut v, \"locked\", \"123456\", 6, t, poraui.Input { disabled: true }) { move val => .Code(move val) }"
         }
       ]
     },
@@ -3466,28 +3466,28 @@
           "title": "Basic",
           "description": "Label and muted description paired with an editable input.",
           "scene": "example:label-messages:basic",
-          "code": "poraui.label(mut v, \"label\", \"Display name\", false, t)\nhero.input(mut v, \"name\", \"Ada Lovelace\", s.name, t, poraui.Input {}) { move val => .Name(move val) }\nhero.description(mut v, \"hint\", \"Shown in workspace reviews.\", t)"
+          "code": "poraui.label(mut v, \"label\", \"Display name\", false, t)\nporaui.input(mut v, \"name\", \"Ada Lovelace\", s.name, t, poraui.Input {}) { move val => .Name(move val) }\nporaui.description(mut v, \"hint\", \"Shown in workspace reviews.\", t)"
         },
         {
           "id": "required",
           "title": "With Required Indicator",
           "description": "Label displaying a danger-tinted asterisk for required fields.",
           "scene": "example:label-messages:required",
-          "code": "poraui.label(mut v, \"label\", \"Email address\", true, t)\nhero.input(mut v, \"email\", \"ada@example.com\", s.email, t, poraui.Input { icon: .Some(.Mail) }) { move val => .Email(move val) }"
+          "code": "poraui.label(mut v, \"label\", \"Email address\", true, t)\nporaui.input(mut v, \"email\", \"ada@example.com\", s.email, t, poraui.Input { icon: .Some(.Mail) }) { move val => .Email(move val) }"
         },
         {
           "id": "error-message",
           "title": "Field Error",
           "description": "Validation error copy replacing the helper description.",
           "scene": "example:label-messages:error-message",
-          "code": "poraui.label(mut v, \"label\", \"Email address\", true, t)\nhero.input(mut v, \"email\", \"name@example.com\", s.email, t, poraui.Input { invalid: true }) { move val => .Email(move val) }\nhero.field_error(mut v, \"error\", \"Enter a valid email address before saving.\", t)"
+          "code": "poraui.label(mut v, \"label\", \"Email address\", true, t)\nporaui.input(mut v, \"email\", \"name@example.com\", s.email, t, poraui.Input { invalid: true }) { move val => .Email(move val) }\nporaui.field_error(mut v, \"error\", \"Enter a valid email address before saving.\", t)"
         },
         {
           "id": "disabled",
           "title": "Disabled State",
           "description": "Label and guidance copy paired with a read-only field.",
           "scene": "example:label-messages:disabled",
-          "code": "poraui.label(mut v, \"label\", \"Organization ID\", false, t)\nhero.input(mut v, \"id\", \"org_01J8\", s.name, t, poraui.Input { disabled: true }) { move val => .Name(move val) }\nhero.description(mut v, \"hint\", \"Assigned automatically and cannot be edited.\", t)"
+          "code": "poraui.label(mut v, \"label\", \"Organization ID\", false, t)\nporaui.input(mut v, \"id\", \"org_01J8\", s.name, t, poraui.Input { disabled: true }) { move val => .Name(move val) }\nporaui.description(mut v, \"hint\", \"Assigned automatically and cannot be edited.\", t)"
         }
       ]
     },
@@ -3816,14 +3816,14 @@
           "title": "Colors",
           "description": "Semantic Accent, Success, Warning, and Danger thresholds.",
           "scene": "example:meter:colors",
-          "code": "poraui.meter(mut v, \"warning\", \"Memory pressure\", 0.80, t, poraui.Progress { width: 320.0, color: .Warning })\nhero.meter(mut v, \"danger\", \"Quota limit\", 0.94, t, poraui.Progress { width: 320.0, color: .Danger })"
+          "code": "poraui.meter(mut v, \"warning\", \"Memory pressure\", 0.80, t, poraui.Progress { width: 320.0, color: .Warning })\nporaui.meter(mut v, \"danger\", \"Quota limit\", 0.94, t, poraui.Progress { width: 320.0, color: .Danger })"
         },
         {
           "id": "sizes",
           "title": "Sizes",
           "description": "Track heights ranging from 4 pt to 16 pt.",
           "scene": "example:meter:sizes",
-          "code": "poraui.meter(mut v, \"xs\", \"Thin (4 pt)\", s.ratio, t, poraui.Progress { width: 320.0, height: 4.0 })\nhero.meter(mut v, \"xl\", \"Bold (16 pt)\", s.ratio, t, poraui.Progress { width: 320.0, height: 16.0 })"
+          "code": "poraui.meter(mut v, \"xs\", \"Thin (4 pt)\", s.ratio, t, poraui.Progress { width: 320.0, height: 4.0 })\nporaui.meter(mut v, \"xl\", \"Bold (16 pt)\", s.ratio, t, poraui.Progress { width: 320.0, height: 16.0 })"
         },
         {
           "id": "without-label",
@@ -3923,21 +3923,21 @@
           "title": "Sizes",
           "description": "Small, medium, and large stepper control heights.",
           "scene": "example:numberfield:sizes",
-          "code": "poraui.number_field(mut v, \"sm\", \"Small\", s.number, t, poraui.Input { size: .Sm }) { move e => .Number(move e) }\nhero.number_field(mut v, \"lg\", \"Large\", s.number, t, poraui.Input { size: .Lg }) { move e => .Number(move e) }"
+          "code": "poraui.number_field(mut v, \"sm\", \"Small\", s.number, t, poraui.Input { size: .Sm }) { move e => .Number(move e) }\nporaui.number_field(mut v, \"lg\", \"Large\", s.number, t, poraui.Input { size: .Lg }) { move e => .Number(move e) }"
         },
         {
           "id": "variants",
           "title": "Variants",
           "description": "Primary and secondary fills inside a surface card.",
           "scene": "example:numberfield:variants",
-          "code": "poraui.number_field(mut v, \"primary\", \"Primary\", s.number, t, poraui.Input {}) { move e => .Number(move e) }\nhero.number_field(mut v, \"secondary\", \"Secondary\", s.number, t, poraui.Input { secondary: true }) { move e => .Number(move e) }"
+          "code": "poraui.number_field(mut v, \"primary\", \"Primary\", s.number, t, poraui.Input {}) { move e => .Number(move e) }\nporaui.number_field(mut v, \"secondary\", \"Secondary\", s.number, t, poraui.Input { secondary: true }) { move e => .Number(move e) }"
         },
         {
           "id": "states",
           "title": "Disabled & Invalid",
           "description": "Invalid state with error copy and disabled stepper controls.",
           "scene": "example:numberfield:states",
-          "code": "poraui.number_field(mut v, \"invalid\", \"Invalid\", s.number, t, poraui.Input { invalid: true }) { move e => .Number(move e) }\nhero.number_field(mut v, \"disabled\", \"Disabled\", s.number, t, poraui.Input { disabled: true }) { move e => .Number(move e) }"
+          "code": "poraui.number_field(mut v, \"invalid\", \"Invalid\", s.number, t, poraui.Input { invalid: true }) { move e => .Number(move e) }\nporaui.number_field(mut v, \"disabled\", \"Disabled\", s.number, t, poraui.Input { disabled: true }) { move e => .Number(move e) }"
         }
       ]
     },
@@ -4124,7 +4124,7 @@
           "title": "Validation",
           "description": "Invalid radio outlines with a field error message.",
           "scene": "example:radiogroup:invalid",
-          "code": "poraui.radio_group(mut v, \"options\", s.plans.view_of(), s.radio, t, poraui.Choice { invalid: true }) { nav => .Radio(nav) }\nhero.field_error(mut v, \"error\", \"This plan is unavailable in your region.\", t)"
+          "code": "poraui.radio_group(mut v, \"options\", s.plans.view_of(), s.radio, t, poraui.Choice { invalid: true }) { nav => .Radio(nav) }\nporaui.field_error(mut v, \"error\", \"This plan is unavailable in your region.\", t)"
         },
         {
           "id": "disabled",
@@ -4205,14 +4205,14 @@
           "title": "Sizes",
           "description": "Small, medium, and large search field heights.",
           "scene": "example:searchfield:sizes",
-          "code": "poraui.search_field(mut v, \"sm\", \"Small search\", s.search, t, poraui.Input { size: .Sm }) { move val => .Search(move val) }\nhero.search_field(mut v, \"lg\", \"Large search\", s.search, t, poraui.Input { size: .Lg }) { move val => .Search(move val) }"
+          "code": "poraui.search_field(mut v, \"sm\", \"Small search\", s.search, t, poraui.Input { size: .Sm }) { move val => .Search(move val) }\nporaui.search_field(mut v, \"lg\", \"Large search\", s.search, t, poraui.Input { size: .Lg }) { move val => .Search(move val) }"
         },
         {
           "id": "states",
           "title": "Disabled & Invalid",
           "description": "Invalid query error state and disabled search field.",
           "scene": "example:searchfield:states",
-          "code": "poraui.search_field(mut v, \"invalid\", \"Search\", s.search, t, poraui.Input { invalid: true }) { move val => .Search(move val) }\nhero.search_field(mut v, \"disabled\", \"Search unavailable\", s.search, t, poraui.Input { disabled: true }) { move val => .Search(move val) }"
+          "code": "poraui.search_field(mut v, \"invalid\", \"Search\", s.search, t, poraui.Input { invalid: true }) { move val => .Search(move val) }\nporaui.search_field(mut v, \"disabled\", \"Search unavailable\", s.search, t, poraui.Input { disabled: true }) { move val => .Search(move val) }"
         }
       ]
     },
@@ -4300,7 +4300,7 @@
           "title": "Interactive States",
           "description": "Hover, pressed, focus ring, and disabled slider previews.",
           "scene": "example:slider:states",
-          "code": "poraui.slider(mut v, \"focus\", \"Focus\", s.volume, t, poraui.Slider { preview: .Focus, show_label: false }) { val => .Volume(val) }\nhero.slider(mut v, \"disabled\", \"Disabled\", s.volume, t, poraui.Slider { disabled: true, show_label: false }) { val => .Volume(val) }"
+          "code": "poraui.slider(mut v, \"focus\", \"Focus\", s.volume, t, poraui.Slider { preview: .Focus, show_label: false }) { val => .Volume(val) }\nporaui.slider(mut v, \"disabled\", \"Disabled\", s.volume, t, poraui.Slider { disabled: true, show_label: false }) { val => .Volume(val) }"
         }
       ]
     },
@@ -4377,7 +4377,7 @@
           "title": "Sizes",
           "description": "Small, medium, and large switch dimensions.",
           "scene": "example:switch:sizes",
-          "code": "poraui.switch(mut v, \"sm\", \"Small\", s.on, t, poraui.Choice { size: .Sm }, .Toggle)\nhero.switch(mut v, \"lg\", \"Large\", s.on, t, poraui.Choice { size: .Lg }, .Toggle)"
+          "code": "poraui.switch(mut v, \"sm\", \"Small\", s.on, t, poraui.Choice { size: .Sm }, .Toggle)\nporaui.switch(mut v, \"lg\", \"Large\", s.on, t, poraui.Choice { size: .Lg }, .Toggle)"
         },
         {
           "id": "colors",
@@ -4391,14 +4391,14 @@
           "title": "With Description",
           "description": "Switch paired with indented explanatory copy.",
           "scene": "example:switch:with-description",
-          "code": "poraui.switch(mut v, \"alerts\", \"Push notifications\", s.on, t, poraui.Choice {}, .Toggle)\nhero.description(mut v, \"desc\", \"Receive instant desktop alerts when a build finishes.\", t)"
+          "code": "poraui.switch(mut v, \"alerts\", \"Push notifications\", s.on, t, poraui.Choice {}, .Toggle)\nporaui.description(mut v, \"desc\", \"Receive instant desktop alerts when a build finishes.\", t)"
         },
         {
           "id": "disabled",
           "title": "Disabled",
           "description": "Off and on switches locked against interaction.",
           "scene": "example:switch:disabled",
-          "code": "poraui.switch(mut v, \"off\", \"Disabled off\", false, t, poraui.Choice { disabled: true }, .Toggle)\nhero.switch(mut v, \"on\", \"Disabled on\", true, t, poraui.Choice { disabled: true }, .Toggle)"
+          "code": "poraui.switch(mut v, \"off\", \"Disabled off\", false, t, poraui.Choice { disabled: true }, .Toggle)\nporaui.switch(mut v, \"on\", \"Disabled on\", true, t, poraui.Choice { disabled: true }, .Toggle)"
         }
       ]
     },
@@ -4569,28 +4569,28 @@
           "title": "Basic",
           "description": "Vertical group of switches sharing label, description, and key set.",
           "scene": "example:switchgroup:basic",
-          "code": "let spec = poraui.SwitchGroup { label: \"Notification preferences\", description: \"Choose updates.\" }\nhero.switch_group(mut v, \"prefs\", s.switches.view_of(), s.switched, t, spec) { i => .Switch(i) }"
+          "code": "let spec = poraui.SwitchGroup { label: \"Notification preferences\", description: \"Choose updates.\" }\nporaui.switch_group(mut v, \"prefs\", s.switches.view_of(), s.switched, t, spec) { i => .Switch(i) }"
         },
         {
           "id": "horizontal",
           "title": "Horizontal",
           "description": "Switches arranged in a single horizontal row.",
           "scene": "example:switchgroup:horizontal",
-          "code": "let spec = poraui.SwitchGroup { label: \"Channels\", orientation: .Horizontal }\nhero.switch_group(mut v, \"prefs\", s.switches.view_of(), s.switched, t, spec) { i => .Switch(i) }"
+          "code": "let spec = poraui.SwitchGroup { label: \"Channels\", orientation: .Horizontal }\nporaui.switch_group(mut v, \"prefs\", s.switches.view_of(), s.switched, t, spec) { i => .Switch(i) }"
         },
         {
           "id": "invalid",
           "title": "Validation",
           "description": "Group-level error message highlighting all child switches.",
           "scene": "example:switchgroup:invalid",
-          "code": "let spec = poraui.SwitchGroup { label: \"Alerts\", error: \"Enable at least one channel.\" }\nhero.switch_group(mut v, \"prefs\", s.switches.view_of(), s.switched, t, spec) { i => .Switch(i) }"
+          "code": "let spec = poraui.SwitchGroup { label: \"Alerts\", error: \"Enable at least one channel.\" }\nporaui.switch_group(mut v, \"prefs\", s.switches.view_of(), s.switched, t, spec) { i => .Switch(i) }"
         },
         {
           "id": "disabled",
           "title": "Disabled",
           "description": "Disabled switch group preserving accessible header text.",
           "scene": "example:switchgroup:disabled",
-          "code": "let spec = poraui.SwitchGroup { label: \"Managed preferences\", choice: poraui.Choice { disabled: true } }\nhero.switch_group(mut v, \"prefs\", s.switches.view_of(), s.switched, t, spec) { i => .Switch(i) }"
+          "code": "let spec = poraui.SwitchGroup { label: \"Managed preferences\", choice: poraui.Choice { disabled: true } }\nporaui.switch_group(mut v, \"prefs\", s.switches.view_of(), s.switched, t, spec) { i => .Switch(i) }"
         }
       ]
     },
@@ -4716,7 +4716,7 @@
           "title": "Disabled & Invalid",
           "description": "Invalid validation error beside a read-only text area.",
           "scene": "example:textarea:states",
-          "code": "poraui.text_area(mut v, \"invalid\", \"Notes\", s.notes, 72.0, t, poraui.Input { invalid: true }) { move c => .Area(move c) }\nhero.text_area(mut v, \"disabled\", \"Read-only\", s.notes, 72.0, t, poraui.Input { disabled: true }) { move c => .Area(move c) }"
+          "code": "poraui.text_area(mut v, \"invalid\", \"Notes\", s.notes, 72.0, t, poraui.Input { invalid: true }) { move c => .Area(move c) }\nporaui.text_area(mut v, \"disabled\", \"Read-only\", s.notes, 72.0, t, poraui.Input { disabled: true }) { move c => .Area(move c) }"
         }
       ]
     },
@@ -5123,7 +5123,7 @@
           "title": "With Description",
           "description": "Labeled autocomplete input with helper text.",
           "scene": "example:autocomplete:with-description",
-          "code": "poraui.autocomplete(mut v, \"ac\", \"Search languages…\", s.menu, t, poraui.Picker { width: 300.0 }) { move e => .Pick(move e) }\nhero.description(mut v, \"desc\", \"Filters with once-folded Unicode matching.\", t)"
+          "code": "poraui.autocomplete(mut v, \"ac\", \"Search languages…\", s.menu, t, poraui.Picker { width: 300.0 }) { move e => .Pick(move e) }\nporaui.description(mut v, \"desc\", \"Filters with once-folded Unicode matching.\", t)"
         },
         {
           "id": "full-width",
@@ -5137,7 +5137,7 @@
           "title": "Disabled & Invalid",
           "description": "Invalid state with field error alongside disabled autocomplete.",
           "scene": "example:autocomplete:states",
-          "code": "poraui.autocomplete(mut v, \"invalid\", \"Select\", s.menu, t, poraui.Picker { invalid: true }) { move e => .Pick(move e) }\nhero.autocomplete(mut v, \"disabled\", \"Select\", s.menu, t, poraui.Picker { disabled: true }) { move e => .Pick(move e) }"
+          "code": "poraui.autocomplete(mut v, \"invalid\", \"Select\", s.menu, t, poraui.Picker { invalid: true }) { move e => .Pick(move e) }\nporaui.autocomplete(mut v, \"disabled\", \"Select\", s.menu, t, poraui.Picker { disabled: true }) { move e => .Pick(move e) }"
         }
       ]
     },
@@ -5472,7 +5472,7 @@
           "title": "With Description",
           "description": "ComboBox paired with label and keyboard usage hint.",
           "scene": "example:combobox:with-description",
-          "code": "poraui.combo_box(mut v, \"cb\", \"Type to filter\", s.menu, t, poraui.Picker { width: 300.0 }) { move e => .Pick(move e) }\nhero.description(mut v, \"desc\", \"Type to filter or click the chevron to toggle.\", t)"
+          "code": "poraui.combo_box(mut v, \"cb\", \"Type to filter\", s.menu, t, poraui.Picker { width: 300.0 }) { move e => .Pick(move e) }\nporaui.description(mut v, \"desc\", \"Type to filter or click the chevron to toggle.\", t)"
         },
         {
           "id": "full-width",
@@ -5486,7 +5486,7 @@
           "title": "Disabled & Invalid",
           "description": "Invalid combo box with error message and disabled state.",
           "scene": "example:combobox:states",
-          "code": "poraui.combo_box(mut v, \"invalid\", \"Choose one\", s.menu, t, poraui.Picker { invalid: true }) { move e => .Pick(move e) }\nhero.combo_box(mut v, \"disabled\", \"Unavailable\", s.menu, t, poraui.Picker { disabled: true }) { move e => .Pick(move e) }"
+          "code": "poraui.combo_box(mut v, \"invalid\", \"Choose one\", s.menu, t, poraui.Picker { invalid: true }) { move e => .Pick(move e) }\nporaui.combo_box(mut v, \"disabled\", \"Unavailable\", s.menu, t, poraui.Picker { disabled: true }) { move e => .Pick(move e) }"
         }
       ]
     },
@@ -5820,7 +5820,7 @@
           "title": "Custom Trigger",
           "description": "Search-bar styled outline trigger launching the command palette.",
           "scene": "example:commandpalette:custom-trigger",
-          "code": "poraui.button(mut v, \"search\", \"Search actions…\", t, poraui.Button { variant: .Outline, icon: .Some(.Search) }, .OpenPalette)\nhero.kbd(mut v, \"shortcut\", \"⌘ K\", t)"
+          "code": "poraui.button(mut v, \"search\", \"Search actions…\", t, poraui.Button { variant: .Outline, icon: .Some(.Search) }, .OpenPalette)\nporaui.kbd(mut v, \"shortcut\", \"⌘ K\", t)"
         },
         {
           "id": "with-feedback",
@@ -5894,7 +5894,7 @@
           "title": "Placements",
           "description": "Toggle Left, Right, Top, or Bottom edges before opening the drawer.",
           "scene": "example:drawer:placements",
-          "code": "poraui.toggle_button(mut v, \"left\", \"Left\", s.side == .Left, t, poraui.Button { size: .Sm }, .Side(.Left))\nhero.drawer(mut v, \"dialog\", \"Settings\", s.side, t, poraui.Panel {}, .Close) { mut v => () }"
+          "code": "poraui.toggle_button(mut v, \"left\", \"Left\", s.side == .Left, t, poraui.Button { size: .Sm }, .Side(.Left))\nporaui.drawer(mut v, \"dialog\", \"Settings\", s.side, t, poraui.Panel {}, .Close) { mut v => () }"
         },
         {
           "id": "sizes",
@@ -6250,7 +6250,7 @@
           "title": "With Description",
           "description": "Dropdown paired with a label and supporting description.",
           "scene": "example:dropdown:with-description",
-          "code": "poraui.label(mut v, \"label\", \"Document menu\", false, t)\nhero.dropdown(mut v, \"dd\", \"Options\", s.menu, t, poraui.Picker { width: 128.0 }) { move e => .Pick(move e) }"
+          "code": "poraui.label(mut v, \"label\", \"Document menu\", false, t)\nporaui.dropdown(mut v, \"dd\", \"Options\", s.menu, t, poraui.Picker { width: 128.0 }) { move e => .Pick(move e) }"
         },
         {
           "id": "disabled",
@@ -6810,7 +6810,7 @@
           "title": "With Description",
           "description": "Select input paired with label and keyboard navigation hint.",
           "scene": "example:select:with-description",
-          "code": "poraui.select(mut v, \"sel\", \"Select a runtime\", s.menu, t, poraui.Picker { width: 300.0 }) { move e => .Pick(move e) }\nhero.description(mut v, \"desc\", \"Use Up, Down, Enter, and Escape.\", t)"
+          "code": "poraui.select(mut v, \"sel\", \"Select a runtime\", s.menu, t, poraui.Picker { width: 300.0 }) { move e => .Pick(move e) }\nporaui.description(mut v, \"desc\", \"Use Up, Down, Enter, and Escape.\", t)"
         },
         {
           "id": "full-width",
@@ -6824,7 +6824,7 @@
           "title": "Disabled & Invalid",
           "description": "Invalid select with error text alongside a disabled trigger.",
           "scene": "example:select:states",
-          "code": "poraui.select(mut v, \"invalid\", \"Choose one\", s.menu, t, poraui.Picker { invalid: true }) { move e => .Pick(move e) }\nhero.select(mut v, \"disabled\", \"Unavailable\", s.menu, t, poraui.Picker { disabled: true }) { move e => .Pick(move e) }"
+          "code": "poraui.select(mut v, \"invalid\", \"Choose one\", s.menu, t, poraui.Picker { invalid: true }) { move e => .Pick(move e) }\nporaui.select(mut v, \"disabled\", \"Unavailable\", s.menu, t, poraui.Picker { disabled: true }) { move e => .Pick(move e) }"
         }
       ]
     },
@@ -6957,7 +6957,7 @@
           "title": "Basic",
           "description": "Hover and focus target anchored to a floating tooltip panel.",
           "scene": "example:tooltip:basic",
-          "code": "poraui.button_with_target(mut v, \"tip\", \"Hover me\", t, poraui.Button { variant: .Secondary }, .ShowTip) { mut v =>\n    poraui.hover_target(mut v, s.open) { e => .Hover(e) }\n}\nhero.tooltip(mut v, \"tooltip\", \"Press ⌘K to search\", t, poraui.Popover { anchor, placement: .Top }, .Close)"
+          "code": "poraui.button_with_target(mut v, \"tip\", \"Hover me\", t, poraui.Button { variant: .Secondary }, .ShowTip) { mut v =>\n    poraui.hover_target(mut v, s.open) { e => .Hover(e) }\n}\nporaui.tooltip(mut v, \"tooltip\", \"Press ⌘K to search\", t, poraui.Popover { anchor, placement: .Top }, .Close)"
         },
         {
           "id": "custom-triggers",
@@ -7106,21 +7106,21 @@
           "title": "Basic",
           "description": "Two-dimensional saturation and brightness plane with live hex output.",
           "scene": "example:colorarea:basic",
-          "code": "poraui.color_area(mut v, \"area\", s.color, t, poraui.ColorArea {}, .SetColor)\nhero.code(mut v, \"hex\", s.color.to_hex(), t)"
+          "code": "poraui.color_area(mut v, \"area\", s.color, t, poraui.ColorArea {}, .SetColor)\nporaui.code(mut v, \"hex\", s.color.to_hex(), t)"
         },
         {
           "id": "sizes",
           "title": "Sizes",
           "description": "Compact, medium, and large square color planes.",
           "scene": "example:colorarea:sizes",
-          "code": "poraui.color_area(mut v, \"sm\", s.color, t, poraui.ColorArea { width: 112.0, height: 112.0 }, .SetColor)\nhero.color_area(mut v, \"lg\", s.color, t, poraui.ColorArea { width: 200.0, height: 200.0 }, .SetColor)"
+          "code": "poraui.color_area(mut v, \"sm\", s.color, t, poraui.ColorArea { width: 112.0, height: 112.0 }, .SetColor)\nporaui.color_area(mut v, \"lg\", s.color, t, poraui.ColorArea { width: 200.0, height: 200.0 }, .SetColor)"
         },
         {
           "id": "with-slider",
           "title": "With Hue Slider",
           "description": "Color plane paired with hue, saturation, and alpha sliders.",
           "scene": "example:colorarea:with-slider",
-          "code": "poraui.color_area(mut v, \"area\", s.color, t, poraui.ColorArea { width: 184.0, height: 184.0 }, .SetColor)\nhero.color_slider(mut v, \"hue\", \"Hue\", s.color, t, poraui.ColorSlider { width: 240.0 }, .SetColor)"
+          "code": "poraui.color_area(mut v, \"area\", s.color, t, poraui.ColorArea { width: 184.0, height: 184.0 }, .SetColor)\nporaui.color_slider(mut v, \"hue\", \"Hue\", s.color, t, poraui.ColorSlider { width: 240.0 }, .SetColor)"
         },
         {
           "id": "disabled",
@@ -7352,14 +7352,14 @@
           "title": "Sizes",
           "description": "Small, medium, and large color field heights.",
           "scene": "example:colorfield:sizes",
-          "code": "poraui.color_field(mut v, \"sm\", \"Small\", s.color, t, poraui.Input { size: .Sm }) { move e => .Color(move e) }\nhero.color_field(mut v, \"lg\", \"Large\", s.color, t, poraui.Input { size: .Lg }) { move e => .Color(move e) }"
+          "code": "poraui.color_field(mut v, \"sm\", \"Small\", s.color, t, poraui.Input { size: .Sm }) { move e => .Color(move e) }\nporaui.color_field(mut v, \"lg\", \"Large\", s.color, t, poraui.Input { size: .Lg }) { move e => .Color(move e) }"
         },
         {
           "id": "states",
           "title": "Disabled & Invalid",
           "description": "Validation error state paired with a disabled color field.",
           "scene": "example:colorfield:states",
-          "code": "poraui.color_field(mut v, \"invalid\", \"Invalid\", s.color, t, poraui.Input { invalid: true }) { move e => .Color(move e) }\nhero.color_field(mut v, \"disabled\", \"Disabled\", s.color, t, poraui.Input { disabled: true }) { move e => .Color(move e) }"
+          "code": "poraui.color_field(mut v, \"invalid\", \"Invalid\", s.color, t, poraui.Input { invalid: true }) { move e => .Color(move e) }\nporaui.color_field(mut v, \"disabled\", \"Disabled\", s.color, t, poraui.Input { disabled: true }) { move e => .Color(move e) }"
         }
       ]
     },
@@ -7602,7 +7602,7 @@
           "title": "With Swatches",
           "description": "Color picker paired with quick preset swatch selection.",
           "scene": "example:colorpicker:with-swatches",
-          "code": "poraui.color_picker(mut v, \"picker\", \"Brand\", s.color, t, poraui.ColorPicker { show_alpha: false }) { move e => .Color(move e) }\nhero.color_swatch_picker(mut v, \"palette\", s.palette.view_of(), s.color.value, t) { move e => .Color(move e) }"
+          "code": "poraui.color_picker(mut v, \"picker\", \"Brand\", s.color, t, poraui.ColorPicker { show_alpha: false }) { move e => .Color(move e) }\nporaui.color_swatch_picker(mut v, \"palette\", s.palette.view_of(), s.color.value, t) { move e => .Color(move e) }"
         },
         {
           "id": "disabled",
@@ -7791,7 +7791,7 @@
           "title": "Alpha & Disabled",
           "description": "Checkerboard-backed opacity channel above a disabled hue slider.",
           "scene": "example:colorslider:alpha-and-disabled",
-          "code": "poraui.color_slider(mut v, \"alpha\", \"Alpha\", s.color, t, poraui.ColorSlider { channel: .Alpha }, .SetColor)\nhero.color_slider(mut v, \"locked\", \"Hue\", s.color, t, poraui.ColorSlider { disabled: true }, .SetColor)"
+          "code": "poraui.color_slider(mut v, \"alpha\", \"Alpha\", s.color, t, poraui.ColorSlider { channel: .Alpha }, .SetColor)\nporaui.color_slider(mut v, \"locked\", \"Hue\", s.color, t, poraui.ColorSlider { disabled: true }, .SetColor)"
         }
       ]
     },
@@ -7922,7 +7922,7 @@
           "title": "Sizes",
           "description": "Circular swatches scaled from 20 pt to 60 pt.",
           "scene": "example:colorswatch:sizes",
-          "code": "poraui.color_swatch(mut v, \"sm\", s.color, 20.0, t)\nhero.color_swatch(mut v, \"lg\", s.color, 60.0, t)"
+          "code": "poraui.color_swatch(mut v, \"sm\", s.color, 20.0, t)\nporaui.color_swatch(mut v, \"lg\", s.color, 60.0, t)"
         },
         {
           "id": "transparency",
@@ -7936,7 +7936,7 @@
           "title": "Selected Readout",
           "description": "Clickable palette swatches paired with the active hex readout.",
           "scene": "example:colorswatch:selected",
-          "code": "poraui.color_swatch(mut v, \"dot\", s.color, 36.0, t)\nhero.code(mut v, \"hex\", s.color.to_hex(), t)"
+          "code": "poraui.color_swatch(mut v, \"dot\", s.color, 36.0, t)\nporaui.code(mut v, \"hex\", s.color.to_hex(), t)"
         }
       ]
     },
@@ -8076,7 +8076,7 @@
           "title": "With Preview",
           "description": "Swatch picker paired with a large preview swatch.",
           "scene": "example:colorswatchpicker:with-preview",
-          "code": "poraui.color_swatch(mut v, \"preview\", s.color.value, 56.0, t)\nhero.color_swatch_picker(mut v, \"palette\", s.palette.view_of(), s.color.value, t) { move e => .Color(move e) }"
+          "code": "poraui.color_swatch(mut v, \"preview\", s.color.value, 56.0, t)\nporaui.color_swatch_picker(mut v, \"palette\", s.palette.view_of(), s.color.value, t) { move e => .Color(move e) }"
         },
         {
           "id": "extended",
@@ -8282,7 +8282,7 @@
           "title": "Min and Max Dates",
           "description": "Calendar restricting selection to dates within Sep 3–25.",
           "scene": "example:calendar:bounds",
-          "code": "let bounded = poraui.core.CalendarNavState { bounds: .Some(poraui.core.DateRange.between(start, end)), ..s.nav }\nhero.calendar(mut v, \"calendar\", bounded, s.selected_day, t, poraui.Calendar {}) { e => .SelectDate(e) }"
+          "code": "let bounded = poraui.core.CalendarNavState { bounds: .Some(poraui.core.DateRange.between(start, end)), ..s.nav }\nporaui.calendar(mut v, \"calendar\", bounded, s.selected_day, t, poraui.Calendar {}) { e => .SelectDate(e) }"
         },
         {
           "id": "disabled",
@@ -8509,7 +8509,7 @@
           "title": "Bounded Years",
           "description": "Year grid clipped to an allowed 2020–2032 date span.",
           "scene": "example:calendaryearpicker:bounded",
-          "code": "let years = poraui.core.YearPickerState { bounds: .Some(span), ..s.year_grid }\nhero.calendar_year_picker(mut v, \"years\", years, .Some(2026), t, poraui.CalendarYearPicker { clip_to_bounds: true }) { e => .YearGrid { event: e } }"
+          "code": "let years = poraui.core.YearPickerState { bounds: .Some(span), ..s.year_grid }\nporaui.calendar_year_picker(mut v, \"years\", years, .Some(2026), t, poraui.CalendarYearPicker { clip_to_bounds: true }) { e => .YearGrid { event: e } }"
         },
         {
           "id": "disabled",
@@ -8698,14 +8698,14 @@
           "title": "Sizes",
           "description": "Small, medium, and large segmented date inputs.",
           "scene": "example:datefield:sizes",
-          "code": "poraui.date_field(mut v, \"sm\", s.date.start, t, poraui.Input { size: .Sm }) { move e => .Segment(move e) }\nhero.date_field(mut v, \"lg\", s.date.start, t, poraui.Input { size: .Lg }) { move e => .Segment(move e) }"
+          "code": "poraui.date_field(mut v, \"sm\", s.date.start, t, poraui.Input { size: .Sm }) { move e => .Segment(move e) }\nporaui.date_field(mut v, \"lg\", s.date.start, t, poraui.Input { size: .Lg }) { move e => .Segment(move e) }"
         },
         {
           "id": "states",
           "title": "Disabled & Invalid",
           "description": "Invalid date error message above a disabled date field.",
           "scene": "example:datefield:states",
-          "code": "poraui.date_field(mut v, \"invalid\", s.date.start, t, poraui.Input { invalid: true }) { move e => .Segment(move e) }\nhero.date_field(mut v, \"disabled\", s.date.start, t, poraui.Input { disabled: true }) { move e => .Segment(move e) }"
+          "code": "poraui.date_field(mut v, \"invalid\", s.date.start, t, poraui.Input { invalid: true }) { move e => .Segment(move e) }\nporaui.date_field(mut v, \"disabled\", s.date.start, t, poraui.Input { disabled: true }) { move e => .Segment(move e) }"
         }
       ]
     },
@@ -9081,14 +9081,14 @@
           "title": "With Description",
           "description": "Date picker paired with helper instructions.",
           "scene": "example:datepicker:with-description",
-          "code": "poraui.date_picker(mut v, \"picker\", s.date, t, poraui.DatePicker { label: \"Launch date\" }) { move e => .Date(move e) }\nhero.description(mut v, \"hint\", \"Type MM/DD/YYYY or open the calendar icon.\", t)"
+          "code": "poraui.date_picker(mut v, \"picker\", s.date, t, poraui.DatePicker { label: \"Launch date\" }) { move e => .Date(move e) }\nporaui.description(mut v, \"hint\", \"Type MM/DD/YYYY or open the calendar icon.\", t)"
         },
         {
           "id": "with-today",
           "title": "Today & Fixed Weeks",
           "description": "Marks today and locks the calendar popup to six week rows.",
           "scene": "example:datepicker:with-today",
-          "code": "let cal = poraui.Calendar { today: .Some(s.today), fixed_weeks: true }\nhero.date_picker(mut v, \"picker\", s.date, t, poraui.DatePicker { label: \"Publish date\", calendar: cal }) { move e => .Date(move e) }"
+          "code": "let cal = poraui.Calendar { today: .Some(s.today), fixed_weeks: true }\nporaui.date_picker(mut v, \"picker\", s.date, t, poraui.DatePicker { label: \"Publish date\", calendar: cal }) { move e => .Date(move e) }"
         },
         {
           "id": "states",
@@ -9471,14 +9471,14 @@
           "title": "With Description",
           "description": "Range picker paired with keyboard and calendar guidance.",
           "scene": "example:daterangepicker:with-description",
-          "code": "poraui.date_range_picker(mut v, \"picker\", s.dates, t, poraui.DatePicker { label: \"Booking window\" }) { move e => .DateRange(move e) }\nhero.description(mut v, \"hint\", \"Edit either endpoint or open the calendar.\", t)"
+          "code": "poraui.date_range_picker(mut v, \"picker\", s.dates, t, poraui.DatePicker { label: \"Booking window\" }) { move e => .DateRange(move e) }\nporaui.description(mut v, \"hint\", \"Edit either endpoint or open the calendar.\", t)"
         },
         {
           "id": "with-today",
           "title": "Today & Fixed Weeks",
           "description": "Today highlight with consistent six-week popup height across months.",
           "scene": "example:daterangepicker:with-today",
-          "code": "let cal = poraui.Calendar { today: .Some(s.today), fixed_weeks: true }\nhero.date_range_picker(mut v, \"picker\", s.dates, t, poraui.DatePicker { label: \"Sprint dates\", calendar: cal }) { move e => .DateRange(move e) }"
+          "code": "let cal = poraui.Calendar { today: .Some(s.today), fixed_weeks: true }\nporaui.date_range_picker(mut v, \"picker\", s.dates, t, poraui.DatePicker { label: \"Sprint dates\", calendar: cal }) { move e => .DateRange(move e) }"
         },
         {
           "id": "states",
@@ -9708,7 +9708,7 @@
           "title": "Min and Max Dates",
           "description": "Range selection constrained between Sep 3 and Sep 25.",
           "scene": "example:rangecalendar:bounds",
-          "code": "let bounded = poraui.core.CalendarNavState { bounds: .Some(poraui.core.DateRange.between(start, end)), ..s.nav }\nhero.range_calendar(mut v, \"calendar\", bounded, s.range, t, poraui.Calendar {}) { e => .SelectRange(e) }"
+          "code": "let bounded = poraui.core.CalendarNavState { bounds: .Some(poraui.core.DateRange.between(start, end)), ..s.nav }\nporaui.range_calendar(mut v, \"calendar\", bounded, s.range, t, poraui.Calendar {}) { e => .SelectRange(e) }"
         },
         {
           "id": "disabled",
@@ -9892,7 +9892,7 @@
           "title": "Disabled & Invalid",
           "description": "Invalid time error state above a disabled time field.",
           "scene": "example:timefield:states",
-          "code": "poraui.time_field(mut v, \"invalid\", s.time, poraui.TimeField { twelve_hour: true }, t, poraui.Input { invalid: true }) { move e => .Clock(move e) }\nhero.time_field(mut v, \"disabled\", s.time, poraui.TimeField { twelve_hour: true }, t, poraui.Input { disabled: true }) { move e => .Clock(move e) }"
+          "code": "poraui.time_field(mut v, \"invalid\", s.time, poraui.TimeField { twelve_hour: true }, t, poraui.Input { invalid: true }) { move e => .Clock(move e) }\nporaui.time_field(mut v, \"disabled\", s.time, poraui.TimeField { twelve_hour: true }, t, poraui.Input { disabled: true }) { move e => .Clock(move e) }"
         }
       ]
     },
@@ -10241,14 +10241,14 @@
           "title": "Live updates",
           "description": "Replacing the data glides every line and the axis to the new values.",
           "scene": "example:linechart:update",
-          "code": "s.visits.update(categories, series)\nhero.line_chart(mut v, \"visits\", \"Visits by source\", s.visits, s.reading, t, poraui.Chart { points: s.points }) { event => .Chart(event) }"
+          "code": "s.visits.update(categories, series)\nporaui.line_chart(mut v, \"visits\", \"Visits by source\", s.visits, s.reading, t, poraui.Chart { points: s.points }) { event => .Chart(event) }"
         },
         {
           "id": "target",
           "title": "Goal line, units and axis titles",
           "description": "A dashed limit, a unit on every number and named axes. The spoken summary includes all three.",
           "scene": "example:linechart:target",
-          "code": "s.response = poraui.ChartData.new(weeks, series, .Decimal)\n    .with_unit(\"\", \" ms\")\n    .with_titles(\"Response time\", \"Week\")\n    .with_targets([poraui.ChartTarget { value: 300.0, label: \"Limit\" }])\nhero.line_chart(mut v, \"response\", \"Response time by week\", s.response, s.reading, t, poraui.Chart { height: 300.0 }) { event => .Chart(event) }"
+          "code": "s.response = poraui.ChartData.new(weeks, series, .Decimal)\n    .with_unit(\"\", \" ms\")\n    .with_titles(\"Response time\", \"Week\")\n    .with_targets([poraui.ChartTarget { value: 300.0, label: \"Limit\" }])\nporaui.line_chart(mut v, \"response\", \"Response time by week\", s.response, s.reading, t, poraui.Chart { height: 300.0 }) { event => .Chart(event) }"
         },
         {
           "id": "responsive",
@@ -10262,7 +10262,7 @@
           "title": "Zoom and pan",
           "description": "Drag across days to zoom in. The bar below pans, a double click shows everything, and your own buttons can set the range.",
           "scene": "example:linechart:zoom",
-          "code": "poraui.line_chart(mut v, \"daily\", \"Orders by day\", s.daily, s.reading, t, poraui.Chart { zoom: true, height: 300.0 }) { event => .Chart(event) }\nhero.button(mut v, \"week\", \"Last 7 days\", t, poraui.Button { variant: .Tertiary, size: .Sm }, .Chart(.Zoom { from: 83.0, to: 90.0, glide: true }))"
+          "code": "poraui.line_chart(mut v, \"daily\", \"Orders by day\", s.daily, s.reading, t, poraui.Chart { zoom: true, height: 300.0 }) { event => .Chart(event) }\nporaui.button(mut v, \"week\", \"Last 7 days\", t, poraui.Button { variant: .Tertiary, size: .Sm }, .Chart(.Zoom { from: 83.0, to: 90.0, glide: true }))"
         },
         {
           "id": "step",
@@ -10276,7 +10276,7 @@
           "title": "Forecast",
           "description": "A dashed series continues where the known values stop.",
           "scene": "example:linechart:forecast",
-          "code": "poraui.ChartSeries { label: \"Forecast\", values: forecast, dashed: true }\nhero.line_chart(mut v, \"forecast\", \"Revenue and forecast\", s.revenue, s.reading, t, poraui.Chart { from_zero: false }) { event => .Chart(event) }"
+          "code": "poraui.ChartSeries { label: \"Forecast\", values: forecast, dashed: true }\nporaui.line_chart(mut v, \"forecast\", \"Revenue and forecast\", s.revenue, s.reading, t, poraui.Chart { from_zero: false }) { event => .Chart(event) }"
         },
         {
           "id": "values",
@@ -10652,7 +10652,7 @@
           "title": "Fixed range",
           "description": "An axis that always ends at 100%, with fewer gridlines and a thicker line.",
           "scene": "example:areachart:range",
-          "code": "s.load = poraui.ChartData.new(hours, series, .Decimal)\n    .with_unit(\"\", \"%\")\n    .with_range(.Some(0.0), .Some(100.0))\nhero.area_chart(mut v, \"load\", \"Processor load by hour\", s.load, s.reading, t, poraui.Chart { ticks: .Some(4), line_width: 3.0 }) { event => .Chart(event) }"
+          "code": "s.load = poraui.ChartData.new(hours, series, .Decimal)\n    .with_unit(\"\", \"%\")\n    .with_range(.Some(0.0), .Some(100.0))\nporaui.area_chart(mut v, \"load\", \"Processor load by hour\", s.load, s.reading, t, poraui.Chart { ticks: .Some(4), line_width: 3.0 }) { event => .Chart(event) }"
         }
       ]
     },
@@ -11008,7 +11008,7 @@
           "title": "Wide, rounded bars",
           "description": "Bar width and corner radius, with one decimal and a unit on every value.",
           "scene": "example:barchart:styled",
-          "code": "s.energy = poraui.ChartData.new(quarters, series, .Fixed { places: 1 }).with_unit(\"\", \" MWh\")\nhero.bar_chart(mut v, \"energy\", \"Energy by source\", s.energy, s.reading, t, poraui.Chart { bar_width: 44.0, bar_radius: 10.0 }) { event => .Chart(event) }"
+          "code": "s.energy = poraui.ChartData.new(quarters, series, .Fixed { places: 1 }).with_unit(\"\", \" MWh\")\nporaui.bar_chart(mut v, \"energy\", \"Energy by source\", s.energy, s.reading, t, poraui.Chart { bar_width: 44.0, bar_radius: 10.0 }) { event => .Chart(event) }"
         },
         {
           "id": "horizontal",
@@ -11036,7 +11036,7 @@
           "title": "Bars with a line",
           "description": "Mark a series as a line to draw it over the bars. The tooltip adds up the stack and shows a note for some months.",
           "scene": "example:barchart:mixed",
-          "code": "s.sales = poraui.ChartData.new(months, [\n    poraui.ChartSeries { label: \"Subscriptions\", values: subscriptions }\n    poraui.ChartSeries { label: \"Services\", values: services }\n    poraui.ChartSeries { label: \"Goal\", values: goal, line: true }\n], .Currency).with_notes([\"\", \"\", \"New pricing from March 1\"])\nhero.bar_chart(mut v, \"sales\", \"Sales against goal\", s.sales, s.reading, t, poraui.Chart { stack: .Sum, points: true }) { event => .Chart(event) }"
+          "code": "s.sales = poraui.ChartData.new(months, [\n    poraui.ChartSeries { label: \"Subscriptions\", values: subscriptions }\n    poraui.ChartSeries { label: \"Services\", values: services }\n    poraui.ChartSeries { label: \"Goal\", values: goal, line: true }\n], .Currency).with_notes([\"\", \"\", \"New pricing from March 1\"])\nporaui.bar_chart(mut v, \"sales\", \"Sales against goal\", s.sales, s.reading, t, poraui.Chart { stack: .Sum, points: true }) { event => .Chart(event) }"
         },
         {
           "id": "values",
@@ -11373,7 +11373,7 @@
           "title": "Live updates",
           "description": "Slices glide to their new shares when the data changes.",
           "scene": "example:piechart:update",
-          "code": "s.share.update(categories, series)\nhero.pie_chart(mut v, \"share\", \"Sessions by device\", s.share, s.reading, t, poraui.Pie {}) { event => .Chart(event) }"
+          "code": "s.share.update(categories, series)\nporaui.pie_chart(mut v, \"share\", \"Sessions by device\", s.share, s.reading, t, poraui.Pie {}) { event => .Chart(event) }"
         }
       ]
     },
@@ -12012,7 +12012,7 @@
           "title": "Compare two shapes",
           "description": "Six measures on one scale, with a tooltip for the nearest one.",
           "scene": "example:radarchart:compare",
-          "code": "s.scores = poraui.ChartData.new(measures, series, .Fixed { places: 1 }).with_range(.Some(0.0), .Some(10.0))\nhero.radar_chart(mut v, \"scores\", \"Review scores by phone\", s.scores, s.reading, t, poraui.Radar {}) { event => .Chart(event) }"
+          "code": "s.scores = poraui.ChartData.new(measures, series, .Fixed { places: 1 }).with_range(.Some(0.0), .Some(10.0))\nporaui.radar_chart(mut v, \"scores\", \"Review scores by phone\", s.scores, s.reading, t, poraui.Radar {}) { event => .Chart(event) }"
         },
         {
           "id": "scale",
@@ -12342,14 +12342,14 @@
           "title": "Rings",
           "description": "Each ring measures one goal. Point at a ring to read it in the center.",
           "scene": "example:radialchart:rings",
-          "code": "s.goals = poraui.ChartData.new(goals, series, .Percent)\nhero.radial_chart(mut v, \"goals\", \"Daily goals\", s.goals, s.reading, t, poraui.Radial {}) { event => .Chart(event) }"
+          "code": "s.goals = poraui.ChartData.new(goals, series, .Percent)\nporaui.radial_chart(mut v, \"goals\", \"Daily goals\", s.goals, s.reading, t, poraui.Radial {}) { event => .Chart(event) }"
         },
         {
           "id": "gauge",
           "title": "Gauge",
           "description": "One ring with an opening at the bottom. The range sets what a full arc stands for.",
           "scene": "example:radialchart:gauge",
-          "code": "s.storage = poraui.ChartData.new(names, series, .Decimal).with_unit(\"\", \" GB\").with_range(.Some(0.0), .Some(512.0))\nhero.radial_chart(mut v, \"storage\", \"Storage used\", s.storage, s.reading, t, poraui.Radial { sweep: 270.0 }) { event => .Chart(event) }"
+          "code": "s.storage = poraui.ChartData.new(names, series, .Decimal).with_unit(\"\", \" GB\").with_range(.Some(0.0), .Some(512.0))\nporaui.radial_chart(mut v, \"storage\", \"Storage used\", s.storage, s.reading, t, poraui.Radial { sweep: 270.0 }) { event => .Chart(event) }"
         },
         {
           "id": "half",
@@ -12753,8 +12753,8 @@
     "tile:tooltip",
     "tile:typography",
     "tile:commandpalette",
-    "tile:poraicon",
     "tile:hovercard",
+    "tile:poraicon",
     "state:dropdown-open",
     "state:select-open",
     "state:combobox-open",
@@ -12812,7 +12812,6 @@
     "focused:emptystate",
     "focused:fieldset",
     "focused:form",
-    "focused:poraicon",
     "focused:hovercard",
     "focused:input",
     "focused:inputgroup",
@@ -12828,6 +12827,7 @@
     "focused:pagination",
     "focused:piechart",
     "focused:popover",
+    "focused:poraicon",
     "focused:progressbar",
     "focused:progresscircle",
     "focused:radarchart",
@@ -12861,6 +12861,21 @@
   ],
   "presets": [
     {
+      "id": "default",
+      "symbol": "Default",
+      "label": "Pora Crimson",
+      "dark": {
+        "l": 0.57,
+        "c": 0.215,
+        "h": 20.0
+      },
+      "light": {
+        "l": 0.515,
+        "c": 0.195,
+        "h": 20.0
+      }
+    },
+    {
       "id": "blood-red",
       "symbol": "BloodRed",
       "label": "Blood Red",
@@ -12876,18 +12891,18 @@
       }
     },
     {
-      "id": "default-blue",
-      "symbol": "Default",
-      "label": "Blue",
+      "id": "poracode",
+      "symbol": "Poracode",
+      "label": "Poracode",
       "dark": {
-        "l": 0.6204,
-        "c": 0.195,
-        "h": 253.83
+        "l": 0.6916,
+        "c": 0.1365,
+        "h": 277.54
       },
       "light": {
-        "l": 0.6204,
-        "c": 0.195,
-        "h": 253.83
+        "l": 0.5766,
+        "c": 0.1653,
+        "h": 274.86
       }
     },
     {

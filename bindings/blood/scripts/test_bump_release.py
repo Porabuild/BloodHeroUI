@@ -43,14 +43,14 @@ class BumpReleaseTests(unittest.TestCase):
                 dest.parent.mkdir(parents=True, exist_ok=True)
                 shutil.copy2(ROOT / rel, dest)
             manifests = br.package_manifest_paths(ROOT)
-            self.assertEqual(len(manifests), 13)
+            self.assertEqual(len(manifests), 15)
             for src in manifests:
                 dest = clone / src.relative_to(ROOT)
                 dest.parent.mkdir(parents=True, exist_ok=True)
                 shutil.copy2(src, dest)
 
             touched = br.bump_version_files(cur, nxt, root=clone)
-            self.assertEqual(len(touched), 17)
+            self.assertEqual(len(touched), 19)
             self.assertIn(f'VERSION = "{nxt}"', (clone / "scripts/docs.py").read_text(encoding="utf-8"))
             self.assertIn(f'"version", "v{nxt}"', (clone / "gallery/overview.blood").read_text(encoding="utf-8"))
             self.assertIn(f'"version", "v{nxt} · Blood ', (clone / "gallery/shell.blood").read_text(encoding="utf-8"))
@@ -195,8 +195,9 @@ class BumpReleaseTests(unittest.TestCase):
         self.assertIn("--summary=- Fix crash", called_cmd)
 
     def test_single_release_workflow_and_ci_wiring(self):
-        release_wf = yaml.safe_load((ROOT / ".github/workflows/release.yml").read_text(encoding="utf-8"))
-        ci_wf = yaml.safe_load((ROOT / ".github/workflows/ci.yml").read_text(encoding="utf-8"))
+        repo_root = ROOT.parent.parent if (ROOT.parent.parent / ".github").is_dir() else ROOT
+        release_wf = yaml.safe_load((repo_root / ".github/workflows/release.yml").read_text(encoding="utf-8"))
+        ci_wf = yaml.safe_load((repo_root / ".github/workflows/ci.yml").read_text(encoding="utf-8"))
         triggers = release_wf[True] if True in release_wf else release_wf["on"]
         self.assertIn("workflow_dispatch", triggers)
         self.assertIn("push", triggers)

@@ -20,21 +20,35 @@ SEMVER_TAG = re.compile(r"^v(\d+)\.(\d+)\.(\d+)$")
 API_SECTION_HEADER = "\n## API by qualified name\n"
 API_ENTRY_RE = re.compile(r"(?ms)^### ([^\n]+)\n\n(?:.*?)\n\n```text\n(.*?)\n```")
 MD_LINK_RE = re.compile(r"\[[^\]]+\]\(([^)]+)\)")
-HERO_SYMBOL_RE = re.compile(r"\bhero(?:\.[a-zA-Z_]\w*)+\b")
+HERO_SYMBOL_RE = re.compile(r"\b(?:poraui|hero)(?:\.[a-zA-Z_]\w*)+\b")
 TODO_RE = re.compile(r"\bTODO\b", re.IGNORECASE)
 FENCED_CODE_RE = re.compile(r"(?ms)^```.*?^```")
 INLINE_CODE_RE = re.compile(r"`[^`\n]+`")
 
 PACKAGE_NAMESPACES = frozenset(
     {
-        "hero",
+        "poraui",
         "poraui.core",
         "poraui.theme",
         "poraui.scene",
         "poraui.capture",
         "poraui.terminal",
+        "poraui.surface_ffi",
     }
 )
+
+
+def _normalize_legacy_ns(text: str) -> str:
+    """Map pre-rename historical `hero.*` API prefixes in git tags v0.1.0-v0.2.0 to `poraui.*`."""
+    return re.sub(r"\bhero_icon\b|\bhero_icon_rotated\b", lambda m: "pora" + m.group(0)[4:], re.sub(r"\bhero\.", "poraui.", text))
+
+
+def _normalize_legacy_pkg(name: str) -> str:
+    if name == "hero":
+        return "poraui"
+    if name.startswith("hero."):
+        return "poraui." + name[5:]
+    return name
 
 # Legacy boilerplate repeated verbatim across v0.1.0-v0.1.5 releases.
 BANNED_BOILERPLATE = (
@@ -123,6 +137,9 @@ def read_repo_file(ref: str | None, rel_path: str) -> str | None:
         if not path.is_file():
             return None
         return path.read_text(encoding="utf-8").replace("\r\n", "\n")
+    monorepo = git_output("show", f"{ref}:bindings/blood/{rel_path}", check=False)
+    if monorepo is not None:
+        return monorepo
     return git_output("show", f"{ref}:{rel_path}", check=False)
 
 
@@ -134,6 +151,25 @@ def list_published_manifest_paths(ref: str | None) -> list[str]:
             if folder.is_dir():
                 for path in folder.glob("*/package.blood"):
                     paths.append(path.relative_to(ROOT).as_posix())
+        return sorted(paths)
+    raw = (
+        git_output(
+            "ls-tree",
+            "-r",
+            "--name-only",
+            ref,
+            "bindings/blood/packages",
+            "bindings/blood/adapters",
+            check=False,
+        )
+        or ""
+    )
+    paths = [
+        line.strip().removeprefix("bindings/blood/")
+        for line in raw.splitlines()
+        if re.match(r"^bindings/blood/(?:packages|adapters)/[^/]+/package\.blood$", line.strip())
+    ]
+    if paths:
         return sorted(paths)
     raw = git_output("ls-tree", "-r", "--name-only", ref, "packages", "adapters", check=False) or ""
     paths = [
@@ -391,8 +427,8 @@ def parse_llms_api(text: str | None) -> dict[str, dict]:
     section = normalized[idx:]
     entries: dict[str, dict] = {}
     for match in API_ENTRY_RE.finditer(section):
-        name = match.group(1).strip()
-        decl = match.group(2).strip()
+        name = _normalize_legacy_ns(match.group(1).strip())
+        decl = _normalize_legacy_ns(match.group(2).strip())
         first = decl.splitlines()[0].strip()
         kind_match = re.match(r"^pub (fn|struct|enum|const)\b", first)
         kind = kind_match.group(1) if kind_match else "unknown"
@@ -671,7 +707,7 @@ def parse_package_manifest(text: str) -> dict:
         if key == "name":
             m = re.match(r'^"([^"]*)"', val)
             if m:
-                name = m.group(1)
+                name = _normalize_legacy_pkg(m.group(1))
         elif key == "caps":
             extracted = extract_balanced_block(val, 0, "[", "]")
             if extracted:
@@ -680,7 +716,14 @@ def parse_package_manifest(text: str) -> dict:
         elif key == "deps":
             extracted = extract_balanced_block(val, 0, "[", "]")
             if extracted:
-                deps = extract_named_blocks(extracted[0], "Dep")
+                deps = [
+                    re.sub(
+                        r'name:\s*"hero(\.[^"]*)?"',
+                        lambda m: f'name: "poraui{m.group(1) or ""}"',
+                        d,
+                    )
+                    for d in extract_named_blocks(extracted[0], "Dep")
+                ]
     return {"name": name, "caps": caps, "deps": deps}
 
 
@@ -765,7 +808,7 @@ def format_scope(scope: str) -> str:
     s = scope.strip()
     if s.startswith("`") and s.endswith("`"):
         return s
-    if re.match(r"^(?:hero(?:\.\w+)*|[\w./-]+\.(?:blood|js|mjs|py|json|wgsl|hlsl|rs|c|h))$", s):
+    if re.match(r"^(?:(?:poraui|hero)(?:\.\w+)*|[\w./-]+\.(?:blood|js|mjs|py|json|wgsl|hlsl|rs|c|h))$", s):
         return f"`{s}`"
     return s
 
@@ -871,10 +914,10 @@ def render_release_notes(
     manifest_notes = []
     if prev_tag:
         manifest_notes.append(
-            f'Update `tag: "{prev_tag}"` → `tag: "{tag}"` for all `hero*` Git dependencies.'
+            f'Update `tag: "{prev_tag}"` → `tag: "{tag}"` for all `poraui*` Git dependencies.'
         )
     else:
-        manifest_notes.append(f'Pin all `hero*` Git dependencies to `tag: "{tag}"`.')
+        manifest_notes.append(f'Pin all `poraui*` Git dependencies to `tag: "{tag}"`.')
 
     pkg_deltas = []
     if manifest_diff["packages_added"]:

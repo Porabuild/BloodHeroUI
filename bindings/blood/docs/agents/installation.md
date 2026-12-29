@@ -142,7 +142,7 @@ Package {
 }
 ```
 
-Save [the program](https://porabuild.com/poraui/blood/agent-files/hello.blood) as `main.blood`. Run `blood run hello.main -- --scene on --theme light --accent blood-red --snap hello.png`.
+Save [the program](https://porabuild.com/poraui/agent-files/hello.blood) as `main.blood`. Run `blood run hello.main -- --scene on --theme light --accent default --snap hello.png`.
 
 ## Capture the form example
 
@@ -161,7 +161,7 @@ Package {
 }
 ```
 
-Save [the program](https://porabuild.com/poraui/blood/agent-files/form.blood) as `main.blood`. Run `blood run form.main -- --scene filled --theme light --accent blood-red --snap form.png`.
+Save [the program](https://porabuild.com/poraui/agent-files/form.blood) as `main.blood`. Run `blood run form.main -- --scene filled --theme light --accent default --snap form.png`.
 
 ## Capture the theme_switch example
 
@@ -180,7 +180,7 @@ Package {
 }
 ```
 
-Save [the program](https://porabuild.com/poraui/blood/agent-files/theme_switch.blood) as `main.blood`. Run `blood run theme_switch.main -- --scene default --theme light --accent blood-red --snap theme_switch.png`.
+Save [the program](https://porabuild.com/poraui/agent-files/theme_switch.blood) as `main.blood`. Run `blood run theme_switch.main -- --scene default --theme light --accent default --snap theme_switch.png`.
 
 ## Capture the workspace example
 
@@ -199,4 +199,4 @@ Package {
 }
 ```
 
-Save [the program](https://porabuild.com/poraui/blood/agent-files/workspace.blood) as `main.blood`. Run `blood run workspace.main -- --scene projects --theme light --accent blood-red --snap workspace.png`.
+Save [the program](https://porabuild.com/poraui/agent-files/workspace.blood) as `main.blood`. Run `blood run workspace.main -- --scene projects --theme light --accent default --snap workspace.png`.

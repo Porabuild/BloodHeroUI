@@ -22,7 +22,7 @@
       "description": "Checkbox paired with muted supporting description text.",
       "scene": "example:checkbox:with-description",
       "fn": "ex_checkbox_with_description",
-      "code": "poraui.checkbox(mut v, \"marketing\", \"Email notifications\", s.on, t, poraui.Choice {}, .Toggle)\nhero.description(mut v, \"hint\", \"Get product updates and weekly summaries.\", t)"
+      "code": "poraui.checkbox(mut v, \"marketing\", \"Email notifications\", s.on, t, poraui.Choice {}, .Toggle)\nporaui.description(mut v, \"hint\", \"Get product updates and weekly summaries.\", t)"
     },
     {
       "id": "indeterminate",
@@ -56,7 +56,7 @@
       "description": "Group label, supporting description, and item details.",
       "scene": "example:checkboxgroup:with-description",
       "fn": "ex_checkboxgroup_with_description",
-      "code": "poraui.label(mut v, \"label\", \"Packages\", false, t)\nhero.description(mut v, \"desc\", \"Select the packages to include.\", t)\nhero.checkbox_group(mut v, \"choices\", s.modules.view_of(), s.checked, t, poraui.Choice {}) { i => .Check(i) }"
+      "code": "poraui.label(mut v, \"label\", \"Packages\", false, t)\nporaui.description(mut v, \"desc\", \"Select the packages to include.\", t)\nporaui.checkbox_group(mut v, \"choices\", s.modules.view_of(), s.checked, t, poraui.Choice {}) { i => .Check(i) }"
     },
     {
       "id": "invalid",
@@ -64,7 +64,7 @@
       "description": "Invalid group highlighting with an inline field error message.",
       "scene": "example:checkboxgroup:invalid",
       "fn": "ex_checkboxgroup_invalid",
-      "code": "poraui.checkbox_group(mut v, \"choices\", s.modules.view_of(), s.checked, t, poraui.Choice { invalid: true }) { i => .Check(i) }\nhero.field_error(mut v, \"error\", \"Select at least two packages.\", t)"
+      "code": "poraui.checkbox_group(mut v, \"choices\", s.modules.view_of(), s.checked, t, poraui.Choice { invalid: true }) { i => .Check(i) }\nporaui.field_error(mut v, \"error\", \"Select at least two packages.\", t)"
     },
     {
       "id": "disabled",
@@ -166,7 +166,7 @@
       "description": "Locked form fields and submit button while edits are frozen.",
       "scene": "example:form:disabled",
       "fn": "ex_form_disabled",
-      "code": "poraui.input(mut v, \"edit\", \"Ada Lovelace\", s.name, t, poraui.Input { disabled: true }) { move val => .Name(move val) }\nhero.button(mut v, \"submit\", \"Submit\", t, poraui.Button { disabled: true }, .Submit)"
+      "code": "poraui.input(mut v, \"edit\", \"Ada Lovelace\", s.name, t, poraui.Input { disabled: true }) { move val => .Name(move val) }\nporaui.button(mut v, \"submit\", \"Submit\", t, poraui.Button { disabled: true }, .Submit)"
     }
   ],
   "input": [
@@ -184,7 +184,7 @@
       "description": "Primary and secondary fills rendered inside a surface card.",
       "scene": "example:input:variants",
       "fn": "ex_input_variants",
-      "code": "poraui.input(mut v, \"primary\", \"Primary input\", s.name, t, poraui.Input {}) { move val => .Name(move val) }\nhero.input(mut v, \"secondary\", \"Secondary input\", s.email, t, poraui.Input { secondary: true }) { move val => .Email(move val) }"
+      "code": "poraui.input(mut v, \"primary\", \"Primary input\", s.name, t, poraui.Input {}) { move val => .Name(move val) }\nporaui.input(mut v, \"secondary\", \"Secondary input\", s.email, t, poraui.Input { secondary: true }) { move val => .Email(move val) }"
     },
     {
       "id": "sizes",
@@ -192,7 +192,7 @@
       "description": "Small, medium, and large control heights.",
       "scene": "example:input:sizes",
       "fn": "ex_input_sizes",
-      "code": "poraui.input(mut v, \"sm\", \"Small input\", s.name, t, poraui.Input { size: .Sm }) { move val => .Name(move val) }\nhero.input(mut v, \"lg\", \"Large input\", s.name, t, poraui.Input { size: .Lg }) { move val => .Name(move val) }"
+      "code": "poraui.input(mut v, \"sm\", \"Small input\", s.name, t, poraui.Input { size: .Sm }) { move val => .Name(move val) }\nporaui.input(mut v, \"lg\", \"Large input\", s.name, t, poraui.Input { size: .Lg }) { move val => .Name(move val) }"
     },
     {
       "id": "with-icons",
@@ -208,7 +208,7 @@
       "description": "Focus ring preview, invalid error state, and disabled input.",
       "scene": "example:input:states",
       "fn": "ex_input_states",
-      "code": "poraui.input(mut v, \"invalid\", \"Invalid value\", s.email, t, poraui.Input { invalid: true }) { move val => .Email(move val) }\nhero.input(mut v, \"disabled\", \"Disabled field\", s.name, t, poraui.Input { disabled: true }) { move val => .Name(move val) }"
+      "code": "poraui.input(mut v, \"invalid\", \"Invalid value\", s.email, t, poraui.Input { invalid: true }) { move val => .Email(move val) }\nporaui.input(mut v, \"disabled\", \"Disabled field\", s.name, t, poraui.Input { disabled: true }) { move val => .Name(move val) }"
     }
   ],
   "inputgroup": [
@@ -234,7 +234,7 @@
       "description": "Both leading scheme and trailing domain affixes on one field.",
       "scene": "example:inputgroup:prefix-and-suffix",
       "fn": "ex_inputgroup_prefix_and_suffix",
-      "code": "let affixes = poraui.Affixes { prefix: \"https://\", suffix: \".porabuild.com\" }\nhero.input_group(mut v, \"host\", \"subdomain\", s.web, affixes, t, poraui.Input {}) { move val => .Web(move val) }"
+      "code": "let affixes = poraui.Affixes { prefix: \"https://\", suffix: \".porabuild.com\" }\nporaui.input_group(mut v, \"host\", \"subdomain\", s.web, affixes, t, poraui.Input {}) { move val => .Web(move val) }"
     },
     {
       "id": "variants",
@@ -276,7 +276,7 @@
       "description": "Validation error state and locked completed passcode.",
       "scene": "example:inputotp:states",
       "fn": "ex_inputotp_states",
-      "code": "poraui.input_otp(mut v, \"code\", s.code, 6, t, poraui.Input { invalid: true }) { move val => .Code(move val) }\nhero.input_otp(mut v, \"locked\", \"123456\", 6, t, poraui.Input { disabled: true }) { move val => .Code(move val) }"
+      "code": "poraui.input_otp(mut v, \"code\", s.code, 6, t, poraui.Input { invalid: true }) { move val => .Code(move val) }\nporaui.input_otp(mut v, \"locked\", \"123456\", 6, t, poraui.Input { disabled: true }) { move val => .Code(move val) }"
     }
   ],
   "label-messages": [
@@ -286,7 +286,7 @@
       "description": "Label and muted description paired with an editable input.",
       "scene": "example:label-messages:basic",
       "fn": "ex_label_messages_basic",
-      "code": "poraui.label(mut v, \"label\", \"Display name\", false, t)\nhero.input(mut v, \"name\", \"Ada Lovelace\", s.name, t, poraui.Input {}) { move val => .Name(move val) }\nhero.description(mut v, \"hint\", \"Shown in workspace reviews.\", t)"
+      "code": "poraui.label(mut v, \"label\", \"Display name\", false, t)\nporaui.input(mut v, \"name\", \"Ada Lovelace\", s.name, t, poraui.Input {}) { move val => .Name(move val) }\nporaui.description(mut v, \"hint\", \"Shown in workspace reviews.\", t)"
     },
     {
       "id": "required",
@@ -294,7 +294,7 @@
       "description": "Label displaying a danger-tinted asterisk for required fields.",
       "scene": "example:label-messages:required",
       "fn": "ex_label_messages_required",
-      "code": "poraui.label(mut v, \"label\", \"Email address\", true, t)\nhero.input(mut v, \"email\", \"ada@example.com\", s.email, t, poraui.Input { icon: .Some(.Mail) }) { move val => .Email(move val) }"
+      "code": "poraui.label(mut v, \"label\", \"Email address\", true, t)\nporaui.input(mut v, \"email\", \"ada@example.com\", s.email, t, poraui.Input { icon: .Some(.Mail) }) { move val => .Email(move val) }"
     },
     {
       "id": "error-message",
@@ -302,7 +302,7 @@
       "description": "Validation error copy replacing the helper description.",
       "scene": "example:label-messages:error-message",
       "fn": "ex_label_messages_error_message",
-      "code": "poraui.label(mut v, \"label\", \"Email address\", true, t)\nhero.input(mut v, \"email\", \"name@example.com\", s.email, t, poraui.Input { invalid: true }) { move val => .Email(move val) }\nhero.field_error(mut v, \"error\", \"Enter a valid email address before saving.\", t)"
+      "code": "poraui.label(mut v, \"label\", \"Email address\", true, t)\nporaui.input(mut v, \"email\", \"name@example.com\", s.email, t, poraui.Input { invalid: true }) { move val => .Email(move val) }\nporaui.field_error(mut v, \"error\", \"Enter a valid email address before saving.\", t)"
     },
     {
       "id": "disabled",
@@ -310,7 +310,7 @@
       "description": "Label and guidance copy paired with a read-only field.",
       "scene": "example:label-messages:disabled",
       "fn": "ex_label_messages_disabled",
-      "code": "poraui.label(mut v, \"label\", \"Organization ID\", false, t)\nhero.input(mut v, \"id\", \"org_01J8\", s.name, t, poraui.Input { disabled: true }) { move val => .Name(move val) }\nhero.description(mut v, \"hint\", \"Assigned automatically and cannot be edited.\", t)"
+      "code": "poraui.label(mut v, \"label\", \"Organization ID\", false, t)\nporaui.input(mut v, \"id\", \"org_01J8\", s.name, t, poraui.Input { disabled: true }) { move val => .Name(move val) }\nporaui.description(mut v, \"hint\", \"Assigned automatically and cannot be edited.\", t)"
     }
   ],
   "listbox": [
@@ -362,7 +362,7 @@
       "description": "Semantic Accent, Success, Warning, and Danger thresholds.",
       "scene": "example:meter:colors",
       "fn": "ex_meter_colors",
-      "code": "poraui.meter(mut v, \"warning\", \"Memory pressure\", 0.80, t, poraui.Progress { width: 320.0, color: .Warning })\nhero.meter(mut v, \"danger\", \"Quota limit\", 0.94, t, poraui.Progress { width: 320.0, color: .Danger })"
+      "code": "poraui.meter(mut v, \"warning\", \"Memory pressure\", 0.80, t, poraui.Progress { width: 320.0, color: .Warning })\nporaui.meter(mut v, \"danger\", \"Quota limit\", 0.94, t, poraui.Progress { width: 320.0, color: .Danger })"
     },
     {
       "id": "sizes",
@@ -370,7 +370,7 @@
       "description": "Track heights ranging from 4 pt to 16 pt.",
       "scene": "example:meter:sizes",
       "fn": "ex_meter_sizes",
-      "code": "poraui.meter(mut v, \"xs\", \"Thin (4 pt)\", s.ratio, t, poraui.Progress { width: 320.0, height: 4.0 })\nhero.meter(mut v, \"xl\", \"Bold (16 pt)\", s.ratio, t, poraui.Progress { width: 320.0, height: 16.0 })"
+      "code": "poraui.meter(mut v, \"xs\", \"Thin (4 pt)\", s.ratio, t, poraui.Progress { width: 320.0, height: 4.0 })\nporaui.meter(mut v, \"xl\", \"Bold (16 pt)\", s.ratio, t, poraui.Progress { width: 320.0, height: 16.0 })"
     },
     {
       "id": "without-label",
@@ -396,7 +396,7 @@
       "description": "Small, medium, and large stepper control heights.",
       "scene": "example:numberfield:sizes",
       "fn": "ex_numberfield_sizes",
-      "code": "poraui.number_field(mut v, \"sm\", \"Small\", s.number, t, poraui.Input { size: .Sm }) { move e => .Number(move e) }\nhero.number_field(mut v, \"lg\", \"Large\", s.number, t, poraui.Input { size: .Lg }) { move e => .Number(move e) }"
+      "code": "poraui.number_field(mut v, \"sm\", \"Small\", s.number, t, poraui.Input { size: .Sm }) { move e => .Number(move e) }\nporaui.number_field(mut v, \"lg\", \"Large\", s.number, t, poraui.Input { size: .Lg }) { move e => .Number(move e) }"
     },
     {
       "id": "variants",
@@ -404,7 +404,7 @@
       "description": "Primary and secondary fills inside a surface card.",
       "scene": "example:numberfield:variants",
       "fn": "ex_numberfield_variants",
-      "code": "poraui.number_field(mut v, \"primary\", \"Primary\", s.number, t, poraui.Input {}) { move e => .Number(move e) }\nhero.number_field(mut v, \"secondary\", \"Secondary\", s.number, t, poraui.Input { secondary: true }) { move e => .Number(move e) }"
+      "code": "poraui.number_field(mut v, \"primary\", \"Primary\", s.number, t, poraui.Input {}) { move e => .Number(move e) }\nporaui.number_field(mut v, \"secondary\", \"Secondary\", s.number, t, poraui.Input { secondary: true }) { move e => .Number(move e) }"
     },
     {
       "id": "states",
@@ -412,7 +412,7 @@
       "description": "Invalid state with error copy and disabled stepper controls.",
       "scene": "example:numberfield:states",
       "fn": "ex_numberfield_states",
-      "code": "poraui.number_field(mut v, \"invalid\", \"Invalid\", s.number, t, poraui.Input { invalid: true }) { move e => .Number(move e) }\nhero.number_field(mut v, \"disabled\", \"Disabled\", s.number, t, poraui.Input { disabled: true }) { move e => .Number(move e) }"
+      "code": "poraui.number_field(mut v, \"invalid\", \"Invalid\", s.number, t, poraui.Input { invalid: true }) { move e => .Number(move e) }\nporaui.number_field(mut v, \"disabled\", \"Disabled\", s.number, t, poraui.Input { disabled: true }) { move e => .Number(move e) }"
     }
   ],
   "progressbar": [
@@ -480,7 +480,7 @@
       "description": "Invalid radio outlines with a field error message.",
       "scene": "example:radiogroup:invalid",
       "fn": "ex_radiogroup_invalid",
-      "code": "poraui.radio_group(mut v, \"options\", s.plans.view_of(), s.radio, t, poraui.Choice { invalid: true }) { nav => .Radio(nav) }\nhero.field_error(mut v, \"error\", \"This plan is unavailable in your region.\", t)"
+      "code": "poraui.radio_group(mut v, \"options\", s.plans.view_of(), s.radio, t, poraui.Choice { invalid: true }) { nav => .Radio(nav) }\nporaui.field_error(mut v, \"error\", \"This plan is unavailable in your region.\", t)"
     },
     {
       "id": "disabled",
@@ -514,7 +514,7 @@
       "description": "Small, medium, and large search field heights.",
       "scene": "example:searchfield:sizes",
       "fn": "ex_searchfield_sizes",
-      "code": "poraui.search_field(mut v, \"sm\", \"Small search\", s.search, t, poraui.Input { size: .Sm }) { move val => .Search(move val) }\nhero.search_field(mut v, \"lg\", \"Large search\", s.search, t, poraui.Input { size: .Lg }) { move val => .Search(move val) }"
+      "code": "poraui.search_field(mut v, \"sm\", \"Small search\", s.search, t, poraui.Input { size: .Sm }) { move val => .Search(move val) }\nporaui.search_field(mut v, \"lg\", \"Large search\", s.search, t, poraui.Input { size: .Lg }) { move val => .Search(move val) }"
     },
     {
       "id": "states",
@@ -522,7 +522,7 @@
       "description": "Invalid query error state and disabled search field.",
       "scene": "example:searchfield:states",
       "fn": "ex_searchfield_states",
-      "code": "poraui.search_field(mut v, \"invalid\", \"Search\", s.search, t, poraui.Input { invalid: true }) { move val => .Search(move val) }\nhero.search_field(mut v, \"disabled\", \"Search unavailable\", s.search, t, poraui.Input { disabled: true }) { move val => .Search(move val) }"
+      "code": "poraui.search_field(mut v, \"invalid\", \"Search\", s.search, t, poraui.Input { invalid: true }) { move val => .Search(move val) }\nporaui.search_field(mut v, \"disabled\", \"Search unavailable\", s.search, t, poraui.Input { disabled: true }) { move val => .Search(move val) }"
     }
   ],
   "slider": [
@@ -564,7 +564,7 @@
       "description": "Hover, pressed, focus ring, and disabled slider previews.",
       "scene": "example:slider:states",
       "fn": "ex_slider_states",
-      "code": "poraui.slider(mut v, \"focus\", \"Focus\", s.volume, t, poraui.Slider { preview: .Focus, show_label: false }) { val => .Volume(val) }\nhero.slider(mut v, \"disabled\", \"Disabled\", s.volume, t, poraui.Slider { disabled: true, show_label: false }) { val => .Volume(val) }"
+      "code": "poraui.slider(mut v, \"focus\", \"Focus\", s.volume, t, poraui.Slider { preview: .Focus, show_label: false }) { val => .Volume(val) }\nporaui.slider(mut v, \"disabled\", \"Disabled\", s.volume, t, poraui.Slider { disabled: true, show_label: false }) { val => .Volume(val) }"
     }
   ],
   "switch": [
@@ -582,7 +582,7 @@
       "description": "Small, medium, and large switch dimensions.",
       "scene": "example:switch:sizes",
       "fn": "ex_switch_sizes",
-      "code": "poraui.switch(mut v, \"sm\", \"Small\", s.on, t, poraui.Choice { size: .Sm }, .Toggle)\nhero.switch(mut v, \"lg\", \"Large\", s.on, t, poraui.Choice { size: .Lg }, .Toggle)"
+      "code": "poraui.switch(mut v, \"sm\", \"Small\", s.on, t, poraui.Choice { size: .Sm }, .Toggle)\nporaui.switch(mut v, \"lg\", \"Large\", s.on, t, poraui.Choice { size: .Lg }, .Toggle)"
     },
     {
       "id": "colors",
@@ -598,7 +598,7 @@
       "description": "Switch paired with indented explanatory copy.",
       "scene": "example:switch:with-description",
       "fn": "ex_switch_with_description",
-      "code": "poraui.switch(mut v, \"alerts\", \"Push notifications\", s.on, t, poraui.Choice {}, .Toggle)\nhero.description(mut v, \"desc\", \"Receive instant desktop alerts when a build finishes.\", t)"
+      "code": "poraui.switch(mut v, \"alerts\", \"Push notifications\", s.on, t, poraui.Choice {}, .Toggle)\nporaui.description(mut v, \"desc\", \"Receive instant desktop alerts when a build finishes.\", t)"
     },
     {
       "id": "disabled",
@@ -606,7 +606,7 @@
       "description": "Off and on switches locked against interaction.",
       "scene": "example:switch:disabled",
       "fn": "ex_switch_disabled",
-      "code": "poraui.switch(mut v, \"off\", \"Disabled off\", false, t, poraui.Choice { disabled: true }, .Toggle)\nhero.switch(mut v, \"on\", \"Disabled on\", true, t, poraui.Choice { disabled: true }, .Toggle)"
+      "code": "poraui.switch(mut v, \"off\", \"Disabled off\", false, t, poraui.Choice { disabled: true }, .Toggle)\nporaui.switch(mut v, \"on\", \"Disabled on\", true, t, poraui.Choice { disabled: true }, .Toggle)"
     }
   ],
   "switchgroup": [
@@ -616,7 +616,7 @@
       "description": "Vertical group of switches sharing label, description, and key set.",
       "scene": "example:switchgroup:basic",
       "fn": "ex_switchgroup_basic",
-      "code": "let spec = poraui.SwitchGroup { label: \"Notification preferences\", description: \"Choose updates.\" }\nhero.switch_group(mut v, \"prefs\", s.switches.view_of(), s.switched, t, spec) { i => .Switch(i) }"
+      "code": "let spec = poraui.SwitchGroup { label: \"Notification preferences\", description: \"Choose updates.\" }\nporaui.switch_group(mut v, \"prefs\", s.switches.view_of(), s.switched, t, spec) { i => .Switch(i) }"
     },
     {
       "id": "horizontal",
@@ -624,7 +624,7 @@
       "description": "Switches arranged in a single horizontal row.",
       "scene": "example:switchgroup:horizontal",
       "fn": "ex_switchgroup_horizontal",
-      "code": "let spec = poraui.SwitchGroup { label: \"Channels\", orientation: .Horizontal }\nhero.switch_group(mut v, \"prefs\", s.switches.view_of(), s.switched, t, spec) { i => .Switch(i) }"
+      "code": "let spec = poraui.SwitchGroup { label: \"Channels\", orientation: .Horizontal }\nporaui.switch_group(mut v, \"prefs\", s.switches.view_of(), s.switched, t, spec) { i => .Switch(i) }"
     },
     {
       "id": "invalid",
@@ -632,7 +632,7 @@
       "description": "Group-level error message highlighting all child switches.",
       "scene": "example:switchgroup:invalid",
       "fn": "ex_switchgroup_invalid",
-      "code": "let spec = poraui.SwitchGroup { label: \"Alerts\", error: \"Enable at least one channel.\" }\nhero.switch_group(mut v, \"prefs\", s.switches.view_of(), s.switched, t, spec) { i => .Switch(i) }"
+      "code": "let spec = poraui.SwitchGroup { label: \"Alerts\", error: \"Enable at least one channel.\" }\nporaui.switch_group(mut v, \"prefs\", s.switches.view_of(), s.switched, t, spec) { i => .Switch(i) }"
     },
     {
       "id": "disabled",
@@ -640,7 +640,7 @@
       "description": "Disabled switch group preserving accessible header text.",
       "scene": "example:switchgroup:disabled",
       "fn": "ex_switchgroup_disabled",
-      "code": "let spec = poraui.SwitchGroup { label: \"Managed preferences\", choice: poraui.Choice { disabled: true } }\nhero.switch_group(mut v, \"prefs\", s.switches.view_of(), s.switched, t, spec) { i => .Switch(i) }"
+      "code": "let spec = poraui.SwitchGroup { label: \"Managed preferences\", choice: poraui.Choice { disabled: true } }\nporaui.switch_group(mut v, \"prefs\", s.switches.view_of(), s.switched, t, spec) { i => .Switch(i) }"
     }
   ],
   "textarea": [
@@ -674,7 +674,7 @@
       "description": "Invalid validation error beside a read-only text area.",
       "scene": "example:textarea:states",
       "fn": "ex_textarea_states",
-      "code": "poraui.text_area(mut v, \"invalid\", \"Notes\", s.notes, 72.0, t, poraui.Input { invalid: true }) { move c => .Area(move c) }\nhero.text_area(mut v, \"disabled\", \"Read-only\", s.notes, 72.0, t, poraui.Input { disabled: true }) { move c => .Area(move c) }"
+      "code": "poraui.text_area(mut v, \"invalid\", \"Notes\", s.notes, 72.0, t, poraui.Input { invalid: true }) { move c => .Area(move c) }\nporaui.text_area(mut v, \"disabled\", \"Read-only\", s.notes, 72.0, t, poraui.Input { disabled: true }) { move c => .Area(move c) }"
     }
   ]
 }
