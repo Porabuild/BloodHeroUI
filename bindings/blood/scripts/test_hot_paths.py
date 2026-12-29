@@ -105,7 +105,7 @@ def problems(text):
 # Full-tier jobs may skip pull requests and nothing else.
 FULL_TIER = "github.event_name != 'pull_request'"
 # Steps that run checks may only choose between the two host shells.
-CHECK = re.compile(r"verify\.py|check_webgpu\.mjs|check_brand_guard\.py|cargo test")
+CHECK = re.compile(r"verify\.py|check_webgpu\.mjs|check_brand_guard\.py|check_rust_consumers\.py|cargo test")
 HOSTS = ("", "runner.os != 'Windows'", "runner.os == 'Windows'")
 
 

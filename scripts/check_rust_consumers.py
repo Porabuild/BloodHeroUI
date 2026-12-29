@@ -17,6 +17,7 @@ UPSTREAM = "https://github.com/Porabuild/PoraUI.git"
 RUNE_MAIN = """use poraui_rune::{
     BarChart, Button, ButtonVariant, ChartSeriesSpec, ContainerProps, ItemSpec, NodeId,
     PORAUI_VERSION, PoraSurface, RenderTier, Select, Switch, WIDGET_CATALOG, WidgetTree,
+    resolve_bridge_lib,
 };
 
 fn build_tree() -> WidgetTree {
@@ -49,6 +50,7 @@ fn main() {
 
     if std::env::var_os("PORAUI_BRIDGE_LIB").is_some()
         || std::env::var_os("BLOOD_BRIDGE_PORAUI_LIB").is_some()
+        || resolve_bridge_lib().is_ok()
     {
         let mut surface = PoraSurface::open_default(640.0, 420.0, 1.0, RenderTier::VectorPod, 1)
             .expect("open_default and verify poraui_bridge cdylib");
@@ -100,6 +102,7 @@ fn main() {
 
     if std::env::var_os("PORAUI_BRIDGE_LIB").is_some()
         || std::env::var_os("BLOOD_BRIDGE_PORAUI_LIB").is_some()
+        || resolve_bridge_lib().is_ok()
     {
         let lib_path = resolve_bridge_lib().expect("resolve_bridge_lib");
         let transport: Arc<dyn BridgeTransport> =
@@ -183,11 +186,13 @@ def verify_consumers(
     target: str = "all",
     published: bool = False,
     cargo_toolchain: str | None = None,
+    jobs: int | None = None,
 ) -> None:
     version = read_version(ROOT)
     tag = f"v{version}"
     targets = ("rune", "gpui") if target == "all" else (target,)
     cargo_cmd = ["cargo", *([cargo_toolchain] if cargo_toolchain else [])]
+    jobs_args = ["--jobs", str(jobs)] if jobs is not None else []
 
     with tempfile.TemporaryDirectory(prefix="poraui-rust-consumer-") as tmp:
         base = Path(tmp).resolve()
@@ -210,8 +215,7 @@ def verify_consumers(
             )
             (app_dir / "src/main.rs").write_text(main_src, encoding="utf-8", newline="\n")
 
-            subprocess.run([*cargo_cmd, "check", "--jobs", "2"], cwd=app_dir, env=env, check=True)
-            subprocess.run([*cargo_cmd, "run", "--jobs", "2"], cwd=app_dir, env=env, check=True)
+            subprocess.run([*cargo_cmd, "run", *jobs_args], cwd=app_dir, env=env, check=True)
             print(f"OK: clean-room {dep_name} consumer passed ({tag})")
 
 
@@ -228,11 +232,18 @@ def main(argv: list[str] | None = None) -> int:
         default=None,
         help="Optional rustup toolchain selector (e.g. +1.101.0)",
     )
+    parser.add_argument(
+        "--jobs",
+        type=int,
+        default=None,
+        help="Optional Cargo --jobs concurrency limit (defaults to Cargo auto)",
+    )
     args = parser.parse_args(argv)
     verify_consumers(
         target=args.target,
         published=args.published,
         cargo_toolchain=args.cargo_toolchain,
+        jobs=args.jobs,
     )
     return 0
 
