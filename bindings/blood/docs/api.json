@@ -776,7 +776,7 @@
         "searchfield",
         "dropdown"
       ],
-      "signature": "pub fn table<Msg: std.Clone>(mut v: ui.View<Msg>, key: str, c: Collection, columns: [TableColumn], t: poraui.theme.Theme, spec: ListBox, send: (ListEvent) -> Msg)",
+      "signature": "pub fn table<Msg: std.Clone + std.Storable>(mut v: ui.View<Msg>, key: str, c: Collection, columns: [TableColumn], t: poraui.theme.Theme, spec: ListBox, send: (ListEvent) -> Msg)",
       "summary": "Render column headers and virtualized rows.",
       "usage": "namespace sample_table\n\n@derive(Copy)\npriv enum Msg { List { event: poraui.ListEvent } }\npriv struct Model {\n    theme: poraui.theme.Theme\n    data: poraui.Collection = poraui.Collection.new([poraui.Item { key: \"photos\", label: \"Photos\", detail: \"Your library\" }, poraui.Item { key: \"music\", label: \"Music\", detail: \"Your playlists\" }], .Single)\n    columns: Vec<poraui.TableColumn> = [poraui.TableColumn { title: \"Collection\" }]\n}\n\npriv fn draw(s: Model, mut v: ui.View<Msg>) {\n    let t = s.theme\n    poraui.page(mut v, \"page\", t) { mut v =>\n        v.col(\"sample\", ui.Box { w: .Fixed(360.0), gap: 12.0, align: .Center }) { mut v =>\n            poraui.table(mut v, \"rows\", s.data, s.columns.view_of(), t, poraui.ListBox {}) { e => .List(e) }\n        }\n    }\n}\n\npriv fn on(mut s: Model, move msg: Msg, mut cmds: ui.Cmds<Msg>) {\n    match msg { .List(e) => { let _ = s.data.apply(e, mut cmds) } }\n}\n\n/// Open this example.\npub fn main() -> u8 {\n    provide { ui.WindowHost } {\n        let model = Model { theme: poraui.theme.Theme.skin(.Dark, .BloodRed) }\n        ui.app.run(\"PoraUI\", 560.0, 480.0, move model, draw, on)\n    }\n}",
       "types": [
@@ -2869,7 +2869,7 @@
         "listbox",
         "taggroup"
       ],
-      "signature": "pub fn checkbox_group<Msg>(mut v: ui.View<Msg>, key: str, items: [Item], selected: poraui.core.SelectedKeys, t: poraui.theme.Theme, spec: Choice, send: (u64) -> Msg)",
+      "signature": "pub fn checkbox_group<Msg: std.Storable>(mut v: ui.View<Msg>, key: str, items: [Item], selected: poraui.core.SelectedKeys, t: poraui.theme.Theme, spec: Choice, send: (u64) -> Msg)",
       "summary": "Multi-select checkboxes using stable-key membership, including disabled options.",
       "usage": "namespace sample_checkbox_group\n\n@derive(Copy)\npriv enum Msg { Pick { index: u64 } }\npriv struct Model {\n    theme: poraui.theme.Theme\n    items: Vec<poraui.Item> = [poraui.Item { key: \"photos\", label: \"Photos\", detail: \"Your library\" }, poraui.Item { key: \"music\", label: \"Music\", detail: \"Your playlists\" }]\n    selected: poraui.core.SelectedKeys = poraui.core.SelectedKeys.new()\n}\n\npriv fn draw(s: Model, mut v: ui.View<Msg>) {\n    let t = s.theme\n    poraui.page(mut v, \"page\", t) { mut v =>\n        v.col(\"sample\", ui.Box { w: .Fixed(360.0), gap: 12.0, align: .Center }) { mut v =>\n            poraui.checkbox_group(mut v, \"options\", s.items.view_of(), s.selected, t, poraui.Choice {}) { i => .Pick(i) }\n        }\n    }\n}\n\npriv fn on(mut s: Model, move msg: Msg, mut _cmds: ui.Cmds<Msg>) {\n    match msg { .Pick(i) => { let _ = s.selected.activate(s.items[i].key, .Multiple, .Toggle, false) } }\n}\n\n/// Open this example.\npub fn main() -> u8 {\n    provide { ui.WindowHost } {\n        let model = Model { theme: poraui.theme.Theme.skin(.Dark, .BloodRed) }\n        ui.app.run(\"PoraUI\", 560.0, 480.0, move model, draw, on)\n    }\n}",
       "types": [
@@ -3197,7 +3197,7 @@
         "textarea",
         "searchfield"
       ],
-      "signature": "pub fn input<Msg>(mut v: ui.View<Msg>, key: str, hint: str, value: str, t: poraui.theme.Theme, spec: Input, send: (move str) -> Msg)",
+      "signature": "pub fn input<Msg: std.Storable>(mut v: ui.View<Msg>, key: str, hint: str, value: str, t: poraui.theme.Theme, spec: Input, send: (move str) -> Msg)",
       "summary": "Native text input with IME, undo, selection and clipboard support from ui.View.field.",
       "usage": "namespace sample_input\n\npriv enum Msg { Changed { value: str } }\npriv struct Model {\n    theme: poraui.theme.Theme\n    value: str = \"\"\n}\n\npriv fn draw(s: Model, mut v: ui.View<Msg>) {\n    let t = s.theme\n    poraui.page(mut v, \"page\", t) { mut v =>\n        v.col(\"sample\", ui.Box { w: .Fixed(360.0), gap: 12.0, align: .Center }) { mut v =>\n            poraui.input(mut v, \"name\", \"Name\", s.value, t, poraui.Input {}) { move value => .Changed(move value) }\n        }\n    }\n}\n\npriv fn on(mut s: Model, move msg: Msg, mut _cmds: ui.Cmds<Msg>) {\n    match move msg { .Changed(value) => s.value = move value }\n}\n\n/// Open this example.\npub fn main() -> u8 {\n    provide { ui.WindowHost } {\n        let model = Model { theme: poraui.theme.Theme.skin(.Dark, .BloodRed) }\n        ui.app.run(\"PoraUI\", 560.0, 480.0, move model, draw, on)\n    }\n}",
       "types": [
@@ -3508,7 +3508,7 @@
         "autocomplete",
         "combobox"
       ],
-      "signature": "pub fn list_box<Msg: std.Clone>(mut v: ui.View<Msg>, key: str, c: Collection, t: poraui.theme.Theme, spec: ListBox, send: (ListEvent) -> Msg)",
+      "signature": "pub fn list_box<Msg: std.Clone + std.Storable>(mut v: ui.View<Msg>, key: str, c: Collection, t: poraui.theme.Theme, spec: ListBox, send: (ListEvent) -> Msg)",
       "summary": "Render a virtualized, selectable list.",
       "usage": "namespace sample_list_box\n\n@derive(Copy)\npriv enum Msg { List { event: poraui.ListEvent } }\npriv struct Model {\n    theme: poraui.theme.Theme\n    data: poraui.Collection = poraui.Collection.new([poraui.Item { key: \"photos\", label: \"Photos\", detail: \"Your library\" }, poraui.Item { key: \"music\", label: \"Music\", detail: \"Your playlists\" }], .Single)\n}\n\npriv fn draw(s: Model, mut v: ui.View<Msg>) {\n    let t = s.theme\n    poraui.page(mut v, \"page\", t) { mut v =>\n        v.col(\"sample\", ui.Box { w: .Fixed(360.0), gap: 12.0, align: .Center }) { mut v =>\n            poraui.list_box(mut v, \"rows\", s.data, t, poraui.ListBox {}) { e => .List(e) }\n        }\n    }\n}\n\npriv fn on(mut s: Model, move msg: Msg, mut cmds: ui.Cmds<Msg>) {\n    match msg { .List(e) => { let _ = s.data.apply(e, mut cmds) } }\n}\n\n/// Open this example.\npub fn main() -> u8 {\n    provide { ui.WindowHost } {\n        let model = Model { theme: poraui.theme.Theme.skin(.Dark, .BloodRed) }\n        ui.app.run(\"PoraUI\", 560.0, 480.0, move model, draw, on)\n    }\n}",
       "types": [
@@ -3852,7 +3852,7 @@
         "input",
         "meter"
       ],
-      "signature": "pub fn number_field<Msg>(mut v: ui.View<Msg>, key: str, name: str, s: NumberFieldState, t: poraui.theme.Theme, spec: Input, send: (move NumberEvent) -> Msg)",
+      "signature": "pub fn number_field<Msg: std.Storable>(mut v: ui.View<Msg>, key: str, name: str, s: NumberFieldState, t: poraui.theme.Theme, spec: Input, send: (move NumberEvent) -> Msg)",
       "summary": "Editable number with step buttons, Up and Down, Enter to commit and Escape to revert.",
       "usage": "namespace sample_number_field\n\npriv enum Msg { Number { event: poraui.NumberEvent } }\npriv struct Model {\n    theme: poraui.theme.Theme\n    number: poraui.NumberFieldState = poraui.NumberFieldState { value: 3.0, max: 10.0 }\n}\n\npriv fn draw(s: Model, mut v: ui.View<Msg>) {\n    let t = s.theme\n    poraui.page(mut v, \"page\", t) { mut v =>\n        v.col(\"sample\", ui.Box { w: .Fixed(360.0), gap: 12.0, align: .Center }) { mut v =>\n            poraui.number_field(mut v, \"count\", \"Quantity\", s.number, t, poraui.Input {}) { move e => .Number(move e) }\n        }\n    }\n}\n\npriv fn on(mut s: Model, move msg: Msg, mut _cmds: ui.Cmds<Msg>) {\n    match msg { .Number(e) => s.number.apply(e) }\n}\n\n/// Open this example.\npub fn main() -> u8 {\n    provide { ui.WindowHost } {\n        let model = Model { theme: poraui.theme.Theme.skin(.Dark, .BloodRed) }\n        ui.app.run(\"PoraUI\", 560.0, 480.0, move model, draw, on)\n    }\n}",
       "types": [
@@ -4153,7 +4153,7 @@
         "combobox",
         "commandpalette"
       ],
-      "signature": "pub fn search_field<Msg>(mut v: ui.View<Msg>, key: str, hint: str, value: str, t: poraui.theme.Theme, spec: Input, send: (move str) -> Msg)",
+      "signature": "pub fn search_field<Msg: std.Storable>(mut v: ui.View<Msg>, key: str, hint: str, value: str, t: poraui.theme.Theme, spec: Input, send: (move str) -> Msg)",
       "summary": "Search affordance with Lucide icon, Escape clearing, and a named clear action.",
       "usage": "namespace sample_search_field\n\npriv enum Msg { Changed { value: str } }\npriv struct Model {\n    theme: poraui.theme.Theme\n    value: str = \"\"\n}\n\npriv fn draw(s: Model, mut v: ui.View<Msg>) {\n    let t = s.theme\n    poraui.page(mut v, \"page\", t) { mut v =>\n        v.col(\"sample\", ui.Box { w: .Fixed(360.0), gap: 12.0, align: .Center }) { mut v =>\n            poraui.search_field(mut v, \"query\", \"Search\", s.value, t, poraui.Input {}) { move value => .Changed(move value) }\n        }\n    }\n}\n\npriv fn on(mut s: Model, move msg: Msg, mut _cmds: ui.Cmds<Msg>) {\n    match move msg { .Changed(value) => s.value = move value }\n}\n\n/// Open this example.\npub fn main() -> u8 {\n    provide { ui.WindowHost } {\n        let model = Model { theme: poraui.theme.Theme.skin(.Dark, .BloodRed) }\n        ui.app.run(\"PoraUI\", 560.0, 480.0, move model, draw, on)\n    }\n}",
       "types": [
@@ -4420,7 +4420,7 @@
         "radiogroup",
         "form"
       ],
-      "signature": "pub fn switch_group<Msg>(mut v: ui.View<Msg>, key: str, items: [Item], selected: poraui.core.SelectedKeys, t: poraui.theme.Theme, spec: SwitchGroup, send: (u64) -> Msg)",
+      "signature": "pub fn switch_group<Msg: std.Storable>(mut v: ui.View<Msg>, key: str, items: [Item], selected: poraui.core.SelectedKeys, t: poraui.theme.Theme, spec: SwitchGroup, send: (u64) -> Msg)",
       "summary": "Controlled group of switches keyed by stable item IDs, matching PoraUI SwitchGroup.",
       "usage": "namespace sample_switch_group\n\n@derive(Copy)\npriv enum Msg { Pick { index: u64 } }\npriv struct Model {\n    theme: poraui.theme.Theme\n    items: Vec<poraui.Item> = [poraui.Item { key: \"photos\", label: \"Photos\", detail: \"Your library\" }, poraui.Item { key: \"music\", label: \"Music\", detail: \"Your playlists\" }]\n    selected: poraui.core.SelectedKeys = poraui.core.SelectedKeys.new()\n}\n\npriv fn draw(s: Model, mut v: ui.View<Msg>) {\n    let t = s.theme\n    poraui.page(mut v, \"page\", t) { mut v =>\n        v.col(\"sample\", ui.Box { w: .Fixed(360.0), gap: 12.0, align: .Center }) { mut v =>\n            poraui.switch_group(mut v, \"options\", s.items.view_of(), s.selected, t, poraui.SwitchGroup {}) { i => .Pick(i) }\n        }\n    }\n}\n\npriv fn on(mut s: Model, move msg: Msg, mut _cmds: ui.Cmds<Msg>) {\n    match msg { .Pick(i) => { let _ = s.selected.activate(s.items[i].key, .Multiple, .Toggle, false) } }\n}\n\n/// Open this example.\npub fn main() -> u8 {\n    provide { ui.WindowHost } {\n        let model = Model { theme: poraui.theme.Theme.skin(.Dark, .BloodRed) }\n        ui.app.run(\"PoraUI\", 560.0, 480.0, move model, draw, on)\n    }\n}",
       "types": [
@@ -4642,7 +4642,7 @@
               "name": "poraui.TextAreaState.range",
               "kind": "fn",
               "file": "packages/components/forms/textarea.blood",
-              "sig": "pub fn TextAreaState.range(s: TextAreaState) -> ui.FieldSelection",
+              "sig": "pub fn TextAreaState.range(s: TextAreaState) -> ui.doc.Selection",
               "doc": "Current UTF-8 byte selection, snapped to grapheme boundaries."
             },
             {

@@ -5135,7 +5135,7 @@ pub fn TextAreaState.new(move value: str) -> TextAreaState
 Current UTF-8 byte selection, snapped to grapheme boundaries.
 
 ```text
-pub fn TextAreaState.range(s: TextAreaState) -> ui.FieldSelection
+pub fn TextAreaState.range(s: TextAreaState) -> ui.doc.Selection
 ```
 
 ### poraui.TextAreaState.revision
@@ -5542,7 +5542,7 @@ pub struct Size {
 Shared entry point for an application with a finite scene registry.
 
 ```text
-pub fn command<A: ui.App<Msg>, Msg: std.Clone + std.Storable>( title: str, initial: Size, scenes: [str], create: (Options) -> A ) -> u8 needs { ui.WindowHost, std.sys.Fs, std.sys.Env, std.sys.Process, std.sys.Stdio }
+pub fn command<A: ui.App<Msg> + std.Storable, Msg: std.Clone + std.Storable>( title: str, initial: Size, scenes: [str], create: (Options) -> A ) -> u8 needs { ui.WindowHost, std.sys.Fs, std.sys.Env, std.sys.Process, std.sys.Stdio }
 ```
 
 ### poraui.capture.command_sized
@@ -5550,7 +5550,7 @@ pub fn command<A: ui.App<Msg>, Msg: std.Clone + std.Storable>( title: str, initi
 Run a registry with per-scene default dimensions and an optional CLI size override.
 
 ```text
-pub fn command_sized<A: ui.App<Msg>, Msg: std.Clone + std.Storable>( title: str, scenes: [str], dimensions: (str) -> Size, create: (Options) -> A ) -> u8 needs { ui.WindowHost, std.sys.Fs, std.sys.Env, std.sys.Process, std.sys.Stdio }
+pub fn command_sized<A: ui.App<Msg> + std.Storable, Msg: std.Clone + std.Storable>( title: str, scenes: [str], dimensions: (str) -> Size, create: (Options) -> A ) -> u8 needs { ui.WindowHost, std.sys.Fs, std.sys.Env, std.sys.Process, std.sys.Stdio }
 ```
 
 ### poraui.capture.command_themed
@@ -5558,7 +5558,7 @@ pub fn command_sized<A: ui.App<Msg>, Msg: std.Clone + std.Storable>( title: str,
 Run a gallery whose native chrome and keyboard focus ink track its model.
 
 ```text
-pub fn command_themed<A: ui.App<Msg>, Msg: std.Clone + std.Storable>( title: str, scenes: [str], dimensions: (str) -> Size, appearance: (A) -> Option<bool>, create: (Options) -> A ) -> u8 needs { ui.WindowHost, std.sys.Fs, std.sys.Env, std.sys.Process, std.sys.Stdio }
+pub fn command_themed<A: ui.App<Msg> + std.Storable, Msg: std.Clone + std.Storable>( title: str, scenes: [str], dimensions: (str) -> Size, appearance: (A) -> Option<bool>, create: (Options) -> A ) -> u8 needs { ui.WindowHost, std.sys.Fs, std.sys.Env, std.sys.Process, std.sys.Stdio }
 ```
 
 ### poraui.capture.run
@@ -5654,7 +5654,7 @@ pub fn checkbox<Msg>(mut v: ui.View<Msg>, key: str, label: str, checked: bool, t
 Multi-select checkboxes using stable-key membership, including disabled options.
 
 ```text
-pub fn checkbox_group<Msg>(mut v: ui.View<Msg>, key: str, items: [Item], selected: poraui.core.SelectedKeys, t: poraui.theme.Theme, spec: Choice, send: (u64) -> Msg)
+pub fn checkbox_group<Msg: std.Storable>(mut v: ui.View<Msg>, key: str, items: [Item], selected: poraui.core.SelectedKeys, t: poraui.theme.Theme, spec: Choice, send: (u64) -> Msg)
 ```
 
 ### poraui.chip
@@ -7390,7 +7390,7 @@ pub fn ink(c: poraui.core.RgbaColor) -> ui.Color
 Native text input with IME, undo, selection and clipboard support from ui.View.field.
 
 ```text
-pub fn input<Msg>(mut v: ui.View<Msg>, key: str, hint: str, value: str, t: poraui.theme.Theme, spec: Input, send: (move str) -> Msg)
+pub fn input<Msg: std.Storable>(mut v: ui.View<Msg>, key: str, hint: str, value: str, t: poraui.theme.Theme, spec: Input, send: (move str) -> Msg)
 ```
 
 ### poraui.input_group
@@ -7462,7 +7462,7 @@ pub fn link<Msg>(mut v: ui.View<Msg>, key: str, label: str, color: poraui.core.C
 Render a virtualized, selectable list.
 
 ```text
-pub fn list_box<Msg: std.Clone>(mut v: ui.View<Msg>, key: str, c: Collection, t: poraui.theme.Theme, spec: ListBox, send: (ListEvent) -> Msg)
+pub fn list_box<Msg: std.Clone + std.Storable>(mut v: ui.View<Msg>, key: str, c: Collection, t: poraui.theme.Theme, spec: ListBox, send: (ListEvent) -> Msg)
 ```
 
 ### poraui.meter
@@ -7494,7 +7494,7 @@ pub fn next_enabled(items: [Item], current: u64, key: ui.KeyIn) -> Option<u64>
 Editable number with step buttons, Up and Down, Enter to commit and Escape to revert.
 
 ```text
-pub fn number_field<Msg>(mut v: ui.View<Msg>, key: str, name: str, s: NumberFieldState, t: poraui.theme.Theme, spec: Input, send: (move NumberEvent) -> Msg)
+pub fn number_field<Msg: std.Storable>(mut v: ui.View<Msg>, key: str, name: str, s: NumberFieldState, t: poraui.theme.Theme, spec: Input, send: (move NumberEvent) -> Msg)
 ```
 
 ### poraui.page
@@ -7775,7 +7775,7 @@ pub fn scroll_shadow_on<Msg>(mut v: ui.View<Msg>, key: str, size: ui.Size, fade:
 Search affordance with Lucide icon, Escape clearing, and a named clear action.
 
 ```text
-pub fn search_field<Msg>(mut v: ui.View<Msg>, key: str, hint: str, value: str, t: poraui.theme.Theme, spec: Input, send: (move str) -> Msg)
+pub fn search_field<Msg: std.Storable>(mut v: ui.View<Msg>, key: str, hint: str, value: str, t: poraui.theme.Theme, spec: Input, send: (move str) -> Msg)
 ```
 
 ### poraui.select
@@ -7855,7 +7855,7 @@ pub fn switch<Msg>(mut v: ui.View<Msg>, key: str, label: str, checked: bool, t: 
 Controlled group of switches keyed by stable item IDs, matching PoraUI SwitchGroup.
 
 ```text
-pub fn switch_group<Msg>(mut v: ui.View<Msg>, key: str, items: [Item], selected: poraui.core.SelectedKeys, t: poraui.theme.Theme, spec: SwitchGroup, send: (u64) -> Msg)
+pub fn switch_group<Msg: std.Storable>(mut v: ui.View<Msg>, key: str, items: [Item], selected: poraui.core.SelectedKeys, t: poraui.theme.Theme, spec: SwitchGroup, send: (u64) -> Msg)
 ```
 
 ### poraui.table
@@ -7863,7 +7863,7 @@ pub fn switch_group<Msg>(mut v: ui.View<Msg>, key: str, items: [Item], selected:
 Render column headers and virtualized rows.
 
 ```text
-pub fn table<Msg: std.Clone>(mut v: ui.View<Msg>, key: str, c: Collection, columns: [TableColumn], t: poraui.theme.Theme, spec: ListBox, send: (ListEvent) -> Msg)
+pub fn table<Msg: std.Clone + std.Storable>(mut v: ui.View<Msg>, key: str, c: Collection, columns: [TableColumn], t: poraui.theme.Theme, spec: ListBox, send: (ListEvent) -> Msg)
 ```
 
 ### poraui.tabs
