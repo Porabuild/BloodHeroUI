@@ -29,6 +29,7 @@ PACKAGE_NAMESPACES = frozenset(
     {
         "poraui",
         "poraui.core",
+        "poraui.core_ffi",
         "poraui.theme",
         "poraui.scene",
         "poraui.capture",

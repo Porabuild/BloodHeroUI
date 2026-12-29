@@ -38,6 +38,7 @@ class BumpReleaseTests(unittest.TestCase):
                 "README.md",
                 "gallery/overview.blood",
                 "gallery/shell.blood",
+                "packages/poraui_bridge/host.blood",
             ):
                 dest = clone / rel
                 dest.parent.mkdir(parents=True, exist_ok=True)
@@ -50,10 +51,14 @@ class BumpReleaseTests(unittest.TestCase):
                 shutil.copy2(src, dest)
 
             touched = br.bump_version_files(cur, nxt, root=clone)
-            self.assertEqual(len(touched), 20)
+            self.assertEqual(len(touched), 21)
             self.assertIn(f'VERSION = "{nxt}"', (clone / "scripts/docs.py").read_text(encoding="utf-8"))
             self.assertIn(f'"version", "v{nxt}"', (clone / "gallery/overview.blood").read_text(encoding="utf-8"))
             self.assertIn(f'"version", "v{nxt} · Blood ', (clone / "gallery/shell.blood").read_text(encoding="utf-8"))
+            self.assertIn(
+                f'pub const BRIDGE_PROTOCOL_VERSION: str = "{nxt}"',
+                (clone / "packages/poraui_bridge/host.blood").read_text(encoding="utf-8"),
+            )
             readme_block = (
                 (clone / "README.md")
                 .read_text(encoding="utf-8")

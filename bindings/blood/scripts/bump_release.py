@@ -117,6 +117,15 @@ def bump_version_files(old_version: str, new_version: str, root: Path = ROOT) ->
     )
     touched.append("gallery/shell.blood")
 
+    bridge_host = root / "packages/poraui_bridge/host.blood"
+    if bridge_host.is_file():
+        _replace_exact(
+            bridge_host,
+            rf'^(pub const BRIDGE_PROTOCOL_VERSION: str = )"{re.escape(old_version)}"$',
+            rf'\1"{new_version}"',
+        )
+        touched.append("packages/poraui_bridge/host.blood")
+
     return touched
 
 

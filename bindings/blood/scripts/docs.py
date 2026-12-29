@@ -17,7 +17,7 @@ from installations import EXAMPLES, installation_guide, installations
 from scenes import CATALOG, ROOT, SCENES
 from snippets import example
 
-VERSION = "0.2.0"
+VERSION = "0.3.0"
 INTRO = """# Pora.UI (Blood)
 
 Use Blood 0.0.25 and qualified names in the poraui namespace.
@@ -419,11 +419,12 @@ def shard_programs(programs, shard):
 def compile_programs(programs, link):
     with TemporaryDirectory(prefix="poraui-blood-docs-") as tmp:
         base = Path(tmp) / "source"
-        shutil.copytree(ROOT / "packages", base / "packages")
+        for pkg in ("core", "theme", "components", "scene"):
+            shutil.copytree(ROOT / "packages" / pkg, base / "packages" / pkg)
         docs = base / "programs"
         docs.mkdir()
         (base / "workspace.blood").write_text(
-            'Workspace { toolchain: "0.0.25", members: ["packages/*", "programs"] }\n'
+            'Workspace { toolchain: "0.0.25", members: ["packages/core", "packages/theme", "packages/components", "packages/scene", "programs"] }\n'
         )
         # Exercise only the packages granted by the minimal install manifest.
         readme = ROOT / "README.md"

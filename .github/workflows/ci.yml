@@ -41,19 +41,21 @@ jobs:
         run: python scripts/check_brand_guard.py
       - name: Check blood-bridge extraction firewall
         run: python scripts/check_bridge_firewall.py
+      - name: Check unified PoraUI versions and blood-bridge pins
+        run: python scripts/check_versions.py
       - name: Check PoraUI visual baselines
         run: python scripts/check_baselines.py
       - name: Run CI helper script tests
         run: python -m unittest discover -s scripts -p "test_*.py" -v
-      - name: Run blood-bindgen unit & fuzz tests and check generated protocol drift
+      - name: Install blood-bindgen from Porabuild/blood-bridge and check generated protocol drift
         run: |
-          python -m unittest discover -s tools/blood-bindgen/tests -v
-          PYTHONPATH=tools/blood-bindgen python -m blood_bindgen generate \
+          python -m pip install --disable-pip-version-check --no-deps "git+https://github.com/Porabuild/blood-bridge.git@v0.1.2#subdirectory=tools/blood-bindgen"
+          blood-bindgen generate \
             --schema core/poraui-protocol/schema/studio_demo_schema.json \
             --blood-out bindings/blood/packages/studio_demo/protocol_gen.blood \
             --rust-out core/poraui-protocol/src/studio_demo.rs \
             --check
-          PYTHONPATH=tools/blood-bindgen python -m blood_bindgen generate \
+          blood-bindgen generate \
             --schema core/poraui-protocol/schema/poraui_widgets_schema.json \
             --map core/poraui-protocol/schema/poraui_widgets_map.json \
             --blood-out bindings/blood/packages/poraui_bridge/protocol_gen.blood \
@@ -109,9 +111,9 @@ jobs:
           python scripts\ci\verify.py windows --split ${{ github.event_name == 'pull_request' && '--pr' || '' }} --out "%RUNNER_TEMP%\verified"
           exit /b %errorlevel%
       - name: Check Blood map -> Rust codegen sync
-        env:
-          PYTHONPATH: ../../tools/blood-bindgen
-        run: python -m blood_bindgen generate --schema ../../core/poraui-protocol/schema/poraui_widgets_schema.json --blood blood --blood-dir . --map-path packages/components/ --map-out ../../core/poraui-protocol/schema/poraui_widgets_map.json --blood-out packages/poraui_bridge/protocol_gen.blood --rust-out ../../core/poraui-protocol/src/widgets.rs --check
+        run: |
+          python -m pip install --disable-pip-version-check --no-deps "git+https://github.com/Porabuild/blood-bridge.git@v0.1.2#subdirectory=tools/blood-bindgen"
+          blood-bindgen generate --schema ../../core/poraui-protocol/schema/poraui_widgets_schema.json --blood blood --blood-dir . --map-path packages/components/ --map-out ../../core/poraui-protocol/schema/poraui_widgets_map.json --blood-out packages/poraui_bridge/protocol_gen.blood --rust-out ../../core/poraui-protocol/src/widgets.rs --check
       - name: Save Blood package cache on pushes to main only
         if: github.event_name == 'push' && github.ref == 'refs/heads/main' && steps.packages.outputs.cache-hit != 'true'
         uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
@@ -424,7 +426,7 @@ jobs:
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2
         with:
           workspaces: |
-            crates/blood-bridge -> target
+            core/poraui-protocol -> target
             bindings/rune -> target
             bindings/gpui -> target
           shared-key: poraui-blood-bridge-linux
@@ -432,7 +434,7 @@ jobs:
       # outside-workspace path crates in bindings/{rune,gpui}/target with potentially stale mtimes.
       - name: Clean restored outside-workspace path-dep artifacts
         run: python3 scripts/clean_rust_path_deps.py bindings/rune bindings/gpui
-      - name: Check, lint, test blood.bridge + build studio_demo & 82/82 poraui.bridge cdylibs
+      - name: Check, lint, test studio_demo & 82/82 poraui.bridge + build cdylibs
         working-directory: bindings/blood
         run: |
           LIB_DIR="${RUNNER_TEMP}/blood-bridge-bin"
@@ -440,8 +442,7 @@ jobs:
           blood pkg fetch
           blood load .
           blood check
-          python -c 'import json, subprocess; out = subprocess.check_output(["blood", "--json", "lint", "packages/bridge", "packages/studio_demo", "packages/poraui_bridge"], text=True); d = json.loads(out); assert d["count"] == 0, out; print("ok: 0 blood lint findings")'
-          blood test --guard packages/bridge
+          python -c 'import json, subprocess; out = subprocess.check_output(["blood", "--json", "lint", "packages/studio_demo", "packages/poraui_bridge"], text=True); d = json.loads(out); assert d["count"] == 0, out; print("ok: 0 blood lint findings")'
           blood test --guard packages/studio_demo
           blood test --guard packages/poraui_bridge
           blood build poraui.studio_demo --emit cdylib --release \
@@ -454,28 +455,24 @@ jobs:
             -o "${LIB_DIR}/libporaui_bridge.so"
           echo "BLOOD_BRIDGE_STUDIO_LIB=${LIB_DIR}/libporaui_studio_demo.so" >> "${GITHUB_ENV}"
           echo "BLOOD_BRIDGE_PORAUI_LIB=${LIB_DIR}/libporaui_bridge.so" >> "${GITHUB_ENV}"
-      - name: Format, clippy, doc, and test crates/blood-bridge and core/poraui-protocol
+          echo "PORAUI_BRIDGE_LIB=${LIB_DIR}/libporaui_bridge.so" >> "${GITHUB_ENV}"
+      - name: Format, clippy, doc, and test core/poraui-protocol
         env:
           RUSTDOCFLAGS: "-D warnings"
         run: |
-          (cd crates/blood-bridge && cargo fmt -- --check && cargo clippy --all-targets -- -D warnings && cargo test --locked && cargo doc --no-deps --locked)
           (cd core/poraui-protocol && cargo fmt -- --check && cargo clippy --all-targets -- -D warnings && cargo test --locked && cargo doc --no-deps --locked)
-      - name: Format, clippy, and live E2E test blood-bridge-rune (Mode A + 82/82 Mode B)
+      - name: Live E2E test Rune (Mode A + 82/82 Mode B)
         working-directory: bindings/rune
         run: |
-          cargo fmt --manifest-path ../../crates/blood-bridge-rune/Cargo.toml -- --check
-          cargo clippy -p blood-bridge-rune --all-targets -- -D warnings
-          cargo test -p blood-bridge-rune
           cargo test --test blood_bridge_e2e -- --test-threads=1
           cargo test --test blood_bridge_82_e2e -- --test-threads=1
           cargo test --test wave5_parity_matrix -- --test-threads=1
-      - name: Format, clippy, and live E2E test blood-bridge-gpui (Mode A + 82/82 Mode B)
+      - name: Live E2E test GPUI (Mode A + 82/82 Mode B)
         working-directory: bindings/gpui
         run: |
-          cargo fmt --manifest-path ../../crates/blood-bridge-gpui/Cargo.toml -- --check
-          cargo clippy -p blood-bridge-gpui --all-targets -- -D warnings
-          cargo test -p blood-bridge-gpui
           cargo test -p poraui-gpui-components --test suite_blood_bridge -- --test-threads=1
           cargo test -p poraui-gpui-components --test suite_blood_bridge_82 -- --test-threads=1
+      - name: Clean-room Cargo consumer install checks (Rune + GPUI)
+        run: python3 scripts/check_rust_consumers.py --target all
       - name: Clean outside-workspace path-dep artifacts before cache save
         run: python3 scripts/clean_rust_path_deps.py bindings/rune bindings/gpui
