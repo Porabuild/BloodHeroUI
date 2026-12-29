@@ -5,28 +5,15 @@
 use std::sync::Arc;
 
 use blood_bridge::{
-    BinReader, BinWriter, BloodInput, BridgeSession, BridgeTransport, CursorKind, DynamicTransport,
-    MockTransport, PixelFormat, RenderTier, Wakeup,
+    BloodInput, BridgeSession, BridgeTransport, CursorKind, DynamicTransport, MockTransport,
+    PixelFormat, RenderTier, Wakeup,
 };
 use blood_bridge_gpui::{blood_cursor_to_gpui, BloodBridgeView};
 use gpui::{div, prelude::*, px, CursorStyle, TestAppContext};
-
-const RPC_SET_QUERY: u32 = 1;
-const RPC_SET_REGION: u32 = 2;
-const RPC_ADD_RECORD: u32 = 3;
-const RPC_QUERY_STATS: u32 = 4;
-const RPC_TOGGLE_MODAL: u32 = 5;
-
-fn decode_stats(bytes: &[u8]) -> (u32, u32, u32, u32, u32) {
-    let mut r = BinReader::new(bytes);
-    (
-        r.read_u32().expect("total"),
-        r.read_u32().expect("filtered"),
-        r.read_u32().expect("avg"),
-        r.read_u32().expect("p95"),
-        r.read_u32().expect("unhealthy"),
-    )
-}
+use poraui_protocol::studio_demo::{
+    AddRecordRequest, ModuleEvent, QueryStatsRequest, RpcClient, SetQueryRequest, SetRegionRequest,
+    ToggleModalRequest,
+};
 
 #[gpui::test]
 fn gpui_bridge_mock_tier1_render_image_and_tier2_deferred_overlay(cx: &mut TestAppContext) {
@@ -116,57 +103,69 @@ fn gpui_bridge_live_mode_a_studio_demo_end_to_end(cx: &mut TestAppContext) {
         "expected GPUI NativeSlot #1 to mount inside Blood layout"
     );
 
-    // Execute Blood backend RPCs inside GPUI and verify identical stats to Rune & Blood native
-    let (init_stats, filtered_stats, after_add, has_overlay) =
+    // Execute Blood backend RPCs via blood-bindgen generated RpcClient and verify identical stats to Rune & Blood native
+    let (init_stats, filtered_stats, after_add, has_overlay, typed_events) =
         view.update_in(cx, |v, window, cx| {
-            let s0 = decode_stats(
-                &v.rpc(RPC_QUERY_STATS, &[], window, cx)
-                    .expect("query stats"),
-            );
-            let mut q = BinWriter::new();
-            q.write_str("auth-token");
-            let s1 = decode_stats(
-                &v.rpc(RPC_SET_QUERY, q.as_slice(), window, cx)
-                    .expect("set query"),
-            );
-            let mut add = BinWriter::new();
-            add.write_str("auth-token-gpui-canary");
-            add.write_str("us-east");
-            add.write_u32(15);
-            add.write_bool(true);
-            let s2 = decode_stats(
-                &v.rpc(RPC_ADD_RECORD, add.as_slice(), window, cx)
-                    .expect("add record"),
-            );
-            let mut modal_on = BinWriter::new();
-            modal_on.write_bool(true);
-            let _ = v
-                .rpc(RPC_TOGGLE_MODAL, modal_on.as_slice(), window, cx)
+            let s0 = RpcClient::new(v.session_mut())
+                .query_stats(&QueryStatsRequest {})
+                .expect("query stats")
+                .stats;
+            let s1 = RpcClient::new(v.session_mut())
+                .set_query(&SetQueryRequest {
+                    query: "auth-token".to_owned(),
+                })
+                .expect("set query")
+                .stats;
+            let s2 = RpcClient::new(v.session_mut())
+                .add_record(&AddRecordRequest {
+                    name: "auth-token-gpui-canary".to_owned(),
+                    zone: "us-east".to_owned(),
+                    latency_ms: 15,
+                    healthy: true,
+                })
+                .expect("add record")
+                .stats;
+            let _ = RpcClient::new(v.session_mut())
+                .toggle_modal(&ToggleModalRequest { open: true })
                 .expect("open modal");
-            (s0, s1, s2, v.session().frame().has_overlay())
+            let evs: Vec<ModuleEvent> = v
+                .session_mut()
+                .drain_events()
+                .iter()
+                .map(|ev| ModuleEvent::decode(ev).expect("decode generated studio event"))
+                .collect();
+            let _ = v.dispatch_input(&BloodInput::Tick, window, cx);
+            (s0, s1, s2, v.session().frame().has_overlay(), evs)
         });
 
-    assert_eq!(init_stats.0, 1024);
-    assert_eq!(init_stats.1, 1024);
-    assert_eq!(filtered_stats.0, 1024);
-    assert_eq!(filtered_stats.1, 256);
-    assert_eq!(after_add.0, 1025);
-    assert_eq!(after_add.1, 257);
+    assert_eq!(init_stats.total, 1024);
+    assert_eq!(init_stats.filtered, 1024);
+    assert_eq!(filtered_stats.total, 1024);
+    assert_eq!(filtered_stats.filtered, 256);
+    assert_eq!(after_add.total, 1025);
+    assert_eq!(after_add.filtered, 257);
+    assert!(
+        typed_events.iter().any(|e| matches!(
+            e,
+            ModuleEvent::RecordAdded { payload, .. } if payload.stats.filtered == 257
+        )),
+        "expected typed RecordAdded event in GPUI: {typed_events:?}"
+    );
     assert!(
         has_overlay,
         "expected modal overlay primitives in GPUI deferred pass"
     );
 
-    // Refresh GPUI window with deferred modal overlay + test RPC_SET_REGION + switch to Tier 1 BGRA8 RenderImage -> back to Tier 2
+    // Refresh GPUI window with deferred modal overlay + test SetRegion + switch to Tier 1 BGRA8 RenderImage -> back to Tier 2
     let _ = cx.refresh();
     let (region_filtered, gpu_dim, tier2_cleared, settled_idle) =
         view.update_in(cx, |v, window, cx| {
-            let mut reg = BinWriter::new();
-            reg.write_str("us-east");
-            let rs = decode_stats(
-                &v.rpc(RPC_SET_REGION, reg.as_slice(), window, cx)
-                    .expect("set region"),
-            );
+            let rs = RpcClient::new(v.session_mut())
+                .set_region(&SetRegionRequest {
+                    zone: "us-east".to_owned(),
+                })
+                .expect("set region")
+                .stats;
 
             // Switch to Tier 1 GPU pixels
             v.session_mut()
@@ -186,22 +185,25 @@ fn gpui_bridge_live_mode_a_studio_demo_end_to_end(cx: &mut TestAppContext) {
                 .expect("switch back to Tier 2 VectorPod");
             let tier2_cleared = v.session().pixels().is_none();
 
-            // Settle to Wakeup::Idle (0% idle CPU)
+            // Advance virtual clock past bar-chart glide transition and confirm Wakeup::Idle (0% idle CPU)
             let mut idle = false;
+            let mut ts = 2_000_000_000u64;
             for _ in 0..20 {
+                ts += 50_000_000;
                 let _ = v
-                    .dispatch_input(&BloodInput::Tick, window, cx)
+                    .session_mut()
+                    .step(ts, &BloodInput::Tick)
                     .expect("settle tick");
                 if v.session().wakeup() == Wakeup::Idle {
                     idle = true;
                     break;
                 }
             }
-            (rs.1, gpu_dim, tier2_cleared, idle)
+            (rs.filtered, gpu_dim, tier2_cleared, idle)
         });
     let _ = cx.refresh();
     assert!(
-        region_filtered > 0 && region_filtered < after_add.1,
+        region_filtered > 0 && region_filtered < after_add.filtered,
         "expected region filter to narrow rows in GPUI"
     );
     if let Some((w, h, len)) = gpu_dim {

@@ -8,19 +8,6 @@
 ///    embedded host-owned `NativeSlot` (`slot_id = 1`).
 namespace poraui.studio_demo
 
-// Mode A Binary RPC operation tags
-pub const RPC_SET_QUERY: u32 = 1u32
-pub const RPC_SET_REGION: u32 = 2u32
-pub const RPC_ADD_RECORD: u32 = 3u32
-pub const RPC_QUERY_STATS: u32 = 4u32
-pub const RPC_TOGGLE_MODAL: u32 = 5u32
-
-// Mode A Semantic Event tags pushed into `blood.bridge.EventOutbox`
-pub const EV_FILTER_CHANGED: u32 = 1u32
-pub const EV_ACTION_CLICKED: u32 = 2u32
-pub const EV_RECORD_ADDED: u32 = 3u32
-pub const EV_MODAL_DISMISSED: u32 = 4u32
-
 pub const INSPECTOR_SLOT_ID: u32 = 1u32
 
 priv struct ServiceRow {
@@ -161,14 +148,14 @@ priv fn recompute_stats(mut m: StudioModel) {
     m.chart_data = poraui.ChartData.new(move cats, move series, .Decimal)
 }
 
-priv fn pack_stats(stats: StatsSnapshot) -> Vec<u8> {
-    let w = blood.bridge.BinWriter.with_capacity(24u64)
-    w.write_u32(stats.total)
-    w.write_u32(stats.filtered)
-    w.write_u32(stats.avg_latency_ms)
-    w.write_u32(stats.p95_latency_ms)
-    w.write_u32(stats.unhealthy)
-    move w.bytes
+priv fn to_studio_stats(stats: StatsSnapshot) -> StudioStats {
+    StudioStats {
+        total: stats.total
+        filtered: stats.filtered
+        avg_latency_ms: stats.avg_latency_ms
+        p95_latency_ms: stats.p95_latency_ms
+        unhealthy: stats.unhealthy
+    }
 }
 
 priv fn make_theme(dark: bool, preset_id: u32) -> poraui.theme.Theme {
@@ -284,12 +271,18 @@ priv fn on_studio(
         .QueryChanged { value } => {
             m.query = move value
             recompute_stats(mut m)
-            outbox.push_str(EV_FILTER_CHANGED, 1u32, "${m.query}:${m.stats.filtered}")
+            emit_filter_changed(mut outbox, 1u32, FilterChangedEvent {
+                summary: "query:${m.query}"
+                filtered: m.stats.filtered
+            })
         }
         .ToggleHealthyOnly => {
             m.healthy_only = !m.healthy_only
             recompute_stats(mut m)
-            outbox.push_str(EV_FILTER_CHANGED, 2u32, "healthy:${m.stats.filtered}")
+            emit_filter_changed(mut outbox, 2u32, FilterChangedEvent {
+                summary: "healthy"
+                filtered: m.stats.filtered
+            })
         }
         .RegionPicked { event } => {
             let _ = m.region_picker.apply(event.clone(), mut cmds)
@@ -298,7 +291,10 @@ priv fn on_studio(
                 else if m.region_picker.data.selected.contains("ap-south") { "ap-south" }
                 else { "all" }
             recompute_stats(mut m)
-            outbox.push_str(EV_FILTER_CHANGED, 3u32, "${m.region_filter}:${m.stats.filtered}")
+            emit_filter_changed(mut outbox, 3u32, FilterChangedEvent {
+                summary: "zone:${m.region_filter}"
+                filtered: m.stats.filtered
+            })
         }
         .ChartEvent { event } => {
             m.chart_state.apply(event)
@@ -314,16 +310,16 @@ priv fn on_studio(
                 healthy: false
             })
             recompute_stats(mut m)
-            outbox.push(EV_RECORD_ADDED, next_id, pack_stats(m.stats).view_of())
+            emit_record_added(mut outbox, next_id, RecordAddedEvent { stats: to_studio_stats(m.stats) })
         }
         .OpenInspectorModal => {
             m.action_clicks += 1u32
             m.modal_open = true
-            outbox.push_str(EV_ACTION_CLICKED, 10u32, "modal_open")
+            emit_action_clicked(mut outbox, 10u32, ActionClickedEvent { action_name: "modal_open" })
         }
         .DismissModal => {
             m.modal_open = false
-            outbox.push_str(EV_MODAL_DISMISSED, 11u32, "modal_closed")
+            emit_modal_dismissed(mut outbox, 11u32, ModalDismissedEvent { reason: "modal_closed" })
         }
     }
     move cmds
@@ -490,43 +486,55 @@ pub fn blood_bridge_dispatch_rpc(
 ) -> u32 {
     let .Some(s) = std.hot.try_box_take<StudioSession>(handle) else { return 0u32 }
     defer { std.hot.box_put<StudioSession>(handle, move s) }
-    let r = blood.bridge.BinReader.new()
     let dirty = false
+    let ok = false
     if op == RPC_SET_QUERY {
-        if r.read_str(req) is .Some(q) {
-            s.model.query = move q
-            recompute_stats(mut s.model)
-            s.host.outbox.push_str(EV_FILTER_CHANGED, 1u32, "${s.model.query}:${s.model.stats.filtered}")
-            dirty = true
-        }
+        let .Some(p) = decode_set_query_request(req) else { return 0u32 }
+        s.model.query = move p.query
+        recompute_stats(mut s.model)
+        emit_filter_changed(mut s.host.outbox, 1u32, FilterChangedEvent {
+            summary: "query:${s.model.query}"
+            filtered: s.model.stats.filtered
+        })
+        dirty = true
+        ok = true
     } else if op == RPC_SET_REGION {
-        if r.read_str(req) is .Some(reg) {
-            s.model.region_filter = reg.clone()
-            s.model.region_picker.data.selected = poraui.core.SelectedKeys.from_keys([move reg], .Single)
-            recompute_stats(mut s.model)
-            s.host.outbox.push_str(EV_FILTER_CHANGED, 2u32, "${s.model.region_filter}:${s.model.stats.filtered}")
-            dirty = true
-        }
+        let .Some(p) = decode_set_region_request(req) else { return 0u32 }
+        s.model.region_filter = p.zone.clone()
+        s.model.region_picker.data.selected = poraui.core.SelectedKeys.from_keys([move p.zone], .Single)
+        recompute_stats(mut s.model)
+        emit_filter_changed(mut s.host.outbox, 2u32, FilterChangedEvent {
+            summary: "zone:${s.model.region_filter}"
+            filtered: s.model.stats.filtered
+        })
+        dirty = true
+        ok = true
     } else if op == RPC_ADD_RECORD {
-        if r.read_str(req) is .Some(name) {
-            if r.read_str(req) is .Some(zone) {
-                if r.read_u32(req) is .Some(lat) {
-                    if r.read_bool(req) is .Some(healthy) {
-                        let next_id = (s.model.rows.len() + 1u64).to_u32()
-                        s.model.rows.push(ServiceRow { id: next_id, name: move name, zone: move zone, latency_ms: lat, healthy })
-                        recompute_stats(mut s.model)
-                        s.host.outbox.push(EV_RECORD_ADDED, next_id, pack_stats(s.model.stats).view_of())
-                        dirty = true
-                    }
-                }
-            }
-        }
+        let .Some(p) = decode_add_record_request(req) else { return 0u32 }
+        let next_id = (s.model.rows.len() + 1u64).to_u32()
+        s.model.rows.push(ServiceRow {
+            id: next_id
+            name: move p.name
+            zone: move p.zone
+            latency_ms: p.latency_ms
+            healthy: p.healthy
+        })
+        recompute_stats(mut s.model)
+        emit_record_added(mut s.host.outbox, next_id, RecordAddedEvent {
+            stats: to_studio_stats(s.model.stats)
+        })
+        dirty = true
+        ok = true
+    } else if op == RPC_QUERY_STATS {
+        let .Some(_) = decode_query_stats_request(req) else { return 0u32 }
+        ok = true
     } else if op == RPC_TOGGLE_MODAL {
-        if r.read_bool(req) is .Some(open) {
-            s.model.modal_open = open
-            dirty = true
-        }
+        let .Some(p) = decode_toggle_modal_request(req) else { return 0u32 }
+        s.model.modal_open = p.open
+        dirty = true
+        ok = true
     }
+    if !ok { return 0u32 }
     if dirty {
         s.host.surface.win.invalidate()
         s.host.gpu_dirty = true
@@ -540,12 +548,20 @@ pub fn blood_bridge_dispatch_rpc(
         }
         let _ = blood.bridge.write_header(s.host.last_header, mut hdr_out)
     }
-    let packed = pack_stats(s.model.stats)
-    let n = std.num.min(packed.len(), reply_out.len())
-    for i in 0..n {
-        reply_out[i] = packed[i]
+    let stats = to_studio_stats(s.model.stats)
+    if op == RPC_SET_QUERY {
+        return write_set_query_reply(SetQueryReply { stats }, mut reply_out)
     }
-    n.to_u32()
+    if op == RPC_SET_REGION {
+        return write_set_region_reply(SetRegionReply { stats }, mut reply_out)
+    }
+    if op == RPC_ADD_RECORD {
+        return write_add_record_reply(AddRecordReply { stats }, mut reply_out)
+    }
+    if op == RPC_TOGGLE_MODAL {
+        return write_toggle_modal_reply(ToggleModalReply { stats }, mut reply_out)
+    }
+    write_query_stats_reply(QueryStatsReply { stats }, mut reply_out)
 }
 
 @export("blood_bridge_read_quads")

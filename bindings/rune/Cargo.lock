@@ -96,12 +96,20 @@ name = "poraui-blood-compat"
 version = "0.2.0"
 
 [[package]]
+name = "poraui-protocol"
+version = "0.2.0"
+dependencies = [
+ "blood-bridge",
+]
+
+[[package]]
 name = "poraui-rune"
 version = "0.20.3"
 dependencies = [
  "blood-bridge",
  "blood-bridge-rune",
  "poraui-blood-compat",
+ "poraui-protocol",
  "poraui-surface-rs",
  "rune",
  "rune-headless",

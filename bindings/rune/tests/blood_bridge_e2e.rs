@@ -4,28 +4,15 @@
 use std::sync::Arc;
 
 use blood_bridge::{
-    BinReader, BinWriter, BloodInput, BridgeSession, BridgeTransport, CursorKind, DynamicTransport,
-    MockTransport, PixelFormat, RenderTier, Wakeup,
+    BloodInput, BridgeSession, BridgeTransport, CursorKind, DynamicTransport, MockTransport,
+    PixelFormat, RenderTier, Wakeup,
 };
 use blood_bridge_rune::{RuneBridgeSurface, attach_bridge_input};
+use poraui_protocol::studio_demo::{
+    AddRecordRequest, ModuleEvent, QueryStatsRequest, RpcClient, SetQueryRequest, SetRegionRequest,
+    ToggleModalRequest,
+};
 use rune::{Cursor, OverlayTarget, el};
-
-const RPC_SET_QUERY: u32 = 1;
-const RPC_SET_REGION: u32 = 2;
-const RPC_ADD_RECORD: u32 = 3;
-const RPC_QUERY_STATS: u32 = 4;
-const RPC_TOGGLE_MODAL: u32 = 5;
-
-fn decode_stats(bytes: &[u8]) -> (u32, u32, u32, u32, u32) {
-    let mut r = BinReader::new(bytes);
-    (
-        r.read_u32().expect("total"),
-        r.read_u32().expect("filtered"),
-        r.read_u32().expect("avg"),
-        r.read_u32().expect("p95"),
-        r.read_u32().expect("unhealthy"),
-    )
-}
 
 #[test]
 fn rune_bridge_mock_tier1_gpu_pixels_and_tier2_portal() {
@@ -101,60 +88,77 @@ fn rune_bridge_live_mode_a_studio_demo_end_to_end() {
     assert_eq!(frame0.slots[0].slot_id, 1);
     assert!(frame0.slots[0].is_visible());
 
-    // 2. Verify Blood compiled backend RPCs (1024 -> 256 -> 257 rows)
-    let init_stats = decode_stats(&surf.rpc(RPC_QUERY_STATS, &[]).expect("query stats"));
-    assert_eq!(init_stats.0, 1024);
-    assert_eq!(init_stats.1, 1024);
+    // 2. Verify Blood compiled backend RPCs via blood-bindgen generated RpcClient (1024 -> 256 -> 257 rows)
+    let init_stats = RpcClient::new(surf.session_mut())
+        .query_stats(&QueryStatsRequest {})
+        .expect("query stats")
+        .stats;
+    assert_eq!(init_stats.total, 1024);
+    assert_eq!(init_stats.filtered, 1024);
 
-    let mut q = BinWriter::new();
-    q.write_str("auth-token");
-    let filtered_stats = decode_stats(&surf.rpc(RPC_SET_QUERY, q.as_slice()).expect("set query"));
-    assert_eq!(filtered_stats.0, 1024);
-    assert_eq!(filtered_stats.1, 256);
+    let filtered_stats = RpcClient::new(surf.session_mut())
+        .set_query(&SetQueryRequest {
+            query: "auth-token".to_owned(),
+        })
+        .expect("set query")
+        .stats;
+    assert_eq!(filtered_stats.total, 1024);
+    assert_eq!(filtered_stats.filtered, 256);
 
-    let mut add = BinWriter::new();
-    add.write_str("auth-token-rune-canary");
-    add.write_str("us-east");
-    add.write_u32(15);
-    add.write_bool(true);
-    let after_add = decode_stats(
-        &surf
-            .rpc(RPC_ADD_RECORD, add.as_slice())
-            .expect("add record"),
-    );
-    assert_eq!(after_add.0, 1025);
-    assert_eq!(after_add.1, 257);
+    let after_add = RpcClient::new(surf.session_mut())
+        .add_record(&AddRecordRequest {
+            name: "auth-token-rune-canary".to_owned(),
+            zone: "us-east".to_owned(),
+            latency_ms: 15,
+            healthy: true,
+        })
+        .expect("add record")
+        .stats;
+    assert_eq!(after_add.total, 1025);
+    assert_eq!(after_add.filtered, 257);
 
-    let events = surf.session_mut().drain_events();
+    let events: Vec<ModuleEvent> = surf
+        .session_mut()
+        .drain_events()
+        .iter()
+        .map(|ev| ModuleEvent::decode(ev).expect("decode generated studio event"))
+        .collect();
     assert!(
-        events.len() >= 2,
-        "expected filter + record-added events from Blood"
-    );
-
-    // 3. Verify RPC_SET_REGION filters rows + syncs picker state
-    let mut reg = BinWriter::new();
-    reg.write_str("us-east");
-    let region_stats = decode_stats(
-        &surf
-            .rpc(RPC_SET_REGION, reg.as_slice())
-            .expect("set region"),
+        events.iter().any(|e| matches!(
+            e,
+            ModuleEvent::FilterChanged { payload, .. } if payload.filtered == 256
+        )),
+        "expected typed FilterChanged event: {events:?}"
     );
     assert!(
-        region_stats.1 > 0 && region_stats.1 < after_add.1,
+        events.iter().any(|e| matches!(
+            e,
+            ModuleEvent::RecordAdded { payload, .. } if payload.stats.total == 1025 && payload.stats.filtered == 257
+        )),
+        "expected typed RecordAdded event: {events:?}"
+    );
+
+    // 3. Verify SetRegion RPC filters rows + syncs picker state
+    let region_stats = RpcClient::new(surf.session_mut())
+        .set_region(&SetRegionRequest {
+            zone: "us-east".to_owned(),
+        })
+        .expect("set region")
+        .stats;
+    assert!(
+        region_stats.filtered > 0 && region_stats.filtered < after_add.filtered,
         "expected region filter to narrow filtered rows: {region_stats:?}"
     );
-    let mut reg_all = BinWriter::new();
-    reg_all.write_str("all");
-    let _ = surf
-        .rpc(RPC_SET_REGION, reg_all.as_slice())
+    let _ = RpcClient::new(surf.session_mut())
+        .set_region(&SetRegionRequest {
+            zone: "all".to_owned(),
+        })
         .expect("reset region");
 
-    // 4. Open Pora.UI modal via RPC, verify overlay layer, render into Rune El with NativeSlot + Portal,
+    // 4. Open Pora.UI modal via generated RPC, verify overlay layer, render into Rune El with NativeSlot + Portal,
     //    and verify clicking inside the modal reaches Blood rather than being swallowed.
-    let mut modal_on = BinWriter::new();
-    modal_on.write_bool(true);
-    let _ = surf
-        .rpc(RPC_TOGGLE_MODAL, modal_on.as_slice())
+    let _ = RpcClient::new(surf.session_mut())
+        .toggle_modal(&ToggleModalRequest { open: true })
         .expect("open modal");
     assert!(
         surf.frame().has_overlay(),
