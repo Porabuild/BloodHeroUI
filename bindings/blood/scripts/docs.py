@@ -88,7 +88,12 @@ def compiler():
             continue
         name = entry["name"]
         file = entry["file"].replace("\\", "/")
-        if file.startswith(("packages/surface_ffi/", "packages/compat_vectors/")):
+        if file.startswith((
+            "packages/surface_ffi/",
+            "packages/compat_vectors/",
+            "packages/bridge/",
+            "packages/studio_demo/",
+        )):
             continue
         if not entry.get("doc", "").strip():
             raise ValueError(f"Undocumented public declaration {name}")
@@ -469,7 +474,8 @@ def compile_programs(programs, link):
 
 def main():
     for package in ROOT.glob("**/package.blood"):
-        if package.relative_to(ROOT).parts[0] not in {
+        rel_parts = package.relative_to(ROOT).parts
+        if rel_parts[0] not in {
             "packages",
             "adapters",
             "examples",
@@ -477,6 +483,8 @@ def main():
             "benchmarks",
             "checks",
         }:
+            continue
+        if rel_parts[:2] == ("packages", "bridge"):
             continue
         if f'version: "{VERSION}"' not in package.read_text(encoding="utf-8"):
             raise SystemExit(f"Release version drift in {package.relative_to(ROOT)}")

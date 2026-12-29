@@ -35,6 +35,8 @@ rune-kit = { git = "https://github.com/anomalyco/rune", rev = "cd842ba4d8ebfe06e
 serde = { version = "1.0", features = ["derive"], optional = true }
 serde_json = { version = "1.0", optional = true }
 poraui-surface-rs = { path = "../../core/poraui-surface-rs", optional = true }
+blood-bridge = { path = "../../crates/blood-bridge" }
+blood-bridge-rune = { path = "../../crates/blood-bridge-rune" }
 
 [dev-dependencies]
 poraui-blood-compat = { path = "../../core/poraui-blood-compat" }
