@@ -7,11 +7,34 @@
 //! BLOOD_BRIDGE_STUDIO_LIB=/path/to/poraui_studio_demo.dll cargo run --example mode_a_studio
 //! ```
 
+use poraui_rune::bridge::adapter::blood_text_style_for_rune;
 use poraui_rune::bridge::protocol::studio_demo::{
     QueryStatsRequest, RpcClient, SetQueryRequest, SetRegionRequest,
 };
-use poraui_rune::rune::{col, text};
+use poraui_rune::rune::{Color, Cursor, LineHeightMode, col, el, text};
 use poraui_rune::{BloodInput, PoraSurface, RenderTier};
+
+fn native_slot_palette(dark: bool, active: bool) -> (Color, Color, Color, Color) {
+    let fg = if dark {
+        Color::srgba(0xf8fa_fcff)
+    } else {
+        Color::srgba(0x0f17_2aff)
+    };
+    let (bg, hover, press) = if active {
+        (
+            Color::srgba(0x0596_69ff),
+            Color::srgba(0x0478_57ff),
+            Color::srgba(0x065f_46ff),
+        )
+    } else {
+        (
+            Color::srgba(0xdc14_3cff),
+            Color::srgba(0xb91c_1cff),
+            Color::srgba(0x991b_1bff),
+        )
+    };
+    (fg, bg, hover, press)
+}
 
 fn main() {
     let Ok(lib_path) = std::env::var("BLOOD_BRIDGE_STUDIO_LIB") else {
@@ -54,10 +77,50 @@ fn main() {
         .dispatch_input(16_000_000, &BloodInput::Tick, None)
         .expect("tick studio module");
 
-    // Mount a native Rune element directly inside Blood's NativeSlot #1 portal.
+    // Mount a native Rune element directly inside Blood's NativeSlot #1 portal,
+    // matching `bindings/blood/packages/studio_demo/studio.blood` (`12pt`,
+    // `FACE_MEDIUM` title, `FACE_SEMIBOLD` `#DC143C`/`#059669` capsule button).
+    let dark = false;
+    let slot_clicks = 0u32;
     let _view = surface.view("studio-root", |slot| {
-        (slot.slot_id == 1)
-            .then(|| col().child(text("Native Rune widget hosted inside Blood NativeSlot #1")))
+        (slot.slot_id == 1).then(|| {
+            let title_style = blood_text_style_for_rune(1, 12.0);
+            let button_style = blood_text_style_for_rune(2, 12.0);
+            let (fg, bg, hover, press) = native_slot_palette(dark, slot_clicks > 0);
+            col()
+                .w_full()
+                .h_full()
+                .items_center()
+                .justify_center()
+                .gap(10.0)
+                .padding(10.0)
+                .child(
+                    text(format!("Native Rune Slot #1 ({slot_clicks})"))
+                        .font(title_style)
+                        .line_height_mode(LineHeightMode::FontMetrics)
+                        .color(fg),
+                )
+                .child(
+                    el().key("native-slot-action")
+                        .role("button")
+                        .label(format!("Native Action ({slot_clicks})"))
+                        .focusable(true)
+                        .cursor(Cursor::Pointer)
+                        .h(32.0)
+                        .px(14.0)
+                        .radius(16.0)
+                        .fill(bg)
+                        .hover_fill(hover)
+                        .press_fill(press)
+                        .center()
+                        .child(
+                            text(format!("Native Action ({slot_clicks})"))
+                                .font(button_style)
+                                .line_height_mode(LineHeightMode::FontMetrics)
+                                .color(Color::srgba(0xffff_ffff)),
+                        ),
+                )
+        })
     });
 
     let frame = surface.frame();

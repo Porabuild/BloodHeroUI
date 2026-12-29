@@ -14,6 +14,10 @@
 //!   [`WidgetTree`] and commit them into [`PoraGpuiView`] with intrinsic Blood
 //!   layout measurement (`Window::request_keyed_measured_layout`) and window-root
 //!   `gpui::deferred` overlay portals.
+//!
+//! Tier 1 (`RenderTier::GpuPixels`) provides pixel-exact GPU compositing, and
+//! Tier 2 (`RenderTier::VectorPod`) renders native GPUI vectors with Windows
+//! DirectWrite `wght=500` Medium parity via [`ensure_blood_fonts_registered`].
 
 #![warn(missing_docs)]
 
@@ -42,8 +46,9 @@ pub use blood_bridge::{
     TREE_FLAG_FORCE_PROPS,
 };
 pub use blood_bridge_gpui::{
-    blood_cursor_to_gpui, gpui_key_to_blood, gpui_mods_to_blood, BloodBridgeView, EventHandler,
-    SlotBuilder,
+    blood_cursor_to_gpui, blood_font_for_gpui, blood_font_for_gpui_in_app,
+    ensure_blood_fonts_registered, gpui_key_to_blood, gpui_mods_to_blood, BloodBridgeView,
+    EventHandler, SlotBuilder,
 };
 pub use poraui_protocol::widgets::facade::*;
 
