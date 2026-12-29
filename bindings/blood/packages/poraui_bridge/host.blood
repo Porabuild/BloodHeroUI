@@ -113,6 +113,17 @@ priv fn draw_bridge_tree(m: BridgeModel, mut v: ui.View<BridgeMsg>) {
     }
 }
 
+priv fn draw_bridge_gpu_tree(m: BridgeModel, mut v: ui.View<BridgeMsg>) {
+    // Paint the active Pora.UI theme canvas (`Gallery White` light / `Obsidian` dark) on
+    // the Tier 1 headless GPU render target while keeping the POD/measure pass background-free.
+    let style = v.style(ui.Style { bg: .Some(poraui.ink(m.theme.background)) })
+    v.stack("poraui-bridge-root", ui.Box { w: .Fill, h: .Fill, style }) { mut v =>
+        for i in 0..m.links.roots.len() {
+            draw_node(m, m.links.roots[i].to_u64(), mut v, 0u32)
+        }
+    }
+}
+
 priv fn step_bridge(
     mut s: BridgeSessionBox,
     now_ns: u64,
@@ -124,7 +135,7 @@ priv fn step_bridge(
 ) -> u32 needs { ui.WindowHost } {
     let outbox = std.mem.replace(mut s.host.outbox, blood.bridge.EventOutbox.new())
     let hdr = if s.host.tier == blood.bridge.TIER_GPU_PIXELS {
-        s.host.step_gpu(mut s.model, now_ns, kind, mods, a, b, draw_bridge_tree, { mut m, move msg, move cmds =>
+        s.host.step_gpu_split(mut s.model, now_ns, kind, mods, a, b, draw_bridge_tree, draw_bridge_gpu_tree, { mut m, move msg, move cmds =>
             on_bridge_msg(mut m, mut outbox, move msg, move cmds)
         })
     } else {
@@ -192,7 +203,8 @@ pub fn blood_bridge_configure(
     let .Some(s) = std.hot.try_box_take<BridgeSessionBox>(handle) else { return false }
     defer { std.hot.box_put<BridgeSessionBox>(handle, move s) }
     let is_dark = dark != 0u32
-    let preset = s.model.preset_id
+    let prev_preset = s.model.preset_id
+    let preset = prev_preset
     if cfg_payload.len() >= 4u64 {
         let r = blood.bridge.BinReader.new()
         if r.read_u32(cfg_payload) is .Some(p) { preset = p }
@@ -200,6 +212,10 @@ pub fn blood_bridge_configure(
     s.model.preset_id = preset
     s.model.theme = make_theme(is_dark, preset)
     s.host.configure(is_dark, scale, tier)
+    if preset != prev_preset {
+        s.host.surface.win.invalidate()
+        s.host.gpu_dirty = true
+    }
     if s.host.tier != blood.bridge.TIER_GPU_PIXELS && s.host.gpu_win.is_some() {
         provide { ui.WindowHost } { s.host.close_gpu() }
     }

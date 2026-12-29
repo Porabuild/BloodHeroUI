@@ -375,7 +375,8 @@ pub fn blood_bridge_configure(
     let .Some(s) = std.hot.try_box_take<StudioSession>(handle) else { return false }
     defer { std.hot.box_put<StudioSession>(handle, move s) }
     let is_dark = dark != 0u32
-    let preset = s.model.preset_id
+    let prev_preset = s.model.preset_id
+    let preset = prev_preset
     if cfg_payload.len() >= 4u64 {
         let r = blood.bridge.BinReader.new()
         if r.read_u32(cfg_payload) is .Some(p) { preset = p }
@@ -384,6 +385,10 @@ pub fn blood_bridge_configure(
     s.model.theme = make_theme(is_dark, preset)
     recompute_stats(mut s.model)
     s.host.configure(is_dark, scale, tier)
+    if preset != prev_preset {
+        s.host.surface.win.invalidate()
+        s.host.gpu_dirty = true
+    }
     if s.host.tier != blood.bridge.TIER_GPU_PIXELS && s.host.gpu_win.is_some() {
         provide { ui.WindowHost } { s.host.close_gpu() }
     }
