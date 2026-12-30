@@ -4236,7 +4236,7 @@
       ],
       "signature": "pub fn poraui.slider<Msg>(mut v: ui.View<Msg>, key: str, label: str, value: f32, t: poraui.theme.Theme, spec: Slider, send: (f32) -> Msg)",
       "summary": "Controlled slider with pointer capture, Home, End, page steps and RTL-aware arrow keys.",
-      "usage": "namespace sample_slider\n\n@derive(Copy)\npriv enum Msg { Set { value: f32 } }\npriv struct Model {\n    theme: poraui.theme.Theme\n    level: f32 = 64.0\n}\n\npriv fn draw(s: Model, mut v: ui.View<Msg>) {\n    let t = s.theme\n    poraui.page(mut v, \"page\", t) { mut v =>\n        v.col(\"sample\", ui.Box { w: .Fixed(360.0), gap: 12.0, align: .Center }) { mut v =>\n            poraui.slider(mut v, \"level\", \"Volume\", s.level, t, poraui.Slider {}) { x => .Set(x) }\n        }\n    }\n}\n\npriv fn on(mut s: Model, move msg: Msg, mut _cmds: ui.Cmds<Msg>) {\n    match msg { .Set(x) => s.level = x }\n}\n\n/// Open this example.\npub fn main() -> u8 {\n    provide { ui.WindowHost } {\n        let model = Model { theme: poraui.theme.Theme.skin(.Dark, .BloodRed) }\n        ui.app.run(\"PoraUI\", 560.0, 480.0, move model, draw, on)\n    }\n}",
+      "usage": "namespace sample_slider\n\n@derive(Copy)\npriv enum Msg { Set { value: f32 }, Interval { value: poraui.RangeValue } }\npriv struct Model {\n    theme: poraui.theme.Theme\n    level: f32 = 64.0\n    interval: poraui.RangeValue = poraui.RangeValue { start: 20.0, end: 80.0 }\n}\n\npriv fn draw(s: Model, mut v: ui.View<Msg>) {\n    let t = s.theme\n    poraui.page(mut v, \"page\", t) { mut v =>\n        v.col(\"sample\", ui.Box { w: .Fixed(360.0), gap: 12.0, align: .Center }) { mut v =>\n            poraui.slider(mut v, \"level\", \"Volume\", s.level, t, poraui.Slider {}) { x => .Set(x) }\n            poraui.range_slider(mut v, \"interval\", \"Volume range\", s.interval, t, poraui.RangeSlider { min_distance: 5.0 }) { x => .Interval(x) }\n        }\n    }\n}\n\npriv fn on(mut s: Model, move msg: Msg, mut _cmds: ui.Cmds<Msg>) {\n    match msg { .Set(x) => s.level = x, .Interval(x) => s.interval = x }\n}\n\n/// Open this example.\npub fn main() -> u8 {\n    provide { ui.WindowHost } {\n        let model = Model { theme: poraui.theme.Theme.skin(.Dark, .BloodRed) }\n        ui.app.run(\"PoraUI\", 560.0, 480.0, move model, draw, on)\n    }\n}",
       "types": [
         {
           "name": "poraui.Slider",
@@ -4273,6 +4273,13 @@
           "description": "Horizontal slider with live label, value output, and drag tracking.",
           "scene": "example:slider:basic",
           "code": "poraui.slider(mut v, \"volume\", \"Volume\", s.volume, t, poraui.Slider { width: 320.0 }) { val => .Volume(val) }"
+        },
+        {
+          "id": "range",
+          "title": "Range",
+          "description": "Choose both ends of an interval with a minimum gap of five units.",
+          "scene": "example:slider:range",
+          "code": "poraui.range_slider(mut v, \"interval\", \"Allocation range\", s.interval, s.theme, poraui.RangeSlider { width: 320.0, min_distance: 5.0 }) { value => .Interval(value) }"
         },
         {
           "id": "steps",
