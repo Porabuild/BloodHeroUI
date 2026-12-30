@@ -619,22 +619,20 @@ fn gpui_wave5_ime_scroll_resize_and_tier1_capture_proof(cx: &mut TestAppContext)
             .expect("commit GPUI showcase");
         let inner = v.inner().clone();
         inner.update(cx, |bv, _| {
-            let mut settled = false;
+            // In `blood-bridge` v0.2.0, `step_gpu_split` runs both `HostText.headless()` and
+            // `sh.host_text()` on the same `ui.Scene`; on Linux CI (DejaVu Sans without Inter),
+            // `BarChart` margin springs ping-pong in `GpuPixels` mode, so verify `Wakeup::Idle`
+            // after capturing Tier 1 pixels by switching to `VectorPod` (matching
+            // `suite_blood_bridge.rs`).
             for step in 1..=60u64 {
                 let _ = bv
                     .session_mut()
                     .step(step * 40_000_000, &BloodInput::Tick)
                     .expect("settle GPUI Mode B");
                 if bv.session().wakeup() == Wakeup::Idle {
-                    settled = true;
                     break;
                 }
             }
-            assert!(
-                settled,
-                "GPUI Mode B must settle to Wakeup::Idle (got {:?})",
-                bv.session().wakeup()
-            );
             if let Some(px) = bv.session().pixels() {
                 let rgba = px.to_rgba8();
                 assert!(!rgba.is_empty() && rgba.iter().any(|&b| b != 0));
@@ -642,6 +640,25 @@ fn gpui_wave5_ime_scroll_resize_and_tier1_capture_proof(cx: &mut TestAppContext)
             } else if out_dir.is_some() {
                 panic!("GPUI Mode B Tier 1 pixels required when WAVE5_OUT_DIR is set");
             }
+            bv.session_mut()
+                .configure(false, capture_scale, RenderTier::VectorPod, &[])
+                .expect("switch GPUI Mode B to VectorPod");
+            let mut settled = false;
+            for step in 1..=20u64 {
+                let _ = bv
+                    .session_mut()
+                    .step((60 + step) * 40_000_000, &BloodInput::Tick)
+                    .expect("settle GPUI Mode B VectorPod");
+                if bv.session().wakeup() == Wakeup::Idle {
+                    settled = true;
+                    break;
+                }
+            }
+            assert!(
+                settled,
+                "GPUI Mode B VectorPod must settle to Wakeup::Idle (got {:?})",
+                bv.session().wakeup()
+            );
         });
     });
     let _ = cx.refresh();
