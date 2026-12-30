@@ -223,3 +223,33 @@ test "action_toast body activation and dismiss use distinct accessible buttons i
         assert h.model.received == 1
     }
 }
+
+@derive(Copy)
+priv struct TooltipNonFiniteProbe {
+    nan_vals: bool = false
+}
+
+impl ui.App<u64> for TooltipNonFiniteProbe {
+    fn draw(s: TooltipNonFiniteProbe, mut v: ui.View<u64>) {
+        let bad = if s.nan_vals { 0.0f32 / 0.0f32 } else { 1.0f32 / 0.0f32 }
+        let spec = Popover { anchor: ui.Rect.new(12.0, 200.0, 24.0, 24.0), placement: .Top, viewport_inset: bad }
+        let metrics = TooltipMetrics {
+            size: bad, line_height: bad, padding: bad, offset: bad,
+            max_width: bad, width_slack: bad, radius: .Some(bad),
+        }
+        v.stack("root", ui.Box { w: .Fill, h: .Fill }) { mut v =>
+            tooltip(mut v, "tip", "Hint", poraui.theme.Theme.dark(), spec, 1, metrics)
+        }
+    }
+    fn on(mut _s: TooltipNonFiniteProbe, _event: u64, mut _cmds: ui.Cmds<u64>) {}
+}
+
+test "tooltip guards non-finite metrics and viewport_inset" {
+    for nan_vals in [true, false] {
+        let h = poraui.scene.Harness.open<TooltipNonFiniteProbe, u64>(TooltipNonFiniteProbe { nan_vals }, 240.0, 260.0, true)
+        h.redraw()
+        let .Some(box) = h.find("root/tip/place/panel") else { assert false; return }
+        assert box.x.is_finite() && box.y.is_finite() && box.w.is_finite() && box.h.is_finite()
+        assert box.w > 0.0 && box.h > 0.0 && box.x >= 0.0 && box.x + box.w <= 240.0
+    }
+}

@@ -259,7 +259,10 @@ export async function renderer(back, fail, overlay = null) {
         const strength = !split ? fullFrost : 0
         if (overlay?.style) {
           const wantBlur = split && fullFrost > 0 ? 'blur(' + (22 * fullFrost) + 'px)' : ''
-          if (overlay.style.backdropFilter !== wantBlur) overlay.style.backdropFilter = wantBlur
+          if (overlay.style.backdropFilter !== wantBlur) {
+            overlay.style.backdropFilter = wantBlur
+            overlay.style.webkitBackdropFilter = wantBlur
+          }
         }
         syncLocalFrost(overlay, split && !fullFrost && showShapes ? part.localFrost : null)
         if (baseDst || ovDst) {
@@ -315,7 +318,7 @@ export async function renderer(back, fail, overlay = null) {
     }""",
         """      const destroy = () => {
         if (destroyed) return
-        if (overlay?.style) overlay.style.backdropFilter = ''
+        if (overlay?.style) { overlay.style.backdropFilter = ''; overlay.style.webkitBackdropFilter = '' }
         syncLocalFrost(overlay, null)
         destroyed = true
         shared?.listeners?.delete?.(onError)
@@ -327,7 +330,7 @@ export async function renderer(back, fail, overlay = null) {
       return ['WebGPU', draw, destroy]
     } catch (err) {
       destroyed = true
-      if (overlay?.style) overlay.style.backdropFilter = ''
+      if (overlay?.style) { overlay.style.backdropFilter = ''; overlay.style.webkitBackdropFilter = '' }
       syncLocalFrost(overlay, null)
       shared?.listeners?.delete?.(onError)
       try { overlayGpu?.unconfigure?.() } catch {}
@@ -344,7 +347,12 @@ def _adapt_frost_punch(src):
     # Punch out detached interior drop-shadow alpha behind translucent rounded frosted
     # panels on split WebGPU and Canvas 2D overlay planes so interior shadow never bleeds
     # through the translucent tint (matching CSS box-shadow).
-    src = "import { syncLocalFrost } from './frost.js'\nimport { QUAD_FROST } from './abi.js'\n" + src
+    src = replace(
+        src,
+        "import { frostOpacity, makeFrost } from './frost.js'\n",
+        "import { frostOpacity, makeFrost, syncLocalFrost } from './frost.js'\n",
+    )
+    src = "import { QUAD_FROST } from './abi.js'\n" + src
     src = replace(
         src,
         """  const pipeline = await device.createRenderPipelineAsync({
@@ -647,7 +655,10 @@ def adapt_render(src, *, default_font="BloodInter,system-ui,sans-serif"):
         "  let overlayDirty = false\n  let baseDirty = false\n  const draw = (frame, w, h, scale, targets = null) => {",
         """  const draw = make2dDraw(ctx, ovCtx)
   return ['Canvas 2D', draw, () => {
-    if (ovCtx?.canvas?.style) ovCtx.canvas.style.backdropFilter = ''
+    if (ovCtx?.canvas?.style) {
+      ovCtx.canvas.style.backdropFilter = ''
+      ovCtx.canvas.style.webkitBackdropFilter = ''
+    }
     syncLocalFrost(ovCtx?.canvas, null)
   }]
 }
@@ -661,6 +672,7 @@ function make2dDraw(ctx, ovCtx = null) {
     if (strength !== previousFrost) {
       const style = strength ? 'blur(' + (22 * strength) + 'px)' : ''
       ovCtx.canvas.style.backdropFilter = style
+      ovCtx.canvas.style.webkitBackdropFilter = style
       previousFrost = strength
     }""",
     )

@@ -177,20 +177,26 @@ pub fn tooltip<Msg: std.Clone + std.Storable>(
     mut v: ui.View<Msg>, key: str, message: str, t: poraui.theme.Theme, spec: Popover,
     move dismiss: Msg, metrics: TooltipMetrics = TooltipMetrics {}
 ) {
-    let pad = std.f32.max(0.0, metrics.padding)
-    let size = if metrics.size > 0.0 { metrics.size } else { t.font_xs }
+    let pad = if metrics.padding.is_finite() { std.f32.max(0.0, metrics.padding) } else { 8.0 }
+    let size = if metrics.size.is_finite() && metrics.size > 0.0 { metrics.size } else { t.font_xs }
     let face = font(size, ui.FACE_REGULAR)
     let text_w = measure_ui_text(mut v, message, face)
-    let room = v.width() - 2.0 * std.f32.max(0.0, spec.viewport_inset)
-    let max_w = std.f32.max(1.0, std.f32.min(metrics.max_width, room))
-    let slack = std.f32.max(0.0, metrics.width_slack)
+    let inset = if spec.viewport_inset.is_finite() { std.f32.max(0.0, spec.viewport_inset) } else { 8.0 }
+    let room = v.width() - 2.0 * inset
+    let cap = if metrics.max_width.is_finite() { metrics.max_width } else { 320.0 }
+    let max_w = std.f32.max(1.0, std.f32.min(cap, room))
+    let slack = if metrics.width_slack.is_finite() { std.f32.max(0.0, metrics.width_slack) } else { 2.0 }
     let width = std.f32.min(text_w + pad * 2.0 + slack, max_w)
     let inner_w = std.f32.max(1.0, width - pad * 2.0)
     let lines = std.f32.max(1.0, wrapped_lines(mut v, message, face, inner_w))
-    let line_h = if metrics.line_height > 0.0 { metrics.line_height } else { 20.0 * (t.line_height / 1.5) }
+    let line_h = if metrics.line_height.is_finite() && metrics.line_height > 0.0 { metrics.line_height } else { 20.0 * (t.line_height / 1.5) }
     let est_h = std.f32.ceil(lines * line_h + pad * 2.0)
-    let tip = Popover { width, height: est_h, offset: metrics.offset, padding: pad, dismiss_outside: false, ..spec }
-    let radius = metrics.radius ?? (t.radius * 1.5)
+    let offset = if metrics.offset.is_finite() { metrics.offset } else { 4.0 }
+    let tip = Popover { width, height: est_h, offset, padding: pad, viewport_inset: inset, dismiss_outside: false, ..spec }
+    let radius = match metrics.radius {
+        .Some(r) if r.is_finite() => std.f32.max(0.0, r)
+        _ => t.radius * 1.5
+    }
     popover_layer(mut v, key, t, tip, radius, false, move dismiss) { mut v =>
         text(mut v, "text", message, t, Text { size, line_height: line_h, face: ui.FACE_REGULAR, width: .Fill })
     }
