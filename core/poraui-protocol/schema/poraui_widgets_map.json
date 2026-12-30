@@ -449,7 +449,7 @@
       "visibility": "pub",
       "file": "packages/components/display/icon.blood",
       "doc": "Emit a square Lucide glyph.",
-      "sig": "pub fn poraui.pora_icon<Msg>(mut v: ui.View<Msg>, key: str, name: poraui.theme.IconName, size: f32, tint: poraui.core.RgbaColor, label: str)"
+      "sig": "pub fn poraui.pora_icon<Msg>(mut v: ui.View<Msg>, key: str, name: poraui.theme.IconName, size: f32, tint: poraui.core.RgbaColor, label: str, stroke_width: f32 = 2.0, tile: Option<IconTile> = .None, ground: Option<poraui.core.RgbaColor> = .None)"
     },
     {
       "name": "poraui.progress_bar",
@@ -673,7 +673,7 @@
       "visibility": "pub",
       "file": "packages/components/overlays/popover.blood",
       "doc": "Tooltip panel.",
-      "sig": "pub fn poraui.tooltip<Msg: std.Clone + std.Storable>(mut v: ui.View<Msg>, key: str, message: str, t: poraui.theme.Theme, spec: Popover, move dismiss: Msg)"
+      "sig": "pub fn poraui.tooltip<Msg: std.Clone + std.Storable>( mut v: ui.View<Msg>, key: str, message: str, t: poraui.theme.Theme, spec: Popover, move dismiss: Msg, metrics: TooltipMetrics = TooltipMetrics {} )"
     },
     {
       "name": "poraui.typography",
