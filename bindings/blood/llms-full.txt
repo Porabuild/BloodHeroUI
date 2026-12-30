@@ -1791,10 +1791,11 @@ Source in packages/components/forms/range.blood
 namespace sample_slider
 
 @derive(Copy)
-priv enum Msg { Set { value: f32 } }
+priv enum Msg { Set { value: f32 }, Interval { value: poraui.RangeValue } }
 priv struct Model {
     theme: poraui.theme.Theme
     level: f32 = 64.0
+    interval: poraui.RangeValue = poraui.RangeValue { start: 20.0, end: 80.0 }
 }
 
 priv fn draw(s: Model, mut v: ui.View<Msg>) {
@@ -1802,12 +1803,13 @@ priv fn draw(s: Model, mut v: ui.View<Msg>) {
     poraui.page(mut v, "page", t) { mut v =>
         v.col("sample", ui.Box { w: .Fixed(360.0), gap: 12.0, align: .Center }) { mut v =>
             poraui.slider(mut v, "level", "Volume", s.level, t, poraui.Slider {}) { x => .Set(x) }
+            poraui.range_slider(mut v, "interval", "Volume range", s.interval, t, poraui.RangeSlider { min_distance: 5.0 }) { x => .Interval(x) }
         }
     }
 }
 
 priv fn on(mut s: Model, move msg: Msg, mut _cmds: ui.Cmds<Msg>) {
-    match msg { .Set(x) => s.level = x }
+    match msg { .Set(x) => s.level = x, .Interval(x) => s.interval = x }
 }
 
 /// Open this example.
@@ -5055,6 +5057,54 @@ pub struct Radial {
 }
 ```
 
+### poraui.RangeSlider
+
+Dual-thumb horizontal range slider behavior and geometry, in application units.
+
+```text
+pub struct RangeSlider {
+    /// Optional visual preview, default Rest uses native interaction.
+    pub preview: poraui.core.Interaction = .Rest
+    /// Minimum bound, default 0.
+    pub min: f32 = 0.0
+    /// Maximum bound, default 100.
+    pub max: f32 = 100.0
+    /// Increment from the minimum. Zero enables continuous motion.
+    pub step: f32 = 1.0
+    /// Minimum separation between lower and upper thumbs, default 0.
+    pub min_distance: f32 = 0.0
+    /// Logical width, default 256 points.
+    pub width: f32 = 256.0
+    /// Active fill between thumbs, default Accent.
+    pub color: poraui.core.Color = .Accent
+    /// Disable drag and keyboard actions, off by default.
+    pub disabled: bool = false
+    /// Show label and formatted range above the track, enabled by default.
+    pub show_label: bool = true
+}
+```
+
+### poraui.RangeValue
+
+Ordered lower and upper thumb values for a dual-thumb range slider.
+
+```text
+pub struct RangeValue {
+    /// Lower thumb value in application units, default 0.
+    pub start: f32 = 0.0
+    /// Upper thumb value in application units, default 100.
+    pub end: f32 = 100.0
+}
+```
+
+### poraui.RangeValue.clamped
+
+Clamp, snap and order a range value against the slider bounds, step and minimum distance.
+
+```text
+pub fn poraui.RangeValue.clamped(value: RangeValue, spec: RangeSlider) -> RangeValue
+```
+
 ### poraui.ScrollFade
 
 Which stationary fade edges a scroll shadow draws.
@@ -7862,6 +7912,14 @@ Range calendar with a toggleable PoraUI year-picker header trigger.
 
 ```text
 pub fn poraui.range_calendar_with_year_picker<Msg: std.Storable>( mut v: ui.View<Msg>, key: str, nav: poraui.core.CalendarNavState, state: poraui.core.DateRangePickerState, years: poraui.core.YearPickerState, t: poraui.theme.Theme, spec: Calendar, year_spec: CalendarYearPicker, send_day: (CalendarEvent) -> Msg, send_year: (YearPickerEvent) -> Msg )
+```
+
+### poraui.range_slider
+
+Controlled interval with independently focusable thumbs, pointer capture and RTL-aware keys.
+
+```text
+pub fn poraui.range_slider<Msg: std.Storable>(mut v: ui.View<Msg>, key: str, label: str, value: RangeValue, t: poraui.theme.Theme, spec: RangeSlider, send: (RangeValue) -> Msg)
 ```
 
 ### poraui.raster_icon
