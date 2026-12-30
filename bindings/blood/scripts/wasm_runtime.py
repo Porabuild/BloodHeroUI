@@ -13,7 +13,7 @@ from pathlib import Path
 
 from wasm_render import adapt_render, replace
 
-RUNTIME_VERSION = "0.4.1"
+RUNTIME_VERSION = "0.4.0"
 CORE_UI_WEB_FILES = ("abi.js", "editor.js", "host.js", "render.js", "trap.js", "window.js")
 RUNTIME_ASSETS = ("atlas.js", "frost.js", "triangles.js")
 
