@@ -283,10 +283,9 @@ class Regressions(unittest.TestCase):
         self.assertIn("fallback[", accepts)
 
     def test_static_icons_and_frame_budgets(self):
-        icon = functions(code((COMPONENTS / "display/icon.blood").read_text()))[
-            "pora_icon"
-        ]
-        self.assertIn("v.canvas_static(", icon)
+        icon_fns = functions(code((COMPONENTS / "display/icon.blood").read_text()))
+        self.assertIn("pora_icon_rotated(", icon_fns["pora_icon"])
+        self.assertIn("v.canvas_static(", icon_fns["pora_icon_rotated"])
         for file in (
             "gallery/motion_tests.blood",
             "gallery/inspection_tests.blood",
