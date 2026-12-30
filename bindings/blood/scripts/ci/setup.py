@@ -13,7 +13,8 @@ from hashlib import sha256
 from pathlib import Path
 from urllib.request import urlopen
 
-BLOOD = "0.0.25"
+BLOOD = "0.0.28"
+BLOOD_BINDGEN = "0.2.0"
 WGPU = "29.0.1.1"
 WGPU_FILES = (
     ("webgpu.h", "include/webgpu/webgpu.h", 0o644),
@@ -21,10 +22,13 @@ WGPU_FILES = (
     ("libwgpu_native.so", "lib/libwgpu_native.so", 0o755),
 )
 DIGESTS = {
-    "blood-0.0.25-linux-arm64.tar.gz": "68a0dd09f4386ee8a39c4120857e015fc94afa1830ca98341bb7a0fb294b2249",
-    "blood-0.0.25-linux-x86_64.tar.gz": "0c5e90877eda2a174500dbe02f37b35b0c5e771a7e60919b3eb42cb517fd7e84",
-    "blood-0.0.25-macos-arm64.tar.gz": "d480f13c805a11a829297fd5dcc9cb0cef71fbcbbacae87725dd3edaabdbe566",
-    "blood-0.0.25-windows-x86_64.zip": "5a1b0c39c73243f5371d05e60f9f9880255f1d8e3b5069a86c4c77f4bf81b914",
+    "blood-0.0.28-linux-arm64.tar.gz": "657610f36a2c0b04148a651f2f1308f58ef304e11f2991a4b7e0ad2207db1bce",
+    "blood-0.0.28-linux-x86_64.tar.gz": "6722f48ec0407017595c0539682077132385607710f1657e3766884a6483365b",
+    "blood-0.0.28-macos-arm64.tar.gz": "67037f4b13d6e8eacfd9f320dac2a02f9f6fe393263bed06d02ba281db2d9ee1",
+    "blood-0.0.28-windows-x86_64.zip": "096ab95093b94792736121437f43f5eed7a240d14030196c126db79dd1f6aa0b",
+    "blood-bindgen-linux-x64.tar.gz": "d0a75384dba44b5d37719b95350645daea413fdf6a65e0a8428e6d93abaff36e",
+    "blood-bindgen-macos-arm64.tar.gz": "03f485615bd972e795b675d70f779dcf7ff26a158def518fb0897b33e4f947fe",
+    "blood-bindgen-windows-x64.zip": "ccf396a3cc2908aea8870fea4b2c4e11221ad2d8e9bad4d33589ce73c5ea3484",
     "wgpu-linux-aarch64-release.zip": "015fcdf1dbae82e614a783cc38017e5399ae0927a889fe9b69c9b664bc61b47a",
     "wgpu-linux-x86_64-release.zip": "95a4d90c071005a98d03eab348beaa6b07e16eb00d1dcdb9f8348f75eb97ec5a",
 }
@@ -103,6 +107,11 @@ def main():
         action="store_true",
         help="Install only the verified Blood compiler (skip wgpu-native and Vulkan setup)",
     )
+    parser.add_argument(
+        "--bindgen-only",
+        action="store_true",
+        help="Install only the verified blood-bindgen CLI into RUNNER_TEMP/bin",
+    )
     args = parser.parse_args()
     if (
         os.environ.get("GITHUB_ACTIONS") != "true"
@@ -113,7 +122,6 @@ def main():
         )
     root = Path(os.environ["RUNNER_TEMP"]) / "poraui-blood"
     root.mkdir(exist_ok=True)
-    tool = root / "compiler"
     system = {"Linux": "linux", "Windows": "windows", "Darwin": "macos"}[
         platform.system()
     ]
@@ -123,6 +131,18 @@ def main():
         "amd64": "x86_64",
         "x86_64": "x86_64",
     }[platform.machine().lower()]
+    if args.bindgen_only:
+        short_arch = {"x86_64": "x64", "arm64": "arm64"}[arch]
+        ext = "zip" if system == "windows" else "tar.gz"
+        name = f"blood-bindgen-{system}-{short_arch}.{ext}"
+        if name not in DIGESTS:
+            raise SystemExit(f"No pinned blood-bindgen release asset for {system}-{short_arch}")
+        dest = Path(os.environ["RUNNER_TEMP"]) / "bin"
+        download(root, "Porabuild/blood-bridge", BLOOD_BINDGEN, name, dest)
+        with Path(os.environ["GITHUB_PATH"]).open("a", encoding="utf-8") as out:
+            print(dest, file=out)
+        return
+    tool = root / "compiler"
     ext = "zip" if system == "windows" else "tar.gz"
     download(
         root, "anomalyco/blood", BLOOD, f"blood-{BLOOD}-{system}-{arch}.{ext}", tool
