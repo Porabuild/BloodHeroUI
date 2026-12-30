@@ -1,0 +1,94 @@
+{
+  "version": "0.4.0",
+  "previous": "v0.3.0",
+  "summary": "Upgrades the Blood toolchain from 0.0.25 to 0.0.28 and Porabuild/blood-bridge from v0.1.2 to v0.2.1 (including the single-font-measurement-host fix for Tier 1 GPU spring settling and FLAG_IME_CANCEL propagation), fixes #31 (table row hover scoping), and adopts generated C-ABI v2 exports (25 exports, SCHEMA_FINGERPRINT, lossless read_reply >64 KB), Blood-native blood-bindgen, smooth discrete wheel scrolling, IME forwarding, and Rune/GPUI host hot-reload and restart APIs.",
+  "breaking": [
+    {
+      "scope": "Blood 0.0.28 toolchain & workspace grants",
+      "symbols": [],
+      "text": "Upgraded the pinned Blood toolchain from `0.0.25` to `0.0.28`, added `source: .Blood` to every root `Grant` in `workspace.blood` (required by Blood `0.0.27+`), and added direct `vt` and `ui.doc` package dependencies where referenced (`poraui.terminal`, `gallery`).",
+      "migration": "Install Blood `0.0.28`, update `workspace.blood` to `toolchain: \"0.0.28\"`, add `source: .Blood` to root `Grant` entries, declare direct `vt` / `ui.doc` dependencies where used, and run `blood pkg lock`."
+    },
+    {
+      "scope": "poraui.TextAreaState.range",
+      "symbols": [
+        "poraui.TextAreaState.range"
+      ],
+      "text": "Updated `poraui.TextAreaState.range` from removed `ui.FieldSelection` to `ui.doc.Selection` for Blood `0.0.26+` compatibility.",
+      "migration": "Replace `ui.FieldSelection` references with `ui.doc.Selection`."
+    },
+    {
+      "scope": "Blood 0.0.28 std.Storable bounds",
+      "symbols": [
+        "poraui.capture.command",
+        "poraui.capture.command_sized",
+        "poraui.capture.command_themed",
+        "poraui.checkbox_group",
+        "poraui.input",
+        "poraui.list_box",
+        "poraui.number_field",
+        "poraui.search_field",
+        "poraui.switch_group",
+        "poraui.table"
+      ],
+      "text": "Added `std.Storable` bounds on `Msg` (`checkbox_group`, `switch_group`, `input`, `search_field`, `list_box`, `table`, `number_field`) and `A` (`poraui.capture.command`, `command_sized`, `command_themed`) required by Blood `0.0.28`'s borrow/ownership checker.",
+      "migration": "Ensure generic message and app types passed to these functions satisfy `std.Storable`."
+    },
+    {
+      "scope": "poraui.bridge / poraui.studio_demo / Porabuild/blood-bridge v0.2.1 (C-ABI v2)",
+      "symbols": [],
+      "text": "Upgraded `Porabuild/blood-bridge` from `v0.1.2` to `v0.2.1` across `poraui.bridge` and `poraui.studio_demo` (C-ABI v1 23 exports → C-ABI v2 25 exports adding `blood_bridge_schema_fingerprint` and `blood_bridge_read_reply`, `now_ns` in `blood_bridge_dispatch_rpc`, `RPC_UNKNOWN_OP`/`RPC_BAD_REQUEST`/`RPC_NO_SESSION` sentinels, and 12-word `read_a11y` nodes), replacing Python `tools/blood-bindgen` with the prebuilt Blood-native `blood-bindgen` CLI (`blood/bindgen`, exit code `2` on invalid input, rejects invalid schema names) and generating `exports_gen.blood` via `--exports-out`. Downstream `blood-bridge` v0.2.x API breaks also apply: `BridgeError` gained `UnknownOp`, `BadRequest`, `SessionLost`, and `SchemaMismatch`; `BridgeHeader` and `A11yNode` gained fields and `A11Y_*` flag bits changed; `Frame::overlay_bounds` was removed; and `BridgeHost.copy_rpc_reply` was removed. Patch `v0.2.1` also fixes dual-pass `TextMeasureCache` spring oscillation across `step_pod`/`step_gpu`/`step_gpu_split`, `FLAG_IME_CANCEL` propagation in Tier 1 GPU mode, and split-view `bridge_edit` field-ID routing.",
+      "migration": "Pin `Porabuild/blood-bridge` at `tag: \"v0.2.1\"`, fetch the matching `poraui_bridge` cdylib with `python3 scripts/fetch_runtime.py --version 0.4.0`, pass `now_ns` to `BridgeTransport::dispatch_rpc` / `blood_bridge_dispatch_rpc`, handle the new `BridgeError` variants, use `Frame::popup_at` instead of `Frame::overlay_bounds`, and use `read_reply` instead of `BridgeHost.copy_rpc_reply`."
+    },
+    {
+      "scope": "poraui-rune PoraSurface v0.2.0 API",
+      "symbols": [],
+      "text": "Removed `PoraSurface::rpc_with_tx`, `PoraSurface::handle_pointer`, and `PoraSurface::last_clipboard_write` following `blood-bridge-rune` `v0.2.0`, and updated `blood_bridge_rune::attach_bridge_input` to take `key: &str` as its second argument.",
+      "migration": "Use `PoraSurface::with_session` / `commit_with_tx` instead of `rpc_with_tx`, `dispatch_input` instead of `handle_pointer`, `take_clipboard` (for `tx: None` calls; `Some(tx)` calls auto-sync to `tx.copy(...)`) instead of `last_clipboard_write`, and pass a stable `key` to `blood_bridge_rune::attach_bridge_input`."
+    }
+  ],
+  "new": [
+    {
+      "scope": "Generated C-ABI v2 exports & schema verification",
+      "symbols": [],
+      "text": "Added `module` blocks to `studio_demo_schema.json` (marking `QueryStats` `read_only: true`) and `poraui_widgets_schema.json`, generating `exports_gen.blood` via `blood-bindgen --exports-out` and `load` helpers in `poraui_protocol::{widgets,studio_demo}`, deleting ~450 lines of hand-written C-ABI v1 boilerplate, and verifying `SCHEMA_FINGERPRINT` in `verify_bridge_protocol` (including `PoraGpuiView::verify_protocol`)."
+    },
+    {
+      "scope": "poraui-rune & poraui-gpui v0.2.0 capabilities",
+      "symbols": [],
+      "text": "Exposed `with_session`, `reload`, `restart`, `is_lost`, `HotReload`, `BackgroundCall`, `A11yAction`/`A11yNode`/`A11yRole`, `check_schema`, and `SCHEMA_FINGERPRINT` across both bindings (`PoraSurface::reload` and `restart` take `tx: &mut Tx` so Tier 1 pixels and wake timers stay synced), plus `with_input_method`, `handle_ime`, `take_clipboard`, `rune_key_events_to_blood`, and `rune_wheel_mods_to_blood` (`poraui-rune`) and `EditOp`, `gpui_scroll_to_blood`, and `is_gpui_printable_key` (`poraui-gpui`)."
+    }
+  ],
+  "changed": [
+    {
+      "scope": "Blood 0.0.28 native & WebAssembly host adapters",
+      "symbols": [],
+      "text": "Updated `build_wasm.py` and `wasm_triangles.py` for `ui.web` `0.0.28` (`callExport` trap retirement, offscreen `linearFormat` + `presentPipeline` resolve with `encodePass`/`encodeLayers` and `BINDING.targetPx`, `onUserFocus` focus-mode sync, and upstream gradient-stop decoding) and updated Linux/Windows C and shader adapters for `UiImeBuf` (`s->ime_preedit.len`, `PORAUI_MAX_VALUE_EDIT_CAP = 1024u` replacing `UI_IME_BUF_CAP`), `frag_pt(in.pos.xy)`, and `d3d12_win.c` anchors."
+    }
+  ],
+  "fixed": [
+    {
+      "scope": "poraui.terminal",
+      "symbols": [],
+      "text": "Migrated `poraui.terminal.palette` from removed `ui.terminal.Srgb` to `vt.Rgb`."
+    },
+    {
+      "scope": "bindings/blood/scripts/build_wasm.py",
+      "symbols": [],
+      "text": "Scoped `window` keydown forwarding of `ArrowDown`/`ArrowUp`/`Enter` to inputs inside `#surface` so host-page controls outside an embedded container are not hijacked, and preserved `fromTab` text selection when `trapModalTab` cycles focus inside modals."
+    },
+    {
+      "scope": "bindings/blood/scripts/release_notes.py",
+      "symbols": [],
+      "text": "Normalized Blood `0.0.28`'s newly namespace-qualified `pub fn`/`pub const` map signatures during `diff_api` comparisons so unchanged declarations are not reported as breaking."
+    },
+    {
+      "scope": "poraui.table / poraui.list_box",
+      "symbols": [
+        "poraui.table",
+        "poraui.list_box"
+      ],
+      "text": "Fixed `#31` where hovering one `poraui.table` row highlighted every row simultaneously: scoped `inherit_hover` to non-table rows (`!is_table`), moved focused table row styling onto the clickable `stack_ix` node beneath `inset_focus_ring`, and omitted hover/press backgrounds on non-selectable (`SelectionMode.None`) rows."
+    }
+  ]
+}

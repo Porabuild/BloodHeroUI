@@ -102,7 +102,7 @@ export async function openWindow(bytes, width, height, reduced) {
         src,
         "        lastFocusRev = focusRev\n        return {\n          abi,",
         """        lastFocusRev = focusRev
-        const theme = e.poraui_theme(handle) >>> 0
+        const theme = callExport(() => e.poraui_theme(handle)) >>> 0
         const cursorPolicy = (inter & 3) === 1 ? 'default' : (inter & 3) === 2 ? 'pointer' : 'auto'
         const scrollBehavior = ((inter >>> 2) & 3) === 1 ? 'instant' : 'smooth'
         lastFrameSeq = frameSeq
@@ -130,7 +130,7 @@ export async function openWindow(bytes, width, height, reduced) {
       return guard(() => {
         ensurePlane(planes.input, 8192)
         const {ptr} = planes.input
-        const n = e.poraui_studio(handle, ptr, 8192) >>> 0
+        const n = callExport(() => e.poraui_studio(handle, ptr, 8192)) >>> 0
         if (!n || n > 8192) throw Error('Invalid theme response')
         return JSON.parse(decoder.decode(new Uint8Array(e.memory.buffer, ptr, n)))
       })
@@ -141,7 +141,7 @@ export async function openWindow(bytes, width, height, reduced) {
       return guard(() => {
         ensurePlane(planes.input, Math.max(payload.length, 1))
         new Uint8Array(e.memory.buffer, planes.input.ptr, payload.length).set(payload)
-        const ok = !!e.poraui_configure(handle, planes.input.ptr, payload.length)
+        const ok = !!callExport(() => e.poraui_configure(handle, planes.input.ptr, payload.length))
         if (ok) { lastFrameSeq = -1; lastFrameObj = null }
         return ok
       })
@@ -149,13 +149,13 @@ export async function openWindow(bytes, width, height, reduced) {
     )
     src = replace(
         src,
-        "        return !!e.edit_surface(",
-        "        lastFrameSeq = -1; lastFrameObj = null\n        return !!e.edit_surface(",
+        "        return !!callExport(() => e.edit_surface(",
+        "        lastFrameSeq = -1; lastFrameObj = null\n        return !!callExport(() => e.edit_surface(",
     )
     return replace(
         src,
         "        const wantQuads = hv.getUint32(HEADER.quads, true)",
-        """        const inter = typeof e.poraui_interaction === 'function' ? (e.poraui_interaction(handle) >>> 0) : 0
+        """        const inter = callExport(() => e.poraui_interaction(handle)) >>> 0
         const frameSeq = inter >>> 4
         if (!(flags & FLAG_QUIT) && lastFrameObj && frameSeq === lastFrameSeq && e.memory.buffer === lastMemBuf) {
           const focus = hv.getBigUint64(HEADER.focus, true)
@@ -661,9 +661,24 @@ export async function start(opts = {}) {
     lastFrame = null
     lastInterleaved = false
     try {
-      if (type === ev.key) lastInputWasPointer = false
+      let preQuit = false
+      if (type === ev.down) {
+        bloodPointerMode = true
+        blurredSinceInput = false
+      } else if (type === ev.key) {
+        lastInputWasPointer = false
+        bloodPointerMode = false
+        blurredSinceInput = false
+      } else if (type === ev.access && mods === focus && syncFocusKeyMode && bloodPointerMode
+          && (a !== 0 || b !== 0)) {
+        // Post-blur keyboard focus (such as address-bar Tab with no keydown) drops JS
+        // pointer mode inside onfocus; sync Blood's last_was_pointer before focusing.
+        bloodPointerMode = false
+        frame = ui.step(now, ev.key, 0, 0, 0)
+        preQuit = !!frame.quit
+      }
       lastStepNow = now
-      frame = ui.step(now, type, mods, a, b)
+      if (!preQuit) frame = ui.step(now, type, mods, a, b)
       if (frame.quit) {
         setText('status', 'Closed')
         setText('counter', `${++serial} · closed`)
@@ -695,9 +710,24 @@ export async function start(opts = {}) {
     lastFrame = null
     lastInterleaved = false
     try {
-      if (type === ev.key && a !== 27) lastInputWasPointer = false
+      let preQuit = false
+      if (type === ev.down) {
+        bloodPointerMode = true
+        blurredSinceInput = false
+      } else if (type === ev.key) {
+        if (a !== 27) lastInputWasPointer = false
+        bloodPointerMode = false
+        blurredSinceInput = false
+      } else if (type === ev.access && mods === focus && syncFocusKeyMode && bloodPointerMode
+          && (a !== 0 || b !== 0)) {
+        // Post-blur keyboard focus (such as address-bar Tab with no keydown) drops JS
+        // pointer mode inside onfocus; sync Blood's last_was_pointer before focusing.
+        bloodPointerMode = false
+        frame = ui.step(now, ev.key, 0, 0, 0)
+        preQuit = !!frame.quit
+      }
       lastStepNow = now
-      frame = ui.step(now, type, mods, a, b)
+      if (!preQuit) frame = ui.step(now, type, mods, a, b)
       if (frame.quit) {
         setText('status', 'Closed')
         setText('counter', `${++serial} · closed`)
@@ -926,11 +956,15 @@ const keyCode = key => Object.hasOwn(navCodes, key) ? navCodes[key] : key === 'E
     )
     src = replace(
         src,
-        "      if (e.target.isComposing?.()) return",
-        """      if (e.target.isComposing?.()) return
-      if (e.target.tagName !== 'TEXTAREA' && ['ArrowDown','ArrowUp','Enter'].includes(e.key)) {
-        e.preventDefault()
-        send(ev.key, e.shiftKey ? 2 : 0, keyCode(e.key))
+        "      if (isTextTarget(e.target)) { syncKeyMode(); return }",
+        """      if (isTextTarget(e.target)) {
+        if (isNodeComposing(e.target) || e.keyCode === 229) return
+        if (inSurface(e.target) && isInputElement(e.target) && e.target.tagName !== 'TEXTAREA' && ['ArrowDown','ArrowUp','Enter'].includes(e.key)) {
+          e.preventDefault()
+          send(ev.key, e.shiftKey ? 2 : 0, keyCode(e.key))
+          return
+        }
+        syncKeyMode()
         return
       }""",
     )
@@ -941,7 +975,12 @@ const keyCode = key => Object.hasOwn(navCodes, key) ? navCodes[key] : key === 'E
     )
     src = replace(
         src,
-        """    listen(window, 'blur', () => { releasePointer(); send(ev.cancel) })""",
+        """    listen(window, 'blur', () => {
+      sync?.noteTab(false)
+      releasePointer()
+      send(ev.cancel)
+      blurredSinceInput = true
+    })""",
         """    listen(window, 'keydown', e => {
       if ((e.ctrlKey || e.metaKey) && !e.isComposing && e.key.toLowerCase() === 'k') {
         if (opts?.globalHotkeys === false && !inSurface(document.activeElement)) return
@@ -954,8 +993,10 @@ const keyCode = key => Object.hasOwn(navCodes, key) ? navCodes[key] : key === 'E
       lastPointerLx = lastPointerLy = null
       if (appliedCursor) { appliedCursor = ''; surface.style.cursor = '' }
       stopWheelSmooth()
+      sync?.noteTab(false)
       releasePointer()
       send(ev.cancel)
+      blurredSinceInput = true
     })""",
     )
     src = replace(
@@ -976,7 +1017,7 @@ const keyCode = key => Object.hasOwn(navCodes, key) ? navCodes[key] : key === 'E
     )
     src = replace(
         src,
-        "  const onKeyDown = e => {\n    if (e.defaultPrevented || e.metaKey || e.altKey || e.ctrlKey || e.isComposing) return\n    const wasPointer = !!(getPointerMode && getPointerMode())",
+        "  const onKeyDown = e => {\n    if (e.defaultPrevented || e.metaKey || e.altKey || e.ctrlKey || e.isComposing) {\n      noteTab(false)\n      return\n    }\n    const wasPointer = !!(getPointerMode && getPointerMode())",
         """  const trapModalTab = (e, wasPointer) => {
     if (!modalOpen || !accessOverlay || e.key !== 'Tab') return false
     const items = [...accessOverlay.children].filter(ch =>
@@ -989,40 +1030,53 @@ const keyCode = key => Object.hasOwn(navCodes, key) ? navCodes[key] : key === 'E
       : (cur < 0 || cur >= items.length - 1 ? items[0] : items[cur + 1])
     e.preventDefault()
     setClass('pointer-focus', false)
+    noteTab(true)
     if (wasPointer) send(ev.key, 0, 0)
     next.focus({ preventScroll: true })
     return true
   }
   const onKeyDown = e => {
-    if (e.defaultPrevented || e.metaKey || e.altKey || e.ctrlKey || e.isComposing) return
+    if (e.defaultPrevented || e.metaKey || e.altKey || e.ctrlKey || e.isComposing) {
+      noteTab(false)
+      return
+    }
     const wasPointer = !!(getPointerMode && getPointerMode())""",
     )
     src = replace(
         src,
         """      if (e.key === 'Tab') {
         setClass('pointer-focus', false)
+        noteTab(e)
         if (wasPointer) send(ev.key, 0, 0)
+      } else {
+        noteTab(false)
       }
       return""",
         """      if (e.key === 'Tab') {
         if (trapModalTab(e, wasPointer)) return
         setClass('pointer-focus', false)
+        noteTab(e)
         if (wasPointer) send(ev.key, 0, 0)
+      } else {
+        noteTab(false)
       }
       return""",
     )
     src = replace(
         src,
-        """      if (e.key === 'Escape' && isEditableTarget(e.target) && inAccess(e.target)) {
+        """      if (forward) {
+        noteTab(false)
         e.preventDefault()
         setClass('pointer-focus', false)
-        if (!e.repeat) send(ev.key, e.shiftKey ? 2 : 0, 27)
+        if (!e.repeat) send(ev.key, e.shiftKey ? 2 : 0, keyCode(e.key))
         else if (wasPointer) send(ev.key, 0, 0)
         return
       }""",
-        """      if (e.key === 'Escape' && isEditableTarget(e.target) && inAccess(e.target)) {
+        """      if (forward) {
+        noteTab(false)
         e.preventDefault()
-        if (!e.repeat) send(ev.key, e.shiftKey ? 2 : 0, 27)
+        if (e.key !== 'Escape') setClass('pointer-focus', false)
+        if (!e.repeat) send(ev.key, e.shiftKey ? 2 : 0, keyCode(e.key))
         else if (wasPointer) send(ev.key, 0, 0)
         return
       }""",
@@ -1084,13 +1138,17 @@ const keyCode = key => Object.hasOwn(navCodes, key) ? navCodes[key] : key === 'E
     )
     src = replace(
         src,
-        "export function semantics(access, accessOverlay, send, commit, getPointerMode = null) {",
-        "export function semantics(access, accessOverlay, send, commit, getPointerMode = null, getViewScale = null) {",
+        """export function semantics(
+  access, accessOverlay, send, commit, getPointerMode = null, onUserFocus = null,
+) {""",
+        """export function semantics(
+  access, accessOverlay, send, commit, getPointerMode = null, onUserFocus = null, getViewScale = null,
+) {""",
     )
     src = replace(
         src,
-        "    }, () => lastInputWasPointer)",
-        "    }, () => lastInputWasPointer, () => [viewX, viewY])",
+        "    }, () => lastInputWasPointer, resolveFocusMode)",
+        "    }, () => lastInputWasPointer, resolveFocusMode, () => [viewX, viewY])",
     )
     src = replace(
         src,
@@ -1123,7 +1181,6 @@ const keyCode = key => Object.hasOwn(navCodes, key) ? navCodes[key] : key === 'E
         src,
         "        if (input) b.syncEditor(c, frame)",
         """        if (input) {
-          b.placeholder = c.name
           const align = c.textAlign === 1 ? 'center' : c.textAlign === 2 ? 'right' : 'left'
           if (b.style.textAlign !== align) b.style.textAlign = align
           const dir = c.rtl ? 'rtl' : ''
@@ -1143,7 +1200,7 @@ const keyCode = key => Object.hasOwn(navCodes, key) ? navCodes[key] : key === 'E
         if (c.invalid) b.setAttribute('aria-invalid','true')
         else b.removeAttribute('aria-invalid')""",
     )
-    # Blood 0.0.25 gives both checkboxes and switches the native Switch
+    # Blood 0.0.28 gives both checkboxes and switches the native Switch
     # role. Carry the platform state into DOM roles without inspecting labels.
     src = replace(
         src,
@@ -1191,28 +1248,90 @@ const keyCode = key => Object.hasOwn(navCodes, key) ? navCodes[key] : key === 'E
 
 
 def gpu_text(src):
-    # Keep Blood's shape, clipping and layout code intact. The browser
-    # compositor must not read its own WebGPU presentation canvas between
-    # bands. Insert the text pipeline at the native band boundary instead.
+    # Keep Blood's shape, clipping, and linear offscreen/present passes intact.
+    # Insert the text atlas and backdrop frost inside the offscreen linear target
+    # before `presentPipeline` converts to sRGB-premultiplied for presentation.
     src = (
         "import { makeTextAtlas, paintLines } from './atlas.js'\n"
         "import { frostOpacity, makeFrost } from './frost.js'\n" + src
     )
     src = replace(
         src,
-        "      gpu.configure({ device, format, viewFormats: [target], alphaMode: 'premultiplied' })",
-        """      gpu.configure({ device, format, viewFormats: [target], alphaMode: 'premultiplied',
-        usage: GPUTextureUsage.RENDER_ATTACHMENT | GPUTextureUsage.TEXTURE_BINDING })""",
+        "function hasLayerDraws(layers) {",
+        "function hasLayerDraws(layers, text = null) {",
     )
     src = replace(
         src,
-        "  const encodeLayers = (command, view, layers) => {",
-        "  const encodeLayers = (command, view, layers, loadOp = 'clear', text = null) => {",
+        "  for (const layer of layers) {\n    if (!layer.qTotal && !layer.sTotal) continue",
+        "  for (const layer of layers) {\n    if (!layer.qTotal && !layer.sTotal && !(text && text.plan.max[layer.plane] >= 0)) continue",
     )
     src = replace(
         src,
-        "      view, loadOp: 'clear', clearValue:",
-        "      view, loadOp, clearValue:",
+        "      if (bandCount(layer.sCounts, layer.sTotal, b) > 0) return true",
+        """      if (bandCount(layer.sCounts, layer.sTotal, b) > 0) return true
+      if (text && text.plan.counts[layer.plane * 256 + b]) return true""",
+    )
+    src = replace(
+        src,
+        """  const encodeLayers = (command, dst, layers) => {
+    if (!dst) return
+    if (!hasLayerDraws(layers)) {
+      const clear = command.beginRenderPass({ colorAttachments: [{
+        view: dst.view, loadOp: 'clear', clearValue: [0, 0, 0, 0], storeOp: 'store',
+      }] })
+      clear.end()
+      return
+    }
+    const off = ensureOffscreen(dst.width, dst.height)
+    const pass = command.beginRenderPass({ colorAttachments: [{
+      view: off.view, loadOp: 'clear', clearValue: [0, 0, 0, 0], storeOp: 'store',
+    }] })""",
+        """  const encodePass = (command, offView, layers, loadOp, text) => {
+    const pass = command.beginRenderPass({ colorAttachments: [{
+      view: offView, loadOp, clearValue: [0, 0, 0, 0], storeOp: 'store',
+    }] })""",
+    )
+    src = replace(
+        src,
+        """    flush()
+    pass.end()
+    const present = command.beginRenderPass({ colorAttachments: [{
+      view: dst.view, loadOp: 'clear', clearValue: [0, 0, 0, 0], storeOp: 'store',
+    }] })
+    present.setPipeline(presentPipeline)
+    present.setBindGroup(0, off.group)
+    present.draw(3)
+    present.end()
+  }""",
+        """    flush()
+    pass.end()
+  }
+
+  const encodeLayers = (command, dst, layers, text = null, frostOpts = null) => {
+    if (!dst) return
+    if (!hasLayerDraws(layers, text)) {
+      const clear = command.beginRenderPass({ colorAttachments: [{
+        view: dst.view, loadOp: 'clear', clearValue: [0, 0, 0, 0], storeOp: 'store',
+      }] })
+      clear.end()
+      return
+    }
+    const off = ensureOffscreen(dst.width, dst.height)
+    if (frostOpts && frostOpts.strength > 0 && layers.length === 2) {
+      encodePass(command, off.view, [layers[0]], 'clear', text)
+      frost.encode(command, off.view, frostOpts.w, frostOpts.h, frostOpts.strength, frostOpts.scale)
+      encodePass(command, off.view, [layers[1]], 'load', text)
+    } else {
+      encodePass(command, off.view, layers, 'clear', text)
+    }
+    const present = command.beginRenderPass({ colorAttachments: [{
+      view: dst.view, loadOp: 'clear', clearValue: [0, 0, 0, 0], storeOp: 'store',
+    }] })
+    present.setPipeline(presentPipeline)
+    present.setBindGroup(0, off.group)
+    present.draw(3)
+    present.end()
+  }""",
     )
     src = replace(
         src, "      bounds, radii, band,", "      bounds, radii, band, alpha,"
@@ -1229,17 +1348,24 @@ def gpu_text(src):
       device = await adapter.requestDevice()
       if (!device) throw Error('No WebGPU device')
       const format = navigator.gpu.getPreferredCanvasFormat()
-      const target = format + '-srgb'
-      const passApi = await shapePass(device, await (await load(new URL('ui.wgsl', import.meta.url))).text(), target)
+      const wgsl = await (await load(new URL('ui.wgsl', import.meta.url))).text()
+      const passApi = await shapePass(device, wgsl, format)
       const gpu = back.getContext('webgpu')
       if (!gpu) throw Error('No WebGPU context')
-      gpu.configure({ device, format, viewFormats: [target], alphaMode: 'premultiplied',
-        usage: GPUTextureUsage.RENDER_ATTACHMENT | GPUTextureUsage.TEXTURE_BINDING })
+      gpu.configure({ device, format, alphaMode: 'premultiplied' })
       let overlayGpu = null
       if (overlay) {
         overlayGpu = overlay.getContext('webgpu')
         if (!overlayGpu) throw Error('No WebGPU overlay context')
-        overlayGpu.configure({ device, format, viewFormats: [target], alphaMode: 'premultiplied' })
+        overlayGpu.configure({ device, format, alphaMode: 'premultiplied' })
+      }
+      const acquireTarget = (ctx, canvas) => {
+        const cw = canvas.width, ch = canvas.height
+        if (!(Number.isFinite(cw) && cw >= 1 && Number.isFinite(ch) && ch >= 1)) return null
+        const tex = ctx.getCurrentTexture()
+        const tw = tex.width ?? cw, th = tex.height ?? ch
+        if (!(Number.isFinite(tw) && tw >= 1 && Number.isFinite(th) && th >= 1)) return null
+        return { view: tex.createView(), width: Math.floor(tw), height: Math.floor(th) }
       }
       device.lost?.then?.(() => {
         if (!destroyed) fail(Error('Graphics device lost. Reload to reconnect.'))
@@ -1257,7 +1383,7 @@ function acquireSharedGpu() {
       const format = navigator.gpu.getPreferredCanvasFormat()
       const target = format + '-srgb'
       const wgslUrl = new URL('ui.wgsl', import.meta.url)
-      const passApi = await shapePass(device, await (await load(wgslUrl)).text(), target)
+      const passApi = await shapePass(device, await (await load(wgslUrl)).text(), format)
       const listeners = new Set()
       const notify = err => { for (const fn of [...listeners]) { try { fn(err) } catch {} } }
       device.addEventListener('uncapturederror', event => notify(Error('WebGPU: ' + event.error.message)))
@@ -1282,8 +1408,7 @@ export async function renderer(back, fail, overlay = null) {
       const { device, format, target, passApi } = shared
       gpu = back.getContext('webgpu')
       if (!gpu) throw Error('No WebGPU context')
-      gpu.configure({ device, format, viewFormats: [target], alphaMode: 'premultiplied',
-        usage: GPUTextureUsage.RENDER_ATTACHMENT | GPUTextureUsage.TEXTURE_BINDING })
+      gpu.configure({ device, format, alphaMode: 'premultiplied' })
       activeGpuContexts++
       counted = true
       text = await makeTextAtlas(device, target, paintRun)
@@ -1293,16 +1418,23 @@ export async function renderer(back, fail, overlay = null) {
         if (!overlayGpu) {
           overlayGpu = overlay.getContext('webgpu')
           if (!overlayGpu) return null
-          overlayGpu.configure({ device, format, viewFormats: [target], alphaMode: 'premultiplied',
-            usage: GPUTextureUsage.RENDER_ATTACHMENT | GPUTextureUsage.TEXTURE_BINDING })
+          overlayGpu.configure({ device, format, alphaMode: 'premultiplied' })
         }
         return overlayGpu
+      }
+      const acquireTarget = (ctx, canvas) => {
+        const cw = canvas.width, ch = canvas.height
+        if (!(Number.isFinite(cw) && cw >= 1 && Number.isFinite(ch) && ch >= 1)) return null
+        const tex = ctx.getCurrentTexture()
+        const tw = tex.width ?? cw, th = tex.height ?? ch
+        if (!(Number.isFinite(tw) && tw >= 1 && Number.isFinite(th) && th >= 1)) return null
+        return { view: tex.createView(), width: Math.floor(tw), height: Math.floor(th) }
       }""",
     )
     src = replace(
         src,
         "  const allocate = (size, usage) => device.createBuffer",
-        "  const frost = await makeFrost(device, format)\n"
+        "  const frost = await makeFrost(device, linearFormat)\n"
         "  const allocate = (size, usage) => device.createBuffer",
     )
     src = replace(
@@ -1312,8 +1444,8 @@ export async function renderer(back, fail, overlay = null) {
     )
     src = replace(
         src,
-        "  return { prepare, encodeLayers, submitLayers, destroy }",
-        "  return { prepare, encodeLayers, submitLayers, frost, destroy }",
+        "  return { prepare, encodeLayers, submitLayers, flushRetired, destroy }",
+        "  return { prepare, encodeLayers, submitLayers, flushRetired, frost, destroy }",
     )
     src = replace(
         src,
@@ -1347,32 +1479,37 @@ export async function renderer(back, fail, overlay = null) {
         src[:a]
         + """        const mixed = showShapes && showLabels && !!baseInk
         text.prepare(mixed ? frame.runs : [], back.width, back.height, scale)
-        const baseView = gpu.getCurrentTexture().createView({ format: target })
-        const command = device.createCommandEncoder()
-        // Blend on the linear render target. Configure the overlay swapchain lazily
-        // only when HTML editors or embedded surfaces live between layers.
+        const baseDst = acquireTarget(gpu, back)
+        // Configure the overlay swapchain lazily only when HTML editors or embedded surfaces live between layers.
         const hasOv = ovLayer.qTotal + ovLayer.sTotal > 0 || text.plan.max[1] >= 0
         const wantSplit = !!overlay && hasOv && (
           frame.controls.some(c => c.role === ROLE.textField && !c.overlay) ||
           frame.surfaces.some(s => s.visible && !s.overlay))
         const activeOvGpu = wantSplit ? ensureOverlayGpu() : overlayGpu
         const split = !!(wantSplit && activeOvGpu)
+        const ovDst = (split || overlayDirty) && activeOvGpu ? acquireTarget(activeOvGpu, overlay) : null
         const strength = !split && ovLayer.qTotal ? frostOpacity(frame, w, h, decodeHalf) : 0
-        if (strength) {
-          passApi.encodeLayers(command, baseView, [baseLayer], 'clear', text)
-          passApi.frost.encode(command, baseView, w, h, strength, scale)
-          passApi.encodeLayers(command, baseView, [ovLayer], 'load', text)
-        } else if (split) {
-          passApi.encodeLayers(command, baseView, [baseLayer], 'clear', text)
-        } else {
-          passApi.encodeLayers(command, baseView, [baseLayer, ovLayer], 'clear', text)
+        if (baseDst || ovDst) {
+          try {
+            const command = device.createCommandEncoder()
+            if (baseDst) {
+              if (strength) {
+                passApi.encodeLayers(command, baseDst, [baseLayer, ovLayer], text, { w, h, strength, scale })
+              } else if (split) {
+                passApi.encodeLayers(command, baseDst, [baseLayer], text)
+              } else {
+                passApi.encodeLayers(command, baseDst, [baseLayer, ovLayer], text)
+              }
+            }
+            if (ovDst) {
+              passApi.encodeLayers(command, ovDst, split ? [ovLayer] : [], text)
+            }
+            device.queue.submit([command.finish()])
+          } finally {
+            passApi.flushRetired()
+          }
         }
-        if ((split || overlayDirty) && activeOvGpu) {
-          const ovView = activeOvGpu.getCurrentTexture().createView({ format: target })
-          passApi.encodeLayers(command, ovView, split ? [ovLayer] : [], 'clear', text)
-        }
-        overlayDirty = !!split
-        device.queue.submit([command.finish()])
+        overlayDirty = !!(split && ovDst)
         if (!strength && frame.wakeup.kind !== 'now') passApi.frost.release()
         // The labels-only inspector still uses Blood's original Canvas painter.
         if (!mixed || inkDirty) {
@@ -1431,21 +1568,6 @@ def adapt_render(src):
         raise ValueError("Check upstream sans-serif face bindings")
     src = src.replace("{s}px system-ui,sans-serif", "{s}px BloodInter,system-ui,sans-serif")
     src = gpu_text(src)
-    src = replace(
-        src,
-        """        g.addColorStop(0, color(p + QUAD.fill))
-        g.addColorStop(1, color(p + QUAD.secondInk))""",
-        """        const decodeStop = off => {
-          const rawA = half(off + 6)
-          if (!(rawA > 0) || !Number.isFinite(rawA)) return null
-          const a = Math.min(1, rawA)
-          return [linToSrgbByte(half(off) / rawA), linToSrgbByte(half(off + 2) / rawA), linToSrgbByte(half(off + 4) / rawA), a]
-        }
-        const s0 = decodeStop(p + QUAD.fill)
-        const s1 = decodeStop(p + QUAD.secondInk)
-        g.addColorStop(0, s0 ? `rgba(${s0[0]},${s0[1]},${s0[2]},${s0[3]})` : s1 ? `rgba(${s1[0]},${s1[1]},${s1[2]},0)` : 'transparent')
-        g.addColorStop(1, s1 ? `rgba(${s1[0]},${s1[1]},${s1[2]},${s1[3]})` : s0 ? `rgba(${s0[0]},${s0[1]},${s0[2]},0)` : 'transparent')""",
-    )
     src = replace(
         src,
         "  const color = p => decodePremulColor(data, p)",

@@ -1,6 +1,6 @@
 # PoraUI for GPUI (`poraui-gpui`)
 
-Thin Rust binding for [GPUI](https://gpui.rs) (`gpui = "=0.3.0"`) backed by PoraUI's single canonical Blood component library (`bindings/blood/packages/components`) via [`Porabuild/blood-bridge`](https://github.com/Porabuild/blood-bridge) (`v0.1.2`).
+Thin Rust binding for [GPUI](https://gpui.rs) (`gpui = "=0.3.0"`) backed by PoraUI's single canonical Blood component library (`bindings/blood/packages/components`) via [`Porabuild/blood-bridge`](https://github.com/Porabuild/blood-bridge) (`v0.2.1`).
 
 The single interactive showcase gallery and full component docs live in Blood (`bindings/blood/gallery` and [porabuild.com/poraui](https://porabuild.com/poraui)). `poraui-gpui` exposes all **82/82 catalog components** (plus `Text`, `Heading`, `Code`) and whole-module embedding without duplicating component rendering or state logic in Rust.
 
