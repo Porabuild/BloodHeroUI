@@ -230,10 +230,7 @@ fn rune_wave5_full_interaction_matrix_and_idle_cpu_proof() {
             None,
         )
         .expect("copy to clipboard");
-    let mirrored = surf
-        .last_clipboard_write()
-        .map(str::to_owned)
-        .or_else(|| surf.session_mut().take_clipboard().expect("take clipboard"));
+    let mirrored = surf.take_clipboard().expect("take clipboard");
     assert_eq!(
         mirrored.as_deref(),
         Some("Pora.UI"),
@@ -463,7 +460,8 @@ fn rune_wave5_visual_pixel_parity_and_performance_proof() {
     )
     .expect("open Rune Mode A");
 
-    for step in 1..=25u64 {
+    let mut mode_a_settled = false;
+    for step in 1..=60u64 {
         let t = step * 40_000_000;
         let _ = blood_studio
             .step(t, &BloodInput::Tick)
@@ -471,7 +469,17 @@ fn rune_wave5_visual_pixel_parity_and_performance_proof() {
         let _ = rune_studio
             .dispatch_input(t, &BloodInput::Tick, None)
             .expect("rune studio settle");
+        if blood_studio.wakeup() == Wakeup::Idle && rune_studio.wakeup() == Wakeup::Idle {
+            mode_a_settled = true;
+            break;
+        }
     }
+    assert!(
+        mode_a_settled,
+        "Mode A Blood/Rune must settle to Wakeup::Idle (blood={:?}, rune={:?})",
+        blood_studio.wakeup(),
+        rune_studio.wakeup()
+    );
 
     let mut mode_a_max_delta = 0u8;
     let blood_a_cap = if out_dir.is_some() {
@@ -529,6 +537,9 @@ fn rune_wave5_visual_pixel_parity_and_performance_proof() {
         502,
     )
     .expect("open Rune Mode B");
+    let _ = rune_widgets
+        .verify_protocol()
+        .expect("verify live poraui_bridge schema fingerprint");
 
     let _ = showcase
         .commit(&mut blood_widgets)
@@ -536,7 +547,8 @@ fn rune_wave5_visual_pixel_parity_and_performance_proof() {
     let _ = rune_widgets
         .commit(&showcase)
         .expect("commit showcase Rune");
-    for step in 1..=25u64 {
+    let mut mode_b_settled = false;
+    for step in 1..=60u64 {
         let t = step * 40_000_000;
         let _ = blood_widgets
             .step(t, &BloodInput::Tick)
@@ -544,7 +556,17 @@ fn rune_wave5_visual_pixel_parity_and_performance_proof() {
         let _ = rune_widgets
             .dispatch_input(t, &BloodInput::Tick, None)
             .expect("rune widgets settle");
+        if blood_widgets.wakeup() == Wakeup::Idle && rune_widgets.wakeup() == Wakeup::Idle {
+            mode_b_settled = true;
+            break;
+        }
     }
+    assert!(
+        mode_b_settled,
+        "Mode B Blood/Rune must settle to Wakeup::Idle (blood={:?}, rune={:?})",
+        blood_widgets.wakeup(),
+        rune_widgets.wakeup()
+    );
 
     let mut mode_b_max_delta = 0u8;
     let blood_b_cap = if out_dir.is_some() {
