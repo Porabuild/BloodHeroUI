@@ -17,9 +17,18 @@ export function paintLines(ink, run, x, center, scale) {
     ? run.lineHeight : size * (16 / 13)
   const limit = run.trimCap ? 1 : Math.max(1, Math.floor((h + 0.001) / pitch))
   const fits = s => ink.measureText(s).width <= w
-  if (!text.includes('\n') && fits(text)) {
-    ink.fillText(text, x, center)
-    return
+  if (!text.includes('\n')) {
+    const advance = ink.measureText(text).width
+    if (advance <= w) {
+      ink.fillText(text, x, center)
+      return
+    }
+    // Preserve short single-line labels when browser font shaping (e.g. WebKit CoreText)
+    // slightly overhangs Blood's static Inter advance table.
+    if (limit === 1 && text.length < 64 && advance - w <= Math.min(w * 0.18, 7)) {
+      ink.fillText(text, x, center, w)
+      return
+    }
   }
   const lines = []
   let current = '', overflow = false

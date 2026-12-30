@@ -249,7 +249,7 @@ export async function renderer(back, fail, overlay = null) {
         // display-space scrims, floating shadows, or local frost live on the overlay plane.
         const hasOv = ovLayer.qTotal + ovLayer.sTotal > 0 || text.plan.max[1] >= 0
         const wantSplit = !!overlay && hasOv && (
-          frame.displayScrim || part.displayShadow ||
+          frame.displayScrim || (!frame.modal && part.displayShadow) ||
           frame.controls.some(c => c.role === ROLE.textField && !c.overlay) ||
           frame.surfaces.some(s => s.visible && !s.overlay))
         const activeOvGpu = wantSplit ? ensureOverlayGpu() : overlayGpu

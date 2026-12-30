@@ -2514,7 +2514,7 @@ impl PoraIconProps {
 /// Emit a square Lucide glyph.
 ///
 /// Generated from Blood `poraui.pora_icon` (`packages/components/display/icon.blood`).
-/// Blood signature: `pub fn poraui.pora_icon<Msg>(mut v: ui.View<Msg>, key: str, name: poraui.theme.IconName, size: f32, tint: poraui.core.RgbaColor, label: str)`
+/// Blood signature: `pub fn poraui.pora_icon<Msg>(mut v: ui.View<Msg>, key: str, name: poraui.theme.IconName, size: f32, tint: poraui.core.RgbaColor, label: str, stroke_width: f32 = 2.0, tile: Option<IconTile> = .None, ground: Option<poraui.core.RgbaColor> = .None)`
 #[must_use]
 #[derive(Clone, Debug, PartialEq)]
 pub struct PoraIconBuilder {
@@ -11220,7 +11220,7 @@ impl TooltipProps {
 /// Tooltip panel.
 ///
 /// Generated from Blood `poraui.tooltip` (`packages/components/overlays/popover.blood`).
-/// Blood signature: `pub fn poraui.tooltip<Msg: std.Clone + std.Storable>(mut v: ui.View<Msg>, key: str, message: str, t: poraui.theme.Theme, spec: Popover, move dismiss: Msg)`
+/// Blood signature: `pub fn poraui.tooltip<Msg: std.Clone + std.Storable>( mut v: ui.View<Msg>, key: str, message: str, t: poraui.theme.Theme, spec: Popover, move dismiss: Msg, metrics: TooltipMetrics = TooltipMetrics {} )`
 #[must_use]
 #[derive(Clone, Debug, PartialEq)]
 pub struct TooltipBuilder {

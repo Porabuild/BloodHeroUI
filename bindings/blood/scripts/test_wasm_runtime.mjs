@@ -112,6 +112,26 @@ export async function runRuntimeTests(runtimeDir) {
     lines("abcdefghij", ["abcde…"], { trimCap: true, h: 64 });
     lines("one\ntwo\nthree", ["one", "two…"]);
 
+    // Short single-line labels with slight cross-engine shaping overhang (e.g. WebKit CoreText vs InterText)
+    // must fit cleanly via maxWidth instead of collapsing to "…" or "".
+    const tightCalls = [];
+    const tightInk = {
+      measureText(s) {
+        return { width: s === "7" ? 14.2 : s === "82" ? 29.0 : s === "Surfaces" ? 56.0 : s.length * 8 };
+      },
+      fillText(...args) {
+        tightCalls.push(args);
+      },
+    };
+    paintLines(tightInk, { ...run, text: "7", w: 13.5, h: 28, size: 24, lineHeight: 28 }, 0, 14, 1);
+    paintLines(tightInk, { ...run, text: "82", w: 28.0, h: 28, size: 24, lineHeight: 28 }, 0, 14, 1);
+    paintLines(tightInk, { ...run, text: "Surfaces", w: 54.0, h: 20, size: 13, lineHeight: 20, trimCap: true }, 0, 10, 1);
+    assert.deepEqual(tightCalls.map(([s, , , maxW]) => [s, maxW]), [
+      ["7", 13.5],
+      ["82", 28.0],
+      ["Surfaces", 54.0],
+    ]);
+
     const fonts = (gen, family) => withFonts([run], (face, size) => size + "px " + family, gen);
     const plan = new TextLayout();
     const changed = (gen, family) => plan.layout(fonts(gen, family), 500, 300, 2);
