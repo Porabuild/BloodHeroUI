@@ -1,7 +1,7 @@
 {
   "version": "0.4.0",
   "previous": "v0.3.0",
-  "summary": "Upgrades the Blood toolchain from 0.0.25 to 0.0.28 and Porabuild/blood-bridge from v0.1.2 to v0.2.0, adopting generated C-ABI v2 exports (25 exports, SCHEMA_FINGERPRINT, lossless read_reply >64 KB), Blood-native blood-bindgen, smooth discrete wheel scrolling, IME forwarding, and Rune/GPUI host hot-reload and restart APIs.",
+  "summary": "Upgrades the Blood toolchain from 0.0.25 to 0.0.28 and Porabuild/blood-bridge from v0.1.2 to v0.2.1 (including the single-font-measurement-host fix for Tier 1 GPU spring settling and FLAG_IME_CANCEL propagation), fixes #31 (table row hover scoping), and adopts generated C-ABI v2 exports (25 exports, SCHEMA_FINGERPRINT, lossless read_reply >64 KB), Blood-native blood-bindgen, smooth discrete wheel scrolling, IME forwarding, and Rune/GPUI host hot-reload and restart APIs.",
   "breaking": [
     {
       "scope": "Blood 0.0.28 toolchain & workspace grants",
@@ -35,10 +35,10 @@
       "migration": "Ensure generic message and app types passed to these functions satisfy `std.Storable`."
     },
     {
-      "scope": "poraui.bridge / poraui.studio_demo / Porabuild/blood-bridge v0.2.0 (C-ABI v2)",
+      "scope": "poraui.bridge / poraui.studio_demo / Porabuild/blood-bridge v0.2.1 (C-ABI v2)",
       "symbols": [],
-      "text": "Upgraded `Porabuild/blood-bridge` from `v0.1.2` to `v0.2.0` across `poraui.bridge` and `poraui.studio_demo` (C-ABI v1 23 exports → C-ABI v2 25 exports adding `blood_bridge_schema_fingerprint` and `blood_bridge_read_reply`, `now_ns` in `blood_bridge_dispatch_rpc`, `RPC_UNKNOWN_OP`/`RPC_BAD_REQUEST`/`RPC_NO_SESSION` sentinels, and 12-word `read_a11y` nodes), replacing Python `tools/blood-bindgen` with the prebuilt Blood-native `blood-bindgen` CLI (`blood/bindgen`, exit code `2` on invalid input, rejects invalid schema names) and generating `exports_gen.blood` via `--exports-out`. Downstream `blood-bridge` v0.2.0 API breaks also apply: `BridgeError` gained `UnknownOp`, `BadRequest`, `SessionLost`, and `SchemaMismatch`; `BridgeHeader` and `A11yNode` gained fields and `A11Y_*` flag bits changed; `Frame::overlay_bounds` was removed; and `BridgeHost.copy_rpc_reply` was removed.",
-      "migration": "Pin `Porabuild/blood-bridge` at `tag: \"v0.2.0\"`, fetch the matching `poraui_bridge` cdylib with `python3 scripts/fetch_runtime.py --version 0.4.0`, pass `now_ns` to `BridgeTransport::dispatch_rpc` / `blood_bridge_dispatch_rpc`, handle the new `BridgeError` variants, use `Frame::popup_at` instead of `Frame::overlay_bounds`, and use `read_reply` instead of `BridgeHost.copy_rpc_reply`."
+      "text": "Upgraded `Porabuild/blood-bridge` from `v0.1.2` to `v0.2.1` across `poraui.bridge` and `poraui.studio_demo` (C-ABI v1 23 exports → C-ABI v2 25 exports adding `blood_bridge_schema_fingerprint` and `blood_bridge_read_reply`, `now_ns` in `blood_bridge_dispatch_rpc`, `RPC_UNKNOWN_OP`/`RPC_BAD_REQUEST`/`RPC_NO_SESSION` sentinels, and 12-word `read_a11y` nodes), replacing Python `tools/blood-bindgen` with the prebuilt Blood-native `blood-bindgen` CLI (`blood/bindgen`, exit code `2` on invalid input, rejects invalid schema names) and generating `exports_gen.blood` via `--exports-out`. Downstream `blood-bridge` v0.2.x API breaks also apply: `BridgeError` gained `UnknownOp`, `BadRequest`, `SessionLost`, and `SchemaMismatch`; `BridgeHeader` and `A11yNode` gained fields and `A11Y_*` flag bits changed; `Frame::overlay_bounds` was removed; and `BridgeHost.copy_rpc_reply` was removed. Patch `v0.2.1` also fixes dual-pass `TextMeasureCache` spring oscillation across `step_pod`/`step_gpu`/`step_gpu_split`, `FLAG_IME_CANCEL` propagation in Tier 1 GPU mode, and split-view `bridge_edit` field-ID routing.",
+      "migration": "Pin `Porabuild/blood-bridge` at `tag: \"v0.2.1\"`, fetch the matching `poraui_bridge` cdylib with `python3 scripts/fetch_runtime.py --version 0.4.0`, pass `now_ns` to `BridgeTransport::dispatch_rpc` / `blood_bridge_dispatch_rpc`, handle the new `BridgeError` variants, use `Frame::popup_at` instead of `Frame::overlay_bounds`, and use `read_reply` instead of `BridgeHost.copy_rpc_reply`."
     },
     {
       "scope": "poraui-rune PoraSurface v0.2.0 API",
@@ -81,6 +81,14 @@
       "scope": "bindings/blood/scripts/release_notes.py",
       "symbols": [],
       "text": "Normalized Blood `0.0.28`'s newly namespace-qualified `pub fn`/`pub const` map signatures during `diff_api` comparisons so unchanged declarations are not reported as breaking."
+    },
+    {
+      "scope": "poraui.table / poraui.list_box",
+      "symbols": [
+        "poraui.table",
+        "poraui.list_box"
+      ],
+      "text": "Fixed `#31` where hovering one `poraui.table` row highlighted every row simultaneously: scoped `inherit_hover` to non-table rows (`!is_table`), moved focused table row styling onto the clickable `stack_ix` node beneath `inset_focus_ring`, and omitted hover/press backgrounds on non-selectable (`SelectionMode.None`) rows."
     }
   ]
 }

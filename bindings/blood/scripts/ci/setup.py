@@ -14,7 +14,7 @@ from pathlib import Path
 from urllib.request import urlopen
 
 BLOOD = "0.0.28"
-BLOOD_BINDGEN = "0.2.0"
+BLOOD_BINDGEN = "0.2.1"
 WGPU = "29.0.1.1"
 WGPU_FILES = (
     ("webgpu.h", "include/webgpu/webgpu.h", 0o644),
@@ -26,9 +26,9 @@ DIGESTS = {
     "blood-0.0.28-linux-x86_64.tar.gz": "6722f48ec0407017595c0539682077132385607710f1657e3766884a6483365b",
     "blood-0.0.28-macos-arm64.tar.gz": "67037f4b13d6e8eacfd9f320dac2a02f9f6fe393263bed06d02ba281db2d9ee1",
     "blood-0.0.28-windows-x86_64.zip": "096ab95093b94792736121437f43f5eed7a240d14030196c126db79dd1f6aa0b",
-    "blood-bindgen-linux-x64.tar.gz": "d0a75384dba44b5d37719b95350645daea413fdf6a65e0a8428e6d93abaff36e",
-    "blood-bindgen-macos-arm64.tar.gz": "03f485615bd972e795b675d70f779dcf7ff26a158def518fb0897b33e4f947fe",
-    "blood-bindgen-windows-x64.zip": "ccf396a3cc2908aea8870fea4b2c4e11221ad2d8e9bad4d33589ce73c5ea3484",
+    "blood-bindgen-linux-x64.tar.gz": "81bc34c57323bca956cdbfe26626206022975512ca07d3ce945e7e0e2ff72df0",
+    "blood-bindgen-macos-arm64.tar.gz": "305102a04c2679b9cbfe92180162fd6b1e96d7c6f2d29447520af5e7a240fe0a",
+    "blood-bindgen-windows-x64.zip": "b4cce535cfba6a6e0ceff5055882e5e3d81b121234fb6ffa8de5db96796554a9",
     "wgpu-linux-aarch64-release.zip": "015fcdf1dbae82e614a783cc38017e5399ae0927a889fe9b69c9b664bc61b47a",
     "wgpu-linux-x86_64-release.zip": "95a4d90c071005a98d03eab348beaa6b07e16eb00d1dcdb9f8348f75eb97ec5a",
 }

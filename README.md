@@ -2,12 +2,12 @@
 
 [Website & docs](https://porabuild.com/poraui) · [Blood showcase](https://porabuild.com/poraui/blood) · [Rune API](https://porabuild.com/poraui/rune) · [GPUI API](https://porabuild.com/poraui/gpui)
 
-**PoraUI** is an independent, open-source native UI component system built by Porabuild. Its **single canonical source of truth** lives in **Blood** (`bindings/blood/packages/components` — 82/82 components and the single live gallery), while **Rune** (`bindings/rune`) and **GPUI** (`bindings/gpui`) ship thin generated facades backed by Blood through the standalone [`Porabuild/blood-bridge`](https://github.com/Porabuild/blood-bridge) (`v0.2.0`) runtime and `blood-bindgen` code generator:
+**PoraUI** is an independent, open-source native UI component system built by Porabuild. Its **single canonical source of truth** lives in **Blood** (`bindings/blood/packages/components` — 82/82 components and the single live gallery), while **Rune** (`bindings/rune`) and **GPUI** (`bindings/gpui`) ship thin generated facades backed by Blood through the standalone [`Porabuild/blood-bridge`](https://github.com/Porabuild/blood-bridge) (`v0.2.1`) runtime and `blood-bindgen` code generator:
 
 | Layer / Binding | Location | Role / Runtime | Packages / Crates |
 | --- | --- | --- | --- |
 | **Blood (Canonical Core)** | [`bindings/blood`](bindings/blood) | Single 82/82 component source & canonical gallery · Blood 0.0.28 (`ui`, `ui.app`, `ui.web`) | `poraui.core`, `poraui.theme`, `poraui`, `poraui.bridge`, `poraui.studio_demo`, `poraui.scene`, `poraui.capture`, `poraui.terminal` |
-| **`blood-bridge` + `blood-bindgen`** | [`Porabuild/blood-bridge`](https://github.com/Porabuild/blood-bridge) (`v0.2.0`) | Standalone generic Blood-to-native FFI runtime, `HostVTable`, dual-tier GPU/POD renderer & schema codegen (zero PoraUI references) | `blood_bridge`, `blood-bridge`, `blood-bridge-rune`, `blood-bridge-gpui`, `blood-bindgen` |
+| **`blood-bridge` + `blood-bindgen`** | [`Porabuild/blood-bridge`](https://github.com/Porabuild/blood-bridge) (`v0.2.1`) | Standalone generic Blood-to-native FFI runtime, `HostVTable`, dual-tier GPU/POD renderer & schema codegen (zero PoraUI references) | `blood_bridge`, `blood-bridge`, `blood-bridge-rune`, `blood-bridge-gpui`, `blood-bindgen` |
 | **Rune** | [`bindings/rune`](bindings/rune) | Thin generated 82/82 Blood-backed facade · Rust 1.101 (`anomalyco/rune`) | `poraui-rune` |
 | **GPUI** | [`bindings/gpui`](bindings/gpui) | Thin generated 82/82 Blood-backed facade · Rust 1.101 (`gpui = "=0.3.0"`) | `poraui-gpui-core`, `poraui-gpui-theme`, `poraui-gpui-components`, `poraui-gpui` |
 

@@ -1,6 +1,6 @@
 # PoraUI (Blood Canonical Core)
 
-Canonical Blood (`0.0.28`) UI component library, `poraui.bridge` 82/82 dual-tier C-ABI v2 host (backed by standalone [`Porabuild/blood-bridge`](https://github.com/Porabuild/blood-bridge) `blood_bridge` `v0.2.0`), native gallery, and WebAssembly/WebGPU showcase for **PoraUI**.
+Canonical Blood (`0.0.28`) UI component library, `poraui.bridge` 82/82 dual-tier C-ABI v2 host (backed by standalone [`Porabuild/blood-bridge`](https://github.com/Porabuild/blood-bridge) `blood_bridge` `v0.2.1`), native gallery, and WebAssembly/WebGPU showcase for **PoraUI**.
 
 See the [repository README](../../README.md) for the full monorepo overview (Blood, Rune, and GPUI) and [`docs/platforms.md`](docs/platforms.md) for host prerequisites.
 

@@ -460,9 +460,7 @@ fn rune_wave5_visual_pixel_parity_and_performance_proof() {
     )
     .expect("open Rune Mode A");
 
-    // In `blood-bridge` v0.2.0, `step_gpu` runs both `HostText.headless()` and `sh.host_text()`
-    // on the same `ui.Scene`; on Linux CI (DejaVu Sans without Inter), `BarChart` margin springs
-    // ping-pong in `GpuPixels` mode, so verify `Wakeup::Idle` in `VectorPod` after pixel capture.
+    let mut mode_a_settled = false;
     for step in 1..=60u64 {
         let t = step * 40_000_000;
         let _ = blood_studio
@@ -472,9 +470,16 @@ fn rune_wave5_visual_pixel_parity_and_performance_proof() {
             .dispatch_input(t, &BloodInput::Tick, None)
             .expect("rune studio settle");
         if blood_studio.wakeup() == Wakeup::Idle && rune_studio.wakeup() == Wakeup::Idle {
+            mode_a_settled = true;
             break;
         }
     }
+    assert!(
+        mode_a_settled,
+        "Mode A Blood/Rune must settle to Wakeup::Idle (blood={:?}, rune={:?})",
+        blood_studio.wakeup(),
+        rune_studio.wakeup()
+    );
 
     let mut mode_a_max_delta = 0u8;
     let blood_a_cap = if out_dir.is_some() {
@@ -508,24 +513,6 @@ fn rune_wave5_visual_pixel_parity_and_performance_proof() {
             rune_a_rgba,
         ));
     }
-    let _ = rune_studio
-        .configure(false, 0, scale, RenderTier::VectorPod, None)
-        .expect("switch Mode A Rune to VectorPod");
-    let mut mode_a_settled = false;
-    for i in 1..=20u64 {
-        let _ = rune_studio
-            .dispatch_input((60 + i) * 40_000_000, &BloodInput::Tick, None)
-            .expect("rune studio VectorPod settle");
-        if rune_studio.wakeup() == Wakeup::Idle {
-            mode_a_settled = true;
-            break;
-        }
-    }
-    assert!(
-        mode_a_settled,
-        "Mode A VectorPod must settle to Wakeup::Idle (got {:?})",
-        rune_studio.wakeup()
-    );
 
     // --- 2. Mode B 82/82 Showcase: Blood Native vs Rune Tier 1 GPU ---
     let poraui_transport: Arc<dyn blood_bridge::BridgeTransport> =
@@ -560,6 +547,7 @@ fn rune_wave5_visual_pixel_parity_and_performance_proof() {
     let _ = rune_widgets
         .commit(&showcase)
         .expect("commit showcase Rune");
+    let mut mode_b_settled = false;
     for step in 1..=60u64 {
         let t = step * 40_000_000;
         let _ = blood_widgets
@@ -569,9 +557,16 @@ fn rune_wave5_visual_pixel_parity_and_performance_proof() {
             .dispatch_input(t, &BloodInput::Tick, None)
             .expect("rune widgets settle");
         if blood_widgets.wakeup() == Wakeup::Idle && rune_widgets.wakeup() == Wakeup::Idle {
+            mode_b_settled = true;
             break;
         }
     }
+    assert!(
+        mode_b_settled,
+        "Mode B Blood/Rune must settle to Wakeup::Idle (blood={:?}, rune={:?})",
+        blood_widgets.wakeup(),
+        rune_widgets.wakeup()
+    );
 
     let mut mode_b_max_delta = 0u8;
     let blood_b_cap = if out_dir.is_some() {
@@ -605,24 +600,6 @@ fn rune_wave5_visual_pixel_parity_and_performance_proof() {
             rune_b_rgba,
         ));
     }
-    blood_widgets
-        .configure(false, scale, RenderTier::VectorPod, &[])
-        .expect("switch Mode B Blood to VectorPod");
-    let mut mode_b_settled = false;
-    for i in 1..=20u64 {
-        let _ = blood_widgets
-            .step((60 + i) * 40_000_000, &BloodInput::Tick)
-            .expect("blood widgets VectorPod settle");
-        if blood_widgets.wakeup() == Wakeup::Idle {
-            mode_b_settled = true;
-            break;
-        }
-    }
-    assert!(
-        mode_b_settled,
-        "Mode B VectorPod must settle to Wakeup::Idle (got {:?})",
-        blood_widgets.wakeup()
-    );
 
     // --- 3. Real active frame timing benchmarks (Tier 1 GPU render + Tier 2 POD + BWT1 commit) ---
     let mut tier1_samples = Vec::with_capacity(15);

@@ -47,7 +47,7 @@ jobs:
         run: python scripts/check_baselines.py
       - name: Run CI helper script tests
         run: python -m unittest discover -s scripts -p "test_*.py" -v
-      - name: Install blood-bindgen v0.2.0 and check generated protocol drift
+      - name: Install blood-bindgen v0.2.1 and check generated protocol drift
         env:
           RUNNER_ENVIRONMENT: ${{ runner.environment }}
         run: |
@@ -114,7 +114,7 @@ jobs:
           call scripts\ci\msvc.cmd || exit /b 1
           python scripts\ci\verify.py windows --split ${{ github.event_name == 'pull_request' && '--pr' || '' }} --out "%RUNNER_TEMP%\verified"
           exit /b %errorlevel%
-      # Porabuild/blood-bridge v0.2.0 ships prebuilt blood-bindgen for linux-x64, macos-arm64, and windows-x64 (no linux-arm64 binary).
+      # Porabuild/blood-bridge v0.2.1 ships prebuilt blood-bindgen for linux-x64, macos-arm64, and windows-x64 (no linux-arm64 binary).
       - name: Install verified blood-bindgen CLI
         if: matrix.target != 'linux-arm'
         env:

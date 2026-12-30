@@ -60,7 +60,7 @@ class CheckVersionsTests(unittest.TestCase):
             setup_py = clone / "bindings/blood/scripts/ci/setup.py"
             setup_py.write_text(
                 setup_py.read_text(encoding="utf-8").replace(
-                    'BLOOD_BINDGEN = "0.2.0"', 'BLOOD_BINDGEN = "0.0.1"', 1
+                    'BLOOD_BINDGEN = "0.2.1"', 'BLOOD_BINDGEN = "0.0.1"', 1
                 ),
                 encoding="utf-8",
             )
