@@ -72,6 +72,11 @@
   ],
   "new": [
     {
+      "scope": "Range Slider",
+      "symbols": [],
+      "text": "Select an interval with two independently draggable thumbs, keyboard navigation, RTL support and a configurable minimum distance. Originally contributed by @FarazGolshahii in [#7](https://github.com/Porabuild/PoraUI/pull/7)."
+    },
+    {
       "scope": "Generated C-ABI v2 exports & poraui-rune / poraui-gpui v0.2.0 capabilities",
       "symbols": [],
       "text": "Added `module` blocks to `studio_demo_schema.json` and `poraui_widgets_schema.json`, generating `exports_gen.blood` via `blood-bindgen --exports-out`, verifying `SCHEMA_FINGERPRINT` in `verify_bridge_protocol`, and exposing `with_session`, `reload`, `restart`, `is_lost`, `HotReload`, `BackgroundCall`, `A11yAction`/`A11yNode`/`A11yRole`, `check_schema`, and `SCHEMA_FINGERPRINT` across `poraui-rune` and `poraui-gpui`."
