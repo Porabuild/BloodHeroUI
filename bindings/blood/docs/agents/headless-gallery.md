@@ -25,7 +25,7 @@ Scripts contain an ordered `events` array. `t` is absolute time in seconds. `key
 
 Use `--trace-pixels` with `--trace` to include a digest of every full RGBA readback. Hashing happens outside the measured interval. Use separate files for input and output. `scripts/compare_replays.py` compares the image digest, accessibility and node counts and scheduler state at every timestamp.
 
-For icons, build `checks.main` and use `python3 scripts/verify_icons.py --bin ./icon-check --out artifacts/icons`. Each sheet contains all 245 symbols with no font dependencies. The focused PoraIcon demo also exposes the complete list by name.
+For icons, build `checks.main` and use `python3 scripts/verify_icons.py --bin ./icon-check --out artifacts/icons`. Each sheet contains all 368 symbols with no font dependencies. The focused PoraIcon demo also exposes the complete list by name.
 
 Use `python3 scripts/check_focus.py --bin ./gallery-app --out artifacts/keyboard` to verify all four sides of a rendered ring after actual Tab, ArrowDown and End inputs at 1× and 2×. Editable text fields (`focused:input`) are intentionally excluded because PoraUI omits `focus_for` on them to avoid upstream Blood 0.0.28 **U2** (see [components](components.md#upstream-blood-0028-engine-limits-u1u8)). The JSON trace includes `keyboard_focus` and `ring` in logical coordinates and excludes the text users enter. Screenshots still contain visible text, so keep private content out of fixtures.
 
