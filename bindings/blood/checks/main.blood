@@ -16,7 +16,7 @@ impl ui.App<Msg> for Sheet {
         let style = v.style(ui.Style { bg: .Some(poraui.ink(paper)) })
         let cell = ui.Box { w: .Fixed(32.0), h: .Fixed(32.0), align: .Center, justify: .Center }
         v.col("sheet", ui.Box { h: .Fill, style }) { mut v =>
-            for y in 0..7 {
+            for y in 0..((poraui.theme.ICON_COUNT + 34) / 35) {
                 v.row_ix(y, ui.Box { h: .Fixed(32.0) }) { mut v =>
                     for x in 0..35 {
                         if poraui.theme.IconName.at(y * 35 + x) is .Some(icon) {
@@ -33,10 +33,10 @@ impl ui.App<Msg> for Sheet {
     fn on(mut _s: Sheet, _msg: Msg, mut _cmds: ui.Cmds<Msg>) {}
 }
 
-/// Render all 245 symbols through the actual native UI host at either backing scale.
+/// Render all symbols through the actual native UI host at either backing scale.
 pub fn main() -> u8 {
     provide { std.sys.Host, ui.WindowHost } {
-        poraui.capture.command<Sheet, Msg>("PoraUI · Icon verification", poraui.capture.Size { width: 1120, height: 224 }, ["icons"]) { opts =>
+        poraui.capture.command<Sheet, Msg>("PoraUI · Icon verification", poraui.capture.Size { width: 1120, height: ((poraui.theme.ICON_COUNT + 34) / 35) * 32 }, ["icons"]) { opts =>
             Sheet { dark: opts.dark }
         }
     }

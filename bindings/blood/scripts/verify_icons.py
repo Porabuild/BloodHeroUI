@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Check all 245 rendered Lucide masks at 1× and 2× and compare the native backends."""
+"""Check all rendered Lucide masks at 1× and 2× and compare the native backends."""
 
 import itertools
 import json
@@ -31,7 +31,7 @@ def render(app, folder, kind="release"):
 
 def verify(file, theme, scale, icons):
     with Image.open(file) as im:
-        if im.size != (1120 * scale, 224 * scale):
+        if im.size != (1120 * scale, ((len(icons) + 34) // 35) * 32 * scale):
             raise ValueError(f"Unexpected surface dimensions {im.size} for {file}")
         image = im.convert("RGB")
     paper = image.getpixel((0, 0))
