@@ -71,11 +71,11 @@ priv fn number_stepper<Msg>(
         transition: .Curve(motion.SNAP.enter)
     }
     if disabled {
-        icon_action(mut v, key, label, width, height, style, icon, 16.0, t.foreground, move press) { mut v =>
+        icon_action(mut v, key, label, width, height, style, icon, 16.0, t.foreground, t, move press) { mut v =>
             v.describe(ui.DISABLED, "")
         }
     } else {
-        icon_action(mut v, key, label, width, height, style, icon, 16.0, t.foreground, move press) { mut _v => () }
+        icon_action(mut v, key, label, width, height, style, icon, 16.0, t.foreground, t, move press) { mut _v => () }
     }
 }
 

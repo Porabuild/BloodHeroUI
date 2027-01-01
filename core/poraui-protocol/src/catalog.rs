@@ -1,4 +1,4 @@
-//! Canonical smoke trees covering all 82/82 Pora.UI catalog components (85 widgets total)
+//! Canonical smoke trees covering all 82/82 Pora.UI catalog components (86 widgets total)
 //! built via `blood-bindgen`-generated fluent builders in [`crate::widgets`].
 
 use blood_bridge::{ContainerProps, NodeId, WidgetTree};
@@ -89,7 +89,7 @@ fn wrap_with_child(build_parent: impl FnOnce(&mut WidgetTree, NodeId) -> NodeId)
 }
 
 /// Build one canonical Mode B `WidgetTree` for every single widget in [`WIDGET_CATALOG`]
-/// (covering 100% — 82/82 catalog components plus `Text`, `Heading`, and `Code`).
+/// (covering 100% — 82/82 catalog components plus `Text`, `Heading`, `Code`, and `RangeSlider`).
 #[must_use]
 pub fn all_widget_specimens() -> Vec<WidgetSpecimen> {
     let items = sample_items();
@@ -521,6 +521,16 @@ pub fn all_widget_specimens() -> Vec<WidgetSpecimen> {
         family: "forms",
         expects_overlay: false,
         tree: SliderBuilder::new(65, "Volume").value(64.0).into_tree(),
+    });
+    out.push(WidgetSpecimen {
+        name: "RangeSlider",
+        family: "forms",
+        expects_overlay: false,
+        tree: RangeSliderBuilder::new(113, "Allocation range")
+            .start(20.0)
+            .end(80.0)
+            .min_distance(5.0)
+            .into_tree(),
     });
     out.push(WidgetSpecimen {
         name: "Switch",
@@ -1094,8 +1104,8 @@ fn build_column_page(
     }
 }
 
-/// Build visual QA pages covering 100% — all 85/85 widgets (82/82 Pora.UI catalog
-/// components plus `Text`, `Heading`, `Code`) laid out cleanly for `1120x1040` windows.
+/// Build visual QA pages covering 100% — all 86/86 widgets (82/82 Pora.UI catalog
+/// components plus `Text`, `Heading`, `Code`, and `RangeSlider`) laid out cleanly for `1120x1040` windows.
 #[must_use]
 pub fn qa_catalog_pages() -> Vec<QaPage> {
     let specimens = all_widget_specimens();
@@ -1174,10 +1184,10 @@ pub fn qa_catalog_pages() -> Vec<QaPage> {
             ],
             &by_name,
         ),
-        // Page 3: Forms (19 widgets)
+        // Page 3: Forms (20 widgets)
         build_column_page(
             "page3_forms",
-            "Pora.UI 82/82 QA · Page 3/8 · Forms (19)",
+            "Pora.UI 82/82 QA · Page 3/8 · Forms (20)",
             &[
                 (
                     &[
@@ -1207,6 +1217,7 @@ pub fn qa_catalog_pages() -> Vec<QaPage> {
                         "RadioGroup",
                         "SearchField",
                         "Slider",
+                        "RangeSlider",
                         "Switch",
                         "SwitchGroup",
                         "TextArea",
@@ -3004,7 +3015,7 @@ mod tests {
     use blood_bridge::decode_tree_envelope;
 
     #[test]
-    fn qa_catalog_pages_cover_all_85_widgets() {
+    fn qa_catalog_pages_cover_all_86_widgets() {
         let pages = qa_catalog_pages();
         let mut seen = std::collections::BTreeSet::new();
         for p in &pages {

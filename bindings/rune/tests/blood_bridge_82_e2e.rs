@@ -1,5 +1,5 @@
 //! Wave 3 End-to-End Proof for `blood-bridge-rune` + `poraui.bridge`:
-//! verifies ALL 85 Mode B widgets (100% — 82/82 catalog components + Text/Heading/Code),
+//! verifies ALL 86 Mode B widgets (100% — 82/82 catalog components + Text/Heading/Code/RangeSlider),
 //! interactive typed binary events, intrinsic measurement + `OverlayTarget` portal escape,
 //! and Tier 1 GPU pixel surfaces live inside Rune.
 
@@ -48,8 +48,8 @@ fn rune_bridge_82_of_82_catalog_components_live_end_to_end() {
         "every generated catalog widget must have a live E2E specimen"
     );
     assert!(
-        specimens.len() >= 85,
-        "expected 82 catalog components + Text/Heading/Code"
+        specimens.len() >= 86,
+        "expected 82 catalog components + Text/Heading/Code/RangeSlider"
     );
 
     for sp in &specimens {

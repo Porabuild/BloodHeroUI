@@ -3,7 +3,7 @@
 namespace poraui.bridge
 
 /// Identifies this wire format. Hosts refuse a module whose fingerprint differs from theirs.
-pub const SCHEMA_FINGERPRINT: u64 = 0x26894a195765e59cu64
+pub const SCHEMA_FINGERPRINT: u64 = 0x80be54b007d983cbu64
 
 // Semantic event tags emitted through `blood_bridge.EventOutbox`.
 /// Fired when a button, close button, link, or form submit activates.
@@ -36,6 +36,8 @@ pub const EV_YEAR_CHANGE: u32 = 13u32
 pub const EV_CHART_INSPECT: u32 = 14u32
 /// Fired when a `Table` sortable column header is clicked.
 pub const EV_TABLE_SORT: u32 = 15u32
+/// Fired when a dual-thumb range slider changes its interval.
+pub const EV_RANGE_CHANGE: u32 = 16u32
 
 // Mode B widget node kind tags inside `BWT1` binary trees.
 /// Status alert with an optional, explicitly named dismissal action.
@@ -136,6 +138,8 @@ pub const KIND_RADIO_GROUP: u16 = 63u16
 pub const KIND_SEARCH_FIELD: u16 = 64u16
 /// Controlled slider with pointer capture, Home, End, page steps and RTL-aware arrow keys.
 pub const KIND_SLIDER: u16 = 65u16
+/// Controlled interval with independently focusable thumbs, pointer capture and RTL-aware keys.
+pub const KIND_RANGE_SLIDER: u16 = 113u16
 /// Controlled switch.
 pub const KIND_SWITCH: u16 = 66u16
 /// Controlled group of switches keyed by stable item IDs, matching PoraUI SwitchGroup.
@@ -1599,6 +1603,47 @@ pub fn emit_table_sort(mut outbox: blood_bridge.EventOutbox, action_id: u32, pay
     let w = blood_bridge.BinWriter.new()
     payload.encode(mut w)
     outbox.push(EV_TABLE_SORT, action_id, w.bytes.view_of())
+}
+
+/// Fired when a dual-thumb range slider changes its interval.
+@derive(Copy)
+pub struct RangeChangeEvent {
+    /// Field `start`.
+    pub start: f32 = 0.0
+    /// Field `end`.
+    pub end: f32 = 100.0
+}
+
+/// Encode `RangeChangeEvent` into a little-endian `blood_bridge.BinWriter`.
+pub fn RangeChangeEvent.encode(v: RangeChangeEvent, mut w: blood_bridge.BinWriter) {
+    w.write_f32(v.start)
+    w.write_f32(v.end)
+}
+
+/// Decode `RangeChangeEvent` from a `blood_bridge.BinReader` over `data`.
+pub fn RangeChangeEvent.decode(mut r: blood_bridge.BinReader, data: [u8]) -> Option<RangeChangeEvent> {
+    let .Some(__bg_f_start) = r.read_f32(data) else { return .None }
+    let .Some(__bg_f_end) = r.read_f32(data) else { return .None }
+    let out = RangeChangeEvent {
+        start: __bg_f_start
+        end: __bg_f_end
+    }
+    .Some(out)
+}
+
+/// Decode `RangeChangeEvent` from a complete standalone byte slice (rejecting trailing bytes).
+pub fn decode_range_change_event(data: [u8]) -> Option<RangeChangeEvent> {
+    let r = blood_bridge.BinReader.new()
+    let .Some(out) = RangeChangeEvent.decode(mut r, data) else { return .None }
+    if !r.is_eof(data) { return .None }
+    .Some(out)
+}
+
+/// Push `RangeChangeEvent` into a `blood_bridge.EventOutbox`.
+pub fn emit_range_change(mut outbox: blood_bridge.EventOutbox, action_id: u32, payload: RangeChangeEvent) {
+    let w = blood_bridge.BinWriter.new()
+    payload.encode(mut w)
+    outbox.push(EV_RANGE_CHANGE, action_id, w.bytes.view_of())
 }
 
 /// Status alert with an optional, explicitly named dismissal action.
@@ -4184,6 +4229,85 @@ pub fn SliderProps.decode(mut r: blood_bridge.BinReader, data: [u8]) -> Option<S
 pub fn decode_slider_props(data: [u8]) -> Option<SliderProps> {
     let r = blood_bridge.BinReader.new()
     let .Some(out) = SliderProps.decode(mut r, data) else { return .None }
+    if !r.is_eof(data) { return .None }
+    .Some(move out)
+}
+
+/// Controlled interval with independently focusable thumbs, pointer capture and RTL-aware keys.
+pub struct RangeSliderProps {
+    /// Field `label`.
+    pub label: str = ""
+    /// Field `start`.
+    pub start: f32 = 0.0
+    /// Field `end`.
+    pub end: f32 = 100.0
+    /// Field `min`.
+    pub min: f32 = 0.0
+    /// Field `max`.
+    pub max: f32 = 100.0
+    /// Field `step`.
+    pub step: f32 = 1.0
+    /// Field `min_distance`.
+    pub min_distance: f32 = 0.0
+    /// Field `width`.
+    pub width: f32 = 256.0
+    /// Field `color`.
+    pub color: SemanticColor = .Accent
+    /// Field `disabled`.
+    pub disabled: bool = false
+    /// Field `show_label`.
+    pub show_label: bool = true
+}
+
+/// Encode `RangeSliderProps` into a little-endian `blood_bridge.BinWriter`.
+pub fn RangeSliderProps.encode(v: RangeSliderProps, mut w: blood_bridge.BinWriter) {
+    w.write_str(v.label)
+    w.write_f32(v.start)
+    w.write_f32(v.end)
+    w.write_f32(v.min)
+    w.write_f32(v.max)
+    w.write_f32(v.step)
+    w.write_f32(v.min_distance)
+    w.write_f32(v.width)
+    w.write_u8(v.color.to_u8())
+    w.write_bool(v.disabled)
+    w.write_bool(v.show_label)
+}
+
+/// Decode `RangeSliderProps` from a `blood_bridge.BinReader` over `data`.
+pub fn RangeSliderProps.decode(mut r: blood_bridge.BinReader, data: [u8]) -> Option<RangeSliderProps> {
+    let .Some(__bg_f_label) = r.read_str(data) else { return .None }
+    let .Some(__bg_f_start) = r.read_f32(data) else { return .None }
+    let .Some(__bg_f_end) = r.read_f32(data) else { return .None }
+    let .Some(__bg_f_min) = r.read_f32(data) else { return .None }
+    let .Some(__bg_f_max) = r.read_f32(data) else { return .None }
+    let .Some(__bg_f_step) = r.read_f32(data) else { return .None }
+    let .Some(__bg_f_min_distance) = r.read_f32(data) else { return .None }
+    let .Some(__bg_f_width) = r.read_f32(data) else { return .None }
+    let .Some(__bg_tag_0___bg_f_color) = r.read_u8(data) else { return .None }
+    let .Some(__bg_f_color) = SemanticColor.from_u8(__bg_tag_0___bg_f_color) else { return .None }
+    let .Some(__bg_f_disabled) = r.read_bool(data) else { return .None }
+    let .Some(__bg_f_show_label) = r.read_bool(data) else { return .None }
+    let out = RangeSliderProps {
+        label: move __bg_f_label
+        start: __bg_f_start
+        end: __bg_f_end
+        min: __bg_f_min
+        max: __bg_f_max
+        step: __bg_f_step
+        min_distance: __bg_f_min_distance
+        width: __bg_f_width
+        color: __bg_f_color
+        disabled: __bg_f_disabled
+        show_label: __bg_f_show_label
+    }
+    .Some(move out)
+}
+
+/// Decode `RangeSliderProps` from a complete standalone byte slice (rejecting trailing bytes).
+pub fn decode_range_slider_props(data: [u8]) -> Option<RangeSliderProps> {
+    let r = blood_bridge.BinReader.new()
+    let .Some(out) = RangeSliderProps.decode(mut r, data) else { return .None }
     if !r.is_eof(data) { return .None }
     .Some(move out)
 }

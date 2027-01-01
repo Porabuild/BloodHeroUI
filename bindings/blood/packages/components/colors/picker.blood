@@ -93,6 +93,7 @@ pub fn color_swatch_picker<Msg: std.Storable>(
             }
             v.on_click(send(.Choose { value: p, target: parent.index(i) }))
             v.describe(ui.SELECTABLE | (if active { ui.SELECTED } else { 0u8 }), p.to_hex())
+            pointer_cursor(mut v, t)
             v.on_input { move e =>
                 if e.kind is .Key { key: arrow, .. } {
                     if swatch_index(i, palette.len(), columns, arrow, rtl) is .Some(next) {
@@ -234,6 +235,7 @@ priv fn color_trigger<Msg>(
     }
     if !spec.disabled {
         v.on_click(send(.Toggle { trigger, first }))
+        pointer_cursor(mut v, t)
         if !expanded { v.on_key(.Down, ui.Mods {}, send(.Toggle { trigger, first })) }
     }
     let flags = disabled_flag(spec.disabled) | (if expanded { ui.EXPANDED } else { 0u8 })

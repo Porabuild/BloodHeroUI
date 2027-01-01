@@ -99,6 +99,7 @@ pub fn table<Msg: std.Clone + std.Storable>(mut v: ui.View<Msg>, key: str, c: Co
                         .Pass
                     }
                     v.describe(0, col.title)
+                    pointer_cursor(mut v, t)
                 }
                 if i + 1 < columns.len() {
                     v.row_ix(columns.len() + i, ui.Box { w: .Fixed(t.border_width), h: .Fixed(16.0), style: sep_style }) { mut v =>

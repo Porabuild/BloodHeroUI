@@ -150,7 +150,7 @@ def accessibility_host(shell, header, x11):
 
 
 def text_input(stage):
-    # Blood 0.0.28 probes for both generated files, but ships neither. Generate
+    # Blood 0.0.30 probes for both generated files, but ships neither. Generate
     # the protocol into the disposable SDK copy shared by the shell and bindings.
     xml = (
         Path(os.environ.get("WAYLAND_PROTOCOLS_DIR", "/usr/share/wayland-protocols"))

@@ -48,10 +48,11 @@ priv fn slider_keys<Msg>(mut v: ui.View<Msg>, value: f32, range: ui.kit.SliderSp
     v.on_key(.End, ui.Mods {}, send(ui.kit.slider_from_ratio(1.0, range)))
 }
 
-priv fn track_action<Msg>(mut v: ui.View<Msg>, label: str, display: str, value: f32, range: ui.kit.SliderSpec, thumb: f32, send: (f32) -> Msg) {
+priv fn track_action<Msg>(mut v: ui.View<Msg>, label: str, display: str, value: f32, range: ui.kit.SliderSpec, thumb: f32, t: poraui.theme.Theme, send: (f32) -> Msg) {
     let style = ui.Style { color: .Some(ui.Color.clear()), bg: .Some(ui.Color.clear()), pad: ui.Insets.all(0.0), text_trim: .Cap }
     v.button_box("action", label, .Fill, .Fill, v.style(style), send(ui.kit.slider_step_by(value, 1, range)))
     v.describe(disabled_flag(range.disabled), display)
+    pointer_cursor(mut v, t)
     if !range.disabled {
         let rtl = v.rtl()
         v.on_drag { ev =>
@@ -111,7 +112,7 @@ pub fn slider<Msg>(mut v: ui.View<Msg>, key: str, label: str, value: f32, t: por
         let x = poraui.core.unit(v.spring("amount", ui.kit.slider_ratio(amount, range), motion.SETTLE)) * (w - 24.0)
         v.stack("slider", ui.Box { h: .Fixed(24.0) }) { mut v =>
             let owner = v.scope_id().child("action")
-            track_action(mut v, label, display, amount, range, 24.0, send)
+            track_action(mut v, label, display, amount, range, 24.0, t, send)
             v.row("rail", ui.Box { h: .Fill, align: .Center }) { mut v =>
                 v.decorative()
                 v.row("track", ui.Box { h: .Fixed(16.0), style: v.style(rounded(poraui.core.mix_oklab(t.default, t.foreground, 0.06))) }) { mut v =>
@@ -196,7 +197,7 @@ priv fn clamp_range_end(start: f32, candidate: f32, range: ui.kit.SliderSpec, ga
 
 priv fn range_action<Msg: std.Storable>(
     mut v: ui.View<Msg>, key: str, name: str, width: f32, lower: bool, cur: RangeValue,
-    range: ui.kit.SliderSpec, gap: f32, send: (RangeValue) -> Msg
+    range: ui.kit.SliderSpec, gap: f32, t: poraui.theme.Theme, send: (RangeValue) -> Msg
 ) {
     let value = if lower { cur.start } else { cur.end }
     let style = ui.Style { color: .Some(ui.Color.clear()), bg: .Some(ui.Color.clear()), pad: ui.Insets.all(0.0), text_trim: .Cap }
@@ -205,6 +206,7 @@ priv fn range_action<Msg: std.Storable>(
     v.button_box(key, name, .Fixed(width), .Fill, v.style(style), send(press))
     v.describe(disabled_flag(range.disabled), decimal_label(value))
     v.describe_range(value, if lower { range.min } else { cur.start + gap }, if lower { cur.end - gap } else { range.max }, !range.disabled, true)
+    pointer_cursor(mut v, t)
     if range.disabled { return }
     let rtl = v.rtl()
     v.on_drag { ev =>
@@ -239,8 +241,8 @@ pub fn range_slider<Msg: std.Storable>(mut v: ui.View<Msg>, key: str, label: str
             let split = if x0 == x1 && cur.end == range.max { w - 11.0 } else { 12.0 + (x0 + x1) * 0.5 }
             v.row("track_hit", ui.Box { h: .Fill }) { mut v =>
                 v.describe_label(label)
-                range_action(mut v, "start", "Minimum", split, true, cur, range, gap, send)
-                range_action(mut v, "end", "Maximum", w - split, false, cur, range, gap, send)
+                range_action(mut v, "start", "Minimum", split, true, cur, range, gap, t, send)
+                range_action(mut v, "end", "Maximum", w - split, false, cur, range, gap, t, send)
             }
             v.row("rail", ui.Box { h: .Fill, align: .Center }) { mut v =>
                 v.decorative()

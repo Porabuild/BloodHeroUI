@@ -179,6 +179,7 @@ pub fn tabs<Msg>(mut v: ui.View<Msg>, key: str, items: [Item], active: u64, t: p
                 if !disabled {
                     v.on_click(send(navigation_target(parent, i, false, false)))
                     rove(mut v, parent, items, i, false, send)
+                    pointer_cursor(mut v, t)
                 }
                 v.describe(ui.SELECTABLE | disabled_flag(disabled) | (if i == selected { ui.SELECTED } else { 0u8 }), item.label)
             }

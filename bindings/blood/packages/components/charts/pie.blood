@@ -195,7 +195,7 @@ priv fn round_chart<Msg>(
                 chart_notice(mut v, if count == 0 || total == 0.0 && state.hidden == 0 { "No data" } else { "Every slice is hidden" }, t)
             }
             v.rect("ring_focus", ui.Box { h: .Fill, style: v.style(ui.Style { focus_for: v.scope_id().child("action"), radius: 12.0 }) })
-            slice_action(mut v, title, data, state, at, total, r, spec.disabled || !(total > 0.0), send)
+            slice_action(mut v, title, data, state, at, total, r, spec.disabled || !(total > 0.0), t, send)
             if at is .Some(i) && spec.tooltip && hole == 0.0 {
                 let before: f32 = 0.0
                 for k in 0..i { before += r.share(data, k) }
@@ -220,13 +220,13 @@ priv fn step_slice(data: ChartData, state: ChartState, at: Option<u64>, count: u
 
 priv fn slice_action<Msg>(
     mut v: ui.View<Msg>, title: str, data: ChartData, state: ChartState, at: Option<u64>, total: f64,
-    r: Ring, disabled: bool, send: (ChartEvent) -> Msg
+    r: Ring, disabled: bool, t: poraui.theme.Theme, send: (ChartEvent) -> Msg
 ) {
     let turn = Turn {
         at, first: step_slice(data, state, .None, r.count, true), last: step_slice(data, state, .None, r.count, false)
         next: step_slice(data, state, at, r.count, true), back: step_slice(data, state, at, r.count, false), rtl: r.rtl, wide: r.size, disabled
     }
-    turn_action(mut v, title, turn, { x, y => r.hit(data, x, y) }, send)
+    turn_action(mut v, title, turn, { x, y => r.hit(data, x, y) }, t, send)
     if at is .Some(i) { describe_slice(mut v, data, i, total) } else { v.describe(disabled_flag(disabled), data.summary) }
 }
 
@@ -245,11 +245,12 @@ priv struct Turn {
 }
 
 /// The one focus target of a round chart. `pick` names the entry under a point. Describe it afterwards.
-priv fn turn_action<Msg>(mut v: ui.View<Msg>, title: str, turn: Turn, pick: (f32, f32) -> Option<u64>, send: (ChartEvent) -> Msg) {
+priv fn turn_action<Msg>(mut v: ui.View<Msg>, title: str, turn: Turn, pick: (f32, f32) -> Option<u64>, t: poraui.theme.Theme, send: (ChartEvent) -> Msg) {
     let at = turn.at
     let clear_ink = ui.Color.clear()
     let style = ui.Style { color: .Some(clear_ink), bg: .Some(clear_ink), hover_bg: .Some(clear_ink), pressed_bg: .Some(clear_ink), pad: ui.Insets.all(0.0) }
     v.button_box("action", title, .Fill, .Fill, v.style(style), send(if turn.disabled { .Leave } else { .Inspect { index: at ?? turn.first } }))
+    pointer_cursor(mut v, t)
     if turn.disabled { return }
     v.on_key(.Right, ui.Mods {}, send(.Inspect { index: if turn.rtl { turn.back } else { turn.next } }))
     v.on_key(.Left, ui.Mods {}, send(.Inspect { index: if turn.rtl { turn.next } else { turn.back } }))

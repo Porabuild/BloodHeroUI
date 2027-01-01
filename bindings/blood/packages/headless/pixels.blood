@@ -12,7 +12,7 @@ pub enum ReadbackEncoding {
 
 /// Encoding produced by Blood's native GPU offscreen readback on this host.
 pub fn readback_encoding() -> ReadbackEncoding {
-    // Blood 0.0.28 Metal, D3D12, and Linux wgpu headless targets all write
+    // Blood 0.0.30 Metal, D3D12, and Linux wgpu headless targets all write
     // linear-premultiplied texels into BGRA8Unorm_sRGB (`srgb(C_lin * a), a`).
     .LinearPremulSrgbBgra8
 }

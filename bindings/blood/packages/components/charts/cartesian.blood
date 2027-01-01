@@ -319,7 +319,7 @@ priv fn chart_keys<Msg>(mut v: ui.View<Msg>, at: Option<u64>, count: u64, g: Plo
 /// The plot's one focus target.
 priv fn chart_action<Msg>(
     mut v: ui.View<Msg>, title: str, data: ChartData, state: ChartState, disabled: bool, zoom: bool, g: Plot,
-    send: (ChartEvent) -> Msg
+    t: poraui.theme.Theme, send: (ChartEvent) -> Msg
 ) {
     let count = data.len()
     let at: Option<u64> = if disabled { .None } else { inspected(state, count) }
@@ -330,6 +330,7 @@ priv fn chart_action<Msg>(
     if at is .Some(i) { describe_point(mut v, data, state, i, g, 0) }
     else if zoom && state.is_zoomed(count) { describe_window(mut v, data, state, disabled_flag(disabled)) }
     else { v.describe(disabled_flag(disabled || count == 0), data.summary) }
+    pointer_cursor(mut v, t)
     if disabled || count == 0 { return }
     chart_keys(mut v, at, count, g, send)
     if zoom { zoom_keys(mut v, state, at, count, send) }
@@ -641,7 +642,7 @@ priv fn cartesian<Msg>(
                 }
             }
             v.rect("ring", ui.Box { h: .Fill, style: v.style(ui.Style { focus_for: v.scope_id().child("action"), radius: 8.0 }) })
-            chart_action(mut v, title, data, state, spec.disabled, spec.zoom, g, send)
+            chart_action(mut v, title, data, state, spec.disabled, spec.zoom, g, t, send)
             if spec.zoom && scale.is_some() { range_bar(mut v, g, state, count, spec.disabled, t, send) }
             if at is .Some(i) && spec.tooltip && scale.is_some() {
                 let (x, y, clear) = tip_anchor(g, data, state, i)

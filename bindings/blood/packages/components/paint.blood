@@ -152,12 +152,22 @@ pub fn for_blend(c: poraui.core.RgbaColor, ground: poraui.core.RgbaColor) -> por
     }
 }
 
+/// Apply `t.cursor_policy` to the most recently emitted interactive target through Blood's
+/// declarative `View.cursor`. `.Pointer` requests the pointing hand; `.Auto` and `.Default`
+/// leave the engine's default inference (including the text I-beam over editable fields) intact.
+priv fn pointer_cursor<Msg>(mut v: ui.View<Msg>, t: poraui.theme.Theme) {
+    if t.cursor_policy == .Pointer { v.cursor(.Pointer) }
+}
+
 /// Resolve the native desktop pointer cursor for the scene's currently hovered control
-/// according to `t.cursor_policy`. `Auto` and `Default` keep the native desktop arrow
-/// (while `TextField` keeps the text I-beam); `Pointer` uses the pointing hand on enabled
-/// buttons, switches, list items, and selectable controls.
+/// according to `t.cursor_policy`. Explicit `ui.View.cursor` marks and editable text fields
+/// resolve first through Blood's `ui.Scene.cursor`; `Auto` and `Default` keep the native
+/// desktop arrow (while `TextField` keeps the text I-beam); `Pointer` uses the pointing hand on
+/// enabled buttons, switches, list items, and selectable controls.
 @budget(max_heap_allocs: 0)
 pub fn resolve_cursor<Msg>(scene: ui.Scene<Msg>, t: poraui.theme.Theme) -> ui.PointerCursor {
+    let explicit = scene.cursor()
+    if explicit != .Default { return explicit }
     let hovered = scene.hovered()
     if hovered.is_none() { return .Default }
     let .Some(node) = scene.a11y.node(hovered) else { return .Default }

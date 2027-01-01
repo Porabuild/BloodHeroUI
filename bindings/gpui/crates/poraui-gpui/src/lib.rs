@@ -9,7 +9,7 @@
 //!   fast compiled backend + UI driver via [`PoraGpuiView`], typed binary RPCs,
 //!   semantic events, and native GPUI `NativeSlot` portals.
 //! - **Mode B (82/82 Individual Widgets)**: Compose all 82/82 catalog Pora.UI
-//!   components (plus `Text`, `Heading`, `Code`) via generated builders
+//!   components (plus `Text`, `Heading`, `Code`, and `RangeSlider`) via generated builders
 //!   (`Button`, `Select`, `Switch`, `BarChart`, `Modal`, `Table`, `Calendar`, ...)
 //!   with intrinsic measurement (`Window::request_keyed_measured_layout`) and
 //!   window-root `gpui::deferred` overlay portals.

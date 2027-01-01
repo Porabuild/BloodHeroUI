@@ -1,5 +1,5 @@
 //! Wave 3 End-to-End Proof for `blood-bridge-gpui` + `poraui.bridge`:
-//! verifies ALL 85 Mode B widgets (100% — 82/82 catalog components + Text/Heading/Code),
+//! verifies ALL 86 Mode B widgets (100% — 82/82 catalog components + Text/Heading/Code/RangeSlider),
 //! intrinsic measurement (`request_keyed_measured_layout`), window-root `gpui::deferred`
 //! overlay escape, interactive typed `ModuleEvent`s, and Tier 1 BGRA8 `RenderImage`
 //! inside a real GPUI `TestAppContext`.
@@ -45,7 +45,7 @@ fn gpui_bridge_82_of_82_catalog_components_live_end_to_end(cx: &mut TestAppConte
     let specimens = all_widget_specimens();
     assert_eq!(specimens.len(), WIDGET_CATALOG.len());
 
-    // Render every single one of the 85 widgets (82/82 catalog) through Blood + GPUI!
+    // Render every single one of the 86 widgets (82/82 catalog) through Blood + GPUI!
     for sp in &specimens {
         let (prims, has_overlay) = view.update_in(cx, |v, _, _| {
             let rep = sp

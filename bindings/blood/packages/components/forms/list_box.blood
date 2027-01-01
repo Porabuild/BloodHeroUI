@@ -254,7 +254,10 @@ priv fn row_window<Msg>(
                     table_cells(mut v, row, styles, columns, badges, picked)
                 }
             }
-            if !disabled && c.mode != .None { v.on_click(send(.Pick(source))) }
+            if !disabled && c.mode != .None {
+                v.on_click(send(.Pick(source)))
+                pointer_cursor(mut v, t)
+            }
             if !spec.disabled && (p.max > 0.0 || (!row.disabled && c.mode != .None)) {
                 v.on_input { move e =>
                     if e.kind is .Focus && !row.disabled && c.focus_row != .Some(source) {

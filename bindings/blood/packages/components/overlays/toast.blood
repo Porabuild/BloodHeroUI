@@ -50,6 +50,7 @@ pub fn action_toast<Msg>(
             })
             v.button_box("body", announcement, .Fill, .Fill, style, move open)
             v.describe_live_polite()
+            pointer_cursor(mut v, t)
         }
     }
 }

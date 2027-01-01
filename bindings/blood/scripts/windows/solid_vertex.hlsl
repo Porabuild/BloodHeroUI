@@ -7,7 +7,7 @@
     float edge = max(0.0, unpack_f16x4(q.border).x) + 1.0;
     float2 solid_lo = q.rect.xy + edge;
     float2 solid_hi = q.rect.xy + q.rect.zw - edge;
-    // Blood 0.0.28 keeps box shadows exterior-only (fill_cov < 1.0), so
+    // Blood 0.0.30 keeps box shadows exterior-only (fill_cov < 1.0), so
     // strictly interior pixels have neither shadow nor dither even when translucent.
     bool ok = q.kind == 0u && colors.a > 0.0005;
     float4 clip_box = q.clip;

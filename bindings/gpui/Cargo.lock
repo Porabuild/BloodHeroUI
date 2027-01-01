@@ -645,13 +645,13 @@ dependencies = [
 
 [[package]]
 name = "blood-bridge"
-version = "0.2.1"
-source = "git+https://github.com/Porabuild/blood-bridge.git?tag=v0.2.1#97055944cd8dcfcf3f7799cf140b96d0b613a345"
+version = "0.3.0"
+source = "git+https://github.com/Porabuild/blood-bridge.git?tag=v0.3.0#36150e515198ffd8f8bf7d6d18f8607256733d68"
 
 [[package]]
 name = "blood-bridge-gpui"
-version = "0.2.1"
-source = "git+https://github.com/Porabuild/blood-bridge.git?tag=v0.2.1#97055944cd8dcfcf3f7799cf140b96d0b613a345"
+version = "0.3.0"
+source = "git+https://github.com/Porabuild/blood-bridge.git?tag=v0.3.0#36150e515198ffd8f8bf7d6d18f8607256733d68"
 dependencies = [
  "blood-bridge",
  "gpui",

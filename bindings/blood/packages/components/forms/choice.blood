@@ -117,6 +117,7 @@ priv fn choice<Msg>(mut v: ui.View<Msg>, key: str, label: str, checked: bool, t:
             opacity: opacity(t, spec.disabled)
         }
         v.button_box("action", label, .Fill, .Fill, v.style(style), move change)
+        pointer_cursor(mut v, t)
         bind(mut v)
         let flags = field_flags(spec.disabled, spec.invalid)
         if kind == .Radio {

@@ -211,6 +211,7 @@ priv fn picker_field<Msg: std.Storable>(
             transition: .Curve(motion.SWIFT.enter)
         }
         v.button_box("action", label, .Fill, .Fill, v.style(pill), send(move click_press))
+        pointer_cursor(mut v, t)
         if !spec.disabled {
             v.on_key(.Space, ui.Mods {}, send(if expanded { PickerEvent.Close } else { open_edge(s.data, trigger, rows, p, s.data.first_enabled) }))
             if !expanded { v.on_key(.Enter, ui.Mods {}, send(open_edge(s.data, trigger, rows, p, s.data.first_enabled))) }
@@ -224,6 +225,7 @@ priv fn picker_field<Msg: std.Storable>(
         let click_press = if expanded { PickerEvent.Dismiss } else { PickerEvent.Open { trigger, first: ui.Id.none() } }
         let select_style = if empty { ui.Style { color: .Some(ink(t.field_placeholder)), ..style } } else { style }
         v.button_box("action", text, .Fill, .Fill, v.style(select_style), send(move click_press))
+        pointer_cursor(mut v, t)
         if !spec.disabled {
             v.on_key(.Space, ui.Mods {}, send(if expanded { PickerEvent.Close } else { open_edge(s.data, trigger, rows, p, s.data.first_enabled) }))
             if !expanded { v.on_key(.Enter, ui.Mods {}, send(open_edge(s.data, trigger, rows, p, s.data.first_enabled))) }
@@ -258,6 +260,7 @@ priv fn picker_field<Msg: std.Storable>(
                 if !spec.disabled {
                     let click_toggle = if expanded { PickerEvent.Dismiss } else { PickerEvent.Open { trigger, first: ui.Id.none() } }
                     v.button_box("toggle", if expanded { close_label } else { open_label }, .Fill, .Fill, v.style(toggle_bg), send(move click_toggle))
+                    pointer_cursor(mut v, t)
                     v.on_key(.Enter, ui.Mods {}, send(if expanded { PickerEvent.Close } else { open_edge(s.data, trigger, rows, p, s.data.first_enabled) }))
                     v.on_key(.Space, ui.Mods {}, send(if expanded { PickerEvent.Close } else { open_edge(s.data, trigger, rows, p, s.data.first_enabled) }))
                     v.describe(if expanded { ui.EXPANDED } else { 0u8 }, if expanded { "Expanded" } else { "Collapsed" })
@@ -395,6 +398,7 @@ pub fn command_palette<Msg: std.Clone + std.Storable>(mut v: ui.View<Msg>, key: 
                 focus_for: esc_id, transition: .Curve(motion.SWIFT.enter)
             }
             v.button_box("escape", "Esc", .Hug, .Fixed(24.0), v.style(esc_style), send(.Close))
+            pointer_cursor(mut v, t)
             v.describe(0, "Close command palette")
         }
         v.spacer("search-gap", .Hug, .Fixed(8.0))

@@ -4,7 +4,7 @@
 
 **Blood** (`bindings/blood/packages/components` — 82/82 components and the single live gallery) is the sole implementation of PoraUI's component layout, rendering, keyboard/pointer interaction, focus/overlay stacking, calendars, color pickers, charts, and tables.
 
-**Rune** (`bindings/rune`) and **GPUI** (`bindings/gpui`) are thin generated facades powered by the standalone [`Porabuild/blood-bridge`](https://github.com/Porabuild/blood-bridge) (`v0.2.1`) runtime and `blood-bindgen` code generator:
+**Rune** (`bindings/rune`) and **GPUI** (`bindings/gpui`) are thin generated facades powered by the standalone [`Porabuild/blood-bridge`](https://github.com/Porabuild/blood-bridge) (`v0.3.0`) runtime and `blood-bindgen` code generator:
 
 | Artifact | Location | Purpose |
 | --- | --- | --- |

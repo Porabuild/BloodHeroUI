@@ -299,8 +299,8 @@ priv fn web_range(data: ChartData, state: ChartState, count: u64, levels: u8) ->
     .Some(nice.within(data.min, data.max))
 }
 
-priv fn web_action<Msg>(mut v: ui.View<Msg>, title: str, turn: Turn, w: Web, send: (ChartEvent) -> Msg) {
-    turn_action(mut v, title, turn, { x, y => w.hit(x, y) }, send)
+priv fn web_action<Msg>(mut v: ui.View<Msg>, title: str, turn: Turn, w: Web, t: poraui.theme.Theme, send: (ChartEvent) -> Msg) {
+    turn_action(mut v, title, turn, { x, y => w.hit(x, y) }, t, send)
 }
 
 /// Compare a few subjects across three or more measures that share one scale, such as scores out of
@@ -345,7 +345,7 @@ pub fn radar_chart<Msg>(mut v: ui.View<Msg>, key: str, title: str, data: ChartDa
                 at, first: 0, last, next: if at is .Some(i) { if i >= last { 0 } else { i + 1 } } else { 0 }
                 back: if at is .Some(i) && i > 0 { i - 1 } else { last }, rtl, wide: width, disabled: off
             }
-            web_action(mut v, title, turn, w, send)
+            web_action(mut v, title, turn, w, t, send)
             if at is .Some(i) { describe_point(mut v, data, state, i, Plot { w: width, h, iw: width, ih: h, count, ground: w.ground }, 0) }
             else { v.describe(disabled_flag(off), data.summary) }
             if at is .Some(i) && spec.tooltip && found.is_some() {
