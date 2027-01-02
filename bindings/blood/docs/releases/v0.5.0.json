@@ -7,7 +7,7 @@
       "scope": "Blood 0.0.30 toolchain & ui.web allow_ffi",
       "symbols": [],
       "text": "Upgraded the pinned Blood toolchain from `0.0.28` to `0.0.30` (via `0.0.29`), which requires `allow_ffi: true` on every direct `ui.web` dependency and no longer auto-dispatches toolchain pins below `0.0.30` without `BLOOD_TOOLCHAIN=local`. Updated `workspace.blood`, `bindings/blood/workspace.blood`, `package.lock`, the verified CI setup digests, and the installation, platform, architecture, contributor, and skill documentation to Blood `0.0.30`.",
-      "migration": "Install Blood `0.0.30`, update `workspace.blood` to `toolchain: \"0.0.30\"`, add `allow_ffi: true` to every direct `ui.web` dependency, and run `blood pkg update`, `blood load .`, `blood check`, and `blood lint`. Blood 0.0.29/0.0.30 also require Clang 18+ (Apple Clang 17+) on non-Windows AArch64 and reject rebinding a lent local while an inline slot borrow is live."
+      "migration": "Install Blood `0.0.30`, update `workspace.blood` to `toolchain: \"0.0.30\"`, add `allow_ffi: true` to every direct `ui.web` dependency and to package edges that forward FFI (for example `poraui.capture` → `poraui.scene`, and consumer `poraui` / `poraui.scene` / `poraui.terminal` deps), and run `blood pkg update`, `blood load .`, `blood check`, and `blood lint`. Blood 0.0.29/0.0.30 also require Clang 18+ (Apple Clang 17+) on non-Windows AArch64 and reject rebinding a lent local while an inline slot borrow is live."
     },
     {
       "scope": "poraui.bridge / poraui.studio_demo / Porabuild/blood-bridge v0.3.0",

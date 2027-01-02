@@ -80,14 +80,14 @@ def installations(ref):
     ui = 'Dep { name: "ui", source: .Blood, allow_ffi: true, allow_callbacks: ["blood_ui_live_relayout_cb"] }'
     core = git("poraui.core", "bindings/blood/packages/core")
     theme = git("poraui.theme", "bindings/blood/packages/theme")
-    scene = git("poraui.scene", "bindings/blood/packages/scene")
+    scene = git("poraui.scene", "bindings/blood/packages/scene", ", allow_ffi: true")
     capture = git(
         "poraui.capture",
         "bindings/blood/packages/headless",
         ", allow_ffi: true, caps: [.Env, .Fs, .Process, .Stdio]",
     )
     terminal_caps = ", caps: [.Clock, .Fs, .Net, .Process, .Random, .Scheduler]"
-    terminal = git("poraui.terminal", "bindings/blood/adapters/terminal", terminal_caps)
+    terminal = git("poraui.terminal", "bindings/blood/adapters/terminal", ", allow_ffi: true" + terminal_caps)
     native = (
         'Dep { name: "ui.terminal", source: .Blood, allow_ffi: true'
         + terminal_caps
@@ -137,7 +137,7 @@ def installations(ref):
             "label": f"Capture the {name} example",
             "manifest": manifest(
                 name,
-                [ui, core, theme, git("poraui", "bindings/blood/packages/components"), scene, capture],
+                [ui, core, theme, git("poraui", "bindings/blood/packages/components", ", allow_ffi: true"), scene, capture],
             ),
             "program": (ROOT / f"examples/{name}/main.blood").read_text(
                 encoding="utf-8"
