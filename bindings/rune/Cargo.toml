@@ -1,7 +1,7 @@
 [package]
 name = "poraui-rune"
 description = "Pora.UI thin Blood-backed binding (82/82 components + Mode A module host) for Rune"
-version = "0.4.0"
+version = "0.5.0"
 edition = "2024"
 rust-version = "1.101"
 license = "Apache-2.0 AND ISC AND MIT"

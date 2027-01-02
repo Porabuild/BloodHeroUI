@@ -95,18 +95,18 @@ checksum = "f120c8d5021b34abd2f2ffd7ee96687cbcd6c54a3e68d86b6169f4a5cd480ffe"
 
 [[package]]
 name = "poraui-blood-compat"
-version = "0.4.0"
+version = "0.5.0"
 
 [[package]]
 name = "poraui-protocol"
-version = "0.4.0"
+version = "0.5.0"
 dependencies = [
  "blood-bridge",
 ]
 
 [[package]]
 name = "poraui-rune"
-version = "0.4.0"
+version = "0.5.0"
 dependencies = [
  "blood-bridge",
  "blood-bridge-rune",

@@ -18,7 +18,7 @@ pub const PROTOCOL_SCHEMA_VERSION: u16 = 1u16
 /// Number of catalog widgets registered in `poraui_protocol::widgets::WIDGET_CATALOG`.
 pub const BRIDGE_WIDGET_COUNT: u16 = 86u16
 /// Pora.UI release version compiled into this `poraui.bridge` cdylib.
-pub const BRIDGE_PROTOCOL_VERSION: str = "0.4.0"
+pub const BRIDGE_PROTOCOL_VERSION: str = "0.5.0"
 
 priv fn sync_tree_state(mut m: BridgeModel) {
     let force = (m.tree.flags & blood_bridge.TREE_FLAG_FORCE_PROPS) != 0u16
