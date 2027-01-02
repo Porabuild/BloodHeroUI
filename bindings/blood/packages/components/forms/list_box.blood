@@ -34,10 +34,13 @@ priv struct RowStyles {
     heading: ui.StyleId
     disabled: ui.StyleId
     title: ui.StyleId
+    title_right: ui.StyleId
     danger_title: ui.StyleId
     detail: ui.StyleId
+    detail_right: ui.StyleId
     detail_cap: ui.StyleId
     selected_detail: ui.StyleId
+    selected_detail_right: ui.StyleId
     selected_detail_cap: ui.StyleId
     hint: ui.StyleId
     selected: ui.StyleId
@@ -81,10 +84,13 @@ priv fn row_styles<Msg>(mut v: ui.View<Msg>, t: poraui.theme.Theme, surface: boo
         picked: v.style(ui.Style { bg: .Some(ink(picked_bg)), hover_bg: .Some(ink(picked_hover)), ..base })
         disabled: v.style(ui.Style { opacity: t.disabled_opacity })
         title: v.style(cap_label_style(t.foreground, t.font_sm, ui.FACE_MEDIUM))
+        title_right: v.style(ui.Style { text_align: .Some(.Right), ..cap_label_style(t.foreground, t.font_sm, ui.FACE_MEDIUM) })
         danger_title: v.style(cap_label_style(t.soft_foreground(.Danger), t.font_sm, ui.FACE_MEDIUM))
         detail: v.style(label_style(t.muted, t.font_xs, ui.FACE_REGULAR))
+        detail_right: v.style(ui.Style { text_align: .Some(.Right), ..label_style(t.muted, t.font_xs, ui.FACE_REGULAR) })
         detail_cap: v.style(cap_label_style(t.muted, t.font_xs, ui.FACE_REGULAR))
         selected_detail: v.style(label_style(sel_detail_color, t.font_xs, ui.FACE_REGULAR))
+        selected_detail_right: v.style(ui.Style { text_align: .Some(.Right), ..label_style(sel_detail_color, t.font_xs, ui.FACE_REGULAR) })
         selected_detail_cap: v.style(cap_label_style(sel_detail_color, t.font_xs, ui.FACE_REGULAR))
         hint: v.style(label_style(t.muted, t.font_xs, ui.FACE_MEDIUM))
         selected: v.style(cap_label_style(t.soft_foreground(.Accent), t.font_sm, ui.FACE_MEDIUM))

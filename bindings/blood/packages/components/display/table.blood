@@ -56,11 +56,11 @@ priv fn table_cells<Msg>(mut v: ui.View<Msg>, row: Item, styles: RowStyles, colu
                     v.text("value", cell(row, j), badge.label)
                 }
             } else {
-                let base_id = if j == 0 { styles.title } else if picked && !row.danger { styles.selected_detail } else { styles.detail }
                 let cell_style = if right {
-                    let s = v.lookup_style(base_id)
-                    v.style(ui.Style { text_align: .Some(.Right), ..s })
-                } else { base_id }
+                    if j == 0 { styles.title_right } else if picked && !row.danger { styles.selected_detail_right } else { styles.detail_right }
+                } else {
+                    if j == 0 { styles.title } else if picked && !row.danger { styles.selected_detail } else { styles.detail }
+                }
                 v.text_box("value", cell(row, j), .Fill, .Hug, cell_style)
             }
         }
