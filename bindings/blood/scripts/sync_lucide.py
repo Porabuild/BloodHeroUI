@@ -16,7 +16,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 ASSETS = ROOT / "assets/lucide"
 OUTPUT = ROOT / "packages/theme/icons.blood"
-DIGEST = "fff53f2f743670f80f4fbe17ad856c0b2fc2d4cf1e19fed79ec79fd23c770833"
+DIGEST = "294b6da727911fae35d5084186e931a99d26d0463bd08f1e8776519c26b4ce4d"
 TOKEN = re.compile(r"[A-Za-z]|[-+]?(?:\d*\.\d+|\d+\.?)(?:[eE][-+]?\d+)?")
 ARITY = {"M": 2, "L": 2, "H": 1, "V": 1, "A": 7, "C": 6, "S": 4, "Q": 4, "T": 2, "Z": 0}
 
@@ -188,13 +188,7 @@ def compile_icons():
     icons = []
     for path in files:
         svg = path.read_text(encoding="utf-8")
-        if not any(
-            mark in svg
-            for mark in (
-                "@license lucide-static v1.31.0 - ISC",
-                "@license lucide-react v1.94.0 - ISC",
-            )
-        ):
+        if "@license lucide-static v1.98.0 - ISC" not in svg:
             raise ValueError(path)
         root = ET.fromstring(svg)
         if root.get("viewBox") != "0 0 24 24" or root.get("stroke-width") != "2":
@@ -220,7 +214,7 @@ def generate():
         "namespace poraui.theme",
         "",
         "/// Version of the vendored Lucide SVG originals.",
-        'pub const LUCIDE_VERSION: str = "1.31.0+1.94.0"',
+        'pub const LUCIDE_VERSION: str = "1.98.0"',
         "",
         "/// Number of entries in the embedded table.",
         f"pub const ICON_COUNT: u64 = {len(icons)}",
@@ -322,4 +316,4 @@ if __name__ == "__main__":
             raise SystemExit("Icon table drift. Run scripts/sync_lucide.py")
     else:
         OUTPUT.write_text(generate(), encoding="utf-8")
-    print("Lucide 1.31.0 + 1.94.0 · 368 original SVGs and vector streams verified")
+    print("Lucide 1.98.0 · 368 original SVGs and vector streams verified")
