@@ -311,8 +311,8 @@ priv struct ListStamp {
     surface: bool
 }
 
-priv fn collection_view_localized<Msg: std.Clone + std.Storable>(
-    mut v: ui.View<Msg>, key: str, c: Collection, t: poraui.theme.Theme, spec: ListBox, columns: [TableColumn], empty_label: str, send: (ListEvent) -> Msg
+priv fn collection_view<Msg: std.Clone + std.Storable>(
+    mut v: ui.View<Msg>, key: str, c: Collection, t: poraui.theme.Theme, spec: ListBox, columns: [TableColumn], send: (ListEvent) -> Msg, empty_label: str = ""
 ) {
     let raw_p = project(c, spec)
     let smooth_active = t.scroll_behavior == .Smooth && c.smooth_scroll && continuous(v)
@@ -331,17 +331,11 @@ priv fn collection_view_localized<Msg: std.Clone + std.Storable>(
     }
 }
 
-priv fn collection_view<Msg: std.Clone + std.Storable>(
-    mut v: ui.View<Msg>, key: str, c: Collection, t: poraui.theme.Theme, spec: ListBox, columns: [TableColumn], send: (ListEvent) -> Msg
-) {
-    collection_view_localized(mut v, key, c, t, spec, columns, "", send)
-}
-
 /// Render a virtualized, selectable list with localized empty-state copy. Route events to Collection.apply.
 pub fn list_box_localized<Msg: std.Clone + std.Storable>(
     mut v: ui.View<Msg>, key: str, c: Collection, t: poraui.theme.Theme, spec: ListBox, strings: Strings, send: (ListEvent) -> Msg
 ) {
-    collection_view_localized(mut v, key, c, t, spec, [], strings.no_results, send)
+    collection_view(mut v, key, c, t, spec, [], send, strings.no_results)
 }
 
 /// Render a virtualized, selectable list. Route events to Collection.apply.
