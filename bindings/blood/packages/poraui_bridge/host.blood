@@ -16,7 +16,7 @@ pub const PROTOCOL_INFO_MAGIC: u32 = 0x50554931u32
 /// Binary widget schema version matching `core/poraui-protocol/schema/poraui_widgets_schema.json`.
 pub const PROTOCOL_SCHEMA_VERSION: u16 = 1u16
 /// Number of catalog widgets registered in `poraui_protocol::widgets::WIDGET_CATALOG`.
-pub const BRIDGE_WIDGET_COUNT: u16 = 85u16
+pub const BRIDGE_WIDGET_COUNT: u16 = 86u16
 /// Pora.UI release version compiled into this `poraui.bridge` cdylib.
 pub const BRIDGE_PROTOCOL_VERSION: str = "0.4.0"
 
@@ -323,6 +323,37 @@ test "poraui.bridge defaults to full motion and honors optional 6th-byte reduced
         std.hot.box_put<BridgeSessionBox>(h_red, move s)
     } else { assert false }
     assert blood_bridge_destroy(h_red)
+}
+
+test "poraui.bridge renders the RangeSlider widget and caches its interval" {
+    let empty: [u8; 0] = []
+    let h = blood_bridge_create(420.0, 220.0, 1.0, blood_bridge.TIER_VECTOR_POD, empty)
+    assert h != 0u64
+    let w = blood_bridge.BinWriter.new()
+    w.write_u32(blood_bridge.BWT1_MAGIC)
+    w.write_u16(blood_bridge.BWT1_VERSION)
+    w.write_u16(0u16)
+    w.write_u32(1u32)
+    let p = blood_bridge.BinWriter.new()
+    let rp = RangeSliderProps { label: "Allocation range", start: 20.0, end: 80.0, min_distance: 5.0 }
+    rp.encode(mut p)
+    w.write_u32(blood_bridge.ROOT_PARENT)
+    w.write_u16(KIND_RANGE_SLIDER)
+    w.write_u16(0u16)
+    w.write_u32(113u32)
+    w.write_str("range-slider")
+    w.write_bytes(p.bytes.view_of())
+    let rep = [0u8; 16]
+    let hdr = [0u32; 48]
+    assert blood_bridge_dispatch_rpc(h, 1000000u64, blood_bridge.OP_COMMIT_TREE, w.bytes.view_of(), mut rep, mut hdr) == 4u32
+    assert hdr[2u64] > 0u32
+    assert hdr[5u64] > 0u32
+    if std.hot.try_box_take<BridgeSessionBox>(h) is .Some(s) {
+        assert s.model.ranges.len() == 1u64
+        assert s.model.ranges[0u64].start == 20.0 && s.model.ranges[0u64].end == 80.0
+        std.hot.box_put<BridgeSessionBox>(h, move s)
+    } else { assert false }
+    assert blood_bridge_destroy(h)
 }
 
 test "poraui.bridge OP_PROTOCOL_INFO returns magic, schema version, widget count, and version" {

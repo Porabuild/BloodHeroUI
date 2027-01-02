@@ -1,5 +1,5 @@
 Workspace {
-    toolchain: "0.0.28"
+    toolchain: "0.0.30"
     members: ["bindings/blood/packages/*", "bindings/blood/adapters/terminal"]
     grants: [
         Grant { source: .Blood, via: ["ui.terminal", "http"], caps: [.Clock, .Fs, .Net, .Process, .Random, .Scheduler] }

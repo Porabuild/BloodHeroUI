@@ -1,7 +1,7 @@
 /// Form composition and native single-line editing.
 namespace poraui
 
-/// Field validation mark on the semantic node. This unused Blood 0.0.28 bit keeps the editor value intact.
+/// Field validation mark on the semantic node. This unused Blood 0.0.30 bit keeps the editor value intact.
 pub const INVALID: u8 = 64u8
 
 priv fn field_flags(disabled: bool, invalid: bool) -> u8 {
@@ -156,7 +156,7 @@ priv fn field_clear_button<Msg>(mut v: ui.View<Msg>, key: str, t: poraui.theme.T
         color: .Some(ui.Color.clear()), focus_for: action, pad: ui.Insets.all(0.0)
         transition: .Curve(motion.SNAP.enter)
     }
-    icon_action(mut v, key, "Clear text", 20.0, 20.0, style, .X, 12.0, t.muted, move press) { mut _v => () }
+    icon_action(mut v, key, "Clear text", 20.0, 20.0, style, .X, 12.0, t.muted, t, move press) { mut _v => () }
 }
 
 /// Native text input with IME, undo, selection and clipboard support from ui.View.field.

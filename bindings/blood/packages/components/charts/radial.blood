@@ -195,15 +195,15 @@ pub fn radial_chart<Msg>(mut v: ui.View<Msg>, key: str, title: str, data: ChartD
                 at, first: step_ring(state, .None, count, true), last: step_ring(state, .None, count, false)
                 next: step_ring(state, at, count, true), back: step_ring(state, at, count, false), rtl, wide: size, disabled: off
             }
-            dial_action(mut v, title, turn, d, send)
+            dial_action(mut v, title, turn, d, t, send)
             if at is .Some(i) { describe_ring(mut v, data, i) } else { v.describe(disabled_flag(off), data.summary) }
         }
         if spec.legend && count > 1 { let _ = chart_legend(mut v, data, true, state, width, .Block, true, t, spec.disabled, send) }
     }
 }
 
-priv fn dial_action<Msg>(mut v: ui.View<Msg>, title: str, turn: Turn, d: Dial, send: (ChartEvent) -> Msg) {
-    turn_action(mut v, title, turn, { x, y => d.hit(x, y) }, send)
+priv fn dial_action<Msg>(mut v: ui.View<Msg>, title: str, turn: Turn, d: Dial, t: poraui.theme.Theme, send: (ChartEvent) -> Msg) {
+    turn_action(mut v, title, turn, { x, y => d.hit(x, y) }, t, send)
 }
 
 priv fn dial_center<Msg>(mut v: ui.View<Msg>, data: ChartData, d: Dial, index: u64, rings: f32, t: poraui.theme.Theme) {

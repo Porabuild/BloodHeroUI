@@ -6,7 +6,7 @@
     let edge = max(0.0, f16x4(q.border).x) + 1.0;
     var solid_lo = q.rect.xy + vec2<f32>(edge);
     var solid_hi = q.rect.xy + q.rect.zw - vec2<f32>(edge);
-    // Blood 0.0.28 keeps box shadows exterior-only (fill_cov < 1.0), so
+    // Blood 0.0.30 keeps box shadows exterior-only (fill_cov < 1.0), so
     // strictly interior pixels have neither shadow nor dither even when translucent.
     var ok = q.kind == 0u && colors.a > 0.0005;
     var clip_box = q.clip;

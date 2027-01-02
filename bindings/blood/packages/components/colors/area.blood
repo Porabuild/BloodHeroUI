@@ -99,6 +99,7 @@ pub fn color_area<Msg>(mut v: ui.View<Msg>, key: str, p: poraui.core.PickerColor
         let hidden = ui.Style { color: .Some(ui.Color.clear()), bg: .Some(ui.Color.clear()), pad: ui.Insets.all(0.0), text_trim: .Cap }
         v.button_box("action", "Saturation and brightness", .Fill, .Fill, v.style(hidden), send(p))
         v.describe(disabled_flag(spec.disabled), p.to_hex())
+        pointer_cursor(mut v, t)
         if !spec.disabled {
             v.on_drag { event =>
                 if event.kind == .Cancel { return .None }
@@ -214,7 +215,7 @@ pub fn color_slider<Msg: std.Storable>(mut v: ui.View<Msg>, key: str, label: str
         if spec.show_label { value_header(mut v, label, display, t) }
         v.stack("slider", ui.Box { h: .Fixed(24.0) }) { mut v =>
             let target = v.scope_id().child("action")
-            track_action(mut v, label, display, amount, range, thumb_r * 2.0) { next => send(p.with_channel(spec.channel, spec.space, next)) }
+            track_action(mut v, label, display, amount, range, thumb_r * 2.0, t) { next => send(p.with_channel(spec.channel, spec.space, next)) }
             v.row("center", ui.Box { h: .Fill, align: .Center }) { mut v =>
                 v.decorative()
                 let clip_base = ui.Style {

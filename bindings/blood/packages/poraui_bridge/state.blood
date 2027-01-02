@@ -316,6 +316,14 @@ priv struct FloatSlot {
     last_prop: f32
 }
 
+priv struct RangeSlot {
+    key: str
+    start: f32
+    end: f32
+    last_start: f32
+    last_end: f32
+}
+
 priv struct IndexSlot {
     key: str
     value: u64
@@ -421,6 +429,7 @@ priv enum BridgeMsg {
     EditTextArea { key: str, action_id: u32, change: ui.FieldChange }
     EditNumber { key: str, action_id: u32, event: poraui.NumberEvent }
     SlideValue { key: str, action_id: u32, value: f32 }
+    RangeValue { key: str, action_id: u32, start: f32, end: f32 }
     PickIndex { key: str, action_id: u32, index: u64 }
     PickNav { key: str, action_id: u32, nav: poraui.Navigation }
     ToggleGroupIndex { key: str, action_id: u32, index: u64 }
@@ -490,6 +499,7 @@ priv struct BridgeModel {
     bools: Vec<BoolSlot> = []
     texts: Vec<TextSlot> = []
     floats: Vec<FloatSlot> = []
+    ranges: Vec<RangeSlot> = []
     indices: Vec<IndexSlot> = []
     selections: Vec<SelectionSlot> = []
     pickers: Vec<PickerSlot> = []
@@ -529,6 +539,13 @@ priv fn find_float(m: BridgeModel, key: str, fallback: f32) -> f32 {
         if m.floats[i].key == key { return m.floats[i].value }
     }
     fallback
+}
+
+priv fn find_range(m: BridgeModel, key: str, fallback_start: f32, fallback_end: f32) -> (f32, f32) {
+    for i in 0..m.ranges.len() {
+        if m.ranges[i].key == key { return (m.ranges[i].start, m.ranges[i].end) }
+    }
+    (fallback_start, fallback_end)
 }
 
 priv fn find_index(m: BridgeModel, key: str, fallback: u64) -> u64 {
@@ -658,6 +675,12 @@ priv fn prune_unmounted_slots(mut m: BridgeModel, active: Vec<str>) {
         if key_is_active(active, m.floats[i].key) { nf.push(m.floats[i].clone()) }
     }
     m.floats = move nf
+
+    let nr: Vec<RangeSlot> = []
+    for i in 0..m.ranges.len() {
+        if key_is_active(active, m.ranges[i].key) { nr.push(m.ranges[i].clone()) }
+    }
+    m.ranges = move nr
 
     let ni: Vec<IndexSlot> = []
     for i in 0..m.indices.len() {
@@ -819,6 +842,21 @@ priv fn sync_float(mut m: BridgeModel, key: str, prop: f32, force: bool) {
         }
     }
     m.floats.push(FloatSlot { key: key.clone(), value: prop, last_prop: prop })
+}
+
+priv fn sync_range(mut m: BridgeModel, key: str, start: f32, end: f32, force: bool) {
+    for i in 0..m.ranges.len() {
+        if m.ranges[i].key == key {
+            if force || m.ranges[i].last_start != start || m.ranges[i].last_end != end {
+                m.ranges[i].start = start
+                m.ranges[i].end = end
+                m.ranges[i].last_start = start
+                m.ranges[i].last_end = end
+            }
+            return
+        }
+    }
+    m.ranges.push(RangeSlot { key: key.clone(), start, end, last_start: start, last_end: end })
 }
 
 priv fn sync_index(mut m: BridgeModel, key: str, prop: u64, force: bool) {
@@ -1256,6 +1294,16 @@ priv fn on_bridge_msg(
                 }
             }
             emit_value_change(mut outbox, action_id, ValueChangeEvent { value })
+        }
+        .RangeValue { key, action_id, start, end } => {
+            for i in 0..m.ranges.len() {
+                if m.ranges[i].key == key {
+                    m.ranges[i].start = start
+                    m.ranges[i].end = end
+                    break
+                }
+            }
+            emit_range_change(mut outbox, action_id, RangeChangeEvent { start, end })
         }
         .PickIndex { key, action_id, index } => {
             for i in 0..m.indices.len() {

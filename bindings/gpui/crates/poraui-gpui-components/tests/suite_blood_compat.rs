@@ -89,8 +89,8 @@ fn gpui_default_theme_matches_blood_canonical_tokens() {
 #[test]
 fn gpui_generated_facade_exposes_all_82_catalog_components_and_lowers_trees() {
     assert!(
-        WIDGET_CATALOG.len() >= 85,
-        "expected 82 catalog components + Text/Heading/Code"
+        WIDGET_CATALOG.len() >= 86,
+        "expected 82 catalog components + Text/Heading/Code/RangeSlider"
     );
 
     let mut tree = WidgetTree::new();

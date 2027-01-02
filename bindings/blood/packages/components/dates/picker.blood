@@ -152,10 +152,10 @@ priv fn date_editor<Msg: std.Storable>(
         let separator = v.style(cap_label_style(t.field_placeholder, t.font_sm, ui.FACE_REGULAR))
         let base = ui.Style { pad: ui.Insets { left: 12.0, right: 4.0 }, ..input_style(t, opts) }
         v.row("control", ui.Box { h: .Fixed(h), align: .Center, gap: 4.0, style: v.style(base) }) { mut v =>
-            date_segments(mut v, "start", s.start, start_styles) { move event => send(.Edit { end: false, event: move event }) }
+            date_segments(mut v, "start", s.start, start_styles, t) { move event => send(.Edit { end: false, event: move event }) }
             if range {
                 v.text("to", "–", separator)
-                date_segments(mut v, "end", s.end ?? s.start, end_styles) { move event => send(.Edit { end: true, event: move event }) }
+                date_segments(mut v, "end", s.end ?? s.start, end_styles, t) { move event => send(.Edit { end: true, event: move event }) }
             }
             v.spacer("gap", .Fill, .Hug)
             let trigger = v.scope_id().child("trigger").child("action")

@@ -140,6 +140,7 @@ priv fn disclosure_inner<Msg>(
             let owner = v.scope_id().child("trigger")
             v.button_box("trigger", title, .Fill, .Fill, v.style(button.with_focus_for(owner)), move toggle)
             v.describe(disabled_flag(spec.disabled) | (if expanded { ui.EXPANDED } else { 0u8 }), if expanded { "Expanded" } else { "Collapsed" })
+            pointer_cursor(mut v, t)
             if !spec.disabled { bind_keys(mut v) }
             if lead_icon is .Some(ic) {
                 v.row("lead", ui.Box { h: .Fill, align: .Center, justify: .Start, pad: ui.Insets.xy(text_pad, 0.0) }) { mut v =>

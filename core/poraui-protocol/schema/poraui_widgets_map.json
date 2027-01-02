@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "package": "poraui_widgets",
-  "count": 85,
+  "count": 86,
   "sigs": [
     {
       "name": "poraui.accordion",
@@ -498,6 +498,14 @@
       "file": "packages/components/dates/calendar.blood",
       "doc": "Inclusive two-endpoint calendar.",
       "sig": "pub fn poraui.range_calendar<Msg: std.Storable>(mut v: ui.View<Msg>, key: str, nav: poraui.core.CalendarNavState, state: poraui.core.DateRangePickerState, t: poraui.theme.Theme, spec: Calendar, send: (CalendarEvent) -> Msg)"
+    },
+    {
+      "name": "poraui.range_slider",
+      "kind": "fn",
+      "visibility": "pub",
+      "file": "packages/components/forms/range.blood",
+      "doc": "Controlled interval with independently focusable thumbs, pointer capture and RTL-aware keys.",
+      "sig": "pub fn poraui.range_slider<Msg: std.Storable>(mut v: ui.View<Msg>, key: str, label: str, value: RangeValue, t: poraui.theme.Theme, spec: RangeSlider, send: (RangeValue) -> Msg)"
     },
     {
       "name": "poraui.scroll_shadow",

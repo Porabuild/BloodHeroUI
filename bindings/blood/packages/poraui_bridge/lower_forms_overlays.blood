@@ -55,6 +55,10 @@ priv fn sync_forms_overlays_node(
         if decode_slider_props(payload) is .Some(p) { sync_float(mut m, key, p.value, force) }
         return true
     }
+    if kind == KIND_RANGE_SLIDER {
+        if decode_range_slider_props(payload) is .Some(p) { sync_range(mut m, key, p.start, p.end, force) }
+        return true
+    }
     if kind == KIND_SWITCH {
         if decode_switch_props(payload) is .Some(p) { sync_bool(mut m, key, p.checked, force) }
         return true
@@ -334,6 +338,23 @@ priv fn draw_forms_overlays_node(
                 disabled: p.disabled
                 show_label: p.show_label
             }) { next => BridgeMsg.SlideValue { key: k.clone(), action_id: aid, value: next } }
+        }
+        return true
+    }
+    if kind == KIND_RANGE_SLIDER {
+        if decode_range_slider_props(payload) is .Some(p) {
+            let (start, end) = find_range(m, key, p.start, p.end)
+            let k = key.clone()
+            poraui.range_slider(mut v, key, p.label, poraui.RangeValue { start, end }, t, poraui.RangeSlider {
+                min: p.min
+                max: p.max
+                step: p.step
+                min_distance: p.min_distance
+                width: p.width
+                color: map_color(p.color)
+                disabled: p.disabled
+                show_label: p.show_label
+            }) { next => BridgeMsg.RangeValue { key: k.clone(), action_id: aid, start: next.start, end: next.end } }
         }
         return true
     }

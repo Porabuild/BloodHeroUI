@@ -186,6 +186,7 @@ pub fn button_with_target<Msg>(mut v: ui.View<Msg>, key: str, label: str, t: por
         let name: view str = if label.is_empty() { "Action" } else { label }
         v.button_box("action", name, width, .Fixed(h), v.style(style), move press)
         v.describe(disabled_flag(blocked), if spec.pending { "Busy" } else { "" })
+        pointer_cursor(mut v, t)
         if !blocked { bind(mut v) }
         if spec.variant == .Outline && (spec.edge == .Middle || spec.edge == .Last || spec.edge == .Bottom) {
             // Hidden by default; button_group enables this hairline when collapsing contiguous Outline borders.
@@ -212,10 +213,11 @@ pub fn button_with_target<Msg>(mut v: ui.View<Msg>, key: str, label: str, t: por
 priv fn icon_action<Msg>(
     mut v: ui.View<Msg>, key: str, label: str, w: f32, h: f32, style: ui.Style,
     icon: poraui.theme.IconName, icon_size: f32, icon_tint: poraui.core.RgbaColor,
-    move press: Msg, bind: (mut ui.View<Msg>) -> ()
+    t: poraui.theme.Theme, move press: Msg, bind: (mut ui.View<Msg>) -> ()
 ) {
     v.stack(key, ui.Box { w: .Fixed(w), h: .Fixed(h) }) { mut v =>
         v.button_box("action", label, .Fill, .Fill, v.style(style), move press)
+        pointer_cursor(mut v, t)
         bind(mut v)
         v.row("mark", ui.Box { h: .Fill, align: .Center, justify: .Center }) { mut v =>
             v.decorative()
@@ -239,7 +241,7 @@ pub fn close_button<Msg>(mut v: ui.View<Msg>, key: str, label: str, t: poraui.th
         transition: .Curve(motion.SNAP.enter)
     }
     let name: view str = if label.is_empty() { "Close" } else { label }
-    icon_action(mut v, key, name, 24.0, 24.0, style, .X, 16.0, t.muted, move press) { mut _v => () }
+    icon_action(mut v, key, name, 24.0, 24.0, style, .X, 16.0, t.muted, t, move press) { mut _v => () }
 }
 
 priv fn is_flat_group_edge(st: ui.Style, idx: u64, count: u64, vertical: bool, rtl: bool) -> bool {

@@ -727,8 +727,14 @@ test "dropdown concentric radii, toast FLIP region stability, closed hover_card 
         return }
     h.input(.Move { x: btn.x + 8.0, y: btn.y + 8.0 })
     let _ = h.frame(16666667)
+    assert h.scene.cursor() == ui.PointerCursor.Pointer
     assert resolve_cursor(h.scene, t) == ui.PointerCursor.Pointer
     let auto_t = poraui.theme.Theme.skin(.Dark, .BloodRed)
+    h.model.theme = auto_t.clone()
+    h.redraw()
+    h.input(.Move { x: btn.x + 8.0, y: btn.y + 8.0 })
+    let _ = h.frame(16666667)
+    assert h.scene.cursor() == ui.PointerCursor.Default
     assert resolve_cursor(h.scene, auto_t) == ui.PointerCursor.Default
 }
 

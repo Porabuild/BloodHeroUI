@@ -152,7 +152,7 @@ priv fn segment_styles<Msg>(mut v: ui.View<Msg>, t: poraui.theme.Theme, spec: In
 
 priv fn segment<Msg: std.Storable>(
     mut v: ui.View<Msg>, index: u64, value: str, name: str, active: bool, styles: SegmentStyle, previous: u64, next: u64,
-    twelve_hour: bool, seconds: bool, send: (move SegmentEvent) -> Msg
+    twelve_hour: bool, seconds: bool, t: poraui.theme.Theme, send: (move SegmentEvent) -> Msg
 ) {
     let root = v.scope_id()
     let rtl = v.rtl()
@@ -170,6 +170,7 @@ priv fn segment<Msg: std.Storable>(
             let shape = if active { styles.current } else { styles.normal }
             v.button_box("value", value, .Hug, .Fixed(22.0), v.style(shape.with_focus_for(target)), send(move press))
             v.describe(field_flags(false, styles.invalid), name)
+            pointer_cursor(mut v, t)
             v.on_key(.Up, ui.Mods {}, send(.Step { index, amount: 1 }))
             v.on_key(.Down, ui.Mods {}, send(.Step { index, amount: -1 }))
             v.on_key(.Left, ui.Mods {}, send(.Focus { index: left, target: root.index(left).child("value") }))
@@ -182,14 +183,14 @@ priv fn segment<Msg: std.Storable>(
     }
 }
 
-priv fn date_segments<Msg: std.Storable>(mut v: ui.View<Msg>, key: str, s: poraui.core.DateFieldState, styles: SegmentStyle, send: (move SegmentEvent) -> Msg) {
+priv fn date_segments<Msg: std.Storable>(mut v: ui.View<Msg>, key: str, s: poraui.core.DateFieldState, styles: SegmentStyle, t: poraui.theme.Theme, send: (move SegmentEvent) -> Msg) {
     let d = s.value.date()
     v.row(key, ui.Box { w: .Hug, align: .Center, gap: 1.0 }) { mut v =>
-        segment(mut v, 0, "${d.month.to_u64()}", "Month", s.segment == .Month, styles, 2, 1, false, false, send)
+        segment(mut v, 0, "${d.month.to_u64()}", "Month", s.segment == .Month, styles, 2, 1, false, false, t, send)
         v.text("slash1", "/", styles.slash)
-        segment(mut v, 1, "${d.day.to_u64()}", "Day", s.segment == .Day, styles, 0, 2, false, false, send)
+        segment(mut v, 1, "${d.day.to_u64()}", "Day", s.segment == .Day, styles, 0, 2, false, false, t, send)
         v.text("slash2", "/", styles.slash)
-        segment(mut v, 2, "${d.year}", "Year", s.segment == .Year, styles, 1, 0, false, false, send)
+        segment(mut v, 2, "${d.year}", "Year", s.segment == .Year, styles, 1, 0, false, false, t, send)
     }
 }
 
@@ -197,7 +198,7 @@ priv fn date_segments<Msg: std.Storable>(mut v: ui.View<Msg>, key: str, s: porau
 pub fn date_field<Msg: std.Storable>(mut v: ui.View<Msg>, key: str, state: poraui.core.DateFieldState, t: poraui.theme.Theme, spec: Input, send: (move SegmentEvent) -> Msg) {
     let styles = segment_styles(mut v, t, spec)
     v.row(key, ui.Box { w: spec.width, h: .Fixed(input_height(spec)), align: .Center, style: v.style(input_style(t, spec)) }) { mut v =>
-        date_segments(mut v, "segments", state, styles, send)
+        date_segments(mut v, "segments", state, styles, t, send)
     }
 }
 
@@ -221,16 +222,16 @@ pub fn time_field<Msg: std.Storable>(mut v: ui.View<Msg>, key: str, state: porau
     let display = time.format(true)
     let last: u64 = if twelve_hour { 3 } else if seconds { 2 } else { 1 }
     v.row(key, ui.Box { w: spec.width, h: .Fixed(input_height(spec)), align: .Center, gap: 2.0, style: v.style(input_style(t, spec)) }) { mut v =>
-        segment(mut v, 0, if twelve_hour { "$hour" } else { display[0..2].clone() }, "Hour", state.segment == .Hour, styles, last, 1, twelve_hour, seconds, send)
+        segment(mut v, 0, if twelve_hour { "$hour" } else { display[0..2].clone() }, "Hour", state.segment == .Hour, styles, last, 1, twelve_hour, seconds, t, send)
         v.text("colon", ":", styles.slash)
-        segment(mut v, 1, display[3..5], "Minute", state.segment == .Minute, styles, 0, if seconds { 2 } else if twelve_hour { 3 } else { 0 }, twelve_hour, seconds, send)
+        segment(mut v, 1, display[3..5], "Minute", state.segment == .Minute, styles, 0, if seconds { 2 } else if twelve_hour { 3 } else { 0 }, twelve_hour, seconds, t, send)
         if seconds {
             v.text("separator", ":", styles.slash)
-            segment(mut v, 2, display[6..8], "Second", state.segment == .Second, styles, 1, if twelve_hour { 3 } else { 0 }, twelve_hour, seconds, send)
+            segment(mut v, 2, display[6..8], "Second", state.segment == .Second, styles, 1, if twelve_hour { 3 } else { 0 }, twelve_hour, seconds, t, send)
         }
         if twelve_hour {
             v.spacer("gap", .Fixed(4.0), .Hug)
-            segment(mut v, 3, if h >= 12 { "PM" } else { "AM" }, "AM or PM", state.segment == .Meridiem, styles, if seconds { 2 } else { 1 }, 0, twelve_hour, seconds, send)
+            segment(mut v, 3, if h >= 12 { "PM" } else { "AM" }, "AM or PM", state.segment == .Meridiem, styles, if seconds { 2 } else { 1 }, 0, twelve_hour, seconds, t, send)
         }
     }
 }

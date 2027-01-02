@@ -108,6 +108,7 @@ priv fn range_bar<Msg>(mut v: ui.View<Msg>, g: Plot, state: ChartState, count: u
             }
         }
         if disabled || !g.zoomed { return }
+        pointer_cursor(mut v, t)
         v.on_input { move e =>
             let at = if flip { range_position(g, count, e.y, e.rect.h) } else { range_position(g, count, e.x, e.rect.w) }
             match e.kind {

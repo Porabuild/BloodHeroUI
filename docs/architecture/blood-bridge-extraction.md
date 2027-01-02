@@ -3,7 +3,7 @@
 `blood-bridge` and `blood-bindgen` have been extracted with full commit history from `Porabuild/PoraUI` into the standalone open-source repository:
 
 - **Repository:** [`https://github.com/Porabuild/blood-bridge`](https://github.com/Porabuild/blood-bridge)
-- **Pinned release tag:** `v0.2.1`
+- **Pinned release tag:** `v0.3.0`
 - **License:** Apache-2.0
 
 ## Extracted Modules
@@ -12,7 +12,7 @@ Every file inside the five extracted directories below is strictly PoraUI-free a
 
 | Previous PoraUI Path | Path in `Porabuild/blood-bridge` | Artifact |
 | --- | --- | --- |
-| `bindings/blood/packages/bridge/` | `blood/bridge/` | `blood_bridge` (Blood `0.0.28`) |
+| `bindings/blood/packages/bridge/` | `blood/bridge/` | `blood_bridge` (Blood `0.0.30`) |
 | `tools/blood-bindgen/` | `blood/bindgen/` | `blood-bindgen` (Blood-native CLI, prebuilt release binaries) |
 | `crates/blood-bridge/` | `crates/blood-bridge/` | `blood-bridge` (Rust 2024, zero external runtime deps) |
 | `crates/blood-bridge-rune/` | `crates/blood-bridge-rune/` | `blood-bridge-rune` (Rust 2024, `rune`) |
@@ -21,7 +21,7 @@ Every file inside the five extracted directories below is strictly PoraUI-free a
 ## Enforcement in `Porabuild/PoraUI`
 
 - `scripts/check_bridge_firewall.py` prevents re-vendoring any of the 5 extracted directories back into `Porabuild/PoraUI`.
-- `scripts/check_versions.py` asserts every `Porabuild/blood-bridge` tag pin across Blood manifests, Cargo manifests, and `.github/workflows/ci.yml` matches the same version (`v0.2.1`).
+- `scripts/check_versions.py` asserts every `Porabuild/blood-bridge` tag pin across Blood manifests, Cargo manifests, and `.github/workflows/ci.yml` matches the same version (`v0.3.0`).
 - `poraui.bridge` (`bindings/blood/packages/poraui_bridge`) and `core/poraui-protocol` stay in `Porabuild/PoraUI` because they lower PoraUI's 82 components directly.
 
 ## Stable C-ABI & Wire Contracts

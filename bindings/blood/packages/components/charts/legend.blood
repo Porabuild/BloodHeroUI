@@ -55,6 +55,7 @@ priv fn legend_item<Msg>(
         v.describe_switch(on)
         // The value separates a switch from a check box in the browser's tree.
         v.describe(disabled_flag(disabled) | (if on { ui.CHECKED } else { 0u8 }), if on { "On" } else { "Off" })
+        pointer_cursor(mut v, t)
     }
 }
 

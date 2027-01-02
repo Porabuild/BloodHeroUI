@@ -9,7 +9,7 @@
 //!   fast compiled backend + canonical UI driver via typed binary RPCs,
 //!   semantic events, and native Rune `NativeSlot` portals.
 //! - **Mode B (82/82 Schema-Generated Widgets)**: Compose any of Pora.UI's
-//!   82 catalog components (plus `Text`, `Heading`, `Code`) using typed
+//!   82 catalog components (plus `Text`, `Heading`, `Code`, and `RangeSlider`) using typed
 //!   `blood-bindgen` builders over the `BWT1` binary widget-tree protocol, with
 //!   window-root [`rune::OverlayTarget`] portal escape and intrinsic base-layer
 //!   measurement.
@@ -25,7 +25,7 @@
 //! # Feature flags
 //!
 //! - `components` *(default)* — enables `theme`, `core`, `bridge`, and
-//!   re-exports all 85 generated Blood-backed Pora.UI component facades
+//!   re-exports all 86 generated Blood-backed Pora.UI component facades
 //!   ([`Button`], [`Select`], [`Switch`], [`BarChart`], [`Modal`], [`Table`],
 //!   [`Calendar`], ...) alongside [`PoraSurface`] and `rune-kit` interop.
 //! - `theme` — enables `core`, `kit_core`, and `theme` (`Theme`, `ThemeBuilder`,

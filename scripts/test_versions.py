@@ -3,6 +3,7 @@
 
 from __future__ import annotations
 
+import re
 import shutil
 import sys
 import tempfile
@@ -58,9 +59,12 @@ class CheckVersionsTests(unittest.TestCase):
                 encoding="utf-8",
             )
             setup_py = clone / "bindings/blood/scripts/ci/setup.py"
+            setup_text = setup_py.read_text(encoding="utf-8")
+            current = re.search(r'^BLOOD_BINDGEN = "([^"]+)"$', setup_text, re.MULTILINE)
+            self.assertIsNotNone(current)
             setup_py.write_text(
-                setup_py.read_text(encoding="utf-8").replace(
-                    'BLOOD_BINDGEN = "0.2.1"', 'BLOOD_BINDGEN = "0.0.1"', 1
+                setup_text.replace(
+                    f'BLOOD_BINDGEN = "{current.group(1)}"', 'BLOOD_BINDGEN = "0.0.1"', 1
                 ),
                 encoding="utf-8",
             )

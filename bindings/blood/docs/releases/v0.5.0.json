@@ -1,0 +1,62 @@
+{
+  "version": "0.5.0",
+  "previous": "v0.4.0",
+  "summary": "Upgrades PoraUI to Blood 0.0.30 and Porabuild/blood-bridge v0.3.0, exposes the dual-thumb Range Slider through the Rune/GPUI bridge protocol, and wires Theme CursorPolicy into Blood's declarative View.cursor and Scene.cursor so native, Rune, and GPUI hosts receive the theme's pointing hand.",
+  "breaking": [
+    {
+      "scope": "Blood 0.0.30 toolchain & ui.web allow_ffi",
+      "symbols": [],
+      "text": "Upgraded the pinned Blood toolchain from `0.0.28` to `0.0.30` (via `0.0.29`), which requires `allow_ffi: true` on every direct `ui.web` dependency and no longer auto-dispatches toolchain pins below `0.0.30` without `BLOOD_TOOLCHAIN=local`. Updated `workspace.blood`, `bindings/blood/workspace.blood`, `package.lock`, the verified CI setup digests, and the installation, platform, architecture, contributor, and skill documentation to Blood `0.0.30`.",
+      "migration": "Install Blood `0.0.30`, update `workspace.blood` to `toolchain: \"0.0.30\"`, add `allow_ffi: true` to every direct `ui.web` dependency, and run `blood pkg update`, `blood load .`, `blood check`, and `blood lint`. Blood 0.0.29/0.0.30 also require Clang 18+ (Apple Clang 17+) on non-Windows AArch64 and reject rebinding a lent local while an inline slot borrow is live."
+    },
+    {
+      "scope": "poraui.bridge / poraui.studio_demo / Porabuild/blood-bridge v0.3.0",
+      "symbols": [],
+      "text": "Upgraded `poraui.bridge` and `poraui.studio_demo` from `Porabuild/blood-bridge` `v0.2.1` to `v0.3.0` and added `allow_ffi: true` to their direct `ui.web` dependency. `blood-bridge` v0.3.0 targets Blood `0.0.30`, forwards `ui.View.cursor` through `BridgeHeader::cursor_kind` (including during pointer capture), and fixes Tier 1 GPU frames above 3.2x scale; the C-ABI remains version 2.",
+      "migration": "Pin `Porabuild/blood-bridge` at `tag: \"v0.3.0\"` in Blood manifests and Cargo manifests, add `allow_ffi: true` to direct `ui.web` deps, refresh Cargo lockfiles, and fetch the matching `poraui_bridge` cdylib with `python3 scripts/fetch_runtime.py --version 0.5.0`."
+    }
+  ],
+  "new": [
+    {
+      "scope": "Range Slider bridge widget",
+      "symbols": [
+        "poraui.range_slider"
+      ],
+      "text": "Added the `poraui.range_slider` widget (tag `113`) and `RangeChange` event (`RangeChangeEvent { start, end }`) to the Mode B widget protocol, with `poraui.bridge` lowering (`RangeValue`, `RangeSlot`, `sync_range`, `find_range`), generated `RangeSliderBuilder` and `RangeSlider` facade bindings in `poraui-protocol`, and catalog specimens and QA pages covering 86 widgets."
+    },
+    {
+      "scope": "Declarative cursor forwarding",
+      "symbols": [
+        "poraui.resolve_cursor",
+        "poraui.theme.CursorPolicy"
+      ],
+      "text": "Wired `Theme.cursor_policy` into Blood's declarative `ui.View.cursor` across buttons, choices, sliders, range sliders, list and table rows, pickers, calendars, links, tags, pagination, toasts, chart legends, and chart plots, so `ui.Scene.cursor` and `BridgeHeader::cursor_kind` show the pointing hand for `CursorPolicy.Pointer` (including while dragging outside the control) while editable fields keep Blood's automatic `.Text`. `poraui.resolve_cursor` now consults `ui.Scene.cursor` before its theme-policy fallback."
+    }
+  ],
+  "changed": [
+    {
+      "scope": "Bridge protocol & widget catalog",
+      "symbols": [],
+      "text": "Regenerated `core/poraui-protocol/schema/poraui_widgets_map.json`, `core/poraui-protocol/src/widgets.rs`, `protocol_gen.blood`, and `exports_gen.blood` with `blood-bindgen` v0.3.0 for 86 widgets and 16 events; updated Rune and GPUI facade documentation, catalog comments, and E2E coverage."
+    },
+    {
+      "scope": "Linux & Windows release adapters",
+      "symbols": [],
+      "text": "Repinned the Linux release accelerator hashes (`shell_linux.c`, `shell_linux.h`, `x11_linux.c`, `wgpu_linux.c`, `shaders.wgsl.inc`, `protocols_linux.c`) and the Windows `shell_win.c` automation digest for Blood `0.0.30` (fractional-scale/viewporter, color-glyph atlas, 62 host exports, and `psos[6]`), after verifying every PoraUI release patch applies cleanly to the new sources."
+    }
+  ],
+  "fixed": [
+    {
+      "scope": "Merged range slider bridge exposure",
+      "symbols": [
+        "poraui.range_slider"
+      ],
+      "text": "Fixed the merged v0.4.0 protocol so the dual-thumb range slider added alongside the Poracode patches is exposed through `poraui.bridge` (widget tag `113`, `RangeChange` event) instead of being omitted from the generated map, Rust facade, and Rune/GPUI E2E coverage."
+    },
+    {
+      "scope": "Docs & engine limits",
+      "symbols": [],
+      "text": "Updated contributor guides, skill, and API documentation for Blood `0.0.30` and `blood-bridge` `v0.3.0`, and recorded that upstream U6 (`ui.kit.switch` light-mode thumb) is fixed while U1–U5, U7, and U8 still apply."
+    }
+  ]
+}

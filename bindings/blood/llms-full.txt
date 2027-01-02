@@ -1,6 +1,6 @@
 # PoraUI (Blood)
 
-Use Blood 0.0.28 and qualified names in the poraui namespace.
+Use Blood 0.0.30 and qualified names in the poraui namespace.
 Blood has no import statement. Desktop main provides ui.WindowHost.
 
 ## Start

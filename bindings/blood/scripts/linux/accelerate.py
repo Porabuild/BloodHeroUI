@@ -14,12 +14,12 @@ from build_wasm import replace
 from native_ir import compile_executable
 
 HERE = Path(__file__).resolve().parent
-SHADER = "7836f1502ad94e4b417e8a76c0163a42498e3272b484438f3abaa4c5a5b2bbb5"
-HOST = "1f11d9bb31898c650e35298c1d50113e1968fa70fc6e447b5fa5ffe32689ce92"
-SHELL = "a9a6ecb5958a144a07a59190b95a594dfd40ad03ebd98a634c2bd0cc1a82f799"
-X11 = "c44e33a498e9f99d5a065eab60aa4c5bd8e4bccb5f07a91943df07ee81fb949f"
-PROTOCOLS = "44c1e564af9fbf761c23f48db64a174db1b1b1bd37d8e07c4810cc0593b860b2"
-SHELL_HEADER = "ea3749efcf7cfe0839461aa74d0008ce1d1b82fd9d5b3a4b341e4b32afbb57c8"
+SHADER = "8cfd20dd00f7b4085f0bbbf25aabb75e41e9e46623e1c8a57548c5e063fee27b"
+HOST = "7dedba8107602987fc8f1f6aa7805bce5100cd2d0f02ec713e951b79197f0dd7"
+SHELL = "1c810868660e3078486dae456fd91c467411927f53f597f8a9e4c3db4e2a4a0a"
+X11 = "e0c2083f8967c94ae3298a19e558219376927ee59dca772be75716a352bc6a11"
+PROTOCOLS = "44f56f4dc236ce5c8bf51f3552c9630f7b68d200830a53289109a3ea39651fd1"
+SHELL_HEADER = "5dd2ecd955d6de3fa4ae162cb1d87956d011da44806ecc4d412aea7749949fd5"
 
 
 def accessibility_archive():
@@ -150,7 +150,7 @@ def accessibility_host(shell, header, x11):
 
 
 def text_input(stage):
-    # Blood 0.0.28 probes for both generated files, but ships neither. Generate
+    # Blood 0.0.30 probes for both generated files, but ships neither. Generate
     # the protocol into the disposable SDK copy shared by the shell and bindings.
     xml = (
         Path(os.environ.get("WAYLAND_PROTOCOLS_DIR", "/usr/share/wayland-protocols"))
@@ -306,7 +306,7 @@ def solid_rectangles(src):
         wgpuAdapterInfoFreeMembers(info);
     }""",
     )
-    key = "    WGPURenderPipeline psos[5] ="
+    key = "    WGPURenderPipeline psos[6] ="
     src = replace(
         src,
         key,

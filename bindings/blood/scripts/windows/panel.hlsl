@@ -34,7 +34,7 @@ float4 panel_fs(PanelVOut input) : SV_Target0 {
     float d = length(max(sd, 0.0)) + min(max(sd.x, sd.y), 0.0) - radius;
     float coverage = saturate(0.5 - d * max(scale, 1.0));
     float4 fill = input.color * coverage;
-    // Blood 0.0.28 keeps box shadows exterior-only (has_shadow requires fill_cov < 1.0),
+    // Blood 0.0.30 keeps box shadows exterior-only (has_shadow requires fill_cov < 1.0),
     // so full-coverage interior pixels stay unshadowed and undithered even when translucent.
     if (coverage >= 1.0) {
         if (fill.a <= 0.0005) discard;

@@ -123,6 +123,7 @@ pub fn toggle_button<Msg>(mut v: ui.View<Msg>, key: str, label: str, selected: b
         let style = toggle_style(t, adj_spec, selected, v.scope_id().child(key), face, h, px, 0.0, false, rtl, blocked)
         v.button_box(key, label, width, .Fixed(h), v.style(style), move toggle)
         v.describe(flags, desc)
+        pointer_cursor(mut v, t)
         return
     }
     let fg = if selected { t.soft_foreground(spec.color) } else { t.foreground }
@@ -131,6 +132,7 @@ pub fn toggle_button<Msg>(mut v: ui.View<Msg>, key: str, label: str, selected: b
         let style = toggle_style(t, adj_spec, selected, v.scope_id().child("action"), face, h, px, space, only, rtl, blocked)
         v.button_box("action", label, .Fill, .Fill, v.style(style), move toggle)
         v.describe(flags, desc)
+        pointer_cursor(mut v, t)
         let justify: ui.Justify = if only { .Center } else if spec.trailing { .End } else { .Start }
         v.row("mark", ui.Box { h: .Fill, align: .Center, justify, pad: ui.Insets.xy(if only { 0.0 } else { px }, 0.0) }) { mut v =>
             v.decorative()
@@ -257,6 +259,7 @@ pub fn toggle_button_group<Msg: std.Storable>(
                 let btn_style = if in_backed_run { ui.Style { bg: .Some(ui.Color.clear()), ..raw_style } } else { raw_style }
                 v.button_box("action", item.label, .Fill, .Fill, v.style(btn_style), send(.Toggle { index: i }))
                 v.describe(ui.SELECTABLE | disabled_flag(blocked) | (if is_selected { ui.SELECTED } else { 0u8 }), if is_selected { "Selected" } else { "Not selected" })
+                pointer_cursor(mut v, t)
                 if !blocked {
                     rove_axis(mut v, parent, items, i, vertical, toggle_group_target) { nav => send(.Focus { nav }) }
                 }
@@ -311,6 +314,7 @@ priv fn link_item<Msg>(mut v: ui.View<Msg>, key: str, label: str, icon: Option<p
     v.stack(key, ui.Box { w: .Hug, h: .Fixed(24.0) }) { mut v =>
         v.button_box("action", label, .Hug, .Fixed(24.0), v.style(st), move open)
         v.describe(disabled_flag(disabled), description)
+        pointer_cursor(mut v, t)
         if icon is .Some(ic) {
             v.row("lead", ui.Box { h: .Fill, align: .Center, justify: .Start }) { mut v =>
                 v.decorative()
@@ -413,6 +417,7 @@ pub fn tag_group<Msg: std.Storable>(mut v: ui.View<Msg>, key: str, items: [Item]
                 }
                 v.button_box("tag", item.label, .Fill, .Fill, v.style(style), send(i))
                 v.describe(ui.SELECTABLE | disabled_flag(item.disabled) | (if is_selected { ui.SELECTED } else { 0u8 }), if is_selected { "Selected" } else { "Not selected" })
+                pointer_cursor(mut v, t)
                 if item.icon is .Some(ic) {
                     v.row("lead", ui.Box { h: .Fill, align: .Center, justify: .Start, pad: ui.Insets.xy(8.0, 0.0) }) { mut v =>
                         v.decorative()
@@ -459,6 +464,7 @@ pub fn pagination<Msg: std.Storable>(mut v: ui.View<Msg>, key: str, page: u64, t
                 let page_style = v.style(shape.with_focus_for(v.scope_id().child("action")))
                 v.button_box("action", label, .Fixed(w), .Fixed(32.0), page_style, send(n))
                 v.describe(if n == current { ui.SELECTED } else { ui.SELECTABLE }, "Page $n")
+                pointer_cursor(mut v, t)
             }
         }
         button(mut v, "next", "Next page", t, Button { disabled: current == total, icon: .Some(if rtl { .ChevronLeft } else { .ChevronRight }), ..nav }, send(hi))

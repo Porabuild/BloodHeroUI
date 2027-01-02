@@ -209,7 +209,7 @@ priv fn date_icon_button<Msg>(
         opacity: alpha, focus_for: if enabled && !hidden { target } else { ui.Id.none() }, transition: .Curve(motion.SNAP.enter)
     }
     if enabled && !hidden {
-        icon_action(mut v, key, label, side, side, style, icon, icon_size, tint, move press, bind)
+        icon_action(mut v, key, label, side, side, style, icon, icon_size, tint, t, move press, bind)
     } else {
         v.stack(key, ui.Box { w: .Fixed(side), h: .Fixed(side) }) { mut v =>
             v.row("action", ui.Box { w: .Fill, h: .Fill, align: .Center, justify: .Center, style: v.style(style) }) { mut v =>
@@ -239,6 +239,7 @@ priv fn calendar_page<Msg>(mut v: ui.View<Msg>, key: str, forward: bool, nav: po
     v.stack(key, ui.Box { w: .Fixed(24.0), h: .Fixed(24.0) }) { mut v =>
         if enabled && !hidden {
             v.button_box("action", label, .Fill, .Fill, v.style(style), send(.Focus { day: state.focused, target: ui.Id.none() }))
+            pointer_cursor(mut v, t)
             v.on_key(.Enter, ui.Mods {}, send(.Focus { day: state.focused, target }))
             v.on_key(.Space, ui.Mods {}, send(.Focus { day: state.focused, target }))
         } else {
@@ -376,6 +377,7 @@ priv fn year_grid_view<Msg: std.Storable>(
                         }
                         if !blocked {
                             v.on_click(send(.Choose { year, trigger, focus_target: false, clip_to_bounds: spec.clip_to_bounds, viewport_height: h }))
+                            pointer_cursor(mut v, t)
                             v.on_input { move e =>
                                 if e.kind is .Focus && state.focused != year {
                                     return .Send(send(.Focus { year, target: ui.Id.none(), offset }))
@@ -598,7 +600,7 @@ priv fn calendar_days_body<Msg: std.Storable>(
                             else if is_today { tinted_day }
                             else { normal_day }
                         if blocked && !outside {
-                            // Blood 0.0.28 ui.Style has no text_decoration line-through; draw a centered rule inside the dimmed cell.
+                            // Blood 0.0.30 ui.Style has no text_decoration line-through; draw a centered rule inside the dimmed cell.
                             v.stack("cell", ui.Box { w: .Fixed(pitch), h: .Fixed(pitch), style: target }) { mut v =>
                                 v.row("label", ui.Box { h: .Fill, align: .Center, justify: .Center }) { mut v =>
                                     v.text("day", "${d.date().day.to_u64()}", text_st)
@@ -617,6 +619,7 @@ priv fn calendar_days_body<Msg: std.Storable>(
                 }
                 if !blocked {
                     v.on_click(send(.Choose(d)))
+                    pointer_cursor(mut v, t)
                     v.on_input { move event =>
                         if event.kind is .Key { key: pressed, .. } {
                             if calendar_key(pressed, event.mods.shift, rtl) is .Some(action) {
@@ -691,6 +694,7 @@ priv fn calendar_grid_with_year_picker<Msg: std.Storable>(
             }
             if !spec.disabled && !year_spec.disabled {
                 v.on_click(send_year(.Toggle { trigger: trigger_id, grid: year_grid_id, clip_to_bounds: year_spec.clip_to_bounds, viewport_height: body_h, focus_target: false }))
+                pointer_cursor(mut v, t)
                 v.on_key(.Enter, ui.Mods {}, send_year(.Toggle { trigger: trigger_id, grid: year_grid_id, clip_to_bounds: year_spec.clip_to_bounds, viewport_height: body_h, focus_target: true }))
                 v.on_key(.Space, ui.Mods {}, send_year(.Toggle { trigger: trigger_id, grid: year_grid_id, clip_to_bounds: year_spec.clip_to_bounds, viewport_height: body_h, focus_target: true }))
                 if open {
