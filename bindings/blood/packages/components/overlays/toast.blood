@@ -1,4 +1,4 @@
-/// Nonmodal, dismissible notifications with stable IDs.
+/// Nonmodal, dismissible notifications with stable IDs and responsive geometry.
 namespace poraui
 
 /// Notification data owned by the application.
@@ -13,13 +13,32 @@ pub struct Toast {
     pub color: poraui.core.Color = .Success
 }
 
-/// Emit one notification, reserving a labelled close action.
-pub fn toast<Msg>(mut v: ui.View<Msg>, notice: Toast, t: poraui.theme.Theme, move dismiss: Msg) {
+/// Responsive layout options for [[toast_region_with]] and [[toast_region_with_actions]].
+@derive(Copy)
+pub struct ToastRegion {
+    /// Maximum toast card width on desktop viewports, default 380.0 points.
+    pub max_width: f32 = 380.0
+    /// Outer viewport padding on desktop viewports, default 16.0 points.
+    pub padding: f32 = 16.0
+    /// Outer horizontal/bottom inset on compact viewports (`v.width() <= compact_breakpoint`), default 8.0 points.
+    pub compact_inset: f32 = 8.0
+    /// Viewport width below which `compact_inset` applies, default 480.0 points.
+    pub compact_breakpoint: f32 = 480.0
+    /// Maximum visible stacked notifications, default 3.
+    pub max_visible: u64 = 3
+}
+
+/// Emit one notification with localized dismiss copy.
+pub fn toast_localized<Msg>(mut v: ui.View<Msg>, notice: Toast, t: poraui.theme.Theme, strings: Strings, move dismiss: Msg) {
     let tint = t.soft_foreground(notice.color)
     let base = elevated(t, t.overlay, t.capped(t.radius * 3.0), true)
+    let reduced = !continuous(v)
     // Opt into FLIP Y layout springs so surviving toasts glide smoothly when siblings enter or leave,
     // without fade_exit ghosts that would linger in vacated slots without canvas icons.
-    let style = ui.Style { animate: true, fade_enter: true, enter_dy: 16.0, transition: .Curve(motion.SWIFT.enter), ..base }
+    let style = ui.Style {
+        animate: !reduced, fade_enter: !reduced, enter_dy: if reduced { 0.0 } else { 16.0 }
+        transition: if reduced { .Snap } else { .Curve(motion.SWIFT.enter) }, ..base
+    }
     v.row(notice.key, ui.Box { gap: 10.0, pad: ui.Insets.xy(16.0, 12.0), align: .Start, style: v.style(style) }) { mut v =>
         v.row("icon", ui.Box { w: .Hug, pad: ui.Insets { top: 2.0 } }) { mut v =>
             v.decorative()
@@ -29,9 +48,14 @@ pub fn toast<Msg>(mut v: ui.View<Msg>, notice: Toast, t: poraui.theme.Theme, mov
             caption(mut v, "title", notice.title, tint, t.font_sm, ui.FACE_SEMIBOLD)
             if !notice.detail.is_empty() { description(mut v, "detail", notice.detail, t) }
         }
-        close_button(mut v, "close", "Dismiss notification", t, move dismiss)
+        close_button(mut v, "close", strings.dismiss_notification, t, move dismiss)
     }
     v.describe(ui.READ_ONLY, notice.title)
+}
+
+/// Emit one notification, reserving a labelled close action.
+pub fn toast<Msg>(mut v: ui.View<Msg>, notice: Toast, t: poraui.theme.Theme, move dismiss: Msg) {
+    toast_localized(mut v, notice, t, Strings {}, move dismiss)
 }
 
 /// Notification with an independent body activation button and dismiss control.
@@ -55,18 +79,66 @@ pub fn action_toast<Msg>(
     }
 }
 
-/// A trailing notification stack. Timed dismissal should send the original key to avoid stale timers.
-pub fn toast_region<Msg: std.Storable>(mut v: ui.View<Msg>, key: str, messages: [Toast], t: poraui.theme.Theme, send: (str) -> Msg) {
-    let w = std.f32.clamp(v.width() - 32.0, 1.0, 380.0)
+priv fn toast_region_geometry<Msg>(mut v: ui.View<Msg>, spec: ToastRegion) -> (f32, f32) {
+    let vw = std.f32.max(1.0, v.width())
+    let pad = if vw <= spec.compact_breakpoint {
+        if spec.compact_inset.is_finite() { std.f32.max(0.0, spec.compact_inset) } else { 8.0 }
+    } else {
+        if spec.padding.is_finite() { std.f32.max(0.0, spec.padding) } else { 16.0 }
+    }
+    let max_w = if spec.max_width.is_finite() && spec.max_width > 0.0 { spec.max_width } else { 380.0 }
+    let w = std.f32.clamp(vw - pad * 2.0, 1.0, max_w)
+    (pad, w)
+}
+
+/// A responsive notification stack where each toast has independent body activation (`on_activate`)
+/// and dismiss (`on_dismiss`) callbacks.
+pub fn toast_region_with_actions<Msg: std.Storable>(
+    mut v: ui.View<Msg>,
+    key: str,
+    messages: [Toast],
+    t: poraui.theme.Theme,
+    spec: ToastRegion,
+    on_activate: (str) -> Msg,
+    on_dismiss: (str) -> Msg,
+) {
+    let (pad, w) = toast_region_geometry(mut v, spec)
+    let limit = std.num.max(1u64, spec.max_visible)
+    let stack_style = ui.Style { overlay: true, blocks_input: false }
+    v.col(key, ui.Box { h: .Fill, align: .End, justify: .End, pad: ui.Insets.all(pad), style: v.style(stack_style) }) { mut v =>
+        v.col("messages", ui.Box { w: .Fixed(w), h: .Fill, justify: .End, gap: 8.0 }) { mut v =>
+            let first = if messages.len() > limit { messages.len() - limit } else { 0 }
+            for i in first..messages.len() {
+                let msg = messages[i]
+                action_toast(mut v, msg, t, msg.title, on_activate(msg.key), on_dismiss(msg.key))
+            }
+        }
+        if messages.len() > 0 {
+            v.key(.Escape, ui.Mods {}, on_dismiss(messages[messages.len() - 1].key))
+        }
+    }
+}
+
+/// A trailing notification stack with configurable responsive geometry and localized dismiss labels.
+pub fn toast_region_with<Msg: std.Storable>(
+    mut v: ui.View<Msg>, key: str, messages: [Toast], t: poraui.theme.Theme, spec: ToastRegion, strings: Strings, send: (str) -> Msg
+) {
+    let (pad, w) = toast_region_geometry(mut v, spec)
+    let limit = std.num.max(1u64, spec.max_visible)
     let stack_style = ui.Style { overlay: true, blocks_input: false }
     // Keep the region and full-height bottom-aligned stack permanently mounted so container y never jumps.
-    v.col(key, ui.Box { h: .Fill, align: .End, justify: .End, pad: ui.Insets.all(16.0), style: v.style(stack_style) }) { mut v =>
+    v.col(key, ui.Box { h: .Fill, align: .End, justify: .End, pad: ui.Insets.all(pad), style: v.style(stack_style) }) { mut v =>
         v.col("messages", ui.Box { w: .Fixed(w), h: .Fill, justify: .End, gap: 8.0 }) { mut v =>
-            let first = if messages.len() > 3 { messages.len() - 3 } else { 0 }
-            for i in first..messages.len() { toast(mut v, messages[i], t, send(messages[i].key)) }
+            let first = if messages.len() > limit { messages.len() - limit } else { 0 }
+            for i in first..messages.len() { toast_localized(mut v, messages[i], t, strings, send(messages[i].key)) }
         }
         if messages.len() > 0 {
             v.key(.Escape, ui.Mods {}, send(messages[messages.len() - 1].key))
         }
     }
+}
+
+/// A trailing notification stack. Timed dismissal should send the original key to avoid stale timers.
+pub fn toast_region<Msg: std.Storable>(mut v: ui.View<Msg>, key: str, messages: [Toast], t: poraui.theme.Theme, send: (str) -> Msg) {
+    toast_region_with(mut v, key, messages, t, ToastRegion {}, Strings {}, send)
 }

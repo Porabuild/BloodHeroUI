@@ -152,7 +152,7 @@ priv fn picker_keys<Msg>(mut v: ui.View<Msg>, s: PickerState, target: ui.Id, row
 }
 
 priv fn picker_field<Msg: std.Storable>(
-    mut v: ui.View<Msg>, label: str, kind: PickerKind, s: PickerState, t: poraui.theme.Theme, spec: Picker, anchor_h: f32, rows: ui.Id, open_label: str, close_label: str, send: (move PickerEvent) -> Msg
+    mut v: ui.View<Msg>, label: str, kind: PickerKind, s: PickerState, t: poraui.theme.Theme, spec: Picker, anchor_h: f32, rows: ui.Id, open_label: str, close_label: str, strings: Strings, send: (move PickerEvent) -> Msg
 ) {
     let root = v.scope_id()
     let trigger = root.child("action")
@@ -240,7 +240,7 @@ priv fn picker_field<Msg: std.Storable>(
         // The text field value is also the platform IME's editing buffer.
         v.describe(flags, if expanded { s.data.query() } else { s.data.label("") })
     } else {
-        v.describe(flags, if spec.invalid { "Invalid" } else if expanded { "Expanded" } else { "Collapsed" })
+        v.describe(flags, if spec.invalid { strings.invalid } else if expanded { strings.expanded } else { strings.collapsed })
     }
     if !spec.disabled { picker_keys(mut v, s, trigger, rows, p, send) }
     if kind == .Combo {
@@ -263,7 +263,7 @@ priv fn picker_field<Msg: std.Storable>(
                     pointer_cursor(mut v, t)
                     v.on_key(.Enter, ui.Mods {}, send(if expanded { PickerEvent.Close } else { open_edge(s.data, trigger, rows, p, s.data.first_enabled) }))
                     v.on_key(.Space, ui.Mods {}, send(if expanded { PickerEvent.Close } else { open_edge(s.data, trigger, rows, p, s.data.first_enabled) }))
-                    v.describe(if expanded { ui.EXPANDED } else { 0u8 }, if expanded { "Expanded" } else { "Collapsed" })
+                    v.describe(if expanded { ui.EXPANDED } else { 0u8 }, if expanded { strings.expanded } else { strings.collapsed })
                 }
                 v.row("glyph_wrap", ui.Box { h: .Fill, justify: .Center, align: .Center, style: v.style(ui.Style { opacity: icon_opacity }) }) { mut v =>
                     v.decorative()
@@ -287,8 +287,8 @@ priv fn picker_field<Msg: std.Storable>(
     }
 }
 
-priv fn picker_control<Msg: std.Clone + std.Storable>(
-    mut v: ui.View<Msg>, key: str, label: str, kind: PickerKind, state: PickerState, t: poraui.theme.Theme, spec: Picker, open_label: str, close_label: str, send: (move PickerEvent) -> Msg
+priv fn picker_control_localized<Msg: std.Clone + std.Storable>(
+    mut v: ui.View<Msg>, key: str, label: str, kind: PickerKind, state: PickerState, t: poraui.theme.Theme, spec: Picker, open_label: str, close_label: str, strings: Strings, send: (move PickerEvent) -> Msg
 ) {
     let open = state.overlay.open && !spec.disabled
     let root = spec.anchor.is_some()
@@ -307,10 +307,10 @@ priv fn picker_control<Msg: std.Clone + std.Storable>(
     let base = if root { ui.Box { h: .Fill, style: v.style(style) } } else { local }
     v.stack(key, base) { mut v =>
         let rows = v.scope_id().child("place").child("panel").child("menu").child("rows")
-        let outside = if root && open { dismiss_target(mut v, "outside", "Dismiss menu", send(.Dismiss)) }
+        let outside = if root && open { dismiss_target(mut v, "outside", strings.dismiss_menu, send(.Dismiss)) }
             else { ui.Id.none() }
         v.col("field", ui.Box { w: .Fixed(anchor.x + spec.width), pad: ui.Insets { top: anchor.y, left: anchor.x } }) { mut v =>
-            v.stack("control", local) { mut v => picker_field(mut v, label, kind, state, t, spec, anchor.h, rows, open_label, close_label, send) }
+            v.stack("control", local) { mut v => picker_field(mut v, label, kind, state, t, spec, anchor.h, rows, open_label, close_label, strings, send) }
         }
         if open {
             v.key(.Escape, ui.Mods {}, send(.Close))
@@ -318,21 +318,39 @@ priv fn picker_control<Msg: std.Clone + std.Storable>(
             v.col("place", ui.Box { w: .Fixed(panel.x + panel.w), pad: ui.Insets { left: panel.x, top: panel.y }, style: v.style(enter) }) { mut v =>
                 let panel_style = floating(t, t.capped(t.radius * 3.0), motion.SWIFT, true).with_focus_for(outside)
                 v.col("panel", ui.Box { w: .Fixed(panel.w), pad: ui.Insets.all(menu_pad), style: v.style(panel_style) }) { mut v =>
-                    list_box(mut v, "menu", state.data, t, opts) { e => send(.List(e)) }
+                    list_box_localized(mut v, "menu", state.data, t, opts, strings) { e => send(.List(e)) }
                 }
             }
         }
     }
 }
 
+priv fn picker_control<Msg: std.Clone + std.Storable>(
+    mut v: ui.View<Msg>, key: str, label: str, kind: PickerKind, state: PickerState, t: poraui.theme.Theme, spec: Picker, open_label: str, close_label: str, send: (move PickerEvent) -> Msg
+) {
+    picker_control_localized(mut v, key, label, kind, state, t, spec, open_label, close_label, Strings {}, send)
+}
+
+/// Single or multiple select with localized menu strings.
+pub fn select_localized<Msg: std.Clone + std.Storable>(mut v: ui.View<Msg>, key: str, label: str, s: PickerState, t: poraui.theme.Theme, spec: Picker, strings: Strings, send: (move PickerEvent) -> Msg) {
+    picker_control_localized(mut v, key, label, .Select, s, t, spec, strings.open_options, strings.close_options, strings, send)
+}
+
 /// Single or multiple select using the persistent collection and a controlled disclosure.
 pub fn select<Msg: std.Clone + std.Storable>(mut v: ui.View<Msg>, key: str, label: str, s: PickerState, t: poraui.theme.Theme, spec: Picker, send: (move PickerEvent) -> Msg) {
-    picker_control(mut v, key, label, .Select, s, t, spec, "Open options", "Close options", send)
+    let defaults = Strings {}
+    picker_control_localized(mut v, key, label, .Select, s, t, spec, defaults.open_options, defaults.close_options, defaults, send)
+}
+
+/// Action menu with localized dismiss/empty strings.
+pub fn dropdown_localized<Msg: std.Clone + std.Storable>(mut v: ui.View<Msg>, key: str, label: str, s: PickerState, t: poraui.theme.Theme, spec: Picker, strings: Strings, send: (move PickerEvent) -> Msg) {
+    picker_control_localized(mut v, key, label, .Dropdown, s, t, spec, strings.open_options, strings.close_options, strings, send)
 }
 
 /// Action menu. Activation leaves the trigger label unchanged.
 pub fn dropdown<Msg: std.Clone + std.Storable>(mut v: ui.View<Msg>, key: str, label: str, s: PickerState, t: poraui.theme.Theme, spec: Picker, send: (move PickerEvent) -> Msg) {
-    picker_control(mut v, key, label, .Dropdown, s, t, spec, "Open options", "Close options", send)
+    let defaults = Strings {}
+    picker_control_localized(mut v, key, label, .Dropdown, s, t, spec, defaults.open_options, defaults.close_options, defaults, send)
 }
 
 /// Accessible names for an icon-only toggle in its two states.
@@ -350,12 +368,38 @@ pub fn combo_box_named<Msg: std.Clone + std.Storable>(mut v: ui.View<Msg>, key: 
 
 /// Editable select with a persistent query, selection and native keyboard routing.
 pub fn combo_box<Msg: std.Clone + std.Storable>(mut v: ui.View<Msg>, key: str, label: str, s: PickerState, t: poraui.theme.Theme, spec: Picker, send: (move PickerEvent) -> Msg) {
-    picker_control(mut v, key, label, .Combo, s, t, spec, "Open options", "Close options", send)
+    let defaults = Strings {}
+    picker_control_localized(mut v, key, label, .Combo, s, t, spec, defaults.open_options, defaults.close_options, defaults, send)
 }
 
 /// Search suggestions using a once-folded Unicode pattern.
 pub fn autocomplete<Msg: std.Clone + std.Storable>(mut v: ui.View<Msg>, key: str, label: str, s: PickerState, t: poraui.theme.Theme, spec: Picker, send: (move PickerEvent) -> Msg) {
-    picker_control(mut v, key, label, .Autocomplete, s, t, spec, "Open options", "Close options", send)
+    let defaults = Strings {}
+    picker_control_localized(mut v, key, label, .Autocomplete, s, t, spec, defaults.open_options, defaults.close_options, defaults, send)
+}
+
+/// Composable options for [[command_palette_with]].
+pub struct CommandPalette {
+    /// Underlying picker geometry and list options.
+    pub picker: Picker = Picker {}
+    /// Search input placeholder. Empty falls back to `Strings {}.command_placeholder`.
+    pub placeholder: str = ""
+    /// Trailing Escape button label. Empty falls back to `Strings {}.escape_key`.
+    pub esc_label: str = ""
+    /// Empty-results fallback copy when `has_custom_empty` is false. Empty falls back to `Strings {}.no_results`.
+    pub empty_label: str = ""
+    /// Admit keyboard input focus on frame 1 while preserving backdrop fade. Default true.
+    pub immediate_focus: bool = true
+    /// Show a compact loading indicator in the search bar while async items update. Default false.
+    pub loading: bool = false
+    /// Render the `sub_header` slot (e.g. filter chips or scope banner) between search and results. Default false.
+    pub has_sub_header: bool = false
+    /// Render the `footer` slot (e.g. keyboard legend) below results. Default false.
+    pub has_footer: bool = false
+    /// Render the custom `empty_state` slot instead of the default "No results" row when `s.data.len() == 0`. Default false.
+    pub has_custom_empty: bool = false
+    /// Caller-overridable localized strings (`command_placeholder`, `escape_key`, `no_results`, `loading`, `close_dialog`, `dismiss_dialog`).
+    pub strings: Strings = Strings {}
 }
 
 /// Resolve the initial text-field focus target for an instance of command_palette.
@@ -363,12 +407,31 @@ pub fn command_query_id(palette: ui.Id) -> ui.Id {
     palette.child("place").child("panel").child("search").child("query")
 }
 
-/// Modal command search with an editable query, section headings and roving result focus.
-pub fn command_palette<Msg: std.Clone + std.Storable>(mut v: ui.View<Msg>, key: str, s: PickerState, t: poraui.theme.Theme, spec: Picker, send: (move PickerEvent) -> Msg) {
+/// Composable modal command search supporting sub-header (filter chips/scope banner),
+/// footer, custom empty state, loading indicator, localized labels and immediate frame-1 focus.
+pub fn command_palette_with<Msg: std.Clone + std.Storable>(
+    mut v: ui.View<Msg>,
+    key: str,
+    s: PickerState,
+    t: poraui.theme.Theme,
+    opts: CommandPalette,
+    send: (move PickerEvent) -> Msg,
+    sub_header: (mut ui.View<Msg>) -> (),
+    footer: (mut ui.View<Msg>) -> (),
+    empty_slot: (mut ui.View<Msg>) -> (),
+) {
+    let spec = opts.picker
     if !s.overlay.open || spec.disabled { return }
-    let panel = Panel { backdrop: spec.backdrop, width: spec.width, padding: 8.0, gap: 0.0, close_button: false }
+    let strings = opts.strings
+    let placeholder: view str = str_or(opts.placeholder, strings.command_placeholder)
+    let esc_text: view str = str_or(opts.esc_label, strings.escape_key)
+    let empty_text: view str = str_or(opts.empty_label, strings.no_results)
+    let panel = Panel {
+        backdrop: spec.backdrop, width: spec.width, padding: 8.0, gap: 0.0
+        close_button: false, immediate_focus: opts.immediate_focus
+    }
     let top_inset = std.f32.min(72.0, std.f32.max(0.0, v.height() - 120.0))
-    dialog_layer(mut v, key, "", t, panel, .None, .None, true, top_inset, send(.Close)) { mut v =>
+    dialog_layer_localized(mut v, key, "", "", t, panel, .None, .None, true, top_inset, strings, send(.Close)) { mut v =>
         let root = v.scope_id()
         let field = root.child("search").child("query")
         let available = std.f32.max(1.0, v.height() - top_inset - 86.0)
@@ -385,9 +448,13 @@ pub fn command_palette<Msg: std.Clone + std.Storable>(mut v: ui.View<Msg>, key: 
             transition: .Curve(motion.SNAP.enter)
         }
         v.row("search", ui.Box { h: .Fixed(40.0), gap: 10.0, pad: ui.Insets { left: 12.0, right: 8.0 }, align: .Center, style: v.style(search_style) }) { mut v =>
-            pora_icon(mut v, "icon", .Search, 16.0, t.muted, "")
+            if opts.loading {
+                spinner(mut v, "loading", strings.loading, t, .Default, 16.0)
+            } else {
+                pora_icon(mut v, "icon", .Search, 16.0, t.muted, "")
+            }
             let style = ui.Style { color: .Some(ink(t.foreground)), caret_ink: .Some(ink(t.accent)), bg: .Some(ui.Color.clear()), font: font(t.font_md, ui.FACE_REGULAR), pad: ui.Insets.all(0.0) }
-            field_leaf_ex(mut v, "query", "Type a command or search…", s.data.query(), style, Input {}, ui.Id.none(), ink(t.field_placeholder)) { move raw => send(.Query { value: move raw, trigger: field }) }
+            field_leaf_ex(mut v, "query", placeholder, s.data.query(), style, Input {}, ui.Id.none(), ink(t.field_placeholder)) { move raw => send(.Query { value: move raw, trigger: field }) }
             picker_keys(mut v, s, field, root.child("results").child("rows"), project(s.data, list), send)
             let esc_id = v.scope_id().child("escape")
             let esc_style = ui.Style {
@@ -397,13 +464,38 @@ pub fn command_palette<Msg: std.Clone + std.Storable>(mut v: ui.View<Msg>, key: 
                 pad: ui.Insets.xy(8.0, 0.0), text_align: .Some(.Center), text_trim: .Cap
                 focus_for: esc_id, transition: .Curve(motion.SWIFT.enter)
             }
-            v.button_box("escape", "Esc", .Hug, .Fixed(24.0), v.style(esc_style), send(.Close))
+            v.button_box("escape", esc_text, .Hug, .Fixed(24.0), v.style(esc_style), send(.Close))
             pointer_cursor(mut v, t)
-            v.describe(0, "Close command palette")
+            v.describe(0, strings.close_dialog)
+        }
+        if opts.has_sub_header {
+            v.spacer("sub-gap", .Hug, .Fixed(6.0))
+            v.row("sub_header", ui.Box { w: .Fill, pad: ui.Insets.xy(4.0, 2.0), align: .Center, gap: 6.0 }) { mut v =>
+                sub_header(mut v)
+            }
         }
         v.spacer("search-gap", .Hug, .Fixed(8.0))
         separator(mut v, "divider", .Horizontal, t)
         v.spacer("results-gap", .Hug, .Fixed(4.0))
-        list_box(mut v, "results", s.data, t, list) { e => send(.List(e)) }
+        if s.data.len() == 0 && opts.has_custom_empty {
+            v.col("empty_state", ui.Box { w: .Fill, pad: ui.Insets.xy(12.0, 16.0), align: .Center, justify: .Center }) { mut v =>
+                empty_slot(mut v)
+            }
+        } else {
+            let loc = Strings { no_results: empty_text.to_owned(), ..strings.clone() }
+            list_box_localized(mut v, "results", s.data, t, list, loc) { e => send(.List(e)) }
+        }
+        if opts.has_footer {
+            v.spacer("footer-gap", .Hug, .Fixed(4.0))
+            separator(mut v, "footer_divider", .Horizontal, t)
+            v.row("footer", ui.Box { w: .Fill, pad: ui.Insets { left: 8.0, right: 8.0, top: 8.0, bottom: 2.0 }, align: .Center, gap: 8.0 }) { mut v =>
+                footer(mut v)
+            }
+        }
     }
+}
+
+/// Modal command search with an editable query, section headings and roving result focus.
+pub fn command_palette<Msg: std.Clone + std.Storable>(mut v: ui.View<Msg>, key: str, s: PickerState, t: poraui.theme.Theme, spec: Picker, send: (move PickerEvent) -> Msg) {
+    command_palette_with(mut v, key, s, t, CommandPalette { picker: spec, immediate_focus: false }, send, { mut _v => () }, { mut _v => () }) { mut _v => () }
 }

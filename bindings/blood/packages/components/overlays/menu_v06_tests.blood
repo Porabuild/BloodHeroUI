@@ -1,0 +1,467 @@
+/// Headless poraui.scene.Harness tests for v0.6.0 overlays:
+/// Menu / ContextMenu / Submenu, Panel/Drawer/Popover parity, AlertDialog extensions,
+/// TooltipState dwell/cooldown timers, CommandPalette composition, and ToastRegion actions.
+namespace poraui
+
+priv enum MenuProbeMsg {
+    Menu { event: MenuEvent }
+    CloseOverlay
+    Confirm
+    Tooltip { event: TooltipEvent }
+    Palette { event: PickerEvent }
+    ToastOpen { key: str }
+    ToastDismiss { key: str }
+}
+
+priv struct MenuProbe {
+    theme: poraui.theme.Theme
+    menu_state: MenuState = MenuState.new()
+    responsive: bool = false
+    fade_exit: bool = true
+    last_action: str = ""
+    checked: bool = false
+    radio: u64 = 0
+}
+
+impl ui.App<MenuProbeMsg> for MenuProbe {
+    fn draw(s: MenuProbe, mut v: ui.View<MenuProbeMsg>) {
+        let t = s.theme
+        v.stack("root", ui.Box { h: .Fill }) { mut v =>
+            v.col("page", ui.Box { h: .Fill, pad: ui.Insets.all(16.0), gap: 8.0 }) { mut v =>
+                let trig = v.scope_id().child("target").child("action")
+                button_with_target(mut v, "target", "Open Menu", t, Button { variant: .Secondary }, .Menu { event: .Open { anchor: .Rect { rect: ui.Rect.new(16.0, 16.0, 120.0, 36.0) }, trigger: trig, from_key: false } }) { mut v =>
+                    context_menu_trigger(mut v, trig) { move e => .Menu { event: e } }
+                }
+            }
+            // Intentionally leave spec.anchor as .None so menu() honors state.anchor from MenuEvent.Open
+            let spec = Menu {
+                responsive_sheet: s.responsive
+                fade_exit: s.fade_exit, dismiss_label: "Fermer le menu"
+            }
+            let compact = s.responsive && v.width() <= spec.compact_breakpoint
+            let strings = Strings { menu: "Menu contextuel", expanded: "Déplié", collapsed: "Replié", back: "Retour" }
+            menu_localized(mut v, "ctx", s.menu_state, t, spec, strings.clone(), { move e => .Menu { event: e } }) { mut v =>
+                menu_section(mut v, "sec", "Actions", t)
+                menu_item(mut v, MenuItem { key: "copy", label: "Copy", shortcut: "⌘C", icon: .Some(.Copy) }, t, .Menu { event: .Activate { key: "copy" } })
+                menu_item(mut v, MenuItem { key: "pin", label: "Pin", kind: .Checkbox { checked: s.checked }, stays_open: true }, t, .Menu { event: .Activate { key: "pin", stays_open: true } })
+                menu_item(mut v, MenuItem { key: "r1", label: "Compact", kind: .Radio { selected: s.radio == 1 }, stays_open: true }, t, .Menu { event: .Activate { key: "r1", stays_open: true } })
+                menu_item(mut v, MenuItem { key: "blocked", label: "Disabled", disabled: true }, t, .Menu { event: .Activate { key: "blocked" } })
+                menu_separator(mut v, "sep", t)
+                menu_submenu_localized(mut v, MenuItem { key: "more", label: "More", icon: .Some(.Ellipsis) }, s.menu_state, t, compact, strings.clone(), { move e => .Menu { event: e } }) { mut v =>
+                    menu_item(mut v, MenuItem { key: "archive", label: "Archive", tone: .Warning }, t, .Menu { event: .Activate { key: "archive" } })
+                }
+                menu_item_custom(mut v, MenuItem { key: "del", label: "Delete", tone: .Danger, icon: .Some(.Trash) }, t, .Menu { event: .Activate { key: "del" } }, { mut _v => () }) { mut v =>
+                    chip(mut v, "badge", "!", t, Chip { color: .Danger, chip_size: .Some(.Xs) })
+                }
+            }
+        }
+    }
+    fn on(mut s: MenuProbe, msg: MenuProbeMsg, mut cmds: ui.Cmds<MenuProbeMsg>) {
+        if msg is .Menu { event } {
+            if s.menu_state.apply(event, mut cmds) is .Some(key) {
+                s.last_action = key.clone()
+                if key == "pin" { s.checked = !s.checked }
+                if key == "r1" { s.radio = 1 }
+            }
+        }
+    }
+}
+
+test "menu supports keyboard roving, checkboxes staying open, disabled silence, submenu and Escape close" {
+    let h = poraui.scene.Harness.open<MenuProbe, MenuProbeMsg>(MenuProbe { theme: poraui.theme.Theme.light() }, 640.0, 480.0, false)
+    h.redraw()
+    // Tab to trigger and open via Shift+F10
+    h.key(.Tab)
+    h.redraw()
+    let trig_id = poraui.scene.id("root/page/target/action")
+    assert h.scene.focused() == trig_id
+    h.input(.Key { key: .F(10), mods: ui.Mods { shift: true } })
+    h.redraw()
+    assert h.settle(64)
+    assert h.model.menu_state.overlay.open
+    assert h.find("root/ctx/place/panel/items/copy/action").is_some()
+    assert h.speak("root/ctx/outside").contains("Fermer le menu")
+    // Disabled item carries ui.DISABLED and ignores clicks
+    let dis_flags = h.flags("root/ctx/place/panel/items/blocked/action") ?? 0u8
+    assert (dis_flags & ui.DISABLED) != 0u8
+    let _ = h.click("root/ctx/place/panel/items/blocked/action")
+    h.redraw()
+    assert h.model.last_action.is_empty()
+    // Keyboard navigation Down -> copy -> pin -> r1 -> more (skips disabled)
+    h.key(.Down)
+    h.redraw()
+    let copy_id = poraui.scene.id("root/ctx/place/panel/items/copy/action")
+    assert h.model.menu_state.active_id == copy_id
+    h.key(.Down)
+    h.redraw()
+    let pin_id = poraui.scene.id("root/ctx/place/panel/items/pin/action")
+    assert h.model.menu_state.active_id == pin_id
+    // Clicking stays_open checkbox toggles checked while keeping menu open
+    assert h.click("root/ctx/place/panel/items/pin/action")
+    h.redraw()
+    assert h.model.checked
+    assert h.model.menu_state.overlay.open
+    let pin_flags = h.flags("root/ctx/place/panel/items/pin/action") ?? 0u8
+    assert (pin_flags & ui.CHECKED) != 0u8
+    // Arrow Down past r1 to submenu trigger 'more', open via Right (side flyout), close via Left (focus returns to trigger!)
+    h.key(.Down)
+    h.redraw()
+    h.key(.Down)
+    h.redraw()
+    let sub_id = poraui.scene.id("root/ctx/place/panel/items/more/trigger/action")
+    assert h.scene.focused() == sub_id
+    h.key(.Right)
+    h.redraw()
+    assert h.model.menu_state.open_submenu == "more"
+    assert h.speak("root/ctx/place/panel").contains("Menu contextuel")
+    assert h.speak("root/ctx/place/panel/items/more/trigger/action").contains("Déplié")
+    let fly = h.find("root/ctx/place/panel/items/more/flyout/pos/submenu/archive/action")
+    let trig_r = h.find("root/ctx/place/panel/items/more/trigger/action")
+    // Desktop submenu renders as a side flyout to the right of the trigger
+    assert fly is .Some(fr) && trig_r is .Some(tr) && fr.x > tr.x + tr.w - 1.0
+    h.key(.Left)
+    h.redraw()
+    assert h.model.menu_state.open_submenu.is_empty()
+    assert h.scene.focused() == sub_id
+    // Hovering submenu opens flyout; hovering sibling item closes flyout
+    let .Some(more_r) = h.find("root/ctx/place/panel/items/more/trigger/action") else { assert false; return }
+    h.input(.Move { x: more_r.x + 8.0, y: more_r.y + 8.0 })
+    h.redraw()
+    assert h.model.menu_state.open_submenu == "more"
+    let .Some(copy_r) = h.find("root/ctx/place/panel/items/copy/action") else { assert false; return }
+    h.input(.Move { x: copy_r.x + 8.0, y: copy_r.y + 8.0 })
+    h.redraw()
+    assert h.model.menu_state.open_submenu.is_empty()
+    // Escape closes menu and restores trigger focus (opened_by_key == true)
+    h.key(.Escape)
+    h.redraw()
+    assert !h.model.menu_state.overlay.open
+    assert h.scene.focused() == trig_id
+}
+
+test "menu uses state.anchor from MenuEvent.Open, compact sheet drills down hiding siblings, and fade_exit: false keeps entrance curve" {
+    let h = poraui.scene.Harness.open<MenuProbe, MenuProbeMsg>(MenuProbe { theme: poraui.theme.Theme.dark(), responsive: false, fade_exit: false }, 640.0, 480.0, true)
+    h.redraw()
+    // Open via MenuEvent.Open at Point(180, 120) with spec.anchor == .None -> panel anchors near (180, 120), NOT (0, 0)
+    let cmds = ui.Cmds.new<MenuProbeMsg>()
+    let _ = h.model.menu_state.apply(.Open { anchor: .Point { x: 180.0, y: 120.0 } }, mut cmds)
+    h.redraw()
+    assert h.settle(64)
+    assert h.model.menu_state.overlay.open
+    let .Some(panel_r) = h.find("root/ctx/place/panel") else { assert false; return }
+    assert panel_r.x >= 170.0 && panel_r.y >= 110.0
+    // fade_exit: false keeps entrance animation (fade_enter: true, Curve transition) while suppressing exit fade
+    let layer_idx = h.scene.slab.shown.find(poraui.scene.id("root/ctx"))
+    assert layer_idx is .Some(_)
+    if layer_idx is .Some(li) {
+        let st = h.scene.slab.shown.style[li]
+        assert st.fade_enter
+        assert !st.fade_exit
+        assert st.transition is .Curve(_)
+    }
+    // Compact responsive sheet drills down into submenu and collapses parent items
+    let hc = poraui.scene.Harness.open<MenuProbe, MenuProbeMsg>(MenuProbe { theme: poraui.theme.Theme.dark(), responsive: true, fade_exit: false }, 380.0, 640.0, true)
+    hc.scene.prefer(.Reduced)
+    hc.redraw()
+    assert hc.click("root/page/target/action")
+    hc.redraw()
+    assert hc.model.menu_state.overlay.open
+    assert hc.click("root/ctx/place/panel/items/more/trigger/action")
+    hc.redraw()
+    assert hc.model.menu_state.open_submenu == "more"
+    assert hc.find("root/ctx/place/panel/items/more/submenu/back/action").is_some()
+    assert hc.find("root/ctx/place/panel/items/more/submenu/archive/action").is_some()
+    // Parent sibling 'copy' is collapsed to 0 height during compact drill-down
+    let hidden_copy = hc.find("root/ctx/place/panel/items/copy")
+    assert hidden_copy is .None || (hidden_copy is .Some(r) && r.h <= 0.5)
+    assert hc.click("root/ctx/place/panel/items/more/submenu/archive/action")
+    hc.redraw()
+    assert hc.model.last_action == "archive"
+    assert !hc.model.menu_state.overlay.open
+}
+
+test "desktop menu submenu flips to the left side when near the right viewport edge" {
+    let h = poraui.scene.Harness.open<MenuProbe, MenuProbeMsg>(MenuProbe { theme: poraui.theme.Theme.light(), responsive: false, fade_exit: false }, 640.0, 480.0, false)
+    h.redraw()
+    // Open context menu near the right edge of a 640pt viewport (panel clamps near x=412..632)
+    let cmds = ui.Cmds.new<MenuProbeMsg>()
+    let _ = h.model.menu_state.apply(.Open { anchor: .Point { x: 600.0, y: 100.0 } }, mut cmds)
+    h.redraw()
+    assert h.settle(64)
+    let .Some(more_r) = h.find("root/ctx/place/panel/items/more/trigger/action") else { assert false; return }
+    // Hover submenu trigger to capture submenu_rect and open desktop flyout
+    h.input(.Move { x: more_r.x + 8.0, y: more_r.y + 8.0 })
+    h.redraw()
+    assert h.settle(64)
+    assert h.model.menu_state.open_submenu == "more"
+    let .Some(sub_r) = h.find("root/ctx/place/panel/items/more/flyout/pos/submenu") else { assert false; return }
+    // Flipped flyout sits strictly to the left of the parent panel and stays inside the viewport
+    let .Some(panel_r) = h.find("root/ctx/place/panel") else { assert false; return }
+    assert sub_r.x >= 8.0
+    assert sub_r.x + sub_r.w <= panel_r.x + 1.0
+    // Items inside the flipped flyout remain clickable
+    assert h.click("root/ctx/place/panel/items/more/flyout/pos/submenu/archive/action")
+    h.redraw()
+    assert h.model.last_action == "archive"
+}
+
+priv struct OverlayParityProbe {
+    theme: poraui.theme.Theme
+    modal_open: bool = true
+    drawer_open: bool = false
+    bottom_drawer_open: bool = false
+    pop_open: bool = false
+    pop_anchor: ui.Rect = ui.Rect.new(40.0, 40.0, 80.0, 32.0)
+    pop_placement: poraui.core.Placement = .BottomStart
+    alert_open: bool = false
+    dismissed: u64 = 0
+    confirmed: u64 = 0
+    dont_ask: bool = false
+}
+
+impl ui.App<MenuProbeMsg> for OverlayParityProbe {
+    fn draw(s: OverlayParityProbe, mut v: ui.View<MenuProbeMsg>) {
+        let t = s.theme
+        v.stack("root", ui.Box { h: .Fill }) { mut v =>
+            v.col("page", ui.Box { h: .Fill }) { _ => () }
+            if s.modal_open {
+                // Verify Panel stays Copy and reusable across spreads
+                let base_panel = Panel {
+                    immediate_focus: true
+                    header_icon: .Some(.Settings), header_icon_color: .Some(.Accent)
+                }
+                let panel_copy = Panel { width: 380.0, ..base_panel }
+                let _ = base_panel
+                modal_with_subtitle(mut v, "dlg", "Workspace", "Configure sync preferences", t, panel_copy,
+                    Strings { dismiss_dialog: "Schließen", close_dialog: "Dialog schließen" }, .CloseOverlay) { mut v =>
+                    text(mut v, "body", "Ready on frame 1", t, Text {})
+                }
+            }
+            if s.drawer_open {
+                drawer(mut v, "sheet", "Filters", .Left, t, Panel {
+                    width: 320.0, full_viewport: true, safe_left: 12.0, safe_top: 8.0
+                }, .CloseOverlay) { mut v =>
+                    text(mut v, "body", "Drawer body", t, Text {})
+                }
+            }
+            if s.bottom_drawer_open {
+                drawer_with_subtitle(mut v, "bsheet", "Actions", "Swipe down to dismiss", .Bottom, t, Panel {
+                    height: 240.0, swipe_to_dismiss: true, drag_threshold: 48.0, immediate_focus: true
+                }, Strings {}, .CloseOverlay) { mut v =>
+                    button(mut v, "inside", "Primary", t, Button {}, .Confirm)
+                }
+            }
+            if s.pop_open {
+                popover_localized(mut v, "pop", t, Popover {
+                    anchor: s.pop_anchor, placement: s.pop_placement, auto_height: true, fade_exit: false
+                    gap: 12.0, frost: true, bordered: false
+                }, Strings { dismiss_popover: "Popover schließen" }, .CloseOverlay) { mut v =>
+                    text(mut v, "a", "Line A", t, Text {})
+                    text(mut v, "b", "Line B", t, Text {})
+                }
+            }
+            if s.alert_open {
+                alert_dialog_with_body(mut v, "alert", t, AlertDialog {
+                    title: "Archive?", detail: "Can be restored later.", destructive: false
+                    tone: .Some(.Warning), icon: .Some(.Archive), cancel_variant: .Ghost
+                    pending: false, disabled: false
+                }, .CloseOverlay, .Confirm) { mut v =>
+                    checkbox(mut v, "remember", "Don't ask again", s.dont_ask, t, Choice {}, .Confirm)
+                }
+            }
+        }
+    }
+    fn on(mut s: OverlayParityProbe, msg: MenuProbeMsg, mut _cmds: ui.Cmds<MenuProbeMsg>) {
+        match msg {
+            .CloseOverlay => {
+                s.dismissed += 1
+                s.modal_open = false
+                s.drawer_open = false
+                s.bottom_drawer_open = false
+                s.pop_open = false
+                s.alert_open = false
+            }
+            .Confirm => s.confirmed += 1
+            _ => ()
+        }
+    }
+}
+
+test "Panel Copy/subtitle, full_viewport & swipe Bottom Drawer, Popover Top/flip auto_height + fade_exit, AlertDialog body" {
+    let h = poraui.scene.Harness.open<OverlayParityProbe, MenuProbeMsg>(OverlayParityProbe { theme: poraui.theme.Theme.light() }, 400.0, 600.0, false)
+    h.redraw()
+    assert h.find("root/dlg/place/panel/title/heading/subtitle").is_some()
+    assert h.speak("root/dlg/place/panel/title/close/action").contains("Dialog schließen")
+    // Full-viewport Left drawer on 400px viewport does not reserve 32pt gutter
+    h.model.modal_open = false
+    h.model.drawer_open = true
+    h.redraw()
+    let drw = h.find("root/sheet/place/panel")
+    assert drw is .Some(r) && r.w == 320.0
+    // Bottom drawer swipe-to-dismiss measures drag from start_y (and swipe_handle is accessible with localized label + Enter/Space)
+    h.model.drawer_open = false
+    h.model.bottom_drawer_open = true
+    h.redraw()
+    assert h.find("root/bsheet/place/panel/title/heading/subtitle").is_some()
+    assert h.speak("root/bsheet/place/panel/swipe_handle").contains("Dismiss dialog")
+    let .Some(sh) = h.find("root/bsheet/place/panel/swipe_handle") else { assert false; return }
+    // Short drag (20pt < 48pt threshold) starting at sh.y + 10 does NOT dismiss
+    h.input(.Down { x: sh.x + sh.w * 0.5, y: sh.y + 10.0 })
+    h.input(.Move { x: sh.x + sh.w * 0.5, y: sh.y + 30.0 })
+    h.input(.Up { x: sh.x + sh.w * 0.5, y: sh.y + 30.0 })
+    h.redraw()
+    assert h.model.bottom_drawer_open
+    // Drag >= 48pt from start_y dismisses bottom drawer
+    h.input(.Down { x: sh.x + sh.w * 0.5, y: sh.y + 10.0 })
+    h.input(.Move { x: sh.x + sh.w * 0.5, y: sh.y + 70.0 })
+    h.input(.Up { x: sh.x + sh.w * 0.5, y: sh.y + 70.0 })
+    h.redraw()
+    assert !h.model.bottom_drawer_open
+    // Popover auto_height + TopStart sits directly above anchor (not pinned to top viewport inset!)
+    h.model.pop_anchor = ui.Rect.new(40.0, 480.0, 80.0, 32.0)
+    h.model.pop_placement = .TopStart
+    h.model.pop_open = true
+    h.redraw()
+    assert h.settle(64)
+    assert h.find("root/pop/place/panel/a").is_some()
+    assert h.speak("root/pop/outside").contains("Popover schließen")
+    let .Some(top_pop) = h.find("root/pop/place/panel") else { assert false; return }
+    // Bottom of popover must align to anchor.y - offset (480 - 6 = 474), NOT float at top (y == 8)
+    assert top_pop.y > 200.0
+    assert std.f32.abs((top_pop.y + top_pop.h) - 474.0) < 2.0
+    // BottomStart near bottom edge flips cleanly above anchor and aligns to anchor.y - offset (540 - 6 = 534)
+    h.model.pop_anchor = ui.Rect.new(40.0, 540.0, 80.0, 32.0)
+    h.model.pop_placement = .BottomStart
+    h.redraw()
+    assert h.settle(64)
+    let .Some(flip_pop) = h.find("root/pop/place/panel") else { assert false; return }
+    assert flip_pop.y > 250.0
+    assert std.f32.abs((flip_pop.y + flip_pop.h) - 534.0) < 2.0
+    // Verify fade_exit: false keeps entrance animation (fade_enter: true, Curve transition)
+    let pop_li = h.scene.slab.shown.find(poraui.scene.id("root/pop"))
+    assert pop_li is .Some(_)
+    if pop_li is .Some(li) {
+        let st = h.scene.slab.shown.style[li]
+        assert st.fade_enter
+        assert !st.fade_exit
+        assert st.transition is .Curve(_)
+    }
+    // AlertDialog with body slot renders extra checkbox and confirms after entrance settles
+    h.model.pop_open = false
+    h.model.alert_open = true
+    h.redraw()
+    assert h.settle(64)
+    assert h.find("root/alert/place/panel/remember").is_some()
+    assert h.click("root/alert/place/panel/actions/confirm/action")
+    h.redraw()
+    assert h.model.confirmed == 1
+}
+
+test "TooltipState dwell delay, close delay, cooldown and immediate keyboard show" {
+    let t = poraui.theme.Theme.light()
+    let s = TooltipState.new()
+    let cmds = ui.Cmds.new<TooltipEvent>()
+    let id = poraui.scene.id("btn")
+    let rect = ui.Rect.new(10.0, 10.0, 40.0, 32.0)
+    // Pointer enter waits for tooltip_delay_ms
+    s.apply(.Enter { target: id, rect, focus: false }, t, mut cmds) { e => e }
+    assert !s.open
+    // Show with stale gen is ignored; current gen opens
+    s.apply(.Show { gen: 99 }, t, mut cmds) { e => e }
+    assert !s.open
+    s.apply(.Show { gen: 1 }, t, mut cmds) { e => e }
+    assert s.open
+    // Pointer leave waits for close_delay_ms; Hide(gen: 2) closes & enters cooldown
+    s.apply(.Leave { focus: false }, t, mut cmds) { e => e }
+    assert s.open
+    s.apply(.Hide { gen: 2 }, t, mut cmds) { e => e }
+    assert !s.open
+    // Re-entering during cooldown opens immediately (warm)
+    s.apply(.Enter { target: id, rect, focus: false }, t, mut cmds) { e => e }
+    assert s.open
+    // Dismiss resets warm state; keyboard focus opens immediately even when cold
+    s.apply(.Dismiss, t, mut cmds) { e => e }
+    assert !s.open
+    s.apply(.Enter { target: id, rect, focus: true }, t, mut cmds) { e => e }
+    assert s.open
+}
+
+priv struct PaletteToastProbe {
+    theme: poraui.theme.Theme
+    picker: PickerState
+    toasts: Vec<Toast>
+    opened: str = ""
+    dismissed: str = ""
+}
+
+impl ui.App<MenuProbeMsg> for PaletteToastProbe {
+    fn draw(s: PaletteToastProbe, mut v: ui.View<MenuProbeMsg>) {
+        let t = s.theme
+        v.stack("root", ui.Box { h: .Fill }) { mut v =>
+            v.col("page", ui.Box { h: .Fill }) { _ => () }
+            command_palette_with(mut v, "pal", s.picker, t, CommandPalette {
+                picker: Picker { width: 420.0, rows: 4 }
+                placeholder: "Befehl suchen…", esc_label: "Zurück", loading: true
+                has_sub_header: true, has_footer: true, has_custom_empty: true
+                strings: Strings { close_dialog: "Palette schließen", loading: "Wird geladen" }
+            }, { move e => .Palette { event: e } }, { mut v =>
+                chip(mut v, "scope", "Files", t, Chip { color: .Accent })
+            }, { mut v =>
+                caption(mut v, "hint", "↵ Select", t.muted, t.font_xs, ui.FACE_MEDIUM)
+            }) { mut v =>
+                caption(mut v, "custom_empty", "Nothing here", t.muted, t.font_sm, ui.FACE_MEDIUM)
+            }
+            toast_region_with_actions(mut v, "toasts", s.toasts.view_of(), t, ToastRegion { max_width: 340.0, compact_inset: 8.0 }, { k => .ToastOpen { key: k.clone() } }) { k =>
+                .ToastDismiss { key: k.clone() }
+            }
+        }
+    }
+    fn on(mut s: PaletteToastProbe, msg: MenuProbeMsg, mut cmds: ui.Cmds<MenuProbeMsg>) {
+        match msg {
+            .Palette { event } => { let _ = s.picker.apply(event, mut cmds) }
+            .ToastOpen { key } => s.opened = key.clone()
+            .ToastDismiss { key } => s.dismissed = key.clone()
+            _ => ()
+        }
+    }
+}
+
+test "CommandPalette slots, Collection.replace_preserving_view, and ToastRegion with actions" {
+    let items: Vec<Item> = [
+        Item { key: "a", label: "Alpha" }
+        Item { key: "b", label: "Beta" }
+        Item { key: "c", label: "Gamma" }
+    ]
+    let picker = PickerState.new(move items)
+    let cmds = ui.Cmds.new<u64>()
+    let _ = picker.data.apply(.Navigate { index: 1, target: ui.Id.none(), offset: 40.0 }, mut cmds)
+    assert picker.data.active() == .Some(1)
+    assert picker.data.scroll_offset() == 40.0
+    // Async refresh preserves active item by stable key and scroll offset
+    let next_items: Vec<Item> = [
+        Item { key: "z", label: "Zeta" }
+        Item { key: "a", label: "Alpha" }
+        Item { key: "b", label: "Beta Updated" }
+    ]
+    picker.data.replace_preserving_view(move next_items)
+    assert picker.data.active() == .Some(2)
+    assert picker.data.scroll_offset() == 40.0
+
+    picker.overlay.open = true
+    let toasts: Vec<Toast> = [Toast { key: "t1", title: "Build ready", detail: "Click to open" }]
+    let h = poraui.scene.Harness.open<PaletteToastProbe, MenuProbeMsg>(PaletteToastProbe {
+        theme: poraui.theme.Theme.light(), picker: move picker, toasts: move toasts
+    }, 640.0, 480.0, false)
+    h.redraw()
+    assert h.find("root/pal/place/panel/sub_header/scope").is_some()
+    assert h.find("root/pal/place/panel/footer/hint").is_some()
+    assert h.find("root/pal/place/panel/search/loading").is_some()
+    assert h.speak("root/pal/place/panel/search/escape").contains("Palette schließen")
+    // Clicking toast body triggers on_activate; clicking close triggers on_dismiss
+    assert h.click("root/toasts/messages/t1/press/body")
+    h.redraw()
+    assert h.model.opened == "t1"
+    assert h.click("root/toasts/messages/t1/card/close/action")
+    h.redraw()
+    assert h.model.dismissed == "t1"
+}

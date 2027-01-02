@@ -29,6 +29,12 @@ pub struct Input {
     pub icon: Option<poraui.theme.IconName> = .None
     /// Reserve room for a trailing clear action, off by default.
     pub clearable: bool = false
+    /// Use the platform monospace typeface instead of regular body font. Default false.
+    pub mono: bool = false
+    /// Horizontal text alignment inside the field, default Left.
+    pub align: ui.TextAlign = .Left
+    /// Render without fill, border or elevation shadow (inline/header inputs). Default false.
+    pub borderless: bool = false
 }
 
 /// Emit the field label and a visible required marker.
@@ -44,15 +50,20 @@ pub fn description<Msg>(mut v: ui.View<Msg>, key: str, value: str, t: poraui.the
     text(mut v, key, value, t, Text { muted: true, size: t.font_xs, width: .Fill })
 }
 
-/// Display a validation error. An empty message leaves no layout space.
-pub fn field_error<Msg>(mut v: ui.View<Msg>, key: str, message: str, t: poraui.theme.Theme) {
+/// Display a validation error with localized accessibility status. An empty message leaves no layout space.
+pub fn field_error_localized<Msg>(mut v: ui.View<Msg>, key: str, message: str, t: poraui.theme.Theme, strings: Strings) {
     if !message.is_empty() {
         let size = t.font_xs
         let face = ui.Font { line_height: size * t.line_height, trim_line_height: true, ..font(size, ui.FACE_REGULAR) }
         let st = v.style(ui.Style { color: .Some(ink(t.danger)), font: face, fade_enter: true, fade_exit: true, transition: .Curve(motion.SWIFT.enter) })
         v.text_box(key, message, .Fill, .Hug, st)
-        v.describe(ui.READ_ONLY, "Invalid")
+        v.describe(ui.READ_ONLY, strings.invalid)
     }
+}
+
+/// Display a validation error. An empty message leaves no layout space.
+pub fn field_error<Msg>(mut v: ui.View<Msg>, key: str, message: str, t: poraui.theme.Theme) {
+    field_error_localized(mut v, key, message, t, Strings {})
 }
 
 /// Wrap a field with its name, required state and a scoped control body.
@@ -72,13 +83,18 @@ pub fn fieldset<Msg>(mut v: ui.View<Msg>, key: str, legend: str, t: poraui.theme
     v.describe(0, legend)
 }
 
-/// A named form with a local submit action. Enter and Space activate the focused button.
-pub fn form<Msg>(mut v: ui.View<Msg>, key: str, name: str, t: poraui.theme.Theme, move submit: Msg, body: (mut ui.View<Msg>) -> ()) {
+/// A named form with a localized submit action. Enter and Space activate the focused button.
+pub fn form_localized<Msg>(mut v: ui.View<Msg>, key: str, name: str, t: poraui.theme.Theme, strings: Strings, move submit: Msg, body: (mut ui.View<Msg>) -> ()) {
     v.col(key, ui.Box { gap: 14.0 }) { mut v =>
         body(mut v)
-        button(mut v, "submit", "Submit", t, Button {}, move submit)
+        button(mut v, "submit", strings.submit, t, Button {}, move submit)
     }
     v.describe(0, name)
+}
+
+/// A named form with a local submit action. Enter and Space activate the focused button.
+pub fn form<Msg>(mut v: ui.View<Msg>, key: str, name: str, t: poraui.theme.Theme, move submit: Msg, body: (mut ui.View<Msg>) -> ()) {
+    form_localized(mut v, key, name, t, Strings {}, move submit, body)
 }
 
 priv fn input_height(spec: Input) -> f32 {
@@ -87,6 +103,21 @@ priv fn input_height(spec: Input) -> f32 {
 }
 
 priv fn input_style(t: poraui.theme.Theme, spec: Input) -> ui.Style {
+    let face_slot = if spec.mono { ui.FACE_MONO } else { ui.FACE_REGULAR }
+    let text_align: Option<ui.TextAlign> = if spec.align == .Left { .None } else { .Some(spec.align) }
+    if spec.borderless {
+        return ui.Style {
+            font: font(control_font(t, spec.size), face_slot)
+            text_align
+            color: .Some(ink(t.field_foreground)), caret_ink: .Some(ink(t.accent))
+            bg: .Some(ui.Color.clear()), hover_bg: .Some(ui.Color.clear()), pressed_bg: .Some(ui.Color.clear())
+            border: if spec.invalid { .Some(ink(t.danger)) } else { .None }
+            border_w: if spec.invalid { std.f32.max(1.0, t.border_width) } else { 0.0 }
+            pad: ui.Insets { left: if spec.icon.is_some() { 32.0 } else { 4.0 }, right: if spec.clearable { 28.0 } else { 4.0 } }
+            radius: t.field_radius, opacity: opacity(t, spec.disabled)
+            transition: if spec.clearable { .Snap } else { .Curve(motion.SNAP.enter) }
+        }
+    }
     let rest_bg = if spec.secondary { for_blend(t.fill, t.surface) } else { t.field }
     let hover_bg = if spec.secondary { for_blend(t.fill_hover, t.surface) } else { t.field_hover() }
     let hover_edge = for_blend(t.field_edge(false), rest_bg)
@@ -104,7 +135,8 @@ priv fn input_style(t: poraui.theme.Theme, spec: Input) -> ui.Style {
     let base = if spec.preview == .Hover && !spec.disabled { hover_bg } else { rest_bg }
     let drop = if spec.secondary { poraui.theme.Elevation {} } else { t.elevation(false)[0] }
     ui.Style {
-        font: font(control_font(t, spec.size), ui.FACE_REGULAR)
+        font: font(control_font(t, spec.size), face_slot)
+        text_align
         color: .Some(ink(t.field_foreground)), caret_ink: .Some(ink(t.accent))
         bg: .Some(ink(base)), hover_bg: .Some(ink(if spec.disabled || focused { rest_bg } else { hover_bg }))
         pressed_bg: .Some(ink(rest_bg)), border: .Some(ink(edge))
@@ -146,7 +178,7 @@ priv fn field_leaf<Msg>(mut v: ui.View<Msg>, key: str, hint: str, value: str, st
     field_leaf_ex(mut v, key, hint, value, style, spec, v.scope_id().child(key), tinted_placeholder(style), send)
 }
 
-priv fn field_clear_button<Msg>(mut v: ui.View<Msg>, key: str, t: poraui.theme.Theme, move press: Msg) {
+priv fn field_clear_button<Msg>(mut v: ui.View<Msg>, key: str, label: str, t: poraui.theme.Theme, move press: Msg) {
     let action = v.scope_id().child(key).child("action")
     let bg = for_blend(t.default, t.field)
     let hover = for_blend(t.hover(.Default), t.field)
@@ -156,7 +188,123 @@ priv fn field_clear_button<Msg>(mut v: ui.View<Msg>, key: str, t: poraui.theme.T
         color: .Some(ui.Color.clear()), focus_for: action, pad: ui.Insets.all(0.0)
         transition: .Curve(motion.SNAP.enter)
     }
-    icon_action(mut v, key, "Clear text", 20.0, 20.0, style, .X, 12.0, t.muted, t, move press) { mut _v => () }
+    let defaults = Strings {}
+    let clear_name: view str = str_or(label, defaults.clear_text)
+    icon_action(mut v, key, clear_name, 20.0, 20.0, style, .X, 12.0, t.muted, t, move press) { mut _v => () }
+}
+
+/// Optional localized accessible name, placeholder hint and clear-button label for [[input_named]] and [[input_with_events]].
+pub struct InputLabels {
+    /// Separate accessible name for assistive technology (distinct from visual placeholder).
+    pub name: str = ""
+    /// Visual placeholder hint shown when the field is empty.
+    pub hint: str = ""
+    /// Accessible label for the trailing clear button. Empty falls back to `Strings {}.clear_text`.
+    pub clear_label: str = ""
+}
+
+/// Optional lifecycle events handled directly by [[input_with_events]].
+@derive(Copy)
+pub struct InputEvents<Msg> {
+    /// Emitted when Enter is pressed inside the field.
+    pub on_enter: Option<Msg> = .None
+    /// Emitted when the field loses keyboard focus.
+    pub on_blur: Option<Msg> = .None
+    /// Emitted when Escape is pressed inside the field (overrides default clear-on-Escape when set).
+    pub on_escape: Option<Msg> = .None
+}
+
+priv fn input_leaf_meta<Msg: std.Clone + std.Storable>(
+    mut v: ui.View<Msg>, name: str, disabled: bool, show_clear: bool,
+    events: InputEvents<Msg>, send: (move str) -> Msg
+) {
+    if !name.is_empty() { v.describe_label(name) }
+    if disabled { return }
+    if show_clear && events.on_escape.is_none() {
+        v.on_key(.Escape, ui.Mods {}, send(""))
+    }
+    if events.on_enter.is_some() || events.on_blur.is_some() || events.on_escape.is_some() {
+        v.on_input { move e =>
+            match e.kind {
+                .Key { key: .Enter, .. } => if events.on_enter is .Some(msg) { .Send(msg.clone()) } else { .Pass }
+                .Key { key: .Escape, .. } => if events.on_escape is .Some(msg) { .Send(msg.clone()) } else { .Pass }
+                .Blur => if events.on_blur is .Some(msg) { .Send(msg.clone()) } else { .Pass }
+                _ => .Pass
+            }
+        }
+    }
+}
+
+priv fn input_inner<Msg: std.Clone + std.Storable>(
+    mut v: ui.View<Msg>, key: str, labels: InputLabels, value: str,
+    t: poraui.theme.Theme, spec: Input, events: InputEvents<Msg>, send: (move str) -> Msg
+) {
+    let h = input_height(spec)
+    let show_clear = spec.clearable && !spec.disabled && !value.is_empty()
+    let base = input_style(t, spec)
+    let tint = opacity(t, spec.disabled)
+    if spec.clearable {
+        // Always keep a single stable row tree for clearable/search fields so toggling
+        // empty <-> non-empty never swaps v.stack <-> v.row or disrupts IME/focus state,
+        // while keeping icon position and text origin identical on every frame.
+        let frame_style = ui.Style { pad: ui.Insets.all(0.0), ..base }
+        let lead_w: f32 = if show_clear { 36.0 } else { 32.0 }
+        let edit_pad_l: f32 = if spec.icon.is_some() { if show_clear { 0.0 } else { 4.0 } } else if spec.borderless { 4.0 } else { 12.0 }
+        let edit_pad_r: f32 = if show_clear { 0.0 } else if spec.borderless { 4.0 } else { 12.0 }
+        let edit_style = ui.Style {
+            font: base.font, text_align: base.text_align, color: base.color, caret_ink: base.caret_ink
+            bg: .Some(ui.Color.clear()), hover_bg: base.hover_bg
+            pad: ui.Insets { left: edit_pad_l, right: edit_pad_r }
+        }
+        v.row(key, ui.Box { w: spec.width, h: .Fixed(h), align: .Center, style: v.style(frame_style) }) { mut v =>
+            if spec.icon is .Some(icon) {
+                let icon_pad = if v.rtl() { ui.Insets { right: 10.0 } } else { ui.Insets { left: 10.0 } }
+                v.row("leading", ui.Box { w: .Fixed(lead_w), h: .Fill, pad: icon_pad, align: .Center, justify: .Start }) { mut v =>
+                    v.decorative()
+                    let icon_ink = poraui.core.soft_mix(if icon == .Search { t.field_placeholder } else { t.muted }, tint)
+                    pora_icon(mut v, "icon", icon, 16.0, icon_ink, "")
+                }
+            }
+            field_leaf_ex(mut v, "edit", labels.hint, value, edit_style, Input { width: .Fill, ..spec }, ui.Id.none(), ink(t.field_placeholder), send)
+            input_leaf_meta(mut v, labels.name, spec.disabled, show_clear, events, send)
+            if show_clear {
+                let trail_pad = if v.rtl() { ui.Insets { left: 8.0 } } else { ui.Insets { right: 8.0 } }
+                v.row("trailing", ui.Box { w: .Fixed(32.0), h: .Fill, justify: .End, align: .Center, pad: trail_pad }) { mut v =>
+                    field_clear_button(mut v, "clear", labels.clear_label, t, send(""))
+                }
+            }
+        }
+        return
+    }
+    v.stack(key, ui.Box { w: spec.width, h: .Fixed(h) }) { mut v =>
+        field_leaf_ex(mut v, "edit", labels.hint, value, base, Input { width: .Fill, ..spec }, ui.Id.none(), ink(t.field_placeholder), send)
+        input_leaf_meta(mut v, labels.name, spec.disabled, show_clear, events, send)
+        if spec.icon is .Some(icon) {
+            let lead_pad = if v.rtl() { ui.Insets { right: 10.0 } } else { ui.Insets { left: 10.0 } }
+            v.row("leading", ui.Box { h: .Fill, pad: lead_pad, align: .Center, justify: .Start }) { mut v =>
+                v.decorative()
+                let icon_ink = poraui.core.soft_mix(if icon == .Search { t.field_placeholder } else { t.muted }, tint)
+                pora_icon(mut v, "icon", icon, 16.0, icon_ink, "")
+            }
+        }
+    }
+}
+
+/// Native text input with separate accessible name distinct from the visual placeholder,
+/// localized clear button label, and optional Enter / Blur / Escape lifecycle events.
+pub fn input_with_events<Msg: std.Clone + std.Storable>(
+    mut v: ui.View<Msg>, key: str, labels: InputLabels, value: str, t: poraui.theme.Theme,
+    spec: Input, events: InputEvents<Msg>, send: (move str) -> Msg
+) {
+    input_inner(mut v, key, labels, value, t, spec, events, send)
+}
+
+/// Native text input with a separate accessible `name` distinct from visual `hint` and localized clear label.
+pub fn input_named<Msg: std.Clone + std.Storable>(
+    mut v: ui.View<Msg>, key: str, labels: InputLabels, value: str, t: poraui.theme.Theme,
+    spec: Input, send: (move str) -> Msg
+) {
+    input_inner(mut v, key, labels, value, t, spec, InputEvents<Msg> {}, send)
 }
 
 /// Native text input with IME, undo, selection and clipboard support from ui.View.field.
@@ -165,27 +313,32 @@ pub fn input<Msg: std.Storable>(mut v: ui.View<Msg>, key: str, hint: str, value:
     let show_clear = spec.clearable && !spec.disabled && !value.is_empty()
     let base = input_style(t, spec)
     let tint = opacity(t, spec.disabled)
-    if show_clear {
-        // Keep the editable field and trailing clear button disjoint so clicks on X never hit the input.
+    if spec.clearable {
         let frame_style = ui.Style { pad: ui.Insets.all(0.0), ..base }
+        let lead_w: f32 = if show_clear { 36.0 } else { 32.0 }
+        let edit_pad_l: f32 = if spec.icon.is_some() { if show_clear { 0.0 } else { 4.0 } } else if spec.borderless { 4.0 } else { 12.0 }
+        let edit_pad_r: f32 = if show_clear { 0.0 } else if spec.borderless { 4.0 } else { 12.0 }
         let edit_style = ui.Style {
-            font: base.font, color: base.color, caret_ink: base.caret_ink, bg: .Some(ui.Color.clear())
-            hover_bg: base.hover_bg
-            pad: ui.Insets { left: if spec.icon.is_some() { 0.0 } else { 12.0 }, right: 0.0 }
+            font: base.font, text_align: base.text_align, color: base.color, caret_ink: base.caret_ink
+            bg: .Some(ui.Color.clear()), hover_bg: base.hover_bg
+            pad: ui.Insets { left: edit_pad_l, right: edit_pad_r }
         }
         v.row(key, ui.Box { w: spec.width, h: .Fixed(h), align: .Center, style: v.style(frame_style) }) { mut v =>
             if spec.icon is .Some(icon) {
-                v.row("leading", ui.Box { w: .Fixed(36.0), h: .Fill, align: .Center, justify: .Center }) { mut v =>
+                let icon_pad = if v.rtl() { ui.Insets { right: 10.0 } } else { ui.Insets { left: 10.0 } }
+                v.row("leading", ui.Box { w: .Fixed(lead_w), h: .Fill, pad: icon_pad, align: .Center, justify: .Start }) { mut v =>
                     v.decorative()
                     let icon_ink = poraui.core.soft_mix(if icon == .Search { t.field_placeholder } else { t.muted }, tint)
                     pora_icon(mut v, "icon", icon, 16.0, icon_ink, "")
                 }
             }
             field_leaf_ex(mut v, "edit", hint, value, edit_style, Input { width: .Fill, ..spec }, ui.Id.none(), ink(t.field_placeholder), send)
-            v.on_key(.Escape, ui.Mods {}, send(""))
-            let trail_pad = if v.rtl() { ui.Insets { left: 8.0 } } else { ui.Insets { right: 8.0 } }
-            v.row("trailing", ui.Box { w: .Fixed(32.0), h: .Fill, justify: .End, align: .Center, pad: trail_pad }) { mut v =>
-                field_clear_button(mut v, "clear", t, send(""))
+            if show_clear {
+                v.on_key(.Escape, ui.Mods {}, send(""))
+                let trail_pad = if v.rtl() { ui.Insets { left: 8.0 } } else { ui.Insets { right: 8.0 } }
+                v.row("trailing", ui.Box { w: .Fixed(32.0), h: .Fill, justify: .End, align: .Center, pad: trail_pad }) { mut v =>
+                    field_clear_button(mut v, "clear", "", t, send(""))
+                }
             }
         }
         return
@@ -203,7 +356,15 @@ pub fn input<Msg: std.Storable>(mut v: ui.View<Msg>, key: str, hint: str, value:
     }
 }
 
-/// Search affordance with Lucide icon, Escape clearing, and a named clear action.
+/// Search affordance with separate accessible name, stable tree across empty/non-empty toggles, and localized clear label.
+pub fn search_field_named<Msg: std.Clone + std.Storable>(
+    mut v: ui.View<Msg>, key: str, labels: InputLabels, value: str, t: poraui.theme.Theme,
+    spec: Input, send: (move str) -> Msg
+) {
+    input_named(mut v, key, labels, value, t, Input { icon: .Some(.Search), clearable: true, ..spec }, send)
+}
+
+/// Search affordance with Lucide icon, Escape clearing, stable container tree, and a named clear action.
 pub fn search_field<Msg: std.Storable>(mut v: ui.View<Msg>, key: str, hint: str, value: str, t: poraui.theme.Theme, spec: Input, send: (move str) -> Msg) {
     input(mut v, key, hint, value, t, Input { icon: .Some(.Search), clearable: true, ..spec }, send)
 }

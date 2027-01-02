@@ -1,4 +1,4 @@
-/// Surfaces and composable card slots.
+/// Surfaces, composable card slots, flat hairline panels and grouped lists.
 namespace poraui
 
 /// Semantic surface level.
@@ -18,39 +18,105 @@ pub fn surface<Msg>(mut v: ui.View<Msg>, key: str, t: poraui.theme.Theme, level:
     v.col(key, ui.Box { style: v.style(style), ..layout }) { mut v => body(mut v) }
 }
 
-/// Card geometry and hierarchy.
+/// Card geometry, elevation and hierarchy.
 @derive(Copy)
 pub struct Card {
     /// Surface level, default Default.
     pub level: Surface = .Default
     /// Width, default fill parent.
     pub width: ui.Sizing = .Fill
-    /// Content inset, 16 points by default.
+    /// Uniform content inset, 16 points by default. Overridden when `insets` is `.Some`.
     pub padding: f32 = 16.0
+    /// Optional per-edge content padding override. None uses `padding`.
+    pub insets: Option<ui.Insets> = .None
     /// Distance between slots, 12 points by default.
     pub gap: f32 = 12.0
     /// Draw a semantic outline, enabled by default.
     pub bordered: bool = true
+    /// Apply drop shadow elevation on Default level (true) or flat hairline surface with zero shadow (false). Default true.
+    pub elevated: bool = true
+    /// Optional explicit corner radius override. None uses `t.capped(t.radius * 3.0)` when elevated, or `t.radius` when flat.
+    pub radius: Option<f32> = .None
+    /// Keep border width accounted inside padding cleanly when bordered. Default false to preserve v0.5.0 geometry.
+    pub border_box_inset: bool = false
+    /// Stack children vertically (default) or horizontally.
+    pub orientation: poraui.core.Orientation = .Vertical
     /// Clip child content to the card's rounded bounds, off by default so focus rings and shadows stay visible.
     pub clip: bool = false
 }
 
-/// Compose a surface with named header, body and footer groups.
-pub fn card<Msg>(mut v: ui.View<Msg>, key: str, t: poraui.theme.Theme, spec: Card, body: (mut ui.View<Msg>) -> ()) {
-    let r = t.capped(t.radius * 3.0)
-    let base = if spec.level == .Default {
+priv fn card_style(t: poraui.theme.Theme, spec: Card) -> ui.Style {
+    let r = match spec.radius {
+        .Some(v) if v.is_finite() => std.f32.max(0.0, v)
+        _ => if spec.elevated { t.capped(t.radius * 3.0) } else { t.radius }
+    }
+    let base = if spec.level == .Default && spec.elevated {
         let e = elevated(t, t.surface, r, false)
         ui.Style { border_w: if spec.bordered { e.border_w } else { 0.0 }, ..e }
     } else {
         let bg = surface_color(t, spec.level)
         let s = solid(bg, r)
         if spec.bordered {
-            let ring = for_blend(t.surface_ring(), if spec.level == .Transparent { t.background } else { bg })
-            ui.Style { border: .Some(ink(ring)), border_w: t.border_width, ..s }
+            let edge = if !spec.elevated {
+                for_blend(poraui.core.soft_mix(t.foreground, if t.is_dark() { 0.10 } else { 0.08 }), if spec.level == .Transparent { t.background } else { bg })
+            } else {
+                for_blend(t.surface_ring(), if spec.level == .Transparent { t.background } else { bg })
+            }
+            ui.Style { border: .Some(ink(edge)), border_w: t.border_width, ..s }
         } else { s }
     }
-    let style = ui.Style { clip_children: spec.clip, ..base }
-    v.col(key, ui.Box { w: spec.width, gap: spec.gap, pad: ui.Insets.all(spec.padding), style: v.style(style) }) { mut v => body(mut v) }
+    ui.Style { clip_children: spec.clip, ..base }
+}
+
+/// Compose a surface with named header, body and footer groups.
+pub fn card<Msg>(mut v: ui.View<Msg>, key: str, t: poraui.theme.Theme, spec: Card, body: (mut ui.View<Msg>) -> ()) {
+    let style = card_style(t, spec)
+    let raw_pad = spec.insets ?? ui.Insets.all(spec.padding)
+    let bw = if spec.bordered && spec.border_box_inset { style.border_w } else { 0.0 }
+    let pad = ui.Insets {
+        left: std.f32.max(0.0, raw_pad.left + bw)
+        right: std.f32.max(0.0, raw_pad.right + bw)
+        top: std.f32.max(0.0, raw_pad.top + bw)
+        bottom: std.f32.max(0.0, raw_pad.bottom + bw)
+    }
+    let layout = ui.Box { w: spec.width, gap: spec.gap, pad, style: v.style(style) }
+    axis(mut v, key, spec.orientation == .Vertical, layout) { mut v => body(mut v) }
+}
+
+/// Flat hairline grouped list container emitting soft dividers between adjacent rows.
+pub fn grouped_list<Msg>(
+    mut v: ui.View<Msg>,
+    key: str,
+    count: u64,
+    t: poraui.theme.Theme,
+    spec: Card,
+    row_at: (mut ui.View<Msg>, u64) -> (),
+) {
+    let list_spec = Card {
+        elevated: false, padding: 0.0, gap: 0.0, clip: true, orientation: .Vertical, ..spec
+    }
+    let st = card_style(t, list_spec)
+    let raw_pad = list_spec.insets ?? ui.Insets.all(0.0)
+    let bw = if list_spec.bordered && list_spec.border_box_inset { st.border_w } else { 0.0 }
+    let pad = ui.Insets {
+        left: std.f32.max(0.0, raw_pad.left + bw)
+        right: std.f32.max(0.0, raw_pad.right + bw)
+        top: std.f32.max(0.0, raw_pad.top + bw)
+        bottom: std.f32.max(0.0, raw_pad.bottom + bw)
+    }
+    let sep_ink = for_blend(poraui.core.soft_mix(t.surface_foreground, if t.is_dark() { 0.09 } else { 0.07 }), surface_color(t, list_spec.level))
+    let sep_style = v.style(solid(sep_ink, 0.0))
+    v.col(key, ui.Box { w: list_spec.width, gap: 0.0, pad, style: v.style(st) }) { mut v =>
+        for i in 0..count {
+            if i > 0 {
+                v.row_ix(count + i, ui.Box { w: .Fill, h: .Fixed(t.border_width), style: sep_style }) { _ => () }
+                v.decorative()
+            }
+            v.col_ix(i, ui.Box { w: .Fill }) { mut v =>
+                row_at(mut v, i)
+            }
+        }
+    }
 }
 
 /// Vertical card header group.

@@ -41,7 +41,7 @@ pub enum DrawerSide { Left, Right, Top, Bottom }
 @derive(Copy, Eq, Show, std.Name)
 pub enum Backdrop { Opaque, Blur, Transparent }
 
-/// Modal geometry. Horizontal drawers use width and vertical drawers use height.
+/// Modal and drawer geometry. Horizontal drawers use width and vertical drawers use height.
 @derive(Copy)
 pub struct Panel {
     /// Keep a DOM overlay's display-space alpha instead of compensating
@@ -51,20 +51,30 @@ pub struct Panel {
     pub backdrop: Backdrop = .Opaque
     /// Optional icon on the title row. None by default.
     pub header_icon: Option<poraui.theme.IconName> = .None
+    /// Optional semantic tint for the built-in header icon badge. None uses neutral fill.
+    pub header_icon_color: Option<poraui.core.Color> = .None
     /// Panel width, default 448 points (modals); drawers commonly pass 384 points.
     pub width: f32 = 448.0
     /// Centered modals hug their children by default. Opt into Panel.height
     /// for stable scrolling forms, or use the entire viewport on compact UI.
     pub fixed_height: bool = false
-    /// Fill the entire viewport without corner radii for compact dialogs.
+    /// Fill the entire viewport without corner radii for compact dialogs, or omit the 32pt gutter on side drawers.
     pub full_viewport: bool = false
-    /// Logical left safe-area inset inside full-viewport dialogs.
+    /// Admit keyboard input focus on frame 1 while preserving the backdrop transition. Default false.
+    pub immediate_focus: bool = false
+    /// Enable vertical drag-to-dismiss on Bottom drawers. Default true.
+    pub swipe_to_dismiss: bool = true
+    /// Vertical drag distance in points before a Bottom drawer dismisses. Default 64.0.
+    pub drag_threshold: f32 = 64.0
+    /// Optional custom corner radii override (for example custom top radii on Bottom drawers).
+    pub corner_radii: Option<ui.CornerRadii> = .None
+    /// Logical left safe-area inset inside full-viewport dialogs and drawers.
     pub safe_left: f32 = 0.0
-    /// Logical top safe-area inset inside full-viewport dialogs.
+    /// Logical top safe-area inset inside full-viewport dialogs and drawers.
     pub safe_top: f32 = 0.0
-    /// Logical right safe-area inset inside full-viewport dialogs.
+    /// Logical right safe-area inset inside full-viewport dialogs and drawers.
     pub safe_right: f32 = 0.0
-    /// Logical bottom safe-area inset inside full-viewport dialogs.
+    /// Logical bottom safe-area inset inside full-viewport dialogs and drawers.
     pub safe_bottom: f32 = 0.0
     /// Render the header through the body slot without reserving a title row.
     pub custom_header: bool = false
@@ -147,16 +157,21 @@ priv fn swallow_escape<Msg>(mut v: ui.View<Msg>) {
     v.on_input { move e => if e.kind is .Key { key: .Escape, .. } { .Take } else { .Pass } }
 }
 
-priv fn dialog_layer<Msg: std.Clone + std.Storable>(
-    mut v: ui.View<Msg>, key: str, title: str, t: poraui.theme.Theme, spec: Panel, side: Option<DrawerSide>,
+priv fn dialog_layer_localized<Msg: std.Clone + std.Storable>(
+    mut v: ui.View<Msg>, key: str, title: str, subtitle: view str, t: poraui.theme.Theme, spec: Panel, side: Option<DrawerSide>,
     header_role: Option<poraui.core.Color>, allow_escape: bool, top_inset: f32,
-    move dismiss: Msg, body: (mut ui.View<Msg>) -> ()
+    strings: Strings, move dismiss: Msg, body: (mut ui.View<Msg>) -> ()
 ) {
     let vw = std.f32.max(1.0, v.width())
     let vh = std.f32.max(1.0, v.height())
+    let reduced = !continuous(v)
     let full = side.is_none() && spec.full_viewport
-    let width = if full { vw } else { std.f32.min(spec.width, std.f32.max(1.0, vw - 32.0)) }
-    let height = std.f32.min(spec.height, std.f32.max(1.0, vh - 32.0))
+    let side_full = side.is_some() && spec.full_viewport
+    let width = if full { vw }
+        else if side_full { std.f32.min(spec.width, vw) }
+        else { std.f32.min(spec.width, std.f32.max(1.0, vw - 32.0)) }
+    let height = if side_full { std.f32.min(spec.height, vh) }
+        else { std.f32.min(spec.height, std.f32.max(1.0, vh - 32.0)) }
     let wide = side == .Some(.Top) || side == .Some(.Bottom)
     let top_pad = if !full && side.is_none() && top_inset > 0.0 {
         std.f32.min(top_inset, std.f32.max(0.0, vh - 120.0))
@@ -177,26 +192,39 @@ priv fn dialog_layer<Msg: std.Clone + std.Storable>(
     let scrim = ui.Style {
         overlay: true, blocks_input: false, bg: .Some(ink(if spec.display_scrim { paint } else { for_blend(paint, t.background) }))
         frost: if spec.backdrop == .Blur { 1.0 } else { 0.0 }
-        fade_enter: true, fade_exit: true, transition: .Curve(motion.GLIDE.enter)
+        fade_enter: !reduced, fade_exit: !reduced
+        transition: if reduced { .Snap } else { .Curve(motion.GLIDE.enter) }
     }
     let outside = if spec.dismiss_outside { v.id_at(key, 0).child("backdrop") } else { ui.Id.none() }
     v.stack_at(key, 0, ui.Box { h: .Fill, style: v.style(scrim) }) { mut v =>
-        if spec.dismiss_outside { let _ = dismiss_target(mut v, "backdrop", "Dismiss dialog", dismiss.clone()) }
+        if spec.dismiss_outside { let _ = dismiss_target(mut v, "backdrop", strings.dismiss_dialog, dismiss.clone()) }
     }
-    let shift: f32 = match side { .Some(.Top) => -24.0, .Some(.Bottom) => 24.0, _ => 0.0 }
+    let shift: f32 = if reduced || spec.immediate_focus { 0.0 } else { match side { .Some(.Top) => -24.0, .Some(.Bottom) => 24.0, _ => 0.0 } }
     let token = if side.is_none() { motion.SWIFT } else { motion.GLIDE }
-    let entrance = layer_motion(token, shift)
+    let entrance = if reduced || spec.immediate_focus {
+        ui.Style { overlay: true, blocks_input: false, fade_enter: false, fade_exit: !reduced, enter_dy: 0.0, transition: .Snap }
+    } else {
+        layer_motion(token, shift)
+    }
     let sheet_r = t.capped(t.radius * 2.0)
-    let (panel_radius, panel_radii): (f32, Option<ui.CornerRadii>) = match side {
-        .None => (if full { 0.0 } else { t.capped(t.radius * 3.0) }, .None)
-        .Some(.Top) => (0.0, .Some(ui.CornerRadii { bl: sheet_r, br: sheet_r }))
-        .Some(.Bottom) => (0.0, .Some(ui.CornerRadii { tl: sheet_r, tr: sheet_r }))
-        .Some(.Left) | .Some(.Right) => (0.0, .Some(ui.CornerRadii {}))
+    let (panel_radius, panel_radii): (f32, Option<ui.CornerRadii>) = if spec.corner_radii.is_some() {
+        (0.0, spec.corner_radii)
+    } else {
+        match side {
+            .None => (if full { 0.0 } else { t.capped(t.radius * 3.0) }, .None)
+            .Some(.Top) => (0.0, .Some(ui.CornerRadii { bl: sheet_r, br: sheet_r }))
+            .Some(.Bottom) => (0.0, .Some(ui.CornerRadii { tl: sheet_r, tr: sheet_r }))
+            .Some(.Left) | .Some(.Right) => (0.0, .Some(ui.CornerRadii {}))
+        }
     }
     v.stack(key, ui.Box { h: .Fill, style: v.style(entrance) }) { mut v =>
         v.col("place", ui.Box { h: .Fill, align, justify, pad: ui.Insets { top: top_pad } }) { mut v =>
             let base = floating(t, panel_radius, token, true, spec.elevation).with_focus_for(outside)
-            let panel = ui.Style { clip_children: true, radii: panel_radii, ..base }
+            let panel = ui.Style {
+                clip_children: true, radii: panel_radii
+                transition: if reduced || spec.immediate_focus { .Snap } else { base.transition }
+                ..base
+            }
             let h: ui.Sizing = if full { .Fixed(vh) }
                 else if side.is_none() {
                     if spec.fixed_height && spec.height.is_finite() {
@@ -209,19 +237,42 @@ priv fn dialog_layer<Msg: std.Clone + std.Storable>(
             let safe_t = if spec.safe_top.is_finite() { std.f32.max(0.0, spec.safe_top) } else { 0.0 }
             let safe_r = if spec.safe_right.is_finite() { std.f32.max(0.0, spec.safe_right) } else { 0.0 }
             let safe_b = if spec.safe_bottom.is_finite() { std.f32.max(0.0, spec.safe_bottom) } else { 0.0 }
-            let panel_pad = if full { ui.Insets {
+            let apply_safe = full || side.is_some()
+            let panel_pad = if apply_safe { ui.Insets {
                 left: spec.padding + safe_l, right: spec.padding + safe_r
-                top: spec.padding + safe_t, bottom: spec.padding + safe_b
+                top: (if side == .Some(.Bottom) { 8.0 } else { spec.padding }) + safe_t
+                bottom: (if side == .Some(.Top) { 8.0 } else { spec.padding }) + safe_b
             } } else { ui.Insets {
                 left: spec.padding, right: spec.padding
-                top: if side == .Some(.Bottom) { 8.0 } else { spec.padding }
-                bottom: if side == .Some(.Top) { 8.0 } else { spec.padding }
+                top: spec.padding, bottom: spec.padding
             } }
             v.col("panel", ui.Box { w, h, max_h, pad: panel_pad, gap: spec.gap, style: v.style(panel) }) { mut v =>
                 v.describe_dialog()
                 if allow_escape { v.key(.Escape, ui.Mods {}, dismiss.clone()) }
-                if side == .Some(.Bottom) { drawer_grabber(mut v, t) }
-                if !spec.custom_header && (!title.is_empty() || spec.close_button || spec.header_icon.is_some()) {
+                if side == .Some(.Bottom) {
+                    if spec.swipe_to_dismiss {
+                        let threshold = if spec.drag_threshold.is_finite() && spec.drag_threshold > 0.0 { spec.drag_threshold } else { 64.0 }
+                        let handle_id = v.scope_id().child("swipe_handle")
+                        v.row("swipe_handle", ui.Box { w: .Fill, h: .Fixed(20.0), justify: .Center, align: .Center }) { mut v =>
+                            v.row("grabber", ui.Box { justify: .Center, align: .Center }) { mut v =>
+                                v.decorative()
+                                v.rect("pill", ui.Box { w: .Fixed(36.0), h: .Fixed(4.0), style: v.style(rounded(t.separator).with_focus_for(handle_id)) })
+                            }
+                        }
+                        v.describe(0, strings.dismiss_dialog)
+                        v.on_key(.Enter, ui.Mods {}, dismiss.clone())
+                        v.on_key(.Space, ui.Mods {}, dismiss.clone())
+                        v.on_drag { ev =>
+                            if ev.kind == .End && (ev.y - ev.start_y) >= threshold {
+                                .Some(dismiss.clone())
+                            } else { .None }
+                        }
+                    } else {
+                        drawer_grabber(mut v, t)
+                    }
+                }
+                let effective_role = if header_role.is_some() { header_role } else { spec.header_icon_color }
+                if !spec.custom_header && (!title.is_empty() || !subtitle.is_empty() || spec.close_button || spec.header_icon.is_some()) {
                     if header_role is .Some(role) {
                         v.col("title", ui.Box { gap: 12.0 }) { mut v =>
                             if spec.header_icon.is_some() || spec.close_button {
@@ -230,20 +281,33 @@ priv fn dialog_layer<Msg: std.Clone + std.Storable>(
                                         dialog_header_icon(mut v, icon, for_blend(t.soft(role, false), t.overlay), t.soft_foreground(role))
                                     }
                                     v.spacer("gap", .Fill, .Hug)
-                                    if spec.close_button { close_button(mut v, "close", "Close dialog", t, dismiss.clone()) }
+                                    if spec.close_button { close_button(mut v, "close", strings.close_dialog, t, dismiss.clone()) }
                                 }
                             }
-                            dialog_header_title(mut v, title, t)
+                            v.col("heading", ui.Box { gap: 2.0 }) { mut v =>
+                                dialog_header_title(mut v, title, t)
+                                if !subtitle.is_empty() {
+                                    text(mut v, "subtitle", subtitle.to_owned(), t, Text { muted: true, size: t.font_sm, width: .Fill })
+                                }
+                            }
                         }
                     } else {
                         let header_gap = if spec.header_gap.is_finite() { std.f32.max(0.0, spec.header_gap) } else { 8.0 }
                         v.row("title", ui.Box { align: .Center, gap: header_gap }) { mut v =>
                             if spec.header_icon is .Some(icon) {
-                                dialog_header_icon(mut v, icon, t.default, t.foreground)
+                                if effective_role is .Some(role) {
+                                    dialog_header_icon(mut v, icon, for_blend(t.soft(role, false), t.overlay), t.soft_foreground(role))
+                                } else {
+                                    dialog_header_icon(mut v, icon, t.default, t.foreground)
+                                }
                             }
-                            dialog_header_title(mut v, title, t)
-                            v.spacer("gap", .Fill, .Hug)
-                            if spec.close_button { close_button(mut v, "close", "Close dialog", t, dismiss.clone()) }
+                            v.col("heading", ui.Box { w: .Fill, gap: 2.0 }) { mut v =>
+                                dialog_header_title(mut v, title, t)
+                                if !subtitle.is_empty() {
+                                    text(mut v, "subtitle", subtitle.to_owned(), t, Text { muted: true, size: t.font_sm, width: .Fill })
+                                }
+                            }
+                            if spec.close_button { close_button(mut v, "close", strings.close_dialog, t, dismiss.clone()) }
                         }
                     }
                 }
@@ -254,9 +318,37 @@ priv fn dialog_layer<Msg: std.Clone + std.Storable>(
     }
 }
 
+priv fn dialog_layer<Msg: std.Clone + std.Storable>(
+    mut v: ui.View<Msg>, key: str, title: str, t: poraui.theme.Theme, spec: Panel, side: Option<DrawerSide>,
+    header_role: Option<poraui.core.Color>, allow_escape: bool, top_inset: f32,
+    move dismiss: Msg, body: (mut ui.View<Msg>) -> ()
+) {
+    dialog_layer_localized(mut v, key, title, "", t, spec, side, header_role, allow_escape, top_inset, Strings {}, move dismiss, body)
+}
+
+/// Center a keyboard-isolated dialog with a built-in header subtitle and localized dismiss/close labels.
+pub fn modal_with_subtitle<Msg: std.Clone + std.Storable>(mut v: ui.View<Msg>, key: str, title: str, subtitle: view str, t: poraui.theme.Theme, spec: Panel, strings: Strings, move dismiss: Msg, body: (mut ui.View<Msg>) -> ()) {
+    dialog_layer_localized(mut v, key, title, subtitle, t, spec, .None, .None, true, 0.0, strings, move dismiss, body)
+}
+
+/// Center a keyboard-isolated dialog with localized close and backdrop dismiss labels.
+pub fn modal_localized<Msg: std.Clone + std.Storable>(mut v: ui.View<Msg>, key: str, title: str, t: poraui.theme.Theme, spec: Panel, strings: Strings, move dismiss: Msg, body: (mut ui.View<Msg>) -> ()) {
+    dialog_layer_localized(mut v, key, title, "", t, spec, .None, .None, true, 0.0, strings, move dismiss, body)
+}
+
 /// Center a keyboard-isolated dialog over a viewport-sized page.
 pub fn modal<Msg: std.Clone + std.Storable>(mut v: ui.View<Msg>, key: str, title: str, t: poraui.theme.Theme, spec: Panel, move dismiss: Msg, body: (mut ui.View<Msg>) -> ()) {
     dialog_layer(mut v, key, title, t, spec, .None, .None, true, 0.0, move dismiss, body)
+}
+
+/// Present a side or bottom sheet with a built-in header subtitle and localized dismiss/close labels.
+pub fn drawer_with_subtitle<Msg: std.Clone + std.Storable>(mut v: ui.View<Msg>, key: str, title: str, subtitle: view str, side: DrawerSide, t: poraui.theme.Theme, spec: Panel, strings: Strings, move dismiss: Msg, body: (mut ui.View<Msg>) -> ()) {
+    dialog_layer_localized(mut v, key, title, subtitle, t, spec, .Some(side), .None, true, 0.0, strings, move dismiss, body)
+}
+
+/// Present a side or bottom sheet with localized close and backdrop dismiss labels.
+pub fn drawer_localized<Msg: std.Clone + std.Storable>(mut v: ui.View<Msg>, key: str, title: str, side: DrawerSide, t: poraui.theme.Theme, spec: Panel, strings: Strings, move dismiss: Msg, body: (mut ui.View<Msg>) -> ()) {
+    dialog_layer_localized(mut v, key, title, "", t, spec, .Some(side), .None, true, 0.0, strings, move dismiss, body)
 }
 
 /// Present a side sheet. Its primary dimension is limited to the viewport.
@@ -264,9 +356,9 @@ pub fn drawer<Msg: std.Clone + std.Storable>(mut v: ui.View<Msg>, key: str, titl
     dialog_layer(mut v, key, title, t, spec, .Some(side), .None, true, 0.0, move dismiss, body)
 }
 
-/// Content of a confirmation prompt.
+/// Content and configuration of a confirmation prompt.
 pub struct AlertDialog {
-    /// Background dimming, default Opaque.
+    /// Background dimming, default Opaque. Overridden when `panel` is provided.
     pub backdrop: Backdrop = .Opaque
     /// Decision being confirmed.
     pub title: str
@@ -280,23 +372,54 @@ pub struct AlertDialog {
     pub destructive: bool = true
     /// Prevent Escape from dismissing the confirmation dialog. Default false.
     pub keyboard_dismiss_disabled: bool = false
+    /// Optional Panel passthrough (`full_viewport`, `safe_*`, `display_scrim`, `elevation`, `dismiss_outside`, `immediate_focus`, etc.).
+    pub panel: Option<Panel> = .None
+    /// Optional header icon override. None selects `.TriangleAlert` when destructive or `.Info` otherwise.
+    pub icon: Option<poraui.theme.IconName> = .None
+    /// Optional semantic tone override. None selects `.Danger` when destructive or `.Accent` otherwise.
+    pub tone: Option<poraui.core.Color> = .None
+    /// Button variant for the cancel action, default Tertiary (set `.Ghost` for flat cancel actions).
+    pub cancel_variant: poraui.core.Variant = .Tertiary
+    /// Show pending spinner on the confirm button and block duplicate submission. Default false.
+    pub pending: bool = false
+    /// Disable the confirm action. Default false.
+    pub disabled: bool = false
 }
 
-/// Confirmation dialog. Outside clicks never confirm or discard a decision.
-pub fn alert_dialog<Msg: std.Clone + std.Storable>(mut v: ui.View<Msg>, key: str, t: poraui.theme.Theme, spec: AlertDialog, move dismiss: Msg, move confirm: Msg) {
-    let role: poraui.core.Color = if spec.destructive { .Danger } else { .Accent }
-    let icon: poraui.theme.IconName = if spec.destructive { .TriangleAlert } else { .Info }
-    let panel = Panel { backdrop: spec.backdrop, header_icon: .Some(icon), width: 448.0, padding: 24.0, dismiss_outside: false, close_button: false }
+/// Confirmation dialog with an extra body slot for checkboxes ("Don't ask again"), summaries or inline alerts.
+pub fn alert_dialog_with_body<Msg: std.Clone + std.Storable>(
+    mut v: ui.View<Msg>, key: str, t: poraui.theme.Theme, spec: AlertDialog,
+    move dismiss: Msg, move confirm: Msg, body: (mut ui.View<Msg>) -> ()
+) {
+    let role: poraui.core.Color = spec.tone ?? (if spec.destructive { .Danger } else { .Accent })
+    let icon: poraui.theme.IconName = spec.icon ?? (if spec.destructive { .TriangleAlert } else { .Info })
+    let panel = if spec.panel is .Some(p) {
+        let p_icon: Option<poraui.theme.IconName> = if p.header_icon.is_some() { p.header_icon } else { .Some(icon) }
+        Panel { header_icon: p_icon, ..p }
+    } else {
+        Panel { backdrop: spec.backdrop, header_icon: .Some(icon), width: 448.0, padding: 24.0, dismiss_outside: false, close_button: false }
+    }
+    let confirm_variant: poraui.core.Variant = if spec.destructive || role == .Danger { .Danger } else { .Primary }
+    let confirm_btn = Button { variant: confirm_variant, color: role, pending: spec.pending, disabled: spec.disabled }
+    let cancel_btn = Button { variant: spec.cancel_variant, disabled: spec.pending }
     dialog_layer(mut v, key, spec.title, t, panel, .None, .Some(role), !spec.keyboard_dismiss_disabled, 0.0, dismiss.clone()) { mut v =>
-        text(mut v, "detail", spec.detail, t, Text { muted: true, width: .Fill })
+        if !spec.detail.is_empty() {
+            text(mut v, "detail", spec.detail, t, Text { muted: true, width: .Fill })
+        }
+        body(mut v)
         v.row("actions", ui.Box { justify: .End, gap: 8.0 }) { mut v =>
             if spec.keyboard_dismiss_disabled {
-                button_with_target(mut v, "cancel", spec.cancel, t, Button { variant: .Tertiary }, dismiss.clone()) { mut v => swallow_escape(mut v) }
-                button_with_target(mut v, "confirm", spec.confirm, t, Button { variant: if spec.destructive { .Danger } else { .Primary } }, confirm.clone()) { mut v => swallow_escape(mut v) }
+                button_with_target(mut v, "cancel", spec.cancel, t, cancel_btn, dismiss.clone()) { mut v => swallow_escape(mut v) }
+                button_with_target(mut v, "confirm", spec.confirm, t, confirm_btn, confirm.clone()) { mut v => swallow_escape(mut v) }
             } else {
-                button(mut v, "cancel", spec.cancel, t, Button { variant: .Tertiary }, dismiss.clone())
-                button(mut v, "confirm", spec.confirm, t, Button { variant: if spec.destructive { .Danger } else { .Primary } }, confirm.clone())
+                button(mut v, "cancel", spec.cancel, t, cancel_btn, dismiss.clone())
+                button(mut v, "confirm", spec.confirm, t, confirm_btn, confirm.clone())
             }
         }
     }
+}
+
+/// Confirmation dialog. Outside clicks never confirm or discard a decision unless overridden in `spec.panel`.
+pub fn alert_dialog<Msg: std.Clone + std.Storable>(mut v: ui.View<Msg>, key: str, t: poraui.theme.Theme, spec: AlertDialog, move dismiss: Msg, move confirm: Msg) {
+    alert_dialog_with_body(mut v, key, t, spec, move dismiss, move confirm) { mut _v => () }
 }

@@ -79,8 +79,24 @@ priv fn number_stepper<Msg>(
     }
 }
 
-/// Editable number with step buttons, Up and Down, Enter to commit and Escape to revert.
-pub fn number_field<Msg: std.Storable>(mut v: ui.View<Msg>, key: str, name: str, s: NumberFieldState, t: poraui.theme.Theme, spec: Input, send: (move NumberEvent) -> Msg) {
+/// Configuration for [[number_field_with]], supporting localized stepper labels and optional stepper hiding.
+pub struct NumberField {
+    /// Underlying input geometry, density and validation state.
+    pub input: Input = Input {}
+    /// Accessible label for the decrement stepper. Empty falls back to `Strings {}.decrease`.
+    pub decrease_label: str = ""
+    /// Accessible label for the increment stepper. Empty falls back to `Strings {}.increase`.
+    pub increase_label: str = ""
+    /// Show trailing/leading increment and decrement buttons, enabled by default.
+    pub show_steppers: bool = true
+}
+
+/// Editable number with optional step buttons, localized stepper labels, Up/Down, Enter to commit and Escape to revert.
+pub fn number_field_with<Msg: std.Storable>(mut v: ui.View<Msg>, key: str, name: str, s: NumberFieldState, t: poraui.theme.Theme, opts: NumberField, send: (move NumberEvent) -> Msg) {
+    let spec = opts.input
+    let defaults = Strings {}
+    let dec_label: view str = str_or(opts.decrease_label, defaults.decrease)
+    let inc_label: view str = str_or(opts.increase_label, defaults.increase)
     let h = input_height(spec)
     let step_w: f32 = if spec.size == .Sm { 36.0 } else { 40.0 }
     let r = t.field_radius
@@ -95,9 +111,13 @@ pub fn number_field<Msg: std.Storable>(mut v: ui.View<Msg>, key: str, name: str,
     let group_style = ui.Style { pad: ui.Insets.all(0.0), clip_children: true, ..base }
     v.row(key, ui.Box { w: spec.width, h: .Fixed(h), align: .Center, style: v.style(group_style) }) { mut v =>
         let divider = v.style(ui.Style { bg: .Some(ink(for_blend(poraui.core.soft_mix(t.field_placeholder, 0.18), ground))) })
-        number_stepper(mut v, "decrement", "Decrease", .Minus, step_w, h, dec_radii, ground, spec.disabled || s.value <= s.min + eps, t, send(.Step(-1)))
-        v.rect("div_start", ui.Box { w: .Fixed(1.0), h: .Fill, style: divider })
-        let style = ui.Style { color: .Some(ink(t.field_foreground)), caret_ink: base.caret_ink, bg: .Some(ui.Color.clear()), text_align: .Some(.Center), font: base.font, pad: ui.Insets.all(0.0) }
+        if opts.show_steppers {
+            number_stepper(mut v, "decrement", dec_label, .Minus, step_w, h, dec_radii, ground, spec.disabled || s.value <= s.min + eps, t, send(.Step(-1)))
+            v.rect("div_start", ui.Box { w: .Fixed(1.0), h: .Fill, style: divider })
+        }
+        let field_align: ui.TextAlign = if opts.show_steppers && spec.align == .Left { .Center } else { spec.align }
+        let field_pad = if opts.show_steppers { ui.Insets.all(0.0) } else { ui.Insets.xy(12.0, 0.0) }
+        let style = ui.Style { color: .Some(ink(t.field_foreground)), caret_ink: base.caret_ink, bg: .Some(ui.Color.clear()), text_align: .Some(field_align), font: base.font, pad: field_pad }
         if s.draft is .Some(draft) {
             field_leaf_ex(mut v, "edit", name, draft, style, Input { width: .Fill, ..spec }, ui.Id.none(), ink(t.field_placeholder)) { move raw => send(.Edit(move raw)) }
         } else {
@@ -111,7 +131,14 @@ pub fn number_field<Msg: std.Storable>(mut v: ui.View<Msg>, key: str, name: str,
             v.on_key(.Escape, ui.Mods {}, send(.Cancel))
             v.on_input { move event => if event.kind is .Blur && s.draft.is_some() { .Send(send(.Commit)) } else { .Pass } }
         }
-        v.rect("div_end", ui.Box { w: .Fixed(1.0), h: .Fill, style: divider })
-        number_stepper(mut v, "increment", "Increase", .Plus, step_w, h, inc_radii, ground, spec.disabled || s.value >= s.max - eps, t, send(.Step(1)))
+        if opts.show_steppers {
+            v.rect("div_end", ui.Box { w: .Fixed(1.0), h: .Fill, style: divider })
+            number_stepper(mut v, "increment", inc_label, .Plus, step_w, h, inc_radii, ground, spec.disabled || s.value >= s.max - eps, t, send(.Step(1)))
+        }
     }
+}
+
+/// Editable number with step buttons, Up and Down, Enter to commit and Escape to revert.
+pub fn number_field<Msg: std.Storable>(mut v: ui.View<Msg>, key: str, name: str, s: NumberFieldState, t: poraui.theme.Theme, spec: Input, send: (move NumberEvent) -> Msg) {
+    number_field_with(mut v, key, name, s, t, NumberField { input: spec }, send)
 }

@@ -28,6 +28,10 @@ pub struct ToggleButtonGroup {
     pub disabled: bool = false
     /// Render square icon-only buttons using each item's label as its accessible name. Default false.
     pub icon_only: bool = false
+    /// Optional explicit button height override (e.g. 26pt for Xs density). Zero uses `control_height(size)`.
+    pub min_height: f32 = 0.0
+    /// Display selected state without allowing pointer/keyboard changes or dimmed disabled styling. Default false.
+    pub read_only: bool = false
 }
 
 /// Input event emitted by a toggle button group.
@@ -156,8 +160,8 @@ pub fn toggle_button_group<Msg: std.Storable>(
     if items.len() == 0 { return }
     let vertical = spec.orientation == .Vertical
     let rtl = v.rtl()
-    let h = control_height(spec.size)
-    let face = font(control_font(t, spec.size), ui.FACE_MEDIUM)
+    let h = if spec.min_height.is_finite() && spec.min_height > 0.0 { spec.min_height } else { control_height(spec.size) }
+    let face = font(if h <= 28.0 { t.font_xs } else { control_font(t, spec.size) }, ui.FACE_MEDIUM)
     let px: f32 = match spec.size { .Sm => 12.0, .Md => 16.0, .Lg => 20.0 }
     let side: f32 = if spec.size == .Lg { 18.0 } else { 16.0 }
     let gap: f32 = if spec.detached { 4.0 } else { 0.0 }
@@ -185,13 +189,15 @@ pub fn toggle_button_group<Msg: std.Storable>(
         let sep_on = v.style(sep_shown)
         let sep_off = v.style(sep_hidden)
         let rtl_stack = v.style(ui.Style { direction: .RightToLeft })
-        v.describe(disabled_flag(spec.disabled), if spec.selection_mode == .Single { "Toggle group" } else { "Multi-select toggle group" })
+        let defaults = Strings {}
+        v.describe(disabled_flag(spec.disabled), if spec.selection_mode == .Single { defaults.toggle_group } else { defaults.multi_toggle_group })
         let prev_selected = false
         let backed_end: u64 = 0
         for i in 0..count {
             let item = items[i]
             let is_selected = selected.contains(item.key)
-            let blocked = spec.disabled || item.disabled
+            let blocked = spec.disabled || item.disabled || spec.read_only
+            let dim_item = spec.disabled || item.disabled
             let has_icon = item.icon.is_some()
             let only = spec.icon_only && has_icon
             let space: f32 = if has_icon && !only { side + 8.0 } else { 0.0 }
@@ -256,10 +262,14 @@ pub fn toggle_button_group<Msg: std.Storable>(
                 let owner = v.scope_id().child("action")
                 let center_pair = spec.full_width && has_icon && !only
                 let raw_style = toggle_style(t, member, is_selected, owner, face, h, px, space, only || center_pair, rtl, blocked)
-                let btn_style = if in_backed_run { ui.Style { bg: .Some(ui.Color.clear()), ..raw_style } } else { raw_style }
+                let btn_style = if in_backed_run { ui.Style { bg: .Some(ui.Color.clear()), ..raw_style } }
+                    else if spec.read_only && !dim_item { ui.Style { opacity: 1.0, ..raw_style } }
+                    else { raw_style }
                 v.button_box("action", item.label, .Fill, .Fill, v.style(btn_style), send(.Toggle { index: i }))
-                v.describe(ui.SELECTABLE | disabled_flag(blocked) | (if is_selected { ui.SELECTED } else { 0u8 }), if is_selected { "Selected" } else { "Not selected" })
-                pointer_cursor(mut v, t)
+                let ro_flag: u8 = if spec.read_only && !dim_item { ui.READ_ONLY } else { disabled_flag(dim_item) }
+                let defaults = Strings {}
+                v.describe(ui.SELECTABLE | ro_flag | (if is_selected { ui.SELECTED } else { 0u8 }), if is_selected { defaults.selected } else { defaults.not_selected })
+                if !blocked { pointer_cursor(mut v, t) }
                 if !blocked {
                     rove_axis(mut v, parent, items, i, vertical, toggle_group_target) { nav => send(.Focus { nav }) }
                 }
@@ -334,13 +344,14 @@ priv fn link_item<Msg>(mut v: ui.View<Msg>, key: str, label: str, icon: Option<p
 /// Inline link. The application owns URL policy and effects.
 pub fn link<Msg>(mut v: ui.View<Msg>, key: str, label: str, color: poraui.core.Color, disabled: bool, t: poraui.theme.Theme, move open: Msg) {
     let tint = if color == .Default { t.link } else { t.soft_foreground(color) }
-    link_item(mut v, key, label, .None, tint, tint, true, disabled, "Link", t, move open)
+    link_item(mut v, key, label, .None, tint, tint, true, disabled, Strings {}.link, t, move open)
 }
 
 /// Current breadcrumb is inert. Other entries dispatch their original index.
 pub fn breadcrumbs<Msg: std.Storable>(mut v: ui.View<Msg>, key: str, items: [Item], t: poraui.theme.Theme, send: (u64) -> Msg) {
     let rtl = v.rtl()
     let sep_angle: f32 = if rtl { 180.0 } else { 0.0 }
+    let defaults = Strings {}
     v.row(key, ui.Box { w: .Hug, gap: 6.0, align: .Center }) { mut v =>
         let current = v.style(cap_label_style(t.link, t.font_sm, ui.FACE_MEDIUM))
         for i in 0..items.len() {
@@ -357,76 +368,257 @@ pub fn breadcrumbs<Msg: std.Storable>(mut v: ui.View<Msg>, key: str, items: [Ite
                         v.row("current", ui.Box { w: .Hug, h: .Fixed(24.0), gap: 4.0, align: .Center }) { mut v =>
                             pora_icon(mut v, "icon", ic, 12.0, t.link, "")
                             v.text("label", item.label, current)
-                            v.describe(ui.READ_ONLY, "Current page")
+                            v.describe(ui.READ_ONLY, defaults.current_page)
                         }
                     } else {
                         v.text("current", item.label, current)
-                        v.describe(ui.READ_ONLY, "Current page")
+                        v.describe(ui.READ_ONLY, defaults.current_page)
                     }
                 } else {
-                    link_item(mut v, "link", item.label, item.icon, t.muted, t.foreground, false, item.disabled, "Link", t, send(i))
+                    link_item(mut v, "link", item.label, item.icon, t.muted, t.foreground, false, item.disabled, defaults.link, t, send(i))
                 }
             }
         }
     }
 }
 
-/// A labelled toolbar region for related commands.
-pub fn toolbar<Msg>(mut v: ui.View<Msg>, key: str, name: str, t: poraui.theme.Theme, body: (mut ui.View<Msg>) -> ()) {
-    v.row(key, ui.Box { w: .Hug, gap: 6.0, align: .Center, pad: ui.Insets.all(4.0), style: v.style(elevated(t, t.surface, t.capped(t.radius * 3.0), true)) }) { mut v => body(mut v) }
+/// Copy action button that swaps `.Copy` <-> `.Check` with success tint when copied
+/// and announces `copied_label` through a polite live region.
+pub fn copy_button<Msg>(
+    mut v: ui.View<Msg>,
+    key: str,
+    copied: bool,
+    label: str,
+    copied_label: str,
+    t: poraui.theme.Theme,
+    spec: Button,
+    move on_copy: Msg,
+) {
+    let defaults = Strings {}
+    let btn_spec = Button {
+        icon: .Some(if copied { .Check } else { .Copy })
+        color: if copied { .Success } else { spec.color }
+        ..spec
+    }
+    if copied {
+        let done_label: view str = str_or(copied_label, defaults.copied)
+        button_with_target(mut v, key, done_label, t, btn_spec, move on_copy) { mut v =>
+            v.describe_live_polite()
+        }
+    } else {
+        let rest_label: view str = str_or(label, defaults.copy)
+        button(mut v, key, rest_label, t, btn_spec, move on_copy)
+    }
+}
+
+/// Visual container style for [[toolbar_with]].
+@derive(Copy, Eq, Hash, Show)
+pub enum ToolbarVariant { Elevated, Flat, Pill }
+
+/// Layout and visual options for [[toolbar_with]].
+@derive(Copy)
+pub struct Toolbar {
+    /// Surface presentation, default Elevated.
+    pub variant: ToolbarVariant = .Elevated
+    /// Outer width constraint, default Hug.
+    pub width: ui.Sizing = .Hug
+    /// Optional explicit height in points. None hugs children.
+    pub height: Option<f32> = .None
+    /// Inner container padding, default 4 points all sides.
+    pub padding: ui.Insets = ui.Insets.all(4.0)
+    /// Horizontal gap between children, default 6 points.
+    pub gap: f32 = 6.0
+    /// Mark toolbar as supporting roving focus semantics. Default false.
+    pub roving_focus: bool = false
+}
+
+/// A labelled toolbar region with configurable variant, sizing, padding, gap and roving focus.
+pub fn toolbar_with<Msg>(mut v: ui.View<Msg>, key: str, name: str, t: poraui.theme.Theme, spec: Toolbar, body: (mut ui.View<Msg>) -> ()) {
+    let st = match spec.variant {
+        .Elevated => elevated(t, t.surface, t.capped(t.radius * 3.0), true)
+        .Flat => ui.Style { bg: .Some(ink(t.surface)), border: .Some(ink(t.separator)), border_w: t.border_width, radius: t.radius }
+        .Pill => ui.Style { bg: .Some(ink(t.surface)), border: .Some(ink(t.separator)), border_w: t.border_width, corners: .Capsule, radius: 999.0 }
+    }
+    let h: ui.Sizing = if spec.height is .Some(pt) && pt.is_finite() && pt > 0.0 { .Fixed(pt) } else { .Hug }
+    let pad = if spec.padding.specified { spec.padding } else { ui.Insets.all(4.0) }
+    let gap = if spec.gap.is_finite() { std.f32.max(0.0, spec.gap) } else { 6.0 }
+    v.row(key, ui.Box { w: spec.width, h, gap, align: .Center, pad, style: v.style(st) }) { mut v => body(mut v) }
     v.describe(0, name)
 }
 
-/// A compact keyboard shortcut, with one accessible label for the whole chord.
-pub fn kbd<Msg>(mut v: ui.View<Msg>, key: str, chord: str, t: poraui.theme.Theme) {
-    let base = solid(t.default, t.radius)
-    let text_style = v.style(cap_label_style(t.muted, t.font_sm, ui.FACE_MEDIUM))
-    v.row(key, ui.Box { w: .Hug, min_w: 24.0, h: .Fixed(24.0), align: .Center, justify: .Center, pad: ui.Insets.xy(8.0, 0.0), style: v.style(base) }) { mut v =>
+/// A labelled toolbar region for related commands.
+pub fn toolbar<Msg>(mut v: ui.View<Msg>, key: str, name: str, t: poraui.theme.Theme, body: (mut ui.View<Msg>) -> ()) {
+    toolbar_with(mut v, key, name, t, Toolbar {}, body)
+}
+
+/// Paired primary action button and trailing chevron menu button sharing a contiguous [[ButtonEdge]] and hairline divider.
+pub fn split_button<Msg>(
+    mut v: ui.View<Msg>,
+    key: str,
+    label: str,
+    menu_label: str,
+    t: poraui.theme.Theme,
+    spec: Button,
+    move on_primary: Msg,
+    move on_menu: Msg,
+) {
+    let defaults = Strings {}
+    let trigger_name: view str = str_or(menu_label, defaults.open_options)
+    let h = if spec.min_height.is_finite() { std.f32.max(control_height(spec.size), spec.min_height) } else { control_height(spec.size) }
+    let primary_spec = Button { edge: .First, full_width: false, ..spec }
+    let menu_spec = Button {
+        edge: .Last, icon: .Some(.ChevronDown), icon_only: true, trailing: false, full_width: false
+        min_height: h, ..spec
+    }
+    let div_ink = if spec.variant == .Primary || spec.variant == .Danger {
+        poraui.core.soft_mix(t.role(if spec.variant == .Danger { .Danger } else { spec.color }).foreground, 0.24)
+    } else { t.separator }
+    v.row(key, ui.Box { w: if spec.full_width { .Fill } else { .Hug }, align: .Center, gap: 0.0 }) { mut v =>
+        button(mut v, "primary", label, t, primary_spec, move on_primary)
+        v.rect("divider", ui.Box { w: .Fixed(t.border_width), h: .Fixed(h * 0.55), style: v.style(solid(div_ink, 0.0)) })
+        v.decorative()
+        button(mut v, "menu", trigger_name, t, menu_spec, move on_menu)
+    }
+}
+
+/// Visual size for [[kbd_with]] / [[kbd]].
+@derive(Copy, Eq, Hash, Show)
+pub enum KbdSize { Sm, Md }
+
+/// Visual options for [[kbd_with]] / [[kbd]].
+@derive(Copy)
+pub struct Kbd {
+    /// Size preset, default Md (24pt; Sm is 20pt).
+    pub size: KbdSize = .Md
+    /// Use the platform monospace face when true; medium UI sans when false. Default false.
+    pub mono: bool = false
+    /// Optional explicit corner radius override. None uses `t.radius`.
+    pub radius: Option<f32> = .None
+}
+
+/// A compact keyboard shortcut with configurable density, monospace face and radius.
+pub fn kbd_with<Msg>(mut v: ui.View<Msg>, key: str, chord: str, t: poraui.theme.Theme, spec: Kbd) {
+    let h: f32 = match spec.size { .Sm => 20.0, .Md => 24.0 }
+    let pad_x: f32 = match spec.size { .Sm => 6.0, .Md => 8.0 }
+    let font_pt: f32 = match spec.size { .Sm => t.font_xs, .Md => t.font_sm }
+    let face: u8 = if spec.mono { ui.FACE_MONO } else { ui.FACE_MEDIUM }
+    let r = match spec.radius {
+        .Some(rad) if rad.is_finite() => std.f32.max(0.0, rad)
+        _ => t.radius
+    }
+    let base = solid(t.default, r)
+    let text_style = v.style(cap_label_style(t.muted, font_pt, face))
+    v.row(key, ui.Box { w: .Hug, min_w: h, h: .Fixed(h), align: .Center, justify: .Center, pad: ui.Insets.xy(pad_x, 0.0), style: v.style(base) }) { mut v =>
         v.text("keys", chord, text_style)
     }
     v.describe(ui.READ_ONLY, chord)
 }
 
-/// A row of selectable tags keyed by stable item IDs.
-pub fn tag_group<Msg: std.Storable>(mut v: ui.View<Msg>, key: str, items: [Item], selected: poraui.core.SelectedKeys, t: poraui.theme.Theme, send: (u64) -> Msg) {
+/// A compact keyboard shortcut, with one accessible label for the whole chord.
+pub fn kbd<Msg>(mut v: ui.View<Msg>, key: str, chord: str, t: poraui.theme.Theme) {
+    kbd_with(mut v, key, chord, t, Kbd {})
+}
+
+/// Wrapping and spacing options for [[tag_group_with]].
+@derive(Copy)
+pub struct TagGroup {
+    /// Wrap overflowing tags onto subsequent rows using available width. Default true.
+    pub wrap: bool = true
+    /// Horizontal gap between tags in a row, default 6.0.
+    pub gap: f32 = 6.0
+    /// Vertical gap between wrapped rows, default 6.0.
+    pub row_gap: f32 = 6.0
+}
+
+priv fn emit_tag_item<Msg: std.Storable>(
+    mut v: ui.View<Msg>, i: u64, item: Item, is_selected: bool, w: f32, icon_space: f32,
+    face: ui.Font, fg_on: poraui.core.RgbaColor, rest_on: poraui.core.RgbaColor, rest_off: poraui.core.RgbaColor,
+    hover_on: poraui.core.RgbaColor, hover_off: poraui.core.RgbaColor, t: poraui.theme.Theme, send: (u64) -> Msg
+) {
+    let fg = if is_selected { fg_on } else { t.foreground }
+    v.stack_ix(i, ui.Box { w: .Fixed(w), h: .Fixed(24.0) }) { mut v =>
+        let style = ui.Style {
+            focus_for: v.scope_id().child("tag")
+            font: face, text_trim: .Cap, text_align: .Some(.Center)
+            color: .Some(ink(fg))
+            bg: .Some(ink(if is_selected { rest_on } else { rest_off }))
+            hover_bg: if item.disabled { .None } else { .Some(ink(if is_selected { hover_on } else { hover_off })) }
+            pressed_bg: if item.disabled { .None } else { .Some(ink(if is_selected { hover_on } else { hover_off })) }
+            transition: if continuous(v) { .Curve(motion.SWIFT.exit) } else { .Snap }
+            // Blood's directed_slot mirrors leaf Style.pad horizontally in RTL, so keep logical insets here.
+            radius: t.radius * 1.5, pad: ui.Insets { left: 8.0 + icon_space, right: 8.0 }
+            opacity: opacity(t, item.disabled)
+        }
+        v.button_box("tag", item.label, .Fill, .Fill, v.style(style), send(i))
+        let defaults = Strings {}
+        v.describe(ui.SELECTABLE | disabled_flag(item.disabled) | (if is_selected { ui.SELECTED } else { 0u8 }), if is_selected { defaults.selected } else { defaults.not_selected })
+        pointer_cursor(mut v, t)
+        if item.icon is .Some(ic) {
+            v.row("lead", ui.Box { h: .Fill, align: .Center, justify: .Start, pad: ui.Insets.xy(8.0, 0.0) }) { mut v =>
+                v.decorative()
+                pora_icon(mut v, "icon", ic, 12.0, poraui.core.soft_mix(fg, opacity(t, item.disabled)), "")
+            }
+        }
+    }
+}
+
+/// A selectable tag group with optional multi-line wrapping (`wrap: true` by default).
+pub fn tag_group_with<Msg: std.Storable>(
+    mut v: ui.View<Msg>, key: str, items: [Item], selected: poraui.core.SelectedKeys,
+    t: poraui.theme.Theme, spec: TagGroup, send: (u64) -> Msg
+) {
     let face = font(t.font_xs, ui.FACE_MEDIUM)
     let rest_on = for_blend(t.soft(.Accent, false), t.surface)
     let rest_off = for_blend(t.default, t.surface)
     let hover_on = for_blend(t.soft(.Accent, true), t.surface)
     let hover_off = for_blend(t.hover(.Default), t.surface)
     let fg_on = t.soft_foreground(.Accent)
-    v.row(key, ui.Box { w: .Hug, gap: 6.0, align: .Center }) { mut v =>
-        for i in 0..items.len() {
-            let item = items[i]
-            let is_selected = selected.contains(item.key)
-            let icon_space: f32 = if item.icon.is_some() { 16.0 } else { 0.0 }
-            let w = std.f32.ceil(measure_ui_text(mut v, item.label, face)) + 16.0 + icon_space
-            let fg = if is_selected { fg_on } else { t.foreground }
-            v.stack_ix(i, ui.Box { w: .Fixed(w), h: .Fixed(24.0) }) { mut v =>
-                let style = ui.Style {
-                    focus_for: v.scope_id().child("tag")
-                    font: face, text_trim: .Cap, text_align: .Some(.Center)
-                    color: .Some(ink(fg))
-                    bg: .Some(ink(if is_selected { rest_on } else { rest_off }))
-                    hover_bg: if item.disabled { .None } else { .Some(ink(if is_selected { hover_on } else { hover_off })) }
-                    pressed_bg: if item.disabled { .None } else { .Some(ink(if is_selected { hover_on } else { hover_off })) }
-                    transition: .Curve(motion.SWIFT.exit)
-                    // Blood's directed_slot mirrors leaf Style.pad horizontally in RTL, so keep logical insets here.
-                    radius: t.radius * 1.5, pad: ui.Insets { left: 8.0 + icon_space, right: 8.0 }
-                    opacity: opacity(t, item.disabled)
-                }
-                v.button_box("tag", item.label, .Fill, .Fill, v.style(style), send(i))
-                v.describe(ui.SELECTABLE | disabled_flag(item.disabled) | (if is_selected { ui.SELECTED } else { 0u8 }), if is_selected { "Selected" } else { "Not selected" })
-                pointer_cursor(mut v, t)
-                if item.icon is .Some(ic) {
-                    v.row("lead", ui.Box { h: .Fill, align: .Center, justify: .Start, pad: ui.Insets.xy(8.0, 0.0) }) { mut v =>
-                        v.decorative()
-                        pora_icon(mut v, "icon", ic, 12.0, poraui.core.soft_mix(fg, opacity(t, item.disabled)), "")
-                    }
-                }
+    let gap = if spec.gap.is_finite() { std.f32.max(0.0, spec.gap) } else { 6.0 }
+    let row_gap = if spec.row_gap.is_finite() { std.f32.max(0.0, spec.row_gap) } else { 6.0 }
+    if !spec.wrap {
+        v.row(key, ui.Box { w: .Hug, gap, align: .Center }) { mut v =>
+            for i in 0..items.len() {
+                let item = items[i]
+                let icon_space: f32 = if item.icon.is_some() { 16.0 } else { 0.0 }
+                let w = std.f32.ceil(measure_ui_text(mut v, item.label, face)) + 16.0 + icon_space
+                emit_tag_item(mut v, i, item, selected.contains(item.key), w, icon_space, face, fg_on, rest_on, rest_off, hover_on, hover_off, t, send)
             }
         }
+        return
     }
+    let avail = std.f32.max(48.0, available_width(mut v))
+    let widths = Vec.with_capacity<f32>(items.len())
+    for i in 0..items.len() {
+        let icon_space: f32 = if items[i].icon.is_some() { 16.0 } else { 0.0 }
+        widths.push(std.f32.ceil(measure_ui_text(mut v, items[i].label, face)) + 16.0 + icon_space)
+    }
+    v.col(key, ui.Box { w: .Fill, gap: row_gap, align: .Start }) { mut v =>
+        let row_ix: u64 = 0
+        let i: u64 = 0
+        while i < items.len() {
+            let start = i
+            let used = widths[i]
+            i += 1
+            while i < items.len() && used + gap + widths[i] <= avail + 0.5 {
+                used += gap + widths[i]
+                i += 1
+            }
+            let end = i
+            v.row_ix(row_ix, ui.Box { w: .Hug, gap, align: .Center }) { mut v =>
+                for k in start..end {
+                    let item = items[k]
+                    let icon_space: f32 = if item.icon.is_some() { 16.0 } else { 0.0 }
+                    emit_tag_item(mut v, k, item, selected.contains(item.key), widths[k], icon_space, face, fg_on, rest_on, rest_off, hover_on, hover_off, t, send)
+                }
+            }
+            row_ix += 1
+        }
+    }
+}
+
+/// A row of selectable tags keyed by stable item IDs.
+pub fn tag_group<Msg: std.Storable>(mut v: ui.View<Msg>, key: str, items: [Item], selected: poraui.core.SelectedKeys, t: poraui.theme.Theme, send: (u64) -> Msg) {
+    tag_group_with(mut v, key, items, selected, t, TagGroup { wrap: false }, send)
 }
 
 /// Compact bounded pagination. Work stays constant even for very large page counts.
@@ -439,9 +631,10 @@ pub fn pagination<Msg: std.Storable>(mut v: ui.View<Msg>, key: str, page: u64, t
     let page_face = font(t.font_sm, ui.FACE_MEDIUM)
     let default_fill = for_blend(t.default, t.surface)
     let hover_fill = for_blend(t.hover(.Default), t.surface)
+    let defaults = Strings {}
     v.row(key, ui.Box { w: .Hug, gap: 4.0, align: .Center }) { mut v =>
         let nav = Button { variant: .Ghost, icon_only: true, size: .Sm }
-        button(mut v, "prev", "Previous page", t, Button { disabled: current == 1, icon: .Some(if rtl { .ChevronRight } else { .ChevronLeft }), ..nav }, send(lo))
+        button(mut v, "prev", defaults.previous_page, t, Button { disabled: current == 1, icon: .Some(if rtl { .ChevronRight } else { .ChevronLeft }), ..nav }, send(lo))
         let plain = ui.Style { bg: .Some(ui.Color.clear()), hover_bg: .Some(ink(hover_fill)), pressed_bg: .Some(ink(hover_fill)), color: .Some(ink(t.foreground)), corners: .Circle, text_trim: .Cap, text_align: .Some(.Center), pad: ui.Insets.xy(8.0, 0.0), font: page_face }
         let chosen = ui.Style { bg: .Some(ink(default_fill)), hover_bg: .Some(ink(hover_fill)), pressed_bg: .Some(ink(hover_fill)), color: .Some(ink(t.foreground)), corners: .Circle, text_trim: .Cap, text_align: .Some(.Center), pad: ui.Insets.xy(8.0, 0.0), font: page_face }
         let muted = v.style(label_style(t.muted, t.font_sm, ui.FACE_REGULAR))
@@ -463,10 +656,10 @@ pub fn pagination<Msg: std.Storable>(mut v: ui.View<Msg>, key: str, page: u64, t
                 let shape = if n == current { chosen } else { plain }
                 let page_style = v.style(shape.with_focus_for(v.scope_id().child("action")))
                 v.button_box("action", label, .Fixed(w), .Fixed(32.0), page_style, send(n))
-                v.describe(if n == current { ui.SELECTED } else { ui.SELECTABLE }, "Page $n")
+                v.describe(if n == current { ui.SELECTED } else { ui.SELECTABLE }, "$(defaults.page) $n")
                 pointer_cursor(mut v, t)
             }
         }
-        button(mut v, "next", "Next page", t, Button { disabled: current == total, icon: .Some(if rtl { .ChevronLeft } else { .ChevronRight }), ..nav }, send(hi))
+        button(mut v, "next", defaults.next_page, t, Button { disabled: current == total, icon: .Some(if rtl { .ChevronLeft } else { .ChevronRight }), ..nav }, send(hi))
     }
 }

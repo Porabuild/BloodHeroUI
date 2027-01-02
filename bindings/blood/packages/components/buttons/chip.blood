@@ -1,9 +1,13 @@
-/// Inline tags and status lozenges.
+/// Inline tags, status lozenges and removable chips.
 namespace poraui
 
 /// Background treatment for a compact status label.
 @derive(Copy, Eq, Show, std.Name)
 pub enum ChipVariant { Primary, Secondary, Tertiary, Soft }
+
+/// Extended size scale for [[chip]] including extra-small (`Xs` = 18pt / 10pt font).
+@derive(Copy, Eq, Hash, Show)
+pub enum ChipSize { Xs, Sm, Md, Lg }
 
 /// Compact tag configuration.
 @derive(Copy)
@@ -14,29 +18,141 @@ pub struct Chip {
     pub variant: ChipVariant = .Soft
     /// Height and type size, default Md.
     pub size: poraui.core.Size = .Md
+    /// Optional extended size override (including `Xs` = 18pt / 10pt). None uses `size`.
+    pub chip_size: Option<ChipSize> = .None
+    /// Corner radius token, default Full (pill).
+    pub radius: poraui.core.Radius = .Full
+    /// Draw a subtle semantic hairline border around the chip. Default false.
+    pub bordered: bool = false
+    /// Optional custom fill/accent color tint override (overrides `color` role).
+    pub tint: Option<poraui.core.RgbaColor> = .None
+    /// Optional leading status dot color (6pt circle before icon/label).
+    pub dot: Option<poraui.core.RgbaColor> = .None
     /// Optional leading glyph, absent by default.
     pub icon: Option<poraui.theme.IconName> = .None
     /// Mark disabled, off by default.
     pub disabled: bool = false
 }
 
-/// Emit a compact status or category label.
-pub fn chip<Msg>(mut v: ui.View<Msg>, key: str, label: str, t: poraui.theme.Theme, spec: Chip) {
+priv fn resolve_chip_size(spec: Chip) -> ChipSize {
+    if spec.chip_size is .Some(s) { return s }
+    match spec.size { .Sm => .Sm, .Md => .Md, .Lg => .Lg }
+}
+
+priv fn resolve_chip_colors(t: poraui.theme.Theme, spec: Chip) -> (poraui.core.RgbaColor, poraui.core.RgbaColor, poraui.core.RgbaColor) {
+    if spec.tint is .Some(custom) {
+        let fg = match spec.variant {
+            .Primary => poraui.core.readable_color(custom)
+            _ => custom
+        }
+        let bg = match spec.variant {
+            .Primary => custom
+            .Secondary => t.default
+            .Tertiary => clear()
+            .Soft => poraui.core.soft_mix(custom, if t.is_dark() { 0.16 } else { 0.14 })
+        }
+        let border = poraui.core.soft_mix(custom, 0.30)
+        return (bg, fg, border)
+    }
     let role = t.role(spec.color)
     let soft = t.soft_foreground(spec.color)
     let (bg, fg) = match spec.variant {
-        .Primary => (role.color, role.foreground), .Secondary => (t.default, soft)
-        .Tertiary => (clear(), soft), .Soft => (t.soft(spec.color, false), soft)
+        .Primary => (role.color, role.foreground)
+        .Secondary => (t.default, soft)
+        .Tertiary => (clear(), soft)
+        .Soft => (t.soft(spec.color, false), soft)
     }
-    let height: f32 = match spec.size { .Sm => 20.0, .Md => 24.0, .Lg => 28.0 }
-    let pad_x: f32 = match spec.size { .Sm => 4.0, .Md => 8.0, .Lg => 12.0 }
-    let font_size: f32 = if spec.size == .Lg { t.font_sm } else { t.font_xs }
-    let icon_side: f32 = if spec.size == .Sm { 12.0 } else { 14.0 }
-    let st = ui.Style { opacity: opacity(t, spec.disabled), ..rounded(for_blend(bg, t.surface)) }
+    let border = if spec.color == .Default { t.border } else { poraui.core.soft_mix(soft, 0.25) }
+    (bg, fg, border)
+}
+
+priv fn chip_style(t: poraui.theme.Theme, spec: Chip, height: f32, bg: poraui.core.RgbaColor, border: poraui.core.RgbaColor) -> ui.Style {
+    let resolved_bg = for_blend(bg, t.surface)
+    let r = if spec.radius == .Full { height * 0.5 } else { t.corner(spec.radius) }
+    ui.Style {
+        bg: .Some(ink(resolved_bg))
+        corners: if spec.radius == .Full { .Capsule } else { .Rounded }
+        radius: r
+        border: if spec.bordered { .Some(ink(for_blend(border, t.surface))) } else { .None }
+        border_w: if spec.bordered { t.border_width } else { 0.0 }
+        opacity: opacity(t, spec.disabled)
+    }
+}
+
+/// Emit a compact status or category label.
+pub fn chip<Msg>(mut v: ui.View<Msg>, key: str, label: str, t: poraui.theme.Theme, spec: Chip) {
+    let (bg, fg, border) = resolve_chip_colors(t, spec)
+    let sz = resolve_chip_size(spec)
+    let height: f32 = match sz { .Xs => 18.0, .Sm => 20.0, .Md => 24.0, .Lg => 28.0 }
+    let pad_x: f32 = match sz { .Xs => 5.0, .Sm => 4.0, .Md => 8.0, .Lg => 12.0 }
+    let font_size: f32 = match sz { .Xs => 10.0, .Sm => t.font_xs, .Md => t.font_xs, .Lg => t.font_sm }
+    let icon_side: f32 = match sz { .Xs => 10.0, .Sm => 12.0, .Md => 14.0, .Lg => 14.0 }
+    let dot_side: f32 = if sz == .Xs { 5.0 } else { 6.0 }
+    let st = chip_style(t, spec, height, bg, border)
     let text_style = v.style(ui.Style { text_align: .Some(.Center), ..cap_label_style(fg, font_size, ui.FACE_MEDIUM) })
-    v.row(key, ui.Box { w: .Hug, h: .Fixed(height), align: .Center, justify: .Center, gap: 2.0, pad: ui.Insets.xy(pad_x, 0.0), style: v.style(st) }) { mut v =>
+    v.row(key, ui.Box { w: .Hug, h: .Fixed(height), align: .Center, justify: .Center, gap: if sz == .Xs { 3.0 } else { 4.0 }, pad: ui.Insets.xy(pad_x, 0.0), style: v.style(st) }) { mut v =>
+        if spec.dot is .Some(dot_c) {
+            v.rect("dot", ui.Box { w: .Fixed(dot_side), h: .Fixed(dot_side), style: v.style(rounded(dot_c)) })
+            v.decorative()
+        }
         if spec.icon is .Some(icon) { pora_icon(mut v, "icon", icon, icon_side, fg, "") }
         v.text("label", label, text_style)
+    }
+    v.describe(disabled_flag(spec.disabled), label)
+}
+
+/// Emit a chip with a trailing accessible remove button (`on_remove`).
+pub fn removable_chip<Msg>(
+    mut v: ui.View<Msg>,
+    key: str,
+    label: str,
+    remove_label: str,
+    t: poraui.theme.Theme,
+    spec: Chip,
+    move on_remove: Msg,
+) {
+    let (bg, fg, border) = resolve_chip_colors(t, spec)
+    let sz = resolve_chip_size(spec)
+    let height: f32 = match sz { .Xs => 18.0, .Sm => 20.0, .Md => 24.0, .Lg => 28.0 }
+    let pad_start: f32 = match sz { .Xs => 5.0, .Sm => 6.0, .Md => 8.0, .Lg => 12.0 }
+    let pad_end: f32 = match sz { .Xs => 3.0, .Sm => 3.0, .Md => 4.0, .Lg => 6.0 }
+    let font_size: f32 = match sz { .Xs => 10.0, .Sm => t.font_xs, .Md => t.font_xs, .Lg => t.font_sm }
+    let icon_side: f32 = match sz { .Xs => 10.0, .Sm => 12.0, .Md => 14.0, .Lg => 14.0 }
+    let btn_side: f32 = match sz { .Xs => 14.0, .Sm => 16.0, .Md => 18.0, .Lg => 20.0 }
+    let dot_side: f32 = if sz == .Xs { 5.0 } else { 6.0 }
+    let st = chip_style(t, spec, height, bg, border)
+    let text_style = v.style(ui.Style { text_align: .Some(.Center), ..cap_label_style(fg, font_size, ui.FACE_MEDIUM) })
+    let rm_name = if remove_label.is_empty() { Strings {}.remove } else { remove_label.clone() }
+    let rtl = v.rtl()
+    let pad = if rtl { ui.Insets { left: pad_end, right: pad_start } } else { ui.Insets { left: pad_start, right: pad_end } }
+    v.row(key, ui.Box { w: .Hug, h: .Fixed(height), align: .Center, justify: .Center, gap: 4.0, pad, style: v.style(st) }) { mut v =>
+        if spec.dot is .Some(dot_c) {
+            v.rect("dot", ui.Box { w: .Fixed(dot_side), h: .Fixed(dot_side), style: v.style(rounded(dot_c)) })
+            v.decorative()
+        }
+        if spec.icon is .Some(icon) { pora_icon(mut v, "icon", icon, icon_side, fg, "") }
+        v.text("label", label, text_style)
+        let owner = v.scope_id().child("remove").child("action")
+        let hover_bg = for_blend(poraui.core.soft_mix(fg, 0.14), t.surface)
+        let press_bg = for_blend(poraui.core.soft_mix(fg, 0.24), t.surface)
+        let rm_style = ui.Style {
+            corners: .Circle
+            bg: .Some(ui.Color.clear())
+            hover_bg: if spec.disabled { .None } else { .Some(ink(hover_bg)) }
+            pressed_bg: if spec.disabled { .None } else { .Some(ink(press_bg)) }
+            color: .Some(ui.Color.clear())
+            focus_for: if spec.disabled { ui.Id.none() } else { owner }
+            pad: ui.Insets.all(0.0)
+            transition: if continuous(v) { .Curve(motion.SNAP.enter) } else { .Snap }
+        }
+        let rm_icon_s: f32 = if sz == .Xs { 9.0 } else { 11.0 }
+        if spec.disabled {
+            icon_action(mut v, "remove", rm_name, btn_side, btn_side, rm_style, .X, rm_icon_s, fg, t, move on_remove) { mut v =>
+                v.describe(ui.DISABLED, "")
+            }
+        } else {
+            icon_action(mut v, "remove", rm_name, btn_side, btn_side, rm_style, .X, rm_icon_s, fg, t, move on_remove) { mut _v => () }
+        }
     }
     v.describe(disabled_flag(spec.disabled), label)
 }
@@ -56,7 +172,7 @@ pub fn badge<Msg>(mut v: ui.View<Msg>, key: str, value: str, t: poraui.theme.The
             v.row("count", ui.Box { w: .Hug, min_w: height, h: .Fixed(height), align: .Center, justify: .Center, pad: ui.Insets.xy(if dot { 0.0 } else { 6.0 }, 0.0), style: v.style(style) }) { mut v =>
                 if !dot { v.text("label", value, v.style(text_style)) }
             }
-            v.describe(ui.READ_ONLY, if dot { "New activity" } else { value })
+            v.describe(ui.READ_ONLY, if dot { Strings {}.new_activity } else { value })
         }
     }
 }

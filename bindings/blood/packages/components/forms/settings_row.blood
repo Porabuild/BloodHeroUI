@@ -1,0 +1,118 @@
+/// Settings row and switch row primitives with responsive stacking and divider-friendly layout.
+namespace poraui
+
+/// Layout and spacing configuration for [[setting_row_with]].
+@derive(Copy)
+pub struct SettingsRow {
+    /// Width threshold below which the trailing control stacks underneath the text column. Default 420.0.
+    pub compact_breakpoint: f32 = 420.0
+    /// Row padding in logical points, default 16 horizontal / 12 vertical.
+    pub padding: ui.Insets = ui.Insets.xy(16.0, 12.0)
+    /// Spacing between text column and control slot, default 12.0.
+    pub gap: f32 = 12.0
+    /// Disable and dim the row, off by default.
+    pub disabled: bool = false
+}
+
+/// Settings row with custom spacing/breakpoint, trailing control alignment, compact auto-stacking,
+/// and `aria-describedby` semantics associating description copy with the row.
+pub fn setting_row_with<Msg>(
+    mut v: ui.View<Msg>,
+    key: str,
+    title: str,
+    description: str,
+    t: poraui.theme.Theme,
+    spec: SettingsRow,
+    control: (mut ui.View<Msg>) -> (),
+) {
+    let avail = available_width(mut v)
+    let compact = spec.compact_breakpoint.is_finite() && spec.compact_breakpoint > 0.0 && avail < spec.compact_breakpoint
+    let pad = if spec.padding.specified { spec.padding } else { ui.Insets.xy(16.0, 12.0) }
+    let gap = if spec.gap.is_finite() { std.f32.max(0.0, spec.gap) } else { 12.0 }
+    let row_style = ui.Style { opacity: opacity(t, spec.disabled) }
+    if compact {
+        v.col(key, ui.Box { w: .Fill, pad, gap: std.f32.min(gap, 8.0), align: .Start, style: v.style(row_style) }) { mut v =>
+            v.col("copy", ui.Box { w: .Fill, gap: 2.0, align: .Start }) { mut v =>
+                text(mut v, "title", title, t, Text { face: ui.FACE_MEDIUM, width: .Fill })
+                if !description.is_empty() {
+                    text(mut v, "description", description, t, Text { muted: true, size: t.font_xs, width: .Fill })
+                }
+            }
+            v.row("control", ui.Box { w: .Fill, align: .Center, justify: .Start }) { mut v =>
+                control(mut v)
+            }
+        }
+    } else {
+        v.row(key, ui.Box { w: .Fill, pad, gap, align: .Center, justify: .SpaceBetween, style: v.style(row_style) }) { mut v =>
+            v.col("copy", ui.Box { w: .Fill, gap: 2.0, align: .Start }) { mut v =>
+                text(mut v, "title", title, t, Text { face: ui.FACE_MEDIUM, width: .Fill })
+                if !description.is_empty() {
+                    text(mut v, "description", description, t, Text { muted: true, size: t.font_xs, width: .Fill })
+                }
+            }
+            v.row("control", ui.Box { w: .Hug, align: .Center, justify: .End }) { mut v =>
+                control(mut v)
+            }
+        }
+    }
+    v.describe_label(title)
+    v.describe(disabled_flag(spec.disabled), description)
+}
+
+/// Settings row with title, optional description, trailing control slot and compact auto-stacking.
+pub fn setting_row<Msg>(
+    mut v: ui.View<Msg>,
+    key: str,
+    title: str,
+    description: str,
+    t: poraui.theme.Theme,
+    disabled: bool,
+    control: (mut ui.View<Msg>) -> (),
+) {
+    setting_row_with(mut v, key, title, description, t, SettingsRow { disabled }, control)
+}
+
+/// Settings row pairing title + description with a trailing [[switch]].
+pub fn switch_row<Msg>(
+    mut v: ui.View<Msg>,
+    key: str,
+    title: str,
+    description: str,
+    checked: bool,
+    t: poraui.theme.Theme,
+    spec: SettingsRow,
+    move toggle: Msg,
+) {
+    let avail = available_width(mut v)
+    let compact = spec.compact_breakpoint.is_finite() && spec.compact_breakpoint > 0.0 && avail < spec.compact_breakpoint
+    let pad = if spec.padding.specified { spec.padding } else { ui.Insets.xy(16.0, 12.0) }
+    let gap = if spec.gap.is_finite() { std.f32.max(0.0, spec.gap) } else { 12.0 }
+    let row_style = ui.Style { opacity: opacity(t, spec.disabled) }
+    if compact {
+        v.col(key, ui.Box { w: .Fill, pad, gap: std.f32.min(gap, 8.0), align: .Start, style: v.style(row_style) }) { mut v =>
+            v.col("copy", ui.Box { w: .Fill, gap: 2.0, align: .Start }) { mut v =>
+                text(mut v, "title", title, t, Text { face: ui.FACE_MEDIUM, width: .Fill })
+                if !description.is_empty() {
+                    text(mut v, "description", description, t, Text { muted: true, size: t.font_xs, width: .Fill })
+                }
+            }
+            v.row("control", ui.Box { w: .Fill, align: .Center, justify: .Start }) { mut v =>
+                switch(mut v, "toggle", title, checked, t, Choice { disabled: spec.disabled, compact: true }, move toggle)
+            }
+        }
+    } else {
+        v.row(key, ui.Box { w: .Fill, pad, gap, align: .Center, justify: .SpaceBetween, style: v.style(row_style) }) { mut v =>
+            v.col("copy", ui.Box { w: .Fill, gap: 2.0, align: .Start }) { mut v =>
+                text(mut v, "title", title, t, Text { face: ui.FACE_MEDIUM, width: .Fill })
+                if !description.is_empty() {
+                    text(mut v, "description", description, t, Text { muted: true, size: t.font_xs, width: .Fill })
+                }
+            }
+            v.row("control", ui.Box { w: .Hug, align: .Center, justify: .End }) { mut v =>
+                switch(mut v, "toggle", title, checked, t, Choice { disabled: spec.disabled, compact: true }, move toggle)
+            }
+        }
+    }
+    v.describe_label(title)
+    v.describe(disabled_flag(spec.disabled), description)
+}

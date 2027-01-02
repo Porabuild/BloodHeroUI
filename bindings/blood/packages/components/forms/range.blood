@@ -260,39 +260,125 @@ pub fn range_slider<Msg: std.Storable>(mut v: ui.View<Msg>, key: str, label: str
 /// Progress and meter presentation.
 @derive(Copy)
 pub struct Progress {
-    /// Track width in points, default 256.
+    /// Track width in points when `sizing` is None, default 256.
     pub width: f32 = 256.0
+    /// Optional explicit width sizing (for example `.Some(.Fill)` to stretch to parent width).
+    pub sizing: Option<ui.Sizing> = .None
     /// Track height, default 8 points.
     pub height: f32 = 8.0
     /// Filled portion, default Accent.
     pub color: poraui.core.Color = .Accent
+    /// Optional custom track color override (defaults to `t.default`).
+    pub track_color: Option<poraui.core.RgbaColor> = .None
+    /// Optional custom fill color override (defaults to `color` role).
+    pub fill_color: Option<poraui.core.RgbaColor> = .None
     /// Show a percentage beside the label, enabled by default.
     pub show_value: bool = true
     /// Dim the indicator and mark it disabled for assistive technology. Default false.
     pub disabled: bool = false
 }
 
+/// One proportional slice of a [[stacked_meter]].
+@derive(Copy)
+pub struct MeterSegment {
+    /// Normalized share in `[0.0, 1.0]`.
+    pub fraction: f32
+    /// Fill color for this segment.
+    pub color: poraui.core.RgbaColor
+}
+
 /// Determinate or indeterminate progress. None requests a travelling highlight.
 pub fn progress_bar<Msg>(mut v: ui.View<Msg>, key: str, label: str, value: Option<f32>, t: poraui.theme.Theme, spec: Progress) {
-    let w = std.f32.max(8.0, spec.width)
+    let box_w: ui.Sizing = spec.sizing ?? .Fixed(std.f32.max(8.0, spec.width))
+    let w = match box_w {
+        .Fixed { pt } => std.f32.max(8.0, pt)
+        _ => std.f32.max(8.0, available_width(mut v))
+    }
     let h = std.f32.clamp(spec.height, 1.0, w)
-    let color = range_fill(t, spec.color)
+    let track = spec.track_color ?? t.default
+    let color = spec.fill_color ?? range_fill(t, spec.color)
     let amount = poraui.core.unit(value ?? 0.0)
-    let display = if value.is_none() { "Busy" } else { "${std.f32.round(amount * 100.0).to_u64()}%" }
-    v.col(key, ui.Box { w: .Fixed(w), gap: 4.0, style: v.style(ui.Style { opacity: opacity(t, spec.disabled) }) }) { mut v =>
+    let defaults = Strings {}
+    let display = if value.is_none() { defaults.busy } else { "${std.f32.round(amount * 100.0).to_u64()}%" }
+    v.col(key, ui.Box { w: box_w, gap: 4.0, style: v.style(ui.Style { opacity: opacity(t, spec.disabled) }) }) { mut v =>
         if !label.is_empty() { value_header(mut v, label, if spec.show_value { display } else { "" }, t) }
-        let bar = ui.Style { clip_children: true, ..rounded(t.default) }
-        v.row("track", ui.Box { h: .Fixed(h), style: v.style(bar) }) { mut v =>
-            if value.is_some() {
-                let fraction = poraui.core.unit(v.spring("amount", amount, motion.SETTLE))
-                v.rect("fill", ui.Box { w: .Fixed(fraction * w), h: .Fill, style: v.style(rounded(color)) })
+        let bar = ui.Style { clip_children: true, ..rounded(track) }
+        if value.is_some() {
+            let fraction = if continuous(v) { poraui.core.unit(v.spring("amount", amount, motion.SETTLE)) } else { amount }
+            if box_w is .Fixed { .. } {
+                v.row("track", ui.Box { h: .Fixed(h), style: v.style(bar) }) { mut v =>
+                    v.rect("fill", ui.Box { w: .Fixed(fraction * w), h: .Fill, style: v.style(rounded(color)) })
+                }
+            } else if fraction <= 0.0001 {
+                v.row("track", ui.Box { w: .Fill, h: .Fixed(h), style: v.style(bar) }) { _ => () }
+            } else if fraction >= 0.9999 {
+                v.row("track", ui.Box { w: .Fill, h: .Fixed(h), style: v.style(bar) }) { mut v =>
+                    v.rect("fill", ui.Box { w: .Fill, h: .Fill, style: v.style(rounded(color)) })
+                }
             } else {
+                v.grid("track", ui.Box { w: .Fill, h: .Fixed(h), gap: 0.0, style: v.style(bar) }, [ui.GridTrack.Fr { n: fraction }, ui.GridTrack.Fr { n: 1.0 - fraction }]) { mut v =>
+                    v.rect("fill", ui.Box { w: .Fill, h: .Fill, style: v.style(rounded(color)) })
+                    v.spacer("rest", .Fill, .Fill)
+                }
+            }
+        } else {
+            v.row("track", ui.Box { h: .Fixed(h), style: v.style(bar) }) { mut v =>
                 let rtl = v.rtl()
                 let drift: ui.canvas.Drift = if continuous(v) { .Slide(1500000000) } else { .Still }
                 v.canvas("progress", ui.Size { w, h }) { mut ctx, _ =>
                     let a = ui.canvas.Pt.new(if rtl { w } else { 0.0 }, h * 0.5)
                     let b = ui.canvas.Pt.new(if rtl { 0.0 } else { w }, h * 0.5)
                     ctx.line(a, b, ui.canvas.StrokeStyle { width: h, ink: ink(color), s1: 0.40, caps: ui.CAP_ROUND, drift })
+                }
+            }
+        }
+    }
+    v.describe(ui.READ_ONLY | disabled_flag(spec.disabled), display)
+}
+
+/// Multi-segment proportional meter bar (for example storage/context window breakdowns).
+pub fn stacked_meter<Msg>(mut v: ui.View<Msg>, key: str, label: str, segments: [MeterSegment], t: poraui.theme.Theme, spec: Progress) {
+    let box_w: ui.Sizing = spec.sizing ?? .Fixed(std.f32.max(8.0, spec.width))
+    let w = match box_w {
+        .Fixed { pt } => std.f32.max(8.0, pt)
+        _ => std.f32.max(8.0, available_width(mut v))
+    }
+    let h = std.f32.clamp(spec.height, 1.0, w)
+    let track = spec.track_color ?? t.default
+    let sum: f32 = 0.0
+    for seg in segments {
+        if seg.fraction.is_finite() && seg.fraction > 0.0 { sum += seg.fraction }
+    }
+    let total = poraui.core.unit(sum)
+    let display = "${std.f32.round(total * 100.0).to_u64()}%"
+    v.col(key, ui.Box { w: box_w, gap: 4.0, style: v.style(ui.Style { opacity: opacity(t, spec.disabled) }) }) { mut v =>
+        if !label.is_empty() { value_header(mut v, label, if spec.show_value { display } else { "" }, t) }
+        let bar = ui.Style { clip_children: true, ..rounded(track) }
+        let tracks: Vec<ui.GridTrack> = []
+        let used: f32 = 0.0
+        for i in 0..segments.len() {
+            let raw = segments[i].fraction
+            let frac = if raw.is_finite() && raw > 0.0 { std.f32.min(raw, std.f32.max(0.0, 1.0 - used)) } else { 0.0 }
+            if frac <= 0.0 { continue }
+            used += frac
+            tracks.push(.Fr { n: frac })
+        }
+        let rem = std.f32.max(0.0, 1.0 - used)
+        if rem > 0.0001 { tracks.push(.Fr { n: rem }) }
+        if tracks.len() == 0 {
+            v.row("track", ui.Box { w: .Fill, h: .Fixed(h), style: v.style(bar) }) { _ => () }
+        } else {
+            v.grid("track", ui.Box { w: .Fill, h: .Fixed(h), gap: 0.0, style: v.style(bar) }, tracks.view_of()) { mut v =>
+                let rem_used: f32 = 0.0
+                for i in 0..segments.len() {
+                    let raw = segments[i].fraction
+                    let frac = if raw.is_finite() && raw > 0.0 { std.f32.min(raw, std.f32.max(0.0, 1.0 - rem_used)) } else { 0.0 }
+                    if frac <= 0.0 { continue }
+                    rem_used += frac
+                    v.row_ix(i, ui.Box { w: .Fill, h: .Fill, style: v.style(solid(segments[i].color, 0.0)) }) { _ => () }
+                }
+                if rem > 0.0001 {
+                    v.spacer("rest", .Fill, .Fill)
                 }
             }
         }
