@@ -245,16 +245,22 @@ priv fn input_inner<Msg: std.Clone + std.Storable>(
     let tint = opacity(t, spec.disabled)
     if spec.clearable {
         // Always keep a single stable row tree for clearable/search fields so toggling
-        // empty <-> non-empty never swaps v.stack <-> v.row or disrupts IME/focus state,
-        // while keeping icon position and text origin identical on every frame.
-        let frame_style = ui.Style { pad: ui.Insets.all(0.0), ..base }
-        let lead_w: f32 = if show_clear { 36.0 } else { 32.0 }
-        let edit_pad_l: f32 = if spec.icon.is_some() { if show_clear { 0.0 } else { 4.0 } } else if spec.borderless { 4.0 } else { 12.0 }
-        let edit_pad_r: f32 = if show_clear { 0.0 } else if spec.borderless { 4.0 } else { 12.0 }
+        // empty <-> non-empty never swaps v.stack <-> v.row or disrupts IME/focus state.
+        // When empty, leading takes 0pt width (icon paints inside edit's left padding) so
+        // edit preserves its exact [9, 32, 9, 36] insets; when filled, leading takes 36pt
+        // and edit drops side padding so text origin stays fixed and clear of the clear button.
+        let frame_style = ui.Style { pad: ui.Insets.all(0.0), inherit_hover: !spec.disabled, ..base }
+        let lead_w: f32 = if show_clear {
+            if spec.icon.is_some() { if spec.borderless { 32.0 } else { 36.0 } }
+            else if spec.borderless { 4.0 } else { 12.0 }
+        } else { 0.0 }
+        let edit_pad_l: f32 = if show_clear { 0.0 } else { base.pad.left }
+        let edit_pad_r: f32 = if show_clear { 0.0 } else { base.pad.right }
         let edit_style = ui.Style {
             font: base.font, text_align: base.text_align, color: base.color, caret_ink: base.caret_ink
-            bg: .Some(ui.Color.clear()), hover_bg: base.hover_bg
+            bg: .Some(ui.Color.clear()), hover_bg: .Some(ui.Color.clear()), pressed_bg: .Some(ui.Color.clear())
             pad: ui.Insets { left: edit_pad_l, right: edit_pad_r }
+            transition: .Snap
         }
         v.row(key, ui.Box { w: spec.width, h: .Fixed(h), align: .Center, style: v.style(frame_style) }) { mut v =>
             if spec.icon is .Some(icon) {
@@ -264,6 +270,8 @@ priv fn input_inner<Msg: std.Clone + std.Storable>(
                     let icon_ink = poraui.core.soft_mix(if icon == .Search { t.field_placeholder } else { t.muted }, tint)
                     pora_icon(mut v, "icon", icon, 16.0, icon_ink, "")
                 }
+            } else if show_clear {
+                v.spacer("leading", .Fixed(lead_w), .Fill)
             }
             field_leaf_ex(mut v, "edit", labels.hint, value, edit_style, Input { width: .Fill, ..spec }, ui.Id.none(), ink(t.field_placeholder), send)
             input_leaf_meta(mut v, labels.name, spec.disabled, show_clear, events, send)
@@ -314,14 +322,18 @@ pub fn input<Msg: std.Storable>(mut v: ui.View<Msg>, key: str, hint: str, value:
     let base = input_style(t, spec)
     let tint = opacity(t, spec.disabled)
     if spec.clearable {
-        let frame_style = ui.Style { pad: ui.Insets.all(0.0), ..base }
-        let lead_w: f32 = if show_clear { 36.0 } else { 32.0 }
-        let edit_pad_l: f32 = if spec.icon.is_some() { if show_clear { 0.0 } else { 4.0 } } else if spec.borderless { 4.0 } else { 12.0 }
-        let edit_pad_r: f32 = if show_clear { 0.0 } else if spec.borderless { 4.0 } else { 12.0 }
+        let frame_style = ui.Style { pad: ui.Insets.all(0.0), inherit_hover: !spec.disabled, ..base }
+        let lead_w: f32 = if show_clear {
+            if spec.icon.is_some() { if spec.borderless { 32.0 } else { 36.0 } }
+            else if spec.borderless { 4.0 } else { 12.0 }
+        } else { 0.0 }
+        let edit_pad_l: f32 = if show_clear { 0.0 } else { base.pad.left }
+        let edit_pad_r: f32 = if show_clear { 0.0 } else { base.pad.right }
         let edit_style = ui.Style {
             font: base.font, text_align: base.text_align, color: base.color, caret_ink: base.caret_ink
-            bg: .Some(ui.Color.clear()), hover_bg: base.hover_bg
+            bg: .Some(ui.Color.clear()), hover_bg: .Some(ui.Color.clear()), pressed_bg: .Some(ui.Color.clear())
             pad: ui.Insets { left: edit_pad_l, right: edit_pad_r }
+            transition: .Snap
         }
         v.row(key, ui.Box { w: spec.width, h: .Fixed(h), align: .Center, style: v.style(frame_style) }) { mut v =>
             if spec.icon is .Some(icon) {
@@ -331,6 +343,8 @@ pub fn input<Msg: std.Storable>(mut v: ui.View<Msg>, key: str, hint: str, value:
                     let icon_ink = poraui.core.soft_mix(if icon == .Search { t.field_placeholder } else { t.muted }, tint)
                     pora_icon(mut v, "icon", icon, 16.0, icon_ink, "")
                 }
+            } else if show_clear {
+                v.spacer("leading", .Fixed(lead_w), .Fill)
             }
             field_leaf_ex(mut v, "edit", hint, value, edit_style, Input { width: .Fill, ..spec }, ui.Id.none(), ink(t.field_placeholder), send)
             if show_clear {
