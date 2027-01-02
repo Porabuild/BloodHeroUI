@@ -38,6 +38,11 @@
       "scope": "Bridge protocol & widget catalog",
       "symbols": [],
       "text": "Regenerated `core/poraui-protocol/schema/poraui_widgets_map.json`, `core/poraui-protocol/src/widgets.rs`, `protocol_gen.blood`, and `exports_gen.blood` with `blood-bindgen` v0.3.0 for 86 widgets and 16 events; updated Rune and GPUI facade documentation, catalog comments, and E2E coverage."
+    },
+    {
+      "scope": "Linux & Windows release adapters",
+      "symbols": [],
+      "text": "Repinned the Linux release accelerator hashes (`shell_linux.c`, `shell_linux.h`, `x11_linux.c`, `wgpu_linux.c`, `shaders.wgsl.inc`, `protocols_linux.c`) and the Windows `shell_win.c` automation digest for Blood `0.0.30` (fractional-scale/viewporter, color-glyph atlas, 62 host exports, and `psos[6]`), after verifying every PoraUI release patch applies cleanly to the new sources."
     }
   ],
   "fixed": [
