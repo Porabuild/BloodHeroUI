@@ -275,7 +275,7 @@ def default_app_manifest(ref: str = REF) -> str:
         '        Dep { name: "ui.app", source: .Blood, allow_ffi: true }\n'
         f'        Dep {{ name: "poraui.core", source: .Git {{ url: "https://github.com/Porabuild/PoraUI.git", {pin(ref)}, path: "bindings/blood/packages/core" }} }}\n'
         f'        Dep {{ name: "poraui.theme", source: .Git {{ url: "https://github.com/Porabuild/PoraUI.git", {pin(ref)}, path: "bindings/blood/packages/theme" }} }}\n'
-        f'        Dep {{ name: "poraui", source: .Git {{ url: "https://github.com/Porabuild/PoraUI.git", {pin(ref)}, path: "bindings/blood/packages/components" }} }}\n'
+        f'        Dep {{ name: "poraui", source: .Git {{ url: "https://github.com/Porabuild/PoraUI.git", {pin(ref)}, path: "bindings/blood/packages/components" }}, allow_ffi: true }}\n'
         '    ]\n'
         '}'
     )

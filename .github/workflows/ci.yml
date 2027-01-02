@@ -167,12 +167,11 @@ jobs:
           - { label: Sample links 2/4, run: docs-link --shard 2/4 }
           - { label: Sample links 3/4, run: docs-link --shard 3/4 }
           - { label: Sample links 4/4, run: docs-link --shard 4/4 }
-          - { label: Consumer install, run: consumer }
     runs-on: ubuntu-24.04
     defaults:
       run:
         working-directory: bindings/blood
-    steps:
+    steps: &install-steps
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ inputs.ref }}
@@ -195,6 +194,22 @@ jobs:
         run: python -m pip install --disable-pip-version-check -r scripts/ci/requirements.txt
       - name: Link the samples or install the packages in a fresh Blood store
         run: python scripts/ci/verify.py ${{ matrix.run }}
+
+  # Runs on pull requests too. Blood enforces dependency authority on a Git install
+  # that it does not check between workspace members.
+  consumer-install:
+    name: Blood (${{ matrix.label }})
+    needs: [guard]
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { label: Consumer install, run: consumer }
+    runs-on: ubuntu-24.04
+    defaults:
+      run:
+        working-directory: bindings/blood
+    steps: *install-steps
 
   wasm:
     name: Blood WebAssembly & Source Checks

@@ -10,8 +10,8 @@ Blood validates the namespace of every declaration when loading a Git dependency
 | --- | --- | --- |
 | `poraui.core` | Roles, linear color, picker math, selections, validation, search, civil date and time | Empty capability set, no FFI |
 | `poraui.theme` | Presets, resolved tokens, sparse documents and Lucide paths | Empty capability set, no FFI |
-| `poraui` | Direct controls, layout and native semantics | Empty host capabilities. Grants the official `ui` host and its relayout callback |
-| `poraui.scene` | Hostless interaction harness, stable node paths, spring reservation | Empty host capabilities. Uses the official UI library and relayout callback |
+| `poraui` | Direct controls, layout and native semantics | Empty host capabilities. Grants the official `ui` host and its relayout callback, so an application must grant FFI |
+| `poraui.scene` | Hostless interaction harness, stable node paths, spring reservation | Empty host capabilities. Uses the official UI library and relayout callback, so an application must grant FFI |
 | `poraui.capture` | Window entry, replay and pixel transport | Declares Env, Fs, Process and Stdio. An application must also grant FFI for the delegated window host |
 | `poraui.terminal` | Optional terminal palette and pane update | Isolated terminal dependency graph and workspace grants |
 

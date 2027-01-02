@@ -80,14 +80,14 @@ def installations(ref):
     ui = 'Dep { name: "ui", source: .Blood, allow_ffi: true, allow_callbacks: ["blood_ui_live_relayout_cb"] }'
     core = git("poraui.core", "bindings/blood/packages/core")
     theme = git("poraui.theme", "bindings/blood/packages/theme")
-    scene = git("poraui.scene", "bindings/blood/packages/scene")
+    scene = git("poraui.scene", "bindings/blood/packages/scene", ", allow_ffi: true")
     capture = git(
         "poraui.capture",
         "bindings/blood/packages/headless",
         ", allow_ffi: true, caps: [.Env, .Fs, .Process, .Stdio]",
     )
     terminal_caps = ", caps: [.Clock, .Fs, .Net, .Process, .Random, .Scheduler]"
-    terminal = git("poraui.terminal", "bindings/blood/adapters/terminal", terminal_caps)
+    terminal = git("poraui.terminal", "bindings/blood/adapters/terminal", ", allow_ffi: true" + terminal_caps)
     native = (
         'Dep { name: "ui.terminal", source: .Blood, allow_ffi: true'
         + terminal_caps
@@ -137,7 +137,7 @@ def installations(ref):
             "label": f"Capture the {name} example",
             "manifest": manifest(
                 name,
-                [ui, core, theme, git("poraui", "bindings/blood/packages/components"), scene, capture],
+                [ui, core, theme, git("poraui", "bindings/blood/packages/components", ", allow_ffi: true"), scene, capture],
             ),
             "program": (ROOT / f"examples/{name}/main.blood").read_text(
                 encoding="utf-8"
@@ -152,7 +152,7 @@ def installation_guide(cases):
 
 Use one example per directory outside the library workspace. Save its manifest as `package.blood` and its implementation as `main.blood`. Install Blood 0.0.30, keep `BLOOD_DB` outside the directory, run `blood pkg lock` and commit the resulting `package.lock`. Then run `blood load .`, `blood check`, `blood lint` and `blood run`. For Linux host setup see [platforms](https://github.com/Porabuild/PoraUI/blob/main/bindings/blood/docs/platforms.md).
 
-The core and theme manifests have no OS capabilities or FFI. The hostless scene harness needs the official UI library and its relayout callback, with an empty OS capability set. The optional CLI uses a host window, reads arguments and scripts, writes images and runs FFmpeg for videos. Its Git dependency must declare the delegated window and system effects. Adding those flags to ordinary controls is unnecessary.
+The core and theme manifests have no OS capabilities or FFI. The hostless scene harness needs the official UI library and its relayout callback, with an empty OS capability set. The optional CLI uses a host window, reads arguments and scripts, writes images and runs FFmpeg for videos. Its Git dependency must declare the delegated window and system effects. Since Blood 0.0.30, every dependency that reaches the official `ui` host must declare `allow_ffi: true`, so `poraui`, `poraui.scene`, `poraui.capture` and `poraui.terminal` all need it. Ordinary controls still need no OS capabilities.
 
 The terminal demonstration only resolves colors. Its optional runtime has PTY and network dependencies. Review the terminal grants before adding that tier. Other examples do not grant the terminal graph."""
     ]

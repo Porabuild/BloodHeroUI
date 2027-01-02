@@ -308,7 +308,32 @@ class Regressions(unittest.TestCase):
             self.assertNotIn("poraui.capture", manifest)
         recorder = (ROOT / "packages/headless/package.blood").read_text()
         self.assertIn("caps: [.Env, .Fs, .Process, .Stdio]", recorder)
-        self.assertIn('Dep { name: "poraui.scene" }', recorder)
+        self.assertIn('Dep { name: "poraui.scene", allow_ffi: true }', recorder)
+
+    def test_ffi_edges_are_declared(self):
+        # Blood rejects a Git install when a package forwards FFI through an edge that
+        # lacks allow_ffi, but accepts the same edge between workspace members.
+        manifests = {}
+        for path in [*(ROOT / "packages").glob("*/package.blood"), ROOT / "adapters/terminal/package.blood"]:
+            text = path.read_text(encoding="utf-8")
+            name = re.search(r'name: "([^"]+)"', text).group(1)
+            deps = text.split("\n    deps: [", 1)[1]
+            manifests[name] = {
+                re.search(r'name: "([^"]+)"', line).group(1): "allow_ffi: true" in line
+                for line in deps.splitlines()
+                if "Dep {" in line
+            }
+        reaches = {name for name, deps in manifests.items() if any(deps.values())}
+        while True:
+            more = {n for n, deps in manifests.items() if reaches & deps.keys()} - reaches
+            if not more:
+                break
+            reaches |= more
+        self.assertLessEqual({"poraui", "poraui.scene", "poraui.capture", "poraui.bridge"}, reaches)
+        self.assertFalse({"poraui.core", "poraui.theme"} & reaches)
+        for name, deps in manifests.items():
+            for dep in reaches & deps.keys():
+                self.assertTrue(deps[dep], f"{name} -> {dep} must declare allow_ffi: true")
 
     def test_release_gates(self):
         steps = (ROOT / "scripts/ci/verify.py").read_text()
@@ -343,6 +368,8 @@ class Regressions(unittest.TestCase):
             self.assertIn("scripts/ci/apt.sh", runs)
             self.assertFalse(any("apt-get" in (r or "") for r in runs), name)
         self.assertEqual(split_problems(ci_cfg), [])
+        # Workspace members skip the authority checks a Git install runs, so pull requests need it.
+        self.assertNotIn("if", ci_cfg["jobs"]["consumer-install"])
         release = yaml.safe_load((REPO_ROOT / ".github/workflows/release.yml").read_text())
         self.assertEqual(release_problems(ci_cfg, release), [])
         workflows = sorted((REPO_ROOT / ".github/workflows").glob("*.y*ml"))
@@ -451,13 +478,14 @@ class Regressions(unittest.TestCase):
         )
         ci = yaml.safe_load((REPO_ROOT / ".github/workflows/ci.yml").read_text())
         release = yaml.safe_load((REPO_ROOT / ".github/workflows/release.yml").read_text())
-        for index in range(5):
+        for job, index in [*(("samples", i) for i in range(4)), ("consumer-install", 0)]:
             broken = copy.deepcopy(ci)
-            del broken["jobs"]["samples"]["strategy"]["matrix"]["include"][index]
+            del broken["jobs"][job]["strategy"]["matrix"]["include"][index]
             self.assertTrue(split_problems(broken))
-        broken = copy.deepcopy(ci)
-        del broken["jobs"]["samples"]
-        self.assertEqual(len(split_problems(broken)), 2)
+        for job in ("samples", "consumer-install"):
+            broken = copy.deepcopy(ci)
+            del broken["jobs"][job]
+            self.assertEqual(len(split_problems(broken)), 1)
         for key, value in (("if", "false"), ("continue-on-error", True)):
             broken = copy.deepcopy(ci)
             broken["jobs"]["samples"][key] = value
