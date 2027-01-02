@@ -1,6 +1,6 @@
 Package {
     name: "poraui.terminal"
-    version: "0.5.0"
+    version: "0.6.0"
     caps: [.Clock, .Fs, .Net, .Process, .Random, .Scheduler]
     deps: [
         Dep { name: "poraui.theme" }

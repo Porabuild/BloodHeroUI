@@ -1,5 +1,5 @@
 {
-  "version": "0.5.0",
+  "version": "0.6.0",
   "components": [
     {
       "name": "Alert",
@@ -96,7 +96,7 @@
           "file": "packages/components/display/status.blood",
           "sig": "pub struct poraui.Avatar",
           "doc": "Avatar with an optional caller-managed image and a grapheme-safe initials fallback.",
-          "declaration": "pub struct Avatar {\n    /// Diameter in points, default 40.\n    pub size: f32 = 40.0\n    /// Fallback color, default neutral.\n    pub color: poraui.core.Color = .Default\n    /// Window-local texture. Absent by default.\n    pub image: Option<ui.ImageId> = .None\n    /// Optional surrounding ring for overlapping groups, default 0.\n    pub ring: f32 = 0.0\n    /// Use translucent soft fill with tinted foreground instead of solid, disabled by default.\n    pub soft: bool = false\n}",
+          "declaration": "pub struct Avatar {\n    /// Diameter in points, default 40.\n    pub size: f32 = 40.0\n    /// Fallback color, default neutral.\n    pub color: poraui.core.Color = .Default\n    /// Optional explicit background fill color for custom user avatar palettes.\n    pub fill: Option<poraui.core.RgbaColor> = .None\n    /// Window-local texture. Absent by default.\n    pub image: Option<ui.ImageId> = .None\n    /// Optional surrounding ring for overlapping groups, default 0.\n    pub ring: f32 = 0.0\n    /// Use translucent soft fill with tinted foreground instead of solid, disabled by default.\n    pub soft: bool = false\n}",
           "methods": []
         },
         {
@@ -107,6 +107,44 @@
           "doc": "Semantic intent.",
           "declaration": "pub enum Color { Default, Accent, Success, Warning, Danger }",
           "methods": []
+        },
+        {
+          "name": "poraui.core.RgbaColor",
+          "kind": "struct",
+          "file": "packages/core/color.blood",
+          "sig": "pub struct poraui.core.RgbaColor",
+          "doc": "A straight, linear sRGB pixel independent of GPU and OS capabilities.",
+          "declaration": "pub struct RgbaColor {\n    /// Linear red, default 0.\n    pub r: f32 = 0.0\n    /// Linear green, default 0.\n    pub g: f32 = 0.0\n    /// Linear blue, default 0.\n    pub b: f32 = 0.0\n    /// Opacity, default 1.\n    pub a: f32 = 1.0\n}",
+          "methods": [
+            {
+              "name": "poraui.core.RgbaColor.from_rgba",
+              "kind": "fn",
+              "file": "packages/core/color.blood",
+              "sig": "pub fn poraui.core.RgbaColor.from_rgba(c: color.Rgba) -> RgbaColor",
+              "doc": "Convert a pkg/color pixel without quantization."
+            },
+            {
+              "name": "poraui.core.RgbaColor.oklab",
+              "kind": "fn",
+              "file": "packages/core/color.blood",
+              "sig": "pub fn poraui.core.RgbaColor.oklab(c: RgbaColor) -> Oklab",
+              "doc": "Convert linear RGB to OKLab using signed cube roots."
+            },
+            {
+              "name": "poraui.core.RgbaColor.packed",
+              "kind": "fn",
+              "file": "packages/core/color.blood",
+              "sig": "pub fn poraui.core.RgbaColor.packed(c: RgbaColor) -> u32",
+              "doc": "Encode to sRGB 0xRRGGBBAA, clamping only at the output boundary."
+            },
+            {
+              "name": "poraui.core.RgbaColor.to_rgba",
+              "kind": "fn",
+              "file": "packages/core/color.blood",
+              "sig": "pub fn poraui.core.RgbaColor.to_rgba(c: RgbaColor) -> color.Rgba",
+              "doc": "Return the corresponding pkg/color pixel."
+            }
+          ]
         }
       ],
       "examples": [
@@ -174,8 +212,8 @@
           "kind": "struct",
           "file": "packages/components/display/card.blood",
           "sig": "pub struct poraui.Card",
-          "doc": "Card geometry and hierarchy.",
-          "declaration": "pub struct Card {\n    /// Surface level, default Default.\n    pub level: Surface = .Default\n    /// Width, default fill parent.\n    pub width: ui.Sizing = .Fill\n    /// Content inset, 16 points by default.\n    pub padding: f32 = 16.0\n    /// Distance between slots, 12 points by default.\n    pub gap: f32 = 12.0\n    /// Draw a semantic outline, enabled by default.\n    pub bordered: bool = true\n    /// Clip child content to the card's rounded bounds, off by default so focus rings and shadows stay visible.\n    pub clip: bool = false\n}",
+          "doc": "Card geometry, elevation and hierarchy.",
+          "declaration": "pub struct Card {\n    /// Surface level, default Default.\n    pub level: Surface = .Default\n    /// Width, default fill parent.\n    pub width: ui.Sizing = .Fill\n    /// Uniform content inset, 16 points by default. Overridden when `insets` is `.Some`.\n    pub padding: f32 = 16.0\n    /// Optional per-edge content padding override. None uses `padding`.\n    pub insets: Option<ui.Insets> = .None\n    /// Distance between slots, 12 points by default.\n    pub gap: f32 = 12.0\n    /// Draw a semantic outline, enabled by default.\n    pub bordered: bool = true\n    /// Apply drop shadow elevation on Default level (true) or flat hairline surface with zero shadow (false). Default true.\n    pub elevated: bool = true\n    /// Optional explicit corner radius override. None uses `t.capped(t.radius * 3.0)` when elevated, or `t.radius` when flat.\n    pub radius: Option<f32> = .None\n    /// Keep border width accounted inside padding cleanly when bordered. Default false to preserve v0.5.0 geometry.\n    pub border_box_inset: bool = false\n    /// Stack children vertically (default) or horizontally.\n    pub orientation: poraui.core.Orientation = .Vertical\n    /// Clip child content to the card's rounded bounds, off by default so focus rings and shadows stay visible.\n    pub clip: bool = false\n}",
           "methods": []
         },
         {
@@ -185,6 +223,15 @@
           "sig": "pub enum poraui.Surface",
           "doc": "Semantic surface level.",
           "declaration": "pub enum Surface { Default, Secondary, Tertiary, Transparent }",
+          "methods": []
+        },
+        {
+          "name": "poraui.core.Orientation",
+          "kind": "enum",
+          "file": "packages/core/types.blood",
+          "sig": "pub enum poraui.core.Orientation",
+          "doc": "Axis for control groups.",
+          "declaration": "pub enum Orientation { Horizontal, Vertical }",
           "methods": []
         }
       ],
@@ -472,7 +519,7 @@
           "file": "packages/components/display/progress.blood",
           "sig": "pub struct poraui.ProgressCircle",
           "doc": "Determinate circular progress configuration.",
-          "declaration": "pub struct ProgressCircle {\n    /// Diameter, default 40 points.\n    pub size: f32 = 40.0\n    /// Foreground semantic role, default Accent.\n    pub color: poraui.core.Color = .Accent\n    /// Ring width, default 4 points.\n    pub thickness: f32 = 4.0\n    /// Center the percentage label, disabled by default.\n    pub show_value: bool = false\n    /// Render a spinning 25% arc instead of determinate progress, disabled by default.\n    pub indeterminate: bool = false\n    /// Dim the indicator and mark it disabled for assistive technology. Default false.\n    pub disabled: bool = false\n}",
+          "declaration": "pub struct ProgressCircle {\n    /// Diameter, default 40 points.\n    pub size: f32 = 40.0\n    /// Foreground semantic role, default Accent.\n    pub color: poraui.core.Color = .Accent\n    /// Optional custom track ring color override (defaults to `t.default`).\n    pub track_color: Option<poraui.core.RgbaColor> = .None\n    /// Optional custom arc fill color override (defaults to `color` role).\n    pub fill_color: Option<poraui.core.RgbaColor> = .None\n    /// Ring width, default 4 points.\n    pub thickness: f32 = 4.0\n    /// Center the percentage label, disabled by default.\n    pub show_value: bool = false\n    /// Render a spinning 25% arc instead of determinate progress, disabled by default.\n    pub indeterminate: bool = false\n    /// Animate determinate value transitions via spring (disabled under reduced motion). Default true.\n    pub animated: bool = true\n    /// Paint a minimal 12-o'clock dot when determinate progress is zero. Default false.\n    pub zero_dot: bool = false\n    /// Dim the indicator and mark it disabled for assistive technology. Default false.\n    pub disabled: bool = false\n}",
           "methods": []
         },
         {
@@ -483,6 +530,44 @@
           "doc": "Semantic intent.",
           "declaration": "pub enum Color { Default, Accent, Success, Warning, Danger }",
           "methods": []
+        },
+        {
+          "name": "poraui.core.RgbaColor",
+          "kind": "struct",
+          "file": "packages/core/color.blood",
+          "sig": "pub struct poraui.core.RgbaColor",
+          "doc": "A straight, linear sRGB pixel independent of GPU and OS capabilities.",
+          "declaration": "pub struct RgbaColor {\n    /// Linear red, default 0.\n    pub r: f32 = 0.0\n    /// Linear green, default 0.\n    pub g: f32 = 0.0\n    /// Linear blue, default 0.\n    pub b: f32 = 0.0\n    /// Opacity, default 1.\n    pub a: f32 = 1.0\n}",
+          "methods": [
+            {
+              "name": "poraui.core.RgbaColor.from_rgba",
+              "kind": "fn",
+              "file": "packages/core/color.blood",
+              "sig": "pub fn poraui.core.RgbaColor.from_rgba(c: color.Rgba) -> RgbaColor",
+              "doc": "Convert a pkg/color pixel without quantization."
+            },
+            {
+              "name": "poraui.core.RgbaColor.oklab",
+              "kind": "fn",
+              "file": "packages/core/color.blood",
+              "sig": "pub fn poraui.core.RgbaColor.oklab(c: RgbaColor) -> Oklab",
+              "doc": "Convert linear RGB to OKLab using signed cube roots."
+            },
+            {
+              "name": "poraui.core.RgbaColor.packed",
+              "kind": "fn",
+              "file": "packages/core/color.blood",
+              "sig": "pub fn poraui.core.RgbaColor.packed(c: RgbaColor) -> u32",
+              "doc": "Encode to sRGB 0xRRGGBBAA, clamping only at the output boundary."
+            },
+            {
+              "name": "poraui.core.RgbaColor.to_rgba",
+              "kind": "fn",
+              "file": "packages/core/color.blood",
+              "sig": "pub fn poraui.core.RgbaColor.to_rgba(c: RgbaColor) -> color.Rgba",
+              "doc": "Return the corresponding pkg/color pixel."
+            }
+          ]
         }
       ],
       "examples": [
@@ -854,6 +939,13 @@
               "doc": "Change the data set and reconcile selection without retaining deleted rows."
             },
             {
+              "name": "poraui.Collection.replace_preserving_view",
+              "kind": "fn",
+              "file": "packages/components/collection.blood",
+              "sig": "pub fn poraui.Collection.replace_preserving_view(mut c: Collection, move items: Vec<Item>)",
+              "doc": "Replace the dataset while preserving scroll offset, active row and keyboard focus row by stable key."
+            },
+            {
               "name": "poraui.Collection.scroll_offset",
               "kind": "fn",
               "file": "packages/components/collection.blood",
@@ -895,8 +987,8 @@
           "kind": "struct",
           "file": "packages/components/display/table.blood",
           "sig": "pub struct poraui.TableColumn",
-          "doc": "Column heading, width and sorting behavior.",
-          "declaration": "pub struct TableColumn {\n    /// Accessible column heading.\n    pub title: str\n    /// Column width, default equal share of available space.\n    pub width: ui.Sizing = .Fill\n    /// Toggle sorting on activation, enabled by default.\n    pub sortable: bool = true\n}",
+          "doc": "Column heading, width, alignment and sorting behavior.",
+          "declaration": "pub struct TableColumn {\n    /// Accessible column heading.\n    pub title: str\n    /// Column width, default equal share of available space.\n    pub width: ui.Sizing = .Fill\n    /// Toggle sorting on activation, enabled by default.\n    pub sortable: bool = true\n    /// Horizontal content alignment, default Left.\n    pub align: TableAlign = .Left\n}",
           "methods": []
         },
         {
@@ -1008,6 +1100,15 @@
           "sig": "pub struct poraui.Item",
           "doc": "One stable row.",
           "declaration": "pub struct Item {\n    /// Stable, application-defined key.\n    pub key: str\n    /// Human-readable name and primary search target.\n    pub label: str\n    /// Optional context shown on a second line. Empty by default.\n    pub detail: str = \"\"\n    /// Trailing keyboard hint or status. Empty by default.\n    pub hint: str = \"\"\n    /// Leading Lucide glyph, absent by default.\n    pub icon: Option<poraui.theme.IconName> = .None\n    /// Additional table cells, empty by default.\n    pub cells: Vec<str> = []\n    /// Optional semantic treatment for the final table cell, absent by default.\n    pub status: Option<poraui.core.Color> = .None\n    /// Noninteractive section heading. Hidden when its section has no matches, off by default.\n    pub heading: bool = false\n    /// Unavailable rows remain visible but have no gesture or keyboard targets.\n    pub disabled: bool = false\n    /// Destructive action styling, off by default.\n    pub danger: bool = false\n}",
+          "methods": []
+        },
+        {
+          "name": "poraui.TableAlign",
+          "kind": "enum",
+          "file": "packages/components/display/table.blood",
+          "sig": "pub enum poraui.TableAlign",
+          "doc": "Horizontal alignment for a [[TableColumn]].",
+          "declaration": "pub enum TableAlign { Left, Right }",
           "methods": []
         },
         {
@@ -1208,7 +1309,7 @@
           "file": "packages/components/buttons/disclosure.blood",
           "sig": "pub struct poraui.Disclosure",
           "doc": "Configuration for an independently controlled disclosure.",
-          "declaration": "pub struct Disclosure {\n    /// Expanded content viewport, default 64 points.\n    pub height: f32 = 64.0\n    /// Trigger height, default 44 points (standalone pill disclosure defaults to 36 points unless overridden).\n    pub trigger_height: f32 = 44.0\n    /// Use a transparent accordion container on a page, or opt a standalone disclosure out of pill fill. Default false.\n    pub plain: bool = false\n    /// Disable activation, off by default.\n    pub disabled: bool = false\n    /// Optional container width hint in points for accordion detail wrapping. Zero uses a conservative viewport estimate.\n    pub width: f32 = 0.0\n    /// Force height in accordion instead of auto-fitting wrapped detail text. Off by default.\n    pub fixed_height: bool = false\n}",
+          "declaration": "pub struct Disclosure {\n    /// Expanded content viewport, default 64 points. Set `auto_height: true` (or `height: 0.0`) to auto-hug dynamic bodies.\n    pub height: f32 = 64.0\n    /// Trigger height, default 44 points (standalone pill disclosure defaults to 36 points unless overridden).\n    pub trigger_height: f32 = 44.0\n    /// Use a transparent accordion container on a page, or opt a standalone disclosure out of pill fill. Default false.\n    pub plain: bool = false\n    /// Disable activation, off by default.\n    pub disabled: bool = false\n    /// Optional container width hint in points for accordion detail wrapping. Zero uses a conservative viewport estimate.\n    pub width: f32 = 0.0\n    /// Force height in accordion instead of auto-fitting wrapped detail text. Off by default.\n    pub fixed_height: bool = false\n    /// Auto-hug dynamic body content instead of clipping to fixed `height`. Default false on legacy `disclosure` (true on `disclosure_custom`).\n    pub auto_height: bool = false\n    /// Chevron indicator position and hover visibility. Default Trailing.\n    pub chevron: DisclosureChevron = .Trailing\n}",
           "methods": []
         },
         {
@@ -1227,6 +1328,15 @@
           "sig": "pub enum poraui.core.SelectionMode",
           "doc": "Cardinality constraint for collections.",
           "declaration": "pub enum SelectionMode { None, Single, Multiple }",
+          "methods": []
+        },
+        {
+          "name": "poraui.DisclosureChevron",
+          "kind": "enum",
+          "file": "packages/components/buttons/disclosure.blood",
+          "sig": "pub enum poraui.DisclosureChevron",
+          "doc": "Placement and visibility mode for the disclosure chevron indicator.",
+          "declaration": "pub enum DisclosureChevron { Leading, Trailing, HoverOnly, None }",
           "methods": []
         }
       ],
@@ -1420,7 +1530,7 @@
           "file": "packages/components/buttons/button.blood",
           "sig": "pub struct poraui.Button",
           "doc": "Button appearance, content and interaction state.",
-          "declaration": "pub struct Button {\n    /// Optional visual preview, default Rest uses native interaction.\n    pub preview: poraui.core.Interaction = .Rest\n    /// Adjacent sides to flatten. Defaults to a standalone button.\n    pub edge: ButtonEdge = .Alone\n    /// Visual hierarchy, default Primary.\n    pub variant: poraui.core.Variant = .Primary\n    /// Extra space between icon and text, in logical points. Both\n    /// leading and trailing icons reserve this amount in RTL too.\n    pub icon_gap: f32 = 8.0\n    /// Optional explicit icon extent independent of text size.\n    pub icon_size: Option<f32> = .None\n    /// Optional horizontal content inset for dense lists and menu actions.\n    pub inset: Option<f32> = .None\n    /// Solid role, default Accent. Danger variants select their own role.\n    pub color: poraui.core.Color = .Accent\n    /// Control density, default Md.\n    pub size: poraui.core.Size = .Md\n    /// Optional minimum hit height. Density still controls typography.\n    pub min_height: f32 = 0.0\n    /// Corner treatment, default Full.\n    pub radius: poraui.core.Radius = .Full\n    /// Disable input and dim the action. Default false.\n    pub disabled: bool = false\n    /// Paint mode for disabled buttons. Disabled input is always blocked.\n    pub disabled_paint: DisabledButtonPaint = .Automatic\n    /// Show a progress arc and block duplicate submissions. Default false.\n    pub pending: bool = false\n    /// Leading or trailing Lucide glyph, absent by default.\n    pub icon: Option<poraui.theme.IconName> = .None\n    /// Place the icon after the label. Default false.\n    pub trailing: bool = false\n    /// Use the label as the accessible name only. Default false.\n    pub icon_only: bool = false\n    /// Stretch to the available width. Default false.\n    pub full_width: bool = false\n    /// Keep scale steady while an owned overlay is expanded. Default false.\n    pub expanded: bool = false\n}",
+          "declaration": "pub struct Button {\n    /// Optional visual preview, default Rest uses native interaction.\n    pub preview: poraui.core.Interaction = .Rest\n    /// Adjacent sides to flatten. Defaults to a standalone button.\n    pub edge: ButtonEdge = .Alone\n    /// Visual hierarchy, default Primary.\n    pub variant: poraui.core.Variant = .Primary\n    /// Extra space between icon and text, in logical points. Both\n    /// leading and trailing icons reserve this amount in RTL too.\n    pub icon_gap: f32 = 8.0\n    /// Optional explicit icon extent independent of text size.\n    pub icon_size: Option<f32> = .None\n    /// Lucide stroke width in the authored 24-unit view box. Default 2.0.\n    pub stroke_width: f32 = 2.0\n    /// Optional horizontal content inset for dense lists and menu actions.\n    pub inset: Option<f32> = .None\n    /// Solid role, default Accent. Danger variants select their own role.\n    pub color: poraui.core.Color = .Accent\n    /// Control density, default Md.\n    pub size: poraui.core.Size = .Md\n    /// Optional minimum hit height. Density still controls typography.\n    pub min_height: f32 = 0.0\n    /// Corner treatment, default Full.\n    pub radius: poraui.core.Radius = .Full\n    /// Disable input and dim the action. Default false.\n    pub disabled: bool = false\n    /// Paint mode for disabled buttons. Disabled input is always blocked.\n    pub disabled_paint: DisabledButtonPaint = .Automatic\n    /// Show a progress arc and block duplicate submissions. Default false.\n    pub pending: bool = false\n    /// Leading or trailing Lucide glyph, absent by default.\n    pub icon: Option<poraui.theme.IconName> = .None\n    /// Place the icon after the label. Default false.\n    pub trailing: bool = false\n    /// Use the label as the accessible name only. Default false.\n    pub icon_only: bool = false\n    /// Stretch to the available width. Default false.\n    pub full_width: bool = false\n    /// Keep scale steady while an owned overlay is expanded. Default false.\n    pub expanded: bool = false\n}",
           "methods": []
         },
         {
@@ -1634,7 +1744,7 @@
           "file": "packages/components/buttons/chip.blood",
           "sig": "pub struct poraui.Chip",
           "doc": "Compact tag configuration.",
-          "declaration": "pub struct Chip {\n    /// Semantic intent, default Default.\n    pub color: poraui.core.Color = .Default\n    /// Background, default Soft.\n    pub variant: ChipVariant = .Soft\n    /// Height and type size, default Md.\n    pub size: poraui.core.Size = .Md\n    /// Optional leading glyph, absent by default.\n    pub icon: Option<poraui.theme.IconName> = .None\n    /// Mark disabled, off by default.\n    pub disabled: bool = false\n}",
+          "declaration": "pub struct Chip {\n    /// Semantic intent, default Default.\n    pub color: poraui.core.Color = .Default\n    /// Background, default Soft.\n    pub variant: ChipVariant = .Soft\n    /// Height and type size, default Md.\n    pub size: poraui.core.Size = .Md\n    /// Optional extended size override (including `Xs` = 18pt / 10pt). None uses `size`.\n    pub chip_size: Option<ChipSize> = .None\n    /// Corner radius token, default Full (pill).\n    pub radius: poraui.core.Radius = .Full\n    /// Draw a subtle semantic hairline border around the chip. Default false.\n    pub bordered: bool = false\n    /// Optional custom fill/accent color tint override (overrides `color` role).\n    pub tint: Option<poraui.core.RgbaColor> = .None\n    /// Optional leading status dot color (6pt circle before icon/label).\n    pub dot: Option<poraui.core.RgbaColor> = .None\n    /// Optional leading glyph, absent by default.\n    pub icon: Option<poraui.theme.IconName> = .None\n    /// Mark disabled, off by default.\n    pub disabled: bool = false\n}",
           "methods": []
         },
         {
@@ -1663,6 +1773,62 @@
           "doc": "Density for fields and controls.",
           "declaration": "pub enum Size { Sm, Md, Lg }",
           "methods": []
+        },
+        {
+          "name": "poraui.ChipSize",
+          "kind": "enum",
+          "file": "packages/components/buttons/chip.blood",
+          "sig": "pub enum poraui.ChipSize",
+          "doc": "Extended size scale for [[chip]] including extra-small (`Xs` = 18pt / 10pt font).",
+          "declaration": "pub enum ChipSize { Xs, Sm, Md, Lg }",
+          "methods": []
+        },
+        {
+          "name": "poraui.core.Radius",
+          "kind": "enum",
+          "file": "packages/core/types.blood",
+          "sig": "pub enum poraui.core.Radius",
+          "doc": "Corner treatment, from square to a pill.",
+          "declaration": "pub enum Radius { None, Sm, Md, Lg, Full }",
+          "methods": []
+        },
+        {
+          "name": "poraui.core.RgbaColor",
+          "kind": "struct",
+          "file": "packages/core/color.blood",
+          "sig": "pub struct poraui.core.RgbaColor",
+          "doc": "A straight, linear sRGB pixel independent of GPU and OS capabilities.",
+          "declaration": "pub struct RgbaColor {\n    /// Linear red, default 0.\n    pub r: f32 = 0.0\n    /// Linear green, default 0.\n    pub g: f32 = 0.0\n    /// Linear blue, default 0.\n    pub b: f32 = 0.0\n    /// Opacity, default 1.\n    pub a: f32 = 1.0\n}",
+          "methods": [
+            {
+              "name": "poraui.core.RgbaColor.from_rgba",
+              "kind": "fn",
+              "file": "packages/core/color.blood",
+              "sig": "pub fn poraui.core.RgbaColor.from_rgba(c: color.Rgba) -> RgbaColor",
+              "doc": "Convert a pkg/color pixel without quantization."
+            },
+            {
+              "name": "poraui.core.RgbaColor.oklab",
+              "kind": "fn",
+              "file": "packages/core/color.blood",
+              "sig": "pub fn poraui.core.RgbaColor.oklab(c: RgbaColor) -> Oklab",
+              "doc": "Convert linear RGB to OKLab using signed cube roots."
+            },
+            {
+              "name": "poraui.core.RgbaColor.packed",
+              "kind": "fn",
+              "file": "packages/core/color.blood",
+              "sig": "pub fn poraui.core.RgbaColor.packed(c: RgbaColor) -> u32",
+              "doc": "Encode to sRGB 0xRRGGBBAA, clamping only at the output boundary."
+            },
+            {
+              "name": "poraui.core.RgbaColor.to_rgba",
+              "kind": "fn",
+              "file": "packages/core/color.blood",
+              "sig": "pub fn poraui.core.RgbaColor.to_rgba(c: RgbaColor) -> color.Rgba",
+              "doc": "Return the corresponding pkg/color pixel."
+            }
+          ]
         }
       ],
       "examples": [
@@ -1759,7 +1925,16 @@
           "file": "packages/components/buttons/disclosure.blood",
           "sig": "pub struct poraui.Disclosure",
           "doc": "Configuration for an independently controlled disclosure.",
-          "declaration": "pub struct Disclosure {\n    /// Expanded content viewport, default 64 points.\n    pub height: f32 = 64.0\n    /// Trigger height, default 44 points (standalone pill disclosure defaults to 36 points unless overridden).\n    pub trigger_height: f32 = 44.0\n    /// Use a transparent accordion container on a page, or opt a standalone disclosure out of pill fill. Default false.\n    pub plain: bool = false\n    /// Disable activation, off by default.\n    pub disabled: bool = false\n    /// Optional container width hint in points for accordion detail wrapping. Zero uses a conservative viewport estimate.\n    pub width: f32 = 0.0\n    /// Force height in accordion instead of auto-fitting wrapped detail text. Off by default.\n    pub fixed_height: bool = false\n}",
+          "declaration": "pub struct Disclosure {\n    /// Expanded content viewport, default 64 points. Set `auto_height: true` (or `height: 0.0`) to auto-hug dynamic bodies.\n    pub height: f32 = 64.0\n    /// Trigger height, default 44 points (standalone pill disclosure defaults to 36 points unless overridden).\n    pub trigger_height: f32 = 44.0\n    /// Use a transparent accordion container on a page, or opt a standalone disclosure out of pill fill. Default false.\n    pub plain: bool = false\n    /// Disable activation, off by default.\n    pub disabled: bool = false\n    /// Optional container width hint in points for accordion detail wrapping. Zero uses a conservative viewport estimate.\n    pub width: f32 = 0.0\n    /// Force height in accordion instead of auto-fitting wrapped detail text. Off by default.\n    pub fixed_height: bool = false\n    /// Auto-hug dynamic body content instead of clipping to fixed `height`. Default false on legacy `disclosure` (true on `disclosure_custom`).\n    pub auto_height: bool = false\n    /// Chevron indicator position and hover visibility. Default Trailing.\n    pub chevron: DisclosureChevron = .Trailing\n}",
+          "methods": []
+        },
+        {
+          "name": "poraui.DisclosureChevron",
+          "kind": "enum",
+          "file": "packages/components/buttons/disclosure.blood",
+          "sig": "pub enum poraui.DisclosureChevron",
+          "doc": "Placement and visibility mode for the disclosure chevron indicator.",
+          "declaration": "pub enum DisclosureChevron { Leading, Trailing, HoverOnly, None }",
           "methods": []
         }
       ],
@@ -1889,7 +2064,7 @@
           "file": "packages/components/buttons/disclosure.blood",
           "sig": "pub struct poraui.DisclosureGroup",
           "doc": "Configuration for a coordinated group of disclosures.",
-          "declaration": "pub struct DisclosureGroup {\n    /// Allow more than one panel to remain open simultaneously. Default false (single expansion).\n    pub allows_multiple_expanded: bool = false\n    /// Disable all triggers in the group. Default false.\n    pub disabled: bool = false\n    /// Render separators between adjacent rows. Default true.\n    pub separators: bool = true\n    /// Use a transparent container matching PoraUI DisclosureGroup, or false for a raised surface card. Default true.\n    pub plain: bool = true\n    /// Trigger height in points, default 44.0.\n    pub trigger_height: f32 = 44.0\n    /// Optional container width hint in points for detail wrapping. Zero uses a conservative viewport estimate.\n    pub width: f32 = 0.0\n    /// Expanded content viewport height when fixed_height is true. Default 64.0.\n    pub height: f32 = 64.0\n    /// Force height instead of auto-fitting wrapped detail text. Default false.\n    pub fixed_height: bool = false\n}",
+          "declaration": "pub struct DisclosureGroup {\n    /// Allow more than one panel to remain open simultaneously. Default false (single expansion).\n    pub allows_multiple_expanded: bool = false\n    /// Disable all triggers in the group. Default false.\n    pub disabled: bool = false\n    /// Render separators between adjacent rows. Default true.\n    pub separators: bool = true\n    /// Use a transparent container matching PoraUI DisclosureGroup, or false for a raised surface card. Default true.\n    pub plain: bool = true\n    /// Trigger height in points, default 44.0.\n    pub trigger_height: f32 = 44.0\n    /// Optional container width hint in points for detail wrapping. Zero uses a conservative viewport estimate.\n    pub width: f32 = 0.0\n    /// Expanded content viewport height when fixed_height is true. Default 64.0.\n    pub height: f32 = 64.0\n    /// Force height instead of auto-fitting wrapped detail text. Default false.\n    pub fixed_height: bool = false\n    /// Auto-hug dynamic closure bodies in [[disclosure_group_with]]. Default true.\n    pub auto_height: bool = true\n    /// Chevron indicator position and hover visibility. Default Trailing.\n    pub chevron: DisclosureChevron = .Trailing\n}",
           "methods": [
             {
               "name": "poraui.DisclosureGroup.apply",
@@ -1925,6 +2100,15 @@
           "sig": "pub enum poraui.core.SelectionMode",
           "doc": "Cardinality constraint for collections.",
           "declaration": "pub enum SelectionMode { None, Single, Multiple }",
+          "methods": []
+        },
+        {
+          "name": "poraui.DisclosureChevron",
+          "kind": "enum",
+          "file": "packages/components/buttons/disclosure.blood",
+          "sig": "pub enum poraui.DisclosureChevron",
+          "doc": "Placement and visibility mode for the disclosure chevron indicator.",
+          "declaration": "pub enum DisclosureChevron { Leading, Trailing, HoverOnly, None }",
           "methods": []
         },
         {
@@ -2154,7 +2338,7 @@
           "file": "packages/components/buttons/navigation.blood",
           "sig": "pub struct poraui.Tabs",
           "doc": "Segmented or underlined tab bar.",
-          "declaration": "pub struct Tabs {\n    /// Horizontal by default. Vertical rails share the widest tab's width.\n    pub orientation: poraui.core.Orientation = .Horizontal\n    /// Set true for an accent underline, false for a raised segment.\n    pub secondary: bool = false\n    /// Control density, default Md.\n    pub size: poraui.core.Size = .Md\n    /// Disable the whole group, off by default.\n    pub disabled: bool = false\n    /// Optional uniform tab width. Zero uses each label's native advance.\n    pub item_width: f32 = 0.0\n}",
+          "declaration": "pub struct Tabs {\n    /// Accessible label for the tablist container, empty by default.\n    pub label: str = \"\"\n    /// Horizontal by default. Vertical rails share the widest tab's width.\n    pub orientation: poraui.core.Orientation = .Horizontal\n    /// Set true for an accent underline, false for a raised segment.\n    pub secondary: bool = false\n    /// Control density, default Md.\n    pub size: poraui.core.Size = .Md\n    /// Disable the whole group, off by default.\n    pub disabled: bool = false\n    /// Optional uniform tab width. Zero uses each label's native advance.\n    pub item_width: f32 = 0.0\n    /// Stretch tabs equally across the available container width. Default false.\n    pub full_width: bool = false\n    /// Wrap the tab strip in a scroll container when tabs exceed container width. Default false.\n    pub scrollable: bool = false\n    /// Show an accessible close button on each tab (and enable Delete / middle-click close in [[tabs_custom]]). Default false.\n    pub closable: bool = false\n    /// Font face weight used for the active tab label. Default `ui.FACE_MEDIUM`.\n    pub active_face: u8 = ui.FACE_MEDIUM\n    /// Render subtle vertical separators between inactive adjacent tabs. Default false.\n    pub separators: bool = false\n}",
           "methods": []
         },
         {
@@ -2405,7 +2589,7 @@
           "file": "packages/components/buttons/button.blood",
           "sig": "pub struct poraui.Button",
           "doc": "Button appearance, content and interaction state.",
-          "declaration": "pub struct Button {\n    /// Optional visual preview, default Rest uses native interaction.\n    pub preview: poraui.core.Interaction = .Rest\n    /// Adjacent sides to flatten. Defaults to a standalone button.\n    pub edge: ButtonEdge = .Alone\n    /// Visual hierarchy, default Primary.\n    pub variant: poraui.core.Variant = .Primary\n    /// Extra space between icon and text, in logical points. Both\n    /// leading and trailing icons reserve this amount in RTL too.\n    pub icon_gap: f32 = 8.0\n    /// Optional explicit icon extent independent of text size.\n    pub icon_size: Option<f32> = .None\n    /// Optional horizontal content inset for dense lists and menu actions.\n    pub inset: Option<f32> = .None\n    /// Solid role, default Accent. Danger variants select their own role.\n    pub color: poraui.core.Color = .Accent\n    /// Control density, default Md.\n    pub size: poraui.core.Size = .Md\n    /// Optional minimum hit height. Density still controls typography.\n    pub min_height: f32 = 0.0\n    /// Corner treatment, default Full.\n    pub radius: poraui.core.Radius = .Full\n    /// Disable input and dim the action. Default false.\n    pub disabled: bool = false\n    /// Paint mode for disabled buttons. Disabled input is always blocked.\n    pub disabled_paint: DisabledButtonPaint = .Automatic\n    /// Show a progress arc and block duplicate submissions. Default false.\n    pub pending: bool = false\n    /// Leading or trailing Lucide glyph, absent by default.\n    pub icon: Option<poraui.theme.IconName> = .None\n    /// Place the icon after the label. Default false.\n    pub trailing: bool = false\n    /// Use the label as the accessible name only. Default false.\n    pub icon_only: bool = false\n    /// Stretch to the available width. Default false.\n    pub full_width: bool = false\n    /// Keep scale steady while an owned overlay is expanded. Default false.\n    pub expanded: bool = false\n}",
+          "declaration": "pub struct Button {\n    /// Optional visual preview, default Rest uses native interaction.\n    pub preview: poraui.core.Interaction = .Rest\n    /// Adjacent sides to flatten. Defaults to a standalone button.\n    pub edge: ButtonEdge = .Alone\n    /// Visual hierarchy, default Primary.\n    pub variant: poraui.core.Variant = .Primary\n    /// Extra space between icon and text, in logical points. Both\n    /// leading and trailing icons reserve this amount in RTL too.\n    pub icon_gap: f32 = 8.0\n    /// Optional explicit icon extent independent of text size.\n    pub icon_size: Option<f32> = .None\n    /// Lucide stroke width in the authored 24-unit view box. Default 2.0.\n    pub stroke_width: f32 = 2.0\n    /// Optional horizontal content inset for dense lists and menu actions.\n    pub inset: Option<f32> = .None\n    /// Solid role, default Accent. Danger variants select their own role.\n    pub color: poraui.core.Color = .Accent\n    /// Control density, default Md.\n    pub size: poraui.core.Size = .Md\n    /// Optional minimum hit height. Density still controls typography.\n    pub min_height: f32 = 0.0\n    /// Corner treatment, default Full.\n    pub radius: poraui.core.Radius = .Full\n    /// Disable input and dim the action. Default false.\n    pub disabled: bool = false\n    /// Paint mode for disabled buttons. Disabled input is always blocked.\n    pub disabled_paint: DisabledButtonPaint = .Automatic\n    /// Show a progress arc and block duplicate submissions. Default false.\n    pub pending: bool = false\n    /// Leading or trailing Lucide glyph, absent by default.\n    pub icon: Option<poraui.theme.IconName> = .None\n    /// Place the icon after the label. Default false.\n    pub trailing: bool = false\n    /// Use the label as the accessible name only. Default false.\n    pub icon_only: bool = false\n    /// Stretch to the available width. Default false.\n    pub full_width: bool = false\n    /// Keep scale steady while an owned overlay is expanded. Default false.\n    pub expanded: bool = false\n}",
           "methods": []
         },
         {
@@ -2605,7 +2789,7 @@
           "file": "packages/components/buttons/actions.blood",
           "sig": "pub struct poraui.ToggleButtonGroup",
           "doc": "Selection mode and layout for a coordinated group of toggle buttons.",
-          "declaration": "pub struct ToggleButtonGroup {\n    /// Single or multiple selection cardinality. Default Multiple.\n    pub selection_mode: poraui.core.SelectionMode = .Multiple\n    /// Require at least one selected button when true. Default false.\n    pub required: bool = false\n    /// Axis along which buttons are arranged. Default Horizontal.\n    pub orientation: poraui.core.Orientation = .Horizontal\n    /// Separate buttons with gaps and full radii instead of attaching them. Default false.\n    pub detached: bool = false\n    /// Show subtle dividers between adjacent attached buttons. Default true.\n    pub separators: bool = true\n    /// Stretch the group to fill its container, giving each button equal width. Default false.\n    pub full_width: bool = false\n    /// Button surface variant (.Tertiary or .Ghost). Default Tertiary.\n    pub variant: poraui.core.Variant = .Tertiary\n    /// Semantic tint for selected buttons. Default Accent.\n    pub color: poraui.core.Color = .Accent\n    /// Control density, default Md.\n    pub size: poraui.core.Size = .Md\n    /// Corner treatment for outer or detached edges, default Full.\n    pub radius: poraui.core.Radius = .Full\n    /// Disable every button in the group. Default false.\n    pub disabled: bool = false\n    /// Render square icon-only buttons using each item's label as its accessible name. Default false.\n    pub icon_only: bool = false\n}",
+          "declaration": "pub struct ToggleButtonGroup {\n    /// Single or multiple selection cardinality. Default Multiple.\n    pub selection_mode: poraui.core.SelectionMode = .Multiple\n    /// Require at least one selected button when true. Default false.\n    pub required: bool = false\n    /// Axis along which buttons are arranged. Default Horizontal.\n    pub orientation: poraui.core.Orientation = .Horizontal\n    /// Separate buttons with gaps and full radii instead of attaching them. Default false.\n    pub detached: bool = false\n    /// Show subtle dividers between adjacent attached buttons. Default true.\n    pub separators: bool = true\n    /// Stretch the group to fill its container, giving each button equal width. Default false.\n    pub full_width: bool = false\n    /// Button surface variant (.Tertiary or .Ghost). Default Tertiary.\n    pub variant: poraui.core.Variant = .Tertiary\n    /// Semantic tint for selected buttons. Default Accent.\n    pub color: poraui.core.Color = .Accent\n    /// Control density, default Md.\n    pub size: poraui.core.Size = .Md\n    /// Corner treatment for outer or detached edges, default Full.\n    pub radius: poraui.core.Radius = .Full\n    /// Disable every button in the group. Default false.\n    pub disabled: bool = false\n    /// Render square icon-only buttons using each item's label as its accessible name. Default false.\n    pub icon_only: bool = false\n    /// Optional explicit button height override (e.g. 26pt for Xs density). Zero uses `control_height(size)`.\n    pub min_height: f32 = 0.0\n    /// Display selected state without allowing pointer/keyboard changes or dimmed disabled styling. Default false.\n    pub read_only: bool = false\n}",
           "methods": [
             {
               "name": "poraui.ToggleButtonGroup.apply",
@@ -3234,7 +3418,7 @@
           "file": "packages/components/forms/field.blood",
           "sig": "pub struct poraui.Input",
           "doc": "Geometry and validation state shared by text, number, search and color inputs.",
-          "declaration": "pub struct Input {\n    /// Optional visual preview, default Rest uses native interaction.\n    pub preview: poraui.core.Interaction = .Rest\n    /// Width, default fill parent.\n    pub width: ui.Sizing = .Fill\n    /// Density, default Md.\n    pub size: poraui.core.Size = .Md\n    /// Minimum control height in points. Also applies to the actual field leaf.\n    pub min_height: f32 = 0.0\n    /// Disable all editing and input. Default false.\n    pub disabled: bool = false\n    /// Show a danger outline and announce invalidity. Default false.\n    pub invalid: bool = false\n    /// Use a neutral fill for surfaces, disabled by default.\n    pub secondary: bool = false\n    /// Optional leading glyph, absent by default.\n    pub icon: Option<poraui.theme.IconName> = .None\n    /// Reserve room for a trailing clear action, off by default.\n    pub clearable: bool = false\n}",
+          "declaration": "pub struct Input {\n    /// Optional visual preview, default Rest uses native interaction.\n    pub preview: poraui.core.Interaction = .Rest\n    /// Width, default fill parent.\n    pub width: ui.Sizing = .Fill\n    /// Density, default Md.\n    pub size: poraui.core.Size = .Md\n    /// Minimum control height in points. Also applies to the actual field leaf.\n    pub min_height: f32 = 0.0\n    /// Disable all editing and input. Default false.\n    pub disabled: bool = false\n    /// Show a danger outline and announce invalidity. Default false.\n    pub invalid: bool = false\n    /// Use a neutral fill for surfaces, disabled by default.\n    pub secondary: bool = false\n    /// Optional leading glyph, absent by default.\n    pub icon: Option<poraui.theme.IconName> = .None\n    /// Reserve room for a trailing clear action, off by default.\n    pub clearable: bool = false\n    /// Use the platform monospace typeface instead of regular body font. Default false.\n    pub mono: bool = false\n    /// Horizontal text alignment inside the field, default Left.\n    pub align: ui.TextAlign = .Left\n    /// Render without fill, border or elevation shadow (inline/header inputs). Default false.\n    pub borderless: bool = false\n}",
           "methods": []
         },
         {
@@ -3331,7 +3515,7 @@
           "file": "packages/components/forms/field.blood",
           "sig": "pub struct poraui.Input",
           "doc": "Geometry and validation state shared by text, number, search and color inputs.",
-          "declaration": "pub struct Input {\n    /// Optional visual preview, default Rest uses native interaction.\n    pub preview: poraui.core.Interaction = .Rest\n    /// Width, default fill parent.\n    pub width: ui.Sizing = .Fill\n    /// Density, default Md.\n    pub size: poraui.core.Size = .Md\n    /// Minimum control height in points. Also applies to the actual field leaf.\n    pub min_height: f32 = 0.0\n    /// Disable all editing and input. Default false.\n    pub disabled: bool = false\n    /// Show a danger outline and announce invalidity. Default false.\n    pub invalid: bool = false\n    /// Use a neutral fill for surfaces, disabled by default.\n    pub secondary: bool = false\n    /// Optional leading glyph, absent by default.\n    pub icon: Option<poraui.theme.IconName> = .None\n    /// Reserve room for a trailing clear action, off by default.\n    pub clearable: bool = false\n}",
+          "declaration": "pub struct Input {\n    /// Optional visual preview, default Rest uses native interaction.\n    pub preview: poraui.core.Interaction = .Rest\n    /// Width, default fill parent.\n    pub width: ui.Sizing = .Fill\n    /// Density, default Md.\n    pub size: poraui.core.Size = .Md\n    /// Minimum control height in points. Also applies to the actual field leaf.\n    pub min_height: f32 = 0.0\n    /// Disable all editing and input. Default false.\n    pub disabled: bool = false\n    /// Show a danger outline and announce invalidity. Default false.\n    pub invalid: bool = false\n    /// Use a neutral fill for surfaces, disabled by default.\n    pub secondary: bool = false\n    /// Optional leading glyph, absent by default.\n    pub icon: Option<poraui.theme.IconName> = .None\n    /// Reserve room for a trailing clear action, off by default.\n    pub clearable: bool = false\n    /// Use the platform monospace typeface instead of regular body font. Default false.\n    pub mono: bool = false\n    /// Horizontal text alignment inside the field, default Left.\n    pub align: ui.TextAlign = .Left\n    /// Render without fill, border or elevation shadow (inline/header inputs). Default false.\n    pub borderless: bool = false\n}",
           "methods": []
         },
         {
@@ -3412,7 +3596,7 @@
           "file": "packages/components/forms/field.blood",
           "sig": "pub struct poraui.Input",
           "doc": "Geometry and validation state shared by text, number, search and color inputs.",
-          "declaration": "pub struct Input {\n    /// Optional visual preview, default Rest uses native interaction.\n    pub preview: poraui.core.Interaction = .Rest\n    /// Width, default fill parent.\n    pub width: ui.Sizing = .Fill\n    /// Density, default Md.\n    pub size: poraui.core.Size = .Md\n    /// Minimum control height in points. Also applies to the actual field leaf.\n    pub min_height: f32 = 0.0\n    /// Disable all editing and input. Default false.\n    pub disabled: bool = false\n    /// Show a danger outline and announce invalidity. Default false.\n    pub invalid: bool = false\n    /// Use a neutral fill for surfaces, disabled by default.\n    pub secondary: bool = false\n    /// Optional leading glyph, absent by default.\n    pub icon: Option<poraui.theme.IconName> = .None\n    /// Reserve room for a trailing clear action, off by default.\n    pub clearable: bool = false\n}",
+          "declaration": "pub struct Input {\n    /// Optional visual preview, default Rest uses native interaction.\n    pub preview: poraui.core.Interaction = .Rest\n    /// Width, default fill parent.\n    pub width: ui.Sizing = .Fill\n    /// Density, default Md.\n    pub size: poraui.core.Size = .Md\n    /// Minimum control height in points. Also applies to the actual field leaf.\n    pub min_height: f32 = 0.0\n    /// Disable all editing and input. Default false.\n    pub disabled: bool = false\n    /// Show a danger outline and announce invalidity. Default false.\n    pub invalid: bool = false\n    /// Use a neutral fill for surfaces, disabled by default.\n    pub secondary: bool = false\n    /// Optional leading glyph, absent by default.\n    pub icon: Option<poraui.theme.IconName> = .None\n    /// Reserve room for a trailing clear action, off by default.\n    pub clearable: bool = false\n    /// Use the platform monospace typeface instead of regular body font. Default false.\n    pub mono: bool = false\n    /// Horizontal text alignment inside the field, default Left.\n    pub align: ui.TextAlign = .Left\n    /// Render without fill, border or elevation shadow (inline/header inputs). Default false.\n    pub borderless: bool = false\n}",
           "methods": []
         },
         {
@@ -3602,6 +3786,13 @@
               "file": "packages/components/collection.blood",
               "sig": "pub fn poraui.Collection.replace(mut c: Collection, move items: Vec<Item>)",
               "doc": "Change the data set and reconcile selection without retaining deleted rows."
+            },
+            {
+              "name": "poraui.Collection.replace_preserving_view",
+              "kind": "fn",
+              "file": "packages/components/collection.blood",
+              "sig": "pub fn poraui.Collection.replace_preserving_view(mut c: Collection, move items: Vec<Item>)",
+              "doc": "Replace the dataset while preserving scroll offset, active row and keyboard focus row by stable key."
             },
             {
               "name": "poraui.Collection.scroll_offset",
@@ -3817,7 +4008,7 @@
           "file": "packages/components/forms/range.blood",
           "sig": "pub struct poraui.Progress",
           "doc": "Progress and meter presentation.",
-          "declaration": "pub struct Progress {\n    /// Track width in points, default 256.\n    pub width: f32 = 256.0\n    /// Track height, default 8 points.\n    pub height: f32 = 8.0\n    /// Filled portion, default Accent.\n    pub color: poraui.core.Color = .Accent\n    /// Show a percentage beside the label, enabled by default.\n    pub show_value: bool = true\n    /// Dim the indicator and mark it disabled for assistive technology. Default false.\n    pub disabled: bool = false\n}",
+          "declaration": "pub struct Progress {\n    /// Track width in points when `sizing` is None, default 256.\n    pub width: f32 = 256.0\n    /// Optional explicit width sizing (for example `.Some(.Fill)` to stretch to parent width).\n    pub sizing: Option<ui.Sizing> = .None\n    /// Track height, default 8 points.\n    pub height: f32 = 8.0\n    /// Filled portion, default Accent.\n    pub color: poraui.core.Color = .Accent\n    /// Optional custom track color override (defaults to `t.default`).\n    pub track_color: Option<poraui.core.RgbaColor> = .None\n    /// Optional custom fill color override (defaults to `color` role).\n    pub fill_color: Option<poraui.core.RgbaColor> = .None\n    /// Show a percentage beside the label, enabled by default.\n    pub show_value: bool = true\n    /// Dim the indicator and mark it disabled for assistive technology. Default false.\n    pub disabled: bool = false\n}",
           "methods": []
         },
         {
@@ -3828,6 +4019,44 @@
           "doc": "Semantic intent.",
           "declaration": "pub enum Color { Default, Accent, Success, Warning, Danger }",
           "methods": []
+        },
+        {
+          "name": "poraui.core.RgbaColor",
+          "kind": "struct",
+          "file": "packages/core/color.blood",
+          "sig": "pub struct poraui.core.RgbaColor",
+          "doc": "A straight, linear sRGB pixel independent of GPU and OS capabilities.",
+          "declaration": "pub struct RgbaColor {\n    /// Linear red, default 0.\n    pub r: f32 = 0.0\n    /// Linear green, default 0.\n    pub g: f32 = 0.0\n    /// Linear blue, default 0.\n    pub b: f32 = 0.0\n    /// Opacity, default 1.\n    pub a: f32 = 1.0\n}",
+          "methods": [
+            {
+              "name": "poraui.core.RgbaColor.from_rgba",
+              "kind": "fn",
+              "file": "packages/core/color.blood",
+              "sig": "pub fn poraui.core.RgbaColor.from_rgba(c: color.Rgba) -> RgbaColor",
+              "doc": "Convert a pkg/color pixel without quantization."
+            },
+            {
+              "name": "poraui.core.RgbaColor.oklab",
+              "kind": "fn",
+              "file": "packages/core/color.blood",
+              "sig": "pub fn poraui.core.RgbaColor.oklab(c: RgbaColor) -> Oklab",
+              "doc": "Convert linear RGB to OKLab using signed cube roots."
+            },
+            {
+              "name": "poraui.core.RgbaColor.packed",
+              "kind": "fn",
+              "file": "packages/core/color.blood",
+              "sig": "pub fn poraui.core.RgbaColor.packed(c: RgbaColor) -> u32",
+              "doc": "Encode to sRGB 0xRRGGBBAA, clamping only at the output boundary."
+            },
+            {
+              "name": "poraui.core.RgbaColor.to_rgba",
+              "kind": "fn",
+              "file": "packages/core/color.blood",
+              "sig": "pub fn poraui.core.RgbaColor.to_rgba(c: RgbaColor) -> color.Rgba",
+              "doc": "Return the corresponding pkg/color pixel."
+            }
+          ]
         }
       ],
       "examples": [
@@ -3906,7 +4135,7 @@
           "file": "packages/components/forms/field.blood",
           "sig": "pub struct poraui.Input",
           "doc": "Geometry and validation state shared by text, number, search and color inputs.",
-          "declaration": "pub struct Input {\n    /// Optional visual preview, default Rest uses native interaction.\n    pub preview: poraui.core.Interaction = .Rest\n    /// Width, default fill parent.\n    pub width: ui.Sizing = .Fill\n    /// Density, default Md.\n    pub size: poraui.core.Size = .Md\n    /// Minimum control height in points. Also applies to the actual field leaf.\n    pub min_height: f32 = 0.0\n    /// Disable all editing and input. Default false.\n    pub disabled: bool = false\n    /// Show a danger outline and announce invalidity. Default false.\n    pub invalid: bool = false\n    /// Use a neutral fill for surfaces, disabled by default.\n    pub secondary: bool = false\n    /// Optional leading glyph, absent by default.\n    pub icon: Option<poraui.theme.IconName> = .None\n    /// Reserve room for a trailing clear action, off by default.\n    pub clearable: bool = false\n}",
+          "declaration": "pub struct Input {\n    /// Optional visual preview, default Rest uses native interaction.\n    pub preview: poraui.core.Interaction = .Rest\n    /// Width, default fill parent.\n    pub width: ui.Sizing = .Fill\n    /// Density, default Md.\n    pub size: poraui.core.Size = .Md\n    /// Minimum control height in points. Also applies to the actual field leaf.\n    pub min_height: f32 = 0.0\n    /// Disable all editing and input. Default false.\n    pub disabled: bool = false\n    /// Show a danger outline and announce invalidity. Default false.\n    pub invalid: bool = false\n    /// Use a neutral fill for surfaces, disabled by default.\n    pub secondary: bool = false\n    /// Optional leading glyph, absent by default.\n    pub icon: Option<poraui.theme.IconName> = .None\n    /// Reserve room for a trailing clear action, off by default.\n    pub clearable: bool = false\n    /// Use the platform monospace typeface instead of regular body font. Default false.\n    pub mono: bool = false\n    /// Horizontal text alignment inside the field, default Left.\n    pub align: ui.TextAlign = .Left\n    /// Render without fill, border or elevation shadow (inline/header inputs). Default false.\n    pub borderless: bool = false\n}",
           "methods": []
         },
         {
@@ -3995,7 +4224,7 @@
           "file": "packages/components/forms/range.blood",
           "sig": "pub struct poraui.Progress",
           "doc": "Progress and meter presentation.",
-          "declaration": "pub struct Progress {\n    /// Track width in points, default 256.\n    pub width: f32 = 256.0\n    /// Track height, default 8 points.\n    pub height: f32 = 8.0\n    /// Filled portion, default Accent.\n    pub color: poraui.core.Color = .Accent\n    /// Show a percentage beside the label, enabled by default.\n    pub show_value: bool = true\n    /// Dim the indicator and mark it disabled for assistive technology. Default false.\n    pub disabled: bool = false\n}",
+          "declaration": "pub struct Progress {\n    /// Track width in points when `sizing` is None, default 256.\n    pub width: f32 = 256.0\n    /// Optional explicit width sizing (for example `.Some(.Fill)` to stretch to parent width).\n    pub sizing: Option<ui.Sizing> = .None\n    /// Track height, default 8 points.\n    pub height: f32 = 8.0\n    /// Filled portion, default Accent.\n    pub color: poraui.core.Color = .Accent\n    /// Optional custom track color override (defaults to `t.default`).\n    pub track_color: Option<poraui.core.RgbaColor> = .None\n    /// Optional custom fill color override (defaults to `color` role).\n    pub fill_color: Option<poraui.core.RgbaColor> = .None\n    /// Show a percentage beside the label, enabled by default.\n    pub show_value: bool = true\n    /// Dim the indicator and mark it disabled for assistive technology. Default false.\n    pub disabled: bool = false\n}",
           "methods": []
         },
         {
@@ -4006,6 +4235,44 @@
           "doc": "Semantic intent.",
           "declaration": "pub enum Color { Default, Accent, Success, Warning, Danger }",
           "methods": []
+        },
+        {
+          "name": "poraui.core.RgbaColor",
+          "kind": "struct",
+          "file": "packages/core/color.blood",
+          "sig": "pub struct poraui.core.RgbaColor",
+          "doc": "A straight, linear sRGB pixel independent of GPU and OS capabilities.",
+          "declaration": "pub struct RgbaColor {\n    /// Linear red, default 0.\n    pub r: f32 = 0.0\n    /// Linear green, default 0.\n    pub g: f32 = 0.0\n    /// Linear blue, default 0.\n    pub b: f32 = 0.0\n    /// Opacity, default 1.\n    pub a: f32 = 1.0\n}",
+          "methods": [
+            {
+              "name": "poraui.core.RgbaColor.from_rgba",
+              "kind": "fn",
+              "file": "packages/core/color.blood",
+              "sig": "pub fn poraui.core.RgbaColor.from_rgba(c: color.Rgba) -> RgbaColor",
+              "doc": "Convert a pkg/color pixel without quantization."
+            },
+            {
+              "name": "poraui.core.RgbaColor.oklab",
+              "kind": "fn",
+              "file": "packages/core/color.blood",
+              "sig": "pub fn poraui.core.RgbaColor.oklab(c: RgbaColor) -> Oklab",
+              "doc": "Convert linear RGB to OKLab using signed cube roots."
+            },
+            {
+              "name": "poraui.core.RgbaColor.packed",
+              "kind": "fn",
+              "file": "packages/core/color.blood",
+              "sig": "pub fn poraui.core.RgbaColor.packed(c: RgbaColor) -> u32",
+              "doc": "Encode to sRGB 0xRRGGBBAA, clamping only at the output boundary."
+            },
+            {
+              "name": "poraui.core.RgbaColor.to_rgba",
+              "kind": "fn",
+              "file": "packages/core/color.blood",
+              "sig": "pub fn poraui.core.RgbaColor.to_rgba(c: RgbaColor) -> color.Rgba",
+              "doc": "Return the corresponding pkg/color pixel."
+            }
+          ]
         }
       ],
       "examples": [
@@ -4181,7 +4448,7 @@
         "commandpalette"
       ],
       "signature": "pub fn poraui.search_field<Msg: std.Storable>(mut v: ui.View<Msg>, key: str, hint: str, value: str, t: poraui.theme.Theme, spec: Input, send: (move str) -> Msg)",
-      "summary": "Search affordance with Lucide icon, Escape clearing, and a named clear action.",
+      "summary": "Search affordance with Lucide icon, Escape clearing, stable container tree, and a named clear action.",
       "usage": "namespace sample_search_field\n\npriv enum Msg { Changed { value: str } }\npriv struct Model {\n    theme: poraui.theme.Theme\n    value: str = \"\"\n}\n\npriv fn draw(s: Model, mut v: ui.View<Msg>) {\n    let t = s.theme\n    poraui.page(mut v, \"page\", t) { mut v =>\n        v.col(\"sample\", ui.Box { w: .Fixed(360.0), gap: 12.0, align: .Center }) { mut v =>\n            poraui.search_field(mut v, \"query\", \"Search\", s.value, t, poraui.Input {}) { move value => .Changed(move value) }\n        }\n    }\n}\n\npriv fn on(mut s: Model, move msg: Msg, mut _cmds: ui.Cmds<Msg>) {\n    match move msg { .Changed(value) => s.value = move value }\n}\n\n/// Open this example.\npub fn main() -> u8 {\n    provide { ui.WindowHost } {\n        let model = Model { theme: poraui.theme.Theme.skin(.Dark, .BloodRed) }\n        ui.app.run(\"PoraUI\", 560.0, 480.0, move model, draw, on)\n    }\n}",
       "types": [
         {
@@ -4190,7 +4457,7 @@
           "file": "packages/components/forms/field.blood",
           "sig": "pub struct poraui.Input",
           "doc": "Geometry and validation state shared by text, number, search and color inputs.",
-          "declaration": "pub struct Input {\n    /// Optional visual preview, default Rest uses native interaction.\n    pub preview: poraui.core.Interaction = .Rest\n    /// Width, default fill parent.\n    pub width: ui.Sizing = .Fill\n    /// Density, default Md.\n    pub size: poraui.core.Size = .Md\n    /// Minimum control height in points. Also applies to the actual field leaf.\n    pub min_height: f32 = 0.0\n    /// Disable all editing and input. Default false.\n    pub disabled: bool = false\n    /// Show a danger outline and announce invalidity. Default false.\n    pub invalid: bool = false\n    /// Use a neutral fill for surfaces, disabled by default.\n    pub secondary: bool = false\n    /// Optional leading glyph, absent by default.\n    pub icon: Option<poraui.theme.IconName> = .None\n    /// Reserve room for a trailing clear action, off by default.\n    pub clearable: bool = false\n}",
+          "declaration": "pub struct Input {\n    /// Optional visual preview, default Rest uses native interaction.\n    pub preview: poraui.core.Interaction = .Rest\n    /// Width, default fill parent.\n    pub width: ui.Sizing = .Fill\n    /// Density, default Md.\n    pub size: poraui.core.Size = .Md\n    /// Minimum control height in points. Also applies to the actual field leaf.\n    pub min_height: f32 = 0.0\n    /// Disable all editing and input. Default false.\n    pub disabled: bool = false\n    /// Show a danger outline and announce invalidity. Default false.\n    pub invalid: bool = false\n    /// Use a neutral fill for surfaces, disabled by default.\n    pub secondary: bool = false\n    /// Optional leading glyph, absent by default.\n    pub icon: Option<poraui.theme.IconName> = .None\n    /// Reserve room for a trailing clear action, off by default.\n    pub clearable: bool = false\n    /// Use the platform monospace typeface instead of regular body font. Default false.\n    pub mono: bool = false\n    /// Horizontal text alignment inside the field, default Left.\n    pub align: ui.TextAlign = .Left\n    /// Render without fill, border or elevation shadow (inline/header inputs). Default false.\n    pub borderless: bool = false\n}",
           "methods": []
         },
         {
@@ -4701,7 +4968,7 @@
           "file": "packages/components/forms/field.blood",
           "sig": "pub struct poraui.Input",
           "doc": "Geometry and validation state shared by text, number, search and color inputs.",
-          "declaration": "pub struct Input {\n    /// Optional visual preview, default Rest uses native interaction.\n    pub preview: poraui.core.Interaction = .Rest\n    /// Width, default fill parent.\n    pub width: ui.Sizing = .Fill\n    /// Density, default Md.\n    pub size: poraui.core.Size = .Md\n    /// Minimum control height in points. Also applies to the actual field leaf.\n    pub min_height: f32 = 0.0\n    /// Disable all editing and input. Default false.\n    pub disabled: bool = false\n    /// Show a danger outline and announce invalidity. Default false.\n    pub invalid: bool = false\n    /// Use a neutral fill for surfaces, disabled by default.\n    pub secondary: bool = false\n    /// Optional leading glyph, absent by default.\n    pub icon: Option<poraui.theme.IconName> = .None\n    /// Reserve room for a trailing clear action, off by default.\n    pub clearable: bool = false\n}",
+          "declaration": "pub struct Input {\n    /// Optional visual preview, default Rest uses native interaction.\n    pub preview: poraui.core.Interaction = .Rest\n    /// Width, default fill parent.\n    pub width: ui.Sizing = .Fill\n    /// Density, default Md.\n    pub size: poraui.core.Size = .Md\n    /// Minimum control height in points. Also applies to the actual field leaf.\n    pub min_height: f32 = 0.0\n    /// Disable all editing and input. Default false.\n    pub disabled: bool = false\n    /// Show a danger outline and announce invalidity. Default false.\n    pub invalid: bool = false\n    /// Use a neutral fill for surfaces, disabled by default.\n    pub secondary: bool = false\n    /// Optional leading glyph, absent by default.\n    pub icon: Option<poraui.theme.IconName> = .None\n    /// Reserve room for a trailing clear action, off by default.\n    pub clearable: bool = false\n    /// Use the platform monospace typeface instead of regular body font. Default false.\n    pub mono: bool = false\n    /// Horizontal text alignment inside the field, default Left.\n    pub align: ui.TextAlign = .Left\n    /// Render without fill, border or elevation shadow (inline/header inputs). Default false.\n    pub borderless: bool = false\n}",
           "methods": []
         },
         {
@@ -4781,8 +5048,8 @@
           "kind": "struct",
           "file": "packages/components/overlays/layer.blood",
           "sig": "pub struct poraui.AlertDialog",
-          "doc": "Content of a confirmation prompt.",
-          "declaration": "pub struct AlertDialog {\n    /// Background dimming, default Opaque.\n    pub backdrop: Backdrop = .Opaque\n    /// Decision being confirmed.\n    pub title: str\n    /// Consequences of confirmation.\n    pub detail: str\n    /// Confirm action label, default Delete.\n    pub confirm: str = \"Delete\"\n    /// Cancellation label, default Cancel.\n    pub cancel: str = \"Cancel\"\n    /// Use danger colors, enabled by default.\n    pub destructive: bool = true\n    /// Prevent Escape from dismissing the confirmation dialog. Default false.\n    pub keyboard_dismiss_disabled: bool = false\n}",
+          "doc": "Content and configuration of a confirmation prompt.",
+          "declaration": "pub struct AlertDialog {\n    /// Background dimming, default Opaque. Overridden when `panel` is provided.\n    pub backdrop: Backdrop = .Opaque\n    /// Decision being confirmed.\n    pub title: str\n    /// Consequences of confirmation.\n    pub detail: str\n    /// Confirm action label, default Delete.\n    pub confirm: str = \"Delete\"\n    /// Cancellation label, default Cancel.\n    pub cancel: str = \"Cancel\"\n    /// Use danger colors, enabled by default.\n    pub destructive: bool = true\n    /// Prevent Escape from dismissing the confirmation dialog. Default false.\n    pub keyboard_dismiss_disabled: bool = false\n    /// Optional Panel passthrough (`full_viewport`, `safe_*`, `display_scrim`, `elevation`, `dismiss_outside`, `immediate_focus`, etc.).\n    pub panel: Option<Panel> = .None\n    /// Optional header icon override. None selects `.TriangleAlert` when destructive or `.Info` otherwise.\n    pub icon: Option<poraui.theme.IconName> = .None\n    /// Optional semantic tone override. None selects `.Danger` when destructive or `.Accent` otherwise.\n    pub tone: Option<poraui.core.Color> = .None\n    /// Button variant for the cancel action, default Tertiary (set `.Ghost` for flat cancel actions).\n    pub cancel_variant: poraui.core.Variant = .Tertiary\n    /// Show pending spinner on the confirm button and block duplicate submission. Default false.\n    pub pending: bool = false\n    /// Disable the confirm action. Default false.\n    pub disabled: bool = false\n}",
           "methods": []
         },
         {
@@ -4792,6 +5059,42 @@
           "sig": "pub enum poraui.Backdrop",
           "doc": "Backdrop treatment.",
           "declaration": "pub enum Backdrop { Opaque, Blur, Transparent }",
+          "methods": []
+        },
+        {
+          "name": "poraui.Panel",
+          "kind": "struct",
+          "file": "packages/components/overlays/layer.blood",
+          "sig": "pub struct poraui.Panel",
+          "doc": "Modal and drawer geometry.",
+          "declaration": "pub struct Panel {\n    /// Keep a DOM overlay's display-space alpha instead of compensating\n    /// for a linear single-target GPU blend. Enable only on split surfaces.\n    pub display_scrim: bool = false\n    /// Background dimming, default Opaque.\n    pub backdrop: Backdrop = .Opaque\n    /// Optional icon on the title row. None by default.\n    pub header_icon: Option<poraui.theme.IconName> = .None\n    /// Optional semantic tint for the built-in header icon badge. None uses neutral fill.\n    pub header_icon_color: Option<poraui.core.Color> = .None\n    /// Panel width, default 448 points (modals); drawers commonly pass 384 points.\n    pub width: f32 = 448.0\n    /// Centered modals hug their children by default. Opt into Panel.height\n    /// for stable scrolling forms, or use the entire viewport on compact UI.\n    pub fixed_height: bool = false\n    /// Fill the entire viewport without corner radii for compact dialogs, or omit the 32pt gutter on side drawers.\n    pub full_viewport: bool = false\n    /// Admit keyboard input focus on frame 1 while preserving the backdrop transition. Default false.\n    pub immediate_focus: bool = false\n    /// Enable vertical drag-to-dismiss on Bottom drawers. Default true.\n    pub swipe_to_dismiss: bool = true\n    /// Vertical drag distance in points before a Bottom drawer dismisses. Default 64.0.\n    pub drag_threshold: f32 = 64.0\n    /// Optional custom corner radii override (for example custom top radii on Bottom drawers).\n    pub corner_radii: Option<ui.CornerRadii> = .None\n    /// Logical left safe-area inset inside full-viewport dialogs and drawers.\n    pub safe_left: f32 = 0.0\n    /// Logical top safe-area inset inside full-viewport dialogs and drawers.\n    pub safe_top: f32 = 0.0\n    /// Logical right safe-area inset inside full-viewport dialogs and drawers.\n    pub safe_right: f32 = 0.0\n    /// Logical bottom safe-area inset inside full-viewport dialogs and drawers.\n    pub safe_bottom: f32 = 0.0\n    /// Render the header through the body slot without reserving a title row.\n    pub custom_header: bool = false\n    /// Gap between the leading icon and title for the built-in header.\n    pub header_gap: f32 = 8.0\n    /// Drawer height, default 280 points.\n    pub height: f32 = 280.0\n    /// Explicit one-layer elevation in points, including dark mode.\n    /// None preserves the resolved theme's elevation and border policy.\n    pub elevation: Option<poraui.theme.Elevation> = .None\n    /// Inset, default 24 points.\n    pub padding: f32 = 24.0\n    /// Body spacing, default 14 points.\n    pub gap: f32 = 14.0\n    /// Permit outside pointer dismissal, enabled by default.\n    pub dismiss_outside: bool = true\n    /// Show a labelled close action, enabled by default.\n    pub close_button: bool = true\n}",
+          "methods": []
+        },
+        {
+          "name": "poraui.core.Color",
+          "kind": "enum",
+          "file": "packages/core/types.blood",
+          "sig": "pub enum poraui.core.Color",
+          "doc": "Semantic intent.",
+          "declaration": "pub enum Color { Default, Accent, Success, Warning, Danger }",
+          "methods": []
+        },
+        {
+          "name": "poraui.core.Variant",
+          "kind": "enum",
+          "file": "packages/core/types.blood",
+          "sig": "pub enum poraui.core.Variant",
+          "doc": "Visual hierarchy for actions.",
+          "declaration": "pub enum Variant { Primary, Secondary, Tertiary, Outline, Ghost, Danger, DangerSoft }",
+          "methods": []
+        },
+        {
+          "name": "poraui.theme.Elevation",
+          "kind": "struct",
+          "file": "packages/theme/theme.blood",
+          "sig": "pub struct poraui.theme.Elevation",
+          "doc": "A single elevation layer expressed in logical points.",
+          "declaration": "pub struct Elevation {\n    /// Vertical displacement, default 0.\n    pub y: f32 = 0.0\n    /// Blur radius, default 0.\n    pub blur: f32 = 0.0\n    /// Black shadow opacity, default 0.\n    pub opacity: f32 = 0.0\n}",
           "methods": []
         }
       ],
@@ -4954,6 +5257,13 @@
               "file": "packages/components/collection.blood",
               "sig": "pub fn poraui.Collection.replace(mut c: Collection, move items: Vec<Item>)",
               "doc": "Change the data set and reconcile selection without retaining deleted rows."
+            },
+            {
+              "name": "poraui.Collection.replace_preserving_view",
+              "kind": "fn",
+              "file": "packages/components/collection.blood",
+              "sig": "pub fn poraui.Collection.replace_preserving_view(mut c: Collection, move items: Vec<Item>)",
+              "doc": "Replace the dataset while preserving scroll offset, active row and keyboard focus row by stable key."
             },
             {
               "name": "poraui.Collection.scroll_offset",
@@ -5305,6 +5615,13 @@
               "doc": "Change the data set and reconcile selection without retaining deleted rows."
             },
             {
+              "name": "poraui.Collection.replace_preserving_view",
+              "kind": "fn",
+              "file": "packages/components/collection.blood",
+              "sig": "pub fn poraui.Collection.replace_preserving_view(mut c: Collection, move items: Vec<Item>)",
+              "doc": "Replace the dataset while preserving scroll offset, active row and keyboard focus row by stable key."
+            },
+            {
               "name": "poraui.Collection.scroll_offset",
               "kind": "fn",
               "file": "packages/components/collection.blood",
@@ -5653,6 +5970,13 @@
               "doc": "Change the data set and reconcile selection without retaining deleted rows."
             },
             {
+              "name": "poraui.Collection.replace_preserving_view",
+              "kind": "fn",
+              "file": "packages/components/collection.blood",
+              "sig": "pub fn poraui.Collection.replace_preserving_view(mut c: Collection, move items: Vec<Item>)",
+              "doc": "Replace the dataset while preserving scroll offset, active row and keyboard focus row by stable key."
+            },
+            {
               "name": "poraui.Collection.scroll_offset",
               "kind": "fn",
               "file": "packages/components/collection.blood",
@@ -5901,8 +6225,8 @@
           "kind": "struct",
           "file": "packages/components/overlays/layer.blood",
           "sig": "pub struct poraui.Panel",
-          "doc": "Modal geometry.",
-          "declaration": "pub struct Panel {\n    /// Keep a DOM overlay's display-space alpha instead of compensating\n    /// for a linear single-target GPU blend. Enable only on split surfaces.\n    pub display_scrim: bool = false\n    /// Background dimming, default Opaque.\n    pub backdrop: Backdrop = .Opaque\n    /// Optional icon on the title row. None by default.\n    pub header_icon: Option<poraui.theme.IconName> = .None\n    /// Panel width, default 448 points (modals); drawers commonly pass 384 points.\n    pub width: f32 = 448.0\n    /// Centered modals hug their children by default. Opt into Panel.height\n    /// for stable scrolling forms, or use the entire viewport on compact UI.\n    pub fixed_height: bool = false\n    /// Fill the entire viewport without corner radii for compact dialogs.\n    pub full_viewport: bool = false\n    /// Logical left safe-area inset inside full-viewport dialogs.\n    pub safe_left: f32 = 0.0\n    /// Logical top safe-area inset inside full-viewport dialogs.\n    pub safe_top: f32 = 0.0\n    /// Logical right safe-area inset inside full-viewport dialogs.\n    pub safe_right: f32 = 0.0\n    /// Logical bottom safe-area inset inside full-viewport dialogs.\n    pub safe_bottom: f32 = 0.0\n    /// Render the header through the body slot without reserving a title row.\n    pub custom_header: bool = false\n    /// Gap between the leading icon and title for the built-in header.\n    pub header_gap: f32 = 8.0\n    /// Drawer height, default 280 points.\n    pub height: f32 = 280.0\n    /// Explicit one-layer elevation in points, including dark mode.\n    /// None preserves the resolved theme's elevation and border policy.\n    pub elevation: Option<poraui.theme.Elevation> = .None\n    /// Inset, default 24 points.\n    pub padding: f32 = 24.0\n    /// Body spacing, default 14 points.\n    pub gap: f32 = 14.0\n    /// Permit outside pointer dismissal, enabled by default.\n    pub dismiss_outside: bool = true\n    /// Show a labelled close action, enabled by default.\n    pub close_button: bool = true\n}",
+          "doc": "Modal and drawer geometry.",
+          "declaration": "pub struct Panel {\n    /// Keep a DOM overlay's display-space alpha instead of compensating\n    /// for a linear single-target GPU blend. Enable only on split surfaces.\n    pub display_scrim: bool = false\n    /// Background dimming, default Opaque.\n    pub backdrop: Backdrop = .Opaque\n    /// Optional icon on the title row. None by default.\n    pub header_icon: Option<poraui.theme.IconName> = .None\n    /// Optional semantic tint for the built-in header icon badge. None uses neutral fill.\n    pub header_icon_color: Option<poraui.core.Color> = .None\n    /// Panel width, default 448 points (modals); drawers commonly pass 384 points.\n    pub width: f32 = 448.0\n    /// Centered modals hug their children by default. Opt into Panel.height\n    /// for stable scrolling forms, or use the entire viewport on compact UI.\n    pub fixed_height: bool = false\n    /// Fill the entire viewport without corner radii for compact dialogs, or omit the 32pt gutter on side drawers.\n    pub full_viewport: bool = false\n    /// Admit keyboard input focus on frame 1 while preserving the backdrop transition. Default false.\n    pub immediate_focus: bool = false\n    /// Enable vertical drag-to-dismiss on Bottom drawers. Default true.\n    pub swipe_to_dismiss: bool = true\n    /// Vertical drag distance in points before a Bottom drawer dismisses. Default 64.0.\n    pub drag_threshold: f32 = 64.0\n    /// Optional custom corner radii override (for example custom top radii on Bottom drawers).\n    pub corner_radii: Option<ui.CornerRadii> = .None\n    /// Logical left safe-area inset inside full-viewport dialogs and drawers.\n    pub safe_left: f32 = 0.0\n    /// Logical top safe-area inset inside full-viewport dialogs and drawers.\n    pub safe_top: f32 = 0.0\n    /// Logical right safe-area inset inside full-viewport dialogs and drawers.\n    pub safe_right: f32 = 0.0\n    /// Logical bottom safe-area inset inside full-viewport dialogs and drawers.\n    pub safe_bottom: f32 = 0.0\n    /// Render the header through the body slot without reserving a title row.\n    pub custom_header: bool = false\n    /// Gap between the leading icon and title for the built-in header.\n    pub header_gap: f32 = 8.0\n    /// Drawer height, default 280 points.\n    pub height: f32 = 280.0\n    /// Explicit one-layer elevation in points, including dark mode.\n    /// None preserves the resolved theme's elevation and border policy.\n    pub elevation: Option<poraui.theme.Elevation> = .None\n    /// Inset, default 24 points.\n    pub padding: f32 = 24.0\n    /// Body spacing, default 14 points.\n    pub gap: f32 = 14.0\n    /// Permit outside pointer dismissal, enabled by default.\n    pub dismiss_outside: bool = true\n    /// Show a labelled close action, enabled by default.\n    pub close_button: bool = true\n}",
           "methods": []
         },
         {
@@ -5912,6 +6236,15 @@
           "sig": "pub enum poraui.Backdrop",
           "doc": "Backdrop treatment.",
           "declaration": "pub enum Backdrop { Opaque, Blur, Transparent }",
+          "methods": []
+        },
+        {
+          "name": "poraui.core.Color",
+          "kind": "enum",
+          "file": "packages/core/types.blood",
+          "sig": "pub enum poraui.core.Color",
+          "doc": "Semantic intent.",
+          "declaration": "pub enum Color { Default, Accent, Success, Warning, Danger }",
           "methods": []
         },
         {
@@ -6083,6 +6416,13 @@
               "file": "packages/components/collection.blood",
               "sig": "pub fn poraui.Collection.replace(mut c: Collection, move items: Vec<Item>)",
               "doc": "Change the data set and reconcile selection without retaining deleted rows."
+            },
+            {
+              "name": "poraui.Collection.replace_preserving_view",
+              "kind": "fn",
+              "file": "packages/components/collection.blood",
+              "sig": "pub fn poraui.Collection.replace_preserving_view(mut c: Collection, move items: Vec<Item>)",
+              "doc": "Replace the dataset while preserving scroll offset, active row and keyboard focus row by stable key."
             },
             {
               "name": "poraui.Collection.scroll_offset",
@@ -6332,7 +6672,7 @@
           "file": "packages/components/overlays/popover.blood",
           "sig": "pub struct poraui.Popover",
           "doc": "Position, dimensions and modality of a popover.",
-          "declaration": "pub struct Popover {\n    /// Explicit one-layer elevation, defaulting to the current theme.\n    pub elevation: Option<poraui.theme.Elevation> = .None\n    /// Trigger rectangle in root coordinates, default the origin.\n    pub anchor: ui.Rect = ui.Rect.new(0.0, 0.0, 0.0, 0.0)\n    /// Preferred side, default BottomStart.\n    pub placement: poraui.core.Placement = .BottomStart\n    /// Desired width, default 256 points.\n    pub width: f32 = 256.0\n    /// Height estimate and upper bound, default 160 points.\n    pub height: f32 = 160.0\n    /// Trigger gap, default 6 points.\n    pub offset: f32 = 6.0\n    /// Content inset, default 16 points.\n    pub padding: f32 = 16.0\n    /// Minimum inset from the viewport on all sides in points.\n    pub viewport_inset: f32 = 8.0\n    /// Capture outside presses to dismiss, enabled by default.\n    pub dismiss_outside: bool = true\n}",
+          "declaration": "pub struct Popover {\n    /// Explicit one-layer elevation, defaulting to the current theme.\n    pub elevation: Option<poraui.theme.Elevation> = .None\n    /// Trigger rectangle in root coordinates, default the origin.\n    pub anchor: ui.Rect = ui.Rect.new(0.0, 0.0, 0.0, 0.0)\n    /// Preferred side, default BottomStart.\n    pub placement: poraui.core.Placement = .BottomStart\n    /// Desired width, default 256 points.\n    pub width: f32 = 256.0\n    /// Height estimate and upper bound, default 160 points. Set `auto_height: true` (or `height: 0.0`) to auto-hug child height.\n    pub height: f32 = 160.0\n    /// Trigger gap, default 6 points.\n    pub offset: f32 = 6.0\n    /// Content inset, default 16 points.\n    pub padding: f32 = 16.0\n    /// Vertical gap between children inside the popover panel, default 8 points.\n    pub gap: f32 = 8.0\n    /// Minimum inset from the viewport on all sides in points.\n    pub viewport_inset: f32 = 8.0\n    /// Capture outside presses to dismiss, enabled by default.\n    pub dismiss_outside: bool = true\n    /// Fade out on unmount when true; unmount immediately with zero exit ghost when false. Default true.\n    pub fade_exit: bool = true\n    /// Hug dynamic child height up to available viewport space instead of clipping to `height`. Default false.\n    pub auto_height: bool = false\n    /// Enable native backdrop frost blur where supported. Default false.\n    pub frost: bool = false\n    /// Draw the resolved panel hairline border when true; omit when false. Default true.\n    pub bordered: bool = true\n}",
           "methods": [
             {
               "name": "poraui.Popover.resolve",
@@ -6413,8 +6753,8 @@
           "kind": "struct",
           "file": "packages/components/overlays/layer.blood",
           "sig": "pub struct poraui.Panel",
-          "doc": "Modal geometry.",
-          "declaration": "pub struct Panel {\n    /// Keep a DOM overlay's display-space alpha instead of compensating\n    /// for a linear single-target GPU blend. Enable only on split surfaces.\n    pub display_scrim: bool = false\n    /// Background dimming, default Opaque.\n    pub backdrop: Backdrop = .Opaque\n    /// Optional icon on the title row. None by default.\n    pub header_icon: Option<poraui.theme.IconName> = .None\n    /// Panel width, default 448 points (modals); drawers commonly pass 384 points.\n    pub width: f32 = 448.0\n    /// Centered modals hug their children by default. Opt into Panel.height\n    /// for stable scrolling forms, or use the entire viewport on compact UI.\n    pub fixed_height: bool = false\n    /// Fill the entire viewport without corner radii for compact dialogs.\n    pub full_viewport: bool = false\n    /// Logical left safe-area inset inside full-viewport dialogs.\n    pub safe_left: f32 = 0.0\n    /// Logical top safe-area inset inside full-viewport dialogs.\n    pub safe_top: f32 = 0.0\n    /// Logical right safe-area inset inside full-viewport dialogs.\n    pub safe_right: f32 = 0.0\n    /// Logical bottom safe-area inset inside full-viewport dialogs.\n    pub safe_bottom: f32 = 0.0\n    /// Render the header through the body slot without reserving a title row.\n    pub custom_header: bool = false\n    /// Gap between the leading icon and title for the built-in header.\n    pub header_gap: f32 = 8.0\n    /// Drawer height, default 280 points.\n    pub height: f32 = 280.0\n    /// Explicit one-layer elevation in points, including dark mode.\n    /// None preserves the resolved theme's elevation and border policy.\n    pub elevation: Option<poraui.theme.Elevation> = .None\n    /// Inset, default 24 points.\n    pub padding: f32 = 24.0\n    /// Body spacing, default 14 points.\n    pub gap: f32 = 14.0\n    /// Permit outside pointer dismissal, enabled by default.\n    pub dismiss_outside: bool = true\n    /// Show a labelled close action, enabled by default.\n    pub close_button: bool = true\n}",
+          "doc": "Modal and drawer geometry.",
+          "declaration": "pub struct Panel {\n    /// Keep a DOM overlay's display-space alpha instead of compensating\n    /// for a linear single-target GPU blend. Enable only on split surfaces.\n    pub display_scrim: bool = false\n    /// Background dimming, default Opaque.\n    pub backdrop: Backdrop = .Opaque\n    /// Optional icon on the title row. None by default.\n    pub header_icon: Option<poraui.theme.IconName> = .None\n    /// Optional semantic tint for the built-in header icon badge. None uses neutral fill.\n    pub header_icon_color: Option<poraui.core.Color> = .None\n    /// Panel width, default 448 points (modals); drawers commonly pass 384 points.\n    pub width: f32 = 448.0\n    /// Centered modals hug their children by default. Opt into Panel.height\n    /// for stable scrolling forms, or use the entire viewport on compact UI.\n    pub fixed_height: bool = false\n    /// Fill the entire viewport without corner radii for compact dialogs, or omit the 32pt gutter on side drawers.\n    pub full_viewport: bool = false\n    /// Admit keyboard input focus on frame 1 while preserving the backdrop transition. Default false.\n    pub immediate_focus: bool = false\n    /// Enable vertical drag-to-dismiss on Bottom drawers. Default true.\n    pub swipe_to_dismiss: bool = true\n    /// Vertical drag distance in points before a Bottom drawer dismisses. Default 64.0.\n    pub drag_threshold: f32 = 64.0\n    /// Optional custom corner radii override (for example custom top radii on Bottom drawers).\n    pub corner_radii: Option<ui.CornerRadii> = .None\n    /// Logical left safe-area inset inside full-viewport dialogs and drawers.\n    pub safe_left: f32 = 0.0\n    /// Logical top safe-area inset inside full-viewport dialogs and drawers.\n    pub safe_top: f32 = 0.0\n    /// Logical right safe-area inset inside full-viewport dialogs and drawers.\n    pub safe_right: f32 = 0.0\n    /// Logical bottom safe-area inset inside full-viewport dialogs and drawers.\n    pub safe_bottom: f32 = 0.0\n    /// Render the header through the body slot without reserving a title row.\n    pub custom_header: bool = false\n    /// Gap between the leading icon and title for the built-in header.\n    pub header_gap: f32 = 8.0\n    /// Drawer height, default 280 points.\n    pub height: f32 = 280.0\n    /// Explicit one-layer elevation in points, including dark mode.\n    /// None preserves the resolved theme's elevation and border policy.\n    pub elevation: Option<poraui.theme.Elevation> = .None\n    /// Inset, default 24 points.\n    pub padding: f32 = 24.0\n    /// Body spacing, default 14 points.\n    pub gap: f32 = 14.0\n    /// Permit outside pointer dismissal, enabled by default.\n    pub dismiss_outside: bool = true\n    /// Show a labelled close action, enabled by default.\n    pub close_button: bool = true\n}",
           "methods": []
         },
         {
@@ -6424,6 +6764,15 @@
           "sig": "pub enum poraui.Backdrop",
           "doc": "Backdrop treatment.",
           "declaration": "pub enum Backdrop { Opaque, Blur, Transparent }",
+          "methods": []
+        },
+        {
+          "name": "poraui.core.Color",
+          "kind": "enum",
+          "file": "packages/core/types.blood",
+          "sig": "pub enum poraui.core.Color",
+          "doc": "Semantic intent.",
+          "declaration": "pub enum Color { Default, Accent, Success, Warning, Danger }",
           "methods": []
         },
         {
@@ -6495,7 +6844,7 @@
           "file": "packages/components/overlays/popover.blood",
           "sig": "pub struct poraui.Popover",
           "doc": "Position, dimensions and modality of a popover.",
-          "declaration": "pub struct Popover {\n    /// Explicit one-layer elevation, defaulting to the current theme.\n    pub elevation: Option<poraui.theme.Elevation> = .None\n    /// Trigger rectangle in root coordinates, default the origin.\n    pub anchor: ui.Rect = ui.Rect.new(0.0, 0.0, 0.0, 0.0)\n    /// Preferred side, default BottomStart.\n    pub placement: poraui.core.Placement = .BottomStart\n    /// Desired width, default 256 points.\n    pub width: f32 = 256.0\n    /// Height estimate and upper bound, default 160 points.\n    pub height: f32 = 160.0\n    /// Trigger gap, default 6 points.\n    pub offset: f32 = 6.0\n    /// Content inset, default 16 points.\n    pub padding: f32 = 16.0\n    /// Minimum inset from the viewport on all sides in points.\n    pub viewport_inset: f32 = 8.0\n    /// Capture outside presses to dismiss, enabled by default.\n    pub dismiss_outside: bool = true\n}",
+          "declaration": "pub struct Popover {\n    /// Explicit one-layer elevation, defaulting to the current theme.\n    pub elevation: Option<poraui.theme.Elevation> = .None\n    /// Trigger rectangle in root coordinates, default the origin.\n    pub anchor: ui.Rect = ui.Rect.new(0.0, 0.0, 0.0, 0.0)\n    /// Preferred side, default BottomStart.\n    pub placement: poraui.core.Placement = .BottomStart\n    /// Desired width, default 256 points.\n    pub width: f32 = 256.0\n    /// Height estimate and upper bound, default 160 points. Set `auto_height: true` (or `height: 0.0`) to auto-hug child height.\n    pub height: f32 = 160.0\n    /// Trigger gap, default 6 points.\n    pub offset: f32 = 6.0\n    /// Content inset, default 16 points.\n    pub padding: f32 = 16.0\n    /// Vertical gap between children inside the popover panel, default 8 points.\n    pub gap: f32 = 8.0\n    /// Minimum inset from the viewport on all sides in points.\n    pub viewport_inset: f32 = 8.0\n    /// Capture outside presses to dismiss, enabled by default.\n    pub dismiss_outside: bool = true\n    /// Fade out on unmount when true; unmount immediately with zero exit ghost when false. Default true.\n    pub fade_exit: bool = true\n    /// Hug dynamic child height up to available viewport space instead of clipping to `height`. Default false.\n    pub auto_height: bool = false\n    /// Enable native backdrop frost blur where supported. Default false.\n    pub frost: bool = false\n    /// Draw the resolved panel hairline border when true; omit when false. Default true.\n    pub bordered: bool = true\n}",
           "methods": [
             {
               "name": "poraui.Popover.resolve",
@@ -6677,6 +7026,13 @@
               "file": "packages/components/collection.blood",
               "sig": "pub fn poraui.Collection.replace(mut c: Collection, move items: Vec<Item>)",
               "doc": "Change the data set and reconcile selection without retaining deleted rows."
+            },
+            {
+              "name": "poraui.Collection.replace_preserving_view",
+              "kind": "fn",
+              "file": "packages/components/collection.blood",
+              "sig": "pub fn poraui.Collection.replace_preserving_view(mut c: Collection, move items: Vec<Item>)",
+              "doc": "Replace the dataset while preserving scroll offset, active row and keyboard focus row by stable key."
             },
             {
               "name": "poraui.Collection.scroll_offset",
@@ -7000,7 +7356,7 @@
           "file": "packages/components/overlays/popover.blood",
           "sig": "pub struct poraui.Popover",
           "doc": "Position, dimensions and modality of a popover.",
-          "declaration": "pub struct Popover {\n    /// Explicit one-layer elevation, defaulting to the current theme.\n    pub elevation: Option<poraui.theme.Elevation> = .None\n    /// Trigger rectangle in root coordinates, default the origin.\n    pub anchor: ui.Rect = ui.Rect.new(0.0, 0.0, 0.0, 0.0)\n    /// Preferred side, default BottomStart.\n    pub placement: poraui.core.Placement = .BottomStart\n    /// Desired width, default 256 points.\n    pub width: f32 = 256.0\n    /// Height estimate and upper bound, default 160 points.\n    pub height: f32 = 160.0\n    /// Trigger gap, default 6 points.\n    pub offset: f32 = 6.0\n    /// Content inset, default 16 points.\n    pub padding: f32 = 16.0\n    /// Minimum inset from the viewport on all sides in points.\n    pub viewport_inset: f32 = 8.0\n    /// Capture outside presses to dismiss, enabled by default.\n    pub dismiss_outside: bool = true\n}",
+          "declaration": "pub struct Popover {\n    /// Explicit one-layer elevation, defaulting to the current theme.\n    pub elevation: Option<poraui.theme.Elevation> = .None\n    /// Trigger rectangle in root coordinates, default the origin.\n    pub anchor: ui.Rect = ui.Rect.new(0.0, 0.0, 0.0, 0.0)\n    /// Preferred side, default BottomStart.\n    pub placement: poraui.core.Placement = .BottomStart\n    /// Desired width, default 256 points.\n    pub width: f32 = 256.0\n    /// Height estimate and upper bound, default 160 points. Set `auto_height: true` (or `height: 0.0`) to auto-hug child height.\n    pub height: f32 = 160.0\n    /// Trigger gap, default 6 points.\n    pub offset: f32 = 6.0\n    /// Content inset, default 16 points.\n    pub padding: f32 = 16.0\n    /// Vertical gap between children inside the popover panel, default 8 points.\n    pub gap: f32 = 8.0\n    /// Minimum inset from the viewport on all sides in points.\n    pub viewport_inset: f32 = 8.0\n    /// Capture outside presses to dismiss, enabled by default.\n    pub dismiss_outside: bool = true\n    /// Fade out on unmount when true; unmount immediately with zero exit ghost when false. Default true.\n    pub fade_exit: bool = true\n    /// Hug dynamic child height up to available viewport space instead of clipping to `height`. Default false.\n    pub auto_height: bool = false\n    /// Enable native backdrop frost blur where supported. Default false.\n    pub frost: bool = false\n    /// Draw the resolved panel hairline border when true; omit when false. Default true.\n    pub bordered: bool = true\n}",
           "methods": [
             {
               "name": "poraui.Popover.resolve",
@@ -7017,7 +7373,7 @@
           "file": "packages/components/overlays/popover.blood",
           "sig": "pub struct poraui.TooltipMetrics",
           "doc": "Optional typographic constraints for icon hints.",
-          "declaration": "pub struct TooltipMetrics {\n    /// Label size in points. Zero uses the theme's smallest text token.\n    pub size: f32 = 0.0\n    /// Line height in points. Zero uses the default tooltip pitch.\n    pub line_height: f32 = 0.0\n    /// Content padding on each side.\n    pub padding: f32 = 8.0\n    /// Distance from the trigger to the panel.\n    pub offset: f32 = 4.0\n    /// Upper bound including content padding.\n    pub max_width: f32 = 320.0\n    /// Extra room for platforms with fractional glyph advances.\n    pub width_slack: f32 = 2.0\n    /// None selects the default tooltip radius.\n    pub radius: Option<f32> = .None\n}",
+          "declaration": "pub struct TooltipMetrics {\n    /// Label size in points. Zero uses the theme's smallest text token.\n    pub size: f32 = 0.0\n    /// Line height in points. Zero uses the default tooltip pitch.\n    pub line_height: f32 = 0.0\n    /// Content padding on each side.\n    pub padding: f32 = 8.0\n    /// Distance from the trigger to the panel.\n    pub offset: f32 = 4.0\n    /// Upper bound including content padding.\n    pub max_width: f32 = 320.0\n    /// Extra room for platforms with fractional glyph advances.\n    pub width_slack: f32 = 2.0\n    /// None selects the default tooltip radius.\n    pub radius: Option<f32> = .None\n    /// Enable native backdrop frost blur on the tooltip surface. Default false.\n    pub frost: bool = false\n    /// Draw the resolved tooltip hairline border when true; omit when false. Default true.\n    pub bordered: bool = true\n    /// Optional explicit elevation shadow override for the tooltip panel.\n    pub elevation: Option<poraui.theme.Elevation> = .None\n}",
           "methods": []
         },
         {
@@ -7264,7 +7620,7 @@
           "file": "packages/components/forms/field.blood",
           "sig": "pub struct poraui.Input",
           "doc": "Geometry and validation state shared by text, number, search and color inputs.",
-          "declaration": "pub struct Input {\n    /// Optional visual preview, default Rest uses native interaction.\n    pub preview: poraui.core.Interaction = .Rest\n    /// Width, default fill parent.\n    pub width: ui.Sizing = .Fill\n    /// Density, default Md.\n    pub size: poraui.core.Size = .Md\n    /// Minimum control height in points. Also applies to the actual field leaf.\n    pub min_height: f32 = 0.0\n    /// Disable all editing and input. Default false.\n    pub disabled: bool = false\n    /// Show a danger outline and announce invalidity. Default false.\n    pub invalid: bool = false\n    /// Use a neutral fill for surfaces, disabled by default.\n    pub secondary: bool = false\n    /// Optional leading glyph, absent by default.\n    pub icon: Option<poraui.theme.IconName> = .None\n    /// Reserve room for a trailing clear action, off by default.\n    pub clearable: bool = false\n}",
+          "declaration": "pub struct Input {\n    /// Optional visual preview, default Rest uses native interaction.\n    pub preview: poraui.core.Interaction = .Rest\n    /// Width, default fill parent.\n    pub width: ui.Sizing = .Fill\n    /// Density, default Md.\n    pub size: poraui.core.Size = .Md\n    /// Minimum control height in points. Also applies to the actual field leaf.\n    pub min_height: f32 = 0.0\n    /// Disable all editing and input. Default false.\n    pub disabled: bool = false\n    /// Show a danger outline and announce invalidity. Default false.\n    pub invalid: bool = false\n    /// Use a neutral fill for surfaces, disabled by default.\n    pub secondary: bool = false\n    /// Optional leading glyph, absent by default.\n    pub icon: Option<poraui.theme.IconName> = .None\n    /// Reserve room for a trailing clear action, off by default.\n    pub clearable: bool = false\n    /// Use the platform monospace typeface instead of regular body font. Default false.\n    pub mono: bool = false\n    /// Horizontal text alignment inside the field, default Left.\n    pub align: ui.TextAlign = .Left\n    /// Render without fill, border or elevation shadow (inline/header inputs). Default false.\n    pub borderless: bool = false\n}",
           "methods": []
         },
         {
@@ -7648,7 +8004,7 @@
           "file": "packages/components/forms/field.blood",
           "sig": "pub struct poraui.Input",
           "doc": "Geometry and validation state shared by text, number, search and color inputs.",
-          "declaration": "pub struct Input {\n    /// Optional visual preview, default Rest uses native interaction.\n    pub preview: poraui.core.Interaction = .Rest\n    /// Width, default fill parent.\n    pub width: ui.Sizing = .Fill\n    /// Density, default Md.\n    pub size: poraui.core.Size = .Md\n    /// Minimum control height in points. Also applies to the actual field leaf.\n    pub min_height: f32 = 0.0\n    /// Disable all editing and input. Default false.\n    pub disabled: bool = false\n    /// Show a danger outline and announce invalidity. Default false.\n    pub invalid: bool = false\n    /// Use a neutral fill for surfaces, disabled by default.\n    pub secondary: bool = false\n    /// Optional leading glyph, absent by default.\n    pub icon: Option<poraui.theme.IconName> = .None\n    /// Reserve room for a trailing clear action, off by default.\n    pub clearable: bool = false\n}",
+          "declaration": "pub struct Input {\n    /// Optional visual preview, default Rest uses native interaction.\n    pub preview: poraui.core.Interaction = .Rest\n    /// Width, default fill parent.\n    pub width: ui.Sizing = .Fill\n    /// Density, default Md.\n    pub size: poraui.core.Size = .Md\n    /// Minimum control height in points. Also applies to the actual field leaf.\n    pub min_height: f32 = 0.0\n    /// Disable all editing and input. Default false.\n    pub disabled: bool = false\n    /// Show a danger outline and announce invalidity. Default false.\n    pub invalid: bool = false\n    /// Use a neutral fill for surfaces, disabled by default.\n    pub secondary: bool = false\n    /// Optional leading glyph, absent by default.\n    pub icon: Option<poraui.theme.IconName> = .None\n    /// Reserve room for a trailing clear action, off by default.\n    pub clearable: bool = false\n    /// Use the platform monospace typeface instead of regular body font. Default false.\n    pub mono: bool = false\n    /// Horizontal text alignment inside the field, default Left.\n    pub align: ui.TextAlign = .Left\n    /// Render without fill, border or elevation shadow (inline/header inputs). Default false.\n    pub borderless: bool = false\n}",
           "methods": []
         },
         {
@@ -8660,7 +9016,7 @@
           "file": "packages/components/forms/field.blood",
           "sig": "pub struct poraui.Input",
           "doc": "Geometry and validation state shared by text, number, search and color inputs.",
-          "declaration": "pub struct Input {\n    /// Optional visual preview, default Rest uses native interaction.\n    pub preview: poraui.core.Interaction = .Rest\n    /// Width, default fill parent.\n    pub width: ui.Sizing = .Fill\n    /// Density, default Md.\n    pub size: poraui.core.Size = .Md\n    /// Minimum control height in points. Also applies to the actual field leaf.\n    pub min_height: f32 = 0.0\n    /// Disable all editing and input. Default false.\n    pub disabled: bool = false\n    /// Show a danger outline and announce invalidity. Default false.\n    pub invalid: bool = false\n    /// Use a neutral fill for surfaces, disabled by default.\n    pub secondary: bool = false\n    /// Optional leading glyph, absent by default.\n    pub icon: Option<poraui.theme.IconName> = .None\n    /// Reserve room for a trailing clear action, off by default.\n    pub clearable: bool = false\n}",
+          "declaration": "pub struct Input {\n    /// Optional visual preview, default Rest uses native interaction.\n    pub preview: poraui.core.Interaction = .Rest\n    /// Width, default fill parent.\n    pub width: ui.Sizing = .Fill\n    /// Density, default Md.\n    pub size: poraui.core.Size = .Md\n    /// Minimum control height in points. Also applies to the actual field leaf.\n    pub min_height: f32 = 0.0\n    /// Disable all editing and input. Default false.\n    pub disabled: bool = false\n    /// Show a danger outline and announce invalidity. Default false.\n    pub invalid: bool = false\n    /// Use a neutral fill for surfaces, disabled by default.\n    pub secondary: bool = false\n    /// Optional leading glyph, absent by default.\n    pub icon: Option<poraui.theme.IconName> = .None\n    /// Reserve room for a trailing clear action, off by default.\n    pub clearable: bool = false\n    /// Use the platform monospace typeface instead of regular body font. Default false.\n    pub mono: bool = false\n    /// Horizontal text alignment inside the field, default Left.\n    pub align: ui.TextAlign = .Left\n    /// Render without fill, border or elevation shadow (inline/header inputs). Default false.\n    pub borderless: bool = false\n}",
           "methods": []
         },
         {
@@ -9089,7 +9445,7 @@
           "file": "packages/components/forms/field.blood",
           "sig": "pub struct poraui.Input",
           "doc": "Geometry and validation state shared by text, number, search and color inputs.",
-          "declaration": "pub struct Input {\n    /// Optional visual preview, default Rest uses native interaction.\n    pub preview: poraui.core.Interaction = .Rest\n    /// Width, default fill parent.\n    pub width: ui.Sizing = .Fill\n    /// Density, default Md.\n    pub size: poraui.core.Size = .Md\n    /// Minimum control height in points. Also applies to the actual field leaf.\n    pub min_height: f32 = 0.0\n    /// Disable all editing and input. Default false.\n    pub disabled: bool = false\n    /// Show a danger outline and announce invalidity. Default false.\n    pub invalid: bool = false\n    /// Use a neutral fill for surfaces, disabled by default.\n    pub secondary: bool = false\n    /// Optional leading glyph, absent by default.\n    pub icon: Option<poraui.theme.IconName> = .None\n    /// Reserve room for a trailing clear action, off by default.\n    pub clearable: bool = false\n}",
+          "declaration": "pub struct Input {\n    /// Optional visual preview, default Rest uses native interaction.\n    pub preview: poraui.core.Interaction = .Rest\n    /// Width, default fill parent.\n    pub width: ui.Sizing = .Fill\n    /// Density, default Md.\n    pub size: poraui.core.Size = .Md\n    /// Minimum control height in points. Also applies to the actual field leaf.\n    pub min_height: f32 = 0.0\n    /// Disable all editing and input. Default false.\n    pub disabled: bool = false\n    /// Show a danger outline and announce invalidity. Default false.\n    pub invalid: bool = false\n    /// Use a neutral fill for surfaces, disabled by default.\n    pub secondary: bool = false\n    /// Optional leading glyph, absent by default.\n    pub icon: Option<poraui.theme.IconName> = .None\n    /// Reserve room for a trailing clear action, off by default.\n    pub clearable: bool = false\n    /// Use the platform monospace typeface instead of regular body font. Default false.\n    pub mono: bool = false\n    /// Horizontal text alignment inside the field, default Left.\n    pub align: ui.TextAlign = .Left\n    /// Render without fill, border or elevation shadow (inline/header inputs). Default false.\n    pub borderless: bool = false\n}",
           "methods": []
         },
         {
@@ -9479,7 +9835,7 @@
           "file": "packages/components/forms/field.blood",
           "sig": "pub struct poraui.Input",
           "doc": "Geometry and validation state shared by text, number, search and color inputs.",
-          "declaration": "pub struct Input {\n    /// Optional visual preview, default Rest uses native interaction.\n    pub preview: poraui.core.Interaction = .Rest\n    /// Width, default fill parent.\n    pub width: ui.Sizing = .Fill\n    /// Density, default Md.\n    pub size: poraui.core.Size = .Md\n    /// Minimum control height in points. Also applies to the actual field leaf.\n    pub min_height: f32 = 0.0\n    /// Disable all editing and input. Default false.\n    pub disabled: bool = false\n    /// Show a danger outline and announce invalidity. Default false.\n    pub invalid: bool = false\n    /// Use a neutral fill for surfaces, disabled by default.\n    pub secondary: bool = false\n    /// Optional leading glyph, absent by default.\n    pub icon: Option<poraui.theme.IconName> = .None\n    /// Reserve room for a trailing clear action, off by default.\n    pub clearable: bool = false\n}",
+          "declaration": "pub struct Input {\n    /// Optional visual preview, default Rest uses native interaction.\n    pub preview: poraui.core.Interaction = .Rest\n    /// Width, default fill parent.\n    pub width: ui.Sizing = .Fill\n    /// Density, default Md.\n    pub size: poraui.core.Size = .Md\n    /// Minimum control height in points. Also applies to the actual field leaf.\n    pub min_height: f32 = 0.0\n    /// Disable all editing and input. Default false.\n    pub disabled: bool = false\n    /// Show a danger outline and announce invalidity. Default false.\n    pub invalid: bool = false\n    /// Use a neutral fill for surfaces, disabled by default.\n    pub secondary: bool = false\n    /// Optional leading glyph, absent by default.\n    pub icon: Option<poraui.theme.IconName> = .None\n    /// Reserve room for a trailing clear action, off by default.\n    pub clearable: bool = false\n    /// Use the platform monospace typeface instead of regular body font. Default false.\n    pub mono: bool = false\n    /// Horizontal text alignment inside the field, default Left.\n    pub align: ui.TextAlign = .Left\n    /// Render without fill, border or elevation shadow (inline/header inputs). Default false.\n    pub borderless: bool = false\n}",
           "methods": []
         },
         {
@@ -9875,7 +10231,7 @@
           "file": "packages/components/forms/field.blood",
           "sig": "pub struct poraui.Input",
           "doc": "Geometry and validation state shared by text, number, search and color inputs.",
-          "declaration": "pub struct Input {\n    /// Optional visual preview, default Rest uses native interaction.\n    pub preview: poraui.core.Interaction = .Rest\n    /// Width, default fill parent.\n    pub width: ui.Sizing = .Fill\n    /// Density, default Md.\n    pub size: poraui.core.Size = .Md\n    /// Minimum control height in points. Also applies to the actual field leaf.\n    pub min_height: f32 = 0.0\n    /// Disable all editing and input. Default false.\n    pub disabled: bool = false\n    /// Show a danger outline and announce invalidity. Default false.\n    pub invalid: bool = false\n    /// Use a neutral fill for surfaces, disabled by default.\n    pub secondary: bool = false\n    /// Optional leading glyph, absent by default.\n    pub icon: Option<poraui.theme.IconName> = .None\n    /// Reserve room for a trailing clear action, off by default.\n    pub clearable: bool = false\n}",
+          "declaration": "pub struct Input {\n    /// Optional visual preview, default Rest uses native interaction.\n    pub preview: poraui.core.Interaction = .Rest\n    /// Width, default fill parent.\n    pub width: ui.Sizing = .Fill\n    /// Density, default Md.\n    pub size: poraui.core.Size = .Md\n    /// Minimum control height in points. Also applies to the actual field leaf.\n    pub min_height: f32 = 0.0\n    /// Disable all editing and input. Default false.\n    pub disabled: bool = false\n    /// Show a danger outline and announce invalidity. Default false.\n    pub invalid: bool = false\n    /// Use a neutral fill for surfaces, disabled by default.\n    pub secondary: bool = false\n    /// Optional leading glyph, absent by default.\n    pub icon: Option<poraui.theme.IconName> = .None\n    /// Reserve room for a trailing clear action, off by default.\n    pub clearable: bool = false\n    /// Use the platform monospace typeface instead of regular body font. Default false.\n    pub mono: bool = false\n    /// Horizontal text alignment inside the field, default Left.\n    pub align: ui.TextAlign = .Left\n    /// Render without fill, border or elevation shadow (inline/header inputs). Default false.\n    pub borderless: bool = false\n}",
           "methods": []
         },
         {

@@ -1,0 +1,231 @@
+{
+  "version": "0.6.0",
+  "previous": "v0.5.0",
+  "summary": "Closes the highest-impact component, accessibility, localization, and overlay adoption gaps with decoupled Menu/ContextMenu/Submenu, NavRow, auto-height custom Disclosure/DisclosureGroup, Text truncation/tabular digits, localized poraui.Strings, InlineAlert live roles, Modal/Drawer/Popover parity, rich Chip/StatusDot/Card/Tabs/AlertDialog/TooltipState/CopyButton/Progress/CommandPalette, SettingsRow, SplitButton, Heatmap chart, and full Lucide 1.98.0 sync across all 368 vendored icons.",
+  "breaking": [],
+  "new": [
+    {
+      "scope": "Decoupled Menu, ContextMenu & Submenu",
+      "symbols": [
+        "poraui.Menu",
+        "poraui.MenuAnchor",
+        "poraui.MenuItem",
+        "poraui.MenuItemKind",
+        "poraui.MenuTone",
+        "poraui.MenuEvent",
+        "poraui.MenuState",
+        "poraui.menu",
+        "poraui.menu_localized",
+        "poraui.menu_section",
+        "poraui.menu_separator",
+        "poraui.menu_item",
+        "poraui.menu_item_custom",
+        "poraui.menu_item_custom_localized",
+        "poraui.menu_submenu",
+        "poraui.menu_submenu_localized",
+        "poraui.context_menu_trigger"
+      ],
+      "text": "Added a decoupled floating menu and context-menu family anchored to either a `Rect` or viewport `Point`, supporting composable sections, separators, action/checkbox/radio items (`stays_open`, `tone`, `disabled`, `shortcut`), custom leading/trailing slots, hover-flyout and compact-sheet drill-down submenus, full keyboard navigation (`Up`/`Down`/`Home`/`End`/`Right`/`Left`/`Escape`), right-click + `Shift+F10` trigger helper, `fade_exit: false` instant unmount, and reduced-motion support."
+    },
+    {
+      "scope": "NavRow / ListItem action row primitive",
+      "symbols": [
+        "poraui.NavRow",
+        "poraui.NavRowSize",
+        "poraui.NavRowRole",
+        "poraui.nav_row",
+        "poraui.nav_row_slots",
+        "poraui.nav_row_with_actions",
+        "poraui.nav_row_with_actions_localized",
+        "poraui.nav_row_pressable",
+        "poraui.nav_row_pressable_slots"
+      ],
+      "text": "Added `poraui.nav_row`, `poraui.nav_row_slots`, and `poraui.nav_row_with_actions` as a single semantic hit-target row primitive with `Sm`/`Md` densities, distinct rest/hover/pressed/active/selected/disabled states, inset `:focus-visible` ring (zero click focus-ring leak), reduced-motion-aware `press_scale`, truncated start-aligned labels, optional subtitles/hints, and hover-revealed secondary actions."
+    },
+    {
+      "scope": "Localized Strings table (poraui.Strings)",
+      "symbols": [
+        "poraui.Strings",
+        "poraui.Strings.english",
+        "poraui.list_box_localized",
+        "poraui.form_localized",
+        "poraui.field_error_localized",
+        "poraui.modal_localized",
+        "poraui.modal_with_subtitle",
+        "poraui.drawer_localized",
+        "poraui.drawer_with_subtitle",
+        "poraui.popover_localized",
+        "poraui.select_localized",
+        "poraui.dropdown_localized",
+        "poraui.alert_localized",
+        "poraui.empty_state_localized",
+        "poraui.toast_localized"
+      ],
+      "text": "Added `poraui.Strings` with English defaults and `*_localized` entry points across forms, lists, overlays, pickers, alerts, empty states, and toasts so caller-supplied translations replace all built-in English UI and accessibility labels."
+    },
+    {
+      "scope": "StatusDot, removable Chip & wrapping TagGroup",
+      "symbols": [
+        "poraui.StatusDot",
+        "poraui.status_dot",
+        "poraui.ChipSize",
+        "poraui.removable_chip",
+        "poraui.TagGroup",
+        "poraui.tag_group_with"
+      ],
+      "text": "Added `poraui.status_dot` with reduced-motion-aware pulse halo (`decorative()` when unnamed, `READ_ONLY` when named), `poraui.removable_chip` with accessible trailing remove button and `ChipSize.Xs` (18pt / 10pt), and `poraui.tag_group_with` for automatic multi-row wrapping."
+    },
+    {
+      "scope": "CopyButton, SplitButton, SettingsRow & Heatmap chart",
+      "symbols": [
+        "poraui.copy_button",
+        "poraui.split_button",
+        "poraui.Toolbar",
+        "poraui.ToolbarVariant",
+        "poraui.toolbar_with",
+        "poraui.SettingsRow",
+        "poraui.setting_row",
+        "poraui.setting_row_with",
+        "poraui.switch_row",
+        "poraui.Heatmap",
+        "poraui.HeatmapCell",
+        "poraui.HeatmapData",
+        "poraui.HeatmapEvent",
+        "poraui.HeatmapState",
+        "poraui.heatmap"
+      ],
+      "text": "Added `poraui.copy_button` (swapping `.Copy`/`.Check` with success tint and polite live announcement), `poraui.split_button` (paired primary + chevron menu button with shared `ButtonEdge` and divider), `poraui.toolbar_with` (`Elevated`/`Flat`/`Pill`), responsive `poraui.setting_row` / `poraui.switch_row` (auto-stacking below 420pt), and the `poraui.heatmap` calendar activity chart with 5-level OKLab intensity ramp, keyboard cell navigation, hover readout, and legend."
+    },
+    {
+      "scope": "TooltipState dwell/cooldown timer machine",
+      "symbols": [
+        "poraui.TooltipState",
+        "poraui.TooltipEvent",
+        "poraui.TooltipState.apply",
+        "poraui.tooltip_trigger"
+      ],
+      "text": "Added `poraui.TooltipState` and `poraui.tooltip_trigger` honoring `Theme.tooltip_delay_ms`, `tooltip_close_delay_ms`, and `tooltip_cooldown_ms` for consistent hover dwell, warm cooldown, and immediate keyboard focus reveal."
+    },
+    {
+      "scope": "GroupedList, StackedMeter & Collection.replace_preserving_view",
+      "symbols": [
+        "poraui.grouped_list",
+        "poraui.MeterSegment",
+        "poraui.stacked_meter",
+        "poraui.progress_circle_with_center",
+        "poraui.Collection.replace_preserving_view"
+      ],
+      "text": "Added `poraui.grouped_list` for flat hairline divided rows, `poraui.stacked_meter` for multi-segment proportional gauges, `poraui.progress_circle_with_center` for custom center content, and `poraui.Collection.replace_preserving_view` to preserve active row and scroll offset across async list refreshes."
+    }
+  ],
+  "changed": [
+    {
+      "scope": "Auto-height & custom-header Disclosure / DisclosureGroup",
+      "symbols": [
+        "poraui.Disclosure",
+        "poraui.DisclosureChevron",
+        "poraui.DisclosureGroup",
+        "poraui.disclosure_custom",
+        "poraui.disclosure_group_with"
+      ],
+      "text": "Extended `poraui.Disclosure` and `poraui.DisclosureGroup` with `auto_height`, `chevron` placement (`Leading`/`Trailing`/`HoverOnly`/`None`), instant reduced-motion chevron snapping, `poraui.disclosure_custom`, and closure-bodied `poraui.disclosure_group_with`."
+    },
+    {
+      "scope": "Text truncation, tabular digits, heading & code extensions",
+      "symbols": [
+        "poraui.Text",
+        "poraui.Truncate",
+        "poraui.text",
+        "poraui.heading",
+        "poraui.heading_box",
+        "poraui.code",
+        "poraui.code_sized"
+      ],
+      "text": "Extended `poraui.Text` with `truncate` (`Wrap`/`Clip`/`EllipsisEnd`/`EllipsisStart`), `max_lines`, `tabular_digits`, `letter_spacing`, and `trim` while preserving the full untruncated string for assistive technology; added wrapping/aligned `poraui.heading_box` (with `poraui.heading` delegating) and `poraui.code_sized` (with `poraui.code` delegating)."
+    },
+    {
+      "scope": "Input, SearchField, NumberField & InlineAlert parity",
+      "symbols": [
+        "poraui.Input",
+        "poraui.InputLabels",
+        "poraui.InputEvents",
+        "poraui.input_named",
+        "poraui.input_with_events",
+        "poraui.search_field_named",
+        "poraui.NumberField",
+        "poraui.number_field_with",
+        "poraui.InlineAlert",
+        "poraui.LiveRole",
+        "poraui.inline_alert"
+      ],
+      "text": "Extended `poraui.Input` with `mono`, `align`, and `borderless`; added `input_named`, `input_with_events` (`on_enter`/`on_blur`/`on_escape`), `search_field_named`, and `number_field_with` (`decrease_label`/`increase_label`/`show_steppers`); stabilized clearable/search container trees across empty/non-empty toggles; and extended `poraui.InlineAlert` with `role: LiveRole`, `layout`, `flat_single_line`, and default `tone` surface derivation."
+    },
+    {
+      "scope": "Modal, Drawer, Popover, AlertDialog, CommandPalette & ToastRegion parity",
+      "symbols": [
+        "poraui.Panel",
+        "poraui.Popover",
+        "poraui.TooltipMetrics",
+        "poraui.AlertDialog",
+        "poraui.alert_dialog_with_body",
+        "poraui.CommandPalette",
+        "poraui.command_palette_with",
+        "poraui.ToastRegion",
+        "poraui.toast_region_with",
+        "poraui.toast_region_with_actions"
+      ],
+      "text": "Extended `Panel` (keeping `@derive(Copy)`) with `immediate_focus`, `header_icon_color`, `swipe_to_dismiss`, `drag_threshold`, `corner_radii`, full-viewport safe-area insets on side drawers, and `modal_with_subtitle` / `drawer_with_subtitle`; extended `Popover` and `TooltipMetrics` with `fade_exit` (preserving entrance curves), `gap`, `auto_height` (bottom-aligned above anchor on `Top*` and flipped placements), `frost`, `bordered`, and `elevation`; extended `AlertDialog` with `panel`, `icon`, `tone`, `cancel_variant`, `pending`, `disabled`, and `alert_dialog_with_body`; added composable `command_palette_with` slots with `CommandPalette.strings`; and added responsive `ToastRegion` + `toast_region_with_actions`."
+    },
+    {
+      "scope": "Rich Chip, Card, Tabs, Progress, Table, Kbd, Button & ToggleButtonGroup extensions",
+      "symbols": [
+        "poraui.Chip",
+        "poraui.Card",
+        "poraui.Tabs",
+        "poraui.tabs_custom",
+        "poraui.Progress",
+        "poraui.ProgressCircle",
+        "poraui.TableAlign",
+        "poraui.TableColumn",
+        "poraui.table_with_cells",
+        "poraui.Kbd",
+        "poraui.KbdSize",
+        "poraui.kbd_with",
+        "poraui.Button",
+        "poraui.ToggleButtonGroup",
+        "poraui.Avatar",
+        "poraui.separator",
+        "poraui.separator_with",
+        "poraui.scroll_shadow_box"
+      ],
+      "text": "Extended `Chip` (`radius`/`bordered`/`tint`/`dot`/`chip_size`), `Card` (`elevated: false` flat hairline mode, `radius`/`insets`/`border_box_inset`/`orientation`), `Tabs` (icon/hint badges, unlimited tabs, `label`/`full_width`/`scrollable`/`closable`/`active_face`/`separators` + `tabs_custom` with Delete and middle-click), `Progress`/`ProgressCircle` (fill sizing, custom colors, `animated`/`zero_dot`), `Table` (`TableAlign.Right`, `table_with_cells` + row actions), `Kbd` (`Sm`/mono/radius via `kbd_with`), `Button.stroke_width`, `ToggleButtonGroup` (`min_height`/`read_only`), `Avatar.fill`, `separator_with` (`length`/`color`), and `scroll_shadow_box` (`ui.Sizing.Fill`)."
+    },
+    {
+      "scope": "Lucide 1.98.0 full icon sync",
+      "symbols": [
+        "poraui.theme.IconName",
+        "poraui.theme.LUCIDE_VERSION"
+      ],
+      "text": "Synced all 368 vendored Lucide SVGs in `assets/lucide/` cleanly to upstream Lucide `1.98.0` (preserving all 368 `IconName` variants with zero renames or removals), updated `poraui.theme.LUCIDE_VERSION` to `\"1.98.0\"`, and regenerated `packages/theme/icons.blood` with updated asset digest verification."
+    }
+  ],
+  "fixed": [
+    {
+      "scope": "SearchField container stability",
+      "symbols": [
+        "poraui.search_field",
+        "poraui.input"
+      ],
+      "text": "Clearable `poraui.input` and `poraui.search_field` now retain a single stable `v.row` container tree when toggling between empty and non-empty values instead of swapping `v.stack` and `v.row`, preventing focus and IME disruption."
+    },
+    {
+      "scope": "Drawer full-viewport gutter & reduced-motion overlay transitions",
+      "symbols": [
+        "poraui.drawer",
+        "poraui.modal",
+        "poraui.popover"
+      ],
+      "text": "Honored `Panel.full_viewport` and `safe_*` insets on `.Left`/`.Right`/`.Top`/`.Bottom` drawers without reserving a 32pt gutter, and snapped overlay entrance/exit transitions immediately under reduced motion."
+    }
+  ]
+}

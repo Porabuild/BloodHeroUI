@@ -25,9 +25,9 @@ Package {
     deps: [
         Dep { name: "ui", source: .Blood, allow_ffi: true, allow_callbacks: ["blood_ui_live_relayout_cb"] }
         Dep { name: "ui.app", source: .Blood, allow_ffi: true }
-        Dep { name: "poraui.core", source: .Git { url: "https://github.com/Porabuild/PoraUI.git", tag: "v0.5.0", path: "bindings/blood/packages/core" } }
-        Dep { name: "poraui.theme", source: .Git { url: "https://github.com/Porabuild/PoraUI.git", tag: "v0.5.0", path: "bindings/blood/packages/theme" } }
-        Dep { name: "poraui", source: .Git { url: "https://github.com/Porabuild/PoraUI.git", tag: "v0.5.0", path: "bindings/blood/packages/components" }, allow_ffi: true }
+        Dep { name: "poraui.core", source: .Git { url: "https://github.com/Porabuild/PoraUI.git", tag: "v0.6.0", path: "bindings/blood/packages/core" } }
+        Dep { name: "poraui.theme", source: .Git { url: "https://github.com/Porabuild/PoraUI.git", tag: "v0.6.0", path: "bindings/blood/packages/theme" } }
+        Dep { name: "poraui", source: .Git { url: "https://github.com/Porabuild/PoraUI.git", tag: "v0.6.0", path: "bindings/blood/packages/components" }, allow_ffi: true }
     ]
 }
 ```
@@ -1746,7 +1746,7 @@ pub fn main() -> u8 {
 
 ### SearchField
 
-Search affordance with Lucide icon, Escape clearing, and a named clear action.
+Search affordance with Lucide icon, Escape clearing, stable container tree, and a named clear action.
 
 Source in packages/components/forms/field.blood
 
@@ -3349,11 +3349,11 @@ pub struct Alert {
 
 ### poraui.AlertDialog
 
-Content of a confirmation prompt.
+Content and configuration of a confirmation prompt.
 
 ```text
 pub struct AlertDialog {
-    /// Background dimming, default Opaque.
+    /// Background dimming, default Opaque. Overridden when `panel` is provided.
     pub backdrop: Backdrop = .Opaque
     /// Decision being confirmed.
     pub title: str
@@ -3367,6 +3367,18 @@ pub struct AlertDialog {
     pub destructive: bool = true
     /// Prevent Escape from dismissing the confirmation dialog. Default false.
     pub keyboard_dismiss_disabled: bool = false
+    /// Optional Panel passthrough (`full_viewport`, `safe_*`, `display_scrim`, `elevation`, `dismiss_outside`, `immediate_focus`, etc.).
+    pub panel: Option<Panel> = .None
+    /// Optional header icon override. None selects `.TriangleAlert` when destructive or `.Info` otherwise.
+    pub icon: Option<poraui.theme.IconName> = .None
+    /// Optional semantic tone override. None selects `.Danger` when destructive or `.Accent` otherwise.
+    pub tone: Option<poraui.core.Color> = .None
+    /// Button variant for the cancel action, default Tertiary (set `.Ghost` for flat cancel actions).
+    pub cancel_variant: poraui.core.Variant = .Tertiary
+    /// Show pending spinner on the confirm button and block duplicate submission. Default false.
+    pub pending: bool = false
+    /// Disable the confirm action. Default false.
+    pub disabled: bool = false
 }
 ```
 
@@ -3380,6 +3392,8 @@ pub struct Avatar {
     pub size: f32 = 40.0
     /// Fallback color, default neutral.
     pub color: poraui.core.Color = .Default
+    /// Optional explicit background fill color for custom user avatar palettes.
+    pub fill: Option<poraui.core.RgbaColor> = .None
     /// Window-local texture. Absent by default.
     pub image: Option<ui.ImageId> = .None
     /// Optional surrounding ring for overlapping groups, default 0.
@@ -3414,6 +3428,8 @@ pub struct Button {
     pub icon_gap: f32 = 8.0
     /// Optional explicit icon extent independent of text size.
     pub icon_size: Option<f32> = .None
+    /// Lucide stroke width in the authored 24-unit view box. Default 2.0.
+    pub stroke_width: f32 = 2.0
     /// Optional horizontal content inset for dense lists and menu actions.
     pub inset: Option<f32> = .None
     /// Solid role, default Accent. Danger variants select their own role.
@@ -3510,7 +3526,7 @@ pub struct CalendarYearPicker {
 
 ### poraui.Card
 
-Card geometry and hierarchy.
+Card geometry, elevation and hierarchy.
 
 ```text
 pub struct Card {
@@ -3518,12 +3534,22 @@ pub struct Card {
     pub level: Surface = .Default
     /// Width, default fill parent.
     pub width: ui.Sizing = .Fill
-    /// Content inset, 16 points by default.
+    /// Uniform content inset, 16 points by default. Overridden when `insets` is `.Some`.
     pub padding: f32 = 16.0
+    /// Optional per-edge content padding override. None uses `padding`.
+    pub insets: Option<ui.Insets> = .None
     /// Distance between slots, 12 points by default.
     pub gap: f32 = 12.0
     /// Draw a semantic outline, enabled by default.
     pub bordered: bool = true
+    /// Apply drop shadow elevation on Default level (true) or flat hairline surface with zero shadow (false). Default true.
+    pub elevated: bool = true
+    /// Optional explicit corner radius override. None uses `t.capped(t.radius * 3.0)` when elevated, or `t.radius` when flat.
+    pub radius: Option<f32> = .None
+    /// Keep border width accounted inside padding cleanly when bordered. Default false to preserve v0.5.0 geometry.
+    pub border_box_inset: bool = false
+    /// Stack children vertically (default) or horizontally.
+    pub orientation: poraui.core.Orientation = .Vertical
     /// Clip child content to the card's rounded bounds, off by default so focus rings and shadows stay visible.
     pub clip: bool = false
 }
@@ -3879,11 +3905,29 @@ pub struct Chip {
     pub variant: ChipVariant = .Soft
     /// Height and type size, default Md.
     pub size: poraui.core.Size = .Md
+    /// Optional extended size override (including `Xs` = 18pt / 10pt). None uses `size`.
+    pub chip_size: Option<ChipSize> = .None
+    /// Corner radius token, default Full (pill).
+    pub radius: poraui.core.Radius = .Full
+    /// Draw a subtle semantic hairline border around the chip. Default false.
+    pub bordered: bool = false
+    /// Optional custom fill/accent color tint override (overrides `color` role).
+    pub tint: Option<poraui.core.RgbaColor> = .None
+    /// Optional leading status dot color (6pt circle before icon/label).
+    pub dot: Option<poraui.core.RgbaColor> = .None
     /// Optional leading glyph, absent by default.
     pub icon: Option<poraui.theme.IconName> = .None
     /// Mark disabled, off by default.
     pub disabled: bool = false
 }
+```
+
+### poraui.ChipSize
+
+Extended size scale for [[chip]] including extra-small (`Xs` = 18pt / 10pt font).
+
+```text
+pub enum ChipSize { Xs, Sm, Md, Lg }
 ```
 
 ### poraui.ChipVariant
@@ -4001,6 +4045,14 @@ Change the data set and reconcile selection without retaining deleted rows.
 
 ```text
 pub fn poraui.Collection.replace(mut c: Collection, move items: Vec<Item>)
+```
+
+### poraui.Collection.replace_preserving_view
+
+Replace the dataset while preserving scroll offset, active row and keyboard focus row by stable key.
+
+```text
+pub fn poraui.Collection.replace_preserving_view(mut c: Collection, move items: Vec<Item>)
 ```
 
 ### poraui.Collection.scroll_offset
@@ -4161,6 +4213,35 @@ pub struct Columns {
 }
 ```
 
+### poraui.CommandPalette
+
+Composable options for [[command_palette_with]].
+
+```text
+pub struct CommandPalette {
+    /// Underlying picker geometry and list options.
+    pub picker: Picker = Picker {}
+    /// Search input placeholder. Empty falls back to `Strings {}.command_placeholder`.
+    pub placeholder: str = ""
+    /// Trailing Escape button label. Empty falls back to `Strings {}.escape_key`.
+    pub esc_label: str = ""
+    /// Empty-results fallback copy when `has_custom_empty` is false. Empty falls back to `Strings {}.no_results`.
+    pub empty_label: str = ""
+    /// Admit keyboard input focus on frame 1 while preserving backdrop fade. Default true.
+    pub immediate_focus: bool = true
+    /// Show a compact loading indicator in the search bar while async items update. Default false.
+    pub loading: bool = false
+    /// Render the `sub_header` slot (e.g. filter chips or scope banner) between search and results. Default false.
+    pub has_sub_header: bool = false
+    /// Render the `footer` slot (e.g. keyboard legend) below results. Default false.
+    pub has_footer: bool = false
+    /// Render the custom `empty_state` slot instead of the default "No results" row when `s.data.len() == 0`. Default false.
+    pub has_custom_empty: bool = false
+    /// Caller-overridable localized strings (`command_placeholder`, `escape_key`, `no_results`, `loading`, `close_dialog`, `dismiss_dialog`).
+    pub strings: Strings = Strings {}
+}
+```
+
 ### poraui.DateEvent
 
 Date popover event.
@@ -4256,7 +4337,7 @@ Configuration for an independently controlled disclosure.
 
 ```text
 pub struct Disclosure {
-    /// Expanded content viewport, default 64 points.
+    /// Expanded content viewport, default 64 points. Set `auto_height: true` (or `height: 0.0`) to auto-hug dynamic bodies.
     pub height: f32 = 64.0
     /// Trigger height, default 44 points (standalone pill disclosure defaults to 36 points unless overridden).
     pub trigger_height: f32 = 44.0
@@ -4268,7 +4349,19 @@ pub struct Disclosure {
     pub width: f32 = 0.0
     /// Force height in accordion instead of auto-fitting wrapped detail text. Off by default.
     pub fixed_height: bool = false
+    /// Auto-hug dynamic body content instead of clipping to fixed `height`. Default false on legacy `disclosure` (true on `disclosure_custom`).
+    pub auto_height: bool = false
+    /// Chevron indicator position and hover visibility. Default Trailing.
+    pub chevron: DisclosureChevron = .Trailing
 }
+```
+
+### poraui.DisclosureChevron
+
+Placement and visibility mode for the disclosure chevron indicator.
+
+```text
+pub enum DisclosureChevron { Leading, Trailing, HoverOnly, None }
 ```
 
 ### poraui.DisclosureGroup
@@ -4293,6 +4386,10 @@ pub struct DisclosureGroup {
     pub height: f32 = 64.0
     /// Force height instead of auto-fitting wrapped detail text. Default false.
     pub fixed_height: bool = false
+    /// Auto-hug dynamic closure bodies in [[disclosure_group_with]]. Default true.
+    pub auto_height: bool = true
+    /// Chevron indicator position and hover visibility. Default Trailing.
+    pub chevron: DisclosureChevron = .Trailing
 }
 ```
 
@@ -4400,6 +4497,99 @@ Semantic heading levels from the page title to a small section.
 
 ```text
 pub enum Heading { H1, H2, H3, H4, H5, H6 }
+```
+
+### poraui.Heatmap
+
+Visual and layout configuration for [[heatmap]].
+
+```text
+pub struct Heatmap {
+    /// Square cell extent in points, default 12.0.
+    pub cell_size: f32 = 12.0
+    /// Gap between cells in points, default 3.0.
+    pub gap: f32 = 3.0
+    /// Corner radius for each cell, default 2.5.
+    pub radius: f32 = 2.5
+    /// Semantic color role for the 5-step intensity ramp, default Accent.
+    pub color: poraui.core.Color = .Accent
+    /// Optional custom peak color overriding `color` role.
+    pub custom_color: Option<poraui.core.RgbaColor> = .None
+    /// Show the "Less … More" intensity legend below the grid, enabled by default.
+    pub legend: bool = true
+    /// Show hover / keyboard readout banner above the grid, enabled by default.
+    pub tooltip: bool = true
+    /// Legend lower-bound label, default `"Less"`.
+    pub less_label: str = "Less"
+    /// Legend upper-bound label, default `"More"`.
+    pub more_label: str = "More"
+    /// Disable interactive hover/keyboard inspection, off by default.
+    pub disabled: bool = false
+}
+```
+
+### poraui.HeatmapCell
+
+One calendar cell in a [[HeatmapData]] grid.
+
+```text
+pub struct HeatmapCell {
+    /// Human-readable date or bucket label (e.g. `"2027-01-02"`).
+    pub label: str
+    /// Activity count or metric value (`0.0` for empty).
+    pub value: f64 = 0.0
+    /// Optional explicit quantized intensity level in `0..=4`. None derives from `value / max_value`.
+    pub level: Option<u8> = .None
+}
+```
+
+### poraui.HeatmapData
+
+Grid dataset for [[heatmap]].
+
+```text
+pub struct HeatmapData {
+    /// Row count (typically 7 for days of the week).
+    pub rows: u64 = 7
+    /// Ordered cells. Column count is `ceil(cells.len() / rows)`.
+    pub cells: Vec<HeatmapCell>
+    /// Optional explicit maximum value for automatic level scaling (zero derives from data max).
+    pub max_value: f64 = 0.0
+    /// Optional unit suffix for tooltip and screen-reader announcements (e.g. `"commits"`).
+    pub unit: str = ""
+}
+```
+
+### poraui.HeatmapEvent
+
+Interaction events emitted by [[heatmap]].
+
+```text
+pub enum HeatmapEvent {
+    /// Inspect or focus a cell index (0-based into `HeatmapData.cells`).
+    Inspect { index: u64, from_key: bool = false }
+    /// Clear active cell inspection.
+    Clear
+}
+```
+
+### poraui.HeatmapState
+
+Persistent inspection state for [[heatmap]].
+
+```text
+pub struct HeatmapState {
+    /// Currently hovered or keyboard-focused cell index, absent when idle.
+    pub active: Option<u64> = .None
+}
+```
+
+### poraui.HeatmapState.apply
+
+Apply a heatmap inspection event.
+
+```text
+pub fn poraui.HeatmapState.apply(mut s: HeatmapState, event: HeatmapEvent)
 ```
 
 ### poraui.HoverCardEvent
@@ -4517,14 +4707,22 @@ pub struct IconTile {
 
 ### poraui.InlineAlert
 
-Flat in-flow alert, with caller-resolved paint and text metrics.
+Flat in-flow alert, with optional caller-resolved paint or automatic semantic tone styling.
 
 ```text
 pub struct InlineAlert {
-    /// Resolved background, hairline and corner shape.
-    pub surface: ui.Style
-    /// Ink applies to the title, supporting text and icon.
-    pub ink: poraui.core.RgbaColor
+    /// Resolved background, hairline and corner shape. Leave default (`ui.Style {}`) to derive from `tone`.
+    pub surface: ui.Style = ui.Style {}
+    /// Ink applies to the title, supporting text and icon. Leave default (transparent) to derive from `tone`.
+    pub ink: poraui.core.RgbaColor = poraui.core.RgbaColor { a: 0.0 }
+    /// Semantic color role used when `surface` or `ink` are left default, and for `LiveRole.Auto`.
+    pub tone: poraui.core.Color = .Default
+    /// Live-region accessibility role, default Auto (`Alert` for `.Danger`, `Status` otherwise).
+    pub role: LiveRole = .Auto
+    /// Outer row layout constraints, default fill width.
+    pub layout: ui.Box = ui.Box { w: .Fill }
+    /// Avoid nested `"content"` column when iconless, titleless and actionless. Default true.
+    pub flat_single_line: bool = true
     /// Outer content padding in logical points.
     pub padding: ui.Insets = ui.Insets.xy(12.0, 8.0)
     /// Leading icon extent in points.
@@ -4566,6 +4764,42 @@ pub struct Input {
     pub icon: Option<poraui.theme.IconName> = .None
     /// Reserve room for a trailing clear action, off by default.
     pub clearable: bool = false
+    /// Use the platform monospace typeface instead of regular body font. Default false.
+    pub mono: bool = false
+    /// Horizontal text alignment inside the field, default Left.
+    pub align: ui.TextAlign = .Left
+    /// Render without fill, border or elevation shadow (inline/header inputs). Default false.
+    pub borderless: bool = false
+}
+```
+
+### poraui.InputEvents
+
+Optional lifecycle events handled directly by [[input_with_events]].
+
+```text
+pub struct InputEvents<Msg> {
+    /// Emitted when Enter is pressed inside the field.
+    pub on_enter: Option<Msg> = .None
+    /// Emitted when the field loses keyboard focus.
+    pub on_blur: Option<Msg> = .None
+    /// Emitted when Escape is pressed inside the field (overrides default clear-on-Escape when set).
+    pub on_escape: Option<Msg> = .None
+}
+```
+
+### poraui.InputLabels
+
+Optional localized accessible name, placeholder hint and clear-button label for [[input_named]] and [[input_with_events]].
+
+```text
+pub struct InputLabels {
+    /// Separate accessible name for assistive technology (distinct from visual placeholder).
+    pub name: str = ""
+    /// Visual placeholder hint shown when the field is empty.
+    pub hint: str = ""
+    /// Accessible label for the trailing clear button. Empty falls back to `Strings {}.clear_text`.
+    pub clear_label: str = ""
 }
 ```
 
@@ -4596,6 +4830,29 @@ pub struct Item {
     /// Destructive action styling, off by default.
     pub danger: bool = false
 }
+```
+
+### poraui.Kbd
+
+Visual options for [[kbd_with]] / [[kbd]].
+
+```text
+pub struct Kbd {
+    /// Size preset, default Md (24pt; Sm is 20pt).
+    pub size: KbdSize = .Md
+    /// Use the platform monospace face when true; medium UI sans when false. Default false.
+    pub mono: bool = false
+    /// Optional explicit corner radius override. None uses `t.radius`.
+    pub radius: Option<f32> = .None
+}
+```
+
+### poraui.KbdSize
+
+Visual size for [[kbd_with]] / [[kbd]].
+
+```text
+pub enum KbdSize { Sm, Md }
 ```
 
 ### poraui.ListBox
@@ -4644,6 +4901,254 @@ pub enum ListEvent {
 }
 ```
 
+### poraui.LiveRole
+
+Accessibility live-region politeness for [[inline_alert]].
+
+```text
+pub enum LiveRole { Auto, Alert, Status, None }
+```
+
+### poraui.Menu
+
+Geometry, positioning, responsive sheet and motion options for [[menu]].
+
+```text
+pub struct Menu {
+    /// Optional explicit anchor override. None (default) uses `state.anchor` updated by `MenuEvent.Open`.
+    pub anchor: Option<MenuAnchor> = .None
+    /// Preferred placement around the anchor, default BottomStart.
+    pub placement: poraui.core.Placement = .BottomStart
+    /// Target panel width on desktop, default 220 points.
+    pub width: f32 = 220.0
+    /// Maximum panel width on desktop, default 280 points.
+    pub max_width: f32 = 280.0
+    /// Maximum panel height before scrolling, default 360 points.
+    pub max_height: f32 = 360.0
+    /// Gap between anchor and floating menu, default 4 points.
+    pub offset: f32 = 4.0
+    /// Inner container padding, default 6 points.
+    pub padding: f32 = 6.0
+    /// Minimum margin from viewport edges, default 8 points.
+    pub viewport_inset: f32 = 8.0
+    /// Render as a bottom sheet with inline submenu drill-down below `compact_breakpoint`. Default false.
+    pub responsive_sheet: bool = false
+    /// Viewport width threshold for responsive bottom-sheet mode, default 520 points.
+    pub compact_breakpoint: f32 = 520.0
+    /// Fade out on unmount when true; unmount instantly when false (preserving entrance animation). Default true.
+    pub fade_exit: bool = true
+    /// Accessible outside-dismiss label. Empty falls back to `strings.dismiss_menu`.
+    pub dismiss_label: str = ""
+    /// Optional explicit elevation override.
+    pub elevation: Option<poraui.theme.Elevation> = .None
+    /// Request native backdrop frost blur where supported. Default false.
+    pub frost: bool = false
+}
+```
+
+### poraui.MenuAnchor
+
+Anchor geometry for [[menu]].
+
+```text
+pub enum MenuAnchor {
+    /// Align relative to a trigger rectangle in viewport points.
+    Rect { rect: ui.Rect }
+    /// Align relative to a single viewport point (such as a right-click coordinate).
+    Point { x: f32, y: f32 }
+}
+```
+
+### poraui.MenuEvent
+
+Input events emitted by [[menu]], [[menu_item]], [[menu_submenu]] and [[context_menu_trigger]].
+
+```text
+pub enum MenuEvent {
+    /// Open the menu at an anchor. `from_key` requests keyboard focus restoration on close.
+    Open { anchor: MenuAnchor, trigger: ui.Id = ui.Id.none(), from_key: bool = false }
+    /// Close via keyboard (Escape), restoring focus to the trigger when keyboard-opened.
+    Close
+    /// Close via pointer (outside click), without calling cmds.focus (avoids U1 focus-ring leak).
+    Dismiss
+    /// Activate a menu item by key. Closes the menu unless `stays_open` is true.
+    Activate { key: str, stays_open: bool = false }
+    /// Move keyboard focus to a concrete menu item target.
+    Move { target: ui.Id }
+    /// Open a submenu flyout (desktop) or drill into it (compact sheet).
+    OpenSubmenu { key: str, trigger: ui.Id = ui.Id.none(), rect: ui.Rect = ui.Rect.new(0.0, 0.0, 0.0, 0.0), from_key: bool = false }
+    /// Close the active submenu, optionally returning keyboard focus to its trigger.
+    CloseSubmenu { from_key: bool = false }
+}
+```
+
+### poraui.MenuItem
+
+Descriptor for a single item inside [[menu]].
+
+```text
+pub struct MenuItem {
+    /// Stable unique item key.
+    pub key: str
+    /// Visible and accessible label.
+    pub label: str
+    /// Optional secondary description line.
+    pub detail: str = ""
+    /// Optional trailing keyboard shortcut hint.
+    pub shortcut: str = ""
+    /// Optional leading Lucide glyph.
+    pub icon: Option<poraui.theme.IconName> = .None
+    /// Semantic tone, default Default.
+    pub tone: MenuTone = .Default
+    /// Item kind (Action, Checkbox, or Radio). Default Action.
+    pub kind: MenuItemKind = .Action
+    /// Keep the menu open after activation (useful for checkboxes/toggles). Default false.
+    pub stays_open: bool = false
+    /// Disable pointer and keyboard activation. Default false.
+    pub disabled: bool = false
+}
+```
+
+### poraui.MenuItemKind
+
+Behavioral role for a [[MenuItem]].
+
+```text
+pub enum MenuItemKind {
+    /// Standard menu action (`menuitem`).
+    Action
+    /// Toggleable checkbox item (`menuitemcheckbox`).
+    Checkbox { checked: bool }
+    /// Mutually exclusive radio item (`menuitemradio`).
+    Radio { selected: bool }
+}
+```
+
+### poraui.MenuState
+
+Persistent menu state owned by the caller.
+
+```text
+pub struct MenuState {
+    /// Visibility and focus-restoration state.
+    pub overlay: OverlayState = OverlayState {}
+    /// Active anchor updated when opened via `MenuEvent.Open`.
+    pub anchor: MenuAnchor = .Point { x: 0.0, y: 0.0 }
+    /// Currently active/focused item ID for keyboard roving.
+    pub active_id: ui.Id = ui.Id.none()
+    /// Key of the currently open submenu, empty when none is open.
+    pub open_submenu: str = ""
+    /// Trigger ID of the open submenu for focus restoration on Left/Escape.
+    pub submenu_trigger: ui.Id = ui.Id.none()
+    /// Presented rect of the active submenu trigger for desktop flyout placement.
+    pub submenu_rect: ui.Rect = ui.Rect.new(0.0, 0.0, 0.0, 0.0)
+}
+```
+
+### poraui.MenuState.apply
+
+Apply a menu event.
+
+```text
+pub fn poraui.MenuState.apply<Msg>(mut s: MenuState, event: MenuEvent, mut cmds: ui.Cmds<Msg>) -> Option<str>
+```
+
+### poraui.MenuState.new
+
+Construct a closed menu state.
+
+```text
+pub fn poraui.MenuState.new() -> MenuState
+```
+
+### poraui.MenuState.open_at
+
+Construct an initially open menu state anchored at `anchor` (useful for previews and tests).
+
+```text
+pub fn poraui.MenuState.open_at(anchor: MenuAnchor, open_submenu: str = "") -> MenuState
+```
+
+### poraui.MenuTone
+
+Semantic tone for a [[MenuItem]].
+
+```text
+pub enum MenuTone { Default, Warning, Danger }
+```
+
+### poraui.MeterSegment
+
+One proportional slice of a [[stacked_meter]].
+
+```text
+pub struct MeterSegment {
+    /// Normalized share in `[0.0, 1.0]`.
+    pub fraction: f32
+    /// Fill color for this segment.
+    pub color: poraui.core.RgbaColor
+}
+```
+
+### poraui.NavRow
+
+Visual and behavioral configuration for [[nav_row]] and [[nav_row_slots]].
+
+```text
+pub struct NavRow {
+    /// Density preset, default Md (36pt; Sm is 30pt).
+    pub size: NavRowSize = .Md
+    /// Explicit row height override in logical points. None uses the density default (or expands for subtitle).
+    pub height: Option<f32> = .None
+    /// Mark as the current/active navigation destination (`aria-current`). Default false.
+    pub active: bool = false
+    /// Explicit selection state (`aria-selected`). None derives from `active` for Option/Tab roles.
+    pub selected: Option<bool> = .None
+    /// Optional disclosure state (`aria-expanded`). Absent by default.
+    pub expanded: Option<bool> = .None
+    /// Disable pointer and keyboard activation and dim the row. Default false.
+    pub disabled: bool = false
+    /// Use muted ink for secondary navigation rows. Default false.
+    pub muted: bool = false
+    /// Corner radius preset, default Md.
+    pub radius: poraui.core.Radius = .Md
+    /// Horizontal inner padding in points, default 10.0.
+    pub inset: f32 = 10.0
+    /// Horizontal gap between leading slot, label column and trailing slot, default 8.0.
+    pub gap: f32 = 8.0
+    /// Presentation scale when pressed under full motion (disabled under reduced motion). Default 0.99.
+    pub press_scale: f32 = 0.99
+    /// Live pointer-held state (set true on `PressEvent.Down`, cleared on `Activate`/`Cancel`) for live `press_scale`. Default false.
+    pub held: bool = false
+    /// Semantic role hint for accessibility flags and descriptions. Default Button.
+    pub role: NavRowRole = .Button
+    /// Optional leading Lucide icon when not using a custom leading slot.
+    pub icon: Option<poraui.theme.IconName> = .None
+    /// Optional muted second line beneath the primary label.
+    pub subtitle: str = ""
+    /// Optional trailing shortcut or metadata hint.
+    pub hint: str = ""
+    /// Optional visual preview state for design tooling. Rest uses live native tracking.
+    pub preview: poraui.core.Interaction = .Rest
+}
+```
+
+### poraui.NavRowRole
+
+Semantic role communicated to assistive technology by [[nav_row]].
+
+```text
+pub enum NavRowRole { Button, Option, Tab, MenuItem }
+```
+
+### poraui.NavRowSize
+
+Vertical density preset for [[nav_row]].
+
+```text
+pub enum NavRowSize { Sm, Md }
+```
+
 ### poraui.Navigation
 
 Activation with a stable focus target.
@@ -4681,6 +5186,23 @@ pub enum NumberEvent {
     Step { amount: i64 }
     /// Roll back uncommitted changes.
     Cancel
+}
+```
+
+### poraui.NumberField
+
+Configuration for [[number_field_with]], supporting localized stepper labels and optional stepper hiding.
+
+```text
+pub struct NumberField {
+    /// Underlying input geometry, density and validation state.
+    pub input: Input = Input {}
+    /// Accessible label for the decrement stepper. Empty falls back to `Strings {}.decrease`.
+    pub decrease_label: str = ""
+    /// Accessible label for the increment stepper. Empty falls back to `Strings {}.increase`.
+    pub increase_label: str = ""
+    /// Show trailing/leading increment and decrement buttons, enabled by default.
+    pub show_steppers: bool = true
 }
 ```
 
@@ -4750,7 +5272,7 @@ pub fn poraui.OverlayState.show<Msg>(mut s: OverlayState, trigger: ui.Id, first:
 
 ### poraui.Panel
 
-Modal geometry.
+Modal and drawer geometry.
 
 ```text
 pub struct Panel {
@@ -4761,20 +5283,30 @@ pub struct Panel {
     pub backdrop: Backdrop = .Opaque
     /// Optional icon on the title row. None by default.
     pub header_icon: Option<poraui.theme.IconName> = .None
+    /// Optional semantic tint for the built-in header icon badge. None uses neutral fill.
+    pub header_icon_color: Option<poraui.core.Color> = .None
     /// Panel width, default 448 points (modals); drawers commonly pass 384 points.
     pub width: f32 = 448.0
     /// Centered modals hug their children by default. Opt into Panel.height
     /// for stable scrolling forms, or use the entire viewport on compact UI.
     pub fixed_height: bool = false
-    /// Fill the entire viewport without corner radii for compact dialogs.
+    /// Fill the entire viewport without corner radii for compact dialogs, or omit the 32pt gutter on side drawers.
     pub full_viewport: bool = false
-    /// Logical left safe-area inset inside full-viewport dialogs.
+    /// Admit keyboard input focus on frame 1 while preserving the backdrop transition. Default false.
+    pub immediate_focus: bool = false
+    /// Enable vertical drag-to-dismiss on Bottom drawers. Default true.
+    pub swipe_to_dismiss: bool = true
+    /// Vertical drag distance in points before a Bottom drawer dismisses. Default 64.0.
+    pub drag_threshold: f32 = 64.0
+    /// Optional custom corner radii override (for example custom top radii on Bottom drawers).
+    pub corner_radii: Option<ui.CornerRadii> = .None
+    /// Logical left safe-area inset inside full-viewport dialogs and drawers.
     pub safe_left: f32 = 0.0
-    /// Logical top safe-area inset inside full-viewport dialogs.
+    /// Logical top safe-area inset inside full-viewport dialogs and drawers.
     pub safe_top: f32 = 0.0
-    /// Logical right safe-area inset inside full-viewport dialogs.
+    /// Logical right safe-area inset inside full-viewport dialogs and drawers.
     pub safe_right: f32 = 0.0
-    /// Logical bottom safe-area inset inside full-viewport dialogs.
+    /// Logical bottom safe-area inset inside full-viewport dialogs and drawers.
     pub safe_bottom: f32 = 0.0
     /// Render the header through the body slot without reserving a title row.
     pub custom_header: bool = false
@@ -4916,16 +5448,26 @@ pub struct Popover {
     pub placement: poraui.core.Placement = .BottomStart
     /// Desired width, default 256 points.
     pub width: f32 = 256.0
-    /// Height estimate and upper bound, default 160 points.
+    /// Height estimate and upper bound, default 160 points. Set `auto_height: true` (or `height: 0.0`) to auto-hug child height.
     pub height: f32 = 160.0
     /// Trigger gap, default 6 points.
     pub offset: f32 = 6.0
     /// Content inset, default 16 points.
     pub padding: f32 = 16.0
+    /// Vertical gap between children inside the popover panel, default 8 points.
+    pub gap: f32 = 8.0
     /// Minimum inset from the viewport on all sides in points.
     pub viewport_inset: f32 = 8.0
     /// Capture outside presses to dismiss, enabled by default.
     pub dismiss_outside: bool = true
+    /// Fade out on unmount when true; unmount immediately with zero exit ghost when false. Default true.
+    pub fade_exit: bool = true
+    /// Hug dynamic child height up to available viewport space instead of clipping to `height`. Default false.
+    pub auto_height: bool = false
+    /// Enable native backdrop frost blur where supported. Default false.
+    pub frost: bool = false
+    /// Draw the resolved panel hairline border when true; omit when false. Default true.
+    pub bordered: bool = true
 }
 ```
 
@@ -4958,12 +5500,18 @@ Progress and meter presentation.
 
 ```text
 pub struct Progress {
-    /// Track width in points, default 256.
+    /// Track width in points when `sizing` is None, default 256.
     pub width: f32 = 256.0
+    /// Optional explicit width sizing (for example `.Some(.Fill)` to stretch to parent width).
+    pub sizing: Option<ui.Sizing> = .None
     /// Track height, default 8 points.
     pub height: f32 = 8.0
     /// Filled portion, default Accent.
     pub color: poraui.core.Color = .Accent
+    /// Optional custom track color override (defaults to `t.default`).
+    pub track_color: Option<poraui.core.RgbaColor> = .None
+    /// Optional custom fill color override (defaults to `color` role).
+    pub fill_color: Option<poraui.core.RgbaColor> = .None
     /// Show a percentage beside the label, enabled by default.
     pub show_value: bool = true
     /// Dim the indicator and mark it disabled for assistive technology. Default false.
@@ -4981,12 +5529,20 @@ pub struct ProgressCircle {
     pub size: f32 = 40.0
     /// Foreground semantic role, default Accent.
     pub color: poraui.core.Color = .Accent
+    /// Optional custom track ring color override (defaults to `t.default`).
+    pub track_color: Option<poraui.core.RgbaColor> = .None
+    /// Optional custom arc fill color override (defaults to `color` role).
+    pub fill_color: Option<poraui.core.RgbaColor> = .None
     /// Ring width, default 4 points.
     pub thickness: f32 = 4.0
     /// Center the percentage label, disabled by default.
     pub show_value: bool = false
     /// Render a spinning 25% arc instead of determinate progress, disabled by default.
     pub indeterminate: bool = false
+    /// Animate determinate value transitions via spring (disabled under reduced motion). Default true.
+    pub animated: bool = true
+    /// Paint a minimal 12-o'clock dot when determinate progress is zero. Default false.
+    pub zero_dot: bool = false
     /// Dim the indicator and mark it disabled for assistive technology. Default false.
     pub disabled: bool = false
 }
@@ -5128,6 +5684,23 @@ pub enum SegmentEvent {
 }
 ```
 
+### poraui.SettingsRow
+
+Layout and spacing configuration for [[setting_row_with]].
+
+```text
+pub struct SettingsRow {
+    /// Width threshold below which the trailing control stacks underneath the text column. Default 420.0.
+    pub compact_breakpoint: f32 = 420.0
+    /// Row padding in logical points, default 16 horizontal / 12 vertical.
+    pub padding: ui.Insets = ui.Insets.xy(16.0, 12.0)
+    /// Spacing between text column and control slot, default 12.0.
+    pub gap: f32 = 12.0
+    /// Disable and dim the row, off by default.
+    pub disabled: bool = false
+}
+```
+
 ### poraui.Slider
 
 Horizontal slider behavior and geometry, expressed in application units.
@@ -5196,6 +5769,140 @@ pub enum Stacking {
 }
 ```
 
+### poraui.StatusDot
+
+Semantic status indicator dot with optional reduced-motion-aware pulse ring.
+
+```text
+pub struct StatusDot {
+    /// Diameter in points, default 8.0.
+    pub size: f32 = 8.0
+    /// Semantic color role, default Success.
+    pub color: poraui.core.Color = .Success
+    /// Optional explicit color override (takes precedence over `color`).
+    pub custom_color: Option<poraui.core.RgbaColor> = .None
+    /// Render a subtle breathing pulse halo in full motion (disabled under reduced motion). Default false.
+    pub pulse: bool = false
+}
+```
+
+### poraui.Strings
+
+Localized built-in labels and screen-reader announcements with English defaults.
+
+```text
+pub struct Strings {
+    /// Empty list / search result hint, default `"No results"`.
+    pub no_results: str = "No results"
+    /// Empty state fallback message, default `"No results found"`.
+    pub no_results_found: str = "No results found"
+    /// Number field decrement button label, default `"Decrease"`.
+    pub decrease: str = "Decrease"
+    /// Number field increment button label, default `"Increase"`.
+    pub increase: str = "Increase"
+    /// Clearable text input clear button label, default `"Clear text"`.
+    pub clear_text: str = "Clear text"
+    /// Default form submit button label, default `"Submit"`.
+    pub submit: str = "Submit"
+    /// Generic close button fallback label, default `"Close"`.
+    pub close: str = "Close"
+    /// Modal / drawer close button label, default `"Close dialog"`.
+    pub close_dialog: str = "Close dialog"
+    /// Modal / drawer backdrop dismiss label, default `"Dismiss dialog"`.
+    pub dismiss_dialog: str = "Dismiss dialog"
+    /// Popover backdrop dismiss label, default `"Dismiss popover"`.
+    pub dismiss_popover: str = "Dismiss popover"
+    /// Menu / picker backdrop dismiss label, default `"Dismiss menu"`.
+    pub dismiss_menu: str = "Dismiss menu"
+    /// Alert dismiss button label, default `"Dismiss alert"`.
+    pub dismiss_alert: str = "Dismiss alert"
+    /// Toast dismiss button label, default `"Dismiss notification"`.
+    pub dismiss_notification: str = "Dismiss notification"
+    /// Picker / combo box open button label, default `"Open options"`.
+    pub open_options: str = "Open options"
+    /// Picker / combo box close button label, default `"Close options"`.
+    pub close_options: str = "Close options"
+    /// Command palette query placeholder, default `"Type a command or search…"`.
+    pub command_placeholder: str = "Type a command or search…"
+    /// Command palette escape button label, default `"Esc"`.
+    pub escape_key: str = "Esc"
+    /// Spinner / skeleton fallback loading label, default `"Loading"`.
+    pub loading: str = "Loading"
+    /// Busy / pending indicator description, default `"Busy"`.
+    pub busy: str = "Busy"
+    /// Validation error description, default `"Invalid"`.
+    pub invalid: str = "Invalid"
+    /// Expanded disclosure / picker description, default `"Expanded"`.
+    pub expanded: str = "Expanded"
+    /// Collapsed disclosure / picker description, default `"Collapsed"`.
+    pub collapsed: str = "Collapsed"
+    /// Selected option / toggle description, default `"Selected"`.
+    pub selected: str = "Selected"
+    /// Unselected option / toggle description, default `"Not selected"`.
+    pub not_selected: str = "Not selected"
+    /// Pressed toggle button description, default `"Pressed"`.
+    pub pressed: str = "Pressed"
+    /// Released toggle button description, default `"Released"`.
+    pub released: str = "Released"
+    /// Unnamed button fallback label, default `"Action"`.
+    pub action: str = "Action"
+    /// Pagination previous button label, default `"Previous page"`.
+    pub previous_page: str = "Previous page"
+    /// Pagination next button label, default `"Next page"`.
+    pub next_page: str = "Next page"
+    /// Range slider lower thumb label, default `"Minimum"`.
+    pub minimum: str = "Minimum"
+    /// Range slider upper thumb label, default `"Maximum"`.
+    pub maximum: str = "Maximum"
+    /// Copy button default label, default `"Copy"`.
+    pub copy: str = "Copy"
+    /// Copy button copied announcement, default `"Copied"`.
+    pub copied: str = "Copied"
+    /// Removable chip remove button label, default `"Remove"`.
+    pub remove: str = "Remove"
+    /// Closable tab close button label, default `"Close tab"`.
+    pub close_tab: str = "Close tab"
+    /// AlertDialog default destructive confirm label, default `"Delete"`.
+    pub confirm_delete: str = "Delete"
+    /// AlertDialog default cancel label, default `"Cancel"`.
+    pub cancel: str = "Cancel"
+    /// Submenu drill-down back button label, default `"Back"`.
+    pub back: str = "Back"
+    /// OTP field accessible placeholder, default `"One-time code"`.
+    pub one_time_code: str = "One-time code"
+    /// Menu container accessible description, default `"Menu"`.
+    pub menu: str = "Menu"
+    /// Checked menu item / checkbox description, default `"Checked"`.
+    pub checked: str = "Checked"
+    /// Unchecked menu item / checkbox description, default `"Unchecked"`.
+    pub unchecked: str = "Unchecked"
+    /// Current navigation destination description, default `"Current"`.
+    pub current: str = "Current"
+    /// Breadcrumb current page description, default `"Current page"`.
+    pub current_page: str = "Current page"
+    /// Inline link accessible description, default `"Link"`.
+    pub link: str = "Link"
+    /// Pagination page prefix description, default `"Page"`.
+    pub page: str = "Page"
+    /// Dot badge activity description, default `"New activity"`.
+    pub new_activity: str = "New activity"
+    /// Hover card region accessible description, default `"Hover card"`.
+    pub hover_card: str = "Hover card"
+    /// Single-select toggle group description, default `"Toggle group"`.
+    pub toggle_group: str = "Toggle group"
+    /// Multi-select toggle group description, default `"Multi-select toggle group"`.
+    pub multi_toggle_group: str = "Multi-select toggle group"
+}
+```
+
+### poraui.Strings.english
+
+Construct the default English string table.
+
+```text
+pub fn poraui.Strings.english() -> Strings
+```
+
 ### poraui.Surface
 
 Semantic surface level.
@@ -5223,9 +5930,17 @@ pub struct SwitchGroup {
 }
 ```
 
+### poraui.TableAlign
+
+Horizontal alignment for a [[TableColumn]].
+
+```text
+pub enum TableAlign { Left, Right }
+```
+
 ### poraui.TableColumn
 
-Column heading, width and sorting behavior.
+Column heading, width, alignment and sorting behavior.
 
 ```text
 pub struct TableColumn {
@@ -5235,6 +5950,8 @@ pub struct TableColumn {
     pub width: ui.Sizing = .Fill
     /// Toggle sorting on activation, enabled by default.
     pub sortable: bool = true
+    /// Horizontal content alignment, default Left.
+    pub align: TableAlign = .Left
 }
 ```
 
@@ -5257,6 +5974,8 @@ Segmented or underlined tab bar.
 
 ```text
 pub struct Tabs {
+    /// Accessible label for the tablist container, empty by default.
+    pub label: str = ""
     /// Horizontal by default. Vertical rails share the widest tab's width.
     pub orientation: poraui.core.Orientation = .Horizontal
     /// Set true for an accent underline, false for a raised segment.
@@ -5267,6 +5986,31 @@ pub struct Tabs {
     pub disabled: bool = false
     /// Optional uniform tab width. Zero uses each label's native advance.
     pub item_width: f32 = 0.0
+    /// Stretch tabs equally across the available container width. Default false.
+    pub full_width: bool = false
+    /// Wrap the tab strip in a scroll container when tabs exceed container width. Default false.
+    pub scrollable: bool = false
+    /// Show an accessible close button on each tab (and enable Delete / middle-click close in [[tabs_custom]]). Default false.
+    pub closable: bool = false
+    /// Font face weight used for the active tab label. Default `ui.FACE_MEDIUM`.
+    pub active_face: u8 = ui.FACE_MEDIUM
+    /// Render subtle vertical separators between inactive adjacent tabs. Default false.
+    pub separators: bool = false
+}
+```
+
+### poraui.TagGroup
+
+Wrapping and spacing options for [[tag_group_with]].
+
+```text
+pub struct TagGroup {
+    /// Wrap overflowing tags onto subsequent rows using available width. Default true.
+    pub wrap: bool = true
+    /// Horizontal gap between tags in a row, default 6.0.
+    pub gap: f32 = 6.0
+    /// Vertical gap between wrapped rows, default 6.0.
+    pub row_gap: f32 = 6.0
 }
 ```
 
@@ -5290,6 +6034,16 @@ pub struct Text {
     pub width: ui.Sizing = .Hug
     /// Alignment for wrapped paragraphs, default left.
     pub align: ui.TextAlign = .Left
+    /// Overflow truncation behavior, default Wrap.
+    pub truncate: Truncate = .Wrap
+    /// Maximum visible line count when > 0. Zero leaves line count unbounded.
+    pub max_lines: u64 = 0
+    /// Request tabular (equal-width) figures where supported by the host shaper. Default false.
+    pub tabular_digits: bool = false
+    /// Extra tracking in points. Default 0.0.
+    pub letter_spacing: f32 = 0.0
+    /// Optical vertical text trim, default None.
+    pub trim: ui.TextTrim = .None
 }
 ```
 
@@ -5372,6 +6126,25 @@ pub struct Toast {
 }
 ```
 
+### poraui.ToastRegion
+
+Responsive layout options for [[toast_region_with]] and [[toast_region_with_actions]].
+
+```text
+pub struct ToastRegion {
+    /// Maximum toast card width on desktop viewports, default 380.0 points.
+    pub max_width: f32 = 380.0
+    /// Outer viewport padding on desktop viewports, default 16.0 points.
+    pub padding: f32 = 16.0
+    /// Outer horizontal/bottom inset on compact viewports (`v.width() <= compact_breakpoint`), default 8.0 points.
+    pub compact_inset: f32 = 8.0
+    /// Viewport width below which `compact_inset` applies, default 480.0 points.
+    pub compact_breakpoint: f32 = 480.0
+    /// Maximum visible stacked notifications, default 3.
+    pub max_visible: u64 = 3
+}
+```
+
 ### poraui.ToggleButtonGroup
 
 Selection mode and layout for a coordinated group of toggle buttons.
@@ -5402,6 +6175,10 @@ pub struct ToggleButtonGroup {
     pub disabled: bool = false
     /// Render square icon-only buttons using each item's label as its accessible name. Default false.
     pub icon_only: bool = false
+    /// Optional explicit button height override (e.g. 26pt for Xs density). Zero uses `control_height(size)`.
+    pub min_height: f32 = 0.0
+    /// Display selected state without allowing pointer/keyboard changes or dimmed disabled styling. Default false.
+    pub read_only: bool = false
 }
 ```
 
@@ -5426,6 +6203,56 @@ pub enum ToggleGroupEvent {
 }
 ```
 
+### poraui.Toolbar
+
+Layout and visual options for [[toolbar_with]].
+
+```text
+pub struct Toolbar {
+    /// Surface presentation, default Elevated.
+    pub variant: ToolbarVariant = .Elevated
+    /// Outer width constraint, default Hug.
+    pub width: ui.Sizing = .Hug
+    /// Optional explicit height in points. None hugs children.
+    pub height: Option<f32> = .None
+    /// Inner container padding, default 4 points all sides.
+    pub padding: ui.Insets = ui.Insets.all(4.0)
+    /// Horizontal gap between children, default 6 points.
+    pub gap: f32 = 6.0
+    /// Mark toolbar as supporting roving focus semantics. Default false.
+    pub roving_focus: bool = false
+}
+```
+
+### poraui.ToolbarVariant
+
+Visual container style for [[toolbar_with]].
+
+```text
+pub enum ToolbarVariant { Elevated, Flat, Pill }
+```
+
+### poraui.TooltipEvent
+
+Coordinated dwell-timer events for [[TooltipState]].
+
+```text
+pub enum TooltipEvent {
+    /// Pointer or keyboard focus entered a trigger.
+    Enter { target: ui.Id, rect: ui.Rect, focus: bool = false }
+    /// Pointer or focus left the active trigger.
+    Leave { focus: bool = false }
+    /// Internal dwell timer fired to reveal the tooltip.
+    Show { gen: u64 }
+    /// Internal close-delay timer fired to hide the tooltip.
+    Hide { gen: u64 }
+    /// Internal cooldown timer expired; next hover uses full `tooltip_delay_ms`.
+    CooldownEnd { gen: u64 }
+    /// Immediate dismissal (e.g. Escape or click).
+    Dismiss
+}
+```
+
 ### poraui.TooltipMetrics
 
 Optional typographic constraints for icon hints.
@@ -5446,7 +6273,52 @@ pub struct TooltipMetrics {
     pub width_slack: f32 = 2.0
     /// None selects the default tooltip radius.
     pub radius: Option<f32> = .None
+    /// Enable native backdrop frost blur on the tooltip surface. Default false.
+    pub frost: bool = false
+    /// Draw the resolved tooltip hairline border when true; omit when false. Default true.
+    pub bordered: bool = true
+    /// Optional explicit elevation shadow override for the tooltip panel.
+    pub elevation: Option<poraui.theme.Elevation> = .None
 }
+```
+
+### poraui.TooltipState
+
+Dwell, close-delay and cooldown timer state machine honoring `Theme.tooltip_delay_ms`, `tooltip_close_delay_ms`, and `tooltip_cooldown_ms`.
+
+```text
+pub struct TooltipState {
+    /// Whether the tooltip should currently be presented.
+    pub open: bool = false
+    /// Currently tracked trigger ID (`ui.Id.none()` when idle).
+    pub target: ui.Id = ui.Id.none()
+    /// Anchor bounds in viewport points for the active trigger.
+    pub anchor: Option<ui.Rect> = .None
+}
+```
+
+### poraui.TooltipState.apply
+
+Advance tooltip dwell/cooldown state and schedule timers via `cmds.after` using the theme tokens.
+
+```text
+pub fn poraui.TooltipState.apply<Msg>( mut s: TooltipState, event: TooltipEvent, t: poraui.theme.Theme, mut cmds: ui.Cmds<Msg>, wrap: (TooltipEvent) -> Msg, )
+```
+
+### poraui.TooltipState.new
+
+Create a closed tooltip timer state.
+
+```text
+pub fn poraui.TooltipState.new() -> TooltipState
+```
+
+### poraui.Truncate
+
+Overflow behavior for [[text]].
+
+```text
+pub enum Truncate { Wrap, Clip, EllipsisEnd, EllipsisStart }
 ```
 
 ### poraui.Typography
@@ -5525,6 +6397,22 @@ Confirmation dialog.
 
 ```text
 pub fn poraui.alert_dialog<Msg: std.Clone + std.Storable>(mut v: ui.View<Msg>, key: str, t: poraui.theme.Theme, spec: AlertDialog, move dismiss: Msg, move confirm: Msg)
+```
+
+### poraui.alert_dialog_with_body
+
+Confirmation dialog with an extra body slot for checkboxes ("Don't ask again"), summaries or inline alerts.
+
+```text
+pub fn poraui.alert_dialog_with_body<Msg: std.Clone + std.Storable>( mut v: ui.View<Msg>, key: str, t: poraui.theme.Theme, spec: AlertDialog, move dismiss: Msg, move confirm: Msg, body: (mut ui.View<Msg>) -> () )
+```
+
+### poraui.alert_localized
+
+Status alert with optional dismissal, trailing action content, and localized strings.
+
+```text
+pub fn poraui.alert_localized<Msg>(mut v: ui.View<Msg>, key: str, t: poraui.theme.Theme, spec: Alert, strings: Strings, move dismiss: Option<Msg>, action: (mut ui.View<Msg>) -> ())
 ```
 
 ### poraui.alert_with_action
@@ -5946,6 +6834,14 @@ Inline code using the platform monospace face and neutral background.
 pub fn poraui.code<Msg>(mut v: ui.View<Msg>, key: str, value: str, t: poraui.theme.Theme)
 ```
 
+### poraui.code_sized
+
+Inline code using the platform monospace face at an explicit point size (`0.0` defaults to `t.font_sm`).
+
+```text
+pub fn poraui.code_sized<Msg>(mut v: ui.View<Msg>, key: str, value: str, t: poraui.theme.Theme, size: f32)
+```
+
 ### poraui.color_area
 
 A two-dimensional saturation/brightness control with pointer capture and one-percent arrow steps.
@@ -6026,6 +6922,14 @@ Modal command search with an editable query, section headings and roving result 
 pub fn poraui.command_palette<Msg: std.Clone + std.Storable>(mut v: ui.View<Msg>, key: str, s: PickerState, t: poraui.theme.Theme, spec: Picker, send: (move PickerEvent) -> Msg)
 ```
 
+### poraui.command_palette_with
+
+Composable modal command search supporting sub-header (filter chips/scope banner), footer, custom empty state, loading indicator, localized labels and immediate frame-1 focus.
+
+```text
+pub fn poraui.command_palette_with<Msg: std.Clone + std.Storable>( mut v: ui.View<Msg>, key: str, s: PickerState, t: poraui.theme.Theme, opts: CommandPalette, send: (move PickerEvent) -> Msg, sub_header: (mut ui.View<Msg>) -> (), footer: (mut ui.View<Msg>) -> (), empty_slot: (mut ui.View<Msg>) -> (), )
+```
+
 ### poraui.command_query_id
 
 Resolve the initial text-field focus target for an instance of command_palette.
@@ -6034,12 +6938,28 @@ Resolve the initial text-field focus target for an instance of command_palette.
 pub fn poraui.command_query_id(palette: ui.Id) -> ui.Id
 ```
 
+### poraui.context_menu_trigger
+
+Attach right-click and `Shift+F10` context-menu triggers to the preceding control.
+
+```text
+pub fn poraui.context_menu_trigger<Msg>(mut v: ui.View<Msg>, trigger: ui.Id, send: (move MenuEvent) -> Msg)
+```
+
 ### poraui.control_height
 
 Resolve a primary control's height, in logical points.
 
 ```text
 pub fn poraui.control_height(size: poraui.core.Size) -> f32
+```
+
+### poraui.copy_button
+
+Copy action button that swaps `.Copy` <-> `.Check` with success tint when copied and announces `copied_label` through a polite live region.
+
+```text
+pub fn poraui.copy_button<Msg>( mut v: ui.View<Msg>, key: str, copied: bool, label: str, copied_label: str, t: poraui.theme.Theme, spec: Button, move on_copy: Msg, )
 ```
 
 ### poraui.core.CalendarMove
@@ -7506,12 +8426,28 @@ Toggle an accessible body with a pill trigger matching PoraUI and a spring-sized
 pub fn poraui.disclosure<Msg>(mut v: ui.View<Msg>, key: str, title: str, expanded: bool, t: poraui.theme.Theme, spec: Disclosure, move toggle: Msg, body: (mut ui.View<Msg>) -> ())
 ```
 
+### poraui.disclosure_custom
+
+Toggle an accessible body with a custom header closure and auto-hugging dynamic body height by default.
+
+```text
+pub fn poraui.disclosure_custom<Msg>( mut v: ui.View<Msg>, key: str, label: str, expanded: bool, t: poraui.theme.Theme, spec: Disclosure, move toggle: Msg, header: (mut ui.View<Msg>) -> (), body: (mut ui.View<Msg>) -> (), )
+```
+
 ### poraui.disclosure_group
 
 Coordinated group of disclosures matching PoraUI DisclosureGroup.
 
 ```text
 pub fn poraui.disclosure_group<Msg: std.Storable>( mut v: ui.View<Msg>, key: str, items: [Item], expanded: poraui.core.SelectedKeys, t: poraui.theme.Theme, spec: DisclosureGroup, send: (DisclosureGroupEvent) -> Msg, )
+```
+
+### poraui.disclosure_group_with
+
+Closure-bodied disclosure group / accordion with custom headers, dynamic auto-hugging bodies, Up/Down/Home/End roving focus, and configurable chevron placement.
+
+```text
+pub fn poraui.disclosure_group_with<Msg: std.Storable>( mut v: ui.View<Msg>, key: str, count: u64, expanded: (u64) -> bool, t: poraui.theme.Theme, spec: DisclosureGroup, send: (DisclosureGroupEvent) -> Msg, header_at: (mut ui.View<Msg>, u64) -> (), body_at: (mut ui.View<Msg>, u64) -> (), )
 ```
 
 ### poraui.donut_chart
@@ -7530,12 +8466,36 @@ Present a side sheet.
 pub fn poraui.drawer<Msg: std.Clone + std.Storable>(mut v: ui.View<Msg>, key: str, title: str, side: DrawerSide, t: poraui.theme.Theme, spec: Panel, move dismiss: Msg, body: (mut ui.View<Msg>) -> ())
 ```
 
+### poraui.drawer_localized
+
+Present a side or bottom sheet with localized close and backdrop dismiss labels.
+
+```text
+pub fn poraui.drawer_localized<Msg: std.Clone + std.Storable>(mut v: ui.View<Msg>, key: str, title: str, side: DrawerSide, t: poraui.theme.Theme, spec: Panel, strings: Strings, move dismiss: Msg, body: (mut ui.View<Msg>) -> ())
+```
+
+### poraui.drawer_with_subtitle
+
+Present a side or bottom sheet with a built-in header subtitle and localized dismiss/close labels.
+
+```text
+pub fn poraui.drawer_with_subtitle<Msg: std.Clone + std.Storable>(mut v: ui.View<Msg>, key: str, title: str, subtitle: view str, side: DrawerSide, t: poraui.theme.Theme, spec: Panel, strings: Strings, move dismiss: Msg, body: (mut ui.View<Msg>) -> ())
+```
+
 ### poraui.dropdown
 
 Action menu.
 
 ```text
 pub fn poraui.dropdown<Msg: std.Clone + std.Storable>(mut v: ui.View<Msg>, key: str, label: str, s: PickerState, t: poraui.theme.Theme, spec: Picker, send: (move PickerEvent) -> Msg)
+```
+
+### poraui.dropdown_localized
+
+Action menu with localized dismiss/empty strings.
+
+```text
+pub fn poraui.dropdown_localized<Msg: std.Clone + std.Storable>(mut v: ui.View<Msg>, key: str, label: str, s: PickerState, t: poraui.theme.Theme, spec: Picker, strings: Strings, send: (move PickerEvent) -> Msg)
 ```
 
 ### poraui.edit_date
@@ -7562,6 +8522,14 @@ Centered placeholder for empty lists, searches and views with optional action sl
 pub fn poraui.empty_state<Msg>(mut v: ui.View<Msg>, key: str, t: poraui.theme.Theme, spec: EmptyState, actions: (mut ui.View<Msg>) -> ())
 ```
 
+### poraui.empty_state_localized
+
+Centered placeholder for empty lists, searches and views with localized fallback text.
+
+```text
+pub fn poraui.empty_state_localized<Msg>(mut v: ui.View<Msg>, key: str, t: poraui.theme.Theme, spec: EmptyState, strings: Strings, actions: (mut ui.View<Msg>) -> ())
+```
+
 ### poraui.empty_state_with_frame
 
 The frame slot can draw a dashed border or illustration.
@@ -7584,6 +8552,14 @@ Display a validation error.
 
 ```text
 pub fn poraui.field_error<Msg>(mut v: ui.View<Msg>, key: str, message: str, t: poraui.theme.Theme)
+```
+
+### poraui.field_error_localized
+
+Display a validation error with localized accessibility status.
+
+```text
+pub fn poraui.field_error_localized<Msg>(mut v: ui.View<Msg>, key: str, message: str, t: poraui.theme.Theme, strings: Strings)
 ```
 
 ### poraui.fieldset
@@ -7610,6 +8586,22 @@ A named form with a local submit action.
 pub fn poraui.form<Msg>(mut v: ui.View<Msg>, key: str, name: str, t: poraui.theme.Theme, move submit: Msg, body: (mut ui.View<Msg>) -> ())
 ```
 
+### poraui.form_localized
+
+A named form with a localized submit action.
+
+```text
+pub fn poraui.form_localized<Msg>(mut v: ui.View<Msg>, key: str, name: str, t: poraui.theme.Theme, strings: Strings, move submit: Msg, body: (mut ui.View<Msg>) -> ())
+```
+
+### poraui.grouped_list
+
+Flat hairline grouped list container emitting soft dividers between adjacent rows.
+
+```text
+pub fn poraui.grouped_list<Msg>( mut v: ui.View<Msg>, key: str, count: u64, t: poraui.theme.Theme, spec: Card, row_at: (mut ui.View<Msg>, u64) -> (), )
+```
+
 ### poraui.heading
 
 A heading tagged for native accessibility.
@@ -7618,12 +8610,28 @@ A heading tagged for native accessibility.
 pub fn poraui.heading<Msg>(mut v: ui.View<Msg>, key: str, value: str, t: poraui.theme.Theme, level: Heading)
 ```
 
+### poraui.heading_box
+
+A wrapping, aligned heading tagged for native accessibility.
+
+```text
+pub fn poraui.heading_box<Msg>(mut v: ui.View<Msg>, key: str, value: str, t: poraui.theme.Theme, level: Heading, width: ui.Sizing, align: ui.TextAlign)
+```
+
 ### poraui.heading_font
 
 Resolve the six heading sizes and baseline pitches against the current type scale.
 
 ```text
 pub fn poraui.heading_font(t: poraui.theme.Theme, level: Heading) -> ui.Font
+```
+
+### poraui.heatmap
+
+Render a calendar activity heatmap with keyboard cell navigation (Arrow/Home/End/Escape), pointer hover readout, intensity legend, and full accessibility description.
+
+```text
+pub fn poraui.heatmap<Msg: std.Storable>( mut v: ui.View<Msg>, key: str, title: str, data: HeatmapData, state: HeatmapState, t: poraui.theme.Theme, spec: Heatmap, send: (HeatmapEvent) -> Msg, )
 ```
 
 ### poraui.hover_card
@@ -7690,6 +8698,14 @@ Prefix and suffix are distinct from the user-controlled text and its undo histor
 pub fn poraui.input_group<Msg>(mut v: ui.View<Msg>, key: str, hint: str, value: str, affixes: Affixes, t: poraui.theme.Theme, spec: Input, send: (move str) -> Msg)
 ```
 
+### poraui.input_named
+
+Native text input with a separate accessible `name` distinct from visual `hint` and localized clear label.
+
+```text
+pub fn poraui.input_named<Msg: std.Clone + std.Storable>( mut v: ui.View<Msg>, key: str, labels: InputLabels, value: str, t: poraui.theme.Theme, spec: Input, send: (move str) -> Msg )
+```
+
 ### poraui.input_otp
 
 A code entry backed by one real text field for paste, selection and keyboard focus.
@@ -7706,12 +8722,28 @@ A code entry with optional group separators matching PoraUI (`0` disables separa
 pub fn poraui.input_otp_grouped<Msg>(mut v: ui.View<Msg>, key: str, value: str, digits: u64, group_size: u64, t: poraui.theme.Theme, spec: Input, send: (move str) -> Msg)
 ```
 
+### poraui.input_with_events
+
+Native text input with separate accessible name distinct from the visual placeholder, localized clear button label, and optional Enter / Blur / Escape lifecycle events.
+
+```text
+pub fn poraui.input_with_events<Msg: std.Clone + std.Storable>( mut v: ui.View<Msg>, key: str, labels: InputLabels, value: str, t: poraui.theme.Theme, spec: Input, events: InputEvents<Msg>, send: (move str) -> Msg )
+```
+
 ### poraui.kbd
 
 A compact keyboard shortcut, with one accessible label for the whole chord.
 
 ```text
 pub fn poraui.kbd<Msg>(mut v: ui.View<Msg>, key: str, chord: str, t: poraui.theme.Theme)
+```
+
+### poraui.kbd_with
+
+A compact keyboard shortcut with configurable density, monospace face and radius.
+
+```text
+pub fn poraui.kbd_with<Msg>(mut v: ui.View<Msg>, key: str, chord: str, t: poraui.theme.Theme, spec: Kbd)
 ```
 
 ### poraui.kit
@@ -7754,6 +8786,86 @@ Render a virtualized, selectable list.
 pub fn poraui.list_box<Msg: std.Clone + std.Storable>(mut v: ui.View<Msg>, key: str, c: Collection, t: poraui.theme.Theme, spec: ListBox, send: (ListEvent) -> Msg)
 ```
 
+### poraui.list_box_localized
+
+Render a virtualized, selectable list with localized empty-state copy.
+
+```text
+pub fn poraui.list_box_localized<Msg: std.Clone + std.Storable>( mut v: ui.View<Msg>, key: str, c: Collection, t: poraui.theme.Theme, spec: ListBox, strings: Strings, send: (ListEvent) -> Msg )
+```
+
+### poraui.menu
+
+Decoupled floating menu / context menu with keyboard navigation, outside dismissal, reduced-motion support, instant-unmount option (`fade_exit`), and responsive mobile sheet mode.
+
+```text
+pub fn poraui.menu<Msg: std.Clone + std.Storable>( mut v: ui.View<Msg>, key: str, state: MenuState, t: poraui.theme.Theme, spec: Menu, send: (move MenuEvent) -> Msg, body: (mut ui.View<Msg>) -> (), )
+```
+
+### poraui.menu_item
+
+Standard menu item inside [[menu]].
+
+```text
+pub fn poraui.menu_item<Msg>(mut v: ui.View<Msg>, item: MenuItem, t: poraui.theme.Theme, move activate: Msg)
+```
+
+### poraui.menu_item_custom
+
+Menu item with custom leading and trailing slots (for brand icons, badges, switches, etc.).
+
+```text
+pub fn poraui.menu_item_custom<Msg>( mut v: ui.View<Msg>, item: MenuItem, t: poraui.theme.Theme, move activate: Msg, leading: (mut ui.View<Msg>) -> (), trailing: (mut ui.View<Msg>) -> (), )
+```
+
+### poraui.menu_item_custom_localized
+
+Menu item with custom leading/trailing slots and caller-supplied localized state strings.
+
+```text
+pub fn poraui.menu_item_custom_localized<Msg>( mut v: ui.View<Msg>, item: MenuItem, t: poraui.theme.Theme, strings: Strings, move activate: Msg, leading: (mut ui.View<Msg>) -> (), trailing: (mut ui.View<Msg>) -> (), )
+```
+
+### poraui.menu_localized
+
+Decoupled floating menu / context menu with localized labels, keyboard navigation, outside dismissal, reduced-motion support, instant-unmount option (`fade_exit`), desktop side-flyout submenus, and compact drill-down bottom sheets.
+
+```text
+pub fn poraui.menu_localized<Msg: std.Clone + std.Storable>( mut v: ui.View<Msg>, key: str, state: MenuState, t: poraui.theme.Theme, spec: Menu, strings: Strings, send: (move MenuEvent) -> Msg, body: (mut ui.View<Msg>) -> (), )
+```
+
+### poraui.menu_section
+
+Non-interactive uppercase/muted section label inside [[menu]].
+
+```text
+pub fn poraui.menu_section<Msg>(mut v: ui.View<Msg>, key: str, label: str, t: poraui.theme.Theme)
+```
+
+### poraui.menu_separator
+
+Horizontal hairline divider inside [[menu]].
+
+```text
+pub fn poraui.menu_separator<Msg>(mut v: ui.View<Msg>, key: str, t: poraui.theme.Theme)
+```
+
+### poraui.menu_submenu
+
+Submenu trigger item and nested body.
+
+```text
+pub fn poraui.menu_submenu<Msg: std.Clone + std.Storable>( mut v: ui.View<Msg>, trigger_item: MenuItem, state: MenuState, t: poraui.theme.Theme, compact: bool, send: (move MenuEvent) -> Msg, body: (mut ui.View<Msg>) -> (), )
+```
+
+### poraui.menu_submenu_localized
+
+Submenu trigger item and nested body with caller-supplied localized state strings.
+
+```text
+pub fn poraui.menu_submenu_localized<Msg: std.Clone + std.Storable>( mut v: ui.View<Msg>, trigger_item: MenuItem, state: MenuState, t: poraui.theme.Theme, compact: bool, strings: Strings, send: (move MenuEvent) -> Msg, body: (mut ui.View<Msg>) -> (), )
+```
+
 ### poraui.meter
 
 Read-only normalized gauge for a bounded quantity.
@@ -7770,6 +8882,70 @@ Center a keyboard-isolated dialog over a viewport-sized page.
 pub fn poraui.modal<Msg: std.Clone + std.Storable>(mut v: ui.View<Msg>, key: str, title: str, t: poraui.theme.Theme, spec: Panel, move dismiss: Msg, body: (mut ui.View<Msg>) -> ())
 ```
 
+### poraui.modal_localized
+
+Center a keyboard-isolated dialog with localized close and backdrop dismiss labels.
+
+```text
+pub fn poraui.modal_localized<Msg: std.Clone + std.Storable>(mut v: ui.View<Msg>, key: str, title: str, t: poraui.theme.Theme, spec: Panel, strings: Strings, move dismiss: Msg, body: (mut ui.View<Msg>) -> ())
+```
+
+### poraui.modal_with_subtitle
+
+Center a keyboard-isolated dialog with a built-in header subtitle and localized dismiss/close labels.
+
+```text
+pub fn poraui.modal_with_subtitle<Msg: std.Clone + std.Storable>(mut v: ui.View<Msg>, key: str, title: str, subtitle: view str, t: poraui.theme.Theme, spec: Panel, strings: Strings, move dismiss: Msg, body: (mut ui.View<Msg>) -> ())
+```
+
+### poraui.nav_row
+
+Standard interactive navigation/list action row.
+
+```text
+pub fn poraui.nav_row<Msg>(mut v: ui.View<Msg>, key: str, label: str, t: poraui.theme.Theme, spec: NavRow, move press: Msg)
+```
+
+### poraui.nav_row_pressable
+
+Interactive navigation row exposing live pointer-held state (`PressEvent`) for live `press_scale` animations (disabled automatically under reduced motion).
+
+```text
+pub fn poraui.nav_row_pressable<Msg: std.Storable>( mut v: ui.View<Msg>, key: str, label: str, held: bool, t: poraui.theme.Theme, spec: NavRow, send: (PressEvent) -> Msg, )
+```
+
+### poraui.nav_row_pressable_slots
+
+Interactive navigation row with custom slots and live pointer-held tracking (`PressEvent.Down`/`Activate`/`Cancel`) driving `NavRow.press_scale` in full motion (snapping to `1.0` under reduced motion).
+
+```text
+pub fn poraui.nav_row_pressable_slots<Msg: std.Storable>( mut v: ui.View<Msg>, key: str, label: str, held: bool, t: poraui.theme.Theme, spec: NavRow, send: (PressEvent) -> Msg, leading: (mut ui.View<Msg>) -> (), trailing: (mut ui.View<Msg>) -> (), )
+```
+
+### poraui.nav_row_slots
+
+Interactive row with custom leading and trailing content slots.
+
+```text
+pub fn poraui.nav_row_slots<Msg>( mut v: ui.View<Msg>, key: str, label: str, t: poraui.theme.Theme, spec: NavRow, move press: Msg, leading: (mut ui.View<Msg>) -> (), trailing: (mut ui.View<Msg>) -> (), )
+```
+
+### poraui.nav_row_with_actions
+
+Interactive row with custom leading, trailing and hover-revealed secondary action slots.
+
+```text
+pub fn poraui.nav_row_with_actions<Msg>( mut v: ui.View<Msg>, key: str, label: str, t: poraui.theme.Theme, spec: NavRow, move press: Msg, leading: (mut ui.View<Msg>) -> (), trailing: (mut ui.View<Msg>) -> (), hover_actions: (mut ui.View<Msg>) -> (), )
+```
+
+### poraui.nav_row_with_actions_localized
+
+Interactive row with custom leading, trailing, hover-revealed secondary action slots and localized labels.
+
+```text
+pub fn poraui.nav_row_with_actions_localized<Msg>( mut v: ui.View<Msg>, key: str, label: str, t: poraui.theme.Theme, spec: NavRow, strings: Strings, move press: Msg, leading: (mut ui.View<Msg>) -> (), trailing: (mut ui.View<Msg>) -> (), hover_actions: (mut ui.View<Msg>) -> (), )
+```
+
 ### poraui.next_enabled
 
 Wrap in a group and skip disabled entries.
@@ -7784,6 +8960,14 @@ Editable number with step buttons, Up and Down, Enter to commit and Escape to re
 
 ```text
 pub fn poraui.number_field<Msg: std.Storable>(mut v: ui.View<Msg>, key: str, name: str, s: NumberFieldState, t: poraui.theme.Theme, spec: Input, send: (move NumberEvent) -> Msg)
+```
+
+### poraui.number_field_with
+
+Editable number with optional step buttons, localized stepper labels, Up/Down, Enter to commit and Escape to revert.
+
+```text
+pub fn poraui.number_field_with<Msg: std.Storable>(mut v: ui.View<Msg>, key: str, name: str, s: NumberFieldState, t: poraui.theme.Theme, opts: NumberField, send: (move NumberEvent) -> Msg)
 ```
 
 ### poraui.page
@@ -7834,6 +9018,14 @@ Place a floating panel as the last child of the viewport stack.
 pub fn poraui.popover<Msg: std.Clone + std.Storable>(mut v: ui.View<Msg>, key: str, t: poraui.theme.Theme, spec: Popover, move dismiss: Msg, body: (mut ui.View<Msg>) -> ())
 ```
 
+### poraui.popover_localized
+
+Place a floating panel with localized outside-dismiss copy.
+
+```text
+pub fn poraui.popover_localized<Msg: std.Clone + std.Storable>(mut v: ui.View<Msg>, key: str, t: poraui.theme.Theme, spec: Popover, strings: Strings, move dismiss: Msg, body: (mut ui.View<Msg>) -> ())
+```
+
 ### poraui.pora_icon
 
 Emit a square Lucide glyph.
@@ -7872,6 +9064,14 @@ Progress arc using a normalized fraction and a retargetable spring.
 
 ```text
 pub fn poraui.progress_circle<Msg>(mut v: ui.View<Msg>, key: str, label: str, value: f32, t: poraui.theme.Theme, spec: ProgressCircle)
+```
+
+### poraui.progress_circle_with_center
+
+Progress arc with a custom centered content slot (for example icons, timers or custom counters).
+
+```text
+pub fn poraui.progress_circle_with_center<Msg>( mut v: ui.View<Msg>, key: str, label: str, value: f32, t: poraui.theme.Theme, spec: ProgressCircle, center: (mut ui.View<Msg>) -> () )
 ```
 
 ### poraui.radar_chart
@@ -7928,6 +9128,14 @@ Rasterize the original SVG with pkg/svg for export or a cached window texture.
 
 ```text
 pub fn poraui.raster_icon(name: poraui.theme.IconName, side_px: u64, tint: poraui.core.RgbaColor, stroke_width: f32 = 2.0, degrees: f32 = 0.0) -> svg.Surface fails { svg.Error }
+```
+
+### poraui.removable_chip
+
+Emit a chip with a trailing accessible remove button (`on_remove`).
+
+```text
+pub fn poraui.removable_chip<Msg>( mut v: ui.View<Msg>, key: str, label: str, remove_label: str, t: poraui.theme.Theme, spec: Chip, move on_remove: Msg, )
 ```
 
 ### poraui.resolve_cursor
@@ -8059,6 +9267,14 @@ Scrollable body with a stationary, noninteractive bottom gradient edge.
 pub fn poraui.scroll_shadow<Msg>(mut v: ui.View<Msg>, key: str, t: poraui.theme.Theme, size: ui.Size, fade: f32, body: (mut ui.View<Msg>) -> ())
 ```
 
+### poraui.scroll_shadow_box
+
+Scrollable body with explicit `ui.Sizing` (including `ui.Sizing.Fill`) and stationary fade edges.
+
+```text
+pub fn poraui.scroll_shadow_box<Msg>(mut v: ui.View<Msg>, key: str, w: ui.Sizing, h: ui.Sizing, fade: f32, ground: poraui.core.RgbaColor, edges: ScrollFade, body: (mut ui.View<Msg>) -> ())
+```
+
 ### poraui.scroll_shadow_on
 
 Scrollable body with stationary, noninteractive gradient edges matched to the surrounding ground color.
@@ -8069,10 +9285,18 @@ pub fn poraui.scroll_shadow_on<Msg>(mut v: ui.View<Msg>, key: str, size: ui.Size
 
 ### poraui.search_field
 
-Search affordance with Lucide icon, Escape clearing, and a named clear action.
+Search affordance with Lucide icon, Escape clearing, stable container tree, and a named clear action.
 
 ```text
 pub fn poraui.search_field<Msg: std.Storable>(mut v: ui.View<Msg>, key: str, hint: str, value: str, t: poraui.theme.Theme, spec: Input, send: (move str) -> Msg)
+```
+
+### poraui.search_field_named
+
+Search affordance with separate accessible name, stable tree across empty/non-empty toggles, and localized clear label.
+
+```text
+pub fn poraui.search_field_named<Msg: std.Clone + std.Storable>( mut v: ui.View<Msg>, key: str, labels: InputLabels, value: str, t: poraui.theme.Theme, spec: Input, send: (move str) -> Msg )
 ```
 
 ### poraui.select
@@ -8083,12 +9307,44 @@ Single or multiple select using the persistent collection and a controlled discl
 pub fn poraui.select<Msg: std.Clone + std.Storable>(mut v: ui.View<Msg>, key: str, label: str, s: PickerState, t: poraui.theme.Theme, spec: Picker, send: (move PickerEvent) -> Msg)
 ```
 
+### poraui.select_localized
+
+Single or multiple select with localized menu strings.
+
+```text
+pub fn poraui.select_localized<Msg: std.Clone + std.Storable>(mut v: ui.View<Msg>, key: str, label: str, s: PickerState, t: poraui.theme.Theme, spec: Picker, strings: Strings, send: (move PickerEvent) -> Msg)
+```
+
 ### poraui.separator
 
 A horizontal or vertical hairline within the supplied parent.
 
 ```text
 pub fn poraui.separator<Msg>(mut v: ui.View<Msg>, key: str, direction: poraui.core.Orientation, t: poraui.theme.Theme)
+```
+
+### poraui.separator_with
+
+A horizontal or vertical hairline with explicit span length and optional ink override.
+
+```text
+pub fn poraui.separator_with<Msg>( mut v: ui.View<Msg>, key: str, direction: poraui.core.Orientation, t: poraui.theme.Theme, length: ui.Sizing, color: Option<poraui.core.RgbaColor> )
+```
+
+### poraui.setting_row
+
+Settings row with title, optional description, trailing control slot and compact auto-stacking.
+
+```text
+pub fn poraui.setting_row<Msg>( mut v: ui.View<Msg>, key: str, title: str, description: str, t: poraui.theme.Theme, disabled: bool, control: (mut ui.View<Msg>) -> (), )
+```
+
+### poraui.setting_row_with
+
+Settings row with custom spacing/breakpoint, trailing control alignment, compact auto-stacking, and `aria-describedby` semantics associating description copy with the row.
+
+```text
+pub fn poraui.setting_row_with<Msg>( mut v: ui.View<Msg>, key: str, title: str, description: str, t: poraui.theme.Theme, spec: SettingsRow, control: (mut ui.View<Msg>) -> (), )
 ```
 
 ### poraui.skeleton
@@ -8123,6 +9379,30 @@ Indeterminate activity indicator.
 pub fn poraui.spinner<Msg>(mut v: ui.View<Msg>, key: str, label: str, t: poraui.theme.Theme, color: poraui.core.Color, size: f32)
 ```
 
+### poraui.split_button
+
+Paired primary action button and trailing chevron menu button sharing a contiguous [[ButtonEdge]] and hairline divider.
+
+```text
+pub fn poraui.split_button<Msg>( mut v: ui.View<Msg>, key: str, label: str, menu_label: str, t: poraui.theme.Theme, spec: Button, move on_primary: Msg, move on_menu: Msg, )
+```
+
+### poraui.stacked_meter
+
+Multi-segment proportional meter bar (for example storage/context window breakdowns).
+
+```text
+pub fn poraui.stacked_meter<Msg>(mut v: ui.View<Msg>, key: str, label: str, segments: [MeterSegment], t: poraui.theme.Theme, spec: Progress)
+```
+
+### poraui.status_dot
+
+Compact semantic status dot.
+
+```text
+pub fn poraui.status_dot<Msg>(mut v: ui.View<Msg>, key: str, label: str, t: poraui.theme.Theme, spec: StatusDot)
+```
+
 ### poraui.surface
 
 A themed fill that preserves the caller's borders, shadows, clipping and layout.
@@ -8155,12 +9435,28 @@ Controlled group of switches keyed by stable item IDs, matching PoraUI SwitchGro
 pub fn poraui.switch_group<Msg: std.Storable>(mut v: ui.View<Msg>, key: str, items: [Item], selected: poraui.core.SelectedKeys, t: poraui.theme.Theme, spec: SwitchGroup, send: (u64) -> Msg)
 ```
 
+### poraui.switch_row
+
+Settings row pairing title + description with a trailing [[switch]].
+
+```text
+pub fn poraui.switch_row<Msg>( mut v: ui.View<Msg>, key: str, title: str, description: str, checked: bool, t: poraui.theme.Theme, spec: SettingsRow, move toggle: Msg, )
+```
+
 ### poraui.table
 
 Render column headers and virtualized rows.
 
 ```text
 pub fn poraui.table<Msg: std.Clone + std.Storable>(mut v: ui.View<Msg>, key: str, c: Collection, columns: [TableColumn], t: poraui.theme.Theme, spec: ListBox, send: (ListEvent) -> Msg)
+```
+
+### poraui.table_with_cells
+
+Render column headers and virtualized rows with custom cell rendering and an optional trailing row-action slot.
+
+```text
+pub fn poraui.table_with_cells<Msg: std.Clone + std.Storable>( mut v: ui.View<Msg>, key: str, c: Collection, columns: [TableColumn], t: poraui.theme.Theme, spec: ListBox, action_width: f32, send: (ListEvent) -> Msg, render_cell: (mut ui.View<Msg>, Item, u64, bool) -> (), row_actions: (mut ui.View<Msg>, Item, bool) -> (), )
 ```
 
 ### poraui.tabs
@@ -8171,12 +9467,28 @@ Roving tab strip.
 pub fn poraui.tabs<Msg>(mut v: ui.View<Msg>, key: str, items: [Item], active: u64, t: poraui.theme.Theme, spec: Tabs, send: (Navigation) -> Msg)
 ```
 
+### poraui.tabs_custom
+
+Roving tab strip with custom item rendering slot and closable tab support (close button, Delete key, middle-click).
+
+```text
+pub fn poraui.tabs_custom<Msg: std.Clone + std.Storable>( mut v: ui.View<Msg>, key: str, items: [Item], active: u64, t: poraui.theme.Theme, spec: Tabs, send: (Navigation) -> Msg, on_close: (u64) -> Msg, render_item: (mut ui.View<Msg>, u64, bool) -> (), )
+```
+
 ### poraui.tag_group
 
 A row of selectable tags keyed by stable item IDs.
 
 ```text
 pub fn poraui.tag_group<Msg: std.Storable>(mut v: ui.View<Msg>, key: str, items: [Item], selected: poraui.core.SelectedKeys, t: poraui.theme.Theme, send: (u64) -> Msg)
+```
+
+### poraui.tag_group_with
+
+A selectable tag group with optional multi-line wrapping (`wrap: true` by default).
+
+```text
+pub fn poraui.tag_group_with<Msg: std.Storable>( mut v: ui.View<Msg>, key: str, items: [Item], selected: poraui.core.SelectedKeys, t: poraui.theme.Theme, spec: TagGroup, send: (u64) -> Msg )
 ```
 
 ### poraui.terminal.apply
@@ -8197,7 +9509,7 @@ pub fn poraui.terminal.palette(t: poraui.theme.Theme) -> ui.terminal.Theme
 
 ### poraui.text
 
-Emit a native text label, wrapping to the requested width.
+Emit a native text label, wrapping or truncating to the requested width while preserving full accessible text.
 
 ```text
 pub fn poraui.text<Msg>(mut v: ui.View<Msg>, key: str, value: str, t: poraui.theme.Theme, spec: Text)
@@ -9723,12 +11035,36 @@ Emit one notification, reserving a labelled close action.
 pub fn poraui.toast<Msg>(mut v: ui.View<Msg>, notice: Toast, t: poraui.theme.Theme, move dismiss: Msg)
 ```
 
+### poraui.toast_localized
+
+Emit one notification with localized dismiss copy.
+
+```text
+pub fn poraui.toast_localized<Msg>(mut v: ui.View<Msg>, notice: Toast, t: poraui.theme.Theme, strings: Strings, move dismiss: Msg)
+```
+
 ### poraui.toast_region
 
 A trailing notification stack.
 
 ```text
 pub fn poraui.toast_region<Msg: std.Storable>(mut v: ui.View<Msg>, key: str, messages: [Toast], t: poraui.theme.Theme, send: (str) -> Msg)
+```
+
+### poraui.toast_region_with
+
+A trailing notification stack with configurable responsive geometry and localized dismiss labels.
+
+```text
+pub fn poraui.toast_region_with<Msg: std.Storable>( mut v: ui.View<Msg>, key: str, messages: [Toast], t: poraui.theme.Theme, spec: ToastRegion, strings: Strings, send: (str) -> Msg )
+```
+
+### poraui.toast_region_with_actions
+
+A responsive notification stack where each toast has independent body activation (`on_activate`) and dismiss (`on_dismiss`) callbacks.
+
+```text
+pub fn poraui.toast_region_with_actions<Msg: std.Storable>( mut v: ui.View<Msg>, key: str, messages: [Toast], t: poraui.theme.Theme, spec: ToastRegion, on_activate: (str) -> Msg, on_dismiss: (str) -> Msg, )
 ```
 
 ### poraui.toggle_button
@@ -9755,12 +11091,28 @@ A labelled toolbar region for related commands.
 pub fn poraui.toolbar<Msg>(mut v: ui.View<Msg>, key: str, name: str, t: poraui.theme.Theme, body: (mut ui.View<Msg>) -> ())
 ```
 
+### poraui.toolbar_with
+
+A labelled toolbar region with configurable variant, sizing, padding, gap and roving focus.
+
+```text
+pub fn poraui.toolbar_with<Msg>(mut v: ui.View<Msg>, key: str, name: str, t: poraui.theme.Theme, spec: Toolbar, body: (mut ui.View<Msg>) -> ())
+```
+
 ### poraui.tooltip
 
 Tooltip panel.
 
 ```text
 pub fn poraui.tooltip<Msg: std.Clone + std.Storable>( mut v: ui.View<Msg>, key: str, message: str, t: poraui.theme.Theme, spec: Popover, move dismiss: Msg, metrics: TooltipMetrics = TooltipMetrics {} )
+```
+
+### poraui.tooltip_trigger
+
+Attach hover, focus, blur and Escape tracking for a trigger managed by [[TooltipState]].
+
+```text
+pub fn poraui.tooltip_trigger<Msg>(mut v: ui.View<Msg>, target: ui.Id, state: TooltipState, send: (TooltipEvent) -> Msg)
 ```
 
 ### poraui.typography

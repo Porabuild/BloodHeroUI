@@ -520,7 +520,7 @@
       "kind": "fn",
       "visibility": "pub",
       "file": "packages/components/forms/field.blood",
-      "doc": "Search affordance with Lucide icon, Escape clearing, and a named clear action.",
+      "doc": "Search affordance with Lucide icon, Escape clearing, stable container tree, and a named clear action.",
       "sig": "pub fn poraui.search_field<Msg: std.Storable>(mut v: ui.View<Msg>, key: str, hint: str, value: str, t: poraui.theme.Theme, spec: Input, send: (move str) -> Msg)"
     },
     {
@@ -624,7 +624,7 @@
       "kind": "fn",
       "visibility": "pub",
       "file": "packages/components/display/typography.blood",
-      "doc": "Emit a native text label, wrapping to the requested width.",
+      "doc": "Emit a native text label, wrapping or truncating to the requested width while preserving full accessible text.",
       "sig": "pub fn poraui.text<Msg>(mut v: ui.View<Msg>, key: str, value: str, t: poraui.theme.Theme, spec: Text)"
     },
     {
