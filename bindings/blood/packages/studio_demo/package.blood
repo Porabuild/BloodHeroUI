@@ -10,7 +10,7 @@ Package {
         Dep { name: "blood_bridge", source: .Git { url: "https://github.com/Porabuild/blood-bridge.git", tag: "v0.3.0", path: "blood/bridge" }, allow_ffi: true }
         Dep { name: "poraui.core" }
         Dep { name: "poraui.theme" }
-        Dep { name: "poraui" }
-        Dep { name: "poraui.scene" }
+        Dep { name: "poraui", allow_ffi: true }
+        Dep { name: "poraui.scene", allow_ffi: true }
     ]
 }
