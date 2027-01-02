@@ -115,6 +115,28 @@ pub fn Collection.replace(mut c: Collection, move items: Vec<Item>) {
     c.project()
 }
 
+/// Replace the dataset while preserving scroll offset, active row and keyboard focus row by stable key.
+/// Useful for async search results or live-updating lists where resetting scroll/focus would disrupt navigation.
+pub fn Collection.replace_preserving_view(mut c: Collection, move items: Vec<Item>) {
+    let saved_offset = c.offset
+    let saved_current_key: Option<str> = if c.current is .Some(i) && i < c.items.len() { .Some(c.items[i].key.clone()) } else { .None }
+    let saved_focus_key: Option<str> = if c.focus_row is .Some(i) && i < c.items.len() { .Some(c.items[i].key.clone()) } else { .None }
+    let saved_header = c.focus_header
+    c.replace(move items)
+    c.offset = saved_offset
+    c.focus_header = saved_header
+    if saved_current_key is .Some(k) {
+        if c.indices.get_view(k) is .Some(i) && is_visible_enabled(c, i) {
+            c.current = .Some(i)
+        }
+    }
+    if saved_focus_key is .Some(k) {
+        if c.indices.get_view(k) is .Some(i) && is_visible_enabled(c, i) {
+            c.focus_row = .Some(i)
+        }
+    }
+}
+
 /// Number of rows after filtering.
 pub fn Collection.len(c: Collection) -> u64 { c.visible.len() }
 

@@ -84,8 +84,9 @@ priv fn rove_axis<Msg>(
 }
 
 /// Segmented or underlined tab bar.
-@derive(Copy)
 pub struct Tabs {
+    /// Accessible label for the tablist container, empty by default.
+    pub label: str = ""
     /// Horizontal by default. Vertical rails share the widest tab's width.
     pub orientation: poraui.core.Orientation = .Horizontal
     /// Set true for an accent underline, false for a raised segment.
@@ -96,50 +97,64 @@ pub struct Tabs {
     pub disabled: bool = false
     /// Optional uniform tab width. Zero uses each label's native advance.
     pub item_width: f32 = 0.0
+    /// Stretch tabs equally across the available container width. Default false.
+    pub full_width: bool = false
+    /// Wrap the tab strip in a scroll container when tabs exceed container width. Default false.
+    pub scrollable: bool = false
+    /// Show an accessible close button on each tab (and enable Delete / middle-click close in [[tabs_custom]]). Default false.
+    pub closable: bool = false
+    /// Font face weight used for the active tab label. Default `ui.FACE_MEDIUM`.
+    pub active_face: u8 = ui.FACE_MEDIUM
+    /// Render subtle vertical separators between inactive adjacent tabs. Default false.
+    pub separators: bool = false
 }
 
-priv fn tab_width<Msg>(mut v: ui.View<Msg>, label: str, face: ui.Font, spec: Tabs) -> f32 {
+priv fn tab_item_width<Msg>(mut v: ui.View<Msg>, item: Item, face: ui.Font, spec: Tabs) -> f32 {
     if spec.item_width > 0.0 { return spec.item_width }
-    32.0 + std.f32.ceil(measure_ui_text(mut v, label, face))
+    let w = 32.0 + std.f32.ceil(measure_ui_text(mut v, item.label, face))
+    let icon_w: f32 = if item.icon.is_some() { 20.0 } else { 0.0 }
+    let hint_w: f32 = if !item.hint.is_empty() {
+        16.0 + std.f32.ceil(measure_ui_text(mut v, item.hint, font(11.0, ui.FACE_MEDIUM)))
+    } else { 0.0 }
+    let close_w: f32 = if spec.closable { 22.0 } else { 0.0 }
+    w + icon_w + hint_w + close_w
 }
 
-/// Roving tab strip. The indicator keeps its own scope and spring velocity across retargets.
-pub fn tabs<Msg>(mut v: ui.View<Msg>, key: str, items: [Item], active: u64, t: poraui.theme.Theme, spec: Tabs, send: (Navigation) -> Msg) {
-    if items.len() == 0 { return }
-    let selected = std.num.min(active, items.len() - 1)
-    let face = font(control_font(t, spec.size), ui.FACE_MEDIUM)
+priv fn tabs_strip<Msg: std.Clone + std.Storable>(
+    mut v: ui.View<Msg>,
+    strip_key: str,
+    items: [Item],
+    widths: [f32; 16],
+    equal_w: f32,
+    selected: u64,
+    lead: f32,
+    target: f32,
+    cross: f32,
+    h: f32,
+    inset: f32,
+    gap: f32,
+    strip_w: ui.Sizing,
+    height: f32,
+    face: ui.Font,
+    t: poraui.theme.Theme,
+    spec: Tabs,
+    use_custom: bool,
+    on_tab: (Navigation, bool) -> Msg,
+    render_item: (mut ui.View<Msg>, u64, bool) -> (),
+) {
+    let count = items.len()
     let vertical = spec.orientation == .Vertical
-    let base_h = control_height(spec.size) - 4.0
-    let inset: f32 = if spec.secondary { 0.0 } else { 4.0 }
-    // Keep horizontal tab strip height identical between pill (base_h + 2*4) and underline (base_h + 8) variants.
-    let h = if spec.secondary && !vertical { base_h + 8.0 } else { base_h }
-    let gap: f32 = if spec.secondary { 4.0 } else { 0.0 }
-    let lead: f32 = 0.0
-    let total: f32 = inset * 2.0
-    let target: f32 = 0.0
-    let cross: f32 = if vertical { 0.0 } else { h }
-    let widths: [f32; 16] = [0.0; 16]
-    for i in 0..items.len() {
-        let w = tab_width(mut v, items[i].label, face, spec)
-        if i < 16 { widths[i] = w }
-        let extent = if vertical { h } else { w }
-        if vertical { cross = std.f32.max(cross, w) }
-        if i < selected { lead += extent + gap }
-        if i == selected { target = extent }
-        total += extent
-        if i > 0 { total += gap }
-    }
     let track_radius = t.capped(t.radius * 2.5)
     let seg_radius = std.f32.max(0.0, track_radius - inset)
     let track = solid(if spec.secondary { clear() } else { for_blend(t.fill, t.background) }, track_radius)
     let bar = ui.Style { opacity: opacity(t, spec.disabled), ..track }
     let line_align: ui.Align = if vertical && spec.secondary { .Start } else { .End }
-    let extent = cross + inset * 2.0
-    let w = if vertical { extent } else { total }
-    let height = if vertical { total } else { extent }
-    v.stack(key, ui.Box { w: .Fixed(w), h: .Fixed(height), pad: ui.Insets.all(inset), style: v.style(bar) }) { mut v =>
-        let offset = v.spring("offset", lead, motion.SWIFT)
-        let length = v.spring("length", target, motion.SWIFT)
+    let reduced = !continuous(v)
+    let defaults = Strings {}
+    v.stack(strip_key, ui.Box { w: strip_w, h: .Fixed(height), pad: ui.Insets.all(inset), style: v.style(bar) }) { mut v =>
+        if !spec.label.is_empty() { v.describe_label(spec.label) }
+        let offset = if reduced { lead } else { v.spring("offset", lead, motion.SWIFT) }
+        let length = if reduced { target } else { v.spring("length", target, motion.SWIFT) }
         let segment = if spec.secondary { rounded(t.accent) } else if t.is_dark() { solid(t.segment, seg_radius) } else { elevated(t, t.segment, seg_radius, false) }
         if spec.secondary {
             axis(mut v, "baseline", vertical, ui.Box { h: .Fill, align: line_align }) { mut v =>
@@ -157,32 +172,292 @@ pub fn tabs<Msg>(mut v: ui.View<Msg>, key: str, items: [Item], active: u64, t: p
         axis(mut v, "items", vertical, ui.Box { h: .Fill, gap }) { mut v =>
             let parent = v.scope_id()
             let normal = v.style(label_style(t.muted, face.size_pt, face.face))
-            // PoraUI keeps selected tabs at font-medium (500) rather than jumping to semibold.
-            let chosen = v.style(label_style(if spec.secondary { t.foreground } else { t.segment_foreground }, face.size_pt, face.face))
+            let chosen_fg = if spec.secondary { t.foreground } else { t.segment_foreground }
+            let chosen = v.style(label_style(chosen_fg, face.size_pt, spec.active_face))
+            let hint_bg = v.style(rounded(for_blend(t.default, t.surface)))
+            let hint_fg = v.style(cap_label_style(t.muted, 11.0, ui.FACE_MEDIUM))
+            let sep_st = v.style(solid(t.separator, 0.0))
             let tab_radius: f32 = if spec.secondary { 0.0 } else { seg_radius }
-            let rest = ui.Style { hover_opacity: .Some(t.tabs_hover_opacity), radius: tab_radius, transition: .Curve(motion.SWIFT.enter) }
-            let active_style = ui.Style { radius: tab_radius, transition: .Curve(motion.SWIFT.enter) }
+            let trans: ui.Transition = if reduced { .Snap } else { .Curve(motion.SWIFT.enter) }
+            let rest = ui.Style { hover_opacity: .Some(t.tabs_hover_opacity), radius: tab_radius, transition: trans }
+            let active_style = ui.Style { radius: tab_radius, transition: trans }
+            let dim = v.style(ui.Style { opacity: t.disabled_opacity })
+            let tab_justify: ui.Justify = if vertical && spec.secondary { .Start } else { .Center }
+            let tab_pad = if vertical && spec.secondary { ui.Insets { left: 12.0, right: 12.0 } }
+                else if spec.closable { ui.Insets { left: 10.0, right: 6.0 } }
+                else { ui.Insets.all(0.0) }
+            for i in 0..count {
+                let item = items[i]
+                let is_sel = i == selected
+                let disabled = spec.disabled || item.disabled
+                let item_w = if vertical { cross } else if equal_w > 0.0 { equal_w } else if i < 16 { widths[i] } else { tab_item_width(mut v, item, face, spec) }
+                let item_style = if !spec.disabled && item.disabled { dim }
+                    else if spec.disabled { v.style(active_style) }
+                    else if is_sel { v.style(active_style.with_focus_for(parent.index(i))) }
+                    else { v.style(rest.with_focus_for(parent.index(i))) }
+                let show_sep = spec.separators && !vertical && i > 0 && !is_sel && (i - 1 != selected)
+                v.row_ix(i, ui.Box { w: .Fixed(item_w), h: .Fixed(h), align: .Center, justify: tab_justify, gap: 6.0, pad: tab_pad, style: item_style }) { mut v =>
+                    if show_sep {
+                        v.rect("sep", ui.Box { w: .Fixed(t.border_width), h: .Fixed(h * 0.45), style: sep_st })
+                        v.decorative()
+                    }
+                    if use_custom {
+                        render_item(mut v, i, is_sel)
+                    } else {
+                        if item.icon is .Some(ic) {
+                            pora_icon(mut v, "icon", ic, 14.0, if is_sel { chosen_fg } else { t.muted }, "")
+                        }
+                        v.text("label", item.label, if is_sel { chosen } else { normal })
+                        if !item.hint.is_empty() {
+                            v.row("hint", ui.Box { w: .Hug, h: .Fixed(18.0), pad: ui.Insets.xy(5.0, 0.0), align: .Center, justify: .Center, style: hint_bg }) { mut v =>
+                                v.text("count", item.hint, hint_fg)
+                            }
+                        }
+                    }
+                    if spec.closable && !disabled {
+                        let close_owner = v.scope_id().child("close").child("action")
+                        let close_st = ui.Style {
+                            corners: .Circle, bg: .Some(ui.Color.clear())
+                            hover_bg: .Some(ink(for_blend(t.default, t.surface)))
+                            pressed_bg: .Some(ink(for_blend(t.pressed(.Default), t.surface)))
+                            color: .Some(ui.Color.clear()), focus_for: close_owner, pad: ui.Insets.all(0.0)
+                        }
+                        icon_action(mut v, "close", defaults.close_tab, 18.0, 18.0, close_st, .X, 11.0, t.muted, t, on_tab(Navigation { index: i, target: ui.Id.none(), from_key: false }, true)) { mut _v => () }
+                    }
+                }
+                if !disabled {
+                    v.on_click(on_tab(navigation_target(parent, i, false, false), false))
+                    if spec.closable {
+                        let rtl = v.rtl()
+                        v.on_input { move event =>
+                            match event.kind {
+                                .Down { button: .Middle, .. } => return .Send(on_tab(Navigation { index: i, target: ui.Id.none(), from_key: false }, true))
+                                .Key { key: .Delete, .. } => return .Send(on_tab(Navigation { index: i, target: ui.Id.none(), from_key: false }, true))
+                                .Key { key: k, .. } => {
+                                    let arrow = if rtl && k == .Left { ui.KeyIn.Right } else if rtl && k == .Right { ui.KeyIn.Left } else { k }
+                                    if next_enabled(items, i, arrow) is .Some(next_i) {
+                                        return .Send(on_tab(navigation_target(parent, next_i, false, true), false))
+                                    }
+                                }
+                                _ => ()
+                            }
+                            .Pass
+                        }
+                    } else {
+                        rove(mut v, parent, items, i, false) { nav => on_tab(nav, false) }
+                    }
+                    pointer_cursor(mut v, t)
+                }
+                v.describe(ui.SELECTABLE | disabled_flag(disabled) | (if is_sel { ui.SELECTED } else { 0u8 }), item.label)
+            }
+        }
+    }
+}
+
+priv fn tabs_inner<Msg: std.Clone + std.Storable>(
+    mut v: ui.View<Msg>,
+    key: str,
+    items: [Item],
+    active: u64,
+    t: poraui.theme.Theme,
+    spec: Tabs,
+    use_custom: bool,
+    on_tab: (Navigation, bool) -> Msg,
+    render_item: (mut ui.View<Msg>, u64, bool) -> (),
+) {
+    if items.len() == 0 { return }
+    let count = items.len()
+    let selected = std.num.min(active, count - 1)
+    let face = font(control_font(t, spec.size), ui.FACE_MEDIUM)
+    let vertical = spec.orientation == .Vertical
+    let base_h = control_height(spec.size) - 4.0
+    let inset: f32 = if spec.secondary { 0.0 } else { 4.0 }
+    // Keep horizontal tab strip height identical between pill (base_h + 2*4) and underline (base_h + 8) variants.
+    let h = if spec.secondary && !vertical { base_h + 8.0 } else { base_h }
+    let gap: f32 = if spec.secondary { 4.0 } else { 0.0 }
+    let avail = if spec.full_width && !vertical { std.f32.max(1.0, available_width(mut v)) } else { 0.0 }
+    let equal_w = if spec.full_width && !vertical {
+        std.f32.max(32.0, (avail - inset * 2.0 - gap * (count - 1).to_f32()) / count.to_f32())
+    } else { 0.0 }
+    let widths: [f32; 16] = [0.0; 16]
+    let lead: f32 = 0.0
+    let total: f32 = inset * 2.0
+    let target: f32 = 0.0
+    let cross: f32 = if vertical { 0.0 } else { h }
+    for i in 0..count {
+        let w = if equal_w > 0.0 { equal_w } else { tab_item_width(mut v, items[i], face, spec) }
+        if i < 16 { widths[i] = w }
+        let extent = if vertical { h } else { w }
+        if vertical { cross = std.f32.max(cross, w) }
+        if i < selected { lead += extent + gap }
+        if i == selected { target = extent }
+        total += extent
+        if i > 0 { total += gap }
+    }
+    let extent = cross + inset * 2.0
+    let w = if vertical { extent } else { total }
+    let height = if vertical { total } else { extent }
+    let strip_w: ui.Sizing = if spec.full_width && !vertical { .Fill } else { .Fixed(w) }
+    if spec.scrollable {
+        v.scroll(key, ui.Box { w: .Fill, h: .Fixed(height) }) { mut v =>
+            tabs_strip(mut v, "strip", items, widths, equal_w, selected, lead, target, cross, h, inset, gap, strip_w, height, face, t, spec, use_custom, on_tab, render_item)
+        }
+    } else {
+        tabs_strip(mut v, key, items, widths, equal_w, selected, lead, target, cross, h, inset, gap, strip_w, height, face, t, spec, use_custom, on_tab, render_item)
+    }
+}
+
+/// Roving tab strip with custom item rendering slot and closable tab support (close button, Delete key, middle-click).
+pub fn tabs_custom<Msg: std.Clone + std.Storable>(
+    mut v: ui.View<Msg>,
+    key: str,
+    items: [Item],
+    active: u64,
+    t: poraui.theme.Theme,
+    spec: Tabs,
+    send: (Navigation) -> Msg,
+    on_close: (u64) -> Msg,
+    render_item: (mut ui.View<Msg>, u64, bool) -> (),
+) {
+    tabs_inner(mut v, key, items, active, t, spec, true, { nav, is_close => if is_close { on_close(nav.index) } else { send(nav) } }, render_item)
+}
+
+priv fn tabs_strip_plain<Msg>(
+    mut v: ui.View<Msg>,
+    strip_key: str,
+    items: [Item],
+    widths: [f32; 16],
+    equal_w: f32,
+    selected: u64,
+    lead: f32,
+    target: f32,
+    cross: f32,
+    h: f32,
+    inset: f32,
+    gap: f32,
+    strip_w: ui.Sizing,
+    height: f32,
+    face: ui.Font,
+    t: poraui.theme.Theme,
+    spec: Tabs,
+    send: (Navigation) -> Msg,
+) {
+    let count = items.len()
+    let vertical = spec.orientation == .Vertical
+    let track_radius = t.capped(t.radius * 2.5)
+    let seg_radius = std.f32.max(0.0, track_radius - inset)
+    let track = solid(if spec.secondary { clear() } else { for_blend(t.fill, t.background) }, track_radius)
+    let bar = ui.Style { opacity: opacity(t, spec.disabled), ..track }
+    let line_align: ui.Align = if vertical && spec.secondary { .Start } else { .End }
+    let reduced = !continuous(v)
+    v.stack(strip_key, ui.Box { w: strip_w, h: .Fixed(height), pad: ui.Insets.all(inset), style: v.style(bar) }) { mut v =>
+        if !spec.label.is_empty() { v.describe_label(spec.label) }
+        let offset = if reduced { lead } else { v.spring("offset", lead, motion.SWIFT) }
+        let length = if reduced { target } else { v.spring("length", target, motion.SWIFT) }
+        let segment = if spec.secondary { rounded(t.accent) } else if t.is_dark() { solid(t.segment, seg_radius) } else { elevated(t, t.segment, seg_radius, false) }
+        if spec.secondary {
+            axis(mut v, "baseline", vertical, ui.Box { h: .Fill, align: line_align }) { mut v =>
+                v.decorative()
+                let edge: ui.Sizing = .Fixed(t.border_width)
+                v.rect("line", ui.Box { w: if vertical { edge } else { .Fill }, h: if vertical { .Fill } else { edge }, style: v.style(solid(t.border, 0.0)) })
+            }
+        }
+        axis(mut v, "indicator", vertical, ui.Box { h: .Fill, align: line_align }) { mut v =>
+            v.decorative()
+            let thick: ui.Sizing = if spec.secondary { .Fixed(2.0) } else { .Fill }
+            v.spacer("lead", if vertical { .Hug } else { .Fixed(offset) }, if vertical { .Fixed(offset) } else { .Hug })
+            v.rect("marker", ui.Box { w: if vertical { thick } else { .Fixed(length) }, h: if vertical { .Fixed(length) } else { thick }, style: v.style(segment) })
+        }
+        axis(mut v, "items", vertical, ui.Box { h: .Fill, gap }) { mut v =>
+            let parent = v.scope_id()
+            let normal = v.style(label_style(t.muted, face.size_pt, face.face))
+            let chosen_fg = if spec.secondary { t.foreground } else { t.segment_foreground }
+            let chosen = v.style(label_style(chosen_fg, face.size_pt, spec.active_face))
+            let hint_bg = v.style(rounded(for_blend(t.default, t.surface)))
+            let hint_fg = v.style(cap_label_style(t.muted, 11.0, ui.FACE_MEDIUM))
+            let sep_st = v.style(solid(t.separator, 0.0))
+            let tab_radius: f32 = if spec.secondary { 0.0 } else { seg_radius }
+            let trans: ui.Transition = if reduced { .Snap } else { .Curve(motion.SWIFT.enter) }
+            let rest = ui.Style { hover_opacity: .Some(t.tabs_hover_opacity), radius: tab_radius, transition: trans }
+            let active_style = ui.Style { radius: tab_radius, transition: trans }
             let dim = v.style(ui.Style { opacity: t.disabled_opacity })
             let tab_justify: ui.Justify = if vertical && spec.secondary { .Start } else { .Center }
             let tab_pad = if vertical && spec.secondary { ui.Insets { left: 12.0, right: 12.0 } } else { ui.Insets.all(0.0) }
-            for i in 0..items.len() {
+            for i in 0..count {
                 let item = items[i]
+                let is_sel = i == selected
                 let disabled = spec.disabled || item.disabled
-                let item_width = if vertical { cross } else if i < 16 { widths[i] } else { tab_width(mut v, item.label, face, spec) }
+                let item_w = if vertical { cross } else if equal_w > 0.0 { equal_w } else if i < 16 { widths[i] } else { tab_item_width(mut v, item, face, spec) }
                 let item_style = if !spec.disabled && item.disabled { dim }
                     else if spec.disabled { v.style(active_style) }
-                    else if i == selected { v.style(active_style.with_focus_for(parent.index(i))) }
+                    else if is_sel { v.style(active_style.with_focus_for(parent.index(i))) }
                     else { v.style(rest.with_focus_for(parent.index(i))) }
-                v.row_ix(i, ui.Box { w: .Fixed(item_width), h: .Fixed(h), align: .Center, justify: tab_justify, pad: tab_pad, style: item_style }) { mut v =>
-                    v.text("label", item.label, if i == selected { chosen } else { normal })
+                let show_sep = spec.separators && !vertical && i > 0 && !is_sel && (i - 1 != selected)
+                v.row_ix(i, ui.Box { w: .Fixed(item_w), h: .Fixed(h), align: .Center, justify: tab_justify, gap: 6.0, pad: tab_pad, style: item_style }) { mut v =>
+                    if show_sep {
+                        v.rect("sep", ui.Box { w: .Fixed(t.border_width), h: .Fixed(h * 0.45), style: sep_st })
+                        v.decorative()
+                    }
+                    if item.icon is .Some(ic) {
+                        pora_icon(mut v, "icon", ic, 14.0, if is_sel { chosen_fg } else { t.muted }, "")
+                    }
+                    v.text("label", item.label, if is_sel { chosen } else { normal })
+                    if !item.hint.is_empty() {
+                        v.row("hint", ui.Box { w: .Hug, h: .Fixed(18.0), pad: ui.Insets.xy(5.0, 0.0), align: .Center, justify: .Center, style: hint_bg }) { mut v =>
+                            v.text("count", item.hint, hint_fg)
+                        }
+                    }
                 }
                 if !disabled {
                     v.on_click(send(navigation_target(parent, i, false, false)))
                     rove(mut v, parent, items, i, false, send)
                     pointer_cursor(mut v, t)
                 }
-                v.describe(ui.SELECTABLE | disabled_flag(disabled) | (if i == selected { ui.SELECTED } else { 0u8 }), item.label)
+                v.describe(ui.SELECTABLE | disabled_flag(disabled) | (if is_sel { ui.SELECTED } else { 0u8 }), item.label)
             }
         }
+    }
+}
+
+/// Roving tab strip. Supports arbitrary tab counts, Item.icon, Item.hint badges, full_width, scrollable and separators.
+pub fn tabs<Msg>(mut v: ui.View<Msg>, key: str, items: [Item], active: u64, t: poraui.theme.Theme, spec: Tabs, send: (Navigation) -> Msg) {
+    if items.len() == 0 { return }
+    let count = items.len()
+    let selected = std.num.min(active, count - 1)
+    let face = font(control_font(t, spec.size), ui.FACE_MEDIUM)
+    let vertical = spec.orientation == .Vertical
+    let base_h = control_height(spec.size) - 4.0
+    let inset: f32 = if spec.secondary { 0.0 } else { 4.0 }
+    let h = if spec.secondary && !vertical { base_h + 8.0 } else { base_h }
+    let gap: f32 = if spec.secondary { 4.0 } else { 0.0 }
+    let avail = if spec.full_width && !vertical { std.f32.max(1.0, available_width(mut v)) } else { 0.0 }
+    let equal_w = if spec.full_width && !vertical {
+        std.f32.max(32.0, (avail - inset * 2.0 - gap * (count - 1).to_f32()) / count.to_f32())
+    } else { 0.0 }
+    let widths: [f32; 16] = [0.0; 16]
+    let lead: f32 = 0.0
+    let total: f32 = inset * 2.0
+    let target: f32 = 0.0
+    let cross: f32 = if vertical { 0.0 } else { h }
+    for i in 0..count {
+        let w = if equal_w > 0.0 { equal_w } else { tab_item_width(mut v, items[i], face, spec) }
+        if i < 16 { widths[i] = w }
+        let extent = if vertical { h } else { w }
+        if vertical { cross = std.f32.max(cross, w) }
+        if i < selected { lead += extent + gap }
+        if i == selected { target = extent }
+        total += extent
+        if i > 0 { total += gap }
+    }
+    let extent = cross + inset * 2.0
+    let w = if vertical { extent } else { total }
+    let height = if vertical { total } else { extent }
+    let strip_w: ui.Sizing = if spec.full_width && !vertical { .Fill } else { .Fixed(w) }
+    if spec.scrollable {
+        v.scroll(key, ui.Box { w: .Fill, h: .Fixed(height) }) { mut v =>
+            tabs_strip_plain(mut v, "strip", items, widths, equal_w, selected, lead, target, cross, h, inset, gap, strip_w, height, face, t, spec, send)
+        }
+    } else {
+        tabs_strip_plain(mut v, key, items, widths, equal_w, selected, lead, target, cross, h, inset, gap, strip_w, height, face, t, spec, send)
     }
 }

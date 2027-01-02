@@ -1,0 +1,250 @@
+/// Calendar activity heatmap chart with keyboard cell navigation, hover readout and intensity legend.
+namespace poraui
+
+/// One calendar cell in a [[HeatmapData]] grid.
+pub struct HeatmapCell {
+    /// Human-readable date or bucket label (e.g. `"2027-01-02"`).
+    pub label: str
+    /// Activity count or metric value (`0.0` for empty).
+    pub value: f64 = 0.0
+    /// Optional explicit quantized intensity level in `0..=4`. None derives from `value / max_value`.
+    pub level: Option<u8> = .None
+}
+
+/// Grid dataset for [[heatmap]]. Cells are ordered column-major (week by week, `rows` days per column).
+pub struct HeatmapData {
+    /// Row count (typically 7 for days of the week).
+    pub rows: u64 = 7
+    /// Ordered cells. Column count is `ceil(cells.len() / rows)`.
+    pub cells: Vec<HeatmapCell>
+    /// Optional explicit maximum value for automatic level scaling (zero derives from data max).
+    pub max_value: f64 = 0.0
+    /// Optional unit suffix for tooltip and screen-reader announcements (e.g. `"commits"`).
+    pub unit: str = ""
+}
+
+/// Visual and layout configuration for [[heatmap]].
+pub struct Heatmap {
+    /// Square cell extent in points, default 12.0.
+    pub cell_size: f32 = 12.0
+    /// Gap between cells in points, default 3.0.
+    pub gap: f32 = 3.0
+    /// Corner radius for each cell, default 2.5.
+    pub radius: f32 = 2.5
+    /// Semantic color role for the 5-step intensity ramp, default Accent.
+    pub color: poraui.core.Color = .Accent
+    /// Optional custom peak color overriding `color` role.
+    pub custom_color: Option<poraui.core.RgbaColor> = .None
+    /// Show the "Less … More" intensity legend below the grid, enabled by default.
+    pub legend: bool = true
+    /// Show hover / keyboard readout banner above the grid, enabled by default.
+    pub tooltip: bool = true
+    /// Legend lower-bound label, default `"Less"`.
+    pub less_label: str = "Less"
+    /// Legend upper-bound label, default `"More"`.
+    pub more_label: str = "More"
+    /// Disable interactive hover/keyboard inspection, off by default.
+    pub disabled: bool = false
+}
+
+/// Interaction events emitted by [[heatmap]].
+@derive(Copy, Eq, Show)
+pub enum HeatmapEvent {
+    /// Inspect or focus a cell index (0-based into `HeatmapData.cells`).
+    Inspect { index: u64, from_key: bool = false }
+    /// Clear active cell inspection.
+    Clear
+}
+
+/// Persistent inspection state for [[heatmap]].
+@derive(Copy, Eq)
+pub struct HeatmapState {
+    /// Currently hovered or keyboard-focused cell index, absent when idle.
+    pub active: Option<u64> = .None
+}
+
+/// Apply a heatmap inspection event.
+pub fn HeatmapState.apply(mut s: HeatmapState, event: HeatmapEvent) {
+    match event {
+        .Inspect { index, .. } => s.active = .Some(index)
+        .Clear => s.active = .None
+    }
+}
+
+priv fn heatmap_max(data: HeatmapData) -> f64 {
+    if data.max_value.is_finite() && data.max_value > 0.0 { return data.max_value }
+    let peak: f64 = 0.0
+    for c in data.cells {
+        if c.value.is_finite() && c.value > peak { peak = c.value }
+    }
+    peak
+}
+
+priv fn heatmap_level(cell: HeatmapCell, peak: f64) -> u8 {
+    if cell.level is .Some(lv) { return if lv > 4u8 { 4u8 } else { lv } }
+    if !cell.value.is_finite() || cell.value <= 0.0 || peak <= 0.0 { return 0u8 }
+    let r = cell.value / peak
+    if r <= 0.25 { 1u8 } else if r <= 0.50 { 2u8 } else if r <= 0.75 { 3u8 } else { 4u8 }
+}
+
+priv fn heatmap_ramp(t: poraui.theme.Theme, spec: Heatmap) -> [poraui.core.RgbaColor; 5] {
+    let base = t.surface_secondary
+    let peak = spec.custom_color ?? (if spec.color == .Default { t.accent } else { t.role(spec.color).color })
+    [
+        base
+        poraui.core.mix_oklab(base, peak, if t.is_dark() { 0.30 } else { 0.24 })
+        poraui.core.mix_oklab(base, peak, if t.is_dark() { 0.52 } else { 0.48 })
+        poraui.core.mix_oklab(base, peak, if t.is_dark() { 0.76 } else { 0.74 })
+        peak
+    ]
+}
+
+priv fn heatmap_format_value(v: f64, unit: str) -> str {
+    let out = ""
+    if v.is_finite() { out.push_f64_trimmed(v, 2) } else { out.push("0") }
+    if !unit.is_empty() {
+        out.push(" ")
+        out.push(unit)
+    }
+    move out
+}
+
+priv fn heatmap_step(current: u64, total: u64, rows: u64, key: ui.KeyIn, rtl: bool) -> Option<u64> {
+    if total == 0 || rows == 0 { return .None }
+    let eff = if rtl && key == .Left { ui.KeyIn.Right } else if rtl && key == .Right { ui.KeyIn.Left } else { key }
+    match eff {
+        .Home => .Some(0u64)
+        .End => .Some(total - 1)
+        .Up => .Some(if current > 0 { current - 1 } else { 0 })
+        .Down => .Some(if current + 1 < total { current + 1 } else { total - 1 })
+        .Left => .Some(if current >= rows { current - rows } else { current % rows })
+        .Right => .Some(if current + rows < total { current + rows } else { total - 1 })
+        _ => .None
+    }
+}
+
+/// Render a calendar activity heatmap with keyboard cell navigation (Arrow/Home/End/Escape),
+/// pointer hover readout, intensity legend, and full accessibility description.
+pub fn heatmap<Msg: std.Storable>(
+    mut v: ui.View<Msg>,
+    key: str,
+    title: str,
+    data: HeatmapData,
+    state: HeatmapState,
+    t: poraui.theme.Theme,
+    spec: Heatmap,
+    send: (HeatmapEvent) -> Msg,
+) {
+    let rows = std.num.max(1u64, data.rows)
+    let total = data.cells.len()
+    let cols = if total == 0 { 0u64 } else { (total + rows - 1) / rows }
+    let cell = if spec.cell_size.is_finite() { std.f32.clamp(spec.cell_size, 6.0, 40.0) } else { 12.0 }
+    let gap = if spec.gap.is_finite() { std.f32.clamp(spec.gap, 0.0, 16.0) } else { 3.0 }
+    let r = if spec.radius.is_finite() { std.f32.clamp(spec.radius, 0.0, cell * 0.5) } else { 2.5 }
+    let grid_w = if cols == 0 { cell } else { cols.to_f32() * cell + (cols - 1).to_f32() * gap }
+    let grid_h = rows.to_f32() * cell + (rows - 1).to_f32() * gap
+    let ramp = heatmap_ramp(t, spec)
+    let peak = heatmap_max(data)
+    let rtl = v.rtl()
+    let active_ix: Option<u64> = if state.active is .Some(i) && i < total { .Some(i) } else { .None }
+    let summary = if active_ix is .Some(i) {
+        let c = data.cells[i]
+        "${c.label}: ${heatmap_format_value(c.value, data.unit)}"
+    } else {
+        "${title} (${total} cells)"
+    }
+    v.col(key, ui.Box { w: .Hug, gap: 8.0, style: v.style(ui.Style { opacity: opacity(t, spec.disabled) }) }) { mut v =>
+        if !title.is_empty() || spec.tooltip {
+            v.row("header", ui.Box { w: .Fixed(std.f32.max(grid_w, 160.0)), align: .Center, justify: .SpaceBetween, gap: 8.0 }) { mut v =>
+                if !title.is_empty() {
+                    caption(mut v, "title", title, t.foreground, t.font_sm, ui.FACE_MEDIUM)
+                }
+                if spec.tooltip {
+                    if active_ix is .Some(i) {
+                        let c = data.cells[i]
+                        let readout = "${c.label} · ${heatmap_format_value(c.value, data.unit)}"
+                        caption(mut v, "readout", readout, t.muted, t.font_xs, ui.FACE_MEDIUM)
+                    } else {
+                        caption(mut v, "readout", " ", t.muted, t.font_xs, ui.FACE_REGULAR)
+                    }
+                }
+            }
+        }
+        let plot_id = v.scope_id().child("grid")
+        let plot_style = ui.Style {
+            radius: r + 2.0, focus_for: if spec.disabled { ui.Id.none() } else { plot_id }
+        }
+        v.row("grid", ui.Box { w: .Fixed(grid_w), h: .Fixed(grid_h), gap, align: .Start, style: v.style(plot_style) }) { mut v =>
+            let cell_styles: [ui.StyleId; 5] = [
+                v.style(solid(ramp[0], r))
+                v.style(solid(ramp[1], r))
+                v.style(solid(ramp[2], r))
+                v.style(solid(ramp[3], r))
+                v.style(solid(ramp[4], r))
+            ]
+            for phys_col in 0..cols {
+                let col_i = if rtl { cols - 1 - phys_col } else { phys_col }
+                v.col_ix(phys_col, ui.Box { w: .Fixed(cell), gap }) { mut v =>
+                    v.decorative()
+                    for row_i in 0..rows {
+                        let idx = col_i * rows + row_i
+                        if idx < total {
+                            let lv = heatmap_level(data.cells[idx], peak).to_u64()
+                            let st = if active_ix == .Some(idx) {
+                                v.style(ui.Style { border: .Some(ink(t.foreground)), border_w: 1.5, ..solid(ramp[lv], r) })
+                            } else { cell_styles[lv] }
+                            v.row_ix(row_i, ui.Box { w: .Fixed(cell), h: .Fixed(cell), style: st }) { _ => () }
+                        } else {
+                            v.row_ix(row_i, ui.Box { w: .Fixed(cell), h: .Fixed(cell) }) { _ => () }
+                        }
+                    }
+                }
+            }
+        }
+        if !spec.disabled && total > 0 {
+            let stride = cell + gap
+            v.on_input { move e =>
+                match e.kind {
+                    .Move | .Down { button: .Left, .. } => {
+                        let col_raw = std.f32.floor(e.x / stride)
+                        let row_raw = std.f32.floor(e.y / stride)
+                        if col_raw >= 0.0 && row_raw >= 0.0 {
+                            let c_i = col_raw.to_u64()
+                            let r_i = row_raw.to_u64()
+                            if c_i < cols && r_i < rows {
+                                let logical_c = if rtl { cols - 1 - c_i } else { c_i }
+                                let idx = logical_c * rows + r_i
+                                if idx < total && active_ix != .Some(idx) {
+                                    return .Send(send(.Inspect { index: idx, from_key: false }))
+                                }
+                            }
+                        }
+                    }
+                    .Leave | .Cancel => if active_ix.is_some() { return .Send(send(.Clear)) }
+                    .Focus => if active_ix.is_none() { return .Send(send(.Inspect { index: 0, from_key: true })) }
+                    .Key { key: .Escape, .. } => if active_ix.is_some() { return .Send(send(.Clear)) }
+                    .Key { key: k, .. } => {
+                        let from = active_ix ?? 0u64
+                        if heatmap_step(from, total, rows, k, rtl) is .Some(next) {
+                            return .Send(send(.Inspect { index: next, from_key: true }))
+                        }
+                    }
+                    _ => ()
+                }
+                .Pass
+            }
+            pointer_cursor(mut v, t)
+        }
+        v.describe(ui.READ_ONLY | disabled_flag(spec.disabled), summary)
+        if spec.legend {
+            v.row("legend", ui.Box { w: .Hug, align: .Center, gap: 4.0 }) { mut v =>
+                v.decorative()
+                caption(mut v, "less", spec.less_label, t.muted, t.font_xs, ui.FACE_REGULAR)
+                for lv in 0..5u64 {
+                    v.row_ix(lv, ui.Box { w: .Fixed(cell), h: .Fixed(cell), style: v.style(solid(ramp[lv], r)) }) { _ => () }
+                }
+                caption(mut v, "more", spec.more_label, t.muted, t.font_xs, ui.FACE_REGULAR)
+            }
+        }
+    }
+}

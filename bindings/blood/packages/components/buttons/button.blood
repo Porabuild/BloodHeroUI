@@ -25,6 +25,8 @@ pub struct Button {
     pub icon_gap: f32 = 8.0
     /// Optional explicit icon extent independent of text size.
     pub icon_size: Option<f32> = .None
+    /// Lucide stroke width in the authored 24-unit view box. Default 2.0.
+    pub stroke_width: f32 = 2.0
     /// Optional horizontal content inset for dense lists and menu actions.
     pub inset: Option<f32> = .None
     /// Solid role, default Accent. Danger variants select their own role.
@@ -183,9 +185,10 @@ pub fn button_with_target<Msg>(mut v: ui.View<Msg>, key: str, label: str, t: por
         else { ui.Style { scale: zoom } }
     let outer = if only && focus { ui.Sizing.Fixed(h + 2.0 * outset) } else { width }
     v.stack(key, ui.Box { w: outer, h: .Fixed(h + 2.0 * outset), pad: ui.Insets.all(outset), style: v.style(wrapper) }) { mut v =>
-        let name: view str = if label.is_empty() { "Action" } else { label }
+        let defaults = Strings {}
+        let name: view str = str_or(label, defaults.action)
         v.button_box("action", name, width, .Fixed(h), v.style(style), move press)
-        v.describe(disabled_flag(blocked), if spec.pending { "Busy" } else { "" })
+        v.describe(disabled_flag(blocked), if spec.pending { defaults.busy } else { "" })
         pointer_cursor(mut v, t)
         if !blocked { bind(mut v) }
         if spec.variant == .Outline && (spec.edge == .Middle || spec.edge == .Last || spec.edge == .Bottom) {
@@ -203,7 +206,7 @@ pub fn button_with_target<Msg>(mut v: ui.View<Msg>, key: str, label: str, t: por
                 v.decorative()
                 if center && spec.trailing { v.spacer("leading", .Fixed(reserved), .Hug) }
                 if spec.pending { spinner_ink(mut v, "busy", side, fg) }
-                else if spec.icon is .Some(icon) { pora_icon(mut v, "icon", icon, side, poraui.core.soft_mix(fg, tint), "") }
+                else if spec.icon is .Some(icon) { pora_icon(mut v, "icon", icon, side, poraui.core.soft_mix(fg, tint), "", spec.stroke_width) }
                 if center && !spec.trailing { v.spacer("trailing", .Fixed(reserved), .Hug) }
             }
         }
@@ -240,7 +243,8 @@ pub fn close_button<Msg>(mut v: ui.View<Msg>, key: str, label: str, t: poraui.th
         corners: .Circle
         transition: .Curve(motion.SNAP.enter)
     }
-    let name: view str = if label.is_empty() { "Close" } else { label }
+    let defaults = Strings {}
+    let name: view str = str_or(label, defaults.close)
     icon_action(mut v, key, name, 24.0, 24.0, style, .X, 16.0, t.muted, t, move press) { mut _v => () }
 }
 

@@ -12,16 +12,26 @@ pub struct Popover {
     pub placement: poraui.core.Placement = .BottomStart
     /// Desired width, default 256 points.
     pub width: f32 = 256.0
-    /// Height estimate and upper bound, default 160 points.
+    /// Height estimate and upper bound, default 160 points. Set `auto_height: true` (or `height: 0.0`) to auto-hug child height.
     pub height: f32 = 160.0
     /// Trigger gap, default 6 points.
     pub offset: f32 = 6.0
     /// Content inset, default 16 points.
     pub padding: f32 = 16.0
+    /// Vertical gap between children inside the popover panel, default 8 points.
+    pub gap: f32 = 8.0
     /// Minimum inset from the viewport on all sides in points.
     pub viewport_inset: f32 = 8.0
     /// Capture outside presses to dismiss, enabled by default.
     pub dismiss_outside: bool = true
+    /// Fade out on unmount when true; unmount immediately with zero exit ghost when false. Default true.
+    pub fade_exit: bool = true
+    /// Hug dynamic child height up to available viewport space instead of clipping to `height`. Default false.
+    pub auto_height: bool = false
+    /// Enable native backdrop frost blur where supported. Default false.
+    pub frost: bool = false
+    /// Draw the resolved panel hairline border when true; omit when false. Default true.
+    pub bordered: bool = true
 }
 
 @derive(Copy, Eq)
@@ -116,30 +126,115 @@ pub fn Popover.resolve(p: Popover, viewport: ui.Size, rtl: bool) -> ui.Rect {
     ui.Rect.new(x.to_f32() / 64.0, y.to_f32() / 64.0, pw.to_f32() / 64.0, ph.to_f32() / 64.0)
 }
 
-priv fn popover_layer<Msg: std.Clone + std.Storable>(
+priv fn auto_height_placement(
+    spec: Popover, vw: f32, vh: f32, rtl: bool
+) -> (ui.Rect, ui.Insets, ui.Justify, f32, f32) {
+    let inset = std.f32.clamp(
+        if spec.viewport_inset.is_finite() { spec.viewport_inset } else { 8.0 },
+        0.0, std.f32.max(0.0, (std.f32.min(vw, vh) - 1.0) * 0.5)
+    )
+    let gap = if spec.offset.is_finite() { spec.offset } else { 6.0 }
+    let est_h = if spec.height.is_finite() && spec.height > 0.0 { spec.height } else { 160.0 }
+    let pos = Popover { height: est_h, ..spec }.resolve(ui.Size { w: vw, h: vh }, rtl)
+    let (vertical, before, align) = placement_axes(spec.placement, rtl)
+    let a = spec.anchor
+    if vertical {
+        let space_above = std.f32.max(0.0, std.f32.min(a.y - gap, vh - inset) - inset)
+        let space_below = std.f32.max(0.0, (vh - inset) - std.f32.max(a.y + a.h + gap, inset))
+        let place_above = if before {
+            space_above >= est_h || space_above >= space_below
+        } else {
+            !(space_below >= est_h || space_below >= space_above)
+        }
+        if place_above {
+            let bottom_pad = std.f32.max(inset, vh - (a.y - gap))
+            let avail_h = std.f32.max(1.0, vh - inset - bottom_pad)
+            (pos, ui.Insets { left: pos.x, top: inset, bottom: bottom_pad }, .End, avail_h, 4.0)
+        } else {
+            let top_y = std.f32.clamp(a.y + a.h + gap, inset, std.f32.max(inset, vh - inset - 1.0))
+            let avail_h = std.f32.max(1.0, (vh - inset) - top_y)
+            (pos, ui.Insets { left: pos.x, top: top_y, bottom: inset }, .Start, avail_h, -4.0)
+        }
+    } else {
+        match align {
+            .Start => {
+                let top_y = std.f32.clamp(a.y, inset, std.f32.max(inset, vh - inset - 1.0))
+                let avail_h = std.f32.max(1.0, (vh - inset) - top_y)
+                (pos, ui.Insets { left: pos.x, top: top_y, bottom: inset }, .Start, avail_h, 0.0)
+            }
+            .End => {
+                let bottom_edge = std.f32.clamp(a.y + a.h, inset + 1.0, std.f32.max(inset + 1.0, vh - inset))
+                let bottom_pad = std.f32.max(inset, vh - bottom_edge)
+                let avail_h = std.f32.max(1.0, bottom_edge - inset)
+                (pos, ui.Insets { left: pos.x, top: inset, bottom: bottom_pad }, .End, avail_h, 0.0)
+            }
+            .Center => {
+                let avail_h = std.f32.max(1.0, (vh - inset) - pos.y)
+                (pos, ui.Insets { left: pos.x, top: pos.y, bottom: inset }, .Start, avail_h, 0.0)
+            }
+        }
+    }
+}
+
+priv fn popover_layer_localized<Msg: std.Clone + std.Storable>(
     mut v: ui.View<Msg>, key: str, t: poraui.theme.Theme, spec: Popover, radius: f32,
-    is_dialog: bool, move dismiss: Msg, body: (mut ui.View<Msg>) -> ()
+    is_dialog: bool, strings: Strings, move dismiss: Msg, body: (mut ui.View<Msg>) -> ()
 ) {
-    let pos = spec.resolve(ui.Size { w: v.width(), h: v.height() }, v.rtl())
-    let layer = ui.Style { blocks_input: spec.dismiss_outside, ..layer_motion(motion.SWIFT, anchor_enter_dy(pos, spec.anchor)) }
+    let vw = std.f32.max(1.0, v.width())
+    let vh = std.f32.max(1.0, v.height())
+    let reduced = !continuous(v)
+    let auto_h = spec.auto_height || !spec.height.is_finite() || spec.height <= 0.0
+    let (pos, place_pad, place_justify, panel_max_h, raw_dy): (ui.Rect, ui.Insets, ui.Justify, f32, f32) = if auto_h {
+        auto_height_placement(spec, vw, vh, v.rtl())
+    } else {
+        let p = spec.resolve(ui.Size { w: vw, h: vh }, v.rtl())
+        (p, ui.Insets { left: p.x, top: p.y }, .Start, p.h, anchor_enter_dy(p, spec.anchor))
+    }
+    let dy = if reduced { 0.0 } else { raw_dy }
+    let layer = ui.Style {
+        overlay: true, blocks_input: spec.dismiss_outside
+        fade_enter: !reduced
+        fade_exit: !reduced && spec.fade_exit
+        enter_dy: dy
+        transition: if reduced { .Snap } else { .Curve(motion.SWIFT.enter) }
+    }
     if !spec.dismiss_outside {
         v.stack_at(key, 0, ui.Box { h: .Fill }) { mut v =>
             v.key(.Escape, ui.Mods {}, dismiss.clone())
         }
     }
+    let inner_gap = if spec.gap.is_finite() { std.f32.max(0.0, spec.gap) } else { 8.0 }
     v.stack(key, ui.Box { h: .Fill, style: v.style(layer) }) { mut v =>
         if spec.dismiss_outside { v.key(.Escape, ui.Mods {}, dismiss.clone()) }
-        let outside = if spec.dismiss_outside { dismiss_target(mut v, "outside", "Dismiss popover", dismiss.clone()) }
+        let outside = if spec.dismiss_outside { dismiss_target(mut v, "outside", strings.dismiss_popover, dismiss.clone()) }
             else { ui.Id.none() }
-        v.col("place", ui.Box { h: .Fill, pad: ui.Insets { left: pos.x, top: pos.y } }) { mut v =>
+        v.col("place", ui.Box { h: .Fill, justify: place_justify, pad: place_pad }) { mut v =>
             let base = floating(t, radius, motion.SWIFT, spec.dismiss_outside, spec.elevation)
-            let panel = ui.Style { clip_children: true, focus_for: outside, ..base }
-            v.col("panel", ui.Box { w: .Fixed(pos.w), max_h: pos.h, gap: 8.0, pad: ui.Insets.all(spec.padding), style: v.style(panel) }) { mut v =>
+            let panel = ui.Style {
+                clip_children: true, focus_for: outside
+                frost: if spec.frost { 1.0 } else { 0.0 }
+                border_w: if spec.bordered { base.border_w } else { 0.0 }
+                transition: if reduced { .Snap } else { base.transition }
+                ..base
+            }
+            v.col("panel", ui.Box { w: .Fixed(pos.w), max_h: panel_max_h, gap: inner_gap, pad: ui.Insets.all(spec.padding), style: v.style(panel) }) { mut v =>
                 if is_dialog { v.describe_dialog() }
                 body(mut v)
             }
         }
     }
+}
+
+priv fn popover_layer<Msg: std.Clone + std.Storable>(
+    mut v: ui.View<Msg>, key: str, t: poraui.theme.Theme, spec: Popover, radius: f32,
+    is_dialog: bool, move dismiss: Msg, body: (mut ui.View<Msg>) -> ()
+) {
+    popover_layer_localized(mut v, key, t, spec, radius, is_dialog, Strings {}, move dismiss, body)
+}
+
+/// Place a floating panel with localized outside-dismiss copy. Omit it when closed.
+pub fn popover_localized<Msg: std.Clone + std.Storable>(mut v: ui.View<Msg>, key: str, t: poraui.theme.Theme, spec: Popover, strings: Strings, move dismiss: Msg, body: (mut ui.View<Msg>) -> ()) {
+    popover_layer_localized(mut v, key, t, spec, t.capped(t.radius * 3.0), true, strings, move dismiss, body)
 }
 
 /// Place a floating panel as the last child of the viewport stack. Omit it when closed.
@@ -170,9 +265,15 @@ pub struct TooltipMetrics {
     pub width_slack: f32 = 2.0
     /// None selects the default tooltip radius.
     pub radius: Option<f32> = .None
+    /// Enable native backdrop frost blur on the tooltip surface. Default false.
+    pub frost: bool = false
+    /// Draw the resolved tooltip hairline border when true; omit when false. Default true.
+    pub bordered: bool = true
+    /// Optional explicit elevation shadow override for the tooltip panel.
+    pub elevation: Option<poraui.theme.Elevation> = .None
 }
 
-/// Tooltip panel. Use hover_target or a focused trigger to control presence.
+/// Tooltip panel. Use hover_target, tooltip_trigger or a focused trigger to control presence.
 pub fn tooltip<Msg: std.Clone + std.Storable>(
     mut v: ui.View<Msg>, key: str, message: str, t: poraui.theme.Theme, spec: Popover,
     move dismiss: Msg, metrics: TooltipMetrics = TooltipMetrics {}
@@ -192,13 +293,147 @@ pub fn tooltip<Msg: std.Clone + std.Storable>(
     let line_h = if metrics.line_height.is_finite() && metrics.line_height > 0.0 { metrics.line_height } else { 20.0 * (t.line_height / 1.5) }
     let est_h = std.f32.ceil(lines * line_h + pad * 2.0)
     let offset = if metrics.offset.is_finite() { metrics.offset } else { 4.0 }
-    let tip = Popover { width, height: est_h, offset, padding: pad, viewport_inset: inset, dismiss_outside: false, ..spec }
+    let elev = if metrics.elevation.is_some() { metrics.elevation } else { spec.elevation }
+    let tip = Popover {
+        width, height: est_h, offset, padding: pad, viewport_inset: inset, dismiss_outside: false
+        frost: metrics.frost || spec.frost, bordered: metrics.bordered && spec.bordered, elevation: elev, ..spec
+    }
     let radius = match metrics.radius {
         .Some(r) if r.is_finite() => std.f32.max(0.0, r)
         _ => t.radius * 1.5
     }
     popover_layer(mut v, key, t, tip, radius, false, move dismiss) { mut v =>
         text(mut v, "text", message, t, Text { size, line_height: line_h, face: ui.FACE_REGULAR, width: .Fill })
+    }
+}
+
+/// Coordinated dwell-timer events for [[TooltipState]].
+@derive(Copy)
+pub enum TooltipEvent {
+    /// Pointer or keyboard focus entered a trigger.
+    Enter { target: ui.Id, rect: ui.Rect, focus: bool = false }
+    /// Pointer or focus left the active trigger.
+    Leave { focus: bool = false }
+    /// Internal dwell timer fired to reveal the tooltip.
+    Show { gen: u64 }
+    /// Internal close-delay timer fired to hide the tooltip.
+    Hide { gen: u64 }
+    /// Internal cooldown timer expired; next hover uses full `tooltip_delay_ms`.
+    CooldownEnd { gen: u64 }
+    /// Immediate dismissal (e.g. Escape or click).
+    Dismiss
+}
+
+/// Dwell, close-delay and cooldown timer state machine honoring `Theme.tooltip_delay_ms`,
+/// `tooltip_close_delay_ms`, and `tooltip_cooldown_ms`.
+@derive(Copy)
+pub struct TooltipState {
+    /// Whether the tooltip should currently be presented.
+    pub open: bool = false
+    /// Currently tracked trigger ID (`ui.Id.none()` when idle).
+    pub target: ui.Id = ui.Id.none()
+    /// Anchor bounds in viewport points for the active trigger.
+    pub anchor: Option<ui.Rect> = .None
+    priv hot: bool = false
+    priv warm: bool = false
+    priv show_gen: u64 = 0
+    priv hide_gen: u64 = 0
+    priv cool_gen: u64 = 0
+}
+
+/// Create a closed tooltip timer state.
+pub fn TooltipState.new() -> TooltipState { TooltipState {} }
+
+/// Advance tooltip dwell/cooldown state and schedule timers via `cmds.after` using the theme tokens.
+pub fn TooltipState.apply<Msg>(
+    mut s: TooltipState,
+    event: TooltipEvent,
+    t: poraui.theme.Theme,
+    mut cmds: ui.Cmds<Msg>,
+    wrap: (TooltipEvent) -> Msg,
+) {
+    match event {
+        .Enter { target, rect, focus } => {
+            s.target = target
+            s.anchor = .Some(rect)
+            s.hot = true
+            s.hide_gen += 1
+            s.cool_gen += 1
+            if s.open { return }
+            s.show_gen += 1
+            if focus || s.warm || t.tooltip_delay_ms == 0 {
+                s.open = true
+                s.warm = true
+            } else {
+                cmds.after(std.time.millis(t.tooltip_delay_ms.to_i64()), wrap(.Show { gen: s.show_gen }))
+            }
+        }
+        .Leave { focus } => {
+            s.hot = false
+            s.show_gen += 1
+            if !s.open { return }
+            s.hide_gen += 1
+            if focus || t.tooltip_close_delay_ms == 0 {
+                s.open = false
+                if t.tooltip_cooldown_ms > 0 {
+                    s.warm = true
+                    s.cool_gen += 1
+                    cmds.after(std.time.millis(t.tooltip_cooldown_ms.to_i64()), wrap(.CooldownEnd { gen: s.cool_gen }))
+                } else {
+                    s.warm = false
+                }
+            } else {
+                cmds.after(std.time.millis(t.tooltip_close_delay_ms.to_i64()), wrap(.Hide { gen: s.hide_gen }))
+            }
+        }
+        .Show { gen } => {
+            if gen == s.show_gen && s.hot {
+                s.open = true
+                s.warm = true
+            }
+        }
+        .Hide { gen } => {
+            if gen == s.hide_gen && !s.hot && s.open {
+                s.open = false
+                if t.tooltip_cooldown_ms > 0 {
+                    s.warm = true
+                    s.cool_gen += 1
+                    cmds.after(std.time.millis(t.tooltip_cooldown_ms.to_i64()), wrap(.CooldownEnd { gen: s.cool_gen }))
+                } else {
+                    s.warm = false
+                }
+            }
+        }
+        .CooldownEnd { gen } => {
+            if gen == s.cool_gen && !s.open && !s.hot {
+                s.warm = false
+            }
+        }
+        .Dismiss => {
+            s.open = false
+            s.hot = false
+            s.warm = false
+            s.show_gen += 1
+            s.hide_gen += 1
+            s.cool_gen += 1
+        }
+    }
+}
+
+/// Attach hover, focus, blur and Escape tracking for a trigger managed by [[TooltipState]].
+pub fn tooltip_trigger<Msg>(mut v: ui.View<Msg>, target: ui.Id, state: TooltipState, send: (TooltipEvent) -> Msg) {
+    let is_this = state.target == target
+    let hot = is_this && state.hot
+    let open = is_this && state.open
+    v.on_input { move e =>
+        match e.kind {
+            .Focus => .Send(send(.Enter { target, rect: e.rect, focus: true }))
+            .Move => if hot { .Pass } else { .Send(send(.Enter { target, rect: e.rect, focus: false })) }
+            .Leave | .Cancel => if hot || open { .Send(send(.Leave { focus: false })) } else { .Pass }
+            .Blur => if hot || open { .Send(send(.Leave { focus: true })) } else { .Pass }
+            .Key { key: .Escape, .. } => if open { .Send(send(.Dismiss)) } else { .Pass }
+            _ => .Pass
+        }
     }
 }
 
@@ -415,7 +650,7 @@ pub fn hover_card_controlled<Msg: std.Clone + std.Storable>(
     v.stack_at(key, 0, ui.Box { h: .Fill, style: v.style(pass) }) { mut v =>
         v.col("place", ui.Box { h: .Fill, pad: ui.Insets { left: zone.x, top: zone.y }, style: v.style(pass) }) { mut v =>
             v.rect("zone", ui.Box { w: .Fixed(zone.w), h: .Fixed(zone.h), style: v.style(pass) })
-            v.describe(ui.READ_ONLY, "Hover card")
+            v.describe(ui.READ_ONLY, Strings {}.hover_card)
             v.on_input { move e =>
                 match e.kind {
                     .Focus => .Send(send(.Enter { zone: .Panel, rect: e.rect, focus: true }))

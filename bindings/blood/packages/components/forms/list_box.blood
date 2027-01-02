@@ -34,10 +34,13 @@ priv struct RowStyles {
     heading: ui.StyleId
     disabled: ui.StyleId
     title: ui.StyleId
+    title_right: ui.StyleId
     danger_title: ui.StyleId
     detail: ui.StyleId
+    detail_right: ui.StyleId
     detail_cap: ui.StyleId
     selected_detail: ui.StyleId
+    selected_detail_right: ui.StyleId
     selected_detail_cap: ui.StyleId
     hint: ui.StyleId
     selected: ui.StyleId
@@ -81,10 +84,13 @@ priv fn row_styles<Msg>(mut v: ui.View<Msg>, t: poraui.theme.Theme, surface: boo
         picked: v.style(ui.Style { bg: .Some(ink(picked_bg)), hover_bg: .Some(ink(picked_hover)), ..base })
         disabled: v.style(ui.Style { opacity: t.disabled_opacity })
         title: v.style(cap_label_style(t.foreground, t.font_sm, ui.FACE_MEDIUM))
+        title_right: v.style(ui.Style { text_align: .Some(.Right), ..cap_label_style(t.foreground, t.font_sm, ui.FACE_MEDIUM) })
         danger_title: v.style(cap_label_style(t.soft_foreground(.Danger), t.font_sm, ui.FACE_MEDIUM))
         detail: v.style(label_style(t.muted, t.font_xs, ui.FACE_REGULAR))
+        detail_right: v.style(ui.Style { text_align: .Some(.Right), ..label_style(t.muted, t.font_xs, ui.FACE_REGULAR) })
         detail_cap: v.style(cap_label_style(t.muted, t.font_xs, ui.FACE_REGULAR))
         selected_detail: v.style(label_style(sel_detail_color, t.font_xs, ui.FACE_REGULAR))
+        selected_detail_right: v.style(ui.Style { text_align: .Some(.Right), ..label_style(sel_detail_color, t.font_xs, ui.FACE_REGULAR) })
         selected_detail_cap: v.style(cap_label_style(sel_detail_color, t.font_xs, ui.FACE_REGULAR))
         hint: v.style(label_style(t.muted, t.font_xs, ui.FACE_MEDIUM))
         selected: v.style(cap_label_style(t.soft_foreground(.Accent), t.font_sm, ui.FACE_MEDIUM))
@@ -180,14 +186,16 @@ priv fn row_content<Msg>(mut v: ui.View<Msg>, item: Item, styles: RowStyles, t: 
 }
 
 priv fn row_window<Msg>(
-    mut v: ui.View<Msg>, c: Collection, t: poraui.theme.Theme, spec: ListBox, p: Projection, columns: [TableColumn], send: (ListEvent) -> Msg
+    mut v: ui.View<Msg>, c: Collection, t: poraui.theme.Theme, spec: ListBox, p: Projection, columns: [TableColumn], empty_label: str, send: (ListEvent) -> Msg
 ) {
     let is_table = columns.len() > 0
     let styles = row_styles(mut v, t, spec.surface, is_table, c.mode != .None)
     let badges = table_styles(mut v, t, is_table)
     if c.len() == 0 {
+        let defaults = Strings {}
+        let label: view str = str_or(empty_label, defaults.no_results)
         v.row("empty", ui.Box { h: .Fixed(p.height), justify: .Center, align: .Center }) { mut v =>
-            v.text("hint", "No results", styles.detail)
+            v.text("hint", label, styles.detail)
         }
         return
     }
@@ -304,7 +312,7 @@ priv struct ListStamp {
 }
 
 priv fn collection_view<Msg: std.Clone + std.Storable>(
-    mut v: ui.View<Msg>, key: str, c: Collection, t: poraui.theme.Theme, spec: ListBox, columns: [TableColumn], send: (ListEvent) -> Msg
+    mut v: ui.View<Msg>, key: str, c: Collection, t: poraui.theme.Theme, spec: ListBox, columns: [TableColumn], send: (ListEvent) -> Msg, empty_label: str = ""
 ) {
     let raw_p = project(c, spec)
     let smooth_active = t.scroll_behavior == .Smooth && c.smooth_scroll && continuous(v)
@@ -317,11 +325,17 @@ priv fn collection_view<Msg: std.Clone + std.Storable>(
             cursor: if spec.highlight_active { c.current } else { .None }, ring: c.focus_row, offset: p.offset,
             mode: c.mode, height: p.height, stride: p.stride, disabled: spec.disabled, checkmarks: spec.checkmarks,
             follow: spec.follow_focus, highlight: spec.highlight_active, surface: spec.surface }.hash()
-        v.col_rev(key, stamp, layout) { mut v => row_window(mut v, c, t, spec, p, columns, send) }
+        v.col_rev(key, stamp, layout) { mut v => row_window(mut v, c, t, spec, p, columns, empty_label, send) }
     } else {
-        v.col(key, layout) { mut v => row_window(mut v, c, t, spec, p, columns, send) }
+        v.col(key, layout) { mut v => row_window(mut v, c, t, spec, p, columns, empty_label, send) }
     }
+}
 
+/// Render a virtualized, selectable list with localized empty-state copy. Route events to Collection.apply.
+pub fn list_box_localized<Msg: std.Clone + std.Storable>(
+    mut v: ui.View<Msg>, key: str, c: Collection, t: poraui.theme.Theme, spec: ListBox, strings: Strings, send: (ListEvent) -> Msg
+) {
+    collection_view(mut v, key, c, t, spec, [], send, strings.no_results)
 }
 
 /// Render a virtualized, selectable list. Route events to Collection.apply.

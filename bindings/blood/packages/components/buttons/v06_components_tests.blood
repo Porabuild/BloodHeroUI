@@ -1,0 +1,257 @@
+/// Headless poraui.scene.Harness tests for v0.6.0 interactive primitives:
+/// NavRow, auto-height/custom Disclosure & DisclosureGroup, rich Chip/removable_chip,
+/// wrapping TagGroup, rich Tabs/tabs_custom, CopyButton, Toolbar/SplitButton, Kbd, Button.stroke_width, ToggleButtonGroup.
+namespace poraui
+
+@derive(Copy)
+priv enum BtnV06Msg {
+    Press { id: u64 }
+    ToggleDisc { ix: u64 }
+    DiscGroup { event: DisclosureGroupEvent }
+    TabNav { nav: Navigation }
+    TabClose { ix: u64 }
+    TagPick { ix: u64 }
+    ToggleGrp { event: ToggleGroupEvent }
+    Copy
+    RemoveChip
+    Primary
+    SplitMenu
+    NavHold { event: PressEvent }
+}
+
+priv struct BtnV06Probe {
+    theme: poraui.theme.Theme
+    nav_presses: u64 = 0
+    nav_held: bool = false
+    nav_held_activates: u64 = 0
+    disc_open: bool = false
+    group_open: [bool; 3] = [true, false, false]
+    tab_items: Vec<Item>
+    active_tab: u64 = 0
+    closed_tab: Option<u64> = .None
+    tags: Vec<Item>
+    selected_tags: poraui.core.SelectedKeys = poraui.core.SelectedKeys.new()
+    toggle_items: Vec<Item>
+    toggle_sel: poraui.core.SelectedKeys = poraui.core.SelectedKeys.new()
+    copied: bool = false
+    removed: bool = false
+    primary_hits: u64 = 0
+    menu_hits: u64 = 0
+}
+
+impl ui.App<BtnV06Msg> for BtnV06Probe {
+    fn draw(s: BtnV06Probe, mut v: ui.View<BtnV06Msg>) {
+        let t = s.theme
+        v.col("root", ui.Box { w: .Fixed(360.0), h: .Fill, gap: 8.0, pad: ui.Insets.all(8.0) }) { mut v =>
+            nav_row_with_actions(mut v, "nav_active", "Inbox", t, NavRow {
+                size: .Md, active: true, selected: .Some(true), expanded: .Some(true)
+                icon: .Some(.Inbox), subtitle: "3 unread", hint: "⌘1", role: .Tab
+            }, .Press { id: 1 }, { mut _v => () }, { mut _v => () }) { mut v =>
+                button(mut v, "pin", "Pin", t, Button { size: .Sm, variant: .Ghost }, .Press { id: 2 })
+            }
+            nav_row(mut v, "nav_dis", "Archived", t, NavRow { size: .Sm, disabled: true, muted: true }, .Press { id: 3 })
+            nav_row_pressable(mut v, "nav_live", "Live Pressable", s.nav_held, t, NavRow { press_scale: 0.96 }, { e => .NavHold { event: e } })
+            disclosure_custom(mut v, "disc", "Custom Section", s.disc_open, t, Disclosure {
+                plain: true, chevron: .Leading
+            }, .ToggleDisc { ix: 0 }, { mut v =>
+                caption(mut v, "hdr", "Custom Header", t.foreground, t.font_sm, ui.FACE_SEMIBOLD)
+            }) { mut v =>
+                text(mut v, "body", "Dynamic body paragraph that hugs automatically.", t, Text { width: .Fill })
+            }
+            disclosure_group_with(mut v, "dgrp", 3, { i => s.group_open[i] }, t, DisclosureGroup {
+                allows_multiple_expanded: true, chevron: .Trailing
+            }, { e => .DiscGroup { event: e } }, { mut v, i =>
+                caption(mut v, "h", "Item ${i + 1}", t.foreground, t.font_sm, ui.FACE_MEDIUM)
+            }) { mut v, i =>
+                text(mut v, "b", "Body ${i + 1}", t, Text { muted: true, width: .Fill })
+            }
+            removable_chip(mut v, "rchip", "Beta", "Remove Beta", t, Chip {
+                chip_size: .Some(.Xs), radius: .Md, bordered: true
+                tint: .Some(t.accent), dot: .Some(t.success)
+            }, .RemoveChip)
+            tag_group_with(mut v, "tgrp", s.tags.view_of(), s.selected_tags, t, TagGroup { wrap: true }) { i => .TagPick { ix: i } }
+            tabs_custom(mut v, "tabs", s.tab_items.view_of(), s.active_tab, t, Tabs {
+                label: "Open files", closable: true, separators: true, active_face: ui.FACE_SEMIBOLD
+            }, { nav => .TabNav { nav } }, { i => .TabClose { ix: i } }) { mut v, i, _sel =>
+                caption(mut v, "lbl", s.tab_items[i].label, t.foreground, t.font_sm, ui.FACE_MEDIUM)
+            }
+            toolbar_with(mut v, "tb", "Formatting", t, Toolbar { variant: .Pill, gap: 4.0 }) { mut v =>
+                copy_button(mut v, "copy", s.copied, "Copy code", "Code copied", t, Button { variant: .Ghost, size: .Sm, stroke_width: 1.75 }, .Copy)
+                split_button(mut v, "split", "Deploy", "Deploy options", t, Button { variant: .Primary, size: .Sm }, .Primary, .SplitMenu)
+                kbd_with(mut v, "kbd", "⌘K", t, Kbd { size: .Sm, mono: true, radius: .Some(6.0) })
+            }
+            toggle_button_group(mut v, "ro_grp", s.toggle_items.view_of(), s.toggle_sel, t, ToggleButtonGroup {
+                min_height: 26.0, read_only: true
+            }) { e => .ToggleGrp { event: e } }
+        }
+    }
+    fn on(mut s: BtnV06Probe, msg: BtnV06Msg, mut cmds: ui.Cmds<BtnV06Msg>) {
+        match msg {
+            .Press { id } => s.nav_presses += id
+            .ToggleDisc { .. } => s.disc_open = !s.disc_open
+            .DiscGroup { event } => match event {
+                .Toggle { index } => if index < 3 { s.group_open[index] = !s.group_open[index] }
+                .Focus { nav } => { let _ = nav.focus(mut cmds) }
+            }
+            .TabNav { nav } => s.active_tab = nav.focus(mut cmds)
+            .TabClose { ix } => s.closed_tab = .Some(ix)
+            .TagPick { ix } => {
+                if ix < s.tags.len() {
+                    let _ = s.selected_tags.activate(s.tags[ix].key, .Multiple, .Toggle, false)
+                }
+            }
+            .ToggleGrp { event } => {
+                let g = ToggleButtonGroup { read_only: true }
+                let _ = g.apply(s.toggle_items.view_of(), mut s.toggle_sel, event, mut cmds)
+            }
+            .Copy => s.copied = true
+            .RemoveChip => s.removed = true
+            .Primary => s.primary_hits += 1
+            .SplitMenu => s.menu_hits += 1
+            .NavHold { event } => match event {
+                .Down => s.nav_held = true
+                .Activate => { s.nav_held = false; s.nav_held_activates += 1 }
+                .Cancel => s.nav_held = false
+            }
+        }
+    }
+}
+
+priv fn make_btn_probe() -> BtnV06Probe {
+    let tab_items: Vec<Item> = []
+    for i in 0..20u64 {
+        tab_items.push(Item { key: "t$i", label: "Tab $i", icon: .Some(.File), hint: "$i" })
+    }
+    let tags: Vec<Item> = [
+        Item { key: "a", label: "Design Systems" }
+        Item { key: "b", label: "Accessibility" }
+        Item { key: "c", label: "Internationalization" }
+        Item { key: "d", label: "Performance" }
+    ]
+    let toggle_items: Vec<Item> = [
+        Item { key: "day", label: "Day" }
+        Item { key: "week", label: "Week" }
+    ]
+    let toggle_sel = poraui.core.SelectedKeys.new()
+    let _ = toggle_sel.activate("day", .Single, .Replace, true)
+    BtnV06Probe {
+        theme: poraui.theme.Theme.light(), tab_items: move tab_items, tags: move tags
+        toggle_items: move toggle_items, toggle_sel: move toggle_sel
+    }
+}
+
+test "NavRow states, a11y flags, disabled silence, and zero click focus-ring leak" {
+    let h = poraui.scene.Harness.open<BtnV06Probe, BtnV06Msg>(make_btn_probe(), 420.0, 900.0, false)
+    h.redraw()
+    let flags = h.flags("root/nav_active/action") ?? 0u8
+    assert (flags & ui.SELECTABLE) != 0u8
+    assert (flags & ui.SELECTED) != 0u8
+    assert (flags & ui.EXPANDED) != 0u8
+    let dis_flags = h.flags("root/nav_dis/action") ?? 0u8
+    assert (dis_flags & ui.DISABLED) != 0u8
+    // Click active row activates without leaking keyboard focus ring
+    assert h.click("root/nav_active/action")
+    h.redraw()
+    assert h.model.nav_presses == 1
+    // Move pointer away and keyboard-focus via Tab: pressed_bg equals rest bg (never paints press fill on Tab focus)
+    h.input(.Move { x: 0.0, y: 0.0 })
+    h.key(.Tab)
+    h.redraw()
+    let act_idx = h.scene.slab.shown.find(poraui.scene.id("root/nav_active/action"))
+    assert act_idx is .Some(_)
+    if act_idx is .Some(ai) {
+        let st = h.scene.slab.shown.style[ai]
+        assert st.pressed_bg == st.bg
+    }
+    // Disabled row ignores click
+    let _ = h.click("root/nav_dis/action")
+    h.redraw()
+    assert h.model.nav_presses == 1
+    // Live pointer press drives press_scale (< 1.0) in full motion and activates on release
+    let .Some(lr) = h.find("root/nav_live/action") else { assert false; return }
+    h.input(.Down { x: lr.x + 12.0, y: lr.y + 12.0 })
+    h.redraw()
+    assert h.model.nav_held
+    assert h.settle(64)
+    let live_idx = h.scene.slab.shown.find(poraui.scene.id("root/nav_live"))
+    assert live_idx is .Some(_)
+    if live_idx is .Some(li) {
+        assert h.scene.slab.shown.style[li].scale < 0.99
+    }
+    h.input(.Up { x: lr.x + 12.0, y: lr.y + 12.0 })
+    h.redraw()
+    assert !h.model.nav_held
+    assert h.model.nav_held_activates == 1
+    // Under reduced motion, live press keeps scale == 1.0 (no press-scale motion)
+    h.scene.prefer(.Reduced)
+    h.input(.Down { x: lr.x + 12.0, y: lr.y + 12.0 })
+    h.redraw()
+    assert h.model.nav_held
+    let red_idx = h.scene.slab.shown.find(poraui.scene.id("root/nav_live"))
+    assert red_idx is .Some(_)
+    if red_idx is .Some(ri) {
+        assert h.scene.slab.shown.style[ri].scale == 1.0
+    }
+    h.input(.Cancel)
+    h.redraw()
+    assert !h.model.nav_held
+}
+
+test "Disclosure custom auto-height, DisclosureGroup closure roving, and reduced motion" {
+    let h = poraui.scene.Harness.open<BtnV06Probe, BtnV06Msg>(make_btn_probe(), 420.0, 900.0, false)
+    h.scene.prefer(.Reduced)
+    h.redraw()
+    assert h.find("root/disc/viewport/body").is_none()
+    assert h.click("root/disc/header/trigger")
+    h.redraw()
+    assert h.model.disc_open
+    assert h.find("root/disc/viewport/body").is_some()
+    let dflags = h.flags("root/disc/header/trigger") ?? 0u8
+    assert (dflags & ui.EXPANDED) != 0u8
+    // Tab to DisclosureGroup #0 trigger and rove Down to #1
+    let t0 = poraui.scene.id("root/dgrp/#0/section/header/trigger")
+    for _ in 0..10 {
+        if h.scene.focused() == t0 { break }
+        h.key(.Tab)
+        h.redraw()
+    }
+    assert h.scene.focused() == t0
+    h.key(.Down)
+    h.redraw()
+    assert h.scene.focused() == poraui.scene.id("root/dgrp/#1/section/header/trigger")
+}
+
+test "Chip removable, TagGroup wrapping, 20-tab Tabs closable/middle-click, CopyButton, SplitButton, ToggleGroup read_only" {
+    let h = poraui.scene.Harness.open<BtnV06Probe, BtnV06Msg>(make_btn_probe(), 420.0, 900.0, false)
+    h.redraw()
+    // Removable chip X height & click
+    let rc = h.find("root/rchip")
+    assert rc is .Some(r) && r.h == 18.0
+    assert h.click("root/rchip/remove/action")
+    h.redraw()
+    assert h.model.removed
+    // Wrapping tag group emits multiple rows on 360pt width
+    assert h.find("root/tgrp/#1").is_some()
+    // Tabs renders all 20 tabs (no 16-tab ceiling) and supports close button
+    assert h.find("root/tabs/items/#19").is_some()
+    assert h.click("root/tabs/items/#0/close/action")
+    h.redraw()
+    assert h.model.closed_tab == .Some(0)
+    // CopyButton swaps label and emits polite live region
+    assert h.speak("root/tb/copy/action").contains("Copy code")
+    assert h.click("root/tb/copy/action")
+    h.redraw()
+    assert h.model.copied
+    assert h.speak("root/tb/copy/action").contains("Code copied")
+    // SplitButton triggers primary and menu independently
+    assert h.click("root/tb/split/primary/action")
+    assert h.click("root/tb/split/menu/action")
+    h.redraw()
+    assert h.model.primary_hits == 1
+    assert h.model.menu_hits == 1
+    // ToggleButtonGroup min_height = 26 and read_only exposes ui.READ_ONLY
+    let tg0 = h.find("root/ro_grp/#0")
+    assert tg0 is .Some(r) && r.h == 26.0
+    let ro_flags = h.flags("root/ro_grp/#0/action") ?? 0u8
+    assert (ro_flags & ui.READ_ONLY) != 0u8
+}

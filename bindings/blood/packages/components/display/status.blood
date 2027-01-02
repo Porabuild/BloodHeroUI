@@ -1,12 +1,25 @@
 /// Status, identity and scroll boundaries.
 namespace poraui
 
-/// Flat in-flow alert, with caller-resolved paint and text metrics.
+/// Accessibility live-region politeness for [[inline_alert]].
+/// Auto uses Alert for Danger tone and Status otherwise.
+@derive(Copy, Eq, Hash, Show)
+pub enum LiveRole { Auto, Alert, Status, None }
+
+/// Flat in-flow alert, with optional caller-resolved paint or automatic semantic tone styling.
 pub struct InlineAlert {
-    /// Resolved background, hairline and corner shape.
-    pub surface: ui.Style
-    /// Ink applies to the title, supporting text and icon.
-    pub ink: poraui.core.RgbaColor
+    /// Resolved background, hairline and corner shape. Leave default (`ui.Style {}`) to derive from `tone`.
+    pub surface: ui.Style = ui.Style {}
+    /// Ink applies to the title, supporting text and icon. Leave default (transparent) to derive from `tone`.
+    pub ink: poraui.core.RgbaColor = poraui.core.RgbaColor { a: 0.0 }
+    /// Semantic color role used when `surface` or `ink` are left default, and for `LiveRole.Auto`.
+    pub tone: poraui.core.Color = .Default
+    /// Live-region accessibility role, default Auto (`Alert` for `.Danger`, `Status` otherwise).
+    pub role: LiveRole = .Auto
+    /// Outer row layout constraints, default fill width.
+    pub layout: ui.Box = ui.Box { w: .Fill }
+    /// Avoid nested `"content"` column when iconless, titleless and actionless. Default true.
+    pub flat_single_line: bool = true
     /// Outer content padding in logical points.
     pub padding: ui.Insets = ui.Insets.xy(12.0, 8.0)
     /// Leading icon extent in points.
@@ -23,6 +36,13 @@ pub struct InlineAlert {
     pub line_height: f32 = 0.0
 }
 
+priv fn inline_alert_surface(t: poraui.theme.Theme, spec: InlineAlert) -> ui.Style {
+    if spec.surface != ui.Style.plain() { return spec.surface }
+    let bg = for_blend(t.soft(spec.tone, false), t.surface)
+    let edge = for_blend(poraui.core.soft_mix(t.soft_foreground(spec.tone), 0.18), bg)
+    ui.Style { bg: .Some(ink(bg)), border: .Some(ink(edge)), border_w: t.border_width, radius: t.radius * 1.5 }
+}
+
 /// In-flow status. An absent icon and an absent action reserve no space.
 /// Borrowed strings let a redraw use translated views directly.
 pub fn inline_alert<Msg>(
@@ -30,26 +50,56 @@ pub fn inline_alert<Msg>(
     title: view str, message: view str, icon: Option<poraui.theme.IconName>, has_action: bool,
     action: (mut ui.View<Msg>) -> ()
 ) {
-    let typography = Text { width: .Fill, color: .Some(spec.ink), size: spec.size, line_height: spec.line_height }
-    v.row(key, ui.Box { w: .Fill, pad: spec.padding, gap: spec.gap, align: .Start, style: v.style(spec.surface) }) { mut v =>
-        if icon is .Some(name) {
-            v.col("indicator", ui.Box { w: .Fixed(spec.icon_size), pad: ui.Insets { top: spec.icon_inset } }) { mut v =>
-                v.decorative()
-                pora_icon(mut v, "icon", name, spec.icon_size, spec.ink, "")
-            }
-        }
-        v.col("content", ui.Box { w: .Fill, gap: 0.0, align: .Start }) { mut v =>
-            if !title.is_empty() {
-                text(mut v, "title", title, t, Text { face: ui.FACE_MEDIUM, ..typography })
-            }
+    let resolved_ink = if spec.ink.a > 0.0 { spec.ink } else { t.soft_foreground(spec.tone) }
+    let resolved_surface = inline_alert_surface(t, spec)
+    let typography = Text { width: .Fill, color: .Some(resolved_ink), size: spec.size, line_height: spec.line_height }
+    let row_box = ui.Box {
+        pad: if spec.layout.pad.specified { spec.layout.pad } else { spec.padding }
+        gap: if spec.layout.gap > 0.0 { spec.layout.gap } else { spec.gap }
+        align: spec.layout.align
+        style: v.style(resolved_surface)
+        ..spec.layout
+    }
+    let flat = spec.flat_single_line && icon.is_none() && title.is_empty() && !has_action
+    v.row(key, row_box) { mut v =>
+        if flat {
             if !message.is_empty() { text(mut v, "message", message, t, typography) }
-            if has_action {
-                v.spacer("action-margin", .Hug, .Fixed(spec.action_gap))
-                action(mut v)
+        } else {
+            if icon is .Some(name) {
+                v.col("indicator", ui.Box { w: .Fixed(spec.icon_size), pad: ui.Insets { top: spec.icon_inset } }) { mut v =>
+                    v.decorative()
+                    pora_icon(mut v, "icon", name, spec.icon_size, resolved_ink, "")
+                }
+            }
+            v.col("content", ui.Box { w: .Fill, gap: 0.0, align: .Start }) { mut v =>
+                if !title.is_empty() {
+                    text(mut v, "title", title, t, Text { face: ui.FACE_MEDIUM, ..typography })
+                }
+                if !message.is_empty() { text(mut v, "message", message, t, typography) }
+                if has_action {
+                    v.spacer("action-margin", .Hug, .Fixed(spec.action_gap))
+                    action(mut v)
+                }
             }
         }
     }
-    v.describe(ui.READ_ONLY, if title.is_empty() { message } else { title })
+    let a11y_text = if title.is_empty() { message } else { title }
+    let resolved_role: LiveRole = match spec.role {
+        .Auto => if spec.tone == .Danger { .Alert } else { .Status }
+        r => r
+    }
+    match resolved_role {
+        .Alert => {
+            v.describe_live_polite()
+            v.describe(ui.READ_ONLY | INVALID, a11y_text)
+        }
+        .Status => {
+            v.describe_live_polite()
+            v.describe(ui.READ_ONLY, a11y_text)
+        }
+        .None => v.describe(ui.READ_ONLY, a11y_text)
+        .Auto => v.describe(ui.READ_ONLY, a11y_text)
+    }
 }
 
 /// Semantic alert content.
@@ -70,8 +120,8 @@ priv fn status_icon(role: poraui.core.Color) -> poraui.theme.IconName {
     match role { .Success => .CircleCheck, .Warning => .TriangleAlert, .Danger => .CircleAlert, _ => .Info }
 }
 
-/// Status alert with optional dismissal and trailing action content rendered inside the card.
-pub fn alert_with_action<Msg>(mut v: ui.View<Msg>, key: str, t: poraui.theme.Theme, spec: Alert, move dismiss: Option<Msg>, action: (mut ui.View<Msg>) -> ()) {
+/// Status alert with optional dismissal, trailing action content, and localized strings.
+pub fn alert_localized<Msg>(mut v: ui.View<Msg>, key: str, t: poraui.theme.Theme, spec: Alert, strings: Strings, move dismiss: Option<Msg>, action: (mut ui.View<Msg>) -> ()) {
     let tint = t.soft_foreground(spec.color)
     let base = elevated(t, t.surface, t.capped(spec.radius ?? (t.radius * 3.0)), false)
     v.row(key, ui.Box { gap: 16.0, pad: ui.Insets.xy(16.0, 12.0), align: .Start, style: v.style(base) }) { mut v =>
@@ -84,14 +134,53 @@ pub fn alert_with_action<Msg>(mut v: ui.View<Msg>, key: str, t: poraui.theme.The
             if !spec.description.is_empty() { text(mut v, "detail", spec.description, t, Text { muted: true, width: .Fill }) }
         }
         action(mut v)
-        if move dismiss is .Some(close) { close_button(mut v, "close", "Dismiss alert", t, move close) }
+        if move dismiss is .Some(close) { close_button(mut v, "close", strings.dismiss_alert, t, move close) }
     }
     v.describe(ui.READ_ONLY, spec.title)
+}
+
+/// Status alert with optional dismissal and trailing action content rendered inside the card.
+pub fn alert_with_action<Msg>(mut v: ui.View<Msg>, key: str, t: poraui.theme.Theme, spec: Alert, move dismiss: Option<Msg>, action: (mut ui.View<Msg>) -> ()) {
+    alert_localized(mut v, key, t, spec, Strings {}, move dismiss, action)
 }
 
 /// Status alert with an optional, explicitly named dismissal action.
 pub fn alert<Msg>(mut v: ui.View<Msg>, key: str, t: poraui.theme.Theme, spec: Alert, move dismiss: Option<Msg>) {
     alert_with_action(mut v, key, t, spec, move dismiss) { mut _v => () }
+}
+
+/// Semantic status indicator dot with optional reduced-motion-aware pulse ring.
+@derive(Copy)
+pub struct StatusDot {
+    /// Diameter in points, default 8.0.
+    pub size: f32 = 8.0
+    /// Semantic color role, default Success.
+    pub color: poraui.core.Color = .Success
+    /// Optional explicit color override (takes precedence over `color`).
+    pub custom_color: Option<poraui.core.RgbaColor> = .None
+    /// Render a subtle breathing pulse halo in full motion (disabled under reduced motion). Default false.
+    pub pulse: bool = false
+}
+
+/// Compact semantic status dot. Decorative when `label` is empty; `READ_ONLY` otherwise.
+pub fn status_dot<Msg>(mut v: ui.View<Msg>, key: str, label: str, t: poraui.theme.Theme, spec: StatusDot) {
+    let side = if spec.size.is_finite() { std.f32.clamp(spec.size, 3.0, 64.0) } else { 8.0 }
+    let fill = spec.custom_color ?? (if spec.color == .Default { t.muted } else { t.role(spec.color).color })
+    if spec.pulse && continuous(v) {
+        let outer = side * 2.0
+        let drift: ui.canvas.Drift = .Breathe { period_ns: 1800000000, low: 0.18 }
+        v.stack(key, ui.Box { w: .Fixed(outer), h: .Fixed(outer), align: .Center, justify: .Center }) { mut v =>
+            v.canvas("pulse", ui.Size { w: outer, h: outer }) { mut ctx, _ =>
+                let c = ui.canvas.Pt.new(outer * 0.5, outer * 0.5)
+                ctx.arc(c, side * 0.65, 0.0, std.f32.TAU, ui.canvas.StrokeStyle { width: side * 0.35, ink: ink(poraui.core.soft_mix(fill, 0.35)), drift })
+            }
+            v.row("core", ui.Box { w: .Fixed(side), h: .Fixed(side), style: v.style(rounded(fill)) }) { _ => () }
+        }
+    } else {
+        v.row(key, ui.Box { w: .Fixed(side), h: .Fixed(side), style: v.style(rounded(fill)) }) { _ => () }
+    }
+    if label.is_empty() { v.decorative() }
+    else { v.describe(ui.READ_ONLY, label) }
 }
 
 /// Avatar with an optional caller-managed image and a grapheme-safe initials fallback.
@@ -101,6 +190,8 @@ pub struct Avatar {
     pub size: f32 = 40.0
     /// Fallback color, default neutral.
     pub color: poraui.core.Color = .Default
+    /// Optional explicit background fill color for custom user avatar palettes.
+    pub fill: Option<poraui.core.RgbaColor> = .None
     /// Window-local texture. Absent by default.
     pub image: Option<ui.ImageId> = .None
     /// Optional surrounding ring for overlapping groups, default 0.
@@ -141,8 +232,17 @@ priv fn initials(name: str) -> str {
 priv fn avatar_with_ring<Msg>(mut v: ui.View<Msg>, key: str, name: str, t: poraui.theme.Theme, spec: Avatar, ring_color: poraui.core.RgbaColor) {
     let size = std.f32.max(12.0, spec.size)
     let role = t.role(spec.color)
-    let bg = if spec.soft { for_blend(t.soft(spec.color, false), t.surface) } else { role.color }
-    let fg = if spec.soft { t.soft_foreground(spec.color) } else { role.foreground }
+    let (bg, fg) = if spec.fill is .Some(custom) {
+        if spec.soft {
+            (for_blend(poraui.core.soft_mix(custom, if t.is_dark() { 0.16 } else { 0.14 }), t.surface), custom)
+        } else {
+            (custom, poraui.core.readable_color(custom))
+        }
+    } else if spec.soft {
+        (for_blend(t.soft(spec.color, false), t.surface), t.soft_foreground(spec.color))
+    } else {
+        (role.color, role.foreground)
+    }
     let font_size: f32 = if size <= 32.0 { 12.0 } else if size <= 40.0 { 14.0 } else { 16.0 }
     let ring_w = std.f32.max(0.0, spec.ring)
     let st = ui.Style { corners: .Circle, bg: .Some(ink(bg)), clip_children: true, border_w: if spec.image.is_some() { 0.0 } else { ring_w }, border: if spec.image.is_some() { .None } else { .Some(ink(ring_color)) } }
@@ -195,16 +295,25 @@ pub fn avatar_group<Msg>(mut v: ui.View<Msg>, key: str, names: [str], limit: u64
     }
 }
 
-/// A horizontal or vertical hairline within the supplied parent.
-pub fn separator<Msg>(mut v: ui.View<Msg>, key: str, direction: poraui.core.Orientation, t: poraui.theme.Theme) {
+/// A horizontal or vertical hairline with explicit span length and optional ink override.
+pub fn separator_with<Msg>(
+    mut v: ui.View<Msg>, key: str, direction: poraui.core.Orientation, t: poraui.theme.Theme,
+    length: ui.Sizing, color: Option<poraui.core.RgbaColor>
+) {
     let horizontal = direction == .Horizontal
+    let ink_color = color ?? t.separator
     v.rect(key, ui.Box {
-        w: if horizontal { .Fill } else { .Fixed(t.border_width) }
-        h: if horizontal { .Fixed(t.border_width) } else { .Fill }
+        w: if horizontal { length } else { .Fixed(t.border_width) }
+        h: if horizontal { .Fixed(t.border_width) } else { length }
         min_h: if horizontal { 0.0 } else { 8.0 }
-        style: v.style(solid(t.separator, if horizontal { 0.0 } else { t.border_width * 0.5 }))
+        style: v.style(solid(ink_color, if horizontal { 0.0 } else { t.border_width * 0.5 }))
     })
     v.decorative()
+}
+
+/// A horizontal or vertical hairline within the supplied parent.
+pub fn separator<Msg>(mut v: ui.View<Msg>, key: str, direction: poraui.core.Orientation, t: poraui.theme.Theme) {
+    separator_with(mut v, key, direction, t, .Fill, .None)
 }
 
 /// Which stationary fade edges a scroll shadow draws.
@@ -228,19 +337,31 @@ priv fn scroll_fade_mask<Msg>(mut v: ui.View<Msg>, key: str, h: f32, c: ui.Color
 }
 
 /// Scrollable body with stationary, noninteractive gradient edges matched to the surrounding ground color.
+/// Pass `size.w <= 0.0` or `size.h <= 0.0` (or use [[scroll_shadow_box]]) to fill the parent along that axis.
 pub fn scroll_shadow_on<Msg>(mut v: ui.View<Msg>, key: str, size: ui.Size, fade: f32, ground: poraui.core.RgbaColor, edges: ScrollFade, body: (mut ui.View<Msg>) -> ()) {
+    let w: ui.Sizing = if size.w.is_finite() && size.w > 0.0 { .Fixed(size.w) } else { .Fill }
+    let h: ui.Sizing = if size.h.is_finite() && size.h > 0.0 { .Fixed(size.h) } else { .Fill }
+    scroll_shadow_box(mut v, key, w, h, fade, ground, edges, body)
+}
+
+/// Scrollable body with explicit `ui.Sizing` (including `ui.Sizing.Fill`) and stationary fade edges.
+pub fn scroll_shadow_box<Msg>(mut v: ui.View<Msg>, key: str, w: ui.Sizing, h: ui.Sizing, fade: f32, ground: poraui.core.RgbaColor, edges: ScrollFade, body: (mut ui.View<Msg>) -> ()) {
     let top = edges == .Top || edges == .Both
     let bottom = edges == .Bottom || edges == .Both
-    let h = std.f32.min(std.f32.max(0.0, fade), size.h * 0.5)
+    let cap = match h {
+        .Fixed { pt } => pt * 0.5
+        _ => std.f32.max(1.0, fade)
+    }
+    let fade_h = std.f32.min(std.f32.max(0.0, if fade.is_finite() { fade } else { 0.0 }), cap)
     let c = ink(ground)
-    v.stack(key, ui.Box { w: .Fixed(size.w), h: .Fixed(size.h) }) { mut v =>
+    v.stack(key, ui.Box { w, h }) { mut v =>
         v.scroll("scroll", ui.Box { h: .Fill }) { mut v => body(mut v) }
-        if top || bottom {
+        if (top || bottom) && fade_h > 0.0 {
             v.col("fade", ui.Box { h: .Fill }) { mut v =>
                 v.decorative()
-                if top { scroll_fade_mask(mut v, "start", h, c, true) }
+                if top { scroll_fade_mask(mut v, "start", fade_h, c, true) }
                 v.spacer("middle", .Fill, .Fill)
-                if bottom { scroll_fade_mask(mut v, "end", h, c, false) }
+                if bottom { scroll_fade_mask(mut v, "end", fade_h, c, false) }
             }
         }
     }
@@ -320,8 +441,8 @@ pub struct EmptyState {
     pub padding: f32 = 8.0
 }
 
-/// Centered placeholder for empty lists, searches and views with optional action slots.
-pub fn empty_state<Msg>(mut v: ui.View<Msg>, key: str, t: poraui.theme.Theme, spec: EmptyState, actions: (mut ui.View<Msg>) -> ()) {
+/// Centered placeholder for empty lists, searches and views with localized fallback text.
+pub fn empty_state_localized<Msg>(mut v: ui.View<Msg>, key: str, t: poraui.theme.Theme, spec: EmptyState, strings: Strings, actions: (mut ui.View<Msg>) -> ()) {
     let boxed = spec.surface != .Transparent
     let pad = if boxed && spec.padding == 8.0 { 24.0 } else { spec.padding }
     let r = t.capped(t.radius * 3.0)
@@ -343,10 +464,15 @@ pub fn empty_state<Msg>(mut v: ui.View<Msg>, key: str, t: poraui.theme.Theme, sp
         if !spec.description.is_empty() {
             text(mut v, "description", spec.description, t, Text { muted: true, size: t.font_sm, width: .Fill, align: .Center })
         } else if fallback {
-            text(mut v, "message", "No results found", t, Text { muted: true, size: t.font_sm, width: .Fill, align: .Center })
+            text(mut v, "message", strings.no_results_found, t, Text { muted: true, size: t.font_sm, width: .Fill, align: .Center })
         }
         v.row("actions", ui.Box { w: .Hug, gap: 8.0, align: .Center, justify: .Center }) { mut v => actions(mut v) }
     }
-    let a11y_label = if !spec.title.is_empty() { spec.title } else if !spec.description.is_empty() { spec.description } else { "No results found" }
+    let a11y_label = if !spec.title.is_empty() { spec.title } else if !spec.description.is_empty() { spec.description } else { strings.no_results_found }
     v.describe(ui.READ_ONLY, a11y_label)
+}
+
+/// Centered placeholder for empty lists, searches and views with optional action slots.
+pub fn empty_state<Msg>(mut v: ui.View<Msg>, key: str, t: poraui.theme.Theme, spec: EmptyState, actions: (mut ui.View<Msg>) -> ()) {
+    empty_state_localized(mut v, key, t, spec, Strings {}, actions)
 }

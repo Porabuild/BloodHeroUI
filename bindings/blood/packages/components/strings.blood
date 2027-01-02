@@ -1,0 +1,116 @@
+/// Caller-overridable localized UI and accessibility strings for PoraUI components.
+namespace poraui
+
+/// Localized built-in labels and screen-reader announcements with English defaults.
+/// Pass custom translations via `*_localized` entry points or component specs so no
+/// hardcoded English copy leaks into localized applications.
+@derive(Eq, Hash, std.Json)
+pub struct Strings {
+    /// Empty list / search result hint, default `"No results"`.
+    pub no_results: str = "No results"
+    /// Empty state fallback message, default `"No results found"`.
+    pub no_results_found: str = "No results found"
+    /// Number field decrement button label, default `"Decrease"`.
+    pub decrease: str = "Decrease"
+    /// Number field increment button label, default `"Increase"`.
+    pub increase: str = "Increase"
+    /// Clearable text input clear button label, default `"Clear text"`.
+    pub clear_text: str = "Clear text"
+    /// Default form submit button label, default `"Submit"`.
+    pub submit: str = "Submit"
+    /// Generic close button fallback label, default `"Close"`.
+    pub close: str = "Close"
+    /// Modal / drawer close button label, default `"Close dialog"`.
+    pub close_dialog: str = "Close dialog"
+    /// Modal / drawer backdrop dismiss label, default `"Dismiss dialog"`.
+    pub dismiss_dialog: str = "Dismiss dialog"
+    /// Popover backdrop dismiss label, default `"Dismiss popover"`.
+    pub dismiss_popover: str = "Dismiss popover"
+    /// Menu / picker backdrop dismiss label, default `"Dismiss menu"`.
+    pub dismiss_menu: str = "Dismiss menu"
+    /// Alert dismiss button label, default `"Dismiss alert"`.
+    pub dismiss_alert: str = "Dismiss alert"
+    /// Toast dismiss button label, default `"Dismiss notification"`.
+    pub dismiss_notification: str = "Dismiss notification"
+    /// Picker / combo box open button label, default `"Open options"`.
+    pub open_options: str = "Open options"
+    /// Picker / combo box close button label, default `"Close options"`.
+    pub close_options: str = "Close options"
+    /// Command palette query placeholder, default `"Type a command or search…"`.
+    pub command_placeholder: str = "Type a command or search…"
+    /// Command palette escape button label, default `"Esc"`.
+    pub escape_key: str = "Esc"
+    /// Spinner / skeleton fallback loading label, default `"Loading"`.
+    pub loading: str = "Loading"
+    /// Busy / pending indicator description, default `"Busy"`.
+    pub busy: str = "Busy"
+    /// Validation error description, default `"Invalid"`.
+    pub invalid: str = "Invalid"
+    /// Expanded disclosure / picker description, default `"Expanded"`.
+    pub expanded: str = "Expanded"
+    /// Collapsed disclosure / picker description, default `"Collapsed"`.
+    pub collapsed: str = "Collapsed"
+    /// Selected option / toggle description, default `"Selected"`.
+    pub selected: str = "Selected"
+    /// Unselected option / toggle description, default `"Not selected"`.
+    pub not_selected: str = "Not selected"
+    /// Pressed toggle button description, default `"Pressed"`.
+    pub pressed: str = "Pressed"
+    /// Released toggle button description, default `"Released"`.
+    pub released: str = "Released"
+    /// Unnamed button fallback label, default `"Action"`.
+    pub action: str = "Action"
+    /// Pagination previous button label, default `"Previous page"`.
+    pub previous_page: str = "Previous page"
+    /// Pagination next button label, default `"Next page"`.
+    pub next_page: str = "Next page"
+    /// Range slider lower thumb label, default `"Minimum"`.
+    pub minimum: str = "Minimum"
+    /// Range slider upper thumb label, default `"Maximum"`.
+    pub maximum: str = "Maximum"
+    /// Copy button default label, default `"Copy"`.
+    pub copy: str = "Copy"
+    /// Copy button copied announcement, default `"Copied"`.
+    pub copied: str = "Copied"
+    /// Removable chip remove button label, default `"Remove"`.
+    pub remove: str = "Remove"
+    /// Closable tab close button label, default `"Close tab"`.
+    pub close_tab: str = "Close tab"
+    /// AlertDialog default destructive confirm label, default `"Delete"`.
+    pub confirm_delete: str = "Delete"
+    /// AlertDialog default cancel label, default `"Cancel"`.
+    pub cancel: str = "Cancel"
+    /// Submenu drill-down back button label, default `"Back"`.
+    pub back: str = "Back"
+    /// OTP field accessible placeholder, default `"One-time code"`.
+    pub one_time_code: str = "One-time code"
+    /// Menu container accessible description, default `"Menu"`.
+    pub menu: str = "Menu"
+    /// Checked menu item / checkbox description, default `"Checked"`.
+    pub checked: str = "Checked"
+    /// Unchecked menu item / checkbox description, default `"Unchecked"`.
+    pub unchecked: str = "Unchecked"
+    /// Current navigation destination description, default `"Current"`.
+    pub current: str = "Current"
+    /// Breadcrumb current page description, default `"Current page"`.
+    pub current_page: str = "Current page"
+    /// Inline link accessible description, default `"Link"`.
+    pub link: str = "Link"
+    /// Pagination page prefix description, default `"Page"`.
+    pub page: str = "Page"
+    /// Dot badge activity description, default `"New activity"`.
+    pub new_activity: str = "New activity"
+    /// Hover card region accessible description, default `"Hover card"`.
+    pub hover_card: str = "Hover card"
+    /// Single-select toggle group description, default `"Toggle group"`.
+    pub toggle_group: str = "Toggle group"
+    /// Multi-select toggle group description, default `"Multi-select toggle group"`.
+    pub multi_toggle_group: str = "Multi-select toggle group"
+}
+
+/// Construct the default English string table.
+pub fn Strings.english() -> Strings { Strings {} }
+
+priv fn str_or(custom: view str, fallback: view str) -> view str from { custom, fallback } {
+    if custom.is_empty() { fallback } else { custom }
+}

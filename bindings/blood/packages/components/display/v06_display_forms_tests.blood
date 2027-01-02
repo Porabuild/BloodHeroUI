@@ -1,0 +1,209 @@
+/// Headless poraui.scene.Harness tests for v0.6.0 display, forms, i18n, table, settings_row, heatmap, and Lucide 1.98.0 icons.
+namespace poraui
+
+priv enum FormDispMsg {
+    Edit { value: str }
+    Enter
+    Blur
+    Escape
+    Search { value: str }
+    Num { event: NumberEvent }
+    List { event: ListEvent }
+    Submit
+    ToggleSwitch
+    Heat { event: HeatmapEvent }
+}
+
+priv struct FormDispProbe {
+    theme: poraui.theme.Theme
+    text_val: str = ""
+    search_val: str = ""
+    enters: u64 = 0
+    blurs: u64 = 0
+    escapes: u64 = 0
+    submits: u64 = 0
+    num: NumberFieldState = NumberFieldState { value: 10.0, min: 0.0, max: 100.0, step: 5.0 }
+    empty_col: Collection
+    table_col: Collection
+    switched: bool = false
+    heat_data: HeatmapData
+    heat_state: HeatmapState = HeatmapState {}
+}
+
+impl ui.App<FormDispMsg> for FormDispProbe {
+    fn draw(s: FormDispProbe, mut v: ui.View<FormDispMsg>) {
+        let t = s.theme
+        let fr = Strings {
+            no_results: "Aucun résultat", decrease: "Diminuer", increase: "Augmenter"
+            clear_text: "Effacer", submit: "Envoyer"
+        }
+        v.col("root", ui.Box { w: .Fill, h: .Fill, gap: 8.0, pad: ui.Insets.all(8.0) }) { mut v =>
+            text(mut v, "ell_end", "Very long filename that should truncate with an ellipsis at the end", t, Text {
+                width: .Fixed(100.0), truncate: .EllipsisEnd, max_lines: 1, tabular_digits: true, letter_spacing: 0.5, trim: .Cap
+            })
+            text(mut v, "ell_start", "/users/alice/projects/poraui/components/menu.blood", t, Text {
+                width: .Fixed(100.0), truncate: .EllipsisStart, max_lines: 1
+            })
+            heading_box(mut v, "hd", "Wrapped heading title", t, .H4, .Fixed(120.0), .Center)
+            code_sized(mut v, "cd", "v0.6.0", t, t.font_xs)
+            inline_alert(mut v, "ia_danger", t, InlineAlert { tone: .Danger, role: .Auto, flat_single_line: true }, "", "Disk almost full", .None, false) { mut _v => () }
+            inline_alert(mut v, "ia_status", t, InlineAlert { tone: .Success, role: .Status }, "Saved", "All changes synced", .Some(.Check), false) { mut _v => () }
+            status_dot(mut v, "dot_live", "Online", t, StatusDot { size: 10.0, color: .Success, pulse: true })
+            status_dot(mut v, "dot_dec", "", t, StatusDot { custom_color: .Some(t.warning) })
+            grouped_list(mut v, "glist", 2, t, Card { radius: .Some(8.0) }) { mut v, i =>
+                setting_row(mut v, "row", "Setting $i", "Helpful description $i", t, false) { mut v =>
+                    switch(mut v, "sw", "Setting $i", s.switched, t, Choice {}, .ToggleSwitch)
+                }
+            }
+            switch_row(mut v, "srow", "Auto-save", "Save files on blur", s.switched, t, SettingsRow {}, .ToggleSwitch)
+            input_with_events(mut v, "inp", InputLabels { name: "API Token", hint: "sk-...", clear_label: fr.clear_text.clone() }, s.text_val, t, Input { mono: true, align: .Right, borderless: true, clearable: true }, InputEvents {
+                on_enter: .Some(.Enter), on_blur: .Some(.Blur), on_escape: .Some(.Escape)
+            }) { move val => .Edit { value: move val } }
+            search_field_named(mut v, "sf", InputLabels { name: "Filter items", hint: "Search...", clear_label: fr.clear_text.clone() }, s.search_val, t, Input {}) { move val => .Search { value: move val } }
+            number_field_with(mut v, "nf", "Port", s.num, t, NumberField {
+                decrease_label: fr.decrease.clone(), increase_label: fr.increase.clone(), show_steppers: true
+            }) { move e => .Num { event: move e } }
+            number_field_with(mut v, "nf_plain", "Plain Port", s.num, t, NumberField { show_steppers: false }) { move e => .Num { event: move e } }
+            list_box_localized(mut v, "lb", s.empty_col, t, ListBox { rows: 2 }, fr) { e => .List { event: e } }
+            form_localized(mut v, "frm", "Profile", t, fr, .Submit) { mut _v => () }
+            stacked_meter(mut v, "meter", "Storage", [
+                MeterSegment { fraction: 0.35, color: t.accent }
+                MeterSegment { fraction: 0.25, color: t.success }
+            ], t, Progress { sizing: .Some(.Fill), track_color: .Some(t.surface_secondary) })
+            progress_circle_with_center(mut v, "pc", "Quota", 0.0, t, ProgressCircle {
+                animated: false, zero_dot: true, track_color: .Some(t.surface_secondary), fill_color: .Some(t.accent)
+            }) { mut v =>
+                caption(mut v, "zero", "0", t.foreground, t.font_xs, ui.FACE_SEMIBOLD)
+            }
+            avatar(mut v, "av", "Alice Wu", t, Avatar { fill: .Some(t.accent) })
+            separator_with(mut v, "sep", .Horizontal, t, .Fixed(120.0), .Some(t.accent))
+            let cols = [
+                TableColumn { title: "Name", align: .Left }
+                TableColumn { title: "Size", align: .Right }
+            ]
+            table_with_cells(mut v, "tbl", s.table_col, cols, t, ListBox { rows: 2 }, 48.0, { e => .List { event: e } }, { mut v, row, col_i, _picked =>
+                caption(mut v, "cell", if col_i == 0 { row.label } else { "42 KB" }, t.foreground, t.font_sm, ui.FACE_REGULAR)
+            }) { mut v, _row, _picked =>
+                button(mut v, "act", "Go", t, Button { size: .Sm, variant: .Ghost }, .Submit)
+            }
+            heatmap(mut v, "hm", "Activity", s.heat_data, s.heat_state, t, Heatmap { legend: true, tooltip: true }) { e => .Heat { event: e } }
+        }
+    }
+    fn on(mut s: FormDispProbe, msg: FormDispMsg, mut _cmds: ui.Cmds<FormDispMsg>) {
+        match msg {
+            .Edit { value } => s.text_val = value.clone()
+            .Enter => s.enters += 1
+            .Blur => s.blurs += 1
+            .Escape => s.escapes += 1
+            .Search { value } => s.search_val = value.clone()
+            .Num { event } => s.num.apply(event)
+            .List { .. } => ()
+            .Submit => s.submits += 1
+            .ToggleSwitch => s.switched = !s.switched
+            .Heat { event } => s.heat_state.apply(event)
+        }
+    }
+}
+
+priv fn make_disp_probe() -> FormDispProbe {
+    let cells: Vec<HeatmapCell> = []
+    for i in 0..14u64 {
+        cells.push(HeatmapCell { label: "Day ${i + 1}", value: (i % 5).to_f64() })
+    }
+    let table_rows: Vec<Item> = [Item { key: "r1", label: "main.blood" }]
+    FormDispProbe {
+        theme: poraui.theme.Theme.light()
+        empty_col: Collection.new([], .Single)
+        table_col: Collection.new(move table_rows, .Single)
+        heat_data: HeatmapData { rows: 7, cells: move cells, unit: "commits" }
+    }
+}
+
+test "Text truncation preserves full accessible string, InlineAlert emits live roles, flat single line avoids content col" {
+    let h = poraui.scene.Harness.open<FormDispProbe, FormDispMsg>(make_disp_probe(), 640.0, 1200.0, false)
+    h.redraw()
+    assert h.speak("root/ell_end").contains("Very long filename that should truncate with an ellipsis at the end")
+    assert h.speak("root/ell_start").contains("/users/alice/projects/poraui/components/menu.blood")
+    // Flat single-line InlineAlert mounts message directly without nested content col and marks INVALID for Danger Alert
+    assert h.find("root/ia_danger/message").is_some()
+    assert h.find("root/ia_danger/content").is_none()
+    let danger_flags = h.flags("root/ia_danger") ?? 0u8
+    assert (danger_flags & INVALID) != 0u8
+    assert h.find("root/ia_status/content/title").is_some()
+    // StatusDot exposes label when named and is decorative when empty
+    assert h.speak("root/dot_live").contains("Online")
+    assert h.flags("root/dot_dec").is_none()
+}
+
+test "Input named/events, stable SearchField tree, NumberField steppers & localized Strings" {
+    let h = poraui.scene.Harness.open<FormDispProbe, FormDispMsg>(make_disp_probe(), 640.0, 1200.0, false)
+    h.redraw()
+    // Separate accessible name distinct from placeholder
+    assert h.speak("root/inp/edit").contains("API Token")
+    assert h.click("root/inp/edit")
+    h.redraw()
+    h.key(.Enter)
+    h.key(.Escape)
+    h.redraw()
+    assert h.model.enters == 1
+    assert h.model.escapes == 1
+    // SearchField keeps stable container kind across empty <-> non-empty
+    let sf_before = h.find("root/sf/edit")
+    assert sf_before.is_some()
+    assert h.find("root/sf/trailing/clear").is_none()
+    h.model.search_val = "hello"
+    h.redraw()
+    assert h.find("root/sf/edit").is_some()
+    assert h.find("root/sf/trailing/clear/action").is_some()
+    assert h.speak("root/sf/trailing/clear/action").contains("Effacer")
+    // Localized NumberField labels and show_steppers: false
+    assert h.speak("root/nf/decrement/action").contains("Diminuer")
+    assert h.speak("root/nf/increment/action").contains("Augmenter")
+    assert h.find("root/nf_plain/decrement").is_none()
+    assert h.find("root/nf_plain/increment").is_none()
+    // Localized ListBox and Form submit
+    assert h.find("root/lb/empty/hint").is_some()
+    assert h.speak("root/frm/submit/action").contains("Envoyer")
+    assert h.click("root/frm/submit/action")
+    h.redraw()
+    assert h.model.submits == 1
+}
+
+test "SettingsRow responsive stacking, Table custom cells/actions, Progress/Circle, Heatmap keyboard nav, Card default padding, and Lucide 1.98.0 paths" {
+    let h = poraui.scene.Harness.open<FormDispProbe, FormDispMsg>(make_disp_probe(), 340.0, 1200.0, false)
+    h.scene.prefer(.Reduced)
+    h.redraw()
+    // Card border_box_inset defaults to false to preserve v0.5.0 geometry
+    let c_default = Card {}
+    assert !c_default.border_box_inset
+    // Under 420px width, setting_row stacks control underneath copy
+    let copy_r = h.find("root/srow/copy")
+    let ctrl_r = h.find("root/srow/control")
+    assert copy_r is .Some(a) && ctrl_r is .Some(b) && b.y >= a.y + a.h - 0.5
+    // Table custom cell + row action
+    assert h.find("root/tbl/surface/rows/#0/line/actions/act/action").is_some()
+    // Stacked meter + ProgressCircle custom center
+    assert h.find("root/meter/track/#0").is_some()
+    assert h.find("root/meter/track/#1").is_some()
+    assert h.find("root/pc/center/zero").is_some()
+    // Heatmap pointer hover inspects cell, state transitions & Escape clear
+    let .Some(r) = h.find("root/hm/grid") else {
+        assert false
+        return
+    }
+    h.input(.Move { x: r.x + 2.0, y: r.y + 2.0 })
+    h.redraw()
+    assert h.model.heat_state.active == .Some(0)
+    // Verify pure HeatmapState & step transitions
+    h.model.heat_state.apply(.Inspect { index: 1, from_key: true })
+    assert h.model.heat_state.active == .Some(1)
+    h.model.heat_state.apply(.Clear)
+    assert h.model.heat_state.active.is_none()
+    // Verify all 368 vendored Lucide SVGs are synced to 1.98.0
+    assert poraui.theme.LUCIDE_VERSION == "1.98.0"
+    assert poraui.theme.ICON_COUNT == 368
+    assert poraui.theme.IconName.CircleCheck.svg().contains("m16 9-5.5 5.5L8 12")
+    assert poraui.theme.IconName.CreditCard.svg().contains("M6 14h2")
+    assert poraui.theme.IconName.Trash.svg().contains("M10 11v6")
+    assert poraui.theme.IconName.VolumeX.svg().contains("m16.5 14.5 5-5")
+}

@@ -17,7 +17,7 @@ from installations import EXAMPLES, REF, installation_guide, installations, pin
 from scenes import CATALOG, ROOT, SCENES
 from snippets import example
 
-VERSION = "0.5.0"
+VERSION = "0.6.0"
 INTRO = """# PoraUI (Blood)
 
 Use Blood 0.0.30 and qualified names in the poraui namespace.

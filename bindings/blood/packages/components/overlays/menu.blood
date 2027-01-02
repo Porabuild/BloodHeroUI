@@ -1,0 +1,700 @@
+/// Decoupled action menus, context menus, submenus, and responsive compact sheets.
+namespace poraui
+
+/// Anchor geometry for [[menu]]. Rect aligns to a trigger control; Point aligns to a pointer position.
+@derive(Copy, Eq)
+pub enum MenuAnchor {
+    /// Align relative to a trigger rectangle in viewport points.
+    Rect { rect: ui.Rect }
+    /// Align relative to a single viewport point (such as a right-click coordinate).
+    Point { x: f32, y: f32 }
+}
+
+/// Semantic tone for a [[MenuItem]].
+@derive(Copy, Eq, Hash, Show)
+pub enum MenuTone { Default, Warning, Danger }
+
+/// Behavioral role for a [[MenuItem]].
+@derive(Copy, Eq, Hash, Show)
+pub enum MenuItemKind {
+    /// Standard menu action (`menuitem`).
+    Action
+    /// Toggleable checkbox item (`menuitemcheckbox`).
+    Checkbox { checked: bool }
+    /// Mutually exclusive radio item (`menuitemradio`).
+    Radio { selected: bool }
+}
+
+/// Geometry, positioning, responsive sheet and motion options for [[menu]].
+pub struct Menu {
+    /// Optional explicit anchor override. None (default) uses `state.anchor` updated by `MenuEvent.Open`.
+    pub anchor: Option<MenuAnchor> = .None
+    /// Preferred placement around the anchor, default BottomStart.
+    pub placement: poraui.core.Placement = .BottomStart
+    /// Target panel width on desktop, default 220 points.
+    pub width: f32 = 220.0
+    /// Maximum panel width on desktop, default 280 points.
+    pub max_width: f32 = 280.0
+    /// Maximum panel height before scrolling, default 360 points.
+    pub max_height: f32 = 360.0
+    /// Gap between anchor and floating menu, default 4 points.
+    pub offset: f32 = 4.0
+    /// Inner container padding, default 6 points.
+    pub padding: f32 = 6.0
+    /// Minimum margin from viewport edges, default 8 points.
+    pub viewport_inset: f32 = 8.0
+    /// Render as a bottom sheet with inline submenu drill-down below `compact_breakpoint`. Default false.
+    pub responsive_sheet: bool = false
+    /// Viewport width threshold for responsive bottom-sheet mode, default 520 points.
+    pub compact_breakpoint: f32 = 520.0
+    /// Fade out on unmount when true; unmount instantly when false (preserving entrance animation). Default true.
+    pub fade_exit: bool = true
+    /// Accessible outside-dismiss label. Empty falls back to `strings.dismiss_menu`.
+    pub dismiss_label: str = ""
+    /// Optional explicit elevation override.
+    pub elevation: Option<poraui.theme.Elevation> = .None
+    /// Request native backdrop frost blur where supported. Default false.
+    pub frost: bool = false
+}
+
+/// Descriptor for a single item inside [[menu]].
+pub struct MenuItem {
+    /// Stable unique item key.
+    pub key: str
+    /// Visible and accessible label.
+    pub label: str
+    /// Optional secondary description line.
+    pub detail: str = ""
+    /// Optional trailing keyboard shortcut hint.
+    pub shortcut: str = ""
+    /// Optional leading Lucide glyph.
+    pub icon: Option<poraui.theme.IconName> = .None
+    /// Semantic tone, default Default.
+    pub tone: MenuTone = .Default
+    /// Item kind (Action, Checkbox, or Radio). Default Action.
+    pub kind: MenuItemKind = .Action
+    /// Keep the menu open after activation (useful for checkboxes/toggles). Default false.
+    pub stays_open: bool = false
+    /// Disable pointer and keyboard activation. Default false.
+    pub disabled: bool = false
+}
+
+/// Input events emitted by [[menu]], [[menu_item]], [[menu_submenu]] and [[context_menu_trigger]].
+pub enum MenuEvent {
+    /// Open the menu at an anchor. `from_key` requests keyboard focus restoration on close.
+    Open { anchor: MenuAnchor, trigger: ui.Id = ui.Id.none(), from_key: bool = false }
+    /// Close via keyboard (Escape), restoring focus to the trigger when keyboard-opened.
+    Close
+    /// Close via pointer (outside click), without calling cmds.focus (avoids U1 focus-ring leak).
+    Dismiss
+    /// Activate a menu item by key. Closes the menu unless `stays_open` is true.
+    Activate { key: str, stays_open: bool = false }
+    /// Move keyboard focus to a concrete menu item target.
+    Move { target: ui.Id }
+    /// Open a submenu flyout (desktop) or drill into it (compact sheet).
+    OpenSubmenu { key: str, trigger: ui.Id = ui.Id.none(), rect: ui.Rect = ui.Rect.new(0.0, 0.0, 0.0, 0.0), from_key: bool = false }
+    /// Close the active submenu, optionally returning keyboard focus to its trigger.
+    CloseSubmenu { from_key: bool = false }
+}
+
+/// Persistent menu state owned by the caller.
+pub struct MenuState {
+    /// Visibility and focus-restoration state.
+    pub overlay: OverlayState = OverlayState {}
+    /// Active anchor updated when opened via `MenuEvent.Open`.
+    pub anchor: MenuAnchor = .Point { x: 0.0, y: 0.0 }
+    /// Currently active/focused item ID for keyboard roving.
+    pub active_id: ui.Id = ui.Id.none()
+    /// Key of the currently open submenu, empty when none is open.
+    pub open_submenu: str = ""
+    /// Trigger ID of the open submenu for focus restoration on Left/Escape.
+    pub submenu_trigger: ui.Id = ui.Id.none()
+    /// Presented rect of the active submenu trigger for desktop flyout placement.
+    pub submenu_rect: ui.Rect = ui.Rect.new(0.0, 0.0, 0.0, 0.0)
+    priv opened_by_key: bool = false
+}
+
+/// Construct a closed menu state.
+pub fn MenuState.new() -> MenuState { MenuState {} }
+
+/// Construct an initially open menu state anchored at `anchor` (useful for previews and tests).
+pub fn MenuState.open_at(anchor: MenuAnchor, open_submenu: str = "") -> MenuState {
+    MenuState {
+        overlay: OverlayState { open: true }
+        anchor
+        open_submenu: open_submenu.clone()
+    }
+}
+
+/// Apply a menu event. Returns `.Some(key)` when an item is activated.
+pub fn MenuState.apply<Msg>(mut s: MenuState, event: MenuEvent, mut cmds: ui.Cmds<Msg>) -> Option<str> {
+    match event {
+        .Open { anchor, trigger, from_key } => {
+            s.anchor = anchor
+            s.active_id = ui.Id.none()
+            s.open_submenu.clear()
+            s.submenu_trigger = ui.Id.none()
+            s.submenu_rect = ui.Rect.new(0.0, 0.0, 0.0, 0.0)
+            s.opened_by_key = from_key
+            s.overlay.show(trigger, ui.Id.none(), mut cmds)
+        }
+        .Close => {
+            s.open_submenu.clear()
+            s.submenu_trigger = ui.Id.none()
+            s.submenu_rect = ui.Rect.new(0.0, 0.0, 0.0, 0.0)
+            s.active_id = ui.Id.none()
+            if s.opened_by_key { s.overlay.dismiss(mut cmds) }
+            else { s.overlay.dismiss_quiet(mut cmds) }
+            s.opened_by_key = false
+        }
+        .Dismiss => {
+            s.open_submenu.clear()
+            s.submenu_trigger = ui.Id.none()
+            s.submenu_rect = ui.Rect.new(0.0, 0.0, 0.0, 0.0)
+            s.active_id = ui.Id.none()
+            s.opened_by_key = false
+            s.overlay.dismiss_quiet(mut cmds)
+        }
+        .Activate { key, stays_open } => {
+            if !stays_open {
+                s.open_submenu.clear()
+                s.submenu_trigger = ui.Id.none()
+                s.submenu_rect = ui.Rect.new(0.0, 0.0, 0.0, 0.0)
+                s.active_id = ui.Id.none()
+                if s.opened_by_key { s.overlay.dismiss(mut cmds) }
+                else { s.overlay.dismiss_quiet(mut cmds) }
+                s.opened_by_key = false
+            }
+            return .Some(key.clone())
+        }
+        .Move { target } => {
+            if !target.is_none() {
+                s.active_id = target
+                cmds.focus(target)
+            }
+        }
+        .OpenSubmenu { key, trigger, rect, from_key } => {
+            s.open_submenu.clear()
+            s.open_submenu.push(key)
+            if !trigger.is_none() { s.submenu_trigger = trigger }
+            if rect.w > 0.0 || rect.h > 0.0 { s.submenu_rect = rect }
+            if from_key { s.opened_by_key = true }
+        }
+        .CloseSubmenu { from_key } => {
+            let back = s.submenu_trigger
+            s.open_submenu.clear()
+            s.submenu_trigger = ui.Id.none()
+            s.submenu_rect = ui.Rect.new(0.0, 0.0, 0.0, 0.0)
+            if from_key && !back.is_none() {
+                s.active_id = back
+                cmds.focus(back)
+            }
+        }
+    }
+    .None
+}
+
+/// Attach right-click and `Shift+F10` context-menu triggers to the preceding control.
+pub fn context_menu_trigger<Msg>(mut v: ui.View<Msg>, trigger: ui.Id, send: (move MenuEvent) -> Msg) {
+    v.on_input { move e =>
+        match e.kind {
+            .Down { button: .Right, .. } => {
+                let x = e.rect.x + e.x
+                let y = e.rect.y + e.y
+                .Send(send(.Open { anchor: .Point { x, y }, trigger, from_key: false }))
+            }
+            .Key { key: .F(10), .. } if e.mods.shift => {
+                .Send(send(.Open { anchor: .Rect { rect: e.rect }, trigger, from_key: true }))
+            }
+            _ => .Pass
+        }
+    }
+}
+
+priv fn menu_anchor_rect(anchor: MenuAnchor) -> ui.Rect {
+    match anchor {
+        .Rect { rect } => rect
+        .Point { x, y } => ui.Rect.new(x, y, 0.0, 0.0)
+    }
+}
+
+priv fn menu_item_colors(t: poraui.theme.Theme, tone: MenuTone) -> (poraui.core.RgbaColor, poraui.core.RgbaColor, poraui.core.RgbaColor, poraui.core.RgbaColor) {
+    match tone {
+        .Danger => (t.soft_foreground(.Danger), t.danger, for_blend(t.soft(.Danger, false), t.overlay), for_blend(t.soft(.Danger, true), t.overlay))
+        .Warning => (t.soft_foreground(.Warning), t.warning, for_blend(t.soft(.Warning, false), t.overlay), for_blend(t.soft(.Warning, true), t.overlay))
+        .Default => (t.foreground, t.muted, for_blend(t.default, t.overlay), for_blend(t.pressed(.Default), t.overlay))
+    }
+}
+
+priv fn menu_item_flags(item: MenuItem, strings: Strings) -> (u8, str) {
+    let base = disabled_flag(item.disabled)
+    match item.kind {
+        .Action => (base, "")
+        .Checkbox { checked } => (base | ui.SELECTABLE | (if checked { ui.CHECKED | ui.SELECTED } else { 0u8 }), if checked { strings.checked.clone() } else { strings.unchecked.clone() })
+        .Radio { selected } => (base | ui.SELECTABLE | (if selected { ui.CHECKED | ui.SELECTED } else { 0u8 }), if selected { strings.selected.clone() } else { strings.not_selected.clone() })
+    }
+}
+
+/// Non-interactive uppercase/muted section label inside [[menu]].
+pub fn menu_section<Msg>(mut v: ui.View<Msg>, key: str, label: str, t: poraui.theme.Theme) {
+    v.row(key, ui.Box { w: .Fill, h: .Fixed(26.0), pad: ui.Insets.xy(10.0, 0.0), align: .Center }) { mut v =>
+        v.text("label", label, v.style(cap_label_style(t.muted, t.font_xs, ui.FACE_SEMIBOLD)))
+        v.describe_heading()
+    }
+}
+
+/// Horizontal hairline divider inside [[menu]].
+pub fn menu_separator<Msg>(mut v: ui.View<Msg>, key: str, t: poraui.theme.Theme) {
+    v.row(key, ui.Box { w: .Fill, pad: ui.Insets.xy(6.0, 4.0) }) { mut v =>
+        v.decorative()
+        v.rect("line", ui.Box { w: .Fill, h: .Fixed(t.border_width), style: v.style(solid(t.separator, 0.0)) })
+    }
+}
+
+/// Menu item with custom leading/trailing slots and caller-supplied localized state strings.
+pub fn menu_item_custom_localized<Msg>(
+    mut v: ui.View<Msg>,
+    item: MenuItem,
+    t: poraui.theme.Theme,
+    strings: Strings,
+    move activate: Msg,
+    leading: (mut ui.View<Msg>) -> (),
+    trailing: (mut ui.View<Msg>) -> (),
+) {
+    let (fg, icon_fg, hover_bg, press_bg) = menu_item_colors(t, item.tone)
+    let h: f32 = if !item.detail.is_empty() { 46.0 } else { 34.0 }
+    let r = std.f32.max(4.0, t.radius * 1.25)
+    let owner = v.scope_id().child(item.key).child("action")
+    let hovered = !item.disabled && v.is_hovered(owner)
+    let tint = opacity(t, item.disabled)
+    let trans: ui.Transition = if continuous(v) { .Curve(motion.SNAP.enter) } else { .Snap }
+    let btn_style = ui.Style {
+        bg: .Some(ui.Color.clear())
+        hover_bg: if item.disabled { .None } else { .Some(ink(hover_bg)) }
+        pressed_bg: if item.disabled { .None } else if hovered { .Some(ink(press_bg)) } else { .Some(ui.Color.clear()) }
+        color: .Some(ui.Color.clear())
+        radius: r, pad: ui.Insets.all(0.0), opacity: tint, transition: trans
+    }
+    let (flags, desc) = menu_item_flags(item, strings)
+    v.stack(item.key, ui.Box { w: .Fill, h: .Fixed(h) }) { mut v =>
+        v.button_box("action", item.label, .Fill, .Fill, v.style(btn_style), move activate)
+        v.describe(flags, desc)
+        if !item.disabled { pointer_cursor(mut v, t) }
+        v.row("content", ui.Box { w: .Fill, h: .Fill, pad: ui.Insets.xy(10.0, 0.0), gap: 8.0, align: .Center, style: v.style(ui.Style { opacity: tint }) }) { mut v =>
+            v.decorative()
+            match item.kind {
+                .Checkbox { checked } => {
+                    v.row("check", ui.Box { w: .Fixed(16.0), h: .Fixed(16.0), align: .Center, justify: .Center }) { mut v =>
+                        if checked { pora_icon(mut v, "tick", .Check, 14.0, if item.tone == .Danger { t.danger } else { t.accent }, "") }
+                    }
+                }
+                .Radio { selected } => {
+                    v.row("radio", ui.Box { w: .Fixed(16.0), h: .Fixed(16.0), align: .Center, justify: .Center }) { mut v =>
+                        if selected {
+                            let dot_ink = if item.tone == .Danger { t.danger } else { t.accent }
+                            v.rect("dot", ui.Box { w: .Fixed(6.0), h: .Fixed(6.0), style: v.style(rounded(dot_ink)) })
+                        }
+                    }
+                }
+                .Action => ()
+            }
+            if item.icon is .Some(ic) {
+                pora_icon(mut v, "icon", ic, 16.0, icon_fg, "")
+            }
+            leading(mut v)
+            v.col("text", ui.Box { w: .Fill, gap: 1.0, align: .Start, justify: .Center }) { mut v =>
+                text(mut v, "label", item.label, t, Text {
+                    size: t.font_sm, face: ui.FACE_MEDIUM, color: .Some(fg), width: .Fill
+                    truncate: .EllipsisEnd, max_lines: 1, trim: .Cap
+                })
+                if !item.detail.is_empty() {
+                    text(mut v, "detail", item.detail, t, Text {
+                        size: t.font_xs, muted: true, width: .Fill
+                        truncate: .EllipsisEnd, max_lines: 1, trim: .Cap
+                    })
+                }
+            }
+            if !item.shortcut.is_empty() {
+                caption(mut v, "shortcut", item.shortcut, t.muted, t.font_xs, ui.FACE_MEDIUM)
+            }
+            trailing(mut v)
+        }
+        if !item.disabled {
+            let ring = v.style(ui.Style { radius: std.f32.max(0.0, r - 2.0), focus_for: owner })
+            inset_focus_ring(mut v, ring, ui.Insets.all(2.0))
+        }
+    }
+}
+
+/// Menu item with custom leading and trailing slots (for brand icons, badges, switches, etc.).
+pub fn menu_item_custom<Msg>(
+    mut v: ui.View<Msg>,
+    item: MenuItem,
+    t: poraui.theme.Theme,
+    move activate: Msg,
+    leading: (mut ui.View<Msg>) -> (),
+    trailing: (mut ui.View<Msg>) -> (),
+) {
+    menu_item_custom_localized(mut v, item, t, Strings {}, move activate, leading, trailing)
+}
+
+/// Standard menu item inside [[menu]].
+pub fn menu_item<Msg>(mut v: ui.View<Msg>, item: MenuItem, t: poraui.theme.Theme, move activate: Msg) {
+    menu_item_custom_localized(mut v, item, t, Strings {}, move activate, { mut _v => () }) { mut _v => () }
+}
+
+/// Submenu trigger item and nested body with caller-supplied localized state strings.
+/// Hover/Right opens a side flyout on desktop; clicking drills down in place inside a compact sheet.
+pub fn menu_submenu_localized<Msg: std.Clone + std.Storable>(
+    mut v: ui.View<Msg>,
+    trigger_item: MenuItem,
+    state: MenuState,
+    t: poraui.theme.Theme,
+    compact: bool,
+    strings: Strings,
+    send: (move MenuEvent) -> Msg,
+    body: (mut ui.View<Msg>) -> (),
+) {
+    let is_open = state.open_submenu == trigger_item.key
+    let rtl = v.rtl()
+    let reduced = !continuous(v)
+    let open_key: ui.KeyIn = if rtl { .Left } else { .Right }
+    let close_key: ui.KeyIn = if rtl { .Right } else { .Left }
+    let trigger_id = v.scope_id().child(trigger_item.key).child("trigger").child("action")
+    let (fg, icon_fg, hover_bg, press_bg) = menu_item_colors(t, trigger_item.tone)
+    let r = std.f32.max(4.0, t.radius * 1.25)
+    let tint = opacity(t, trigger_item.disabled)
+    let trans: ui.Transition = if reduced { .Snap } else { .Curve(motion.SNAP.enter) }
+    let rest_bg = if is_open { hover_bg } else { clear() }
+    let hovered = !trigger_item.disabled && v.is_hovered(trigger_id)
+    let btn_style = ui.Style {
+        bg: .Some(ink(rest_bg))
+        hover_bg: if trigger_item.disabled { .None } else { .Some(ink(hover_bg)) }
+        pressed_bg: if trigger_item.disabled { .None } else if hovered { .Some(ink(press_bg)) } else { .Some(ink(rest_bg)) }
+        color: .Some(ui.Color.clear())
+        radius: r, pad: ui.Insets.all(0.0), opacity: tint, transition: trans
+    }
+    if compact && is_open {
+        v.col(trigger_item.key, ui.Box { w: .Fill, gap: 2.0 }) { mut v =>
+            v.col("submenu", ui.Box { w: .Fill, gap: 2.0 }) { mut v =>
+                v.describe(0, trigger_item.label)
+                v.key(close_key, ui.Mods {}, send(.CloseSubmenu { from_key: true }))
+                menu_item_custom_localized(mut v, MenuItem {
+                    key: "back", label: strings.back.clone()
+                    icon: .Some(if rtl { .ChevronRight } else { .ChevronLeft })
+                }, t, strings.clone(), send(.CloseSubmenu { from_key: false }), { mut _v => () }) { mut v =>
+                    caption(mut v, "sub_title", trigger_item.label, t.muted, t.font_xs, ui.FACE_MEDIUM)
+                }
+                menu_separator(mut v, "back_sep", t)
+                body(mut v)
+            }
+        }
+        return
+    }
+    v.stack(trigger_item.key, ui.Box { w: .Fill, h: .Fixed(34.0) }) { mut v =>
+        v.stack("trigger", ui.Box { w: .Fill, h: .Fixed(34.0) }) { mut v =>
+            v.button_box("action", trigger_item.label, .Fill, .Fill, v.style(btn_style),
+                send(if is_open { .CloseSubmenu { from_key: false } } else { .OpenSubmenu { key: trigger_item.key.clone(), trigger: trigger_id, from_key: false } }))
+            v.describe(disabled_flag(trigger_item.disabled) | (if is_open { ui.EXPANDED } else { 0u8 }), if is_open { strings.expanded } else { strings.collapsed })
+            if !trigger_item.disabled {
+                pointer_cursor(mut v, t)
+                if !compact {
+                    let sub_key = trigger_item.key.clone()
+                    v.on_input { move e =>
+                        match e.kind {
+                            .Move => {
+                                if !is_open {
+                                    return .Send(send(.OpenSubmenu { key: sub_key.clone(), trigger: trigger_id, rect: e.rect, from_key: false }))
+                                }
+                                return .Take
+                            }
+                            .Key { key, .. } if key == open_key => {
+                                return .Send(send(.OpenSubmenu { key: sub_key.clone(), trigger: trigger_id, rect: e.rect, from_key: true }))
+                            }
+                            .Key { key, .. } if is_open && key == close_key => {
+                                return .Send(send(.CloseSubmenu { from_key: true }))
+                            }
+                            _ => .Pass
+                        }
+                    }
+                } else {
+                    v.on_key(open_key, ui.Mods {}, send(.OpenSubmenu { key: trigger_item.key.clone(), trigger: trigger_id, from_key: true }))
+                    if is_open {
+                        v.on_key(close_key, ui.Mods {}, send(.CloseSubmenu { from_key: true }))
+                    }
+                }
+            }
+            v.row("content", ui.Box { w: .Fill, h: .Fill, pad: ui.Insets.xy(10.0, 0.0), gap: 8.0, align: .Center, style: v.style(ui.Style { opacity: tint }) }) { mut v =>
+                v.decorative()
+                if trigger_item.icon is .Some(ic) {
+                    pora_icon(mut v, "icon", ic, 16.0, icon_fg, "")
+                }
+                text(mut v, "label", trigger_item.label, t, Text {
+                    size: t.font_sm, face: ui.FACE_MEDIUM, color: .Some(fg), width: .Fill
+                    truncate: .EllipsisEnd, max_lines: 1, trim: .Cap
+                })
+                pora_icon_rotated(mut v, "chevron", .ChevronRight, 14.0, t.muted, if rtl { 180.0 } else { 0.0 }, "")
+            }
+            if !trigger_item.disabled {
+                let ring = v.style(ui.Style { radius: std.f32.max(0.0, r - 2.0), focus_for: trigger_id })
+                inset_focus_ring(mut v, ring, ui.Insets.all(2.0))
+            }
+        }
+        if is_open && !compact {
+            let vw = std.f32.max(1.0, v.width())
+            let inset: f32 = 8.0
+            let fly_w: f32 = 204.0
+            let gap_w: f32 = 10.0
+            let trig_w = if state.submenu_rect.w > 0.0 { state.submenu_rect.w } else { 208.0 }
+            let trig_x = if state.submenu_rect.w > 0.0 { state.submenu_rect.x } else { menu_anchor_rect(state.anchor).x }
+            let right_end = trig_x + trig_w + gap_w + fly_w
+            let left_start = trig_x - gap_w - fly_w
+            let space_right = std.f32.max(0.0, (vw - inset) - (trig_x + trig_w + gap_w))
+            let space_left = std.f32.max(0.0, (trig_x - gap_w) - inset)
+            let place_left = if rtl {
+                !(left_start < inset && space_right > space_left)
+            } else {
+                right_end > vw - inset && space_left > space_right
+            }
+            let fly_base = floating(t, t.capped(t.radius * 2.5), motion.SWIFT, true)
+            let fly_panel = ui.Style {
+                clip_children: false
+                fade_enter: !reduced
+                fade_exit: false
+                transition: if reduced { .Snap } else { fly_base.transition }
+                ..fly_base
+            }
+            let flyout_node = v.node_count()
+            let pos_node: u64 = 0
+            let sub_node: u64 = 0
+            let ltr_style = v.style(ui.Style { direction: .LeftToRight })
+            v.col("flyout", ui.Box { w: .Fill, h: .Fixed(34.0), align: if place_left { .End } else { .Start }, style: ltr_style }) { mut v =>
+                pos_node = v.node_count()
+                let pos_box = if place_left {
+                    ui.Box { w: .Fixed(fly_w + gap_w + trig_w), h: .Hug, align: .Start, justify: .Start, style: ltr_style }
+                } else {
+                    ui.Box { w: .Hug, h: .Hug, align: .Start, pad: ui.Insets { left: trig_w + gap_w }, style: ltr_style }
+                }
+                v.row("pos", pos_box) { mut v =>
+                    sub_node = v.node_count()
+                    v.col("submenu", ui.Box { w: .Fixed(fly_w), pad: ui.Insets.all(6.0), gap: 2.0, style: v.style(fly_panel) }) { mut v =>
+                        v.describe(0, trigger_item.label)
+                        v.key(close_key, ui.Mods {}, send(.CloseSubmenu { from_key: true }))
+                        body(mut v)
+                    }
+                    v.on_input { move e =>
+                        if e.kind is .Move { return .Take }
+                        .Pass
+                    }
+                }
+            }
+            if sub_node < v.decl.end.len() {
+                let sub_end = v.decl.end[sub_node].to_u64()
+                let total_h: f32 = 12.0
+                let count: u64 = 0
+                let child = sub_node + 1
+                while child < sub_end {
+                    let ch: f32 = match v.decl.h[child] {
+                        .Fixed { pt } => pt
+                        _ => 34.0
+                    }
+                    total_h += ch
+                    count += 1
+                    let nxt = v.decl.end[child].to_u64()
+                    child = if nxt > child { nxt } else { child + 1 }
+                }
+                if count > 1 { total_h += (count - 1).to_f32() * 2.0 }
+                v.decl.h[sub_node] = .Fixed(total_h)
+                v.decl.h[pos_node] = .Fixed(total_h)
+                v.decl.h[flyout_node] = .Fixed(total_h)
+            }
+        }
+    }
+}
+
+/// Submenu trigger item and nested body. Hover/Right opens a side flyout on desktop;
+/// clicking drills down inline inside a compact responsive sheet.
+pub fn menu_submenu<Msg: std.Clone + std.Storable>(
+    mut v: ui.View<Msg>,
+    trigger_item: MenuItem,
+    state: MenuState,
+    t: poraui.theme.Theme,
+    compact: bool,
+    send: (move MenuEvent) -> Msg,
+    body: (mut ui.View<Msg>) -> (),
+) {
+    menu_submenu_localized(mut v, trigger_item, state, t, compact, Strings {}, send, body)
+}
+
+// In compact drill-down mode, collapse non-active parent sibling items inside `"items"`
+// so only the active submenu's Back header and children are shown and focusable.
+priv fn hide_compact_parent_siblings<Msg>(mut v: ui.View<Msg>, items_node: u64, open_sub_id: ui.Id) {
+    if items_node >= v.decl.end.len() { return }
+    let items_end = v.decl.end[items_node].to_u64()
+    let hidden = v.decl.intern_style(ui.engine.NO_SLOT, ui.Style { opacity: 0.0, clip_children: true })
+    let child = items_node + 1
+    while child < items_end {
+        let child_end = v.decl.end[child].to_u64()
+        if v.decl.id[child] != open_sub_id {
+            v.decl.w[child] = .Fixed(0.0)
+            v.decl.h[child] = .Fixed(0.0)
+            v.decl.max_h[child] = 0.0
+            v.decl.pad[child] = ui.Insets.all(0.0)
+            v.decl.style[child] = hidden
+            let k = child
+            while k < child_end {
+                ui.engine.insert_mark_sorted(mut v.decl, ui.engine.Mark {
+                    node: k.to_u32(), decorative: true, flags: ui.DISABLED, value_at: 0u32, value_len: 0u32
+                })
+                k += 1
+            }
+        }
+        child = if child_end > child { child_end } else { child + 1 }
+    }
+}
+
+// Collect enabled menu-item button targets declared inside `[start, end)` and wire Up/Down/Home/End.
+priv fn wire_menu_keyboard<Msg: std.Clone + std.Storable>(
+    mut v: ui.View<Msg>, start: u64, end: u64, state: MenuState, send: (move MenuEvent) -> Msg
+) {
+    let targets: Vec<ui.Id> = []
+    let i = start
+    while i < end {
+        if v.decl.kind[i] is .Button {
+            let disabled = for m in v.decl.marks {
+                if m.node.to_u64() == i && (m.flags & ui.DISABLED) != 0u8 { break true }
+            } else { false }
+            if !disabled && !v.decl.id[i].is_none() {
+                targets.push(v.decl.id[i])
+            }
+        }
+        i += 1
+    }
+    let n = targets.len()
+    if n == 0 { return }
+    let cur_ix: Option<u64> = .None
+    for k in 0..n {
+        if targets[k] == state.active_id {
+            cur_ix = .Some(k)
+            break
+        }
+    }
+    let next_id = match cur_ix {
+        .Some(k) => targets[(k + 1) % n]
+        .None => targets[0]
+    }
+    let prev_id = match cur_ix {
+        .Some(k) => targets[if k == 0 { n - 1 } else { k - 1 }]
+        .None => targets[n - 1]
+    }
+    v.key(.Down, ui.Mods {}, send(.Move { target: next_id }))
+    v.key(.Up, ui.Mods {}, send(.Move { target: prev_id }))
+    v.key(.Home, ui.Mods {}, send(.Move { target: targets[0] }))
+    v.key(.End, ui.Mods {}, send(.Move { target: targets[n - 1] }))
+}
+
+/// Decoupled floating menu / context menu with localized labels, keyboard navigation,
+/// outside dismissal, reduced-motion support, instant-unmount option (`fade_exit`),
+/// desktop side-flyout submenus, and compact drill-down bottom sheets.
+pub fn menu_localized<Msg: std.Clone + std.Storable>(
+    mut v: ui.View<Msg>,
+    key: str,
+    state: MenuState,
+    t: poraui.theme.Theme,
+    spec: Menu,
+    strings: Strings,
+    send: (move MenuEvent) -> Msg,
+    body: (mut ui.View<Msg>) -> (),
+) {
+    if !state.overlay.open { return }
+    let dismiss_name: view str = str_or(spec.dismiss_label, strings.dismiss_menu)
+    let vw = std.f32.max(1.0, v.width())
+    let vh = std.f32.max(1.0, v.height())
+    let compact = spec.responsive_sheet && vw <= spec.compact_breakpoint
+    let reduced = !continuous(v)
+    let has_sub = !state.open_submenu.is_empty()
+    if compact {
+        let sheet_h = std.f32.min(spec.max_height, std.f32.max(120.0, vh * 0.72))
+        let panel_spec = Panel {
+            height: sheet_h, padding: 12.0, gap: 4.0, close_button: false, custom_header: true
+            swipe_to_dismiss: true, dismiss_outside: true, elevation: spec.elevation
+        }
+        drawer_localized(mut v, key, "", .Bottom, t, panel_spec, strings.clone(), send(.Dismiss)) { mut v =>
+            v.key(.Escape, ui.Mods {}, send(if has_sub { .CloseSubmenu { from_key: true } } else { .Close }))
+            let items_node = v.node_count()
+            let open_sub_id = v.scope_id().child("items").child(state.open_submenu)
+            v.col("items", ui.Box { w: .Fill, gap: if has_sub { 0.0 } else { 2.0 } }) { mut v =>
+                body(mut v)
+            }
+            if has_sub {
+                hide_compact_parent_siblings(mut v, items_node, open_sub_id)
+            }
+            let end = v.node_count()
+            wire_menu_keyboard(mut v, items_node, end, state, send)
+        }
+        return
+    }
+    let anchor = menu_anchor_rect(spec.anchor ?? state.anchor)
+    let pad = if spec.padding.is_finite() { std.f32.max(0.0, spec.padding) } else { 6.0 }
+    let raw_w = if spec.width.is_finite() && spec.width > 0.0 { spec.width } else { 220.0 }
+    let cap_w = if spec.max_width.is_finite() && spec.max_width > 0.0 { spec.max_width } else { 280.0 }
+    let panel_w = std.f32.min(raw_w, cap_w)
+    let max_h = if spec.max_height.is_finite() && spec.max_height > 0.0 { spec.max_height } else { 360.0 }
+    let resolve_spec = Popover {
+        anchor, placement: spec.placement, width: panel_w, height: max_h
+        offset: spec.offset, padding: pad, viewport_inset: spec.viewport_inset, dismiss_outside: true
+        auto_height: true
+    }
+    let (pos, place_pad, place_justify, avail_h, raw_dy) = auto_height_placement(resolve_spec, vw, vh, v.rtl())
+    let panel_max_h = std.f32.min(max_h, avail_h)
+    let dy = if reduced { 0.0 } else { raw_dy }
+    let layer = ui.Style {
+        overlay: true, blocks_input: true
+        fade_enter: !reduced
+        fade_exit: !reduced && spec.fade_exit
+        enter_dy: dy
+        transition: if reduced { .Snap } else { .Curve(motion.SWIFT.enter) }
+    }
+    v.stack(key, ui.Box { h: .Fill, style: v.style(layer) }) { mut v =>
+        v.key(.Escape, ui.Mods {}, send(if has_sub { .CloseSubmenu { from_key: true } } else { .Close }))
+        let outside = dismiss_target(mut v, "outside", dismiss_name, send(.Dismiss))
+        v.col("place", ui.Box { h: .Fill, justify: place_justify, pad: place_pad }) { mut v =>
+            let base = floating(t, t.capped(t.radius * 2.5), motion.SWIFT, true, spec.elevation)
+            let panel = ui.Style {
+                clip_children: !has_sub, focus_for: outside
+                frost: if spec.frost { 1.0 } else { 0.0 }
+                transition: if reduced { .Snap } else { base.transition }
+                ..base
+            }
+            v.col("panel", ui.Box { w: .Fixed(pos.w), max_h: panel_max_h, pad: ui.Insets.all(pad), gap: 2.0, style: v.style(panel) }) { mut v =>
+                v.describe(0, strings.menu)
+                let start = v.node_count()
+                v.col("items", ui.Box { w: .Fill, gap: 2.0 }) { mut v =>
+                    body(mut v)
+                }
+                if has_sub {
+                    v.on_input { move e =>
+                        if e.kind is .Move { return .Send(send(.CloseSubmenu { from_key: false })) }
+                        .Pass
+                    }
+                }
+                let end = v.node_count()
+                wire_menu_keyboard(mut v, start, end, state, send)
+            }
+        }
+    }
+}
+
+/// Decoupled floating menu / context menu with keyboard navigation, outside dismissal,
+/// reduced-motion support, instant-unmount option (`fade_exit`), and responsive mobile sheet mode.
+pub fn menu<Msg: std.Clone + std.Storable>(
+    mut v: ui.View<Msg>,
+    key: str,
+    state: MenuState,
+    t: poraui.theme.Theme,
+    spec: Menu,
+    send: (move MenuEvent) -> Msg,
+    body: (mut ui.View<Msg>) -> (),
+) {
+    menu_localized(mut v, key, state, t, spec, Strings {}, send, body)
+}

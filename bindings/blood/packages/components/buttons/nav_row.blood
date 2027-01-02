@@ -1,0 +1,282 @@
+/// Composable interactive navigation and action row primitive.
+namespace poraui
+
+/// Vertical density preset for [[nav_row]].
+@derive(Copy, Eq, Hash, Show)
+pub enum NavRowSize { Sm, Md }
+
+/// Semantic role communicated to assistive technology by [[nav_row]].
+@derive(Copy, Eq, Hash, Show)
+pub enum NavRowRole { Button, Option, Tab, MenuItem }
+
+/// Visual and behavioral configuration for [[nav_row]] and [[nav_row_slots]].
+pub struct NavRow {
+    /// Density preset, default Md (36pt; Sm is 30pt).
+    pub size: NavRowSize = .Md
+    /// Explicit row height override in logical points. None uses the density default (or expands for subtitle).
+    pub height: Option<f32> = .None
+    /// Mark as the current/active navigation destination (`aria-current`). Default false.
+    pub active: bool = false
+    /// Explicit selection state (`aria-selected`). None derives from `active` for Option/Tab roles.
+    pub selected: Option<bool> = .None
+    /// Optional disclosure state (`aria-expanded`). Absent by default.
+    pub expanded: Option<bool> = .None
+    /// Disable pointer and keyboard activation and dim the row. Default false.
+    pub disabled: bool = false
+    /// Use muted ink for secondary navigation rows. Default false.
+    pub muted: bool = false
+    /// Corner radius preset, default Md.
+    pub radius: poraui.core.Radius = .Md
+    /// Horizontal inner padding in points, default 10.0.
+    pub inset: f32 = 10.0
+    /// Horizontal gap between leading slot, label column and trailing slot, default 8.0.
+    pub gap: f32 = 8.0
+    /// Presentation scale when pressed under full motion (disabled under reduced motion). Default 0.99.
+    pub press_scale: f32 = 0.99
+    /// Live pointer-held state (set true on `PressEvent.Down`, cleared on `Activate`/`Cancel`) for live `press_scale`. Default false.
+    pub held: bool = false
+    /// Semantic role hint for accessibility flags and descriptions. Default Button.
+    pub role: NavRowRole = .Button
+    /// Optional leading Lucide icon when not using a custom leading slot.
+    pub icon: Option<poraui.theme.IconName> = .None
+    /// Optional muted second line beneath the primary label.
+    pub subtitle: str = ""
+    /// Optional trailing shortcut or metadata hint.
+    pub hint: str = ""
+    /// Optional visual preview state for design tooling. Rest uses live native tracking.
+    pub preview: poraui.core.Interaction = .Rest
+}
+
+priv fn nav_row_height(spec: NavRow) -> f32 {
+    if spec.height is .Some(h) && h.is_finite() && h > 0.0 { return h }
+    let base: f32 = match spec.size { .Sm => 30.0, .Md => 36.0 }
+    if !spec.subtitle.is_empty() { std.f32.max(base, 48.0) } else { base }
+}
+
+priv fn nav_row_font(t: poraui.theme.Theme, size: NavRowSize) -> f32 {
+    match size { .Sm => t.font_xs, .Md => t.font_sm }
+}
+
+priv fn nav_row_flags(spec: NavRow, strings: Strings) -> (u8, str) {
+    let is_selected = match spec.selected {
+        .Some(v) => v
+        .None => spec.active
+    }
+    let selectable = spec.role != .Button || spec.selected.is_some() || spec.active
+    let flags = disabled_flag(spec.disabled)
+        | (if selectable { ui.SELECTABLE } else { 0u8 })
+        | (if is_selected { ui.SELECTED } else { 0u8 })
+        | (if spec.expanded == .Some(true) { ui.EXPANDED } else { 0u8 })
+    let desc = if spec.expanded == .Some(true) { strings.expanded.clone() }
+        else if spec.expanded == .Some(false) { strings.collapsed.clone() }
+        else if spec.active { strings.current.clone() }
+        else if is_selected { strings.selected.clone() }
+        else { "" }
+    (flags, desc)
+}
+
+priv fn nav_row_core<Msg>(
+    mut v: ui.View<Msg>,
+    key: str,
+    label: str,
+    t: poraui.theme.Theme,
+    spec: NavRow,
+    strings: Strings,
+    move press: Msg,
+    bind: (mut ui.View<Msg>) -> (),
+    leading: (mut ui.View<Msg>) -> (),
+    trailing: (mut ui.View<Msg>) -> (),
+    hover_actions: (mut ui.View<Msg>) -> (),
+) {
+    let h = nav_row_height(spec)
+    let font_pt = nav_row_font(t, spec.size)
+    let icon_side: f32 = if spec.size == .Sm { 14.0 } else { 16.0 }
+    let inset = if spec.inset.is_finite() { std.f32.max(0.0, spec.inset) } else { 10.0 }
+    let gap = if spec.gap.is_finite() { std.f32.max(0.0, spec.gap) } else { 8.0 }
+    let radius = if spec.radius == .Full { h * 0.5 } else { t.corner(spec.radius) }
+    let is_selected = spec.selected == .Some(true) || (spec.selected.is_none() && spec.active)
+    let rest_raw = if is_selected { t.soft(.Accent, false) }
+        else if spec.active { t.default }
+        else { clear() }
+    let hover_raw = if is_selected { t.soft(.Accent, true) }
+        else { t.default }
+    let press_raw = if is_selected { t.soft(.Accent, true) }
+        else { t.pressed(.Default) }
+    let rest_bg = for_blend(rest_raw, t.surface)
+    let hover_bg = for_blend(hover_raw, t.surface)
+    let down_bg = for_blend(press_raw, t.surface)
+    let is_pressed = !spec.disabled && (spec.held || spec.preview == .Pressed)
+    let shown_bg = if is_pressed { down_bg }
+        else if spec.preview == .Hover && !spec.disabled { hover_bg }
+        else { rest_bg }
+    let fg = if is_selected { t.soft_foreground(.Accent) }
+        else if spec.muted { t.muted }
+        else { t.foreground }
+    let tint = opacity(t, spec.disabled)
+    let row_id = v.scope_id().child(key)
+    let owner = row_id.child("action")
+    let hovered = !spec.disabled && v.is_hovered(owner)
+    let show_hover_slot = !spec.disabled && (spec.preview == .Hover || v.hover_within(row_id))
+    let target_scale: f32 = if is_pressed && continuous(v) && spec.press_scale.is_finite() {
+        std.f32.clamp(spec.press_scale, 0.90, 1.0)
+    } else { 1.0 }
+    let zoom = if continuous(v) { v.spring(key, target_scale, motion.SNAP) } else { 1.0 }
+    let trans: ui.Transition = if continuous(v) { .Curve(motion.SNAP.enter) } else { .Snap }
+    // Guard pressed_bg with live pointer hover so Blood's shared pressed/focused paint slot
+    // never paints pressed fill over rest_bg during keyboard Tab focus.
+    let btn_style = ui.Style {
+        bg: .Some(ink(shown_bg))
+        hover_bg: if spec.disabled { .None } else { .Some(ink(hover_bg)) }
+        pressed_bg: if spec.disabled { .None } else if hovered || spec.held { .Some(ink(down_bg)) } else { .Some(ink(rest_bg)) }
+        color: .Some(ui.Color.clear())
+        radius
+        pad: ui.Insets.all(0.0)
+        opacity: tint
+        transition: trans
+    }
+    let (flags, desc) = nav_row_flags(spec, strings)
+    let focus_ring = ui.Style {
+        radius: std.f32.max(0.0, radius - 2.0)
+        focus_for: owner
+    }
+    let accessible_name: view str = str_or(label, strings.action)
+    v.stack(key, ui.Box { w: .Fill, h: .Fixed(h), style: v.style(ui.Style { scale: zoom }) }) { mut v =>
+        v.button_box("action", accessible_name, .Fill, .Fill, v.style(btn_style), move press)
+        v.describe(flags, desc)
+        if !spec.disabled {
+            pointer_cursor(mut v, t)
+            bind(mut v)
+        }
+        v.row("content", ui.Box { w: .Fill, h: .Fill, pad: ui.Insets.xy(inset, 0.0), gap, align: .Center, style: v.style(ui.Style { opacity: tint }) }) { mut v =>
+            v.decorative()
+            if spec.icon is .Some(ic) {
+                pora_icon(mut v, "icon", ic, icon_side, if is_selected { t.soft_foreground(.Accent) } else { t.muted }, "")
+            }
+            leading(mut v)
+            v.col("text", ui.Box { w: .Fill, gap: 1.0, align: .Start, justify: .Center }) { mut v =>
+                let label_face: u8 = if is_selected || spec.active { ui.FACE_MEDIUM } else { ui.FACE_REGULAR }
+                text(mut v, "label", label, t, Text {
+                    size: font_pt, face: label_face, color: .Some(fg), width: .Fill
+                    truncate: .EllipsisEnd, max_lines: 1, trim: .Cap
+                })
+                if !spec.subtitle.is_empty() {
+                    text(mut v, "subtitle", spec.subtitle, t, Text {
+                        size: t.font_xs, muted: true, width: .Fill
+                        truncate: .EllipsisEnd, max_lines: 1, trim: .Cap
+                    })
+                }
+            }
+            if !spec.hint.is_empty() && !show_hover_slot {
+                caption(mut v, "hint", spec.hint, t.muted, t.font_xs, ui.FACE_MEDIUM)
+            }
+            trailing(mut v)
+        }
+        if show_hover_slot {
+            v.row("hover_actions", ui.Box { w: .Fill, h: .Fill, pad: ui.Insets.xy(inset, 0.0), align: .Center, justify: .End, gap: 4.0 }) { mut v =>
+                hover_actions(mut v)
+            }
+        }
+        if !spec.disabled {
+            if spec.preview == .Focus {
+                let preview_ring = v.style(ui.Style { radius: std.f32.max(0.0, radius - 2.0), border: .Some(ink(t.focus)), border_w: 1.5 })
+                inset_focus_ring(mut v, preview_ring, ui.Insets.all(2.0))
+            } else {
+                inset_focus_ring(mut v, v.style(focus_ring), ui.Insets.all(2.0))
+            }
+        }
+    }
+}
+
+/// Interactive row with custom leading, trailing, hover-revealed secondary action slots and localized labels.
+pub fn nav_row_with_actions_localized<Msg>(
+    mut v: ui.View<Msg>,
+    key: str,
+    label: str,
+    t: poraui.theme.Theme,
+    spec: NavRow,
+    strings: Strings,
+    move press: Msg,
+    leading: (mut ui.View<Msg>) -> (),
+    trailing: (mut ui.View<Msg>) -> (),
+    hover_actions: (mut ui.View<Msg>) -> (),
+) {
+    nav_row_core(mut v, key, label, t, spec, strings, move press, { mut _v => () }, leading, trailing, hover_actions)
+}
+
+/// Interactive row with custom leading, trailing and hover-revealed secondary action slots.
+/// Owns a single semantic hit target with distinct rest, hover, pressed, active, disabled
+/// and inset keyboard `:focus-visible` states (never leaking a focus ring on pointer click).
+pub fn nav_row_with_actions<Msg>(
+    mut v: ui.View<Msg>,
+    key: str,
+    label: str,
+    t: poraui.theme.Theme,
+    spec: NavRow,
+    move press: Msg,
+    leading: (mut ui.View<Msg>) -> (),
+    trailing: (mut ui.View<Msg>) -> (),
+    hover_actions: (mut ui.View<Msg>) -> (),
+) {
+    nav_row_with_actions_localized(mut v, key, label, t, spec, Strings {}, move press, leading, trailing, hover_actions)
+}
+
+/// Interactive row with custom leading and trailing content slots.
+pub fn nav_row_slots<Msg>(
+    mut v: ui.View<Msg>,
+    key: str,
+    label: str,
+    t: poraui.theme.Theme,
+    spec: NavRow,
+    move press: Msg,
+    leading: (mut ui.View<Msg>) -> (),
+    trailing: (mut ui.View<Msg>) -> (),
+) {
+    nav_row_with_actions(mut v, key, label, t, spec, move press, leading, trailing) { mut _v => () }
+}
+
+/// Standard interactive navigation/list action row.
+pub fn nav_row<Msg>(mut v: ui.View<Msg>, key: str, label: str, t: poraui.theme.Theme, spec: NavRow, move press: Msg) {
+    nav_row_with_actions(mut v, key, label, t, spec, move press, { mut _v => () }, { mut _v => () }) { mut _v => () }
+}
+
+/// Interactive navigation row with custom slots and live pointer-held tracking (`PressEvent.Down`/`Activate`/`Cancel`)
+/// driving `NavRow.press_scale` in full motion (snapping to `1.0` under reduced motion).
+pub fn nav_row_pressable_slots<Msg: std.Storable>(
+    mut v: ui.View<Msg>,
+    key: str,
+    label: str,
+    held: bool,
+    t: poraui.theme.Theme,
+    spec: NavRow,
+    send: (PressEvent) -> Msg,
+    leading: (mut ui.View<Msg>) -> (),
+    trailing: (mut ui.View<Msg>) -> (),
+) {
+    let row_spec = NavRow { held: held || spec.held, ..spec.clone() }
+    nav_row_core(mut v, key, label, t, row_spec, Strings {}, send(.Activate), { mut v =>
+        v.on_drag { event =>
+            let r = event.rect
+            let inside = event.x >= r.x && event.x < r.x + r.w && event.y >= r.y && event.y < r.y + r.h
+            match event.kind {
+                .Start => .Some(send(.Down))
+                .Move => if held != inside { .Some(send(if inside { .Down } else { .Cancel })) } else { .None }
+                .End => .Some(send(if inside { .Activate } else { .Cancel }))
+                .Cancel => .Some(send(.Cancel))
+            }
+        }
+    }, leading, trailing) { mut _v => () }
+}
+
+/// Interactive navigation row exposing live pointer-held state (`PressEvent`) for live `press_scale`
+/// animations (disabled automatically under reduced motion).
+pub fn nav_row_pressable<Msg: std.Storable>(
+    mut v: ui.View<Msg>,
+    key: str,
+    label: str,
+    held: bool,
+    t: poraui.theme.Theme,
+    spec: NavRow,
+    send: (PressEvent) -> Msg,
+) {
+    nav_row_pressable_slots(mut v, key, label, held, t, spec, send, { mut _v => () }) { mut _v => () }
+}

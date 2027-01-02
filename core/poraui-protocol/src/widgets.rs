@@ -72,7 +72,7 @@ pub const KIND_SURFACE: u16 = 20;
 pub const KIND_TABLE: u16 = 21;
 /// Compose a semantic heading, body copy, secondary text and an inline code expression.
 pub const KIND_TYPOGRAPHY: u16 = 22;
-/// Emit a native text label, wrapping to the requested width.
+/// Emit a native text label, wrapping or truncating to the requested width while preserving full accessible text.
 pub const KIND_TEXT: u16 = 23;
 /// A heading tagged for native accessibility.
 pub const KIND_HEADING: u16 = 24;
@@ -140,7 +140,7 @@ pub const KIND_NUMBER_FIELD: u16 = 61;
 pub const KIND_PROGRESS_BAR: u16 = 62;
 /// A single-selection group with wrapping arrow navigation and a controlled active index.
 pub const KIND_RADIO_GROUP: u16 = 63;
-/// Search affordance with Lucide icon, Escape clearing, and a named clear action.
+/// Search affordance with Lucide icon, Escape clearing, stable container tree, and a named clear action.
 pub const KIND_SEARCH_FIELD: u16 = 64;
 /// Controlled slider with pointer capture, Home, End, page steps and RTL-aware arrow keys.
 pub const KIND_SLIDER: u16 = 65;
@@ -3820,7 +3820,7 @@ impl TypographyBuilder {
     }
 }
 
-/// Emit a native text label, wrapping to the requested width.
+/// Emit a native text label, wrapping or truncating to the requested width while preserving full accessible text.
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct TextProps {
     pub value: String,
@@ -3870,7 +3870,7 @@ impl TextProps {
     }
 }
 
-/// Emit a native text label, wrapping to the requested width.
+/// Emit a native text label, wrapping or truncating to the requested width while preserving full accessible text.
 ///
 /// Generated from Blood `poraui.text` (`packages/components/display/typography.blood`).
 /// Blood signature: `pub fn poraui.text<Msg>(mut v: ui.View<Msg>, key: str, value: str, t: poraui.theme.Theme, spec: Text)`
@@ -8664,7 +8664,7 @@ impl RadioGroupBuilder {
     }
 }
 
-/// Search affordance with Lucide icon, Escape clearing, and a named clear action.
+/// Search affordance with Lucide icon, Escape clearing, stable container tree, and a named clear action.
 #[derive(Clone, Debug, PartialEq)]
 pub struct SearchFieldProps {
     pub hint: String,
@@ -8730,7 +8730,7 @@ impl SearchFieldProps {
     }
 }
 
-/// Search affordance with Lucide icon, Escape clearing, and a named clear action.
+/// Search affordance with Lucide icon, Escape clearing, stable container tree, and a named clear action.
 ///
 /// Generated from Blood `poraui.search_field` (`packages/components/forms/field.blood`).
 /// Blood signature: `pub fn poraui.search_field<Msg: std.Storable>(mut v: ui.View<Msg>, key: str, hint: str, value: str, t: poraui.theme.Theme, spec: Input, send: (move str) -> Msg)`

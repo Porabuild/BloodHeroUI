@@ -6,19 +6,19 @@ The single interactive showcase gallery and component documentation live in Bloo
 
 ## Install
 
-Use Rust 1.101. The crate re-exports the matching `rune` version, so you do not add Rune separately. Add the unified release tag (`v0.5.0`) to `Cargo.toml`:
+Use Rust 1.101. The crate re-exports the matching `rune` version, so you do not add Rune separately. Add the unified release tag (`v0.6.0`) to `Cargo.toml`:
 
 ```toml
 [dependencies]
-poraui-rune = { git = "https://github.com/Porabuild/PoraUI.git", tag = "v0.5.0" }
+poraui-rune = { git = "https://github.com/Porabuild/PoraUI.git", tag = "v0.6.0" }
 ```
 
 ### Prebuilt Mode B runtime (no Blood compiler required)
 
-Download the SHA-256-verified `poraui_bridge` cdylib matching `v0.5.0` into your version-pinned local cache (`%LOCALAPPDATA%\poraui\v0.5.0`, `~/Library/Caches/poraui/v0.5.0`, or `~/.cache/poraui/v0.5.0`):
+Download the SHA-256-verified `poraui_bridge` cdylib matching `v0.6.0` into your version-pinned local cache (`%LOCALAPPDATA%\poraui\v0.6.0`, `~/Library/Caches/poraui/v0.6.0`, or `~/.cache/poraui/v0.6.0`):
 
 ```sh
-python3 scripts/fetch_runtime.py --version 0.5.0
+python3 scripts/fetch_runtime.py --version 0.6.0
 ```
 
 Save this as `src/main.rs`:
@@ -51,7 +51,7 @@ fn main() {
 For pure-Rust design tokens/core without any cdylib:
 
 ```toml
-poraui-rune = { git = "https://github.com/Porabuild/PoraUI.git", tag = "v0.5.0", default-features = false, features = ["theme"] }
+poraui-rune = { git = "https://github.com/Porabuild/PoraUI.git", tag = "v0.6.0", default-features = false, features = ["theme"] }
 ```
 
 ## Two Execution Modes
